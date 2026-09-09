@@ -1,4 +1,4 @@
-"""Where every course is standing, and for how long (L26-AN-10 / AN-005)."""
+"""Where every course is standing, and for how long."""
 
 from rest_framework import serializers
 

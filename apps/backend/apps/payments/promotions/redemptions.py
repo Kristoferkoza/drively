@@ -106,7 +106,7 @@ def grant_promotion_bonus_for_redemption(
     starts_at = session.completed_at or timezone.now()
     from ..entitlements import get_extended_expiry, grant_manual_entitlement
 
-    # QA-CODE-001: extend from the furthest active grant of this same code
+    # extend from the furthest active grant of this same code
     # rather than always counting from now, or a bonus that lands on top of
     # an entitlement the learner already has erases the overlap instead of
     # adding to it.
@@ -188,7 +188,7 @@ def cancel_promotion_redemptions_for_session(
 
 
 def reinstate_promotion_redemptions_for_session(session: PaymentCheckoutSession) -> None:
-    """Undo an earlier expiry's cancellation (QA-OPS-004).
+    """Undo an earlier expiry's cancellation.
 
     A late operator confirmation means the promotion really was used: the
     reservation made at checkout creation is legitimate again, so redemption
@@ -234,7 +234,7 @@ def redeem_standalone_promotion_code(
     now = timezone.now()
     from ..entitlements import get_extended_expiry
 
-    # QA-CODE-001: same overlap-preserving rule as the purchase-linked bonus
+    # same overlap-preserving rule as the purchase-linked bonus
     # above, so a standalone code redeemed on top of an active grant extends
     # it instead of erasing the overlap.
     expires_at = get_extended_expiry(

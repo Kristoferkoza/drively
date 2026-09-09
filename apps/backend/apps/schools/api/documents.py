@@ -102,7 +102,7 @@ class SchoolCourseDocumentDetailView(APIView):
 )
 class SchoolCourseDocumentUploadView(APIView):
     parser_classes = (MultiPartParser, FormParser)
-    # SEC-02: cap document uploads per staff member (and school) so a compromised
+    # cap document uploads per staff member (and school) so a compromised
     # or scripted account cannot flood storage. Rate lives in DEFAULT_THROTTLE_RATES.
     throttle_classes = (SchoolUserScopedRateThrottle,)
     throttle_scope = "document_upload"
@@ -139,7 +139,7 @@ class SchoolCourseDocumentUploadView(APIView):
 )
 class MyCourseDocumentUploadView(APIView):
     parser_classes = (MultiPartParser, FormParser)
-    # SEC-02: cap document uploads per student so an account cannot flood storage.
+    # cap document uploads per student so an account cannot flood storage.
     throttle_classes = (UserScopedRateThrottle,)
     throttle_scope = "document_upload"
 
@@ -218,14 +218,14 @@ class SchoolCourseDocumentAttachmentDetailView(APIView):
     no idea branches exist.
     """
 
-    # SEC-02: same abuse/storage-exhaustion guard as upload, mirrored for the
+    # same abuse/storage-exhaustion guard as upload, mirrored for the
     # destructive verb - nothing before this stopped a compromised account
     # from scripting its way through every attachment of every student.
     throttle_classes = (SchoolUserScopedRateThrottle,)
     throttle_scope = "document_delete"
 
     def get(self, request, school_uuid, document_uuid, attachment_uuid):
-        # QA-SEC-001: this download must resolve access exactly like the list
+        # this download must resolve access exactly like the list
         # this link comes from, not just the school's RLS floor, or a staff
         # member reaches a document their membership cannot see on any screen.
         # The bare scope predicate rather than

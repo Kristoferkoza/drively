@@ -1,4 +1,4 @@
-"""How the school's reviews are moving (L26-AN-10 slice 6/8, AN-012)."""
+"""How the school's reviews are moving."""
 
 from rest_framework import serializers
 
@@ -39,7 +39,7 @@ class ReviewQualitySerializer(serializers.Serializer):
     withCommentCount = serializers.IntegerField()
     commentShare = serializers.IntegerField(allow_null=True)
     byCategory = ReviewCategoryQualitySerializer(many=True)
-    # The two things AN-012 asks for that the product does not record. Sent
+    # The two things the spec asks for that the product does not record. Sent
     # rather than omitted, so the panel can say which questions it is not
     # answering.
     unmeasurable = ReviewUnmeasurableSerializer(many=True)

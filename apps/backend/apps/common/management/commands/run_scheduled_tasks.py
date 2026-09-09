@@ -39,7 +39,7 @@ class ScheduledTask:
 # An expired checkout still holds its slot, so it goes first.
 SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("expire_payment_checkouts", 5 * 60),
-    # QA-OPS-005: a refund only ever starts PENDING now; this is the automatic
+    # a refund only ever starts PENDING now; this is the automatic
     # half of getting it to a terminal status (the other half is the permanent
     # manual admin override, for a provider with no reconciliation call yet).
     # Slower than the checkout clock above because nobody is watching a screen
@@ -57,15 +57,15 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("purge_expired_document_attachments", 24 * 60 * 60),
     ScheduledTask("destroy_expired_lesson_cards", 24 * 60 * 60),
     # The funnel log has no privacy clock - it cannot name anybody - but it grew
-    # with every search and nothing deleted it (L26-AN-04).
+    # with every search and nothing deleted it.
     ScheduledTask("purge_expired_funnel_events", 24 * 60 * 60),
     # Learner inquiries do have one: a name and a phone number of somebody who
-    # asked a school a question and usually never enrolled (L26-MKT-01).
+    # asked a school a question and usually never enrolled.
     ScheduledTask("purge_expired_student_leads", 24 * 60 * 60),
-    # Support reports carry a contact e-mail and free text (L26-OPER-05).
+    # Support reports carry a contact e-mail and free text.
     ScheduledTask("purge_expired_support_reports", 24 * 60 * 60),
     # A declined or unresponsive school gave contact details for a
-    # conversation that is now over (L26-SUPPLY-08).
+    # conversation that is now over.
     ScheduledTask("anonymize_expired_school_leads", 24 * 60 * 60),
     # Day-granular by their own vocabulary ("za 7 dni", a days-left counter),
     # so a daily pass is enough and anything faster is noise. Each is idempotent
@@ -77,7 +77,7 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("notify_driver_zone_legal_updates", 24 * 60 * 60),
     # Its own period guard keeps it weekly; running it daily only means it goes
     # out on the first day of a period instead of up to six days into one.
-    # The panel stops waiting to be visited (L26-AN-09). Same shape as the
+    # The panel stops waiting to be visited. Same shape as the
     # digest above: a weekly report on a daily pass, kept weekly by its own
     # period guard rather than by the interval.
     ScheduledTask("notify_school_weekly_reports", 24 * 60 * 60),
@@ -110,9 +110,9 @@ MANUAL_COMMANDS: frozenset[str] = frozenset(
         # Onboarding a school that is moving in, driven by a file the school
         # sends once. It writes a roster and refuses to run twice on the same
         # rows, so a clock would have nothing to do but re-read a file that is
-        # not there (L26-SUPPLY-02).
+        # not there.
         "import_school_roster",
-        # A census, not a chore. It lists the memberships written before QA-26
+        # A census, not a chore. It lists the memberships written before the scope
         # started refusing the "own rows" scope next to a whole-school key, and
         # every write since then is refused at the card, so the list can only
         # shrink as a school fixes each row by hand. On a clock it would find
@@ -160,7 +160,7 @@ class Command(BaseCommand):
             self._tick(last_run, stopping)
             # After the pass, never before it: a mark written on entry stays
             # fresh through a tick that hangs, which is the case this exists to
-            # catch (L26-RUN-02).
+            # catch.
             write_heartbeat()
             if options["once"] or stopping["now"]:
                 return
@@ -185,7 +185,7 @@ class Command(BaseCommand):
         except Exception as error:  # noqa: BLE001
             # One failing task must not stop the clock for the others: a broken
             # retention pass cannot be allowed to keep checkout sessions alive.
-            # QA-OPS-003: that failure still has to be visible past this
+            # that failure still has to be visible past this
             # process's own stderr, or a task that fails on every tick looks
             # identical to one that always succeeds to the only automated
             # signal this layer has (the heartbeat, which is written

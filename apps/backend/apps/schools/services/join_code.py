@@ -1,4 +1,4 @@
-"""ONB-03: the school join code is a shared secret, so it has to be revocable.
+"""The school join code is a shared secret, so it has to be revocable.
 
 The code was generated once at creation and never rotated, which meant a leak
 was permanent, anyone holding it could keep knocking forever. Two controls

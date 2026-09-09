@@ -10,7 +10,7 @@ import { DATA_SCOPE_LABELS } from '@/lib/work-permissions';
 import type { StaffMember } from '../lib/schemas';
 
 // The detail link takes the school slug from the list's own route rather than
-// from each row, so the row schema does not have to carry it (L26-STD-03).
+// from each row, so the row schema does not have to carry it.
 export const buildStaffColumns = (schoolSlug: string) => [
     createColumn<StaffMember, string>({
         accessorKey: 'fullName',

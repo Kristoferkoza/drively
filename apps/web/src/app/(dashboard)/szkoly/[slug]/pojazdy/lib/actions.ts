@@ -152,7 +152,7 @@ export interface VehicleUpcomingLesson {
 export type VehicleUpcomingLessonsResult =
     { success: true; lessons: VehicleUpcomingLesson[] } | { success: false };
 
-// QA-WEB-007: the deactivation dialog named no lesson it warned about, so
+// the deactivation dialog named no lesson it warned about, so
 // office staff had no list to work from. This asks for exactly the scheduled
 // lessons booked on this vehicle instead of a vague "may need a manual fix".
 export const getVehicleUpcomingLessons = async (

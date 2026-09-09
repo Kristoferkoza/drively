@@ -52,7 +52,7 @@ describe('describePendingLegalDocuments', () => {
 });
 
 describe('LEGAL_DOCUMENT_LINKS', () => {
-    // QA-STORE-002: a permanent settings link needs both documents whatever
+    // a permanent settings link needs both documents whatever
     // the account's acceptance state, unlike describePendingLegalDocuments.
     it('always carries both documents, regardless of pending state', () => {
         expect(LEGAL_DOCUMENT_LINKS.map((document) => document.key)).toEqual([

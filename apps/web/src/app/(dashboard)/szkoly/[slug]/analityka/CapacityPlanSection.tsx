@@ -7,7 +7,7 @@ import { AnalyticsSection } from './AnalyticsSection';
 import type { CapacityPlan } from './analytics-schemas';
 
 /**
- * Will the school get through its contracted hours, and when (AN-009).
+ * Will the school get through its contracted hours, and when.
  *
  * The spec asks for a first version somebody can check by hand, so the section
  * shows the two inputs next to the answer instead of only the answer. A

@@ -21,7 +21,7 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
- * The reading half of the driver zone (L26-MOB-E01).
+ * The reading half of the driver zone.
  *
  * The web has the whole editorial machine here: submissions, moderation, author
  * tools, reporting. None of that is work anybody does standing at a bus stop, so

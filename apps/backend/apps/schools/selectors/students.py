@@ -30,8 +30,8 @@ from .student_pipeline import apply_pipeline_stage_filter, resolve_stage_code
 def get_user_course_enrollments(user):
     # The student-side counterpart of resolve_active_membership: this is where a
     # request establishes that the courses it is about belong to the caller, so
-    # it is where row level security learns whose paperwork may be read
-    # (L26-SEC-07). Every caller passes request.user, never another account, and
+    # it is where row level security learns whose paperwork may be read.
+    # Every caller passes request.user, never another account, and
     # a student is enrolled across schools - one school setting cannot cover the
     # course list's per-enrollment unread counters.
     set_current_user(user.pk)
@@ -39,7 +39,7 @@ def get_user_course_enrollments(user):
     upcoming_lessons = (
         get_driving_lesson_queryset()
         .filter(
-            # QA-WEB-014: a SCHEDULED lesson the school has not closed yet stays
+            # a SCHEDULED lesson the school has not closed yet stays
             # relevant to the learner even once its end passed (it is awaiting
             # the school's decision, not gone); a PROPOSED one that never got
             # confirmed genuinely expires and drops off.
@@ -91,7 +91,7 @@ def get_user_course_enrollments(user):
                 ).order_by("-created_at", "-id"),
                 to_attr="prefetched_instructor_assignment_proposals",
             ),
-            # PANEL-02: the learner reads the schedule their school agreed with
+            # the learner reads the schedule their school agreed with
             # them. Prefetched rather than fetched per course, because the list
             # renders every enrolment at once and this is a second table.
             Prefetch(
@@ -146,7 +146,7 @@ def get_scoped_enrollment_ids(membership):
 
 
 def get_school_student_enrollments(membership):
-    """Enrollments of ``membership``'s school, narrowed to what it may see (KUR-01).
+    """Enrollments of ``membership``'s school, narrowed to what it may see.
 
     Takes a membership, not a school: the school-only signature is exactly what
     let every holder of ``canViewStudents``, the instructor preset included,
@@ -293,7 +293,7 @@ def apply_school_student_filters(queryset, request):
     elif progress == "practice_pending":
         queryset = queryset.filter(practice_done__lt=F("practice_required"))
 
-    # The analytics pipeline's drill-down (L26-AN-10). Deliberately the same
+    # The analytics pipeline's drill-down. Deliberately the same
     # expression the report counted with rather than a second set of conditions
     # meaning roughly the same thing: a stage reading 7 that opens a list of 5 is
     # worse than not linking the two at all.
@@ -301,7 +301,7 @@ def apply_school_student_filters(queryset, request):
     if stage:
         queryset = apply_pipeline_stage_filter(queryset, stage)
 
-    # The receivables aging drill-down (L26-AN-10 slice 3/8), same rule as the
+    # The receivables aging drill-down (slice 3/8), same rule as the
     # stage filter above: the report and the list share one definition of the
     # bucket rather than two that mean roughly the same thing.
     receivables = resolve_bucket_code(request.query_params.get("receivables"))

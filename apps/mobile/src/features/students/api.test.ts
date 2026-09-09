@@ -61,7 +61,7 @@ describe('fetchSchoolStudents', () => {
 
 // The detail payload as the dev backend actually answers, trimmed to the blocks
 // this screen reads. Two readers on purpose: the second is the one whose amounts
-// classification withholds (ABAC-03), which is the case a schema is most likely
+// classification withholds, which is the case a schema is most likely
 // to get wrong because it looks like missing data.
 const RAW_DETAIL = {
     ...RAW_STUDENT,

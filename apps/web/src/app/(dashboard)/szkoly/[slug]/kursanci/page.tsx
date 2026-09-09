@@ -72,13 +72,13 @@ const StudentsPage = async ({
             offset,
         }),
         // The tiles answer "what does the whole school look like", not "what
-        // does this filter show" (QA-DESIGN-007): a bookmarked or shared
+        // does this filter show": a bookmarked or shared
         // `?szukaj=...` link must not read as the school's actual state to
         // whoever opens it next. `students.totalCount` stays filtered, it
         // also drives `StudentsList`'s pagination below.
         getSchoolStudents(slug, { limit: 1, offset: 0 }),
         getLicenseCategories(),
-        // PANEL-01: the enrolment form picks a course from the school's own
+        // the enrolment form picks a course from the school's own
         // price list, because that is where the theory and practice hours the
         // regulation ties to a category are already stated. Fetched only for
         // somebody who may actually enrol, so a reader does not pay for it.

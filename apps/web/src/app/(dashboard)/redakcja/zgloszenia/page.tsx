@@ -31,7 +31,7 @@ const DriverZoneModerationSubmissionsPage = async ({
 }: DriverZoneModerationSubmissionsPageProps) => {
     // A refusal is not a missing page: without this check the learner who
     // guesses the address is told the screen does not exist, when the truth is
-    // that it is not theirs (DS-04).
+    // that it is not theirs.
     const viewer = await getCurrentUserOptional();
     if (!viewer?.isEditor) {
         return (

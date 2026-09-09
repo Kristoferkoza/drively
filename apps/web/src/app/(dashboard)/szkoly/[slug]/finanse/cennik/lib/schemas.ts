@@ -60,7 +60,7 @@ export const courseOfferSchema = z.object({
     isActive: z.boolean(),
     acceptsEnrollments: z.boolean(),
     variants: z.array(courseOfferVariantSchema).optional().default([]),
-    // L26-SUPPLY-03. The badge is Drively's, so the panel only reads it.
+    // The badge is Drively's, so the panel only reads it.
     priceSource: z.string().optional().default(''),
     priceSourceLabel: z.string().optional().default(''),
     nextCourseStart: z.string().nullable().optional().default(null),
@@ -68,7 +68,7 @@ export const courseOfferSchema = z.object({
     verifiedByName: z.string().optional().default(''),
     isVerified: z.boolean().optional().default(false),
     scopeItems: z.array(courseOfferScopeSchema).optional().default([]),
-    // L26-MKT-04. null is "no limit stated"; takenSeats is read from the
+    // null is "no limit stated"; takenSeats is read from the
     // enrollments, so the panel never shows a figure the checkout disagrees with.
     seatCapacity: z.number().int().nullable().optional().default(null),
     takenSeats: z.number().int().optional().default(0),

@@ -8,7 +8,7 @@ from .users import get_public_author_name, get_user_display_name
 
 def describe_content_report_target(report) -> dict:
     # The moderation queue is Drively-staff-only and platform-wide by design
-    # (L26-SEC-09): a chat message carries the same row-level-security policy
+    # a chat message carries the same row-level-security policy
     # as every other course-scoped table, and a moderator's request has no
     # school in scope to satisfy it. Without lifting the role here, the
     # GenericForeignKey silently resolves to None under Postgres (invisible,

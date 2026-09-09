@@ -38,12 +38,12 @@ import {
 } from '../lib/schemas';
 
 /**
- * Schedule a theory class (L26-TEO-01).
+ * Schedule a theory class.
  *
  * The dialog asks for what the act expects of the schedule (topic, place, day
  * and the two hours) plus who is going to teach it. The instructor is
  * optional at the form level, a class without one is still valid, but stays
- * off every instructor's own view until someone fills it in (QA-WEB-054):
+ * off every instructor's own view until someone fills it in:
  * that scope narrowing is what makes the field worth asking for at all.
  */
 export const TheorySessionForm = ({
@@ -53,7 +53,7 @@ export const TheorySessionForm = ({
 }: {
     schoolSlug: string;
     instructorOptions: TheoryInstructorOption[];
-    // QA-30: the branches this office has to choose between; empty means
+    // the branches this office has to choose between; empty means
     // the backend files the class in the office's own branch by itself.
     branchChoices: SchoolDetails['branchChoices'];
 }) => {

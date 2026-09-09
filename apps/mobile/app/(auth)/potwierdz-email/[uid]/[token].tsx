@@ -18,7 +18,7 @@ import { BRAND_NAME } from '@/lib/brand';
 type Outcome = 'pending' | 'confirmed' | 'rejected' | 'unreachable';
 
 /**
- * The address confirmed from inside the app (L26-MOB-A01).
+ * The address confirmed from inside the app.
  *
  * Reached by `drively://potwierdz-email/<uid>/<token>`, which is the same pair
  * the web page takes from its own path. The route group is invisible in the

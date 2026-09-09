@@ -1,4 +1,4 @@
-"""The per-course theory schedule document (L26-TEO-03).
+"""The per-course theory schedule document.
 
 Art. 27 ust. 1 pkt 2a ustawy o kierujących pojazdami: the school manager keeps,
 for each course, a schedule of the theory classes carrying their dates, the

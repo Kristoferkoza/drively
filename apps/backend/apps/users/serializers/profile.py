@@ -101,7 +101,7 @@ class UserSerializer(serializers.ModelSerializer):
                 sync_documents_after_birth_date_change,
             )
 
-            # QA-49: guardian consent depends on this date and no enrolment path
+            # guardian consent depends on this date and no enrolment path
             # collects it, so the profile is where the answer first exists.
             sync_documents_after_birth_date_change(user)
         return user
@@ -126,7 +126,7 @@ class UserLoginEventSerializer(serializers.ModelSerializer):
         # old token still says false for every row, and false is the honest
         # answer there: this screen exists to make a foreign login stand out,
         # and calling the newest one "yours" hid exactly the login it was
-        # built to show (L26-SEC-12).
+        # built to show.
         current = self.context.get("current_login_event_uuid")
         return bool(current) and str(event.uuid) == str(current)
 

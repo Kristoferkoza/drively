@@ -1,4 +1,4 @@
-"""How long a learner's inquiry is kept (L26-MKT-01, L26-MKT-04).
+"""How long a learner's inquiry is kept.
 
 Unlike the funnel log, this table **does** have a privacy clock. A row holds a
 first name and a phone number or an e-mail of somebody who asked a school a

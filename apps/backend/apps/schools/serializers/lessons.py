@@ -149,7 +149,7 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
     def get_canComplete(self, lesson):
         if lesson.status != DrivingLessonStatus.SCHEDULED:
             return False
-        # QA-WEB-011: a lesson outcome cannot precede the lesson. Web and
+        # a lesson outcome cannot precede the lesson. Web and
         # mobile both render the close actions straight off this flag, so
         # gating it here is what keeps the menu from offering "Zakończ" on a
         # lesson that has not started yet, matching the mirrored check in
@@ -271,7 +271,7 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
 
 
 class DrivingLessonBackdatedCreateSerializer(serializers.Serializer):
-    """Payload for recording a lesson that already happened (QA-WEB-010).
+    """Payload for recording a lesson that already happened.
 
     Deliberately not a subclass of `DrivingLessonWriteSerializer`: it has no
     `requiresStudentConfirmation` (a lesson that already happened is never a

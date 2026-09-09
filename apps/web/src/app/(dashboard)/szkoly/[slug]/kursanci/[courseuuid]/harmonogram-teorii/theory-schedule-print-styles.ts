@@ -2,7 +2,7 @@ import { buildPrintIsolation } from '@/lib/print/isolation';
 
 // Typography and table rules apply on screen and in print so the preview
 // matches the printed page; only chrome hiding and page-break control are
-// scoped to `@media print`. Mirrors the documentation card (L26-DOC-03).
+// scoped to `@media print`. Mirrors the documentation card.
 export const THEORY_SCHEDULE_PRINT_STYLES = `
 [data-theory-schedule-root] {
   color: #111;
@@ -12,7 +12,7 @@ export const THEORY_SCHEDULE_PRINT_STYLES = `
   line-height: 1.4;
 }
 
-/* The sheet is white in both app themes (QA-DESIGN-003), so its muted text
+/* The sheet is white in both app themes, so its muted text
    must be too: the light theme's --muted-foreground value, not the darker
    token the dark theme would otherwise substitute against this same white. */
 [data-theory-schedule-root] .text-muted-foreground {

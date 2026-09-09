@@ -1,4 +1,4 @@
-"""Correcting a draft before it is published (L26-DZ-06 slice 2/2).
+"""Correcting a draft before it is published (slice 2/2).
 
 The queue could already accept and reject. The third verb from the ruling,
 **poprawić**, had no path for a draft filed by the source watcher: "request

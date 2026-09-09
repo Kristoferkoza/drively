@@ -44,7 +44,7 @@ def _closure_state(enrollment):
     ),
 )
 class SchoolStudentCourseClosureView(APIView):
-    """Close a course as completed or interrupted (L26-KUR-03).
+    """Close a course as completed or interrupted.
 
     Reading the state is part of reading the student's card. Closing is
     reserved for whoever explicitly holds ``canManageSchoolOperations``

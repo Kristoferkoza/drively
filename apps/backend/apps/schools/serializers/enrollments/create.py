@@ -315,8 +315,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         request = self.context["request"]
         offer = self.context["offer"]
         # Signing up is the one student path that neither reads nor writes
-        # through get_user_course_enrollments, so the scope is declared here
-        # (L26-SEC-09). Before the guard below, not before the insert further
+        # through get_user_course_enrollments, so the scope is declared here.
+        # Before the guard below, not before the insert further
         # down: a guard that cannot see the existing course lets the second
         # submit through to the unique constraint, turning a sentence the
         # student can act on into a 500. The insert needs it too, because
@@ -359,7 +359,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         # outside the transaction so the rollback does not erase it.
         with transaction.atomic():
             # The seat is claimed inside the same transaction as the charge and
-            # behind a lock on the offer row (L26-MKT-04). Two people buying the
+            # behind a lock on the offer row. Two people buying the
             # last seat at the same moment therefore serialise here: the second
             # one is refused before the payment provider is called, not
             # refunded afterwards. This is why the offer does not need a hold
@@ -389,7 +389,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     # payments layer to enforce it, the same defense-in-depth
                     # material and subscription checkouts already rely on, and
                     # is what actually turns the request into a stored
-                    # PaymentCheckoutConsent row (QA-PRAWO-002).
+                    # PaymentCheckoutConsent row.
                     accepted_consents=[
                         PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
                         PaymentCheckoutConsentType.REFUND_POLICY,
@@ -414,7 +414,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
 
             payment_failed = payment.status == CoursePaymentStatus.FAILED
             if not payment_failed:
-                # QA-WEB-086: the advertised theory total (e.g. 30h for cat. B)
+                # the advertised theory total (e.g. 30h for cat. B)
                 # already includes first aid in the regulation's own accounting
                 # (§ 9 ust. 1 pkt 1: 26h of lectures + 4h of first aid), so first
                 # aid hours are carved out of the offer's theory total rather

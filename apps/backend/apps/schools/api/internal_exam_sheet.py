@@ -57,7 +57,7 @@ def _sheet_payload(exam):
 
 @extend_schema(responses=InternalExamSheetSerializer)
 class SchoolInternalExamSheetView(APIView):
-    """The internal exam sheet of one exam (L26-EGZ-02).
+    """The internal exam sheet of one exam.
 
     Reading it is part of reading the student's paperwork; signing it is an exam
     management action, because a signature closes a document.

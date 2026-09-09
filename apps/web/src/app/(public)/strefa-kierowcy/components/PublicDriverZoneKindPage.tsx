@@ -53,7 +53,7 @@ export const PublicDriverZoneKindPage = async ({
     const isMaterialCatalogue = kind === 'EDUCATIONAL_MATERIAL';
     const { [MATERIAL_LIST_PARAM]: requestedList } = resolvedSearchParams;
 
-    // QA-DESIGN-053: a guest cannot have a saved/completed list, so the param
+    // a guest cannot have a saved/completed list, so the param
     // used to be silently dropped and the full catalogue rendered instead,
     // with nothing telling a reader with an expired session that this is not
     // the four items they had. Send them to sign back in, the same way the
@@ -75,7 +75,7 @@ export const PublicDriverZoneKindPage = async ({
         offset: listSearchParams.offset,
     };
 
-    // QA-DESIGN-050: the catalogue itself renders the same save/complete
+    // the catalogue itself renders the same save/complete
     // buttons as the personal lists above, so a signed-in reader needs it
     // fetched through the authenticated client too, or every card lies
     // about being unsaved.

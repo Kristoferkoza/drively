@@ -1,4 +1,4 @@
-"""The printable certificate of completed training (L26-DOC-07 slice 2/2).
+"""The printable certificate of completed training (slice 2/2).
 
 Slice 1/2 built the statutory gate and the issuing record. This is the sheet the
 school actually hands over. Art. 27 allows the course records to be kept
@@ -67,7 +67,7 @@ def build_completion_certificate_document(enrollment) -> dict:
             "courseLabel": enrollment.course_label,
             "startedAt": enrollment.started_at,
             # The certificate states what the training amounted to. A closed
-            # course reports the hours snapshotted at closing (L26-KUR-03); an
+            # course reports the hours snapshotted at closing; an
             # open one has no closing date to state, and says so.
             "closedAt": enrollment.closed_at,
             "theoryHours": snapshot.get("theoryDone", ""),

@@ -48,7 +48,7 @@ def get_school_dashboard_students(membership):
 
 # Dashboard tiles show a preview list capped at DASHBOARD_PREVIEW_LIMIT plus a
 # KPI that must be the *true* size of the same population, counting len() of the
-# capped list stalls the number exactly when it matters (AN-02). Preview and
+# capped list stalls the number exactly when it matters. Preview and
 # count therefore share one gated base queryset so they can never drift.
 DASHBOARD_PREVIEW_LIMIT = 6
 
@@ -69,7 +69,7 @@ def get_students_waiting_for_instructor_count(membership):
 
 
 def get_enrollments_without_first_lesson(membership):
-    # QA-SEC-011: this used to filter only by school, so an office member
+    # this used to filter only by school, so an office member
     # scoped to one branch saw contact data for students assigned to
     # instructors from the school's other branches. ``apply_student_scope`` is
     # the same narrowing ``get_students_waiting_for_instructor`` in this

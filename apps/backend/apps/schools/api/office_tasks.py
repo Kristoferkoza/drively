@@ -24,7 +24,7 @@ from .memberships import get_school_student_management_membership
     ),
 )
 class SchoolOfficeTaskListView(APIView):
-    """Manual office work (L26-OPS-04).
+    """Manual office work.
 
     Gated on managing students rather than merely viewing them: a task list is
     what the front desk works from, and its rows name students.
@@ -55,7 +55,7 @@ class SchoolOfficeTaskListView(APIView):
 
 @extend_schema(request=OfficeTaskUpdateSerializer, responses=OfficeTaskListSerializer)
 class SchoolOfficeTaskDetailView(APIView):
-    """Close or reopen one task (L26-OPS-04)."""
+    """Close or reopen one task."""
 
     def patch(self, request, school_uuid, task_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)

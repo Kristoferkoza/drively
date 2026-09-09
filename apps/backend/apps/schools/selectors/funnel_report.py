@@ -1,4 +1,4 @@
-"""The discovery funnel as one school reads it (L26-AN-04).
+"""The discovery funnel as one school reads it.
 
 Owner's ruling of 2026-07-31: **a school sees its own funnel and nothing else**.
 No market benchmark, no "average school in your city": with a dozen schools in a

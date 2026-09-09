@@ -9,7 +9,7 @@ import { studentInquirySchema } from './schemas';
 
 const TOO_MANY_REQUESTS = 429;
 
-/** Send one learner inquiry to one school (L26-MKT-01). */
+/** Send one learner inquiry to one school. */
 export const submitStudentInquiry = async (
     _prev: FormState,
     formData: FormData,

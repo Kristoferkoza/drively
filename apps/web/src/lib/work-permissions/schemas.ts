@@ -48,7 +48,7 @@ export const workPermissionsSchema = z.object({
     canViewSchoolSettings: z.boolean(), // Allows access to school configuration and organizational settings.
     canEditSchoolSettings: z.boolean(), // Allows changing school settings, policies, and key configuration values.
 
-    // Statutory / whole-school operations (QA-SEC-003), separate from the
+    // Statutory / whole-school operations, separate from the
     // `isManager` role badge: neither grants anything on its own.
     canSignCompletionCertificate: z.boolean(), // Allows signing the statutory training completion certificate (art. 27).
     canManageSchoolOperations: z.boolean(), // Allows closing a course and receiving the weekly school report. Reach is the data scope, not this key.
@@ -69,7 +69,7 @@ export const DATA_SCOPE_LABELS: Record<DataScope, string> = {
     school: 'Cała szkoła',
 };
 
-// SHELL-01: the panel's module registry, resolved and ordered by the backend
+// the panel's module registry, resolved and ordered by the backend
 // (apps/schools/modules.py). Only the modules this membership reaches are sent,
 // so the client never re-decides who sees a tile, it decides how to draw one.
 // `icon` is a lucide identifier resolved per platform; `platforms` carries the

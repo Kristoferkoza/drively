@@ -10,7 +10,7 @@ from .memberships import get_school_wide_student_management_membership
 
 @extend_schema(responses=TrainingRegisterSerializer)
 class SchoolTrainingRegisterView(APIView):
-    """The training register, książka ewidencji osób szkolonych (L26-DOC-08).
+    """The training register, książka ewidencji osób szkolonych.
 
     Kept by the school, not by an instructor: the register covers everyone the
     school trains, so it needs the capability to manage students rather than the

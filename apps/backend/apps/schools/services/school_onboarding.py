@@ -63,7 +63,7 @@ def create_school_account_from_lead(lead, *, actor=None):
         )
 
     # Creating a tenant is an operator action by definition: it reads users and
-    # writes a membership before any school scope exists (L26-SEC-09).
+    # writes a membership before any school scope exists.
     with global_scope():
         owner = _find_owner(lead.email)
         if owner is None:

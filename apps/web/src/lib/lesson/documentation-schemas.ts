@@ -215,7 +215,7 @@ export const lessonEntryAmendmentStatusSchema = z.preprocess(
     z.enum(['pending', 'approved', 'rejected']),
 );
 
-// Not a closed list on this side (L26-HYG-07). The backend sends the correctable
+// Not a closed list on this side. The backend sends the correctable
 // fields with the amendment list, as {fieldName: label}, precisely so the client
 // keeps no second copy - and it validates the name on POST anyway. A local enum
 // meant that a field added on the server made the whole list fail to parse, so
@@ -246,10 +246,10 @@ const lessonEntryAmendmentListResponseSchema = z.object({
     // The correctable fields, as {fieldName: label}, and the same map the POST
     // validates against. The schema used to drop it and the form offered its own
     // hardcoded copy instead, so the panel could show a field the write would
-    // refuse, or hide one the server had started accepting (L26-HYG-07).
+    // refuse, or hide one the server had started accepting.
     fields: z.record(z.string(), z.string()).default({}),
     // Valid targets for the `status` correction from this lesson's current
-    // status (QA-WEB-019). A list, not a dict keyed by status:
+    // status. A list, not a dict keyed by status:
     // `createRawSchema` camelCases keys recursively, so a dict here would
     // arrive as {cancelled: ..., noShow: ...} and no longer match the raw
     // status values the write expects. Empty when there is no target.
@@ -438,7 +438,7 @@ export const lessonDocumentationDueLevelSchema = z.preprocess(
 
 const lessonDocumentationOutstandingItemBaseSchema = z.object({
     lessonUuid: z.uuid(),
-    // Lessons drawn from the hours balance have no enrollment record (L26-DOC-05 s2).
+    // Lessons drawn from the hours balance have no enrollment record (s2).
     enrollmentUuid: z.uuid().nullable(),
     studentName: z.string().default(''),
     instructorName: z.string().default(''),

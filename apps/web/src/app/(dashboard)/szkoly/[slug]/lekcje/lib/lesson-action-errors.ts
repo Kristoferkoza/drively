@@ -29,7 +29,7 @@ export interface LessonFormState extends FormState {
      * The backend rejected the slot for being outside the instructor's
      * availability, the same rejection the calendar's drag-to-reschedule flow
      * already recovers from by offering a one-off availability exception
-     * (QA-WEB-001). Distinct from `fieldErrors`, because it drives a
+     *. Distinct from `fieldErrors`, because it drives a
      * dedicated confirmation step, not a field-level message.
      */
     needsAvailability?: boolean;

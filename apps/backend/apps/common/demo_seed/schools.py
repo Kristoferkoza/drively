@@ -214,7 +214,7 @@ def create_demo_school_data(
         manager=manager,
         now=now,
     )
-    # L26-DOC-07: the certificate and its printout only exist once a manager has
+    # the certificate and its printout only exist once a manager has
     # signed one, so a demo without an issued certificate leaves both screens
     # empty. This goes through the statutory gate rather than around it, if the
     # demo student stopped meeting the conditions, the seed would stop issuing
@@ -247,7 +247,7 @@ def create_demo_school_data(
         now=now,
         scenario_key=scenario_key,
     )
-    # QA-49: the seed writes documents itself only for the named scenarios
+    # the seed writes documents itself only for the named scenarios
     # above, and it creates courses through `update_or_create` rather than
     # through either service. The documents list used to cover that gap by
     # backfilling on every read; it no longer writes, so the background
@@ -318,7 +318,7 @@ def create_demo_instructor_assignments(*, enrollments, memberships, changed_by):
         # A re-seed reaches this with `passed_b`/`student_a` already closed
         # from the previous run (`close_demo_enrollments`); the assignment
         # they already carry is exactly the snapshot the closed register
-        # entry is supposed to keep, so QA-WEB-077's guard rightly refuses a
+        # entry is supposed to keep, so the guard rightly refuses a
         # repeat here, and there is nothing left to update.
         if enrollment.closed_at is not None:
             continue
@@ -387,7 +387,7 @@ def create_demo_instructor_assignment_proposals(
     register(scenario_key, proposal)
 
 
-# Limited-role and empty-state staff personas (L26-DATA-05, SEED-012): a
+# Limited-role and empty-state staff personas: a
 # documents-view-only clerk, an offer/pricing-only clerk, and a freshly added
 # instructor with no lessons yet. Each is a stable persona demonstrating a
 # narrowly scoped membership; none carries a full management permission set.

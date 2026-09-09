@@ -164,7 +164,7 @@ export const updateSchoolSettingsAction = async (
 };
 
 // The search area still addresses a school by uuid, which panel routes no
-// longer carry (L26-STD-03). Only the list is revalidated by path; the school's
+// longer carry. Only the list is revalidated by path; the school's
 // own search page reads behind auth, so it is dynamic anyway.
 const getPublicSchoolPaths = () => [searchRoutes.schools.format()];
 
@@ -266,7 +266,7 @@ export const deleteSchoolLogoAction = async (
     return settings.data.mediaLimits.logo;
 };
 
-// ONB-03: rotation is its own action, not part of the settings save. Replacing
+// rotation is its own action, not part of the settings save. Replacing
 // the code is irreversible for everyone still holding the old one, so it must
 // not ride along with an unrelated "Zapisz organizację" click.
 export const rotateSchoolJoinCodeAction = async (

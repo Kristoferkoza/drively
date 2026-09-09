@@ -25,7 +25,7 @@ export const ReadinessStatusIcon = ({
         );
     }
 
-    // QA-DESIGN-042: "no data yet" is not the same claim as "not required",
+    // "no data yet" is not the same claim as "not required",
     // so it gets its own glyph (matching the badge's `pending` tone) instead
     // of sharing NOT_REQUIRED's dashed circle.
     if (status === 'NO_DATA') {

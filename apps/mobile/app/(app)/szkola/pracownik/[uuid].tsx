@@ -19,7 +19,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  *
  * Three things in order of how often they are the reason for opening this: who
  * this is and how to reach them, whether their papers still let them teach
- * (L26-KAD-01), and what they can do in the school.
+ *, and what they can do in the school.
  *
  * Their students, lessons and availability arrive in the same payload and are
  * deliberately not shown - each already has its own screen, and a profile that

@@ -87,7 +87,7 @@ export default function SchoolInboxScreen() {
     const queryClient = useQueryClient();
     const [queue, setQueue] = useState('all');
     // `null` = every time bucket, which is what the "Wszystko" tab selects.
-    // Selecting one sends `bucket` to the backend (QA-MOBILE-018): the school's
+    // Selecting one sends `bucket` to the backend: the school's
     // buckets are sorted worst-first, so a single unfiltered page can be
     // entirely "Przeterminowane" and never reach "Dziś"/"W tym tygodniu" at all.
     const [bucket, setBucket] = useState<string | null>(null);
@@ -183,7 +183,7 @@ export default function SchoolInboxScreen() {
                 {/*
                  * The inbox lists what the system noticed; office tasks are
                  * what somebody wrote down. Neither generates the other, so
-                 * the second needs its own way in (L26-MOB-C02).
+                 * the second needs its own way in.
                  */}
                 {canManageStudents && (
                     <Group title="Inne kolejki">
@@ -196,7 +196,7 @@ export default function SchoolInboxScreen() {
                         {/*
                          * The only queue about somebody the school does not
                          * have yet, which is why waiting costs a customer
-                         * rather than a complaint (L26-MOB-C02).
+                         * rather than a complaint.
                          */}
                         <NavRow
                             icon={MessageSquare}
@@ -211,7 +211,7 @@ export default function SchoolInboxScreen() {
                 {/*
                  * The buckets are sorted worst-first: a school with more
                  * overdue items than fit on one page never reaches "Dziś" at
-                 * all under "Wszystko" (QA-MOBILE-018). These counts come from
+                 * all under "Wszystko". These counts come from
                  * the unfiltered backend totals, not from the page that
                  * arrived, and picking one narrows the fetch to just it.
                  */}

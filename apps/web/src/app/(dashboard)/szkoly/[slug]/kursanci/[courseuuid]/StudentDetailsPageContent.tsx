@@ -125,7 +125,7 @@ export const StudentDetailsPageContent = async ({
                 canCloseCourse={completionCertificate?.canIssue ?? false}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={
-                    // L26-FRM-01: uploading a document is a permission of the
+                    // uploading a document is a permission of the
                     // Documents module, just like on the backend side. Gating
                     // on managing students was a second mechanism for the same
                     // action and hid the button from someone the backend

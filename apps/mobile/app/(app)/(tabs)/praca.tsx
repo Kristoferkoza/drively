@@ -93,7 +93,7 @@ export default function SchoolWorkHubScreen() {
             : [];
 
     // The school's day, not the phone's: an instructor whose device is set to
-    // another timezone still works the school's Tuesday (L26-MOB-B01).
+    // another timezone still works the school's Tuesday.
     // `formatDayHeader` names the weekday in lower case, which is right inside
     // a sentence and wrong as the first word of a label.
     const day = formatDayHeader(toWarsawISODate(new Date()));

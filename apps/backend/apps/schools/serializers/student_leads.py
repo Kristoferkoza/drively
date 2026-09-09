@@ -1,4 +1,4 @@
-"""Learner inquiry to one school: intake and panel views (L26-MKT-01).
+"""Learner inquiry to one school: intake and panel views.
 
 The intake serializer is the place where "minimum data" stops being an
 intention. It accepts four things and refuses everything else, so a client that
@@ -19,7 +19,7 @@ _MINIMUM_PHONE_DIGITS = 9
 class StudentLeadCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, trim_whitespace=True)
     # Not required when the learner is queueing for a named offer: the category
-    # is that offer's, and asking twice would let the two disagree (L26-MKT-04).
+    # is that offer's, and asking twice would let the two disagree.
     category = serializers.CharField(
         max_length=8, required=False, allow_blank=True, trim_whitespace=True
     )
@@ -63,7 +63,7 @@ class StudentLeadSerializer(serializers.Serializer):
     createdAt = serializers.DateTimeField()
     handledAt = serializers.DateTimeField(allow_null=True)
     handledByName = serializers.CharField(allow_blank=True)
-    # L26-MKT-04: which offer the person is queueing for, empty for a plain
+    # which offer the person is queueing for, empty for a plain
     # question. The panel needs the difference to be visible, not inferred.
     offerName = serializers.CharField(allow_blank=True)
     isWaitingForSeat = serializers.BooleanField()

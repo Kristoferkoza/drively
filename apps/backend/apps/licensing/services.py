@@ -27,7 +27,7 @@ def can_start_course_before_existing_license(category: LicenseCategory) -> bool:
     return category.code in COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE
 
 
-# QA-WEB-086. First aid hours are a legal component of the theoretical minimum
+# First aid hours are a legal component of the theoretical minimum
 # (§ 9 ust. 1 pkt 1 of the training-hours regulation, Dz.U. 2018 poz. 1885), not
 # a block added on top of it: a category B course is "26h of lectures + 4h of
 # first aid = 30h of theory", never 30 + 6. The table below is the one in

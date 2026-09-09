@@ -92,7 +92,7 @@ export const InstructorScheduleCalendar = ({
     // self-scoped, so the instructor sees the block as interactive (not silent
     // background). isBlocking stays unchanged - empty slots inside availability
     // can still be booked. Every other resolved availability segment, blocking
-    // or not, stays a quiet background wash (QA-001): the tone alone marks a
+    // or not, stays a quiet background wash: the tone alone marks a
     // blocking one, drawing it as a competing foreground card is exactly the
     // "two peers" problem this component no longer has.
     const mappedEvents = useMemo(

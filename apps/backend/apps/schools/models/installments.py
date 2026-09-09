@@ -1,4 +1,4 @@
-"""Instalments a school agrees with a student (L26-FIN-02).
+"""Instalments a school agrees with a student.
 
 Paying a driving course in instalments is the industry standard, not an
 add-on: an advance of 900-1500 zł and the rest during the course is what
@@ -31,7 +31,7 @@ class CourseInstallment(models.Model):
 
     data_sensitivity = DataSensitivity.FINANCIAL
 
-    # SEC-07: row level security is the floor inside a request.
+    # row level security is the floor inside a request.
     objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

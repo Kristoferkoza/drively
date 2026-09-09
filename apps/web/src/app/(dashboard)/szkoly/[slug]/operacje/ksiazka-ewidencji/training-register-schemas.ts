@@ -6,7 +6,7 @@ import {
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
 
-// L26-DOC-08: the training register (książka ewidencji osób szkolonych) the
+// the training register (książka ewidencji osób szkolonych) the
 // school keeps under § 6 and completes under § 17 once training ends or is
 // interrupted. Derived from the enrollments, there is no second table.
 const trainingRegisterSchema = z.object({

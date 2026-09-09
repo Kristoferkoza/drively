@@ -19,7 +19,7 @@ class DrivingSchool(models.Model):
         unique=True,
         default=generate_school_join_code,
     )
-    # A shared secret is only safe while it can be taken back (ONB-03): the
+    # A shared secret is only safe while it can be taken back: the
     # school can rotate the code or close the door entirely without rotating.
     join_code_enabled = models.BooleanField(default=True)
     name = models.CharField(max_length=255)
@@ -60,7 +60,7 @@ class DrivingSchool(models.Model):
     registry_authority = models.CharField(max_length=255, blank=True)
     registry_verified_at = models.DateTimeField(null=True, blank=True)
     is_registry_verified = models.BooleanField(default=False)
-    # Provenance of the publicly sourced profile data (L26-DATA-08), kept
+    # Provenance of the publicly sourced profile data, kept
     # deliberately separate from the registry fields above. `data_source_url` is
     # the public page the identity data (address, phone, e-mail) was read from
     # and `data_verified_at` is the calendar day it was last confirmed there --

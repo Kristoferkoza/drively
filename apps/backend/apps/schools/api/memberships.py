@@ -27,7 +27,7 @@ def resolve_active_membership(user, school_uuid):
 
     # The one read that cannot pass the policy it is about to feed: it runs
     # outside it, and inside the block, because that is where the queryset is
-    # evaluated (L26-SEC-09).
+    # evaluated.
     with scope_bootstrap():
         membership = get_object_or_404(
             active_staff_membership_queryset(user),
@@ -35,7 +35,7 @@ def resolve_active_membership(user, school_uuid):
         )
 
     # Row level security is scoped from the membership that was just proved,
-    # never from the identifier in the URL (L26-SEC-07).
+    # never from the identifier in the URL.
     set_current_school(membership.school_id)
 
     return membership
@@ -72,7 +72,7 @@ def get_staff_join_request_management_membership(user, school_uuid):
 
 
 def get_school_settings_membership_for_branches(user, school_uuid, manage=True):
-    """Gate for branch management (UST-02).
+    """Gate for branch management.
 
     Reading the branch list is part of reading settings; changing the school's
     structure is part of managing them.
@@ -161,7 +161,7 @@ def get_school_finance_membership(user, school_uuid):
 
 
 def get_school_wide_finance_membership(user, school_uuid):
-    """The gate of the managerial finance report (QA-45).
+    """The gate of the managerial finance report.
 
     ``finances:view`` plus the reach of the whole school. The report is a
     school-level statement and half of it cannot be narrowed at all: refunds,
@@ -210,7 +210,7 @@ def get_school_student_membership(user, school_uuid):
 
 
 def get_school_analytics_membership(user, school_uuid):
-    """QA-DESIGN-029/031: `students:view` means "only my students" for an
+    """`students:view` means "only my students" for an
     instructor, so it cannot be the gate for reports that aggregate the
     whole school. `finances:view`/`reviews:view` are the two capabilities
     the panel's own denial screen already names for this section

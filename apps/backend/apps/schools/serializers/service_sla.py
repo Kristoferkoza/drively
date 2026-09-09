@@ -1,4 +1,4 @@
-"""How long the school makes people wait (L26-AN-10 slice 2/8, AN-006)."""
+"""How long the school makes people wait."""
 
 from rest_framework import serializers
 

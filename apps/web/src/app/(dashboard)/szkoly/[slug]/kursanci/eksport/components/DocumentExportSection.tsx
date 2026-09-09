@@ -40,7 +40,7 @@ export const DocumentExportSection = ({
     exportData,
     isFullExport,
 }: DocumentExportSectionProps) => {
-    // A missing permission is a real answer, not an empty result (DS-04).
+    // A missing permission is a real answer, not an empty result.
     if (isForbidden(exportData)) {
         return (
             <ForbiddenState description="Eksport dokumentów obejmuje dane kursantów, a Twoja rola w tej szkole ich nie obejmuje. Poproś biuro o dostęp do kursantów." />

@@ -158,7 +158,7 @@ export default function TheoryHubScreen() {
     const preview = attempts.slice(0, HISTORY_PREVIEW);
     // Defaulting to false was the bug: an access call that failed looked exactly
     // like an account that had not paid, so a dead session was rendered as a
-    // paywall and the learner had no reason to sign in again (L26-MOB-B04).
+    // paywall and the learner had no reason to sign in again.
     const accessFailed = !!accessQuery.error;
     const access = accessQuery.data;
     const hasAccess = access?.hasTheoryAccess ?? false;

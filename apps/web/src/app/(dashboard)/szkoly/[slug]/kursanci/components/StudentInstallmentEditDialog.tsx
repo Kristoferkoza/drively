@@ -18,7 +18,7 @@ import {
 } from '../lib/installmentSchemas';
 
 /**
- * Correct one instalment already on the schedule (QA-WEB-025).
+ * Correct one instalment already on the schedule.
  *
  * The backend refuses the request once the instalment is paid
  * (`update_installment`), so this dialog only ever opens from an unpaid row;

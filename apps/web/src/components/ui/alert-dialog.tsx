@@ -79,7 +79,7 @@ const AlertDialogContent = ({
                     data-size={size}
                     data-variant={variant}
                     className={cn(
-                        // QA-DESIGN-043: centred with translate-y-[-50%] and no
+                        // centred with translate-y-[-50%] and no
                         // height limit, this does not overflow, it gets cut off
                         // at both ends with no way back (a 320px window put the
                         // confirm/cancel buttons entirely off-screen, with the

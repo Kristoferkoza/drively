@@ -1,4 +1,4 @@
-"""The student's own theory practice, shown to the school as a signal (L26-TEO-02).
+"""The student's own theory practice, shown to the school as a signal.
 
 A student has **one global theory account** in `apps.theory`, it exists whether
 or not any school is involved. That is exactly why this module is careful about

@@ -48,7 +48,7 @@ LESSON_ENTRY_AMENDMENT_FIELDS = {
     ),
     # `status` is not a `LessonOfficialEntry` field (`model_field` is `None`),
     # so it takes its own branch in every function below instead of the
-    # generic `setattr(official_entry, model_field, ...)` path (QA-WEB-019).
+    # generic `setattr(official_entry, model_field, ...)` path.
     "status": (None, "Status lekcji"),
 }
 
@@ -402,7 +402,7 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
         # refuses `FOR UPDATE` on the nullable side of an outer join.
         .select_for_update(of=("self",)).get(pk=amendment.official_entry_id)
     )
-    # QA-DATA-003 D2: same guard as the request side, re-checked at approval
+    # The same guard as the request side, re-checked at approval
     # time so a course closed between request and approval cannot still slip
     # a correction into a frozen register entry.
     assert_enrollment_open(official_entry.enrollment)
@@ -450,7 +450,7 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
         "fieldName": amendment.field_name,
         "source": "documentation_amendment",
     }
-    # QA-38: § 11 caps a learner's practical hours per day, and planning
+    # § 11 caps a learner's practical hours per day, and planning
     # refuses a lesson that would break it. A correction is not planning: it
     # documents a drive that already happened, so refusing it would leave the
     # school either with a record book it knows to be wrong or with one it

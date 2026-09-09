@@ -16,13 +16,13 @@ from .memberships import get_school_wide_student_management_membership
 # Every report here lists the whole school: art. 27 obliges the manager, not the
 # instructor standing in the car. `students:view` would let an instructor preset
 # read the full roster with names, categories and closure dates, exactly the
-# data L26-KUR-01 stopped serving them one endpoint over, so these gate at
+# data the course endpoint stopped serving them, so these gate at
 # `students:manage`, the same way the training register does.
 
 
 @extend_schema(responses=AuthorityParticipantsReportSerializer)
 class SchoolAuthorityParticipantsReportView(APIView):
-    """Art. 27 ust. 1 pkt 1 report: participants and the first class (L26-LEX-04)."""
+    """Art. 27 ust. 1 pkt 1 report: participants and the first class."""
 
     def get(self, request, school_uuid):
         membership = get_school_wide_student_management_membership(request.user, school_uuid)
@@ -32,7 +32,7 @@ class SchoolAuthorityParticipantsReportView(APIView):
 
 @extend_schema(responses=AuthorityAnnualReportSerializer)
 class SchoolAuthorityAnnualReportView(APIView):
-    """Art. 27 ust. 1 pkt 6 report: the courses run in one year (L26-LEX-03)."""
+    """Art. 27 ust. 1 pkt 6 report: the courses run in one year."""
 
     def get(self, request, school_uuid):
         membership = get_school_wide_student_management_membership(request.user, school_uuid)

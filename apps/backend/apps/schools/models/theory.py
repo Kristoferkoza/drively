@@ -1,4 +1,4 @@
-"""Group theory classes and attendance (L26-TEO-01).
+"""Group theory classes and attendance.
 
 Until now the school side of theory was three declarative fields on the
 enrollment (``theory_mode``, ``theory_done``, ``theory_completed``): a number

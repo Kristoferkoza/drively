@@ -1,4 +1,4 @@
-"""PANEL-04: a school opening theory for its own learner, for a while.
+"""A school opening theory for its own learner, for a while.
 
 Goes through the same service the promotion path uses, so the grant carries a
 reason and who gave it. See `docs/features/theory.md`.

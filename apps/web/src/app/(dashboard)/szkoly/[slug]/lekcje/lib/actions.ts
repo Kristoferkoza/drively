@@ -333,8 +333,7 @@ export async function getLessonDocumentationAuditLogAction(
             parsed.data.lessonUuid,
         );
 
-        // Separate messages: a missing permission is not a missing record
-        // (L26-DS-04, QA-WEB-015).
+        // Separate messages: a missing permission is not a missing record.
         if (isForbidden(auditLog)) {
             return {
                 success: false,
@@ -378,8 +377,7 @@ export async function getLessonDocumentationExportPayloadAction(
             parsed.data.lessonUuid,
         );
 
-        // Separate messages: a missing permission is not a missing record
-        // (L26-DS-04).
+        // Separate messages: a missing permission is not a missing record.
         if (isForbidden(exportPayload)) {
             return {
                 success: false,
@@ -429,8 +427,7 @@ export async function getLessonDocumentationAmendmentsAction(
             parsed.data.lessonUuid,
         );
 
-        // Separate messages: a missing permission is not a missing record
-        // (L26-DS-04, QA-WEB-015).
+        // Separate messages: a missing permission is not a missing record.
         if (isForbidden(amendments)) {
             return {
                 success: false,

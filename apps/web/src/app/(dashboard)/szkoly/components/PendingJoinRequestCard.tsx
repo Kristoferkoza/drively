@@ -6,7 +6,7 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { PendingJoinRequest } from '../lib/schemas';
 
-// QA-WEB-042: before this, the screen that submitted a join request reset to
+// before this, the screen that submitted a join request reset to
 // its empty pre-submission state, so a candidate had no way to tell "still
 // waiting" apart from "never sent". This card is that missing state.
 export const PendingJoinRequestCard = ({

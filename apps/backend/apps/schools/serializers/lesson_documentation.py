@@ -335,7 +335,7 @@ class LessonEntryAmendmentListSerializer(serializers.Serializer):
     # offered here but rejected on POST is a form that fails after it is filled.
     fields = serializers.DictField(child=serializers.CharField())
     # Valid targets for the `status` correction from this lesson's current
-    # status (QA-WEB-019). A list of {status, label}, not a dict keyed by
+    # status. A list of {status, label}, not a dict keyed by
     # status: `createRawSchema` camelCases keys recursively on the client, so
     # a dict here would arrive as {cancelled: ..., noShow: ...} and no longer
     # match `DrivingLessonStatus`'s own values (already learned the hard way
@@ -378,7 +378,7 @@ class LessonEntryAmendmentCreateSerializer(serializers.Serializer):
             "vehicleRegistrationSnapshot": serializers.CharField(max_length=32),
             "instructorRecordNumberSnapshot": serializers.CharField(max_length=64),
             # Broader than any one lesson's actual targets on purpose
-            # (QA-WEB-019): which of these three is actually offered from the
+            # which of these three is actually offered from the
             # lesson's current status is a service-layer, per-request
             # question (`get_lesson_status_amendment_options`), not a static
             # shape this serializer can answer.
@@ -543,7 +543,7 @@ class EnrollmentDocumentationCompletenessSerializer(serializers.Serializer):
 
 
 class EnrollmentDocumentationCardResponseSerializer(serializers.Serializer):
-    """SCH-DOC-001 read model: aggregated card for one CourseEnrollment.
+    """Read model: the aggregated card for one CourseEnrollment.
 
     DOC-002 slice 2/2: ``completeness`` is the authoritative export-readiness
     result from ``evaluate_enrollment_documentation_completeness``, replacing

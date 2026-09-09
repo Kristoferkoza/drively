@@ -399,7 +399,7 @@ class SchoolStudentReadinessView(APIView):
             ),
             uuid=enrollment_uuid,
         )
-        # QA-WEB-029: staff wrote the checklist note, staff reads it back.
+        # staff wrote the checklist note, staff reads it back.
         serializer = CourseReadinessSerializer(
             build_readiness_payload(enrollment, include_staff_notes=True)
         )
@@ -434,7 +434,7 @@ class SchoolStudentReadinessView(APIView):
     responses={201: SchoolStudentEnrollmentCreatedSerializer},
 )
 class SchoolStudentEnrollmentCreateView(APIView):
-    """PANEL-01: the office puts a learner on a course, without a checkout.
+    """The office puts a learner on a course, without a checkout.
 
     Everything that decides hours is resolved here from the school's own price
     list rather than taken from the request, so a caller cannot enrol somebody
@@ -495,7 +495,7 @@ class SchoolStudentEnrollmentCreateView(APIView):
     },
 )
 class SchoolStudentInvitationView(APIView):
-    """PANEL-03: the school hands a learner the way into their own account.
+    """The school hands a learner the way into their own account.
 
     Only for an account nobody has used yet. Once somebody has set a password
     and verified their address, the account is theirs, and a school being able

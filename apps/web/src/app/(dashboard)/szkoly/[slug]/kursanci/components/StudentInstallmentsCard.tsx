@@ -39,7 +39,7 @@ import { StudentInstallmentForm } from './StudentInstallmentForm';
 const INITIAL_STATE: FormState = { success: false };
 
 /**
- * A destructive instalment action behind a confirmation dialog (QA-WEB-025).
+ * A destructive instalment action behind a confirmation dialog.
  *
  * The submit button lives inside `AlertDialogContent`, which Radix renders
  * through a portal outside the `<form>` in the DOM, so it targets the form by
@@ -107,7 +107,7 @@ const ConfirmInstallmentAction = ({
 );
 
 /**
- * The instalment schedule for one course (L26-FIN-02).
+ * The instalment schedule for one course.
  *
  * An overdue instalment is stated plainly and never blocks anything: the school
  * decides whether to keep teaching, and a product that refuses over a few days'

@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-// L26-TEO-01: group theory classes and their attendance sheet. The class
+// group theory classes and their attendance sheet. The class
 // carries what art. 27 ust. 1 pkt 2a expects of a schedule, date, place and
-// start/end hours, so the same record answers both the panel and TEO-03.
+// start/end hours, so the same record answers both the panel.
 const theorySessionSchema = z.object({
     uuid: z.string(),
     topic: z.string(),
@@ -88,7 +88,7 @@ export const theorySessionFormSchema = z
         endTime: z.string().min(1, 'Podaj godzinę zakończenia.'),
         notes: z.string().max(2000).optional(),
         instructorUuid: z.uuid().or(z.literal('')).optional(),
-        // QA-30: empty unless the office has several branches to choose
+        // empty unless the office has several branches to choose
         // between; the form requires it then, the API refuses one out of reach.
         branchUuid: z.uuid().or(z.literal('')).optional(),
     })

@@ -1,4 +1,4 @@
-"""What paperwork is missing, and whose (L26-AN-10 slice 8/8, AN-015)."""
+"""What paperwork is missing, and whose."""
 
 from rest_framework import serializers
 
@@ -52,7 +52,7 @@ class DocumentationReportSerializer(serializers.Serializer):
     amendments = AmendmentCountsSerializer()
     certificatesIssued = serializers.IntegerField()
     certificatesRefused = serializers.IntegerField()
-    # AN-015 asks for this and forbids publishing it in the same sentence. It
+    # The spec asks for this and forbids publishing it in the same sentence. It
     # travels only through the school-scoped panel endpoint and counts what is
     # missing rather than scoring anybody.
     instructorGaps = InstructorGapSerializer(many=True)

@@ -247,7 +247,7 @@ describe('VehicleRow', () => {
             <VehicleRow vehicle={makeVehicle({ status: 'SERVICE' })} />,
         );
 
-        // Label parity with web lib/status/vehicles.ts (L26-DS-07).
+        // Label parity with web lib/status/vehicles.ts.
         expect(screen.getByText('Serwis')).toBeTruthy();
     });
 

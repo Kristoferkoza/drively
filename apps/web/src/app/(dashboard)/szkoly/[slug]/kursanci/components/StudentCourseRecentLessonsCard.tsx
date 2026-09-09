@@ -23,7 +23,7 @@ interface StudentCourseRecentLessonsCardProps {
 const buildStudentSchedulingOptions = (
     student: SchoolStudentDetail,
     options: LessonSchedulingOptions,
-    // QA-WEB-024: this screen is the other place the office schedules a
+    // this screen is the other place the office schedules a
     // lesson from (`?planuj=1`), so it carries the same warning the module
     // lekcje picker does, instead of leaving it only on the student's own
     // "Raty i wpłaty" card.
@@ -35,7 +35,7 @@ const buildStudentSchedulingOptions = (
             name: student.fullName,
             email: student.email,
             category: student.category,
-            // QA-40: this picker offers exactly one course, so the date is not
+            // this picker offers exactly one course, so the date is not
             // telling anything apart here. It still has to be this course's
             // own, because the label prints it either way.
             startedAt: student.startedAt,

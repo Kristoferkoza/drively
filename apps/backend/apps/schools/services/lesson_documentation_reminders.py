@@ -47,7 +47,7 @@ def escalation_recipients(entry, *, level):
         return [user] if user is not None else []
     # MANAGER_ESCALATION: memberships allowed to lock this entry's documentation.
     # This runs from the daily scheduler, outside a request, so nothing has set
-    # the tenant scope the reverse relation is guarded by (QA-TESTS-001): the
+    # the tenant scope the reverse relation is guarded by: the
     # unhandled TenantScopeMissing aborted the whole day's reminder run on the
     # first entry that reached this branch. `global_scope()` is the declared
     # escape hatch seven other out-of-request services already use.
@@ -143,11 +143,11 @@ def notify_lesson_documentation_reminders(*, now=None) -> int:
                 continue
             total += send_documentation_reminder(entry=entry, level=level, now=now)
         except Exception as error:  # noqa: BLE001
-            # QA-MOBILE-006: this loop runs once daily across every school on
+            # this loop runs once daily across every school on
             # the platform (`outstanding_official_entries()` carries no school
             # filter), so one entry raising must not silence the reminder for
             # every entry queued behind it. `escalation_recipients()` no
-            # longer raises `TenantScopeMissing` here (#935/QA-TESTS-001), but
+            # longer raises `TenantScopeMissing` here, but
             # nothing in this loop stopped a *different* per-entry failure
             # from having the same platform-wide blast radius, so it is
             # isolated at the loop level rather than trusted to stay absent.
@@ -161,8 +161,8 @@ def notify_lesson_documentation_reminders(*, now=None) -> int:
                 error_type=type(error).__name__,
             )
     if failed:
-        # Isolating the failure must not also make it invisible: "Created 0
-        # ...", the command's own success line, is indistinguishable from a
+        # Isolating the failure must not also make it invisible: "Created 0.
+        # ", the command's own success line, is indistinguishable from a
         # healthy day with nothing outstanding. Raising after the pass keeps
         # every entry attempted while still failing the command loudly, the
         # same "fails loudly" contract `db_scope.py` documents for a missing

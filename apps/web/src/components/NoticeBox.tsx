@@ -64,7 +64,7 @@ const noticeBoxTitleVariants = cva('font-bold', {
     },
 });
 
-// QA-DESIGN-037: `--muted-foreground` is tuned against the surface
+// `--muted-foreground` is tuned against the surface
 // background, not the variant's own tint, so it fails WCAG AA (4.19:1) on the
 // dark warning tint even though the same tint passes for the title right
 // above it. The description takes the title's own color set instead.

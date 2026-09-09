@@ -3,7 +3,7 @@ from django.db.models import Max, Sum
 
 
 def backfill_course_payment_refund_state(apps, schema_editor):
-    """Mirror already-existing SUCCEEDED refunds onto CoursePayment (FIN-01).
+    """Mirror already-existing SUCCEEDED refunds onto CoursePayment.
 
     Databases seeded before this migration hold refund rows whose schools-side
     payment still says SUCCEEDED. The linkage is the shared provider_reference

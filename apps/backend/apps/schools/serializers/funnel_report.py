@@ -1,4 +1,4 @@
-"""The school's own discovery funnel (L26-AN-04)."""
+"""The school's own discovery funnel."""
 
 from rest_framework import serializers
 

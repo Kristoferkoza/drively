@@ -1,4 +1,4 @@
-"""Branch (oddział) serializers for the settings panel (UST-02)."""
+"""Branch (oddział) serializers for the settings panel."""
 
 from rest_framework import serializers
 

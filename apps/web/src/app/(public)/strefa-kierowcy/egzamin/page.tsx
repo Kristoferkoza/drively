@@ -35,7 +35,7 @@ export const metadata: Metadata = publicPageMetadata({
 
 const DriverZoneExamPage = async () => {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
-    // QA-DESIGN-050: the four fetches below feed cards that render personal
+    // the four fetches below feed cards that render personal
     // save/complete buttons, so a signed-in reader needs them read through
     // the authenticated client or every card lies about being unsaved.
     // `allExamMaterials` only feeds a count, so it stays on the cacheable

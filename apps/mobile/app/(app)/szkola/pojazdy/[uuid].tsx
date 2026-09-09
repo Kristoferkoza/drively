@@ -34,7 +34,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  * category the header had just given.
  *
  * Guarded on the vehicles section like the list. Members with vehicles:manage
- * additionally get VehicleEditForm below (QA-MOBILE-020); everyone else keeps
+ * additionally get VehicleEditForm below; everyone else keeps
  * the read-only view that shipped before.
  */
 export default function VehicleDetailScreen() {

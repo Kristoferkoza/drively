@@ -1,4 +1,4 @@
-"""The training register, książka ewidencji osób szkolonych (L26-DOC-08).
+"""The training register, książka ewidencji osób szkolonych.
 
 § 6 of the training regulation (Dz.U. 2016 poz. 280) has the school keep a
 register of the people it trains; § 17 requires the realised hours and the date
@@ -122,7 +122,7 @@ def _entry(enrollment, ordinal, entry_year):
         # open ones report where the course stands today and are marked as such,
         # so nobody reads a running total as a final entry.
         #
-        # QA-DATA-002: theory_done stopped being written once L26-TEO-01 shipped
+        # theory_done stopped being written once the attendance register shipped
         # the attendance register, so an open course fell back straight to a
         # dead counter. Same fallback rule as the closure snapshot and the
         # certificate gate: the register's hours win, theory_done only stands

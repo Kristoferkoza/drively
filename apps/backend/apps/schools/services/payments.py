@@ -53,7 +53,7 @@ FINANCE_CSV_COLUMNS = (
 # Characters a spreadsheet reads as the start of a formula. A cell beginning with
 # one of these is executed on open (Excel/Sheets), so a student who controls a
 # text field (their own name) could smuggle =HYPERLINK(...)/=cmd|... into a
-# finance export opened by school staff (CWE-1236).
+# finance export opened by school staff.
 _CSV_FORMULA_TRIGGERS = ("=", "+", "-", "@", "\t", "\r")
 
 
@@ -100,7 +100,7 @@ def sync_course_payment_refund_state(session):
 
 
 def unwind_school_service_fulfilment_after_refund(session):
-    """Take back what a refunded school-service order handed over (FIN-01).
+    """Take back what a refunded school-service order handed over.
 
     Refunding a payment revoked the entitlement but left everything the school
     side had created: the order still read PAID in the panel, and a driving-hour
@@ -244,7 +244,7 @@ def build_finance_payment_row(
     platform_fee_amount = 0
     provider_fee_amount = 0
     seller_amount = 0
-    # QA-FIN-003: the school does not decide a Drively promotion code and
+    # the school does not decide a Drively promotion code and
     # today's commission model has it fund most of the discount, so at
     # minimum it has to see, on its own row, that a discount happened here
     # and how large it was. Read from the checkout-time snapshot, not the
@@ -267,7 +267,7 @@ def build_finance_payment_row(
                 checkout_session.provider_fee_amount
                 - (refund_fee_totals.get("provider_fee_amount") or 0),
             )
-            # QA-FIN-001: "owed to school" has to net out both costs shown next
+            # "owed to school" has to net out both costs shown next
             # to it in the same row, not only the platform commission already
             # baked into checkout_session.seller_amount. Mirrors the only other
             # place in the codebase that nets the provider fee off the seller
@@ -343,7 +343,7 @@ def build_finance_monthly_revenue(rows):
         if paid_at.year != current_year:
             continue
         # A refund reduces revenue in the month the payment landed; proper
-        # accounting periods arrive with the corrections ledger (FIN-05).
+        # accounting periods arrive with the corrections ledger.
         revenue_by_month[paid_at.month] += row["amount"] - row["refundedAmount"]
 
     return [

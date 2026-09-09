@@ -64,7 +64,7 @@ export const getSchoolPermissionCatalog = async (
         { nullableStatuses: [401, 403, 404] },
     );
 
-// null when the viewer cannot manage staff permissions (QA-WEB-043): the
+// null when the viewer cannot manage staff permissions: the
 // endpoint shares its gate with the permission and status editors, so a page
 // that shows this card only to those viewers treats the 403 the same way it
 // already treats a missing member, not as an error state.

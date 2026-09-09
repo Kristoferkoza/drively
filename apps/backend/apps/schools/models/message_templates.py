@@ -1,4 +1,4 @@
-"""School-editable message wording (L26-KOM-03)."""
+"""School-editable message wording."""
 
 import uuid
 

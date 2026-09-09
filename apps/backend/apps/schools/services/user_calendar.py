@@ -189,7 +189,7 @@ def build_user_calendar_range(*, user, date_from, date_to):
     events = []
 
     # Both halves below read tables the floor scopes, keyed on the caller, and
-    # nothing upstream has said who that is (L26-SEC-09).
+    # nothing upstream has said who that is.
     set_current_user(user.pk)
 
     enrollments = (
@@ -215,7 +215,7 @@ def build_user_calendar_range(*, user, date_from, date_to):
         # hear this school named before it will show them. Declared inside the
         # loop because the setting holds one school and an instructor can teach
         # at several: this is the one read in the product that needs the school
-        # scope to move (L26-SEC-09).
+        # scope to move.
         set_current_school(membership.school_id)
         events.extend(_build_instructor_source_events(membership, date_from, date_to))
 
@@ -224,7 +224,7 @@ def build_user_calendar_range(*, user, date_from, date_to):
 
     # Defensive dedupe by (uuid, role, start) before sorting. `startsAt` is part
     # of the key because one availability record can now resolve into several
-    # distinct segments sharing its uuid (QA-001: a weekly schedule partially
+    # distinct segments sharing its uuid (a weekly schedule partially
     # overridden by a date exception splits into more than one range) - an
     # uuid-only key would keep just the first fragment and silently drop the
     # rest.

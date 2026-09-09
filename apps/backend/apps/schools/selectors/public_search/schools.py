@@ -100,8 +100,8 @@ def get_school_min_course_price(school):
 
 
 def apply_min_pass_rate_filter(items, min_pass_rate):
-    # QA-DATA-001: a school below the publication sample threshold has no pass
-    # rate to compare (get_public_pass_rate returns None, L26-SEC-12). Filtering
+    # a school below the publication sample threshold has no pass
+    # rate to compare (get_public_pass_rate returns None). Filtering
     # on the raw, unpublished value let the threshold on either side of a
     # minPassRate query be read back as the hidden percentage itself.
     if min_pass_rate is None:
@@ -132,7 +132,7 @@ def sort_public_school_items(items, sort):
             ),
         )
     if sort == "pass_rate":
-        # QA-DATA-001: same reasoning as the filter above, ordering by the raw
+        # same reasoning as the filter above, ordering by the raw
         # value would leak it through rank changes at the sample threshold.
         return sorted(
             items,

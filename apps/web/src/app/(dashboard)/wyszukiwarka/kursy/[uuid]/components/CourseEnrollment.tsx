@@ -248,7 +248,7 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
     });
 
     // A full offer, or a school that cannot yet take money, stops the
-    // checkout here rather than at the payment step (L26-MKT-04, QA-WEB-083):
+    // checkout here rather than at the payment step:
     // the backend refuses it anyway, and finding that out after filling in
     // the whole configuration is a worse way to learn it.
     const unavailableReason = getCoursePurchaseUnavailableReason(course);

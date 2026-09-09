@@ -38,7 +38,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  * that lands in the error state below. Retrying a 404 never succeeds, and a
  * link opened from a notification can make this screen the root of the stack
  * with no back arrow, so the error state offers a way out as well as a retry
- * (QA-MOBILE-029).
+ *.
  *
  * The order is the instructor's: who and when on the plate, then the one tap
  * that reaches them, then the facts, then closing the lesson. It used to be

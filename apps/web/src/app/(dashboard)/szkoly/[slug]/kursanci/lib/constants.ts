@@ -38,7 +38,7 @@ export const studentProgressOptions = [
     { value: 'practice_pending', label: 'Praktyka w toku' },
 ] satisfies SelectOption[];
 
-// L26-AN-10: the analytics pipeline's stages, in the order the journey reads.
+// the analytics pipeline's stages, in the order the journey reads.
 // Kept in step with `STAGE_DISPLAY_ORDER` in
 // `apps/backend/apps/schools/selectors/student_pipeline.py`, the backend owns
 // which stage a course is in, this list only names them.
@@ -55,7 +55,7 @@ export const studentStageOptions = [
     { value: 'SUSPENDED_OR_CANCELLED', label: 'Zawieszony lub anulowany' },
 ] satisfies SelectOption[];
 
-// L26-AN-10 slice 3/8: the receivables aging buckets, oldest debt last. Kept
+// the receivables aging buckets, oldest debt last. Kept
 // in step with `BUCKETS` in
 // `apps/backend/apps/schools/selectors/receivables_aging.py`: the backend owns
 // which bucket an instalment falls into, this list only names them.

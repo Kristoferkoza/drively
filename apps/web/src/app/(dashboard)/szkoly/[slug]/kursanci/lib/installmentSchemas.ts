@@ -6,7 +6,7 @@ import {
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
 
-// L26-FIN-02: the instalment schedule the school agreed with the student.
+// the instalment schedule the school agreed with the student.
 // Money that arrives by transfer or in cash is recorded by the office, this is
 // not a payment gateway, it is what was agreed and what is still owed.
 const courseInstallmentSummarySchema = z.object({
@@ -43,13 +43,13 @@ export type CourseInstallmentSummary = z.infer<
 // it can carry a comma decimal mark. Both are stripped before parsing, so
 // "1 200" and "1200" reach the same number, the way "1200,50" and "1200.50"
 // already do.
-// Exported since PANEL-01: the enrolment form takes a price typed the same way
+// Exported because the enrolment form takes a price typed the same way
 // by the same people, and a second copy of this rule would drift from the first.
 export const normalizeAmountInput = (value: string) =>
     value.replace(/\s/g, '').replace(',', '.');
 
 // What the dialog collects, shared between agreeing a new instalment and
-// correcting an existing one (QA-WEB-025): the same three fields, the same
+// correcting an existing one: the same three fields, the same
 // rules. Amount arrives as text because that is what an input gives us, and
 // stays in whole złote all the way to the database, the same unit every other
 // amount in the product uses. Groszy are rejected here rather than rounded
@@ -126,7 +126,7 @@ export type CourseInstallmentUpdateInput = z.infer<
 
 // What identifies a single instalment for the school/course/instalment
 // operations that need nothing else: marking a payment, undoing one, and
-// deleting the row (QA-WEB-025).
+// deleting the row.
 export const courseInstallmentTargetSchema = z.object({
     schoolSlug: z.string().min(1),
     courseUuid: z.string().min(1),

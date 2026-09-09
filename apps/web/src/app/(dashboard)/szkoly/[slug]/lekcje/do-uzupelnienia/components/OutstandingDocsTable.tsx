@@ -50,7 +50,7 @@ export const OutstandingDocsTable = ({
         label: i.name,
     }));
 
-    // Documentation center (L26-DOC-05 s2): backlog-state filter, using the
+    // Documentation center (s2): backlog-state filter, using the
     // same labels as the badge in the table (dueLevelLabel).
     const dueLevelOptions = [
         {

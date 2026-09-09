@@ -96,7 +96,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         validated_data["privacy_accepted_at"] = now
         # The version is recorded next to the timestamp, always together: a
         # registration that stored one without the other is the state this row
-        # exists to remove (L26-OPER-03).
+        # exists to remove.
         validated_data["terms_accepted_version"] = CURRENT_TERMS_VERSION
         validated_data["privacy_accepted_version"] = CURRENT_PRIVACY_VERSION
 

@@ -71,7 +71,7 @@ def _active_assigned_branches(membership) -> list[Branch]:
 
 
 def get_creation_branch_choices(membership) -> list[Branch]:
-    """The branches ``membership`` has to choose between when it creates (QA-30).
+    """The branches ``membership`` has to choose between when it creates.
 
     Empty unless the membership is assigned to more than one active branch:
     with none or with one the record files itself and the form has nothing

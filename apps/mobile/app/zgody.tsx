@@ -37,7 +37,7 @@ const capitalize = (title: string) =>
  * would redirect to itself. The documents themselves open in the browser, which
  * is where they live (owner's decision 2026-08-11), and the version to accept
  * comes from the backend for the same reason: this app never renders them, so it
- * cannot know which text it showed (L26-MOB-A04).
+ * cannot know which text it showed.
  *
  * It names itself on the Tablica header rather than through a navigator header.
  * Nothing pushes this screen, the layout gate redirects to it, so a native bar

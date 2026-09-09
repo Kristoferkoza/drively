@@ -40,7 +40,7 @@ class PaymentBillingDocument(models.Model):
     buyer_tax_id = models.CharField(max_length=32, blank=True)
     buyer_email = models.EmailField(blank=True)
     # Snapshotted from the checkout session's seller account at issue time, the
-    # same way buyer_name is (QA-FIN-002): the document names who actually sold
+    # same way buyer_name is: the document names who actually sold
     # the product, blank when the session has no third-party seller_account
     # (Drively is the seller itself, e.g. a first-party subscription).
     seller_name = models.CharField(max_length=180, blank=True)

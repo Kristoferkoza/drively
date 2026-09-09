@@ -74,7 +74,7 @@ export const OperationsInboxRow = ({
 
     // A vehicle-document item has no student, instructor or owner (it is not
     // a person's row), so without this a school with several vehicles due on
-    // the same date sees identical, indistinguishable rows (QA-MOBILE-019).
+    // the same date sees identical, indistinguishable rows.
     const vehicleLabel = item.vehicle
         ? [item.vehicle.brand, item.vehicle.model].filter(Boolean).join(' ') +
           (item.vehicle.registrationNumber

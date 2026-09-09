@@ -24,9 +24,9 @@ class UnknownOfflineQuestionsError(Exception):
 @dataclass(frozen=True)
 class OfflineExamUpload:
     session: ExamSession
-    #: Answers dropped because the question is gone from the catalog.
+    # Answers dropped because the question is gone from the catalog.
     skipped: int
-    #: False when this upload had already been recorded.
+    # False when this upload had already been recorded.
     created: bool
 
 

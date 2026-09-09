@@ -39,7 +39,7 @@ import { formatPlnAmount } from '@/lib/money';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
- * Parity with web `lib/status/payments.ts` (L26-DS-07), the feminine column.
+ * Parity with web `lib/status/payments.ts`, the feminine column.
  *
  * That map deliberately keeps two genders for every status, because web says
  * the word about "płatność" in one place and about "kurs" in another. This
@@ -131,8 +131,7 @@ export default function CourseDetailScreen() {
                     // `features/notifications/actionRoute.ts`), which makes
                     // this screen the root of its own stack, with no back arrow
                     // behind it. If the course is genuinely gone, retry can
-                    // never succeed and the only way out is leaving the app
-                    // (QA-MOBILE-029).
+                    // never succeed and the only way out is leaving the app.
                     secondaryAction={{
                         label: 'Wróć do kursów',
                         onPress: () => router.replace('/kursy'),
@@ -258,7 +257,7 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                 <NavRow
                     icon={MessageCircle}
                     label="Wiadomości"
-                    // The count the school already keeps (L26-MOB-C03).
+                    // The count the school already keeps.
                     // Without it the only way to learn about a message was to
                     // open the thread, so a question from the office waited
                     // until somebody got curious.
@@ -338,7 +337,7 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                         label="Kwota"
                         // The shared formatter, like every other amount in the
                         // app: grouped thousands and a Polish decimal comma. A
-                        // course payment is whole zloty (QA-MOBILE-024) and the
+                        // course payment is whole zloty and the
                         // payload carries no currency, so PLN is named here the
                         // way `OfferCard` names it.
                         value={formatPlnAmount(course.payment.amount, 'PLN', {

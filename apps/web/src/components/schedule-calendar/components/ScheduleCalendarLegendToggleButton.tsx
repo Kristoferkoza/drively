@@ -36,7 +36,7 @@ export const ScheduleCalendarLegendToggleButton = ({
             // No opacity on the hidden state: it sat on top of an already muted
             // foreground and took the label under AA. The state is carried by
             // the strikethrough, the greyed dot and the cross, so the colour
-            // does not also have to whisper it (L26-DOST-01).
+            // does not also have to whisper it.
             isHidden
                 ? 'bg-muted/40 text-muted-foreground border-border'
                 : 'bg-card text-foreground border-border',

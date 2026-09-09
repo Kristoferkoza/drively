@@ -5,7 +5,7 @@ import type { SchoolVehicleFormInput } from './schemas';
  *
  * Its own module rather than a private helper in `api.ts`, which is
  * `server-only` and therefore cannot be imported by a unit test. This is where the branch was dropped on the way
- * from the dialog to the request, and nothing else on the way said so (QA-46).
+ * from the dialog to the request, and nothing else on the way said so.
  */
 export const buildVehiclePayload = (input: SchoolVehicleFormInput) => ({
     brand: input.brand,
@@ -19,11 +19,11 @@ export const buildVehiclePayload = (input: SchoolVehicleFormInput) => ({
     insuranceValidUntil: input.insuranceValidUntil || null,
     autocascoValidUntil: input.autocascoValidUntil || null,
     serviceNotes: input.serviceNotes,
-    // QA-46: only ever sent on create, and only when the office had a
+    // only ever sent on create, and only when the office had a
     // branch to choose. The edit shares this builder and the backend ignores
     // the key there, so omitting it keeps the request honest about intent.
     ...(input.branchUuid ? { branchUuid: input.branchUuid } : {}),
-    // QA-46: only ever sent on create, and only when the office had a branch
+    // only ever sent on create, and only when the office had a branch
     // to choose. The edit shares this payload builder and the backend ignores
     // the key there, so omitting it keeps the request honest about intent.
 });

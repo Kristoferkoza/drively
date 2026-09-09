@@ -57,7 +57,7 @@ EMAIL_PROVIDER_RESEND = "resend"
 # behaviour for a queue.
 DELIVERY_BATCH_SIZE = 50
 # A provider that answers 429 or 500 is saying "not now", and treating that as
-# "never" throws away a message nobody asked us to drop (L26-KOM-05). Each entry
+# "never" throws away a message nobody asked us to drop. Each entry
 # is how long to wait before the next attempt, so a message gets four tries
 # spread over roughly an hour and then stops. The ticker drains this queue every
 # five minutes, which is why the first wait is not shorter than that: a delay the
@@ -67,7 +67,7 @@ MAX_DELIVERY_ATTEMPTS = len(RETRY_DELAYS_MINUTES) + 1
 # A 429 caused by the provider's daily quota will not lift in 45 minutes: the
 # short ladder above just burns three of the four tries inside the same
 # exhausted day. This cause gets its own, much longer wait instead (owner
-# decision, 2026-08-23, QA-MAIL-005): long enough to land past the provider's
+# decision, 2026-08-23): long enough to land past the provider's
 # daily reset regardless of what time of day that reset falls on.
 RATE_LIMIT_RETRY_DELAY_MINUTES = 24 * 60
 # ponytail: the attempt counter lives in `metadata`, not in a column of its own.
@@ -119,7 +119,7 @@ class DeliveryOutcome:
 
 
 def message_id_domain(sender: str) -> str:
-    """The domain a Message-ID is minted on: the sender's own (QA-10).
+    """The domain a Message-ID is minted on: the sender's own.
 
     Left to Django, the id is minted on the host's DNS name, which inside a
     container is a random hostname nobody owns; a receiving server that checks
@@ -430,7 +430,7 @@ def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> 
             continue
 
         if is_suppressed(recipient):
-            # QA-MAIL-011: a hard bounce, a complaint or a repeated soft
+            # a hard bounce, a complaint or a repeated soft
             # failure already recorded for this address. This is a different
             # reason than "no address" or "demo domain", and the row says so.
             _record(

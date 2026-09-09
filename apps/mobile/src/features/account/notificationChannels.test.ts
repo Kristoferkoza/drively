@@ -1,6 +1,6 @@
 import { NOTIFICATION_CHANNELS } from './notificationChannels';
 
-// L26-KOM-04. Web dropped the SMS and push switches in L26-KOM-02 and pinned it
+// Web dropped the SMS and push switches and pinned it
 // with an e2e; mobile kept offering all three, so the same product decision was
 // true on one platform and false on the other. These assertions name the channel
 // rather than counting rows, because "expected 1, got 3" would not tell the next

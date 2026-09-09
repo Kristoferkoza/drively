@@ -1,4 +1,4 @@
-"""School analytics: a dozen numbers a school owner actually asks about (L26-AN-05).
+"""School analytics: a dozen numbers a school owner actually asks about.
 
 The owner narrowed this deliberately (2026-07-26, question 14): a handful of
 charts now, the rest later. That is the right call, a dashboard of twenty
@@ -63,7 +63,7 @@ def _monthly_series(queryset, field):
 
 
 def build_school_analytics(membership) -> dict:
-    """The panel payload, served from cache when one is warm (L26-AN-09).
+    """The panel payload, served from cache when one is warm.
 
     The capability is resolved *before* the cache is consulted, because it is
     part of the key: a payload built for a finance reader must never be handed

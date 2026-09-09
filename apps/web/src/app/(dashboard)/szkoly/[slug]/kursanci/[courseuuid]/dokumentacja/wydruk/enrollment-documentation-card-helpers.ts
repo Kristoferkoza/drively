@@ -39,7 +39,7 @@ export const formatEnrollmentDocumentationCompletenessIssueSeverityLabel = (
 ): string => safeGet(COMPLETENESS_ISSUE_SEVERITY_LABELS, severity) ?? severity;
 
 /**
- * DOC-002 slice 2/2 replaced the naive isComplete flag with the authoritative
+ * replaced the naive isComplete flag with the authoritative
  * completeness validator. Any non-"ready" status means the card is missing
  * data required for an official export, so the print preview must show the
  * "Wersja robocza" (draft) label whenever the status is not "ready".

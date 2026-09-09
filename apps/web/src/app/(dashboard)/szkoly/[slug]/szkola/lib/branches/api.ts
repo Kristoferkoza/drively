@@ -23,7 +23,7 @@ export const getSchoolBranches = async (
     );
 
 /**
- * One branch, for its detail screen (AUD-03).
+ * One branch, for its detail screen.
  *
  * A 404 is null so the page can call `notFound()`; the detail screen never
  * filters the full list client-side, because that loses the difference between

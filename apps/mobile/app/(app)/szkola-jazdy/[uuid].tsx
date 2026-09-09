@@ -411,7 +411,7 @@ function schoolStats(school: SchoolDetail): { label: string; value: string }[] {
         },
         {
             // Null is the backend withholding a rate computed from too few
-            // learners (L26-SEC-12). It is not a zero and must not read like
+            // learners. It is not a zero and must not read like
             // one.
             label: 'Zdawalność',
             value:

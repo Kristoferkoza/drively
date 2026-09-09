@@ -1,4 +1,4 @@
-"""L26-AN-09 slice 2/2: the panel stops waiting to be visited.
+"""The panel stops waiting to be visited.
 
 A dashboard answers a question somebody already thought to ask. This is the
 other half: once a week the school hears what its week looked like without
@@ -69,7 +69,7 @@ def build_weekly_report(*, school, since, until, show_money: bool) -> dict:
     # Runs from a management command, where there is no request and therefore
     # no floor, so the read has to say out loud that it crosses schools. Same
     # shape as student_lead_retention, which said it when slice 2/3 put the
-    # first personal-data table behind a manager (L26-SEC-09).
+    # first personal-data table behind a manager.
     with global_scope():
         return _build_weekly_report(school=school, since=since, until=until, show_money=show_money)
 
@@ -134,7 +134,7 @@ def notify_school_weekly_reports(*, now=None) -> int:
     since = week_start(now)
     until = since + timedelta(days=7)
 
-    # QA-SEC-003: a revoked or suspended membership keeps its stored
+    # a revoked or suspended membership keeps its stored
     # `permissions` map (only `status` changes), so without this filter a
     # fired manager who still carries `canManageSchoolOperations` would keep
     # receiving the school's weekly figures.

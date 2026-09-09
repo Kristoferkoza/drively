@@ -252,7 +252,7 @@ def create_demo_refund_states(*, users):
         metadata={"demoSeed": True, "scenario": "partial-refund"},
     )
     if not demo_result.session.refunds.filter(status=PaymentRefundStatus.SUCCEEDED).exists():
-        # QA-OPS-005: create_refund_for_session only starts the refund PENDING
+        # create_refund_for_session only starts the refund PENDING
         # now, so the demo settles it explicitly to keep showing one fully
         # confirmed refund alongside the PENDING/FAILED rows below.
         settled_refund = create_refund_for_session(

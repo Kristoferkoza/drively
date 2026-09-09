@@ -4,7 +4,7 @@ import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
 
-# L26-SEC-07: both new tables carry personal data hanging off an enrollment, so
+# both new tables carry personal data hanging off an enrollment, so
 # they join the row-level-security floor introduced in 0074 under the same
 # predicate. A new PII table outside the floor would rely on application filters
 # alone — exactly what the floor exists to stop. SQLite (the fast test lane) has

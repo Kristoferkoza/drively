@@ -1,4 +1,4 @@
-"""From an inquiry to the state exam, and who stopped on the way (L26-AN-07).
+"""From an inquiry to the state exam, and who stopped on the way.
 
 The discovery funnel (L26-AN-04) ends where the money arrives. This one starts
 roughly there and follows the school's own people: enrolled, drove, sat the
@@ -12,7 +12,7 @@ state we already keep is enough":
   was taken. A parallel table of stage events would have to be written by the
   same code paths that already write those rows, and would then be able to
   disagree with them - which is the only thing it could add.
-* **churn from the closure reason, not from a new field.** `L26-KUR-03` already
+* **churn from the closure reason, not from a new field.** The closure reason already
   records why a course stopped, with completion and interruption as two values
   of one field. Interrupted *is* churn; a second column would be the same fact
   written twice.

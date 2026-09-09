@@ -106,7 +106,7 @@ const lessonSchedulingStudentOptionSchema = z.object({
     name: z.string().min(1),
     email: z.email(),
     category: licenseCategoryCodeSchema,
-    // QA-40: the course start date, which is what tells one learner's several
+    // the course start date, which is what tells one learner's several
     // enrolments in the same category apart in the scheduling dialog.
     startedAt: dateSchema,
     // 0 means no overdue instalment; amounts are always whole positive zloty.
@@ -124,7 +124,7 @@ const lessonSchedulingVehicleOptionSchema = z.object({
     uuid: z.uuid(),
     name: z.string().min(1),
     category: licenseCategoryCodeSchema,
-    // QA-WEB-070: null means the school never tracked the date, not that it
+    // null means the school never tracked the date, not that it
     // is expired; the `*Expired` flags are the backend's own verdict on it.
     inspectionValidUntil: z.string().nullable(),
     inspectionExpired: z.boolean(),

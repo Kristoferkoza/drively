@@ -29,14 +29,14 @@ interface CourseReadinessFormProps {
 }
 
 // The date is the answer to "where is this student's profile now", so it is
-// shown next to the tick rather than hidden behind it (L26-FRM-03).
+// shown next to the tick rather than hidden behind it.
 const formatPkkDate = (value: Date | null): string =>
     value ? `Odnotowano ${formatDate(value)}.` : '';
 
 // `dateSchema` (`@/lib/schemas/transforms`) parses the backend's ISO date as
 // UTC midnight (`new Date('2027-01-15')`), so round-tripping through the
 // date-picker's `yyyy-MM-dd` wire format has to read the UTC calendar date
-// back, not the browser's local one (QA-WEB-031, mirrors
+// back, not the browser's local one (mirrors
 // `StaffCertificatesCard`'s instructor-certificate dates): a visitor west of
 // UTC reading local time would otherwise see, and resave, the day before.
 const toDateInputValue = (value: Date | null): string =>

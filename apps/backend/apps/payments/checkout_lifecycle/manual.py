@@ -49,7 +49,7 @@ def manually_resolve_checkout_session(
         and target_status == CheckoutSessionStatus.SUCCEEDED
     )
     if is_terminal_checkout_status(session.status):
-        # QA-OPS-004: our own 30-minute clock can close a session before a
+        # our own 30-minute clock can close a session before a
         # transfer-settled provider confirms it, especially for payment
         # methods that clear in hours rather than seconds. That is a race
         # with our own timer, not a genuine terminal state, so it is the one

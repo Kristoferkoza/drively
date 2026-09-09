@@ -41,7 +41,7 @@ interface StatusTransitionButtonProps {
     target: MembershipStatus;
 }
 
-// One button per reachable target (QA-WEB-037), each with its own confirmation:
+// One button per reachable target, each with its own confirmation:
 // a destructive action names its effect and confirms before it fires
 // (DESIGN.md), and suspending someone's access is exactly that kind of action.
 const StatusTransitionButton = ({
@@ -113,7 +113,7 @@ interface StaffMembershipStatusCardProps {
     isSelf: boolean;
 }
 
-// QA-WEB-037: suspension and revocation existed end-to-end on the backend
+// suspension and revocation existed end-to-end on the backend
 // (audit trail, mobile kill-switch) with no screen to trigger them, so a
 // school that parted ways with someone had only "Bez uprawnień" (a permission
 // preset), which leaves them an active team member. This is that screen.

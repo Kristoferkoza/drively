@@ -28,7 +28,7 @@ def _get_featured_schools_by_city() -> dict[str, list[dict]]:
         annotate_public_review_stats(
             DrivingSchool.objects.filter(
                 is_active=True,
-                # QA-48: the same filter the search and `_get_school_counts_by_city`
+                # the same filter the search and `_get_school_counts_by_city`
                 # apply. Without it a city could feature a school its own list
                 # does not show and its own counter does not count.
                 course_offers__in=active_course_offers(),

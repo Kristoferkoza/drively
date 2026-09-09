@@ -8,7 +8,7 @@ export interface BreadcrumbItem {
 }
 
 /**
- * QA-DESIGN-062: the public tree already computes this exact path for the
+ * the public tree already computes this exact path for the
  * `BreadcrumbList` JSON-LD it hands search engines; nothing rendered it for
  * a reader. Pass the same items array to both.
  */

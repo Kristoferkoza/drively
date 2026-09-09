@@ -21,7 +21,7 @@ const READINESS_ITEM: Record<CourseReadinessItemStatus, StatusPresentation> = {
     COMPLETED: { label: 'Spełnione', variant: 'success' },
     MISSING: { label: 'Brakuje', variant: 'warning' },
     NOT_REQUIRED: { label: 'Niewymagane', variant: 'secondary' },
-    // QA-DESIGN-042: an empty theory-attendance register used to read
+    // an empty theory-attendance register used to read
     // "Niewymagane", the same label a genuinely inapplicable requirement
     // gets, which told the learner attendance did not concern them when the
     // truth was only that the school had not recorded anything yet. `pending`

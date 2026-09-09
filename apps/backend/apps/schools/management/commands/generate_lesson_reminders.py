@@ -4,7 +4,7 @@ from apps.schools.services.lesson_reminders import generate_lesson_reminders
 
 
 class Command(BaseCommand):
-    """Create reminders for upcoming driving lessons (L26-KOM-01).
+    """Create reminders for upcoming driving lessons.
 
     Safe to run on a short schedule: the generator is idempotent, so a lesson
     produces one reminder no matter how often this runs.

@@ -12,7 +12,7 @@ const courseSchema = z.object({
     category: z.string(),
     // Whole zloty, not grosze: format with `formatPlnAmount`
     // (`@/lib/money`), never the payment module's `formatAmount`, which
-    // divides by 100 for a field that is scaled differently (QA-MOBILE-021).
+    // divides by 100 for a field that is scaled differently.
     basePrice: z.coerce.number(),
     theoryHours: z.coerce.number().int().optional(),
     practiceHours: z.coerce.number().int().optional(),
@@ -30,7 +30,7 @@ const locationSchema = z.object({
     googleMapsUrl: z.string().nullable(),
 });
 
-// The nearest free lesson slot (L26-DISC-02). Null is the normal answer, since
+// The nearest free lesson slot. Null is the normal answer, since
 // most schools in the index publish no schedule at all.
 const nearestAvailabilitySchema = z.object({
     date: z.string(),
@@ -50,8 +50,8 @@ const searchResultSchema = z.object({
     rating: z.coerce.number(),
     reviewCount: z.coerce.number().int().optional().default(0),
     // Null below the k-anonymity threshold: the backend withholds a rate that
-    // would describe one learner rather than a school (L26-SEC-12). Without
-    // .nullable() the coercion turns that null into a confident 0%.
+    // would describe one learner rather than a school. Without.
+    // nullable() the coercion turns that null into a confident 0%.
     passRate: z.coerce.number().int().nullable().optional().default(null),
     passRateSampleSize: z.coerce
         .number()
@@ -76,7 +76,7 @@ const searchResponseSchema = z.object({
     items: z.array(searchResultSchema),
     totalCount: z.coerce.number().int(),
     // The requested radius matched nothing and the backend ignored it rather
-    // than claim the area has no schools (L26-DISC-01).
+    // than claim the area has no schools.
     locationWidened: z.boolean().optional().default(false),
 });
 
@@ -133,7 +133,7 @@ const schoolDetailSchema = z.object({
     city: z.string(),
     address: z.string().default(''),
     description: z.string().default(''),
-    // No `phone` and no `email` (L26-MKT-05). The public endpoint stopped
+    // No `phone` and no `email`. The public endpoint stopped
     // sending them, so the profile has no call button any more; on the phone
     // that button was the shortest route out of the platform there was.
     imageUrl: z.string().default(''),
@@ -141,8 +141,8 @@ const schoolDetailSchema = z.object({
     rating: z.coerce.number(),
     reviewCount: z.coerce.number().int().default(0),
     // Null below the k-anonymity threshold: the backend withholds a rate that
-    // would describe one learner rather than a school (L26-SEC-12). Without
-    // .nullable() the coercion turns that null into a confident 0%.
+    // would describe one learner rather than a school. Without.
+    // nullable() the coercion turns that null into a confident 0%.
     passRate: z.coerce.number().int().nullable().optional().default(null),
     categories: z.array(z.string()).default([]),
     courses: z.array(courseSchema).default([]),

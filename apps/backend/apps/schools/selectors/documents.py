@@ -26,7 +26,7 @@ def get_school_course_document_queryset(membership):
             "enrollment__school",
             "enrollment__course_offer",
             "enrollment__course_offer__category",
-            # QA-WEB-031: CourseDocumentSerializer.get_validUntil reads this
+            # CourseDocumentSerializer.get_validUntil reads this
             # for every row; joining it here keeps a page of the list at one
             # query instead of one extra per document.
             "enrollment__requirement_status",
@@ -69,7 +69,7 @@ def apply_school_document_filters(queryset, request):
 
 
 def get_document_counts(queryset):
-    """The list's four headline numbers in one round trip (QA-35).
+    """The list's four headline numbers in one round trip.
 
     Four separate counts each re-ran the scope subquery and the joins; one
     aggregate with filtered counts reads the rows once.

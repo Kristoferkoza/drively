@@ -85,7 +85,7 @@ function PasswordRequirements({
 }
 
 /**
- * Setting a new password from the link in the message (L26-MOB-A02).
+ * Setting a new password from the link in the message.
  *
  * The same mechanism as confirming an address: `drively://reset-hasla/<uid>/<token>`
  * lands here, and the pair travels straight to the backend, which is the only

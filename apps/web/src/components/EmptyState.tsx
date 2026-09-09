@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
-// The empty state speaks "Tablica" (L26-DS-04): the surface follows section
+// The empty state speaks "Tablica": the surface follows section
 // grammar (4px radius, no shadow), and the icon tile is SignTile, a brand
 // motif instead of a stock gray square. The empty state explains and leads
 // to an action.

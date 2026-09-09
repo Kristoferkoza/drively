@@ -37,7 +37,7 @@ class InstructorAffiliationSerializer(serializers.ModelSerializer):
 class UserConnectionsSerializer(serializers.Serializer):
     studentCourses = CourseEnrollmentSerializer(many=True)
     instructorAffiliations = InstructorAffiliationSerializer(many=True)
-    # QA-WEB-042: a request still waiting on a school is a distinct state from
+    # a request still waiting on a school is a distinct state from
     # "no affiliations at all", and this profile screen used to show the
     # latter for both.
     pendingJoinRequests = MySchoolStaffJoinRequestSerializer(many=True)

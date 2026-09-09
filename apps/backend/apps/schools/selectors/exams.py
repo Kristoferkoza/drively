@@ -26,7 +26,7 @@ def get_course_exam_queryset():
 
 
 def get_exam_examiner_options(school):
-    """Staff who may be named the examiner on an internal exam sheet (L26-EGZ-02).
+    """Staff who may be named the examiner on an internal exam sheet.
 
     Narrowed to active memberships with exam-management rights: whoever
     conducted and recorded the exam had to be able to manage it in the first

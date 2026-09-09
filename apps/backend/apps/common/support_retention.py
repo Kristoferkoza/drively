@@ -1,4 +1,4 @@
-"""How long a support report is kept (L26-OPER-05).
+"""How long a support report is kept.
 
 A report can carry a name and a contact e-mail of someone who wrote in and,
 once resolved, has no reason to be reachable indefinitely. Twelve months,

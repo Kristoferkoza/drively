@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-// L26-AN-10 slice 4/8: the managerial figures AN-010 asked for that the page
+// the managerial figures the report asks for that the page
 // did not have. Kept in its own schema file, and behind its own endpoint,
 // because these numbers describe the whole school while the overview above them
 // reacts to the finance filter bar. Two numbers with one name and different

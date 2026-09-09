@@ -23,7 +23,7 @@ from ..services.offer_verification import clear_offer_verification, verify_offer
 
 @extend_schema(responses=LeakageReportSerializer)
 class LeakageReportView(APIView):
-    """Internal leakage report (AN-08 slice 2), Drively team only.
+    """Internal leakage report (slice 2), Drively team only.
 
     Returns the three metrics computable on today's schema plus the two that
     wait on Phase 8, so the payload is honest about what it cannot yet measure.
@@ -39,7 +39,7 @@ class LeakageReportView(APIView):
 
 @extend_schema(responses=SchoolFunnelSerializer)
 class SchoolFunnelReportView(APIView):
-    """One school's discovery funnel, read by the Drively team (L26-AN-04).
+    """One school's discovery funnel, read by the Drively team.
 
     The same report the school sees in its own panel, reachable per school for
     whoever is helping it. It is deliberately not a cross-school ranking: the
@@ -58,7 +58,7 @@ class SchoolFunnelReportView(APIView):
 
 @extend_schema(request=None, responses={200: SchoolCourseOfferManagementSerializer, 204: None})
 class CourseOfferVerificationView(APIView):
-    """Marks a course offer as checked by Drively, or withdraws that (SUPPLY-03).
+    """Marks a course offer as checked by Drively, or withdraws that.
 
     Deliberately not a school-panel endpoint. The whole value of the badge is
     that the school cannot award it to itself; putting this behind the same door

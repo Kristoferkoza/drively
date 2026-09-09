@@ -25,7 +25,7 @@ export default function LoginScreen() {
     const [formError, setFormError] = useState<string | null>(null);
     // Set when the account exists but its address was never confirmed. Without
     // it the only way to a fresh link was to register again, which the taken
-    // address refuses (L26-MOB-A01).
+    // address refuses.
     const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
     const [resent, setResent] = useState(false);
     const {

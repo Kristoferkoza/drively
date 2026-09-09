@@ -63,7 +63,7 @@ export const SchoolDetails = ({
 
                 {/*
                  * A school with nothing buyable has one action left, so the inquiry
-                 * is it: full card, above everything else (L26-MKT-05). Without the
+                 * is it: full card, above everything else. Without the
                  * form this route would be the one place a learner can read
                  * everything about a school and have no way to ask it anything,
                  * because the contact details left with the phone number.

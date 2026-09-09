@@ -7,7 +7,7 @@ import {
 } from './studentLeads';
 
 /**
- * L26-MOB-C02 slice 2/3: inquiries from people who are not learners yet.
+ * inquiries from people who are not learners yet.
  *
  * The fixture is a real response from the running backend.
  */

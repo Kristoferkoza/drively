@@ -63,7 +63,7 @@ const RowList = ({ rows, emptyText }: { rows: Row[]; emptyText: string }) => {
 };
 
 /**
- * Pass rate by instructor and by category (L26-AN-06).
+ * Pass rate by instructor and by category.
  *
  * A row with no attempts states that instead of showing 0%: an instructor whose
  * students have not sat the exam has no pass rate, and a bar at zero reads as a

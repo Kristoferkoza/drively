@@ -11,7 +11,7 @@ const courseReadinessItemStatusSchema = z.enum([
     'COMPLETED',
     'MISSING',
     'NOT_REQUIRED',
-    // QA-DESIGN-042: an automatic item with no data from the school yet (for
+    // an automatic item with no data from the school yet (for
     // example an empty theory-attendance register) is a different claim from
     // "this does not apply to this course", so it gets its own status
     // instead of reusing NOT_REQUIRED.
@@ -84,7 +84,7 @@ export const courseDocumentSchema = z.object({
     verifiedByName: z.string(),
     attachments: z.array(courseDocumentAttachmentSchema).default([]),
     latestAttachment: courseDocumentAttachmentSchema.nullable().default(null),
-    // Populated only for MEDICAL_CERTIFICATE today (QA-WEB-031); every other
+    // Populated only for MEDICAL_CERTIFICATE today; every other
     // type reads null rather than a fabricated date.
     validUntil: dateSchema.nullable(),
 });
@@ -93,11 +93,11 @@ const courseReadinessManualSchema = z.object({
     pkkNumber: z.string(),
     pkkCompleted: z.boolean(),
     // Read as dates, sent as ticks: the office needs to see when the profile went
-    // back, and the server decides the moment (L26-FRM-03).
+    // back, and the server decides the moment.
     pkkDownloadedAt: dateTimeSchema.nullable(),
     pkkReturnedAt: dateTimeSchema.nullable(),
     medicalCertificateCompleted: z.boolean(),
-    // Read as a date, sent as a date string (QA-WEB-031): unlike the PKK ticks
+    // Read as a date, sent as a date string: unlike the PKK ticks
     // above, the office types this one directly, so the write side keeps the
     // wire string the date-picker adapter produces instead of round-tripping
     // through a tick.
@@ -137,7 +137,7 @@ export const courseReadinessUpdateSchema = courseReadinessManualSchema
         notes: z.string().trim(),
         // The date-picker adapter's wire format ("yyyy-MM-dd") or empty when
         // cleared; the empty case becomes null only once it reaches the API
-        // layer (QA-WEB-031), same as a vehicle's inspection date.
+        // layer, same as a vehicle's inspection date.
         medicalCertificateValidUntil: z.string().trim().optional(),
     });
 

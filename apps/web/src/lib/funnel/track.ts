@@ -23,7 +23,7 @@ export type FunnelEventType = (typeof FUNNEL_EVENTS)[number];
 
 type FunnelEventSubject = {
     schoolUuid?: string;
-    /** Every school on one result page, sent as one request (L26-AN-04). */
+    /** Every school on one result page, sent as one request. */
     schoolUuids?: string[];
     category?: string;
 };

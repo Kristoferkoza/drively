@@ -28,8 +28,8 @@ export const LearnerJourneyStepCard = ({
 }: LearnerJourneyStepCardProps) => {
     const Icon = step.icon;
     const statusMeta = getLearnerJourneyStatusMeta(status);
-    // The step-by-step instructions for this stage, when they exist
-    // (L26-DZ-05). The card says what the stage is; the guide says how to take
+    // The step-by-step instructions for this stage, when they exist.
+    // The card says what the stage is; the guide says how to take
     // it, which is the part somebody who has never done this actually needs.
     const guide = getLearnerJourneyStepGuideByStepId(step.id);
     const StatusIcon = statusMeta.icon;

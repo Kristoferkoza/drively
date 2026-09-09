@@ -23,7 +23,7 @@ export default function AppLayout() {
     if (status === 'guest') return <Redirect href="/login" />;
 
     // A legal document that changed has to be accepted again before the app is
-    // usable, exactly as the web panel does it (L26-MOB-A04). The query is not
+    // usable, exactly as the web panel does it. The query is not
     // awaited with a spinner: the app stays usable while the answer travels, and
     // the redirect happens when it arrives. Somebody who owes a document for the
     // few hundred milliseconds before that is not a problem the gate exists for.

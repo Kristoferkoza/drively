@@ -1,4 +1,4 @@
-"""Provider events and the suppression list for outbound e-mail (QA-MAIL-011).
+"""Provider events and the suppression list for outbound e-mail.
 
 Mirrors `apps.payments.models.checkouts.PaymentProviderEvent`: a raw,
 idempotent log of what a provider told us, plus one derived table that

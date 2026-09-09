@@ -67,7 +67,7 @@ export const buildSchoolLocalBusinessJsonLd = (
     ),
     description: school.description || undefined,
     image: school.imageUrl || undefined,
-    // No `telephone` and no `email` (L26-MKT-05). Structured data is the loudest
+    // No `telephone` and no `email`. Structured data is the loudest
     // publication there is: a number here reaches a search result page, where a
     // call button sits next to it and the platform is out of the conversation
     // before the profile is even opened.
@@ -96,8 +96,8 @@ interface SchoolMetaDescriptionInput {
 
 // A rating and a pass rate are each left out entirely when there is nothing
 // behind them: "ocena 0.0/5 (0 opinii)" reads as the worst possible score,
-// not as "no reviews yet" (QA-SEO-004), the same reasoning the pass rate
-// clause already applied (L26-SEC-12: "zdawalność brak danych" is worse than
+// not as "no reviews yet", the same reasoning the pass rate
+// clause already applied ("zdawalność brak danych" is worse than
 // not mentioning it).
 export const buildSchoolMetaDescription = ({
     name,

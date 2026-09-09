@@ -1,4 +1,4 @@
-"""B2C lead: a learner asking one school a question (L26-MKT-01).
+"""B2C lead: a learner asking one school a question.
 
 The opposite direction to :class:`SchoolLead`, which is a school asking to join
 Drively. Here the consumer is the school, and the row holds personal data about
@@ -30,15 +30,14 @@ class StudentLead(models.Model):
 
     # The floor is two things: the policy from migration 0101 inside a request,
     # and this manager outside one, so a command that reads inquiries has to say
-    # global_scope() out loud instead of quietly reading every school
-    # (L26-SEC-09).
+    # global_scope() out loud instead of quietly reading every school.
     objects = TenantScopedManager()
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="student_leads",
         on_delete=models.CASCADE,
     )
-    # QA-28: empty for an inquiry from the public form, which knows nothing
+    # empty for an inquiry from the public form, which knows nothing
     # of branches; empty means visible to the whole school, see
     # `apply_branch_scope_or_unfiled`.
     branch = models.ForeignKey(
@@ -54,7 +53,7 @@ class StudentLead(models.Model):
         on_delete=models.PROTECT,
     )
 
-    # L26-MKT-04 slice 2. Set when the learner asked for a place in a full
+    # Set when the learner asked for a place in a full
     # offer rather than asking the school a question. It is the same act -
     # somebody leaving a way to be called back - so it is the same row, and the
     # offer is what tells the two apart. Waiting entries are worked oldest

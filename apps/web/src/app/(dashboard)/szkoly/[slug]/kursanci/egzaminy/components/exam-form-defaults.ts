@@ -40,7 +40,7 @@ interface StudentOptionLabelSource {
 /**
  * One row of the "Kursant" select. The course start date is what tells
  * apart a student enrolled several times in the same category: five rows
- * reading "Natalia Kowal · Kat. B" used to look identical (QA-11). The
+ * reading "Natalia Kowal · Kat. B" used to look identical. The
  * owner picked the start date over the instructor (often unassigned at
  * enrolment or after an import) and the course name (usually the same
  * across those enrolments), because it is always filled and always differs
@@ -97,7 +97,7 @@ export const getExamStudentOptions = (
  * Without the fallback branch, an examiner who left the eligible list would
  * disappear from the picker with no way to tell who they still are, and the
  * option list rendering with nothing selected would read as "nobody
- * assigned" for an exam that in fact has an examiner (QA-WEB-062 review).
+ * assigned" for an exam that in fact has an examiner (review).
  */
 export const getExamExaminerOptions = (
     options: CourseExamExaminerOption[],
@@ -142,7 +142,7 @@ export const getExamDefaultFormValues = (
         resultNote: exam?.resultNote ?? '',
         examinerUuid: exam?.examinerUuid ?? '',
         courseScope: exam?.courseScope ?? '',
-        // QA-WEB-068: lets the backend detect that someone else saved a
+        // lets the backend detect that someone else saved a
         // change to this exam after this form was opened, instead of
         // silently overwriting it.
         expectedUpdatedAt: exam?.updatedAt.toISOString(),

@@ -104,7 +104,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # L26-DATA-10. Set before any seeding call so the background layer, four
+        # Set before any seeding call so the background layer, four
         # frames down, reads the same profile. Exported rather than passed
         # because every layer in between would gain a parameter it has no
         # opinion about.
@@ -114,7 +114,7 @@ class Command(BaseCommand):
         ):
             if options[option] is not None:
                 os.environ[variable] = str(options[option])
-        # QA-41: a roster larger than the demo name pools would give two people
+        # a roster larger than the demo name pools would give two people
         # one name, and the generator that refuses it runs minutes later, inside
         # the transaction. Ask now, while nothing is written yet.
         assert_background_roster_fits_names()

@@ -1,4 +1,4 @@
-"""Office tasks the inbox cannot derive (L26-OPS-04)."""
+"""Office tasks the inbox cannot derive."""
 
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
@@ -10,7 +10,7 @@ from .branches import resolve_creation_branch
 
 
 def get_office_tasks(membership):
-    """The tasks ``membership`` may read and close (QA-28): one queryset for
+    """The tasks ``membership`` may read and close: one queryset for
     the list and the single-task route, so a task outside the reach is not
     found rather than merely refused."""
     return apply_branch_scope_or_unfiled(
@@ -87,12 +87,12 @@ def create_office_task(
 
     return OfficeTask.objects.create(
         school=membership.school,
-        # QA-44: filed where the creator says, not where they nominally sit.
+        # filed where the creator says, not where they nominally sit.
         # `resolve_membership_home_branch` answers the school default once a
         # member has more than one branch, which for a branch-scoped office is
         # a branch outside their own reach: they could not then see the task
         # they had just created, and closing it answered 404. Same resolver as
-        # the learner enrolment and the theory class (QA-30).
+        # the learner enrolment and the theory class.
         branch=resolve_creation_branch(membership, branch_uuid),
         title=title.strip(),
         note=note or "",

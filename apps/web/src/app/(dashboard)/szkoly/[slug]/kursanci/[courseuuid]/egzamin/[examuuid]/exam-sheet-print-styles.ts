@@ -1,7 +1,7 @@
 import { buildPrintIsolation } from '@/lib/print/isolation';
 
 // Typography applies on screen and in print so the preview matches the page;
-// only chrome hiding is scoped to `@media print` (mirrors L26-DOC-03).
+// only chrome hiding is scoped to `@media print`, as the other print sheets do.
 export const EXAM_SHEET_PRINT_STYLES = `
 [data-exam-sheet-root] {
   color: #111;

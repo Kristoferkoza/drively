@@ -36,7 +36,7 @@ export const formatDateLabel = (value?: string): string | null => {
 
 /**
  * Combine the whole-calendar `disabled` boolean with the past/future-date
- * matchers (QA-WEB-010). A fully disabled field wins outright; otherwise the
+ * matchers. A fully disabled field wins outright; otherwise the
  * two matchers compose additively, so a future caller could ask for both at
  * once (there is currently no such caller - each dialog blocks one side).
  */

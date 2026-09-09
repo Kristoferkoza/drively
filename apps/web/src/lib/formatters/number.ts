@@ -20,7 +20,7 @@ export const formatNumber = (value: number): string =>
 export const formatPercent = (value: number): string =>
     `${formatNumber(clampPercent(value))}%`;
 
-// Hours of practice, spelled one way (L26-KON-01). Five call sites formatted the
+// Hours of practice, spelled one way. Five call sites formatted the
 // same quantity five ways, so two cards of one learner on one screen showed
 // "1,3 godz." and "1.25 godz." - a rounded value next to a decimal point Polish
 // does not use, in visible text and in an aria-label. Fractions are reachable:
@@ -30,8 +30,7 @@ export const formatPracticeHours = (units: number): string =>
 
 // A withheld pass rate is not zero and not a secret: below the k-anonymity
 // threshold the number would describe one learner's exam rather than a school,
-// so the backend sends nothing and every surface says the same thing about it
-// (L26-SEC-12).
+// so the backend sends nothing and every surface says the same thing about it.
 const EMPTY_PASS_RATE_LABEL = 'za mało wyników';
 
 export const formatPassRate = (value: number | null): string =>

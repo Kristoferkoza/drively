@@ -58,13 +58,13 @@ def _get_school_lesson_for_update(membership, lesson_uuid):
 
 @transaction.atomic
 def create_school_driving_lesson(*, membership, data):
-    # QA-WEB-074: unlike a student's self-service booking, the office is a
+    # unlike a student's self-service booking, the office is a
     # candidate for naming the blocking lesson's counterpart. `membership`
     # doubles as `viewer_membership` inside `resolve_scheduled_lesson_payload`,
-    # which still narrows the detail to this membership's own branch scope
-    # (QA-SEC-002); the block itself stays school-wide either way.
+    # which still narrows the detail to this membership's own branch scope;
+    # the block itself stays school-wide either way.
     payload = resolve_scheduled_lesson_payload(membership, data, include_conflict_details=True)
-    # L26-KUR-03: a closed course already has its register entry written; a
+    # a closed course already has its register entry written; a
     # lesson added afterwards would make that entry wrong.
     assert_enrollment_open(payload.get("enrollment"))
     requires_confirmation = data.get("requiresStudentConfirmation", False)
@@ -120,7 +120,7 @@ def record_backdated_school_driving_lesson(*, membership, data, recorded_by, com
         raise PermissionDenied("Nie masz uprawnień do zapisania jazdy, która już się odbyła.")
 
     payload = resolve_scheduled_lesson_payload(membership, data, allow_backdated=True)
-    # QA-WEB-011: a lesson outcome cannot precede the lesson, the same rule
+    # a lesson outcome cannot precede the lesson, the same rule
     # `complete_school_driving_lesson`/`mark_school_driving_lesson_no_show`
     # already enforce. `allow_backdated=True` above removes the "only
     # future" bound entirely rather than inverting it, so this is the only
@@ -130,7 +130,7 @@ def record_backdated_school_driving_lesson(*, membership, data, recorded_by, com
     # entry for a drive that never took place.
     if payload["starts_at"] > timezone.now():
         raise ValidationError({"startsAt": "Wpis wsteczny dotyczy jazdy, która już się odbyła."})
-    # L26-KUR-03: a closed course's register entry is already written; a
+    # a closed course's register entry is already written; a
     # backdated lesson added afterwards would make that entry wrong twice over.
     assert_enrollment_open(payload.get("enrollment"))
 
@@ -332,7 +332,7 @@ def complete_school_driving_lesson(
     if lesson.status != DrivingLessonStatus.SCHEDULED:
         raise ValidationError("Można zakończyć tylko zaplanowaną lekcję.")
 
-    # QA-WEB-011: a lesson outcome cannot precede the lesson. The scheduling
+    # a lesson outcome cannot precede the lesson. The scheduling
     # side already walls off the past (`validate_lesson_proposal_start` /
     # `resolve_scheduled_lesson_payload` in lessons.py refuse a `starts_at`
     # that is not in the future); closing must wall off the same edge, or a
@@ -380,7 +380,7 @@ def mark_school_driving_lesson_no_show(*, membership, lesson_uuid, marked_by, no
     if lesson.status != DrivingLessonStatus.SCHEDULED:
         raise ValidationError("Nieobecność można oznaczyć tylko dla zaplanowanej lekcji.")
 
-    # QA-WEB-011: see the matching check in `complete_school_driving_lesson`.
+    # see the matching check in `complete_school_driving_lesson`.
     if lesson.starts_at > timezone.now():
         raise ValidationError("Nieobecność można oznaczyć tylko dla lekcji, która się już zaczęła.")
 

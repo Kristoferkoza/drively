@@ -207,7 +207,7 @@ class PaymentBillingDocumentSerializer(serializers.ModelSerializer):
     )
     downloadUrl = serializers.CharField(source="download_url", allow_blank=True)
     createdAt = serializers.DateTimeField(source="created_at")
-    # QA-FIN-002: the document is a working document ahead of the real
+    # the document is a working document ahead of the real
     # invoice-with-company-data workflow (docs/backlog/finanse/00-spec-platnosci.md),
     # so the client can say so instead of reading like a finished one.
     demoDocument = serializers.SerializerMethodField()

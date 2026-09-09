@@ -7,7 +7,7 @@ import type {
     WorkPermissions,
 } from './schemas';
 
-// ABAC-04: the backend is the only place that knows WHICH permission keys a
+// the backend is the only place that knows WHICH permission keys a
 // module or action requires (apps/backend/apps/schools/capabilities.py). It
 // resolves them per membership and emits the answer as `capabilities`; the web
 // only names what it needs. The key groups that used to live here were a copy of
@@ -67,13 +67,13 @@ export interface SchoolPolicy {
     permissions: WorkPermissions;
     capabilities: Capabilities;
     modules: SchoolModule[];
-    // Whose rows the membership reaches (QA-29): the one gate the panel reads
+    // Whose rows the membership reaches: the one gate the panel reads
     // off the reach rather than off a capability is the pair of documents
     // that are one per centre by law.
     dataScope: DataScope;
 }
 
-// SHELL-01: the backend sends only the modules this membership reaches, so
+// the backend sends only the modules this membership reaches, so
 // presence is the whole question, the client never re-decides it.
 export const hasSchoolModule = (
     modules: readonly SchoolModule[],

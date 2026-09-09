@@ -1,4 +1,4 @@
-"""What the cars actually did, and which papers are about to expire (AN-014).
+"""What the cars actually did, and which papers are about to expire.
 
 Slice 7/8 of `L26-AN-10`. Four of the eight things AN-014 asks for are
 measurable from rows the product already keeps, and four are not - one because

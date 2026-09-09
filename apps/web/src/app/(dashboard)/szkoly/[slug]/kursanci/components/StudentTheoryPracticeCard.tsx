@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import type { TheoryPracticeSignal } from '../lib/theoryPracticeSchemas';
 
 /**
- * The student's practice in the Drively question bank (L26-TEO-02).
+ * The student's practice in the Drively question bank.
  *
  * Informational on purpose. Passing the question bank is not passing the exam
  * the act means, so nothing here touches the readiness checklist, the card

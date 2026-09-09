@@ -51,7 +51,7 @@ class EmailVerificationRequestView(APIView):
         try:
             verification_url = send_email_verification_message(user)
         except EmailSuppressedError:
-            # QA-MAIL-011: suppression is a stable fact about this exact
+            # suppression is a stable fact about this exact
             # address, not a transient outage. Answering 503 only when an
             # account exists would turn the suppression list into an
             # account-existence oracle, exactly what the neutral response

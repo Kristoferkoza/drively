@@ -92,8 +92,7 @@ export const getSchoolDashboard = async (
 };
 
 // A 403 comes back as FORBIDDEN rather than an empty inbox: an instructor
-// without the office capability must see "no access", not the lie "no cases"
-// (L26-DS-04).
+// without the office capability must see "no access", not the lie "no cases".
 export const getSchoolOperationsInbox = async (
     uuid: string,
     params: OperationsInboxParams = {},
@@ -223,7 +222,7 @@ export const getSchoolLessonDocumentation = async (
 // The backend already tells 403 (missing `action:view_lesson_documentation_audit`,
 // see `get_lesson_documentation_audit_log_queryset`) apart from 404 (lesson
 // gone or in another school), so the read must keep that distinction instead
-// of blending both into one message (QA-WEB-015).
+// of blending both into one message.
 export const getSchoolLessonDocumentationAuditLog = async (
     uuid: string,
     lessonUuid: string,
@@ -260,7 +259,7 @@ export const getSchoolLessonDocumentationExportPayload = async (
 
 // The print page has no capability gate, the API's 403 is the only barrier
 // here, so it must come back as FORBIDDEN rather than blend into "does not
-// exist" (L26-DS-04 s2).
+// exist" (s2).
 export const getSchoolEnrollmentDocumentationCard = async (
     uuid: string,
     enrollmentUuid: string,
@@ -278,7 +277,7 @@ export const getSchoolEnrollmentDocumentationCard = async (
 // Same distinction as the audit log above: `get_lesson_entry_amendments_queryset`
 // raises 403 for a missing `can_correct_lesson_official_entry` capability and
 // 404 for a lesson that does not exist in this school, so the read must not
-// dissolve both into the same null (QA-WEB-015).
+// dissolve both into the same null.
 export const getSchoolLessonDocumentationAmendments = async (
     uuid: string,
     lessonUuid: string,

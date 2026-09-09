@@ -1,4 +1,4 @@
-"""The company data a school gives before it is allowed to sell (L26-PAY-02).
+"""The company data a school gives before it is allowed to sell.
 
 Three numbers, each with a checksum built into it, and checking those checksums
 is the whole reason this module exists. A typed NIP that is one digit off looks

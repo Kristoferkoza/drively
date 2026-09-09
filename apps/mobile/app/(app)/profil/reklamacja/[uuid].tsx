@@ -59,7 +59,7 @@ const MIN_MESSAGE_LENGTH = 20;
  * happens to carry: a payment completed at 22:30 UTC in August is the 21st in
  * Warsaw, and the payment row this screen was opened from says so, because
  * `platnosci.tsx` formats the same field with `formatDateTime`. Two screens of
- * one feature must not disagree by a day about when money moved (L26-MOB-B01).
+ * one feature must not disagree by a day about when money moved.
  *
  * The label follows the field rather than the other way round: `createdAt` is
  * when the checkout was opened, and calling that "Zapłacono" would put a

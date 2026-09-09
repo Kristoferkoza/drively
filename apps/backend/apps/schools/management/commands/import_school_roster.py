@@ -1,4 +1,4 @@
-"""Import a school's learners or instructors from CSV (L26-SUPPLY-02).
+"""Import a school's learners or instructors from CSV.
 
 Dry run is the default and ``--apply`` is the opt-in, rather than the other way
 round. A flag you forget should leave the database as it was, and on an import

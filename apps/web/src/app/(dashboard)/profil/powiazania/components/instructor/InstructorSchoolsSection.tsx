@@ -21,7 +21,7 @@ export const InstructorSchoolsSection = ({
     schools,
     pendingJoinRequests,
 }: InstructorSchoolsSectionProps) => {
-    // QA-WEB-042: a pending request is not the same state as "never asked" -
+    // a pending request is not the same state as "never asked" -
     // the candidate needs to see it is still waiting on the school, not the
     // empty state that tells them to start over.
     if (schools.length === 0 && pendingJoinRequests.length === 0) {

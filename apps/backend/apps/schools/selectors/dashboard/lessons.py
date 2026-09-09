@@ -60,7 +60,7 @@ def get_school_tomorrow_lessons(membership):
         return DrivingLesson.objects.none()
 
     start, end = get_local_day_bounds(timezone.localdate() + timedelta(days=1))
-    # QA-DESIGN-029: found alongside `get_school_dashboard_lessons` while
+    # found alongside `get_school_dashboard_lessons` while
     # fixing it, same shape (no row-level scope at all, so every instructor
     # got tomorrow's whole-team schedule with student contact details).
     queryset = get_driving_lesson_queryset().filter(
@@ -83,12 +83,12 @@ def get_school_dashboard_lessons(membership):
         status=DrivingLessonStatus.SCHEDULED,
         ends_at__gte=timezone.now(),
     )
-    # QA-DESIGN-029: `canViewLessons` is part of the standard instructor
+    # `canViewLessons` is part of the standard instructor
     # preset (permissions.py's INSTRUCTOR_WORK_PERMISSIONS), so gating the
     # narrowing on its absence never triggered for a plain instructor and
     # this leaked the whole team's upcoming lessons, contact details
     # included. Same object-scope engine `apply_instructor_lesson_scope`
-    # already puts on the lessons list (QA-SEC-002): owner/manager see
+    # already puts on the lessons list: owner/manager see
     # everything, office sees their branches, an instructor sees only their
     # own. The narrowing is now unconditional: it used to be skipped for a
     # membership no role described, which after the roles are gone would mean

@@ -25,7 +25,7 @@ export function OfficeTaskForm({
     branchChoices = [],
 }: {
     schoolUuid: string;
-    // QA-44: the branches this office has to choose between. Empty means the
+    // the branches this office has to choose between. Empty means the
     // backend files the task by itself, so the phone shows no field at all;
     // with several, the backend refuses a task that does not name one, and
     // without this the form could not answer it.

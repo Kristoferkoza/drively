@@ -11,7 +11,7 @@ from .memberships import get_school_student_membership
 
 @extend_schema(responses=TheoryPracticeSignalSerializer)
 class SchoolStudentTheoryPracticeView(APIView):
-    """The student's theory practice, as a signal for the school (L26-TEO-02).
+    """The student's theory practice, as a signal for the school.
 
     The theory account is global; the permission is not. Staff reach it only
     through an enrollment they may already see, so one school cannot read a

@@ -61,7 +61,7 @@ interface StaffMembershipHistoryCardProps {
 
 /**
  * The accountability trail the "Role i uprawnienia" card promises but never
- * showed (QA-WEB-043): who changed a colleague's status or permissions, when,
+ * showed: who changed a colleague's status or permissions, when,
  * and what changed. Only rendered for viewers who could reach it, the parent
  * page fetches it exclusively for `canManageStaffPermissions` and otherwise
  * passes `null`, matching the endpoint's own gate.

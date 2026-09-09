@@ -15,7 +15,7 @@ const SCOPE_FILTER_ORDER: [DataScope, string][] = [
     ['own', DATA_SCOPE_LABELS.own],
 ];
 
-// Replaces the four derived roles the filter used to offer (QA-WEB-036). Those
+// Replaces the four derived roles the filter used to offer. Those
 // were read back out of the permission map, so one unrelated key could move a
 // person between them; the scope is a stored field and the roster can filter on
 // it in SQL.

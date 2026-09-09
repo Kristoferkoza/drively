@@ -1,4 +1,4 @@
-"""Two September 2026 legal updates, filed as drafts (L26-DZ-06).
+"""Two September 2026 legal updates, filed as drafts.
 
 Owner's ruling of 2026-08-01 (decision E1) says nothing publishes without a
 human, so this migration creates the entries with status PENDING and stops

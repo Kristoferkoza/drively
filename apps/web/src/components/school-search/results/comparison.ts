@@ -61,7 +61,7 @@ function scopeCell(course: Course | null): CellBody {
 
 function passRateCell(school: DrivingSchool): CellBody {
     // The threshold lives on the backend now, which sends null for both fields
-    // below it (L26-SEC-12). Hiding the number here while the API published it
+    // below it. Hiding the number here while the API published it
     // was never protection, and the count of attempts identifies a person as
     // surely as the percentage does, so neither reaches this component any more.
     if (school.passRate === null || school.passRateSampleSize === null) {

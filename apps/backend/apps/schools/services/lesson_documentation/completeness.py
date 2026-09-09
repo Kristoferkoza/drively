@@ -1,4 +1,4 @@
-"""DOC-002 slice 1/2: pure completeness validator for one enrollment's card.
+"""A pure completeness validator for one enrollment's card.
 
 No database access here; callers (card.py, wired in DOC-002 slice 2) load the
 enrollment, its qualifying ``LessonOfficialEntry`` rows, any completed lessons

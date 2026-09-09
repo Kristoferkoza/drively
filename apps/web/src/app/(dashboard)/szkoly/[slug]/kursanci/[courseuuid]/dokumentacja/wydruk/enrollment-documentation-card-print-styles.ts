@@ -4,7 +4,7 @@ import { buildPrintIsolation } from '@/lib/print/isolation';
 // matches the printed page. Only chrome-hiding, positioning and page-break
 // control are scoped to `@media print`. Selectors key off the
 // `data-enrollment-documentation-card-root` attribute already exposed by
-// EnrollmentDocumentationCardDocument (DOC-03 slice 1/3) instead of a
+// EnrollmentDocumentationCardDocument (slice 1/3) instead of a
 // dedicated class.
 export const ENROLLMENT_DOCUMENTATION_CARD_PRINT_STYLES = `
 [data-enrollment-documentation-card-root] {

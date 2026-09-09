@@ -118,7 +118,7 @@ def expire_unconfirmed_lesson_proposals(*, now=None):
     # behind it is not, and expiring a proposal whose student we cannot name
     # means cancelling silently and notifying nobody. The global pass belongs
     # to `manage.py expire_lesson_proposals`, which runs as the owner outside
-    # any request and sees all of them (L26-SEC-09).
+    # any request and sees all of them.
     lessons = [lesson for lesson in lessons if lesson.get_student() is not None]
 
     for lesson in lessons:
@@ -321,7 +321,7 @@ def _describe_conflicting_lesson_instructor(lesson):
 
 
 def _describe_conflict_vehicle(vehicle):
-    # QA-WEB-074/QA-WEB-069: the plate is what tells apart two vehicles of the
+    # the plate is what tells apart two vehicles of the
     # same brand and model, which "brand model" alone (the convention used on
     # the vehicle option list, `lesson_options.py`) cannot.
     label = f"{vehicle.brand} {vehicle.model}"
@@ -463,7 +463,7 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
 
     if enrollment_uuid:
         # A closed course is looked up without the status filter on purpose
-        # (L26-KUR-03): "nie znaleziono kursanta" would send the front desk
+        # "nie znaleziono kursanta" would send the front desk
         # hunting for a typo, when the truth is that the course is finished and
         # its register entry is already written.
         enrollment = get_object_or_404(
@@ -628,7 +628,7 @@ def resolve_scheduled_lesson_payload(
     # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
     if to_real_utc(ends_at) <= to_real_utc(starts_at):
         raise ValidationError("Godzina zakończenia musi być późniejsza niż rozpoczęcia.")
-    # QA-WEB-010: `allow_backdated` is a caller opt-in, never a default. Only
+    # `allow_backdated` is a caller opt-in, never a default. Only
     # `record_backdated_school_driving_lesson` passes `True`; the other three
     # callers of this shared function (office reschedule, both student
     # self-service paths) keep rejecting a past `starts_at` exactly as before,
@@ -705,7 +705,7 @@ def resolve_scheduled_lesson_payload(
     )
 
     if not is_lesson_within_availability(school, instructor, starts_at, ends_at):
-        # QA-WEB-001: the same recovery the drag-to-reschedule calendar already
+        # the same recovery the drag-to-reschedule calendar already
         # offers (create the one-off exception and proceed) instead of a dead
         # end, shared by every caller of this function, not just reschedule.
         if data.get("extendAvailability", False):

@@ -99,7 +99,7 @@ describe('QueryState', () => {
         expect(onRetry).toHaveBeenCalledTimes(1);
     });
 
-    // QA-MOBILE-029: a screen that can be the root of the navigation stack
+    // a screen that can be the root of the navigation stack
     // (opened by a deep link or notification) has no back arrow, so a failed
     // `onRetry` for a resource that genuinely does not exist must not leave
     // the whole app as the only way out.

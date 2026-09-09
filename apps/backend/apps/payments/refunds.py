@@ -249,7 +249,7 @@ def create_refund_for_session(
         total_amount=session.amount,
     )
     refunded_seller_amount = refund_amount - refunded_platform_fee_amount
-    # QA-OPS-005: the operator accepting a refund request is not settlement.
+    # the operator accepting a refund request is not settlement.
     # The refund starts PENDING and only apply_refund_verdict below is allowed
     # to move it to SUCCEEDED or FAILED, once the operator actually confirms.
     refund = PaymentRefund.objects.create(
@@ -430,7 +430,7 @@ def reconcile_pending_refund(*, refund: PaymentRefund) -> PaymentRefund:
 
 
 def reconcile_pending_refunds(*, batch_size: int = 100) -> int:
-    """RT-01 poll: settle every PENDING refund the operator now has an answer for.
+    """Settle every PENDING refund the operator now has an answer for.
 
     One provider not being ready yet (Przelewy24, see providers/przelewy24.py)
     must not block the demo refunds behind it in the same batch, so a failure

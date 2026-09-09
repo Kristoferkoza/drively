@@ -10,11 +10,11 @@ from .utils import course_document_attachment_upload_path, private_document_stor
 
 
 class CourseDocument(models.Model):
-    # ABAC-03: PKK, medical certificates, guardian consents, the record is
+    # PKK, medical certificates, guardian consents, the record is
     # about a person's paperwork, so the whole entity carries the tag.
     data_sensitivity = DataSensitivity.PERSONAL
 
-    # SEC-07: row level security is the floor inside a request; outside one this
+    # row level security is the floor inside a request; outside one this
     # refuses to answer at all rather than answering for every school.
     objects = TenantScopedManager()
 

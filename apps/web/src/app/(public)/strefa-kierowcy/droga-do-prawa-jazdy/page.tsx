@@ -24,7 +24,7 @@ export const metadata: Metadata = publicPageMetadata({
 const LearnerJourneyPage = async () => {
     /*
      * The plan is content and the position in it is personal, so the page
-     * renders both halves and only one of them needs a person (L26-DZ-04).
+     * renders both halves and only one of them needs a person.
      * A guest gets the whole route to a licence; somebody signed in also gets
      * where they are on it. Reading the session makes this page dynamic rather
      * than ISR, which is the price of not having two copies of the same plan.

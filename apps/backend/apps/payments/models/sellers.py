@@ -29,7 +29,7 @@ class PaymentSellerAccount(models.Model):
         default=PaymentProvider.DEMO,
     )
     provider_account_id = models.CharField(max_length=120, blank=True)
-    # The three numbers a school gives before it may sell (L26-PAY-02). Stored
+    # The three numbers a school gives before it may sell. Stored
     # normalised, so a NIP is ten digits and a bank account is a bare IBAN,
     # whatever grouping was typed into the panel.
     tax_id = models.CharField(max_length=10, blank=True)

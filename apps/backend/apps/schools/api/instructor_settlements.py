@@ -32,7 +32,7 @@ def _parse_date(raw, fallback):
     ),
 )
 class SchoolInstructorSettlementsView(APIView):
-    """Hours and, for finance roles, amounts owed per instructor (L26-FIN-03).
+    """Hours and, for finance roles, amounts owed per instructor.
 
     Reading hours is part of running lessons; reading money is not. The service
     decides which of the two this membership gets, the panel only renders what

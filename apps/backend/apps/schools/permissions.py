@@ -45,7 +45,7 @@ WORK_PERMISSION_LABELS = {
     "canManageFinances": "Zarządzanie finansami",
     "canViewSchoolSettings": "Podgląd ustawień szkoły",
     "canEditSchoolSettings": "Ustawienia szkoły",
-    # QA-SEC-003: statutory authorization. These two are the gates for actions
+    # statutory authorization. These two are the gates for actions
     # that once read the derived manager badge as if it were a permission; the
     # badge itself is gone, and reach lives in SchoolStaffMembership.data_scope.
     "canSignCompletionCertificate": "Podpisywanie zaświadczeń o ukończeniu szkolenia",
@@ -83,8 +83,8 @@ INSTRUCTOR_WORK_PERMISSIONS = {
 OFFICE_WORK_PERMISSIONS = {
     **EMPTY_WORK_PERMISSIONS,
     # The front desk runs the day: enrolments, paperwork, exam bookings and the
-    # timetable. It deliberately stops at the money and at staff administration
-    # , a secretary who can grant permissions can grant themselves finances.
+    # timetable. It deliberately stops at the money and at staff administration,
+    # a secretary who can grant permissions can grant themselves finances.
     "canViewLessons": True,
     "canManageLessons": True,
     "canViewLessonDocumentation": True,
@@ -106,7 +106,7 @@ OFFICE_WORK_PERMISSIONS = {
 # Spelled out rather than ``dict.fromkeys(WORK_PERMISSION_KEYS, True)``.
 # The generated form quietly handed the owner every key added afterwards,
 # which is the opposite of "the owner is not an automatic superuser", a new
-# capability now has to be granted here on purpose (ABAC-05).
+# capability now has to be granted here on purpose.
 OWNER_WORK_PERMISSIONS = {
     **EMPTY_WORK_PERMISSIONS,
     **dict.fromkeys(
@@ -153,7 +153,7 @@ MANAGER_WORK_PERMISSIONS = OWNER_WORK_PERMISSIONS
 # Presets are application-layer sugar: applying one writes permissions, and
 # those stay editable key by key afterwards. A preset is never stored as a
 # "role", nothing reads back which preset was used, because the permissions
-# are the truth (ABAC-05).
+# are the truth.
 WORK_PERMISSION_PRESETS = {
     "OWNER": OWNER_WORK_PERMISSIONS,
     "OFFICE": OFFICE_WORK_PERMISSIONS,

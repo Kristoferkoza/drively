@@ -1,4 +1,4 @@
-"""L26-RUN-02: the one endpoint an orchestrator is allowed to ask about.
+"""The one endpoint an orchestrator is allowed to ask about.
 
 Deliberately a plain Django view rather than a DRF one. DRF brings default
 permission classes, throttling and content negotiation, and every one of them is

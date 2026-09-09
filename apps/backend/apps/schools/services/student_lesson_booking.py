@@ -37,7 +37,7 @@ def get_user_active_course_or_404(user, course_uuid, *, for_update=False):
     # Declared per entry point rather than once at authentication, because the
     # suite reaches these views through force_authenticate, which skips the
     # authentication class entirely: a single declaration there would be correct
-    # in production and invisible to all 509 tests (L26-SEC-09).
+    # in production and invisible to all 509 tests.
     set_current_user(user.pk)
     queryset = CourseEnrollment.objects.select_related(
         "school",
@@ -87,7 +87,7 @@ def _get_student_booking_vehicle(
     starts_at,
     ends_at,
 ):
-    # QA-WEB-070: this flow assigns a vehicle without ever offering the
+    # this flow assigns a vehicle without ever offering the
     # student a picker, so a vehicle whose inspection or OC insurance has
     # already lapsed is never a candidate here, not even silently, it is
     # excluded the same way an already-busy vehicle is below.

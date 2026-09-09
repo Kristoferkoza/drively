@@ -218,7 +218,7 @@ export const LessonScheduleFields = ({
                     label="Data"
                     placeholder="Wybierz datę jazdy"
                     required
-                    // QA-WEB-010: a past date here is never accepted by the
+                    // a past date here is never accepted by the
                     // backend for this dialog (create or reschedule); blocking
                     // it in the calendar removes the case where the free-slot
                     // picker below has to explain that the day already passed.

@@ -1,4 +1,4 @@
-"""Mass document export (L26-DOC-09).
+"""Mass document export.
 
 The office already had a way to see what one course hands over
 (``build_completion_package``, L26-DOC-06). What it did not have was a way to

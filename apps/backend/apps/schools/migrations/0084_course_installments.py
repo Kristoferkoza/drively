@@ -4,7 +4,7 @@ import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
 
-# L26-SEC-07: the instalment schedule hangs off an enrollment and carries
+# the instalment schedule hangs off an enrollment and carries
 # financial data, so it joins the row-level-security floor from 0074 under the
 # same predicate. A new table outside the floor would rely on application
 # filters alone — exactly what the floor exists to stop. SQLite (the fast test

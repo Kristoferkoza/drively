@@ -7,8 +7,8 @@ export type NotificationChannel = {
 };
 
 /**
- * The channels the product actually drains (L26-KOM-04), following the call web
- * made in L26-KOM-02.
+ * The channels the product actually drains, following the call web
+ * made in.
  *
  * E-mail has a delivery path. Push and SMS do not: the backend has no device
  * token, the delivery queue has no PUSH processor, and `expo-notifications` is

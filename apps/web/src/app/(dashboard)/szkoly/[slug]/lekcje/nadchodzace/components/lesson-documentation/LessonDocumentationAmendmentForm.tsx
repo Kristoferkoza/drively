@@ -71,7 +71,7 @@ const LessonDocumentationAmendmentFormFields = ({
     const selectedField = getAmendmentFieldDescription(fieldName);
 
     // A value typed for a free-text field must not survive a switch to a
-    // constrained one like `status` (QA-WEB-019): the select would either
+    // constrained one like `status`: the select would either
     // start on an option that is not among its choices, or submit one.
     const selectFieldName = (value: LessonEntryAmendmentFieldName) => {
         setFieldName(value);

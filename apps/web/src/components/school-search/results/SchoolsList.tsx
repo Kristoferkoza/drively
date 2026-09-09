@@ -31,7 +31,7 @@ interface SchoolListProps {
     categories: LicenseCategory[];
     cities: SearchCity[];
     capabilities: SchoolSearchCapabilities;
-    /** The radius matched nothing and the backend ignored it (L26-DISC-01). */
+    /** The radius matched nothing and the backend ignored it. */
     locationWidened: boolean;
 }
 
@@ -83,7 +83,7 @@ export const SchoolsList = ({
         { category: categoryName ?? undefined },
     );
 
-    // One row per school on the page, in one request (L26-AN-04). Without it a
+    // One row per school on the page, in one request. Without it a
     // school can be told how many people opened it but never how many saw it,
     // which is the step where most of them are actually lost.
     useFunnelImpressions(

@@ -1,4 +1,4 @@
-"""Will the school get through its contracted hours, and when (AN-009).
+"""Will the school get through its contracted hours, and when.
 
 Slice 5/8 of `L26-AN-10`. The spec is explicit about the shape: *"pierwsza
 wersja ma byc prostym, wyjasnialnym obliczeniem, nie modelem ML"*. So every

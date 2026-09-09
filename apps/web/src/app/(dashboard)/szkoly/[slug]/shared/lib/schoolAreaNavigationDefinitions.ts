@@ -77,7 +77,7 @@ import type {
     SchoolVehicleTabDefinition,
 } from './schoolAreaNavigationTypes';
 
-// Web presentation for the modules the backend registry emits (SHELL-01): the
+// Web presentation for the modules the backend registry emits: the
 // icon component and where the tile points. Label, description, order and who
 // reaches the module all come from the payload, adding a module is an entry in
 // apps/schools/modules.py plus one line here for the route.
@@ -233,7 +233,7 @@ export const schoolLessonTabDefinitions: SchoolLessonTabDefinition[] = [
     {
         key: 'settlements',
         value: 'rozliczenia',
-        // L26-FIN-04: lessons waiting to be settled, not money.
+        // lessons waiting to be settled, not money.
         label: 'Jazdy do rozliczenia',
         icon: BookOpenCheck,
         href: (schoolSlug) =>
@@ -403,7 +403,7 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
     {
         key: 'settlements',
         value: 'rozliczenia',
-        // L26-FIN-04: three different things were called "rozliczenia". This one
+        // three different things were called "rozliczenia". This one
         // is money moving from Drively to the school; the label says so.
         label: `Wypłaty z ${BRAND_NAME}`,
         icon: Landmark,
@@ -426,7 +426,7 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
             }),
         canAccess: canAccessFinanceArea,
     },
-    // L26-FIN-05: what a school sells used to hide behind an "Oferta" tab that
+    // what a school sells used to hide behind an "Oferta" tab that
     // held nothing but three links to these three screens. A tab bar inside a
     // tab bar costs two clicks to reach a price list and reads as two
     // navigations for one decision, so the three stand next to their siblings.

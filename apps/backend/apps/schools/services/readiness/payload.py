@@ -45,7 +45,7 @@ def build_requirement_item(
     description="",
     status=None,
 ):
-    """`status` lets a caller report a genuine third state (QA-DESIGN-042):
+    """`status` lets a caller report a genuine third state:
     "no data yet" is a different claim from "does not apply here", so it must
     not collapse into the same `NOT_REQUIRED` value the default derivation
     below produces. Leave it `None` to keep that derivation.
@@ -81,8 +81,8 @@ def build_document_requirement_item(document_type, document, *, required=True):
 
 # Art. 27 ust. 4: the certificate needs attendance at at least 80% of the
 # theory classes. The checklist reports what the register says; it does not
-# grade the course, the statutory gate itself lives with the certificate
-# (L26-DOC-07). QA-DESIGN-042: an empty register is a missing observation,
+# grade the course, the statutory gate itself lives with the certificate.
+# An empty register is a missing observation,
 # not a rule that says attendance does not apply here, so an empty register
 # reports its own "NO_DATA" status instead of reusing NOT_REQUIRED for a
 # different claim.
@@ -90,7 +90,7 @@ THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
 
 
 def build_theory_attendance_item(*, present, total):
-    """Readiness item fed by the theory attendance register (L26-TEO-01)."""
+    """Readiness item fed by the theory attendance register."""
     has_register = total > 0
     share = Decimal(present) / Decimal(total) if has_register else Decimal(0)
     percent = int(share * 100)
@@ -127,7 +127,7 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
         requirement_status.first_aid_completed
         or enrollment.first_aid_done >= enrollment.first_aid_required
     )
-    # QA-DATA-002: theory_done stopped being written once L26-TEO-01 shipped
+    # theory_done stopped being written once the attendance register shipped
     # the attendance register; a student with a full register still measured
     # 0 against it. The register's hours are the true count, theory_done is
     # only a fallback for a school that keeps no register at all (total == 0),
@@ -146,7 +146,7 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
     internal_theory_ready = (
         not requirement_status.internal_exam_required
         or requirement_status.internal_theory_exam_passed
-        # L26-LEX-05, art. 23a: a passed state theory exam exempts the
+        # Art. 23a: a passed state theory exam exempts the
         # student from the internal exam's theory part too, no staff toggle
         # needed.
         or requirement_status.theory_passed_in_word
@@ -280,7 +280,7 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
             if pkk_document is not None
             else _profile_number(requirement_status)
         ),
-        # QA-WEB-029: the checklist note's own placeholder promises staff-only
+        # the checklist note's own placeholder promises staff-only
         # visibility ("dla pracowników szkoły"), but the payload used to be
         # sent unfiltered to the student's own readiness view too. Blank it
         # out for that audience instead of relabeling the field as public,

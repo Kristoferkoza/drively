@@ -307,7 +307,7 @@ export const StaticTable = <TData,>({
             aria-disabled={disabled || undefined}
             // The caption names the card list the way it names the table: as
             // a label, not a heading. A heading here existed on phones only,
-            // so the outline changed with the viewport (QA-09).
+            // so the outline changed with the viewport.
             role={caption ? 'group' : undefined}
             aria-label={caption}
         >

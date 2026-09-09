@@ -31,7 +31,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 /**
  * Why the address is not one of the fields, and what to do about it instead.
  *
- * Web answers the same question with `EmailChangeNotice` (QA-WEB-088: a
+ * Web answers the same question with `EmailChangeNotice` (a
  * restriction has to name a real way forward, not only state itself). The
  * mailbox is web's `BRAND_EMAIL`; mobile has no brand module, and one string on
  * one screen is not a reason to open one.

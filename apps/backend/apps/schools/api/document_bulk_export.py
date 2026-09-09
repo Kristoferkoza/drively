@@ -9,7 +9,7 @@ from .memberships import get_school_student_membership
 
 @extend_schema(responses=BulkExportSerializer)
 class SchoolDocumentBulkExportView(APIView):
-    """Documents for a whole selection of courses at once (L26-DOC-09).
+    """Documents for a whole selection of courses at once.
 
     The same membership check as the single-course package, and the same
     per-document permissions inside it: exporting in bulk is a faster way to ask

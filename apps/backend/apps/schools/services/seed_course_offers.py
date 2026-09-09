@@ -107,8 +107,7 @@ def delete_seed_school_operational_data(seed_schools) -> int:
     deleted, _ = SchoolVehicle.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
 
-    # Seeding runs outside any request, so the cross-school delete says so
-    # (L26-SEC-09).
+    # Seeding runs outside any request, so the cross-school delete says so.
     with global_scope():
         deleted, _ = CourseEnrollment.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
@@ -226,7 +225,7 @@ def get_school_upsert_defaults(school_data: dict[str, Any], *, now) -> dict[str,
         "registry_authority": school_data["registry_authority"],
         "registry_verified_at": now if school_data["is_registry_verified"] else None,
         "is_registry_verified": school_data["is_registry_verified"],
-        # Provenance of the publicly sourced profile data (L26-DATA-08). Unlike
+        # Provenance of the publicly sourced profile data. Unlike
         # `registry_verified_at`, this date is the day the data was actually
         # confirmed against `data_source_url`, so it is carried by the profile
         # rather than stamped with the current run's `now`.

@@ -16,7 +16,7 @@ export const metadata = privatePageMetadata(
     'Godziny przejechane przez instruktorów w okresie i należne im kwoty.',
 );
 
-// L26-FIN-04: "rozliczenie" meant three different things. This page is only
+// "rozliczenie" meant three different things. This page is only
 // about what the school owes its own instructors, separate from what Drively
 // pays the school, and from lessons waiting to be settled.
 const FinanceInstructorPayoutsPage = async ({

@@ -95,7 +95,7 @@ export const ScheduleCalendarNavigation = ({
 
     return (
         // A toolbar, not a banner (mockup `docs/design/02-kalendarz.html`, task
-        // `L26-AUD-02`). The range used to sit in a tinted box three lines tall
+        // The range used to sit in a tinted box three lines tall
         // with an uppercase "ZAKRES TYGODNIA" label above it - a heading for a
         // value the user can read straight off the grid underneath. The date is
         // context, so it reads as quiet text next to the controls that change

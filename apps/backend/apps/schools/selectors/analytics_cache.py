@@ -1,4 +1,4 @@
-"""L26-AN-09 slice 1/2: the analytics panel stops recomputing on every visit.
+"""The analytics panel stops recomputing on every visit.
 
 **What the measurement said first**, because the spec asks for that order and
 the answer changes what this module is for. On the demo seed the endpoint runs

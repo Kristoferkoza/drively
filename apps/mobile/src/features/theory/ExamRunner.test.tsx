@@ -14,7 +14,7 @@ jest.mock('expo-video', () => ({
     VideoView: 'VideoView',
 }));
 
-// QA-MOBILE-025: "Zakończ egzamin" used to end the timed attempt immediately,
+// "Zakończ egzamin" used to end the timed attempt immediately,
 // with no confirmation, force-submitting every unanswered question (including
 // ones the learner never saw) as wrong. It now confirms first, naming the
 // effect, the same convention LessonCloseCard uses for closing a lesson.

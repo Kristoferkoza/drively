@@ -9,14 +9,14 @@ from apps.schools.models import VehicleTransmission
 DEMO_BACKGROUND_RNG_SEED = 20260702
 DEMO_BACKGROUND_LESSON_SEED = 20260703
 
-# L26-DATA-07: a large, multi-month demo school. 12 instructors and 90 students
+# a large, multi-month demo school. 12 instructors and 90 students
 # sit inside the target 10-15 / 80-120 ranges. The per-instructor category and
 # weekly-pattern lists are indexed modulo their length, so these counts no longer
 # have to match the list sizes.
 BACKGROUND_INSTRUCTOR_COUNT = 12
 BACKGROUND_STUDENT_COUNT = 90
 
-# L26-DATA-10: the roster size is a seeding profile, not a product constant.
+# the roster size is a seeding profile, not a product constant.
 # A demo school of 90 students never shows what a list, a counter or a paginated
 # panel does at ten times that, and "works with the seed" was the only volume
 # anyone had ever seen. `seed_demo_data --students N` raises it.
@@ -114,7 +114,7 @@ BACKGROUND_SUSPENDED_STUDENT_INDICES = frozenset({7, 23})
 # (practice_completed / practice_pending) each return a representative result
 # instead of every enrollment sharing one fixed pair.
 #
-# The theory column tops out at 26, not 30: QA-WEB-086 split cat. B's 30h
+# The theory column tops out at 26, not 30, because cat. B's 30h are
 # theory total into 26h of lectures (this counter) plus a separate 4h first
 # aid counter (`_create_student_enrollment` sets both to 4/4 when "completed"),
 # so 26 is what "theory completed" means for `theory_required`.
@@ -213,7 +213,7 @@ BACKGROUND_FLEET = [
     },
 ]
 
-# QA-41: every pair of these two lists has to be reachable, because the panel
+# every pair of these two lists has to be reachable, because the panel
 # tells one learner from another by name. Both lists carry surnames that read
 # the same for a woman and a man, so the seed never produces "Anna Kowalski".
 _FIRST_NAMES = [
@@ -309,7 +309,7 @@ def background_student_email(index: int) -> str:
 
 
 def background_person_name(index: int) -> tuple[str, str]:
-    """A name that no other index in the roster also gets (QA-41).
+    """A name that no other index in the roster also gets.
 
     Both halves used to be read modulo the same list length, and `index * 5 + 2`
     is still a function of `index % 16`, so the two lists advanced in lockstep

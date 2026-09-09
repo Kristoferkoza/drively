@@ -1,4 +1,4 @@
-"""Message templates a school can edit (L26-KOM-03).
+"""Message templates a school can edit.
 
 The reminder text used to be a Polish sentence hard-coded in the generator. That
 works until a school wants to say it its own way, and every school does, because

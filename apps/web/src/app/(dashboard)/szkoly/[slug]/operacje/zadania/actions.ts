@@ -16,7 +16,7 @@ const revalidateTasks = (schoolSlug: string) => [
     schoolRoutes.operationsTab.format({ schoolSlug, tab: 'zadania' }),
 ];
 
-/** Add a task the office agreed to do (L26-OPS-04). */
+/** Add a task the office agreed to do. */
 export const createOfficeTask = async (
     _prev: FormState,
     formData: FormData,

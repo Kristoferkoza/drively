@@ -1,4 +1,4 @@
-"""Verification lifecycle of a course offer (L26-SUPPLY-03).
+"""Verification lifecycle of a course offer.
 
 Verification is Drively's statement, not the school's. A school may edit its own
 offer freely, but an edit to anything the comparison shows drops the offer back

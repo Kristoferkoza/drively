@@ -405,7 +405,7 @@ function PaymentGroup({ payment }: { payment: Student['payment'] }) {
         // mirrored from `CheckoutSession.amount` for a `course_enrollment`
         // session): whole zloty, not the minor units the payments module uses
         // elsewhere, so it goes through `formatPlnAmount` directly instead of
-        // `formatAmount` (QA-MOBILE-024).
+        // `formatAmount`.
         rows.push({
             label: 'Kwota',
             value: formatPlnAmount(payment.amount ?? 0, 'PLN', {

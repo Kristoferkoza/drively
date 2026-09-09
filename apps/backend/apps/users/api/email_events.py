@@ -1,4 +1,4 @@
-"""The address configured in the Resend dashboard's webhook settings (QA-MAIL-011).
+"""The address configured in the Resend dashboard's webhook settings.
 
 Answers `204` for anything it could attribute to a known signature, even an
 event it goes on to ignore, and `403` only for a signature that does not
@@ -32,8 +32,8 @@ class ResendEmailWebhookView(APIView):
     # the API from one browser, not for a provider whose webhook infra shares
     # a handful of egress IPs across every account it serves. Capping this
     # endpoint at that rate would silently start dropping bounce/complaint
-    # events past the first hundred each day - the exact failure QA-MAIL-011
-    # exists to fix - and the signature check above is what stands in for
+    # events past the first hundred each day, which is the failure this
+    # endpoint exists to fix, and the signature check above is what stands in for
     # authentication here, not the throttle.
     throttle_classes = ()
 

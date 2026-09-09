@@ -1,4 +1,4 @@
-"""B2B lead: a driving school asking to join Drively (L26-SUPPLY-01).
+"""B2B lead: a driving school asking to join Drively.
 
 Not to be confused with a student lead to a school (MKT-01), the direction is
 the opposite one. This row is the cheapest possible test of whether schools
@@ -36,8 +36,7 @@ class SchoolLead(models.Model):
     # foreign key to DrivingSchool when the funnel started recording what a
     # lead became, and the coverage gate is right to ask about it: reading
     # leads crosses every school by nature, so code outside a request has to
-    # say global_scope() rather than get the whole table by forgetting
-    # (L26-SEC-09).
+    # say global_scope() rather than get the whole table by forgetting.
     objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -56,7 +55,7 @@ class SchoolLead(models.Model):
 
     contact_consent = models.BooleanField()
     marketing_consent = models.BooleanField(default=False)
-    # Which checkbox text was agreed to (QA-MAIL-004, art. 7(1) GDPR); the
+    # Which checkbox text was agreed to (art. 7(1) GDPR); the
     # moment is already the row's own created_at, this form is submitted once.
     # Blank when marketing_consent is False: nothing was agreed to, so there is
     # no version to name.
@@ -118,7 +117,7 @@ class SchoolLead(models.Model):
         ]
         constraints = [
             # A refusal without a reason is the one outcome that costs the test
-            # its answer: the share of "because of the commission" is what PAY-01
+            # its answer: the share of "because of the commission" is what the pricing
             # is measured against (§ 1). Enforced in the database because the
             # admin form is not the only way a row can be written.
             models.CheckConstraint(

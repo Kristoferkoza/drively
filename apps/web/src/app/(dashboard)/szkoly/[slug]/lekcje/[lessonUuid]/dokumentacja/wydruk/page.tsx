@@ -37,7 +37,7 @@ const LessonDocumentationPrintPage = async ({
     );
 
     // Missing permission and missing entry are two different pieces of
-    // information (L26-DS-04).
+    // information.
     if (isForbidden(exportPayload)) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">

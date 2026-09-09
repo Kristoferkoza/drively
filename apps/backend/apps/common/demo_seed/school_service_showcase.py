@@ -46,7 +46,7 @@ def create_demo_standalone_school_service_purchase(*, user, now):
     """Create a paid standalone school-service cart for a user without a course."""
 
     school = get_demo_standalone_service_school()
-    # A school in onboarding cannot sell (L26-PAY-02), and this showcase is a
+    # A school in onboarding cannot sell, and this showcase is a
     # purchase: the demo starts after onboarding, so the school is approved here
     # for the same reason the course checkout approves the one it buys from.
     ensure_approved_demo_seller_account(school)

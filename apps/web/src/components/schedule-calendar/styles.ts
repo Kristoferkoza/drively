@@ -7,7 +7,7 @@ import type {
 } from './types';
 
 // Wash plus a coloured edge, never a solid fill (mockup
-// `docs/design/02-kalendarz.html`, task `L26-AUD-02`). Three tones used to paint
+// `docs/design/02-kalendarz.html`). Three tones used to paint
 // saturated blocks with white text, so a week of lessons read as one navy wall:
 // every card shouted equally and the type was carried only by a label nobody
 // could reach past the colour. The card is now a quiet surface, the type lives

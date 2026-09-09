@@ -1,4 +1,4 @@
-"""The training contract between a school and a student (L26-LEX-02).
+"""The training contract between a school and a student.
 
 The act does not require a written contract, this is consumer value, not a
 statutory duty, which is why the task sat at P2. What it buys is that both sides

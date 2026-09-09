@@ -72,7 +72,7 @@ export const capabilitiesSchema = z.object({
     actions: z.record(z.string(), z.boolean()),
 });
 
-// SHELL-01: the panel's module registry, resolved and ordered by the backend
+// the panel's module registry, resolved and ordered by the backend
 // (apps/schools/modules.py). Only the modules this membership reaches arrive,
 // so mobile never re-decides who sees a section, it decides how to draw one.
 const schoolModuleSchema = z.object({

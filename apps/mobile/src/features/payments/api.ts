@@ -28,7 +28,7 @@ const paymentSchema = z.object({
     // Mirrors `CheckoutSession.source_type`. A `course_enrollment` payment
     // copies `SchoolCourseOffer.base_price` straight across - already whole
     // zloty, not the minor units this field's own comment used to claim for
-    // the whole module (QA-MOBILE-024). `formatPaymentAmount` in
+    // the whole module. `formatPaymentAmount` in
     // `./presentation` is the only place that should branch on this field.
     sourceType: z.string().default(''),
     status: z.string(),

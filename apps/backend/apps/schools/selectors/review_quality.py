@@ -1,4 +1,4 @@
-"""How the school's reviews are moving, not just how they stand (AN-012).
+"""How the school's reviews are moving, not just how they stand.
 
 Slice 6/8 of `L26-AN-10`. Same discipline as slice 4: half of AN-012 is already
 delivered, and delivering it twice would give a school two places that answer one
@@ -36,7 +36,7 @@ with sixty produce the same kind of number and deserve very different trust, so
 somewhere else. AN-012 does not ask for a confidence interval and this does not
 invent one; it just refuses to show an average with the sample hidden.
 
-**No sentiment analysis**, which AN-012 rules out explicitly until there is real
+**No sentiment analysis**, which the spec rules out explicitly until there is real
 data and consent to process the text. Nothing here reads a comment; it only
 counts whether one exists.
 """
@@ -120,7 +120,7 @@ def build_review_quality(school, *, today=None) -> dict:
 
     totals = reviews.aggregate(
         total=Count("id"),
-        # Counting whether a comment exists, never reading it: AN-012 rules out
+        # Counting whether a comment exists, never reading it: the spec rules out
         # sentiment analysis until there is consent to process the text.
         with_comment=Count("id", filter=~Q(comment="")),
     )

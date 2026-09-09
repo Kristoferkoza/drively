@@ -61,7 +61,7 @@ def assert_demo_questions_available():
 
 
 # The seed builds several schools in one transaction, which is exactly the shape
-# a tenant scope forbids, so it says so (SEC-07).
+# a tenant scope forbids, so it says so.
 @transaction.atomic
 @global_scope()
 def seed_demo_data(
@@ -75,7 +75,7 @@ def seed_demo_data(
     # Checked before the first write, not after it. Picking the questions only
     # reads, and putting it second meant a database without the catalog got
     # twenty-seven schools and seventy-eight offers and then an error, leaving a
-    # state that looks seeded and has nobody to log in as (L26-RUN-06).
+    # state that looks seeded and has nobody to log in as.
     questions = assert_demo_questions_available()
 
     if not skip_offers:

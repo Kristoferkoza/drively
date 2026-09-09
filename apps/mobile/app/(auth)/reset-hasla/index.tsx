@@ -58,7 +58,7 @@ function Step({
 }
 
 /**
- * The request went out (L26-MOB-A02).
+ * The request went out.
  *
  * A state of its own rather than a paragraph swapped under the same heading:
  * the screen used to keep asking "Nie pamiętasz hasła?" above the confirmation,
@@ -141,7 +141,7 @@ function ResetLinkSent({
 }
 
 /**
- * Asking for a reset link from the phone (L26-MOB-A02).
+ * Asking for a reset link from the phone.
  *
  * Two questions, so two states: before sending, the only one that matters is
  * which address; after sending, where to look for the message. The form stays

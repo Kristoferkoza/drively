@@ -1,4 +1,4 @@
-# QA-25: one code for the tram permit in both category tables.
+# one code for the tram permit in both category tables.
 #
 # `licensing.LicenseCategory` called it TRAM and `theory.LicenseCategory` PT,
 # so the first query joining theory to a course by category code would have

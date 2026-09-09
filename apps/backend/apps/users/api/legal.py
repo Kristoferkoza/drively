@@ -20,7 +20,7 @@ from apps.users.serializers.profile import UserSerializer
 
 @extend_schema(request=LegalAcceptanceSerializer, responses=UserSerializer)
 class LegalAcceptanceView(APIView):
-    """Accept the current terms and privacy policy (L26-OPER-03).
+    """Accept the current terms and privacy policy.
 
     Takes the versions the client displayed rather than accepting whatever is
     current on the server. A client that renders version 1.0 while the server
@@ -28,7 +28,7 @@ class LegalAcceptanceView(APIView):
     never saw, which is the failure this whole row exists to prevent.
     """
 
-    # The way out of the gate cannot be behind it (L26-OPER-08).
+    # The way out of the gate cannot be behind it.
     legal_acceptance_exempt = True
 
     def post(self, request):
@@ -56,7 +56,7 @@ class LegalAcceptanceView(APIView):
 
 @extend_schema(responses=LegalConsentReportSerializer)
 class LegalConsentReportView(APIView):
-    """Who accepted which version (L26-OPER-03).
+    """Who accepted which version.
 
     Staff only, and deliberately not school-scoped: this answers a question the
     operator has to be able to answer about the whole platform under article

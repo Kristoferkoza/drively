@@ -9,7 +9,7 @@ const LEARNERS = { one: 'kursanta', few: 'kursantów', many: 'kursantów' };
 describe('withListLimit', () => {
     it('asks for a page the phone can actually use', () => {
         // Without this the backend applied its own default of ten, and ten of
-        // ninety learners is what nobody could see past (L26-MOB-B02).
+        // ninety learners is what nobody could see past.
         expect(withListLimit('/api/v1/schools/memberships/abc/students/')).toBe(
             `/api/v1/schools/memberships/abc/students/?limit=${LIST_PAGE_LIMIT}`,
         );

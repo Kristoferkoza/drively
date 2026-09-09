@@ -5,7 +5,7 @@ import { OfficeTaskForm } from './OfficeTaskForm';
 import { createOfficeTask, type OfficeTaskList } from './officeTasks';
 
 /**
- * QA-MOBILE-017: the phone could read and tick office tasks, never write one.
+ * the phone could read and tick office tasks, never write one.
  * These tests cover the write path this card adds.
  */
 jest.mock('./officeTasks', () => ({
@@ -53,7 +53,7 @@ describe('OfficeTaskForm', () => {
                 title: 'Zamówić duplikat zaświadczenia',
                 note: 'Kursantka czeka na telefon',
                 dueOn: null,
-                // QA-44: an office with one branch is never asked, so the
+                // an office with one branch is never asked, so the
                 // form sends null and the backend files the task itself.
                 branchUuid: null,
             }),

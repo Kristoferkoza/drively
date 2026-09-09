@@ -9,7 +9,7 @@ import type { PublicSiteNavItem } from './navigation';
 import { isCurrentPublicRoute } from './navigation';
 
 /**
- * QA-DESIGN-052: the public nav marked nothing as current on any of its ten
+ * the public nav marked nothing as current on any of its ten
  * driver-zone routes. Split out of PublicSiteNavbar (a server component) so
  * only this list needs the client boundary usePathname() requires.
  */

@@ -58,7 +58,7 @@ class SchoolFinanceSettlementView(APIView):
 
 @extend_schema(responses=ManagerialFinanceSerializer)
 class SchoolManagerialFinanceView(APIView):
-    """The managerial figures AN-010 asked for that the page did not have.
+    """The managerial figures the report needs and the page did not have.
 
     L26-AN-10 slice 4/8. Deliberately a separate endpoint rather than more
     fields on the overview: the overview reacts to the finance filter bar and

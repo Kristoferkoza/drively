@@ -27,7 +27,7 @@ import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
- * The office's own to-do list on the phone (L26-MOB-C02 slice 1/3).
+ * The office's own to-do list on the phone (slice 1/3).
  *
  * Every other queue in the school is generated: a lesson needs settling, a
  * document is missing, somebody is waiting. This one is the opposite. Each row
@@ -46,7 +46,7 @@ export default function SchoolOfficeTasksScreen() {
     const [includeDone, setIncludeDone] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // QA-44: an office assigned to several branches has to say which one a new
+    // an office assigned to several branches has to say which one a new
     // task belongs to, and only the membership detail carries that list.
     // Failure is silent on purpose: the form then behaves as it did before,
     // and the backend still refuses a task that needs a branch and has none.

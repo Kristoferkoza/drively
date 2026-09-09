@@ -21,7 +21,7 @@ export const BRAND_EMAIL = `kontakt@${BRAND_DOMAIN}`;
 export const BRAND_ORIGIN = `https://${BRAND_DOMAIN}`;
 
 /**
- * Who operates the platform and answers for the personal data on it (LEGAL-01).
+ * Who operates the platform and answers for the personal data on it.
  *
  * A natural person running no registered business, which is why this is a name
  * and a place of residence rather than a company, a registered office and a tax

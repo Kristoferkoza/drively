@@ -229,7 +229,7 @@ function DaySeparator({ label }: { label: string }) {
  *
  * "Zgłoś" is rendered under every incoming message rather than behind a tap on
  * the message, and that is not a style choice. It is the store-compliance
- * mechanism QA-STORE-005/D1 exists for (Apple 1.2), the learner-side screen
+ * mechanism store policy asks for (Apple 1.2), the learner-side screen
  * renders it the same way, and an affordance whose only announcement is an
  * accessibility hint is invisible to the sighted majority.
  */

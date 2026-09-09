@@ -1,4 +1,4 @@
-"""Versioned document templates (L26-DOC-09).
+"""Versioned document templates.
 
 Until now "the template" of a printed document was a sentence: three modules
 each kept a `TEMPLATE_VERSION` string, pasted into the payload. That is enough

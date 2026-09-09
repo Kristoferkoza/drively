@@ -14,7 +14,7 @@ import {
 import { type SchoolPolicy } from '@/lib/permissions/capabilities';
 import { type SchoolModule } from '@/lib/permissions/workPermissions';
 
-// SHELL-01: which modules exist, in what order, what they are called and who
+// which modules exist, in what order, what they are called and who
 // reaches them is the backend registry's answer (apps/schools/modules.py).
 // Mobile owns presentation and routing only: the icon component for the shared
 // lucide identifier, and the route segment under /szkola/. Screens land in the
@@ -49,7 +49,7 @@ export type SchoolWorkSection = SchoolWorkPresentation & {
 const toSection = (module: SchoolModule): SchoolWorkSection | null => {
     const presentation = SCHOOL_WORK_PRESENTATION[module.key];
     // A module this build has no screen for is skipped rather than routed
-    // nowhere; the parity test (SHELL-02) is what makes the gap loud.
+    // nowhere; the parity test is what makes the gap loud.
     if (!presentation) return null;
 
     return {

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-// L26-DOC-06: what the school hands over when a course ends. The backend
+// what the school hands over when a course ends. The backend
 // decides per document whether it may be included and whether this reader may
 // see it at all, the panel names the outcome, it does not re-derive it.
 const completionPackageSchema = z.object({

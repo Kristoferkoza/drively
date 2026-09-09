@@ -47,7 +47,7 @@ def _truncate_to_milliseconds(value):
 
 
 def _is_stale_write(expected_updated_at, current_updated_at) -> bool:
-    """QA-WEB-068: has the row moved since the client last read it.
+    """Has the row moved since the client last read it.
 
     `expected_updated_at` is the client's own copy of `updatedAt`, echoed back
     as `expectedUpdatedAt`. `select_for_update` (see the two `.patch()` methods
@@ -90,7 +90,7 @@ class SchoolPracticalExamAttemptListView(APIView):
         # The rate and its breakdown stay school-wide on purpose: that number is
         # published by the starosta and this product already shows it in public
         # search. The individual attempts are not, each row names a student,
-        # so the list follows the roster scope (L26-KUR-01) while the aggregate
+        # so the list follows the roster scope while the aggregate
         # keeps answering the question the module exists for.
         listed_queryset = school_queryset.filter(
             enrollment__in=get_scoped_enrollment_ids(membership)
@@ -160,7 +160,7 @@ class SchoolCourseExamListCreateView(APIView):
 
 @extend_schema(responses=CourseExamExaminerOptionSerializer(many=True))
 class SchoolCourseExamExaminerOptionsView(APIView):
-    """Staff the office may name as the examiner (L26-EGZ-02).
+    """Staff the office may name as the examiner.
 
     Gated exactly like the ability to record it: the picker offers nothing to
     a role that could not submit `examinerUuid` on the write endpoint anyway.
@@ -246,7 +246,7 @@ class MyCourseExamListCreateView(APIView):
         # Same lookup the lesson paths use, and the reason to share it is not
         # brevity: that helper is where row level security is told whose course
         # this is, and locking only the enrollment row rather than every joined
-        # table is its behaviour too (L26-SEC-09).
+        # table is its behaviour too.
         enrollment = get_user_active_course_or_404(request.user, course_uuid, for_update=True)
         payload = {**request.data}
         payload.setdefault("examKind", CourseExamKind.STATE)
@@ -270,7 +270,7 @@ class MyCourseExamDetailView(APIView):
         # Same lookup the lesson paths use, and the reason to share it is not
         # brevity: that helper is where row level security is told whose course
         # this is, and locking only the enrollment row rather than every joined
-        # table is its behaviour too (L26-SEC-09).
+        # table is its behaviour too.
         enrollment = get_user_active_course_or_404(request.user, course_uuid, for_update=True)
         exam = get_object_or_404(
             get_course_exam_queryset()

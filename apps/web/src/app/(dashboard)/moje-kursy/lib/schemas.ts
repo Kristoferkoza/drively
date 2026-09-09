@@ -114,7 +114,7 @@ const coursePaymentSchema = z.object({
     refundedAt: dateTimeSchema.nullable(),
 });
 
-// PANEL-02: what the school agreed with this learner, and what it has recorded
+// what the school agreed with this learner, and what it has recorded
 // as received. `payment` above is a Drively checkout transaction and is null
 // for everybody a school entered itself. No note here: that column is the
 // office writing to itself and the API does not send it.
@@ -208,7 +208,7 @@ const myCourseSchema = z.object({
     courseOfferUuid: z.uuid().nullable(),
     status: courseStatusSchema,
 
-    // QA-WEB-091: `status` alone can't tell a course the student finished
+    // `status` alone can't tell a course the student finished
     // apart from one the school interrupted, both read INACTIVE. These carry
     // the same closure reason and date the school panel shows; blank/null on
     // a course that never closed.
@@ -245,7 +245,7 @@ const myCourseSchema = z.object({
     lastLessonAt: dateTimeSchema.nullable(),
     nextLessonAt: dateTimeSchema.nullable(),
     nextLesson: drivingLessonSchema.nullable(),
-    // QA-WEB-014: true when `nextLesson` is a SCHEDULED lesson whose end
+    // true when `nextLesson` is a SCHEDULED lesson whose end
     // already passed without the school closing it - still relevant, but not
     // a future appointment, so it renders as "Czeka na potwierdzenie szkoły"
     // instead of a date/time.

@@ -1,4 +1,4 @@
-"""L26-RUN-02: proof that the ticker is still ticking.
+"""Proof that the ticker is still ticking.
 
 A scheduler that dies takes its container with it and `restart` handles that.
 The failure this guards is quieter: the process is alive, the container looks

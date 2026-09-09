@@ -1,6 +1,6 @@
 import { type Student } from './api';
 
-// Parity with web lib/status/students.ts (L26-DS-07): a student in SUSPENDED
+// Parity with web lib/status/students.ts: a student in SUSPENDED
 // state is "Wstrzymany" (unlike a course, which is "Zawieszony"). It lives in
 // its own module because the roster row and the learner's card both read it,
 // and neither of them owns it.

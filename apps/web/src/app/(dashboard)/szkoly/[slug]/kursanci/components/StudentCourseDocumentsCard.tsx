@@ -9,7 +9,7 @@ import type { SchoolStudentDetail } from '../lib/schemas';
 
 interface StudentCourseDocumentsCardProps {
     documents: SchoolStudentDetail['documents'];
-    /** Link to the formalities tab: the empty state leads to an action (DS-04). */
+    /** Link to the formalities tab: the empty state leads to an action. */
     formalitiesHref?: string;
 }
 

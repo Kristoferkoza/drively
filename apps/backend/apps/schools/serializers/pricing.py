@@ -110,13 +110,13 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
     verifiedAt = serializers.DateTimeField(source="verified_at", allow_null=True)
     verifiedByName = serializers.SerializerMethodField()
     isVerified = serializers.BooleanField(source="is_verified")
-    # Whether the offer may be put side by side with another one (SUPPLY-03).
+    # Whether the offer may be put side by side with another one.
     # Sent rather than recomputed by each client: verification, a price source and
     # a declared scope are three conditions, and a client re-deriving them drifts
     # from the search that actually decides comparability.
     isComparable = serializers.SerializerMethodField()
     scopeItems = SchoolCourseOfferScopeSerializer(source="scope_items", many=True)
-    # L26-MKT-04. The school sets the capacity; the taken count is read from the
+    # The school sets the capacity; the taken count is read from the
     # enrollments, so the panel cannot show a figure the checkout disagrees with.
     seatCapacity = serializers.IntegerField(source="seat_capacity", allow_null=True)
     takenSeats = serializers.SerializerMethodField()
@@ -302,7 +302,7 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
             "acceptsEnrollments": "accepts_enrollments",
             "priceSource": "price_source",
             "nextCourseStart": "next_course_start",
-            # Deliberately outside the verification reset (SUPPLY-03): a seat
+            # Deliberately outside the verification reset: a seat
             # count moves with every sale, so tying the badge to it would clear
             # the verification of an offer whose facts nobody touched.
             "seatCapacity": "seat_capacity",

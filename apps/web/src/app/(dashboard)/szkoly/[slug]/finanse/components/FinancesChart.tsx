@@ -27,13 +27,13 @@ const chartConfig = {
     },
 } satisfies ChartConfig;
 
-// L26-DS-06: the chart is single-series; when adding a second series,
+// the chart is single-series; when adding a second series,
 // distinguish them by fill pattern or shape, not by color alone
 // (WCAG 1.4.1; DESIGN.md §8).
 export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
     // The backend builds the full year starting from January; months after
     // the current one are structural zeros, not measured data (zero != no
-    // data, DS-06), so the future never enters the chart or the table.
+    // data), so the future never enters the chart or the table.
     const measured = income.slice(0, new Date().getMonth() + 1);
     const total = measured.reduce((sum, month) => sum + month.revenue, 0);
     const best = measured.reduce(

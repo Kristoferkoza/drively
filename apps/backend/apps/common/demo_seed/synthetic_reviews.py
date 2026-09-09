@@ -33,13 +33,13 @@ from apps.schools.services.seed_school_reviews import (
 from .background.constants import BACKGROUND_STUDENT_EMAIL_PREFIX
 from .registry import register
 
-# Within the 30-50 range required by SEED-006, comfortably inside it so future
+# Within the 30-50 range the seed spec requires, comfortably inside it so future
 # tuning has room to move without crossing either boundary.
 SYNTHETIC_REVIEW_COUNT = 40
 # Skews generation toward a realistic, not-perfect high rating; independent of
 # any real school's stored `rating` field.
 SYNTHETIC_REVIEW_TARGET_RATING = "4.60"
-# SEED-006 requires all three review statuses. Two coprime cadences (never both
+# The seed needs all three review statuses. Two coprime cadences (never both
 # hitting the same index within SYNTHETIC_REVIEW_COUNT) carve a moderation-queue
 # bucket and a hidden bucket out of the otherwise-public batch, so the status
 # filter and the summary's public/pending/hidden counts are all demonstrable.

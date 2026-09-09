@@ -32,7 +32,7 @@ READINESS_MANUAL_FIELD_MAP = {
     "notes": "notes",
 }
 
-# L26-FRM-03: the profile physically travels, and the package item "Zwrot profilu
+# the profile physically travels, and the package item "Zwrot profilu
 # PKK" had no way to become true - the fields existed and nothing wrote to them,
 # so the completion package showed a gap nobody could close. The office ticks a
 # box; the server decides the moment.
@@ -103,7 +103,7 @@ def update_manual_readiness(enrollment, validated_data, *, updated_by):
         if input_key not in validated_data:
             continue
 
-        # QA-WEB-028: the form always submits every checkbox key, including
+        # the form always submits every checkbox key, including
         # ones it never rendered a control for (e.g. the psychological
         # certificate box does not exist in the DOM for a category that does
         # not require it). Creating a document row for a type the course

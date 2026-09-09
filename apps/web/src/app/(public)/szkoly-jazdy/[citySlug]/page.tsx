@@ -61,7 +61,7 @@ const CityPage = async ({ params }: CityPageProps) => {
              * The city page is where a stranger first sees a list of schools,
              * and until now nothing counted it: every funnel step lived behind
              * the login redirect, so a school could learn how many signed-in
-             * users saw it and nothing at all about the rest (L26-FUNNEL-02).
+             * users saw it and nothing at all about the rest.
              */}
             <FunnelImpressions
                 event="SCHOOL_LISTED"

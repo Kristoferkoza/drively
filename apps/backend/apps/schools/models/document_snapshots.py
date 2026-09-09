@@ -1,4 +1,4 @@
-"""History of generated documents (L26-DOC-04).
+"""History of generated documents.
 
 A printout is always rendered from current data, which cannot answer the one
 question an inspection asks: *which version did the student actually get*. Hours
@@ -34,7 +34,7 @@ class GeneratedDocumentSnapshot(models.Model):
     # It names a person and what they were handed.
     data_sensitivity = DataSensitivity.PERSONAL
 
-    # SEC-07: row level security is the floor inside a request.
+    # row level security is the floor inside a request.
     objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

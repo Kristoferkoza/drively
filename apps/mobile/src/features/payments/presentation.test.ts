@@ -58,7 +58,7 @@ describe('formatAmount', () => {
 });
 
 describe('formatPaymentAmount', () => {
-    // QA-MOBILE-024: a course-enrollment payment's `amount` is
+    // a course-enrollment payment's `amount` is
     // `CheckoutSession.amount` copied straight from
     // `SchoolCourseOffer.base_price`, already whole zloty, not the minor
     // units the rest of the payment module uses.

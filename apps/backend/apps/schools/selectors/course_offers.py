@@ -6,7 +6,7 @@ from apps.common.db_scope import public_scope
 
 from ..models import CourseEnrollment, CourseEnrollmentStatus, SchoolCourseOffer
 
-# A seat is held by a course that has not ended (L26-MKT-04). A suspended
+# A seat is held by a course that has not ended. A suspended
 # learner still belongs to the group and still has somewhere to come back to, so
 # counting only the active ones would quietly resell their place.
 OCCUPIED_ENROLLMENT_STATUSES = (

@@ -29,7 +29,7 @@ class DashboardNavStateView(APIView):
         schools = get_active_staff_memberships(request.user)
         # Asking whether this person learns anywhere is a read of their own
         # enrollments, so the request says whose paperwork it is about before
-        # the policy is asked (L26-SEC-09).
+        # the policy is asked.
         set_current_user(request.user.pk)
         has_enrollments = CourseEnrollment.objects.filter(
             user=request.user,

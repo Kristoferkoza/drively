@@ -86,7 +86,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     requirements = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
     theoryOptions = serializers.SerializerMethodField()
-    # L26-SUPPLY-03. An unverified offer is still shown - hiding a real school
+    # An unverified offer is still shown - hiding a real school
     # over missing metadata is worse than showing it plainly - but the comparison
     # is only allowed to line up offers where this is true. `isComparable` is the
     # single answer that question has, so no consumer re-derives it from parts.
@@ -97,7 +97,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     nextCourseStart = serializers.DateField(source="next_course_start", allow_null=True)
     scope = serializers.SerializerMethodField()
     isComparable = serializers.SerializerMethodField()
-    # L26-MKT-04. `null` means the school never stated a capacity and must be
+    # `null` means the school never stated a capacity and must be
     # rendered as silence, not as a number and not as "unlimited".
     seatsLeft = serializers.SerializerMethodField()
 
@@ -123,7 +123,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
             "seatsLeft",
         )
 
-    # Null means the school never stated a capacity (L26-MKT-04), so the schema
+    # Null means the school never stated a capacity, so the schema
     # has to allow it or every silent offer breaks the client.
     @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_seatsLeft(self, offer):
@@ -161,7 +161,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     @extend_schema_field(PublicCourseVariantPreviewSerializer(many=True))
     def get_variants(self, offer):
         # A filtered manager call ignores a prefetch, which is how this route
-        # ended up asking the database twice per offer (L26-RUN-07). The
+        # ended up asking the database twice per offer. The
         # selector now hands the filtered rows over on an attribute, and the
         # query below is the fallback for callers that did not prefetch.
         variants = getattr(offer, "prefetched_active_variants", None)
@@ -229,7 +229,7 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             category__is_active=True,
         ).select_related("category")
 
-    # Null below the k-anonymity threshold (L26-SEC-12).
+    # Null below the k-anonymity threshold.
     @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_passRateSampleSize(self, school):
         return get_public_pass_rate_sample_size(school)

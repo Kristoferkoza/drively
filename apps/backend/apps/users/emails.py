@@ -13,8 +13,7 @@ from apps.users.services.email_delivery import send_account_email
 
 SUPPORT_NOTE = "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomość."
 # What the API says when the mail channel is down. The alternative was a
-# success response for a message that never left, which is the failure mode
-# L26-KOM-06 exists to remove.
+# success response for a message that never left.
 EMAIL_UNAVAILABLE_DETAIL = (
     "Nie udało się wysłać wiadomości na podany adres. Spróbuj ponownie za kilka minut."
 )
@@ -34,7 +33,7 @@ def build_credentials(user):
 
 
 def build_mobile_app_url(path: str) -> str:
-    """The same destination reached without a browser (L26-MOB-A01).
+    """The same destination reached without a browser.
 
     A custom scheme rather than a https link: opening the app from an https
     address needs App Links and Universal Links, which need verification files
@@ -78,7 +77,7 @@ def send_email_verification_message(user):
 
 
 def send_password_reset_message(user):
-    # Since L26-MOB-A02 the app has a form to set the new password in, so this
+    # The app has a form to set the new password in, so this
     # message may point at it. Until then it stayed web-only, because a link to
     # a screen that does not exist is a promise with nothing behind it.
     uid, token = build_credentials(user)

@@ -1,4 +1,4 @@
-"""Closing a course (L26-KUR-03).
+"""Closing a course.
 
 Until now a course ran forever: nothing in the product ever ended one. That is
 not a missing button, it is the moment two legal obligations start counting
@@ -55,7 +55,7 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     locked.closed_practice_hours = locked.practice_done
     locked.closed_ordinal = current_ordinal(locked)
     # An account anonymised before closing already carries the real identity
-    # here (`_snapshot_identity`, QA-WEB-077): the live account was cleared on
+    # here (`_snapshot_identity`): the live account was cleared on
     # purpose, so reading it now would overwrite the one copy of the name and
     # birth date the erasure was supposed to leave behind. Anonymising after
     # closing is still safe without a matching guard there, that snapshot

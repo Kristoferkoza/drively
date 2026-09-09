@@ -167,7 +167,7 @@ const SchoolTrainingRegisterPage = async ({
             />
         );
     }
-    // QA-29: the register is one per centre, so the backend refuses a reach
+    // the register is one per centre, so the backend refuses a reach
     // narrower than the school with the reason named; the page asks the same
     // question first and keeps the backend's 403 as a denial, not a 404.
     if (!canAccessSchoolWideDocuments(schoolDetails)) {

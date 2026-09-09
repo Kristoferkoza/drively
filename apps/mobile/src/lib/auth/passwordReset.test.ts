@@ -4,7 +4,7 @@ import { confirmPasswordReset, requestPasswordReset } from './api';
 import { passwordResetConfirmSchema } from './schemas';
 
 /**
- * L26-MOB-A02: recovering access from the phone, by the same deep link
+ * recovering access from the phone, by the same deep link
  * mechanism that confirms an address.
  */
 

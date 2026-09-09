@@ -1,4 +1,4 @@
-"""Public intake for a school's interest form (L26-SUPPLY-01).
+"""Public intake for a school's interest form.
 
 Write-only by design: the response carries no lead data back, so the endpoint
 cannot be turned into a read oracle for who else applied (§ 7). Validation is
@@ -100,7 +100,7 @@ class SchoolLeadCreateSerializer(serializers.ModelSerializer):
         # Duplicate answers would inflate the "what are they after" counts.
         attrs["interests"] = list(dict.fromkeys(attrs.get("interests") or []))
 
-        # Which checkbox text was agreed to (QA-MAIL-004, art. 7(1) GDPR); the
+        # Which checkbox text was agreed to (art. 7(1) GDPR); the
         # row's own created_at is the moment, this form submits once.
         attrs["marketing_consent_version"] = (
             CURRENT_SCHOOL_LEAD_MARKETING_CONSENT_VERSION if attrs.get("marketing_consent") else ""

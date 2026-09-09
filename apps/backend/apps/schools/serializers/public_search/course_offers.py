@@ -18,7 +18,7 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     category = serializers.CharField(source="category.code")
     theoryHours = serializers.IntegerField(source="theory_hours")
     practiceHours = serializers.IntegerField(source="practice_hours")
-    # QA-WEB-086. The legal first aid minimum baked into theoryHours (e.g. 4 of
+    # The legal first aid minimum baked into theoryHours (e.g. 4 of
     # the 30 hours advertised for cat. B), so a buyer can see the breakdown
     # before paying instead of meeting it for the first time on a post-purchase
     # progress bar.
@@ -30,10 +30,10 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     theoryOptions = serializers.SerializerMethodField()
     instructors = serializers.SerializerMethodField()
     requirements = serializers.SerializerMethodField()
-    # L26-MKT-04. `null` means the school never stated a capacity; the checkout
+    # `null` means the school never stated a capacity; the checkout
     # says nothing rather than inventing a number.
     seatsLeft = serializers.SerializerMethodField()
-    # QA-WEB-083. The seller-account-active check used to live only inside the
+    # The seller-account-active check used to live only inside the
     # enrollment call, so a visitor could configure a whole checkout for a
     # school that cannot take money and only learn that after the last click.
     # The offer page reads this to gate the "Przejdź do płatności" action
@@ -108,7 +108,7 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
         return PublicCourseTheoryOptionSerializer(options, many=True).data
 
     def get_instructors(self, offer):
-        # SchoolInstructor was retired (IDENT-04); the field stays for contract
+        # SchoolInstructor was retired; the field stays for contract
         # stability and is always empty, as it was in practice before.
         return []
 

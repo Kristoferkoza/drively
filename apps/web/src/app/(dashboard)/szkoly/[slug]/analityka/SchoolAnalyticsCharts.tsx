@@ -27,7 +27,7 @@ const progressConfig = {
     count: { label: 'Kursanci', color: 'var(--chart-3)' },
 } satisfies ChartConfig;
 
-// L26-DS-06: every chart here is single-series. Adding a second one means
+// every chart here is single-series. Adding a second one means
 // telling them apart by pattern or shape, not by colour alone (WCAG 1.4.1).
 const CategoryChart = <TPoint extends { count: number }>({
     title,

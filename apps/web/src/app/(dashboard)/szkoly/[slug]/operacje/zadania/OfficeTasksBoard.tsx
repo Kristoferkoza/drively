@@ -33,7 +33,7 @@ import {
 const INITIAL_STATE: FormState = { success: false };
 
 /**
- * Manual office work (L26-OPS-04).
+ * Manual office work.
  *
  * Separate from the inbox on purpose: the inbox reports what the product can
  * see, this holds what somebody agreed to do. A row here is closed by a person,
@@ -48,7 +48,7 @@ export const OfficeTasksBoard = ({
     tasks: OfficeTaskList;
     schoolSlug: string;
     showDone: boolean;
-    // QA-44: the branches this office has to choose between; empty means the
+    // the branches this office has to choose between; empty means the
     // backend files the task where the office works, without asking.
     branchChoices: SchoolDetails['branchChoices'];
 }) => {
@@ -157,7 +157,7 @@ export const OfficeTasksBoard = ({
                     noValidate
                     className={cn(
                         'bg-card grid gap-3 rounded-lg border p-4 sm:items-end',
-                        // QA-44: the branch select is a fifth cell and only a
+                        // the branch select is a fifth cell and only a
                         // multi-branch office sees it, so the track widens with
                         // it rather than pushing the submit button onto a
                         // second row for those offices alone.

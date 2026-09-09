@@ -1,4 +1,4 @@
-"""ABAC-01 layer 1: capabilities resolved from the work-permission map.
+"""Layer one: capabilities resolved from the work-permission map.
 
 A structured, per-module view of the *same* gating the panel already enforces:
 each module's ``view``/``manage`` and each irreducible action wraps the existing
@@ -72,7 +72,7 @@ _ACTION_KEYS: dict[str, tuple[str, ...]] = {
     # Two distinct availability management gates, each = its live gate group.
     "manage_own_availability": perms.INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
     "manage_school_availability": perms.SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
-    # QA-SEC-003: the two statutory / whole-school-operations keys, each its own
+    # the two statutory / whole-school-operations keys, each its own
     # irreducible action for the same reason `manage_staff_permissions` is one -
     # the live gates (completion_certificates.py, course_closure.py,
     # object_scope.py, weekly_analytics_report.py) check the raw canX key
@@ -147,7 +147,7 @@ def require_any_capability(membership, capabilities, error_message) -> None:
 
 
 # The rule behind every instructor-assignment surface: seeing the roster is not
-# enough to move somebody on it (L26-HYG-02). It was written out four times, in
+# enough to move somebody on it. It was written out four times, in
 # four modules, in two shapes, and a rule spelled four times is a rule that gets
 # changed three times.
 STUDENT_ASSIGNMENT_CAPABILITIES = ("students:view", "students:manage")

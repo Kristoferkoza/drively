@@ -394,7 +394,7 @@ class LessonEntryAmendment(models.Model):
     reason = models.TextField()
     resolution_note = models.TextField(blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
-    # QA-DATA-003: set only for an approved `practiceUnits` correction, in the
+    # set only for an approved `practiceUnits` correction, in the
     # same transaction as the `practice_done` propagation it records having
     # happened (or having been checked and found to need no write, for a
     # balance-sourced entry with no matched enrollment). Stays `None` forever

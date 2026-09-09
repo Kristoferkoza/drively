@@ -8,7 +8,7 @@ interface PayCTAProps {
     totalPrice: number;
     canProceed: boolean;
     isProcessing: boolean;
-    // QA-WEB-083. Overrides the default "accept the terms" hint when the
+    // Overrides the default "accept the terms" hint when the
     // button is disabled for a reason the visitor cannot fix by ticking a
     // checkbox, e.g. the school not being able to accept payments.
     blockedMessage?: string | null;

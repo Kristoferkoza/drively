@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-// L26-DOC-09: the same end-of-course question asked about a whole selection.
+// the same end-of-course question asked about a whole selection.
 // Counts, per-course documents and the report of what was left out all come
 // from the backend, which applies the same scope and the same per-document
 // permissions as the single-course package.

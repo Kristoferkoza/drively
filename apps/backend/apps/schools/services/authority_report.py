@@ -1,4 +1,4 @@
-"""Reports a school owes the starosta (L26-LEX-04).
+"""Reports a school owes the starosta.
 
 Art. 27 ust. 1 ustawy o kierujących pojazdami obliges the head of a driving
 school to notify the starosta:
@@ -55,7 +55,7 @@ def build_participants_report(membership):
         .order_by("user__last_name", "user__first_name", "user__email")
     )
 
-    # QA-PRAWO-005: the oldest session ever, unfiltered, is not "the first
+    # the oldest session ever, unfiltered, is not "the first
     # class" of a course starting today; the nearest upcoming one is.
     first_session = (
         TheorySession.objects.filter(

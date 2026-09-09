@@ -83,7 +83,7 @@ def _get_scheduled_student_lessons(school, student_user, date_from, date_to):
 
 
 def _get_active_vehicles_for_category(school, category):
-    # QA-WEB-070: a vehicle whose inspection or OC insurance has already
+    # a vehicle whose inspection or OC insurance has already
     # lapsed never shows up in this preview, so it cannot promise a slot the
     # actual booking (which applies the same exclusion) then has to break.
     return list(

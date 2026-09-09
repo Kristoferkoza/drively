@@ -1,4 +1,4 @@
-// L26-DS-04: a missing permission is NOT an empty state (DESIGN.md §6).
+// a missing permission is NOT an empty state (DESIGN.md §6).
 // The sentinel is a plain frozen object: it must survive serialization across
 // the RSC boundary (a Symbol would not survive it), so the guard checks the
 // shape, not reference identity.

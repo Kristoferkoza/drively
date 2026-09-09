@@ -125,7 +125,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
         return next_lesson_at
 
     def _can_read_money(self) -> bool:
-        """ABAC-03: money needs the finance capability, not merely students:view.
+        """Money needs the finance capability, not merely students:view.
 
         Fails closed when the view forgot to pass a membership, a serializer
         that cannot tell who is asking must not answer with amounts.
@@ -163,7 +163,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
         return get_enrollment_instructor_payload(enrollment)
 
     def get_progress(self, enrollment):
-        # QA-DATA-002: theory_done stopped being written once L26-TEO-01 shipped
+        # theory_done stopped being written once the attendance register shipped
         # the attendance register, so a roster fell back straight to a dead
         # counter. The register's hours win; theory_done only stands in for a
         # school that keeps no register at all (no attendance recorded, ever).
@@ -193,7 +193,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
         return enrollment.total_price if self._can_read_money() else None
 
     def get_prepaidBeforeImport(self, enrollment):
-        """What this learner paid their school before it moved in (L26-SUPPLY-02).
+        """What this learner paid their school before it moved in.
 
         Behind the same gate as the course price, because it is the same kind
         of fact: it says what somebody owes. It is not a payment in this system
@@ -242,7 +242,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
 class SchoolStudentListResponseSerializer(serializers.Serializer):
     items = SchoolStudentListItemSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
-    # Counted over the filter, not over the page on screen (L26-HYG-16).
+    # Counted over the filter, not over the page on screen.
     activeCount = serializers.IntegerField(min_value=0)
     withoutInstructorCount = serializers.IntegerField(min_value=0)
     unpaidCount = serializers.IntegerField(min_value=0)
@@ -605,7 +605,7 @@ class SchoolStudentInstructorProposalCancelSerializer(serializers.Serializer):
 
 
 class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
-    """PANEL-01: the office putting a learner on a course.
+    """The office putting a learner on a course.
 
     The person is identified by e-mail and nothing else. That one field covers
     both cases the row asks for: an address already on the platform enrols that
@@ -626,7 +626,7 @@ class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     # price it has not agreed yet is nearer to nothing than to a guess.
     totalPrice = serializers.IntegerField(min_value=0)
     startedAt = serializers.DateField(required=False, allow_null=True)
-    # QA-30: required exactly when the office is assigned to more than one
+    # required exactly when the office is assigned to more than one
     # branch; the service decides, see `resolve_creation_branch`.
     branchUuid = serializers.UUIDField(required=False, allow_null=True)
 

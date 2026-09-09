@@ -42,7 +42,7 @@ def is_guardian_consent_required(enrollment, category=_UNRESOLVED):
         category = get_enrollment_license_category(enrollment)
     if category is not None and not category.requires_guardian_consent_under_18:
         return False
-    # QA-WEB-032: minority is fixed at the moment the obligation arose, the
+    # minority is fixed at the moment the obligation arose, the
     # day training started, not at the moment someone happens to look at the
     # screen. Checking against today's date made the requirement, and its
     # unmet state, evaporate the instant the student turned 18 mid-course.

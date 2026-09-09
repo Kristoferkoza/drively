@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { normalizeAmountInput } from './installmentSchemas';
 
-// PANEL-01: the office putting a learner on a course, without a checkout.
+// the office putting a learner on a course, without a checkout.
 // What the dialog holds, where every field is still the string the input gave
 // it. Same shape, no coercion: the resolver validates what the person typed,
 // and the action above turns it into the payload. Kept in this file rather
@@ -27,7 +27,7 @@ export const studentEnrollmentCreateFormSchema = z.object({
             'Cena nie może być ujemna.',
         ),
     startedAt: z.string(),
-    // QA-30: empty unless the office has several branches to choose between;
+    // empty unless the office has several branches to choose between;
     // the dialog requires it then, and the API refuses a branch outside reach.
     branchUuid: z.uuid().or(z.literal('')),
 });

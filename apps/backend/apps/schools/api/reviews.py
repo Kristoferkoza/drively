@@ -147,7 +147,7 @@ class MyCourseReviewCreateView(APIView):
     def post(self, request, course_uuid):
         # Any status, not just ACTIVE, because a finished course is the normal
         # thing to review, so this cannot reuse get_user_active_course_or_404
-        # and declares the scope itself (L26-SEC-09).
+        # and declares the scope itself.
         set_current_user(request.user.pk)
         enrollment = get_object_or_404(
             CourseEnrollment.objects.select_for_update(of=("self",)).select_related(

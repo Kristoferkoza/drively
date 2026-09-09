@@ -1,4 +1,4 @@
-"""L26-OBS-01 slice 1/2: one identifier that follows a request everywhere.
+"""One identifier that follows a request everywhere.
 
 The starting point was zero. `LOGGING` did not appear in the settings at all, so
 Django's default configuration wrote unformatted lines to the console and nobody
@@ -101,7 +101,7 @@ class CorrelationIdFilter(logging.Filter):
         return True
 
 
-# The only per-request fields a log line may carry (L26-OBS-02). A whitelist
+# The only per-request fields a log line may carry. A whitelist
 # rather than "whatever was passed": it is what makes the absence of personal
 # data a property of the format instead of a promise each call site keeps.
 REQUEST_LOG_FIELDS = ("method", "route", "status", "duration_ms")

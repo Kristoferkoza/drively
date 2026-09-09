@@ -1,4 +1,4 @@
-"""Office tasks: the work the inbox cannot derive (L26-OPS-04).
+"""Office tasks: the work the inbox cannot derive.
 
 The operations inbox reads live state, a missing document, an unassigned
 student, an expiring licence. It is very good at that, and it can never hold
@@ -36,7 +36,7 @@ class OfficeTask(models.Model):
         related_name="office_tasks",
         on_delete=models.CASCADE,
     )
-    # QA-28: filed where the creator works; empty means visible to the whole
+    # filed where the creator works; empty means visible to the whole
     # school, see `apply_branch_scope_or_unfiled`.
     branch = models.ForeignKey(
         "schools.Branch",

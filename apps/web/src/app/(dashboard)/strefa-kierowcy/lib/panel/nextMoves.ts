@@ -75,7 +75,7 @@ export const getDriverZoneMoves = ({
     course,
     now,
 }: DriverZoneMovesInput): DriverZoneMove[] => {
-    // QA-WEB-090: the panel falls back to the most recent closed course when
+    // the panel falls back to the most recent closed course when
     // the learner has no active one (so the header still has something to
     // say), but a closed course is not a source of tasks: the school cannot
     // act on a document for an enrolment it already ended, so nudging the

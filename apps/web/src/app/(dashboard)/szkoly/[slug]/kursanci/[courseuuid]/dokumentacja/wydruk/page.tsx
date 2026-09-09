@@ -34,7 +34,7 @@ const EnrollmentDocumentationCardPrintPage = async ({
     });
     const card = await getSchoolEnrollmentDocumentationCard(slug, courseuuid);
 
-    // Missing permission and missing record are two different pieces of information (L26-DS-04).
+    // Missing permission and missing record are two different pieces of information.
     if (isForbidden(card)) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">

@@ -1,4 +1,4 @@
-"""Self-hosted event log for the discovery funnel (L26-FUNNEL-01).
+"""Self-hosted event log for the discovery funnel.
 
 Decision of 2026-07-16: own model in the backend, no external tool and no
 third-party secrets in the repository.

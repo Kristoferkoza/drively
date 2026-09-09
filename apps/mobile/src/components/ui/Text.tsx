@@ -65,7 +65,7 @@ export function Label({ className, ...rest }: TextProps) {
     return (
         <RNText
             className={cn(
-                // The tracking rides on the token now (L26-HYG-05), so it is
+                // The tracking rides on the token now, so it is
                 // not repeated here; the family still has to be named, because
                 // a fontWeight alone does not reach the bold TTF on RN.
                 'font-heading-bold text-label uppercase',

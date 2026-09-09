@@ -78,7 +78,7 @@ def block_for_school(profile: CandidateProfile, *, school) -> CandidateProfile:
         raise CandidateProfileTransitionError("Profil jest już pobrany przez inną szkołę.")
 
     # A profile still waiting for its number can be collected: the paper
-    # travels to the starostwo and back on its own schedule (L26-FRM-03), and
+    # travels to the starostwo and back on its own schedule, and
     # the office records that journey whether or not the number reached us
     # first. Only "already held" and "archived" are refusals.
 

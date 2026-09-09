@@ -12,7 +12,7 @@ from .memberships import get_school_student_management_membership
 
 @extend_schema(responses=StudentContractSerializer)
 class SchoolStudentContractView(APIView):
-    """The training contract for one course (L26-LEX-02).
+    """The training contract for one course.
 
     Managing students rather than merely viewing them: the contract carries the
     price and the payment terms, which is not part of an instructor's job.

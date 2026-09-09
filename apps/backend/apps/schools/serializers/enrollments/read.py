@@ -36,7 +36,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     startedAt = serializers.DateField(source="started_at")
     lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
     nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
-    # QA-WEB-091: the enrollment `status` collapses "completed" and
+    # the enrollment `status` collapses "completed" and
     # "interrupted" into the same INACTIVE value, so a closed course needs its
     # own reason exposed too, the same one the school panel already shows
     # (StudentCourseClosureCard). `closureReasonLabel` reuses Django's choice
@@ -47,7 +47,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     closureReasonLabel = serializers.CharField(source="get_closure_reason_display")
     closureNote = serializers.CharField(source="closure_note", allow_blank=True)
     nextLesson = serializers.SerializerMethodField()
-    # QA-WEB-014: a SCHEDULED lesson the school has not closed yet is still the
+    # a SCHEDULED lesson the school has not closed yet is still the
     # learner's most relevant lesson even once its end passed, but its status
     # stays "scheduled" (a shared, closed enum other consumers of
     # DrivingLessonSerializer rely on) rather than switching to the calendar's
@@ -131,7 +131,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
                     enrollment=enrollment,
                 )
                 .filter(
-                    # QA-WEB-014: a SCHEDULED lesson the school has not closed
+                    # a SCHEDULED lesson the school has not closed
                     # yet stays relevant even once its end passed (it is
                     # awaiting the school's decision, not gone); a PROPOSED one
                     # that never got confirmed genuinely expires and drops off.
@@ -251,7 +251,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         ).count()
 
     def get_progress(self, enrollment):
-        # QA-DATA-002: theory_done stopped being written once L26-TEO-01 shipped
+        # theory_done stopped being written once the attendance register shipped
         # the attendance register. Same fallback rule as the certificate gate
         # and course closure: the register's hours win, theory_done only stands
         # in for a school that keeps no register at all.

@@ -1,4 +1,4 @@
-"""Response shapes that had no serializer, only a dict (L26-KON-02).
+"""Response shapes that had no serializer, only a dict.
 
 These endpoints answer with a literal dictionary built in the view. That is fine
 at runtime and invisible in `/api/schema/`, which is what web and mobile read to

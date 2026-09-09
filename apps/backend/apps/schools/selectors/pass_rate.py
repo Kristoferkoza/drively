@@ -51,7 +51,7 @@ def annotate_practical_exam_pass_rate(queryset):
 # school and becomes one about a person: at one attempt, "0%" says that the one
 # learner who took the state exam failed it, and the school's own page says who
 # was on the course. The number of attempts leaks the same thing, so neither is
-# published below the threshold (L26-SEC-12).
+# published below the threshold.
 PUBLIC_PASS_RATE_MIN_SAMPLE = 5
 
 
@@ -172,7 +172,7 @@ def build_practical_exam_attempt_summary(queryset):
 
 
 def build_pass_rate_breakdown(membership):
-    """Pass rate split by instructor and by category (L26-AN-06).
+    """Pass rate split by instructor and by category.
 
     Art. 43 ust. 1 pkt 6 obliges the starosta to publish an analysis of pass
     rates per school and category, so a school that keeps its own numbers can

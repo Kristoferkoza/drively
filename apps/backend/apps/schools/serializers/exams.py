@@ -36,13 +36,13 @@ class CourseExamSerializer(serializers.ModelSerializer):
     studentEmail = serializers.EmailField(source="enrollment.user.email")
     category = serializers.CharField(source="enrollment.category")
     courseLabel = serializers.CharField(source="enrollment.course_label", allow_blank=True)
-    # QA-11: the exam dialog tells apart one student's enrolments by the course
+    # the exam dialog tells apart one student's enrolments by the course
     # start date, and the exam's own row must carry it even when that enrolment
     # has left the active roster the dialog lists.
     startedAt = serializers.DateField(source="enrollment.started_at")
     label = serializers.SerializerMethodField()
     examinerUuid = serializers.SerializerMethodField()
-    # QA-WEB-062 review: the edit dialog's examiner picker only offers staff
+    # The edit dialog's examiner picker only offers staff
     # currently eligible to manage exams, so an already-recorded examiner who
     # was since deactivated or lost that permission would otherwise vanish
     # from the picker with no way to tell who it still is. Carrying the name
@@ -134,7 +134,7 @@ class PracticalExamAttemptListResponseSerializer(serializers.Serializer):
     items = CourseExamSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
     summary = PracticalExamAttemptSummarySerializer()
-    # L26-AN-06: the same population as the summary, split by who taught and by
+    # the same population as the summary, split by who taught and by
     # category, so a school can compare itself with the starosta's published
     # analysis (art. 43 ust. 1 pkt 6) instead of guessing.
     breakdown = PassRateBreakdownSerializer()
@@ -153,8 +153,8 @@ class CourseExamWriteSerializer(serializers.Serializer):
     )
     practicePassed = serializers.BooleanField(required=False, allow_null=True)
     resultNote = serializers.CharField(required=False, allow_blank=True, max_length=1000)
-    # L26-EGZ-02: who ran the exam and what it covered, the two sheet fields
-    # that used to have no write path at all (QA-WEB-062). Both are internal
+    # who ran the exam and what it covered, the two sheet fields
+    # that used to have no write path at all. Both are internal
     # exam matters only; a WORD term is the state's document, not the
     # school's own.
     examinerUuid = serializers.UUIDField(required=False, allow_null=True)
@@ -259,9 +259,9 @@ class CourseExamWriteSerializer(serializers.Serializer):
         queryset = CourseEnrollment.objects.select_related("user", "school", "course_offer")
         if membership is not None:
             # School alone was too wide: `exams:manage` sits on branch-scoped
-            # office members and on instructors granted the key by hand
-            # (L26-EGZ-01), and either could otherwise create or reassign an
-            # exam onto a student outside their own object scope (ABAC-02).
+            # office members and on instructors granted the key by hand,
+            # and either could otherwise create or reassign an
+            # exam onto a student outside their own object scope.
             # `get_scoped_enrollment_ids` is the same narrowing the exam list
             # queryset already applies, so read and write scope now agree.
             queryset = queryset.filter(
@@ -274,7 +274,7 @@ class CourseExamWriteSerializer(serializers.Serializer):
             self.fail("school_mismatch")
 
     def _validate_scheduled_at(self, enrollment, *, instance=None):
-        """QA-WEB-063: `scheduledAt` used to carry no rule at all, so a school
+        """`scheduledAt` used to carry no rule at all, so a school
         or a student could record an exam for a course day that had not
         started yet, or two exams for the same person at the exact same
         minute (a duplicate submission, or two different exam types the
@@ -307,7 +307,7 @@ class CourseExamWriteSerializer(serializers.Serializer):
             return None
         # An unchanged examiner is not re-validated against today's
         # active/permission state. The panel form always resubmits the whole
-        # exam (QA-WEB-062 review), so treating "unchanged" the same as "newly
+        # exam (review), so treating "unchanged" the same as "newly
         # chosen" would lock an exam out of every future edit, including ones
         # unrelated to the examiner, the moment that person is deactivated or
         # loses `exams:manage`.
@@ -385,15 +385,15 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
     examKind = serializers.ChoiceField(choices=CourseExamKind.values, required=False)
     examType = serializers.ChoiceField(choices=CourseExamType.values, required=False)
     status = serializers.ChoiceField(choices=CourseExamStatus.values, required=False)
-    # QA-WEB-068: the client's own copy of `updatedAt`, echoed back so the view
+    # the client's own copy of `updatedAt`, echoed back so the view
     # can tell a stale read from the current row before writing over it. Optional
     # so a caller that has not been updated to send it (today, no client outside
     # the school office exam dialog) keeps writing unconditionally, exactly as
     # before.
     expectedUpdatedAt = serializers.DateTimeField(required=False)
 
-    # What the internal exam sheet puts under the examiner's signature
-    # (L26-EGZ-02). Changing any of these after that signature would leave the
+    # What the internal exam sheet puts under the examiner's signature.
+    # Changing any of these after that signature would leave the
     # printed document claiming a result nobody signed for.
     SHEET_LOCKED_FIELDS = (
         ("examKind", "kind"),

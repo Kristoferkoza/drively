@@ -143,7 +143,7 @@ def create_school_student_enrollment(
         first_aid_required=first_aid_required,
         practice_required=(variant.practice_hours if variant else offer.practice_hours),
     )
-    # QA-49: the placeholder documents this course has to collect are created
+    # the placeholder documents this course has to collect are created
     # here, with the course, exactly as the checkout does
     # (`serializers/enrollments/create.py`). They used to be created by the
     # documents list instead, so a read wrote, and wrote for the whole school

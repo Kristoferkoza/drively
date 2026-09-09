@@ -62,7 +62,7 @@ export function warsawParts(instant: Date) {
 // below. They exist because a stored instant sometimes has to come back as form
 // fields rather than as display text: an exam slot the learner read off a WORD
 // printout is a Warsaw wall-clock time, and editing it on a phone set to another
-// zone must not move it (L26-HYG-14).
+// zone must not move it.
 export function toWarsawISODate(instant: Date): string {
     const { year, month, day } = warsawParts(instant);
     return `${year}-${pad(month)}-${pad(day)}`;
@@ -130,7 +130,7 @@ const WEEKDAYS_PL = [
 // The old comment here claimed `getDay()` was safe because Poland is UTC+1/+2.
 // That reasoning only held for a device already east of UTC: a phone set to
 // UTC-5 reads a date parsed at UTC midnight as the previous evening and names
-// the wrong weekday (L26-MOB-B01).
+// the wrong weekday.
 export function formatDayHeader(iso: string): string {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return formatDate(iso);

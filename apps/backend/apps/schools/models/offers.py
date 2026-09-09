@@ -31,7 +31,7 @@ class SchoolCourseOffer(models.Model):
     is_active = models.BooleanField(default=True)
     accepts_enrollments = models.BooleanField(default=True)
 
-    # L26-SUPPLY-03. Verification is Drively's, not the school's: a self-declared
+    # Verification is Drively's, not the school's: a self-declared
     # "verified" badge says only that somebody clicked it. Editing any compared
     # field clears both columns, because otherwise "verified" degrades into "was
     # true once".
@@ -50,10 +50,10 @@ class SchoolCourseOffer(models.Model):
         default="",
     )
     # The one availability fact an offer can state and somebody can check. The
-    # nearest free lesson slot is a different question and belongs to L26-DISC-02.
+    # nearest free lesson slot is a different question and belongs to.
     next_course_start = models.DateField(null=True, blank=True)
 
-    # L26-MKT-04. How many learners this offer takes. NULL is "the school never
+    # How many learners this offer takes. NULL is "the school never
     # said", not "unlimited": a default number would invent a limit nobody set,
     # and a zero would close every offer that exists today. A seat is held by a
     # course that has not ended - the checkout charges before it enrolls, so a

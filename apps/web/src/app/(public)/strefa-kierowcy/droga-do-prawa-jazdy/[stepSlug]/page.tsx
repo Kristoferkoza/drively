@@ -83,7 +83,7 @@ const StepGuidePage = async ({ params }: StepGuidePageProps) => {
             />
 
             {/*
-             * Three questions, always in this order (L26-DZ-05). Somebody reads
+             * Three questions, always in this order. Somebody reads
              * these one step after another, and a page that reshuffles its own
              * sections makes them hunt for the part they came back for.
              */}

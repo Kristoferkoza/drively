@@ -27,7 +27,7 @@ const inboxItemSchema = z.object({
         .nullish(),
     // Present only on VEHICLE_DOCUMENT_EXPIRING, where the subject is a
     // vehicle rather than a person, so it cannot ride in student/instructor
-    // above (QA-MOBILE-019).
+    // above.
     vehicle: z
         .object({
             uuid: z.string(),
@@ -62,7 +62,7 @@ export function fetchOperationsInbox(
 ): Promise<OperationsInbox> {
     // The backend caps `limit` at its own ceiling (100), so asking for more
     // would be refused; asking for less would hide rows for no reason. Picking
-    // one bucket (QA-MOBILE-018) narrows the *set*, not this page size, which
+    // one bucket narrows the *set*, not this page size, which
     // is why a single bucket the school has fewer than 100 of always shows in
     // full even though the unfiltered inbox does not.
     const query = new URLSearchParams({ limit: String(LIST_PAGE_LIMIT) });

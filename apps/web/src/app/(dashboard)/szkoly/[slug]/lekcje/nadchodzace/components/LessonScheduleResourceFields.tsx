@@ -60,7 +60,7 @@ export const LessonScheduleResourceFields = ({
     const selectedVehicle = vehicleOptions.find(
         (vehicle) => vehicle.uuid === selectedVehicleUuid,
     );
-    // QA-WEB-070: named right where the pick happens, not only two clicks
+    // named right where the pick happens, not only two clicks
     // away on the Serwis tab, and it stays visible while the rest of the
     // form (the date and time fields below) is filled in.
     const vehicleComplianceWarning =

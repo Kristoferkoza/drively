@@ -13,7 +13,7 @@ const loadContent = () => import('./SupportReportDialogContent');
 // Loaded on the first click, never with the page: the content carries the form
 // stack (react-hook-form, zod, the field adapters), which was the largest
 // client graph every public page shipped, for a control that almost no visit
-// opens (QA-03). Nothing renders on the server for it either, so the footer's
+// opens. Nothing renders on the server for it either, so the footer's
 // HTML is the same trigger it always was.
 const SupportReportDialogContent = dynamic(
     () => loadContent().then((mod) => mod.SupportReportDialogContent),

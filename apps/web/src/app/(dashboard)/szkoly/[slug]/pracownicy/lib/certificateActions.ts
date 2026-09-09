@@ -7,7 +7,7 @@ import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
-// L26-KAD-01 / QA-WEB-044: the whole set is sent, never a patch, mirroring
+// the whole set is sent, never a patch, mirroring
 // updateStaffPermissionsAction. A field left out would clear on the backend
 // anyway, so the three-field form always resubmits everything rather than
 // letting an unset key silently mean "leave it alone".

@@ -26,7 +26,7 @@ export const metadata = privatePageMetadata(
     'Sprawdź prawdziwy status płatności i kolejne kroki po zapisaniu się na kurs.',
 );
 
-// L26-UX-04 (P0 from the UX-01 audit): the redirect back from the payment
+// The redirect back from the payment
 // gateway does NOT confirm payment, only the state saved after the webhook is
 // trustworthy. The page reads the real course state and shows one of four
 // states: paid, processing, failed, accepted without online payment.

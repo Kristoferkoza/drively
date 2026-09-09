@@ -21,7 +21,7 @@ const courseSchema = z.object({
     installmentsAvailable: z.boolean(),
     requirements: licenseEligibilitySchema,
     variants: z.array(courseVariantSchema).optional().default([]),
-    // L26-MKT-04. null is "the school never stated a capacity"; the profile
+    // null is "the school never stated a capacity"; the profile
     // then says nothing about seats rather than inventing a number.
     seatsLeft: z.coerce.number().int().nullable().optional().default(null),
 });
@@ -104,7 +104,7 @@ export const drivingSchoolDetailsSchema = z.object({
     city: z.string(),
     categories: z.array(licenseCategoryCodeSchema),
     description: z.string(),
-    // No `phone`, no `email` (L26-MKT-05) and no `website` (L26-MKT-07) here,
+    // No `phone`, no `email` and no `website` here,
     // and that is the contract, not an omission. The public endpoint stopped
     // sending all three, and Zod strips what it does not name, so a stray field
     // cannot reach a component either.

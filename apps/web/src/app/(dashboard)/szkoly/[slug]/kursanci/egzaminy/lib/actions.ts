@@ -17,7 +17,7 @@ import {
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
-// QA-WEB-068: what the backend answers when `expectedUpdatedAt` no longer
+// what the backend answers when `expectedUpdatedAt` no longer
 // matches the row (someone else's edit landed first).
 const UPDATE_CONFLICT_STATUS = 409;
 
@@ -136,7 +136,7 @@ export const updateSchoolCourseExam = createMutationAction<
     revalidate: ({ input, result }) =>
         getExamPaths(input.schoolSlug, result.data?.enrollmentUuid),
     failure: ({ input, result }) => {
-        // QA-WEB-068: a conflict means someone else's edit already landed, so
+        // a conflict means someone else's edit already landed, so
         // the cached list/detail pages are stale too. Revalidating here (not
         // just on success) is what lets a reopened dialog show that edit
         // instead of 409-ing forever against the same expired expectation.

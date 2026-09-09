@@ -28,7 +28,7 @@ export const resetPassword = async (
 
 // One shape, two destinations. Setting a password from a reset link and from a
 // school's invitation differ only in which endpoint decides what else the link
-// is allowed to unlock (PANEL-03), so the validation and the error handling
+// is allowed to unlock, so the validation and the error handling
 // stay in one place rather than in two that drift.
 const submitNewPassword = async (
     payload: ResetPasswordPayload,

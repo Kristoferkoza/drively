@@ -29,7 +29,7 @@ export const staffWorkloadColumns = [
     }),
     // Rendered through the shared number formatter, not as a raw Number: half
     // an hour printed itself as "0.5" here, with an English decimal point in a
-    // Polish table (L26-KON-01 spells hours one way).
+    // Polish table (spells hours one way).
     createColumn<StaffWorkloadRow>({
         header: 'Dostępność (h)',
         cell: (row) => formatNumber(row.availableHours),

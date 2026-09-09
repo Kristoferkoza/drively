@@ -138,7 +138,7 @@ def _build_row(membership: SchoolStaffMembership, week_start: date) -> dict:
 
 
 def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict]:
-    """Weekly workload rows for the team this membership may see (KAD-02).
+    """Weekly workload rows for the team this membership may see.
 
     Takes a membership rather than a school for the same reason the roster does:
     an instructor's workload view is their own week, not a board of who on the
@@ -148,7 +148,7 @@ def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict
     week_starts_at, week_ends_at = _week_datetime_bounds(week_start)
 
     # The instructor role can only be resolved in Python: it is derived from
-    # the JSON `permissions` map (QA-WEB-036), not a column the database can
+    # the JSON `permissions` map, not a column the database can
     # filter on directly, so the role check runs after the query materializes
     # rather than as a `.filter(...)` clause.
     memberships = [

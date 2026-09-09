@@ -19,9 +19,9 @@ interface DatePickerBaseProps {
     'aria-describedby'?: string;
     'aria-invalid'?: boolean | 'false' | 'true';
     onBlur?: () => void;
-    /** Block every day before today in the calendar (QA-WEB-010). */
+    /** Block every day before today in the calendar. */
     disablePastDates?: boolean;
-    /** Block every day after today in the calendar (QA-WEB-010): the mirror
+    /** Block every day after today in the calendar: the mirror
      * of `disablePastDates`, for a field that records something that already
      * happened instead of something being planned. */
     disableFutureDates?: boolean;

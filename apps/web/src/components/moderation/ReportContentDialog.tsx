@@ -36,7 +36,7 @@ interface ReportContentDialogProps {
 }
 
 /**
- * Report form shared by reviews and chat messages (QA-STORE-005/D1): same
+ * Report form shared by reviews and chat messages: same
  * reason + optional note, only the bound server action differs per surface.
  */
 export const ReportContentDialog = ({

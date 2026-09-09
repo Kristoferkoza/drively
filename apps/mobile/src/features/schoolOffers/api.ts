@@ -31,7 +31,7 @@ const offerSchema = z.object({
     verifiedAt: z.string().nullable(),
     verifiedByName: z.string().default(''),
     isVerified: z.boolean(),
-    // Decided by the backend (SUPPLY-03), not re-derived here: comparability is
+    // Decided by the backend, not re-derived here: comparability is
     // three conditions at once, and a second copy of that rule drifts.
     isComparable: z.boolean(),
     scopeItems: z.array(scopeItemSchema),

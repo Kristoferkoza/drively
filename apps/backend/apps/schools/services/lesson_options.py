@@ -37,7 +37,7 @@ def build_school_driving_lesson_options(membership, category=None):
             membership,
             owner_field="assigned_instructor",
         ).select_related("user")
-        # QA-40: the start date now distinguishes one person's enrolments, so
+        # the start date now distinguishes one person's enrolments, so
         # it also orders them. Newest first, which is both what
         # `CourseEnrollment.Meta.ordering` says everywhere else and the more
         # useful default: the dialog preselects the first row, and for a
@@ -112,13 +112,13 @@ def build_school_lesson_student_options(enrollments):
             "name": get_user_display_name(enrollment.user),
             "email": enrollment.user.email,
             "category": enrollment.category,
-            # QA-40: what tells apart one person's enrolments in the same
-            # category, the same answer QA-11 settled for the exam dialog. The
+            # what tells apart one person's enrolments in the same
+            # category, the same answer the exam dialog gives. The
             # course label is usually identical across them and the instructor
             # is often unassigned, while the start date is always filled and
             # always differs.
             "startedAt": enrollment.started_at,
-            # L26-FIN-02: the office decided this while browsing the student's
+            # the office decided this while browsing the student's
             # card; it schedules the lesson from here, so the warning has to
             # travel with the option instead of staying on the other screen.
             "overdueInstallmentAmount": overdue_amounts.get(enrollment.id, 0),
@@ -187,10 +187,10 @@ def build_school_lesson_vehicle_options(vehicles):
             "uuid": str(vehicle.uuid),
             "name": get_vehicle_display_name(vehicle),
             "category": vehicle.license_category.code,
-            # QA-WEB-070: the office picks a vehicle here without opening the
+            # the office picks a vehicle here without opening the
             # separate Serwis tab, so an expired inspection or OC has to
             # travel with the option, the same way an overdue instalment
-            # already travels with a student option (L26-FIN-02, above).
+            # already travels with a student option (above).
             "inspectionValidUntil": vehicle.inspection_valid_until,
             "inspectionExpired": vehicle.is_inspection_expired,
             "insuranceValidUntil": vehicle.insurance_valid_until,

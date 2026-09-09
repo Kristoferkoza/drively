@@ -73,7 +73,7 @@ def create_support_report(*, user, data: dict) -> SupportReport:
     responses={201: SupportReportResponseSerializer},
 )
 class SupportReportCreateView(APIView):
-    """Files a problem report from any surface (L26-OPER-05).
+    """Files a problem report from any surface.
 
     Open to anonymous traffic, because the public web surface has no session.
     ``reporter`` is taken from the request, never from the payload, the same

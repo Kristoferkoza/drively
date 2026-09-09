@@ -1,6 +1,6 @@
 import { BRAND_EMAIL } from '@/lib/brand';
 
-// QA-WEB-088: the "can't change" message must name a real path forward, not
+// the "can't change" message must name a real path forward, not
 // just state the restriction. Self-service email change is out of scope here
 // (email doubles as the login and touches auth broadly); this names the one
 // channel that actually exists in the product today.

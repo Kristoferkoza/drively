@@ -112,7 +112,7 @@ export const getScheduleCalendarTimelineViewportHeight = (): number =>
 
 /**
  * Returns the timeline's max-height from the space actually available below
- * its own top offset, clamped to a floor (QA-DESIGN-034: a fixed height
+ * its own top offset, clamped to a floor (a fixed height
  * scrolled the page and the grid at once on short windows, and left dead
  * space on tall ones).
  */

@@ -49,7 +49,7 @@ def _current_week_end(now):
 
 
 def bucket_for_due_at(due_at, *, now):
-    """Return ``(bucket, urgent)`` for a dated item, per the OPS-002 rule."""
+    """Return ``(bucket, urgent)`` for a dated item."""
 
     if due_at < now:
         return OperationsInboxBucket.OVERDUE, True
@@ -80,7 +80,7 @@ def _owner(instructor_membership):
 
 
 def _vehicle(vehicle):
-    """Identify the vehicle a document-expiry item is about (QA-MOBILE-019).
+    """Identify the vehicle a document-expiry item is about.
 
     A vehicle has no single responsible staff member, unlike an instructor, so
     it cannot ride in ``instructor``/``owner``. Without this, two vehicles due
@@ -130,7 +130,7 @@ def _build_item(
         "instructor": instructor,
         "owner": owner,
         # Present only on VEHICLE_DOCUMENT_EXPIRING, where the subject is a
-        # vehicle rather than a person (QA-MOBILE-019).
+        # vehicle rather than a person.
         "vehicle": vehicle,
     }
 
@@ -174,7 +174,7 @@ def _outstanding_entries_for(membership, *, status, now):
         .filter(school=membership.school, status=status)
         .select_related("lesson__instructor__user", "enrollment__user")
     )
-    # Same instructor scope as the outstanding list (SEC-08): a teach-only member
+    # Same instructor scope as the outstanding list: a teach-only member
     # sees only their own lessons' documentation items, not the whole school's PII.
     return apply_outstanding_documentation_scope(queryset, membership)
 
@@ -495,7 +495,7 @@ def _has_staff_permission(membership):
 
 
 def _staff_certificate_expiring_items(membership, *, now):
-    """Instructor certificates about to lapse (L26-KAD-01).
+    """Instructor certificates about to lapse.
 
     An instructor may not teach the day their medical exam or licence expires,
     and a school that learns this from an inspection learns it too late. Only
@@ -579,7 +579,7 @@ def _student_medical_certificate_expiring_item(requirement_status, *, now):
 
 
 def _student_medical_certificate_expiring_items(membership, *, now):
-    """A candidate's medical certificate about to lapse (QA-WEB-031).
+    """A candidate's medical certificate about to lapse.
 
     Mirrors ``_staff_certificate_expiring_items``: only a date the school
     actually recorded produces an item, an empty field means "not tracked",

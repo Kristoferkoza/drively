@@ -27,7 +27,7 @@ import { addStudentInstallment } from '../lib/actions';
 import { courseInstallmentFormSchema } from '../lib/installmentSchemas';
 
 /**
- * Agree one instalment with the student (L26-FIN-02).
+ * Agree one instalment with the student.
  *
  * The amount is entered and stored in whole złote, the unit every other amount
  * in the product uses. Groszy are refused by the form rather than rounded, so

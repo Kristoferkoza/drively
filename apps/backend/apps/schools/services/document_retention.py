@@ -1,4 +1,4 @@
-"""Retention of course document attachments (L26-SEC-02).
+"""Retention of course document attachments.
 
 An attachment is the most sensitive payload the platform stores: a scan of the
 student's own paperwork. PKK, a medical certificate (health data under art. 9

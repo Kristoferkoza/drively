@@ -16,7 +16,7 @@ import { fetchSavedMaterials } from '@/features/driverZone/api';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
- * The reading list somebody built themselves (L26-MOB-E01).
+ * The reading list somebody built themselves.
  *
  * Holds materials only, because only a material can be saved: the backend has a
  * separate list for job offers, which the phone does not carry, and no way at

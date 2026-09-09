@@ -1,4 +1,4 @@
-"""Taking a session back (L26-SEC).
+"""Taking a session back.
 
 Changing a password is what a person does when they believe someone else has
 their session: a shared laptop, a device left signed in, a link that went to

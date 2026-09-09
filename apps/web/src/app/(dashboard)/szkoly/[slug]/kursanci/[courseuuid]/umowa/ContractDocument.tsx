@@ -154,7 +154,7 @@ export const ContractDocument = ({
                 <h3 className="text-sm font-bold">
                     § 5. Informacja o przetwarzaniu danych osobowych
                 </h3>
-                {/* L26-LEX-01: a notice, not a consent. The school processes data
+                {/* a notice, not a consent. The school processes data
                 on the basis of a legal obligation and the contract, and a
                 consent would imply a right to erasure that does not exist
                 for this documentation. */}

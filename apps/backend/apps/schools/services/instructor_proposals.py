@@ -86,8 +86,7 @@ def expire_user_instructor_assignment_proposals(user):
     # every caller runs it before the view establishes anything. Declared here
     # rather than at each of them: this function already knows whose proposals
     # it is for, and an undeclared scope makes it sweep nothing at all, so the
-    # stale proposal stays PENDING and the learner is asked to answer it again
-    # (L26-SEC-09).
+    # stale proposal stays PENDING and the learner is asked to answer it again.
     set_current_user(user.pk)
     return expire_pending_instructor_assignment_proposals(enrollment__user=user)
 

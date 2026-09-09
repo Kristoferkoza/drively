@@ -62,7 +62,7 @@ def _build_state(enrollment, membership):
     ),
 )
 class SchoolStudentCompletionCertificateView(APIView):
-    """Statutory state of the completion certificate for one enrollment (DOC-07).
+    """Statutory state of the completion certificate for one enrollment.
 
     ``GET`` is part of reading a student's paperwork. ``POST`` issues, and is
     reserved for whoever explicitly holds ``canSignCompletionCertificate``
@@ -103,7 +103,7 @@ class SchoolStudentCompletionCertificateView(APIView):
 
 @extend_schema(responses=CompletionCertificateDocumentSerializer)
 class SchoolStudentCompletionCertificateDocumentView(APIView):
-    """The printable certificate for one enrollment (L26-DOC-07 slice 2/2).
+    """The printable certificate for one enrollment (slice 2/2).
 
     Art. 27 allows electronic course records except the certificate itself, so
     this sheet is the only form the law recognises. Reading it needs no more
@@ -119,7 +119,7 @@ class SchoolStudentCompletionCertificateDocumentView(APIView):
             uuid=enrollment_uuid,
         )
         payload = build_completion_certificate_document(enrollment)
-        # L26-DOC-04: remember that this version existed, so "which sheet did the
+        # remember that this version existed, so "which sheet did the
         # student get" has an answer after the numbers move on.
         record_document_snapshot(
             enrollment,

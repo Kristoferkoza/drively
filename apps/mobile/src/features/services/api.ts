@@ -47,8 +47,7 @@ export type ServiceOrder = z.infer<typeof serviceOrderSchema>;
 
 // The endpoint paginates and answers with an envelope, not a bare array. Read
 // as an array the parse always failed, the throw reached a screen with no error
-// branch, and the section rendered nothing at all - for every learner, always
-// (L26-MOB-B04).
+// branch, and the section rendered nothing at all - for every learner, always.
 const serviceOrdersResponseSchema = z.object({
     orders: z.array(serviceOrderSchema),
     ordersTotalCount: z.number().int(),

@@ -141,7 +141,7 @@ export const updateSchoolStudentReadiness = async (
         {
             ...input,
             // The date-picker adapter sends '' when cleared; the backend's
-            // DateField only accepts a real date or null (QA-WEB-031).
+            // DateField only accepts a real date or null.
             medicalCertificateValidUntil:
                 input.medicalCertificateValidUntil || null,
         },
@@ -227,7 +227,7 @@ export interface SchoolDocumentBulkExportParams {
 }
 
 /**
- * L26-DOC-09. A 400 is the ceiling answering with the number of courses found,
+ * A 400 is the ceiling answering with the number of courses found,
  * so it carries a message the office can act on and must not be swallowed into
  * an empty state.
  */
@@ -382,7 +382,7 @@ export const getSchoolStudentCompletionCertificate = async (
 };
 
 /**
- * Issue the certificate (L26-DOC-07). The backend refuses with the list of
+ * Issue the certificate. The backend refuses with the list of
  * unmet statutory conditions, so the error body reaches the form instead of
  * being replaced by a generic message, the manager has to know what is
  * missing.

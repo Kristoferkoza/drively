@@ -1,4 +1,4 @@
-"""Recording which version of a document was generated (L26-DOC-04)."""
+"""Recording which version of a document was generated."""
 
 import hashlib
 import json

@@ -1,4 +1,4 @@
-"""SHELL-01: the school panel's module registry, one list for web and mobile.
+"""The school panel's module registry, one list for web and mobile.
 
 Adding a module to the panel is one entry here. Web and mobile used to keep two
 independent lists (``schoolAreaNavigationDefinitions.ts`` and
@@ -129,7 +129,7 @@ SCHOOL_MODULES: tuple[SchoolModule, ...] = (
     ),
     SchoolModule(
         key="staff",
-        # QA-WEB-040: the roster this module opens holds the office, the
+        # the roster this module opens holds the office, the
         # pricing clerk and the documents clerk alongside instructors, and its
         # dashboard tile counts every active membership regardless of role
         # (``get_school_dashboard_staff``). "Instruktorzy" promised a headcount
@@ -175,11 +175,11 @@ SCHOOL_MODULES: tuple[SchoolModule, ...] = (
         icon="ChartColumn",
         # Deliberately web-only for launch: the numbers are school-wide finance
         # and quality reporting, which is desk work. Whether the instructor's own
-        # subset belongs on mobile is an open question in the ANA-08 spec, and
+        # subset belongs on mobile is an open question in the analytics spec, and
         # guessing it here would put a tile on a phone with nothing behind it.
         platforms=(WEB,),
         # Reporting sits on top of the modules it summarises, so reaching any of
-        # them is what opens it. ANA-01 narrows this per metric, an instructor
+        # them is what opens it. The spec narrows this per metric, an instructor
         # seeing only their own numbers is scope inside the module, not a
         # different door.
         is_accessible=lambda permissions: (

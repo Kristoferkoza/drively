@@ -1,4 +1,4 @@
-"""How long a declined school's contact details survive (L26-SUPPLY-08).
+"""How long a declined school's contact details survive.
 
 `decyzje-2026.md` already decided the window when SUPPLY-01 shipped; this
 closes the gap that decision left open: the command to actually run it.

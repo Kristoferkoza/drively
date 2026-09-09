@@ -26,7 +26,7 @@ def _snapshot_identity(user: User) -> None:
     # runs inside the account request, which has proved no school and, until
     # now, no user either. Under PostgreSQL the policy then matched no row and
     # the update was a silent zero: the account was stripped and the training
-    # register lost the name it is required to keep (QA-06). Declaring whose
+    # register lost the name it is required to keep. Declaring whose
     # rows these are is what the learner-side selectors do before their first
     # read, and outside a request the call is a no-op.
     set_current_user(user.pk)
@@ -72,7 +72,7 @@ def _delete_social_accounts(user: User) -> None:
 
 
 def _delete_support_reports(user: User) -> None:
-    """Removes the person's problem reports entirely (L26-OPER-05).
+    """Removes the person's problem reports entirely.
 
     Same reasoning as ``_delete_social_accounts``: a support report carries
     no regulatory or audit purpose, only a contact e-mail and free text the
@@ -105,7 +105,7 @@ def anonymize_user(user: User) -> User:
     _delete_social_accounts(user)
     _delete_support_reports(user)
 
-    # QA-STORE-004: clearing the field only stops the app from linking to the
+    # clearing the field only stops the app from linking to the
     # photo; the file itself stayed in storage under a public, unauthenticated
     # URL that search engines and CDN caches may already have. The upload and
     # replace paths already delete the old file the same way (`profile.py`'s

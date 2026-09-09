@@ -50,7 +50,7 @@ const DocumentsPage = async ({
             limit,
             offset,
         }),
-        // Same reasoning as the roster tiles (QA-DESIGN-007): the summary
+        // Same reasoning as the roster tiles: the summary
         // reads the whole school, not the active filter. `documents.totalCount`
         // stays filtered, it also drives `DocumentsSection`'s pagination.
         getSchoolCourseDocuments(slug, { limit: 1, offset: 0 }),

@@ -13,7 +13,7 @@ class SchoolVehicle(models.Model):
         related_name="vehicles",
         on_delete=models.CASCADE,
     )
-    # Denormalized branch scope (IDENT-02): a vehicle belongs to exactly one
+    # Denormalized branch scope: a vehicle belongs to exactly one
     # branch. Nullable during rollout; PROTECT so a branch cannot be deleted
     # while resources still point at it (branches are deactivated, not deleted).
     branch = models.ForeignKey(
@@ -45,7 +45,7 @@ class SchoolVehicle(models.Model):
     inspection_valid_until = models.DateField(null=True, blank=True)
     insurance_valid_until = models.DateField(null=True, blank=True)
     # OC (insurance_valid_until) is mandatory liability; autocasco is the
-    # optional comprehensive cover a school may also want to track (FLO-01).
+    # optional comprehensive cover a school may also want to track.
     autocasco_valid_until = models.DateField(null=True, blank=True)
     service_notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)

@@ -21,7 +21,7 @@ class FunnelEventSerializer(serializers.Serializer):
     eventType = serializers.ChoiceField(choices=FunnelEventType.choices)
     sessionKey = serializers.CharField(max_length=64, min_length=8)
     schoolUuid = serializers.UUIDField(required=False, allow_null=True)
-    # A result list is one page with many schools on it (L26-AN-04). Sending it
+    # A result list is one page with many schools on it. Sending it
     # as one request keeps a search from costing twenty beacons; the cap is what
     # a page can actually show, so a longer list is a client that lost its way.
     schoolUuids = serializers.ListField(
@@ -61,7 +61,7 @@ class FunnelEventView(APIView):
     permission_classes = [AllowAny]
     # A beacon fires per step, so it is the chattiest anonymous endpoint there
     # is. On the shared `anon` bucket it spent the budget the catalogue needed to
-    # answer, and measuring the funnel is not worth closing the shop (SEC-10).
+    # answer, and measuring the funnel is not worth closing the shop.
     throttle_classes = [AtomicScopedRateThrottle]
     throttle_scope = "funnel_beacon"
 

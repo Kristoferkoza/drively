@@ -16,7 +16,7 @@ const operationsInboxOwnerSchema = z.object({
 
 // Present only on VEHICLE_DOCUMENT_EXPIRING: the subject is a vehicle rather
 // than a person, so it cannot ride in student/instructor/owner above
-// (QA-MOBILE-019) - apps/backend/apps/schools/selectors/operations_inbox.py.
+// - apps/backend/apps/schools/selectors/operations_inbox.py.
 const operationsInboxVehicleSchema = z.object({
     uuid: z.string(),
     brand: z.string(),
@@ -46,7 +46,7 @@ export const operationsInboxItemSchema = z.object({
 const operationsInboxResponseSchema = z.object({
     items: z.array(operationsInboxItemSchema),
     // counts are computed before the filters (they label the filter controls),
-    // totalCount after them (the size of the paged list). L26-OPS-02.
+    // totalCount after them (the size of the paged list)..
     // They are a list rather than a dictionary: the client camel-cases every
     // response key, so a dictionary keyed by `OVERDUE` would arrive as
     // `overdue` and every lookup by the enum value would silently read zero.
@@ -112,7 +112,7 @@ const FALLBACK_ACTION_LABEL = 'Zajmij się sprawą';
 export const getOperationsInboxActionLabel = (eventType: string): string =>
     safeGet(OPERATIONS_INBOX_ACTION_LABELS, eventType) ?? FALLBACK_ACTION_LABEL;
 
-// L26-OPS-01 s4: every case leads to the work context that closes it.
+// every case leads to the work context that closes it.
 // Documentation rows land in the documentation centre (the subject uuid is the
 // official entry, not the lesson, so a single dialog has no way to open), the
 // rest in their own tabs; an unknown type gets no link rather than a guessed

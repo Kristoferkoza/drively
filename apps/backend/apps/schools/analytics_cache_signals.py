@@ -1,4 +1,4 @@
-"""L26-AN-09: the analytics cache is retired by the writes, not by a habit.
+"""The analytics cache is retired by the writes, not by a habit.
 
 Signals rather than explicit calls at each mutation site, and that is the point.
 An explicit call is kept until somebody adds the next place that completes a

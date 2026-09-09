@@ -1,4 +1,4 @@
-# QA-28: the branch column on office tasks, learner inquiries and service
+# the branch column on office tasks, learner inquiries and service
 # orders; empty means visible to the whole school, see
 # `selectors/branch_scope.py::apply_branch_scope_or_unfiled`.
 

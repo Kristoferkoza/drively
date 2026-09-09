@@ -7,7 +7,7 @@ from .choices import CoursePaymentProvider, CoursePaymentStatus, DataSensitivity
 
 
 class CoursePayment(models.Model):
-    # ABAC-03: money, uniformly. Not a column, the value is a property of the
+    # money, uniformly. Not a column, the value is a property of the
     # type, so storing it per row would only invite editing it per row.
     data_sensitivity = DataSensitivity.FINANCIAL
 
@@ -46,7 +46,7 @@ class CoursePayment(models.Model):
     failure_reason = models.CharField(max_length=255, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)
     # Mirror of the SUCCEEDED refunds on the checkout session with the same
-    # provider_reference (FIN-01). apps.payments owns the refund ledger; this
+    # provider_reference. apps.payments owns the refund ledger; this
     # denormalized pair keeps every schools-side read (roster filters, risks,
     # finance rows) truthful without a cross-app join per row.
     refunded_amount = models.PositiveIntegerField(default=0)

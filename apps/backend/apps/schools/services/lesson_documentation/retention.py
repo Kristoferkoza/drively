@@ -77,7 +77,7 @@ def destroy_expired_lesson_cards(*, now=None) -> int:
 
             # § 18 ust. 3: the hours reach the record book before the card dies.
             # Wrapped because this runs from destroy_expired_lesson_cards, with
-            # no request and no floor to inherit (L26-SEC-09).
+            # no request and no floor to inherit.
             with global_scope():
                 CourseEnrollment.objects.filter(pk=enrollment_id).update(
                     record_book_practice_minutes=F("record_book_practice_minutes") + minutes,

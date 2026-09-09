@@ -5,7 +5,7 @@ import { ShieldOff } from 'lucide-react-native';
 import { Button, Card, Text } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 
-// MOBP-01: losing access to one school is not a sign-out. The user stays logged
+// losing access to one school is not a sign-out. The user stays logged
 // in and keeps their other schools, so the app owes them an explanation for why
 // the screen changed under them, otherwise the switch reads as a bug.
 export function RevokedSchoolNotice() {

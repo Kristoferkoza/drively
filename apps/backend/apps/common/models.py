@@ -50,7 +50,7 @@ class SupportReportStatus(models.TextChoices):
 
 
 class SupportReport(models.Model):
-    """A problem report filed from any surface (L26-OPER-05).
+    """A problem report filed from any surface.
 
     ``route`` is the client-supplied page path, not a matched Django URL
     pattern - it is stored as ordinary content, and unlike

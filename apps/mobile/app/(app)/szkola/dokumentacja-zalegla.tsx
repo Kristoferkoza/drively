@@ -29,7 +29,7 @@ const FILTERS: { value: OutstandingDueLevel; label: string }[] = [
 ];
 
 /**
- * What is left to sign before the day is over (L26-MOB-C01 slice 3/3).
+ * What is left to sign before the day is over (slice 3/3).
  *
  * The lesson list answers "what did I drive"; this one answers "what is not
  * finished", which is the question that decides whether an instructor can put

@@ -12,7 +12,7 @@ import {
     studentLeadStatusSchema,
 } from './student-lead-schemas';
 
-/** Move one inquiry through the queue (L26-MKT-01). */
+/** Move one inquiry through the queue. */
 export const setStudentLeadStatus = async (
     _prev: FormState,
     formData: FormData,
@@ -61,7 +61,7 @@ export const setStudentLeadStatus = async (
 };
 
 /**
- * Erase one inquiry on the request of the person who left it (QA-WEB-052).
+ * Erase one inquiry on the request of the person who left it.
  *
  * Independent of the status buttons above and of the 24-month retention job:
  * this removes the row itself, not its status, and does so immediately.

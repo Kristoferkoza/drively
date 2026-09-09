@@ -359,7 +359,7 @@ def ensure_course_service_orders_for_session(session) -> list[SchoolServiceOrder
 
 
 def get_school_service_orders(membership):
-    """The orders ``membership`` may read and fulfil (QA-28): one queryset for
+    """The orders ``membership`` may read and fulfil: one queryset for
     the list and the single-order route."""
     return apply_branch_scope_or_unfiled(
         SchoolServiceOrder.objects.filter(school=membership.school), membership

@@ -16,7 +16,7 @@ const funnelEventSchema = z.object({
     eventType: z.enum(FUNNEL_EVENTS),
     sessionKey: z.string().min(8).max(64),
     schoolUuid: z.uuid().optional(),
-    // L26-AN-04: one request per result page, capped at what a page can show.
+    // one request per result page, capped at what a page can show.
     schoolUuids: z.array(z.uuid()).max(60).optional(),
     category: z.string().max(8).optional(),
 });

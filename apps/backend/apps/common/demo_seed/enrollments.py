@@ -60,7 +60,7 @@ def create_enrollment(
         if variant is not None and variant.theory_hours is not None
         else offer.theory_hours or 30
     )
-    # QA-WEB-086: first aid is a legal subset of the theory total, not an
+    # first aid is a legal subset of the theory total, not an
     # addition to it, so it is carved out here the same way the real checkout
     # does (apps.schools.serializers.enrollments.create).
     first_aid_required = defaults.pop("first_aid_required", None)
@@ -146,7 +146,7 @@ def create_demo_enrollments(
         started_at=(now - timedelta(days=365)).date(),
         last_lesson_at=demo_datetime_at(now, days_offset=-70, hour=9),
         next_lesson_at=None,
-        # QA-WEB-086: the lecture hours exclude the 4h of first aid carved out
+        # the lecture hours exclude the 4h of first aid carved out
         # of this offer's theory total by `create_enrollment` below, so "fully
         # done" for this closed course means matching that reduced number too.
         theory_done=(
@@ -210,7 +210,7 @@ def create_demo_enrollments(
         started_at=(now - timedelta(days=72)).date(),
         last_lesson_at=demo_datetime_at(now, days_offset=-3, hour=10, minute=30),
         next_lesson_at=demo_datetime_at(now, days_offset=4, hour=15),
-        # QA-WEB-086: "fully done" is 26 lecture hours, the 4h of first aid
+        # "fully done" is 26 lecture hours, the 4h of first aid
         # counted separately below.
         theory_done=26,
         first_aid_done=4,
@@ -230,7 +230,7 @@ def create_demo_enrollments(
         started_at=(now - timedelta(days=95)).date(),
         last_lesson_at=demo_datetime_at(now, days_offset=-5, hour=13, minute=30),
         next_lesson_at=demo_datetime_at(now, days_offset=1, hour=16),
-        # QA-WEB-086: "fully done" is 26 lecture hours, the 4h of first aid
+        # "fully done" is 26 lecture hours, the 4h of first aid
         # counted separately below.
         theory_done=26,
         first_aid_done=4,
@@ -250,18 +250,18 @@ def create_demo_enrollments(
         started_at=(now - timedelta(days=140)).date(),
         last_lesson_at=demo_datetime_at(now, days_offset=-28, hour=15),
         next_lesson_at=None,
-        # QA-WEB-086: "fully done" is 26 lecture hours, the 4h of first aid
+        # "fully done" is 26 lecture hours, the 4h of first aid
         # counted separately below.
         theory_done=26,
         first_aid_done=4,
         practice_done=30,
     )
-    # L26-FIN-02: paying in instalments is the norm, so the demo shows all three
+    # paying in instalments is the norm, so the demo shows all three
     # states the office deals with, paid, upcoming and overdue.
     _add_demo_installments(paperwork_b_enrollment, now)
 
     # Closing happens later, in `close_demo_enrollments`, once instructors are
-    # assigned (QA-WEB-077): a closed course now refuses a new assignment the
+    # assigned: a closed course now refuses a new assignment the
     # same way the real product does, so the order here has to match how the
     # school would actually reach this state.
     return {
@@ -303,7 +303,7 @@ def close_demo_enrollments(*, enrollments, now):
 
 
 def _close_enrollment(enrollment, *, reason, closed_at, note):
-    """Close a demo enrollment the same way the panel does (L26-KUR-03).
+    """Close a demo enrollment the same way the panel does.
 
     Backdates `closed_at`, which `close_course_enrollment` never does, so this
     duplicates the snapshot it takes rather than calling it (QA-WEB-077): the

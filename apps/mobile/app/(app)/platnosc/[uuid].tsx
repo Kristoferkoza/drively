@@ -41,7 +41,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  * rather than a fact absent.
  *
  * `formatDateTime` answers in Warsaw wall-clock, the same hour the payment row
- * this screen was opened from prints (L26-MOB-B01), and returns an empty string
+ * this screen was opened from prints, and returns an empty string
  * for a date it cannot parse, which the same filter removes. It keeps the time
  * of day, which the header stat could not: a 17-glyph value fits in a row, not
  * in a narrow header column on a 320 dp device.
@@ -238,8 +238,7 @@ export default function CheckoutHandoffScreen() {
                     // A deep link and a notification both open this screen as
                     // the root of the stack, so there is no back arrow behind
                     // it. If the session is gone the retry can never succeed,
-                    // and the only way out left is leaving the app
-                    // (QA-MOBILE-029).
+                    // and the only way out left is leaving the app.
                     secondaryAction={{
                         label: 'Wróć do płatności',
                         onPress: () => router.replace('/profil/platnosci'),

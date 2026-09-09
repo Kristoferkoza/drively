@@ -297,7 +297,7 @@ def build_school_calendar_range(
 
     # Precedence only ever applies within one owner's own schedule, so the
     # school's own slots and each instructor's own slots are segmented
-    # separately, never mixed together (QA-001 F6: the same mechanism closes
+    # separately, never mixed together (F6: the same mechanism closes
     # the school-level pair, not just the instructor one).
     school_level_slots = [
         slot
@@ -359,7 +359,7 @@ def build_school_calendar_range(
         .order_by("starts_at", "id")
     )
     # Always filter, never skip: an empty `event_instructors` is a real case
-    # since QA-SEC-002 (a branch-scoped office member whose branch overlaps no
+    # A branch-scoped office member whose branch overlaps no
     # teaching instructor), and `instructor_id__in=[]` correctly yields no
     # rows. Skipping the filter on empty used to mean "every lesson in the
     # school", the opposite of the empty roster it was answering for.

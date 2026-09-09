@@ -19,12 +19,12 @@ SUPPORT_USER_EMAIL = f"school-office@{DEMO_DOMAIN}"
 PAYMENTS_STAFF_USER_EMAIL = f"payments-staff@{DEMO_DOMAIN}"
 CANDIDATE_USER_EMAIL = f"candidate@{DEMO_DOMAIN}"
 RECONSENT_USER_EMAIL = f"reconsent@{DEMO_DOMAIN}"
-# Limited-role / empty-state staff personas (L26-DATA-05): each demonstrates a
+# Limited-role / empty-state staff personas: each demonstrates a
 # narrowly scoped membership or an instructor with no lessons yet.
 DOCS_CLERK_USER_EMAIL = f"office-docs@{DEMO_DOMAIN}"
 PRICING_CLERK_USER_EMAIL = f"office-pricing@{DEMO_DOMAIN}"
 IDLE_INSTRUCTOR_USER_EMAIL = f"instructor-new@{DEMO_DOMAIN}"
-# Owner of the fresh school the seed creates with nothing in it (QA-34): the
+# Owner of the fresh school the seed creates with nothing in it: the
 # one panel whose every list is empty.
 FRESH_OWNER_USER_EMAIL = f"owner-new@{DEMO_DOMAIN}"
 ADMIN_USER_EMAIL = f"admin@{DEMO_DOMAIN}"

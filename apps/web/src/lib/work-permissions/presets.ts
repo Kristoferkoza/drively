@@ -55,7 +55,7 @@ export const INSTRUCTOR_WORK_PERMISSIONS: WorkPermissions = {
  * Front desk: runs the school's day-to-day work, but stops short of the
  * money and of staff administration, since whoever can grant permissions
  * can grant them to themselves. Mirrors `OFFICE_WORK_PERMISSIONS` from the
- * backend (ABAC-05).
+ * backend.
  */
 export const OFFICE_WORK_PERMISSIONS: WorkPermissions = {
     ...EMPTY_WORK_PERMISSIONS,

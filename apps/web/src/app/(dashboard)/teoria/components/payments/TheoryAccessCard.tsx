@@ -35,7 +35,7 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                     <p className="text-muted-foreground text-sm">
                         Masz odblokowane ćwiczenia, szybką powtórkę, pracę na
                         błędach i egzaminy próbne.
-                        {/* PANEL-04: a school can open theory for a while, and
+                        {/* a school can open theory for a while, and
                             for that grant the end date is the point. The card
                             knew the date all along and said "Subskrypcja"
                             instead, which is the one thing a temporary access

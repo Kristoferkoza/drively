@@ -35,7 +35,7 @@ class TheorySessionListResponseSerializer(serializers.Serializer):
     # Whether the list was narrowed to the caller's own classes (an instructor
     # without school-wide scope), as opposed to the school's whole schedule
     # genuinely having no rows. The empty-state copy on the panel depends on
-    # telling those two apart (QA-WEB-055).
+    # telling those two apart.
     scopedToOwnSessions = serializers.BooleanField()
 
 
@@ -46,7 +46,7 @@ class TheorySessionWriteSerializer(serializers.Serializer):
     endsAt = serializers.DateTimeField()
     notes = serializers.CharField(max_length=2000, allow_blank=True, required=False)
     instructorUuid = serializers.UUIDField(required=False, allow_null=True)
-    # QA-30: required exactly when the planner is assigned to more than one
+    # required exactly when the planner is assigned to more than one
     # branch; the service decides, see `resolve_creation_branch`.
     branchUuid = serializers.UUIDField(required=False, allow_null=True)
 

@@ -58,8 +58,8 @@ export const courseExamSchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-// L26-EGZ-02: who may be named the examiner, offered to the exam form's
-// "Egzaminator" picker (QA-WEB-062).
+// who may be named the examiner, offered to the exam form's
+// "Egzaminator" picker.
 const courseExamExaminerOptionSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
@@ -91,7 +91,7 @@ export const courseExamWriteSchema = z
         resultNote: z.string().max(1000).optional(),
         examinerUuid: z.uuid().or(z.literal('')).optional(),
         courseScope: z.string().max(2000).optional(),
-        // QA-WEB-068: the exam's own `updatedAt` at the moment the form was
+        // the exam's own `updatedAt` at the moment the form was
         // opened, echoed back so the backend can tell this write apart from one
         // made against a row that has since changed. Kept as the raw ISO
         // string (not transformed to `Date`, unlike `courseExamSchema.updatedAt`

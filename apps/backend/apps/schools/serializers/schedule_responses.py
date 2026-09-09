@@ -1,4 +1,4 @@
-"""The two scheduling answers that were only ever dictionaries (L26-KON-02).
+"""The two scheduling answers that were only ever dictionaries.
 
 Lesson options and the availability change preview are assembled in services and
 returned as-is, so their shape lived in those functions and in a Zod schema on the
@@ -14,11 +14,11 @@ class LessonStudentOptionSerializer(serializers.Serializer):
     name = serializers.CharField()
     email = serializers.EmailField()
     category = serializers.CharField()
-    # QA-40: the course start date, which is how the scheduling dialog tells
+    # the course start date, which is how the scheduling dialog tells
     # apart one learner enrolled several times in the same category. Same field
-    # and same reasoning as the exam dialog's own option (QA-11).
+    # and same reasoning as the exam dialog's own option.
     startedAt = serializers.DateField()
-    # L26-FIN-02: 0 means no overdue instalment, amounts are always positive.
+    # 0 means no overdue instalment, amounts are always positive.
     overdueInstallmentAmount = serializers.IntegerField()
 
 
@@ -48,7 +48,7 @@ class LessonVehicleOptionSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     name = serializers.CharField()
     category = serializers.CharField()
-    # QA-WEB-070: the office picks a vehicle from this list, so an expired
+    # the office picks a vehicle from this list, so an expired
     # inspection or OC insurance has to be visible here, not only on the
     # separate Serwis tab.
     inspectionValidUntil = serializers.DateField(allow_null=True)

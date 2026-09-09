@@ -1,4 +1,4 @@
-"""What paperwork is missing, and whose (AN-015).
+"""What paperwork is missing, and whose.
 
 Slice 8/8 of `L26-AN-10`, and the last of the eight report families the row
 named. § 18 of Dz.U. 2018 poz. 1885 makes the lesson card a legal record, so
@@ -195,7 +195,7 @@ def build_documentation_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, t
         without_student=Count("id", filter=Q(student_signed_at__isnull=True)),
     )
 
-    # Per instructor, and per instructor only: AN-015 asks for this breakdown
+    # Per instructor, and per instructor only: the spec asks for this breakdown
     # and forbids publishing it in the same sentence. It stays behind the
     # school-scoped endpoint and counts what is missing rather than scoring
     # anybody.

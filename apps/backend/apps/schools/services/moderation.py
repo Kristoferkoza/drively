@@ -8,7 +8,7 @@ def create_content_report(*, content_object, reporter, reason, note):
     # Idempotent per (reporter, target): without this, one account pressing
     # "Zgłoś" repeatedly on the same review or message would write a fresh row
     # every time, flooding the moderator's queue with duplicates of a report
-    # already sitting in it (QA-STORE-005 security review).
+    # already sitting in it (security review).
     report, _created = ContentReport.objects.get_or_create(
         reporter=reporter,
         content_type=ContentType.objects.get_for_model(content_object),

@@ -1,4 +1,4 @@
-"""Validates and reshapes a Resend webhook body (QA-MAIL-011).
+"""Validates and reshapes a Resend webhook body.
 
 Resend's payload nests everything under `data`, and the shape of `data`
 differs by `type`: an `email.*` event carries `data.to` (a list; we always

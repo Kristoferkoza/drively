@@ -36,7 +36,7 @@ def notify_payment_refund_succeeded(refund: PaymentRefund) -> None:
 
 
 def notify_payment_refund_failed(refund: PaymentRefund) -> None:
-    """QA-OPS-005: without this, a rejected refund only ever shows up to the
+    """Without this, a rejected refund only ever shows up to the
     payer as money that never came back, never as an explained outcome."""
 
     notification_key = f"refund:{refund.uuid}:failed"

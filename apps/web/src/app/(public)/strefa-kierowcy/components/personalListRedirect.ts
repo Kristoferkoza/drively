@@ -6,7 +6,7 @@ import { createNextPathHref } from '@/lib/auth/next-path';
 import { driverZoneRoutes } from '@/lib/routes';
 
 /**
- * QA-DESIGN-053: a guest cannot have a saved/completed list, so the `lista`
+ * a guest cannot have a saved/completed list, so the `lista`
  * param used to be silently dropped and the full catalogue rendered instead,
  * with nothing telling a reader with an expired session that this is not the
  * list they had. Returns the login href to send them to, or null when

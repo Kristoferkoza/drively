@@ -93,7 +93,7 @@ export default function SearchScreen() {
 
     // The request sends no `limit`, so the backend applies its default of ten
     // while `totalCount` counts every match. Ten of forty-two with nothing said
-    // about the rest reads as "this is the whole market" (L26-MOB-B02).
+    // about the rest reads as "this is the whole market".
     // Deliberately not `ListTruncationNotice`: its sentence sends the reader to
     // a school panel, which is not where a public search continues.
     const truncation =
@@ -253,7 +253,7 @@ function SchoolRow({
         : null;
 
     // A null pass rate is the backend withholding a rate computed from too few
-    // learners (L26-SEC-12), and an average of nothing is not an average, so
+    // learners, and an average of nothing is not an average, so
     // both stay off the row rather than printing a confident zero. The city
     // never does: the search matches it as a substring, so a list can hold two.
     const meta = [

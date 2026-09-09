@@ -19,7 +19,7 @@ interface AreaDenial {
     ask: PermissionKey[];
 }
 
-/** Exported for the test that pins the "several keys" join grammar (QA-DESIGN-031: no live entry has 3+ keys any more). */
+/** Exported for the test that pins the "several keys" join grammar (no live entry has 3+ keys any more). */
 export const formatAskSentence = (keys: PermissionKey[]) => {
     const labels = keys.map((key) => `„${getPermissionLabel(key)}”`);
     if (labels.length === 1)

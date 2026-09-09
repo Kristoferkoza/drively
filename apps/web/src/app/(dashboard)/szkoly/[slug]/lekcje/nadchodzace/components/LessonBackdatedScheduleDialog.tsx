@@ -48,7 +48,7 @@ const getDefaultBackdatedFormValues = (
 });
 
 /**
- * "Wpisz jazdę, która się odbyła" (QA-WEB-010): the office/owner-only path to
+ * "Wpisz jazdę, która się odbyła": the office/owner-only path to
  * a backdated register entry, separate from "Zaplanuj jazdę" so that dialog
  * never has to offer a past date to anyone (D5 in the design spec). Rendered
  * next to it wherever that button already lives, gated by the same

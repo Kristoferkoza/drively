@@ -1,4 +1,4 @@
-"""Branch-scope narrowing for school-scoped querysets (IDENT-02).
+"""Branch-scope narrowing for school-scoped querysets.
 
 Sits *inside* tenant scope: callers must already have filtered by the
 membership's school before narrowing by branch. The general object-scope engine
@@ -36,7 +36,7 @@ def apply_branch_scope(queryset, membership):
 
 
 def apply_branch_scope_or_own(queryset, membership, *, owner_field):
-    """``apply_branch_scope`` for rows that also have an owner (QA-42).
+    """``apply_branch_scope`` for rows that also have an owner.
 
     The scope ladder says a ``BRANCHES`` membership reaches its branches' rows
     **or** its own, and a resource with an owner has to honour both halves.
@@ -59,7 +59,7 @@ def apply_branch_scope_or_own(queryset, membership, *, owner_field):
 
 
 def apply_branch_scope_or_unfiled(queryset, membership):
-    """``apply_branch_scope`` for rows that may have no branch at all (QA-28).
+    """``apply_branch_scope`` for rows that may have no branch at all.
 
     Office tasks, learner inquiries and service orders got a branch column on
     the owner's ruling of 2026-09-05, so a member scoped to branches stops

@@ -4,7 +4,7 @@ import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { TrainingFunnel } from './analytics-schemas';
 
 /**
- * From an inquiry to the state exam, and who stopped on the way (L26-AN-07).
+ * From an inquiry to the state exam, and who stopped on the way.
  *
  * The steps below the enrolment follow the same people; the inquiry above it
  * does not, because a lead has no account. That break is drawn rather than

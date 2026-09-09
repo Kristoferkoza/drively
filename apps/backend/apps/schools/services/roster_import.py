@@ -1,4 +1,4 @@
-"""Moving a school's existing learners and instructors in (L26-SUPPLY-02).
+"""Moving a school's existing learners and instructors in.
 
 The panel is free, so the question a school asks second is what it costs to
 leave the system it already has. Until now the answer was "type ninety people in
@@ -291,7 +291,7 @@ def apply_student_import(school, plan: ImportPlan) -> int:
             )
             created += 1
         if created:
-            # QA-49: the placeholder documents these courses have to collect
+            # the placeholder documents these courses have to collect
             # are created here, with the courses. Inside the declaration block
             # because it reads tenant-scoped tables and this runs from a
             # management command, where no request has declared a scope and

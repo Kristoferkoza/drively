@@ -19,7 +19,7 @@ interface CourseOfferBaseFieldsProps {
     form: CourseOfferForm;
     categories: LicenseCategory[];
     isEditing: boolean;
-    /** Seats already held by courses that have not ended (L26-MKT-04). */
+    /** Seats already held by courses that have not ended. */
     takenSeats?: number;
 }
 

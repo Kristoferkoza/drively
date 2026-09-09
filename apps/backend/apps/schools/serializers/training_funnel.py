@@ -1,4 +1,4 @@
-"""From an inquiry to the state exam, plus churn (L26-AN-07)."""
+"""From an inquiry to the state exam, plus churn."""
 
 from rest_framework import serializers
 

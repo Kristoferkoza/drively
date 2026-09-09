@@ -1,4 +1,4 @@
-"""Public endpoint for the school interest form (L26-SUPPLY-01).
+"""Public endpoint for the school interest form.
 
 There is exactly one route here, and it only writes. Leads are data about the
 competition, so no school may read them and no list endpoint exists outside the

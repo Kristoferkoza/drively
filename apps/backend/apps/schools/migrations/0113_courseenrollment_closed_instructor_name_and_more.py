@@ -2,7 +2,7 @@ from django.db import migrations, models
 
 
 def backfill_closed_entries(apps, schema_editor):
-    """QA-WEB-077: give a course closed before today the snapshot too.
+    """Give a course closed before today the snapshot too.
 
     A closing enrollment now freezes its ordinal, the trainee's name and
     birth date, and the instructor's name and record number. A course closed

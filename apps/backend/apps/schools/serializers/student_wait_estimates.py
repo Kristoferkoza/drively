@@ -17,7 +17,7 @@ class SchoolStudentWaitEstimate:
     instructorActiveStudentsCount: int | None
 
 
-# The thresholds live here and nowhere else (L26-HYG-16). The queue screen also
+# The thresholds live here and nowhere else. The queue screen also
 # reports how many students are waiting long, which is a question about the whole
 # queue rather than the page on screen, so a second caller counts them over the
 # filtered set. Two copies of these numbers would answer differently the first

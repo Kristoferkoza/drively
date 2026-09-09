@@ -20,7 +20,7 @@ def _membership_status_label(value: str) -> str:
 
 
 class SchoolStaffMembershipAuditEntrySerializer(serializers.ModelSerializer):
-    """One row of the accountability trail a staff card promises (QA-WEB-043).
+    """One row of the accountability trail a staff card promises.
 
     ``fromStatus``/``toStatus`` and ``fromPermissions``/``toPermissions`` are
     mutually exclusive on the model (one pair per ``action``); both travel on

@@ -1,4 +1,4 @@
-"""Lesson-documentation access helpers (ABAC-01 layer 1 x object-scope).
+"""Lesson-documentation access helpers (layer 1 x object-scope).
 
 Each helper decomposes into: the ``lessons:manage`` capability, then
 object-scope, a teaching member reaches only their own lessons

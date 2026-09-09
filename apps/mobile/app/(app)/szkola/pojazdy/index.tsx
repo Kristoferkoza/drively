@@ -22,7 +22,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  * the 'pojazdy' slug; the deep link is guarded on the vehicles section.
  *
  * Tapping a car opens its detail, which carries the edit form for
- * vehicles:manage members (QA-MOBILE-020). Adding a car stays computer-only,
+ * vehicles:manage members. Adding a car stays computer-only,
  * named at the end rather than left as a button that is silently missing.
  */
 export default function SchoolVehiclesScreen() {

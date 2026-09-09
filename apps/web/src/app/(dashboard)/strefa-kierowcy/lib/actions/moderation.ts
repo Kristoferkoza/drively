@@ -96,7 +96,7 @@ const UNEXPECTED_DRAFT_REVISION_ERROR_MESSAGE =
 
 // Only the fields the moderator actually changed travel to the backend. Sending
 // the whole entry back would overwrite text nobody touched with a stale copy of
-// itself if two people had the queue open (L26-DZ-07).
+// itself if two people had the queue open.
 const getChangedFields = ({
     title,
     excerpt,

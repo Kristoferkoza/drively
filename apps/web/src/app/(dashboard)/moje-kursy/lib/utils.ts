@@ -61,7 +61,7 @@ export const formatCourseTitle = (
         : `Kat. ${course.category}`;
 
 /**
- * QA-WEB-014: a lesson still awaiting the school's decision (SCHEDULED, but
+ * a lesson still awaiting the school's decision (SCHEDULED, but
  * its end already passed) reads as a future appointment if formatted with
  * its own date - the same label `/kalendarz` already shows for it.
  */
@@ -79,7 +79,7 @@ export const formatLessonLabel = (
  * First aid hours are a legal subset of the theory total (§ 9 ust. 1 pkt 1 of
  * the training-hours regulation), not a block added on top of it, so the
  * course card shows one "Teoria" bar covering both instead of a third,
- * sibling block (QA-WEB-086).
+ * sibling block.
  */
 export const getCombinedTheoryProgress = (
     theory: ProgressPart,

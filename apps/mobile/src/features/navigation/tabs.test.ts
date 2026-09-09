@@ -19,7 +19,7 @@ const keys = (items: { key: string }[]) => items.map((item) => item.key);
 
 describe('getPrimaryTabs', () => {
     it('gives a learner home, courses, calendar and notifications', () => {
-        // Teoria moved to "Więcej" when the calendar was built (L26-MOB-D01).
+        // Teoria moved to "Więcej" when the calendar was built.
         // Its priority (18) was chosen while it was still planned and put it
         // deliberately between courses and theory, so building it is what that
         // decision was waiting for rather than a reordering done in passing.

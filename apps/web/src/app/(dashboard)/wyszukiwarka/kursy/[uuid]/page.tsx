@@ -22,7 +22,7 @@ const CourseEnrollmentPage = async ({
     return (
         <>
             {/*
-             * The public offer page has recorded this step since L26-FUNNEL-02
+             * The public offer page records this step
              * and this one never did, so OFFER_OPENED counted strangers and
              * missed everyone signed in: the half of the funnel closest to
              * paying was the half nobody measured.

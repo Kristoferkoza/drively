@@ -1,4 +1,4 @@
-"""The tenant-independent half of L26-OPER-03: enforcing what it recorded.
+"""The tenant-independent half of support reporting: enforcing what it recorded.
 
 That row taught the backend to record *which version* of the terms and the
 privacy policy an account accepted, and both clients to send somebody to the

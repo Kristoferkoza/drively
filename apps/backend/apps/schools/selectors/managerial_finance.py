@@ -1,4 +1,4 @@
-"""The managerial half of the finances page (AN-010).
+"""The managerial half of the finances page.
 
 Slice 4/8 of `L26-AN-10`. AN-010 says "rozszerzyc obecne finanse o", and that
 word matters: half of its list is already on the page and already in the data

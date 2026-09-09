@@ -53,7 +53,7 @@ def get_payment_operations_summary(*, now=None) -> dict:
         status=PaymentProviderEventStatus.PENDING,
         created_at__lte=stale_checkout_cutoff,
     ).count()
-    # QA-OPS-002: production code never writes FAILED on a provider event; the
+    # production code never writes FAILED on a provider event; the
     # one status it writes for "could not apply the operator's verdict" is
     # SKIPPED (settle_checkout_event, a webhook arriving with a conflicting
     # verdict after the checkout already went terminal). A counter on FAILED

@@ -15,7 +15,7 @@ from .staff_counts import with_active_students_count
 
 
 def build_school_lookup(school_ref, field_prefix=""):
-    """Match a URL segment against the school uuid or slug (L26-STD-03).
+    """Match a URL segment against the school uuid or slug.
 
     Web routes carry ``DrivingSchool.slug`` so the address bar stays readable;
     mobile keeps sending the uuid it already stores. Both name the same school,
@@ -83,7 +83,7 @@ def get_active_staff_memberships(user):
 
 
 def get_pending_join_requests(user):
-    """This person's own join requests still waiting on a school (QA-WEB-042).
+    """This person's own join requests still waiting on a school.
 
     ``SchoolStaffJoinRequest`` carries no row level security policy (unlike
     ``SchoolStaffMembership``), so unlike ``get_active_staff_memberships``

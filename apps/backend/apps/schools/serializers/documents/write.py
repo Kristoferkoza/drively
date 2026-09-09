@@ -18,7 +18,7 @@ ALLOWED_DOCUMENT_UPLOAD_CONTENT_TYPES = {
 # The extension and the browser-sent MIME type are both client-controlled and
 # spoofable, so validate the actual bytes: the file's leading magic signature
 # must match one of the allowed formats. Blocks a script/executable renamed to
-# `.pdf` with a forged content type (SEC-02 content validation).
+# `.pdf` with a forged content type (content validation).
 _DOCUMENT_MAGIC_SIGNATURES = (
     (b"%PDF-", "application/pdf"),
     (b"\xff\xd8\xff", "image/jpeg"),

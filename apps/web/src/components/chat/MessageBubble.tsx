@@ -9,7 +9,7 @@ interface MessageBubbleProps {
     senderName: string;
     isOwn: boolean;
     createdAt: Date;
-    /** Report trigger for the other side's message (QA-STORE-005/D1). */
+    /** Report trigger for the other side's message. */
     reportSlot?: ReactNode;
 }
 

@@ -152,7 +152,7 @@ export default function SchoolStudentsScreen() {
                 {/*
                  * Only for somebody who can act on the queue. Showing the way
                  * in to a screen that answers "nie masz uprawnień" is worse
-                 * than not showing it (L26-MOB-C01).
+                 * than not showing it.
                  *
                  * It stays a sibling of the list and never its
                  * ListHeaderComponent: QueryState returns early while the

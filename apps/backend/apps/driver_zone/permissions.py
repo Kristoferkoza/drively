@@ -1,4 +1,4 @@
-"""Who may file an editorial draft (L26-DZ-06).
+"""Who may file an editorial draft.
 
 Owner's ruling of 2026-08-01 (decisions E1 and E2): the agent that watches the
 legal sources lives outside the product, drafts an entry and sends it in for a

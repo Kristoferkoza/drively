@@ -13,7 +13,7 @@ from ...permissions import WORK_PERMISSION_PRESETS
 
 
 class SchoolStaffJoinRequestApproveSerializer(serializers.Serializer):
-    """The grant an approval hands out, never a default (ONB-01).
+    """The grant an approval hands out, never a default.
 
     Approving used to write ``INSTRUCTOR_WORK_PERMISSIONS`` unconditionally, so a
     single click handed out thirteen permissions nobody chose, among them the
@@ -45,7 +45,7 @@ class SchoolStaffJoinRequestSerializer(serializers.ModelSerializer):
 
 
 class MySchoolStaffJoinRequestSerializer(serializers.ModelSerializer):
-    """The requester's own view of a join request (QA-WEB-042).
+    """The requester's own view of a join request.
 
     Unlike ``SchoolStaffJoinRequestSerializer``, this identifies the *school*
     rather than the candidate: the caller already knows who they are, they
@@ -73,7 +73,7 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
         # service with a message built from the enum values themselves, and
         # the request has no way out of the pending queue afterwards. The
         # rejection has to happen here, at submission, before a request the
-        # school can never approve gets created at all (QA-WEB-038).
+        # school can never approve gets created at all.
         "membership_revoked": (
             "Twoje członkostwo w tej szkole zostało zakończone i nie da się go "
             "wznowić przez ten link. Skontaktuj się bezpośrednio ze szkołą, aby "
@@ -88,7 +88,7 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
 
         # A disabled code answers exactly like a wrong one: telling the caller
         # that the code is real but switched off is telling them the secret is
-        # worth keeping (ONB-03).
+        # worth keeping.
         school = DrivingSchool.objects.filter(
             join_code=normalized_code,
             is_active=True,
@@ -106,7 +106,7 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
         # The caller's own membership at the school they are trying to join,
         # by definition read before that school has entered the request's
         # scope: `SchoolStaffMembership` sits behind row level security keyed
-        # on `app.current_school`/`app.current_user` (L26-SEC-09), and this
+        # on `app.current_school`/`app.current_user`, and this
         # request has proved neither yet. Without `scope_bootstrap()` the
         # query below silently returns nothing under Postgres RLS - the fast
         # SQLite test lane has no policies, so a suite that never exercises

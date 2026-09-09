@@ -74,7 +74,7 @@ describe('SessionProvider signOut', () => {
     it('still clears the cache and drops to guest when apiLogout itself rejects', async () => {
         await saveTokens('access-1', 'refresh-1');
         mockFetchJson({}, 200);
-        // Simulates the same SecureStore/Keychain failure class as L26-MOB-B03
+        // Simulates the same SecureStore and Keychain failure class the app
         // (Android after a restore from backup, iOS Keychain error -34018),
         // this time surfacing while `logout()` clears the stored tokens.
         jest.mocked(SecureStore.deleteItemAsync).mockRejectedValueOnce(

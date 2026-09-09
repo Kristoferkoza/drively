@@ -12,7 +12,7 @@ interface FunnelStepProps {
 }
 
 /**
- * Records a funnel step from a server-rendered page (L26-FUNNEL-01).
+ * Records a funnel step from a server-rendered page.
  *
  * Renders nothing. It exists so a page does not have to become a client
  * component just to be measured: the measurement is the only part that needs

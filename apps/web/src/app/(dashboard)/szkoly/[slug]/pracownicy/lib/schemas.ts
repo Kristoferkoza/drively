@@ -11,7 +11,7 @@ import { dataScopeSchema, workPermissionsSchema } from '@/lib/work-permissions';
 // backend still sends schoolUuid; it is simply ignored here. It also still
 // sends the free-text `position` field (the mobile staff card reads it), but
 // the panel derives the displayed role from permissions instead
-// (`roleLabel`, QA-WEB-036), so `position` is not validated here.
+// (`roleLabel`), so `position` is not validated here.
 const staffMemberBaseSchema = z.object({
     uuid: z.uuid(),
     firstName: z.string(),
@@ -44,10 +44,10 @@ const staffStudentSummarySchema = z.object({
     nextLessonAt: dateTimeSchema.nullable(),
 });
 
-// The raw transition-matrix value (QA-WEB-037), not the ACTIVE/INACTIVE label
+// The raw transition-matrix value, not the ACTIVE/INACTIVE label
 // `status` collapses to. The card that ends a membership needs to tell
 // "suspended" (reversible) from "revoked" (terminal) apart to offer the right
-// actions; the list's collapsed label is a separate concern (QA-WEB-041).
+// actions; the list's collapsed label is a separate concern.
 const membershipStatusSchema = z.enum([
     'invited',
     'pending',
@@ -60,7 +60,7 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
     .extend({
         phoneNumber: z.string(),
         categories: z.array(z.string()),
-        // L26-KAD-01: the dates an instructor stops being allowed to teach on.
+        // the dates an instructor stops being allowed to teach on.
         medicalExamValidUntil: dateSchema.nullable(),
         psychologicalExamValidUntil: dateSchema.nullable(),
         instructorLicenceValidUntil: dateSchema.nullable(),
@@ -102,7 +102,7 @@ export const staffWorkloadSchema = z.object({
 // A permission map as it was actually recorded on an audit entry, not the live
 // permission shape (`workPermissionsSchema`): the trail must keep reading a row
 // written under a permission key the product has since renamed or dropped
-// (QA-WEB-043), so it is a plain string-keyed record rather than the strict,
+//, so it is a plain string-keyed record rather than the strict,
 // exhaustive object the live editor sends and expects back.
 const staffMembershipAuditPermissionsSchema = z
     .record(z.string(), z.boolean())

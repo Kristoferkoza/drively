@@ -1,4 +1,4 @@
-"""Data classification and the single policy that reads it (L26-ABAC-03).
+"""Data classification and the single policy that reads it.
 
 **The tag is not the check.** A resource declares how sensitive it is; one
 policy, :func:`can_read_sensitivity`, decides whether a subject may see it.

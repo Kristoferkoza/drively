@@ -31,7 +31,7 @@ const archivo = Archivo({
 });
 
 // Social-brand buttons only (Google/Facebook require Roboto Medium);
-// remaining weights are cut from the bundle. L26-DS-02.
+// remaining weights are cut from the bundle..
 const roboto = Roboto({
     weight: ['500'],
     subsets: ['latin', 'latin-ext'],

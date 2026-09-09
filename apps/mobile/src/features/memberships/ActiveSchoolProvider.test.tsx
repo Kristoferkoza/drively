@@ -31,7 +31,7 @@ const { router } = require('expo-router') as {
     router: { replace: jest.Mock; dismissTo: jest.Mock };
 };
 
-// ABAC-01 slice 6: the session serializer also emits server-resolved
+// the session serializer also emits server-resolved
 // authorization; empty permissions resolve to no attributes and a custom label.
 const EMPTY_AUTHORIZATION = {
     dataScope: 'own',
@@ -154,7 +154,7 @@ describe('ActiveSchoolProvider', () => {
     });
 
     it('drops a revoked school without signing the user out', async () => {
-        // MOBP-01: a revoke removes the school from the memberships list (the
+        // a revoke removes the school from the memberships list (the
         // backend returns active ones only). The user keeps the other school
         // and stays logged in, losing one school is a change of context.
         let memberships = [SCHOOL_1, SCHOOL_2];
@@ -169,7 +169,7 @@ describe('ActiveSchoolProvider', () => {
         expect(await screen.findByText('active:school-2')).toBeTruthy();
         expect(await screen.findByText('revoked:OSK Alfa')).toBeTruthy();
         expect(screen.getByText('count:1')).toBeTruthy();
-        // QA-MOBILE-031: `dismissTo`, not `replace`, so a school subscreen
+        // `dismissTo`, not `replace`, so a school subscreen
         // pushed on top of the tab navigator (szkola/[section] and friends) is
         // unwound instead of leaving an orphaned, hidden-tab entry behind it
         // that a later "Navigate up" could land on with nothing to render.

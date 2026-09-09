@@ -29,7 +29,7 @@ class SchoolStaffMemberSerializer(
     preferredLessonDurationMinutes = serializers.IntegerField(
         source="preferred_lesson_duration_minutes",
     )
-    # What the roster shows about a person's access. QA-WEB-036 put a derived
+    # What the roster shows about a person's access. A derived
     # role here because the free-text `position` was never written by the panel
     # and read empty; the role has since turned out to be a guess that moved
     # when an unrelated key was granted, so the roster reports the stored scope
@@ -70,7 +70,7 @@ class StaffStudentSummarySerializer(serializers.Serializer):
 class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
     categories = serializers.JSONField()
-    # L26-KAD-01: the dates an instructor stops being allowed to teach on.
+    # the dates an instructor stops being allowed to teach on.
     medicalExamValidUntil = serializers.DateField(
         source="medical_exam_valid_until", allow_null=True
     )
@@ -86,7 +86,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     lessonHistory = serializers.SerializerMethodField()
     weeklyAvailability = serializers.SerializerMethodField()
     dateExceptions = serializers.SerializerMethodField()
-    # The raw transition-matrix value (QA-WEB-037), not the ACTIVE/INACTIVE
+    # The raw transition-matrix value, not the ACTIVE/INACTIVE
     # label `status` collapses to. The card that ends a membership needs to
     # tell "suspended" (reversible) from "revoked" (terminal) to offer the
     # right actions; the list's collapsed label is a separate concern.
@@ -207,7 +207,7 @@ class SchoolStaffListResponseSerializer(serializers.Serializer):
 
 
 class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
-    """The permission set an admin writes onto an existing membership (UST-01).
+    """The permission set an admin writes onto an existing membership.
 
     A complete map, not a patch: sending only the keys that change would make
     "take this away" indistinguishable from "leave it alone", and revoking is
@@ -281,7 +281,7 @@ class SchoolStaffCertificatesUpdateSerializer(serializers.Serializer):
 
 
 class SchoolStaffMembershipStatusUpdateSerializer(serializers.Serializer):
-    """The status an admin sends a membership to from the staff card (QA-WEB-037).
+    """The status an admin sends a membership to from the staff card.
 
     Only the three states an admin can choose from the panel: suspend (a
     reversible pause), restore from a suspension, or revoke (the terminal end
@@ -301,7 +301,7 @@ class SchoolStaffMembershipStatusUpdateSerializer(serializers.Serializer):
 
 
 class SchoolStaffMembershipStatusSerializer(serializers.Serializer):
-    """The membership status after a transition (QA-WEB-037)."""
+    """The membership status after a transition."""
 
     status = serializers.CharField()
 

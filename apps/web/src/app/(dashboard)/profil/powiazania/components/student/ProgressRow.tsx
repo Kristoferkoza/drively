@@ -13,7 +13,7 @@ interface ProgressRowProps {
     required: number;
     icon: LucideIcon;
     /**
-     * Breakdown note shown under the bar (QA-WEB-086: the theory row uses this
+     * Breakdown note shown under the bar (the theory row uses this
      * to name the first aid hours already counted inside done/required,
      * without giving them a second, sibling bar).
      */

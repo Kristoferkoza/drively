@@ -111,7 +111,7 @@ describe('createOfficeTask', () => {
             title: 'Zadzwonić do kursanta',
             note: '',
             dueOn: null,
-            // QA-44: null means "I had no branch to choose", and the backend
+            // null means "I had no branch to choose", and the backend
             // then files the task where the office works, as it always did.
             branchUuid: null,
         });

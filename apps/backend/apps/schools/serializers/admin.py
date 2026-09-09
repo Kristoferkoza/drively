@@ -11,7 +11,7 @@ class LeakageReportWaitingMetricSerializer(serializers.Serializer):
 
 
 class LeakageReportSerializer(serializers.Serializer):
-    """The internal leakage report (AN-08 slice 2), Drively team only.
+    """The internal leakage report (slice 2), Drively team only.
 
     Declared for the same reason as everything else in L26-KON-02, even though
     no client consumes it: an endpoint that answers with a body the document

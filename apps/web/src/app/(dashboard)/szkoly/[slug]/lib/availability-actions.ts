@@ -45,7 +45,7 @@ const getInstructorPreferencePaths = (schoolSlug: string) => [
     schoolRoutes.lessonCalendar.format({ schoolSlug }),
 ];
 
-// QA-WEB-002: office manages a colleague's absence from the staff card, not
+// office manages a colleague's absence from the staff card, not
 // their own schedule, so the pages that need a fresh read differ from the
 // "me" actions above.
 const getInstructorAvailabilityPaths = (
@@ -212,7 +212,7 @@ export const deleteMyAvailabilityDateExceptionAction = createMutationAction({
     logLabel: 'deleteMyAvailabilityDateExceptionAction',
 });
 
-// QA-WEB-002: office (`canManageAvailability`) records a colleague's absence
+// office (`canManageAvailability`) records a colleague's absence
 // from the staff card. `instructorUuid` is bound at the call site
 // (`.bind(null, instructorUuid)`) rather than read from the form, so the
 // shared VacationLeaveEditor/PlannedDateExceptionsList components stay

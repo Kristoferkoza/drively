@@ -92,7 +92,7 @@ class EmailTokenObtainPairView(TokenObtainPairView):
 
 
 class EmailVerifiedTokenRefreshView(TokenRefreshView):
-    # A session that outlives its access token still has to reach the screen (L26-OPER-08).
+    # A session that outlives its access token still has to reach the screen.
     legal_acceptance_exempt = True
 
     serializer_class = EmailVerifiedTokenRefreshSerializer
@@ -102,7 +102,7 @@ class EmailVerifiedTokenRefreshView(TokenRefreshView):
 
 @extend_schema(request=LogoutSerializer, responses={204: None})
 class LogoutView(APIView):
-    # Leaving is always allowed, whatever is owed (L26-OPER-08).
+    # Leaving is always allowed, whatever is owed.
     legal_acceptance_exempt = True
 
     def post(self, request):

@@ -31,7 +31,7 @@ def _describe_current_exam_state(exam) -> str:
 
 
 def describe_exam_update_conflict(exam) -> str:
-    """QA-WEB-068: what the loser of a concurrent edit is told.
+    """What the loser of a concurrent edit is told.
 
     Two office members recording a result for the same exam within the same
     request window both used to get a `200` naming their own submitted result,

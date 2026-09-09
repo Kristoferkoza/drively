@@ -26,7 +26,7 @@ class OperationsInboxItemSerializer(serializers.Serializer):
     dueAt = serializers.DateTimeField(allow_null=True)
     # Nullable, because two event types genuinely have no date to point at:
     # a course with no start date has nothing to count the wait from, and an
-    # enrolment with no assignment moment has no moment (L26-HYG-07). The web
+    # enrolment with no assignment moment has no moment. The web
     # schema already read it as nullable; this side raised instead of rendering.
     stateSince = serializers.DateTimeField(allow_null=True)
     title = serializers.CharField()
@@ -39,7 +39,7 @@ class OperationsInboxItemSerializer(serializers.Serializer):
     student = OperationsInboxPersonSerializer(allow_null=True)
     instructor = OperationsInboxPersonSerializer(allow_null=True)
     owner = OperationsInboxOwnerSerializer(allow_null=True)
-    # Present only on VEHICLE_DOCUMENT_EXPIRING (QA-MOBILE-019): the subject is
+    # Present only on VEHICLE_DOCUMENT_EXPIRING: the subject is
     # a vehicle, which has no responsible person to carry it in the fields above.
     vehicle = OperationsInboxVehicleSerializer(allow_null=True)
 
@@ -65,5 +65,5 @@ class OperationsInboxResponseSerializer(serializers.Serializer):
     items = OperationsInboxItemSerializer(many=True)
     counts = OperationsInboxCountsSerializer()
     # Size of the filtered list before paging; ``counts`` stay unfiltered
-    # because they label the filter controls (OPS-002).
+    # because they label the filter controls.
     totalCount = serializers.IntegerField(min_value=0)

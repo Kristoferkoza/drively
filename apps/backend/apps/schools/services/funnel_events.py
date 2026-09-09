@@ -1,4 +1,4 @@
-"""Recording funnel steps (L26-FUNNEL-01).
+"""Recording funnel steps.
 
 The client sends what happened; this decides whether it is worth a row. Two
 things are decided here rather than trusted from the caller: the deduplication

@@ -244,7 +244,7 @@ class SchoolSettingsUpdateSerializer(serializers.Serializer):
 
 
 class SchoolJoinCodeSerializer(serializers.Serializer):
-    """The one field the rotate endpoint answers with (L26-KON-02)."""
+    """The one field the rotate endpoint answers with."""
 
     joinCode = serializers.CharField()
 

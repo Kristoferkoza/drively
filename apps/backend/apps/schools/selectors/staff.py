@@ -6,8 +6,8 @@ from ..models import SchoolStaffMembershipStatus
 from ..models.choices import SchoolStaffDataScope
 from ..permissions import normalize_work_permissions
 
-# What the roster's access filter accepts. It used to offer four derived roles
-# (QA-WEB-036), which were guesses read back out of the permission map and could
+# What the roster's access filter accepts. It used to offer four derived roles,
+# which were guesses read back out of the permission map and could
 # flip because somebody was granted one unrelated key. The stored scope is the
 # only short, true answer the roster has about a person, so it is what the
 # filter offers. An unrecognised value is treated as "no filter" rather than
@@ -46,7 +46,7 @@ def matches_staff_scope(membership, scope):
 
 
 def get_membership_audit_entries(membership):
-    """The accountability trail for one staff membership (QA-WEB-043).
+    """The accountability trail for one staff membership.
 
     Newest first (the model's own default ordering), with the actor
     preloaded: every entry names who acted, so the list view would otherwise
@@ -56,7 +56,7 @@ def get_membership_audit_entries(membership):
 
 
 def apply_staff_scope(queryset, membership):
-    """Narrow an already school-scoped staff queryset to ``membership`` (KAD-02).
+    """Narrow an already school-scoped staff queryset to ``membership``.
 
     Least privilege: running the school means seeing the team, teaching in it
     does not. An instructor without office standing reaches exactly one row,

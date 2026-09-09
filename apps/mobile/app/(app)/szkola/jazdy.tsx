@@ -123,7 +123,7 @@ export default function SchoolLessonListScreen() {
                 {/*
                  * Closing a lesson and signing its paperwork are two halves of
                  * the same evening, and until now the second half had no way in
-                 * from the phone (L26-MOB-C01). It sits under the list rather
+                 * from the phone. It sits under the list rather
                  * than above it: the list is what this screen is for, and a
                  * door placed before it pushed the first lesson off the fold.
                  */}

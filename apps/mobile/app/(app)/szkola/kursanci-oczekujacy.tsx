@@ -20,7 +20,7 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
- * Learners who are active and still have nobody to drive with (L26-MOB-C01).
+ * Learners who are active and still have nobody to drive with.
  *
  * The only screen in the school area that answers "who is stuck". The roster
  * shows everybody and sorts by name, so a learner waiting three weeks sits

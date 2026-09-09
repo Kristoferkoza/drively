@@ -1,4 +1,4 @@
-"""Which version of the legal documents an account has agreed to (L26-OPER-03).
+"""Which version of the legal documents an account has agreed to.
 
 Until this module existed the backend stored *when* somebody accepted the terms
 and the privacy policy, and nothing about *what* they accepted. The version
@@ -26,7 +26,7 @@ CURRENT_VERSIONS = {
     PRIVACY_DOCUMENT: CURRENT_PRIVACY_VERSION,
 }
 
-# Marketing consent (QA-MAIL-004) is article 7(1)/7(3) GDPR consent, not a
+# Marketing consent is article 7(1)/7(3) GDPR consent, not a
 # versioned document page like the two above, so it has no content file to
 # stay in step with; raise the number by hand when the checkbox copy changes.
 # Two surfaces, two audiences, two texts: bumping one must not silently

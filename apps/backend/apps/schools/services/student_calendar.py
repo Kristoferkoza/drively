@@ -40,7 +40,7 @@ STUDENT_CALENDAR_LESSON_STATUSES = (
 
 MINUTES_PER_PRACTICE_UNIT = 60
 
-# QA-WEB-014: a confirmed lesson whose time already passed without the school
+# a confirmed lesson whose time already passed without the school
 # closing it is not "scheduled and confirmed" anymore, that label describes a
 # future the calendar no longer has. It is its own state for the learner, not
 # the shared office label, which is why this lives here rather than in the

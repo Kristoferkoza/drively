@@ -4,7 +4,7 @@ import { mockFetchJson } from '@/test';
 import { register, requestEmailVerification } from './api';
 
 /**
- * L26-MOB-A01: the two calls made by somebody who has no account yet.
+ * the two calls made by somebody who has no account yet.
  */
 
 const VALUES = {

@@ -1,4 +1,4 @@
-"""Internal leakage report (AN-08 slice 2), for the Drively team only.
+"""Internal leakage report (slice 2), for the Drively team only.
 
 The panel is free and unconditional, so a school can consume the whole platform
 and sell through its own channel for nothing. The North Star counts paid courses
@@ -41,7 +41,7 @@ DEFAULT_PANEL_ONLY_WINDOW_DAYS = 90  # ~3 months; a report window, not a calenda
 
 
 def _synthetic_enrollment_ids():
-    """Primary keys of enrollments registered as synthetic (DATA-01).
+    """Primary keys of enrollments registered as synthetic.
 
     An object is synthetic exactly when it has a ``DemoSeedRecord`` row; real
     data is never registered. Returned as a list so callers can reuse it in

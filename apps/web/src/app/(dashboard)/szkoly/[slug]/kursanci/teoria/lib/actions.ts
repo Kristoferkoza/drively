@@ -45,7 +45,7 @@ const getSessionInput = (
 };
 
 /**
- * Schedule one theory class (L26-TEO-01).
+ * Schedule one theory class.
  *
  * The form collects a day plus two clock times because that is how a timetable
  * is written; they are combined into the timestamps the API stores. The local
@@ -90,7 +90,7 @@ export const createTheorySession = async (
 };
 
 /**
- * Save the attendance sheet of one class (L26-TEO-01).
+ * Save the attendance sheet of one class.
  *
  * The whole sheet travels at once: attendance is taken by going down the list
  * in the room, and a per-row save would leave the register half-written when

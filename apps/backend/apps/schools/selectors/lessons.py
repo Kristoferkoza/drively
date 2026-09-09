@@ -103,7 +103,7 @@ def apply_school_lesson_filters(queryset, request):
     if driving_hour_balance_uuid:
         queryset = queryset.filter(driving_hour_balance__uuid=driving_hour_balance_uuid)
 
-    # QA-WEB-007: retiring a vehicle needs to name the lessons still booked on
+    # retiring a vehicle needs to name the lessons still booked on
     # it, which needs a way to ask for exactly those lessons. Validated rather
     # than passed through raw: a malformed value must not turn into an
     # unhandled 500 (get_requested_branch_uuid sets the same precedent).

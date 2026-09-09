@@ -11,7 +11,7 @@ from .memberships import get_school_student_membership
 
 @extend_schema(responses=CompletionPackageSerializer)
 class SchoolStudentCompletionPackageView(APIView):
-    """What the school hands over when a course ends (L26-DOC-06).
+    """What the school hands over when a course ends.
 
     Every entry carries its own permission and its own inclusion rule, decided
     here rather than in the panel: the package must not reveal financial data to

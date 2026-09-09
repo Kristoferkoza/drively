@@ -26,7 +26,7 @@ export const PublicDriverZonePostDetailsPage = async ({
     postUuid,
 }: PublicDriverZonePostDetailsPageProps) => {
     const section = getDriverZoneSectionByKind(kind);
-    // QA-DESIGN-050: a signed-in reader gets the personal save/complete
+    // a signed-in reader gets the personal save/complete
     // state on the same request that reads the article. `publicQuery` never
     // sends cookies (that is what keeps the guest read ISR-cacheable), so a
     // reader read through it any other way always looks like a guest.

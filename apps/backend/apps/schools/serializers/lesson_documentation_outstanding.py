@@ -5,7 +5,7 @@ from apps.schools.selectors.lesson_documentation import entry_due_level
 
 class LessonDocumentationOutstandingSerializer(serializers.Serializer):
     lesson_uuid = serializers.UUIDField(source="lesson.uuid")
-    # L26-DOC-05 s2: a queue item leads to the student's card, so it carries
+    # a queue item leads to the student's card, so it carries
     # the enrollment uuid; lessons paid from the hour balance have no
     # enrollment, hence null-safe.
     enrollment_uuid = serializers.SerializerMethodField()

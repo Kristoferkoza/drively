@@ -60,7 +60,7 @@ export const getLessonInstructorSelectOptions = (
         label: instructor.name,
     }));
 
-// QA-WEB-070: an expired inspection or OC marks the option itself, the same
+// an expired inspection or OC marks the option itself, the same
 // way an overdue instalment marks a student option above, instead of staying
 // on the separate Serwis tab two clicks away from this picker.
 const getVehicleSelectLabel = (vehicle: LessonVehicleOption) => {
@@ -85,7 +85,7 @@ export interface VehicleComplianceWarning {
 
 /**
  * The date-named warning shown once a non-compliant vehicle is selected
- * (QA-WEB-070). Returns null for a vehicle in order, so the caller can render
+ *. Returns null for a vehicle in order, so the caller can render
  * it unconditionally without an extra guard.
  */
 export const getVehicleComplianceWarning = (

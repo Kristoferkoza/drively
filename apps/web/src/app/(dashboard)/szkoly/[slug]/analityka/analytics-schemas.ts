@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 
-// L26-AN-05: a handful of numbers the owner actually asks about. Money only
+// a handful of numbers the owner actually asks about. Money only
 // arrives when the reader may see it, the backend decides, not the panel.
 const schoolAnalyticsSchema = z.object({
     windowFrom: dateSchema,
@@ -28,7 +28,7 @@ export const rawSchoolAnalyticsSchema = createRawSchema(schoolAnalyticsSchema);
 
 export type SchoolAnalytics = z.infer<typeof schoolAnalyticsSchema>;
 
-// L26-AN-04: the school's own discovery funnel. There is no benchmark field
+// the school's own discovery funnel. There is no benchmark field
 // here and there is not meant to be one, the owner's ruling of 2026-07-31 is
 // that a school sees its own numbers, because with a dozen schools in a city an
 // average is reversible to a single competitor.
@@ -49,7 +49,7 @@ export const rawSchoolFunnelSchema = createRawSchema(schoolFunnelSchema);
 
 export type SchoolFunnel = z.infer<typeof schoolFunnelSchema>;
 
-// L26-AN-07: the operational funnel, from an inquiry to the state exam, plus
+// the operational funnel, from an inquiry to the state exam, plus
 // churn. `isCohort` says whether a step follows the same people as the one
 // below it, the inquiry step does not, and the panel has to be able to say so.
 const trainingFunnelSchema = z.object({
@@ -75,7 +75,7 @@ export const rawTrainingFunnelSchema = createRawSchema(trainingFunnelSchema);
 
 export type TrainingFunnel = z.infer<typeof trainingFunnelSchema>;
 
-// L26-AN-10: a snapshot of where the open courses are standing. `overdueDays`
+// a snapshot of where the open courses are standing. `overdueDays`
 // is the threshold the backend judged the stage against, sent so the panel can
 // name it instead of hard-coding the same number a second time, and
 // `measuredCount` says how much of the stage the median actually covers.
@@ -101,8 +101,8 @@ export const rawStudentPipelineSchema = createRawSchema(studentPipelineSchema);
 
 export type StudentPipeline = z.infer<typeof studentPipelineSchema>;
 
-// L26-AN-10 slice 2/8: how long the school makes people wait. `isMeasurable`
-// is false for the one wait AN-006 names that the product does not record;
+// how long the school makes people wait. `isMeasurable`
+// is false for the one wait the spec names that the product does not record;
 // the metric is still sent so the panel can say so instead of quietly omitting
 // the question. `openCount` exists because a median over finished cases only
 // is the most flattering number an SLA report can produce.
@@ -131,7 +131,7 @@ export const rawSchoolSlaSchema = createRawSchema(schoolSlaSchema);
 
 export type SchoolSla = z.infer<typeof schoolSlaSchema>;
 
-// L26-AN-10 slice 3/8: what the school is owed, by age. Amounts are whole
+// what the school is owed, by age. Amounts are whole
 // złote like everywhere else in the product. This endpoint is gated on
 // `finances:view` rather than the wider student gate the rest of the module
 // uses, so a reader without it gets a 403 and the section is replaced by a
@@ -158,9 +158,9 @@ export const rawReceivablesAgingSchema = createRawSchema(
 
 export type ReceivablesAging = z.infer<typeof receivablesAgingSchema>;
 
-// L26-AN-10 slice 5/8: capacity planning. The payload carries its inputs
+// capacity planning. The payload carries its inputs
 // (free hours, cancellation rate, outstanding hours) next to the answer,
-// because AN-009 asks for a first version somebody can check by hand.
+// because the spec asks for a first version somebody can check by hand.
 const capacityPlanSchema = z.object({
     horizonWeeks: z.number(),
     windowFrom: dateSchema,
@@ -203,10 +203,10 @@ export const rawCapacityPlanSchema = createRawSchema(capacityPlanSchema);
 
 export type CapacityPlan = z.infer<typeof capacityPlanSchema>;
 
-// L26-AN-10 slice 6/8: how the reviews are moving. The rating distribution
+// how the reviews are moving. The rating distribution
 // and the pending/hidden counts stay on the reviews page rather than being
 // delivered a second time here. Every average carries its own sample size,
-// and `unmeasurable` names the two questions AN-012 asked that the product
+// and `unmeasurable` names the two questions the spec asked that the product
 // does not record.
 const reviewQualitySchema = z.object({
     windowFrom: dateSchema,
@@ -245,10 +245,10 @@ export const rawReviewQualitySchema = createRawSchema(reviewQualitySchema);
 
 export type ReviewQuality = z.infer<typeof reviewQualitySchema>;
 
-// L26-AN-10 slice 7/8: what the cars did. `daysLeft` goes negative for a
+// what the cars did. `daysLeft` goes negative for a
 // paper that already lapsed, which is the case the panel has to shout about
 // rather than drop off a forward-looking list. `unmeasurable` names the
-// questions AN-014 asks that the data cannot answer.
+// questions the spec asks that the data cannot answer.
 const fleetReportSchema = z.object({
     windowDays: z.number(),
     windowFrom: dateSchema,
@@ -308,9 +308,9 @@ export const rawFleetReportSchema = createRawSchema(fleetReportSchema);
 
 export type FleetReport = z.infer<typeof fleetReportSchema>;
 
-// L26-AN-10 slice 8/8: what paperwork is missing, and whose. The
+// what paperwork is missing, and whose. The
 // per-instructor breakdown travels only through the school-scoped panel:
-// AN-015 asks for it and forbids a public ranking in the same sentence.
+// The spec asks for it and forbids a public ranking in the same sentence.
 const documentationReportSchema = z.object({
     windowDays: z.number(),
     windowFrom: dateSchema,

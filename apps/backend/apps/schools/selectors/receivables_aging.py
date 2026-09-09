@@ -1,9 +1,9 @@
-"""What the school is owed, and for how long it has been owed it (AN-011).
+"""What the school is owed, and for how long it has been owed it.
 
 Slice 3/8 of `L26-AN-10`. Five buckets, an amount and a number of students in
 each, and a link to exactly those students.
 
-**The spec's precondition is already met.** AN-011 is marked "wymaga modelu
+**The spec's precondition is already met.** It is marked "wymaga modelu
 naleznosci i rat" because it was written before one existed; `CourseInstallment`
 now carries `due_on`, so this needs no migration and no invented due date.
 

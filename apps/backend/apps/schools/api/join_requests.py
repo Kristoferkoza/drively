@@ -140,7 +140,7 @@ class SchoolStaffJoinRequestApproveView(APIView):
         # The reach follows the preset, never a default: an instructor lands
         # with their own rows, a front-desk or owner preset with the approver's
         # reach, because those keys read the whole school and ``OWN`` next to
-        # them is the contradiction the card refuses (QA-26). Widening or
+        # them is the contradiction the card refuses. Widening or
         # narrowing later stays a deliberate edit on the access card.
         if staff_membership.data_scope != scope:
             staff_membership.data_scope = scope

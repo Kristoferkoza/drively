@@ -35,7 +35,7 @@ interface ApprovePendingRequestDialogProps {
     disabled?: boolean;
 }
 
-// ONB-01: approving grants what is picked here. Nothing is preselected, the
+// approving grants what is picked here. Nothing is preselected, the
 // old one-click approval handed out the full instructor preset by default, and
 // a default nobody chose is exactly what least-privilege has to rule out.
 export const ApprovePendingRequestDialog = ({

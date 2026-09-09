@@ -12,7 +12,7 @@ from .memberships import get_school_student_membership
 
 @extend_schema(responses=TheoryScheduleSerializer)
 class SchoolStudentTheoryScheduleView(APIView):
-    """The course's theory schedule as a document (L26-TEO-03).
+    """The course's theory schedule as a document.
 
     Art. 27 ust. 1 pkt 2a of the driver licensing act has the school manager
     keep, for every course, a schedule of the theory classes with their dates,

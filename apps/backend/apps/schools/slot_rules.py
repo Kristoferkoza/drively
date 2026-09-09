@@ -1,4 +1,4 @@
-"""What a bookable slot may look like, in one place (L26-HYG-02).
+"""What a bookable slot may look like, in one place.
 
 The allowed lengths were written three times under two names
 (`SLOT_DURATION_CHOICES` twice, `SLOT_GENERATION_DURATIONS` once) and the

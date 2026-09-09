@@ -98,7 +98,7 @@ class MyCourseReadinessView(APIView):
             ),
             uuid=course_uuid,
         )
-        # QA-WEB-029: the student reads their own readiness through this view,
+        # the student reads their own readiness through this view,
         # so the default (staff-only notes excluded) is what belongs here.
         serializer = CourseReadinessSerializer(build_readiness_payload(enrollment))
         return Response(serializer.data)

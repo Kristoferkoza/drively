@@ -51,7 +51,7 @@ from .reviews import get_school_review_membership
 
 @extend_schema(responses=SchoolAnalyticsSerializer)
 class SchoolAnalyticsView(APIView):
-    """A dozen numbers the owner actually asks about (L26-AN-05).
+    """A dozen numbers the owner actually asks about.
 
     Money appears only for finance roles. Gated on `finances:view` or
     `reviews:view` (QA-DESIGN-031), not on `students:view`: for an
@@ -67,7 +67,7 @@ class SchoolAnalyticsView(APIView):
 
 @extend_schema(responses=SchoolFunnelSerializer)
 class SchoolFunnelView(APIView):
-    """How many people saw this school, opened it, and bought (L26-AN-04).
+    """How many people saw this school, opened it, and bought.
 
     Scoped to the membership's school and to nothing else. The owner's ruling of
     2026-07-31 is that a school sees its own funnel without any market
@@ -84,7 +84,7 @@ class SchoolFunnelView(APIView):
 
 @extend_schema(responses=TrainingFunnelSerializer)
 class SchoolTrainingFunnelView(APIView):
-    """Inquiry, enrolment, first lesson, state exam - and churn (L26-AN-07).
+    """Inquiry, enrolment, first lesson, state exam - and churn.
 
     The discovery funnel ends where the money arrives; this one starts there and
     follows the school's own students. Same gate as the rest of the analytics
@@ -100,7 +100,7 @@ class SchoolTrainingFunnelView(APIView):
 
 @extend_schema(responses=StudentPipelineSerializer)
 class SchoolStudentPipelineView(APIView):
-    """Where the courses running today are standing, and for how long (L26-AN-10).
+    """Where the courses running today are standing, and for how long.
 
     The training funnel above follows a cohort forward. This one is a snapshot:
     of the courses open right now, how many sit at each stage and how many have
@@ -133,7 +133,7 @@ class SchoolServiceSlaView(APIView):
 
 @extend_schema(responses=ReceivablesAgingSerializer)
 class SchoolReceivablesAgingView(APIView):
-    """What the school is owed and for how long (L26-AN-10 slice 3/8).
+    """What the school is owed and for how long (slice 3/8).
 
     Gated on `finances:view` alone, narrower than the rest of this module's
     `finances:view` or `reviews:view`. Every number here is money, and the
@@ -149,7 +149,7 @@ class SchoolReceivablesAgingView(APIView):
 
 @extend_schema(responses=CapacityPlanSerializer)
 class SchoolCapacityPlanView(APIView):
-    """Will the school get through its contracted hours, and when (L26-AN-10).
+    """Will the school get through its contracted hours, and when.
 
     Slice 5/8. Deliberately a subtraction and a division rather than a model:
     the spec asks for a first version somebody can check by hand, so the
@@ -165,7 +165,7 @@ class SchoolCapacityPlanView(APIView):
 
 @extend_schema(responses=ReviewQualitySerializer)
 class SchoolReviewQualityView(APIView):
-    """How the school's reviews are moving, not just how they stand (L26-AN-10).
+    """How the school's reviews are moving, not just how they stand.
 
     Slice 6/8. The rating distribution and the pending/hidden counts stay on
     the reviews page, where they already are; this adds the trend, the comment
@@ -185,7 +185,7 @@ class SchoolReviewQualityView(APIView):
 
 @extend_schema(responses=FleetReportSerializer)
 class SchoolFleetReportView(APIView):
-    """What the cars did, and which papers are about to expire (L26-AN-10).
+    """What the cars did, and which papers are about to expire.
 
     Slice 7/8. Gated on `vehicles:view`, the gate the fleet module already
     carries, narrower than the rest of this module's `finances:view` or
@@ -201,7 +201,7 @@ class SchoolFleetReportView(APIView):
 
 @extend_schema(responses=DocumentationReportSerializer)
 class SchoolDocumentationReportView(APIView):
-    """What paperwork is missing, and whose (L26-AN-10 slice 8/8).
+    """What paperwork is missing, and whose (slice 8/8).
 
     Section 18 of Dz.U. 2018 poz. 1885 makes the lesson card a legal record, so
     a driven lesson nobody wrote down is the difference between a training

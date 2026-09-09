@@ -27,7 +27,7 @@ export const schoolDetails = z.object({
     // The backend keeps this blank-able (EmailField(blank=True)) and the settings
     // form saves an empty value, so z.email() rejected a legal payload. That threw
     // in the access gate of every school subpage at once, which meant the change
-    // could not be undone from the panel that made it (L26-KON-01).
+    // could not be undone from the panel that made it.
     email: z.union([z.email(), z.literal('')]),
     website: z.string().nullable(),
     imageUrl: z.string(),
@@ -48,7 +48,7 @@ export const schoolDetails = z.object({
     dataScope: dataScopeSchema,
     capabilities: capabilitiesSchema,
     modules: schoolModulesSchema,
-    // QA-30: the branches this member has to choose between when enrolling a
+    // the branches this member has to choose between when enrolling a
     // learner or planning a class; empty when the choice is not theirs.
     branchChoices: z.array(z.object({ uuid: z.uuid(), name: z.string() })),
 });

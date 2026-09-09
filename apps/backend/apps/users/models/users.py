@@ -58,7 +58,7 @@ class User(AbstractUser):
     data_confirmed_at = models.DateTimeField(null=True, blank=True)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
-    # Which text was agreed to, not only when (L26-OPER-03). Empty means an
+    # Which text was agreed to, not only when. Empty means an
     # account that accepted before versions were recorded, and that reads as
     # "owes an acceptance" rather than as a guess about what it agreed to.
     terms_accepted_version = models.CharField(max_length=16, blank=True, default="")
@@ -94,7 +94,7 @@ class UserNotificationPreferences(models.Model):
     exam_reminders = models.BooleanField(default=True)
     progress_updates = models.BooleanField(default=True)
     marketing = models.BooleanField(default=False)
-    # A boolean alone proves nothing was ever demonstrated (QA-MAIL-004, art.
+    # A boolean alone proves nothing was ever demonstrated (art.
     # 7(1)/7(3) GDPR): which text was agreed to, when, and, since this is the
     # one preference GDPR requires provable withdrawal for, when it stopped
     # being true. Mirrors terms_accepted_at/terms_accepted_version above.

@@ -15,7 +15,7 @@ import type {
     UserCalendarRange,
 } from './global-calendar-schemas';
 
-// QA-001: the school and instructor calendars already resolve availability
+// the school and instructor calendars already resolve availability
 // and unavailability into one `availability_segment` type per range instead
 // of drawing them as competing raw records; this aggregate view keeps it a
 // quiet background layer the same way.
@@ -72,7 +72,7 @@ export const getGlobalCalendarEventHref = (
         );
     }
     // The aggregate calendar only carries the school uuid, not its slug; the
-    // panel route resolves both (L26-STD-03), so the link works either way.
+    // panel route resolves both, so the link works either way.
     return appendQueryString(
         schoolRoutes.lessonCalendar.format({
             schoolSlug: event.sourceContextUuid,

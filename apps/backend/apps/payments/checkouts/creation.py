@@ -216,7 +216,7 @@ def create_checkout_session(
         source_id=source_id,
     )
     if promotion.discount_amount:
-        # QA-FIN-003: the commission base stays the offer price (PRODUCT.md
+        # the commission base stays the offer price (PRODUCT.md
         # §2), so a Drively promo code costs Drively its own commission
         # before it ever touches the seller's payout. Only a discount larger
         # than the full-price commission spills onto seller_amount, and even

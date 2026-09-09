@@ -20,7 +20,7 @@ export interface ChatMessageDisplay {
 interface ChatMessageListProps {
     messages: ChatMessageDisplay[];
     emptyDescription?: string;
-    /** Report trigger for a received message (QA-STORE-005/D1), never called for `isOwn`. */
+    /** Report trigger for a received message, never called for `isOwn`. */
     renderReportAction?: (message: ChatMessageDisplay) => ReactNode;
 }
 

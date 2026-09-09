@@ -65,7 +65,7 @@ export const ScheduleCalendarTimeline = ({
         ? `${keyboardInstructionsId} ${filterSummaryId}`
         : keyboardInstructionsId;
     // A safe, server-renderable default until the effect below measures the
-    // real viewport (QA-DESIGN-034: a fixed 929px scrolled the page and the
+    // real viewport (a fixed 929px scrolled the page and the
     // grid at once on short windows, and left dead space on tall ones).
     const [maxHeight, setMaxHeight] = useState(
         getScheduleCalendarTimelineViewportHeight(),

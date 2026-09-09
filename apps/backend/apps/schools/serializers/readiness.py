@@ -24,7 +24,7 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
     pkkCompleted = serializers.BooleanField(source="pkk_completed")
     # Read as timestamps, written as ticks (see CourseReadinessUpdateSerializer):
     # the office needs to see *when* the profile went back, and the front desk
-    # asks "where is this PKK now" (L26-FRM-03).
+    # asks "where is this PKK now".
     pkkDownloadedAt = serializers.SerializerMethodField()
     pkkReturnedAt = serializers.SerializerMethodField()
 
@@ -41,7 +41,7 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
         return profile.released_at if profile else None
 
     medicalCertificateCompleted = serializers.BooleanField(source="medical_certificate_completed")
-    # QA-WEB-031: the same "when does this stop being valid" signal the school
+    # the same "when does this stop being valid" signal the school
     # already tracks for an instructor's medical exam and a vehicle's
     # inspection, applied to the candidate's own certificate. Nullable: a
     # school that does not track the date leaves it empty and gets no alert

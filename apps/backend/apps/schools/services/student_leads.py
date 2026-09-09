@@ -1,4 +1,4 @@
-"""Learner inquiries to a school (L26-MKT-01) and seat queues (L26-MKT-04)."""
+"""Learner inquiries to a school and seat queues."""
 
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
@@ -55,7 +55,7 @@ def create_student_lead(
 
 
 def get_student_leads(membership):
-    """The inquiries ``membership`` may read and handle (QA-28): one queryset
+    """The inquiries ``membership`` may read and handle: one queryset
     for the list and the single-inquiry routes."""
     return apply_branch_scope_or_unfiled(
         StudentLead.objects.filter(school=membership.school), membership
@@ -139,7 +139,7 @@ def set_student_lead_status(lead, *, status, actor):
 
 
 def delete_student_lead(lead):
-    """Erase one inquiry at the request of the person who left it (QA-WEB-052).
+    """Erase one inquiry at the request of the person who left it.
 
     The twenty-four-month window in ``student_lead_retention`` is a privacy
     clock: it answers "how long may we keep this if nobody asks". It says

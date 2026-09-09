@@ -14,7 +14,7 @@ import {
 
 type InternalExamSheetSignature = 'examiner' | 'student';
 
-// L26-EGZ-02: the sheet's own signature endpoint (QA-WEB-062 gave it its
+// the sheet's own signature endpoint (gave it its
 // first caller). Either signer is a staff member confirming the signature in
 // person, so both branches call the same membership-scoped POST.
 export const signSchoolInternalExamSheet = async (

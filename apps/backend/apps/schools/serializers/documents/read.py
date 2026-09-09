@@ -78,7 +78,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
     required = serializers.SerializerMethodField()
     attachments = serializers.SerializerMethodField()
     latestAttachment = serializers.SerializerMethodField()
-    # QA-WEB-031: mirrors the instructor/vehicle expiry mechanism, but only for
+    # mirrors the instructor/vehicle expiry mechanism, but only for
     # the medical certificate so far (the requirement status this reads has no
     # date for the other document types yet). None for every other type,
     # never a fabricated date.

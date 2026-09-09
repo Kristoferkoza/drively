@@ -1,4 +1,4 @@
-"""What the school owes its instructors for a period (L26-FIN-03).
+"""What the school owes its instructors for a period.
 
 Research put this among the basics: competitors have it even in cheap plans, and
 an owner can treat its absence as disqualifying. The school already records
@@ -45,10 +45,10 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
         starts_at__date__lte=date_to,
         instructor__isnull=False,
     )
-    # QA-DESIGN-029: the panel already tells a plain instructor "Kadra jest
+    # the panel already tells a plain instructor "Kadra jest
     # poza Twoim zakresem", so the roster this builds must not hand the whole
     # team's hours to a token the UI itself denies staff:view. Same object-
-    # scope engine QA-SEC-002 already put on the lessons list and calendar.
+    # scope engine already applied to the lessons list and calendar.
     # A membership the role vocabulary does not describe at all (a hand-built
     # permission set whose only relevant key is the `lessons:view` gate this
     # endpoint already enforced) keeps the school-wide reach that key has

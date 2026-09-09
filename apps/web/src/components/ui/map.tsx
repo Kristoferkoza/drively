@@ -322,7 +322,7 @@ function useLeaflet() {
     return { L };
 }
 // The six the product actually renders, all of them in the public school
-// search (L26-HYG-03). The other twenty two - the whole drawing subsystem,
+// search. The other twenty two - the whole drawing subsystem,
 // layer switcher, search, locate, fullscreen and the shape primitives - came
 // with the upstream component and never had a caller here.
 export {

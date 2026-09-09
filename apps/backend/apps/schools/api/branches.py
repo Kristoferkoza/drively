@@ -1,4 +1,4 @@
-"""Branch (oddział) management for the settings panel (UST-02).
+"""Branch (oddział) management for the settings panel.
 
 The ``Branch`` model and its scope have existed since IDENT-02, but nothing let
 a school see or change its own branches, the structure was set by a migration
@@ -87,7 +87,7 @@ class SchoolBranchListCreateView(APIView):
 class SchoolBranchDetailView(APIView):
 
     def get(self, request, school_uuid, branch_uuid):
-        """One branch, for the branch detail screen (AUD-03).
+        """One branch, for the branch detail screen.
 
         The screen used to have no source but the list, which meant loading
         every branch to show one and losing the difference between "this branch

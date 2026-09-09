@@ -31,7 +31,7 @@ from .memberships import get_school_chat_membership
 
 # One shared budget across every report surface (review, own chat, staff chat):
 # the concern is one account flooding the moderation queue, not any single
-# surface, so the scopes are not split per view (QA-STORE-005 security review).
+# surface, so the scopes are not split per view (security review).
 CONTENT_REPORT_THROTTLE_SCOPE = "content_report"
 
 CONTENT_MODERATION_PERMISSION = "schools.manage_content_moderation"
@@ -117,8 +117,8 @@ class ContentReportAdminListView(generics.ListAPIView):
         if status_filter:
             queryset = queryset.filter(status=status_filter)
         # Unbounded otherwise: nothing stops an ordinary user from filing enough
-        # reports (SEC-02-style) to make the moderator's only queue view slow to
-        # render (QA-STORE-005 security review).
+        # reports to make the moderator's only queue view slow to
+        # render (security review).
         limit = get_limit_query_param(self.request, default=100, max_value=300)
         return queryset[:limit]
 

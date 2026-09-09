@@ -38,7 +38,7 @@ def _parse_urgent(request):
 
 @extend_schema(responses=OperationsInboxResponseSerializer)
 class SchoolOperationsInboxView(APIView):
-    """Unified operational inbox read model (OPS-001, OPS-002).
+    """Unified operational inbox read model.
 
     See ``apps.schools.selectors.operations_inbox`` for the item shape,
     bucket rules and permission-gated provider registry.

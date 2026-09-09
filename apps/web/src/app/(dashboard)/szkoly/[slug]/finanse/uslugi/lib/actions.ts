@@ -103,7 +103,7 @@ const getServicePaths = (schoolSlug: string) => [
     schoolRoutes.pricing.format({ schoolSlug }),
     schoolRoutes.services.format({ schoolSlug }),
     // The search area still addresses a school by uuid, which panel routes no
-    // longer carry (L26-STD-03). Only the list is revalidated by path; the
+    // longer carry. Only the list is revalidated by path; the
     // school's own search page reads behind auth, so it is dynamic anyway.
     searchRoutes.schools.format(),
 ];

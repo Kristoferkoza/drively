@@ -1,4 +1,4 @@
-"""Learner inquiries, readable by the Drively team and writable by nobody (L26-MKT-06).
+"""Learner inquiries, readable by the Drively team and writable by nobody.
 
 The funnel had no window at all: whether inquiries arrive, and whether schools
 answer them, could only be established by opening a database shell. The answer

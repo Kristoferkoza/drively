@@ -211,7 +211,7 @@ class SchoolServiceOrder(models.Model):
         related_name="service_orders",
         on_delete=models.CASCADE,
     )
-    # QA-28: empty for an order a learner placed; empty means visible to the
+    # empty for an order a learner placed; empty means visible to the
     # whole school, see `apply_branch_scope_or_unfiled`.
     branch = models.ForeignKey(
         "schools.Branch",
@@ -422,7 +422,7 @@ class DrivingHourBalance(models.Model):
         self.save(update_fields=("used_units", "status", "updated_at"))
 
     def release_units(self, units) -> None:
-        """Reverse of `consume_units` (QA-WEB-019): a lesson that consumed
+        """Reverse of `consume_units`: a lesson that consumed
         hours from this balance is corrected away from completed.
 
         A balance whose order is not `PAID` any more (refunded or cancelled)

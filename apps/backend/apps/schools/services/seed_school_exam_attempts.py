@@ -58,7 +58,7 @@ def upsert_practical_exam_attempts(
     for index, status in enumerate(statuses, start=1):
         offer = active_offers[(index - 1) % len(active_offers)]
         user = upsert_seed_exam_user(school_data, index)
-        # QA-WEB-086: first aid is carved out of the offer's theory total
+        # first aid is carved out of the offer's theory total
         # rather than added on top of it, the same split the real checkout
         # applies (apps.schools.serializers.enrollments.create).
         first_aid_required = get_first_aid_required_hours(offer.category.code)
@@ -117,7 +117,7 @@ def upsert_practical_exam_attempts(
             },
         )
 
-    # QA-49: this is the fifth path that creates a course, and like the demo
+    # this is the fifth path that creates a course, and like the demo
     # seed it writes the row itself instead of going through either enrollment
     # service. The documents list used to fill the placeholders in on the first
     # read; it no longer writes, so they are created here, once, after the loop.

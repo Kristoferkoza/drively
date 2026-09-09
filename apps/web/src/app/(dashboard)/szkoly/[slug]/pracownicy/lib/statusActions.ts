@@ -10,7 +10,7 @@ import type { FormState } from '@/types/formState';
 import { getMembershipStatusActionCopy } from './membershipStatus';
 import type { MembershipStatus } from './schemas';
 
-// QA-WEB-037: suspend, restore or revoke a membership from the staff card.
+// suspend, restore or revoke a membership from the staff card.
 // The endpoint validates the transition itself (`transition_membership_status`),
 // this only reports the outcome with the copy that matches the target status.
 export const updateStaffMembershipStatusAction = async (

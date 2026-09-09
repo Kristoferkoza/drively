@@ -30,7 +30,7 @@ export const metadata: Metadata = publicPageMetadata({
 const DriverZoneFormalitiesPage = async () => {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
     const legalSection = getDriverZoneSectionByKind('LEGAL_UPDATE');
-    // QA-DESIGN-050: formalChecklists, pkkUpdates and resultUpdates feed
+    // formalChecklists, pkkUpdates and resultUpdates feed
     // cards with personal save/complete buttons; formalLegalUpdates only
     // feeds a count and stays on the cacheable public client.
     const viewer = await getCurrentUserOptional();

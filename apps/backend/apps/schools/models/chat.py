@@ -13,7 +13,7 @@ class CourseChatMessage(models.Model):
     school-student communication (useful in disputes).
     """
 
-    # SEC-07: see CourseDocument - a thread read with no scope is a bug, not a
+    # see CourseDocument - a thread read with no scope is a bug, not a
     # request for every school's messages.
     objects = TenantScopedManager()
 

@@ -2,7 +2,7 @@ import { schoolRoutes } from '@/lib/routes';
 import { hasCapability, hasSchoolModule } from '@/lib/work-permissions/access';
 import type { SchoolPolicy } from '@/lib/work-permissions/access';
 
-// Navigation gating asks the backend's resolved capability set (ABAC-04); only
+// Navigation gating asks the backend's resolved capability set; only
 // single permission keys, layer-1 primitives the backend emits verbatim, are
 // read straight off the permission map. Hiding a tile is still not a security
 // boundary: every route and mutation is re-guarded server-side.
@@ -14,7 +14,7 @@ export const canAccessStudentOperations = ({
     permissions.canManageStudents;
 
 // The training register and the reports for the authority are one per centre
-// by law (QA-29): a member scoped narrower than the school is refused by the
+// by law: a member scoped narrower than the school is refused by the
 // backend with the reason named, so the tabs hide for them the way every other
 // tab hides when the backend would refuse.
 export const canAccessSchoolWideDocuments = (policy: SchoolPolicy) =>
@@ -24,7 +24,7 @@ export const canAccessSchoolProfileArea = () => true;
 
 // The operations hub is a union of three unrelated jobs; the backend registry
 // decides it (apps/schools/modules.py) and its presence in the payload is the
-// answer, restating the union here is how the two drifted before SHELL-01.
+// answer, restating the union here is how the two drifted before.
 export const canAccessOperationsHub = ({ modules }: SchoolPolicy) =>
     hasSchoolModule(modules, 'operations');
 

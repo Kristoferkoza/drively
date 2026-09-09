@@ -37,7 +37,7 @@ interface DocumentAttachmentsListProps {
  *
  * A scan uploaded to the wrong student's document (two students sharing a
  * surname is routine for an office) used to have no way out of the product
- * except waiting for the 24-month retention sweep (QA-WEB-030). This is the
+ * except waiting for the 24-month retention sweep. This is the
  * same screen and the same `documents:manage` capability that already covers
  * upload and status changes, so removing a misfiled file needs no separate
  * permission question.

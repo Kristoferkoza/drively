@@ -153,7 +153,7 @@ export const updateStudentInstructor = async (
                 schoolSlug: input.schoolSlug,
                 courseUuid: input.courseUuid,
             }),
-            // L26-OPS-03: the inbox row disappears once the student has an
+            // the inbox row disappears once the student has an
             // instructor, so the inbox has to be revalidated with the card.
             schoolRoutes.operations.format({ schoolSlug: input.schoolSlug }),
             schoolRoutes.operationsTab.format({
@@ -263,7 +263,7 @@ export const cancelStudentInstructorProposal = async (
 };
 
 /**
- * Issue the certificate of completed training (L26-DOC-07).
+ * Issue the certificate of completed training.
  *
  * The statutory gate (art. 27 ust. 4-5) lives in the backend, so this action
  * does not evaluate the conditions itself, it passes the refusal through with
@@ -314,7 +314,7 @@ export const issueStudentCompletionCertificate = async (
 };
 
 /**
- * Agree a new instalment with the student (L26-FIN-02).
+ * Agree a new instalment with the student.
  *
  * The office records what was agreed; the money itself arrives by transfer or
  * in cash. An overdue instalment warns whoever schedules a lesson, it never
@@ -378,7 +378,7 @@ const getInstallmentTargetInput = (
     return { success: true, data: parsed.data };
 };
 
-/** Record that an agreed instalment was actually paid (L26-FIN-02). */
+/** Record that an agreed instalment was actually paid. */
 export const markStudentInstallmentPaid = async (
     _prev: FormState,
     formData: FormData,
@@ -411,7 +411,7 @@ export const markStudentInstallmentPaid = async (
 };
 
 /**
- * Undo a payment recorded by mistake (QA-WEB-025).
+ * Undo a payment recorded by mistake.
  *
  * Symmetric with `mark_installment_paid` on the backend: there is nothing to
  * validate beyond which instalment, the office is allowed to say "that
@@ -449,7 +449,7 @@ export const unmarkStudentInstallmentPaid = async (
 };
 
 /**
- * Correct a mistake in a schedule the office typed by hand (QA-WEB-025).
+ * Correct a mistake in a schedule the office typed by hand.
  *
  * Refused by the backend once the instalment is paid, undo the payment first;
  * the message that comes back names that explicitly rather than the form
@@ -514,7 +514,7 @@ export const updateStudentInstallment = async (
 };
 
 /**
- * Delete a mistaken row from the schedule (QA-WEB-025).
+ * Delete a mistaken row from the schedule.
  *
  * Refused by the backend once the instalment is paid, the row is then a
  * financial record rather than a draft; undo the payment first.
@@ -552,7 +552,7 @@ export const deleteStudentInstallment = async (
 };
 
 /**
- * Close a course as completed or interrupted (L26-KUR-03).
+ * Close a course as completed or interrupted.
  *
  * One-way on purpose: closing writes the training-register entry and starts the
  * 14-day clock towards the starosta, so reopening would falsify a document the
@@ -641,7 +641,7 @@ export const createStudentEnrollment = async (
         isSuccess: (result) => result.ok,
         // The roster changed, so the list has to be refetched; the new card is
         // where the office goes next to agree the instalments, which is why
-        // this stops at creating the enrolment (PANEL-01) and the schedule
+        // this stops at creating the enrolment and the schedule
         // stays with the card that already knows how to edit one.
         revalidate: ({ input }) => [
             schoolRoutes.students.format({ schoolSlug: input.schoolSlug }),

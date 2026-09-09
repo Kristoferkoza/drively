@@ -57,7 +57,7 @@ const updatePendingStaffRequest = async (
     });
 };
 
-// The preset is required by the API (ONB-01): an approval without a chosen
+// The preset is required by the API: an approval without a chosen
 // grant is a 400, not a default.
 export const approvePendingStaffRequestAction = async (
     schoolSlug: string,

@@ -1,4 +1,4 @@
-"""Reminders before a scheduled driving lesson (L26-KOM-01).
+"""Reminders before a scheduled driving lesson.
 
 A missed lesson costs the school an hour of a car and an instructor, and the
 student a place in a queue. The reminder is the cheapest thing that prevents it,
@@ -107,7 +107,7 @@ def generate_lesson_reminders() -> dict:
             f"{instructor.first_name} {instructor.last_name}".strip() if instructor else ""
         )
 
-        # L26-KOM-03: the school's own wording when it wrote one, ours otherwise.
+        # the school's own wording when it wrote one, ours otherwise.
         title, body = get_template(lesson.school, SchoolMessageTemplateKind.LESSON_REMINDER)
         message = render_template(
             body,

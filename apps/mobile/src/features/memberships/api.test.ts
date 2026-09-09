@@ -29,7 +29,7 @@ describe('schoolMembershipSchema', () => {
         expect(membership.permissions.canViewStudents).toBe(true);
         // A key the backend omitted defaults to false, not undefined.
         expect(membership.permissions.canManageStudents).toBe(false);
-        // ABAC-01 slice 6: server-resolved authorization comes down too.
+        // server-resolved authorization comes down too.
         expect(membership.dataScope).toBe('own');
         expect(membership.capabilities.modules).toBeDefined();
     });

@@ -27,7 +27,7 @@ const courseProgressSchema = z.object({
     practice: courseProgressSectionSchema,
 });
 
-// ABAC-03: the amount is `null` for a subject without `finances:view`, the
+// the amount is `null` for a subject without `finances:view`, the
 // payment status stays because it is operational. See docs/development/data-sensitivity.md
 const coursePaymentSchema = z.object({
     status: z.enum([
@@ -227,8 +227,8 @@ const schoolStudentSchema = z.object({
     nextLessonAt: dateTimeSchema.nullable(),
     instructor: studentInstructorSchema,
     totalPrice: z.number().int().min(0).nullable(),
-    // What the learner paid their school before it moved to Drively
-    // (L26-SUPPLY-02). Whole zloty like totalPrice, null behind the same
+    // What the learner paid their school before it moved to Drively.
+    // Whole zloty like totalPrice, null behind the same
     // money gate, and deliberately not a payment in this system.
     prepaidBeforeImport: z.number().int().min(0).nullable(),
     progress: courseProgressSchema,
@@ -241,7 +241,7 @@ const schoolStudentsResponseSchema = z.object({
     totalCount: z.number().int().min(0),
     // Counted by the backend over the whole filtered set. They used to be
     // counted here from the page on screen, so a roster of ninety read the
-    // ten rows it happened to show (L26-HYG-16).
+    // ten rows it happened to show.
     activeCount: z.number().int().min(0),
     withoutInstructorCount: z.number().int().min(0),
     unpaidCount: z.number().int().min(0),
@@ -314,7 +314,7 @@ const schoolStudentDetailSchema = schoolStudentSchema.extend({
     timeline: z.array(studentTimelineItemSchema),
     waitEstimate: studentWaitEstimateSchema,
     practiceBalance: studentPracticeBalanceSchema,
-    // PANEL-03: false while the account exists but nobody has used it. The
+    // false while the account exists but nobody has used it. The
     // school may send an invitation exactly then, and not afterwards.
     accountActivated: z.boolean(),
 });

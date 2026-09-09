@@ -1,4 +1,4 @@
-"""Training completion certificate (L26-DOC-07).
+"""Training completion certificate.
 
 Art. 27 ust. 4-5 of the driver licensing act lets a school hand out the
 certificate of completed training **only** to someone who attended at least 80%
@@ -24,7 +24,7 @@ class TrainingCompletionCertificate(models.Model):
     # It names a person and their training record.
     data_sensitivity = DataSensitivity.PERSONAL
 
-    # SEC-07: row level security is the floor inside a request.
+    # row level security is the floor inside a request.
     objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -75,7 +75,7 @@ class TrainingCompletionCertificate(models.Model):
 
 
 class TrainingCompletionCertificateRefusal(models.Model):
-    """A recorded attempt that the statutory gate turned down (L26-DOC-07).
+    """A recorded attempt that the statutory gate turned down.
 
     The refusal is the audit trail the criterion asks for: the system must not
     issue a certificate whose conditions are unmet, and the attempt must leave a

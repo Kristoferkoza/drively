@@ -7,7 +7,7 @@ from apps.driver_zone.choices import (
 
 
 class DriverZoneEditorialDraftSerializer(serializers.Serializer):
-    """What the editorial agent may say about a legal change (L26-DZ-06).
+    """What the editorial agent may say about a legal change.
 
     Deliberately narrow, and in one direction: everything here describes the
     change itself. There is no `status` and no `publishedAt`, because the one

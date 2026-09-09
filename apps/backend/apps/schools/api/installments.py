@@ -42,7 +42,7 @@ def _get_installment(enrollment, installment_uuid):
     ),
 )
 class SchoolStudentInstallmentsView(APIView):
-    """The instalment schedule for one course (L26-FIN-02).
+    """The instalment schedule for one course.
 
     Reading the schedule is managing a student, not merely viewing one: every
     row is an amount, and ``CourseInstallment`` is classified ``FINANCIAL``. The
@@ -96,7 +96,7 @@ class SchoolStudentInstallmentsView(APIView):
     delete=extend_schema(request=None, responses={200: CourseInstallmentSummarySerializer}),
 )
 class SchoolStudentInstallmentDetailView(APIView):
-    """Correct or remove one instalment before it is paid (QA-WEB-025).
+    """Correct or remove one instalment before it is paid.
 
     The schedule is typed by hand, so a mistyped amount, date or description
     should be fixable where it was made rather than only in the database. Both

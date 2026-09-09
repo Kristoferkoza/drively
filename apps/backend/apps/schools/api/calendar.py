@@ -178,7 +178,7 @@ class SchoolCalendarRangeView(APIView):
             # The permission grants seeing other instructors at all; it says
             # nothing about *which* ones. An office member scoped to specific
             # branches still reaches only the roster
-            # their own branch assignment overlaps (QA-SEC-002).
+            # their own branch assignment overlaps.
             selector_instructors = [
                 instructor
                 for instructor in get_calendar_teaching_instructors(membership.school)

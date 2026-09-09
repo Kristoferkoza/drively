@@ -35,7 +35,7 @@ import type { StudentLeadList } from './student-lead-schemas';
 const INITIAL_STATE: FormState = { success: false };
 
 /**
- * Inquiries from learners who have not enrolled (L26-MKT-01).
+ * Inquiries from learners who have not enrolled.
  *
  * A row is a person waiting for a phone call, so the only actions are the ones
  * the front desk actually performs: call them, then say so.

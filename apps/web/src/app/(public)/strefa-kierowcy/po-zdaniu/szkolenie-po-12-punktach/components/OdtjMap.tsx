@@ -38,7 +38,7 @@ export const OdtjMap = ({ points }: OdtjMapProps) => (
         {/*
          * Same placeholder as the school search map: a background colour is not
          * a Largest Contentful Paint candidate, so without it the browser waits
-         * for the first map tile from an outside service (QA-PERF-003).
+         * for the first map tile from an outside service.
          */}
         <div className="bg-muted/40 absolute inset-0 animate-pulse bg-[url('/map-placeholder.svg')] bg-cover" />
         <Map

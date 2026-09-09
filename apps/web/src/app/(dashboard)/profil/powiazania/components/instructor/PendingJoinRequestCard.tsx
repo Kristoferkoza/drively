@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { PendingJoinRequest } from '../../lib/schemas';
 
-// QA-WEB-042: "Brak współprac" used to be the only state this tab could show,
+// "Brak współprac" used to be the only state this tab could show,
 // even with a request still waiting on a school's decision. That was
 // indistinguishable from never having asked at all.
 export const PendingJoinRequestCard = ({

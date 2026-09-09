@@ -101,7 +101,7 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
         <div className="space-y-8">
             {/*
              * Opening one offer is the step where browsing turns into buying,
-             * and on the public tree nothing recorded it (L26-FUNNEL-02). The
+             * and on the public tree nothing recorded it. The
              * school travels with the step: without it the row lands with no
              * subject and no school can see it in its own funnel.
              */}

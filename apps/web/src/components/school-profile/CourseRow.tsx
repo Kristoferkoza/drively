@@ -25,7 +25,7 @@ interface CourseRowProps {
     /**
      * Whose offer this is. Required, not optional: the step used to be sent
      * without it, so every `OFFER_OPENED` row landed with `school=None` and no
-     * school could see the step in its own funnel (L26-FUNNEL-02).
+     * school could see the step in its own funnel.
      */
     schoolUuid: string;
     isSelected: boolean;

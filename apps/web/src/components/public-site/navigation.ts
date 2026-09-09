@@ -6,7 +6,7 @@ export interface PublicSiteNavItem {
     href: string;
     label: string;
     /**
-     * Pathname prefix that marks this item current (QA-DESIGN-052). Defaults
+     * Pathname prefix that marks this item current. Defaults
      * to `href`. The driver zone has no public index page to link to (its hub
      * route is panel-only), so its item links into the guide while still
      * reading as current anywhere under `/strefa-kierowcy`.

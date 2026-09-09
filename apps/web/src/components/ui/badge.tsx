@@ -48,7 +48,7 @@ type BadgeIconComponent = React.ComponentType<{
     'aria-hidden'?: boolean;
 }>;
 
-// Status system (L26-DS-07): the same tone gets the same glyph on web and
+// Status system: the same tone gets the same glyph on web and
 // mobile: success = check in a circle, warning = warning triangle,
 // danger = X in a circle, pending = clock. Mobile mirrors this map in
 // apps/mobile/.../ui/Badge.tsx; if you change the glyph here, change it

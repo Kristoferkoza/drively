@@ -1,4 +1,4 @@
-"""The instalment schedule a school keeps for a course (L26-FIN-02).
+"""The instalment schedule a school keeps for a course.
 
 Money arrives by transfer or in cash and the office records it. The domain
 question this answers is not "has the gateway confirmed" but "is this student
@@ -91,7 +91,7 @@ def mark_installment_paid(installment, *, paid_at=None):
 
 @transaction.atomic
 def unmark_installment_paid(installment):
-    """Undo `mark_installment_paid` (QA-WEB-025).
+    """Undo `mark_installment_paid`.
 
     Symmetric with recording a payment twice: undoing a payment that was never
     recorded means the same thing as undoing one that was, so there is nothing
@@ -106,7 +106,7 @@ def unmark_installment_paid(installment):
 
 @transaction.atomic
 def update_installment(installment, *, amount, due_on, note=""):
-    """Correct a mistake in a schedule the office typed by hand (QA-WEB-025).
+    """Correct a mistake in a schedule the office typed by hand.
 
     Refused once the instalment is paid: the amount and date then describe
     money the office has already reconciled, and rewriting them here could
@@ -134,7 +134,7 @@ def update_installment(installment, *, amount, due_on, note=""):
 
 @transaction.atomic
 def delete_installment(installment):
-    """Remove a mistaken row entirely (QA-WEB-025).
+    """Remove a mistaken row entirely.
 
     Refused once paid: past that point the row is a financial record, not a
     draft, and deleting it would erase that the payment happened. Undo the

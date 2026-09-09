@@ -16,7 +16,7 @@ const courseVariantSchema = z.object({
     acceptsEnrollments: z.boolean().optional().default(true),
 });
 
-// One answered question about what the price covers (L26-SUPPLY-03). An item the
+// One answered question about what the price covers. An item the
 // school did not answer has no row at all, which is why this list can be short:
 // silence is not "nie", and the comparison must not render it as one.
 const courseScopeSchema = z.object({
@@ -33,7 +33,7 @@ const courseSchema = z.object({
     practiceHours: z.coerce.number().int().optional(),
     installmentsAvailable: z.boolean().optional(),
     variants: z.array(courseVariantSchema).optional().default([]),
-    // Comparability, decided by the backend and only read here (L26-DISC-03).
+    // Comparability, decided by the backend and only read here.
     // Defaults keep an older response parsing, and they default to the cautious
     // answer: an offer we know nothing about is not comparable.
     isVerified: z.boolean().optional().default(false),
@@ -43,7 +43,7 @@ const courseSchema = z.object({
     nextCourseStart: z.string().nullable().optional().default(null),
     scope: z.array(courseScopeSchema).optional().default([]),
     isComparable: z.boolean().optional().default(false),
-    // L26-MKT-04. null is "the school never stated a capacity" and stays null
+    // null is "the school never stated a capacity" and stays null
     // all the way to the view, which then says nothing instead of a number.
     seatsLeft: z.coerce.number().int().nullable().optional().default(null),
 });
@@ -56,7 +56,7 @@ const schoolLocationSchema = z.object({
 
 // The nearest free lesson slot, when the school publishes a schedule at all.
 // Null is the normal answer: a school imported from the register has no Drively
-// account, so the card offers contact instead of a date (L26-DISC-02).
+// account, so the card offers contact instead of a date.
 const nearestAvailabilitySchema = z.object({
     date: z.string(),
     startsAt: z.string(),
@@ -80,7 +80,7 @@ export const schoolSchema = z.object({
     logoUrl: z.string(),
     rating: z.coerce.number(),
     // Null below the k-anonymity threshold: the backend refuses to publish a
-    // rate computed from so few attempts that it describes a person (SEC-12).
+    // rate computed from so few attempts that it describes a person.
     passRate: z.coerce.number().int().nullable().optional().default(null),
     address: z.string(),
     city: z.string(),

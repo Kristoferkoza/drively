@@ -21,7 +21,7 @@ from apps.driver_zone.serializers import (
 
 @extend_schema(responses=DriverZoneExamMistakeListSerializer)
 class DriverZoneExamMistakeListView(APIView):
-    # Public since L26-DZ-04: these are the mistakes examiners record most often,
+    # Public: these are the mistakes examiners record most often,
     # editorial content rather than anything about the reader.
     permission_classes = (AllowAny,)
     throttle_classes = (AtomicScopedRateThrottle,)
@@ -36,7 +36,7 @@ class DriverZoneExamMistakeListView(APIView):
 
 @extend_schema(responses=DriverZoneGlossaryTermListSerializer)
 class DriverZoneGlossaryTermListView(APIView):
-    # Public since L26-DZ-04: a definition reads the same for everyone.
+    # Public: a definition reads the same for everyone.
     permission_classes = (AllowAny,)
     throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
@@ -58,7 +58,7 @@ class DriverZonePostKindListView(APIView):
 
 @extend_schema(responses=DriverZonePostFilterOptionsSerializer)
 class DriverZonePostFilterOptionsView(APIView):
-    # Public since L26-DZ-04 slice 2/3: the filters above a public listing are
+    # Public: the filters above a public listing are
     # part of the listing. Behind a login they would render as controls that
     # cannot be applied.
     permission_classes = (AllowAny,)

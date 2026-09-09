@@ -1,4 +1,4 @@
-"""The end-of-course document package (L26-DOC-06).
+"""The end-of-course document package.
 
 One place to answer "what do we hand this student, and what is still missing".
 The package does not generate anything new, every document in it already exists
@@ -77,7 +77,7 @@ def build_completion_package(enrollment, membership) -> dict:
         )
     )
 
-    # L26-FRM-02: the profile has to go back to the starostwo once training
+    # the profile has to go back to the starostwo once training
     # ends. It is not a document the product prints, it is a thing the office
     # physically returns, and the package is where that is remembered.
     returned_at = _pkk_returned_at(enrollment)

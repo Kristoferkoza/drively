@@ -69,8 +69,8 @@ def create_background_availability(
 
 
 def _create_leave_absence(*, school, instructor, now, scenario_key: str) -> None:
-    # Mirrors the curated per-instructor date-exception pattern in
-    # ..availability.create_demo_availability ("Urlop instruktora..."): a
+    # Mirrors the curated per-instructor date-exception pattern in.
+    # availability.create_demo_availability ("Urlop instruktora..."): a
     # multi-day unavailable exception instead of a recurring weekly slot.
     for value in sorted(background_leave_dates(now)):
         create_date_exception(

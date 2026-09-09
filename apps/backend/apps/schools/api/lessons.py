@@ -121,7 +121,7 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
         qs = outstanding_official_entries().filter(school=membership.school)
         # A teach-only member sees only their own lessons' entries, not the
-        # whole school's student PII (SEC-08), mirroring can_view_lesson_documentation.
+        # whole school's student PII, mirroring can_view_lesson_documentation.
         qs = apply_outstanding_documentation_scope(qs, membership)
         instructor = request.query_params.get("instructor")
         if instructor:
@@ -136,7 +136,7 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request)
 
-        # L26-DOC-05 s2: the overdue-state filter. The level is computed in
+        # the overdue-state filter. The level is computed in
         # Python from the school's thresholds (entry_due_level) rather than
         # stored in a column, so filtering happens on the list, the overdue
         # queue is small by nature (unsigned entries) and pagination has to
@@ -342,7 +342,7 @@ class SchoolDrivingLessonListView(APIView):
             .order_by("starts_at", "id")
         )
         # Scope to own lessons before search, so a teach-only member never
-        # PII-searches students of lessons they do not teach (SEC-03).
+        # PII-searches students of lessons they do not teach.
         queryset = apply_instructor_lesson_scope(queryset, membership)
         queryset = apply_school_lesson_filters(queryset, request)
 
@@ -379,7 +379,7 @@ class SchoolDrivingLessonListView(APIView):
     request=DrivingLessonBackdatedCreateSerializer, responses={201: DrivingLessonSerializer}
 )
 class SchoolDrivingLessonBackdatedCreateView(APIView):
-    """Record a lesson that already happened but was never entered (QA-WEB-010).
+    """Record a lesson that already happened but was never entered.
 
     Gated the same way as ordinary lesson creation
     (`get_school_lesson_management_membership` = `canManageLessons`), on
@@ -412,7 +412,7 @@ class SchoolDrivingLessonDetailView(APIView):
 
     def get(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_membership(request.user, school_uuid)
-        # Same scope as the list (SEC-03): a member who only teaches reads their
+        # Same scope as the list: a member who only teaches reads their
         # own lessons and nobody else's, because the payload carries student PII
         # (name, e-mail, phone). Out of scope resolves to 404, not 403 - a
         # colleague's lesson must not be confirmed to exist.
@@ -537,7 +537,7 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
                 "totalCount": total_count,
                 # Same map the POST validates against, so a client cannot offer
                 # a field the write would then refuse. Lesson-aware
-                # (QA-WEB-019): `status` drops out here when this lesson's
+                # `status` drops out here when this lesson's
                 # current status has no correction target to offer.
                 "fields": {
                     field_name: label

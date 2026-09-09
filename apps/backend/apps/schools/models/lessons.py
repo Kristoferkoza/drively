@@ -61,7 +61,7 @@ class DrivingLesson(models.Model):
         related_name="driving_lessons",
         on_delete=models.CASCADE,
     )
-    # Denormalized branch scope (IDENT-02): a lesson belongs to exactly one
+    # Denormalized branch scope: a lesson belongs to exactly one
     # branch. Nullable during rollout; PROTECT keeps a referenced branch alive.
     branch = models.ForeignKey(
         "schools.Branch",
@@ -112,7 +112,7 @@ class DrivingLesson(models.Model):
     )
     start_location = models.CharField(max_length=255, blank=True)
     start_location_note = models.TextField(blank=True)
-    # QA-WEB-010: set once, at creation, exclusively by
+    # set once, at creation, exclusively by
     # `record_backdated_school_driving_lesson`. Deliberately not derived from
     # comparing `created_at` to `starts_at` - that heuristic would also catch
     # an ordinary lesson entered a moment after it actually started, and would
@@ -214,8 +214,7 @@ class DrivingLesson(models.Model):
         # The id column is on this row and always readable; the row it points at
         # is not, because enrollments carry a tenant policy. A select_related
         # join to a row outside the scope yields None, so "there is a student"
-        # and "I may read the student" are two different questions here
-        # (L26-SEC-09).
+        # and "I may read the student" are two different questions here.
         if self.enrollment_id:
             return self.enrollment.user if self.enrollment else None
         if self.driving_hour_balance_id:
@@ -325,7 +324,7 @@ class DrivingLesson(models.Model):
         )
 
     def release_enrollment_progress(self):
-        """Reverse of `update_enrollment_progress` (QA-WEB-019): a lesson
+        """Reverse of `update_enrollment_progress`: a lesson
         that credited this enrollment is corrected away from completed.
 
         Since QA-DATA-007 removed the `practice_required` clamp, crediting is

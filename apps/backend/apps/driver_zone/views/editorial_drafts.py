@@ -20,7 +20,7 @@ from apps.driver_zone.services.editorial_drafts import (
     responses={201: DriverZoneEditorialDraftResponseSerializer},
 )
 class DriverZoneEditorialDraftView(APIView):
-    """Where a draft written outside the product comes in (L26-DZ-06).
+    """Where a draft written outside the product comes in.
 
     Authentication is a shared key rather than a session, because the caller is
     an automation with no account. The endpoint answers 201 with the uuid and

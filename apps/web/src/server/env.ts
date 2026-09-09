@@ -20,7 +20,7 @@ export function getPublicApiUrl(): string {
  * flows, the public gateways and the route handlers that proxy one endpoint.
  * They cannot go through `api()` because they must not send or refresh a token,
  * but they all need the same one line, which used to be written out in each of
- * them (L26-HYG-08).
+ * them.
  */
 export const backendUrl = (path: string): string =>
     buildBackendUrl(getInternalApiUrl(), path);

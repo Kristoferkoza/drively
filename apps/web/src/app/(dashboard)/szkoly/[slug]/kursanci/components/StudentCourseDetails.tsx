@@ -102,7 +102,7 @@ export const StudentCourseDetails = ({
         />
 
         <div className="flex flex-wrap items-center gap-2">
-            {/* PANEL-03: only while nobody has used the account the school made.
+            {/* only while nobody has used the account the school made.
                 Afterwards the password is the learner's business, not ours. */}
             {canManageReadiness && !student.accountActivated && (
                 <StudentInvitationButton
@@ -111,7 +111,7 @@ export const StudentCourseDetails = ({
                 />
             )}
 
-            {/* PANEL-04: theory for somebody who paid the school, not Drively. */}
+            {/* theory for somebody who paid the school, not Drively. */}
             {canManageReadiness && (
                 <StudentTheoryAccessDialog
                     schoolSlug={schoolSlug}

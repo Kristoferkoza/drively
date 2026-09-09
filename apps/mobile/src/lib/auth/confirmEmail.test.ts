@@ -3,7 +3,7 @@ import { mockFetchJson } from '@/test';
 import { confirmEmailVerification } from './api';
 
 /**
- * L26-MOB-A01 slice 2/2: the pair carried by the link in the message.
+ * the pair carried by the link in the message.
  */
 
 const lastRequest = () => {

@@ -1,4 +1,4 @@
-"""The managerial half of the finances page (L26-AN-10 slice 4/8, AN-010)."""
+"""The managerial half of the finances page."""
 
 from rest_framework import serializers
 
@@ -38,7 +38,7 @@ class ManagerialServicesSerializer(serializers.Serializer):
     extraLessonsAmount = serializers.IntegerField()
     extraLessonsCount = serializers.IntegerField()
     # The other service types are reported next to extra lessons rather than
-    # folded into them, because AN-010 asks about driving hours specifically.
+    # folded into them, because the report asks about driving hours specifically.
     otherServicesAmount = serializers.IntegerField()
     otherServicesCount = serializers.IntegerField()
 

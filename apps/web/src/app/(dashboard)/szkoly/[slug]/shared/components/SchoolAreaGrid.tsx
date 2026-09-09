@@ -29,7 +29,7 @@ export const SchoolAreaGrid = ({
 }) => {
     // No cap: the backend registry decides which modules this membership
     // reaches, and a hardcoded limit here silently swallowed the tenth one
-    // (SHELL-03) while every test and the parity validator stayed green.
+    // while every test and the parity validator stayed green.
     const areas = getAccessibleSchoolAreas(schoolDetails).map((area) => ({
         area,
         metrics: getAreaMetrics(area.key, dashboard, schoolDetails.permissions),

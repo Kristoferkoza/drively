@@ -43,7 +43,7 @@ describe('SignTile', () => {
 
     // The plate is a flat sign, not a lamp (DESIGN.md par. 5, owner 2026-07-27).
     // The glow was removed from web then and stayed here behind a colour-scheme
-    // check, which is how it came back through the side door (L26-HYG-05).
+    // check, which is how it came back through the side door.
     it.each([['solid'], ['soft']] as const)(
         'draws no glow in the %s variant, in either theme',
         (variant) => {

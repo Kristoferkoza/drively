@@ -6,7 +6,7 @@ import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import type { SchoolAreaMetric } from '../components/SchoolAreaCard';
 import type { SchoolAreaDefinition } from './schoolAreaNavigation';
 
-// QA-DESIGN-028: `finances.*.revenue` is a real 0 for a school with no income
+// `finances.*.revenue` is a real 0 for a school with no income
 // and a *fabricated* 0 for a viewer without `canViewFinances` (the backend
 // gate has nothing else to put there, the array shape is fixed). Reading the
 // same permission the backend gated on is how the tile tells the two apart
@@ -19,7 +19,7 @@ const NO_FINANCES_ACCESS_LABEL = 'Brak dostępu';
 
 // The dashboard finances array is the current year in month order (Jan..Dec),
 // built server-side. "Wpływy" wants the current month, not finances[0]
-// (January all year long, AN-02). The month is resolved in the school's
+// (January all year long). The month is resolved in the school's
 // timezone so a server running in another zone still lands on the right entry.
 export const getCurrentMonthRevenue = (
     finances: SchoolDashboardData['finances'],
@@ -35,7 +35,7 @@ export const getCurrentMonthRevenue = (
 };
 
 // KPIs are the true size of a population, never the length of a preview list
-// the backend already capped at six (AN-02). Counts come from dedicated
+// the backend already capped at six. Counts come from dedicated
 // backend fields; only genuinely small instructor-scoped previews still use
 // length.
 // Everything the operations area owes an answer to. Exported because the tile
@@ -133,7 +133,7 @@ export const getAreaMetrics = (
                 },
             ];
         case 'analytics':
-            // No numbers on the tile until ANA-01 supplies them; a metric here
+            // No numbers on the tile until analytics supplies them; a metric here
             // would have to be invented, and an invented number on a reporting
             // tile is worse than none.
             return [];

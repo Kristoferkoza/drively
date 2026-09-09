@@ -19,7 +19,7 @@ from .helpers import serialize_driver_zone_post, serialize_driver_zone_posts
 
 @extend_schema(responses=DriverZonePostListResponseSerializer)
 class DriverZonePostListView(APIView):
-    # Open to anonymous readers since L26-DZ-04 (owner's ruling A3, 2026-08-01):
+    # Open to anonymous readers:
     # the content of the driver zone is what brings people in, so it is public
     # and indexable, while the personalisation on top of it stays behind the
     # login. The response degrades on its own - every per-user selector answers
@@ -27,8 +27,8 @@ class DriverZonePostListView(APIView):
     # and none of the state.
     permission_classes = (AllowAny,)
     # `public_discovery` rather than the shared `anon` bucket: that budget was
-    # sized for a whole site's reading through one server-rendering address
-    # (SEC-10), which is exactly the traffic a public guide page produces.
+    # sized for a whole site's reading through one server-rendering address,
+    # which is exactly the traffic a public guide page produces.
     throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 

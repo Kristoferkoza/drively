@@ -71,7 +71,7 @@ export const TheorySessionList = ({
      * instructor without school-wide scope), not the school's whole
      * schedule. An empty list means something different in each case, so the
      * empty state names the right one instead of always inviting the office
-     * action of planning the first class (QA-WEB-055).
+     * action of planning the first class.
      */
     scopedToOwnSessions: boolean;
 }) => {

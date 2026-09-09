@@ -48,7 +48,7 @@ export const LessonDocumentationAmendmentsPanel = ({
     ) => void;
 }) => {
     const items = amendments?.items ?? [];
-    // `status` has no frozen-entry equivalent (QA-WEB-019): the panel opens
+    // `status` has no frozen-entry equivalent: the panel opens
     // for it whenever the backend actually offers a target, even for an
     // entry nobody has signed yet, on top of the existing frozen-entry gate
     // for every other field.

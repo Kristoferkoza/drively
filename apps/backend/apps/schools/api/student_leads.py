@@ -1,4 +1,4 @@
-"""Learner inquiry to a school: public intake, panel handling (L26-MKT-01).
+"""Learner inquiry to a school: public intake, panel handling.
 
 Two audiences, two permission stories. The intake is ``AllowAny`` because the
 whole point is a learner who has no account yet; the panel side is scoped to the
@@ -62,7 +62,7 @@ class PublicStudentLeadCreateView(APIView):
         data = serializer.validated_data
 
         # A queue entry names an offer of this school and only makes sense when
-        # that offer is full (L26-MKT-04).
+        # that offer is full.
         course_offer = None
         offer_uuid = data.get("courseOfferUuid")
         if offer_uuid:
@@ -122,7 +122,7 @@ class SchoolStudentLeadDetailView(APIView):
         return Response(StudentLeadListSerializer(payload).data)
 
     def delete(self, request, school_uuid, lead_uuid):
-        """Delete one inquiry on the request of the person who left it (QA-WEB-052).
+        """Delete one inquiry on the request of the person who left it.
 
         Same gate as every other action on this row: the front desk that can
         mark an inquiry contacted or closed is the same front desk that can

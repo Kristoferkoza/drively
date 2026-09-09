@@ -42,7 +42,7 @@ class PasswordResetRequestView(APIView):
             try:
                 reset_url = send_password_reset_message(user)
             except EmailSuppressedError:
-                # QA-MAIL-011: suppression is a stable fact about this exact
+                # suppression is a stable fact about this exact
                 # address, not a transient outage, so answering 503 only when
                 # an account exists would turn the suppression list into an
                 # account-existence oracle - the same enumeration this
@@ -110,7 +110,7 @@ class PasswordChangeView(APIView):
 
 @extend_schema(request=SchoolInvitationAcceptSerializer, responses={204: None})
 class SchoolInvitationAcceptView(APIView):
-    """PANEL-03: one link that sets a password and verifies the address.
+    """One link that sets a password and verifies the address.
 
     Separate from the reset above so the two stay tellable apart: a plain reset
     says nothing about who owns an address, and making it say so would change

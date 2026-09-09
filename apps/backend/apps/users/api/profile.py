@@ -31,7 +31,7 @@ from apps.users.services.data_export import build_user_data_export, export_file_
 
 
 class MeView(generics.RetrieveUpdateAPIView):
-    # The consent screen reads pendingLegalDocuments from here (L26-OPER-08).
+    # The consent screen reads pendingLegalDocuments from here.
     legal_acceptance_exempt = True
 
     serializer_class = UserSerializer
@@ -135,7 +135,7 @@ class AccountDataExportView(APIView):
     # Article 15 GDPR is a right, not a feature of the product, and a right
     # cannot be made conditional on agreeing to a new contract. Somebody who
     # refuses the updated terms is exactly the person most likely to want their
-    # data out, and the gate must not stand in that doorway (L26-OPER-08).
+    # data out, and the gate must not stand in that doorway.
     legal_acceptance_exempt = True
 
     throttle_classes = (UserScopedRateThrottle,)

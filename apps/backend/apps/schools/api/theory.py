@@ -48,7 +48,7 @@ def _may_manage(membership, session=None) -> bool:
     ),
 )
 class SchoolTheorySessionListView(APIView):
-    """Theory classes of the school (L26-TEO-01)."""
+    """Theory classes of the school."""
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
@@ -136,7 +136,7 @@ class SchoolTheorySessionInstructorOptionsView(APIView):
     ),
 )
 class SchoolTheorySessionDetailView(APIView):
-    """One theory class with its attendance sheet (L26-TEO-01)."""
+    """One theory class with its attendance sheet."""
 
     def _get_session(self, membership, session_uuid):
         return get_object_or_404(
@@ -170,7 +170,7 @@ class SchoolTheorySessionDetailView(APIView):
         payload.is_valid(raise_exception=True)
 
         wanted = payload.validated_data["entries"]
-        # QA-43: the sheet saves what the sheet offered. Resolving through
+        # the sheet saves what the sheet offered. Resolving through
         # `get_attendance_candidates` rather than by school alone applies the
         # candidate rule (school, active, the class's branch or none) to the
         # write as well, so a lecturer cannot mark a learner of another branch

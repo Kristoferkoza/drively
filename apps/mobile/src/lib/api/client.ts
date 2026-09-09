@@ -202,7 +202,7 @@ export async function fetchValidated<T>(
 
     // A contract that drifted used to surface as a section that renders nothing:
     // the throw reached React Query, the screen had no error branch, and the
-    // learner saw an empty box (L26-MOB-B04). The screens grew their error
+    // learner saw an empty box. The screens grew their error
     // branches; this line is so the developer learns *which* field moved
     // without attaching a debugger. The path and the issues carry no user data.
     console.error(

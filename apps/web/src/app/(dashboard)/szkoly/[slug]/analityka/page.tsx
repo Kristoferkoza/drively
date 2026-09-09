@@ -38,7 +38,7 @@ export const metadata = privatePageMetadata(
     'Trendy, zdawalność i wyniki szkoły jazdy w jednym miejscu.',
 );
 
-// L26-AN-05: the page used to say "reports are coming". It now answers the four
+// the page used to say "reports are coming". It now answers the four
 // questions the owner actually asks, deliberately four and not twenty, because
 // a dashboard nobody reads is worse than a few numbers that matter.
 const SchoolAnalyticsPage = async ({
@@ -52,7 +52,7 @@ const SchoolAnalyticsPage = async ({
     // module, and this route re-checks it rather than trusting the nav. Two
     // unrelated capabilities open it, so the denial names the section instead of
     // whichever one happens to be listed first. Not `students:view`
-    // (QA-DESIGN-031): for an instructor that capability means "only my
+    // for an instructor that capability means "only my
     // students", so it cannot open a report that aggregates the whole
     // school's roster.
     const access = await getSchoolAccessOrForbidden(slug, {
@@ -72,7 +72,7 @@ const SchoolAnalyticsPage = async ({
     // only `finances:view` reaches this page and gets a 403 from the API. That
     // is a real answer ("this module is not yours"), not a missing page, so it
     // renders ForbiddenState, collapsing it into notFound() would 404 someone
-    // on a tile the product had just offered them (DS-04).
+    // on a tile the product had just offered them.
     const analytics = await queryOrForbidden(
         schoolsApiPaths.membershipAnalytics.format({ schoolSlug: slug }),
         rawSchoolAnalyticsSchema,
@@ -106,7 +106,7 @@ const SchoolAnalyticsPage = async ({
             rawSchoolFunnelSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // L26-AN-07: the operational half, from an inquiry to the state exam.
+        // the operational half, from an inquiry to the state exam.
         queryOrForbidden(
             schoolsApiPaths.membershipTrainingFunnel.format({
                 schoolSlug: slug,
@@ -114,7 +114,7 @@ const SchoolAnalyticsPage = async ({
             rawTrainingFunnelSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // L26-AN-10: the snapshot next to the cohort, where the open courses stand.
+        // the snapshot next to the cohort, where the open courses stand.
         queryOrForbidden(
             schoolsApiPaths.membershipStudentPipeline.format({
                 schoolSlug: slug,
@@ -122,19 +122,19 @@ const SchoolAnalyticsPage = async ({
             rawStudentPipelineSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // L26-AN-10 slice 2/8: how long the school makes people wait.
+        // how long the school makes people wait.
         queryOrForbidden(
             schoolsApiPaths.membershipServiceSla.format({ schoolSlug: slug }),
             rawSchoolSlaSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // L26-AN-10 slice 5/8: will the school get through its contracted hours.
+        // will the school get through its contracted hours.
         queryOrForbidden(
             schoolsApiPaths.membershipCapacityPlan.format({ schoolSlug: slug }),
             rawCapacityPlanSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // L26-AN-10 slice 8/8. Gated on `documents:view`, which this page does not
+        // Gated on `documents:view`, which this page does not
         // require, so a 403 here is an ordinary outcome for a reader without it.
         queryOrForbidden(
             schoolsApiPaths.membershipDocumentationReport.format({
@@ -143,13 +143,13 @@ const SchoolAnalyticsPage = async ({
             rawDocumentationReportSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // L26-AN-10 slice 7/8. Gated on `vehicles:view`, same story.
+        // Gated on `vehicles:view`, same story.
         queryOrForbidden(
             schoolsApiPaths.membershipFleetReport.format({ schoolSlug: slug }),
             rawFleetReportSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // L26-AN-10 slice 6/8. Gated on `reviews:view`, which this page does not
+        // Gated on `reviews:view`, which this page does not
         // require, so the section simply does not render for a reader without it.
         queryOrForbidden(
             schoolsApiPaths.membershipReviewQuality.format({
@@ -158,7 +158,7 @@ const SchoolAnalyticsPage = async ({
             rawReviewQualitySchema,
             { nullableStatuses: [401, 404] },
         ),
-        // L26-AN-10 slice 3/8: what the school is owed. Gated on `finances:view`,
+        // what the school is owed. Gated on `finances:view`,
         // narrower than this page.
         queryOrForbidden(
             schoolsApiPaths.membershipReceivablesAging.format({

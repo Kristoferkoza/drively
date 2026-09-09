@@ -115,7 +115,7 @@ describe('isMoneyWithheld', () => {
     });
 
     it('detects a reader without the finance capability', () => {
-        // The status survives, the amount does not (ABAC-03).
+        // The status survives, the amount does not.
         expect(isMoneyWithheld(payment(null))).toBe(true);
     });
 

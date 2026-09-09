@@ -28,7 +28,7 @@ def build_frontend_url(path: str) -> str:
 
 
 def build_app_link_block(app_url: str) -> str:
-    """The second link, offered only when there is an app to open (L26-MOB-A01).
+    """The second link, offered only when there is an app to open.
 
     Deliberately a quiet line rather than a second button. It is useful to one
     reader and noise to another, and the one it is useless to must not be given
@@ -144,7 +144,7 @@ def build_html_email(
 
 
 def build_notification_email(notification) -> tuple[str, str]:
-    """Text and HTML bodies for one queued notification (QA-10).
+    """Text and HTML bodies for one queued notification.
 
     The inbox row already carries everything: the title, the message and the
     link the notification was created for. The e-mail used to send the first

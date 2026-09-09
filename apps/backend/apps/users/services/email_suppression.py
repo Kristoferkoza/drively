@@ -1,4 +1,4 @@
-"""Bounce and complaint handling for outbound e-mail (QA-MAIL-011).
+"""Bounce and complaint handling for outbound e-mail.
 
 Two moving parts, mirroring how `apps.payments.checkout_lifecycle` turns a
 `PaymentProviderEvent` into a state change:

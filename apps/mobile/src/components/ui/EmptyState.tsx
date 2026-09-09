@@ -32,7 +32,7 @@ export function EmptyState({
                 className,
             )}
         >
-            {/* The theme's sign tile instead of a grey square (L26-DS-04). */}
+            {/* The theme's sign tile instead of a grey square. */}
             <SignTile icon={Icon} variant="soft" size="lg" />
             <View className="items-center gap-2">
                 <Heading className="text-center text-title">{title}</Heading>

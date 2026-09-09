@@ -126,7 +126,7 @@ export const lessonScheduleSchema = z
             })
             .default(''),
         requiresStudentConfirmation: booleanFormSchema,
-        // QA-WEB-001: set once the office confirms the "add a one-off
+        // set once the office confirms the "add a one-off
         // availability and proceed anyway" recovery the calendar's
         // drag-to-reschedule flow already offers.
         extendAvailability: booleanFormSchema,
@@ -145,7 +145,7 @@ export type CancelLessonInput = z.output<typeof cancelLessonSchema>;
 export type LessonScheduleFormInput = z.input<typeof lessonScheduleSchema>;
 export type LessonScheduleFormData = z.output<typeof lessonScheduleSchema>;
 
-// QA-WEB-010: recording a lesson that already happened. A separate schema
+// recording a lesson that already happened. A separate schema
 // rather than a variant of `lessonScheduleSchema` - it has no
 // `requiresStudentConfirmation` (a lesson that already happened is never a
 // pending proposal) and no `lessonUuid` (it only ever creates a lesson, never
@@ -184,7 +184,7 @@ export const backdatedLessonScheduleSchema = z
             .trim()
             .max(1200, { error: 'Notatka może mieć maksymalnie 1200 znaków.' })
             .default(''),
-        // QA-WEB-001: the same recovery for a slot outside the instructor's
+        // the same recovery for a slot outside the instructor's
         // declared availability, reused unchanged for a backdated entry.
         extendAvailability: booleanFormSchema,
     })

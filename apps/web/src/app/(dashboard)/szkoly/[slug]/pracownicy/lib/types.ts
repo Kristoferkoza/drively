@@ -4,7 +4,7 @@ export type StaffListParams = {
     sortBy?: string;
     status?: string;
     access?: string;
-    /** Narrows the list to people posted at one branch (AUD-03). */
+    /** Narrows the list to people posted at one branch. */
     branch?: string;
     limit: number;
     offset: number;

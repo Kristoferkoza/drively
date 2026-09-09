@@ -210,7 +210,7 @@ class SchoolServiceOrderFulfillmentUpdateSerializer(serializers.Serializer):
 
 
 class MySchoolServiceOrderListResponseSerializer(serializers.Serializer):
-    """The envelope this list actually answers with (L26-MOB-B04).
+    """The envelope this list actually answers with.
 
     The view paginates and reports the count alongside the page, and the schema
     said "a bare array" - so did the mobile client, which then silently rendered

@@ -19,7 +19,7 @@ class SchoolReview(models.Model):
         "schools.CourseEnrollment",
         related_name="review",
         # SET_NULL, not CASCADE: a real user review must survive the deletion of
-        # a demo enrollment during `--reset-demo-school-data` (SEED-006). The
+        # a demo enrollment during `--reset-demo-school-data`. The
         # review keeps author/rating/comment/school; it only loses the course
         # link. Synthetic reviews are removed directly via their scenario
         # registry entry, not through this cascade, so cleanup is unaffected.

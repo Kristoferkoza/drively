@@ -23,7 +23,7 @@ interface WaitingInstructorQueueProps {
     students: SchoolWaitingInstructorStudent[];
     totalCount: number;
     // Counted by the backend over the whole queue. Counting them from
-    // `students` counted the page (L26-HYG-16).
+    // `students` counted the page.
     withPreferenceCount: number;
     withActiveProposalCount: number;
     longWaitCount: number;

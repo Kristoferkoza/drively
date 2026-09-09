@@ -11,7 +11,7 @@ export interface PendingLegalDocument {
     /**
      * The accusative form the reconsent screen's sentences need ("Akceptuję
      * ...", "Zmieniliśmy ...", "Przeczytaj ..."): Polish grammar, not
-     * something a lower-cased nominative title can produce (QA-DESIGN-063).
+     * something a lower-cased nominative title can produce.
      * Written by hand, same wording as `LegalConsentFields.tsx`, because the
      * document set is fixed and small (`LegalDocumentKey`).
      */

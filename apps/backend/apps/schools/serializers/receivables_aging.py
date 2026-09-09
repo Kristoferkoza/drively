@@ -1,4 +1,4 @@
-"""What the school is owed, by age (L26-AN-10 slice 3/8, AN-011)."""
+"""What the school is owed, by age."""
 
 from rest_framework import serializers
 

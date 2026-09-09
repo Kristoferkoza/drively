@@ -12,7 +12,7 @@ class CommonConfig(AppConfig):
     name = "apps.common"
 
     def ready(self):
-        # QA-OPS-006: throttle counters silently fall back from Redis to a
+        # throttle counters silently fall back from Redis to a
         # per-process file cache when DJANGO_THROTTLE_REDIS_URL is unset
         # (settings.py), and nothing said which of the two a running process
         # was actually in. One line at startup, not a request-time signal:

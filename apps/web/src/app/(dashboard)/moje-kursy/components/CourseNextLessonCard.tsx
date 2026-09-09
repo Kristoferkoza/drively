@@ -31,7 +31,7 @@ interface CourseNextLessonCardProps {
     courseUuid: string;
     lesson: DrivingLesson | null;
     /**
-     * QA-WEB-014: `lesson.status` stays "scheduled" (a closed enum other
+     * `lesson.status` stays "scheduled" (a closed enum other
      * consumers of this shape rely on) even once its slot passed without the
      * school closing it, so the card needs this sibling flag to know when
      * "Zaplanowana i potwierdzona" would be a claim about a future that no

@@ -36,7 +36,7 @@ export const StudentEnrollmentDialog = ({
 }: {
     schoolSlug: string;
     offers: EnrollableCourseOption[];
-    // QA-30: the branches this office has to choose between; empty means
+    // the branches this office has to choose between; empty means
     // the backend files the enrolment in the office's own branch by itself.
     branchChoices: SchoolDetails['branchChoices'];
 }) => {

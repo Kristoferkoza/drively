@@ -67,7 +67,7 @@ const formatAuditMetadataKey = (key: string): string => {
             return 'Liczba korekt';
         // An approved correction may push the day over the § 11 cap. It is
         // approved anyway, because the card documents a drive that happened,
-        // so these four keys are the trace it leaves instead (QA-38).
+        // so these four keys are the trace it leaves instead.
         case 'dailyLimitExceeded':
             return 'Przekroczony dzienny limit jazd';
         case 'dailyLimitDate':

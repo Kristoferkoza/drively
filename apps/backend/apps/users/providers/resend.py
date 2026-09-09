@@ -1,4 +1,4 @@
-"""Signature verification for Resend's webhook (QA-MAIL-011).
+"""Signature verification for Resend's webhook.
 
 Resend delivers webhooks through Svix, so the envelope and the algorithm are
 Svix's, documented and open: HMAC-SHA256 over ``"{svix-id}.{svix-timestamp}."``

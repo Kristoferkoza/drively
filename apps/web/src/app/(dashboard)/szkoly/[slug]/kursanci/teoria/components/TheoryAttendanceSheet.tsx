@@ -57,13 +57,13 @@ const buildInitialNotes = (detail: TheorySessionDetail): AttendanceState => {
 };
 
 /**
- * Attendance sheet of one theory class (L26-TEO-01).
+ * Attendance sheet of one theory class.
  *
  * A radio group per student rather than a checkbox: "absent" and "not marked
  * yet" are different answers, and a checkbox can only tell them apart by
  * convention. The whole sheet is saved in one submit, the way the register is
  * filled in the room. Marking someone absent or excused offers an optional
- * reason field; the backend has always accepted it (QA-WEB-054), the panel
+ * reason field; the backend has always accepted it, the panel
  * just never asked.
  */
 export const TheoryAttendanceSheet = ({
@@ -85,7 +85,7 @@ export const TheoryAttendanceSheet = ({
         INITIAL_STATE,
     );
 
-    // Refreshed on failure too (QA-43): the sheet is refused when it names
+    // Refreshed on failure too: the sheet is refused when it names
     // someone the candidate list no longer holds, and the message asks the
     // lecturer to refresh. Without this the stale list stays on screen and
     // saving again reproduces the same refusal, so the only way out would be a

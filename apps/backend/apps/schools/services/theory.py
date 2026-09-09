@@ -1,4 +1,4 @@
-"""Mutations for theory classes and attendance (L26-TEO-01)."""
+"""Mutations for theory classes and attendance."""
 
 from django.db import transaction
 from django.db.models import Q
@@ -42,7 +42,7 @@ def set_session_attendance(session, *, entries, marked_by):
         enrollment__status=CourseEnrollmentStatus.ACTIVE,
     )
     if session.branch_id is not None:
-        # QA-43: removal is bounded to the rows the sheet offers, and the
+        # removal is bounded to the rows the sheet offers, and the
         # candidate list narrows by the branch of the class as well as by
         # status. Without this an active learner of another branch, whose
         # record the panel shows read-only as "not on the active list",

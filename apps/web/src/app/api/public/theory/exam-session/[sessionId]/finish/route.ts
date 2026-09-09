@@ -26,7 +26,7 @@ export async function POST(
     // seven siblings translated theirs, so finishing a free mock exam returned
     // `startedAt` / `serverNow` / `globalDeadlineAt` as ISO strings where the
     // client reads `startedAtMs` / `serverNowMs` / `globalDeadlineAtMs` as
-    // numbers. The cast in `examSessionClient` swallowed it whole (L26-HYG-07).
+    // numbers. The cast in `examSessionClient` swallowed it whole.
     const proxiedResponse = await proxyExamSessionResponse(
         response,
         'Nie udało się zakończyć egzaminu.',

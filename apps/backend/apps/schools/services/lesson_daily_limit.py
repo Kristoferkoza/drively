@@ -1,4 +1,4 @@
-"""Daily cap on a learner's practical driving hours (PANEL-05).
+"""Daily cap on a learner's practical driving hours.
 
 § 11 ust. 1 of the training regulation (rozporządzenie w sprawie szkolenia
 osób ubiegających się o uprawnienia do kierowania pojazdami) caps practical
@@ -172,7 +172,7 @@ def validate_daily_practice_limit(
 
     if enrollment is None and driving_hour_balance is not None:
         # A package lesson credits its hours to the open course of the same
-        # category (QA-DATA-007), so its phase is read off that course too.
+        # category, so its phase is read off that course too.
         enrollment = find_active_enrollment_for_balance(driving_hour_balance, at=day_start.date())
 
     training_hours_before_day = resolve_training_hours_before_day(

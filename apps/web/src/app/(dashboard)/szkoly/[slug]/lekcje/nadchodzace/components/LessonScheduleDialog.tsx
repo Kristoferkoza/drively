@@ -43,7 +43,7 @@ interface LessonScheduleDialogProps {
     defaultInstructorUuid?: string | null;
     triggerClassName?: string;
     /**
-     * Open on mount, for links that carry the intent (L26-OPS-03): the inbox
+     * Open on mount, for links that carry the intent: the inbox
      * sends the office here to schedule a first lesson, and landing on a page
      * with the dialog closed would put the step back.
      */
@@ -113,7 +113,7 @@ export const LessonScheduleDialog = ({
     const requiresStudentConfirmation =
         form.watch('requiresStudentConfirmation') === true;
 
-    // QA-WEB-001: the backend already offers a recovery for this rejection on
+    // the backend already offers a recovery for this rejection on
     // the calendar's drag-to-reschedule flow (a one-off availability
     // exception); this dialog gets the same choice instead of a dead end.
     const needsAvailability = state.needsAvailability === true;

@@ -8,7 +8,7 @@ const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export type CourseStatus = z.infer<typeof courseStatusSchema>;
 
 // The next lesson, as the enrollment payload already carries it. Widened for
-// the "Co teraz?" feed (L26-MOB-L02), which needs the actual appointment rather
+// the "Co teraz?" feed, which needs the actual appointment rather
 // than just its timestamp: a proposal and a confirmed lesson are two different
 // things to tell the learner.
 const nextLessonSchema = z.object({
@@ -45,7 +45,7 @@ const myCourseSchema = z.object({
         .nullish(),
     nextLessonAt: z.string().nullable(),
     nextLesson: nextLessonSchema.nullish(),
-    // L26-MOB-C03: how many messages from the school this learner has not read.
+    // how many messages from the school this learner has not read.
     // Without it the only way to learn about a message was to open the thread,
     // so a question from the office waited until somebody got curious.
     chatUnreadCount: z.coerce.number().int().default(0),

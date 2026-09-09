@@ -1,6 +1,6 @@
 import { apiFetch } from '@/lib/api/client';
 
-// Mirrors the backend's ContentReportReason (QA-STORE-005/D1): same four
+// Mirrors the backend's ContentReportReason: same four
 // choices for a review and for a chat message, one shared queue on the
 // backend side.
 export const CONTENT_REPORT_REASONS = [

@@ -274,7 +274,7 @@ class SchoolStaffPermissionsView(APIView):
         # Both halves are one decision, so the pair the card would leave behind
         # is judged before either half is written: a scope narrowed to own rows
         # next to a key that reaches the whole school is refused, whichever of
-        # the two this request carries (QA-26).
+        # the two this request carries.
         reject_scope_contradiction(
             granted if granted is not None else target.permissions,
             granted_scope if granted_scope is not None else target.data_scope,
@@ -376,7 +376,7 @@ class SchoolStaffCertificatesView(APIView):
 
 # Reason recorded on the membership audit trail for each target status, one
 # sentence a school owner reading the history can act on without also reading
-# the enum (QA-WEB-037).
+# the enum.
 _STATUS_CHANGE_REASONS = {
     SchoolStaffMembershipStatus.ACTIVE: "Przywrócono aktywność członkostwa w panelu kadry.",
     SchoolStaffMembershipStatus.SUSPENDED: "Zawieszono członkostwo w panelu kadry.",

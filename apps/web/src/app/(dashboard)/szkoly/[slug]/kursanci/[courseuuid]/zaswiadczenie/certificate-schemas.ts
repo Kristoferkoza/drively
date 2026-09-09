@@ -6,7 +6,7 @@ import {
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
 
-// L26-DOC-07 slice 2/2: the printable certificate. Art. 27 allows electronic
+// the printable certificate. Art. 27 allows electronic
 // course records except this document, so the printed sheet is the only form
 // the law recognises.
 const completionCertificateDocumentSchema = z.object({

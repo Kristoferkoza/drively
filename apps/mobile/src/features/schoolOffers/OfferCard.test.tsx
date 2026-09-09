@@ -26,7 +26,7 @@ const offer = (overrides: Partial<SchoolOffer> = {}): SchoolOffer => ({
 });
 
 describe('OfferCard', () => {
-    // QA-MOBILE-021: the card used to run `basePrice` through the payment
+    // the card used to run `basePrice` through the payment
     // module's minor-unit formatter and show "48,00 zł" for a 4800 zł course,
     // a hundredfold understatement matching the web panel's own reading of
     // the same field.

@@ -1,7 +1,7 @@
 import { buildPrintIsolation } from '@/lib/print/isolation';
 
 // Typography applies on screen and in print so the preview matches the sheet
-// both sides sign. Mirrors L26-DOC-07.
+// both sides sign. Mirrors.
 export const CONTRACT_PRINT_STYLES = `
 [data-contract-root] {
   color: #111;
@@ -11,7 +11,7 @@ export const CONTRACT_PRINT_STYLES = `
   line-height: 1.5;
 }
 
-/* The sheet is white in both app themes (QA-DESIGN-003), so its muted text
+/* The sheet is white in both app themes, so its muted text
    must be too: the light theme's --muted-foreground value, not the darker
    token the dark theme would otherwise substitute against this same white. */
 [data-contract-root] .text-muted-foreground {

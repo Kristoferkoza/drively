@@ -19,7 +19,7 @@ class ContentReportStatus(models.TextChoices):
 
 
 class ContentReport(models.Model):
-    """A user's report of a review or a chat message (Apple 1.2, QA-STORE-005).
+    """A user's report of a review or a chat message (Apple 1.2).
 
     Points at its target through a GenericForeignKey (same pattern as
     ``apps.common.models.DemoSeedRecord``) so reviews and chat messages share one

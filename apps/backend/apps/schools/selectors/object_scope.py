@@ -1,4 +1,4 @@
-"""The object-scope engine (L26-ABAC-02).
+"""The object-scope engine.
 
 One idiom, not a rule per module. Adding a module means calling this, not
 writing another "own vs whole school" branch that drifts from the others, the
@@ -66,7 +66,7 @@ def _assert_field_resolves(queryset, path: str) -> None:
 
 
 def instructor_within_branch_scope(membership, instructor) -> bool:
-    """Whether `membership` may reach `instructor`'s own calendar (QA-SEC-002).
+    """Whether `membership` may reach `instructor`'s own calendar.
 
     Not `visible_to()`: the calendar never filters a queryset of event rows by
     branch (`build_school_calendar_range` scopes purely by which instructor

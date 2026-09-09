@@ -68,7 +68,7 @@ export function fetchSchoolStudentsWaitingInstructor(
     );
 }
 
-/** What the roster may be narrowed by on a phone (L26-MOB-C01). */
+/** What the roster may be narrowed by on a phone. */
 export type StudentListFilters = {
     /** Name, e-mail or phone; the backend decides which of them matched. */
     search?: string;
@@ -118,7 +118,7 @@ const progressPartSchema = z.object({
     required: z.coerce.number(),
 });
 
-// One required or supplied formality (L26-KUR-02). `required` is the backend's
+// One required or supplied formality. `required` is the backend's
 // answer for this course, not a fixed list: a category needs what it needs.
 const studentDocumentSchema = z.object({
     uuid: z.string(),

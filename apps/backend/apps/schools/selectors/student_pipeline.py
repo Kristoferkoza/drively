@@ -1,4 +1,4 @@
-"""Where every course is standing right now, and for how long (L26-AN-10 / AN-005).
+"""Where every course is standing right now, and for how long.
 
 `L26-AN-07` follows a cohort forward: of the people who enrolled, how many drove
 and how many sat the exam. This is the other question, the one asked on a Monday
@@ -7,7 +7,7 @@ been stuck too long.**
 
 Four decisions, because each is somewhere this could quietly go wrong.
 
-**The stage is derived, never stored.** The same ruling as `L26-AN-07`: a
+**The stage is derived, never stored.** The same ruling the funnel takes: a
 parallel table of stage events would be written by the code paths that already
 write the enrolment, the payment and the lesson, and the only thing it could add
 is the ability to disagree with them. Every stage below is a condition over rows
@@ -35,7 +35,7 @@ no such stamp - a suspension that never closed the course - it counts toward the
 stage but not toward its median, because a median is worth less than the
 confidence that it measures what its label says.
 
-**What this deliberately does not report** is AN-005's "przejscie do nastepnego
+**What this deliberately does not report** is the spec's "przejscie do nastepnego
 etapu". A snapshot cannot state a transition rate without the event history this
 module just declined to keep, and the cohort conversion that *can* be stated is
 already delivered by `L26-AN-07`. Reporting it twice from weaker data would give
@@ -89,7 +89,7 @@ class PipelineStage:
     # The field whose value marks the moment this course entered this stage.
     entry_field: str | None
     # How long a course may sit here before the office should look at it. A
-    # product constant with a written justification, which is what AN-006 asks
+    # product constant with a written justification, which is what the spec asks
     # for until schools have enough history to set their own. `None` means the
     # stage is terminal and nothing about it is late.
     overdue_days: int | None

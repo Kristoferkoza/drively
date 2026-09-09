@@ -149,7 +149,7 @@ def expire_subscription_period(
         # excluded from expires_at__lte=current_time in SQL because NULL
         # comparisons return NULL, so without the explicit isnull branch they
         # would stay ACTIVE after the subscription period ends, keeping
-        # access_granted=True indefinitely). QA-CODE-001: expiring every
+        # access_granted=True indefinitely). Expiring every
         # active entitlement of the session regardless of its own expires_at
         # used to cut off access a later, still-running grant of a different
         # product (or a promotion bonus) had already extended past this

@@ -37,7 +37,7 @@ const schoolCourseSchema = z.object({
     category: licenseCategoryCodeSchema,
     theoryHours: z.int(),
     practiceHours: z.int(),
-    // QA-WEB-086. The legal first aid minimum already folded into theoryHours
+    // The legal first aid minimum already folded into theoryHours
     // (e.g. 4 of the 30 hours advertised for cat. B), so the offer and
     // checkout screens can name the breakdown before the buyer pays.
     firstAidHours: z.int(),
@@ -48,10 +48,10 @@ const schoolCourseSchema = z.object({
     serviceAddons: z.array(courseServiceAddonSchema),
     instructors: z.array(instructorSchema),
     requirements: licenseEligibilitySchema,
-    // L26-MKT-04. null is "the school never stated a capacity"; the checkout
+    // null is "the school never stated a capacity"; the checkout
     // says nothing rather than inventing a number.
     seatsLeft: z.coerce.number().int().nullable().optional().default(null),
-    // QA-WEB-083. Whether the school's billing account is active enough to
+    // Whether the school's billing account is active enough to
     // take money; gates the enrollment CTA before checkout rather than
     // letting the last click discover it.
     schoolAcceptsPayments: z.boolean(),

@@ -53,7 +53,7 @@ def ensure_school_seller_account(school) -> PaymentSellerAccount:
         display_name=school.name,
         defaults={
             "account_type": PaymentSellerAccountType.SCHOOL,
-            # A school starts unable to sell (L26-PAY-02). The row appears the
+            # A school starts unable to sell. The row appears the
             # first time anything asks for it, which is not the same as somebody
             # having checked who the school is: until a human approves it, the
             # account exists and does not take money.

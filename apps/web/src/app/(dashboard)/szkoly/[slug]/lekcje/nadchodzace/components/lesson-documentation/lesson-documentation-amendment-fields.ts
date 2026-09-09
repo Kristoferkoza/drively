@@ -7,7 +7,7 @@ import type {
 } from '@/lib/lesson/documentation-schemas';
 
 // Format hints for the fields this panel knows how to explain. The set of
-// correctable fields itself comes from the backend (L26-HYG-07), so a field
+// correctable fields itself comes from the backend, so a field
 // added there and not described here renders without a hint rather than
 // disappearing - a missing sentence is a smaller problem than a missing field.
 const FALLBACK_DESCRIPTION = { helper: '', placeholder: '' };

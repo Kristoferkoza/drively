@@ -13,7 +13,7 @@ export const studentInquirySchema = z
     .object({
         schoolUuid: z.string().min(1),
         name: z.string().trim().min(2, 'Podaj imię.').max(100),
-        // L26-MKT-04: empty when the learner is queueing for a named offer, and
+        // empty when the learner is queueing for a named offer, and
         // the category is then that offer's. Asking twice would let them differ.
         category: z.string().max(8).default(''),
         courseOfferUuid: z.string().default(''),
@@ -29,7 +29,7 @@ export const studentInquirySchema = z
             (data.phone.match(/\d/g) ?? []).length >= MINIMUM_PHONE_DIGITS;
         if (hasEnoughPhoneDigits || data.email !== '') return;
 
-        // Two different situations, two different messages (QA-DESIGN-057):
+        // Two different situations, two different messages:
         // leaving both fields empty needs a different answer than typing a
         // phone number that is simply too short.
         ctx.addIssue({

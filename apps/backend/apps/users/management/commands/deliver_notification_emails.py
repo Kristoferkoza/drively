@@ -4,7 +4,7 @@ from apps.users.services.email_delivery import process_pending_email_deliveries
 
 
 class Command(BaseCommand):
-    """Drain the pending e-mail notification queue once (L26-KOM-02).
+    """Drain the pending e-mail notification queue once.
 
     Run on a schedule. One pass handles a bounded batch, so a backlog spreads
     over several runs instead of turning one invocation into an unbounded job.
@@ -16,7 +16,7 @@ class Command(BaseCommand):
         counts = process_pending_email_deliveries()
         # A message between attempts is neither delivered nor failed, and a
         # backlog beyond the batch is neither as well; a summary that skipped
-        # both read as "all clear" while the queue still held work (QA-10).
+        # both read as "all clear" while the queue still held work.
         self.stdout.write(
             self.style.SUCCESS(
                 "Dostarczone: {delivered}, pominięte: {skipped}, błędy: {failed}, "

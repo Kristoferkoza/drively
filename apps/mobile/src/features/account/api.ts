@@ -16,7 +16,7 @@ const userSchema = z.object({
     emailVerifiedAt: z.string().nullish(),
     // Which documents this account still owes, and what version each document is
     // at right now. Optional so an older backend does not turn the app into an
-    // error screen (L26-MOB-A04).
+    // error screen.
     pendingLegalDocuments: z.array(z.string()).optional().default([]),
     currentLegalVersions: z
         .record(z.string(), z.string())

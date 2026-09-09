@@ -1,4 +1,4 @@
-"""Will the school get through its contracted hours (L26-AN-10 slice 5/8, AN-009)."""
+"""Will the school get through its contracted hours."""
 
 from rest_framework import serializers
 

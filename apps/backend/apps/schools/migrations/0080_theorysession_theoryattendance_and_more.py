@@ -4,7 +4,7 @@ import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
 
-# L26-SEC-07: attendance says where a named person was on a given day, so it
+# attendance says where a named person was on a given day, so it
 # joins the row-level-security floor from 0074 under the same predicate. The
 # class itself is operational (no personal data) and stays outside it.
 ENABLE_RLS = """

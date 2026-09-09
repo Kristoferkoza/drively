@@ -30,7 +30,7 @@ const getWaitEstimateBadgeVariant = (
     return 'secondary';
 };
 
-// QA-WEB-050: this count is scoped to students waiting for the same preferred
+// this count is scoped to students waiting for the same preferred
 // instructor as this one, which is a different measure than the "OCZEKUJĄCY"
 // tile on the queue list (active students without any assigned instructor,
 // school-wide). The backend never counts it once an instructor is assigned or

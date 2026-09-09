@@ -1,4 +1,4 @@
-"""Issuing the certificate of completed training (L26-DOC-07).
+"""Issuing the certificate of completed training.
 
 Art. 27 ust. 4-5 ustawy o kierujących pojazdami (t.j. Dz.U. 2025 poz. 1226):
 a school may hand the certificate only to a person who
@@ -12,7 +12,7 @@ enrollment's own numbers, and a refused attempt is written down, the criterion
 is a refusal gate, not a hidden button, so "we never issued it" has to leave a
 record of why.
 
-L26-LEX-05: a student who passed the state theory exam before or independent
+A student who passed the state theory exam before or independent
 of enrollment is exempt from condition 1 and from the theory half of
 condition 3, by force of art. 23a, not by a school decision (art. 27 ust. 4a
 gives this person a separate, relaxed certificate condition). The exemption
@@ -78,7 +78,7 @@ def evaluate_completion_eligibility(enrollment) -> dict:
 
     theory_present, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
     if theory_total:
-        # QA-WEB-057: the act's 80% is a share of the course's planned theory
+        # the act's 80% is a share of the course's planned theory
         # (`theory_required`), not a share of the classes marked so far. Two
         # classes recorded out of two marked is not "100%" on a thirty-hour
         # course; the numerator is the hours the register says the student

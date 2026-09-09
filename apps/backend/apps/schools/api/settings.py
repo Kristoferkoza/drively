@@ -83,7 +83,7 @@ class SchoolSettingsView(APIView):
 
 @extend_schema(request=None, responses=SchoolJoinCodeSerializer)
 class SchoolJoinCodeRotateView(APIView):
-    """Rotate the school join code (ONB-03).
+    """Rotate the school join code.
 
     A code that cannot be replaced is a secret that can only ever leak once and
     stay leaked. Rotation is the recovery path: the previous code stops working

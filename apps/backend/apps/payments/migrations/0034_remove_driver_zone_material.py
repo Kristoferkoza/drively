@@ -2,7 +2,7 @@ from django.db import migrations, models
 
 
 def delete_driver_zone_material_rows(apps, schema_editor):
-    # QA-FIN-005: the paid-materials branch is removed from the code in this
+    # the paid-materials branch is removed from the code in this
     # same change (owner decision 2026-08-26, DB is pre-production test data
     # only, confirmed 2026-09-02: delete outright, not deactivate). Order
     # matters because PaymentProduct/PaymentEntitlement use on_delete=PROTECT:

@@ -73,7 +73,7 @@ export const SchoolCodeInput = () => {
                     </div>
                 </div>
 
-                {/* QA-WEB-045: showErrorToast is off below, so without this
+                {/* showErrorToast is off below, so without this
                  * box a failed submit (e.g. an unknown code) left the form
                  * looking exactly as it did before sending. */}
                 {!state.success && state.message && (

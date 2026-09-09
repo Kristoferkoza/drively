@@ -4,7 +4,7 @@ import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
 
-# L26-SEC-07: a table naming a person and what they were handed joins the row
+# a table naming a person and what they were handed joins the row
 # level security floor from 0074 under the same predicate.
 ENABLE_RLS = """
 ALTER TABLE schools_generateddocumentsnapshot ENABLE ROW LEVEL SECURITY;

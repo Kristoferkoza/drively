@@ -87,7 +87,7 @@ class DriverZoneModerationResolveSubmissionView(APIView):
     responses=DriverZoneModerationSubmissionSerializer,
 )
 class DriverZoneModerationReviseSubmissionView(APIView):
-    """Correcting a draft in place before it is published (L26-DZ-06).
+    """Correcting a draft in place before it is published.
 
     The third verb of the ruling. "Request changes" hands the entry back to its
     author, which works for a person and is a dead end for the source watcher:

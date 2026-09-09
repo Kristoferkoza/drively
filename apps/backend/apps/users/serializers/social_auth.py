@@ -26,7 +26,7 @@ class SocialAuthSessionFailed(APIException):
 
 def build_social_auth_response(user, request) -> dict:
     refresh = RefreshToken.for_user(user)
-    # The token names the login it was issued for (L26-SEC-12).
+    # The token names the login it was issued for.
     refresh["login_event"] = str(record_login_event(user, request).uuid)
     return {
         "refresh": str(refresh),

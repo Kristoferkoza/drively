@@ -10,7 +10,7 @@ from .work_permissions import WorkPermissionsSerializerMixin
 
 
 class ResolvedAuthorizationSerializerMixin(WorkPermissionsSerializerMixin):
-    """Server-resolved session authorization (ABAC-01 slice 6, expand phase).
+    """Server-resolved session authorization (expand phase).
 
     Emits the derived authorization so that no client recomputes it from the raw
     ``permissions`` dict: the role attributes (``is_*``), the single role label,
@@ -149,7 +149,7 @@ class SchoolMembershipDetailSerializer(
         allow_null=True,
     )
     isRegistryVerified = serializers.BooleanField(source="school.is_registry_verified")
-    # QA-30: the branches this member has to choose between when it enrols a
+    # the branches this member has to choose between when it enrols a
     # learner or plans a class; empty when the choice is not theirs to make.
     branchChoices = serializers.SerializerMethodField()
     # Replaces roleLabel/roleAttributes. Those were a role inferred from the

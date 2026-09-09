@@ -1,4 +1,4 @@
-"""What the cars did and which papers expire (L26-AN-10 slice 7/8, AN-014)."""
+"""What the cars did and which papers expire."""
 
 from rest_framework import serializers
 

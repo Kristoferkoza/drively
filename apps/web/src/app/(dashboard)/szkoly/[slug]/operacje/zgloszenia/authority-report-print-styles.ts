@@ -1,7 +1,7 @@
 import { buildPrintIsolation } from '@/lib/print/isolation';
 
 // The panel chrome disappears in print so the sheet the school files carries
-// only the document (mirrors L26-DOC-03 and L26-TEO-03).
+// only the document, as the other print sheets do.
 //
 // Isolation keys off `data-authority-report-document`, not the per-section
 // `data-authority-report-root`: the starosta page holds four sections and

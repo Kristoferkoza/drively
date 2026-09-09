@@ -59,7 +59,7 @@ class LessonDisplayFieldsMixin:
         return "Pojazd nieprzypisany"
 
     def get_vehicleUnavailable(self, lesson):
-        """Whether the assigned vehicle can no longer be used (QA-WEB-071).
+        """Whether the assigned vehicle can no longer be used.
 
         A vehicle's status can change to service or retired after a lesson was
         already booked on it; the lesson itself is never touched by that

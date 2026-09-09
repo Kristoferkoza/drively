@@ -48,13 +48,12 @@ class SchoolVehicleListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         vehicle = serializer.save(
             school=membership.school,
-            # QA-46: filed where the creator says, not where they nominally
+            # filed where the creator says, not where they nominally
             # sit. `resolve_membership_home_branch` answers the school default
             # once a member has more than one branch, and for a branch-scoped
             # office that is a branch outside their own reach: the vehicle they
             # had just added was missing from their own list. Same resolver as
-            # the learner enrolment, the theory class and the office task
-            # (QA-30, QA-44).
+            # the learner enrolment, the theory class and the office task.
             branch=resolve_creation_branch(membership, serializer.validated_data.get("branchUuid")),
         )
         response_serializer = SchoolVehicleSerializer(
@@ -95,7 +94,7 @@ class SchoolVehicleDetailView(APIView):
             ),
             uuid=vehicle_uuid,
         )
-        # QA-46 review: the write serializer is shared with the create, so it
+        # The write serializer is shared with the create, so it
         # accepts `branchUuid`. Moving a vehicle between branches is a separate
         # decision and this endpoint does not make it, so the key is refused
         # rather than accepted and dropped: a 200 that silently ignores a field

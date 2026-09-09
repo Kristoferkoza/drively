@@ -1,4 +1,4 @@
-"""Notifications for the staff join-request decision (QA-WEB-042).
+"""Notifications for the staff join-request decision.
 
 Approving or rejecting a join request used to leave the requester with no
 signal at all: the screen that submitted the request quietly returned to its

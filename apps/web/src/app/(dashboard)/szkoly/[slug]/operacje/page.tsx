@@ -24,7 +24,7 @@ const SchoolOperationsPage = async ({
         getSchoolAccessOrNotFound(slug),
         getSchoolDashboard(slug),
         // The card previews the most pressing cases; the full filtered list
-        // lives in the "Skrzynka" tab (L26-OPS-02).
+        // lives in the "Skrzynka" tab.
         getSchoolOperationsInbox(slug, { limit: INBOX_PREVIEW_LIMIT }),
     ]);
 

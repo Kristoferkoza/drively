@@ -8,9 +8,9 @@ export interface SchoolLessonsParams {
     category?: string;
     enrollmentUuid?: string;
     drivingHourBalanceUuid?: string;
-    /** Narrows the list to lessons booked on one vehicle (QA-WEB-007). */
+    /** Narrows the list to lessons booked on one vehicle. */
     vehicleUuid?: string;
-    /** Narrows the list to one branch (AUD-03), never widens it. */
+    /** Narrows the list to one branch, never widens it. */
     branch?: string;
     limit?: number;
     offset?: number;

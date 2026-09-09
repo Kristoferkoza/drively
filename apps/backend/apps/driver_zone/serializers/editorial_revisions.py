@@ -7,7 +7,7 @@ from apps.driver_zone.choices import (
 
 
 class DriverZoneDraftRevisionSerializer(serializers.Serializer):
-    """What a moderator may rewrite in a draft (L26-DZ-06 slice 2/2).
+    """What a moderator may rewrite in a draft (slice 2/2).
 
     The same fields the editorial agent may file, so both sides of one document
     are described by one list. Every field is optional: a correction is usually

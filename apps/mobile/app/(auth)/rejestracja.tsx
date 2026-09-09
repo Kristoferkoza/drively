@@ -121,7 +121,7 @@ function RegisterHeader({ control }: { control: Control<RegisterValues> }) {
 }
 
 /**
- * "Account created, address unconfirmed" (L26-MOB-A01).
+ * "Account created, address unconfirmed".
  *
  * A separate state rather than a toast, because it is where the journey
  * actually pauses: nothing else can happen until somebody opens their inbox.

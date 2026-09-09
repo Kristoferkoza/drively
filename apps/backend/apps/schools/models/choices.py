@@ -448,7 +448,7 @@ class SchoolLeadSource(models.TextChoices):
 
 
 class SchoolLeadStatus(models.TextChoices):
-    """Funnel stages: forward-only, with two exits (SUPPLY-01 §4)."""
+    """Funnel stages: forward-only, with two exits (§4)."""
 
     NEW = "NEW", "Nowe zgłoszenie"
     CONTACTED = "CONTACTED", "Podjęto kontakt"
@@ -460,7 +460,7 @@ class SchoolLeadStatus(models.TextChoices):
 
 
 class StudentLeadStatus(models.TextChoices):
-    """What the front desk did with an inquiry (MKT-01).
+    """What the front desk did with an inquiry.
 
     Three states, because a fourth would be a report nobody reads: the school
     either has not called yet, has called, or is done with the row. Whether the
@@ -536,7 +536,7 @@ class FunnelEventType(models.TextChoices):
 
     SEARCH_RESULTS = "SEARCH_RESULTS", "Wyniki wyszukiwania"
     SEARCH_NO_RESULTS = "SEARCH_NO_RESULTS", "Wyszukiwanie bez wyników"
-    # L26-AN-04. One row per school shown in a result list, which is the only
+    # One row per school shown in a result list, which is the only
     # way a school can be told how many people saw it at all. Recorded in one
     # batched request per search, not one request per school.
     SCHOOL_LISTED = "SCHOOL_LISTED", "Szkoła pokazana w wynikach"

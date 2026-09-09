@@ -55,7 +55,7 @@ export function fetchSchoolStaff(
 const staffDetailSchema = staffMemberSchema.extend({
     phoneNumber: z.string().default(''),
     categories: z.array(z.string()).default([]),
-    // L26-KAD-01: the dates an instructor stops being allowed to teach on.
+    // the dates an instructor stops being allowed to teach on.
     medicalExamValidUntil: z.string().nullable(),
     psychologicalExamValidUntil: z.string().nullable(),
     instructorLicenceValidUntil: z.string().nullable(),

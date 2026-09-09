@@ -660,7 +660,7 @@ function SubscriptionItem({
                     ) : (
                         // Cancelled, expired or unpaid. None of these renews,
                         // so there is nothing left to cancel here: the badge
-                        // and this line are the whole story (QA-MOBILE-011,
+                        // and this line are the whole story (
                         // where this branch used to fall through to the
                         // "renews" copy and read a dead subscription as a
                         // healthy one).

@@ -209,7 +209,7 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
             ? promotionPreview.finalAmount
             : totalPrice;
 
-    // QA-WEB-083. Defense in depth: the offer page already keeps a visitor
+    // Defense in depth: the offer page already keeps a visitor
     // from reaching this screen when the school cannot accept payments, but a
     // stale draft, a bookmark or a status change mid-session can still land
     // here directly, so the checkout screen re-checks the same signal instead

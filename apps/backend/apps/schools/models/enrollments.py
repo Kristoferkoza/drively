@@ -31,7 +31,7 @@ class CourseEnrollment(models.Model):
     # Two floors, like every other table holding a person's paperwork: the
     # policy from migration 0109 inside a request, and this manager outside one,
     # where nothing proved anything and a global read has to say so through
-    # `global_scope()` (L26-SEC-09).
+    # `global_scope()`.
     objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -59,7 +59,7 @@ class CourseEnrollment(models.Model):
         related_name="course_enrollments",
         on_delete=models.CASCADE,
     )
-    # Denormalized "home branch" (oddział macierzysty, IDENT-02): a student
+    # Denormalized "home branch" (oddział macierzysty): a student
     # belongs to exactly one branch. Nullable during rollout; PROTECT keeps a
     # referenced branch alive.
     branch = models.ForeignKey(
@@ -76,7 +76,7 @@ class CourseEnrollment(models.Model):
         choices=CourseEnrollmentStatus.choices,
         default=CourseEnrollmentStatus.ACTIVE,
     )
-    # AN-08: where this student came from. Server-set at creation, never
+    # where this student came from. Server-set at creation, never
     # writable by the school, an attribution the measured party can edit
     # measures nothing. Defaults to the school's own channel, so a path that
     # forgets to say otherwise is counted as leakage rather than as a sale the
@@ -87,7 +87,7 @@ class CourseEnrollment(models.Model):
         default=CourseEnrollmentSource.SCHOOL_DIRECT,
         db_index=True,
     )
-    # Who put this person on the course, when a person did (PANEL-01). Null for
+    # Who put this person on the course, when a person did. Null for
     # every row that predates the panel path and for a checkout, where the
     # learner enrolled themselves. An enrolment reaches somebody's name, phone
     # and whole training history, so the one thing it must not be is anonymous.
@@ -116,7 +116,7 @@ class CourseEnrollment(models.Model):
     assigned_instructor_at = models.DateTimeField(null=True, blank=True)
     instructor_assignment_note = models.CharField(max_length=255, blank=True)
     instructor_name = models.CharField(max_length=255, blank=True)
-    # Filled at closing (QA-WEB-077) and at anonymisation, whichever comes
+    # Filled at closing and at anonymisation, whichever comes
     # first. The training register is a document the regulation makes the
     # school keep, and it reads the name and the birth date off the account, so
     # without a copy here the erasure would empty a book that may not lose its
@@ -135,7 +135,7 @@ class CourseEnrollment(models.Model):
     theory_price_delta = models.IntegerField(default=0)
     total_price = models.PositiveIntegerField(default=0)
     # What the learner had already paid before this school moved in, in whole
-    # zloty like ``total_price`` beside it (L26-SUPPLY-02).
+    # zloty like ``total_price`` beside it.
     #
     # Deliberately not a payment. That money went through somebody else's
     # system: there is no transaction behind it, no commission, no document,
@@ -151,7 +151,7 @@ class CourseEnrollment(models.Model):
     theory_done = models.PositiveSmallIntegerField(default=0)
     theory_required = models.PositiveSmallIntegerField(default=30)
     first_aid_done = models.PositiveSmallIntegerField(default=0)
-    # QA-WEB-086: 6 matched no category's legal minimum
+    # 6 matched no category's legal minimum
     # (apps.licensing.services.FIRST_AID_REQUIRED_HOURS_BY_CATEGORY tops out at
     # 4h). The checkout always sets this explicitly from the enrolled category,
     # so the default only covers a row created outside that path; 0 claims no
@@ -177,7 +177,7 @@ class CourseEnrollment(models.Model):
     # § 18 ust. 3, which is why they only ever grow.
     record_book_practice_minutes = models.PositiveIntegerField(default=0)
     hours_carried_over_at = models.DateTimeField(null=True, blank=True)
-    # L26-KUR-03: a course used to run forever, nothing in the product ever
+    # a course used to run forever, nothing in the product ever
     # ended one. § 17 requires an entry in the training register after training
     # ends *or is interrupted*, and art. 27 ust. 1 pkt 4 puts a 14-day clock on
     # reporting to the starosta; both start at a moment the product could not
@@ -202,7 +202,7 @@ class CourseEnrollment(models.Model):
     closed_practice_hours = models.DecimalField(
         max_digits=6, decimal_places=2, null=True, blank=True
     )
-    # QA-WEB-077: the register entry is more than its hours. The ordinal used to
+    # the register entry is more than its hours. The ordinal used to
     # be recomputed from the live sort order on every read, so a course entered
     # into the register with an earlier start date renumbered every closed entry
     # after it; the instructor name and record number were read straight off the
@@ -247,7 +247,7 @@ class CourseEnrollment(models.Model):
 
 
 class CourseRequirementStatus(models.Model):
-    # ABAC-03: holds the PKK number and the medical-certificate state. The spec
+    # holds the PKK number and the medical-certificate state. The spec
     # listed documents and payments but missed this one, and it is where the
     # identifier actually lives.
     data_sensitivity = DataSensitivity.PERSONAL
@@ -270,7 +270,7 @@ class CourseRequirementStatus(models.Model):
     )
     pkk_completed = models.BooleanField(default=False)
     medical_certificate_completed = models.BooleanField(default=False)
-    # QA-WEB-031: the office recorded "delivered" as a fact without an end,
+    # the office recorded "delivered" as a fact without an end,
     # the same gap the school had already closed for instructors
     # (`SchoolStaffMembership.medical_exam_valid_until`) and vehicles. Optional:
     # a category B exam that never issued a bounded certificate leaves this

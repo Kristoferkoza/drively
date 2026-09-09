@@ -202,7 +202,7 @@ describe('visibleReadinessItems', () => {
         expect(visible).toEqual([]);
     });
 
-    // QA-DESIGN-042: an empty theory-attendance register reports NO_DATA, not
+    // an empty theory-attendance register reports NO_DATA, not
     // NOT_REQUIRED. This screen has no action to offer for either case, so it
     // hides NO_DATA the same way, the web checklist is where the distinction
     // is shown to school staff.

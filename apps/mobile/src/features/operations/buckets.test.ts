@@ -59,7 +59,7 @@ describe('groupByBucket', () => {
 
 describe('buildBucketFilterOptions', () => {
     it('labels every real bucket with the school-wide count (QA-MOBILE-018)', () => {
-        // The 383/OVERDUE-340/TODAY-14/THIS_WEEK-7/LATER-22 split observed on
+        // The split observed on
         // the AUTOWERA seed: the number a manager needs is the one from
         // `counts.byBucket`, not how many of that bucket made the fetched page.
         const options = buildBucketFilterOptions([
@@ -102,7 +102,7 @@ describe('describeHiddenBucketsNotice', () => {
     });
 
     it('names both numbers and points at the bucket chips, not the web panel', () => {
-        // The AUTOWERA seed from QA-MOBILE-018: 100 of 383 items on the page.
+        // The AUTOWERA seed: 100 of 383 items on the page.
         // 383 ends in 3 (outside 12-14), so it takes the "few" noun form,
         // same as "22 sprawy" below.
         expect(describeHiddenBucketsNotice(100, 383)).toBe(

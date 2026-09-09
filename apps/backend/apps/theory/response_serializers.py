@@ -1,4 +1,4 @@
-"""Response shapes of the theory API (L26-KON-02).
+"""Response shapes of the theory API.
 
 Every one of these endpoints answers with a dictionary assembled in a service,
 so the shape lived in that function and in a Zod schema on the other side of the

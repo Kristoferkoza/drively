@@ -1,4 +1,4 @@
-"""The internal exam sheet (L26-EGZ-02).
+"""The internal exam sheet.
 
 §§ 13 and 20-21 of the training regulation want the internal exam recorded as a
 sheet: what was examined, how it went, and the signatures of the examiner and

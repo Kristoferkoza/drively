@@ -23,7 +23,7 @@ type SettlementRow = InstructorSettlements['rows'][number];
 /**
  * Hours arrive as a decimal string from the backend (`"13.50"`), and printing
  * it as it came put an English decimal point and two dead zeros in a Polish
- * settlement table. Hours are spelled one way here (L26-KON-01).
+ * settlement table. Hours are spelled one way here.
  */
 const formatSettlementHours = (hours: string): string => {
     const value = Number(hours);
@@ -63,7 +63,7 @@ const amountColumns = [
     createColumn<SettlementRow>({
         header: 'Do wypłaty',
         // The backend says which of the two reasons an amount is absent, and
-        // they are not the same sentence (L26-HYG-07). `rateMissing` is
+        // they are not the same sentence. `rateMissing` is
         // `show_amounts and not rate`, so a reader who may not see money gets a
         // null amount with `rateMissing: false` - their school may have agreed a
         // rate perfectly well. Deriving this from `amount === null` told them
@@ -84,7 +84,7 @@ const amountColumns = [
 ];
 
 /**
- * Hours worked per instructor, and what they add up to (L26-FIN-03).
+ * Hours worked per instructor, and what they add up to.
  *
  * Money appears only when the backend says this reader may see it. A missing
  * rate is stated as missing rather than shown as zero: "we have not agreed a

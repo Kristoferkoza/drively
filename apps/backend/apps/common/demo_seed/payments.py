@@ -535,7 +535,7 @@ def create_demo_course_refund(
         )
         update_order_status_after_refund(session)
         # The seed writes refund rows directly (bypassing the refund service),
-        # so the schools-side mirror has to be pulled up explicitly (FIN-01).
+        # so the schools-side mirror has to be pulled up explicitly.
         sync_course_payment_refund_state(session)
     return refund
 

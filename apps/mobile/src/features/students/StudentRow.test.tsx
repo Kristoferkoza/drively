@@ -34,7 +34,7 @@ describe('StudentRow', () => {
             />,
         );
 
-        // Label parity with web lib/status/students.ts (L26-DS-07).
+        // Label parity with web lib/status/students.ts.
         expect(screen.getByText('Wstrzymany')).toBeTruthy();
     });
 

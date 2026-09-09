@@ -40,7 +40,7 @@ export const StudentCourseProgressCard = ({
     balance,
 }: StudentCourseProgressCardProps) => {
     const footnotes = getFootnotes(balance);
-    // QA-WEB-086: first aid is a legal subset of theory hours, not a separate
+    // first aid is a legal subset of theory hours, not a separate
     // block next to it.
     const theoryProgress = getCombinedTheoryProgress(
         progress.theory,

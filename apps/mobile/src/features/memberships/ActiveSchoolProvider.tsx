@@ -35,7 +35,7 @@ type ActiveSchoolValue = {
     activeSchool: SchoolMembership | null;
     setActiveSchool: (uuid: string) => void;
     refetch: () => void;
-    // MOBP-01: set when access to the school the user was working in
+    // set when access to the school the user was working in
     // disappeared, so the hub can say what happened instead of silently
     // showing another school's numbers under the same screen.
     revokedSchool: RevokedSchool | null;
@@ -70,7 +70,7 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         // A refused read means "no school remembered", never "wait forever": the
         // same missing catch as the session provider held the whole app on a
-        // blank screen when the keystore failed (L26-MOB-B03). Falling back to
+        // blank screen when the keystore failed. Falling back to
         // the first membership is what happens on a fresh install anyway.
         getActiveSchoolUuid()
             .then(setSelectedUuid)

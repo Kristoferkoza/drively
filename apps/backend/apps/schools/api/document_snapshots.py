@@ -11,7 +11,7 @@ from .memberships import get_school_student_membership
 
 @extend_schema(responses=DocumentHistorySerializer)
 class SchoolStudentDocumentHistoryView(APIView):
-    """Which versions of which documents were generated for one course (DOC-04)."""
+    """Which versions of which documents were generated for one course."""
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)

@@ -22,7 +22,7 @@ export default function SchoolWorkSectionPlaceholder() {
 
     // The backend sends only the modules this membership reaches, so a slug
     // that is not among them is exactly the denial case, one lookup, no
-    // second copy of the rule (SHELL-01).
+    // second copy of the rule.
     const section = activeSchool
         ? getAccessibleSchoolWorkSections(activeSchool).find(
               (s) => s.slug === slug,
@@ -32,7 +32,7 @@ export default function SchoolWorkSectionPlaceholder() {
     // Built by hand rather than through useSchoolAccess, because what decides
     // here is whether the slug is among this membership's sections, not a
     // single named capability. SchoolGate then renders the same four states as
-    // every other school screen, which is the point (L26-HYG-09): this screen
+    // every other school screen, which is the point: this screen
     // used to spell them out again, and a second copy is a second thing to
     // forget when the wording changes.
     const access = {
@@ -46,7 +46,7 @@ export default function SchoolWorkSectionPlaceholder() {
     // A notification or a link kept from an older build opens this screen as
     // the root of the stack, so there is no back arrow over a refusal that no
     // retry can lift: a slug the registry does not know stays unknown. That is
-    // the dead end QueryState's `secondaryAction` exists for (QA-MOBILE-029),
+    // the dead end QueryState's `secondaryAction` exists for,
     // and SchoolGate has no slot for one, so the way out lives here, outside
     // the gate, where every state the gate can show reaches it.
     //
@@ -56,7 +56,7 @@ export default function SchoolWorkSectionPlaceholder() {
     // pops back to the tab entry already sitting under this screen, where
     // `replace` would swap only the top of the stack and leave that entry
     // underneath, focused on a tab that may no longer be in the bar
-    // (QA-MOBILE-031); with no such entry it navigates like any other link.
+    //; with no such entry it navigates like any other link.
     const wayOut = activeSchool
         ? { label: 'Wróć do panelu szkoły', href: '/praca' }
         : { label: 'Wróć na start', href: '/' };

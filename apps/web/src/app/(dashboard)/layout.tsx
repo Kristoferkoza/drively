@@ -45,7 +45,7 @@ const RootLayout = async ({
     // A document that changed has to be accepted again before the panel opens.
     // Article 7(1) GDPR asks the controller to show what somebody agreed to, and
     // an account holding an acceptance of a text that no longer exists cannot
-    // answer that question (L26-OPER-03).
+    // answer that question.
     if (profile.pendingLegalDocuments.length > 0) {
         redirect('/zgody');
     }

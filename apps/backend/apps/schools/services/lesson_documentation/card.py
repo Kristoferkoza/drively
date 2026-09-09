@@ -76,7 +76,7 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
             "totalDurationMinutes": total_duration_minutes,
             "totalPracticeUnits": total_practice_units,
             "totalKilometers": total_kilometers,
-            # QA-DATA-003 D5: the record-book sum and the course's live
+            # The record-book sum and the course's live
             # progress counter can legitimately disagree (a completed lesson
             # without an official entry yet is a normal in-progress state,
             # `enrollment_lessons_missing_official_entry` above), so the card

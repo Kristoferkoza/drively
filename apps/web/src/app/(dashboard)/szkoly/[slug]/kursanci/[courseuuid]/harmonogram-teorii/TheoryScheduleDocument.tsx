@@ -13,7 +13,7 @@ const formatDuration = (minutes: number) => {
 };
 
 /**
- * The course's theory schedule (L26-TEO-03).
+ * The course's theory schedule.
  *
  * Art. 27 ust. 1 pkt 2a wants the date, the place and the start/end hours of
  * every class. The document says what happened and never claims to match an

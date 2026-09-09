@@ -146,7 +146,7 @@ describe('fetchValidated', () => {
 });
 
 describe('apiUpload', () => {
-    // It carried its own copy of the refresh cycle until L26-HYG-09. The copy
+    // It used to carry its own copy of the refresh cycle. The copy
     // is gone, so this is the test that the shared one reaches uploads too: an
     // expired token used to mean a failed document attachment, not a retry.
     it('refreshes once on 401 and retries the upload', async () => {

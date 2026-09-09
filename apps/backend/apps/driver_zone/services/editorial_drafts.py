@@ -1,4 +1,4 @@
-"""Filing a draft written outside the product (L26-DZ-06).
+"""Filing a draft written outside the product.
 
 Owner's ruling of 2026-08-01 (decision E1): an agent watches the legal sources
 and drafts the entry, a human corrects, accepts or rejects it. The rule that

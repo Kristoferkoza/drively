@@ -52,7 +52,7 @@ export const PERMISSION_META = {
     canViewSchoolSettings: 'Podgląd ustawień szkoły',
     canEditSchoolSettings: 'Ustawienia szkoły',
 
-    // Statutory / whole-school operations (QA-SEC-003)
+    // Statutory / whole-school operations
     canSignCompletionCertificate:
         'Podpisywanie zaświadczeń o ukończeniu szkolenia',
     canManageSchoolOperations: 'Zarządzanie działalnością szkoły',
