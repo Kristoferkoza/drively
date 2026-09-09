@@ -41,6 +41,7 @@ STAFF_URL = "/api/v1/schools/memberships/{uuid}/staff/"
 STUDENTS_URL = "/api/v1/schools/memberships/{uuid}/students/"
 LESSONS_URL = "/api/v1/schools/memberships/{uuid}/lessons/"
 FINANCES_URL = "/api/v1/schools/memberships/{uuid}/finances/"
+SETTLEMENT_URL = "/api/v1/schools/memberships/{uuid}/finances/settlement/"
 
 _counter = {"n": 0}
 
@@ -156,6 +157,32 @@ def test_a_finance_viewer_scoped_to_its_own_rows_reads_no_payments():
     response = authenticated_client(bookkeeper.user).get(FINANCES_URL.format(uuid=school.uuid))
 
     assert response.data["paymentsTotalCount"] == 1
+
+
+def test_a_finance_viewer_of_narrower_reach_gets_no_settlement_figures():
+    """The payouts behind the settlement block belong to the seller account at
+    the payment operator, which knows the school and not its branches. Beside
+    rows the scope narrowed they would put one reach's revenue next to the
+    whole school's payouts with nothing saying which is which, so the overview
+    drops the block and the settlement detail names its reason."""
+    school = create_school("OSK Odmowy Wyplaty")
+    bookkeeper = _member(school, {**EMPTY_WORK_PERMISSIONS, "canViewFinances": True})
+    narrow = authenticated_client(bookkeeper.user)
+
+    overview = narrow.get(FINANCES_URL.format(uuid=school.uuid))
+    detail = narrow.get(SETTLEMENT_URL.format(uuid=school.uuid))
+
+    assert overview.status_code == 200
+    assert overview.data["settlement"] is None
+    assert detail.status_code == 403
+    assert "zakresu danych całej szkoły" in str(detail.data["detail"])
+
+    bookkeeper.data_scope = SchoolStaffDataScope.SCHOOL
+    bookkeeper.save(update_fields=["data_scope"])
+    school_wide = authenticated_client(bookkeeper.user)
+
+    assert school_wide.get(FINANCES_URL.format(uuid=school.uuid)).data["settlement"] is not None
+    assert school_wide.get(SETTLEMENT_URL.format(uuid=school.uuid)).status_code == 200
 
 
 def test_nobody_grants_a_scope_wider_than_their_own():

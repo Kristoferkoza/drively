@@ -63,10 +63,15 @@ export const getSchoolFinancesCsv = async (
 
 export const getSchoolFinanceSettlement = async (
     schoolSlug: string,
-): Promise<FinanceSettlementDetail> => {
-    return queryRequired(
+): Promise<FinanceSettlementDetail | Forbidden | null> => {
+    // These payouts belong to the whole school, so a member of narrower reach
+    // is refused and the page says why. `nullableStatuses: []` leaves 403 as
+    // the only answer that is not data: the endpoint builds the seller account
+    // it reads, so it has no missing case of its own.
+    return queryOrForbidden(
         schoolsApiPaths.membershipFinanceSettlement.format({ schoolSlug }),
         rawFinanceSettlementDetailSchema,
+        { nullableStatuses: [] },
     );
 };
 

@@ -119,13 +119,15 @@ naraz i nic na stronie nie rozróżniałoby jednej od drugiej. To ta sama zasada
 którą książka ewidencji i zgłoszenia do starosty przyjęły wcześniej: dokument
 obejmujący całą szkołę wymaga zasięgu całej szkoły.
 
-Reguła obowiązuje na razie **tylko raport zarządczy**. Podsumowanie wypłat na
-przeglądzie finansów oraz ekrany analityki nadal pokazują liczby całej szkoły
-każdemu z dostępem do finansów, niezależnie od zasięgu; to osobne pozycje
-kolejki (QA-57 i QA-58). Do czasu ich zamknięcia strona finansów pokazuje
-pracownikowi o węższym zasięgu płatności jego zasięgu obok podsumowania wypłat
-całej szkoły, i właśnie dlatego reguła jest zapisana tutaj, a nie tylko w
-jednej bramie.
+Ta sama reguła obejmuje **wypłaty**, bo kwoty biorą się z tego samego konta
+rozliczeniowego. Zakładka Rozliczenia odmawia pracownikowi o węższym zasięgu z
+nazwanym powodem, a karta „Rozliczenia szkoły" na przeglądzie pokazuje mu ten
+powód zamiast kwot. Reszta przeglądu, czyli lista płatności i liczby z niej
+policzone, zostaje zawężona jak dotąd, więc nie ma już ekranu, na którym kwoty
+jednego zasięgu stoją obok kwot całej szkoły.
+
+Poza regułą zostają jeszcze **ekrany analityki**, które nadal pokazują liczby
+całej szkoły każdemu z dostępem do finansów; to osobna pozycja kolejki (QA-58).
 
 ## Trzy rozne "rozliczenia"
 

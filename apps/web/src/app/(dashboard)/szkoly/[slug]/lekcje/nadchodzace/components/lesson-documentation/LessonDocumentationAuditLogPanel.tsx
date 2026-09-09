@@ -16,22 +16,22 @@ import { formatSignatureMethod } from './lesson-documentation-formatters';
 // A plain read, and any action the backend gains before this table does, falls
 // to the neutral variant. The badge text is the backend's own label, so an
 // unrecognised action still reads correctly, only without its own colour.
-const AUDIT_ACTION_VARIANTS: Record<string, BadgeVariant> = {
-    official_entry_updated: 'pending',
-    teaching_note_updated: 'pending',
-    instructor_signed: 'success',
-    student_signature_confirmed: 'success',
-    locked: 'success',
-    amendment_requested: 'warning',
-    amendment_approved: 'success',
-    amendment_rejected: 'destructive',
-    official_entry_exported: 'success',
-    official_entry_destroyed: 'destructive',
-    lesson_scheduled_backdated: 'warning',
-};
+const AUDIT_ACTION_VARIANTS = new Map<string, BadgeVariant>([
+    ['official_entry_updated', 'pending'],
+    ['teaching_note_updated', 'pending'],
+    ['instructor_signed', 'success'],
+    ['student_signature_confirmed', 'success'],
+    ['locked', 'success'],
+    ['amendment_requested', 'warning'],
+    ['amendment_approved', 'success'],
+    ['amendment_rejected', 'destructive'],
+    ['official_entry_exported', 'success'],
+    ['official_entry_destroyed', 'destructive'],
+    ['lesson_scheduled_backdated', 'warning'],
+]);
 
 const getAuditActionVariant = (action: string): BadgeVariant =>
-    AUDIT_ACTION_VARIANTS[action] ?? 'default';
+    AUDIT_ACTION_VARIANTS.get(action) ?? 'default';
 
 const formatAuditMetadataKey = (key: string): string => {
     switch (key) {

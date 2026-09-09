@@ -1,3 +1,4 @@
+import { ForbiddenState } from '@/components/ForbiddenState';
 import {
     Card,
     CardContent,
@@ -12,6 +13,7 @@ import {
     getPaymentProviderLabel,
     getSellerOnboardingLabel,
 } from '@/lib/status/payments';
+import { isForbidden } from '@/server';
 
 import {
     getSchoolAccessOrForbidden,
@@ -51,6 +53,19 @@ const FinanceSettlementsPage = async ({
         getSchoolFinanceSettlement(slug),
         getSchoolSellerAccount(slug),
     ]);
+
+    // A refusal, not an empty page: the payouts here are the whole school's
+    // and this reach does not cover them. Nothing else on this route answers
+    // anything but data, so the null arm is the type's, not a state.
+    if (!settlement || isForbidden(settlement)) {
+        return (
+            <ForbiddenState
+                title="Wypłaty są poza Twoim zakresem danych"
+                description="Konto rozliczeniowe u operatora płatności zna szkołę, a nie jej oddziały, więc te kwoty wymagają zakresu całej szkoły. Poproś właściciela o szerszy zakres, jeśli ich potrzebujesz."
+                titleAs="h2"
+            />
+        );
+    }
 
     return (
         <div className="space-y-6">

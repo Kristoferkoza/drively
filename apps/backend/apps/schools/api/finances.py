@@ -20,6 +20,7 @@ from ..services.payments import (
     build_school_seller_account_payload,
 )
 from .memberships import (
+    SETTLEMENT_SCOPE_REASON,
     get_school_finance_management_membership,
     get_school_finance_membership,
     get_school_wide_finance_membership,
@@ -49,7 +50,9 @@ class SchoolFinanceExportView(APIView):
 class SchoolFinanceSettlementView(APIView):
 
     def get(self, request, school_uuid):
-        membership = get_school_finance_membership(request.user, school_uuid)
+        membership = get_school_wide_finance_membership(
+            request.user, school_uuid, SETTLEMENT_SCOPE_REASON
+        )
         serializer = SchoolFinanceSettlementDetailSerializer(
             build_school_finance_settlement_payload(membership.school)
         )

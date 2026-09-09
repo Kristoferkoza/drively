@@ -101,7 +101,9 @@ class SchoolFinanceOverviewSerializer(serializers.Serializer):
     categoryTotals = SchoolFinanceCategorySummarySerializer(many=True)
     payments = SchoolFinancePaymentSerializer(many=True)
     paymentsTotalCount = serializers.IntegerField(min_value=0)
-    settlement = SchoolFinanceSettlementSerializer()
+    # Null for a member of narrower reach: the payouts behind it are the whole
+    # school's and the rows beside them are not.
+    settlement = SchoolFinanceSettlementSerializer(allow_null=True)
 
 
 class SchoolFinanceSettlementTransactionSerializer(serializers.Serializer):

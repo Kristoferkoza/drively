@@ -160,34 +160,45 @@ def get_school_finance_membership(user, school_uuid):
     )
 
 
-def get_school_wide_finance_membership(user, school_uuid):
-    """The gate of the managerial finance report.
+MANAGERIAL_REPORT_SCOPE_REASON = (
+    "Raport zarządczy obejmuje finanse całej szkoły, w tym wypłaty i "
+    "reklamacje, których nie da się przypisać do oddziału, więc wymaga "
+    "zakresu danych całej szkoły. Twój zakres jest węższy."
+)
 
-    ``finances:view`` plus the reach of the whole school. The report is a
-    school-level statement and half of it cannot be narrowed at all: refunds,
+SETTLEMENT_SCOPE_REASON = (
+    "Wypłaty i prowizje rozlicza konto u operatora płatności, które zna szkołę "
+    "i nie zna jej oddziałów, więc te kwoty wymagają zakresu danych całej "
+    "szkoły. Twój zakres jest węższy. Płatności swojego zakresu masz na liście "
+    "w zakładce Przegląd."
+)
+
+
+def get_school_wide_finance_membership(user, school_uuid, reason=MANAGERIAL_REPORT_SCOPE_REASON):
+    """``finances:view`` plus the reach of the whole school, with a named reason.
+
+    Half of what these surfaces state cannot be narrowed at all: refunds,
     complaints and payouts hang off the payment operator's seller account,
     which knows the school and nothing about its branches. Handing a
-    branch-scoped member a report whose revenue was narrowed and whose payouts
+    branch-scoped member a page whose revenue was narrowed and whose payouts
     were not would be worse than refusing it, because nothing on the page says
     which half is which. Their own branch's payments stay readable on the
     finance list, which does narrow (``selectors/finances.py``).
 
-    This closes one surface, not the class. The settlement summary and the
-    analytics endpoints still read the whole school for any ``finances:view``
-    holder, which the queue tracks separately; the rule below is what the
-    product settles on, and those rows carry it to the rest.
+    The managerial report was the first surface to take this gate and the
+    settlement detail is the second. The finance overview keeps serving every
+    ``finances:view`` holder and drops its settlement block instead, so the
+    narrowed half survives without the school-wide half beside it. The
+    analytics endpoints are the one surface still reading the whole school,
+    which the queue tracks on its own row.
 
-    Same shape as the training register's gate: the reason is named
-    rather than the document quietly reduced. The rule is in
+    Same shape as the training register's gate: the reason is named rather
+    than the document quietly reduced. The rule is in
     ``docs/features/finances.md``.
     """
     membership = get_school_finance_membership(user, school_uuid)
     if membership.data_scope != SchoolStaffDataScope.SCHOOL:
-        raise PermissionDenied(
-            "Raport zarządczy obejmuje finanse całej szkoły, w tym wypłaty i "
-            "reklamacje, których nie da się przypisać do oddziału, więc wymaga "
-            "zakresu danych całej szkoły. Twój zakres jest węższy."
-        )
+        raise PermissionDenied(reason)
     return membership
 
 

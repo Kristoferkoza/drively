@@ -133,7 +133,9 @@ const financeOverviewSchema = z.object({
     categoryTotals: z.array(financeCategoryTotalSchema),
     payments: z.array(financePaymentSchema),
     paymentsTotalCount: z.number().int().min(0),
-    settlement: financeSettlementSchema,
+    // Null for a member of narrower reach: the payouts are the whole school's
+    // and the payments beside them are not.
+    settlement: financeSettlementSchema.nullable(),
 });
 
 export const rawFinanceOverviewSchema = createRawSchema(financeOverviewSchema);

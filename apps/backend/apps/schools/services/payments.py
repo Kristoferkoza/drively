@@ -23,6 +23,7 @@ from ..models import (
     SchoolServiceOrderFulfillmentStatus,
     SchoolServiceOrderStatus,
 )
+from ..models.choices import SchoolStaffDataScope
 from ..presenters.dates import MONTH_LABELS
 from ..presenters.users import get_user_display_name
 from ..selectors.finances import (
@@ -438,11 +439,20 @@ def build_finance_summary(rows):
 
 
 def build_school_finance_overview_payload(membership, request):
+    """The finance overview: rows narrowed by scope, settlement only school-wide.
+
+    Everything else here comes from the payments the member may read, so it
+    narrows with them. The settlement block does not: it is the seller account
+    at the payment operator, which knows the school and not its branches. Sent
+    beside narrowed rows it would put one branch's revenue next to the whole
+    school's payouts with nothing on the page saying which is which, so a
+    member of narrower reach gets no block rather than a school-wide one.
+    """
     rows = build_school_finance_rows(membership, request)
-    seller_account = ensure_school_seller_account(membership.school)
     total_count = len(rows)
     offset = get_offset_query_param(request)
     limit = get_limit_query_param(request, default=10)
+    school_wide = membership.data_scope == SchoolStaffDataScope.SCHOOL
 
     return {
         "summary": build_finance_summary(rows),
@@ -450,7 +460,11 @@ def build_school_finance_overview_payload(membership, request):
         "categoryTotals": build_finance_category_totals(rows),
         "payments": rows[offset : offset + limit],
         "paymentsTotalCount": total_count,
-        "settlement": build_seller_settlement_summary(seller_account),
+        "settlement": (
+            build_seller_settlement_summary(ensure_school_seller_account(membership.school))
+            if school_wide
+            else None
+        ),
     }
 
 
