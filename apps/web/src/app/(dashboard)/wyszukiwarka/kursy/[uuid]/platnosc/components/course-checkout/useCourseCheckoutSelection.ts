@@ -16,7 +16,6 @@ import type { CourseVariant, SchoolCourse } from '../../../lib/schemas';
 
 interface UseCourseCheckoutSelectionParams {
     course: SchoolCourse;
-    selectedInstructorUuid: string | null;
     selectedServiceAddons: SelectedCourseServiceAddon[];
     selectedVariant: CourseVariant | null;
     selectedTheoryMode: CourseTheoryMode | null;
@@ -24,7 +23,6 @@ interface UseCourseCheckoutSelectionParams {
 
 export const useCourseCheckoutSelection = ({
     course,
-    selectedInstructorUuid,
     selectedServiceAddons,
     selectedVariant,
     selectedTheoryMode,
@@ -35,16 +33,6 @@ export const useCourseCheckoutSelection = ({
             selectedServiceAddons,
         );
     }, [course.serviceAddons, selectedServiceAddons]);
-
-    const selectedInstructorName = useMemo(() => {
-        if (!selectedInstructorUuid) return null;
-
-        return (
-            course.instructors.find(
-                (instructor) => instructor.uuid === selectedInstructorUuid,
-            )?.name ?? null
-        );
-    }, [course.instructors, selectedInstructorUuid]);
 
     const coursePrice = getCoursePrice(course, selectedVariant);
     const theoryHours = getCourseTheoryHours(course, selectedVariant);
@@ -71,7 +59,6 @@ export const useCourseCheckoutSelection = ({
         coursePrice,
         practiceHours,
         selectedServiceAddons: selectedServiceAddonDetails,
-        selectedInstructorName,
         selectedTheoryOption,
         theoryHours,
         totalPrice,

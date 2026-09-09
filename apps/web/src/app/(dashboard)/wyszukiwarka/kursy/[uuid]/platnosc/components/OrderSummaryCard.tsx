@@ -24,7 +24,6 @@ interface OrderSummaryCardProps {
     course: SchoolCourse;
     category: LicenseCategoryCode;
     selectedServiceAddons: SelectedCourseServiceAddonDetails[];
-    selectedInstructorName: string | null;
     selectedVariant: CourseVariant | null;
     selectedTheoryOption: CourseTheoryOption;
     totalPrice: number;
@@ -34,7 +33,6 @@ export const OrderSummaryCard = ({
     course,
     category,
     selectedServiceAddons,
-    selectedInstructorName,
     selectedVariant,
     selectedTheoryOption,
     totalPrice,
@@ -132,23 +130,14 @@ export const OrderSummaryCard = ({
                         ),
                     )}
 
-                    {selectedInstructorName ? (
-                        <div className="flex justify-between gap-4 text-sm">
-                            <span className="text-muted-foreground">
-                                Instruktor: {selectedInstructorName}
-                            </span>
-                            <span className="text-success-text">Wybrany</span>
-                        </div>
-                    ) : (
-                        <div className="flex justify-between gap-4 text-sm">
-                            <span className="text-muted-foreground">
-                                Instruktor
-                            </span>
-                            <span className="text-muted-foreground">
-                                Przydzieli szkoła
-                            </span>
-                        </div>
-                    )}
+                    <div className="flex justify-between gap-4 text-sm">
+                        <span className="text-muted-foreground">
+                            Instruktor
+                        </span>
+                        <span className="text-muted-foreground">
+                            Przydzieli szkoła
+                        </span>
+                    </div>
                 </div>
 
                 <Separator />

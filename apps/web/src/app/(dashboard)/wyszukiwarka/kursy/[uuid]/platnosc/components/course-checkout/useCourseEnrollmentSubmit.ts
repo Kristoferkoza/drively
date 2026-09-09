@@ -13,7 +13,6 @@ import type { CourseCheckoutInput } from '../../lib/schemas';
 
 interface UseCourseEnrollmentSubmitParams {
     courseUuid: string;
-    selectedInstructorUuid: string | null;
     selectedServiceAddons: SelectedCourseServiceAddon[];
     selectedVariantUuid: string | null;
     selectedTheoryMode: CourseTheoryMode | null;
@@ -44,7 +43,6 @@ const buildCourseCheckoutSuccessUrl = ({
 
 export const useCourseEnrollmentSubmit = ({
     courseUuid,
-    selectedInstructorUuid,
     selectedServiceAddons,
     selectedVariantUuid,
     selectedTheoryMode,
@@ -66,7 +64,6 @@ export const useCourseEnrollmentSubmit = ({
         startEnrollmentTransition(async () => {
             const result = await createCourseEnrollmentAction({
                 courseUuid,
-                selectedInstructorUuid,
                 selectedServiceAddons,
                 selectedVariantUuid,
                 selectedTheoryMode,

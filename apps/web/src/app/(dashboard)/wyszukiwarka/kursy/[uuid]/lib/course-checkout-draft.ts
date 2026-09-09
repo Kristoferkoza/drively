@@ -4,14 +4,12 @@ import type { CourseTheoryMode } from '@/lib/course-theory-options';
 import type { SelectedCourseServiceAddon } from './course-service-addon-selection';
 
 export interface CourseCheckoutDraft {
-    selectedInstructorUuid: string | null;
     selectedVariantUuid: string | null;
     selectedServiceAddons: SelectedCourseServiceAddon[];
     selectedTheoryMode: CourseTheoryMode | null;
 }
 
 export const emptyCourseCheckoutDraft: CourseCheckoutDraft = {
-    selectedInstructorUuid: null,
     selectedVariantUuid: null,
     selectedServiceAddons: [],
     selectedTheoryMode: null,
@@ -76,9 +74,6 @@ export const parseCourseCheckoutDraft = (
         const rawDraft = parsed as Record<string, unknown>;
 
         return {
-            selectedInstructorUuid: parseOptionalUuid(
-                rawDraft.selectedInstructorUuid,
-            ),
             selectedVariantUuid: parseOptionalUuid(
                 rawDraft.selectedVariantUuid,
             ),

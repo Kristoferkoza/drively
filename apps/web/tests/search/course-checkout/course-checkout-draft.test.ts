@@ -11,8 +11,6 @@ describe('course checkout draft', () => {
         assert.deepEqual(
             parseCourseCheckoutDraft(
                 JSON.stringify({
-                    selectedInstructorUuid:
-                        '11111111-1111-1111-1111-111111111111',
                     selectedVariantUuid: '22222222-2222-2222-2222-222222222222',
                     selectedTheoryMode: 'ON_SITE',
                     selectedServiceAddons: [
@@ -24,7 +22,6 @@ describe('course checkout draft', () => {
                 }),
             ),
             {
-                selectedInstructorUuid: '11111111-1111-1111-1111-111111111111',
                 selectedVariantUuid: '22222222-2222-2222-2222-222222222222',
                 selectedTheoryMode: 'ON_SITE',
                 selectedServiceAddons: [
@@ -41,7 +38,6 @@ describe('course checkout draft', () => {
         assert.deepEqual(
             parseCourseCheckoutDraft(
                 JSON.stringify({
-                    selectedInstructorUuid: 123,
                     selectedVariantUuid: '',
                     selectedServiceAddons: 'wrong',
                     selectedTheoryMode: 'invalid',

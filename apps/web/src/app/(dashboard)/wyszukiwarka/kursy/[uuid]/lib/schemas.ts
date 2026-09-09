@@ -23,14 +23,6 @@ const courseServiceAddonSchema = publicSchoolServiceFieldsSchema.extend({
     availableStandalone: z.boolean(),
 });
 
-const instructorSchema = z.object({
-    uuid: z.uuid(),
-    name: z.string(),
-    avatarUrl: z.string().nullable(),
-    rating: z.number().min(0).max(5),
-    categories: z.array(licenseCategoryCodeSchema),
-});
-
 const schoolCourseSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
@@ -46,7 +38,6 @@ const schoolCourseSchema = z.object({
     variants: z.array(courseVariantSchema).optional().default([]),
     theoryOptions: z.array(courseTheoryOptionSchema).optional().default([]),
     serviceAddons: z.array(courseServiceAddonSchema),
-    instructors: z.array(instructorSchema),
     requirements: licenseEligibilitySchema,
     // null is "the school never stated a capacity"; the checkout
     // says nothing rather than inventing a number.
@@ -62,5 +53,4 @@ export const rawSchoolCourseSchema = createRawSchema(schoolCourseSchema);
 export type CourseTheoryOption = z.infer<typeof courseTheoryOptionSchema>;
 export type CourseVariant = z.infer<typeof courseVariantSchema>;
 export type SchoolCourse = z.infer<typeof schoolCourseSchema>;
-export type Instructor = z.infer<typeof instructorSchema>;
 export type CourseServiceAddon = z.infer<typeof courseServiceAddonSchema>;

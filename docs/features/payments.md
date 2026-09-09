@@ -44,9 +44,11 @@ pokazuje "oczekuje" tak dlugo, az operator zglosi platnosc, a Drively te
 zgloszenie potwierdzi u niego zapytaniem zwrotnym. Uzytkownik, ktory wrocil
 szybciej niz zgloszenie, zobaczy status oczekujacy i odswiezy sie sam.
 
-Przy zapisie na kurs w jednym kroku uzytkownik wybiera tez instruktora, wariant
-kursu, sposob realizacji teorii (online, stacjonarnie albo bez teorii) oraz
-dodatki. Darmowe dodatki sa domyslnie zaznaczone, ale mozna je odznaczyc. Na
+Przy zapisie na kurs w jednym kroku uzytkownik wybiera wariant kursu, sposob
+realizacji teorii (online, stacjonarnie albo bez teorii) oraz dodatki.
+Instruktora **przydziela szkoła**, i tak mówi podsumowanie zamówienia: wyboru
+przy zapisie nie ma, bo lista, z której miał pochodzić, znikła razem z modelem,
+który ją niósł. Darmowe dodatki sa domyslnie zaznaczone, ale mozna je odznaczyc. Na
 kurs niedostepny dla danego uzytkownika nie da sie zapisac, nawet wchodzac
 prosto do platnosci.
 

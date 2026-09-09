@@ -45,7 +45,6 @@ interface CourseCheckoutProps {
 }
 
 interface CourseCheckoutSelectionState {
-    selectedInstructorUuid: string | null;
     storedSelectedVariantUuid: string | null;
     selectedServiceAddons: SelectedCourseServiceAddon[];
     selectedTheoryMode: CourseTheoryMode | null;
@@ -56,9 +55,6 @@ const getInitialCourseCheckoutSelection = (
 ): CourseCheckoutSelectionState => {
     const hasStoredDraft = hasCourseCheckoutDraft(course.uuid);
     const draft = readCourseCheckoutDraft(course.uuid);
-    const allowedInstructors = new Set(
-        course.instructors.map((item) => item.uuid),
-    );
     const selectedDraftVariant = getSelectedCourseVariant(
         course,
         draft.selectedVariantUuid ?? '',
@@ -69,11 +65,6 @@ const getInitialCourseCheckoutSelection = (
     );
 
     return {
-        selectedInstructorUuid:
-            draft.selectedInstructorUuid &&
-            allowedInstructors.has(draft.selectedInstructorUuid)
-                ? draft.selectedInstructorUuid
-                : null,
         storedSelectedVariantUuid: selectedDraftVariant?.uuid ?? null,
         selectedServiceAddons: hasStoredDraft
             ? sanitizeCourseServiceAddonSelection(
@@ -105,9 +96,6 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
 
 const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
     const initialSelection = getInitialCourseCheckoutSelection(course);
-    const [selectedInstructorUuid] = useState(
-        initialSelection.selectedInstructorUuid,
-    );
     const [storedSelectedVariantUuid] = useState(
         initialSelection.storedSelectedVariantUuid,
     );
@@ -124,14 +112,12 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
 
     useEffect(() => {
         saveCourseCheckoutDraft(course.uuid, {
-            selectedInstructorUuid,
             selectedVariantUuid,
             selectedServiceAddons,
             selectedTheoryMode,
         });
     }, [
         course.uuid,
-        selectedInstructorUuid,
         selectedServiceAddons,
         selectedTheoryMode,
         selectedVariantUuid,
@@ -160,12 +146,10 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
 
     const {
         selectedServiceAddons: selectedServiceAddonDetails,
-        selectedInstructorName,
         selectedTheoryOption,
         totalPrice,
     } = useCourseCheckoutSelection({
         course,
-        selectedInstructorUuid,
         selectedServiceAddons,
         selectedVariant,
         selectedTheoryMode,
@@ -194,7 +178,6 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
     const { isProcessing, submitError, handleEnrollment } =
         useCourseEnrollmentSubmit({
             courseUuid: course.uuid,
-            selectedInstructorUuid,
             selectedServiceAddons: enrollmentSelectedServiceAddons,
             selectedVariantUuid,
             selectedTheoryMode,
@@ -246,7 +229,6 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
                     course={course}
                     category={category}
                     selectedServiceAddons={selectedServiceAddonDetails}
-                    selectedInstructorName={selectedInstructorName}
                     selectedVariant={selectedVariant}
                     selectedTheoryOption={selectedTheoryOption}
                     totalPrice={effectiveTotalPrice}

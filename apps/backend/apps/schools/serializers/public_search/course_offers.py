@@ -28,7 +28,6 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     serviceAddons = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
     theoryOptions = serializers.SerializerMethodField()
-    instructors = serializers.SerializerMethodField()
     requirements = serializers.SerializerMethodField()
     # `null` means the school never stated a capacity; the checkout
     # says nothing rather than inventing a number.
@@ -54,7 +53,6 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             "variants",
             "theoryOptions",
             "serviceAddons",
-            "instructors",
             "requirements",
             "seatsLeft",
             "schoolAcceptsPayments",
@@ -106,11 +104,6 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     def get_theoryOptions(self, offer):
         options = offer.theory_options.filter(is_active=True)
         return PublicCourseTheoryOptionSerializer(options, many=True).data
-
-    def get_instructors(self, offer):
-        # SchoolInstructor was retired; the field stays for contract
-        # stability and is always empty, as it was in practice before.
-        return []
 
     def get_requirements(self, offer):
         return build_public_offer_requirements(self, offer)

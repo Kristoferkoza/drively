@@ -38,11 +38,9 @@ import { CourseTheoryOptionsSection } from './CourseTheoryOptionsSection';
 import { CourseVariantsSection } from './CourseVariantsSection';
 import { EnrollmentCTA } from './EnrollmentCTA';
 import { EnrollmentSummaryCard } from './EnrollmentSummaryCard';
-import { InstructorSection } from './InstructorSection';
 import { SelectedCourseCard } from './SelectedCourseCard';
 
 interface CourseEnrollmentSelectionState {
-    selectedInstructorUuid: string | null;
     storedSelectedVariantUuid: string | null;
     selectedServiceAddons: SelectedCourseServiceAddon[];
     selectedTheoryMode: CourseTheoryMode | null;
@@ -53,9 +51,6 @@ const getInitialCourseEnrollmentSelection = (
 ): CourseEnrollmentSelectionState => {
     const hasStoredDraft = hasCourseCheckoutDraft(course.uuid);
     const draft = readCourseCheckoutDraft(course.uuid);
-    const allowedInstructors = new Set(
-        course.instructors.map((item) => item.uuid),
-    );
     const selectedDraftVariant = getSelectedCourseVariant(
         course,
         draft.selectedVariantUuid ?? '',
@@ -66,11 +61,6 @@ const getInitialCourseEnrollmentSelection = (
     );
 
     return {
-        selectedInstructorUuid:
-            draft.selectedInstructorUuid &&
-            allowedInstructors.has(draft.selectedInstructorUuid)
-                ? draft.selectedInstructorUuid
-                : null,
         storedSelectedVariantUuid: selectedDraftVariant?.uuid ?? null,
         selectedServiceAddons: hasStoredDraft
             ? sanitizeCourseServiceAddonSelection(
@@ -96,9 +86,6 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
 
 const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
     const initialSelection = getInitialCourseEnrollmentSelection(course);
-    const [selectedInstructorUuid, setSelectedInstructorUuid] = useState(
-        initialSelection.selectedInstructorUuid,
-    );
     const [storedSelectedVariantUuid, setStoredSelectedVariantUuid] = useState(
         initialSelection.storedSelectedVariantUuid,
     );
@@ -118,14 +105,12 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
 
     useEffect(() => {
         saveCourseCheckoutDraft(course.uuid, {
-            selectedInstructorUuid,
             selectedVariantUuid,
             selectedServiceAddons,
             selectedTheoryMode,
         });
     }, [
         course.uuid,
-        selectedInstructorUuid,
         selectedServiceAddons,
         selectedTheoryMode,
         selectedVariantUuid,
@@ -165,12 +150,6 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
             ),
         [course.serviceAddons, selectedServiceAddons],
     );
-
-    const availableInstructors = useMemo(() => {
-        return course.instructors.filter((i) =>
-            i.categories.includes(course.category),
-        );
-    }, [course.instructors, course.category]);
 
     const totalPrice = useMemo(() => {
         const serviceAddonsTotal = selectedServiceAddonDetails.reduce(
@@ -213,10 +192,6 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
                 },
             ];
         });
-    };
-
-    const selectInstructor = (uuid: string | null) => {
-        setSelectedInstructorUuid(uuid);
     };
 
     const selectVariant = (uuid: string) => {
@@ -288,13 +263,6 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
                 addons={course.serviceAddons}
                 selectedAddons={selectedServiceAddons}
                 onChangeAddonQuantity={changeServiceAddonQuantity}
-            />
-
-            <InstructorSection
-                category={course.category}
-                instructors={availableInstructors}
-                selectedInstructorUuid={selectedInstructorUuid}
-                onSelectInstructor={selectInstructor}
             />
 
             <EnrollmentSummaryCard

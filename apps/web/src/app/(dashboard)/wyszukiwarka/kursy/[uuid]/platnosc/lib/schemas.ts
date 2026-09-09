@@ -31,7 +31,6 @@ const selectedServiceAddonSchema = z.object({
 
 export const createEnrollmentInputSchema = courseCheckoutSchema.extend({
     courseUuid: z.uuid(),
-    selectedInstructorUuid: z.uuid().nullable(),
     selectedServiceAddons: z.array(selectedServiceAddonSchema),
     selectedVariantUuid: z.uuid().nullable(),
     selectedTheoryMode: z.enum(COURSE_THEORY_MODES).nullable(),

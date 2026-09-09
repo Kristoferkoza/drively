@@ -52,7 +52,6 @@ export const createCourseEnrollmentAction = async (
 
     const {
         courseUuid,
-        selectedInstructorUuid,
         selectedServiceAddons,
         selectedVariantUuid,
         selectedTheoryMode,
@@ -67,7 +66,6 @@ export const createCourseEnrollmentAction = async (
         const response = await api.post(
             schoolsApiPaths.courseOfferEnrollment.format({ courseUuid }),
             {
-                selectedInstructorUuid,
                 selectedServiceAddons,
                 selectedVariantUuid,
                 selectedTheoryMode,

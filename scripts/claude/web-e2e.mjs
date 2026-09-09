@@ -14,6 +14,7 @@
  *   node scripts/claude/web-e2e.mjs --skip-build e2e/... # reuse last build
  *   node scripts/claude/web-e2e.mjs --serve-only         # serve on 3001, leave it up
  *   node scripts/claude/web-e2e.mjs --serve-only --port 3005
+ *   node scripts/claude/web-e2e.mjs --marketplace e2e/... # rebuild with the flag on
  *
  * `--serve-only` exists for the exploratory QA session, which drives the app
  * through Playwright MCP over many turns. The default random port cannot be
@@ -64,6 +65,10 @@ const serverEnv = {
     // says the local setup is meant to do.
 };
 
+// The pilot builds with the marketplace off, and Next bakes a NEXT_PUBLIC_
+// variable into the bundle, so a surface behind that flag cannot be reached by
+// setting the variable on an existing build. This lane rebuilds with it on, for
+// the specs that check what the flag would put back.
 export function parseArgs(argv) {
     const portIndex = argv.indexOf('--port');
     const rawPort = portIndex >= 0 ? argv[portIndex + 1] : undefined;
@@ -79,6 +84,7 @@ export function parseArgs(argv) {
     return {
         skipBuild: argv.includes('--skip-build'),
         serveOnly: argv.includes('--serve-only'),
+        marketplace: argv.includes('--marketplace'),
         port,
         // The port value is a bare argument sitting right after its flag, so
         // without excluding it by index Playwright would receive "3001" as a
@@ -220,9 +226,18 @@ export async function serve(
 }
 
 async function main() {
-    const { skipBuild, serveOnly, port: portOverride, specs } = parseArgs(
-        process.argv.slice(2),
-    );
+    const {
+        skipBuild,
+        serveOnly,
+        marketplace,
+        port: portOverride,
+        specs,
+    } = parseArgs(process.argv.slice(2));
+
+    if (marketplace) {
+        serverEnv.NEXT_PUBLIC_FEATURE_MARKETPLACE = '1';
+        console.log('[web-e2e] marketplace flag on for this build');
+    }
 
     if (!skipBuild) buildWeb();
     if (!existsSync(path.join(standaloneRoot, 'server.js'))) {

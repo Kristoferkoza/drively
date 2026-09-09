@@ -29,6 +29,12 @@ check("flags never reach Playwright as spec paths",
 parsed = parseArgs(["--serve-only", "--port", "3001"]);
 check("serve-only takes the pinned port", parsed.serveOnly && parsed.port === 3001);
 
+parsed = parseArgs(["--marketplace", "e2e/a.spec.ts"]);
+check("the marketplace lane is a flag, not a spec path",
+  parsed.marketplace && parsed.specs.length === 1, JSON.stringify(parsed.specs));
+
+check("the marketplace lane is off unless asked for", !parseArgs([]).marketplace);
+
 // Playwright would report "no tests found" for a spec named 3001, which reads
 // as a broken suite rather than a mis-parsed flag.
 parsed = parseArgs(["--port", "3005", "e2e/a.spec.ts"]);

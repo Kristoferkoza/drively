@@ -84,9 +84,9 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
     assert response.data["category"] == "B"
     assert response.data["requirements"]["minAgeYears"] == 17
     assert response.data["requirements"]["requiresMedicalCertificate"] is True
-    # SchoolInstructor retired (IDENT-04): the public instructors list stays in
-    # the contract but is always empty.
-    assert response.data["instructors"] == []
+    # The offer publishes no instructor list: the model behind it was retired
+    # and the checkout no longer has a picker to fill from it.
+    assert "instructors" not in response.data
     assert response.data["theoryOptions"] == [
         {
             "uuid": str(offer.theory_options.get(mode=CourseTheoryMode.ONLINE).uuid),

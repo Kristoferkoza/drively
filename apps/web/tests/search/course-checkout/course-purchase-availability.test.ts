@@ -20,7 +20,6 @@ const course = (overrides: Partial<SchoolCourse> = {}): SchoolCourse => ({
     variants: [],
     theoryOptions: [],
     serviceAddons: [],
-    instructors: [],
     requirements: {
         status: 'ELIGIBLE',
         minAgeYears: 17,
