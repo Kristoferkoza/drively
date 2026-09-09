@@ -17,7 +17,7 @@ import {
 } from '@/lib/lesson/documentation-schemas';
 
 // The panel receives these values screaming from the backend and stores them
-// lowercase. Five schemas answered the same two questions, so they answer them
+// lowercase. Four schemas answered the same two questions, so they answer them
 // from one table: every input and every expectation is the one it had.
 const LOWERCASED_ENUMS = [
     {
@@ -42,13 +42,6 @@ const LOWERCASED_ENUMS = [
         rejected: 'sms_code',
     },
     {
-        name: 'lessonDocumentationAuditActionSchema',
-        schema: lessonDocumentationAuditActionSchema,
-        accepted: 'STUDENT_SIGNATURE_CONFIRMED',
-        normalized: 'student_signature_confirmed',
-        rejected: 'deleted',
-    },
-    {
         name: 'lessonEntryAmendmentStatusSchema',
         schema: lessonEntryAmendmentStatusSchema,
         accepted: 'REJECTED',
@@ -70,6 +63,26 @@ describe('enums the panel lowercases', () => {
             assert.equal(schema.safeParse(rejected).success, false);
         });
     }
+});
+
+describe('lessonDocumentationAuditActionSchema', () => {
+    it('lowercases a known action', () => {
+        assert.equal(
+            lessonDocumentationAuditActionSchema.parse(
+                'STUDENT_SIGNATURE_CONFIRMED',
+            ),
+            'student_signature_confirmed',
+        );
+    });
+
+    it('lets through an action only the backend knows yet', () => {
+        assert.equal(
+            lessonDocumentationAuditActionSchema.parse(
+                'LESSON_SCHEDULED_BACKDATED',
+            ),
+            'lesson_scheduled_backdated',
+        );
+    });
 });
 
 describe('lessonDocumentationAuditMetadataSchema', () => {

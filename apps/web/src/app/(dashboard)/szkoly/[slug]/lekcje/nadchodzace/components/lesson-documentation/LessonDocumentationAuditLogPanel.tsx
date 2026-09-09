@@ -7,37 +7,31 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import { formatDateTime } from '@/lib/formatters/date';
-import {
-    type LessonDocumentationAuditAction,
-    type LessonDocumentationAuditLogResponse,
-} from '@/lib/lesson/documentation-schemas';
+import { type LessonDocumentationAuditLogResponse } from '@/lib/lesson/documentation-schemas';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import { Section } from './lesson-documentation-fields';
 import { formatSignatureMethod } from './lesson-documentation-formatters';
 
-const getAuditActionVariant = (
-    action: LessonDocumentationAuditAction,
-): BadgeVariant => {
-    switch (action) {
-        case 'viewed':
-            return 'default';
-        case 'official_entry_updated':
-        case 'teaching_note_updated':
-            return 'pending';
-        case 'instructor_signed':
-        case 'student_signature_confirmed':
-        case 'locked':
-            return 'success';
-        case 'amendment_requested':
-            return 'warning';
-        case 'amendment_approved':
-        case 'official_entry_exported':
-            return 'success';
-        case 'amendment_rejected':
-            return 'destructive';
-    }
+// A plain read, and any action the backend gains before this table does, falls
+// to the neutral variant. The badge text is the backend's own label, so an
+// unrecognised action still reads correctly, only without its own colour.
+const AUDIT_ACTION_VARIANTS: Record<string, BadgeVariant> = {
+    official_entry_updated: 'pending',
+    teaching_note_updated: 'pending',
+    instructor_signed: 'success',
+    student_signature_confirmed: 'success',
+    locked: 'success',
+    amendment_requested: 'warning',
+    amendment_approved: 'success',
+    amendment_rejected: 'destructive',
+    official_entry_exported: 'success',
+    official_entry_destroyed: 'destructive',
+    lesson_scheduled_backdated: 'warning',
 };
+
+const getAuditActionVariant = (action: string): BadgeVariant =>
+    AUDIT_ACTION_VARIANTS[action] ?? 'default';
 
 const formatAuditMetadataKey = (key: string): string => {
     switch (key) {

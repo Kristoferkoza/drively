@@ -128,6 +128,42 @@ describe('rawLessonDocumentationAuditLogResponseSchema', () => {
         assert.equal(parsed.items[1]?.action, 'official_entry_exported');
         assert.equal(parsed.items[1]?.metadata.containsPrivateNotes, false);
     });
+
+    // The query does not filter by action, so one entry the panel has never
+    // seen used to take the whole list down with it rather than itself.
+    it('keeps the list when one entry carries an action the panel does not know', () => {
+        const parsed = rawLessonDocumentationAuditLogResponseSchema.parse({
+            items: [
+                {
+                    uuid: '44444444-4444-4444-8444-444444444446',
+                    action: 'LESSON_SCHEDULED_BACKDATED',
+                    actionLabel: 'Zapisano jazdę wsteczną',
+                    actorName: 'Manager Szkoły',
+                    membershipPosition: 'Manager',
+                    metadata: null,
+                    ipAddress: null,
+                    userAgent: '',
+                    createdAt: '2026-06-29T10:45:00+02:00',
+                },
+                {
+                    uuid: '44444444-4444-4444-8444-444444444447',
+                    action: 'VIEWED',
+                    actionLabel: 'Wyświetlono dokumentację',
+                    actorName: 'Jan Instruktor',
+                    membershipPosition: 'Instruktor',
+                    metadata: {},
+                    ipAddress: null,
+                    userAgent: '',
+                    createdAt: '2026-06-29T10:50:00+02:00',
+                },
+            ],
+            totalCount: 2,
+        });
+
+        assert.equal(parsed.items.length, 2);
+        assert.equal(parsed.items[0]?.action, 'lesson_scheduled_backdated');
+        assert.equal(parsed.items[1]?.action, 'viewed');
+    });
 });
 
 describe('rawLessonDocumentationExportPayloadSchema', () => {
