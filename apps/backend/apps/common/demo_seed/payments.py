@@ -812,8 +812,16 @@ def create_demo_payments(*, enrollments, now, scenario_key=""):
         status = get_course_payment_status(enrollment)
         paid_at = now - timedelta(days=index) if status == CoursePaymentStatus.SUCCEEDED else None
 
+        # The reference carries the course label as well as the category. A
+        # school selling one category gives the learner two courses of it, the
+        # payment is one-to-one with an enrolment, and a reference of
+        # (e-mail, category) made the second course steal the first one's
+        # payment, leaving the running course with none.
         payment, _created = CoursePayment.objects.update_or_create(
-            provider_reference=f"DEMO-PAYMENT-{enrollment.user.email}-{enrollment.category}",
+            provider_reference=(
+                f"DEMO-PAYMENT-{enrollment.user.email}-{enrollment.category}"
+                f"-{enrollment.course_label}"
+            ),
             defaults={
                 "user": enrollment.user,
                 "course_offer": enrollment.course_offer,

@@ -15,6 +15,7 @@ from apps.common.demo_seed.presentation.horyzont import HORYZONT_PRESENTATION
 from apps.schools.models import (
     Branch,
     CourseEnrollment,
+    CoursePayment,
     DrivingLesson,
     DrivingSchool,
     SchoolCourseOffer,
@@ -75,6 +76,32 @@ def test_a_second_profile_of_a_different_shape_runs_the_same_scenario(seeded_que
     # The identity that differs from Latarnia: a second category and a branch.
     assert SchoolCourseOffer.objects.filter(school=school, category__code="A").exists()
     assert Branch.objects.filter(school=school).count() == 2
+
+
+def test_a_single_category_school_keeps_both_courses_of_its_learner(seeded_questions):
+    """The running and the closed course collapse into one if nothing tells them apart.
+
+    Three things used to key on a category the school does not sell: the
+    enrolment upsert, the payment reference and the vehicle the closed course's
+    lessons ran on. On a one-category profile that lost a course, lost its
+    payment and asked for a bike the school has not got.
+    """
+
+    call_command("seed_demo_data", "--presentation", "latarnia")
+
+    school = get_seeded_school(LATARNIA_PRESENTATION)
+    courses = CourseEnrollment.objects.filter(school=school, user__email=DEMO_USER_EMAIL)
+
+    assert courses.count() == 2
+    assert {course.category for course in courses} == {"B"}
+    assert len({course.course_variant_id for course in courses}) == 2
+    for course in courses:
+        assert CoursePayment.objects.filter(enrollment=course).exists(), course.course_label
+
+    closed_course = courses.get(status="INACTIVE")
+    for lesson in DrivingLesson.objects.filter(enrollment=closed_course):
+        assert lesson.category.code == "B"
+        assert lesson.vehicle is None or lesson.vehicle.license_category.code == "B"
 
 
 def test_seeding_a_presentation_profile_twice_leaves_one_school(seeded_questions):

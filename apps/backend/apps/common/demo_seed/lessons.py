@@ -122,8 +122,11 @@ def create_demo_lessons(
     instructor_two_schools_membership,
     now,
 ):
-    category_b = LicenseCategory.objects.get(code="B")
-    category_a = LicenseCategory.objects.get(code="A")
+    # Both categories come off the enrollments the profile produced. A school
+    # selling one category runs the closed course on it too, and asking for "A"
+    # there would put a motorcycle lesson on a car course with no bike to drive.
+    category_b = LicenseCategory.objects.get(code=enrollments["student_b"].category)
+    category_a = LicenseCategory.objects.get(code=enrollments["student_a"].category)
 
     school = enrollments["student_b"].school
     manual_b_vehicle = pick_vehicle(
@@ -139,7 +142,7 @@ def create_demo_lessons(
         )
         or manual_b_vehicle
     )
-    a_vehicle = pick_vehicle(school=school, category=category_a)
+    a_vehicle = pick_vehicle(school=school, category=category_a) or manual_b_vehicle
 
     demo_lessons = [
         lesson(

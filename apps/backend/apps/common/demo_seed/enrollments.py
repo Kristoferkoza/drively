@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from django.core.management.base import CommandError
+
 from apps.licensing.services import get_first_aid_required_hours
 from apps.schools.models import (
     CourseClosureReason,
@@ -67,13 +69,16 @@ def create_enrollment(
     if first_aid_required is None:
         first_aid_required = get_first_aid_required_hours(category)
 
+    # The variant is part of the key, not only of the payload: a school selling
+    # one category puts the running and the closed course on the same offer, and
+    # a key of (user, school, category) let the second overwrite the first.
     enrollment, _ = CourseEnrollment.objects.update_or_create(
         user=user,
         school=school,
         category=category,
+        course_variant=variant,
         defaults={
             "course_offer": offer,
-            "course_variant": variant,
             "course_label": course_label,
             "selected_service_addons": selected_service_addons,
             "total_price": total_price,
@@ -104,11 +109,30 @@ def create_demo_enrollments(
 ):
     b_offer = offers["b"]
     a_offer = offers["a"]
+    # The category comes off the offer, not off a literal: a school selling one
+    # category ran the closed course on its own offer and the card still read
+    # "Kat. A - Kurs B", which is a claim about a school that does not teach A.
+    b_category = b_offer.category.code
+    a_category = a_offer.category.code
     standard_b_variant = get_default_variant(b_offer)
     automatic_b_variant = get_variant_by_type(b_offer, CourseOfferVariantType.AUTOMATIC)
     express_b_variant = get_variant_by_type(b_offer, CourseOfferVariantType.EXPRESS)
     extended_b_variant = get_variant_by_type(b_offer, CourseOfferVariantType.EXTENDED)
     standard_a_variant = get_default_variant(a_offer)
+    if a_offer.pk == b_offer.pk:
+        # One category, so the closed course is an earlier course of it. It
+        # takes another variant of the same offer, which is also what tells the
+        # two apart in the enrolment key.
+        other_variants = a_offer.variants.filter(is_active=True).order_by("sort_order", "id")
+        if standard_b_variant is not None:
+            other_variants = other_variants.exclude(pk=standard_b_variant.pk)
+        standard_a_variant = other_variants.first()
+        if standard_a_variant is None:
+            raise CommandError(
+                f"Profil pokazowy dla oferty '{a_offer.display_name}' ma jeden "
+                "wariant, więc kurs bieżący i zamknięty kursanta zlałyby się w "
+                "jeden. Dodaj drugi wariant albo drugą kategorię do profilu."
+            )
 
     student_b_service_addons = get_active_service_addon_selections(b_offer, limit=1)
     failed_b_service_addons = []
@@ -119,7 +143,7 @@ def create_demo_enrollments(
         school=school,
         offer=b_offer,
         variant=standard_b_variant,
-        category="B",
+        category=b_category,
         selected_service_addons=student_b_service_addons,
         now=now,
         status="ACTIVE",
@@ -137,7 +161,7 @@ def create_demo_enrollments(
         school=school,
         offer=a_offer,
         variant=standard_a_variant,
-        category="A",
+        category=a_category,
         selected_service_addons=[],
         now=now,
         status="INACTIVE",
@@ -152,7 +176,7 @@ def create_demo_enrollments(
         theory_done=(
             standard_a_variant.theory_hours if standard_a_variant else a_offer.theory_hours or 30
         )
-        - get_first_aid_required_hours("A"),
+        - get_first_aid_required_hours(a_category),
         first_aid_done=4,
         practice_done=(
             standard_a_variant.practice_hours
@@ -165,7 +189,7 @@ def create_demo_enrollments(
         school=school,
         offer=b_offer,
         variant=standard_b_variant,
-        category="B",
+        category=b_category,
         selected_service_addons=[],
         now=now,
         status="ACTIVE",
@@ -183,7 +207,7 @@ def create_demo_enrollments(
         school=school,
         offer=b_offer,
         variant=automatic_b_variant or standard_b_variant,
-        category="B",
+        category=b_category,
         selected_service_addons=[],
         now=now,
         status="ACTIVE",
@@ -201,7 +225,7 @@ def create_demo_enrollments(
         school=school,
         offer=b_offer,
         variant=express_b_variant or standard_b_variant,
-        category="B",
+        category=b_category,
         selected_service_addons=exam_ready_b_service_addons,
         now=now,
         status="ACTIVE",
@@ -221,7 +245,7 @@ def create_demo_enrollments(
         school=school,
         offer=b_offer,
         variant=extended_b_variant or standard_b_variant,
-        category="B",
+        category=b_category,
         selected_service_addons=failed_b_service_addons,
         now=now,
         status="ACTIVE",
@@ -241,7 +265,7 @@ def create_demo_enrollments(
         school=school,
         offer=b_offer,
         variant=standard_b_variant,
-        category="B",
+        category=b_category,
         selected_service_addons=[],
         now=now,
         status="INACTIVE",
