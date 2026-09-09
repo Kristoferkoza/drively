@@ -25,7 +25,7 @@ import {
     validateAmendment,
 } from '@/features/documentation/amendmentState';
 import {
-    confirmStudentSignature,
+    confirmStudentPaperSignature,
     fetchAmendments,
     fetchAuditLog,
     fetchLessonDocumentation,
@@ -133,7 +133,8 @@ export default function LessonDocumentationScreen() {
             ),
     });
     const signStudent = useMutation({
-        mutationFn: () => confirmStudentSignature(schoolUuid as string, uuid),
+        mutationFn: () =>
+            confirmStudentPaperSignature(schoolUuid as string, uuid),
         onSuccess: apply,
         onError: (cause) =>
             setError(
@@ -323,14 +324,14 @@ function NextStepCard({
                     loading={busy}
                     onPress={() =>
                         confirmAction(
-                            'Potwierdzenie kursanta',
-                            'Ten podpis składa KURSANT, nie instruktor. Jeśli trzymasz telefon jako instruktor, oddaj go kursantowi.',
-                            'Potwierdzam jako kursant',
+                            'Podpis papierowy kursanta',
+                            'Odnotowujesz podpis, który kursant złożył na papierze. Podpis w systemie kursant składa sam, zalogowany na swoje konto.',
+                            'Odnotuj podpis papierowy',
                             onSignStudent,
                         )
                     }
                 >
-                    Podpis kursanta
+                    Podpis papierowy kursanta
                 </Button>
             )}
 

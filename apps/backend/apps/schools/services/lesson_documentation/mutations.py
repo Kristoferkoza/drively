@@ -6,6 +6,7 @@ from ...models import (
     DrivingLessonStatus,
     LessonDocumentationAuditAction,
     LessonOfficialEntry,
+    LessonSignatureMethod,
     LessonTeachingNote,
 )
 from .access import (
@@ -134,6 +135,14 @@ def confirm_lesson_official_entry_student_signature(
         raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
     if not can_sign_lesson_official_entry(membership, lesson):
         raise PermissionDenied("Nie masz uprawnień do potwierdzenia podpisu kursanta.")
+    # A staff session is not the learner's identifier and password, so this path
+    # records a paper signature and nothing else. The in-system signature comes
+    # from lesson_documentation.student_signature, where the actor is the learner.
+    if signature_method != LessonSignatureMethod.PAPER:
+        raise ValidationError(
+            "Pracownik odnotowuje wyłącznie podpis papierowy kursanta. "
+            "Podpis w systemie kursant składa sam, zalogowany na swoje konto."
+        )
     if lesson.status != DrivingLessonStatus.COMPLETED:
         raise ValidationError("Potwierdzić można tylko dokumentację zakończonej lekcji.")
 

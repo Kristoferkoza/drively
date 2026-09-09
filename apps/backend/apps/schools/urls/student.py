@@ -28,9 +28,11 @@ from ..api.lessons import (
     MyCourseCalendarRangeView,
     MyCourseLessonAvailableSlotListView,
     MyCourseLessonCancelView,
+    MyCourseLessonCardListView,
     MyCourseLessonProposalResponseView,
     MyCourseLessonRescheduleView,
     MyCourseLessonReservationView,
+    MyCourseLessonSignatureView,
     MyUpcomingDrivingLessonListView,
 )
 from ..api.moderation import (
@@ -109,6 +111,16 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/lessons/<uuid:lesson_uuid>/response/",
         MyCourseLessonProposalResponseView.as_view(),
         name="my-course-lesson-proposal-response",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/lesson-cards/",
+        MyCourseLessonCardListView.as_view(),
+        name="my-course-lesson-card-list",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/lessons/<uuid:lesson_uuid>/signature/",
+        MyCourseLessonSignatureView.as_view(),
+        name="my-course-lesson-signature",
     ),
     path(
         "my-courses/<uuid:course_uuid>/lessons/<uuid:lesson_uuid>/cancel/",

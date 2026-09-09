@@ -131,14 +131,17 @@ export function signAsInstructor(
     );
 }
 
-export function confirmStudentSignature(
+// The staff path records a paper signature and nothing else: the backend
+// refuses any other method here, because a staff session is not the learner's
+// identifier and password. The learner signs in their own panel.
+export function confirmStudentPaperSignature(
     schoolUuid: string,
     lessonUuid: string,
 ): Promise<LessonDocumentation> {
     return fetchValidated(
         documentationSchema,
         `${base(schoolUuid, lessonUuid)}sign/student/`,
-        { method: 'POST', body: {} },
+        { method: 'POST', body: { signatureMethod: 'paper' } },
     );
 }
 

@@ -52,6 +52,37 @@ export const rescheduleMyCourseLessonSchema = z.object({
     bookableSlotUuid: z.uuid(),
 });
 
+export const signMyCourseLessonCardSchema = z.object({
+    courseUuid: z.uuid(),
+    lessonUuid: z.uuid(),
+});
+
+// The card the learner signs, as §6 ust. 7 of the training regulation defines
+// it. practiceUnits arrives as a decimal string from DRF, hence the coercion.
+const myCourseLessonCardSchema = z.object({
+    lessonUuid: z.uuid(),
+    uuid: z.uuid(),
+    lessonDate: dateSchema,
+    startedAt: dateTimeSchema,
+    endedAt: dateTimeSchema,
+    durationMinutes: z.number().int().min(1),
+    practiceUnits: z.coerce.number(),
+    officialTopic: z.string().default(''),
+    categorySnapshot: z.string().default(''),
+    vehicleRegistrationSnapshot: z.string().default(''),
+    instructorNameSnapshot: z.string().default(''),
+    instructorSignedAt: dateTimeSchema.nullable(),
+    studentSignedAt: dateTimeSchema.nullable(),
+    studentSignatureMethod: z.string().default(''),
+});
+
+export const rawMyCourseLessonCardSchema = createRawSchema(
+    myCourseLessonCardSchema,
+);
+export const rawMyCourseLessonCardsSchema = createRawSchema(
+    z.array(myCourseLessonCardSchema),
+);
+
 export const myCourseLessonProposalResponseSchema = z
     .object({
         courseUuid: z.uuid(),
@@ -280,6 +311,10 @@ export type ReserveMyCourseLesson = z.output<
 export type CancelMyCourseLesson = z.output<typeof cancelMyCourseLessonSchema>;
 export type RescheduleMyCourseLesson = z.output<
     typeof rescheduleMyCourseLessonSchema
+>;
+export type MyCourseLessonCard = z.output<typeof myCourseLessonCardSchema>;
+export type SignMyCourseLessonCard = z.output<
+    typeof signMyCourseLessonCardSchema
 >;
 export type MyCourseLessonProposalResponse = z.output<
     typeof myCourseLessonProposalResponseSchema

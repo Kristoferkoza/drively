@@ -12,14 +12,16 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { CourseInstructorCard } from '../components/CourseInstructorCard';
 import { CourseInstructorProposalsCard } from '../components/CourseInstructorProposalsCard';
+import { CourseLessonCardsToSignCard } from '../components/CourseLessonCardsToSignCard';
 import { CourseNextLessonCard } from '../components/CourseNextLessonCard';
 import { CoursePaymentCard } from '../components/CoursePaymentCard';
 import { CourseSchoolContactCard } from '../components/CourseSchoolContactCard';
 import {
     respondToMyCourseInstructorProposalAction,
     respondToMyCourseLessonProposalAction,
+    signMyCourseLessonCardAction,
 } from '../lib/actions';
-import { getMyCourse } from '../lib/api';
+import { getMyCourse, getMyCourseLessonCards } from '../lib/api';
 
 export const metadata = privatePageMetadata(
     'Szczegóły kursu',
@@ -56,7 +58,10 @@ const MyCourseOverviewPage = async ({
     params: Promise<{ uuid: string }>;
 }) => {
     const { uuid } = await params;
-    const course = await getMyCourse(uuid);
+    const [course, lessonCards] = await Promise.all([
+        getMyCourse(uuid),
+        getMyCourseLessonCards(uuid),
+    ]);
     if (!course) notFound();
 
     const paymentStatus = course.payment?.status ?? 'MISSING';
@@ -79,6 +84,12 @@ const MyCourseOverviewPage = async ({
                     <NoNextLessonCard courseUuid={course.uuid} />
                 )
             )}
+
+            <CourseLessonCardsToSignCard
+                courseUuid={course.uuid}
+                cards={lessonCards}
+                signAction={signMyCourseLessonCardAction}
+            />
 
             <CourseInstructorProposalsCard
                 courseUuid={course.uuid}

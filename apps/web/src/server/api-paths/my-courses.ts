@@ -13,6 +13,12 @@ export const myCoursesApiPaths = {
     lessonReservations: routePath(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/',
     ),
+    lessonCards: routePath(
+        '/api/v1/schools/my-courses/{courseUuid}/lesson-cards/',
+    ),
+    lessonSignature: routePath(
+        '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/signature/',
+    ),
     lessonProposalResponse: routePath(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/response/',
     ),

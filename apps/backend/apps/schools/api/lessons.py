@@ -32,6 +32,7 @@ from ..serializers.lesson_documentation import (
     LessonEntryAmendmentResolutionSerializer,
     LessonEntryAmendmentSerializer,
     LessonOfficialEntrySignatureSerializer,
+    MyCourseLessonCardSerializer,
 )
 from ..serializers.lesson_documentation_outstanding import LessonDocumentationOutstandingSerializer
 from ..serializers.lessons import (
@@ -64,11 +65,13 @@ from ..services.lesson_documentation import (
     get_lesson_entry_amendment_fields,
     get_lesson_entry_amendments_queryset,
     get_lesson_status_amendment_options,
+    get_student_lesson_cards_awaiting_signature,
     lock_lesson_official_entry,
     record_lesson_documentation_audit_event,
     reject_lesson_entry_amendment,
     request_lesson_entry_amendment,
     sign_lesson_official_entry_as_instructor,
+    sign_lesson_official_entry_as_student,
     update_lesson_documentation,
 )
 from ..services.lesson_mutations import (
@@ -289,6 +292,38 @@ class MyCourseLessonCancelView(APIView):
             context={"request": request},
         )
         return Response(response_serializer.data)
+
+
+@extend_schema(responses=MyCourseLessonCardSerializer(many=True))
+class MyCourseLessonCardListView(APIView):
+
+    def get(self, request, course_uuid):
+        entries = get_student_lesson_cards_awaiting_signature(
+            student_user=request.user,
+            course_uuid=course_uuid,
+        )
+        serializer = MyCourseLessonCardSerializer(
+            entries,
+            many=True,
+            context={"request": request},
+        )
+        return Response(serializer.data)
+
+
+@extend_schema(request=None, responses=MyCourseLessonCardSerializer)
+class MyCourseLessonSignatureView(APIView):
+
+    def post(self, request, course_uuid, lesson_uuid):
+        official_entry = sign_lesson_official_entry_as_student(
+            student_user=request.user,
+            course_uuid=course_uuid,
+            lesson_uuid=lesson_uuid,
+        )
+        serializer = MyCourseLessonCardSerializer(
+            official_entry,
+            context={"request": request},
+        )
+        return Response(serializer.data)
 
 
 @extend_schema(request=MyCourseLessonRescheduleSerializer, responses=DrivingLessonSerializer)

@@ -207,6 +207,43 @@ class LessonOfficialEntrySignatureSerializer(serializers.Serializer):
         return attrs
 
 
+class MyCourseLessonCardSerializer(serializers.Serializer):
+    """The learner's own view of a card they are asked to sign.
+
+    Narrower than LessonOfficialEntrySerializer on purpose: the learner signs
+    what the regulation puts on the card, and nothing the panel keeps for the
+    office. lessonUuid is what the signing call addresses.
+    """
+
+    lessonUuid = serializers.UUIDField(source="lesson.uuid")
+    uuid = serializers.UUIDField()
+    lessonDate = serializers.DateField(source="lesson_date")
+    startedAt = serializers.DateTimeField(source="started_at")
+    endedAt = serializers.DateTimeField(source="ended_at")
+    durationMinutes = serializers.IntegerField(source="duration_minutes")
+    practiceUnits = serializers.DecimalField(
+        source="practice_units",
+        max_digits=5,
+        decimal_places=2,
+    )
+    officialTopic = serializers.CharField(source="official_topic", allow_blank=True)
+    categorySnapshot = serializers.CharField(source="category_snapshot")
+    vehicleRegistrationSnapshot = serializers.CharField(
+        source="vehicle_registration_snapshot",
+        allow_blank=True,
+    )
+    instructorNameSnapshot = serializers.CharField(
+        source="instructor_name_snapshot",
+        allow_blank=True,
+    )
+    instructorSignedAt = serializers.DateTimeField(source="instructor_signed_at", allow_null=True)
+    studentSignedAt = serializers.DateTimeField(source="student_signed_at", allow_null=True)
+    studentSignatureMethod = serializers.CharField(
+        source="student_signature_method",
+        allow_blank=True,
+    )
+
+
 class LessonOfficialEntryUpdateSerializer(serializers.Serializer):
     lessonDate = serializers.DateField(required=False)
     startedAt = serializers.DateTimeField(required=False)

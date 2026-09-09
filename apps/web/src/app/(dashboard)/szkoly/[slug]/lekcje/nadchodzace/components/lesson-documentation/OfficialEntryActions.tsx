@@ -133,8 +133,9 @@ export const OfficialEntryActions = ({
                             )}
                         </div>
                         <p className="text-muted-foreground text-xs">
-                            Najpierw podpisz wpis jako instruktor, następnie
-                            potwierdź podpis kursanta i zablokuj dokumentację.
+                            Najpierw podpisz wpis jako instruktor. Kursant
+                            podpisuje kartę sam, w swoim panelu kursu, a Ty
+                            blokujesz dokumentację po obu podpisach.
                         </p>
                     </div>
 
@@ -151,9 +152,9 @@ export const OfficialEntryActions = ({
                         )}
                         {canConfirmStudent && (
                             <ActionConfirmButton
-                                title="Potwierdzić podpis kursanta?"
-                                description="Użyj tej akcji po uzyskaniu potwierdzenia kursanta, np. podpisu papierowego. Ta akcja nie zastępuje przyszłego samodzielnego podpisu kursanta w portalu."
-                                confirmLabel="Potwierdź podpis kursanta"
+                                title="Odnotować podpis papierowy kursanta?"
+                                description="Odnotowujesz podpis, który kursant złożył na papierze. Podpis w systemie kursant składa sam, w swoim panelu kursu, i tamta ścieżka jest domyślna."
+                                confirmLabel="Odnotuj podpis papierowy"
                                 icon={UserCheck}
                                 pending={pending}
                                 onConfirm={onStudentSign}

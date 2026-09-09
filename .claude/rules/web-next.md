@@ -22,3 +22,10 @@ paths:
 - Destructive and financial actions: the call to action names the consequence, a
   confirmation is required, and there is no optimistic update for an
   irreversible status.
+- Confirming a **server action** inside `AlertDialog` has two traps, both silent
+  until the browser. `AlertDialogAction` already renders a `Button` with
+  `asChild`, so wrapping it in another `Button` throws `Primitive.button failed
+  to slot onto its children`; pass `variant`/`size` to it instead. And its
+  content is portalled outside the DOM form, so the submit reaches the form only
+  through `form={id}`, with the `<form>` kept outside the dialog so
+  `useActionState` survives the close.

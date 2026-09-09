@@ -16,6 +16,7 @@ Layers (no import cycles):
 - completeness - course documentation export readiness validator (wired into card.py)
 - amendments  - amendments (request/approval/rejection, hash of the old value)
 - mutations   - editing, instructor/student signatures, entry locking
+- student_signature - the learner signing their own card, from their own session
 - purge       - deliberate destruction of documentation (PROTECT-guarded)
 """
 
@@ -63,6 +64,10 @@ from .payload import (
     build_lesson_documentation_payload,
 )
 from .purge import purge_lesson_documentation
+from .student_signature import (
+    get_student_lesson_cards_awaiting_signature,
+    sign_lesson_official_entry_as_student,
+)
 
 __all__ = [
     "CompletenessStatus",
@@ -86,11 +91,13 @@ __all__ = [
     "get_lesson_entry_amendment_fields",
     "get_lesson_entry_amendments_queryset",
     "get_lesson_status_amendment_options",
+    "get_student_lesson_cards_awaiting_signature",
     "lock_lesson_official_entry",
     "purge_lesson_documentation",
     "record_lesson_documentation_audit_event",
     "reject_lesson_entry_amendment",
     "request_lesson_entry_amendment",
     "sign_lesson_official_entry_as_instructor",
+    "sign_lesson_official_entry_as_student",
     "update_lesson_documentation",
 ]

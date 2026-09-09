@@ -67,12 +67,12 @@ const STEP_COPY: Record<DocumentationStep, StepCopy> = {
     'awaiting-instructor': {
         title: 'Twój podpis',
         description:
-            'Podpisujesz jako instruktor prowadzący. Potem oddaj telefon kursantowi.',
+            'Podpisujesz jako instruktor prowadzący. Potem kursant podpisze tę kartę u siebie.',
     },
     'awaiting-student': {
         title: 'Podpis kursanta',
         description:
-            'Oddaj telefon kursantowi. Podpisuje tę samą kartę, którą właśnie podpisałeś.',
+            'Kursant podpisuje tę kartę sam, zalogowany na swoje konto. Odnotuj podpis papierowy tylko wtedy, gdy podpisał na papierze.',
     },
     'ready-to-lock': {
         title: 'Karta gotowa do zamknięcia',

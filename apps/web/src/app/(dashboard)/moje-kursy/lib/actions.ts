@@ -19,6 +19,7 @@ import {
     respondToMyCourseInstructorProposal,
     respondToMyCourseLessonProposal,
     sendMyCourseChatMessage,
+    signMyCourseLessonCard,
     uploadMyCourseDocumentFile,
 } from './api';
 import {
@@ -30,6 +31,7 @@ import {
     rescheduleMyCourseLessonSchema,
     reserveMyCourseLessonSchema,
     sendMyCourseChatMessageSchema,
+    signMyCourseLessonCardSchema,
     type CancelMyCourseLesson,
     type CreateMyCourseReview,
     type CreateMyCourseStateExam,
@@ -38,9 +40,11 @@ import {
     type RescheduleMyCourseLesson,
     type ReserveMyCourseLesson,
     type SendMyCourseChatMessage,
+    type SignMyCourseLessonCard,
 } from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
+const LESSON_CARD_SIGN_ERROR_MESSAGE = 'Nie udało się podpisać karty jazdy.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
 
 const COURSE_PATHS = (courseUuid: string) => [
@@ -176,6 +180,45 @@ const getLessonCancelInput = (
     if (!parsed.success) return { success: false };
 
     return { success: true, data: parsed.data };
+};
+
+const getLessonCardSignInput = (
+    formData: FormData,
+): ValidationResult<SignMyCourseLessonCard> => {
+    const parsed = signMyCourseLessonCardSchema.safeParse({
+        courseUuid: String(formData.get('courseUuid') ?? ''),
+        lessonUuid: String(formData.get('lessonUuid') ?? ''),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const signMyCourseLessonCardAction = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getLessonCardSignInput,
+        mutate: signMyCourseLessonCard,
+        isSuccess: (result) => Boolean(result.card),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? LESSON_CARD_SIGN_ERROR_MESSAGE,
+        }),
+        revalidate: ({ input }) => COURSE_PATHS(input.courseUuid),
+        success: () => ({
+            success: true,
+            message: 'Karta jazdy została podpisana.',
+            description: 'Podpis trafił do dokumentacji szkoły.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane podpisu karty jazdy.',
+        errorMessage: LESSON_CARD_SIGN_ERROR_MESSAGE,
+        logLabel: 'signMyCourseLessonCardAction',
+    });
+
+    return mutation(_prev, formData);
 };
 
 export const cancelMyCourseLessonAction = async (

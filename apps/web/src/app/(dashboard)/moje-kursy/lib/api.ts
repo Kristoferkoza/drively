@@ -23,7 +23,7 @@ import {
 } from '@/lib/school-services';
 import { api, query, queryRequired, type QueryParams } from '@/server';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
-import { readMutation } from '@/server/read-mutation';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
     rawStudentCalendarRangeSchema,
@@ -33,6 +33,8 @@ import {
     rawCourseReviewSchema,
     rawMyCourseChatMessageSchema,
     rawMyCourseChatPayloadSchema,
+    rawMyCourseLessonCardSchema,
+    rawMyCourseLessonCardsSchema,
     rawMyCourseSchema,
     rawMyCoursesSchema,
     type CancelMyCourseLesson,
@@ -42,10 +44,12 @@ import {
     type MyCourseChatMessage,
     type MyCourseChatPayload,
     type MyCourseInstructorProposalResponse,
+    type MyCourseLessonCard,
     type MyCourseLessonProposalResponse,
     type RescheduleMyCourseLesson,
     type ReserveMyCourseLesson,
     type SendMyCourseChatMessage,
+    type SignMyCourseLessonCard,
 } from './schemas';
 import type { MyServiceOrderParams } from './service-order-params';
 import {
@@ -181,8 +185,41 @@ export const respondToMyCourseLessonProposal = async (
     });
 };
 
+const LESSON_CARD_SIGN_ERROR_MESSAGE = 'Nie udało się podpisać karty jazdy.';
 const LESSON_CANCEL_ERROR_MESSAGE = 'Nie udało się odwołać jazdy.';
 const LESSON_RESCHEDULE_ERROR_MESSAGE = 'Nie udało się przełożyć jazdy.';
+
+export const getMyCourseLessonCards = async (
+    courseUuid: string,
+): Promise<MyCourseLessonCard[]> => {
+    return query(
+        myCoursesApiPaths.lessonCards.format({ courseUuid }),
+        rawMyCourseLessonCardsSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
+};
+
+export const signMyCourseLessonCard = async (
+    input: SignMyCourseLessonCard,
+): Promise<MutationResult<'card', MyCourseLessonCard>> => {
+    const response = await api.post(
+        myCoursesApiPaths.lessonSignature.format({
+            courseUuid: input.courseUuid,
+            lessonUuid: input.lessonUuid,
+        }),
+        {},
+    );
+
+    return readMutation(response, {
+        key: 'card',
+        parse: (raw) => rawMyCourseLessonCardSchema.parse(raw),
+        fallbackMessage: LESSON_CARD_SIGN_ERROR_MESSAGE,
+        failureCode: 'MY_COURSE_LESSON_CARD_SIGN_FAILED',
+    });
+};
 
 export const cancelMyCourseLesson = async (
     input: CancelMyCourseLesson,

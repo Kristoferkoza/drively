@@ -266,20 +266,25 @@ nie miejsce do podpisywania hurtem.
 ### Karta zajęć i podpisy na telefonie
 
 To scenariusz, dla którego ten moduł w ogóle powstał: instruktor zamyka jazdę
-przy krawężniku, podpisuje kartę, oddaje telefon kursantowi, a ten podpisuje
-tę samą kartę. Rozporządzenie wymaga podpisu **obu stron po każdych zajęciach**
-(§ 8 ust. 1) i dopuszcza jako podpis **identyfikator i hasło nadane w tym
-systemie** (§ 6 ust. 7), więc nie ma tu nic do rysowania, jest zalogowana
-osoba, która potwierdza.
+przy krawężniku i podpisuje kartę. Rozporządzenie wymaga podpisu **obu stron po
+każdych zajęciach** (§ 8 ust. 1) i dopuszcza jako podpis **identyfikator i hasło
+nadane w tym systemie** (§ 6 ust. 7), więc nie ma tu nic do rysowania, jest
+zalogowana osoba, która potwierdza.
+
+**Kursant podpisuje własnym kontem, a nie na urządzeniu instruktora.** Sesja
+pracownika nie jest identyfikatorem i hasłem kursanta, więc podpis złożony w
+niej dokumentowałby podpis papierowy zamiast go zastąpić. Karty czekające na
+podpis kursant widzi na przeglądzie swojego kursu i podpisuje wskazaną; metoda
+podpisu zapisuje się wtedy jako potwierdzenie w sesji.
 
 **Ekran pokazuje zawsze tylko jeden przycisk**, następny krok w kolejności:
-podpis instruktora, potem kursanta, potem zamknięcie karty. Wyłożenie
-wszystkich trzech naraz zapraszałoby do podpisania za kogoś, kto stoi obok, a
-temu właśnie ma zapobiegać podpis dwustronny.
+podpis instruktora, potem podpis kursanta u niego, potem zamknięcie karty.
+Wyłożenie wszystkich trzech naraz zapraszałoby do podpisania za kogoś, kto stoi
+obok, a temu właśnie ma zapobiegać podpis dwustronny.
 
-Potwierdzenie kursanta mówi **wprost, czyj to podpis** („ten podpis składa
-KURSANT, nie instruktor"), bo telefon należy do instruktora i to on go trzyma
-sekundę wcześniej.
+**Szkoła odnotowuje wyłącznie podpis papierowy.** Akcja w panelu została przy
+tej jednej metodzie: kursant, który nie podpisze sam, podpisuje na papierze, a
+pracownik ten fakt zapisuje. Potwierdzenie w sesji odrzuca tę ścieżkę.
 
 **Karta jest zbiorem migawek**, nie formularzem: dane kursanta, kategoria,
 numer ewidencyjny instruktora i rejestracja pojazdu zostały zapisane w chwili
@@ -288,7 +293,8 @@ nie ma prawa po cichu przepisać tego, czym jeżdżono w lipcu.
 
 Braki w danych zatrzymują flow **przed** podpisem, a nie na nim: aplikacja
 sprawdza te same pola, których wymaga backend, więc instruktor dowiaduje się o
-brakach zanim odda telefon kursantowi.
+brakach zanim karta trafi do kursanta. Kursant dostaje do podpisu wyłącznie
+kartę już podpisaną przez instruktora, czyli taką, która przeszła tę kontrolę.
 
 Zamknięcie karty **blokuje wpis**. Od tego momentu poprawka wymaga korekty z
 uzasadnieniem, zatwierdzanej przez szkołę, i potwierdzenie mówi to przed
