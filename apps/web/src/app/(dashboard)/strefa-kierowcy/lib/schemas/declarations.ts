@@ -2,13 +2,7 @@ import { z } from 'zod';
 
 import { dateSchema } from '@/lib/schemas/transforms';
 
-/**
- * Steps the learner took outside the product.
- *
- * Deliberately separate from course readiness: readiness is what the school
- * states and it gates the exam, a declaration is what the learner remembers and
- * it gates nothing.
- */
+/** Readiness is what the school states and gates the exam; a declaration gates nothing. */
 export const learnerDeclarationKindSchema = z.enum([
     'MEDICAL_BOOKED',
     'PKK_APPLIED',

@@ -48,10 +48,9 @@ interface InstructorScheduleCalendarProps {
     dateExceptions: AvailabilityDateException[];
 }
 
-// `ScheduleCalendar` is a client component, so its `renderEventActions` and
-// `renderEmptySlotAction` hooks cannot be passed from the server page. This
-// wrapper builds those bookable-slot renderers inside the client boundary while
-// the page keeps fetching and filtering the calendar data on the server.
+// `ScheduleCalendar` is a client component, so its render hooks cannot come from
+// the server page. This wrapper builds them inside the client boundary while the
+// page keeps fetching on the server.
 export const InstructorScheduleCalendar = ({
     schoolSlug,
     selectedDay,
@@ -88,13 +87,9 @@ export const InstructorScheduleCalendar = ({
         ],
     );
 
-    // Promote own schedule and editable exceptions to the foreground when
-    // self-scoped, so the instructor sees the block as interactive (not silent
-    // background). isBlocking stays unchanged - empty slots inside availability
-    // can still be booked. Every other resolved availability segment, blocking
-    // or not, stays a quiet background wash: the tone alone marks a
-    // blocking one, drawing it as a competing foreground card is exactly the
-    // "two peers" problem this component no longer has.
+    // Own schedule and editable exceptions move to the foreground when
+    // self-scoped, so the instructor sees them as interactive. Every other
+    // resolved segment stays a background wash; the tone alone marks a blocker.
     const mappedEvents = useMemo(
         () =>
             events.map((event) =>
@@ -122,11 +117,9 @@ export const InstructorScheduleCalendar = ({
             lessonSchedulingOptions,
         });
 
-    // Split the draft by event family and source:
-    // - bookable slot -> BookableSlotDragConfirmDialog
-    // - lesson -> LessonDragConfirmDialog
-    // - availability from the weekly schedule (source != availability_exception) -> ScheduleDragConfirmDialog (every week / this week)
-    // - availability/unavailability from a day exception (source == availability_exception) -> DateExceptionDragConfirmDialog
+    // The draft splits by event family and source: a slot, a lesson, an
+    // availability from the weekly schedule, or one from a day exception
+    // (`source == availability_exception`).
     const draftEventSource = (draft?.event as { source?: string } | undefined)
         ?.source;
     const isAvailabilityDraft = draft?.event.type === 'availability_segment';

@@ -13,11 +13,8 @@ interface StudentSlotRescheduleActionProps {
     pending: boolean;
 }
 
-// The student sends only the old lesson and the new slot uuid; the backend
-// atomically cancels one and books the other, validating the policy window,
-// the vehicle and the hour limit, so the UI never chains two steps. The action
-// state lives in StudentCourseCalendar, because revalidation unmounts this
-// component along with anything it was holding.
+// The backend atomically cancels one lesson and books the other, validating the
+// policy window, the vehicle and the hour limit, so the UI never chains two steps.
 export const StudentSlotRescheduleAction = ({
     courseUuid,
     lessonUuid,

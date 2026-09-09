@@ -4,11 +4,9 @@ import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { learnerJourneySteps } from '../../components/learner-journey/learnerJourneyStaticData';
 import { hasPassedStatePracticalExam } from './stateExam';
 
-// The rule that matters: a status comes from `readiness`, never from the index
-// of the active step. The old checklist ticked the profile for everybody
-// enrolled, reasoning that being past formalities meant formalities were done,
-// so a learner who arrived with a profile already issued and one who never
-// applied looked identical. What the data does not say, this does not claim.
+// A status comes from `readiness`, never from the index of the active step. The
+// old checklist ticked the profile for everybody enrolled, so a learner who
+// arrived with one issued and one who never applied looked identical.
 export type RoadmapStatus =
     'DONE' | 'IN_PROGRESS' | 'WAITING_SCHOOL' | 'BLOCKED' | 'NOT_APPLICABLE';
 
@@ -44,9 +42,8 @@ const getFormalitiesStatus = (
     readiness: CourseReadiness | null,
 ): { status: RoadmapStatus; reason: string } => {
     // Before a course exists the paperwork is the candidate's own: the medical
-    // exam is booked and the PKK applied for at the office, months before any
-    // school is chosen. This step even carries their declarations, so calling
-    // it blocked told them to wait for something that waits for them.
+    // exam and the PKK happen months before a school is chosen, so calling this
+    // blocked told them to wait for something that waits for them.
     if (!readiness) {
         return { status: 'IN_PROGRESS', reason: '' };
     }

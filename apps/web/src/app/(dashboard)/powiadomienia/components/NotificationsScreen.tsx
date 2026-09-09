@@ -9,10 +9,9 @@ import { NotificationsEmptyState } from './notifications-list/NotificationsEmpty
 import { NotificationsSection } from './notifications-list/NotificationsSection';
 import { useNotificationsListState } from './notifications-list/useNotificationsListState';
 
-// The mark-all action works on the whole screen, so it belongs on the line that
-// names the screen, next to the unread count it changes. `DashboardHeader` has
-// always taken that slot; the button could not reach it because the state it
-// needs lives in a hook below the header, so the client boundary moves up.
+// The mark-all action works on the whole screen, so it belongs beside the unread
+// count in `DashboardHeader`; the state it needs lives in a hook below the
+// header, so the client boundary moves up.
 export const NotificationsScreen = ({
     description,
     sections,

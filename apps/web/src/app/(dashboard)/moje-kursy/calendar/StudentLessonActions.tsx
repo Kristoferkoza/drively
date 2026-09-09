@@ -35,10 +35,8 @@ interface StudentLessonActionsProps {
 }
 
 // Three states: inside the policy window (cancel and reschedule), past it but
-// before the start (cancel only, with a warning about forfeited hours), after
-// the start (nothing). The backend validates the same rules. The cancel action
-// state lives in StudentCourseCalendar: a successful cancel revalidates the
-// lesson away and unmounts the drawer, so a result kept here would be lost.
+// before the start (cancel only, hours forfeited), after the start (nothing).
+// The cancel action state lives in the parent, which revalidation does not unmount.
 export const StudentLessonActions = ({
     courseUuid,
     lessonUuid,

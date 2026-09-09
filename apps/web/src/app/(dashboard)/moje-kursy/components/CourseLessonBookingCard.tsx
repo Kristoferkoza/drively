@@ -15,11 +15,9 @@ interface CourseLessonBookingCardProps {
     course: MyCourse;
 }
 
-// Fallback shown when the course calendar could not be fetched (a transient
-// error, or an edge-case permission/status change). A missing course-level
-// instructor no longer lands here: the course calendar (StudentCourseCalendar)
-// always renders and shows the learner's own scheduled lessons regardless of
-// whether an instructor is assigned yet.
+// Fallback for a course calendar that could not be fetched. A missing
+// course-level instructor no longer lands here: the calendar renders the
+// learner's own lessons whether or not an instructor is assigned.
 export const CourseLessonBookingCard = ({
     course,
 }: CourseLessonBookingCardProps) => {

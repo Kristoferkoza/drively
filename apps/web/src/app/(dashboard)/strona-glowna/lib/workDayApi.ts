@@ -5,10 +5,9 @@ import { dashboardApiPaths } from '@/server/api-paths/dashboard';
 
 import { rawWorkDaySchema, type WorkDayEntry } from './workDay';
 
-// An empty list is a real answer, not a failure: somebody whose day holds
-// nothing is still shown their schools and the way in. The fallback names the
-// statuses it absorbs, because a `fallback` without `fallbackStatuses` never
-// fires and the whole home screen would go down with this one block.
+// An empty list is a real answer, not a failure. The fallback names the statuses
+// it absorbs, because a `fallback` without `fallbackStatuses` never fires and the
+// whole home screen would go down with this block.
 export const getWorkDay = async (): Promise<WorkDayEntry[]> =>
     query(dashboardApiPaths.workDay.format(), rawWorkDaySchema, {
         fallback: [],

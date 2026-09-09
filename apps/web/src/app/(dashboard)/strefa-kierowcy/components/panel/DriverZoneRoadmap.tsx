@@ -23,10 +23,7 @@ interface DriverZoneRoadmapProps {
     declarations: LearnerDeclaration[];
 }
 
-/**
- * Status tone, with the label always carrying the meaning in words: colour
- * alone would leave the row unreadable for anybody who cannot see it.
- */
+/** The label always carries the meaning in words; colour alone leaves the row unreadable. */
 const STATUS_VARIANTS: Record<RoadmapStatus, BadgeVariant> = {
     DONE: 'success',
     IN_PROGRESS: 'default',

@@ -7,18 +7,13 @@ import {
     parseISO,
 } from 'date-fns';
 
-// When the probationary period for a first category B licence starts to apply
-// (chapter 14 of the Act on Vehicle Drivers as amended by Dz.U. 2025 item
-// 1676). For a temporary electronic licence, "obtained" means the exam-pass
-// date, not the later physical document. No provision states a calendar date,
-// so the 4th comes from three government acts (Dz.U. 2026 items 743, 1118 and
-// 1162) against the ministry spokesperson's 3 September.
+// Chapter 14 of the Act on Vehicle Drivers as amended by Dz.U. 2025 item 1676.
+// For a temporary electronic licence, obtained means the exam-pass date. No
+// provision states a date; the 4th comes from Dz.U. 2026 items 743, 1118, 1162.
 export const PROBATION_LAW_START = '2026-09-04';
 
-// Window for "exceeding 20 points within a year of the first licence issue =
-// revocation of driving privileges" (art. 103(1)(3) of the Act on Drivers).
-// Unlike the probation period itself, this window always counts from the
-// physical document's issue date, even for a temporary electronic licence.
+// Art. 103(1)(3) of the Act on Drivers. Unlike the probation period itself, this
+// window always counts from the physical document's issue date.
 const POINTS_WINDOW_YEARS = 1;
 const STANDARD_YEARS = 2;
 const B17_YEARS = 3;
@@ -80,10 +75,9 @@ export const getProbationSchedule = (
     }
 
     const start = parseISO(input.startDate);
-    // The birth date only makes sense for B17 when the licence was obtained
-    // between the 17th and 18th birthday: it must precede the start date, and
-    // the 18th birthday must fall after the start date. Any other input is
-    // treated as a missing birth date.
+    // B17 only makes sense when the licence came between the 17th and 18th
+    // birthday: it must precede the start date and the 18th must fall after it.
+    // Any other input is treated as a missing birth date.
     const adultBirthday = isValidIsoDate(input.birthDate)
         ? addYears(parseISO(input.birthDate), B17_RESTRICTIONS_AGE_YEARS)
         : null;

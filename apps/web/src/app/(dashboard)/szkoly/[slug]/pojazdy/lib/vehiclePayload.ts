@@ -1,12 +1,6 @@
 import type { SchoolVehicleFormInput } from './schemas';
 
-/**
- * The request body of a vehicle write.
- *
- * Its own module rather than a private helper in `api.ts`, which is
- * `server-only` and therefore cannot be imported by a unit test. This is where the branch was dropped on the way
- * from the dialog to the request, and nothing else on the way said so.
- */
+/** Its own module, because `api.ts` is `server-only` and cannot be imported by a unit test. */
 export const buildVehiclePayload = (input: SchoolVehicleFormInput) => ({
     brand: input.brand,
     model: input.model,

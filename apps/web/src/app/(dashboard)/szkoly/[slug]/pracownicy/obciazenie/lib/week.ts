@@ -12,10 +12,6 @@ export const parseIsoDate = (value: string): Date => {
 /** Formats a local `Date` back into a `yyyy-MM-dd` string. */
 export const formatIsoDate = (date: Date): string => format(date, 'yyyy-MM-dd');
 
-/**
- * Shifts an ISO `weekStart` date by a number of whole weeks, used by the
- * previous/next week navigation controls.
- */
 export const shiftWeekStart = (weekStartIso: string, weeks: number): string => {
     const date = parseIsoDate(weekStartIso);
     date.setDate(date.getDate() + weeks * DAYS_PER_WEEK);

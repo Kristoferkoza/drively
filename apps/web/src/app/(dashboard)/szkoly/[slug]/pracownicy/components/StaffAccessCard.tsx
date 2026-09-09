@@ -42,12 +42,7 @@ interface StaffAccessCardProps {
     isSelf: boolean;
 }
 
-/**
- * The catalog arrives as plain strings, because the backend owns which keys
- * exist and Zod validates the payload's shape rather than its vocabulary. This
- * is the single place that narrows a catalog key to a permission key; an
- * unknown one reads as false through `safeGet`, never as granted.
- */
+/** The single place a catalog key narrows to a permission key; an unknown one reads as false. */
 const held = (permissions: WorkPermissions, key: string) =>
     safeGet(permissions, key as PermissionKey) === true;
 
@@ -59,13 +54,7 @@ const PAIR_LEVELS: { value: PairLevel; label: string }[] = [
     { value: 'manage', label: 'Zarządzanie' },
 ];
 
-/**
- * Narrowest first, so the least-privilege option reads first.
- *
- * A list of triples rather than two lookup maps: both the label and the hint
- * would otherwise be read by a variable index, which the linter cannot prove
- * safe and is right to flag on anything that is not a literal.
- */
+/** Triples, not two lookup maps: a variable index into a map is what the linter rightly flags. */
 const SCOPES: readonly [DataScope, string, string][] = [
     [
         'own',
@@ -98,13 +87,7 @@ const levelOf = (
     return 'none';
 };
 
-/**
- * Managing implies viewing, so the pair is written as one decision.
- *
- * The backend closes the same invariant on write; doing it here as well keeps
- * the control honest between clicking and saving rather than letting the screen
- * show a state the server would quietly rewrite.
- */
+/** Managing implies viewing, so the control cannot show a state the server would rewrite. */
 const applyLevel = (
     permissions: WorkPermissions,
     viewKey: string,

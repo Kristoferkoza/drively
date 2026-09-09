@@ -13,10 +13,9 @@ export interface OperationsInboxParams {
 
 export const OPERATIONS_INBOX_URGENT_FILTER_VALUE = 'pilne';
 
-// The inbox is filtered from a Polish URL while the backend reads English
-// params. An unknown URL value is rejected here rather than forwarded: the
-// backend answers 400 for it, so a hand-broken address would blow up the page
-// instead of showing the full list.
+// The inbox is filtered from a Polish URL while the backend reads English params.
+// An unknown value is rejected here rather than forwarded: the backend answers
+// 400, so a hand-broken address would blow up the page.
 export const buildOperationsInboxParams = (
     params: OperationsInboxParams,
 ): QueryParams => ({

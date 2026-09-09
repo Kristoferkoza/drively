@@ -28,10 +28,8 @@ export const rawSchoolAnalyticsSchema = createRawSchema(schoolAnalyticsSchema);
 
 export type SchoolAnalytics = z.infer<typeof schoolAnalyticsSchema>;
 
-// the school's own discovery funnel. There is no benchmark field
-// here and there is not meant to be one, the owner's ruling of 2026-07-31 is
-// that a school sees its own numbers, because with a dozen schools in a city an
-// average is reversible to a single competitor.
+// The school's own discovery funnel, with no benchmark field and none intended:
+// with a dozen schools in a city an average is reversible to a single competitor.
 const schoolFunnelSchema = z.object({
     windowDays: z.number(),
     steps: z.array(
@@ -75,10 +73,9 @@ export const rawTrainingFunnelSchema = createRawSchema(trainingFunnelSchema);
 
 export type TrainingFunnel = z.infer<typeof trainingFunnelSchema>;
 
-// a snapshot of where the open courses are standing. `overdueDays`
-// is the threshold the backend judged the stage against, sent so the panel can
-// name it instead of hard-coding the same number a second time, and
-// `measuredCount` says how much of the stage the median actually covers.
+// A snapshot of where the open courses stand. `overdueDays` is the threshold the
+// backend judged against, sent so the panel does not hard-code it twice, and
+// `measuredCount` says how much of the stage the median covers.
 const studentPipelineSchema = z.object({
     windowFrom: dateSchema,
     windowTo: dateSchema,
@@ -101,11 +98,9 @@ export const rawStudentPipelineSchema = createRawSchema(studentPipelineSchema);
 
 export type StudentPipeline = z.infer<typeof studentPipelineSchema>;
 
-// how long the school makes people wait. `isMeasurable`
-// is false for the one wait the spec names that the product does not record;
-// the metric is still sent so the panel can say so instead of quietly omitting
-// the question. `openCount` exists because a median over finished cases only
-// is the most flattering number an SLA report can produce.
+// How long the school makes people wait. `isMeasurable` is false for the one wait
+// the product does not record, still sent so the panel can say so. `openCount`
+// exists because a median over finished cases only is the most flattering number.
 const schoolSlaSchema = z.object({
     windowDays: z.number(),
     metrics: z.array(
@@ -131,11 +126,9 @@ export const rawSchoolSlaSchema = createRawSchema(schoolSlaSchema);
 
 export type SchoolSla = z.infer<typeof schoolSlaSchema>;
 
-// what the school is owed, by age. Amounts are whole
-// złote like everywhere else in the product. This endpoint is gated on
-// `finances:view` rather than the wider student gate the rest of the module
-// uses, so a reader without it gets a 403 and the section is replaced by a
-// note rather than by an empty box.
+// What the school is owed, by age, in whole złote. Gated on `finances:view`
+// rather than the wider student gate, so a reader without it gets a 403 and the
+// section is replaced by a note rather than by an empty box.
 const receivablesAgingSchema = z.object({
     asOf: dateSchema,
     buckets: z.array(
@@ -203,11 +196,9 @@ export const rawCapacityPlanSchema = createRawSchema(capacityPlanSchema);
 
 export type CapacityPlan = z.infer<typeof capacityPlanSchema>;
 
-// how the reviews are moving. The rating distribution
-// and the pending/hidden counts stay on the reviews page rather than being
-// delivered a second time here. Every average carries its own sample size,
-// and `unmeasurable` names the two questions the spec asked that the product
-// does not record.
+// How the reviews are moving; the distribution and pending counts stay on the
+// reviews page. Every average carries its sample size, and `unmeasurable` names
+// the two questions the product does not record.
 const reviewQualitySchema = z.object({
     windowFrom: dateSchema,
     windowTo: dateSchema,
@@ -245,10 +236,8 @@ export const rawReviewQualitySchema = createRawSchema(reviewQualitySchema);
 
 export type ReviewQuality = z.infer<typeof reviewQualitySchema>;
 
-// what the cars did. `daysLeft` goes negative for a
-// paper that already lapsed, which is the case the panel has to shout about
-// rather than drop off a forward-looking list. `unmeasurable` names the
-// questions the spec asks that the data cannot answer.
+// What the cars did. `daysLeft` goes negative for a paper that already lapsed,
+// which the panel has to shout about rather than drop off a forward-looking list.
 const fleetReportSchema = z.object({
     windowDays: z.number(),
     windowFrom: dateSchema,

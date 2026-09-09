@@ -20,11 +20,9 @@ interface CoursePaymentCardProps {
     paymentStatus: PaymentStatus;
 }
 
-// Two sources answer what a course cost and what arrived, and both can be
-// present at once. `payment` is a Drively checkout transaction, null for
-// everybody the school entered itself; `installments` is what the office agreed
-// and ticked off as it arrived. Before this the card knew only the first, so a
-// learner who had paid the school in cash read that nothing had been paid.
+// Two sources can be present at once: `payment` is a Drively checkout, null for
+// everybody the school entered itself, and `installments` is what the office
+// agreed and ticked off as it arrived.
 export const CoursePaymentCard = ({
     payment,
     installments,

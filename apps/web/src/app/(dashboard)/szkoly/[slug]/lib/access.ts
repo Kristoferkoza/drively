@@ -18,10 +18,9 @@ import type { SchoolDetails } from './schemas';
 type SchoolAccessFlags = WorkPermissions;
 
 export interface SchoolAccess extends WorkPermissions {
-    // Three actions the backend still resolves as capabilities but that no
-    // longer have a permission key of their own: correction, export and the
-    // documentation audit log travel with editing the documentation now.
-    // Kept as fields because buttons on the documentation card ask for them.
+    // Three actions the backend resolves as capabilities with no permission key
+    // of their own: correction, export and the audit log travel with editing the
+    // documentation. Kept as fields because the card's buttons ask for them.
     canExportLessonDocumentation: boolean;
     canViewLessonDocumentationAuditLog: boolean;
     canCorrectLessonDocumentation: boolean;
@@ -117,12 +116,9 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
     };
 };
 
-// `notFound()` runs after streaming has started, so the response is a 200
-// carrying a not-found page. Monitoring counts by status code and would see
-// nothing, which is what the log line is for.
-// A function declaration, not the arrow the rest of this file uses: TypeScript
-// narrows on a `never` return only when the declaration says so explicitly, and
-// the callers below rely on that to know the school is non-null afterwards.
+// `notFound()` runs after streaming starts, so the response is a 200 carrying a
+// not-found page and monitoring by status code sees nothing, which the log line
+// is for. A declaration, not an arrow: TypeScript narrows `never` only that way.
 function schoolNotFound(
     slug: string,
     reason: 'uuid-spelling' | 'no-membership',
@@ -175,10 +171,9 @@ const deniedRequirement = (
     return null;
 };
 
-// A missing permission is a refusal, not a missing page: the same school is
-// public under `/szkoly-jazdy/<miasto>/<slug>`, so the public lookup tells the
-// two cases apart without a new endpoint. Found there, the account is denied by
-// name; not found either, the slug never was a school and `notFound()` holds.
+// A missing permission is a refusal, not a missing page: the same school is public
+// under its own address, so the public lookup tells the two cases apart. Not found
+// there either, the slug never was a school and `notFound()` holds.
 export const getSchoolAccessOrForbidden = async (
     slug: string,
     options: SchoolAccessOptions = {},
@@ -207,8 +202,7 @@ export const getSchoolAccessOrForbidden = async (
 
 // The panel addresses a school by slug only. The API accepts either spelling,
 // because mobile sends the uuid it stores, but a uuid here renders a breadcrumb
-// with no school name. Checked before the fetch, and nothing in the product
-// still emits such a link.
+// with no school name.
 export const getSchoolAccessOrNotFound = async (
     slug: string,
 ): Promise<SchoolAccess> => {

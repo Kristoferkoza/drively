@@ -14,21 +14,12 @@ interface HomeBlockCardProps {
     title: string;
     actionLabel: string;
     actionHref: string;
-    /**
-     * One card per view carries the section marker, and the home screen gives
-     * it to whichever block came out on top (DESIGN.md).
-     */
+    /** One card per view carries the section marker (DESIGN.md); here it goes to the top block. */
     marker?: boolean;
     children: ReactNode;
 }
 
-/**
- * The shell every block on the home screen draws: sign tile, eyebrow and
- * title, then whatever the block has to say, then one call to action.
- *
- * Named for its screen rather than the generic "ProgressCard", which already
- * exists under teoria/ and is a different component.
- */
+/** Named for its screen: the generic `ProgressCard` already exists under teoria/ and differs. */
 export const HomeBlockCard = ({
     icon,
     eyebrow,

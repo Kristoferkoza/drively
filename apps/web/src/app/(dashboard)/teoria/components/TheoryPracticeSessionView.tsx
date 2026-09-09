@@ -70,11 +70,7 @@ const getNextButtonContent = <TResult,>(
     );
 };
 
-/**
- * Shared presentation shell for non-timed theory practice modes. It keeps the
- * question card, answer options, feedback, errors and primary actions aligned
- * across quick review, mistakes and category practice.
- */
+/** Keeps quick review, mistakes and category practice aligned in one shell. */
 export const TheoryPracticeSessionView = <
     TAnswer extends string,
     TResult extends TheoryPracticeResult<TAnswer>,

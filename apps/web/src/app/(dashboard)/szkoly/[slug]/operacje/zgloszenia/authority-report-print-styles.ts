@@ -1,11 +1,8 @@
 import { buildPrintIsolation } from '@/lib/print/isolation';
 
-// The panel chrome disappears in print so the sheet the school files carries
-// only the document, as the other print sheets do.
-//
-// Isolation keys off `data-authority-report-document`, not the per-section
-// `data-authority-report-root`: the starosta page holds four sections and
-// absolutely positioning each of them would stack all four on the first page.
+// Isolation keys off `data-authority-report-document`, not the per-section root:
+// the starosta page holds four sections, and positioning each absolutely would
+// stack all four on the first page.
 export const AUTHORITY_REPORT_PRINT_STYLES = `
 [data-authority-report-root] table {
   width: 100%;
@@ -45,10 +42,8 @@ export const AUTHORITY_REPORT_PRINT_STYLES = `
     break-inside: avoid;
   }
 
-  /* The on-screen container scrolls a wide table horizontally (rule A2); a
-     sheet of paper has nothing to scroll, so that same overflow just clips
-     the last column with no mark that anything is missing.
-     Printing gives the scroll up in favour of wrapping instead. */
+  /* A sheet of paper has nothing to scroll, so the on-screen overflow would clip
+     the last column with no mark that anything is missing. */
   [data-authority-report-root] [data-slot='table-container'] {
     overflow-x: visible;
   }

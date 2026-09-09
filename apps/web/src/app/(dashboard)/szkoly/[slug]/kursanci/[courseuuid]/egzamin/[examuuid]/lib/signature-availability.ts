@@ -10,10 +10,8 @@ interface ExamSheetSignatureAvailability {
     canConfirmStudent: boolean;
 }
 
-// Mirrors the backend's own order in `services/internal_exam_sheet.py`: a
-// signature needs a recorded result first, and the student only confirms after
-// the examiner has. A pure function, so the decision is testable without
-// rendering the confirm dialogs around it.
+// Mirrors the backend's order in `services/internal_exam_sheet.py`: a signature
+// needs a recorded result first, and the student confirms after the examiner.
 export const getExamSheetSignatureAvailability = ({
     status,
     examinerSignedAt,

@@ -26,10 +26,8 @@ export const metadata = privatePageMetadata(
     'Sprawdź prawdziwy status płatności i kolejne kroki po zapisaniu się na kurs.',
 );
 
-// The redirect back from the payment
-// gateway does NOT confirm payment, only the state saved after the webhook is
-// trustworthy. The page reads the real course state and shows one of four
-// states: paid, processing, failed, accepted without online payment.
+// The redirect back from the gateway does NOT confirm payment, only the state
+// saved after the webhook is trustworthy. This reads the real course state.
 const CoursePaymentSuccessPage = async ({
     params,
     searchParams,

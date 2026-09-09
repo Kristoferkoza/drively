@@ -45,11 +45,9 @@ export const operationsInboxItemSchema = z.object({
 
 const operationsInboxResponseSchema = z.object({
     items: z.array(operationsInboxItemSchema),
-    // counts are computed before the filters (they label the filter controls),
-    // totalCount after them (the size of the paged list)..
-    // They are a list rather than a dictionary: the client camel-cases every
-    // response key, so a dictionary keyed by `OVERDUE` would arrive as
-    // `overdue` and every lookup by the enum value would silently read zero.
+    // Counts are computed before the filters, `totalCount` after them. A list and
+    // not a dictionary: the client camel-cases every key, so `OVERDUE` would
+    // arrive as `overdue` and every lookup by enum value would read zero.
     counts: z.object({
         byBucket: z.array(z.object({ bucket: z.string(), count: z.number() })),
         byType: z.array(z.object({ eventType: z.string(), count: z.number() })),
@@ -68,10 +66,9 @@ export type OperationsInboxResponse = z.infer<
     typeof operationsInboxResponseSchema
 >;
 
-// Every event type the backend emits needs a row here. A missing entry used to
-// fall through to the raw enum, so a Polish inbox showed badges reading
-// STAFF_CERTIFICATE_EXPIRING, the label has to be added with the event, and an
-// unknown one is named generically rather than echoed.
+// Every event type the backend emits needs a row. A missing entry used to fall
+// through to the raw enum, so a Polish inbox showed STAFF_CERTIFICATE_EXPIRING;
+// an unknown one is now named generically rather than echoed.
 export const OPERATIONS_INBOX_EVENT_TYPE_LABELS: Record<string, string> = {
     LESSON_DOCUMENTATION_MISSING: 'Brak dokumentacji jazdy',
     LESSON_SIGNATURE_MISSING: 'Brak podpisu na wpisie',
@@ -112,11 +109,9 @@ const FALLBACK_ACTION_LABEL = 'Zajmij się sprawą';
 export const getOperationsInboxActionLabel = (eventType: string): string =>
     safeGet(OPERATIONS_INBOX_ACTION_LABELS, eventType) ?? FALLBACK_ACTION_LABEL;
 
-// every case leads to the work context that closes it.
-// Documentation rows land in the documentation centre (the subject uuid is the
-// official entry, not the lesson, so a single dialog has no way to open), the
-// rest in their own tabs; an unknown type gets no link rather than a guessed
-// route.
+// Documentation rows land in the documentation centre, because the subject uuid
+// is the official entry rather than the lesson and a dialog has no way to open.
+// An unknown type gets no link rather than a guessed route.
 export const getOperationsInboxItemHref = (
     item: Pick<OperationsInboxItem, 'eventType' | 'subjectUuid'>,
     schoolSlug: string,

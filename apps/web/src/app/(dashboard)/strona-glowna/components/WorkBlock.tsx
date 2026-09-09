@@ -13,11 +13,9 @@ import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { WorkDayEntry } from '../lib/workDay';
 
-// Composed from what this person holds: an office member has no lessons
-// assigned, so the day line does not appear and they get the school and the way
-// in, while an instructor gets their day. Neither had to be classified. The
-// schools come from the nav state rather than the day itself, so a failed day
-// fetch degrades to the signpost instead of making the block vanish.
+// Composed from what this person holds, with nothing classified: an office member
+// has no lessons, so the day line does not appear. The schools come from the nav
+// state, so a failed day fetch degrades to the signpost.
 export const WorkBlock = ({
     schools,
     entries,

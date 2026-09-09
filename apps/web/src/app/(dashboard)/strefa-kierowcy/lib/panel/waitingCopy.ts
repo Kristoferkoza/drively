@@ -1,8 +1,6 @@
-// How long each institution normally takes, and when waiting stops being
-// normal. These four sentences are the only content in the panel nobody can
-// derive from data, so each carries the date it was checked and gets a
-// quarterly review: a stale range tells the learner to stop worrying when they
-// should be calling.
+// These four sentences are the only content in the panel nobody can derive from
+// data, so each carries the date it was checked: a stale range tells the learner
+// to stop worrying when they should be calling.
 export interface WaitingWindow {
     /** Human phrasing of the usual wait, shown under the case owner. */
     typical: string;

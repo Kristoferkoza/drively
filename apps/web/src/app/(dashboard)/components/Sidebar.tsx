@@ -89,9 +89,8 @@ export const Sidebar = ({
             >
                 {collapsed ? (
                     // Collapsed, the mark and the expand button share one slot:
-                    // the rail is too narrow to spend a row on a control that
-                    // is used once. Stacking them keeps the slot the same size
-                    // whichever is showing, so nothing shifts on hover.
+                    // stacking keeps the slot the same size whichever is showing,
+                    // so nothing shifts on hover.
                     <span className="relative size-[34px]">
                         <Link
                             href="/strona-glowna"

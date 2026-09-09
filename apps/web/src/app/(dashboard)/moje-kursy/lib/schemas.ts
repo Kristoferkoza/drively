@@ -94,11 +94,9 @@ const progressPartSchema = z.object({
     required: z.number(),
 });
 
-// `used` are hours permanently gone (completed, no-show, forfeited late
-// cancellations), `reserved` are scheduled or proposed future hours, and the
-// card renders `used / used+reserved / required`. Both stay optional so an
-// older backend returning only done and required keeps the page renderable,
-// falling back to `used=done` and `reserved=0`.
+// `used` are hours permanently gone, `reserved` are scheduled or proposed ones.
+// Both stay optional so an older backend sending only done and required still
+// renders, falling back to `used=done` and `reserved=0`.
 const practiceProgressSchema = progressPartSchema.extend({
     used: z.number().optional(),
     reserved: z.number().optional(),
@@ -114,10 +112,9 @@ const coursePaymentSchema = z.object({
     refundedAt: dateTimeSchema.nullable(),
 });
 
-// what the school agreed with this learner, and what it has recorded
-// as received. `payment` above is a Drively checkout transaction and is null
-// for everybody a school entered itself. No note here: that column is the
-// office writing to itself and the API does not send it.
+// What the school agreed with this learner and has recorded as received.
+// `payment` above is a Drively checkout and is null for anybody a school entered
+// itself. No note here: that column is the office writing to itself.
 const courseInstallmentsSchema = z.object({
     installments: z.array(
         z.object({
@@ -208,10 +205,8 @@ const myCourseSchema = z.object({
     courseOfferUuid: z.uuid().nullable(),
     status: courseStatusSchema,
 
-    // `status` alone can't tell a course the student finished
-    // apart from one the school interrupted, both read INACTIVE. These carry
-    // the same closure reason and date the school panel shows; blank/null on
-    // a course that never closed.
+    // `status` alone cannot tell a finished course from an interrupted one, both
+    // read INACTIVE; blank on a course that never closed.
     closedAt: dateTimeSchema.nullable(),
     closureReason: z.string(),
     closureReasonLabel: z.string(),
@@ -245,10 +240,8 @@ const myCourseSchema = z.object({
     lastLessonAt: dateTimeSchema.nullable(),
     nextLessonAt: dateTimeSchema.nullable(),
     nextLesson: drivingLessonSchema.nullable(),
-    // true when `nextLesson` is a SCHEDULED lesson whose end
-    // already passed without the school closing it - still relevant, but not
-    // a future appointment, so it renders as "Czeka na potwierdzenie szkoły"
-    // instead of a date/time.
+    // True when `nextLesson` is SCHEDULED but its end already passed: still
+    // relevant, not a future appointment.
     nextLessonAwaitingSchoolConfirmation: z.boolean().default(false),
 
     selectedServiceAddons: z

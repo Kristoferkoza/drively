@@ -14,11 +14,7 @@ interface DriverZoneNowSectionProps {
     moves: DriverZoneMove[];
 }
 
-/**
- * Colour appears here and nowhere else on the screen, and only for time:
- * a deadline already missed, or one inside a week. A move without a deadline
- * stays neutral, because urgency it does not have would be decoration.
- */
+/** Colour only for time, and only here: urgency a move does not have would be decoration. */
 const getDeadlineClassName = (urgency: DriverZoneMove['urgency']): string => {
     if (urgency === 'overdue') return 'text-danger-text font-bold';
     if (urgency === 'soon') return 'text-warning-text font-bold';

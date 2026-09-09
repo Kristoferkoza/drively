@@ -11,22 +11,13 @@ import { Form } from '@/components/ui/form';
 
 import { SettingsFormNotice } from './SettingsFormNotice';
 
-/**
- * Every school settings section posts to the same action, so every one of them
- * carries the school it belongs to and the section it is. Those two fields are
- * hidden because the form states them, not the person filling it in.
- */
+/** Every section posts to the same action, so the school and the section are hidden fields. */
 interface SchoolSettingsFormValues {
     schoolSlug: string;
     section: string;
 }
 
-/**
- * The card carries no heading of its own. The settings page above it already
- * names the section, with the same words the tab the reader clicked uses, so a
- * title here printed that name a second time and a description here said the
- * page description over again in different words.
- */
+/** No heading of its own: the settings page above already names the section. */
 interface SchoolSettingsFormCardProps<
     TFieldValues extends FieldValues & SchoolSettingsFormValues,
 > {

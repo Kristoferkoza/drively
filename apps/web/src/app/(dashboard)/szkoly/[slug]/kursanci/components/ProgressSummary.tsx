@@ -9,17 +9,9 @@ import { formatProgressValue } from '../lib/utils';
 interface ProgressSummaryProps {
     label: string;
     value: CourseProgressSection;
-    /**
-     * `segments` counts hours one by one and belongs on a card, where the
-     * course is the subject. `bar` belongs in a dense list, where thirty
-     * squares in a 140 px cell turn into a blob instead of a number.
-     */
+    /** `bar` belongs in a dense list: thirty squares in a 140 px cell turn into a blob. */
     variant?: 'segments' | 'bar';
-    /**
-     * Breakdown note shown under the bar (the theory row uses this
-     * to name the first aid hours already counted inside `value`, without
-     * giving them a second, sibling bar).
-     */
+    /** The theory row names the first aid hours already counted inside `value`. */
     note?: string;
 }
 

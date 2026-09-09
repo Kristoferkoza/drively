@@ -11,10 +11,7 @@ import {
 import { cn } from '@/lib/cn';
 
 interface AnalyticsSectionProps {
-    /**
-     * ReactNode rather than string: several reports interpolate a number or a
-     * pluralised phrase into their heading.
-     */
+    /** ReactNode, not string: several reports interpolate a number into their heading. */
     title: ReactNode;
     description: ReactNode;
     children: ReactNode;
@@ -43,11 +40,7 @@ interface ProportionBarProps {
     className?: string;
 }
 
-/**
- * The share-of-the-largest bar the reports draw next to a count. It is a
- * decoration for the number beside it, so it stays hidden from assistive
- * technology and lives here rather than in the shared ui barrel.
- */
+/** Decoration for the number beside it, so it stays hidden from assistive technology. */
 export const ProportionBar = ({
     value,
     max,

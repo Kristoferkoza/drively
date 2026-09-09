@@ -18,11 +18,7 @@ export interface DriverZonePanelData {
     failed: boolean;
 }
 
-/**
- * Cached per request: the driver zone panel, the home course block and the home
- * theory block (which needs the category the learner is actually taking) all
- * ask for it, and without this that is three trips for one screen.
- */
+/** Cached per request: the panel, the home course block and the home theory block all ask for it. */
 export const getDriverZonePanelData = cache(
     async (): Promise<DriverZonePanelData> => {
         try {

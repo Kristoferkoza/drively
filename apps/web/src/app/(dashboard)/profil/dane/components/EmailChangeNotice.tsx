@@ -1,9 +1,8 @@
 import { BRAND_EMAIL } from '@/lib/brand';
 
-// the "can't change" message must name a real path forward, not
-// just state the restriction. Self-service email change is out of scope here
-// (email doubles as the login and touches auth broadly); this names the one
-// channel that actually exists in the product today.
+// Self-service e-mail change is out of scope (the address doubles as the login),
+// so the message names the one channel that exists instead of stating a bare
+// restriction.
 export const EmailChangeNotice = () => (
     <>
         Adresu e-mail nie da się na razie zmienić samodzielnie. Napisz do nas na{' '}

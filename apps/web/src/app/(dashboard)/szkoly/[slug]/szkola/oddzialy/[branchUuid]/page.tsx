@@ -36,12 +36,7 @@ export const metadata = privatePageMetadata(
     'Zespół, flota i lekcje przypisane do jednego oddziału.',
 );
 
-/**
- * How many rows each resource block shows.
- *
- * A branch screen answers "what is here", not "give me every lesson ever",
- * the module lists stay the place for that, and each block links to them.
- */
+/** A branch screen answers what is here; the module lists stay the place for everything. */
 const RESOURCE_LIMIT = 25;
 
 const staffColumns = [

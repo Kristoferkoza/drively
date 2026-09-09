@@ -6,10 +6,8 @@ import type {
     LessonOfficialEntry,
 } from '@/lib/lesson/documentation-schemas';
 
-// Format hints for the fields this panel knows how to explain. The set of
-// correctable fields itself comes from the backend, so a field
-// added there and not described here renders without a hint rather than
-// disappearing - a missing sentence is a smaller problem than a missing field.
+// The set of correctable fields comes from the backend, so a field added there
+// and not described here renders without a hint rather than disappearing.
 const FALLBACK_DESCRIPTION = { helper: '', placeholder: '' };
 
 export const getAmendmentFieldDescription = (

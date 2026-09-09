@@ -113,10 +113,9 @@ interface StaffMembershipStatusCardProps {
     isSelf: boolean;
 }
 
-// suspension and revocation existed end-to-end on the backend
-// (audit trail, mobile kill-switch) with no screen to trigger them, so a
-// school that parted ways with someone had only "Bez uprawnień" (a permission
-// preset), which leaves them an active team member. This is that screen.
+// Suspension and revocation existed end-to-end on the backend with no screen to
+// trigger them, so a school parting ways with someone had only a permission
+// preset, which leaves them an active team member.
 export const StaffMembershipStatusCard = ({
     schoolSlug,
     staffUuid,

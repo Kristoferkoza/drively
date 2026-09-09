@@ -53,10 +53,8 @@ const OPERATIONS_INBOX_EVENT_TYPE_ICONS: Record<string, LucideIcon> = {
     STUDENT_MEDICAL_CERTIFICATE_EXPIRING: Stethoscope,
 };
 
-// The row follows the approved mockup: a square type icon on a wash, the title,
-// one meta line joining the people with the deadline, and exactly one call to
-// action naming the effect. A missed deadline promotes that action to the
-// primary button, so red and weight both mean this one is actually late.
+// A missed deadline promotes the call to action to the primary button, so red
+// and weight both mean this one is actually late.
 export const OperationsInboxRow = ({
     item,
     schoolSlug,

@@ -6,10 +6,8 @@ import type {
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
-// The panel used to show fourteen suggestions pointing at one page. A move is
-// something the learner alone can finish today: a document the school is
-// waiting for, a proposal only they can answer. Anything held by the school,
-// the office or the WORD belongs to the waiting track, because telling somebody
+// A move is something the learner alone can finish today. Anything held by the
+// school, the office or the WORD belongs to the waiting track: telling somebody
 // to act on a case they do not hold is worse than saying nothing.
 export interface DriverZoneMove {
     key: string;
@@ -75,11 +73,9 @@ export const getDriverZoneMoves = ({
     course,
     now,
 }: DriverZoneMovesInput): DriverZoneMove[] => {
-    // the panel falls back to the most recent closed course when
-    // the learner has no active one (so the header still has something to
-    // say), but a closed course is not a source of tasks: the school cannot
-    // act on a document for an enrolment it already ended, so nudging the
-    // learner to supply one is a false "you must do this" claim.
+    // The panel falls back to the most recent closed course so the header has
+    // something to say, but a closed course is not a source of tasks: the school
+    // cannot act on a document for an enrolment it already ended.
     if (!course || !isActiveCourseStatus(course.status)) return [];
 
     const moves: DriverZoneMove[] = [];

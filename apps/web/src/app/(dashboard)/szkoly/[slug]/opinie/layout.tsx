@@ -7,10 +7,7 @@ import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolQualityTabs } from '../shared/components/SchoolAreaTabs';
 
-/**
- * Both tabs answer to the same capability, so the gate belongs here rather than
- * twice below it. The header and the tabs stay mounted while a tab loads.
- */
+/** Both tabs answer to the same capability, so the gate belongs here rather than twice below. */
 const ReviewsLayout = async ({
     children,
     params,

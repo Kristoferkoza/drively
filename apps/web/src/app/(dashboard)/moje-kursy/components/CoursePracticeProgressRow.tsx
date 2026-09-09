@@ -50,10 +50,8 @@ export const CoursePracticeProgressRow = ({
                                 type="button"
                                 aria-label="Co oznaczają te liczby godzin praktyki?"
                                 // 14 px of icon inside a sentence, so the hit
-                                // area grows instead of the button: 15 px a
-                                // side reaches 44 without moving a pixel. Safe
-                                // here and not in a list, because the nearest
-                                // other target is 128 px away.
+                                // area grows instead of the button: 15 px a side
+                                // reaches 44 and the nearest target is 128 px off.
                                 className="focus-visible:focus-ring text-muted-foreground hover:text-foreground relative rounded-full transition-colors after:absolute after:-inset-[15px] after:content-['']"
                             >
                                 <Info className="size-3.5" aria-hidden="true" />

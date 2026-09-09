@@ -1,9 +1,6 @@
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 
-/**
- * The end of the road: after this exam the learner waits for nobody, so every
- * block that says "what now" has to know there is no "now" left.
- */
+/** After this exam the learner waits for nobody, so every what-now block has to know. */
 export const hasPassedStatePracticalExam = (course: MyCourse | null): boolean =>
     (course?.exams ?? []).some(
         (exam) =>

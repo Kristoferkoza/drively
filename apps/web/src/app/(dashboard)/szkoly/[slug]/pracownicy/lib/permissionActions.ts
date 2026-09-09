@@ -8,10 +8,9 @@ import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
-// the whole map is sent, never a patch. A merge would make "take this
-// away" indistinguishable from "leave it alone", and revoking is the half that
-// matters. The data scope rides along because it is the same card and the same
-// decision: what this person may do, and whose records they may do it to.
+// The whole map is sent, never a patch: a merge would make take-this-away
+// indistinguishable from leave-it-alone, and revoking is the half that matters.
+// The data scope rides along because it is the same decision.
 export const updateStaffAccessAction = async (
     schoolSlug: string,
     staffUuid: string,

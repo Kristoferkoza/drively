@@ -7,11 +7,7 @@ import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolFinancesTabs } from '../shared/components/SchoolAreaTabs';
 
-/**
- * The area is open to whoever can read money or prices; which of the two a tab
- * needs is still answered by that tab. Keeping the header and the tabs in the
- * layout is what stops them from disappearing while a tab loads.
- */
+/** Keeping the header and tabs in the layout is what stops them disappearing while a tab loads. */
 const FinancesLayout = async ({
     children,
     params,

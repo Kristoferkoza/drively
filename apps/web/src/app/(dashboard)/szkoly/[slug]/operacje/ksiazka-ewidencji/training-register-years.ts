@@ -7,12 +7,9 @@ export interface TrainingRegisterYearGroup {
     readonly entries: RegisterEntry[];
 }
 
-// The ordinal restarts with each year, the way a paper register runs one book
-// per year, so an entry keeps its number whether the whole register or a single
-// year is on screen. Printed flat that produced 97 rows carrying 96 numbers,
-// and the regulation calls this a numbered register. Grouping by year rather
-// than renumbering keeps the screen agreeing with the book the school keeps.
-// Entries with no start date group under `null`, with their own sequence.
+// The ordinal restarts each year, the way a paper register runs one book per
+// year, so an entry keeps its number whichever view is on screen. Entries with no
+// start date group under `null`, with their own sequence.
 export const groupEntriesByRegisterYear = (
     entries: readonly RegisterEntry[],
 ): TrainingRegisterYearGroup[] => {

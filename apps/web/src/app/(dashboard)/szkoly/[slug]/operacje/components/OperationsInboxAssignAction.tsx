@@ -17,10 +17,9 @@ import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
 
 const INITIAL_STATE: FormState = { success: false };
 
-// The quick action is one click, not a picker: the row already names the
-// preferred instructor, and re-asking the front desk to choose somebody the
-// student has chosen is the step worth removing. Anything else is a decision,
-// and decisions belong on the student's card, which the second button opens.
+// One click, not a picker: the row already names the preferred instructor, and
+// re-asking the front desk to choose them is the step worth removing. Anything
+// else is a decision, and decisions belong on the student's card.
 export const OperationsInboxAssignAction = ({
     item,
     schoolSlug,

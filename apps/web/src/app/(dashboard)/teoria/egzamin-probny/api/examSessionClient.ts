@@ -33,10 +33,9 @@ const readExamSessionResponse = async (
 
     const parsed = examSessionPayloadSchema.safeParse(await response.json());
     if (!parsed.success) {
-        // A ZodError reaching the screen would put a stack trace where a person
-        // in the middle of an exam needs a sentence, so the reason is logged for
-        // whoever debugs it and the reader gets the same message every other
-        // failure on this path produces.
+        // A ZodError on screen would put a stack trace where a person mid-exam
+        // needs a sentence, so the reason is logged and the reader gets the same
+        // message every other failure on this path produces.
         console.error('Nieoczekiwany kształt sesji egzaminu', parsed.error);
         throw new Error(fallbackErrorMessage);
     }
@@ -51,13 +50,7 @@ const postJson = (url: string, body?: unknown) =>
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
 
-/**
- * The same three requests against a different base path.
- *
- * A signed-in learner and a guest run the identical exam; only the route that
- * authorises them and the sentence shown when starting fails differ. Two
- * hand-written clients drifted apart in exactly that sentence and nowhere else.
- */
+/** A learner and a guest run the identical exam; two hand-written clients drifted in one sentence. */
 const createExamSessionClient = ({
     basePath,
     createFailureMessage,

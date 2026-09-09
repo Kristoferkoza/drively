@@ -1,11 +1,9 @@
 import { learnerJourneySteps } from './learnerJourneyStaticData';
 import type { LearnerJourneyStepStatus } from './learnerJourneyTypes';
 
-// Where the learner actually is, read from their course rather than a form. A
-// declared stage goes stale the moment somebody passes an exam and does not go
-// back to edit a settings page, and it made the plan claim knowledge it did not
-// have, since an empty form and a learner between two lessons gave the same
-// answer. The facts are already here: enrolment, counters, hours, exam status.
+// Where the learner is, read from their course rather than a form. A declared
+// stage goes stale the moment somebody passes an exam, and an empty form looked
+// the same as a learner between two lessons.
 export interface LearnerJourneyCourseFacts {
     theory: { done: number; required: number };
     practice: { done: number; required: number };
@@ -19,10 +17,9 @@ export interface LearnerJourneyCourseFacts {
 const isComplete = (part: { done: number; required: number }): boolean =>
     part.required > 0 && part.done >= part.required;
 
-// Read from the end of the plan backwards: the furthest fact wins. A passed
-// state practical exam is the end of this road, so it outranks a practice
-// counter nobody closed, and a scheduled or failed state exam means the learner
-// is at the exam whatever the hours say.
+// Read from the end of the plan backwards, so the furthest fact wins: a passed
+// state practical exam outranks a practice counter nobody closed, and a
+// scheduled or failed state exam puts the learner at the exam.
 export const getLearnerJourneyActiveStepId = (
     facts: LearnerJourneyCourseFacts | null,
 ): string => {
@@ -59,11 +56,7 @@ export const getLearnerJourneyActiveStepId = (
 
 export const getLearnerJourneyStepStatus = (
     stepId: string,
-    /**
-     * Null when nobody is signed in: the plan is the same for
-     * everyone, the position in it is not. A guest sees every step as upcoming,
-     * which is what an unwalked route looks like.
-     */
+    /** Null when nobody is signed in: a guest sees every step as upcoming, an unwalked route. */
     activeStepId: string | null,
 ): LearnerJourneyStepStatus => {
     const activeStepIndex = learnerJourneySteps.findIndex(

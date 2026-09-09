@@ -145,12 +145,9 @@ export type CancelLessonInput = z.output<typeof cancelLessonSchema>;
 export type LessonScheduleFormInput = z.input<typeof lessonScheduleSchema>;
 export type LessonScheduleFormData = z.output<typeof lessonScheduleSchema>;
 
-// recording a lesson that already happened. A separate schema
-// rather than a variant of `lessonScheduleSchema` - it has no
-// `requiresStudentConfirmation` (a lesson that already happened is never a
-// pending proposal) and no `lessonUuid` (it only ever creates a lesson, never
-// edits one), and adds `completionNote` because the backend creates and
-// completes the lesson in the same request.
+// Recording a lesson that already happened, so a separate schema: no
+// `requiresStudentConfirmation`, no `lessonUuid`, and a `completionNote`, because
+// the backend creates and completes the lesson in one request.
 export const backdatedLessonScheduleSchema = z
     .object({
         schoolSlug: schoolSlugSchema,

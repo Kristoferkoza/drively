@@ -1,11 +1,7 @@
 import { buildPrintIsolation } from '@/lib/print/isolation';
 
-// Base typography/table rules apply on screen and in print so the preview
-// matches the printed page. Only chrome-hiding, positioning and page-break
-// control are scoped to `@media print`. Selectors key off the
-// `data-enrollment-documentation-card-root` attribute already exposed by
-// EnrollmentDocumentationCardDocument (slice 1/3) instead of a
-// dedicated class.
+// Typography and table rules are unscoped so the preview matches the printed
+// page; only chrome-hiding and page-break control sit in `@media print`.
 export const ENROLLMENT_DOCUMENTATION_CARD_PRINT_STYLES = `
 [data-enrollment-documentation-card-root] {
   color: #111;

@@ -1,12 +1,6 @@
 const MILLISECONDS_PER_HOUR = 60 * 60 * 1000;
 
-/**
- * Policy for booking changes made by a student.
- *
- * The backend validates authoritatively; this helper only drives the visibility
- * of calendar actions, so it must use exactly the same rule:
- * now + window <= lesson start.
- */
+/** The backend validates authoritatively; this only drives visibility, so it uses the same rule. */
 export const canStudentModifyLesson = (
     startsAt: Date,
     policyHours: number,
@@ -14,10 +8,7 @@ export const canStudentModifyLesson = (
 ): boolean =>
     now.getTime() + policyHours * MILLISECONDS_PER_HOUR <= startsAt.getTime();
 
-/**
- * Cancelling (unlike rescheduling) is possible right up to the lesson start -
- * past the policy window the hours are forfeited (BE: hours_forfeited).
- */
+/** Cancelling, unlike rescheduling, runs to the lesson start; past the window hours are forfeited. */
 export const canStudentCancelLesson = (
     startsAt: Date,
     now: Date = new Date(),

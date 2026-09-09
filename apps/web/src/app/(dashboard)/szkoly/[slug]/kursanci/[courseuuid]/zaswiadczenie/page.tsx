@@ -42,11 +42,9 @@ const SchoolCompletionCertificatePage = async ({
         );
     }
 
-    // No unsigned preview: a sheet that looks like a
-    // certificate is one to whoever receives it. A 404 here means the
-    // manager has not issued it yet, not that the address is wrong, so it
-    // gets its own message and a way back, the same pattern as the sibling
-    // `dokumentacja/wydruk` print routes.
+    // No unsigned preview: a sheet that looks like a certificate is one to
+    // whoever receives it. A 404 here means it has not been issued yet, not that
+    // the address is wrong, so it gets its own message and a way back.
     const backHref = schoolRoutes.student.format({
         schoolSlug: slug,
         courseUuid: courseuuid,

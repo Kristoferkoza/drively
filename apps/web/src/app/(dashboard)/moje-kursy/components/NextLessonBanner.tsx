@@ -12,13 +12,7 @@ interface NextLessonBannerProps {
     instructorFullName: string;
 }
 
-/**
- * The lesson the student is waiting for, and the subject of this screen.
- *
- * The gradient slab it used to sit on was the only place in the product where
- * blue meant "important" rather than "interactive", so the emphasis moves to
- * the section marker and the time, which is what the student actually reads.
- */
+/** No gradient slab: blue means interactive here, never important, so the marker and time carry it. */
 export const NextLessonBanner = ({
     topic,
     startDatetime,

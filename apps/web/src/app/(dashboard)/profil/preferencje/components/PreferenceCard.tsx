@@ -19,11 +19,7 @@ interface PreferenceCardProps {
     pendingKey: string | null;
 }
 
-/**
- * One preferences card (channels / types / UI). The three were byte-identical
- * apart from title, description and which rows they map, so they share this
- * component and pass those in.
- */
+/** The three cards differed only in title, description and which rows they map. */
 export const PreferenceCard = ({
     title,
     description,

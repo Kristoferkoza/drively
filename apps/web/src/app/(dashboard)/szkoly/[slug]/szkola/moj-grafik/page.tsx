@@ -67,10 +67,8 @@ const MySchedulePage = async ({
             scope: 'upcoming',
             limit: 200,
         }),
-        // Advisory only, for the "school is normally closed this day" notice
-        // below; a missing read permission or a transient failure leaves the
-        // notice off, it never blocks the instructor's own schedule from
-        // loading (mirrors `getSchoolHoursAction`'s try/catch).
+        // Advisory only: a missing read permission or a transient failure leaves
+        // the notice off and never blocks the instructor's own schedule.
         getSchoolAvailability(slug).catch(() => null),
     ]);
     if (!availability || !instructorPreferences) notFound();

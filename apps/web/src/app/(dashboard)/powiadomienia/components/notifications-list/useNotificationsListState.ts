@@ -19,12 +19,9 @@ interface UseNotificationsListStateParams {
     unreadCount: number;
 }
 
-// The inbox, showing a mark as done before the server has agreed to it.
-// `useOptimistic` rather than a hand-kept copy of the server's sections: the
-// old undo ran only when the action returned a failure, so a rejected promise
-// left a tile marked read against a null `read_at`, and two quick taps each
-// wrote an absolute `unreadCount` out of order. Every path ends in
-// `router.refresh()` inside the transition, so nothing here guesses.
+// `useOptimistic`, not a hand-kept copy: the old undo ran only on a returned
+// failure, so a rejected promise left a tile read against a null `read_at`, and
+// two quick taps wrote an absolute `unreadCount` out of order.
 export const useNotificationsListState = ({
     sections,
     unreadCount,

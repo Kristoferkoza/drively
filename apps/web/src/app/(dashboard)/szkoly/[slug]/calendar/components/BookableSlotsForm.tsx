@@ -93,13 +93,7 @@ interface BookableSlotsFormProps {
     defaultEndTime?: string;
 }
 
-/**
- * Shared form for creating instructor bookable lesson slots.
- *
- * The form is now used only inside the empty-cell creation dialog. Keeping
- * the state and server action in one component prevents slot validation and
- * success handling from drifting across future calendar entry points.
- */
+/** State and server action in one component, so slot validation cannot drift across entry points. */
 export const BookableSlotsForm = ({
     schoolSlug,
     selectedDate,

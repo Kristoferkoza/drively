@@ -247,10 +247,9 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
         courseUuid: course.uuid,
     });
 
-    // A full offer, or a school that cannot yet take money, stops the
-    // checkout here rather than at the payment step:
-    // the backend refuses it anyway, and finding that out after filling in
-    // the whole configuration is a worse way to learn it.
+    // A full offer, or a school that cannot take money, stops here rather than at
+    // the payment step: the backend refuses it anyway, and learning that after the
+    // whole configuration is worse.
     const unavailableReason = getCoursePurchaseUnavailableReason(course);
 
     return (

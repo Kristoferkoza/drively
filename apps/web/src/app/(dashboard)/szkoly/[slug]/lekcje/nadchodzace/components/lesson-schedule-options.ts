@@ -25,11 +25,9 @@ export const getMatchingLessonVehicles = (
 ): LessonVehicleOption[] =>
     options.vehicles.filter((vehicle) => vehicle.category === category);
 
-// The course start date is what tells apart a learner enrolled several times in
-// the same category, whose rows otherwise read exactly the same: the course
-// label is usually identical across one person's enrolments and the instructor
-// is often unassigned, while the start date is always filled. An overdue
-// instalment warning comes last, being a condition rather than an identity.
+// The course start date tells apart a learner enrolled several times in the same
+// category: the label repeats and the instructor is often unassigned, while the
+// start date is always filled. An overdue warning comes last, being a condition.
 const getStudentLessonSourceLabel = (
     student: LessonSchedulingOptions['students'][number],
 ) => {
@@ -83,11 +81,7 @@ export interface VehicleComplianceWarning {
     description: string;
 }
 
-/**
- * The date-named warning shown once a non-compliant vehicle is selected.
- *Returns null for a vehicle in order, so the caller can render
- * it unconditionally without an extra guard.
- */
+/** Returns null for a vehicle in order, so the caller can render it without a guard. */
 export const getVehicleComplianceWarning = (
     vehicle: LessonVehicleOption | undefined,
 ): VehicleComplianceWarning | null => {

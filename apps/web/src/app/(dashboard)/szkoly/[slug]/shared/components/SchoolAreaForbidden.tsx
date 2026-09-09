@@ -5,11 +5,9 @@ import { schoolRoutes } from '@/lib/routes';
 
 import { describeAreaDenial, type DeniedRequirement } from '../lib/areaDenial';
 
-// A whole panel page the membership's role does not cover. Reaching for
-// `notFound()` made "you may not" and "there is nothing here" the same screen,
-// so an instructor learned neither that the section exists nor whom to ask. The
-// wording is not a prop: three pages described the same missing permission three
-// different ways, so `denied` names it and `areaDenial` owns the sentence.
+// `notFound()` made you-may-not and there-is-nothing-here the same screen, so an
+// instructor learned neither that the section exists nor whom to ask. The wording
+// is not a prop: `denied` names the permission and `areaDenial` owns the sentence.
 export const SchoolAreaForbidden = ({
     schoolSlug,
     denied,

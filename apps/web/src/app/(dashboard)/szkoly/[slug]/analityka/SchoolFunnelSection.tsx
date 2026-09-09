@@ -5,11 +5,9 @@ import { formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { SchoolFunnel } from './analytics-schemas';
 
-// Four steps, no market comparison: with a dozen schools in a city an average
-// is reversible to a single competitor, so there is nothing here about anybody
-// else. A bar chart was the obvious choice and the wrong one, because four
-// numbers of wildly different magnitude make the bottom step invisible and what
-// the reader needs is the share between neighbouring rows.
+// No market comparison: with a dozen schools in a city an average is reversible
+// to a single competitor. Not a bar chart either, because four numbers of wildly
+// different magnitude hide the bottom step; the reader needs the share per row.
 export const SchoolFunnelSection = ({ funnel }: { funnel: SchoolFunnel }) => {
     const widest = Math.max(...funnel.steps.map((step) => step.people), 1);
 

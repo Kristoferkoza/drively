@@ -43,10 +43,9 @@ export const getSchoolFinances = async (
 export const getSchoolManagerialFinance = async (
     schoolSlug: string,
 ): Promise<ManagerialFinance | Forbidden | null> =>
-    // this report needs the reach of the whole school, which the rest of
-    // the page does not, so its refusal has to stay inside its own panel. Read
-    // as required it would take the payments list down with it, and that list
-    // is exactly what a branch-scoped member is allowed to see.
+    // This report needs the reach of the whole school, so its refusal stays
+    // inside its own panel: read as required it would take down the payments
+    // list, which is exactly what a branch-scoped member may see.
     queryOrForbidden(
         schoolsApiPaths.membershipFinancesManagerial.format({ schoolSlug }),
         rawManagerialFinanceSchema,

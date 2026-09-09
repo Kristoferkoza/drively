@@ -7,10 +7,8 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { MyCourse } from '../lib/schemas';
 
-// The status badge says the same word for an inactive course whether the
-// student finished the training or the school interrupted it. This shows the
-// reason the school actually recorded, using the same label the school panel
-// shows on the closed course, plus the closure date and note.
+// The status badge says the same word whether the student finished or the school
+// interrupted, so this shows the reason the school actually recorded.
 export const CourseClosureNote = ({ course }: { course: MyCourse }) => {
     if (course.status !== 'INACTIVE' || !course.closureReason) return null;
 

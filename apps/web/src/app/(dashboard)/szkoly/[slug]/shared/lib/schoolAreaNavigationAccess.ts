@@ -2,10 +2,9 @@ import { schoolRoutes } from '@/lib/routes';
 import { hasCapability, hasSchoolModule } from '@/lib/work-permissions/access';
 import type { SchoolPolicy } from '@/lib/work-permissions/access';
 
-// Navigation gating asks the backend's resolved capability set; only
-// single permission keys, layer-1 primitives the backend emits verbatim, are
-// read straight off the permission map. Hiding a tile is still not a security
-// boundary: every route and mutation is re-guarded server-side.
+// Only single permission keys, the primitives the backend emits verbatim, are
+// read straight off the permission map. Hiding a tile is not a security boundary:
+// every route and mutation is re-guarded server-side.
 export const canAccessStudentOperations = ({
     permissions,
     capabilities,
@@ -13,10 +12,9 @@ export const canAccessStudentOperations = ({
     hasCapability(capabilities, 'students:view') &&
     permissions.canManageStudents;
 
-// The training register and the reports for the authority are one per centre
-// by law: a member scoped narrower than the school is refused by the
-// backend with the reason named, so the tabs hide for them the way every other
-// tab hides when the backend would refuse.
+// The training register and the reports for the authority are one per centre by
+// law, so a member scoped narrower than the school is refused by the backend and
+// the tabs hide the way every other tab does.
 export const canAccessSchoolWideDocuments = (policy: SchoolPolicy) =>
     canAccessStudentOperations(policy) && policy.dataScope === 'school';
 

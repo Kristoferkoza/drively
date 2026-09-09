@@ -31,16 +31,13 @@ import type { CourseClosureState } from '../lib/courseClosureSchemas';
 
 const INITIAL_STATE: FormState = { success: false };
 
-// The confirmation button lives inside AlertDialogContent, which Radix renders
-// through a portal into document.body, outside the form in the DOM. Without
-// this explicit form owner the click would only close the dialog and the
-// closure would never be submitted.
+// The confirm button lives in `AlertDialogContent`, which Radix portals outside
+// the form, so without an explicit form owner the click only closes the dialog.
 const CLOSURE_FORM_ID = 'close-course-form';
 
-// The confirmation names the consequence rather than asking whether the reader
-// is sure: closing writes the training-register entry and starts the 14-day
-// reporting clock, and the panel offers no way back, since a course that
-// resumes is a new enrollment.
+// The confirmation names the consequence: closing writes the training-register
+// entry and starts the 14-day reporting clock, with no way back, since a course
+// that resumes is a new enrollment.
 export const StudentCourseClosureCard = ({
     state,
     schoolSlug,

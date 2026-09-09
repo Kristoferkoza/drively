@@ -200,20 +200,17 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
             selectedTheoryMode,
         });
 
-    // A validated code that lowers the price is applied server-side at
-    // enrollment (handleEnrollment forwards promotionCode), so the summary and
-    // the pay button must show the amount that will actually be charged, not the
-    // pre-discount price the promotion card already contradicts.
+    // The code is applied server-side at enrollment, so the summary and the pay
+    // button must show what will actually be charged, not the pre-discount price
+    // the promotion card already contradicts.
     const effectiveTotalPrice =
         promotionPreview && promotionPreview.discountAmount > 0
             ? promotionPreview.finalAmount
             : totalPrice;
 
-    // Defense in depth: the offer page already keeps a visitor
-    // from reaching this screen when the school cannot accept payments, but a
-    // stale draft, a bookmark or a status change mid-session can still land
-    // here directly, so the checkout screen re-checks the same signal instead
-    // of trusting that the earlier gate was the only way in.
+    // Defence in depth: a stale draft, a bookmark or a mid-session status change
+    // can land here directly, so the checkout re-checks the same signal instead of
+    // trusting the offer page was the only way in.
     const schoolAcceptsPayments = course.schoolAcceptsPayments;
     const canProceed =
         acceptedTerms === true &&

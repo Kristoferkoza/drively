@@ -60,11 +60,7 @@ export const formatCourseTitle = (
         ? `Kat. ${course.category} - ${course.courseLabel}`
         : `Kat. ${course.category}`;
 
-/**
- * a lesson still awaiting the school's decision (SCHEDULED, but
- * its end already passed) reads as a future appointment if formatted with
- * its own date - the same label `/kalendarz` already shows for it.
- */
+/** A lesson past its end but still SCHEDULED would read as a future appointment with its own date. */
 export const formatLessonLabel = (
     lesson: DrivingLesson | null,
     awaitingSchoolConfirmation = false,
@@ -75,12 +71,7 @@ export const formatLessonLabel = (
     return `${formatDateTime(toLessonDateTime(lesson, lesson.startTime))} · ${lesson.instructorName}`;
 };
 
-/**
- * First aid hours are a legal subset of the theory total (§ 9 ust. 1 pkt 1 of
- * the training-hours regulation), not a block added on top of it, so the
- * course card shows one "Teoria" bar covering both instead of a third,
- * sibling block.
- */
+/** First aid hours are a legal subset of the theory total, not a block added on top of it. */
 export const getCombinedTheoryProgress = (
     theory: ProgressPart,
     firstAid: ProgressPart,

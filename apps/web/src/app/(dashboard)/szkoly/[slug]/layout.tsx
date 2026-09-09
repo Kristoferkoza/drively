@@ -12,11 +12,9 @@ import { SchoolSwitcher } from './components/SchoolSwitcher';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from './lib/access';
 import { describeAreaDenial } from './shared/lib/areaDenial';
 
-// School context, kept on every page of the area, because a person working at
-// two schools could stand on a student list with nothing saying which school it
-// belonged to. The bar is chrome, not content: it disappears in print. This
-// layout is also where a no-membership slug used to become a blanket
-// `notFound()`; the denial now renders here and children are skipped entirely.
+// School context on every page: a person working at two schools could stand on a
+// student list with nothing saying which school it was. The bar is chrome, not
+// content, so it disappears in print. A no-membership slug is denied here.
 const SchoolAreaLayout = async ({
     children,
     params,

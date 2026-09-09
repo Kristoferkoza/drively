@@ -136,10 +136,9 @@ export const updateSchoolCourseExam = createMutationAction<
     revalidate: ({ input, result }) =>
         getExamPaths(input.schoolSlug, result.data?.enrollmentUuid),
     failure: ({ input, result }) => {
-        // a conflict means someone else's edit already landed, so
-        // the cached list/detail pages are stale too. Revalidating here (not
-        // just on success) is what lets a reopened dialog show that edit
-        // instead of 409-ing forever against the same expired expectation.
+        // A conflict means someone else's edit already landed, so the cached
+        // pages are stale too. Revalidating here, not only on success, is what
+        // lets a reopened dialog show that edit instead of 409-ing forever.
         if (result.status === UPDATE_CONFLICT_STATUS) {
             revalidatePaths(
                 getExamPaths(input.schoolSlug, input.enrollmentUuid),

@@ -44,12 +44,7 @@ interface TimeSpan {
     to: string;
 }
 
-/**
- * Interval difference a − b, returning the (at most two) sub-spans of `a` not
- * covered by `b`. Endpoints are reused verbatim from the inputs, so no minutes
- * → "HH:mm" reformatting is needed. Empty (touching/degenerate) pieces are
- * dropped.
- */
+/** Endpoints are reused verbatim, so no reformatting; touching or degenerate pieces are dropped. */
 const subtractSpan = (a: TimeSpan, b: TimeSpan): TimeSpan[] => {
     const a1 = timeToMinutes(a.from);
     const a2 = timeToMinutes(a.to);
@@ -76,17 +71,12 @@ export const isOwnWeeklyScheduleEditable = (
         !ctx.selfScoped ||
         !ctx.weeklyAvailability ||
         event.type !== 'availability_segment' ||
-        // Excludes a blocking segment (e.g. an urlop) up front, so one that
-        // coincidentally shares a weekly range's exact hours is never treated
-        // as that weekly block. Below, the exact (from, to) match against the
-        // *stored* weekly range also rejects a segment the calendar narrowed
-        // to a fragment because something else partially overrides it - the
-        // drag can only ever apply to the whole stored range, never a slice.
+        // A blocking segment is excluded up front, so one that coincidentally
+        // shares a weekly range's hours is never treated as that weekly block.
+        // The drag can only apply to a whole stored range, never a slice.
         event.isBlocking !== false ||
-        // A school-level segment (instructorUuid: null) is never "this
-        // instructor's own" schedule, even if its hours happen to coincide
-        // with one of their weekly ranges - the four raw types used to keep
-        // these apart on type alone, the unified type no longer does.
+        // A school-level segment (instructorUuid: null) is never this
+        // instructor's own schedule, even when the hours coincide.
         (event as { instructorUuid?: string | null }).instructorUuid === null
     ) {
         return false;
@@ -131,11 +121,9 @@ export const buildScheduleDragSubmission = ({
         };
     }
 
-    // oneTime: apply only the DELTA against the weekly base for this date, so
-    // the exceptions never overlap (the backend rejects overlapping ranges).
-    // - vacated part (original − new) → closures (isAvailable: false)
-    // - gained part  (new − original) → extras  (isAvailable: true)
-    // Both are subsets of disjoint sets, so the whole batch is pairwise disjoint.
+    // oneTime applies only the delta against the weekly base for this date, so
+    // the exceptions never overlap (the backend rejects overlapping ranges): the
+    // vacated part becomes a closure, the gained part an extra.
     const original: TimeSpan = { from: event.startTime, to: event.endTime };
     const next: TimeSpan = { from: newStartTime, to: newEndTime };
     const exceptions: ScheduleDateExceptionPayload[] = [
@@ -157,11 +145,9 @@ export const buildScheduleDragSubmission = ({
     return { kind: 'exceptions', exceptions };
 };
 
-// One of the instructor's own date-exception blocks, editable directly on the
-// self-scoped calendar; a weekly-derived block goes through
-// `isOwnWeeklyScheduleEditable`. The (from, to) match is against the loaded
-// exception, because the calendar segment may be narrower than its stored
-// range, and dragging a fragment would delete the whole exception.
+// One of the instructor's own date-exception blocks; a weekly-derived one goes
+// through `isOwnWeeklyScheduleEditable`. The match is against the loaded
+// exception, or dragging a narrowed fragment would delete the whole thing.
 export const isOwnDateExceptionEditable = (
     event: ScheduleCalendarEvent,
     ctx: {
@@ -184,11 +170,7 @@ export interface ScheduleDateExceptionEditSubmission {
     create: ScheduleDateExceptionPayload;
 }
 
-/**
- * Maps a confirmed date-exception drag into a delete-old + create-new pair. The
- * backend has no single-exception PATCH, so an edit re-creates the exception at
- * the new range while preserving its kind (isAvailable), note and date.
- */
+/** No single-exception PATCH on the backend, so an edit is a delete plus a create. */
 export const buildDateExceptionEditSubmission = ({
     draft,
 }: {

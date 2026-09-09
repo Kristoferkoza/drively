@@ -1,10 +1,8 @@
 import type { DriverZoneMove } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/nextMoves';
 
-// The question is never "who are they" but "what do they have": where they
-// work, whether they are enrolled, whether they have opened theory. Roles do
-// not appear here and must not, because access is described by permission keys
-// and a data scope, and a role inferred on this screen would be a second,
-// competing answer. A pure function over four booleans is testable alone.
+// The question is never who they are but what they have. Roles must not appear
+// here: access is described by permission keys and a data scope, and a role
+// inferred on this screen would be a second, competing answer.
 export type HomeBlockKey = 'work' | 'course' | 'theory' | 'start';
 
 export interface HomeBlockState {
@@ -16,10 +14,7 @@ export interface HomeBlockState {
     hideLearningSection: boolean;
 }
 
-/**
- * Work, then the course, then theory: what somebody is being paid to do
- * outranks what they are learning, and both outrank a progress figure.
- */
+/** What somebody is paid to do outranks what they are learning, and both outrank a figure. */
 const FIXED_ORDER: readonly HomeBlockKey[] = ['work', 'course', 'theory'];
 
 export const resolveHomeBlocks = (state: HomeBlockState): HomeBlockKey[] => {
@@ -37,12 +32,7 @@ export const resolveHomeBlocks = (state: HomeBlockState): HomeBlockKey[] => {
     return keys.length > 0 ? keys : ['start'];
 };
 
-/**
- * An overdue thing outranks the reading order, because DESIGN.md puts the
- * operational alert and the next step ahead of statistics. Everything else
- * keeps the fixed order, so the screen does not reshuffle itself day to day and
- * a reader can learn where to look.
- */
+/** Everything but an overdue thing keeps the fixed order, so the screen does not reshuffle daily. */
 export const orderHomeBlocks = (
     keys: readonly HomeBlockKey[],
     overdue: ReadonlySet<HomeBlockKey>,

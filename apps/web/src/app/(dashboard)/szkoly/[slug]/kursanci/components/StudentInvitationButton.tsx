@@ -10,10 +10,9 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 
 import { sendStudentInvitation } from '../lib/actions';
 
-// Shown only while nobody has used the account the school made. Once somebody
-// has set a password or verified the address the account is theirs, and a
-// school able to trigger a password link for it would turn "my learner" into a
-// lever on somebody else's login. From then on the ordinary reset is theirs.
+// Only while nobody has used the account the school made. Once a password is set
+// the account is theirs, and a school able to trigger a password link for it
+// would turn a learner relation into a lever on somebody else's login.
 export const StudentInvitationButton = ({
     schoolSlug,
     courseUuid,

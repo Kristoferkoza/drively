@@ -2,10 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema } from '@/lib/schemas/transforms';
 
-// Every number is about the asker: lessons they teach, documentation waiting on
-// them, students assigned to them. The home screen hides a sub-block whose
-// number is zero, which is what makes an office member's block honestly short
-// and an instructor's block a day. No server import here on purpose, because
+// Every number is about the asker. No server import here on purpose, because
 // `server-only` cannot be loaded under the unit runner.
 const workDayEntrySchema = z.object({
     schoolUuid: z.uuid(),
@@ -21,10 +18,6 @@ export const rawWorkDaySchema = createRawSchema(z.array(workDayEntrySchema));
 
 export type WorkDayEntry = z.infer<typeof workDayEntrySchema>;
 
-/**
- * Documentation waiting on this person is the only thing here that is late. A
- * full day of lessons is a busy day, not an overdue one, and the home screen
- * must not reorder itself for it.
- */
+/** A full day of lessons is busy, not overdue: only waiting documentation reorders the screen. */
 export const hasOverdueWork = (entries: readonly WorkDayEntry[]): boolean =>
     entries.some((entry) => entry.outstandingDocumentation > 0);

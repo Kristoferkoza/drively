@@ -8,20 +8,12 @@ const dashboardNavSchoolSchema = z.object({
     name: z.string(),
 });
 
-/**
- * Minimal state for rendering sidebar + bottom nav.
- * Flat fields are preferred for easy consumption in UI.
- */
 const dashboardNavStateSchema = z.object({
     hideLearningSection: z.boolean(),
     unreadNotificationsCount: z.number().int().min(0),
     schools: z.array(dashboardNavSchoolSchema),
     hasEnrollments: z.boolean(),
-    /**
-     * Whether the user has ever opened theory. The home screen leaves the
-     * theory block out entirely for somebody who has not, rather than showing
-     * them a progress card reading zero.
-     */
+    /** The home screen omits the theory block entirely rather than showing a card reading zero. */
     hasTheoryActivity: z.boolean(),
 });
 

@@ -7,11 +7,9 @@ interface StudentsSummaryCardsProps {
     unpaidCount: number;
 }
 
-// The roster tiles, counted by the backend over the filter. They used to be
-// counted here from the page's own `students` array: with the default limit of
-// ten, a tile reading three meant three among the ten rows on screen, out of
-// ninety. Only one tile admitted it, which made the other three read as
-// school-wide facts.
+// Counted by the backend over the filter, not here from the page's own array:
+// with the default limit of ten, a tile reading three meant three among ten rows
+// out of ninety, and only one tile admitted it.
 export const StudentsSummaryCards = ({
     totalCount,
     activeCount,

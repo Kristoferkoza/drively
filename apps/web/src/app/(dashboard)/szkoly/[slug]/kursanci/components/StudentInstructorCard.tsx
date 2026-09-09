@@ -30,13 +30,9 @@ const getWaitEstimateBadgeVariant = (
     return 'secondary';
 };
 
-// this count is scoped to students waiting for the same preferred
-// instructor as this one, which is a different measure than the "OCZEKUJĄCY"
-// tile on the queue list (active students without any assigned instructor,
-// school-wide). The backend never counts it once an instructor is assigned or
-// while the student has not indicated a preferred instructor, so the label
-// says explicitly that the figure does not apply instead of showing a zero
-// that reads as a real, contradicting measurement.
+// Scoped to students waiting for the same preferred instructor, a different
+// measure from the school-wide queue tile. The backend never counts it once an
+// instructor is assigned, so the label says so instead of showing a zero.
 const getPreferredInstructorWaitValue = (
     waitEstimate: StudentWaitEstimate,
 ): string => {

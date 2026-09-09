@@ -25,11 +25,9 @@ const DashboardNavStateContext =
 const getDashboardNavStateKey = (navState: DashboardNavState) =>
     JSON.stringify(navState);
 
-// Holds the nav state the layout was rendered with, and re-seeds itself when
-// the server sends a different one. That re-seeding used to be a `key` on an
-// inner provider, so React rebuilt the sidebar, the bottom nav and the
-// scrolling container, and a fresh DOM node starts at `scrollTop: 0`. Adjusting
-// the state during render re-renders this component and nothing else.
+// Re-seeds on a different server value by adjusting state during render, not a
+// `key` on an inner provider: rebuilding the scrolling container gave a fresh
+// DOM node, and a fresh node starts at `scrollTop: 0`.
 export const DashboardNavStateProvider = ({
     initialNavState,
     children,

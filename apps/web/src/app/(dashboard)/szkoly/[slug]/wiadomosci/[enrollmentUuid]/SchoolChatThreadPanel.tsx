@@ -39,12 +39,7 @@ interface SchoolChatThreadPanelProps {
     chat: SchoolStudentChatPayload;
 }
 
-/**
- * School chat thread with a student (staff view), the counterpart of
- * `CourseChatPanel` on the student side. Refreshes via polling and marks
- * messages as read on entry and whenever polling brings in new unread
- * messages from the student.
- */
+/** Marks messages read on entry and whenever polling brings new unread ones from the student. */
 export const SchoolChatThreadPanel = ({
     schoolSlug,
     enrollmentUuid,

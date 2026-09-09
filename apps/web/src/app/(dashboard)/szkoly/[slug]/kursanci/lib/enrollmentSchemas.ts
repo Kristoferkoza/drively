@@ -2,12 +2,9 @@ import { z } from 'zod';
 
 import { normalizeAmountInput } from './installmentSchemas';
 
-// the office putting a learner on a course, without a checkout.
-// What the dialog holds, where every field is still the string the input gave
-// it. Same shape, no coercion: the resolver validates what the person typed,
-// and the action above turns it into the payload. Kept in this file rather
-// than beside the action, because a schema imported from a `'use server'`
-// module reaches the client as a proxy and the resolver quietly stops working.
+// What the dialog holds, every field still the string the input gave it. Kept out
+// of the `'use server'` module, because a schema imported from one reaches the
+// client as a proxy and the resolver quietly stops working.
 export const studentEnrollmentCreateFormSchema = z.object({
     schoolSlug: z.string().min(1),
     email: z.email('Podaj adres e-mail kursanta.'),

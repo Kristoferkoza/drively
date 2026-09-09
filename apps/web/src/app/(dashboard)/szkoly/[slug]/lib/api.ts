@@ -67,10 +67,9 @@ const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {
     totalCount: 0,
 };
 
-// Wrapped in `cache` because the layout and the page both need it in the same
-// pass, and this was the only request Drively still made twice for one view.
-// Next's own fetch memoisation does not catch it, because `api.get` stamps each
-// call with a fresh correlation id and that makes the two non-identical.
+// Wrapped in `cache` because the layout and the page both need it in one pass.
+// Next's own fetch memoisation does not catch it: `api.get` stamps each call with
+// a fresh correlation id, which makes the two non-identical.
 export const getWorkSchoolDetails = cache(
     async (uuid: string): Promise<SchoolDetails | null> => {
         return query(
@@ -219,9 +218,8 @@ export const getSchoolLessonDocumentation = async (
     );
 };
 
-// The backend already tells 403 (missing `action:view_lesson_documentation_audit`,
-// see `get_lesson_documentation_audit_log_queryset`) apart from 404 (lesson
-// gone or in another school), so the read must keep that distinction instead
+// The backend already tells 403 (missing the audit-log capability) apart from 404
+// (lesson gone or in another school), so the read keeps that distinction instead
 // of blending both into one message.
 export const getSchoolLessonDocumentationAuditLog = async (
     uuid: string,
@@ -274,10 +272,8 @@ export const getSchoolEnrollmentDocumentationCard = async (
     );
 };
 
-// Same distinction as the audit log above: `get_lesson_entry_amendments_queryset`
-// raises 403 for a missing `can_correct_lesson_official_entry` capability and
-// 404 for a lesson that does not exist in this school, so the read must not
-// dissolve both into the same null.
+// Same distinction as the audit log above: 403 for a missing correction
+// capability, 404 for a lesson that is not in this school.
 export const getSchoolLessonDocumentationAmendments = async (
     uuid: string,
     lessonUuid: string,

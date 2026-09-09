@@ -11,10 +11,9 @@ import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { ManagerialFinance } from '../lib/managerial-schemas';
 
-// Deliberately unfiltered, unlike everything above it: the overview reacts to
-// the finance filter bar and these numbers describe the whole school. The
-// heading says so, because two numbers with one name and different filters is
-// the confusion this panel exists to avoid rather than to add.
+// Deliberately unfiltered, unlike everything above it, and the heading says so:
+// two numbers with one name and different filters is the confusion this panel
+// exists to avoid.
 const Figure = ({
     label,
     value,

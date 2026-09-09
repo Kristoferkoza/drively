@@ -42,11 +42,7 @@ interface LessonScheduleDialogProps {
     lesson?: DrivingLesson;
     defaultInstructorUuid?: string | null;
     triggerClassName?: string;
-    /**
-     * Open on mount, for links that carry the intent: the inbox
-     * sends the office here to schedule a first lesson, and landing on a page
-     * with the dialog closed would put the step back.
-     */
+    /** Open on mount for links carrying the intent: the inbox sends the office here to schedule. */
     defaultOpen?: boolean;
 }
 

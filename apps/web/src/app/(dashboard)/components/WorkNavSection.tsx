@@ -20,10 +20,8 @@ export const WorkNavSection = ({
     const workSchools = getWorkSchoolSubItems(navState);
     if (workSchools.length === 0) return null;
 
-    // If only one school exists, render a single nav item linking directly to that school.
-    // Collapsed, the same is true of several: a rail of icons has no room for a
-    // list of school names, so the item leads to the picker and the names live
-    // one click away instead of being cut off.
+    // Collapsed, a rail of icons has no room for a list of school names, so the
+    // item leads to the picker and the names live one click away.
     if (workSchools.length === 1 || collapsed) {
         return (
             <SidebarItem

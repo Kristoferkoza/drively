@@ -138,11 +138,9 @@ interface AvailabilityDayRowProps {
     onToggleOpen: () => void;
 }
 
-// One day of the week, read as a line on an opening-hours sign. The editor used
-// to print every time field of every day at once: seven days, forty-three
-// inputs and metres of scrolling to say the school is open on weekdays. The
-// fields stay mounted while collapsed, because the action reads the submitted
-// `FormData` straight from the DOM and an unmounted input would drop that day.
+// One day read as a line on an opening-hours sign, instead of forty-three inputs
+// at once. The fields stay mounted while collapsed, because the action reads the
+// submitted `FormData` from the DOM and an unmounted input would drop that day.
 const AvailabilityDayRow = ({
     day,
     form,

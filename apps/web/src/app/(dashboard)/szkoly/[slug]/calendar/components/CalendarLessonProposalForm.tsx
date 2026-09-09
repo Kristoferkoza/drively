@@ -36,13 +36,7 @@ const getSlotDurationMinutes = (slot: ScheduleCalendarEmptySlot): number => {
     return Math.max(30, endMinutes - startMinutes);
 };
 
-/**
- * Creates a proposed lesson from a clicked empty calendar cell.
- *
- * The existing lesson scheduling form already supports student confirmation.
- * This wrapper pre-fills date, instructor and time from the visual timeline, so
- * instructors can propose a concrete lesson without leaving the calendar.
- */
+/** Pre-fills date, instructor and time from the timeline, so proposing does not leave the calendar. */
 export const CalendarLessonProposalForm = ({
     schoolSlug,
     slot,

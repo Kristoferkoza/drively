@@ -19,13 +19,7 @@ export type AvailabilityPreviewAction = (
     | { success: false; message: string }
 >;
 
-/**
- * Just the school's own weekly hours and date exceptions, for the
- * "school is normally closed this day" advisory. Deliberately narrower than
- * `SchoolAvailability`: the full type also carries every teaching
- * colleague's name, email and uuid, which this form has no use for and
- * should not ship to the client.
- */
+/** Narrower than `SchoolAvailability`, which also carries colleagues' names and emails. */
 export type SchoolWorkingHours = Pick<
     SchoolAvailability,
     'schoolAvailability' | 'schoolDateExceptions'
@@ -57,12 +51,7 @@ export interface ExtraAvailabilityConfirmation {
     savedHours: number;
     preview: AvailabilityChangePreview;
     overlapPreview?: ExtraAvailabilityOverlapPreview;
-    /**
-     * Set when the requested term falls on a day/time the school's own
-     * weekly hours (not the instructor's) mark closed. Advisory only: this
-     * term is still saved as the instructor's own availability and does not
-     * change the school's hours.
-     */
+    /** Advisory only: the term is still saved and the school's own hours do not change. */
     schoolHoursWarning?: SchoolHoursWarning | null;
 }
 
@@ -79,12 +68,7 @@ export const getSuggestedHours = (ranges: TimeRange[]) =>
         0,
     );
 
-/**
- * The backend preview is the only source of the split. It knows the standard
- * weekly hours the requested range collides with, and answers with the part
- * that is still worth saving; a range it reports as fully covered leaves
- * nothing to create. Without a matching overlap the request is saved as asked.
- */
+/** The backend preview is the only source of the split; with no overlap the request is saved as asked. */
 export const resolveExtraAvailabilityExceptions = ({
     preview,
     date,

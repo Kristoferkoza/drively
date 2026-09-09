@@ -3,13 +3,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { TrainingFunnel } from './analytics-schemas';
 
-/**
- * From an inquiry to the state exam, and who stopped on the way.
- *
- * The steps below the enrolment follow the same people; the inquiry above it
- * does not, because a lead has no account. That break is drawn rather than
- * hidden - a single unbroken funnel would claim a conversion nobody measured.
- */
+/** The break above enrolment is drawn, not hidden: a lead has no account, so no conversion is claimed. */
 export const TrainingFunnelSection = ({
     funnel,
 }: {

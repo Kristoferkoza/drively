@@ -38,23 +38,15 @@ export type CourseInstallmentSummary = z.infer<
     typeof courseInstallmentSummarySchema
 >;
 
-// Money typed by hand often carries the same thousands-separator space
-// money carries on paper (plain, non-breaking or narrow no-break), the way
-// it can carry a comma decimal mark. Both are stripped before parsing, so
-// "1 200" and "1200" reach the same number, the way "1200,50" and "1200.50"
-// already do.
-// Exported because the enrolment form takes a price typed the same way
-// by the same people, and a second copy of this rule would drift from the first.
+// Money typed by hand carries thousands separators and a comma decimal mark, both
+// stripped before parsing. Exported because the enrolment form takes a price typed
+// the same way, and a second copy of this rule would drift.
 export const normalizeAmountInput = (value: string) =>
     value.replace(/\s/g, '').replace(',', '.');
 
-// What the dialog collects, shared between agreeing a new instalment and
-// correcting an existing one: the same three fields, the same
-// rules. Amount arrives as text because that is what an input gives us, and
-// stays in whole złote all the way to the database, the same unit every other
-// amount in the product uses. Groszy are rejected here rather than rounded
-// away: a schedule silently 50 gr off what the school agreed with the student
-// is worse than a message asking for a round number.
+// Shared between agreeing a new instalment and correcting one. Amount stays in
+// whole złote all the way to the database, and groszy are rejected rather than
+// rounded: a schedule 50 gr off what was agreed is worse than a message.
 const installmentFormFieldsSchema = z.object({
     amount: z
         .string()

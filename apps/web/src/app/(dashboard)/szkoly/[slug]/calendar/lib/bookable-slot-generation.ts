@@ -1,7 +1,4 @@
-// This file is now a thin barrel. The logic lives in three modules:
-// - bookable-slot-generation-schemas: Zod schemas + API contract types
-// - bookable-slot-generation-preview: preview badges / filters / summary
-// - bookable-slot-generation-drafts: building and validating editable slots
+// A thin barrel: schemas, preview and drafts each live in their own module.
 
 export {
     BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION,

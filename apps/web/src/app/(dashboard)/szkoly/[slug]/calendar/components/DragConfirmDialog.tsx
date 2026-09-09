@@ -25,11 +25,7 @@ interface DragConfirmDialogProps {
     actions: ReactNode;
 }
 
-/**
- * Frame shared by every calendar drag/resize confirmation: the same dialog
- * shell, the same "current time to new time" line and the same cancel button.
- * Each caller brings its own copy and its own confirming buttons.
- */
+/** The shared shell and the current-to-new line; each caller brings its own confirming buttons. */
 export const DragConfirmDialog = ({
     title,
     description,

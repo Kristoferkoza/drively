@@ -5,11 +5,7 @@ import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { driverZonePostKindSchema } from './enums';
 import { driverZoneFilterOptionSchema } from './shared';
 
-/**
- * Fields shared, key for key, by a published post and a moderation
- * submission: everything about a Driver Zone content item except the
- * workflow-specific status/history fields that only the submission carries.
- */
+/** Everything a published post and a moderation submission share, minus the workflow fields. */
 export const driverZoneContentFieldsSchema = z.object({
     uuid: z.uuid(),
     kind: driverZonePostKindSchema,

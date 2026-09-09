@@ -62,13 +62,7 @@ const riskCategoryAnchors: Partial<Record<StudentRisk['category'], string>> = {
     DOCUMENT: COURSE_READINESS_DOCUMENTS_ANCHOR,
 };
 
-/**
- * Risks that block the course, shown above the overview tiles.
- *
- * Each row is a marker, the finding and one call to action that names the
- * effect, so the card reads as "what stops this student today" rather than as
- * another metric panel (design mockup 04-karta-kursanta).
- */
+/** Marker, finding and one call to action naming the effect: what stops this student today. */
 export const StudentRisksCard = ({
     risks,
     schoolSlug,

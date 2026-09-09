@@ -29,10 +29,9 @@ export const AvailabilityDateExceptionsList = ({
     rowLabels,
     onRemove,
 }: AvailabilityDateExceptionsListProps) => {
-    // One row open at a time, keyed by the field array id rather than the index
+    // One row open at a time, keyed by the field array id rather than the index,
     // so removing an entry does not silently open its neighbour. A freshly
-    // appended row opens itself: an empty entry with no date is the one case
-    // where the collapsed line has nothing to say.
+    // appended row opens itself: its collapsed line has nothing to say.
     const [openId, setOpenId] = useState<string | null>(null);
 
     return (

@@ -3,10 +3,8 @@ import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { DriverZoneReminder } from '../schemas';
 
 // Every date the learner has to keep, on one axis. The state exam carries a
-// second line nobody else states: the last day the date can be cancelled
-// without paying again. Missing it is the most common way a candidate loses
-// money, so the rule lives here rather than in copy and stays true over a
-// weekend.
+// second line nobody else states: the last day the date can be cancelled without
+// paying again, which is the most common way a candidate loses money.
 export interface DriverZoneDeadline {
     key: string;
     label: string;
@@ -111,9 +109,8 @@ export const getDriverZoneDeadlines = ({
 };
 
 // The 30 days a fresh driver may drive on the temporary licence in mObywatel,
-// counted from the passed state practical exam. The probation calculator needs
-// the issue date of the document, which the product does not know, so this is
-// the only date after the exam it can state on its own.
+// counted from the passed exam. The probation calculator needs the document's
+// issue date, which the product does not know.
 export interface TemporaryLicenceWindow {
     passedAt: Date;
     expiresAt: Date;

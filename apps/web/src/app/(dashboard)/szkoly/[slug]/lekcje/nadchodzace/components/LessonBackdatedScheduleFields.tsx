@@ -48,11 +48,9 @@ interface LessonBackdatedScheduleFieldsProps {
     children?: (state: LessonBackdatedScheduleFieldsState) => React.ReactNode;
 }
 
-// Fields for recording a lesson that already happened: a deliberately smaller
-// sibling of `LessonScheduleFields`, not a variant of it. It never edits an
-// existing lesson, never sends the student a proposal and never shows free-slot
-// availability, because a free hour is a planning concept. It adds a completion
-// note instead, since this form creates and completes the lesson in one step.
+// A deliberately smaller sibling of `LessonScheduleFields`, not a variant: it
+// never edits, never proposes and never shows free-slot availability, because a
+// free hour is a planning concept. It adds a completion note instead.
 export const LessonBackdatedScheduleFields = ({
     form,
     options,

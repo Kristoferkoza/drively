@@ -44,10 +44,7 @@ const createDayGroups = (lessons: Lesson[]): LessonDayGroup[] => {
     return Array.from(groups.values());
 };
 
-/**
- * Returns upcoming lessons grouped by calendar day.
- * A lesson is treated as upcoming when its end time is not earlier than now.
- */
+/** A lesson counts as upcoming while its end time is not earlier than now. */
 export const groupUpcomingLessonsByDay = (
     lessons: Lesson[],
     now = new Date(),

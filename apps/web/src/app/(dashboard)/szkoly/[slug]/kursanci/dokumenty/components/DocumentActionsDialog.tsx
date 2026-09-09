@@ -25,11 +25,9 @@ interface DocumentActionsDialogProps {
     document: SchoolCourseDocument;
 }
 
-// The upload form and the status form used to live inside the handling cell, so
-// every row of a 201-row table carried a file picker, a select, two inputs and
-// two buttons. That made the column 448px wide, squeezed the columns that
-// actually say what the document is, and turned each row into a small page. The
-// row now states the document, and handling it happens where a form belongs.
+// The forms used to live inside the handling cell, so every row of a 201-row
+// table carried a file picker, a select, two inputs and two buttons, and the
+// column ran 448px wide. The row now states the document; handling has a dialog.
 export const DocumentActionsDialog = ({
     schoolSlug,
     document,

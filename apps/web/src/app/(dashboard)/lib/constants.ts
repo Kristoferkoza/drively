@@ -175,9 +175,8 @@ const MOBILE_DIRECT_TABS_LIMIT = 4;
 const byKey = (key: string) => navItems.find((i) => i.key === key)!;
 
 // `show` is what this account is owed; the pilot switch is what the deployment
-// has. Filtering on the resolved address keeps the menu in step with the
-// proxy, which answers 404 for the same routes (SCOPE-01), so an entry cannot
-// survive here while its page is gone.
+// has. Filtering on the resolved address keeps the menu in step with the proxy,
+// which answers 404 for the same routes.
 const isShown = (item: NavItem, nav: DashboardNavState): boolean =>
     item.show(nav) && !isRouteDisabled(resolveHref(item.href, nav));
 

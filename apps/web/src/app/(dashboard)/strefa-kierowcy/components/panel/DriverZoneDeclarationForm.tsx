@@ -43,13 +43,7 @@ interface DriverZoneDeclarationFormProps {
     note?: string;
 }
 
-/**
- * The learner's own note about a step the product cannot see.
- *
- * Kept visually distinct from what the school states: this is a note, and the
- * panel says so, because a note that looked like a document would be read as
- * one.
- */
+/** Visually distinct from what the school states: a note that looks like a document is read as one. */
 export const DriverZoneDeclarationForm = ({
     kind,
     declarationUuid,

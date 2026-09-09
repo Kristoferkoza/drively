@@ -30,11 +30,7 @@ interface OperationsQueueCardProps<TItem> {
     children: (item: TItem) => ReactNode;
 }
 
-/**
- * A queue on the operations dashboard: the first few rows, and a count of what
- * did not fit. Four cards wrote this out, and the number they cut at is the
- * whole point of the card, so it lives next to the count that follows from it.
- */
+/** The number the list is cut at is the point of the card, so it sits next to the count. */
 export const OperationsQueueCard = <TItem,>({
     title,
     description,

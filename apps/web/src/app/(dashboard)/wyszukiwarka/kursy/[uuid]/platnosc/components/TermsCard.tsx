@@ -12,9 +12,8 @@ import { legalRoutes } from '@/lib/routes';
 import type { CourseCheckoutInput } from '../lib/schemas';
 
 // Every document named in a consent is linked, and every link comes from
-// `legalRoutes`. A checkbox that asks for agreement to something the reader
-// cannot open is not a consent, and that is what `/warunki-kursu` was until it
-// had a page behind it.
+// `legalRoutes`: a checkbox asking agreement to something the reader cannot open
+// is not a consent.
 const consentLinkClassName =
     'focus-visible:focus-ring text-primary-text rounded-md underline underline-offset-4';
 

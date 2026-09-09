@@ -269,10 +269,8 @@ export const createMyCourseStateExam = async (
     uuid: string,
     input: MyCourseStateExamWriteInput,
 ): Promise<{ exam: CourseExam | null; errorMessage?: string }> => {
-    // The student sets only the term: a WORD result (theory points, practical
-    // pass/fail) is never theirs to submit, so those keys are omitted rather
-    // than sent as null (docs/features/exams.md:109-111), matching the mobile
-    // client (apps/mobile/src/features/courses/stateExamDraft.ts).
+    // The student sets only the term: a WORD result is never theirs to submit, so
+    // those keys are omitted rather than sent as null (docs/features/exams.md).
     const payload: Record<string, unknown> = {
         examKind: input.examKind,
         examType: input.examType,

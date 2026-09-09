@@ -2,12 +2,7 @@ import { previewMyAvailabilityDateExceptionsAction } from '../../lib/availabilit
 import type { EditableAvailabilityDateException } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionHelpers';
 import { buildDateExceptionsFormData } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionPlanning';
 
-/**
- * Asks the backend what the given set of exceptions would do before anything is
- * written, because shrinking availability over a planned lesson has to be
- * refused rather than saved and undone. Returns the message to show the
- * instructor, or null when saving is safe.
- */
+/** Asked before anything is written: shrinking availability over a planned lesson must be refused. */
 export const findDateExceptionBlocker = async ({
     schoolSlug,
     exceptions,

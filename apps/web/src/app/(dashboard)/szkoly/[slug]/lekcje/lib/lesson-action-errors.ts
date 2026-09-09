@@ -25,13 +25,7 @@ export interface LessonFieldErrors {
 
 export interface LessonFormState extends FormState {
     fieldErrors?: LessonFieldErrors;
-    /**
-     * The backend rejected the slot for being outside the instructor's
-     * availability, the same rejection the calendar's drag-to-reschedule flow
-     * already recovers from by offering a one-off availability exception.
-     *Distinct from `fieldErrors`, because it drives a
-     * dedicated confirmation step, not a field-level message.
-     */
+    /** Distinct from `fieldErrors`: it drives a confirmation step, not a field message. */
     needsAvailability?: boolean;
 }
 

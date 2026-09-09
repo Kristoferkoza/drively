@@ -12,11 +12,7 @@ interface TheoryQuestionWithOptions<TAnswer extends string> {
     }>;
 }
 
-/**
- * Returns an answer label for feedback panels. Falls back to the raw key when
- * the backend omits an option label, and to a stable empty-answer label when
- * the user has not selected anything.
- */
+/** Falls back to the raw key when the backend omits a label, and to a stable empty-answer label. */
 export const getTheoryQuestionAnswerLabel = <TAnswer extends string>(
     question: TheoryQuestionWithOptions<TAnswer>,
     key: TAnswer | null,

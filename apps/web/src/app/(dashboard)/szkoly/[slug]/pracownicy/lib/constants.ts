@@ -15,10 +15,9 @@ const SCOPE_FILTER_ORDER: [DataScope, string][] = [
     ['own', DATA_SCOPE_LABELS.own],
 ];
 
-// Replaces the four derived roles the filter used to offer. Those
-// were read back out of the permission map, so one unrelated key could move a
-// person between them; the scope is a stored field and the roster can filter on
-// it in SQL.
+// Replaces the four derived roles the filter used to offer: those were read back
+// out of the permission map, so one unrelated key could move a person between
+// them. The scope is a stored field the roster can filter on in SQL.
 export const scopeOptions: SelectOption[] = SCOPE_FILTER_ORDER.map(
     ([value, label]) => ({ label, value }),
 );

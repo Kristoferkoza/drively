@@ -59,13 +59,7 @@ interface StaffMembershipHistoryCardProps {
     history: StaffMembershipAuditHistory | null;
 }
 
-/**
- * The accountability trail the "Role i uprawnienia" card promises but never
- * showed: who changed a colleague's status or permissions, when,
- * and what changed. Only rendered for viewers who could reach it, the parent
- * page fetches it exclusively for `canManageStaffPermissions` and otherwise
- * passes `null`, matching the endpoint's own gate.
- */
+/** The parent fetches this only for `canManageStaffPermissions`, matching the endpoint's gate. */
 export const StaffMembershipHistoryCard = ({
     history,
 }: StaffMembershipHistoryCardProps) => {

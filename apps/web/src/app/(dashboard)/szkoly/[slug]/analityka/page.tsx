@@ -48,13 +48,9 @@ const SchoolAnalyticsPage = async ({
 }) => {
     const { slug } = await params;
 
-    // Same door as the tile: the backend registry decides who reaches the
-    // module, and this route re-checks it rather than trusting the nav. Two
-    // unrelated capabilities open it, so the denial names the section instead of
-    // whichever one happens to be listed first. Not `students:view`
-    // for an instructor that capability means "only my
-    // students", so it cannot open a report that aggregates the whole
-    // school's roster.
+    // The backend registry decides who reaches the module and this route
+    // re-checks it rather than trusting the nav. Not `students:view`: for an
+    // instructor that means their own students, not the whole roster.
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['reviews:view', 'finances:view'],
         denyAs: 'section:analytics',
@@ -68,11 +64,9 @@ const SchoolAnalyticsPage = async ({
         );
     }
 
-    // The module door is wider than the data endpoint's gate: a member with
-    // only `finances:view` reaches this page and gets a 403 from the API. That
-    // is a real answer ("this module is not yours"), not a missing page, so it
-    // renders ForbiddenState, collapsing it into notFound() would 404 someone
-    // on a tile the product had just offered them.
+    // The module door is wider than the data endpoint's gate, so a member with
+    // only `finances:view` gets a 403 here. That is a real answer, not a missing
+    // page: `notFound()` would 404 someone on a tile just offered to them.
     const analytics = await queryOrForbidden(
         schoolsApiPaths.membershipAnalytics.format({ schoolSlug: slug }),
         rawSchoolAnalyticsSchema,
@@ -80,12 +74,8 @@ const SchoolAnalyticsPage = async ({
     );
     if (!analytics) notFound();
 
-    /*
-     * The remaining nine reports are fetched together, so the wait is the
-     * slowest single report rather than the sum of ten. The gate above stays
-     * sequential, because `analytics` decides whether this page exists at all.
-     * `queryOrForbidden` turns a 403 into a sentinel rather than throwing.
-     */
+    /* The remaining nine reports are fetched together, so the wait is the slowest
+       report rather than the sum of ten. The gate above stays sequential. */
     const [
         funnel,
         training,

@@ -7,11 +7,9 @@ import { formatCountPl } from '@/utils/pluralizePl';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { ReceivablesAging } from './analytics-schemas';
 
-// Every bucket links to exactly the students it counted: the backend filters
-// the list with the same date range it summed, so a bucket reading eleven opens
-// a list of eleven. The head count and the amount answer different questions:
-// three overdue instalments are one person somebody has to call, and three
-// amounts that have to be added up.
+// The backend filters each bucket's list with the same range it summed, so a
+// bucket reading eleven opens a list of eleven. Head count and amount answer
+// different questions: people to call, and money to add up.
 export const ReceivablesAgingSection = ({
     aging,
     schoolSlug,

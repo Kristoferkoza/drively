@@ -35,10 +35,8 @@ interface LessonBackdatedScheduleDialogProps {
     options: LessonSchedulingOptions;
 }
 
-// Reuses the ordinary dialog's default-picking logic (first matching
-// instructor/vehicle/student for the category) rather than re-deriving it;
-// only `completionNote` is specific to a backdated entry, and `lessonDate`
-// already defaults to `''` with no `lesson` argument.
+// Reuses the ordinary dialog's default-picking rather than re-deriving it; only
+// `completionNote` is specific to a backdated entry.
 const getDefaultBackdatedFormValues = (
     schoolSlug: string,
     options: LessonSchedulingOptions,
@@ -47,13 +45,7 @@ const getDefaultBackdatedFormValues = (
     completionNote: '',
 });
 
-/**
- * "Wpisz jazdę, która się odbyła": the office/owner-only path to
- * a backdated register entry, separate from "Zaplanuj jazdę" so that dialog
- * never has to offer a past date to anyone (D5 in the design spec). Rendered
- * next to it wherever that button already lives, gated by the same
- * `canManageLessons`-derived condition (both need `schedulingOptions`).
- */
+/** Separate from scheduling, so that dialog never has to offer a past date to anyone. */
 export const LessonBackdatedScheduleDialog = ({
     schoolSlug,
     options,

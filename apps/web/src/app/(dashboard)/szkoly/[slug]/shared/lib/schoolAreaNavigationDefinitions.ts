@@ -77,10 +77,9 @@ import type {
     SchoolVehicleTabDefinition,
 } from './schoolAreaNavigationTypes';
 
-// Web presentation for the modules the backend registry emits: the
-// icon component and where the tile points. Label, description, order and who
-// reaches the module all come from the payload, adding a module is an entry in
-// apps/schools/modules.py plus one line here for the route.
+// Web presentation only: label, description, order and who reaches a module come
+// from the payload, so adding one is an entry in `apps/schools/modules.py` plus
+// a line here for the route.
 export const schoolAreaPresentation: Record<
     SchoolAreaKey,
     SchoolAreaPresentation
@@ -426,10 +425,9 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
             }),
         canAccess: canAccessFinanceArea,
     },
-    // what a school sells used to hide behind an "Oferta" tab that
-    // held nothing but three links to these three screens. A tab bar inside a
-    // tab bar costs two clicks to reach a price list and reads as two
-    // navigations for one decision, so the three stand next to their siblings.
+    // A tab bar inside a tab bar cost two clicks to reach a price list and read
+    // as two navigations for one decision, so these three stand next to their
+    // siblings.
     {
         key: 'pricing',
         value: 'cennik',

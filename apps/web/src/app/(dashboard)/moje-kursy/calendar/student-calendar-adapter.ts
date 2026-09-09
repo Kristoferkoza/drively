@@ -14,13 +14,7 @@ import type {
     StudentCalendarEventType,
 } from './student-calendar-schemas';
 
-/**
- * Student calendar event enriched with reservation metadata.
- *
- * It keeps the generic `ScheduleCalendarEvent` contract used by the shared
- * calendar and adds only the fields the learner reservation action needs, so the
- * calendar component stays domain-agnostic while the booking flow still works.
- */
+/** Adds only what the reservation action needs, so the shared calendar stays domain-agnostic. */
 export interface StudentScheduleCalendarEvent extends ScheduleCalendarEvent {
     bookableSlotUuid?: string;
     canReserve?: boolean;

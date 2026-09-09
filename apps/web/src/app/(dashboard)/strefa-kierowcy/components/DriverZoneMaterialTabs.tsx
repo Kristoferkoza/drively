@@ -31,10 +31,8 @@ interface DriverZoneMaterialTabsProps {
     completedCount?: number;
 }
 
-// One catalogue, three views of it. These used to be two separate routes whose
-// only job was to list what the learner had already marked, which put the
-// personal lists away from the catalogue where the marking happens. The tabs
-// keep the filters, the search and the pagination in one place.
+// One catalogue, three views: the tabs keep the filters, the search and the
+// pagination in one place instead of separate routes for the personal lists.
 export const DriverZoneMaterialTabs = ({
     active,
     savedCount,

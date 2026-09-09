@@ -14,10 +14,8 @@ interface ProgressCardProps {
     accuracy: number;
 }
 
-// It used to be a blue gradient banner with a blurred pill on top, the one
-// visual device the product uses nowhere else. It is now the single marked card
-// of the view, so the emphasis comes from the marker and the size of the figure
-// instead of a coloured slab.
+// The single marked card of the view, so emphasis comes from the marker and the
+// size of the figure instead of a coloured slab.
 export const ProgressCard = ({
     totalDone,
     totalQuestions,

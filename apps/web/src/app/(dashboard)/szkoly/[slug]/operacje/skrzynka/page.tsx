@@ -31,10 +31,9 @@ const SchoolOperationsInboxPage = async ({
     // layout's answer, and it gives a named denial rather than a 404.
     await getSchoolAccessOrNotFound(slug);
 
-    // Page size comes from the URL, as in every other list in the product. The
-    // hardcoded 25 disagreed with the pagination footer, which derives its
-    // range from the query param: the footer claimed a range of ten under
-    // twenty-five rows, and the size selector had no effect at all.
+    // Page size comes from the URL, as in every other list. The hardcoded 25
+    // disagreed with the pagination footer, which derives its range from the
+    // query param, and the size selector had no effect at all.
     const pageIndex = Math.max(Number(query.strona) || 1, 1) - 1;
     const pageSize = resolvePageSize(Number(query.rozmiarStrony) || 0);
     const bucket = parseOperationsInboxBucketFilter(

@@ -28,12 +28,7 @@ interface UseTheoryPracticeFlowOptions<
     missingAnswerMessage?: string;
 }
 
-/**
- * Shared state machine for non-timed theory practice modes. Feedback modes show
- * the backend result after each answer and then update the queue on "next".
- * Summary modes submit answers one by one and show a final review after the
- * last question.
- */
+/** Feedback modes show the backend result per answer; summary modes review after the last question. */
 export const useTheoryPracticeFlow = <
     TQuestion extends TheoryPracticeFlowQuestion,
     TAnswer extends string,

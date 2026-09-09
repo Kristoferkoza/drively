@@ -61,22 +61,17 @@ export const StudentCourseCalendar = ({
 }: StudentCourseCalendarProps) => {
     const router = useRouter();
     const events = toStudentScheduleCalendarEvents(calendar.events);
-    // Reschedule mode is a transient interaction state, so it lives in
-    // component state, not the URL: revalidation after a server action restored
-    // Next's internal URL from submit time and overwrote the nuqs param.
-    // Snapshot of the rescheduled lesson (not just the uuid): the calendar
-    // only loads the current week, and a learner usually moves a lesson TO
-    // ANOTHER week - the hour credit and banner date must survive navigation.
+    // Component state, not the URL: revalidation after a server action restored
+    // Next's internal URL from submit time and overwrote the nuqs param. A
+    // snapshot, not just the uuid: a reschedule usually crosses into another week.
     const [rescheduleTarget, setRescheduleTarget] = useState<{
         lessonUuid: string;
         durationMinutes: number;
         startsAt: Date;
         startTime: string;
     } | null>(null);
-    // The cancel and reschedule action states live here, not in the drawer
-    // components: on success revalidation removes the event from the calendar
-    // and the drawer (with its form) unmounts, so the toast and exiting
-    // reschedule mode must survive in the parent.
+    // The action states live here, not in the drawer: revalidation removes the
+    // event and unmounts the drawer, so the toast has to survive in the parent.
     const [rescheduleState, rescheduleFormAction, reschedulePending] =
         useActionState(
             rescheduleMyCourseLessonAction,

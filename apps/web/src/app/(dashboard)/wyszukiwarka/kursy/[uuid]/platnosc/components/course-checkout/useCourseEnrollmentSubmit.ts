@@ -51,10 +51,9 @@ export const useCourseEnrollmentSubmit = ({
 }: UseCourseEnrollmentSubmitParams) => {
     const router = useRouter();
     const [isProcessing, setIsProcessing] = useState(false);
-    // The toast alone used to be the only record of a checkout
-    // failure and it auto-dismissed after a few seconds, leaving the same
-    // screen with an active pay button and no visible reason. This mirrors it
-    // in a state that stays on screen until the next attempt.
+    // A toast auto-dismisses and left the same screen with an active pay button
+    // and no visible reason, so the failure also lives in state until the next
+    // attempt.
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [, startEnrollmentTransition] = useTransition();
 

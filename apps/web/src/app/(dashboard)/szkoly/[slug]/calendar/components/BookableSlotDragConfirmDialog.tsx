@@ -18,10 +18,7 @@ interface BookableSlotDragConfirmDialogProps {
     onClose: () => void;
 }
 
-/**
- * Confirms a drag/resize of a bookable lesson slot and persists the new time via
- * the reschedule endpoint. The slot stays on its own day; only the hours change.
- */
+/** The slot stays on its own day; only the hours change. */
 export const BookableSlotDragConfirmDialog = ({
     schoolSlug,
     draft,

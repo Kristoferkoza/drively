@@ -42,10 +42,8 @@ const getSearchParam = (
 
 const schoolLegendTypes = new Set(['availability_segment']);
 
-// The school calendar shows only the school's own segments, not any
-// instructor's: `instructorUuid: null` is how `availability_segment` marks a
-// school-scoped range (`_build_base_event`'s "Szkoła" branch), since the
-// unified type no longer carries that distinction on its own (F6).
+// `instructorUuid: null` is how `availability_segment` marks a school-scoped
+// range, since the unified type no longer carries that distinction itself.
 const isSchoolLevelEvent = (event: SchoolCalendarEvent): boolean =>
     event.type === 'availability_segment' && event.instructorUuid === null;
 

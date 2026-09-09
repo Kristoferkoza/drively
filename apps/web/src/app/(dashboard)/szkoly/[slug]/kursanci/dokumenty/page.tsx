@@ -65,10 +65,8 @@ const DocumentsPage = async ({
                 documents={documents}
                 canManageDocuments={access.canManageDocuments}
                 categories={categories}
-                // Read here rather than in the client component below: the
-                // page already parsed these four, and re-reading them through
-                // `nuqs` on the client would be a second copy of the parser
-                // config that can drift from this one.
+                // Read here rather than on the client: re-reading through `nuqs`
+                // would be a second copy of the parser config that can drift.
                 hasActiveFilters={Boolean(szukaj || kategoria || typ || status)}
             />
         </StudentsAreaShell>

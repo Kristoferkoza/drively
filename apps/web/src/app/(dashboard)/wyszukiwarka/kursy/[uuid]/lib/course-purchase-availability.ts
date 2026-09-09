@@ -5,13 +5,7 @@ import type { SchoolCourse } from './schemas';
 export const SCHOOL_PAYMENTS_UNAVAILABLE_MESSAGE =
     'Ta szkoła nie może teraz przyjmować płatności online. Skontaktuj się ze szkołą, aby zapisać się na kurs.';
 
-/**
- * Whether the course can be sold at all right now, regardless of
- * who is asking. A school that cannot take money, or an offer with no seats
- * left, refuses everyone the same way, which makes this safe to show to an
- * anonymous visitor with no profile yet, unlike an eligibility requirement
- * (age, category), which depends on knowing who is asking.
- */
+/** Refuses everyone the same way, unlike an eligibility rule, so an anonymous visitor may see it. */
 export const getCourseSaleBlockedReason = (
     course: Pick<SchoolCourse, 'seatsLeft' | 'schoolAcceptsPayments'>,
 ): string | null => {
@@ -26,14 +20,7 @@ export const getCourseSaleBlockedReason = (
     return null;
 };
 
-/**
- * The seller-account-active check used to live only inside the
- * final enrollment call, so a visitor could pick a variant, theory mode and
- * add-ons for a school that cannot take money and only find that out after
- * the last click of checkout. Both the signed-in offer page and the checkout
- * page call this before enabling their pay action, the same way the offer
- * already stops a sold-out offer here instead of letting checkout refuse it.
- */
+/** Both the offer page and the checkout call this before enabling their pay action. */
 export const getCoursePurchaseUnavailableReason = (
     course: SchoolCourse,
 ): string | null => {

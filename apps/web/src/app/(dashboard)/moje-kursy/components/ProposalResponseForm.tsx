@@ -23,11 +23,7 @@ interface ProposalResponseFormProps {
 
 const initialState: FormState = { success: false };
 
-/**
- * One accept/decline form for course proposals. The instructor-change and the
- * lesson-reschedule flows were byte-identical apart from the hidden field name
- * and the button labels, so they share this component and pass those in.
- */
+/** The instructor-change and lesson-reschedule flows differed only in a field name and labels. */
 export const ProposalResponseForm = ({
     courseUuid,
     entityFieldName,

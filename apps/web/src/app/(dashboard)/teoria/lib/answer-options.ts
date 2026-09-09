@@ -1,7 +1,4 @@
-/**
- * Returns true for binary theory answers that should be displayed as icons
- * instead of plain text letters.
- */
+/** Binary answers show as icons rather than plain letters. */
 export const isBinaryAnswer = (answerKey: string): boolean =>
     answerKey === 'YES' || answerKey === 'NO';
 
@@ -18,10 +15,9 @@ export const getReadableAnswer = (answer: string | null): string => {
     return answer;
 };
 
-// A yes/no question used to come back as "YES - Tak", which says the same thing
-// twice and half of it in the wrong language. For A/B/C the letter earns its
-// place: it is what the option button shows, so it is the fastest way back to
-// the row that was picked.
+// A yes/no question came back as YES plus Tak, the same thing twice and half of
+// it in the wrong language. For A/B/C the letter earns its place: it is what the
+// option button shows.
 export const describeAnswer = (
     label: string | null,
     answerKey?: string,

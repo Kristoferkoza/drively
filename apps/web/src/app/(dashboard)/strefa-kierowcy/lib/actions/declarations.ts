@@ -11,12 +11,7 @@ import {
 } from '../api';
 import { learnerDeclarationKindSchema } from '../schemas';
 
-/**
- * The learner's own note about a step outside the product.
- *
- * It writes to its own model and nowhere near course readiness: the school
- * keeps the pen on anything the exam gate reads.
- */
+/** Writes to its own model, nowhere near readiness: the school keeps the pen on the exam gate. */
 export const saveLearnerDeclarationAction = async (
     _previousState: FormState,
     formData: FormData,

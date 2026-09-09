@@ -12,11 +12,7 @@ interface ProgressRowProps {
     done: number;
     required: number;
     icon: LucideIcon;
-    /**
-     * Breakdown note shown under the bar (the theory row uses this
-     * to name the first aid hours already counted inside done/required,
-     * without giving them a second, sibling bar).
-     */
+    /** The theory row names the first aid hours already counted inside done/required. */
     caption?: string;
 }
 

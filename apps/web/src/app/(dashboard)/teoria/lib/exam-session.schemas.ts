@@ -2,12 +2,9 @@ import { z } from 'zod';
 
 import { theoryQuestionMediaSchema } from './media';
 
-// The exam session payload, validated instead of cast. This is the largest and
-// most stateful payload in the theory module, so a shape that quietly differs
-// does not fail loudly, it makes a running exam behave strangely. The literal
-// unions below are measured against the imported official catalogue: 3569
-// questions, points exclusively 1, 2 and 3, scope basic and specialist. Point
-// values are statutory, so widening them would only hide a catalogue defect.
+// Validated, not cast: the largest stateful payload in theory, so a shape that
+// quietly differs makes a running exam behave strangely. Point values are
+// statutory, so widening the literal unions would only hide a catalogue defect.
 const examAnswerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
 
 const examQuestionPublicSchema = z.object({
@@ -50,10 +47,9 @@ const examResultSchema = z.object({
 
 export const examSessionPayloadSchema = z.object({
     sessionId: z.string().min(1),
-    // Django sends the category id, which is nullable there. The route passes it
-    // straight through, so the value really can arrive as `null` even though the
-    // hand-written type said `string | undefined`; normalising here keeps the two
-    // in step instead of letting a null travel under a type that forbids it.
+    // Django sends a nullable category id and the route passes it straight
+    // through, so the value really can arrive as `null` even though the
+    // hand-written type said `string | undefined`.
     licenseCategory: z
         .string()
         .nullish()

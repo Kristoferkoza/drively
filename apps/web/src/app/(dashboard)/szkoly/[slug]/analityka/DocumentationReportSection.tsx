@@ -3,11 +3,9 @@ import { EmptyState } from '@/components/EmptyState';
 import { AnalyticsSection } from './AnalyticsSection';
 import type { DocumentationReport } from './analytics-schemas';
 
-// The lesson card is a legal record, so a driven lesson nobody wrote down is
-// the difference between a training register that can be filed and one that
-// cannot. That is why the missing entries lead. The per-instructor breakdown
-// stays inside the school panel and never becomes a public ranking, because a
-// documentation gap is often the office's backlog rather than carelessness.
+// A driven lesson nobody wrote down is the difference between a filable training
+// register and one that is not, so missing entries lead. The per-instructor
+// breakdown never becomes a public ranking: a gap is often the office's backlog.
 export const DocumentationReportSection = ({
     documentation,
 }: {

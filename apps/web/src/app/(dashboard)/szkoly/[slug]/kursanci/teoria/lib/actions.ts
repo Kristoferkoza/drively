@@ -44,13 +44,7 @@ const getSessionInput = (
     return { success: true, data: parsed.data };
 };
 
-/**
- * Schedule one theory class.
- *
- * The form collects a day plus two clock times because that is how a timetable
- * is written; they are combined into the timestamps the API stores. The local
- * time zone is the school's own, the panel has no other.
- */
+/** A day plus two clock times is how a timetable is written; the zone is the school's own. */
 export const createTheorySession = async (
     _prev: FormState,
     formData: FormData,
@@ -89,13 +83,7 @@ export const createTheorySession = async (
     return mutation(_prev, formData);
 };
 
-/**
- * Save the attendance sheet of one class.
- *
- * The whole sheet travels at once: attendance is taken by going down the list
- * in the room, and a per-row save would leave the register half-written when
- * the browser closes.
- */
+/** The whole sheet travels at once: a per-row save leaves the register half-written. */
 export const saveTheoryAttendance = async (
     _prev: FormState,
     formData: FormData,

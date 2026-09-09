@@ -66,13 +66,7 @@ export const TheorySessionList = ({
 }: {
     sessions: TheorySession[];
     schoolSlug: string;
-    /**
-     * Whether the list was narrowed to the viewer's own classes (an
-     * instructor without school-wide scope), not the school's whole
-     * schedule. An empty list means something different in each case, so the
-     * empty state names the right one instead of always inviting the office
-     * action of planning the first class.
-     */
+    /** An empty list means something different when scoped, so the empty state names the right one. */
     scopedToOwnSessions: boolean;
 }) => {
     if (sessions.length === 0) {

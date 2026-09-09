@@ -226,11 +226,7 @@ export interface SchoolDocumentBulkExportParams {
     preview?: boolean;
 }
 
-/**
- * A 400 is the ceiling answering with the number of courses found,
- * so it carries a message the office can act on and must not be swallowed into
- * an empty state.
- */
+/** A 400 here carries a message the office can act on and must not be swallowed into an empty state. */
 export const getSchoolDocumentBulkExport = async (
     schoolSlug: string,
     {
@@ -381,12 +377,7 @@ export const getSchoolStudentCompletionCertificate = async (
     );
 };
 
-/**
- * Issue the certificate. The backend refuses with the list of
- * unmet statutory conditions, so the error body reaches the form instead of
- * being replaced by a generic message, the manager has to know what is
- * missing.
- */
+/** The error body reaches the form: the manager has to know which statutory condition is unmet. */
 export const issueSchoolStudentCompletionCertificate = async (
     schoolSlug: string,
     courseUuid: string,

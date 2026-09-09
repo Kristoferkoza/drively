@@ -5,9 +5,8 @@ import { formatCountPl, formatDaysPl } from '@/utils/pluralizePl';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { FleetReport } from './analytics-schemas';
 
-// The expiring-documents list leads on purpose: a lapsed inspection stops a car
-// today, while utilisation is something to think about this month. Anything
-// already expired sits at the top with a negative day count rather than
+// The expiring-documents list leads: a lapsed inspection stops a car today.
+// Anything already expired sits at the top with a negative day count rather than
 // dropping off a forward-looking list exactly when it starts to matter.
 export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
     const busiest = Math.max(...fleet.vehicles.map((row) => row.hours), 1);

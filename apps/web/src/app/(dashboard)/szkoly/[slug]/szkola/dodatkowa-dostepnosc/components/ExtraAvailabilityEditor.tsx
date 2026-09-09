@@ -66,11 +66,7 @@ import {
 interface ExtraAvailabilityEditorProps {
     schoolSlug: string;
     exceptions: AvailabilityDateException[];
-    /**
-     * The school's own weekly hours, for the "school is normally closed this
-     * day" advisory below. Null when the account cannot read them; the form
-     * still works, it just skips the advisory.
-     */
+    /** Null when the account cannot read them; the form still works, it skips the advisory. */
     schoolHours: SchoolWorkingHours | null;
     createAction: (state: FormState, formData: FormData) => Promise<FormState>;
     deleteAction: (state: FormState, formData: FormData) => Promise<FormState>;

@@ -6,12 +6,9 @@ import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
 import { dataScopeSchema, workPermissionsSchema } from '@/lib/work-permissions';
 
-// The row carries no school identifier: a staff list is single-school, and the
-// pages that link out of it already hold the slug from their own route. The
-// backend still sends schoolUuid; it is simply ignored here. It also still
-// sends the free-text `position` field (the mobile staff card reads it), but
-// the panel derives the displayed role from permissions instead
-// (`roleLabel`), so `position` is not validated here.
+// No school identifier on the row: a staff list is single-school and the pages
+// linking out of it hold the slug already. `position` is still sent for the
+// mobile card, but the panel derives `roleLabel` from permissions instead.
 const staffMemberBaseSchema = z.object({
     uuid: z.uuid(),
     firstName: z.string(),
@@ -44,10 +41,8 @@ const staffStudentSummarySchema = z.object({
     nextLessonAt: dateTimeSchema.nullable(),
 });
 
-// The raw transition-matrix value, not the ACTIVE/INACTIVE label
-// `status` collapses to. The card that ends a membership needs to tell
-// "suspended" (reversible) from "revoked" (terminal) apart to offer the right
-// actions; the list's collapsed label is a separate concern.
+// The raw transition-matrix value, not the collapsed ACTIVE/INACTIVE label: the
+// card ending a membership has to tell suspended from revoked.
 const membershipStatusSchema = z.enum([
     'invited',
     'pending',
@@ -99,11 +94,9 @@ export const staffWorkloadSchema = z.object({
     items: z.array(staffWorkloadRowSchema),
 });
 
-// A permission map as it was actually recorded on an audit entry, not the live
-// permission shape (`workPermissionsSchema`): the trail must keep reading a row
-// written under a permission key the product has since renamed or dropped,
-//so it is a plain string-keyed record rather than the strict,
-// exhaustive object the live editor sends and expects back.
+// A permission map as recorded on an audit entry, not the live shape: the trail
+// must keep reading a row written under a key the product has since renamed, so
+// it is a plain string-keyed record.
 const staffMembershipAuditPermissionsSchema = z
     .record(z.string(), z.boolean())
     .nullable();
@@ -170,10 +163,8 @@ export const permissionCatalogSchema = z.object({
             via: z.string(),
         }),
     ),
-    // The branches this card may post someone to, carried by the catalog so
-    // they arrive under the same key that opens the card. Read from the branch
-    // endpoint they were gated on reading school settings, which staff access
-    // no longer implies, and a 403 fell back to an empty list that read as
-    // "the school has no branches yet".
+    // Carried by the catalog so the branches arrive under the same key that opens
+    // the card. Read from the branch endpoint they were gated on school settings,
+    // and a 403 fell back to an empty list reading as no branches.
     branches: z.array(z.object({ uuid: z.uuid(), name: z.string() })),
 });

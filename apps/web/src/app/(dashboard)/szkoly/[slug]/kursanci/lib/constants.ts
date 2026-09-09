@@ -38,10 +38,9 @@ export const studentProgressOptions = [
     { value: 'practice_pending', label: 'Praktyka w toku' },
 ] satisfies SelectOption[];
 
-// the analytics pipeline's stages, in the order the journey reads.
-// Kept in step with `STAGE_DISPLAY_ORDER` in
-// `apps/backend/apps/schools/selectors/student_pipeline.py`, the backend owns
-// which stage a course is in, this list only names them.
+// The analytics pipeline's stages, in the order the journey reads. The backend
+// owns which stage a course is in (`selectors/student_pipeline.py`); this list
+// only names them.
 export const studentStageOptions = [
     { value: 'NEW', label: 'Nowy zapis' },
     { value: 'PAYMENT', label: 'Płatność' },
@@ -55,10 +54,8 @@ export const studentStageOptions = [
     { value: 'SUSPENDED_OR_CANCELLED', label: 'Zawieszony lub anulowany' },
 ] satisfies SelectOption[];
 
-// the receivables aging buckets, oldest debt last. Kept
-// in step with `BUCKETS` in
-// `apps/backend/apps/schools/selectors/receivables_aging.py`: the backend owns
-// which bucket an instalment falls into, this list only names them.
+// The receivables aging buckets, oldest debt last. The backend owns which bucket
+// an instalment falls into (`selectors/receivables_aging.py`); this names them.
 export const studentReceivablesOptions = [
     { value: 'NOT_DUE', label: 'Niewymagalne' },
     { value: 'OVERDUE_1_7', label: '1-7 dni po terminie' },

@@ -22,11 +22,7 @@ interface UpcomingLessonsProps {
     /** Shown when the list is empty and no filter narrowed it. */
     emptyMessage?: string;
     showFilters?: boolean;
-    /**
-     * True when at least one filter is narrowing the list. Only the upcoming
-     * page can set it: the other two consumers render with `showFilters`
-     * false, so nothing there can narrow anything.
-     */
+    /** Only the upcoming page can set it: the other consumers render without filters. */
     hasActiveFilters?: boolean;
     schedulingOptions?: LessonSchedulingOptions | null;
     categories?: LicenseCategory[];

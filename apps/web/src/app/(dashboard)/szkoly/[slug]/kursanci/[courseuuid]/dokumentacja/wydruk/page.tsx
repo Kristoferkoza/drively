@@ -85,10 +85,9 @@ const EnrollmentDocumentationCardPrintPage = async ({
             />
             <EnrollmentDocumentationCardDocument
                 card={card}
-                // The filed document is a surface of the page, a sibling of the
-                // toolbar above it, so it takes the surface radius. Sitting on
-                // the inner-box step made two boxes of the same rank round
-                // differently on one screen.
+                // The filed document is a surface, a sibling of the toolbar, so
+                // it takes the surface radius: the inner-box step made two boxes
+                // of the same rank round differently.
                 className="rounded-lg border bg-white p-6"
             />
         </main>

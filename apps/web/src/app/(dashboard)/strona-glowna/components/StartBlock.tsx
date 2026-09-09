@@ -18,11 +18,9 @@ interface StartEntry {
     primary?: boolean;
 }
 
-// The official learner cycle from PRODUCT.md, in order. The order describes the
-// road; it does not gate it. Whoever already holds a profile starts at the
-// second entry, and whoever passed the state theory exam starts there too,
-// because the law leaves them no theory hours to sit through. So every entry is
-// reachable from the moment the screen loads.
+// The learner cycle from PRODUCT.md, in order. The order describes the road, it
+// does not gate it: a profile holder starts at the second entry, so every entry
+// is reachable from the moment the screen loads.
 const START_ENTRIES: StartEntry[] = [
     {
         icon: FileText,
@@ -57,13 +55,7 @@ const startEntries = START_ENTRIES.filter(
     (entry) => !isRouteDisabled(entry.href),
 );
 
-/**
- * What the screen owes somebody who has just registered.
- *
- * Not the empty state of the other blocks: an account with no course and no
- * answered questions is not a dashboard with zeros in it, it is a person who
- * needs a way in.
- */
+/** Not the empty state of the other blocks: an account with no course needs a way in. */
 export const StartBlock = ({ marker = false }: { marker?: boolean }) => (
     <Card marker={marker}>
         <CardHeader>

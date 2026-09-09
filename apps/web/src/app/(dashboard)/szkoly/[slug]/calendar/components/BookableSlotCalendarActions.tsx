@@ -18,12 +18,7 @@ interface BookableSlotCalendarActionsProps {
     canManageBookableSlots: boolean;
 }
 
-/**
- * Renders instructor-calendar actions for bookable lesson slots.
- *
- * The global calendar accepts this as a render extension, which keeps reusable
- * calendar cards independent from Drively lesson-slot mutations.
- */
+/** A render extension, so the reusable calendar card stays independent of lesson-slot mutations. */
 const BookableSlotCalendarActions = ({
     schoolSlug,
     event,
@@ -55,13 +50,7 @@ interface CreateBookableSlotRenderersInput {
     lessonSchedulingOptions?: LessonSchedulingOptions | null;
 }
 
-/**
- * Creates typed renderers for the shared schedule calendar.
- *
- * Keeping this small factory in the school feature folder prevents the global
- * component from importing application-specific server actions or instructor
- * selection rules.
- */
+/** In the school folder so the global component never imports school server actions. */
 export const createBookableSlotCalendarRenderers = ({
     schoolSlug,
     canManageBookableSlots,

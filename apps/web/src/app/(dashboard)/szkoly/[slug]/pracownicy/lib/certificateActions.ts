@@ -7,10 +7,8 @@ import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
-// the whole set is sent, never a patch, mirroring
-// updateStaffPermissionsAction. A field left out would clear on the backend
-// anyway, so the three-field form always resubmits everything rather than
-// letting an unset key silently mean "leave it alone".
+// The whole set is sent, never a patch: a field left out would clear on the
+// backend anyway, so an unset key never silently means leave it alone.
 export const updateStaffCertificatesAction = async (
     schoolSlug: string,
     staffUuid: string,

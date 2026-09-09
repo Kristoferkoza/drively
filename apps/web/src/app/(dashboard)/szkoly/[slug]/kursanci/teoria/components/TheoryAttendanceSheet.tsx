@@ -56,16 +56,7 @@ const buildInitialNotes = (detail: TheorySessionDetail): AttendanceState => {
     );
 };
 
-/**
- * Attendance sheet of one theory class.
- *
- * A radio group per student rather than a checkbox: "absent" and "not marked
- * yet" are different answers, and a checkbox can only tell them apart by
- * convention. The whole sheet is saved in one submit, the way the register is
- * filled in the room. Marking someone absent or excused offers an optional
- * reason field; the backend has always accepted it, the panel
- * just never asked.
- */
+/** A radio per student, not a checkbox: absent and not-marked-yet are different answers. */
 export const TheoryAttendanceSheet = ({
     detail,
     schoolSlug,
@@ -85,11 +76,9 @@ export const TheoryAttendanceSheet = ({
         INITIAL_STATE,
     );
 
-    // Refreshed on failure too: the sheet is refused when it names
-    // someone the candidate list no longer holds, and the message asks the
-    // lecturer to refresh. Without this the stale list stays on screen and
-    // saving again reproduces the same refusal, so the only way out would be a
-    // manual reload, which throws away every mark made so far.
+    // Refreshed on failure too: the sheet is refused when it names someone the
+    // candidate list no longer holds, and without this a manual reload would be
+    // the only way out, throwing away every mark made so far.
     useFormStateToast(state, {
         onSuccess: () => router.refresh(),
         onError: () => router.refresh(),
@@ -174,12 +163,9 @@ export const TheoryAttendanceSheet = ({
                             type="hidden"
                             name={`note:${candidate.enrollmentUuid}`}
                             value={
-                                // Kept in state so the text survives toggling
-                                // the status back and forth, but only
-                                // submitted while a reason still applies: a
-                                // student flipped back to present should not
-                                // carry someone's old absence note onto a
-                                // record that says nothing was wrong.
+                                // Kept in state so the text survives toggling,
+                                // but submitted only while a reason applies: a
+                                // student back to present carries no old note.
                                 NOTE_ELIGIBLE_STATUSES.has(
                                     statuses[candidate.enrollmentUuid] ??
                                         'UNMARKED',

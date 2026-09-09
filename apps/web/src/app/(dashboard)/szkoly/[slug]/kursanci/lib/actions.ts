@@ -262,15 +262,7 @@ export const cancelStudentInstructorProposal = async (
     return mutation(_prev, formData);
 };
 
-/**
- * Issue the certificate of completed training.
- *
- * The statutory gate (art. 27 ust. 4-5) lives in the backend, so this action
- * does not evaluate the conditions itself, it passes the refusal through with
- * its list of unmet ones. Hiding the button is not a safeguard, so the manager
- * may press it even when the panel shows gaps; the answer is explicit and the
- * attempt is recorded.
- */
+/** The statutory gate lives in the backend; this passes the refusal through with its unmet conditions. */
 export const issueStudentCompletionCertificate = async (
     _prev: FormState,
     formData: FormData,
@@ -313,13 +305,7 @@ export const issueStudentCompletionCertificate = async (
     return mutation(_prev, formData);
 };
 
-/**
- * Agree a new instalment with the student.
- *
- * The office records what was agreed; the money itself arrives by transfer or
- * in cash. An overdue instalment warns whoever schedules a lesson, it never
- * refuses to teach.
- */
+/** The office records what was agreed; an overdue instalment warns but never refuses to teach. */
 export const addStudentInstallment = async (
     _prev: FormState,
     formData: FormData,
@@ -410,13 +396,7 @@ export const markStudentInstallmentPaid = async (
     return mutation(_prev, formData);
 };
 
-/**
- * Undo a payment recorded by mistake.
- *
- * Symmetric with `mark_installment_paid` on the backend: there is nothing to
- * validate beyond which instalment, the office is allowed to say "that
- * confirmation was wrong" without the site asking why.
- */
+/** Nothing to validate beyond which instalment: the office may say a confirmation was wrong. */
 export const unmarkStudentInstallmentPaid = async (
     _prev: FormState,
     formData: FormData,
@@ -448,13 +428,7 @@ export const unmarkStudentInstallmentPaid = async (
     return mutation(_prev, formData);
 };
 
-/**
- * Correct a mistake in a schedule the office typed by hand.
- *
- * Refused by the backend once the instalment is paid, undo the payment first;
- * the message that comes back names that explicitly rather than the form
- * silently accepting an edit that never lands.
- */
+/** Refused by the backend once paid, and the message says so rather than the edit silently vanishing. */
 export const updateStudentInstallment = async (
     _prev: FormState,
     formData: FormData,
@@ -513,12 +487,7 @@ export const updateStudentInstallment = async (
     return mutation(_prev, formData);
 };
 
-/**
- * Delete a mistaken row from the schedule.
- *
- * Refused by the backend once the instalment is paid, the row is then a
- * financial record rather than a draft; undo the payment first.
- */
+/** Refused once the instalment is paid: the row is then a financial record, not a draft. */
 export const deleteStudentInstallment = async (
     _prev: FormState,
     formData: FormData,
@@ -551,13 +520,7 @@ export const deleteStudentInstallment = async (
     return mutation(_prev, formData);
 };
 
-/**
- * Close a course as completed or interrupted.
- *
- * One-way on purpose: closing writes the training-register entry and starts the
- * 14-day clock towards the starosta, so reopening would falsify a document the
- * school has already produced. A course that resumes is a new enrollment.
- */
+/** One-way: closing starts the 14-day clock towards the starosta, so a course that resumes is new. */
 export const closeStudentCourse = async (
     _prev: FormState,
     formData: FormData,
@@ -639,10 +602,8 @@ export const createStudentEnrollment = async (
         },
         mutate: (input) => createSchoolStudentEnrollment(input),
         isSuccess: (result) => result.ok,
-        // The roster changed, so the list has to be refetched; the new card is
-        // where the office goes next to agree the instalments, which is why
-        // this stops at creating the enrolment and the schedule
-        // stays with the card that already knows how to edit one.
+        // The roster changed, so the list is refetched. This stops at creating
+        // the enrolment: the schedule stays with the card that can already edit one.
         revalidate: ({ input }) => [
             schoolRoutes.students.format({ schoolSlug: input.schoolSlug }),
         ],

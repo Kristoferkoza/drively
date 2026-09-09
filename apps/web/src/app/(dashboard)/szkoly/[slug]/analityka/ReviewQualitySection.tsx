@@ -3,11 +3,9 @@ import { EmptyState } from '@/components/EmptyState';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { ReviewQuality } from './analytics-schemas';
 
-// The rating distribution and the pending counts stay on the reviews page; this
-// adds the trend, the comment share and the per-category comparison. Every
-// average is shown with its sample size, because an average over two reviews
-// and one over sixty deserve very different trust, and hiding the count is how
-// a school ends up acting on noise.
+// Every average is shown with its sample size: an average over two reviews and
+// one over sixty deserve very different trust, and hiding the count is how a
+// school ends up acting on noise.
 export const ReviewQualitySection = ({
     quality,
 }: {

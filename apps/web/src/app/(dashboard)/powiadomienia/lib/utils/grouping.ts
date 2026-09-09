@@ -14,10 +14,9 @@ const warsawDayFormatter = new Intl.DateTimeFormat('en-CA', {
     day: '2-digit',
 });
 
-// The sections ask about calendar days, not elapsed time. Deriving yesterday by
-// subtracting 24 hours from today's midnight lands an hour off on the two days
-// a year the clock moves, so the equality test for yesterday stopped matching
-// and a whole day of notifications fell through to the seven-day section.
+// Calendar days, not elapsed time: deriving yesterday by subtracting 24 hours
+// lands an hour off on the two days a year the clock moves, and a whole day of
+// notifications fell through to the seven-day section.
 const warsawDayNumber = (date: Date): number =>
     Math.round(
         Date.parse(`${warsawDayFormatter.format(date)}T00:00:00Z`) / DAY_MS,

@@ -4,12 +4,9 @@ import {
     type PermissionKey,
 } from '@/lib/work-permissions';
 
-// What a person is told when a section of the panel is outside their role. The
-// coarse gate called `notFound()`, so across 53 restricted answers the office
-// got a page-not-found 42 times for sections that exist and are visible to the
-// owner. The permission name is read from `PERMISSION_META`, never retyped, so
-// the sentence names the switch the owner sees. Titles are written out, because
-// Polish will not template one verb across two genders.
+// What a person is told when a section is outside their role. The permission name
+// is read from `PERMISSION_META`, never retyped, so the sentence names the switch
+// the owner sees. Titles are written out: Polish will not template one verb.
 
 interface AreaDenial {
     title: string;
@@ -217,11 +214,8 @@ const DENIALS = new Map<string, AreaDenial>([
             ask: ['canTeachLessons', 'canManageLessons'],
         },
     ],
-    // The three below were written by hand on their pages and the audit called
-    // the first one the pattern to follow. They are moved here unchanged in
-    // substance and corrected in one detail: all three asked for „Kursanci:
-    // zarządzanie", which is not a switch the owner has. The label is
-    // „Edycja kursantów", and now it is read instead of retyped.
+    // All three asked for a switch the owner does not have; the label is read
+    // from the catalogue instead of retyped.
     [
         'tab:operations:tasks',
         {

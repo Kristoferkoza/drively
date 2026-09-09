@@ -55,11 +55,9 @@ const statusFor = (validUntil: Date | null) => {
     return { label: 'Ważne', variant: 'success' as const };
 };
 
-// `dateSchema` (`@/lib/schemas/transforms`) parses the backend's ISO date as
-// UTC midnight (`new Date('2027-01-15')`), so round-tripping through the
-// DatePicker's `yyyy-MM-dd` wire format has to read the UTC calendar date
-// back, not the browser's local one: a visitor west of UTC reading local time
-// would otherwise see, and resave, the day before.
+// `dateSchema` parses the backend's ISO date as UTC midnight, so the round trip
+// through the DatePicker's `yyyy-MM-dd` has to read the UTC calendar date back:
+// a visitor west of UTC would otherwise see, and resave, the day before.
 const toDateInputValue = (date: Date | null): string =>
     date ? date.toISOString().slice(0, 10) : '';
 
@@ -75,11 +73,9 @@ interface StaffCertificatesCardProps {
     canEdit: boolean;
 }
 
-// An instructor stops being allowed to teach the day one of these lapses, so
-// the card states the deadline and how close it is. Recording your own medical
-// exam date cannot escalate your own access, so unlike the permission editor on
-// this page there is no self-edit guard. It takes the three dates rather than
-// the whole staff record, because a client prop reaches the browser in full.
+// Recording your own medical exam date cannot escalate your own access, so
+// unlike the permission editor there is no self-edit guard. It takes the three
+// dates rather than the whole record, because a client prop reaches the browser.
 export const StaffCertificatesCard = ({
     schoolSlug,
     staffUuid,

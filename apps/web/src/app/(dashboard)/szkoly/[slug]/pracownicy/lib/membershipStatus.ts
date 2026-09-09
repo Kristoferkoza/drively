@@ -3,11 +3,9 @@ import { safeGet } from '@/utils/safeGet';
 
 import type { MembershipStatus } from './schemas';
 
-// Mirrors the backend's validated transition matrix
-// (`apps.schools.services.membership._ALLOWED_TRANSITIONS`) for the three
-// targets an admin can pick from the staff card: `invited` and
-// `pending` describe how a membership starts, never something this screen
-// offers to set. `revoked` has no outgoing transition, it is terminal.
+// Mirrors the backend's transition matrix for the three targets an admin can
+// pick: `invited` and `pending` describe how a membership starts, and `revoked`
+// is terminal.
 const REACHABLE_STATUS_TARGETS: Record<MembershipStatus, MembershipStatus[]> = {
     invited: [],
     pending: [],

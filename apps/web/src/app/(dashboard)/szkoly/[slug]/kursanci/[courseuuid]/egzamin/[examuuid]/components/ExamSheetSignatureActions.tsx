@@ -81,12 +81,7 @@ const SignConfirmButton = ({
     </AlertDialog>
 );
 
-/**
- * The sheet's own signature step: both signatures
- * are recorded by a staff member confirming them in person, one action each,
- * in order (examiner first, student after). `data-exam-sheet-print-chrome`
- * hides this block in the printed document, same as the page's other chrome.
- */
+/** Both signatures are confirmed in person by staff, one action each, examiner first. */
 export const ExamSheetSignatureActions = ({
     schoolSlug,
     courseUuid,

@@ -5,13 +5,7 @@ export type DragRescheduleResult =
 
 const DEFAULT_ERROR = 'Nie udało się zmienić terminu jazdy.';
 
-/**
- * A refusal keyed by the offending field (`{"startsAt": "..."}`, the shape of
- * the daily practice cap and of the course capacity check) or a bare list from
- * a plain `ValidationError("...")` carries its sentence as the first string in
- * the body; without this fallback the office saw the generic line instead of
- * the regulation the backend named.
- */
+/** A refusal carries its sentence as the first string, or the office sees the generic line. */
 const firstString = (value: unknown): string | null => {
     if (typeof value === 'string') return value || null;
     if (Array.isArray(value)) {

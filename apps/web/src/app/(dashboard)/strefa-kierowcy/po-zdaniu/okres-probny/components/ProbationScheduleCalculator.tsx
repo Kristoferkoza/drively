@@ -147,10 +147,9 @@ export const ProbationScheduleCalculator = () => {
               ]
             : [];
 
-    // Sort ascending by date: validation deliberately sets no age threshold,
-    // so the 18th birthday can fall after the end of the points window - the
-    // array build order does not guarantee chronology. ISO dates compare
-    // lexicographically in chronological order; the sort is stable.
+    // Validation sets no age threshold, so the 18th birthday can fall after the
+    // points window and the build order does not guarantee chronology. ISO dates
+    // compare lexicographically in chronological order.
     rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
     return (

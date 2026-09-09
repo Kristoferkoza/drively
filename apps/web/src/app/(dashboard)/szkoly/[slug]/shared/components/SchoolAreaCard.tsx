@@ -106,8 +106,7 @@ const AreaTrend = ({
                         {highlight.points.map((point) => (
                             // `title` gives the exact figure on hover without
                             // making the bar interactive: the whole tile is one
-                            // link, so a real tooltip component would put a
-                            // control inside an anchor.
+                            // link, so a tooltip would put a control in an anchor.
                             <div
                                 key={point.fullLabel}
                                 className="bg-primary/70 hover:bg-primary min-h-[2px] flex-1 rounded-t-md transition-colors"
@@ -155,11 +154,9 @@ const AreaTrend = ({
     );
 };
 
-// Content follows the module registry; the presentation follows the approved
-// mockup. Counters read as metrics and the glyph is monochrome: the tinted icon
-// chip and the per-module colour map made ten tiles look like a rainbow of a
-// template dashboard, and the colour carried no meaning. The tile that needs
-// attention is the single marked card on the screen.
+// Counters read as metrics and the glyph is monochrome: the tinted icon chip and
+// the per-module colour map made ten tiles look like a template dashboard, and
+// the colour carried no meaning.
 export const SchoolAreaCard = ({
     title,
     description,

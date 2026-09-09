@@ -20,11 +20,8 @@ import type { CompletionCertificateState } from '../lib/completionCertificateSch
 
 const INITIAL_STATE: FormState = { success: false };
 
-// The certificate goes only to somebody who attended at least 80% of the theory
-// classes, completed the practical training in full and passed the internal
-// exam, and the school manager signs it. The panel names the state of those
-// conditions but is not the gate: the refusal happens in the backend and leaves
-// a record.
+// The panel names the state of the conditions but is not the gate: the refusal
+// happens in the backend and leaves a record.
 export const StudentCompletionCertificateCard = ({
     state,
     schoolSlug,

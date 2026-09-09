@@ -34,12 +34,7 @@ import type { StudentLeadList } from './student-lead-schemas';
 
 const INITIAL_STATE: FormState = { success: false };
 
-/**
- * Inquiries from learners who have not enrolled.
- *
- * A row is a person waiting for a phone call, so the only actions are the ones
- * the front desk actually performs: call them, then say so.
- */
+/** A row is a person waiting for a phone call, so the actions are call them and say so. */
 export const StudentLeadsBoard = ({
     leads,
     schoolSlug,

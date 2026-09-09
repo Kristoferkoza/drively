@@ -16,11 +16,9 @@ export interface SchoolLessonsParams {
     offset?: number;
 }
 
-// The lessons list is filtered from a Polish URL, and this is where those
-// filters become the English names the backend reads. It lives outside api.ts,
-// which is server-only and therefore cannot be unit tested: that is how this
-// function spent a while inverting the boundary unnoticed. A wrong name here is
-// silent, because the backend reads an unknown param as None.
+// Where the Polish URL filters become the English names the backend reads. It
+// lives outside `api.ts`, which is server-only and cannot be unit tested. A wrong
+// name here is silent, because the backend reads an unknown param as None.
 export const buildLessonParams = (
     params: SchoolLessonsParams,
 ): QueryParams => ({

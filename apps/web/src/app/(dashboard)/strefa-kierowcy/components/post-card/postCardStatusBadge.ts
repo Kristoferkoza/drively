@@ -10,11 +10,7 @@ export interface DriverZonePostCardStatusBadge {
     variant: 'warning' | 'default';
 }
 
-/**
- * Returns a single status badge by priority: legal alert > outdated content >
- * 'Polecane'. Returns null when none of these cases applies. The commercial
- * label and the kind badge are rendered separately (not by this function).
- */
+/** One badge by priority: legal alert, then outdated content, then 'Polecane'. */
 export const getDriverZonePostCardStatusBadge = (
     post: DriverZonePostCardStatusBadgeInput,
 ): DriverZonePostCardStatusBadge | null => {

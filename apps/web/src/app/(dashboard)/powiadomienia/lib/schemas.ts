@@ -2,18 +2,6 @@ import { z } from 'zod';
 
 import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-/**
- * Notification type used to categorize in-app notifications in a driving school app.
- *
- * Categories:
- * - Scheduling: reminders, cancellations, reschedules, confirmations.
- * - Course progress: milestones, missing requirements, deadlines.
- * - Exams (internal / state): exam scheduling, results, preparation reminders.
- * - Payments & documents: invoices, overdue payments, required documents, expiring eligibility.
- * - Driver Zone: submission moderation decisions, job offer alerts, legal update alerts and weekly digests.
- * - Communication: announcements.
- * - Account & system: security, policy changes, maintenance, general system info.
- */
 const notificationTypeSchema = z
     .enum([
         'lesson_reminder',

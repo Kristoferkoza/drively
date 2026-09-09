@@ -17,10 +17,9 @@ import { theoryRoutes } from '@/lib/routes';
 
 import { HomeBlockCard } from './HomeBlockCard';
 
-// Shown only to somebody who has opened theory at all; the nav state carries
-// that bit, so a school employee who never answered a question no longer gets a
-// progress card reading zero. The category follows the course the learner is
-// actually taking, so a C course is not measured against category B.
+// Only for somebody who has opened theory, so an employee who never answered a
+// question gets no card reading zero. The category follows the course, so a C
+// course is not measured against B.
 export const TheoryBlock = async ({
     courseCategoryCode,
     marker = false,

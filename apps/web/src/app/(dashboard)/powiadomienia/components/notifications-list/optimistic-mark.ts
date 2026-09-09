@@ -32,11 +32,9 @@ const markAllSectionsAsRead = (
         })),
     }));
 
-// The optimistic layer over the inbox, with no React in it. React applies it
-// over the server value and throws it away when the transition settles, so
-// nothing here is ever undone by hand. Its own module because the hook that
-// uses it imports `next/navigation` and `sonner`, which a plain `node:test` run
-// cannot load. It does not touch the sidebar badge, which is shared.
+// React applies this over the server value and throws it away when the
+// transition settles, so nothing is ever undone by hand. Its own module because
+// the hook importing it pulls `next/navigation`, which `node:test` cannot load.
 export const applyPendingMark = (
     current: NotificationsView,
     mark: PendingMark,

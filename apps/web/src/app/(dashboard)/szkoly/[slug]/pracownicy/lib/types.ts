@@ -10,13 +10,7 @@ export type StaffListParams = {
     offset: number;
 };
 
-/**
- * The access card's vocabulary, resolved by the backend.
- *
- * Not a constant in this app: a client carrying its own grouping is a second
- * statement of the policy, and a drifted copy draws a control that does not
- * match the gate behind it.
- */
+/** Resolved by the backend: a client carrying its own grouping is a second statement of policy. */
 type PermissionPair = {
     key: string;
     label: string;

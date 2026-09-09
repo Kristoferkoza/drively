@@ -116,10 +116,8 @@ export const CourseReviewCard = ({
         },
     });
 
-    // The publish button never submits directly (K6: an irreversible action
-    // confirms and names its effect). It validates first, so an unselected
-    // rating still surfaces the field's own error instead of opening a
-    // confirmation for a review that can't be sent.
+    // Validates before opening the confirmation, so an unselected rating surfaces
+    // the field's own error instead of confirming a review that cannot be sent.
     const requestPublish = async () => {
         const valid = await form.trigger();
         if (valid) setConfirmOpen(true);

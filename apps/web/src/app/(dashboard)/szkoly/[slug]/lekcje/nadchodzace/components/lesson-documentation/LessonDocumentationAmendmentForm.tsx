@@ -52,10 +52,8 @@ const LessonDocumentationAmendmentFormFields = ({
     const [chosenField, setFieldName] =
         useState<LessonEntryAmendmentFieldName>('');
     // Derived rather than synchronised: the list arrives after the first render,
-    // and a stored default would either stay empty or need an effect to catch up.
-    // This also self-heals if the server stops offering the chosen field, which a
-    // name compiled into the client never could - and that hardcoded name is what
-    // this half of the row is about.
+    // and this self-heals if the server stops offering the chosen field, which a
+    // name compiled into the client never could.
     const fieldName =
         chosenField && Object.hasOwn(fields, chosenField)
             ? chosenField

@@ -22,11 +22,7 @@ const LIBRARY_LINKS = [
     },
 ];
 
-/**
- * The way to the reading material, without the tile grid that used to stand
- * here. Two rows, no colours per module, no counters showing zero: this is
- * navigation, and navigation is not a dashboard.
- */
+/** Two rows, no per-module colours and no zero counters: this is navigation, not a dashboard. */
 export const DriverZoneLibraryLinks = () => (
     <Card>
         <CardHeader>

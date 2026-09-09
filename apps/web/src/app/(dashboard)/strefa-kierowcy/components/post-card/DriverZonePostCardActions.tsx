@@ -16,10 +16,9 @@ interface DriverZonePostCardActionsProps {
     detailsHref: string;
 }
 
-// The component reads the session itself instead of taking a flag, because the
-// flag was passed as false from every public call site and turned the buttons
-// off there: the material could be saved nowhere, while two panel pages invited
-// the learner to do exactly that. A guest now gets one honest link back here.
+// Reads the session itself instead of taking a flag: the flag came in false from
+// every public call site, so the material could be saved nowhere while two panel
+// pages invited exactly that.
 export const DriverZonePostCardActions = async ({
     post,
     detailsHref,

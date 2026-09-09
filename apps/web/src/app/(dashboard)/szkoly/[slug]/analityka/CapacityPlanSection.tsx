@@ -6,13 +6,7 @@ import { formatDaysPl } from '@/utils/pluralizePl';
 import { AnalyticsSection } from './AnalyticsSection';
 import type { CapacityPlan } from './analytics-schemas';
 
-/**
- * Will the school get through its contracted hours, and when.
- *
- * The spec asks for a first version somebody can check by hand, so the section
- * shows the two inputs next to the answer instead of only the answer. A
- * forecast nobody can argue with is a forecast nobody will trust.
- */
+/** Shows the two inputs next to the answer: a forecast nobody can argue with is one nobody trusts. */
 const hours = (value: number) => formatPracticeHours(Math.round(value));
 
 export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {

@@ -58,11 +58,9 @@ export const MyServiceOrdersSection = ({
                     </div>
                 ) : (
                     <EmptyState
-                        // Filtered and never-bought are opposite situations,
-                        // so they get opposite actions too. Sending someone
-                        // who already owns services off to find a school is
-                        // the wrong door when a filter is what emptied the
-                        // list.
+                        // Filtered and never-bought are opposite situations, so
+                        // they get opposite actions: a filter emptying the list is
+                        // not a reason to send an owner off to find a school.
                         icon={hasActiveFilters ? SearchX : undefined}
                         title={
                             hasActiveFilters

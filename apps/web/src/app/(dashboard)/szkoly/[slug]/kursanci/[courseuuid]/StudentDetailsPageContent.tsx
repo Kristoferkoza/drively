@@ -125,11 +125,9 @@ export const StudentDetailsPageContent = async ({
                 canCloseCourse={completionCertificate?.canIssue ?? false}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={
-                    // uploading a document is a permission of the
-                    // Documents module, just like on the backend side. Gating
-                    // on managing students was a second mechanism for the same
-                    // action and hid the button from someone the backend
-                    // allows to perform it.
+                    // Uploading a document is a Documents permission, as on the
+                    // backend. Gating on managing students hid the button from
+                    // someone the backend allows to use it.
                     access.canManageDocuments
                         ? uploadSchoolCourseDocument.bind(null, slug)
                         : undefined

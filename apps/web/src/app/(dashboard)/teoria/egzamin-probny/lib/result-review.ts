@@ -17,12 +17,7 @@ export interface QuestionReviewItem {
     status: QuestionReviewStatus;
 }
 
-/**
- * Returns the review status shown in the result screen. A timed-out question is
- * always treated as unanswered, even if the user had an option highlighted in
- * the client when the timer expired. The answer is only final after it is
- * submitted before the question deadline.
- */
+/** A timed-out question is unanswered: an answer is final only once submitted before the deadline. */
 const getQuestionStatus = (
     answer: ExamAnswerRecord | null,
 ): QuestionReviewStatus => {

@@ -19,10 +19,9 @@ const staticCalendarEventKindLabels: Record<
     bookable_slot: 'Slot',
 };
 
-// Keeping this decision in the school feature folder stops the shared calendar
-// from branching on Drively-specific event names. Every resolved availability
-// segment is a background wash whether it is available or blocking; the tone
-// carried on the event itself is what tells the two apart.
+// Keeping this in the school folder stops the shared calendar branching on
+// Drively event names. Every resolved availability segment is a background wash;
+// the tone on the event is what tells available from blocking.
 export const getSchoolScheduleCalendarVisualRole = (
     event: Pick<SchoolCalendarEvent, 'type'>,
 ): ScheduleCalendarEventVisualRole =>

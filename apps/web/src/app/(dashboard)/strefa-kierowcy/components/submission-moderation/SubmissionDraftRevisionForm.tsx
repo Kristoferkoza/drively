@@ -23,11 +23,9 @@ interface SubmissionDraftRevisionFormProps {
     post: DriverZoneModerationSubmission;
 }
 
-// Only rendered for entries the source watcher filed. For a person's submission
-// the right action is to request changes, because there is somebody to make
-// them; this author has no account and reads nothing, so a moderator either
-// fixes the sentence here or rejects an otherwise good entry. The fields start
-// filled, so a correction edits the text on screen rather than memory.
+// Only for entries the source watcher filed: their author has no account to read
+// a change request, so a moderator either fixes the sentence here or rejects an
+// otherwise good entry. The fields start filled.
 export const SubmissionDraftRevisionForm = ({
     post,
 }: SubmissionDraftRevisionFormProps) => {

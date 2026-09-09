@@ -72,10 +72,8 @@ const StaffDateExceptionsReadOnlyCard = ({
     </Card>
 );
 
-// office with `canManageAvailability` records a colleague's
-// absence from the staff card instead of only being able to view it. Own
-// exceptions stay editable exclusively from "Mój grafik" (`isSelf` is
-// excluded by the caller), same split as `StaffBranchesCard`.
+// Own exceptions stay editable exclusively from the personal schedule (`isSelf`
+// is excluded by the caller), the same split as `StaffBranchesCard`.
 export const StaffDateExceptionsCard = ({
     schoolSlug,
     instructorUuid,

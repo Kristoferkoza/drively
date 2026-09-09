@@ -4,10 +4,8 @@ import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { hasPassedStatePracticalExam } from './stateExam';
 import { WAITING_WINDOWS, type WaitingWindow } from './waitingCopy';
 
-// Half of what blocks a course belongs to somebody else: the school verifying a
-// document, the office issuing a profile, the WORD handing out a date. The
-// product knows when each of those started, so it can say who has the case, how
-// long it normally takes and when the learner should start asking.
+// Half of what blocks a course belongs to somebody else. The product knows when
+// each wait started, so it can say who has the case and when to start asking.
 export interface DriverZoneWaitingTrack {
     key: string;
     owner: 'SCHOOL' | 'OFFICE' | 'WORD';
@@ -125,11 +123,9 @@ export const getDriverZoneWaitingTracks = ({
         }
     }
 
-    // A date already granted is not a wait: it lives in the deadlines axis.
-    // The wait is the gap between being ready and having a date at all. It also
-    // ends for good once the exam is passed: readiness stays true afterwards,
-    // and a passed exam is not SCHEDULED, so without this the graduate was told
-    // they are still waiting for a date they already used.
+    // A date already granted is not a wait, it lives on the deadlines axis. It
+    // also ends for good once the exam is passed: readiness stays true afterwards
+    // and a passed exam is not SCHEDULED.
     const hasStateExamDate = (course?.exams ?? []).some(
         (exam) =>
             exam.examKind === 'STATE' &&

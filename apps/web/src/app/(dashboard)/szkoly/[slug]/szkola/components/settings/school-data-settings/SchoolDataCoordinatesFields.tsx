@@ -32,11 +32,9 @@ const buildAddressParams = (values: {
         miasto: values.city?.trim() ?? '',
     });
 
-// Coordinates come from the address, not from the keyboard: typing them by hand
-// asked a driving school to copy numbers out of another map application. The
-// two number fields stay editable on purpose, because a new estate or a
-// building without a number is exactly the case the geocoder misses, and
-// without them that school would have no way to place itself at all.
+// Coordinates come from the address, not the keyboard. The two number fields stay
+// editable, because a new estate or a building without a number is exactly what
+// the geocoder misses, and such a school could not place itself at all.
 export const SchoolDataCoordinatesFields = ({
     control,
     disabled,

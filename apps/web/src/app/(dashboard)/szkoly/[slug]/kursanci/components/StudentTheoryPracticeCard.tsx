@@ -6,13 +6,7 @@ import { Badge } from '@/components/ui/badge';
 
 import type { TheoryPracticeSignal } from '../lib/theoryPracticeSchemas';
 
-/**
- * The student's practice in the Drively question bank.
- *
- * Informational on purpose. Passing the question bank is not passing the exam
- * the act means, so nothing here touches the readiness checklist, the card
- * says so rather than leaving the office to assume otherwise.
- */
+/** Informational: passing the question bank is not passing the exam the act means. */
 export const StudentTheoryPracticeCard = ({
     signal,
 }: {

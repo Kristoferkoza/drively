@@ -71,17 +71,14 @@ const StudentsPage = async ({
             limit,
             offset,
         }),
-        // The tiles answer "what does the whole school look like", not "what
-        // does this filter show": a bookmarked or shared
-        // `?szukaj=...` link must not read as the school's actual state to
-        // whoever opens it next. `students.totalCount` stays filtered, it
-        // also drives `StudentsList`'s pagination below.
+        // The tiles answer what the whole school looks like, not what this filter
+        // shows: a shared `?szukaj=...` link must not read as the school's actual
+        // state. `students.totalCount` stays filtered, it drives the pagination.
         getSchoolStudents(slug, { limit: 1, offset: 0 }),
         getLicenseCategories(),
-        // the enrolment form picks a course from the school's own
-        // price list, because that is where the theory and practice hours the
-        // regulation ties to a category are already stated. Fetched only for
-        // somebody who may actually enrol, so a reader does not pay for it.
+        // The enrolment form picks a course from the price list, where the theory
+        // and practice hours the regulation ties to a category are stated. Fetched
+        // only for somebody who may enrol, so a reader does not pay for it.
         access.canManageStudents
             ? getSchoolCourseOffers(slug)
             : Promise.resolve([]),
@@ -108,9 +105,8 @@ const StudentsPage = async ({
                         />
                     ) : (
                         // A school with no course to enrol onto gets a way to
-                        // build one, not a form it cannot finish. The hours the
-                        // regulation ties to a category live on the offer, so
-                        // the price list is where an enrolment gets its numbers.
+                        // build one, not a form it cannot finish: the hours the
+                        // regulation ties to a category live on the offer.
                         <Button asChild variant="outline">
                             <Link
                                 href={schoolRoutes.pricing.format({

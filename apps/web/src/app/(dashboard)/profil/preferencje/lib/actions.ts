@@ -8,12 +8,7 @@ import {
     type NotificationPreferences,
 } from './schemas';
 
-/**
- * Required page data: a failed fetch reaches the route error boundary instead of
- * dissolving into null. The caller must not fall back to default preferences on
- * failure, because a user who then toggles one switch would PATCH the whole
- * default set and silently overwrite their real consent (marketing, SMS).
- */
+/** Never fall back to defaults: one toggle would then PATCH the whole set and overwrite real consent. */
 export async function getNotificationPreferencesAction(): Promise<NotificationPreferences> {
     return queryRequired(
         authApiPaths.preferences.format(),

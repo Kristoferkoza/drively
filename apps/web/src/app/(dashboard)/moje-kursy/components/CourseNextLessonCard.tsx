@@ -30,13 +30,7 @@ import { ProposalResponseForm } from './ProposalResponseForm';
 interface CourseNextLessonCardProps {
     courseUuid: string;
     lesson: DrivingLesson | null;
-    /**
-     * `lesson.status` stays "scheduled" (a closed enum other
-     * consumers of this shape rely on) even once its slot passed without the
-     * school closing it, so the card needs this sibling flag to know when
-     * "Zaplanowana i potwierdzona" would be a claim about a future that no
-     * longer exists.
-     */
+    /** `lesson.status` stays scheduled past its slot, so only this flag knows the future is gone. */
     awaitingSchoolConfirmation?: boolean;
     respondToLessonProposalAction: (
         prev: FormState,

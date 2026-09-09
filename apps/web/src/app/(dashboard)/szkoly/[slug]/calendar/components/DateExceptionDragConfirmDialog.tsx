@@ -32,12 +32,7 @@ interface DateExceptionDragConfirmDialogProps {
     onClose: () => void;
 }
 
-/**
- * Confirms a drag/resize of the instructor's own date-exception block
- * (time off/unavailability or a one-off extra availability). The backend has no
- * single-exception PATCH, so the edit deletes the old exception and re-creates it
- * at the new range, preserving its kind, note and date.
- */
+/** The backend has no single-exception PATCH, so the edit deletes and re-creates at the new range. */
 export const DateExceptionDragConfirmDialog = ({
     schoolSlug,
     draft,

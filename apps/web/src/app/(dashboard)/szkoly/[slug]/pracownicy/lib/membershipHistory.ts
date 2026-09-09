@@ -8,10 +8,8 @@ import { safeGet } from '@/utils/safeGet';
 const isKnownPermissionKey = (key: string): key is PermissionKey =>
     (PERMISSION_KEYS as string[]).includes(key);
 
-// A historical entry can name a permission key the product has since renamed
-// or dropped (the trail outlives the live permission vocabulary), so this
-// falls back to the raw key instead of `getPermissionLabel`'s "should never
-// happen" throw.
+// The trail outlives the live permission vocabulary, so a renamed or dropped key
+// falls back to the raw string instead of `getPermissionLabel`'s throw.
 export const formatPermissionKeyLabel = (key: string): string =>
     isKnownPermissionKey(key) ? getPermissionLabel(key) : key;
 
@@ -20,11 +18,7 @@ export interface PermissionsDiff {
     revoked: string[];
 }
 
-/**
- * Which permission keys flipped between two recorded permission maps.
- *Either side missing a key reads as "not granted", the same
- * way an unset permission reads on a live membership.
- */
+/** Either side missing a key reads as not granted, as an unset permission does live. */
 export const diffPermissions = (
     before: Record<string, boolean> | null,
     after: Record<string, boolean> | null,

@@ -6,21 +6,18 @@ import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import type { SchoolAreaMetric } from '../components/SchoolAreaCard';
 import type { SchoolAreaDefinition } from './schoolAreaNavigation';
 
-// `finances.*.revenue` is a real 0 for a school with no income
-// and a *fabricated* 0 for a viewer without `canViewFinances` (the backend
-// gate has nothing else to put there, the array shape is fixed). Reading the
-// same permission the backend gated on is how the tile tells the two apart
-// without the API growing a parallel "isRevenueReal" flag.
+// `finances.*.revenue` is a real 0 for a school with no income and a fabricated 0
+// for a viewer without `canViewFinances`. Reading the same permission the backend
+// gated on is how the tile tells them apart without a parallel flag.
 const NO_FINANCES_ACCESS_LABEL = 'Brak dostępu';
 
 // `import type` is erased at compile time, so pulling the metric type from a
 // component file does not import React runtime, this module stays testable
 // under node:test.
 
-// The dashboard finances array is the current year in month order (Jan..Dec),
-// built server-side. "Wpływy" wants the current month, not finances[0]
-// (January all year long). The month is resolved in the school's
-// timezone so a server running in another zone still lands on the right entry.
+// The finances array is the current year in month order, so the tile wants the
+// current month, not `finances[0]`. The month is resolved in the school's
+// timezone, so a server elsewhere still lands on the right entry.
 export const getCurrentMonthRevenue = (
     finances: SchoolDashboardData['finances'],
     now: Date = new Date(),
@@ -34,12 +31,9 @@ export const getCurrentMonthRevenue = (
     return finances[monthNumber - 1]?.revenue ?? 0;
 };
 
-// KPIs are the true size of a population, never the length of a preview list
-// the backend already capped at six. Counts come from dedicated
-// backend fields; only genuinely small instructor-scoped previews still use
-// length.
-// Everything the operations area owes an answer to. Exported because the tile
-// also previews those items, and two copies of this sum would drift.
+// KPIs are the true size of a population, never the length of a preview list the
+// backend capped at six. Exported because the tile also previews these items,
+// and two copies of this sum would drift.
 export const getOperationCount = (dashboard: SchoolDashboardData): number =>
     dashboard.studentsWaitingForInstructorCount +
     dashboard.studentsWithoutFirstLessonCount +

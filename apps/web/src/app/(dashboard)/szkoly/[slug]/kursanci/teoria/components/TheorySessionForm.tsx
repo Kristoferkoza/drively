@@ -37,15 +37,7 @@ import {
     type TheoryInstructorOption,
 } from '../lib/schemas';
 
-/**
- * Schedule a theory class.
- *
- * The dialog asks for what the act expects of the schedule (topic, place, day
- * and the two hours) plus who is going to teach it. The instructor is
- * optional at the form level, a class without one is still valid, but stays
- * off every instructor's own view until someone fills it in:
- * that scope narrowing is what makes the field worth asking for at all.
- */
+/** The instructor is optional, but a class without one stays off every instructor's own view. */
 export const TheorySessionForm = ({
     schoolSlug,
     instructorOptions,

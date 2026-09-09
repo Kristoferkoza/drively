@@ -17,13 +17,7 @@ import {
     type CourseInstallmentSummary,
 } from '../lib/installmentSchemas';
 
-/**
- * Correct one instalment already on the schedule.
- *
- * The backend refuses the request once the instalment is paid
- * (`update_installment`), so this dialog only ever opens from an unpaid row;
- * "Cofnij wpłatę" on the paid state is the way back to an editable one.
- */
+/** The backend refuses a paid instalment, so this opens only from an unpaid row. */
 export const StudentInstallmentEditDialog = ({
     schoolSlug,
     courseUuid,

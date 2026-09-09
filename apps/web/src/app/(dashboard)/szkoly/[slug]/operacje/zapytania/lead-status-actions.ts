@@ -1,8 +1,6 @@
-// Both buttons are round trips: the one that marks a row as contacted is the
-// one that undoes it, exactly like the close and reopen pair. Before this fix
-// only the closed state had a way back, so a row marked by mistake had no
-// button returning it to new, even though the backend already clears the
-// handled-by stamp for that transition.
+// Both buttons are round trips: the one that marks a row as contacted undoes it
+// too. Only the closed state had a way back, so a row marked by mistake had no
+// button returning it to new, though the backend clears the stamp already.
 export interface LeadStatusButton {
     targetStatus: 'NEW' | 'CONTACTED' | 'CLOSED';
     label: string;

@@ -20,13 +20,7 @@ interface StudentSlotReserveActionProps {
     canReserve: boolean;
 }
 
-/**
- * Reserve button rendered inside a bookable-slot drawer on the learner calendar.
- *
- * The learner only ever submits the materialized `bookableSlotUuid`; the backend
- * resolves the exact start, end and vehicle and revalidates capacity, so the
- * calendar never lets the learner invent an arbitrary lesson time.
- */
+/** The learner submits only the slot uuid; the backend resolves start, end and vehicle. */
 export const StudentSlotReserveAction = ({
     courseUuid,
     bookableSlotUuid,

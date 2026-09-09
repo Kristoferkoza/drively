@@ -23,10 +23,8 @@ interface StudentCourseRecentLessonsCardProps {
 const buildStudentSchedulingOptions = (
     student: SchoolStudentDetail,
     options: LessonSchedulingOptions,
-    // this screen is the other place the office schedules a
-    // lesson from (`?planuj=1`), so it carries the same warning the module
-    // lekcje picker does, instead of leaving it only on the student's own
-    // "Raty i wpłaty" card.
+    // This screen is the other place the office schedules a lesson from
+    // (`?planuj=1`), so it carries the same warning the lesson picker does.
     overdueInstallmentAmount: number,
 ): LessonSchedulingOptions => ({
     students: [

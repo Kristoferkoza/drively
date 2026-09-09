@@ -22,13 +22,7 @@ export const getSchoolBranches = async (
         },
     );
 
-/**
- * One branch, for its detail screen.
- *
- * A 404 is null so the page can call `notFound()`; the detail screen never
- * filters the full list client-side, because that loses the difference between
- * "this branch does not exist" and "this school has no branches".
- */
+/** A 404 is null so the page can call `notFound()`: filtering the list loses that distinction. */
 export const getSchoolBranch = async (
     schoolSlug: string,
     branchUuid: string,

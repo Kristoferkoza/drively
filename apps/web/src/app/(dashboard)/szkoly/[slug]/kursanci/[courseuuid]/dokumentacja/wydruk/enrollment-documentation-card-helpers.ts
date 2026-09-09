@@ -16,13 +16,7 @@ const COMPLETENESS_ISSUE_SEVERITY_LABELS: Record<string, string> = {
     warning: 'Ostrzeżenie',
 };
 
-/**
- * The warning page must lead with the issues that block a final export, so a
- * clerk scanning the printout sees the reasons it cannot yet be marked
- * "gotowy" before the ones that are merely advisory. Unknown severities (none
- * exist today, but the contract is a plain string) sort last, preserving
- * their relative order rather than being dropped.
- */
+/** Blocking issues lead, so a clerk sees what stops the export before the advisory ones. */
 export const sortEnrollmentDocumentationCompletenessIssues = (
     issues: EnrollmentDocumentationCompletenessIssue[],
 ): EnrollmentDocumentationCompletenessIssue[] =>
@@ -38,12 +32,7 @@ export const formatEnrollmentDocumentationCompletenessIssueSeverityLabel = (
     severity: string,
 ): string => safeGet(COMPLETENESS_ISSUE_SEVERITY_LABELS, severity) ?? severity;
 
-/**
- * replaced the naive isComplete flag with the authoritative
- * completeness validator. Any non-"ready" status means the card is missing
- * data required for an official export, so the print preview must show the
- * "Wersja robocza" (draft) label whenever the status is not "ready".
- */
+/** Any non-ready status means the card is missing data an official export requires. */
 export const isEnrollmentDocumentationCardDraft = (
     status: EnrollmentDocumentationCompletenessStatus,
 ): boolean => status !== 'ready';

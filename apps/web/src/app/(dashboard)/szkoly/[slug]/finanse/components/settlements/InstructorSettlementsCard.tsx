@@ -20,11 +20,7 @@ import type { InstructorSettlements } from '../../lib/instructorSettlementSchema
 
 type SettlementRow = InstructorSettlements['rows'][number];
 
-/**
- * Hours arrive as a decimal string from the backend (`"13.50"`), and printing
- * it as it came put an English decimal point and two dead zeros in a Polish
- * settlement table. Hours are spelled one way here.
- */
+/** Hours arrive as a decimal string, and printing it raw put an English point in a Polish table. */
 const formatSettlementHours = (hours: string): string => {
     const value = Number(hours);
     return Number.isFinite(value)
@@ -62,13 +58,9 @@ const amountColumns = [
     }),
     createColumn<SettlementRow>({
         header: 'Do wypłaty',
-        // The backend says which of the two reasons an amount is absent, and
-        // they are not the same sentence. `rateMissing` is
-        // `show_amounts and not rate`, so a reader who may not see money gets a
-        // null amount with `rateMissing: false` - their school may have agreed a
-        // rate perfectly well. Deriving this from `amount === null` told them
-        // the rate was missing, which is a claim about the school rather than
-        // about what this reader is allowed to see.
+        // The backend says which of the two reasons an amount is absent.
+        // `rateMissing` is `show_amounts and not rate`, so deriving it from
+        // `amount === null` claimed a missing rate to a reader who may not see money.
         cell: (row) => {
             if (row.rateMissing) {
                 return (
@@ -83,13 +75,7 @@ const amountColumns = [
     }),
 ];
 
-/**
- * Hours worked per instructor, and what they add up to.
- *
- * Money appears only when the backend says this reader may see it. A missing
- * rate is stated as missing rather than shown as zero: "we have not agreed a
- * rate" and "we owe nothing" are different claims.
- */
+/** A missing rate is stated, not shown as zero: no rate agreed and owing nothing differ. */
 export const InstructorSettlementsCard = ({
     settlements,
 }: {

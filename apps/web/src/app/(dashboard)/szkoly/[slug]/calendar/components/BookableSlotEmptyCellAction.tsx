@@ -44,13 +44,7 @@ const stopTimelineEventPropagation = (event: SyntheticEvent) => {
     event.stopPropagation();
 };
 
-/**
- * Opens the calendar creation dialog from an empty hour cell.
- *
- * The global schedule calendar only exposes a date and a time range. This
- * domain component turns that context into school workflows: creating a
- * bookable student slot or proposing a concrete lesson to one learner.
- */
+/** Turns the calendar's date and time range into a school workflow: a bookable slot or a proposal. */
 export const BookableSlotEmptyCellAction = ({
     schoolSlug,
     slot,

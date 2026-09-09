@@ -23,10 +23,7 @@ export const metadata = privatePageMetadata(
     'Najważniejsze rzeczy z Twojego konta, zebrane w jednym miejscu.',
 );
 
-/**
- * Never "Kursancie": this screen is also opened by the people who teach, and
- * greeting them as learners was the loudest thing wrong with it.
- */
+/** Never greets the reader as a learner: this screen is also opened by the people who teach. */
 const getGreeting = (
     user: Awaited<ReturnType<typeof getCurrentUser>>,
 ): string => {

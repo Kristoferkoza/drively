@@ -48,10 +48,7 @@ interface LessonOutcomeDialogProps {
     ) => Promise<FormState>;
 }
 
-/**
- * The note-capture dialog behind an outcome action on an upcoming lesson
- * (completed, no-show): same flow, different copy and action.
- */
+/** Completed and no-show are the same flow with different copy and action. */
 export const LessonOutcomeDialog = ({
     schoolSlug,
     lessonUuid,

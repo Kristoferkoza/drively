@@ -20,10 +20,9 @@ export interface SellerAccountState {
     hint: string;
 }
 
-// Three states, because they need three different actions from the reader: it
-// works, somebody is looking at it, or nobody has given us the data yet.
-// `canSell` comes from the backend rather than being recomputed here, so the
-// rule has one answer.
+// Three states, because they need three different actions from the reader.
+// `canSell` comes from the backend rather than being recomputed, so the rule has
+// one answer.
 export const describeSellerAccountState = (
     account: SellerAccount,
 ): SellerAccountState => {
@@ -50,11 +49,9 @@ export const describeSellerAccountState = (
     };
 };
 
-// The three numbers are only length checked here: their checksums live on the
-// backend, and repeating the algorithm in the client would give the same number
-// two verdicts. Deliberately not in the server action module: a client
-// component importing a non-function export from a 'use server' file receives a
-// proxy, and the form resolver then fails.
+// Length only: the checksums live on the backend, and repeating the algorithm
+// would give one number two verdicts. Kept out of the `'use server'` module,
+// because a non-function export from one reaches the client as a proxy.
 export const sellerCompanyDataSchema = z.object({
     schoolSlug: z.string().min(1),
     // Length and shape are checked on the backend, where the checksums live.

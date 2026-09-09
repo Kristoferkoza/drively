@@ -37,15 +37,7 @@ interface StudentOptionLabelSource {
     startedAt: Date;
 }
 
-/**
- * One row of the "Kursant" select. The course start date is what tells
- * apart a student enrolled several times in the same category: five rows
- * reading "Natalia Kowal · Kat. B" used to look identical. The
- * owner picked the start date over the instructor (often unassigned at
- * enrolment or after an import) and the course name (usually the same
- * across those enrolments), because it is always filled and always differs
- * between one person's enrolments.
- */
+/** The start date tells apart repeat enrolments: it is always filled and always differs. */
 const studentOptionLabel = ({
     fullName,
     category,
@@ -53,16 +45,7 @@ const studentOptionLabel = ({
 }: StudentOptionLabelSource): string =>
     `${fullName} · Kat. ${category} · od ${formatDate(startedAt)}`;
 
-/**
- * Options for the "Kursant" select, listing the currently assigned student
- * first (when editing) followed by every other student.
- *
- * `students` is the active roster, so a correction onto an exam whose
- * student has since left it would otherwise drop that student from the
- * list entirely. Their option is always added explicitly instead of relying
- * on them still being in `students`, and the exam carries its own start
- * date so that row reads like every other one.
- */
+/** The assigned student is added explicitly, because a correction may name someone off the roster. */
 export const getExamStudentOptions = (
     students: ExamStudentOptionSource[],
     exam?: ExamOptionSource,
@@ -89,16 +72,7 @@ export const getExamStudentOptions = (
     ];
 };
 
-/**
- * Options for the "Egzaminator" select: every staff member currently
- * eligible to be named examiner, plus the exam's own recorded examiner even
- * when they no longer qualify (deactivated, or lost `exams:manage` since).
- *
- * Without the fallback branch, an examiner who left the eligible list would
- * disappear from the picker with no way to tell who they still are, and the
- * option list rendering with nothing selected would read as "nobody
- * assigned" for an exam that in fact has an examiner (review).
- */
+/** The recorded examiner stays even when no longer eligible, or the exam would read as unassigned. */
 export const getExamExaminerOptions = (
     options: CourseExamExaminerOption[],
     exam?: ExamExaminerOptionSource,

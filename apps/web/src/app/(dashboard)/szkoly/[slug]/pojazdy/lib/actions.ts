@@ -137,10 +137,9 @@ export const deactivateSchoolVehicle = async (
     });
 };
 
-// Only what the deactivation dialog renders (date, time, student name to call).
-// The lesson list endpoint also carries the student's email, phone and lesson
-// notes, none of which belong in a fleet-management dialog, so this projects
-// them away rather than forwarding the full `DrivingLesson` to the browser.
+// Only what the deactivation dialog renders. The lesson endpoint also carries the
+// student's email, phone and notes, none of which belong in a fleet dialog, so
+// this projects them away rather than forwarding the full lesson.
 export interface VehicleUpcomingLesson {
     uuid: string;
     date: Date;

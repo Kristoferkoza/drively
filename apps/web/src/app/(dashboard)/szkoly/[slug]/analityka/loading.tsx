@@ -1,11 +1,9 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { PanelLoading, Skeleton } from '@/components/ui/skeleton';
 
-// Analytics is not a table and not a grid of tiles, which is what the shared
-// shapes draw. It is a tall stack of bordered report sections, so its skeleton
-// is that stack: the generic version covered only the top of a 929-node page
-// and left the rest to appear from nothing. No module header, because this
-// route has no tabs and the page title lives above the loading boundary.
+// A tall stack of bordered report sections, not a table or a tile grid: the
+// generic shapes covered only the top of the page and left the rest to appear
+// from nothing. No module header, because this route has no tabs.
 const ReportSection = () => (
     <Card>
         <CardHeader>

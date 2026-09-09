@@ -13,10 +13,8 @@ interface BranchResourceSectionProps {
     children: ReactNode;
 }
 
-// A missing permission is not an empty state, and here the difference matters
-// more than usual: "the branch has no vehicles" and "you may not see vehicles"
-// would otherwise look identical, and the first is a fact about the school
-// while the second is a fact about the reader.
+// A missing permission is not an empty state: no vehicles here is a fact about
+// the school, may-not-see-vehicles is a fact about the reader.
 export const BranchResourceSection = ({
     label,
     canView,

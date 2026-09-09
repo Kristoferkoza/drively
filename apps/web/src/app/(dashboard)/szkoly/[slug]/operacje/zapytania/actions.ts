@@ -60,12 +60,7 @@ export const setStudentLeadStatus = async (
     return mutation(_prev, formData);
 };
 
-/**
- * Erase one inquiry on the request of the person who left it.
- *
- * Independent of the status buttons above and of the 24-month retention job:
- * this removes the row itself, not its status, and does so immediately.
- */
+/** Removes the row itself, not its status, and immediately: independent of the retention job. */
 export const deleteStudentLead = async (
     _prev: FormState,
     formData: FormData,

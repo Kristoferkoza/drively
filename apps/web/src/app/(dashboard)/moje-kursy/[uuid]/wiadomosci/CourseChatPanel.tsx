@@ -46,12 +46,7 @@ interface CourseChatPanelProps {
     chat: MyCourseChatPayload;
 }
 
-/**
- * Student's chat thread with the school/instructor, a single one for the
- * whole course. It refreshes through polling (`useChatPolling`) and marks
- * messages as read when the tab is opened, and every time polling brings
- * in new unread messages.
- */
+/** Marks messages read when the tab opens and every time polling brings new unread ones. */
 export const CourseChatPanel = ({ courseUuid, chat }: CourseChatPanelProps) => {
     useChatPolling();
 

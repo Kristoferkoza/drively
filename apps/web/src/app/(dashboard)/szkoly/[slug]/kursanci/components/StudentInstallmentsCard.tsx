@@ -38,13 +38,7 @@ import { StudentInstallmentForm } from './StudentInstallmentForm';
 
 const INITIAL_STATE: FormState = { success: false };
 
-/**
- * A destructive instalment action behind a confirmation dialog.
- *
- * The submit button lives inside `AlertDialogContent`, which Radix renders
- * through a portal outside the `<form>` in the DOM, so it targets the form by
- * id rather than relying on nesting (same trick as `StudentCourseClosureCard`).
- */
+/** The submit button is portalled outside the `<form>`, so it targets the form by id. */
 const ConfirmInstallmentAction = ({
     formId,
     formAction,
@@ -106,13 +100,7 @@ const ConfirmInstallmentAction = ({
     </form>
 );
 
-/**
- * The instalment schedule for one course.
- *
- * An overdue instalment is stated plainly and never blocks anything: the school
- * decides whether to keep teaching, and a product that refuses over a few days'
- * delay damages the relationship without improving the cash flow.
- */
+/** An overdue instalment never blocks anything: the school decides whether to keep teaching. */
 export const StudentInstallmentsCard = ({
     summary,
     schoolSlug,

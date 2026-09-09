@@ -32,13 +32,7 @@ import {
 
 const INITIAL_STATE: FormState = { success: false };
 
-/**
- * Manual office work.
- *
- * Separate from the inbox on purpose: the inbox reports what the product can
- * see, this holds what somebody agreed to do. A row here is closed by a person,
- * never by a change of state elsewhere.
- */
+/** Separate from the inbox: it reports what the product sees, this holds what somebody agreed to do. */
 export const OfficeTasksBoard = ({
     tasks,
     schoolSlug,
@@ -157,10 +151,9 @@ export const OfficeTasksBoard = ({
                     noValidate
                     className={cn(
                         'bg-card grid gap-3 rounded-lg border p-4 sm:items-end',
-                        // the branch select is a fifth cell and only a
-                        // multi-branch office sees it, so the track widens with
-                        // it rather than pushing the submit button onto a
-                        // second row for those offices alone.
+                        // The branch select is a fifth cell only a multi-branch
+                        // office sees, so the track widens with it rather than
+                        // pushing submit onto a second row for those offices.
                         branchChoices.length > 0
                             ? 'sm:grid-cols-[2fr_1fr_10rem_10rem_auto]'
                             : 'sm:grid-cols-[2fr_1fr_10rem_auto]',

@@ -12,22 +12,14 @@ const formatDuration = (minutes: number) => {
     return rest === 0 ? `${hours} godz.` : `${hours} godz. ${rest} min`;
 };
 
-/**
- * The course's theory schedule.
- *
- * Art. 27 ust. 1 pkt 2a wants the date, the place and the start/end hours of
- * every class. The document says what happened and never claims to match an
- * official template, the template version is printed on it, unresolved.
- */
+/** Art. 27 ust. 1 pkt 2a wants date, place and hours; the template version prints unresolved. */
 export const TheoryScheduleDocument = ({
     schedule,
 }: {
     schedule: TheorySchedule;
 }) => (
-    // A filed document is a surface of the page, like the one on the driving
-    // documentation print view: without the sheet it read as raw text spilled
-    // onto the background, which is what "looks unfinished" meant in the phase 7
-    // audit. White in both themes on purpose - this is paper.
+    // A filed document is a surface of the page: without the sheet it read as raw
+    // text spilled onto the background. White in both themes, this is paper.
     <article
         data-theory-schedule-root
         className="space-y-4 rounded-lg border bg-white p-6"

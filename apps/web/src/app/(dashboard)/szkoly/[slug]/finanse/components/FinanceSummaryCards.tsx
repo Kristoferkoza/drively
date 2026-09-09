@@ -17,10 +17,9 @@ interface FinanceSummaryCardsProps {
     summary: FinanceOverview['summary'];
 }
 
-// These totals cover course payments, including the ones the school recorded
-// itself. The settlement widget further down the same page counts a different
-// population, the marketplace transactions the provider settled, so the two
-// commission figures legitimately differ and each names its own scope.
+// These totals cover course payments, including ones the school recorded itself.
+// The settlement widget counts the marketplace transactions the provider settled,
+// so the two commission figures legitimately differ and each names its scope.
 export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
     <EntitySummaryCards
         items={[

@@ -60,11 +60,9 @@ const SchoolAuthorityReportsPage = async ({
         );
     }
 
-    // The two endpoints below gate at `students:manage`, not at the
-    // `students:view` this page requires, because art. 27 obliges the manager
-    // and the reports carry the whole roster. Asking the same question here is
-    // what turns their 403 into a sentence: the fetch layer nulls a 403, and the
-    // page then answered "Nie znaleziono strony" for a report that exists.
+    // The two endpoints below gate at `students:manage`, not the `students:view`
+    // this page requires. Asking the same question here turns their 403 into a
+    // sentence: the fetch layer nulls a 403 and the page then said not found.
     if (!canAccessStudentOperations(access.schoolDetails)) {
         return (
             <SchoolAreaForbidden

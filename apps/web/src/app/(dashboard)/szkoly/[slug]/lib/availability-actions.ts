@@ -212,11 +212,9 @@ export const deleteMyAvailabilityDateExceptionAction = createMutationAction({
     logLabel: 'deleteMyAvailabilityDateExceptionAction',
 });
 
-// office (`canManageAvailability`) records a colleague's absence
-// from the staff card. `instructorUuid` is bound at the call site
-// (`.bind(null, instructorUuid)`) rather than read from the form, so the
-// shared VacationLeaveEditor/PlannedDateExceptionsList components stay
-// untouched - same pattern as `uploadSchoolCourseDocument` binding `schoolSlug`.
+// An office member with `canManageAvailability` records a colleague's absence
+// from the staff card. `instructorUuid` is bound at the call site rather than
+// read from the form, so the shared editors stay untouched.
 export const createInstructorAvailabilityDateExceptionsAction = async (
     instructorUuid: string,
     previousState: FormState,

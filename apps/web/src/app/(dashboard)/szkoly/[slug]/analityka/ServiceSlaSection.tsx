@@ -6,11 +6,9 @@ import { formatCountPl, formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
 import { AnalyticsSection } from './AnalyticsSection';
 import type { SchoolSla } from './analytics-schemas';
 
-// Two things this section refuses to do. It does not hide the wait the product
-// cannot record: that metric is rendered with its reason, because a report that
-// drops its unanswerable question implies it answered all of them. And it does
-// not show a median without the open cases beside it, since the slowest case is
-// always the one that has not finished yet.
+// The unrecordable wait is rendered with its reason, because a report that drops
+// its unanswerable question implies it answered all of them. No median without
+// the open cases beside it: the slowest case is the one that has not finished.
 const formatHours = (hours: number) => {
     if (hours < 48) return formatPracticeHours(Math.round(hours));
     return formatDaysPl(Math.round(hours / 24));

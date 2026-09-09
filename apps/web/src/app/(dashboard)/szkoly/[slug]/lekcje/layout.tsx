@@ -22,10 +22,9 @@ const LessonsLayout = async ({
         requireCapabilitiesAny: ['lessons:view'],
     });
 
-    // Answered before the scheduling options are fetched: this gate covers the
-    // whole subtree, and a role it turns away has no business asking the API who
-    // could be scheduled. The denial stands alone rather than inside the module
-    // tabs, because every one of those tabs comes back through this same gate.
+    // Answered before the scheduling options are fetched: a role this gate turns
+    // away has no business asking the API who could be scheduled. The denial
+    // stands alone, because every tab comes back through this same gate.
     if (isSchoolAreaDenied(access)) {
         return (
             <SchoolAreaForbidden

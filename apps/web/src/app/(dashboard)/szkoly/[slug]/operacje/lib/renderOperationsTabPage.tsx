@@ -16,10 +16,8 @@ interface OperationsTabPageOptions {
     render: (dashboard: SchoolDashboardData, schoolSlug: string) => ReactNode;
 }
 
-// The scaffold the single-card operations tabs share: the same access fetch,
-// tab check, dashboard fetch and not-found. Only the tab key and the card
-// differ. `export const metadata` stays in each page.tsx, because Next requires
-// it to be statically analysable and it cannot be returned from here.
+// The scaffold the single-card tabs share. `export const metadata` stays in each
+// page.tsx, because Next requires it to be statically analysable.
 export const renderOperationsTabPage =
     ({ tab, denied, render }: OperationsTabPageOptions) =>
     async ({ params }: { params: Promise<{ slug: string }> }) => {
