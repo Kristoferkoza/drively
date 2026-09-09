@@ -14,6 +14,17 @@ from tests.schools.lessons.test_student_booking import _create_student_booking_f
 pytestmark = pytest.mark.django_db
 
 
+def _policy_window_covering(lesson) -> int:
+    """Hours that certainly contain this lesson, whatever day the suite runs on.
+
+    The reserved slot is the next weekday with availability, two to four days
+    out depending on today, so a window written as a literal 96 held on some
+    weekdays and not on others.
+    """
+    hours_ahead = (lesson.starts_at - timezone.now()).total_seconds() / 3600
+    return int(hours_ahead) + 24
+
+
 def _reserve_lesson(client, enrollment, bookable_slot):
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/",
@@ -91,8 +102,7 @@ def test_student_late_cancel_succeeds_with_hours_forfeited():
     )
     client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
-    # The slot is ~2 days ahead; a 96 h policy pushes it into the forfeiture window.
-    school.cancellation_policy_hours = 96
+    school.cancellation_policy_hours = _policy_window_covering(lesson)
     school.save(update_fields=["cancellation_policy_hours"])
 
     response = client.post(
@@ -220,6 +230,8 @@ def test_student_cancel_does_not_reactivate_past_slot():
     assert past_slot.is_active is False
 
 
+# 'days_ahead' is a floor, not a distance: weekends are skipped, so two and four
+# can land on the same Monday, and a caller pinning the hour has to pick another.
 def _create_second_slot(school, instructor, *, days_ahead=4, start=time(12, 0), end=time(13, 30)):
     from tests.helpers.schools import get_next_available_lesson_start
 
@@ -277,7 +289,7 @@ def test_student_reschedule_blocked_inside_policy_window():
     new_slot = _create_second_slot(school, instructor)
     client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
-    school.cancellation_policy_hours = 96
+    school.cancellation_policy_hours = _policy_window_covering(lesson)
     school.save(update_fields=["cancellation_policy_hours"])
 
     response = client.post(
@@ -360,8 +372,8 @@ def test_student_reschedule_works_at_full_practice_capacity():
     new_slot = _create_second_slot(
         school,
         instructor,
-        start=time(9, 0),
-        end=time(10, 0),
+        start=time(11, 0),
+        end=time(12, 0),
     )
     client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, one_hour_slot)
