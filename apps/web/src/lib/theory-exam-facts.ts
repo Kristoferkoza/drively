@@ -1,8 +1,6 @@
-// Format of the Polish state theory exam, identical for every licence category:
-// only the content of the 12 specialist questions differs. Mirrors the backend
-// blueprint in `apps/backend/apps/theory/constants.py`. Stable legal constants,
-// so the marketing pages read them from one place and nothing fetches them at
-// runtime.
+// Format of the Polish state theory exam, identical for every category: only the
+// 12 specialist questions differ. Mirrors the backend blueprint. Stable legal
+// constants, so nothing fetches them at runtime.
 export const theoryExamFacts = {
     totalQuestions: 32,
     timeLimitMinutes: 25,
@@ -10,12 +8,7 @@ export const theoryExamFacts = {
     maxScore: 74,
 } as const;
 
-/**
- * The three-stat row rendered inside the ExamPreview illustration (units are
- * grammar-invariant, so interpolating the numbers here is safe). Prose that
- * counts questions is left literal on purpose: Polish inflects nouns after a
- * numeral, which a plain interpolation cannot get right.
- */
+/** Prose that counts questions stays literal: Polish inflects nouns after a numeral. */
 export const theoryExamPreviewFacts = [
     {
         label: 'Czas na egzamin',

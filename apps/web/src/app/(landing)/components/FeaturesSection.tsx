@@ -27,11 +27,9 @@ const features: Feature[] = [
         icon: Shield,
         title: 'Symulacje egzaminu',
         description:
-            // Until 2026-08-08 this promised "Ćwicz tyle razy, ile potrzebujesz
-            // - bez żadnych limitów", while an account without theory access
-            // gets one exam a day (payments/entitlements/theory.py). A sentence
-            // about price has to be true for the person reading it, and the
-            // person reading the landing page does not have an account yet.
+            // An account without theory access gets one exam a day
+            // (payments/entitlements/theory.py). A sentence about price has to be
+            // true for the person reading it, who does not have an account yet.
             'Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD. Jeden pełny egzamin próbny dziennie masz bez opłat.',
     },
     {

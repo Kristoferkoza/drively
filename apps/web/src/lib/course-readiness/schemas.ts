@@ -11,10 +11,8 @@ const courseReadinessItemStatusSchema = z.enum([
     'COMPLETED',
     'MISSING',
     'NOT_REQUIRED',
-    // an automatic item with no data from the school yet (for
-    // example an empty theory-attendance register) is a different claim from
-    // "this does not apply to this course", so it gets its own status
-    // instead of reusing NOT_REQUIRED.
+    // An automatic item with no data from the school yet is a different claim from
+    // this-does-not-apply, so it gets its own status rather than NOT_REQUIRED.
     'NO_DATA',
 ]);
 
@@ -97,10 +95,8 @@ const courseReadinessManualSchema = z.object({
     pkkDownloadedAt: dateTimeSchema.nullable(),
     pkkReturnedAt: dateTimeSchema.nullable(),
     medicalCertificateCompleted: z.boolean(),
-    // Read as a date, sent as a date string: unlike the PKK ticks
-    // above, the office types this one directly, so the write side keeps the
-    // wire string the date-picker adapter produces instead of round-tripping
-    // through a tick.
+    // Read as a date, sent as a date string: the office types this one directly, so
+    // the write side keeps the wire string the date-picker adapter produces.
     medicalCertificateValidUntil: dateSchema.nullable(),
     guardianConsentCompleted: z.boolean(),
     psychologicalCertificateCompleted: z.boolean(),
@@ -124,10 +120,9 @@ export const courseReadinessUpdateSchema = courseReadinessManualSchema
     .extend({
         pkkDownloaded: z.boolean(),
         pkkReturned: z.boolean(),
-        // Empty stays valid: the profile number often arrives after the student is
-        // already enrolled, and refusing the whole form until then would stop the
-        // office recording everything else it knows. A half-typed number would not
-        // find anything in the register, so it is refused.
+        // Empty stays valid: the profile number often arrives after enrolment, and
+        // refusing the form until then would stop the office recording the rest. A
+        // half-typed number would find nothing in the register, so it is refused.
         pkkNumber: z
             .string()
             .trim()

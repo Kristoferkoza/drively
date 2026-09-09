@@ -51,12 +51,7 @@ export const INSTRUCTOR_WORK_PERMISSIONS: WorkPermissions = {
     canViewSchoolSettings: true,
 };
 
-/**
- * Front desk: runs the school's day-to-day work, but stops short of the
- * money and of staff administration, since whoever can grant permissions
- * can grant them to themselves. Mirrors `OFFICE_WORK_PERMISSIONS` from the
- * backend.
- */
+/** Stops short of money and staff administration: whoever can grant permissions can self-grant. */
 export const OFFICE_WORK_PERMISSIONS: WorkPermissions = {
     ...EMPTY_WORK_PERMISSIONS,
     canViewLessons: true,
@@ -111,11 +106,9 @@ export const MANAGER_WORK_PERMISSIONS: WorkPermissions = {
     canManageSchoolOperations: true,
 };
 
-// The presets an admin can hand out. Keys mirror the backend registry
-// `WORK_PERMISSION_PRESETS` and the API takes the key, so a drifting key is a
-// 400 rather than a silent wrong grant. Ordered by increasing access, so the
-// least-privilege option is read first, and the descriptions name the limit
-// rather than the grant.
+// Keys mirror the backend registry and the API takes the key, so a drifting key is
+// a 400 rather than a silent wrong grant. Ordered by increasing access, and the
+// descriptions name the limit rather than the grant.
 export type WorkPermissionPresetKey = 'INSTRUCTOR' | 'OFFICE' | 'OWNER';
 
 export const WORK_PERMISSION_PRESET_OPTIONS: readonly {

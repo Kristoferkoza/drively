@@ -1,10 +1,6 @@
 import type { CandidateProfile, CandidateProfileStatus } from './schemas';
 
-/**
- * What the state means to the person holding the profile, not what the column
- * says. "Where is my profile" is the question the driver zone has never answered,
- * so the wording names the holder rather than the enum.
- */
+/** What the state means to the person holding the profile, so the wording names the holder. */
 export const describeCandidateProfileStatus = (
     profile: Pick<CandidateProfile, 'status' | 'blockedBySchool'>,
 ): string => {

@@ -16,10 +16,8 @@ const DEFAULT_HINT_ANONYMOUS =
     'Konto pozwala dokończyć zapis, opłacić kurs i prowadzić go w aplikacji.';
 const DEFAULT_HINT_SIGNED_IN = 'Dokończ zapis na swoim koncie.';
 
-// A signed-in visitor already cleared the account gate somewhere else on the
-// site, so sending them through registration or login again is a dead end that
-// never brings them back to the offer. They go straight to the enrollment
-// target; the auth walls stay for the visitor who genuinely still needs one.
+// A signed-in visitor already cleared the account gate elsewhere, so sending them
+// through login again is a dead end that never brings them back to the offer.
 export const getOfferEnrollmentCta = (
     signedIn: boolean,
     enrollmentNextTarget: string,

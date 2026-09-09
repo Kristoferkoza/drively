@@ -27,10 +27,7 @@ export const timeToMinutes = (t: string) => {
     return hh * 60 + mm;
 };
 
-/**
- * Check whether sorted time ranges overlap.
- * NOTE: Avoids arr[i] indexing to satisfy strict security scanners.
- */
+/** Avoids `arr[i]` indexing to satisfy strict security scanners. */
 export const hasOverlapsInSortedRanges = <T>(
     sorted: readonly T[],
     getFrom: (v: T) => string,

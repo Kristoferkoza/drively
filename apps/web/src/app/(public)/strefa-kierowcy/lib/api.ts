@@ -20,11 +20,9 @@ import {
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 import { publicQuery } from '@/server/public-api';
 
-// The same endpoints the signed-in tree calls, reached through `publicQuery`
-// instead of the authenticated client. That is the whole difference and it is
-// the important one: `publicQuery` sends no cookies, so these pages stay ISR
-// cacheable, and the answer cannot contain anything about a reader because the
-// request never said who is reading. The schemas are the dashboard's own.
+// The same endpoints the signed-in tree calls, through `publicQuery` instead of
+// the authenticated client: it sends no cookies, so these pages stay ISR cacheable
+// and the answer cannot contain anything about a reader.
 
 const EMPTY_POSTS: DriverZonePostsResponse = { items: [], totalCount: 0 };
 

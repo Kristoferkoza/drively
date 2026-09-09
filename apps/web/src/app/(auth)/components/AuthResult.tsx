@@ -21,10 +21,8 @@ interface AuthResultProps {
     children?: ReactNode;
 }
 
-// Shared hero for the auth result screens (password reset done, verification
-// e-mail sent, confirmation): a square L-plate tile (Tablica grammar, not a
-// round tinted disc), the heading and the supporting line. What follows the
-// copy differs per screen, so it comes in as children.
+// Shared hero for the auth result screens. What follows the copy differs per
+// screen, so it comes in as children.
 export const AuthResult = ({
     icon: Icon,
     title,

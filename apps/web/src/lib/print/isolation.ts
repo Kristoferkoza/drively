@@ -1,8 +1,6 @@
 // The `(dashboard)` layout is an `h-screen` flex with an inner `overflow-auto`
-// container, so without isolation the browser prints the sidebar and bottom
-// navigation onto the document and clips it to roughly one viewport: the scroll
-// container, not the page, bounds the printable box. Every print stylesheet
-// under `(dashboard)` includes this inside its `@media print` block.
+// container, so without isolation the browser prints the navigation and clips the
+// document to one viewport: the scroll container bounds the printable box.
 export const buildPrintIsolation = (rootAttribute: string) => `
   body * {
     visibility: hidden !important;

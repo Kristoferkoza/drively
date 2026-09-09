@@ -16,11 +16,9 @@ interface PublicOfferEnrollmentCtaProps {
     seatsHint: string | null;
 }
 
-// The page is prerendered for search engines, so the session cannot be read on
-// the server without turning every offer page dynamic. The flag cookie is read
-// after hydration instead: a guest sees the visitor version first, which is
-// both the crawler-correct answer and the common case. Without it a signed-in
-// student had no call to action that led anywhere but a login wall.
+// Prerendered for search engines, so reading the session on the server would turn
+// every offer page dynamic. The flag cookie is read after hydration: a guest sees
+// the visitor version, which is crawler-correct and the common case.
 export const PublicOfferEnrollmentCta = ({
     enrollmentNextTarget,
     seatsHint,

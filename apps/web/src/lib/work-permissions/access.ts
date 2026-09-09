@@ -15,13 +15,7 @@ import type {
 // the backend↔web↔mobile parity test pins them.
 //
 /**
- * Both unions stay exported even though nothing imports them: their only reader
- * is `scripts/claude/validate-policy-parity.mjs`, which parses the source text
- * for `export type` and lives outside the TypeScript project graph, so an
- * unused-export report cannot see it. Un-exporting them turns the parity gate
- * into an error instead of a check.
- *
- * @knipignore
+ * Read only by `validate-policy-parity.mjs`, which parses this file from outside the project graph. @knipignore
  */
 export type CapabilityModule =
     | 'lessons'
@@ -59,9 +53,7 @@ export type CapabilityName =
     | `${CapabilityModule}:manage`
     | `action:${CapabilityAction}`;
 
-// Everything the client needs to answer an authorization or navigation
-// question: the raw layer-1 permission keys, the capabilities the backend
-// resolved from them, and the modules it decided this membership reaches.
+// Everything the client needs to answer an authorization or navigation question.
 // `SchoolDetails` and `SchoolAccess` both satisfy it structurally.
 export interface SchoolPolicy {
     permissions: WorkPermissions;

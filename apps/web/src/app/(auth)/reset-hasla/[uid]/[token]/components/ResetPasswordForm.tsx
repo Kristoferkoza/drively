@@ -22,11 +22,9 @@ import {
     type ResetPasswordFormValues,
 } from '../../../lib/schemas';
 
-// Two links end on this form and they mean different things to the reader. A
-// reset is somebody getting back into an account they already had; an
-// invitation is somebody meeting an account their school made for them. Same
-// fields, same rules, different words and a different endpoint, so the variant
-// carries the difference instead of a second copy of the form.
+// Two links end on this form: a reset is somebody getting back into an account
+// they had, an invitation is somebody meeting an account their school made. Same
+// fields, different words and a different endpoint.
 type SetPasswordVariant = 'reset' | 'invitation';
 
 const COPY = {

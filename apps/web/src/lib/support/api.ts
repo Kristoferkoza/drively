@@ -26,12 +26,7 @@ interface SupportReportSubmission extends SupportReportFormInput {
 const REPORT_ERROR_MESSAGE =
     'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.';
 
-/**
- * Forwards the caller's token when there is one and omits it when there is
- * not: the endpoint is AllowAny, and `api.post` would answer a synthetic 401
- * before the request ever reached the backend, the same reasoning as the
- * funnel route (`app/api/funnel/route.ts`).
- */
+/** The endpoint is AllowAny, and `api.post` would answer a synthetic 401 before the request left. */
 export const postSupportReport = async (
     input: SupportReportSubmission,
 ): Promise<SupportReportMutationResult> => {

@@ -1,10 +1,6 @@
-// Shared birth date validation (registration, social onboarding, profile
-// editing).
-//
-// The upper age bound is purely a safeguard against a typo in the birth year
-// (e.g. 1850). There is deliberately NO lower age bound - the platform must
-// support the youngest users too (cycling card, category AM from age 14), so
-// we accept any age as long as the date is not in the future.
+// The upper bound is only a safeguard against a typo in the year. There is
+// deliberately no lower bound: the platform must support the youngest users
+// (cycling card, category AM from 14), so any past date is accepted.
 export const MAX_BIRTH_AGE_YEARS = 120;
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;

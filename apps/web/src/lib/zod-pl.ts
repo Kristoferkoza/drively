@@ -2,11 +2,9 @@ import { z } from 'zod';
 
 import { pluralizePl } from '@/utils/pluralizePl';
 
-// One Polish message map for every schema in the product, because 407 `.min(N)`
-// calls carry no custom message against 34 that do, so fixing them field by
-// field never finishes. Zod 4's own Polish locale is not usable: it names the
-// implementation type, prints operators and turns a decimal comma into NaN. So:
-// never name a type or a library concept, say what to do, inflect the numeral.
+// One Polish message map for every schema: 407 `.min(N)` calls carry no custom
+// message against 34 that do, so fixing them field by field never finishes. Zod's
+// own Polish locale names the implementation type and turns a comma into NaN.
 
 // Two cases, because Polish asks for two. 'Wpisz co najmniej 2 znaki' takes the
 // accusative, 'Skróć do 1 znaku' the genitive, and using one form for both is
@@ -29,10 +27,8 @@ const FALLBACK = 'Popraw tę wartość.';
 const formatMessages = new Map<string, string>([
     ['email', 'Podaj poprawny adres e-mail.'],
     ['url', 'Podaj poprawny adres strony, zaczynając od https://.'],
-    // A uuid field is always a picker in this product: the audit found "Invalid
-    // UUID" under the label "Proponowany instruktor", where the person had simply
-    // not chosen anybody. Naming the identifier would explain the storage, not
-    // the mistake.
+    // A uuid field is always a picker here: the audit found a raw validator message
+    // under a label where the person had simply not chosen anybody.
     ['uuid', 'Wybierz pozycję z listy.'],
     ['guid', 'Wybierz pozycję z listy.'],
     ['datetime', 'Podaj poprawną datę i godzinę.'],
@@ -107,10 +103,7 @@ const polishZodMessage = (issue: z.core.$ZodRawIssue): string => {
     }
 };
 
-/**
- * Applies the map globally. Side effect on import, deliberately: a message map
- * that has to be remembered at each call site is the problem it replaces.
- */
+/** Side effect on import, deliberately: a map remembered at each call site is what it replaces. */
 const applyPolishZodMessages = () => {
     z.config({ customError: polishZodMessage });
 };

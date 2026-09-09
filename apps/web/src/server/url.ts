@@ -9,11 +9,9 @@ const appendParam = (url: URL, key: string, value: QueryParamValue) => {
     url.searchParams.append(key, String(value));
 };
 
-// Builds an absolute backend URL, dropping every param that carries no value.
-// An array appends one entry per item under the same key. The base URL is
-// passed in rather than read here, because the two fetchers differ on purpose:
-// the authenticated one resolves it once at module load, the public one reads
-// it per call so a prerender without a backend still renders.
+// The base URL is passed in rather than read here, because the two fetchers differ
+// on purpose: the authenticated one resolves it once at module load, the public one
+// per call, so a prerender without a backend still renders.
 export const buildBackendUrl = (
     baseUrl: string,
     path: string,

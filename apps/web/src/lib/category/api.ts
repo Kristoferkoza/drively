@@ -6,10 +6,6 @@ import { publicQuery } from '@/server/public-api';
 
 import { rawLicenseCategoriesSchema, type LicenseCategory } from './schemas';
 
-/**
- * Fetch license categories from the backend licensing API.
- * Runtime application screens should use this helper instead of static fixtures.
- */
 export const getLicenseCategories = async (): Promise<LicenseCategory[]> => {
     return query(
         licensingApiPaths.categories.format(),
@@ -21,10 +17,9 @@ export const getLicenseCategories = async (): Promise<LicenseCategory[]> => {
     );
 };
 
-// The endpoint is `AllowAny`, so the public catalogue can offer the category
-// filter instead of showing an empty select. Eligibility comes back as the
-// anonymous answer, which is what an anonymous visitor should see: the whole
-// catalogue, with nothing pre-refused on their behalf.
+// The endpoint is `AllowAny`, so the public catalogue offers the filter rather
+// than an empty select. Eligibility comes back as the anonymous answer, which is
+// the whole catalogue with nothing pre-refused.
 export const getPublicLicenseCategories = async (): Promise<
     LicenseCategory[]
 > => {

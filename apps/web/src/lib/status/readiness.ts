@@ -21,12 +21,9 @@ const READINESS_ITEM: Record<CourseReadinessItemStatus, StatusPresentation> = {
     COMPLETED: { label: 'Spełnione', variant: 'success' },
     MISSING: { label: 'Brakuje', variant: 'warning' },
     NOT_REQUIRED: { label: 'Niewymagane', variant: 'secondary' },
-    // an empty theory-attendance register used to read
-    // "Niewymagane", the same label a genuinely inapplicable requirement
-    // gets, which told the learner attendance did not concern them when the
-    // truth was only that the school had not recorded anything yet. `pending`
-    // gives it a distinct tone (and, via BADGE_VARIANT_ICON, the clock glyph)
-    // instead of reusing the neutral "not required" tone.
+    // An empty attendance register used to read the same as a genuinely
+    // inapplicable requirement, telling the learner it did not concern them. This
+    // gets its own tone and, through BADGE_VARIANT_ICON, the clock glyph.
     NO_DATA: { label: 'Brak danych ze szkoły', variant: 'pending' },
 };
 

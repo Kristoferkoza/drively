@@ -12,10 +12,8 @@ import {
     type CandidateProfileFormInput,
 } from './schemas';
 
-// The backend upserts: it finds the live profile for that category or opens
-// one, then assigns the number. So the same call covers a new number and a
-// mistyped old one, which is the only correction path a person has, since
-// nothing deletes a profile.
+// The backend upserts, so one call covers a new number and a mistyped old one,
+// which is the only correction path a person has, since nothing deletes a profile.
 export async function saveCandidateProfileNumberAction(
     input: CandidateProfileFormInput,
 ): Promise<CandidateProfile> {

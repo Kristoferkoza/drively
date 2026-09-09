@@ -1,10 +1,4 @@
-/**
- * The two API addresses a document scan may live at, and nothing else.
- *
- * Anchored on purpose. This value ends up in a fetch on the server, so a loose
- * pattern here would be a request forgery: anything that is not one of these two
- * shapes must not reach the backend at all.
- */
+/** Anchored on purpose: this reaches a server fetch, so a loose pattern would be request forgery. */
 const ALLOWED_ATTACHMENT_PATHS = [
     /^\/api\/v1\/schools\/memberships\/[a-z0-9-]{1,120}\/documents\/[0-9a-f-]{36}\/attachments\/[0-9a-f-]{36}\/$/i,
     /^\/api\/v1\/schools\/my-courses\/[0-9a-f-]{36}\/documents\/[0-9a-f-]{36}\/attachments\/[0-9a-f-]{36}\/$/i,
@@ -16,11 +10,9 @@ const API_PREFIX = '/api/v1/schools';
 export const isAllowedAttachmentPath = (path: string): boolean =>
     ALLOWED_ATTACHMENT_PATHS.some((shape) => shape.test(path));
 
-// A scan is no longer served from `/media/`, so the only way to it is an
-// endpoint that checks permission and wants a bearer token, which the browser
-// cannot add because the web keeps it in an httpOnly cookie. The link therefore
-// points at our own route handler. Returns null for anything that is not one of
-// the two known shapes, and the caller renders the filename without a link.
+// A scan is served only by an endpoint that checks permission and wants a bearer
+// token, which the browser cannot add from an httpOnly cookie, so the link points
+// at our own route handler. Null for anything else, and the caller drops the link.
 export const attachmentHref = (apiPath: string): string | null => {
     if (!isAllowedAttachmentPath(apiPath)) return null;
     // No trailing slash: Next answers a route handler address ending in one with

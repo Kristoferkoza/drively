@@ -1,7 +1,6 @@
-// a missing permission is NOT an empty state (DESIGN.md §6).
-// The sentinel is a plain frozen object: it must survive serialization across
-// the RSC boundary (a Symbol would not survive it), so the guard checks the
-// shape, not reference identity.
+// A missing permission is not an empty state (DESIGN.md, pt. 6). The sentinel is
+// a plain frozen object so it survives the RSC boundary, which a Symbol would not,
+// so the guard checks the shape rather than reference identity.
 
 export interface Forbidden {
     readonly forbidden: true;

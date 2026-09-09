@@ -215,12 +215,9 @@ export const lessonEntryAmendmentStatusSchema = z.preprocess(
     z.enum(['pending', 'approved', 'rejected']),
 );
 
-// Not a closed list on this side. The backend sends the correctable
-// fields with the amendment list, as {fieldName: label}, precisely so the client
-// keeps no second copy - and it validates the name on POST anyway. A local enum
-// meant that a field added on the server made the whole list fail to parse, so
-// the reader lost the corrections they already had over a field they had never
-// asked for.
+// Not a closed list on this side: the backend sends the correctable fields with
+// the amendment list and validates the name on POST anyway. A local enum meant a
+// field added on the server made the whole list fail to parse.
 export const lessonEntryAmendmentFieldNameSchema = z.string().min(1);
 
 const lessonEntryAmendmentSchema = z.object({
@@ -243,16 +240,13 @@ const lessonEntryAmendmentSchema = z.object({
 const lessonEntryAmendmentListResponseSchema = z.object({
     items: z.array(lessonEntryAmendmentSchema),
     totalCount: z.number().int().min(0),
-    // The correctable fields, as {fieldName: label}, and the same map the POST
-    // validates against. The schema used to drop it and the form offered its own
-    // hardcoded copy instead, so the panel could show a field the write would
-    // refuse, or hide one the server had started accepting.
+    // The correctable fields, the same map the POST validates against. The schema
+    // used to drop it and the form kept a hardcoded copy, so the panel could offer
+    // a field the write would refuse.
     fields: z.record(z.string(), z.string()).default({}),
-    // Valid targets for the `status` correction from this lesson's current
-    // status. A list, not a dict keyed by status:
-    // `createRawSchema` camelCases keys recursively, so a dict here would
-    // arrive as {cancelled: ..., noShow: ...} and no longer match the raw
-    // status values the write expects. Empty when there is no target.
+    // A list, not a dict keyed by status: `createRawSchema` camelCases keys
+    // recursively, so a dict would arrive as `{cancelled, noShow}` and stop
+    // matching the raw status values the write expects.
     statusOptions: z
         .array(z.object({ status: z.string(), label: z.string() }))
         .default([]),

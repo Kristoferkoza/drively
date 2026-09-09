@@ -67,11 +67,9 @@ export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
     const allValues = useWatch({ control: form.control });
     const payload = JSON.stringify(allValues ?? defaultValues);
 
-    // Restore after mount, never through defaultValues: the server renders this
-    // form too, and seeding it from storage would not match what it sent. Only
-    // the answers come back, not the step: putting the reader back on step
-    // three would mean setting state from an effect, and the wizard reopens on
-    // step one with everything already filled in, which costs one click.
+    // Restored after mount, never through `defaultValues`: the server renders this
+    // form too, and seeding it from storage would not match what it sent. Only the
+    // answers come back, not the step, which would mean setting state in an effect.
     useEffect(() => {
         const draft = readDraft(sessionStorage.getItem(REGISTER_DRAFT_KEY));
         if (!draft) return;

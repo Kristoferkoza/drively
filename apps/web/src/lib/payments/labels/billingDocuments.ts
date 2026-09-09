@@ -1,9 +1,7 @@
 import type { PaymentBillingDocument } from '../schemas';
 
-// "Rachunek" read as Drively's own sales document, even for
-// products the school sold and Drively only took a commission on. The label
-// now names what this actually is: a payment confirmation, not a receipt
-// from a seller Drively usually is not.
+// The label names a payment confirmation, not a receipt from a seller Drively
+// usually is not: the school sells the product and Drively takes a commission.
 export const paymentBillingDocumentTypeLabels = {
     RECEIPT: 'Potwierdzenie wpłaty',
     INVOICE: 'Faktura',

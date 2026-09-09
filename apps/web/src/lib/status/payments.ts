@@ -69,11 +69,9 @@ export const getPaymentStatusFilterLabel = (status: PaymentStatus): string =>
 export const getPaymentStatusVariant = (status: PaymentStatus): BadgeVariant =>
     safeGet(PAYMENT_STATUS, status)?.variant ?? 'secondary';
 
-// The settlements page used to print a raw provider key on the screen that
-// tells a school owner where their money goes, and an absent status fell back
-// to the active one, so a school the provider had not confirmed read as
-// confirmed. Absence is a state with its own name here, never a default. The
-// maps mirror the backend choices, and a test fails if the two drift.
+// An absent status used to fall back to the active one, so a school the provider
+// had not confirmed read as confirmed. Absence is a state with its own name here,
+// never a default. The maps mirror the backend choices and a test catches drift.
 const SELLER_ONBOARDING_STATUS: Record<string, string> = {
     NOT_STARTED: 'nie rozpoczęta',
     PENDING: 'w toku',

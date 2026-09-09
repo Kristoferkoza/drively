@@ -1,15 +1,10 @@
-// A school with no cover still gets to look like itself: every one of them used
-// to render the same sky panel, so a page of them was a column of identical
-// tiles. What varies is the geometry of a hairline pattern, never the hue,
-// because the brand is one blue and colour is reserved for signalling state.
-// Nothing is stored: the variant is a function of the name.
+// A school with no cover still looks like itself: what varies is the geometry of a
+// hairline pattern, never the hue, because the brand is one blue and colour is
+// reserved for signalling state. Nothing is stored: the variant follows the name.
 
 const LINE = 'currentColor';
 
-/**
- * Four motifs, far enough apart to read as different at a glance and quiet
- * enough that none of them competes with the sign standing on top.
- */
+/** Four motifs, distinct at a glance and quiet enough not to compete with the sign. */
 const COVER_PATTERNS = [
     // Diagonal rise.
     `repeating-linear-gradient(45deg, transparent 0 13px, ${LINE} 13px 14px)`,
@@ -22,11 +17,7 @@ const COVER_PATTERNS = [
      repeating-linear-gradient(90deg, transparent 0 21px, ${LINE} 21px 22px)`,
 ] as const;
 
-/**
- * Small, stable and only ever used to pick an index, so a cheap string hash is
- * the whole requirement. It must not change between renders or between the
- * server and the client, which rules out anything random.
- */
+/** It must not change between renders or between server and client, which rules out random. */
 const hashString = (value: string) => {
     let hash = 0;
 

@@ -35,11 +35,9 @@ export const metadata: Metadata = publicPageMetadata({
 
 const DriverZoneExamPage = async () => {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
-    // the four fetches below feed cards that render personal
-    // save/complete buttons, so a signed-in reader needs them read through
-    // the authenticated client or every card lies about being unsaved.
-    // `allExamMaterials` only feeds a count, so it stays on the cacheable
-    // public client regardless of who is reading.
+    // The four fetches below feed cards with personal save buttons, so a signed-in
+    // reader needs them through the authenticated client. `allExamMaterials` only
+    // feeds a count, so it stays on the cacheable public client.
     const viewer = await getCurrentUserOptional();
     const getMaterials = viewer ? getDriverZonePosts : getPublicDriverZonePosts;
     const [

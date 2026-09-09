@@ -28,11 +28,7 @@ export const registerSchema = registerFields.refine(
     passwordsMatchError,
 );
 
-/**
- * One schema per wizard step, so moving on validates only what the step asked
- * for. Validating the whole form to leave step one used to hand the later
- * steps their "required" errors before the reader had seen the questions.
- */
+/** One schema per step: validating the whole form handed later steps their errors early. */
 export const stepSchemas = {
     personal: registerFields.pick({
         firstName: true,

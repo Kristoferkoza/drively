@@ -16,11 +16,7 @@ export interface PersonalDetailsValues {
 
 type LockableField = 'firstName' | 'lastName';
 
-/**
- * The same four questions in the registration wizard and in social onboarding,
- * where a provider may have answered the name already. A locked field is shown
- * rather than hidden, so the person can see what the provider sent.
- */
+/** A locked field is shown rather than hidden, so the person sees what the provider sent. */
 export const PersonalDetailsFields = <
     TFieldValues extends FieldValues & PersonalDetailsValues,
 >({

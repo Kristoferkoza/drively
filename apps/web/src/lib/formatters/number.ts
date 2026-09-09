@@ -20,11 +20,9 @@ export const formatNumber = (value: number): string =>
 export const formatPercent = (value: number): string =>
     `${formatNumber(clampPercent(value))}%`;
 
-// Hours of practice, spelled one way. Five call sites formatted the
-// same quantity five ways, so two cards of one learner on one screen showed
-// "1,3 godz." and "1.25 godz." - a rounded value next to a decimal point Polish
-// does not use, in visible text and in an aria-label. Fractions are reachable:
-// the form steps by 15 minutes and the backend keeps two decimal places.
+// Hours of practice, spelled one way: five call sites formatted the same quantity
+// five ways, so one learner's screen showed a rounded value beside a decimal point
+// Polish does not use. Fractions are reachable, the form steps by 15 minutes.
 export const formatPracticeHours = (units: number): string =>
     `${formatNumber(units)} godz.`;
 

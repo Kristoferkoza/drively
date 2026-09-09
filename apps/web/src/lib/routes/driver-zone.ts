@@ -12,11 +12,7 @@ export const driverZoneRoutes = {
     afterPassing: routePath('/strefa-kierowcy/po-zdaniu'),
     driverReminders: routePath('/strefa-kierowcy/po-zdaniu/przypomnienia'),
     probationPeriod: routePath('/strefa-kierowcy/po-zdaniu/okres-probny'),
-    /**
-     * Public, unlike the probation calculator next to it: nothing here is
-     * personal, and somebody who has just collected 12 points searches for it
-     * from outside the product.
-     */
+    /** Public, unlike the calculator beside it: nothing here is personal. */
     hazardTraining: routePath(
         '/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach',
     ),

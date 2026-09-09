@@ -1,16 +1,11 @@
 import { pluralizePl } from '@/utils/pluralizePl';
 
-/**
- * Kept here rather than next to the server helper: this module is imported by
- * client-reachable code too, and the server one is marked `server-only`.
- */
+/** Client-reachable code imports this, and the server helper is marked `server-only`. */
 export const TOO_MANY_REQUESTS_STATUS = 429;
 
-// Its own module because a Next page may only export the default and a fixed
-// set of route fields, so a helper exported for a test cannot live next to the
-// page that uses it. Rounding is deliberately up: a wait of 61 seconds shown as
-// one minute sends the reader back a second too early, and the retry then fails
-// for the same reason as the first attempt.
+// Its own module because a Next page may export only the default and a fixed set
+// of route fields. Rounding is deliberately up: 61 seconds shown as one minute
+// sends the reader back a second too early.
 export const describeWait = (seconds: number | null): string => {
     if (seconds === null || seconds <= 0) return 'Spróbuj ponownie za chwilę.';
 
@@ -49,12 +44,6 @@ export const parseWaitSeconds = (raw: string | undefined): number | null => {
     return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
 };
 
-/**
- * Whether a return path may be followed.
- *
- * Only a path on this site. Without this the notice screen would be an open
- * redirect: anything could send a user to /limit-zapytan?wroc=https://evil.example
- * and the button would carry them off the product.
- */
+/** Only a path on this site, or the notice screen would be an open redirect. */
 export const isSafeReturnPath = (raw: string | undefined): raw is string =>
     typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//');

@@ -6,11 +6,7 @@ import { safeGet } from '@/utils/safeGet';
 import type { StatusPresentation } from './presentation';
 
 interface LessonPresentation extends StatusPresentation {
-    /**
-     * Shorter wording for a badge sitting inside a dense row. It is also the
-     * neuter form, because the compact badge labels "zajęcia" while the full
-     * one labels "lekcja".
-     */
+    /** Also the neuter form: the compact badge labels the class, the full one the lesson. */
     compactLabel: string;
 }
 

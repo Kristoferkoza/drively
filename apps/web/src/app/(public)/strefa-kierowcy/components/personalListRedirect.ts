@@ -5,13 +5,7 @@ import {
 import { createNextPathHref } from '@/lib/auth/next-path';
 import { driverZoneRoutes } from '@/lib/routes';
 
-/**
- * a guest cannot have a saved/completed list, so the `lista`
- * param used to be silently dropped and the full catalogue rendered instead,
- * with nothing telling a reader with an expired session that this is not the
- * list they had. Returns the login href to send them to, or null when
- * nothing needs to redirect.
- */
+/** A guest cannot have a personal list, and a dropped `lista` param told an expired session nothing. */
 export const personalListLoginRedirectHref = ({
     viewer,
     isMaterialCatalogue,

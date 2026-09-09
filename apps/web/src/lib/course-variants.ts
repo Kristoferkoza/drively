@@ -45,11 +45,7 @@ export const getCourseVariantTypeLabel = (type: string): string => {
     }
 };
 
-/**
- * The variants a school can sell, and equally the variants a learner can filter
- * by. The search filter used to keep its own byte-identical copy of the list,
- * which could only ever drift into offering a filter for a variant nobody sells.
- */
+/** The search filter kept a byte-identical copy, which could only drift into a dead filter. */
 export const COURSE_VARIANT_TYPE_OPTIONS: SelectOption[] =
     COURSE_VARIANT_TYPES.map((value) => ({
         value,

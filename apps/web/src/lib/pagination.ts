@@ -21,13 +21,6 @@ interface PaginationFields {
     offset: number;
 }
 
-/**
- * Creates a pagination param loader with support for optional additional parsers.
- * Automatically derives limit/offset values for API calls.
- *
- * @param parsers Additional param parsers
- * @returns Async function that extracts pagination params from search params
- */
 export const createPaginationLoader = <Parsers extends ParserMap>(
     parsers?: Parsers,
 ) => {

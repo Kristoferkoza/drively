@@ -9,12 +9,7 @@ interface LegalLaneNavProps {
     activeId: string | null;
 }
 
-/**
- * The document's signature: a road "lane" you drive down as you read. A dashed
- * lane-marking line runs through a column of §stops; the scroll-spy fills the
- * stop you're currently passing, so the table of contents doubles as a position
- * indicator along the route.
- */
+/** The scroll-spy fills the stop being passed, so the contents double as a position indicator. */
 export const LegalLaneNav = ({ sections, activeId }: LegalLaneNavProps) => (
     <nav aria-label="Spis treści dokumentu">
         <p className="font-heading text-muted-foreground mb-5 text-xs font-bold tracking-[0.22em] uppercase">

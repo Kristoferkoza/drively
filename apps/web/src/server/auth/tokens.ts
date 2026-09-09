@@ -25,11 +25,9 @@ export const getRefreshToken = async (): Promise<string | null> => {
     return cookieStore.get(REFRESH_TOKEN_COOKIE)?.value ?? null;
 };
 
-// Whether this context can persist a cookie at all. A render cannot: Next
-// allows writes only from a server action or a route handler. That decides
-// whether a refresh may happen here, because a rotation whose result cannot be
-// stored buys one request and leaves the browser holding a token the backend
-// has killed. The probe rewrites the session flag with its own current value.
+// A render cannot persist a cookie: Next allows writes only from a server action
+// or a route handler. A rotation whose result cannot be stored buys one request
+// and leaves the browser holding a token the backend has killed.
 export const canPersistAuthCookies = async (): Promise<boolean> => {
     const cookieStore = await cookies();
 

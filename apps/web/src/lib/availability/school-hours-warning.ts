@@ -10,10 +10,8 @@ export interface SchoolHoursWarning {
     note?: string;
 }
 
-// Shared warning copy - used by the lesson scheduling form, the lesson
-// drag-and-drop dialog, and the instructor's extra-availability form, so the
-// message stays consistent everywhere a term can open a day the school marks
-// closed.
+// Shared by the lesson form, the drag dialog and the extra-availability form, so
+// the message stays the same everywhere a term can open a day marked closed.
 export const SCHOOL_HOURS_WARNING_COPY: Record<SchoolHoursWarningKind, string> =
     {
         outside_hours: 'Termin poza godzinami pracy szkoły.',
@@ -50,13 +48,7 @@ interface Range {
     end: number;
 }
 
-/**
- * Non-blocking school-hours advisory. Mirrors the backend per-slot
- * containment rule: a term is "within hours" when a single available range
- * (weekly for that weekday, or a same-day extra-availability exception)
- * contains it, and no same-day closure overlaps it. Returns null when the
- * term is fine or when inputs are not yet valid.
- */
+/** Mirrors the backend rule: one available range must contain the term and no closure overlap it. */
 export const getSchoolHoursWarning = ({
     weekly,
     exceptions,

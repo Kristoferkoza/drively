@@ -21,10 +21,8 @@ interface JsonPostProxyOptions<
     failureMessage: string;
 }
 
-// Three payment routes were this same twenty-line body with a different schema
-// and two different sentences. The validation stays at the edge, where it
-// belongs: an unparsed body never reaches the backend and an unparsed answer
-// never reaches a component.
+// The validation stays at the edge: an unparsed body never reaches the backend and
+// an unparsed answer never reaches a component.
 export const jsonPostProxy =
     <TRequest extends z.ZodType<object>, TResponse extends z.ZodType>({
         requestSchema,

@@ -16,13 +16,7 @@ export interface LegalAcceptanceResult {
     message?: string;
 }
 
-/**
- * Records the acceptance of the documents the person just read.
- *
- * The versions are taken from the rendered documents rather than from the form,
- * so a client cannot claim it showed a text it did not: the backend refuses the
- * whole call when a version differs from the current one.
- */
+/** Versions come from the rendered documents, so a client cannot claim a text it did not show. */
 export async function acceptLegalDocumentsAction(
     documents: LegalDocumentKey[],
 ): Promise<LegalAcceptanceResult> {

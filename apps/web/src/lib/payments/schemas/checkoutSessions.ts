@@ -13,12 +13,7 @@ import {
 } from './promotionCodes';
 import { paymentRefundSchema } from './refunds';
 
-/**
- * One line of a school-service order as the client asks for it.
- *
- * Two payment routes declared this identically. It is a request contract, so
- * it lives with the rest of them rather than twice at the edge.
- */
+/** A request contract, so it lives with the rest rather than twice at the edge. */
 export const schoolServiceItemRequestSchema = z.object({
     serviceUuid: z.uuid(),
     quantity: z.number().int().min(1).max(100),

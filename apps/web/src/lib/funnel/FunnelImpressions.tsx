@@ -11,10 +11,8 @@ interface FunnelImpressionsProps {
     category?: string;
 }
 
-// The sibling of `FunnelStep`, for the same reason: a city page listing twenty
-// schools should not become a client component to be counted. The whole page of
-// schools costs one request, so the measurement does not slow down the page it
-// measures.
+// The sibling of `FunnelStep`: a city page listing twenty schools should not
+// become a client component to be counted, and the whole page costs one request.
 export const FunnelImpressions = ({
     event,
     stepKey,

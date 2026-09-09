@@ -13,13 +13,7 @@ export interface LegalConsentValues {
 
 const labelClassName = 'cursor-pointer text-sm leading-relaxed';
 
-/**
- * A consent link opens in a new tab.
- *
- * Reading the terms is part of answering the question, not a way out of it. In
- * the same tab the form unmounts, and the reader comes back to an empty one
- * having lost everything they typed.
- */
+/** New tab: in the same one the form unmounts and the reader loses everything typed. */
 const LegalLink = ({ href, children }: { href: string; children: string }) => (
     <Link
         href={href}
@@ -32,13 +26,7 @@ const LegalLink = ({ href, children }: { href: string; children: string }) => (
     </Link>
 );
 
-/**
- * Shown at the end of both ways into an account: the registration wizard and
- * social onboarding. The consents are a legal requirement, so they read the
- * same on both, and the shared field names are what keeps them that way. The
- * casts are the usual react-hook-form price for fixed names under a generic
- * form type; the constraint above is what makes them safe.
- */
+/** The casts are the react-hook-form price for fixed names under a generic form type. */
 export const LegalConsentFields = <
     TFieldValues extends FieldValues & LegalConsentValues,
 >({

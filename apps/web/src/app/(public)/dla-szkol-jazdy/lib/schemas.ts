@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-// The same schema validates the server submission and describes the field
-// options, so the list of cities or ranges cannot drift between the select and
-// the validation. The backend validates everything again: this is a user
-// convenience, not a gate.
+// One schema validates the submission and describes the field options, so the
+// list cannot drift between the select and the validation. The backend validates
+// everything again: this is a convenience, not a gate.
 
 export const LEAD_CITY_OPTIONS = [
     { value: 'WARSAW', label: 'Warszawa' },
@@ -18,11 +17,7 @@ export const LEAD_INSTRUCTOR_COUNT_OPTIONS = [
     { value: 'LARGE', label: '11 i więcej instruktorów' },
 ];
 
-/**
- * Interests as separate boolean fields rather than an array: the spec
- * describes them as multi-checkbox, and `useHookFormActionState` merges only
- * scalar values into `FormData`, so an array would silently not arrive.
- */
+/** Separate booleans, not an array: `useHookFormActionState` merges only scalars into `FormData`. */
 export const LEAD_INTEREST_FIELDS = [
     {
         name: 'interestMoreStudents',

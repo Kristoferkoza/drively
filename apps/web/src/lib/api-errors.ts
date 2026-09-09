@@ -58,13 +58,7 @@ const collectStringMessages = (value: unknown): string[] => {
     return [];
 };
 
-/**
- * A `conflicts` entry is either a plain string (availability conflicts) or a
- * `{field, message}` pair naming the colliding field (lesson conflicts). Only
- * the message is meant for the user: falling back to `collectStringMessages`
- * for the whole entry would also collect the `field` value itself
- * ("enrollmentUuid"), since it is a value, not a key, in that shape.
- */
+/** Only the message is for the user: `collectStringMessages` would also collect the `field` value. */
 const collectConflictMessages = (conflicts: unknown): string[] => {
     if (!Array.isArray(conflicts)) return [];
 
@@ -101,10 +95,8 @@ export const parseApiErrorResponse = async (
     const raw = await readJsonSafely(response);
 
     // A throttled write is the one status whose own wording must not reach the
-    // user: DRF answers "Żądanie zostało zdławione. Expected available in 83109
-    // seconds." - half Polish, half English, and counted in seconds nobody wants
-    // to divide by 3600. The wait comes from Retry-After, which DRF always sets
-    // alongside the 429.
+    // user: DRF answers half in Polish, half in English, counted in seconds nobody
+    // wants to divide by 3600. The wait comes from `Retry-After`.
     if (response.status === TOO_MANY_REQUESTS_STATUS) {
         const message = `Za dużo zapytań w krótkim czasie. ${describeWait(
             parseWaitSeconds(response.headers.get('retry-after') ?? undefined),
@@ -134,10 +126,9 @@ export const parseApiErrorMessage = async (
     return error.message;
 };
 
-// Mutation clients report `message?: string` and let the action supply the
-// Polish fallback, so "no message" has to stay undefined. Reading `body.detail`
-// by hand drops every field-keyed DRF validation error, which is exactly where
-// the backend puts its most specific messages.
+// Mutation clients report `message?: string` and let the action supply the Polish
+// fallback, so no message has to stay undefined. Reading `body.detail` by hand
+// drops every field-keyed DRF validation error.
 export const parseApiErrorMessageOrUndefined = async (
     response: Response,
 ): Promise<string | undefined> => {

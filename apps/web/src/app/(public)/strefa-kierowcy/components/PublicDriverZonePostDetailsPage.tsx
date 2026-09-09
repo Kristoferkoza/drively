@@ -18,18 +18,14 @@ interface PublicDriverZonePostDetailsPageProps {
 }
 
 // A guest reads the whole article and sees where saving and buying live: the
-// actions invite them to sign in and come back here instead of vanishing. That
-// gap was the reason no material could be saved from anywhere, and no paid
-// material could be bought at all.
+// actions invite them to sign in and come back here instead of vanishing.
 export const PublicDriverZonePostDetailsPage = async ({
     kind,
     postUuid,
 }: PublicDriverZonePostDetailsPageProps) => {
     const section = getDriverZoneSectionByKind(kind);
-    // a signed-in reader gets the personal save/complete
-    // state on the same request that reads the article. `publicQuery` never
-    // sends cookies (that is what keeps the guest read ISR-cacheable), so a
-    // reader read through it any other way always looks like a guest.
+    // `publicQuery` never sends cookies, which is what keeps the guest read ISR
+    // cacheable, so a signed-in reader read through it always looks like a guest.
     const viewer = await getCurrentUserOptional();
     const post = viewer
         ? await getDriverZonePost(postUuid)

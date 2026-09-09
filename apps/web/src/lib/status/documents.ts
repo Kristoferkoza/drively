@@ -6,11 +6,7 @@ import { safeGet } from '@/utils/safeGet';
 import type { StatusPresentation } from './presentation';
 
 interface DocumentPresentation extends StatusPresentation {
-    /**
-     * Wording used when the status is offered as a choice rather than reported.
-     * A reviewer picks "Odrzucony", but the learner reading their own file is
-     * told what to do about it, which is "Do poprawy".
-     */
+    /** A reviewer picks the rejection; the learner reading their own file is told what to fix. */
     optionLabel?: string;
 }
 

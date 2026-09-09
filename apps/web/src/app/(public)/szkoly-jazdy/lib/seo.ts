@@ -67,10 +67,9 @@ export const buildSchoolLocalBusinessJsonLd = (
     ),
     description: school.description || undefined,
     image: school.imageUrl || undefined,
-    // No `telephone` and no `email`. Structured data is the loudest
-    // publication there is: a number here reaches a search result page, where a
-    // call button sits next to it and the platform is out of the conversation
-    // before the profile is even opened.
+    // No `telephone` and no `email`: structured data reaches a search result page,
+    // where a call button sits next to it and the platform is out of the
+    // conversation before the profile is even opened.
     address: {
         '@type': 'PostalAddress' as const,
         addressLocality: school.city,
@@ -94,11 +93,9 @@ interface SchoolMetaDescriptionInput {
     passRate: number | null;
 }
 
-// A rating and a pass rate are each left out entirely when there is nothing
-// behind them: "ocena 0.0/5 (0 opinii)" reads as the worst possible score,
-// not as "no reviews yet", the same reasoning the pass rate
-// clause already applied ("zdawalność brak danych" is worse than
-// not mentioning it).
+// A rating and a pass rate are left out entirely when there is nothing behind
+// them: a score of 0.0 out of 5 over zero reviews reads as the worst possible
+// result rather than as no reviews yet.
 export const buildSchoolMetaDescription = ({
     name,
     city,

@@ -20,12 +20,7 @@ export const createSupportReportSchema = z.object({
     contactEmail: z.string().trim().max(254).optional().default(''),
 });
 
-/**
- * WEB_APP only ever renders inside the authenticated dashboard, where the
- * account is the contact channel; WEB_PUBLIC cannot assume the visitor is
- * signed in, so it both shows and requires the field, matching the backend's
- * own rule in apps/common/support.py.
- */
+/** WEB_PUBLIC cannot assume the visitor is signed in, so it requires the field, as the backend does. */
 export const createPublicSupportReportSchema = createSupportReportSchema.extend(
     {
         contactEmail: z

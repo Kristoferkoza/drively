@@ -1,10 +1,4 @@
-/**
- * Extracts parameter names from a path template.
- *
- * Example:
- * "/szkoly/{schoolSlug}/kursanci/{courseUuid}" ->
- * "schoolSlug" | "courseUuid"
- */
+/** A template like `/szkoly/{schoolSlug}/kursanci/{courseUuid}` yields both param names. */
 type ExtractRouteParams<TPath extends string> =
     TPath extends `${string}{${infer Param}}${infer Rest}`
         ? Param | ExtractRouteParams<Rest>
@@ -17,22 +11,16 @@ type RouteParams<TPath extends string> =
 
 const TOKEN_REGEX = /\{([^}]+)\}/g;
 
-// Type-safe URL path template, for both application routes and backend API
-// paths. Those were two identical implementations until the second one, under
-// `src/server/`, turned out to be unreachable from a client component.
-//
-//   routePath('/api/v1/courses/{courseUuid}/unenroll').format({ courseUuid })
+// Type-safe URL path template, for application routes and backend API paths
+// alike. Those were two identical implementations until the one under `src/server`
+// turned out to be unreachable from a client component.
 class RoutePath<
     TPath extends string,
     TParams extends Record<string, string> = RouteParams<TPath>,
 > {
     constructor(private readonly template: TPath) {}
 
-    /**
-     * Values are URL-encoded. The arity is enforced at compile time by the
-     * variadic tuple below, so the runtime throw only fires when a param is
-     * present in the object but empty.
-     */
+    /** The arity is enforced at compile time, so the throw only fires on an empty param. */
     format(
         ...[params]: ExtractRouteParams<TPath> extends never
             ? []
@@ -52,11 +40,7 @@ class RoutePath<
     }
 }
 
-/**
- * Preferred over `new RoutePath(...)`: the function call infers `TPath` as the
- * literal type, while the constructor widens it to `string` and loses every
- * param name.
- */
+/** The function call infers `TPath` as a literal; the constructor widens it to `string`. */
 export const routePath = <TPath extends string>(
     template: TPath,
 ): RoutePath<TPath> => new RoutePath(template);

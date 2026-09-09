@@ -38,10 +38,8 @@ interface SelectOptions<S extends z.ZodTypeAny, O> {
     select?: (parsed: z.output<S>) => O;
 }
 
-// For the implementation and queryOrForbidden only, deliberately outside the
-// public BaseOptions so a plain query() can't return FORBIDDEN against a type
-// that doesn't know about it. A missing permission is not an empty state
-// (DESIGN.md §6).
+// Deliberately outside the public options, so a plain `query()` cannot return
+// FORBIDDEN against a type that does not know about it.
 interface ForbiddenAwareOptions {
     forbiddenStatuses?: readonly number[];
 }
@@ -141,13 +139,9 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
     }
 }
 
-// Which of the three reads to reach for:
-// - `queryRequired` for page data whose absence belongs in the error boundary;
-// - `query` with `nullableStatuses` for a detail whose 403 or 404 means gone;
-// - `query` with `fallback` for a list or widget that may legitimately be empty.
-//
-// Validation, unexpected HTTP and network errors are logged with the path and
-// rethrown, never turned into empty data.
+// `queryRequired` for page data whose absence belongs in the error boundary,
+// `query` with `nullableStatuses` for a detail whose 403 or 404 means gone,
+// `query` with `fallback` for a list that may legitimately be empty.
 
 // Overload 1: No `select` and no fallback.
 export async function query<S extends z.ZodTypeAny>(

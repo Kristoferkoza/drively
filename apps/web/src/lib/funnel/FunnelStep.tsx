@@ -11,13 +11,7 @@ interface FunnelStepProps {
     category?: string;
 }
 
-/**
- * Records a funnel step from a server-rendered page.
- *
- * Renders nothing. It exists so a page does not have to become a client
- * component just to be measured: the measurement is the only part that needs
- * the browser, so the measurement is the only part that ships to it.
- */
+/** Renders nothing: only the measurement needs the browser, so only it ships there. */
 export const FunnelStep = ({
     event,
     stepKey,

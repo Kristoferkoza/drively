@@ -68,10 +68,9 @@ export const buildScheduledAt = (
 ): string =>
     scheduledDate && scheduledTime ? `${scheduledDate}T${scheduledTime}` : '';
 
-// The inverse of {@link buildScheduledAt}. Zoned formatters rather than
-// `Date.getTimezoneOffset()` keep the prefilled values identical on the server
-// and the client, which avoids a hydration mismatch and a one to two hour shift
-// when the server runs in UTC.
+// Zoned formatters rather than `Date.getTimezoneOffset()` keep the prefilled
+// values identical on server and client, which avoids a hydration mismatch and a
+// one to two hour shift when the server runs in UTC.
 export const splitScheduledAtParts = (
     scheduledAt: Date | null | undefined,
 ): { scheduledDate: string; scheduledTime: string } => {

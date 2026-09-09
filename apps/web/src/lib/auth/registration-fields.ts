@@ -2,11 +2,7 @@ import { z } from 'zod';
 
 import { getBirthDateValidationError } from '@/lib/birth-date';
 
-/**
- * The personal-details fields collected by both new-account registration and
- * social-login onboarding: everything except the password, which social
- * onboarding never asks for.
- */
+/** Everything except the password, which social onboarding never asks for. */
 export const registrationSharedFieldsSchema = z.object({
     firstName: z.string().trim().min(1, { error: 'Podaj imię' }),
     lastName: z.string().trim().min(1, { error: 'Podaj nazwisko' }),

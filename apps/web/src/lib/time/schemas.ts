@@ -40,12 +40,7 @@ const timeRangeSchema = z
 
 export type TimeRange = z.infer<typeof timeRangeSchema>;
 
-/**
- * Availability for a single day:
- * - enabled=false => closed/unavailable day
- * - enabled=true => requires at least 1 time range
- * Also validates that ranges do not overlap.
- */
+/** `enabled` true requires at least one range, and the ranges must not overlap. */
 const dayAvailabilitySchema = z
     .object({
         enabled: z.boolean().default(false),
@@ -89,10 +84,9 @@ export type DayAvailability = z.infer<typeof dayAvailabilitySchema>;
 const isWeeklyAvailabilityInputKey = (key: string): boolean =>
     (WEEKDAYS as readonly string[]).includes(key.toUpperCase());
 
-// `safeGet` answers null for a key that is not there, while plain property
-// access answers undefined, and Zod tells the two apart: a missing day reads
-// "required", a null one reads "expected object, received null". A partial week
-// is exactly the payload that hits this, so absence has to stay undefined.
+// `safeGet` answers null for a missing key while property access answers
+// undefined, and Zod tells them apart: a missing day reads required, a null one
+// reads expected object. A partial week is exactly what hits this.
 const readDay = (record: Record<string, unknown>, key: string): unknown =>
     Object.hasOwn(record, key) ? safeGet(record, key) : undefined;
 
@@ -134,13 +128,7 @@ const weeklyAvailabilityObjectSchema = z
     })
     .strict();
 
-/**
- * Weekly availability (reusable for instructors, school opening hours, contact hours, etc.).
- *
- * Raw Django responses are normalized by camelcaseKeys before Zod validation,
- * so uppercase enum-like day keys can arrive as lowercase keys here. The schema
- * accepts both forms and normalizes them to the frontend's stable uppercase shape.
- */
+/** camelcaseKeys can lowercase the day keys, so both forms are accepted and normalized. */
 export const weeklyAvailabilitySchema = z.preprocess(
     normalizeWeeklyAvailabilityInput,
     weeklyAvailabilityObjectSchema,

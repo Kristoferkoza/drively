@@ -8,23 +8,16 @@ export type LegalDocumentKey = 'terms' | 'privacy';
 
 export interface PendingLegalDocument {
     key: LegalDocumentKey;
-    /**
-     * The accusative form the reconsent screen's sentences need ("Akceptuję
-     * ...", "Zmieniliśmy ...", "Przeczytaj ..."): Polish grammar, not
-     * something a lower-cased nominative title can produce.
-     * Written by hand, same wording as `LegalConsentFields.tsx`, because the
-     * document set is fixed and small (`LegalDocumentKey`).
-     */
+    /** The accusative the screen's sentences need: Polish grammar, not a lower-cased title. */
     accusativeTitle: string;
     version: string;
     updatedAt: string;
     href: string;
 }
 
-// Version comes from the document itself, not from a copy kept here. The
-// acceptance carries the version the person was shown and the backend refuses
-// it when that differs from the current one, so reading the number from
-// anywhere else would make that check meaningless.
+// The version comes from the document itself: the acceptance carries what the
+// person was shown and the backend refuses a stale one, so reading the number
+// from anywhere else would make that check meaningless.
 const DOCUMENTS: readonly PendingLegalDocument[] = [
     {
         key: 'terms',
@@ -42,9 +35,8 @@ const DOCUMENTS: readonly PendingLegalDocument[] = [
     },
 ];
 
-// A key the backend knows and this build does not means the bundle is older
-// than the backend. Dropping it is the safe half: the screen asks about what it
-// can actually show, and the gate keeps sending the person here until the newer
+// A key the backend knows and this build does not means an older bundle. Dropping
+// it is the safe half: the gate keeps sending the person here until the newer
 // bundle arrives, rather than accepting something nobody read.
 export const describePendingDocuments = (
     pending: readonly string[],

@@ -2,11 +2,7 @@ import { cn } from '@/lib/cn';
 
 import type { LegalSectionData } from './legal-types';
 
-/**
- * One §clause: a large blue paragraph marker (Archivo) next to the heading,
- * then the body rendered through a consistent prose treatment so individual
- * content files only need to supply semantic JSX.
- */
+/** Consistent prose treatment, so a content file only supplies semantic JSX. */
 export const LegalSection = ({ section }: { section: LegalSectionData }) => (
     <section id={section.id} className="scroll-mt-8">
         <div className="flex items-baseline gap-3">

@@ -25,11 +25,9 @@ export const paymentCheckoutConsentSchema = z.object({
     acceptedAt: z.string().min(1).optional(),
 });
 
-// Mirrors `PaymentProductType` in `apps/backend/apps/payments/choices.py`. The
-// two lists drifted once and the whole pricing page went down with it: the list
-// is parsed as a whole, so one seeded product failing validation took the valid
-// ones with it. A test keeps the lists equal, because nothing here reads the
-// field and a missing value therefore buys an outage and nothing else.
+// Mirrors `PaymentProductType` on the backend. The two drifted once and the whole
+// pricing page went down: the list is parsed as a whole, so one failing product
+// took the valid ones with it. A test keeps the lists equal.
 export const PAYMENT_PRODUCT_TYPES = [
     'COURSE_ENROLLMENT',
     'THEORY_ACCESS',

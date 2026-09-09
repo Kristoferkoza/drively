@@ -1,8 +1,6 @@
-// Instructions for one step of the road to a licence. The journey page already
-// named the seven steps, and naming a step is not telling somebody how to take
-// it. Every guide answers the same three questions in the same order, because a
-// learner reads them one after another. The content is product copy and lives
-// here rather than in the CMS: it changes when the process changes.
+// Every guide answers the same three questions in the same order, because a
+// learner reads them one after another. The content is product copy and lives here
+// rather than in the CMS: it changes when the process changes.
 
 export interface LearnerJourneyStepGuideSection {
     title: string;

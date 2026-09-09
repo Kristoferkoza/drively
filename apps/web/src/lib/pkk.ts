@@ -1,7 +1,5 @@
-// A PKK number is 20 digits, issued by the starostwo when the profile is
-// created. It carries no letters and no "PKK-" prefix: the field used to
-// suggest a prefixed example, which taught the office a format that does not
-// exist.
+// A PKK number is 20 digits, no letters and no prefix: the field used to suggest a
+// prefixed example, which taught the office a format that does not exist.
 export const PKK_DIGITS = 20;
 
 // Five-digit groups follow the worked example above. Grouping is a reading aid
@@ -42,11 +40,7 @@ export const displayPkkNumber = (value: string): string =>
         ? formatPkkNumber(value)
         : value.trim();
 
-/**
- * Empty is allowed: the profile number often arrives after the student is
- * already enrolled, and blocking the whole readiness form until then would
- * stop the office recording everything else it knows.
- */
+/** Empty is allowed: the number often arrives after the student is already enrolled. */
 export const isPkkNumberComplete = (value: string): boolean => {
     const digits = toPkkDigits(value);
     return digits.length === 0 || digits.length === PKK_DIGITS;

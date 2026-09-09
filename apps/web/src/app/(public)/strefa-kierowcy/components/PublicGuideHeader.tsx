@@ -11,10 +11,9 @@ interface PublicGuideHeaderProps {
     action?: { href: string; label: string };
 }
 
-// Not `DashboardHeader`: that one opens with a link back to a panel this reader
-// has never seen. Somebody who arrived here from a search engine is on an
-// article, and the only thing worth offering at the top of an article is the
-// next step, not a way back into a hub.
+// Not `DashboardHeader`: that opens with a link back to a panel this reader has
+// never seen. At the top of an article the only thing worth offering is the next
+// step, not a way back into a hub.
 export const PublicGuideHeader = ({
     title,
     description,

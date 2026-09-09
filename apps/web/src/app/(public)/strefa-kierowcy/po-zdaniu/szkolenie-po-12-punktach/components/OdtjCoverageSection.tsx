@@ -85,11 +85,7 @@ const VoivodeshipCard = ({ group }: { group: OdtjVoivodeshipGroup }) => {
     );
 };
 
-/**
- * The map is the illustration, the list is the content. Everything a marker
- * shows appears below it in text, so the section reads the same with the map
- * skipped, which is how a screen reader and a search engine will take it.
- */
+/** Everything a marker shows appears below it in text, so the section reads the same without it. */
 export const OdtjCoverageSection = () => {
     const coverage = getOdtjCoverage();
     const points: OdtjMapPoint[] = getOdtjMapPoints().map(

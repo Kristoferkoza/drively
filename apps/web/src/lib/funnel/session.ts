@@ -1,10 +1,8 @@
 import { BRAND_SLUG } from '@/lib/brand';
 
-// The opaque token that groups one visit's funnel steps. `sessionStorage` and
-// not a cookie or `localStorage`, on purpose: a cookie would travel with every
-// request and start looking like tracking, and `localStorage` would outlive the
-// journey and turn a per-visit id into a per-device one. It maps to nothing and
-// identifies nobody.
+// `sessionStorage` and not a cookie or `localStorage`: a cookie would travel with
+// every request and look like tracking, and `localStorage` would turn a per-visit
+// id into a per-device one. It maps to nothing and identifies nobody.
 
 const STORAGE_KEY = `${BRAND_SLUG}.funnel.session`;
 

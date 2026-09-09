@@ -1,7 +1,4 @@
-/*
- * Helper hook for managing Server Actions with React Hook Form.
- * Read more: https://ryanknight.io/posts/using-useactionstate-with-react-hook-form
- */
+/* Based on https://ryanknight.io/posts/using-useactionstate-with-react-hook-form */
 
 import {
     startTransition,

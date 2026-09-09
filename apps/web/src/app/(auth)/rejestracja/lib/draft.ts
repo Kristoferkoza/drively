@@ -6,10 +6,9 @@ import type { RegisterFormValues } from './schemas';
 
 export const REGISTER_DRAFT_KEY = `${BRAND_SLUG}:rejestracja`;
 
-// Two kinds of field are deliberately absent. Passwords never go to storage: a
-// draft is a convenience, and a password outliving the tab is a liability.
-// Consents are not restored either, because ticking a box has to be a
-// deliberate act by the person who is bound by it.
+// Passwords never go to storage: a draft is a convenience, and a password
+// outliving the tab is a liability. Consents are not restored either, because
+// ticking a box has to be a deliberate act by the person bound by it.
 const draftSchema = z.object({
     values: z.object({
         firstName: z.string(),

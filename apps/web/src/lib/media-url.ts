@@ -20,11 +20,9 @@ const getMediaPath = (value: string): string | null => {
     }
 };
 
-// `next.config.ts` proxies `/media/*` to the backend so uploads are same-origin
-// and `next/image` treats them as local files. The backend stores what
-// `build_absolute_uri` saw, though, so a cover saved against a localhost host
-// made the school list throw during server rendering. Anything under `/media/`
-// is reduced back to the path; an address outside it is left exactly as it is.
+// `next.config.ts` proxies `/media/*`, so uploads are same-origin and `next/image`
+// treats them as local. The backend stores what `build_absolute_uri` saw, though,
+// so a cover saved against a localhost host threw during server rendering.
 export const resolveMediaUrl = (value?: string | null): string => {
     const normalized = value?.trim();
     if (!normalized) return '';

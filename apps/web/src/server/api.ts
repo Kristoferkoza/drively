@@ -43,12 +43,9 @@ const fetchApi = async (
     const response = await fetch(url, request);
     if (response.status !== 401) return response;
 
-    // Shared per request: several fetches can land here at the same moment, and
-    // each one starting its own refresh used to mean each one blacklisting the
-    // token the others were about to use. The rotated pair is written back
-    // wherever cookies are settable (server actions, route handlers); in a
-    // render that write is swallowed and the shortened access-cookie TTL keeps
-    // us out of this path in the first place.
+    // Shared per request: several fetches landing here at once, each starting its
+    // own refresh, meant each blacklisting the token the others were about to use.
+    // In a render the cookie write is swallowed, and the short TTL avoids that.
     const refreshedAccess = await refreshAuthTokens();
     if (!refreshedAccess) return response;
 

@@ -1,17 +1,9 @@
-// Shared phone number handling for every form that asks for one (registration,
-// social onboarding, profile, school settings and both public contact forms).
-//
 // The field is split into a dialling code picked from a list and the national
-// digits typed by hand, so nobody has to decide whether "+48" and the spaces
-// belong in the box. Whatever the person types, the form stores one shape:
-// "+48 123 456 789".
+// digits typed by hand, so nobody has to decide whether the prefix and the spaces
+// belong in the box. Whatever the person types, the form stores one shape.
 
 export interface PhoneCountry {
-    /**
-     * ISO 3166-1 alpha-2, and the only stable key here: dialling codes are
-     * shared (+1 by the whole North American plan, +7 by Russia and Kazakhstan,
-     * +44 by the United Kingdom and the Crown dependencies).
-     */
+    /** ISO 3166-1 alpha-2, the only stable key: dialling codes are shared (+1, +7, +44). */
     code: string;
     /** Calling code without the leading plus, digits only. */
     dial: string;
@@ -22,11 +14,9 @@ export interface PhoneCountry {
 /** E.164 caps a number at 15 digits, dialling code included. */
 const MAX_E164_DIGITS = 15;
 
-// Every country, because a missing one is a person who cannot finish signing
-// up, and Poland first because that is who the product is for. Generated from
-// the public `datasets/country-codes` table with names from `Intl.DisplayNames`
-// in Polish. A country whose numbers carry a sub-prefix keeps it, which is how
-// those numbers are written and what makes parsing land on the right country.
+// Every country, because a missing one is a person who cannot finish signing up,
+// and Poland first because that is who the product is for. A country whose numbers
+// carry a sub-prefix keeps it, which is what makes parsing land on the right one.
 export const PHONE_COUNTRIES: readonly PhoneCountry[] = [
     { code: 'PL', dial: '48', name: 'Polska' },
     { code: 'AF', dial: '93', name: 'Afganistan' },
@@ -300,20 +290,12 @@ const COUNTRIES_BY_DIAL_LENGTH = [...PHONE_COUNTRIES].sort(
 );
 
 interface ParsedPhone {
-    /**
-     * Null when the value carries no recognisable dialling code. When several
-     * countries share the code, this is the first of them: the stored number
-     * says nothing about which one it was, and the field shows only the code.
-     */
+    /** When several countries share the code this is the first: the stored number says nothing. */
     country: PhoneCountry | null;
     nationalDigits: string;
 }
 
-/**
- * Splits a stored number back into the two halves the field edits. A value
- * without a plus is treated as national digits, which is what every number
- * entered before this field existed looks like.
- */
+/** A value without a plus is national digits, which is what every older number looks like. */
 export const parsePhoneValue = (value: string): ParsedPhone => {
     const trimmed = value.trim();
 
@@ -333,10 +315,7 @@ export const parsePhoneValue = (value: string): ParsedPhone => {
     return { country, nationalDigits: digits.slice(country.dial.length) };
 };
 
-/**
- * Composes the value the form stores. No digits means no number at all, so an
- * untouched optional field stays empty instead of saving a bare dialling code.
- */
+/** No digits means no number, so an untouched optional field stays empty. */
 export const formatPhoneValue = (
     dialCode: string,
     nationalDigits: string,
@@ -354,11 +333,9 @@ export const formatPhoneValue = (
 export const clipNationalDigits = (digits: string, dialCode: string): string =>
     digits.replace(/\D/g, '').slice(0, MAX_E164_DIGITS - dialCode.length);
 
-// A bare digit string carries no signal: a Polish area code can be "48", the
-// same as the country's dialling code, so a national number can start with the
-// picked code's own digits without duplicating it. A value with no plus is
-// therefore trusted as national digits. A plus is unambiguous, so that value is
-// re-parsed rather than having the picked code glued onto it.
+// A bare digit string carries no signal: a Polish area code can be 48, the same as
+// the country's dialling code, so a national number can start with the picked
+// code's own digits. A plus is unambiguous, so that value is re-parsed instead.
 export const reconcileTypedPhoneInput = (
     raw: string,
     pickedDialCode: string,

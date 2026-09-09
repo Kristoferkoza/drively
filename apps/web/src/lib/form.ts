@@ -1,7 +1,4 @@
-/**
- * Extracts a form field value with CRLF -> LF normalization.
- * Drop-in replacement for `FormData.get()` for string fields.
- */
+/** Drop-in `FormData.get()` for string fields, with CRLF to LF normalization. */
 const getField = (formData: FormData, field: string): string | null => {
     const value = formData.get(field);
     if (typeof value !== 'string') return null;

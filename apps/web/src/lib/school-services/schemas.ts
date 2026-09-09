@@ -36,13 +36,7 @@ export const schoolServiceDiscountRuleSchema = z.object({
     unitPrice: z.number().int().nonnegative(),
 });
 
-/**
- * A school's service offering as read from the public catalog, minus
- * `availableAsCourseAddon`/`availableStandalone`: the two callers require
- * those differently (one leaves them required, the other defaults them), so
- * each extends this base with its own version instead of the shape being
- * silently loosened or tightened for the other.
- */
+/** The two callers require the addon flags differently, so each extends this with its own. */
 export const publicSchoolServiceFieldsSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),

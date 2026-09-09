@@ -36,10 +36,8 @@ interface PublicDriverZoneKindPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-// A guest gets the catalogue. Somebody signed in also gets their own two views
-// of it, which used to be separate routes: the personal lists lived away from
-// the catalogue where the marking actually happens, so a learner had to leave
-// the list to change it and come back to see the change.
+// A guest gets the catalogue; somebody signed in also gets their own two views of
+// it, which used to be separate routes away from where the marking happens.
 export const PublicDriverZoneKindPage = async ({
     kind,
     searchParams,
@@ -53,11 +51,9 @@ export const PublicDriverZoneKindPage = async ({
     const isMaterialCatalogue = kind === 'EDUCATIONAL_MATERIAL';
     const { [MATERIAL_LIST_PARAM]: requestedList } = resolvedSearchParams;
 
-    // a guest cannot have a saved/completed list, so the param
-    // used to be silently dropped and the full catalogue rendered instead,
-    // with nothing telling a reader with an expired session that this is not
-    // the four items they had. Send them to sign back in, the same way the
-    // panel routes for these two lists already do.
+    // A guest cannot have a personal list, so the param used to be dropped and the
+    // full catalogue rendered, with nothing telling a reader with an expired
+    // session that these are not the items they had.
     const redirectHref = personalListLoginRedirectHref({
         viewer,
         isMaterialCatalogue,
@@ -75,10 +71,9 @@ export const PublicDriverZoneKindPage = async ({
         offset: listSearchParams.offset,
     };
 
-    // the catalogue itself renders the same save/complete
-    // buttons as the personal lists above, so a signed-in reader needs it
-    // fetched through the authenticated client too, or every card lies
-    // about being unsaved.
+    // The catalogue renders the same save buttons as the personal lists, so a
+    // signed-in reader needs it fetched through the authenticated client, or every
+    // card lies about being unsaved.
     const catalogueRequestParams = buildDriverZoneListRequestParams(
         section.kind,
         listSearchParams,

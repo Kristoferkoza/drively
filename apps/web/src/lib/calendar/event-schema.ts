@@ -7,11 +7,9 @@ import { dateTimeSchema } from '@/lib/schemas/transforms';
 /** Tone the backend picked for an event, validated against the drawable set. */
 const scheduleCalendarEventToneSchema = z.enum(SCHEDULE_CALENDAR_EVENT_TONES);
 
-// The school, learner and aggregate calendars are three views of one backend
-// builder, so their read models used to repeat this block verbatim and quietly
-// disagreed whenever a new field was added to only two. `type` stays out on
-// purpose: each calendar wants its own enum, so an unknown event type fails
-// validation instead of reaching the grid unstyled.
+// Three views of one backend builder used to repeat this block and disagreed
+// whenever a field reached only two. `type` stays out on purpose: each calendar
+// wants its own enum, so an unknown type fails validation instead of rendering.
 export const scheduleCalendarEventBaseShape = {
     uuid: z.string(),
     date: z.iso.date(),
@@ -37,12 +35,7 @@ export const scheduleCalendarLegendItemShape = {
     label: z.string(),
 } as const;
 
-/**
- * The validated event every calendar adapter starts from.
- *
- * Derived from the shape rather than written out again, so the mapper and the
- * schema cannot drift apart.
- */
+/** Derived from the shape rather than written out again, so mapper and schema cannot drift. */
 export type ScheduleCalendarEventSource = z.infer<
     z.ZodObject<typeof scheduleCalendarEventBaseShape>
 > & { type: string };

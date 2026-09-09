@@ -1,9 +1,6 @@
-// Where a driver in the probationary period can sit the practical hazard
-// training. There is no central register: the source is sixteen voivode
-// registers in PDF, DOCX, XLS and one HTML table, and five voivodes publish
-// none, which is what `OdtjRegisterStatus` distinguishes. Read entry by entry:
-// a struck-off centre is a sentence in the cell beside the name, and
-// `pdftotext -layout` hands that note to the wrong company.
+// There is no central register: the source is sixteen voivode registers in PDF,
+// DOCX, XLS and one HTML table, and five publish none. Read entry by entry: a
+// struck-off centre is a sentence in the cell beside the name.
 
 export type Voivodeship =
     | 'dolnoslaskie'
@@ -65,12 +62,7 @@ export interface OdtjRegister {
     status: OdtjRegisterStatus;
     /** The register page, not the file: the file is renamed on every update. */
     url: string;
-    /**
-     * The date the office states in the register itself. Null when the office
-     * publishes no date at all, in which case we say so rather than substitute
-     * the file's modification date, which says nothing about when anybody
-     * checked the contents.
-     */
+    /** Null when the office publishes no date; the file's modification date says nothing. */
     asOf: string | null;
 }
 

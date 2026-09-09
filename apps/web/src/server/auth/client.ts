@@ -18,11 +18,9 @@ const authTokenSchema = z.object({
     refresh: z.string().min(1).optional(),
 });
 
-// The backend names the device in the login history from the user agent of the
-// request it receives, and that request comes from this server, so every entry
-// read the same for a phone, a stolen session and a laptop. The address stays
-// out of it on purpose, because the backend derives the throttling identity
-// from the same request.
+// The backend names the device from the user agent of the request it receives,
+// which comes from this server, so every entry read the same. The address stays
+// out of it, because the backend derives throttling identity from that request.
 export const requestAuthTokens = async (
     email: string,
     password: string,
@@ -69,21 +67,16 @@ const getRefreshedAuthTokens = async (
     }
 };
 
-// One token refresh per request, shared by everything that needs it. `cache`
-// stores the promise, not the result, because with rotation and blacklisting
-// two racing refreshes take the session away from each other. `proxy.ts`
-// refreshes first on a navigation, so this path covers only the window where a
-// token expires mid-render. A null answer is cached: a dead token stays dead.
+// `cache` stores the promise, not the result, because with rotation and
+// blacklisting two racing refreshes take the session away from each other. A null
+// answer is cached: a dead token stays dead.
 export const refreshAuthTokens = cache(async (): Promise<string | null> => {
     const refresh = await getRefreshToken();
     if (!refresh) return null;
 
-    // Rotation is refused where its result cannot be stored. The refresh used
-    // to run anyway and swallow the failed cookie write, which served that one
-    // render and left the browser holding the token the backend blacklisted in
-    // the same breath: the next navigation signed a live session out. A render
-    // that reaches here answers "not signed in" instead, and the middleware,
-    // which can write cookies, refreshes on the request after it.
+    // Rotation is refused where its result cannot be stored: it used to run
+    // anyway and swallow the failed cookie write, leaving the browser holding a
+    // token the backend blacklisted, and the next navigation signed the user out.
     if (!(await canPersistAuthCookies())) return null;
 
     const tokens = await getRefreshedAuthTokens(refresh);

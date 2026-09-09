@@ -3,13 +3,7 @@ import z from 'zod';
 import { PKK_DIGITS, toPkkDigits } from '@/lib/pkk';
 import { createRawSchema } from '@/lib/schemas/transforms';
 
-/**
- * The candidate driver profile (PKK) as the backend reports it.
- *
- * One profile belongs to a person and to one licence category, so somebody doing
- * B and later C holds two of them, with two numbers. The number identifies the
- * profile, never the person.
- */
+/** One profile per person per category, so B and later C means two. The number is not the person. */
 const CANDIDATE_PROFILE_STATUSES = [
     'AWAITING',
     'AVAILABLE',
@@ -38,13 +32,7 @@ export const rawCandidateProfileSchema = createRawSchema(
     candidateProfileSchema,
 );
 
-/**
- * The number is all the candidate may say; the state is the school's doing.
- *
- * Twenty digits exactly, unlike the school's readiness form, which accepts an
- * empty field: there the number is one entry among many the office records, here
- * a row without a number would save nothing at all.
- */
+/** Twenty digits exactly, unlike the school's readiness form: a row without a number saves nothing. */
 export const candidateProfileFormSchema = z.object({
     category: z.string().min(1, { error: 'Wybierz kategorię' }),
     pkkNumber: z

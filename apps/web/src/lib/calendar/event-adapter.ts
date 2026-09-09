@@ -12,10 +12,8 @@ import {
 import type { ScheduleCalendarEventSource } from './event-schema';
 
 // Every calendar used to hand-copy these fields, so one added to the backend
-// reached whichever adapter its author happened to open, and nothing threw:
-// one screen was simply poorer than the other. Callers spread the result and
-// add what is theirs. The backend sends `''` for absent optional text and the
-// calendar renders on truthiness, so collapsing it to `undefined` is safe.
+// reached whichever adapter its author opened and nothing threw. The backend sends
+// `''` for absent optional text, so collapsing it to `undefined` is safe.
 export const toScheduleCalendarEventBase = (
     event: ScheduleCalendarEventSource,
 ): ScheduleCalendarEvent => ({
@@ -37,9 +35,7 @@ export const toScheduleCalendarEventBase = (
 });
 
 // The school lesson calendar deliberately does not use this: it filters its own
-// rows and attaches `eventTypes` so one business-friendly item can hide several
-// technical types. Keeping that exception visibly separate is cheaper than a
-// flag on this function.
+// rows and attaches `eventTypes`, so one item can hide several technical types.
 export const toLessonCalendarLegend = (
     legend: readonly { type: string; label: string }[],
 ): ScheduleCalendarLegendItem[] => [
@@ -47,13 +43,7 @@ export const toLessonCalendarLegend = (
     ...lessonCalendarPatternLegend,
 ];
 
-/**
- * Drops detail rows the event has no value for.
- *
- * Adapters used to push rows one `if` at a time, which is where an empty string
- * slips through as a labelled blank row. Declaring the rows and filtering once
- * makes "absent" a single rule instead of a habit each adapter has to keep.
- */
+/** Declaring the rows and filtering once makes absent a rule, not a habit each adapter keeps. */
 export const buildScheduleCalendarEventDetails = (
     rows: readonly { label: string; value: string | undefined }[],
 ): ScheduleCalendarEventDetail[] =>

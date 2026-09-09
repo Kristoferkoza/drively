@@ -10,10 +10,7 @@ export type ReviewStatusLabelContext = 'school' | 'course';
 interface ReviewPresentation extends StatusPresentation {
     /** Plural form, for a filter chip naming a group of reviews. */
     pluralLabel: string;
-    /**
-     * Wording for the learner looking at their own review, where "Oczekująca"
-     * would not say who is waiting or for what. Falls back to `label`.
-     */
+    /** For the learner's own review, where the bare status says neither who waits nor why. */
     courseLabel?: string;
 }
 

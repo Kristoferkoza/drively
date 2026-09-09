@@ -1,10 +1,6 @@
 import { parseApiErrorMessage } from '@/lib/api-errors';
 
-/**
- * A refusal the person can do something about: the request was wrong, the rule
- * says no, or the thing is gone. The backend words all three, so they come back
- * as a message rather than an exception.
- */
+/** A refusal the person can act on: the backend words all three, so they come back as a message. */
 const REFUSAL_STATUSES = new Set([400, 403, 404]);
 
 interface ReadMutationOptions<TKey extends string, TValue> {
@@ -21,11 +17,7 @@ export type MutationResult<TKey extends string, TValue> = {
     [K in TKey]: TValue | null;
 } & { errorMessage?: string };
 
-/**
- * The tail every write in the feature modules repeats: a refusal becomes a
- * message next to a null record, a fault becomes an exception, and anything
- * else is parsed against the schema the feature validates its reads with.
- */
+/** The tail every write repeats: a refusal becomes a message, a fault an exception. */
 export const readMutation = async <TKey extends string, TValue>(
     response: Response,
     {

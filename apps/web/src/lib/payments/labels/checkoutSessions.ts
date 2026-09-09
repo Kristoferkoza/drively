@@ -57,10 +57,7 @@ export const paymentTransactionStatusLabels = {
     string
 >;
 
-/**
- * The only status label that is not a plain map read: a session may carry no
- * order at all, and "no order yet" is a different statement than any status.
- */
+/** A session may carry no order at all, and that is a different statement than any status. */
 export const getPaymentOrderStatusLabel = (
     status: PaymentCheckoutSession['orderStatus'],
 ) =>

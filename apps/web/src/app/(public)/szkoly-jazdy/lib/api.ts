@@ -40,10 +40,9 @@ export const getCitySchools = async (
             },
         },
     );
-    // The search used to take only a loose `city` name, so this asked for
-    // "Ruda" and then dropped the "Ruda Slaska" schools it got back. The
-    // backend filters by slug now, so the landing page and its JSON-LD
-    // ItemList get exactly this city without a second pass here.
+    // The search used to take a loose `city` name, so this asked for one town and
+    // dropped the longer-named schools it got back. The backend filters by slug
+    // now, so the landing page gets exactly this city without a second pass.
     return page?.items ?? [];
 };
 

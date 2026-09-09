@@ -1,9 +1,8 @@
 import { getFunnelSessionKey } from './session';
 
-// Fire and forget, and that is a decision rather than laziness: measurement
-// must never break the page it measures. A failed request, a blocked storage or
-// an offline visit costs one row in the funnel, not a broken search. The
-// backend deduplicates, so a retry we do not attempt is not missed either.
+// Fire and forget by decision: measurement must never break the page it measures.
+// A failed request costs one row in the funnel, not a broken search, and the
+// backend deduplicates.
 
 export const FUNNEL_EVENTS = [
     'SEARCH_RESULTS',
@@ -28,10 +27,9 @@ type FunnelEventSubject = {
     category?: string;
 };
 
-// Same-origin route handler, not the backend directly: only /media/* is
-// rewritten, so /api/v1/... would resolve against the web origin. The handler
-// also forwards the signed-in user's token, which is how the backend tells
-// public traffic from authenticated.
+// Same-origin route handler, not the backend: only `/media/*` is rewritten, so
+// `/api/v1/...` would resolve against the web origin. The handler forwards the
+// token, which is how the backend tells public traffic from authenticated.
 const ENDPOINT = '/api/funnel';
 
 export function trackFunnelEvent(
