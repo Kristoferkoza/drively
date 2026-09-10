@@ -4,6 +4,8 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.feature_flags import MarketplaceOnlyMixin
+
 from ..models import InstructorAssignmentProposal
 from ..selectors.course_offers import active_course_offers
 from ..selectors.students import get_user_course_enrollments
@@ -107,7 +109,7 @@ class MyCourseReadinessView(APIView):
 @extend_schema(
     request=CourseEnrollmentCreateSerializer, responses={201: CourseEnrollmentSerializer}
 )
-class CourseOfferEnrollmentCreateView(APIView):
+class CourseOfferEnrollmentCreateView(MarketplaceOnlyMixin, APIView):
 
     def post(self, request, course_uuid):
         offer = get_object_or_404(active_course_offers(), uuid=course_uuid)

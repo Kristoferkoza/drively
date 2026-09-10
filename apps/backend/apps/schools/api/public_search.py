@@ -68,7 +68,9 @@ class PublicDrivingSchoolSearchView(MarketplaceOnlyMixin, PublicDiscoveryThrottl
         return Response(serializer.data)
 
 
-class PublicDrivingSchoolDetailView(PublicDiscoveryThrottleMixin, generics.RetrieveAPIView):
+class PublicDrivingSchoolDetailView(
+    MarketplaceOnlyMixin, PublicDiscoveryThrottleMixin, generics.RetrieveAPIView
+):
     permission_classes = (AllowAny,)
     serializer_class = PublicDrivingSchoolDetailSerializer
     lookup_field = "uuid"
@@ -91,7 +93,9 @@ class PublicDrivingSchoolBySlugView(
 
 
 @extend_schema(responses=PublicReviewListResponseSerializer)
-class PublicDrivingSchoolReviewListView(PublicDiscoveryThrottleMixin, APIView):
+class PublicDrivingSchoolReviewListView(
+    MarketplaceOnlyMixin, PublicDiscoveryThrottleMixin, APIView
+):
     permission_classes = (AllowAny,)
 
     def get(self, request, school_uuid):
@@ -115,7 +119,9 @@ class PublicDrivingSchoolReviewListView(PublicDiscoveryThrottleMixin, APIView):
         return Response(serializer.data)
 
 
-class PublicCourseOfferDetailView(PublicDiscoveryThrottleMixin, generics.RetrieveAPIView):
+class PublicCourseOfferDetailView(
+    MarketplaceOnlyMixin, PublicDiscoveryThrottleMixin, generics.RetrieveAPIView
+):
     permission_classes = (AllowAny,)
     serializer_class = PublicCourseOfferDetailSerializer
     lookup_field = "uuid"
@@ -142,7 +148,7 @@ class PublicCourseOfferDetailView(PublicDiscoveryThrottleMixin, generics.Retriev
 
 
 @extend_schema(responses=PublicCitySerializer(many=True))
-class PublicCityListView(PublicDiscoveryThrottleMixin, APIView):
+class PublicCityListView(MarketplaceOnlyMixin, PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request):

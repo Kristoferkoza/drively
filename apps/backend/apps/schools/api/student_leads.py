@@ -13,6 +13,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.feature_flags import MarketplaceOnlyMixin
 from apps.common.throttling import AtomicScopedRateThrottle
 
 from ..models import DrivingSchool, SchoolCourseOffer
@@ -36,7 +37,7 @@ HONEYPOT_FIELD = "website"
 
 
 @extend_schema(request=StudentLeadCreateSerializer, responses={201: StudentLeadCreateSerializer})
-class PublicStudentLeadCreateView(APIView):
+class PublicStudentLeadCreateView(MarketplaceOnlyMixin, APIView):
     """One inquiry, from a learner who may not have an account.
 
     Write-only, like the B2B form: nothing about the stored lead comes back, so

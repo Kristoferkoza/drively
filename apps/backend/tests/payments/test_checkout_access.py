@@ -1,4 +1,5 @@
 import pytest
+from django.test import override_settings
 from django.utils import timezone
 
 from apps.payments.constants import (
@@ -40,6 +41,7 @@ def test_premium_checkout_grants_premium_and_theory_access(user):
     }
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_course_enrollment_uses_central_checkout_session(django_user_model):
     user = create_user(
         email="central-course@example.com",

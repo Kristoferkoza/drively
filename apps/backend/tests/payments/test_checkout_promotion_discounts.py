@@ -1,4 +1,5 @@
 import pytest
+from django.test import override_settings
 from django.utils import timezone
 
 from apps.payments.choices import (
@@ -60,6 +61,7 @@ def _enroll_with_promotion_code(email: str, *, base_price: int, promotion_code: 
     )
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_checkout_session_applies_percentage_promotion_code(user):
     price = PaymentPrice.objects.get(code="theory-monthly")
     PaymentPromotionCode.objects.create(
@@ -98,6 +100,7 @@ def test_checkout_session_applies_percentage_promotion_code(user):
     assert PaymentPromotionCode.objects.get(code="THEORY20").redeemed_count == 1
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_checkout_session_accepts_full_discount_code_and_grants_access(user):
     price = PaymentPrice.objects.get(code="theory-monthly")
     PaymentPromotionCode.objects.create(
@@ -130,6 +133,7 @@ def test_checkout_session_accepts_full_discount_code_and_grants_access(user):
     assert response.data["billingDocuments"][0]["amount"] == 0
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_promotion_discount_smaller_than_commission_is_absorbed_by_platform_fee():
     # QA-FIN-003: the commission base stays the offer price (PRODUCT.md §2),
     # so a Drively promo code costs Drively its own commission first. Here the
@@ -156,6 +160,7 @@ def test_promotion_discount_smaller_than_commission_is_absorbed_by_platform_fee(
     assert checkout.seller_amount == 3940
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_promotion_discount_larger_than_commission_floors_platform_fee_at_zero():
     # Discount (10% of 4000 = 400) exceeds the full-price commission
     # (1.5% of 4000 = 60): Drively's fee floors at 0 rather than going

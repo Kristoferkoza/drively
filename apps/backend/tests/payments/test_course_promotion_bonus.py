@@ -1,4 +1,5 @@
 import pytest
+from django.test import override_settings
 from django.utils import timezone
 
 from apps.payments.choices import (
@@ -22,6 +23,7 @@ from tests.helpers.users import create_user
 pytestmark = pytest.mark.django_db
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_course_checkout_promotion_can_grant_theory_bonus(django_user_model):
     user = create_user(
         email="course-promo@example.com",
