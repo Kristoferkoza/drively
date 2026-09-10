@@ -16,6 +16,9 @@ type DashboardHeaderProps = React.HTMLAttributes<HTMLDivElement> &
     BackLinkProps & {
         title: string;
         description?: string;
+        // A section inside an area whose layout already titled the page needs
+        // the same header without a second h1 under it.
+        titleAs?: 'h1' | 'h2';
         children?: React.ReactNode;
     };
 
@@ -24,6 +27,7 @@ type DashboardHeaderProps = React.HTMLAttributes<HTMLDivElement> &
 export const DashboardHeader = ({
     title,
     description,
+    titleAs: TitleTag = 'h1',
     backLinkText,
     backLinkHref,
     children,
@@ -43,9 +47,9 @@ export const DashboardHeader = ({
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-1" {...props}>
-                <h1 className="font-heading text-foreground text-2xl font-bold tracking-tight">
+                <TitleTag className="font-heading text-foreground text-2xl font-bold tracking-tight">
                     {title}
-                </h1>
+                </TitleTag>
                 {description && (
                     <p className="text-muted-foreground max-w-prose text-sm">
                         {description}

@@ -67,7 +67,7 @@ export const LessonDocumentationPrintDocument = ({
              * seven. Titling it "official" made it the boldest claim of the eight
              * on the only sheet that did not disclose it.
              */}
-            <h1>Dokumentacja lekcji jazdy</h1>
+            <h2 data-lesson-documentation-title>Dokumentacja lekcji jazdy</h2>
             <p>
                 Wygenerowano: {formatDateTime(payload.generatedAt)} ·
                 Przygotował: {formatOptionalText(payload.exportedByName)}

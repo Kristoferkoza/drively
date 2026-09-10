@@ -54,6 +54,7 @@ const SchoolAuthorityReportsPage = async ({
     if (isSchoolAreaDenied(access)) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied={access.requirement}
             />
@@ -66,6 +67,7 @@ const SchoolAuthorityReportsPage = async ({
     if (!canAccessStudentOperations(access.schoolDetails)) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied="tab:operations:authority-reports"
             />
@@ -77,6 +79,7 @@ const SchoolAuthorityReportsPage = async ({
     if (!canAccessSchoolWideDocuments(access.schoolDetails)) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied="tab:operations:school-wide"
             />
@@ -102,6 +105,7 @@ const SchoolAuthorityReportsPage = async ({
     if (isForbidden(participants) || isForbidden(annual)) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied="tab:operations:school-wide"
             />

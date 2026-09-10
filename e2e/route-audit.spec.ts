@@ -48,6 +48,11 @@ async function open(page: Page, path: string): Promise<{ status: number; navigat
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      // A page that only redirects streams first and navigates from the client,
+      // so a heading counted at domcontentloaded is the heading of the page on
+      // the way out. Waiting for the traffic to stop measures where the address
+      // actually lands; a page that never goes quiet is measured as it is.
+      await page.waitForLoadState("networkidle", { timeout: 1500 }).catch(() => {});
       return { status: response?.status() ?? 0 };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -65,6 +70,12 @@ async function visitAs(page: Page, who: Visitor) {
   }
   await signInAs(page, who as DemoRole);
 }
+
+// The suite keeps a trace on failure, which buffers every navigation in memory.
+// Over a few hundred of them that outgrows the machine and the run dies before
+// it reports anything. The report names the address and what was wrong with it,
+// so a trace of the whole walk would not be read anyway.
+test.use({ trace: "off" });
 
 test.describe("audit tras", () => {
   // The audit walks a few hundred addresses; the suite's per-test budget is for
@@ -91,7 +102,8 @@ test.describe("audit tras", () => {
     expect(missing, `routes nobody visits: ${missing.join(", ")}`).toEqual([]);
   });
 
-  test("każda trasa odpowiada, ma jeden nagłówek i nie hałasuje", async ({ page }) => {
+  test("każda trasa odpowiada, ma jeden nagłówek i nie hałasuje", async ({ context }) => {
+    let page = await context.newPage();
     const { ids, placeholders } = await resolveSeedIds(page);
     if (placeholders.length) {
       // Not a failure: some records are only reachable from inside a dialog, so
@@ -104,17 +116,22 @@ test.describe("audit tras", () => {
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
     const serverErrors: string[] = [];
-    page.on("console", (message) => {
-      if (message.type() !== "error") return;
-      if (IGNORED_CONSOLE.some((noise) => message.text().includes(noise))) return;
-      consoleErrors.push(message.text());
-    });
-    page.on("pageerror", (error) => pageErrors.push(error.message));
-    page.on("response", (response) => {
-      if (response.status() >= 500) {
-        serverErrors.push(`${response.request().method()} ${response.url()} -> ${response.status()}`);
-      }
-    });
+    const listen = (target: Page) => {
+      target.on("console", (message) => {
+        if (message.type() !== "error") return;
+        if (IGNORED_CONSOLE.some((noise) => message.text().includes(noise))) return;
+        consoleErrors.push(message.text());
+      });
+      target.on("pageerror", (error) => pageErrors.push(error.message));
+      target.on("response", (response) => {
+        if (response.status() >= 500) {
+          serverErrors.push(
+            `${response.request().method()} ${response.url()} -> ${response.status()}`,
+          );
+        }
+      });
+    };
+    listen(page);
 
     const reports: RouteReport[] = [];
     let currentVisitor: Visitor | null = null;
@@ -122,7 +139,21 @@ test.describe("audit tras", () => {
     // Grouped by visitor so the run signs in four times, not once per address.
     const ordered = [...planned].sort((left, right) => left.as.localeCompare(right.as));
 
+    // One tab walking every address grows until the machine runs out; the
+    // session lives in the context, so a fresh tab costs nothing but keeps the
+    // memory of the pages already visited from piling up.
+    let sinceNewPage = 0;
+
     for (const route of ordered) {
+      if (sinceNewPage >= 25) {
+        const stale = page;
+        page = await context.newPage();
+        listen(page);
+        await stale.close();
+        sinceNewPage = 0;
+      }
+      sinceNewPage += 1;
+
       if (route.as !== currentVisitor) {
         await visitAs(page, route.as);
         currentVisitor = route.as;

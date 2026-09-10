@@ -35,6 +35,7 @@ const LessonSettlementsPage = async ({
     if (!canAccessLessonTab(schoolDetails, 'settlements')) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied="tab:operations:lesson-settlements"
             />

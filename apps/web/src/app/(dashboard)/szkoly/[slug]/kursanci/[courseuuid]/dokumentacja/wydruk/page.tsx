@@ -39,6 +39,7 @@ const EnrollmentDocumentationCardPrintPage = async ({
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
                 <ForbiddenState
+                    titleAs="h1"
                     description="Podgląd dokumentacji jazd wymaga uprawnień do dokumentacji lekcji. Jeśli go potrzebujesz, poproś właściciela lub biuro."
                     action={
                         <EmptyStateAction href={backHref} variant="outline">
@@ -53,6 +54,9 @@ const EnrollmentDocumentationCardPrintPage = async ({
     if (!card) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+                <h1 className="font-heading text-2xl font-bold">
+                    Zbiorcza dokumentacja jazd kursanta
+                </h1>
                 <div
                     role="alert"
                     className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"

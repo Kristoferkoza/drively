@@ -10,16 +10,10 @@ export const LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES = `
     line-height: 1.4;
   }
 
-  .lesson-documentation-print-page-document h1,
   .lesson-documentation-print-page-document h2,
   .lesson-documentation-print-page-document h3,
   .lesson-documentation-print-page-document p {
     margin: 0;
-  }
-
-  .lesson-documentation-print-page-document h1 {
-    font-size: 18pt;
-    margin-bottom: 6pt;
   }
 
   .lesson-documentation-print-page-document h2 {
@@ -27,6 +21,13 @@ export const LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES = `
     font-size: 13pt;
     margin-bottom: 8pt;
     padding-bottom: 4pt;
+  }
+
+  .lesson-documentation-print-page-document h2[data-lesson-documentation-title] {
+    border-bottom: none;
+    font-size: 18pt;
+    margin-bottom: 6pt;
+    padding-bottom: 0;
   }
 
   .lesson-documentation-print-page-document h3 {

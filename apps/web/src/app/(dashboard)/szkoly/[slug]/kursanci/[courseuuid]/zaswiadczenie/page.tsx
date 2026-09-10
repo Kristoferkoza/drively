@@ -60,6 +60,9 @@ const SchoolCompletionCertificatePage = async ({
     if (!certificate) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+                <h1 className="font-heading text-2xl font-bold">
+                    Zaświadczenie o ukończeniu szkolenia
+                </h1>
                 <div
                     role="alert"
                     className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"

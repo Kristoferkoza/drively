@@ -34,7 +34,7 @@ const SchoolAreaLayout = async ({
             <ForbiddenState
                 title={title}
                 description={description}
-                titleAs="h2"
+                titleAs="h1"
                 action={
                     <EmptyStateAction href="/strona-glowna">
                         Wróć do strony głównej

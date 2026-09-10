@@ -42,6 +42,7 @@ const SchoolServiceOrdersPage = async ({
     if (isSchoolAreaDenied(access)) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied={access.requirement}
             />

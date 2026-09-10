@@ -36,6 +36,7 @@ const DriverZoneModerationSubmissionsPage = async ({
     if (!viewer?.isEditor) {
         return (
             <ForbiddenState
+                titleAs="h1"
                 title="Ta sekcja jest dla redakcji"
                 description="Kolejka zgłoszeń do publikacji jest dostępna dla osób prowadzących redakcję aktualności prawnych."
             />

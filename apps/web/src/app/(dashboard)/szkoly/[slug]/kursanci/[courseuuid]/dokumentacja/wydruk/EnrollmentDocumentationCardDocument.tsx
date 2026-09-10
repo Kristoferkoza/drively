@@ -121,7 +121,9 @@ export const EnrollmentDocumentationCardDocument = ({
     return (
         <article data-enrollment-documentation-card-root className={className}>
             <header className="print-header">
-                <h1>Zbiorcza dokumentacja jazd kursanta</h1>
+                <h2 data-enrollment-documentation-card-title>
+                    Zbiorcza dokumentacja jazd kursanta
+                </h2>
                 <p>Wygenerowano: {formatDateTime(new Date())}</p>
                 <p data-enrollment-documentation-card-template>
                     {printTemplateLine('enrollmentDocumentationCard')}

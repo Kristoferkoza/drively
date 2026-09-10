@@ -31,7 +31,7 @@ type ForbiddenStateProps = {
     description?: ReactNode;
     variant?: VariantProps<typeof forbiddenStateVariants>['variant'];
     /** Heading level, as in EmptyState, to keep the page outline correct. */
-    titleAs?: 'h2' | 'h3' | 'h4' | 'p';
+    titleAs?: 'h1' | 'h2' | 'h3' | 'h4' | 'p';
     /** Optional action, usually EmptyStateAction with a link back. */
     action?: ReactNode;
     className?: string;

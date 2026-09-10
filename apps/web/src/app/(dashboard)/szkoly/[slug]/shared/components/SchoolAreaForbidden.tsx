@@ -11,9 +11,13 @@ import { describeAreaDenial, type DeniedRequirement } from '../lib/areaDenial';
 export const SchoolAreaForbidden = ({
     schoolSlug,
     denied,
+    titleAs = 'h1',
 }: {
     schoolSlug: string;
     denied: DeniedRequirement;
+    // A denial that replaces the whole page is that page's heading. Inside an
+    // area whose layout already titled the page, it is a section instead.
+    titleAs?: 'h1' | 'h2';
 }) => {
     const { title, description } = describeAreaDenial(denied);
 
@@ -21,7 +25,7 @@ export const SchoolAreaForbidden = ({
         <ForbiddenState
             title={title}
             description={description}
-            titleAs="h2"
+            titleAs={titleAs}
             action={
                 <EmptyStateAction
                     href={schoolRoutes.dashboard.format({ schoolSlug })}

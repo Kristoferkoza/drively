@@ -28,7 +28,13 @@ export const renderOperationsTabPage =
         ]);
 
         if (!canAccessOperationTab(schoolDetails, tab)) {
-            return <SchoolAreaForbidden schoolSlug={slug} denied={denied} />;
+            return (
+                <SchoolAreaForbidden
+                    schoolSlug={slug}
+                    denied={denied}
+                    titleAs="h2"
+                />
+            );
         }
         if (!dashboard) notFound();
 

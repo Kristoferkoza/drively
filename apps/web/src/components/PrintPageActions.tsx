@@ -14,6 +14,8 @@ interface PrintPageActionsProps {
     backLabel?: string;
     /** The `data-*-print-chrome` attribute the page's print stylesheet hides. */
     chromeAttr?: string;
+    /** `h2` where an area layout already titled the page above this chrome. */
+    titleAs?: 'h1' | 'h2';
 }
 
 /** Actions stack under the heading: two labels plus a description never fit one row. */
@@ -23,13 +25,14 @@ export const PrintPageActions = ({
     backHref,
     backLabel = 'Wróć do kursanta',
     chromeAttr,
+    titleAs: TitleTag = 'h1',
 }: PrintPageActionsProps) => (
     <div
         {...(chromeAttr ? { [chromeAttr]: '' } : {})}
         className="bg-card flex flex-col gap-3 rounded-lg border p-4"
     >
         <div className="space-y-1">
-            <h1 className="text-xl font-bold">{title}</h1>
+            <TitleTag className="text-xl font-bold">{title}</TitleTag>
             <p className="text-muted-foreground text-sm">{description}</p>
         </div>
         <div className="flex flex-wrap gap-2">

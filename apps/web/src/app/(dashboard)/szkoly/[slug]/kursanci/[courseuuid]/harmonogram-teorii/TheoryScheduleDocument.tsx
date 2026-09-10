@@ -25,9 +25,9 @@ export const TheoryScheduleDocument = ({
         className="space-y-4 rounded-lg border bg-white p-6"
     >
         <header className="space-y-1">
-            <h1 className="text-lg font-bold">
+            <h2 className="text-lg font-bold">
                 Harmonogram zajęć teoretycznych
-            </h1>
+            </h2>
             <p className="text-sm">{schedule.schoolName}</p>
             <p className="text-sm">
                 {schedule.studentName} · kategoria {schedule.category}

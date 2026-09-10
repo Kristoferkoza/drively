@@ -50,6 +50,7 @@ export const DocumentExportSection = ({
     return (
         <>
             <DashboardHeader
+                titleAs="h2"
                 title="Eksport dokumentów"
                 description="Zbierz dokumenty końcowe wielu kursów naraz. Najpierw zobacz, ile ich będzie i czego brakuje, dopiero potem pobierz komplet."
             />

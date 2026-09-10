@@ -153,6 +153,7 @@ const SchoolTrainingRegisterPage = async ({
     if (isSchoolAreaDenied(access)) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied={access.requirement}
             />
@@ -162,6 +163,7 @@ const SchoolTrainingRegisterPage = async ({
     if (!canAccessStudentOperations(schoolDetails)) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied="tab:operations:register"
             />
@@ -173,6 +175,7 @@ const SchoolTrainingRegisterPage = async ({
     if (!canAccessSchoolWideDocuments(schoolDetails)) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied="tab:operations:school-wide"
             />
@@ -190,6 +193,7 @@ const SchoolTrainingRegisterPage = async ({
     if (isForbidden(register)) {
         return (
             <SchoolAreaForbidden
+                titleAs="h2"
                 schoolSlug={slug}
                 denied="tab:operations:school-wide"
             />

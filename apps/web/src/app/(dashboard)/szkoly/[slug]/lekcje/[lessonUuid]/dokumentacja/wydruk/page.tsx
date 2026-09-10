@@ -56,6 +56,9 @@ const LessonDocumentationPrintPage = async ({
     if (!exportPayload) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+                <h2 className="font-heading text-2xl font-bold">
+                    Dokumentacja lekcji jazdy
+                </h2>
                 <div
                     role="alert"
                     className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
@@ -82,6 +85,7 @@ const LessonDocumentationPrintPage = async ({
         <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
             <style>{LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES}</style>
             <PrintPageActions
+                titleAs="h2"
                 title="Widok wydruku dokumentacji lekcji"
                 description="Ten ekran pokazuje wyłącznie oficjalną dokumentację lekcji, bez notatek instruktorskich i prywatnych zapisków."
                 backHref={backHref}

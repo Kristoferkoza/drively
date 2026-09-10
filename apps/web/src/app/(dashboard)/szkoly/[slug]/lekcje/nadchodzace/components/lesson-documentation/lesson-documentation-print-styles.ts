@@ -25,16 +25,10 @@ export const LESSON_DOCUMENTATION_PRINT_STYLES = `
     width: 100%;
   }
 
-  .lesson-documentation-print-root h1,
   .lesson-documentation-print-root h2,
   .lesson-documentation-print-root h3,
   .lesson-documentation-print-root p {
     margin: 0;
-  }
-
-  .lesson-documentation-print-root h1 {
-    font-size: 18pt;
-    margin-bottom: 6pt;
   }
 
   .lesson-documentation-print-root h2 {
@@ -42,6 +36,13 @@ export const LESSON_DOCUMENTATION_PRINT_STYLES = `
     font-size: 13pt;
     margin-bottom: 8pt;
     padding-bottom: 4pt;
+  }
+
+  .lesson-documentation-print-root h2[data-lesson-documentation-title] {
+    border-bottom: none;
+    font-size: 18pt;
+    margin-bottom: 6pt;
+    padding-bottom: 0;
   }
 
   .lesson-documentation-print-root h3 {
