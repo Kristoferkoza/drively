@@ -85,18 +85,23 @@ export const getSchoolStudentsWaitingInstructor = async (
     );
 };
 
+// An instructor the school does not have is an ordinary answer from the API, so
+// the page turns it into "not found" rather than crashing the render.
 export const getSchoolPreferredInstructorQueue = async (
     schoolSlug: string,
     instructorUuid: string,
     params: Pick<SchoolStudentsParams, 'limit' | 'offset'>,
-): Promise<SchoolPreferredInstructorQueueResponse> => {
-    return queryRequired(
+): Promise<SchoolPreferredInstructorQueueResponse | null> => {
+    return query(
         schoolsApiPaths.membershipStudentsPreferredInstructorQueue.format({
             schoolSlug,
             instructorUuid,
         }),
         rawSchoolPreferredInstructorQueueResponseSchema,
-        { params: { limit: params.limit, offset: params.offset } },
+        {
+            params: { limit: params.limit, offset: params.offset },
+            nullableStatuses: [401, 403, 404],
+        },
     );
 };
 

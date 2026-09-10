@@ -1,3 +1,5 @@
+import { notFound } from 'next/navigation';
+
 import type { SearchParams } from 'nuqs/server';
 
 import { loadPaginationParams } from '@/lib/pagination';
@@ -48,6 +50,7 @@ const PreferredInstructorQueuePage = async ({
             offset,
         },
     );
+    if (!queue) notFound();
 
     const categoriesLabel = queue.instructor.categories.length
         ? `Kategorie: ${queue.instructor.categories.join(', ')}`
