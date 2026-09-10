@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { ForbiddenState } from '@/components/ForbiddenState';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden, queryOrForbidden } from '@/server';
@@ -87,15 +88,23 @@ const SchoolAnalyticsPage = async ({
         quality,
         aging,
     ] = await Promise.all([
-        // Same gate as the analytics payload, so a member who is forbidden one is
-        // forbidden the other and the page shows a single honest answer.
-        queryOrForbidden(
-            schoolsApiPaths.membershipAnalyticsFunnel.format({
-                schoolSlug: slug,
-            }),
-            rawSchoolFunnelSchema,
-            { nullableStatuses: [401, 404] },
-        ),
+        // This one counts steps taken in the catalogue and the search, which the
+        // pilot does not have (SCOPE-04), so without the marketplace there is
+        // nothing to count and the section drops out along with its heading.
+        // Not fetched rather than fetched and hidden: a report nobody will read
+        // is a request nobody should make.
+        isModuleEnabled('marketplace')
+            ? // Same gate as the analytics payload, so a member who is forbidden
+              // one is forbidden the other and the page shows a single honest
+              // answer.
+              queryOrForbidden(
+                  schoolsApiPaths.membershipAnalyticsFunnel.format({
+                      schoolSlug: slug,
+                  }),
+                  rawSchoolFunnelSchema,
+                  { nullableStatuses: [401, 404] },
+              )
+            : Promise.resolve(null),
         // The operational half, from an inquiry to the state exam.
         queryOrForbidden(
             schoolsApiPaths.membershipTrainingFunnel.format({
