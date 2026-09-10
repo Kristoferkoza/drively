@@ -21,6 +21,14 @@ export default defineConfig({
   // the suite in 2.5 min with the same result as one worker in 4.3 min, twice
   // in a row. A faster backend moves this number; measure before raising it.
   workers: 3,
+  // The panel sweep opens all 126 panel addresses on a phone and both of them
+  // again per theme, which is eight minutes holding two of the three workers.
+  // Left in the default run it starved the rest of the suite: the enrolment
+  // print spec timed out on navigation while the sweep had the backend, and the
+  // whole run went from 2.5 to 10.8 minutes. It is an audit rather than a
+  // regression gate, so it answers when asked:
+  //   DRIVELY_E2E_SWEEP=1 node scripts/claude/web-e2e.mjs e2e/panel-sweep.spec.ts
+  grepInvert: process.env.DRIVELY_E2E_SWEEP ? undefined : /@sweep/,
   retries: 0,
   reporter: [
     ["list"],
