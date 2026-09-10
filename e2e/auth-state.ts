@@ -6,6 +6,7 @@ import { chromium } from "@playwright/test";
 
 import {
   demoInstructor,
+  demoOffice,
   demoOwner,
   demoStudent,
   signInWithCredentials,
@@ -26,12 +27,13 @@ const REFRESH_TOKEN_COOKIE = "drively_refresh";
  * The state files hold live session cookies for the demo accounts, so they live
  * in the gitignored runtime directory and never in the repository.
  */
-export type DemoRole = "owner" | "student" | "instructor";
+export type DemoRole = "owner" | "office" | "student" | "instructor";
 
 const STATE_DIR = path.join(".claude", "runtime", "playwright", "auth");
 
 const CREDENTIALS: Record<DemoRole, { email: string; password: string }> = {
   owner: demoOwner,
+  office: demoOffice,
   student: demoStudent,
   instructor: demoInstructor,
 };
@@ -76,9 +78,9 @@ export default async function globalSetup() {
 
   const browser = await chromium.launch();
   try {
-    // Serial on purpose: three logins a second apart stay far inside the budget,
+    // Serial on purpose: four logins a second apart stay far inside the budget,
     // and doing them in parallel would be the same mistake in miniature.
-    for (const role of ["owner", "student", "instructor"] as const) {
+    for (const role of ["owner", "office", "student", "instructor"] as const) {
       await signInOnce(browser, role, baseURL);
     }
   } finally {

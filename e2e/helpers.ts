@@ -133,6 +133,12 @@ export const demoInstructor = {
   password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
 };
 
+/** The narrow office role: reads a lot, manages documents, owns no module. */
+export const demoOffice = {
+  email: process.env.DRIVELY_E2E_OFFICE_EMAIL ?? "school-office@drively.com",
+  password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
+};
+
 /** Owner of the seed's fresh school: a panel with nothing in it yet (QA-34). */
 export const demoFreshOwner = {
   email: process.env.DRIVELY_E2E_FRESH_OWNER_EMAIL ?? "owner-new@drively.com",
