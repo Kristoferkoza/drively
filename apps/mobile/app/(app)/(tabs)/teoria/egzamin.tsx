@@ -18,6 +18,7 @@ import {
 } from '@/components/ui';
 import { ExamResultView } from '@/features/theory/ExamResultView';
 import { ExamRunner } from '@/features/theory/ExamRunner';
+import { QuestionSourceNote } from '@/features/theory/QuestionSourceNote';
 import {
     DEFAULT_LICENSE_CATEGORY,
     fetchTheoryAccess,
@@ -151,6 +152,8 @@ export default function ExamScreen() {
                 options={{ headerShown: true, title: 'Egzamin próbny' }}
             />
             {renderContent()}
+
+            <QuestionSourceNote />
         </Screen>
     );
 

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { QuestionSourceNote } from '@/components/theory/QuestionSourceNote';
 
 import { getPaymentAccessSummary } from '@/lib/payments';
 
@@ -80,6 +81,8 @@ const TheoryPage = async ({ searchParams }: TheoryPageProps) => {
                 licenseCategoryCode={selectedLicenseCategoryCode}
                 hasTheoryAccess={paymentAccess.theory.hasTheoryAccess}
             />
+
+            <QuestionSourceNote />
         </div>
     );
 };

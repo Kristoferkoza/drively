@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.payments.entitlements import get_theory_access_status, user_has_theory_access
 
+from .catalog_attribution import build_catalog_attribution
 from .catalog_manifest import (
     build_catalog_bundle,
     build_catalog_manifest,
@@ -30,6 +31,7 @@ from .response_serializers import (
     ExamSessionSerializer,
     GuestExamClaimResultSerializer,
     OfflineExamUploadResultSerializer,
+    TheoryCatalogAttributionSerializer,
     TheoryCatalogBundleSerializer,
     TheoryCatalogManifestSerializer,
     TheoryCategorySerializer,
@@ -501,6 +503,32 @@ class OfflineExamSessionUploadView(APIView):
             },
             status=(status.HTTP_201_CREATED if upload.created else status.HTTP_200_OK),
         )
+
+
+@extend_schema(responses=TheoryCatalogAttributionSerializer)
+class TheoryCatalogAttributionView(APIView):
+    """Where the questions come from, in one sentence, for anyone who asks.
+
+    Open to everyone on purpose: the guest mock exam shows the same line as the
+    signed-in screens, and an attribution that only logged-in people can read
+    would not be an attribution.
+    """
+
+    permission_classes = (AllowAny,)
+
+    def get(self, request):
+        try:
+            attribution = build_catalog_attribution()
+        except QuestionCatalogRelease.DoesNotExist:
+            return Response(
+                {
+                    "code": "theory-catalog-not-published",
+                    "detail": "Baza pytań nie ma jeszcze opublikowanej wersji.",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        return Response({"attribution": attribution})
 
 
 @extend_schema(

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { QuestionSourceNote } from '@/components/theory/QuestionSourceNote';
 
 import { getTheoryDashboardPath } from '@/lib/routes';
 
@@ -43,6 +44,8 @@ const ExamSessionPage = async ({ searchParams }: ExamSessionPageProps) => {
                 key={selectedLicenseCategoryCode}
                 licenseCategoryCode={selectedLicenseCategoryCode}
             />
+
+            <QuestionSourceNote />
         </div>
     );
 };

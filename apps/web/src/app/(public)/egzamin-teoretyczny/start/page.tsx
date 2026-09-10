@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowLeft, ClipboardList } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { QuestionSourceNote } from '@/components/theory/QuestionSourceNote';
 import { Badge } from '@/components/ui/badge';
 
 import { publicRoutes } from '@/lib/routes';
@@ -58,6 +59,8 @@ const GuestTheoryExamStartPage = () => {
             </div>
 
             <GuestTheoryExamClient licenseCategoryCode="B" />
+
+            <QuestionSourceNote />
         </div>
     );
 };

@@ -13,6 +13,7 @@ from .views import (
     GuestExamSessionFinishView,
     OfflineExamSessionUploadView,
     QuestionListView,
+    TheoryCatalogAttributionView,
     TheoryCatalogBundleView,
     TheoryCatalogManifestView,
     TheoryCategoryListView,
@@ -27,6 +28,11 @@ from .views import (
 )
 
 urlpatterns = [
+    path(
+        "public/catalog/",
+        TheoryCatalogAttributionView.as_view(),
+        name="theory-public-catalog-attribution",
+    ),
     path(
         "public/exam-sessions/",
         GuestExamSessionCreateView.as_view(),

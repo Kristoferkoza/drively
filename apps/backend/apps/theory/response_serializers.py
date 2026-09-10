@@ -221,6 +221,10 @@ class TheoryExamRulesSerializer(serializers.Serializer):
     passScore = serializers.IntegerField()
 
 
+class TheoryCatalogAttributionSerializer(serializers.Serializer):
+    attribution = serializers.CharField()
+
+
 class TheoryCatalogManifestSerializer(serializers.Serializer):
     release = TheoryCatalogReleaseSerializer()
     licenseCategory = serializers.CharField()

@@ -20,6 +20,7 @@ export const theoryApiPaths = {
     ),
     examAttempts: routePath('/api/v1/theory/exam-attempts/'),
     examSessions: routePath('/api/v1/theory/exam-sessions/'),
+    publicCatalog: routePath('/api/v1/theory/public/catalog/'),
     publicExamSessions: routePath('/api/v1/theory/public/exam-sessions/'),
     publicExamSession: routePath(
         '/api/v1/theory/public/exam-sessions/{sessionId}/',

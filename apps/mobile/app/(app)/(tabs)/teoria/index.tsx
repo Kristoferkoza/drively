@@ -25,6 +25,7 @@ import {
     Tabs,
     Text,
 } from '@/components/ui';
+import { QuestionSourceNote } from '@/features/theory/QuestionSourceNote';
 import {
     DEFAULT_LICENSE_CATEGORY,
     fetchExamAttempts,
@@ -426,6 +427,8 @@ export default function TheoryHubScreen() {
                     </QueryState>
                 </View>
             )}
+
+            <QuestionSourceNote />
         </Screen>
     );
 }

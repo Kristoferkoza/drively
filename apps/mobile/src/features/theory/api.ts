@@ -427,3 +427,21 @@ export function finishExamSession(sessionId: string): Promise<ExamSession> {
         { method: 'POST' },
     ).then(parseSession);
 }
+
+// GET /api/v1/theory/public/catalog/ (backend TheoryCatalogAttributionSerializer).
+// One sentence naming the source of the questions (LEGAL-06). Built by the
+// backend so this app and the web say the same thing, and open to everyone,
+// because an attribution only signed-in people can read is not an attribution.
+const catalogAttributionSchema = z.object({ attribution: z.string().min(1) });
+
+export async function fetchCatalogAttribution(): Promise<string | null> {
+    try {
+        const data = await apiFetch('/api/v1/theory/public/catalog/');
+        return catalogAttributionSchema.parse(data).attribution;
+    } catch (error) {
+        // No published release means a deployment with no questions, so there is
+        // nothing to attribute and the line simply does not appear.
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+    }
+}
