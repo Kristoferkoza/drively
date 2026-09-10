@@ -76,6 +76,12 @@ export async function resolveSeedIds(page: Page): Promise<ResolvedIds> {
     lessonUuid: await uuidAfter(page, `${panel}/lekcje/przeszle`, "lekcje"),
   };
 
+  // An instructor reaches only their own learners, so a card taken from the
+  // owner's list answers "nie znaleziono" for them and every audit that follows
+  // measures the error page instead of the screen.
+  await signInAs(page, "instructor");
+  const instructorCourseUuid = await requiredUuidAfter(page, `${panel}/kursanci`, "kursanci");
+
   await signInAs(page, "student");
   const learnerCourseUuid = await requiredUuidAfter(page, "/moje-kursy", "moje-kursy");
 
@@ -94,6 +100,7 @@ export async function resolveSeedIds(page: Page): Promise<ResolvedIds> {
     ids: {
       schoolSlug,
       schoolCourseUuid,
+      instructorCourseUuid,
       staffUuid,
       branchUuid,
       learnerCourseUuid,

@@ -139,11 +139,27 @@ const PARAM_IDS_BY_PATTERN: Record<string, Record<string, string>> = {
   },
 };
 
+/**
+ * Where a role reaches a narrower set of records than the one the ids came from.
+ *
+ * An instructor sees their own learners and nobody else's, so a card resolved
+ * from the owner's list answers "nie znaleziono" and the audit measures the
+ * error page. A pattern override still wins, because it exists to keep a pair
+ * of ids pointing at the same record.
+ */
+const PARAM_IDS_BY_VISITOR: Record<string, Record<string, string>> = {
+  instructor: {
+    "[courseuuid]": "instructorCourseUuid",
+    "[enrollmentUuid]": "instructorCourseUuid",
+  },
+};
+
 /** Every identifier the patterns can ask for, so a test can stub them all. */
 export const PARAM_ID_KEYS: string[] = [
   ...new Set([
     ...Object.values(PARAM_IDS),
     ...Object.values(PARAM_IDS_BY_PATTERN).flatMap((bySegment) => Object.values(bySegment)),
+    ...Object.values(PARAM_IDS_BY_VISITOR).flatMap((bySegment) => Object.values(bySegment)),
   ]),
 ];
 
@@ -177,11 +193,15 @@ export function buildPlan(patterns: string[], ids: SeedIds): PlannedRoute[] {
     const expect: RouteExpectation = override.expect ?? (isDisabled(pattern) ? "disabled" : "ok");
     const visitors = override.visitors ?? visitorsFor(pattern);
 
-    const filled = pattern
+    const fill = (as: Visitor) =>
+      pattern
       .split("/")
       .map((segment) => {
         if (!segment.startsWith("[")) return segment;
-        const key = PARAM_IDS_BY_PATTERN[pattern]?.[segment] ?? PARAM_IDS[segment];
+        const key =
+          PARAM_IDS_BY_PATTERN[pattern]?.[segment] ??
+          PARAM_IDS_BY_VISITOR[as]?.[segment] ??
+          PARAM_IDS[segment];
         if (!key) {
           throw new Error(
             `Route ${pattern} has the dynamic segment ${segment}, which no seed identifier fills. ` +
@@ -198,7 +218,7 @@ export function buildPlan(patterns: string[], ids: SeedIds): PlannedRoute[] {
       })
       .join("/");
 
-    for (const as of visitors) planned.push({ pattern, path: filled, as, expect });
+    for (const as of visitors) planned.push({ pattern, path: fill(as), as, expect });
   }
 
   return planned;

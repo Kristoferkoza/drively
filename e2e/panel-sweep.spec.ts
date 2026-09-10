@@ -1,5 +1,5 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 import { signInAs, type DemoRole } from "./auth-state";
 import { KNOWN_PANEL_FINDINGS, findingKey } from "./panel-sweep/baseline";
@@ -8,17 +8,17 @@ import { PLACEHOLDER_UUID, resolveSeedIds } from "./route-audit/seed-ids";
 import { PHONE, undersizedTargets } from "./touch-targets";
 
 /*
- * Every panel address the owner and the office can open, measured on a phone
- * and on a desktop, in both themes.
+ * Every address a signed-in role can open, measured on a phone and on a
+ * desktop, in both themes.
  *
  * The route audit asks whether an address answers at all. This asks whether the
  * answer is usable: a control a thumb can hit, a layout that does not slide
  * sideways, and text that can be read on the surface it sits on.
  *
- * The addresses come from the same generated plan, so a panel screen added
- * without a thought about phones is swept here rather than shipping unmeasured.
+ * The addresses come from the same generated plan, so a screen added without a
+ * thought about phones is swept here rather than shipping unmeasured.
  *
- * Eight minutes of navigation keep it out of the default suite, see the
+ * A quarter of an hour of navigation keeps it out of the default suite, see the
  * `grepInvert` note in `playwright.config.ts`. Run it with:
  *   DRIVELY_E2E_SWEEP=1 node scripts/claude/web-e2e.mjs e2e/panel-sweep.spec.ts
  *
@@ -27,25 +27,32 @@ import { PHONE, undersizedTargets } from "./touch-targets";
  */
 
 const DESKTOP = { width: 1280, height: 900 };
-const PANEL_ROLES = ["owner", "office"] as const;
+const SWEPT_ROLES = ["owner", "office", "instructor", "student"] as const;
+const THEMES = ["light", "dark"] as const;
+
+// A panel screen can take half a minute when three workers share one local
+// backend, and Playwright's own 30 s would file that as a broken address.
+const NAVIGATION_TIMEOUT = 60_000;
+
+// Chromium holds the detached document of every navigation, and one page
+// walking sixty addresses outgrows the machine before the sweep can report.
+const NAVIGATIONS_PER_PAGE = 25;
 
 type Finding = { route: string; problems: string[] };
+type Viewport = { width: number; height: number };
 
 /**
- * The panel addresses of one role, in the order the plan produced them.
+ * One role's addresses, in the order the plan produced them.
  *
  * An address the seed could not fill keeps `PLACEHOLDER_UUID` and answers "nie
  * znaleziono". The route audit wants exactly that answer; this sweep would be
- * measuring the not-found page and filing its controls against a panel screen
- * nobody opened, so those addresses are named and left out rather than counted
- * as swept.
+ * measuring the not-found page and filing its controls against a screen nobody
+ * opened, so those addresses are left out rather than counted as swept.
  */
-function panelRoutes(ids: Record<string, string>): PlannedRoute[] {
+function routesFor(role: string, ids: Record<string, string>): PlannedRoute[] {
   return buildPlan(scanAppRoutes(), ids).filter(
     (route) =>
-      (PANEL_ROLES as readonly string[]).includes(route.as) &&
-      route.expect === "ok" &&
-      !route.path.includes(PLACEHOLDER_UUID),
+      route.as === role && route.expect === "ok" && !route.path.includes(PLACEHOLDER_UUID),
   );
 }
 
@@ -63,15 +70,35 @@ async function colourContrastViolations(page: Page): Promise<string[]> {
   );
 }
 
+/** What a thumb cannot reach on this screen, named with its measurements. */
+async function thumbProblems(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+
+  const overflow = await horizontalOverflow(page);
+  if (overflow > 0) problems.push(`scrolls sideways by ${overflow} px`);
+
+  const small = await undersizedTargets(page);
+  if (small.length) {
+    problems.push(
+      `targets under 44 px: ${small
+        .slice(0, 5)
+        .map((target) => `${target.label} ${target.width}x${target.height}`)
+        .join(", ")}`,
+    );
+  }
+
+  return problems;
+}
+
 /**
- * Opens an address and waits for the panel to settle.
+ * Opens an address and waits for the screen to settle.
  *
  * The controls this measures are drawn after hydration, and a panel screen
  * fetches its own data, so a measurement taken at load counts a skeleton.
  */
 async function openSettled(page: Page, path: string): Promise<string | null> {
   try {
-    await page.goto(path, { waitUntil: "domcontentloaded" });
+    await page.goto(path, { waitUntil: "domcontentloaded", timeout: NAVIGATION_TIMEOUT });
     await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
     return null;
   } catch (error) {
@@ -79,120 +106,95 @@ async function openSettled(page: Page, path: string): Promise<string | null> {
   }
 }
 
+/** Walks one role's addresses and hands each settled screen to `measure`. */
+async function walk(
+  context: BrowserContext,
+  role: DemoRole,
+  viewport: Viewport,
+  theme: (typeof THEMES)[number] | null,
+  keyOf: (pattern: string) => string,
+  measure: (page: Page) => Promise<string[]>,
+): Promise<Finding[]> {
+  const open = async () => {
+    const fresh = await context.newPage();
+    await fresh.setViewportSize(viewport);
+    if (theme) await fresh.emulateMedia({ colorScheme: theme });
+    return fresh;
+  };
+
+  let page = await open();
+  // Resolving the ids signs in as the owner and then as a learner, so the role
+  // this walk is about has to be restored afterwards, not before.
+  const { ids } = await resolveSeedIds(page);
+  const routes = routesFor(role, ids);
+  await signInAs(page, role);
+
+  const findings: Finding[] = [];
+  let sinceNewPage = 0;
+
+  for (const route of routes) {
+    if (sinceNewPage >= NAVIGATIONS_PER_PAGE) {
+      const stale = page;
+      page = await open();
+      await stale.close();
+      sinceNewPage = 0;
+    }
+    sinceNewPage += 1;
+
+    const key = keyOf(route.pattern);
+    if (KNOWN_PANEL_FINDINGS[key]) continue;
+
+    const navigationError = await openSettled(page, route.path);
+    // Measuring after a failed navigation measures whatever the previous
+    // address left on screen, and reports its controls against this one.
+    if (navigationError) {
+      findings.push({ route: key, problems: [`navigation: ${navigationError}`] });
+      continue;
+    }
+
+    const problems = await measure(page);
+    if (problems.length) findings.push({ route: key, problems });
+  }
+
+  return findings;
+}
+
+/** Fails with the findings laid out one address per line, not as a diff. */
+function report(findings: Finding[]): void {
+  const newline = String.fromCharCode(10);
+  const summary = findings
+    .map((finding) => `- ${finding.route}${newline}    ${finding.problems.join(`${newline}    `)}`)
+    .join(newline);
+  expect(findings, `${newline}${summary}${newline}`).toEqual([]);
+}
+
 // The sweep keeps a trace of a few hundred navigations otherwise, which
 // outgrows the machine before it can report anything.
 test.use({ trace: "off" });
 
-test.describe("przemiatanie panelu @sweep", () => {
+test.describe("application sweep @sweep", () => {
   test.setTimeout(20 * 60 * 1000);
 
-  test("każdy ekran panelu mieści się w telefonie", async ({ context }) => {
-    let page = await context.newPage();
-    await page.setViewportSize(PHONE);
-    const { ids } = await resolveSeedIds(page);
-    const routes = panelRoutes(ids);
+  for (const role of SWEPT_ROLES) {
+    test(`${role}: every screen fits a phone`, async ({ context }) => {
+      report(
+        await walk(context, role, PHONE, null, (pattern) => findingKey(role, pattern), thumbProblems),
+      );
+    });
 
-    const findings: Finding[] = [];
-    let visitor: string | null = null;
-    let sinceNewPage = 0;
-
-    for (const route of routes) {
-      if (sinceNewPage >= 25) {
-        const stale = page;
-        page = await context.newPage();
-        await page.setViewportSize(PHONE);
-        await stale.close();
-        sinceNewPage = 0;
-        visitor = null;
-      }
-      sinceNewPage += 1;
-
-      if (route.as !== visitor) {
-        await signInAs(page, route.as as DemoRole);
-        visitor = route.as;
-      }
-
-      const key = findingKey(route.as, route.pattern);
-      if (KNOWN_PANEL_FINDINGS[key]) continue;
-
-      const problems: string[] = [];
-      const navigationError = await openSettled(page, route.path);
-      // Measuring after a failed navigation measures whatever the previous
-      // address left on screen, and reports its controls against this one.
-      if (navigationError) {
-        findings.push({ route: key, problems: [`nawigacja: ${navigationError}`] });
-        continue;
-      }
-
-      const overflow = await horizontalOverflow(page);
-      if (overflow > 0) problems.push(`przewija się w bok o ${overflow} px`);
-
-      const small = await undersizedTargets(page);
-      if (small.length) {
-        problems.push(
-          `cele poniżej 44 px: ${small
-            .slice(0, 5)
-            .map((target) => `${target.label} ${target.width}x${target.height}`)
-            .join(", ")}`,
+    for (const theme of THEMES) {
+      test(`${role}: contrast holds in the ${theme} theme`, async ({ context }) => {
+        report(
+          await walk(
+            context,
+            role,
+            DESKTOP,
+            theme,
+            (pattern) => `${theme} ${findingKey(role, pattern)}`,
+            colourContrastViolations,
+          ),
         );
-      }
-
-      if (problems.length) findings.push({ route: key, problems });
+      });
     }
-
-    const summary = findings
-      .map((finding) => `- ${finding.route}\n    ${finding.problems.join("\n    ")}`)
-      .join(String.fromCharCode(10));
-    expect(findings, `${String.fromCharCode(10)}${summary}${String.fromCharCode(10)}`).toEqual([]);
-  });
-
-  test("każdy ekran panelu ma kontrast w obu motywach", async ({ context }) => {
-    let page = await context.newPage();
-    await page.setViewportSize(DESKTOP);
-    const { ids } = await resolveSeedIds(page);
-    const routes = panelRoutes(ids);
-
-    const findings: Finding[] = [];
-    let sinceNewPage = 0;
-
-    for (const theme of ["light", "dark"] as const) {
-      let visitor: string | null = null;
-      await page.emulateMedia({ colorScheme: theme });
-
-      for (const route of routes) {
-        if (sinceNewPage >= 25) {
-          const stale = page;
-          page = await context.newPage();
-          await page.setViewportSize(DESKTOP);
-          await page.emulateMedia({ colorScheme: theme });
-          await stale.close();
-          sinceNewPage = 0;
-          visitor = null;
-        }
-        sinceNewPage += 1;
-
-        if (route.as !== visitor) {
-          await signInAs(page, route.as as DemoRole);
-          visitor = route.as;
-        }
-
-        const key = `${theme} ${findingKey(route.as, route.pattern)}`;
-        if (KNOWN_PANEL_FINDINGS[key]) continue;
-
-        const navigationError = await openSettled(page, route.path);
-        if (navigationError) {
-          findings.push({ route: key, problems: [`nawigacja: ${navigationError}`] });
-          continue;
-        }
-
-        const violations = await colourContrastViolations(page);
-        if (violations.length) findings.push({ route: key, problems: violations });
-      }
-    }
-
-    const summary = findings
-      .map((finding) => `- ${finding.route}\n    ${finding.problems.join("\n    ")}`)
-      .join(String.fromCharCode(10));
-    expect(findings, `${String.fromCharCode(10)}${summary}${String.fromCharCode(10)}`).toEqual([]);
-  });
+  }
 });
