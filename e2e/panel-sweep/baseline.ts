@@ -55,6 +55,31 @@ export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
   "instructor /szkoly/[slug]/kursanci/teoria/[sessionuuid]":
     "QA-70 no theory session within the instructor's scope",
 
+  // QA-71: the public header and footer are the same on every one of these, so
+  // the entry names the chrome even where the page adds problems of its own.
+  "anonymous /": "QA-71 header and footer chrome under 44 px",
+  "anonymous /dla-szkol-jazdy": "QA-71 header and footer chrome under 44 px",
+  "anonymous /egzamin-teoretyczny": "QA-71 header and footer chrome under 44 px",
+  "anonymous /egzamin-teoretyczny/start": "QA-71 header and footer chrome under 44 px",
+  "anonymous /limit-zapytan": "QA-71 header and footer chrome under 44 px",
+  "anonymous /potwierdz-email/[uid]/[token]": "QA-71 header and footer chrome under 44 px",
+  "anonymous /sprawdz-email": "QA-71 header and footer chrome under 44 px",
+
+  // QA-72: the in-page contents of a legal document, 34 px per entry.
+  "anonymous /licencje": "QA-72 document section links 34 px tall",
+  "anonymous /polityka-prywatnosci": "QA-72 document section links 34 px tall",
+  "anonymous /polityka-zwrotow": "QA-72 document section links 34 px tall",
+  "anonymous /regulamin": "QA-72 document section links 34 px tall",
+  "anonymous /usuniecie-konta": "QA-72 document section links 34 px tall",
+  "anonymous /warunki-kursu": "QA-72 document section links 34 px tall",
+
+  // QA-73: the controls of a form a stranger fills in.
+  "anonymous /logowanie": "QA-73 password reveal 36 px wide, social button 40 px tall",
+  "anonymous /rejestracja": "QA-73 consent links and helper links 19-24 px tall",
+  "anonymous /reset-hasla/[uid]/[token]": "QA-73 password reveal 36 px wide",
+  "anonymous /zaproszenie/[uid]/[token]": "QA-73 password reveal 36 px wide",
+  "anonymous /zapomnialem-hasla": "QA-73 helper links 19 px tall",
+
   // QA-65: muted and destructive text at `text-xs` loses contrast in the dark.
   "dark owner /szkoly/[slug]/analityka": "QA-65 text-destructive on the stage card",
   "dark owner /szkoly/[slug]/kursanci/[courseuuid]/egzamin/[examuuid]":

@@ -27,7 +27,9 @@ import { PHONE, undersizedTargets } from "./touch-targets";
  */
 
 const DESKTOP = { width: 1280, height: 900 };
-const SWEPT_ROLES = ["owner", "office", "instructor", "student"] as const;
+// A stranger walks the public part and the auth pages, which no signed-in role
+// reaches: signing in is exactly what those addresses are for.
+const SWEPT_ROLES = ["owner", "office", "instructor", "student", "anonymous"] as const;
 const THEMES = ["light", "dark"] as const;
 
 // A panel screen can take half a minute when three workers share one local
@@ -109,7 +111,7 @@ async function openSettled(page: Page, path: string): Promise<string | null> {
 /** Walks one role's addresses and hands each settled screen to `measure`. */
 async function walk(
   context: BrowserContext,
-  role: DemoRole,
+  role: (typeof SWEPT_ROLES)[number],
   viewport: Viewport,
   theme: (typeof THEMES)[number] | null,
   keyOf: (pattern: string) => string,
@@ -124,10 +126,12 @@ async function walk(
 
   let page = await open();
   // Resolving the ids signs in as the owner and then as a learner, so the role
-  // this walk is about has to be restored afterwards, not before.
+  // this walk is about has to be entered afterwards, not before. For a stranger
+  // that means dropping those sessions, or the auth pages redirect away.
   const { ids } = await resolveSeedIds(page);
   const routes = routesFor(role, ids);
-  await signInAs(page, role);
+  if (role === "anonymous") await context.clearCookies();
+  else await signInAs(page, role as DemoRole);
 
   const findings: Finding[] = [];
   let sinceNewPage = 0;
