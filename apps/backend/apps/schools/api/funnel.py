@@ -4,6 +4,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.feature_flags import MarketplaceOnlyMixin
 from apps.common.throttling import AtomicScopedRateThrottle
 
 from ..models import FunnelEventType
@@ -49,7 +50,7 @@ class FunnelEventResponseSerializer(serializers.Serializer):
         201: FunnelEventResponseSerializer,
     },
 )
-class FunnelEventView(APIView):
+class FunnelEventView(MarketplaceOnlyMixin, APIView):
     """Records one step of the discovery funnel.
 
     Open to anonymous traffic, because the first half of the funnel happens

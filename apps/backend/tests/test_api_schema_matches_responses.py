@@ -28,6 +28,7 @@ import json
 
 import jsonschema
 import pytest
+from django.test import override_settings
 from drf_spectacular.generators import SchemaGenerator
 from rest_framework.test import APIClient
 
@@ -148,6 +149,7 @@ def catalogue():
     return school
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_the_funnel_beacon_answers_the_shape_it_declares(document, catalogue):
     """The audit's first example: "No response body" over a body."""
 
@@ -183,6 +185,7 @@ def test_the_navigation_state_answers_the_shape_it_declares(document):
     )
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_the_public_search_answers_the_shape_it_declares(document, catalogue):
     """The busiest public read, parsed by both clients."""
 

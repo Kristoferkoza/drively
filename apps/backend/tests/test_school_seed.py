@@ -2,6 +2,7 @@ from datetime import UTC, date, datetime
 
 import pytest
 from django.core.management import call_command
+from django.test import override_settings
 from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
@@ -427,6 +428,7 @@ def test_seed_school_course_offers_exposes_real_standalone_and_free_addon_servic
     assert free_addon["availableStandalone"] is False
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_seed_school_course_offers_supports_public_search_variants():
     call_command("seed_school_course_offers", verbosity=0)
 

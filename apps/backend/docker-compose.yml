@@ -18,6 +18,12 @@ services:
       # product's. Only the counts scale, so a limit is still a limit here, and
       # nothing outside this file sets the variable: production stays at 1.
       DJANGO_THROTTLE_RATE_MULTIPLIER: "100"
+      # SCOPE-03: on for the local stack only. Production defaults to off, and
+      # the pilot web build never calls these routes anyway, but the browser
+      # suite has a lane that rebuilds the web with the marketplace on
+      # (scripts/claude/web-e2e.mjs --marketplace) and it needs a backend that
+      # still answers.
+      FEATURE_MARKETPLACE: "1"
     volumes:
       - ${BACKEND_HOST_PATH:-.}:/app
     ports:

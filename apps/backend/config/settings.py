@@ -39,6 +39,9 @@ env = environ.Env(
     EMAIL_USE_TLS=(bool, True),
     EMAIL_USE_SSL=(bool, False),
     EMAIL_TIMEOUT=(int, 10),
+    # Off by default, like its counterpart in the web: an unset variable must
+    # never put a public surface live by accident (SCOPE-03).
+    FEATURE_MARKETPLACE=(bool, False),
     # The environment variable names keep the brand spelled out: they are set
     # in deployment configuration this repository does not own, so they change
     # in a rename sweep of their own rather than from `apps.common.brand`.
@@ -258,6 +261,11 @@ THEORY_GUEST_EXAM_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 90
 # (owner's ruling E2, 2026-08-01), so it authenticates with a shared key rather
 # than as a user: it has no account, and giving it one would put a publishing
 # account in an automation's hands.
+# Set this together with NEXT_PUBLIC_FEATURE_MARKETPLACE in the web. The two
+# guard the same product surface from two sides, and only one of them being on
+# is the state this flag exists to prevent.
+FEATURE_MARKETPLACE = env("FEATURE_MARKETPLACE")
+
 DRIVER_ZONE_EDITORIAL_INGEST_KEY = env("DRIVER_ZONE_EDITORIAL_INGEST_KEY")
 
 # L26-MOB-A01. The custom scheme registered by the Expo app (apps/mobile/app.json).

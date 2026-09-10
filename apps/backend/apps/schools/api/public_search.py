@@ -6,6 +6,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.feature_flags import MarketplaceOnlyMixin
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.common.throttling import AtomicScopedRateThrottle
 
@@ -44,7 +45,7 @@ class PublicDiscoveryThrottleMixin:
 
 
 @extend_schema(responses=DrivingSchoolSearchResponseSerializer)
-class PublicDrivingSchoolSearchView(PublicDiscoveryThrottleMixin, APIView):
+class PublicDrivingSchoolSearchView(MarketplaceOnlyMixin, PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request):
@@ -77,7 +78,9 @@ class PublicDrivingSchoolDetailView(PublicDiscoveryThrottleMixin, generics.Retri
         return get_public_driving_school_detail_queryset()
 
 
-class PublicDrivingSchoolBySlugView(PublicDiscoveryThrottleMixin, generics.RetrieveAPIView):
+class PublicDrivingSchoolBySlugView(
+    MarketplaceOnlyMixin, PublicDiscoveryThrottleMixin, generics.RetrieveAPIView
+):
     permission_classes = (AllowAny,)
     serializer_class = PublicDrivingSchoolDetailSerializer
     lookup_field = "slug"
@@ -147,7 +150,7 @@ class PublicCityListView(PublicDiscoveryThrottleMixin, APIView):
 
 
 @extend_schema(responses=PublicSitemapSerializer)
-class PublicSitemapView(PublicDiscoveryThrottleMixin, APIView):
+class PublicSitemapView(MarketplaceOnlyMixin, PublicDiscoveryThrottleMixin, APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request):

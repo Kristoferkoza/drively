@@ -231,9 +231,35 @@ opt-in rather than an explicit opt-out. Only `true`/`1`/`on` enables a module.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_FEATURE_MARKETPLACE` | disabled (unset) | When on, brings back the public school catalogue (`/szkoly-jazdy`), the in-app search with the offer pages and the course checkout (`/wyszukiwarka`) and the funnel beacon (`/api/funnel`). Off, those routes answer 404 (`src/proxy.ts`) and leave the sitemap and every menu. |
+| `NEXT_PUBLIC_FEATURE_MARKETPLACE` | disabled (unset) | When on, brings back the public school catalogue (`/szkoly-jazdy`), the in-app search with the offer pages and the course checkout (`/wyszukiwarka`) and the funnel beacon (`/api/funnel`). Off, those routes answer 404 (`src/proxy.ts`) and leave the sitemap and every menu. Goes together with the backend `FEATURE_MARKETPLACE` below. |
 | `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | disabled (unset) | When on, brings back Strefa kierowcy, public guides and signed-in hub alike (`/strefa-kierowcy`), together with the editorial queue (`/redakcja`). Off, the same 404 treatment as the marketplace. |
 | `NEXT_PUBLIC_FEATURE_PREMIUM` | disabled (unset) | When `true`/`1`/`on`, shows the Drively Premium purchase surfaces (cennik section + the "Zobacz Drively Premium" CTA). Unset or any other value hides them; backend catalog and checkout are unchanged either way. |
+
+## Backend feature flags
+
+The backend has one, and it is the other half of a web flag rather than a
+separate switch.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `FEATURE_MARKETPLACE` | `False` | When on, the anonymous discovery API answers: `schools/search/`, `schools/public/sitemap/`, `schools/public/by-slug/<slug>/` and `schools/public/funnel-events/`. Off, those four answer 404 before authentication or throttling (`apps/common/feature_flags.py`). |
+
+**Set it together with `NEXT_PUBLIC_FEATURE_MARKETPLACE`.** The two guard the
+same product surface from two sides, and only one of them being on is the state
+the pair exists to prevent: with the web flag off and the backend flag on, the
+pages answer 404 while the API behind them still lists every school's offers to
+anyone who reads a network tab, which is the public matchmaking the pilot
+dropped for a regulatory reason (SCOPE-01 and SCOPE-03,
+`docs/backlog/pilot-2026.md` par.1). With the web flag on and the backend flag
+off, the catalogue renders empty and blames the network.
+
+The local Compose stack sets it on (`apps/backend/docker-compose.yml`) because
+the browser suite has a lane that rebuilds the web with the marketplace on
+(`scripts/claude/web-e2e.mjs --marketplace`) and needs a backend that still
+answers. Production defaults to off.
+
+The routes the pilot keeps anonymous are not behind it: `schools/public/school-leads/`
+feeds the page for schools, which is how the pilot sells.
 
 ## Environment file rules
 

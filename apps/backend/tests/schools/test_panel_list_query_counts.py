@@ -18,6 +18,7 @@ from datetime import date, timedelta
 
 import pytest
 from django.db import connection
+from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -291,6 +292,7 @@ def _add_public_schools(count, offset=0):
         )
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_public_search_returns_something_to_count():
     """Guards the guard below: an empty result set proves nothing about N+1."""
     _add_public_schools(BASE_ROWS)
@@ -301,6 +303,7 @@ def test_public_search_returns_something_to_count():
     assert len(response.json()["items"]) == BASE_ROWS
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_public_search_does_not_query_per_school():
     """The marketplace's front door (L26-RUN-07).
 
@@ -334,6 +337,7 @@ def _add_offers(school, count, offset=0):
         )
 
 
+@override_settings(FEATURE_MARKETPLACE=True)
 def test_public_school_profile_does_not_query_per_offer():
     """QA-PERF-001. The growth dimension here is offers on one school, not
     schools in the result set: 3 queries per offer (offers, variants,
