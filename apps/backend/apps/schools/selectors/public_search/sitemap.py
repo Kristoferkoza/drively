@@ -16,10 +16,6 @@ def get_public_sitemap_index() -> dict:
             # counts. An active school with no active offer has a page that
             # says nobody takes enrolments, and putting it in the sitemap
             # invites a crawler to a dead end the product itself hides.
-            # Schools only: the `cities` list below still carries every
-            # active school’s city, because a city page keeps its entry even
-            # at a count of zero, and whether that city belongs
-            # in a sitemap is a separate question.
             # `distinct` because the join multiplies a school by its offers.
             course_offers__in=active_course_offers(),
         )
@@ -35,5 +31,12 @@ def get_public_sitemap_index() -> dict:
         }
         for offer in active_course_offers()
     ]
-    cities = [{"citySlug": entry["citySlug"]} for entry in get_public_city_index()]
+    # A city whose schools have all lost their offers keeps its page and its
+    # internal link, and loses its sitemap entry. The page says nobody there
+    # takes enrolments, which is worth showing somebody already on the site and
+    # is not worth inviting a search engine to. The count is the one the city
+    # header promises, so the entry comes back by itself the day an offer does.
+    cities = [
+        {"citySlug": entry["citySlug"]} for entry in get_public_city_index() if entry["schoolCount"]
+    ]
     return {"schools": schools, "courseOffers": course_offers, "cities": cities}

@@ -6,6 +6,8 @@ from apps.schools.models import DrivingSchool, SchoolCourseOffer
 
 pytestmark = pytest.mark.django_db
 
+SITEMAP = "/api/v1/schools/public/sitemap/"
+
 
 def create_school(name, city="Łódź", **kwargs):
     return DrivingSchool.objects.create(name=name, city=city, email="kontakt@example.com", **kwargs)
@@ -133,3 +135,55 @@ def test_sitemap_updated_at_is_timezone_aware_iso():
 
     updated_at = response.data["schools"][0]["updatedAt"]
     assert "+" in updated_at or updated_at.endswith("Z")
+
+
+def test_a_city_whose_schools_all_lost_their_offers_leaves_the_sitemap():
+    """The city page stays and keeps its internal link; the sitemap entry goes.
+
+    Its own list says nobody there takes enrolments, which is worth showing
+    somebody already on the site and is not worth inviting a search engine to.
+    The owner's ruling, and the half QA-48 left open when it named the schools
+    and the featured list but not the city list.
+    """
+    selling = create_school("Sprzedaje w Łodzi")
+    offer = SchoolCourseOffer.objects.create(
+        school=selling,
+        category=LicenseCategory.objects.get(code="B"),
+        base_price=3900,
+    )
+    create_school("Milczy w Krakowie", city="Kraków")
+
+    client = APIClient()
+    listed = {entry["citySlug"] for entry in client.get(SITEMAP).data["cities"]}
+    assert listed == {"lodz"}
+
+    # The silent city still has its page, which is the half that does not change.
+    cities = client.get("/api/v1/schools/public/cities/")
+    krakow = next(entry for entry in cities.data if entry["citySlug"] == "krakow")
+    assert krakow["schoolCount"] == 0
+
+    # And the other way: the last offer goes, the city goes with it.
+    offer.is_active = False
+    offer.save(update_fields=["is_active", "updated_at"])
+
+    assert client.get(SITEMAP).data["cities"] == []
+
+
+def test_a_city_returns_to_the_sitemap_when_an_offer_does():
+    """The rule reads the same population as the counter, so nothing has to
+    remember to put the city back."""
+    school = create_school("Wraca do sprzedaży")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=LicenseCategory.objects.get(code="B"),
+        base_price=3900,
+        is_active=False,
+    )
+
+    client = APIClient()
+    assert client.get(SITEMAP).data["cities"] == []
+
+    offer.is_active = True
+    offer.save(update_fields=["is_active", "updated_at"])
+
+    assert client.get(SITEMAP).data["cities"] == [{"citySlug": "lodz"}]
