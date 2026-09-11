@@ -176,9 +176,9 @@ CURATED_STAFF_EMAILS = [
 # background layer: 7 enrollments, 7 staff memberships, 3 limited-role/empty-state
 # staff memberships (docs-only, pricing-only, idle instructor), 1 instructor
 # assignment proposal, 2 announcements, 2 join requests, 7 CoursePayment rows,
-# 9 checkout sessions, 2 payouts, the school-wide availability slots, and the
-# fresh school with its owner membership (QA-34).
-CURATED_SCENARIO_ROOTS = 56
+# 9 checkout sessions, 2 payouts, the school-wide availability slots, 1 theory
+# class, and the fresh school with its owner membership (QA-34).
+CURATED_SCENARIO_ROOTS = 57
 
 
 def create_user(email: str, first_name: str, last_name: str):

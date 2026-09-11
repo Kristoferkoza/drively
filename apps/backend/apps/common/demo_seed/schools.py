@@ -44,6 +44,7 @@ from .payments import create_demo_payments
 from .presentation import DEFAULT_PRESENTATION_PROFILE
 from .registry import register
 from .staff_personas import create_demo_staff_persona
+from .theory_sessions import create_demo_theory_sessions
 from .time_helpers import demo_datetime_at
 from .vehicles import create_demo_vehicle_operations
 
@@ -210,6 +211,14 @@ def create_demo_school_data(
     create_demo_announcements(
         school=school,
         author=manager,
+        now=now,
+        scenario_key=scenario_key,
+    )
+    create_demo_theory_sessions(
+        school=school,
+        branch=None,
+        instructor=memberships["instructor"],
+        created_by=manager,
         now=now,
         scenario_key=scenario_key,
     )

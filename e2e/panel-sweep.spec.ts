@@ -50,6 +50,13 @@ type Viewport = { width: number; height: number };
  * znaleziono". The route audit wants exactly that answer; this sweep would be
  * measuring the not-found page and filing its controls against a screen nobody
  * opened, so those addresses are left out rather than counted as swept.
+ *
+ * One of them will not be filled by seeding more rows. The lesson documentation
+ * print view is linked from inside the export panel and from nowhere else, so
+ * no list page carries its address and the resolver, which reads addresses off
+ * links, has nothing to read. Measuring it needs either a link to it on the
+ * documentation card, the way the learner's print view has one, or a resolver
+ * that clicks through a dialog.
  */
 function routesFor(role: string, ids: Record<string, string>): PlannedRoute[] {
   return buildPlan(scanAppRoutes(), ids).filter(
