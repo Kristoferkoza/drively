@@ -48,11 +48,6 @@ export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
     "QA-78 learner name links 19 px tall",
   "owner /szkoly/[slug]/kursanci/oczekujacy/instruktorzy/[instructoruuid]":
     "QA-78 learner name links 19 px tall",
-  // QA-70: the audit has no exam inside the instructor's own scope, so this
-  // one answers "nie znaleziono" and stays unmeasured. The theory class next
-  // to it went when the seed started producing one.
-  "instructor /szkoly/[slug]/kursanci/[courseuuid]/egzamin/[examuuid]":
-    "QA-70 no exam within the instructor's scope",
 };
 
 export const findingKey = (visitor: string, pattern: string) =>

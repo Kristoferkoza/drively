@@ -27,10 +27,16 @@ async function hrefs(page: Page, url: string): Promise<string[]> {
   await page.goto(url);
   return page
     .locator("a[href]")
-    .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => anchor.getAttribute("href") ?? ""),
+    );
 }
 
-async function uuidAfter(page: Page, url: string, segment: string): Promise<string | null> {
+async function uuidAfter(
+  page: Page,
+  url: string,
+  segment: string,
+): Promise<string | null> {
   const pattern = new RegExp(`/${segment}/(${UUID})`);
   for (const href of await hrefs(page, url)) {
     const match = href.match(pattern);
@@ -39,10 +45,35 @@ async function uuidAfter(page: Page, url: string, segment: string): Promise<stri
   return null;
 }
 
-async function requiredUuidAfter(page: Page, url: string, segment: string): Promise<string> {
+/**
+ * The course and the exam of one link, which is the only place they agree.
+ *
+ * The sheet lives under the course that owns the exam, so a pair taken from two
+ * lists points at a record that is not there and the page answers "nie
+ * znaleziono" instead of the document.
+ */
+async function examPairOn(
+  page: Page,
+  url: string,
+): Promise<RegExpMatchArray | null> {
+  const pattern = new RegExp(`/kursanci/(${UUID})/egzamin/(${UUID})`);
+  for (const href of await hrefs(page, url)) {
+    const match = href.match(pattern);
+    if (match) return match;
+  }
+  return null;
+}
+
+async function requiredUuidAfter(
+  page: Page,
+  url: string,
+  segment: string,
+): Promise<string> {
   const found = await uuidAfter(page, url, segment);
   if (!found) {
-    throw new Error(`No /${segment}/<uuid> link on ${url}; reseed, or the page stopped linking.`);
+    throw new Error(
+      `No /${segment}/<uuid> link on ${url}; reseed, or the page stopped linking.`,
+    );
   }
   return found;
 }
@@ -54,25 +85,46 @@ export async function resolveSeedIds(page: Page): Promise<ResolvedIds> {
 
   const schoolSlug = (await hrefs(page, "/szkoly"))
     .map((href) => href.split("/")[2])
-    .find((candidate) => candidate && !candidate.includes("[") && !candidate.includes("?"));
-  if (!schoolSlug) throw new Error("No school link on /szkoly; is the owner a member of anything?");
+    .find(
+      (candidate) =>
+        candidate && !candidate.includes("[") && !candidate.includes("?"),
+    );
+  if (!schoolSlug)
+    throw new Error(
+      "No school link on /szkoly; is the owner a member of anything?",
+    );
 
   const panel = `/szkoly/${schoolSlug}`;
-  const schoolCourseUuid = await requiredUuidAfter(page, `${panel}/kursanci`, "kursanci");
-  const staffUuid = await requiredUuidAfter(page, `${panel}/pracownicy`, "pracownicy");
-  const branchUuid = await requiredUuidAfter(page, `${panel}/szkola/oddzialy`, "oddzialy");
+  const schoolCourseUuid = await requiredUuidAfter(
+    page,
+    `${panel}/kursanci`,
+    "kursanci",
+  );
+  const staffUuid = await requiredUuidAfter(
+    page,
+    `${panel}/pracownicy`,
+    "pracownicy",
+  );
+  const branchUuid = await requiredUuidAfter(
+    page,
+    `${panel}/szkola/oddzialy`,
+    "oddzialy",
+  );
 
-  // The sheet lives under the course that owns the exam, so the two ids are read
-  // off one link: a pair taken from two lists points at a record that is not
-  // there, and the page answers "nie znaleziono" instead of the document.
-  const examPair = (await hrefs(page, `${panel}/kursanci/egzaminy`))
-    .map((href) => href.match(new RegExp(`/kursanci/(${UUID})/egzamin/(${UUID})`)))
-    .find(Boolean);
+  const ownerExam = await examPairOn(page, `${panel}/kursanci/egzaminy`);
 
   const optional: Record<string, string | null> = {
-    schoolExamUuid: examPair ? examPair[2] : null,
-    theorySessionUuid: await uuidAfter(page, `${panel}/kursanci/teoria`, "teoria"),
-    instructorUuid: await uuidAfter(page, `${panel}/kursanci/oczekujacy`, "instruktorzy"),
+    schoolExamUuid: ownerExam ? ownerExam[2] : null,
+    theorySessionUuid: await uuidAfter(
+      page,
+      `${panel}/kursanci/teoria`,
+      "teoria",
+    ),
+    instructorUuid: await uuidAfter(
+      page,
+      `${panel}/kursanci/oczekujacy`,
+      "instruktorzy",
+    ),
     lessonUuid: await uuidAfter(page, `${panel}/lekcje/przeszle`, "lekcje"),
   };
 
@@ -80,10 +132,23 @@ export async function resolveSeedIds(page: Page): Promise<ResolvedIds> {
   // owner's list answers "nie znaleziono" for them and every audit that follows
   // measures the error page instead of the screen.
   await signInAs(page, "instructor");
-  const instructorCourseUuid = await requiredUuidAfter(page, `${panel}/kursanci`, "kursanci");
+  const instructorCourseUuid = await requiredUuidAfter(
+    page,
+    `${panel}/kursanci`,
+    "kursanci",
+  );
+  // The same list, read again through the narrower scope. The owner's exam
+  // belongs to somebody else's learner, so the sheet answered "nie znaleziono"
+  // for the instructor and the audit measured the error page.
+  const instructorExam = await examPairOn(page, `${panel}/kursanci/egzaminy`);
+  optional.instructorExamUuid = instructorExam ? instructorExam[2] : null;
 
   await signInAs(page, "student");
-  const learnerCourseUuid = await requiredUuidAfter(page, "/moje-kursy", "moje-kursy");
+  const learnerCourseUuid = await requiredUuidAfter(
+    page,
+    "/moje-kursy",
+    "moje-kursy",
+  );
 
   const categoryHrefs = await hrefs(page, "/teoria");
   const theoryCategoryId = categoryHrefs
@@ -108,7 +173,11 @@ export async function resolveSeedIds(page: Page): Promise<ResolvedIds> {
       // A tab name is part of the address, not a record.
       studentTab: "podsumowanie",
       schoolExamUuid: optional.schoolExamUuid ?? PLACEHOLDER_UUID,
-      examCourseUuid: examPair ? examPair[1] : schoolCourseUuid,
+      examCourseUuid: ownerExam ? ownerExam[1] : schoolCourseUuid,
+      instructorExamUuid: optional.instructorExamUuid ?? PLACEHOLDER_UUID,
+      instructorExamCourseUuid: instructorExam
+        ? instructorExam[1]
+        : instructorCourseUuid,
       theorySessionUuid: optional.theorySessionUuid ?? PLACEHOLDER_UUID,
       instructorUuid: optional.instructorUuid ?? PLACEHOLDER_UUID,
       lessonUuid: optional.lessonUuid ?? PLACEHOLDER_UUID,

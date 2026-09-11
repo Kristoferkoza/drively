@@ -12,7 +12,8 @@ import path from "node:path";
 
 const APP_DIR = path.join("apps", "web", "src", "app");
 
-export type Visitor = "anonymous" | "owner" | "office" | "instructor" | "student";
+export type Visitor =
+  "anonymous" | "owner" | "office" | "instructor" | "student";
 
 /** What the audit expects the address to answer. */
 export type RouteExpectation = "ok" | "disabled";
@@ -37,7 +38,8 @@ const PANEL_VISITORS: Visitor[] = ["owner", "office", "instructor"];
 export type SeedIds = Record<string, string>;
 
 /** Route groups are a folder convention, not part of the address. */
-const isRouteGroup = (segment: string) => segment.startsWith("(") && segment.endsWith(")");
+const isRouteGroup = (segment: string) =>
+  segment.startsWith("(") && segment.endsWith(")");
 
 export function scanAppRoutes(appDir: string = APP_DIR): string[] {
   const files: string[] = [];
@@ -76,7 +78,8 @@ const DISABLED_PREFIXES = [
 ];
 
 // The checkout result sits on a dynamic segment no prefix can name.
-const isDisabledCheckoutResult = (pattern: string) => pattern === "/platnosci/[sessionUuid]";
+const isDisabledCheckoutResult = (pattern: string) =>
+  pattern === "/platnosci/[sessionUuid]";
 
 // First match wins, so the longer prefix goes above the shorter one.
 const VISITOR_RULES: ReadonlyArray<readonly [string, Visitor[]]> = [
@@ -99,7 +102,8 @@ const VISITOR_RULES: ReadonlyArray<readonly [string, Visitor[]]> = [
  * guard still counts the route as known.
  */
 export const SKIPPED_ROUTES: Record<string, string> = {
-  "/wyloguj": "signs the session out, which would break every later route in the run",
+  "/wyloguj":
+    "signs the session out, which would break every later route in the run",
   "/rejestracja/social/uzupelnij":
     "reachable only mid-flow from an identity provider, and there is no provider in a local run",
 };
@@ -108,7 +112,10 @@ export const SKIPPED_ROUTES: Record<string, string> = {
  * A second pair of eyes on addresses the prefix rules would place wrongly.
  * Anything not named here follows the rules above.
  */
-const OVERRIDES: Record<string, { visitors?: Visitor[]; expect?: RouteExpectation }> = {};
+const OVERRIDES: Record<
+  string,
+  { visitors?: Visitor[]; expect?: RouteExpectation }
+> = {};
 
 /** Dynamic segments and the seed identifier that fills each. */
 const PARAM_IDS: Record<string, string> = {
@@ -154,12 +161,40 @@ const PARAM_IDS_BY_VISITOR: Record<string, Record<string, string>> = {
   },
 };
 
+/**
+ * Where a role needs a different record for one pattern, not for a segment.
+ *
+ * The exam sheet is both cases at once: two ids that have to name one record,
+ * and a scope narrower than the one the owner's ids came from. A segment rule
+ * cannot say that, because `[courseuuid]` appears on a dozen other patterns
+ * where the instructor's own first course is the right answer. So this map
+ * wins over both of the ones above.
+ */
+const PARAM_IDS_BY_VISITOR_AND_PATTERN: Record<
+  string,
+  Record<string, Record<string, string>>
+> = {
+  instructor: {
+    "/szkoly/[slug]/kursanci/[courseuuid]/egzamin/[examuuid]": {
+      "[courseuuid]": "instructorExamCourseUuid",
+      "[examuuid]": "instructorExamUuid",
+    },
+  },
+};
+
 /** Every identifier the patterns can ask for, so a test can stub them all. */
 export const PARAM_ID_KEYS: string[] = [
   ...new Set([
     ...Object.values(PARAM_IDS),
-    ...Object.values(PARAM_IDS_BY_PATTERN).flatMap((bySegment) => Object.values(bySegment)),
-    ...Object.values(PARAM_IDS_BY_VISITOR).flatMap((bySegment) => Object.values(bySegment)),
+    ...Object.values(PARAM_IDS_BY_PATTERN).flatMap((bySegment) =>
+      Object.values(bySegment),
+    ),
+    ...Object.values(PARAM_IDS_BY_VISITOR).flatMap((bySegment) =>
+      Object.values(bySegment),
+    ),
+    ...Object.values(PARAM_IDS_BY_VISITOR_AND_PATTERN).flatMap((byPattern) =>
+      Object.values(byPattern).flatMap((bySegment) => Object.values(bySegment)),
+    ),
   ]),
 ];
 
@@ -174,7 +209,9 @@ const visitorsFor = (pattern: string): Visitor[] => {
 
 const isDisabled = (pattern: string) =>
   isDisabledCheckoutResult(pattern) ||
-  DISABLED_PREFIXES.some((prefix) => pattern === prefix || pattern.startsWith(`${prefix}/`));
+  DISABLED_PREFIXES.some(
+    (prefix) => pattern === prefix || pattern.startsWith(`${prefix}/`),
+  );
 
 /**
  * Turns the scanned patterns into addresses to open.
@@ -190,35 +227,38 @@ export function buildPlan(patterns: string[], ids: SeedIds): PlannedRoute[] {
     if (pattern in SKIPPED_ROUTES) continue;
 
     const override = OVERRIDES[pattern] ?? {};
-    const expect: RouteExpectation = override.expect ?? (isDisabled(pattern) ? "disabled" : "ok");
+    const expect: RouteExpectation =
+      override.expect ?? (isDisabled(pattern) ? "disabled" : "ok");
     const visitors = override.visitors ?? visitorsFor(pattern);
 
     const fill = (as: Visitor) =>
       pattern
-      .split("/")
-      .map((segment) => {
-        if (!segment.startsWith("[")) return segment;
-        const key =
-          PARAM_IDS_BY_PATTERN[pattern]?.[segment] ??
-          PARAM_IDS_BY_VISITOR[as]?.[segment] ??
-          PARAM_IDS[segment];
-        if (!key) {
-          throw new Error(
-            `Route ${pattern} has the dynamic segment ${segment}, which no seed identifier fills. ` +
-              "Add it to PARAM_IDS in e2e/route-audit/plan.ts and resolve it in seed-ids.ts.",
-          );
-        }
-        const value = ids[key];
-        if (!value) {
-          throw new Error(
-            `Route ${pattern} needs the seed identifier ${key}, which resolveSeedIds did not find.`,
-          );
-        }
-        return value;
-      })
-      .join("/");
+        .split("/")
+        .map((segment) => {
+          if (!segment.startsWith("[")) return segment;
+          const key =
+            PARAM_IDS_BY_VISITOR_AND_PATTERN[as]?.[pattern]?.[segment] ??
+            PARAM_IDS_BY_PATTERN[pattern]?.[segment] ??
+            PARAM_IDS_BY_VISITOR[as]?.[segment] ??
+            PARAM_IDS[segment];
+          if (!key) {
+            throw new Error(
+              `Route ${pattern} has the dynamic segment ${segment}, which no seed identifier fills. ` +
+                "Add it to PARAM_IDS in e2e/route-audit/plan.ts and resolve it in seed-ids.ts.",
+            );
+          }
+          const value = ids[key];
+          if (!value) {
+            throw new Error(
+              `Route ${pattern} needs the seed identifier ${key}, which resolveSeedIds did not find.`,
+            );
+          }
+          return value;
+        })
+        .join("/");
 
-    for (const as of visitors) planned.push({ pattern, path: fill(as), as, expect });
+    for (const as of visitors)
+      planned.push({ pattern, path: fill(as), as, expect });
   }
 
   return planned;
