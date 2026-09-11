@@ -12,18 +12,6 @@
  * **Entries are removed, never added, without a queue row in the value.**
  */
 export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
-  // page rather than the calendar. The entry goes when the office can open it.
-
-  // the learner work from.
-
-  // QA-68: the same row links, on the screens the learner works from. The
-  // instructor's two went with the panel links they shared components with.
-  "student /profil/dane": "QA-68 support mail link 17 px tall",
-  "student /profil/powiazania":
-    "QA-68 role cards 37 px and course links 22 px tall",
-  "student /strona-glowna": "QA-68 school panel link 21 px tall",
-  "student /zgody": "QA-68 school panel link 21 px tall",
-
   // QA-71: the public header and footer are the same on every one of these, so
   // the entry names the chrome even where the page adds problems of its own.
   "anonymous /": "QA-71 header and footer chrome under 44 px",

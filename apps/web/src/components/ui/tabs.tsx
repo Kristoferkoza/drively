@@ -52,7 +52,9 @@ const TabsTrigger = ({
         <TabsPrimitive.Trigger
             data-slot="tabs-trigger"
             className={cn(
-                'group inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-lg px-3 py-2.5',
+                // Seven pixels short of a thumb at the drawn padding, and a tab is
+                // the coarsest thing on the screen to aim at.
+                'group inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-lg px-3 py-2.5 max-sm:min-h-11',
                 'focus-visible:focus-ring text-sm transition-colors',
                 'whitespace-nowrap',
                 'disabled:pointer-events-none disabled:opacity-50',

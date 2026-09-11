@@ -56,7 +56,7 @@ export const WorkBlock = ({
                                 href={schoolRoutes.dashboard.format({
                                     schoolSlug: school.slug,
                                 })}
-                                className="focus-visible:focus-ring text-primary-text shrink-0 rounded-md text-sm font-bold underline"
+                                className="focus-visible:focus-ring text-primary-text inline-flex shrink-0 items-center rounded-md text-sm font-bold underline max-sm:min-h-11"
                             >
                                 Przejdź do panelu szkoły
                             </Link>

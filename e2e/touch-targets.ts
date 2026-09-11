@@ -78,10 +78,11 @@ export async function undersizedTargets(page: Page) {
           // numbers unchanged while the reach they describe lands on an
           // ancestor instead. Trusting the numbers alone would credit a hit
           // area that is not on this control at all.
+          const positioned = getComputedStyle(node).position !== "static";
           const reaches =
             after.position === "absolute" &&
             after.content !== "none" &&
-            getComputedStyle(node).position !== "static";
+            positioned;
           // Read both axes. `-inset` sets them equal today, but `inset-x` and
           // `inset-y` do not, and one value doubled onto both would then be
           // measuring a rectangle that is not there. `auto` parses to NaN,
@@ -95,12 +96,35 @@ export async function undersizedTargets(page: Page) {
           const outsetY = reaches ? outset(after.top) : 0;
           const outsetX = reaches ? outset(after.left) : 0;
 
+          // A fourth region, and the one a negative inset cannot describe.
+          // `after:absolute after:inset-0` is how a whole card is made tappable
+          // from one link inside it: the inset numbers are zero, so reading them
+          // reported the bare text and called a clickable card a 22 px target.
+          // The rectangle a thumb lands in is the ancestor that overlay resolves
+          // against, which is `offsetParent`.
+          //
+          // Static controls only. A positioned one resolves `inset-0` against
+          // its own box, already the first region, and crediting an ancestor
+          // there would pass a small control on a rectangle it does not own.
+          const overlay =
+            after.position === "absolute" &&
+            after.content !== "none" &&
+            after.inset !== "auto" &&
+            !positioned &&
+            outsetX === 0 &&
+            outsetY === 0
+              ? (node as HTMLElement).offsetParent?.getBoundingClientRect()
+              : null;
+
           const regions = [
             { width: own.width, height: own.height },
             {
               width: own.width + 2 * outsetX,
               height: own.height + 2 * outsetY,
             },
+            ...(overlay
+              ? [{ width: overlay.width, height: overlay.height }]
+              : []),
             ...(labelBox
               ? [{ width: labelBox.width, height: labelBox.height }]
               : []),
@@ -130,4 +154,3 @@ export async function undersizedTargets(page: Page) {
     { selector: INTERACTIVE, minimum: MIN_TOUCH_TARGET },
   );
 }
-
