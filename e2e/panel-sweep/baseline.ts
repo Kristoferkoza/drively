@@ -42,13 +42,6 @@ export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
   "anonymous /zaproszenie/[uid]/[token]": "QA-73 password reveal 36 px wide",
   "anonymous /zapomnialem-hasla": "QA-73 helper links 19 px tall",
 
-  // QA-69: contrast on the two screens the learner reads. The instructor's
-  // stage card went with the red text token the panel now shares.
-  "light student /moje-kursy/[uuid]/egzaminy": "QA-69 exam status badge",
-  "light student /moje-kursy/[uuid]/wiadomosci":
-    "QA-69 message timestamp at opacity 70",
-  "dark student /moje-kursy/[uuid]/wiadomosci":
-    "QA-69 message timestamp at opacity 70",
   // QA-78: the instructor queue, reachable since the seed started producing
   // learners who are waiting for somebody in particular.
   "owner /szkoly/[slug]/kursanci/oczekujacy":

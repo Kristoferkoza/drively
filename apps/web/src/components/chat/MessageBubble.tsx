@@ -29,7 +29,12 @@ export const MessageBubble = ({
         >
             <div className="mb-1 flex items-center gap-2">
                 {!isOwn && <span className="font-bold">{senderName}</span>}
-                <span className="text-xs opacity-70">
+                {/* Opacity would decide the contrast here, and 70 % white on
+                    the primary bubble reads at 3.4:1. The smaller size carries
+                    the hierarchy instead. */}
+                <span
+                    className={cn('text-xs', !isOwn && 'text-muted-foreground')}
+                >
                     {formatChatTime(createdAt)}
                 </span>
             </div>

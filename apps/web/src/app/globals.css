@@ -310,8 +310,10 @@
 
     /* Status text colors (see @theme note). Light = darkened brand shades so
        colored text clears WCAG AA (>=4.5:1) also on the /10 wash backgrounds
-       used by badges and status rows, not only on white. */
-    --info-text: oklch(0.505 0.1661 254.4); /* darker blue-600 */
+       used by badges and status rows, not only on white. The wash composites
+       against whatever sits under it, so the shade has to clear on the darkest
+       of those surfaces, --muted, and not on the card alone. */
+    --info-text: oklch(0.4875 0.1661 254.4); /* darker blue-600 */
     --success-text: var(--green-600);
     --warning-text: oklch(0.51 0.105 72); /* darker amber than yellow-700 */
     --danger-text: oklch(0.5 0.205 27.33); /* darker red-600, QA-DESIGN-013 */
