@@ -348,6 +348,15 @@ już wydanego zaświadczenia ani nie zgłasza z automatu, że kurs stał się
 gotowy do jego wydania, to osobna decyzja szkoły, nie coś, co dzieje się
 przy okazji.
 
+**Data wynika z godziny rozpoczęcia**, więc korekta przenosząca jazdę na inny
+dzień przenosi ją całą. Poprawienie godziny rozpoczęcia przelicza datę wpisu,
+a poprawienie samej daty przenosi obie godziny na ten dzień, z zachowaniem pory
+i długości jazdy. Rekord lekcji idzie za kartą, bo to karta jest dokumentem
+oficjalnym i lekcja nie może twierdzić czegoś innego o tym, kiedy jazda się
+odbyła. Bez tego korekta przenosząca jazdę przez północ zostawiała wpis mówiący
+dwie rzeczy naraz: jeden dzień w dacie, drugi w godzinie rozpoczęcia. Godziny
+zaliczone kursantowi taka korekta zostawia bez zmian, tak samo jak dotąd.
+
 Korekta, po której dzień przekracza **dobowy limit z § 11**, jest mimo to
 zatwierdzana, ale **zostawia ślad**. Limit rządzi planowaniem, a karta
 dokumentuje jazdę, która już się odbyła, więc odrzucanie korekty tak jak

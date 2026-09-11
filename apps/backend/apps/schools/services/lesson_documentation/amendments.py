@@ -1,4 +1,5 @@
 import hashlib
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -380,6 +381,58 @@ def _apply_practice_units_correction(official_entry, *, delta):
     enrollment.save(update_fields=["practice_done", "updated_at"])
 
 
+def _reconcile_entry_day(official_entry, field_name, update_fields):
+    """Keep the day the entry claims and the clock it records saying one thing.
+
+    The date follows the start, which is how the entry is written in the first
+    place (`lesson_date` comes from `localtime(starts_at).date()` at
+    completion). So a corrected `startedAt` recomputes the date, and a corrected
+    `lessonDate` on its own carries both times onto that day with their time of
+    day and the recorded span intact.
+
+    Without this, a correction moving a drive across midnight left the entry
+    claiming two things at once: one day in `lesson_date` and another in
+    `started_at`.
+
+    The times are rebuilt from the local wall clock rather than shifted by whole
+    days, because a day is not always 24 hours: adding one across a daylight
+    saving change moves the lesson an hour off the time the instructor wrote.
+    """
+    if field_name == "startedAt":
+        official_entry.lesson_date = timezone.localtime(official_entry.started_at).date()
+        update_fields.add("lesson_date")
+        return
+
+    if field_name != "lessonDate":
+        return
+
+    started = timezone.localtime(official_entry.started_at)
+    span = official_entry.ended_at - official_entry.started_at
+    official_entry.started_at = timezone.make_aware(
+        datetime.combine(official_entry.lesson_date, started.time()),
+        timezone.get_current_timezone(),
+    )
+    # A drive that runs past midnight keeps ending on the day after the one the
+    # entry names, which is what the date following the start means.
+    official_entry.ended_at = official_entry.started_at + span
+    update_fields.update({"started_at", "ended_at"})
+
+
+def _follow_entry_with_the_lesson(lesson, official_entry):
+    """Move the lesson record onto the hours the entry now records.
+
+    The entry is the official one, so the lesson may not contradict it about
+    when the drive happened. `practice_units` is deliberately left alone: the
+    counter and the register are allowed to differ there, and that difference
+    has its own row.
+    """
+    if lesson.starts_at == official_entry.started_at and lesson.ends_at == official_entry.ended_at:
+        return
+    lesson.starts_at = official_entry.started_at
+    lesson.ends_at = official_entry.ended_at
+    lesson.save(update_fields=["starts_at", "ends_at", "updated_at"])
+
+
 @transaction.atomic
 def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, data, resolved_by):
     lesson, amendment = _get_lesson_entry_amendment_for_resolution(
@@ -419,6 +472,8 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
 
     parsed_value = _parse_amendment_value(amendment.field_name, amendment.new_value)
     setattr(official_entry, model_field, parsed_value)
+    update_fields = {model_field, "updated_by", "updated_at"}
+    _reconcile_entry_day(official_entry, amendment.field_name, update_fields)
     if amendment.field_name in {"startedAt", "endedAt"}:
         official_entry.duration_minutes = _get_duration_minutes_from_times(
             official_entry.started_at,
@@ -430,10 +485,12 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
     except DjangoValidationError as exc:
         raise ValidationError(exc.message_dict or exc.messages) from exc
 
-    update_fields = {model_field, "updated_by", "updated_at"}
     if amendment.field_name in {"startedAt", "endedAt"}:
         update_fields.add("duration_minutes")
     official_entry.save(update_fields=[*update_fields])
+
+    if amendment.field_name in {"startedAt", "endedAt", "lessonDate"}:
+        _follow_entry_with_the_lesson(lesson, official_entry)
 
     if amendment.field_name == "practiceUnits":
         _apply_practice_units_correction(official_entry, delta=parsed_value - current_value)
