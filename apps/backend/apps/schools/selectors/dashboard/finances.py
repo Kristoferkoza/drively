@@ -5,10 +5,12 @@ from django.utils import timezone
 
 from ...capabilities import permissions_have_capability
 from ...models import COURSE_PAYMENT_PAID_STATUSES, CoursePayment
+from ...models.choices import SchoolStaffDataScope
 from ...presenters.dates import MONTH_LABELS
+from ..analytics_scope import enrollment_reach
 
 
-def get_school_dashboard_finances(school, permissions):
+def get_school_dashboard_finances(membership, permissions):
     if not permissions_have_capability(permissions, "finances:view"):
         return [
             {"month": month, "fullMonth": full_month, "revenue": 0}
@@ -16,9 +18,15 @@ def get_school_dashboard_finances(school, permissions):
         ]
 
     year = timezone.localdate().year
+    reach = Q(enrollment__in=enrollment_reach(membership))
+    if membership.data_scope == SchoolStaffDataScope.SCHOOL:
+        reach |= Q(course_offer__school=membership.school)
     rows = (
+        # A payment reaches its scope through the enrolment. One bought
+        # straight off an offer has no enrolment yet and so belongs to nobody
+        # in particular, which only a school-wide reader counts.
         CoursePayment.objects.filter(
-            Q(enrollment__school=school) | Q(course_offer__school=school),
+            reach,
             status__in=COURSE_PAYMENT_PAID_STATUSES,
             paid_at__year=year,
         )

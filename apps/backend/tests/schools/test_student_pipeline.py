@@ -15,6 +15,7 @@ count-against-list rather than trusting that one expression is used by both.
 
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import count
 
 import pytest
 from django.utils import timezone
@@ -30,6 +31,7 @@ from apps.schools.models import (
     CoursePaymentStatus,
     CourseRequirementStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.student_pipeline import (
     STAGE_DISPLAY_ORDER,
@@ -48,6 +50,25 @@ from tests.helpers.schools import (
 )
 
 pytestmark = pytest.mark.django_db
+
+_reader_counter = count(1)
+
+
+def _school_wide(school):
+    """A reader of the whole school, which is what these numbers used to assume.
+
+    The reports narrow to the reader's reach now, so they take a membership
+    rather than a school. Every assertion below is about the numbers, not about
+    who may see them, so each one reads as the widest reach; the scope cases
+    live in test_analytics_data_scope.
+    """
+    return create_membership(
+        create_user(f"report-reader-{next(_reader_counter)}@example.com"),
+        school,
+        OWNER_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+
 
 _counter = {"n": 0}
 
@@ -114,7 +135,7 @@ def _stage_of(enrollment):
 
 
 def _counts(school):
-    payload = build_student_pipeline(school)
+    payload = build_student_pipeline(_school_wide(school))
     return {stage["stage"]: stage["count"] for stage in payload["stages"]}
 
 
@@ -268,7 +289,7 @@ def test_every_course_lands_in_exactly_one_stage(school):
     _enroll(school, practice_done=Decimal("30.00"))
     _enroll(school, status="SUSPENDED")
 
-    payload = build_student_pipeline(school)
+    payload = build_student_pipeline(_school_wide(school))
 
     assert payload["unclassifiedCount"] == 0
     assert sum(stage["count"] for stage in payload["stages"]) == payload["totalCount"]
@@ -340,7 +361,7 @@ def test_the_median_measures_time_since_entering_the_stage(school):
 
     stage = next(
         item
-        for item in build_student_pipeline(school)["stages"]
+        for item in build_student_pipeline(_school_wide(school))["stages"]
         if item["stage"] == "AWAITING_FIRST_LESSON"
     )
 
@@ -355,7 +376,7 @@ def test_a_stage_with_no_start_date_reports_no_median_rather_than_zero(school):
 
     stage = next(
         item
-        for item in build_student_pipeline(school)["stages"]
+        for item in build_student_pipeline(_school_wide(school))["stages"]
         if item["stage"] == "AWAITING_FIRST_LESSON"
     )
 
@@ -374,7 +395,7 @@ def test_only_courses_past_the_stage_threshold_are_counted_as_overdue(school):
 
     stage = next(
         item
-        for item in build_student_pipeline(school)["stages"]
+        for item in build_student_pipeline(_school_wide(school))["stages"]
         if item["stage"] == "AWAITING_FIRST_LESSON"
     )
 
@@ -391,7 +412,9 @@ def test_nothing_about_a_closed_course_is_ever_late(school):
     )
 
     stage = next(
-        item for item in build_student_pipeline(school)["stages"] if item["stage"] == "FINISHED"
+        item
+        for item in build_student_pipeline(_school_wide(school))["stages"]
+        if item["stage"] == "FINISHED"
     )
 
     assert stage["overdueDays"] is None
@@ -400,7 +423,7 @@ def test_nothing_about_a_closed_course_is_ever_late(school):
 
 def test_an_empty_school_reports_every_stage_at_zero(school):
     """An empty pipeline is still a pipeline: ten rows, all zero, no missing keys."""
-    payload = build_student_pipeline(school)
+    payload = build_student_pipeline(_school_wide(school))
 
     assert [stage["stage"] for stage in payload["stages"]] == list(STAGE_DISPLAY_ORDER)
     assert payload["totalCount"] == 0
@@ -422,12 +445,12 @@ def test_the_report_does_not_grow_a_query_per_course(school):
     for _ in range(3):
         _enroll(school, practice_done=Decimal("12.00"))
     with CaptureQueriesContext(connection) as few:
-        build_student_pipeline(school)
+        build_student_pipeline(_school_wide(school))
 
     for _ in range(9):
         _enroll(school, practice_done=Decimal("12.00"))
     with CaptureQueriesContext(connection) as many:
-        build_student_pipeline(school)
+        build_student_pipeline(_school_wide(school))
 
     assert len(few.captured_queries) > 0
     assert len(many.captured_queries) == len(few.captured_queries)
@@ -471,6 +494,6 @@ def test_the_scope_keeps_live_courses_of_any_age(school):
     """Guards the window rule itself rather than only its effect on one count."""
     _enroll(school, practice_done=Decimal("12.00"))
 
-    scoped = pipeline_scope(school, window_start=date(2026, 8, 1))
+    scoped = pipeline_scope(_school_wide(school), window_start=date(2026, 8, 1))
 
     assert scoped.count() == 1

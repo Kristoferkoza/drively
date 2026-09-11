@@ -28,11 +28,13 @@ the window is minutes rather than forever.
 
 from django.core.cache import cache
 
+from ..models.choices import SchoolStaffDataScope
+
 CACHE_TTL_SECONDS = 300
 VERSION_TTL_SECONDS = 7 * 24 * 60 * 60
 
 VERSION_KEY_TEMPLATE = "schools:analytics:version:{school_id}"
-PAYLOAD_KEY_TEMPLATE = "schools:analytics:{school_id}:{money}:{day}:v{version}"
+PAYLOAD_KEY_TEMPLATE = "schools:analytics:{school_id}:{reach}:{money}:{day}:v{version}"
 
 
 def version_key(school_id: int) -> str:
@@ -63,19 +65,48 @@ def bump_analytics_version(school_id: int) -> int:
         return 2
 
 
-def payload_cache_key(*, school_id: int, show_money: bool, day, version: int) -> str:
+def reach_token(membership) -> str:
+    """Which reach a payload was built for, as part of the key.
+
+    The capability is in the key because the money block depends on it. The
+    reach belongs there for the same reason and it is the sharper of the two: a
+    member scoped to one branch and a member scoped to another hold the same
+    capability and must not be served each other's numbers.
+
+    School-wide readers share one entry, which is the common case and the one
+    worth caching. Anything narrower is keyed by the membership itself, because
+    the branches it reaches are its own and no two narrowed members are
+    interchangeable.
+    """
+    if membership.data_scope == SchoolStaffDataScope.SCHOOL:
+        return "school"
+    # The scope and the branches, not just the membership: a member downgraded
+    # from branches to their own rows, or one whose branch was taken away, keeps
+    # the same primary key and would be served their former, wider numbers for
+    # the rest of the window. The version stamp does not cover it either, since
+    # it is bumped by the rows the numbers are made of and not by who may read
+    # them.
+    branches = ",".join(
+        str(branch_id) for branch_id in sorted(membership.branches.values_list("id", flat=True))
+    )
+    return f"m{membership.pk}:{membership.data_scope}:{branches}"
+
+
+def payload_cache_key(*, school_id: int, reach: str, show_money: bool, day, version: int) -> str:
     return PAYLOAD_KEY_TEMPLATE.format(
         school_id=school_id,
+        reach=reach,
         money="money" if show_money else "nomoney",
         day=day.isoformat(),
         version=version,
     )
 
 
-def get_cached_analytics(*, school_id: int, show_money: bool, day):
+def get_cached_analytics(*, school_id: int, reach: str, show_money: bool, day):
     version = get_analytics_version(school_id)
     key = payload_cache_key(
         school_id=school_id,
+        reach=reach,
         show_money=show_money,
         day=day,
         version=version,

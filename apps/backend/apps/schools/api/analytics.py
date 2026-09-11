@@ -41,6 +41,7 @@ from .memberships import (
     get_school_analytics_membership,
     get_school_document_membership,
     get_school_finance_membership,
+    get_school_funnel_membership,
     get_school_vehicle_membership,
 )
 
@@ -76,7 +77,7 @@ class SchoolFunnelView(APIView):
     """
 
     def get(self, request, school_uuid):
-        membership = get_school_analytics_membership(request.user, school_uuid)
+        membership = get_school_funnel_membership(request.user, school_uuid)
         window_days = resolve_window_days(request.query_params.get("dni"))
         payload = build_school_funnel(membership.school, window_days=window_days)
         return Response(SchoolFunnelSerializer(payload).data)
@@ -94,7 +95,7 @@ class SchoolTrainingFunnelView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_analytics_membership(request.user, school_uuid)
         window_days = resolve_training_window_days(request.query_params.get("dni"))
-        payload = build_training_funnel(membership.school, window_days=window_days)
+        payload = build_training_funnel(membership, window_days=window_days)
         return Response(TrainingFunnelSerializer(payload).data)
 
 
@@ -110,7 +111,7 @@ class SchoolStudentPipelineView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_analytics_membership(request.user, school_uuid)
-        payload = build_student_pipeline(membership.school)
+        payload = build_student_pipeline(membership)
         return Response(StudentPipelineSerializer(payload).data)
 
 
@@ -127,7 +128,7 @@ class SchoolServiceSlaView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_analytics_membership(request.user, school_uuid)
         window_days = resolve_sla_window_days(request.query_params.get("dni"))
-        payload = build_school_sla(membership.school, window_days=window_days)
+        payload = build_school_sla(membership, window_days=window_days)
         return Response(SchoolSlaSerializer(payload).data)
 
 
@@ -143,7 +144,7 @@ class SchoolReceivablesAgingView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
-        payload = build_receivables_aging(membership.school)
+        payload = build_receivables_aging(membership)
         return Response(ReceivablesAgingSerializer(payload).data)
 
 

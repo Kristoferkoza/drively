@@ -189,8 +189,9 @@ def get_school_wide_finance_membership(user, school_uuid, reason=MANAGERIAL_REPO
     settlement detail is the second. The finance overview keeps serving every
     ``finances:view`` holder and drops its settlement block instead, so the
     narrowed half survives without the school-wide half beside it. The
-    analytics endpoints are the one surface still reading the whole school,
-    which the queue tracks on its own row.
+    analytics reports narrow their rows instead, except the discovery funnel,
+    which takes this same shape for the same reason
+    (``get_school_funnel_membership``).
 
     Same shape as the training register's gate: the reason is named rather
     than the document quietly reduced. The rule is in
@@ -232,6 +233,35 @@ def get_school_analytics_membership(user, school_uuid):
         ("finances:view", "reviews:view"),
         "Nie masz uprawnień do przeglądania analityki tej szkoły.",
     )
+
+
+FUNNEL_SCOPE_REASON = (
+    "Lejek pozyskania liczy wejścia na publiczny profil szkoły, a tych nikt nie "
+    "przypisuje do oddziału ani do instruktora, więc nie da się ich zawęzić do "
+    "Twojego zakresu danych. Zawęziłaby się wyłącznie sprzedaż, a konwersja "
+    "liczona z dwóch różnych zakresów podawałaby nieprawdę. Pozostałe raporty "
+    "analityki pokazują liczby Twojego zakresu."
+)
+
+
+def get_school_funnel_membership(user, school_uuid):
+    """The analytics gate plus the reach of the whole school, with a named reason.
+
+    Every other report in this module narrows its rows to the reader's reach.
+    This one cannot: it counts sessions on the school's public profile, and a
+    stranger browsing it belongs to no branch and no instructor. Narrowing the
+    sale at the end of the funnel while the views at the top stayed school-wide
+    would leave a conversion rate divided by the wrong number, with nothing on
+    the page saying so.
+
+    Same shape and the same reasoning as
+    ``get_school_wide_finance_membership``: the reason is named rather than the
+    report quietly reduced.
+    """
+    membership = get_school_analytics_membership(user, school_uuid)
+    if membership.data_scope != SchoolStaffDataScope.SCHOOL:
+        raise PermissionDenied(FUNNEL_SCOPE_REASON)
+    return membership
 
 
 def get_school_student_management_membership(user, school_uuid):

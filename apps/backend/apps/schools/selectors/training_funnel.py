@@ -40,6 +40,9 @@ from ..models import (
     DrivingLessonStatus,
     StudentLead,
 )
+from ..models.choices import SchoolStaffDataScope
+from .analytics_scope import visible_enrollments
+from .branch_scope import apply_branch_scope_or_unfiled
 
 # A year, because the path this measures is a year long. A thirty-day window
 # would show every cohort collapsing at the exam and the collapse would be the
@@ -53,8 +56,12 @@ resolve_window_days = partial(
 )
 
 
-def _cohort(school, since):
-    """Enrolments started in the window, annotated with how far they got."""
+def _cohort(membership, since):
+    """Enrolments started in the window, annotated with how far they got.
+
+    Narrowed to the reader's reach: a member scoped to a branch follows their
+    branches' cohort, not the school's.
+    """
     completed_lesson = DrivingLesson.objects.filter(
         enrollment=OuterRef("pk"),
         status=DrivingLessonStatus.COMPLETED,
@@ -65,18 +72,18 @@ def _cohort(school, since):
         kind=CourseExamKind.STATE,
         status__in=(CourseExamStatus.PASSED, CourseExamStatus.FAILED),
     )
-    return CourseEnrollment.objects.filter(
-        school=school,
-        created_at__gte=since,
+    return visible_enrollments(
+        CourseEnrollment.objects.filter(school=membership.school, created_at__gte=since),
+        membership,
     ).annotate(
         has_driven=Exists(completed_lesson),
         has_sat_exam=Exists(taken_state_exam),
     )
 
 
-def build_training_funnel(school, *, window_days=DEFAULT_WINDOW_DAYS) -> dict:
+def build_training_funnel(membership, *, window_days=DEFAULT_WINDOW_DAYS) -> dict:
     since = timezone.now() - timedelta(days=window_days)
-    cohort = _cohort(school, since)
+    cohort = _cohort(membership, since)
 
     totals = cohort.aggregate(
         enrolled=Count("id"),
@@ -92,7 +99,18 @@ def build_training_funnel(school, *, window_days=DEFAULT_WINDOW_DAYS) -> dict:
         ),
     )
 
-    inquiries = StudentLead.objects.filter(school=school, created_at__gte=since).count()
+    # An inquiry carries a branch and no instructor. A member scoped to
+    # branches counts theirs plus the unfiled ones; a member scoped to their own
+    # counts none, because nobody owns an inquiry. Counting the school's here
+    # while the cohort below is narrowed is exactly the mixed reading the
+    # discovery funnel refuses to serve rather than get wrong.
+    if membership.data_scope == SchoolStaffDataScope.OWN:
+        inquiries = 0
+    else:
+        inquiries = apply_branch_scope_or_unfiled(
+            StudentLead.objects.filter(school=membership.school, created_at__gte=since),
+            membership,
+        ).count()
 
     steps = [
         # Public traffic: somebody with no account asking a question. It cannot

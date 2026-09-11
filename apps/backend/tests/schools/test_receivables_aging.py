@@ -14,6 +14,7 @@ would not look like a failure.
 
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import count
 
 import pytest
 from django.utils import timezone
@@ -22,6 +23,7 @@ from apps.schools.models import (
     CourseEnrollment,
     CourseInstallment,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.receivables_aging import (
     BUCKETS,
@@ -38,6 +40,25 @@ from tests.helpers.schools import (
 )
 
 pytestmark = pytest.mark.django_db
+
+_reader_counter = count(1)
+
+
+def _school_wide(school):
+    """A reader of the whole school, which is what these numbers used to assume.
+
+    The reports narrow to the reader's reach now, so they take a membership
+    rather than a school. Every assertion below is about the numbers, not about
+    who may see them, so each one reads as the widest reach; the scope cases
+    live in test_analytics_data_scope.
+    """
+    return create_membership(
+        create_user(f"report-reader-{next(_reader_counter)}@example.com"),
+        school,
+        OWNER_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+
 
 TODAY = date(2026, 8, 4)
 _counter = {"n": 0}
@@ -67,7 +88,7 @@ def _installment(enrollment, *, days_overdue, amount=100, paid=False):
 
 
 def _buckets(school):
-    payload = build_receivables_aging(school, today=TODAY)
+    payload = build_receivables_aging(_school_wide(school), today=TODAY)
     return {item["bucket"]: item for item in payload["buckets"]}
 
 
@@ -136,7 +157,7 @@ def test_each_bucket_edge_falls_on_the_side_the_spec_names(school, days, expecte
 def test_a_paid_instalment_is_not_owed(school):
     _installment(_enroll(school), days_overdue=90, amount=500, paid=True)
 
-    payload = build_receivables_aging(school, today=TODAY)
+    payload = build_receivables_aging(_school_wide(school), today=TODAY)
 
     assert payload["totalAmount"] == 0
     assert payload["overdueStudentCount"] == 0
@@ -160,7 +181,7 @@ def test_one_person_late_in_two_buckets_is_counted_once_overall(school):
     _installment(enrollment, days_overdue=5, amount=100)
     _installment(enrollment, days_overdue=90, amount=200)
 
-    payload = build_receivables_aging(school, today=TODAY)
+    payload = build_receivables_aging(_school_wide(school), today=TODAY)
 
     assert payload["overdueStudentCount"] == 1
     assert payload["overdueAmount"] == 300
@@ -171,7 +192,7 @@ def test_money_not_yet_due_is_left_out_of_the_overdue_totals(school):
     _installment(enrollment, days_overdue=-10, amount=1000)
     _installment(enrollment, days_overdue=20, amount=250)
 
-    payload = build_receivables_aging(school, today=TODAY)
+    payload = build_receivables_aging(_school_wide(school), today=TODAY)
 
     assert payload["totalAmount"] == 1250
     assert payload["overdueAmount"] == 250
@@ -215,12 +236,12 @@ def test_one_school_is_never_owed_another_school_money(school):
     other = create_school("OSK Obok")
     _installment(_enroll(other), days_overdue=30, amount=999)
 
-    assert build_receivables_aging(school, today=TODAY)["totalAmount"] == 0
-    assert build_receivables_aging(other, today=TODAY)["totalAmount"] == 999
+    assert build_receivables_aging(_school_wide(school), today=TODAY)["totalAmount"] == 0
+    assert build_receivables_aging(_school_wide(other), today=TODAY)["totalAmount"] == 999
 
 
 def test_a_school_owed_nothing_still_reports_every_bucket(school):
-    payload = build_receivables_aging(school, today=TODAY)
+    payload = build_receivables_aging(_school_wide(school), today=TODAY)
 
     assert [item["bucket"] for item in payload["buckets"]] == [bucket.code for bucket in BUCKETS]
     assert payload["totalAmount"] == 0

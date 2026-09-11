@@ -32,6 +32,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from ..models import CourseInstallment
+from .analytics_scope import enrollment_reach
 
 
 @dataclass(frozen=True)
@@ -133,11 +134,12 @@ def _bucket_for(days_overdue: int) -> AgingBucket:
     return BUCKETS[-1]
 
 
-def build_receivables_aging(school, *, today=None) -> dict:
+def build_receivables_aging(membership, *, today=None) -> dict:
     today = today or timezone.localdate()
 
+    # An instalment owns no scope of its own; the enrolment behind it does.
     rows = CourseInstallment.objects.filter(
-        enrollment__school=school,
+        enrollment__in=enrollment_reach(membership),
         paid_at__isnull=True,
     ).values_list("enrollment_id", "amount", "due_on")
 

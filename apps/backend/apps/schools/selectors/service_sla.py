@@ -35,6 +35,8 @@ from ..models import (
     DrivingLessonStatus,
     LessonOfficialEntry,
 )
+from .analytics_scope import enrollment_reach, visible_enrollments
+from .object_scope import visible_to
 
 # Ninety days, because an SLA answers "how are we doing lately". A lifetime
 # average hides a school that got worse last month, which is the only thing this
@@ -211,7 +213,7 @@ def _unmeasurable(metric: SlaMetric) -> dict:
     }
 
 
-def _chat_intervals(school, since) -> tuple[list[tuple], dict]:
+def _chat_intervals(membership, since) -> tuple[list[tuple], dict]:
     """Both chat-derived metrics from one pass over the thread: reply intervals,
     and the first school message per enrollment.
 
@@ -221,7 +223,7 @@ def _chat_intervals(school, since) -> tuple[list[tuple], dict]:
 
     rows = (
         CourseChatMessage.objects.filter(
-            enrollment__school=school,
+            enrollment__in=enrollment_reach(membership),
             created_at__gte=since,
         )
         .order_by("enrollment_id", "created_at", "id")
@@ -252,13 +254,13 @@ def _chat_intervals(school, since) -> tuple[list[tuple], dict]:
     return replies, first_school_message
 
 
-def _office_first_response(school, since, first_school_message) -> list[tuple]:
+def _office_first_response(membership, since, first_school_message) -> list[tuple]:
     """The first thing the school did that the student could notice: whichever
     came first, the instructor assignment or a school message in the thread."""
 
-    rows = CourseEnrollment.objects.filter(
-        school=school,
-        created_at__gte=since,
+    rows = visible_enrollments(
+        CourseEnrollment.objects.filter(school=membership.school, created_at__gte=since),
+        membership,
     ).values_list("id", "created_at", "assigned_instructor_at")
 
     intervals = []
@@ -272,16 +274,16 @@ def _office_first_response(school, since, first_school_message) -> list[tuple]:
     return intervals
 
 
-def _instructor_assignment(school, since) -> list[tuple]:
+def _instructor_assignment(membership, since) -> list[tuple]:
     return list(
-        CourseEnrollment.objects.filter(
-            school=school,
-            created_at__gte=since,
+        visible_enrollments(
+            CourseEnrollment.objects.filter(school=membership.school, created_at__gte=since),
+            membership,
         ).values_list("created_at", "assigned_instructor_at")
     )
 
 
-def _first_lesson_after_assignment(school, since) -> list[tuple]:
+def _first_lesson_after_assignment(membership, since) -> list[tuple]:
     """The first lesson driven after the assignment, not the first ever.
 
     An instructor can be changed mid-course, so the earliest lesson overall
@@ -299,16 +301,18 @@ def _first_lesson_after_assignment(school, since) -> list[tuple]:
         .values("starts_at")[:1]
     )
     return list(
-        CourseEnrollment.objects.filter(
-            school=school,
-            assigned_instructor_at__gte=since,
+        visible_enrollments(
+            CourseEnrollment.objects.filter(
+                school=membership.school, assigned_instructor_at__gte=since
+            ),
+            membership,
         )
         .annotate(first_lesson_at=Subquery(first_lesson))
         .values_list("assigned_instructor_at", "first_lesson_at")
     )
 
 
-def _document_decision(school, since) -> list[tuple]:
+def _document_decision(membership, since) -> list[tuple]:
     """Upload to decision, where the upload is the first attachment.
 
     `CourseDocument.created_at` is when the checklist row appeared, which for
@@ -323,35 +327,37 @@ def _document_decision(school, since) -> list[tuple]:
         .values("created_at")[:1]
     )
     return list(
-        CourseDocument.objects.filter(enrollment__school=school)
+        CourseDocument.objects.filter(enrollment__in=enrollment_reach(membership))
         .annotate(uploaded_at=Subquery(first_attachment))
         .filter(uploaded_at__gte=since)
         .values_list("uploaded_at", "verified_at")
     )
 
 
-def _lesson_documentation(school, since) -> list[tuple]:
+def _lesson_documentation(membership, since) -> list[tuple]:
     return list(
-        LessonOfficialEntry.objects.filter(
-            school=school,
-            ended_at__gte=since,
+        visible_to(
+            LessonOfficialEntry.objects.filter(school=membership.school, ended_at__gte=since),
+            membership,
+            owner_field="lesson__instructor",
+            branch_field="lesson__branch",
         ).values_list("ended_at", "locked_at")
     )
 
 
-def build_school_sla(school, *, window_days=DEFAULT_WINDOW_DAYS, now=None) -> dict:
+def build_school_sla(membership, *, window_days=DEFAULT_WINDOW_DAYS, now=None) -> dict:
     now = now or timezone.now()
     since = now - timedelta(days=window_days)
 
-    replies, first_school_message = _chat_intervals(school, since)
+    replies, first_school_message = _chat_intervals(membership, since)
 
     intervals_by_code = {
-        "OFFICE_FIRST_RESPONSE": _office_first_response(school, since, first_school_message),
-        "INSTRUCTOR_ASSIGNMENT": _instructor_assignment(school, since),
-        "FIRST_LESSON_AFTER_ASSIGNMENT": _first_lesson_after_assignment(school, since),
-        "DOCUMENT_DECISION": _document_decision(school, since),
+        "OFFICE_FIRST_RESPONSE": _office_first_response(membership, since, first_school_message),
+        "INSTRUCTOR_ASSIGNMENT": _instructor_assignment(membership, since),
+        "FIRST_LESSON_AFTER_ASSIGNMENT": _first_lesson_after_assignment(membership, since),
+        "DOCUMENT_DECISION": _document_decision(membership, since),
         "CHAT_REPLY": replies,
-        "LESSON_DOCUMENTATION": _lesson_documentation(school, since),
+        "LESSON_DOCUMENTATION": _lesson_documentation(membership, since),
     }
 
     metrics = [

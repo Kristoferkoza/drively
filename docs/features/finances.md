@@ -126,8 +126,14 @@ powód zamiast kwot. Reszta przeglądu, czyli lista płatności i liczby z niej
 policzone, zostaje zawężona jak dotąd, więc nie ma już ekranu, na którym kwoty
 jednego zasięgu stoją obok kwot całej szkoły.
 
-Poza regułą zostają jeszcze **ekrany analityki**, które nadal pokazują liczby
-całej szkoły każdemu z dostępem do finansów; to osobna pozycja kolejki (QA-58).
+**Ekrany analityki** liczą to, co widzi czytający: pracownik z zasięgiem
+oddziałów dostaje liczby swoich oddziałów, a z zasięgiem własnym swoje. Dotyczy
+to analityki, lejka szkolenia, ścieżki kursanta, SLA usług, wiekowania
+należności i wykresu przychodu na pulpicie. Wyjątkiem jest **lejek pozyskania**,
+bo liczy wejścia na publiczny profil szkoły, których nikt nie przypisuje do
+oddziału ani do instruktora: zawęziłaby się tylko sprzedaż na dole lejka, a
+konwersja liczona z dwóch różnych zakresów podawałaby nieprawdę. Ten jeden ekran
+odmawia węższemu zasięgowi z nazwanym powodem, tak samo jak raport zarządczy.
 
 ## Trzy rozne "rozliczenia"
 

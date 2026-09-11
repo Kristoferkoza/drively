@@ -71,6 +71,7 @@ from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
+from .analytics_scope import visible_enrollments
 
 # Closed courses are reported for a year back. Live ones are reported however old
 # they are: a course nobody touched in fourteen months is precisely the row this
@@ -280,11 +281,17 @@ def apply_pipeline_stage_filter(queryset, stage_code: str | None):
     return annotate_pipeline_stage(queryset).filter(**{STAGE_ANNOTATION: stage_code})
 
 
-def pipeline_scope(school, *, window_start: date):
-    """Live courses whatever their age, closed ones for a year back."""
+def pipeline_scope(membership, *, window_start: date):
+    """Live courses whatever their age, closed ones for a year back.
 
-    return CourseEnrollment.objects.filter(school=school).filter(
-        Q(closed_at__isnull=True) | Q(closed_at__date__gte=window_start)
+    Narrowed to the reader's reach, like every other report in this module.
+    """
+
+    return visible_enrollments(
+        CourseEnrollment.objects.filter(school=membership.school).filter(
+            Q(closed_at__isnull=True) | Q(closed_at__date__gte=window_start)
+        ),
+        membership,
     )
 
 
@@ -294,14 +301,14 @@ def _days_between(entered_at, now) -> int | None:
     return max(0, (now - entered_at).days)
 
 
-def build_student_pipeline(school, *, now=None) -> dict:
+def build_student_pipeline(membership, *, now=None) -> dict:
     now = now or timezone.now()
     today = timezone.localtime(now).date()
     window_start = _window_start(today)
 
-    rows = annotate_pipeline_stage(pipeline_scope(school, window_start=window_start)).values_list(
-        STAGE_ANNOTATION, "pipeline_entered_at"
-    )
+    rows = annotate_pipeline_stage(
+        pipeline_scope(membership, window_start=window_start)
+    ).values_list(STAGE_ANNOTATION, "pipeline_entered_at")
 
     ages: dict[str, list[int]] = {code: [] for code in STAGE_CODES}
     counts: dict[str, int] = dict.fromkeys(STAGE_CODES, 0)

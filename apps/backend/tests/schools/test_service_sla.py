@@ -9,6 +9,7 @@ waiting" is most common - is checked twice over.
 
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import count
 
 import pytest
 from django.utils import timezone
@@ -23,6 +24,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
     LessonOfficialEntry,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.service_sla import (
     METRIC_CODES,
@@ -39,6 +41,25 @@ from tests.helpers.schools import (
 )
 
 pytestmark = pytest.mark.django_db
+
+_reader_counter = count(1)
+
+
+def _school_wide(school):
+    """A reader of the whole school, which is what these numbers used to assume.
+
+    The reports narrow to the reader's reach now, so they take a membership
+    rather than a school. Every assertion below is about the numbers, not about
+    who may see them, so each one reads as the widest reach; the scope cases
+    live in test_analytics_data_scope.
+    """
+    return create_membership(
+        create_user(f"report-reader-{next(_reader_counter)}@example.com"),
+        school,
+        OWNER_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+
 
 NOW = timezone.now()
 _counter = {"n": 0}
@@ -66,7 +87,7 @@ def _enroll(school, **overrides):
 
 
 def _metric(school, code, **kwargs):
-    payload = build_school_sla(school, now=NOW, **kwargs)
+    payload = build_school_sla(_school_wide(school), now=NOW, **kwargs)
     return next(item for item in payload["metrics"] if item["metric"] == code)
 
 
@@ -103,7 +124,7 @@ def test_the_window_parameter_is_clamped_rather_than_trusted():
 
 
 def test_every_metric_the_spec_names_is_present_in_the_payload(school):
-    payload = build_school_sla(school, now=NOW)
+    payload = build_school_sla(_school_wide(school), now=NOW)
 
     assert [item["metric"] for item in payload["metrics"]] == list(METRIC_CODES)
     assert len(METRIC_CODES) == 7
@@ -433,7 +454,7 @@ def test_one_school_never_appears_in_another_report(school):
 
 
 def test_a_school_with_nothing_to_measure_says_so(school):
-    payload = build_school_sla(school, now=NOW)
+    payload = build_school_sla(_school_wide(school), now=NOW)
 
     assert payload["isMeasured"] is False
     assert all(item["medianHours"] is None for item in payload["metrics"])

@@ -151,26 +151,33 @@ def test_one_school_does_not_retire_another_school_cache(school_with_owner):
     assert get_analytics_version(school.id) == version_before
 
 
-def test_bumping_the_version_changes_the_key():
-    key_before = payload_cache_key(school_id=1, show_money=True, day=date(2026, 8, 4), version=1)
-    key_after = payload_cache_key(school_id=1, show_money=True, day=date(2026, 8, 4), version=2)
+def _key(**overrides):
+    return payload_cache_key(
+        **{
+            "school_id": 1,
+            "reach": "school",
+            "show_money": True,
+            "day": date(2026, 8, 4),
+            "version": 1,
+            **overrides,
+        }
+    )
 
-    assert key_before != key_after
+
+def test_bumping_the_version_changes_the_key():
+    assert _key(version=1) != _key(version=2)
 
 
 def test_the_capability_and_the_day_are_both_in_the_key():
-    day = date(2026, 8, 4)
-    money = payload_cache_key(school_id=1, show_money=True, day=day, version=1)
-    without = payload_cache_key(school_id=1, show_money=False, day=day, version=1)
-    tomorrow = payload_cache_key(
-        school_id=1,
-        show_money=True,
-        day=day + timedelta(days=1),
-        version=1,
-    )
+    assert _key(show_money=True) != _key(show_money=False)
+    assert _key() != _key(day=date(2026, 8, 4) + timedelta(days=1))
 
-    assert money != without
-    assert money != tomorrow
+
+def test_two_reaches_of_one_school_do_not_share_an_entry():
+    """A cache that ignores the reach hands one member another member's numbers,
+    which is the same leak the capability is in the key to prevent."""
+    assert _key(reach="school") != _key(reach="m7")
+    assert _key(reach="m7") != _key(reach="m8")
 
 
 def test_bumping_a_school_that_was_never_cached_is_not_an_error():

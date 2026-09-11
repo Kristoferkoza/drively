@@ -94,9 +94,11 @@ const SchoolAnalyticsPage = async ({
         // Not fetched rather than fetched and hidden: a report nobody will read
         // is a request nobody should make.
         isModuleEnabled('marketplace')
-            ? // Same gate as the analytics payload, so a member who is forbidden
-              // one is forbidden the other and the page shows a single honest
-              // answer.
+            ? // The one report here that refuses a narrowed reader instead of
+              // narrowing: it counts sessions on the public profile, which
+              // belong to no branch. A refusal drops this section and leaves the
+              // rest of the page, which is the honest shape for a number that
+              // cannot be stated at that reach.
               queryOrForbidden(
                   schoolsApiPaths.membershipAnalyticsFunnel.format({
                       schoolSlug: slug,

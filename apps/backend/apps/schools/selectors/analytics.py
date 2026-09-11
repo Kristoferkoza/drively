@@ -11,10 +11,14 @@ The four questions this answers:
 * does the money arrive (instalments paid vs due, for finance roles only),
 * where do courses get stuck (students by progress band).
 
-Every series is scoped to the school and computed from live rows. There is no
-cache: at this data size caching would add a staleness bug in exchange for
-milliseconds nobody notices. When a school has years of history and the query
-starts to hurt, caching is a real task with a real reason, not now.
+Every series is scoped to the school and, within it, to what the reader may
+see: a member scoped to a branch counts their branches' rows, a member scoped
+to their own counts theirs. The rule is `analytics_scope`, shared with the six
+other reports so one decision cannot drift into seven.
+
+The payload is cached, and the reach is part of the key for the same reason the
+money capability is: two readers of the same school are not interchangeable.
+See `analytics_cache`.
 """
 
 from decimal import Decimal
@@ -32,7 +36,8 @@ from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
-from .analytics_cache import get_cached_analytics, set_cached_analytics
+from .analytics_cache import get_cached_analytics, reach_token, set_cached_analytics
+from .analytics_scope import enrollment_reach, visible_enrollments, visible_lessons
 
 MONTHS_BACK = 12
 # Progress bands. Four buckets, because "just started", "halfway", "nearly done"
@@ -76,25 +81,33 @@ def build_school_analytics(membership) -> dict:
 
     cache_key, cached = get_cached_analytics(
         school_id=school.id,
+        reach=reach_token(membership),
         show_money=show_money,
         day=today,
     )
     if cached is not None:
         return cached
 
-    payload = _compute_school_analytics(school=school, today=today, show_money=show_money)
+    payload = _compute_school_analytics(membership=membership, today=today, show_money=show_money)
     set_cached_analytics(cache_key, payload)
     return payload
 
 
-def _compute_school_analytics(*, school, today, show_money: bool) -> dict:
+def _compute_school_analytics(*, membership, today, show_money: bool) -> dict:
+    school = membership.school
     start = _window_start(today)
 
-    enrollments = CourseEnrollment.objects.filter(school=school, started_at__gte=start)
-    lessons = DrivingLesson.objects.filter(
-        school=school,
-        status=DrivingLessonStatus.COMPLETED,
-        starts_at__date__gte=start,
+    enrollments = visible_enrollments(
+        CourseEnrollment.objects.filter(school=school, started_at__gte=start),
+        membership,
+    )
+    lessons = visible_lessons(
+        DrivingLesson.objects.filter(
+            school=school,
+            status=DrivingLessonStatus.COMPLETED,
+            starts_at__date__gte=start,
+        ),
+        membership,
     )
 
     # Progress bands over active courses only: a closed course is not stuck.
@@ -103,7 +116,10 @@ def _compute_school_analytics(*, school, today, show_money: bool) -> dict:
     # who drove more than the plan required (a repeated manoeuvre, an extra
     # hour) lands above 100% and used to fall out of every band, so the chart
     # quietly counted fewer students than the school has.
-    active = CourseEnrollment.objects.filter(school=school, status="ACTIVE", closed_at__isnull=True)
+    active = visible_enrollments(
+        CourseEnrollment.objects.filter(school=school, status="ACTIVE", closed_at__isnull=True),
+        membership,
+    )
     counts = dict.fromkeys((label for label, _, _ in PROGRESS_BANDS), 0)
     for practice_done, practice_required in active.values_list(
         "practice_done", "practice_required"
@@ -120,7 +136,7 @@ def _compute_school_analytics(*, school, today, show_money: bool) -> dict:
 
     money = None
     if show_money:
-        installments = CourseInstallment.objects.filter(enrollment__school=school)
+        installments = CourseInstallment.objects.filter(enrollment__in=enrollment_reach(membership))
         aggregate = installments.aggregate(
             paid=Count("id", filter=Q(paid_at__isnull=False)),
             total=Count("id"),
