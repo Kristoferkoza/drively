@@ -59,7 +59,10 @@ export const FAQSection = () => (
                         Masz inne pytania?{' '}
                         <a
                             href={`mailto:${BRAND_EMAIL}`}
-                            className="text-info-text underline-offset-4 hover:underline"
+                            // An address inside a sentence: padding it would
+                            // stretch the line it sits in, so the reach grows
+                            // around it instead.
+                            className="text-info-text relative underline-offset-4 hover:underline max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
                         >
                             Napisz do nas.
                         </a>

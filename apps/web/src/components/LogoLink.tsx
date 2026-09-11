@@ -72,7 +72,10 @@ export const LogoLink = ({
     <Link
         href={href}
         className={cn(
-            'focus-visible:focus-ring flex items-center gap-2.5 rounded-md sm:gap-3',
+            // The wordmark sets the height and stops seven pixels short of a
+            // thumb, so the phone gets the floor and the desktop keeps the
+            // navbar's own rhythm.
+            'focus-visible:focus-ring flex items-center gap-2.5 rounded-md max-sm:min-h-11 sm:gap-3',
             className,
         )}
     >

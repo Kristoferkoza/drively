@@ -68,8 +68,10 @@ export const PublicSiteNavbar = ({
                     <ThemeToggle
                         compact
                         className={
+                            // Only from sm: the compact toggle is already 44 px,
+                            // and this override took it back under a thumb.
                             variant === 'landing' || variant === 'public'
-                                ? 'size-9'
+                                ? 'sm:size-9'
                                 : undefined
                         }
                     />

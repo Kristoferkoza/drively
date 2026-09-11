@@ -10,8 +10,10 @@ import {
     footerUtilityLinks,
 } from './navigation';
 
+// Every link here is one line of text, 19 to 22 px tall. On a phone they stack
+// into a column a thumb has to hit, so each row takes the floor.
 const footerLinkClass =
-    'focus-visible:focus-ring rounded-md text-white/60 transition-colors hover:text-white';
+    'focus-visible:focus-ring inline-flex items-center rounded-md text-white/60 transition-colors hover:text-white max-sm:min-h-11';
 
 export const PublicSiteFooter = () => (
     <footer className="bg-ink px-10 py-12 lg:px-16">

@@ -8,13 +8,18 @@ interface FooterLinkProps {
     label: string;
 }
 
+// One line of text each, stacked into a column on a phone, so every row takes
+// the 44 px floor rather than leaving a thumb to aim at 19.
+const footerLinkClass =
+    'inline-flex items-center hover:underline max-sm:min-h-11';
+
 const FooterLink = ({ href, label }: FooterLinkProps) => (
     <li>
         <a
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:underline"
+            className={footerLinkClass}
         >
             {label}
         </a>
@@ -39,7 +44,10 @@ export const Footer = ({ className }: { className?: string }) => {
             </p>
 
             <nav aria-label="Nawigacja stopki">
-                <ul className="flex flex-col items-center gap-2 sm:flex-row sm:gap-8">
+                {/* Wrapping rather than stacking: the auth layout pins this
+                    footer to the bottom of a phone screen, and four rows at the
+                    44 px floor would take a quarter of it away from the form. */}
+                <ul className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-8">
                     <FooterLink href="/regulamin" label="Regulamin" />
                     <FooterLink
                         href="/polityka-prywatnosci"
@@ -52,7 +60,7 @@ export const Footer = ({ className }: { className?: string }) => {
                     <li>
                         <SupportReportDialog
                             surface="WEB_APP"
-                            triggerClassName="hover:underline"
+                            triggerClassName={footerLinkClass}
                         />
                     </li>
                 </ul>
