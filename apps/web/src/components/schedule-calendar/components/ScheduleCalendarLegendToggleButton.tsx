@@ -26,7 +26,10 @@ export const ScheduleCalendarLegendToggleButton = ({
         aria-label={isHidden ? `Pokaż: ${label}` : `Ukryj: ${label}`}
         title={isHidden ? `Pokaż: ${label}` : `Ukryj: ${label}`}
         className={cn(
-            'hover:bg-muted/70 focus-visible:focus-ring inline-flex items-center gap-2 rounded-md border px-2 py-1 font-bold transition hover:border-blue-600/40',
+            // 44 px tall on a phone and the drawn height on a desktop. Growing
+            // the tap area with a pseudo-element instead would overlap the chip
+            // on the row above, which turns a small target into a wrong one.
+            'hover:bg-muted/70 focus-visible:focus-ring inline-flex items-center gap-2 rounded-md border px-2 py-1 font-bold transition hover:border-blue-600/40 max-sm:min-h-11',
             // No opacity on the hidden state: over an already muted foreground it
             // took the label under AA. The strikethrough, the greyed dot and the
             // cross carry the state instead.

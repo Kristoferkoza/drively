@@ -326,7 +326,13 @@ export const StaffAccessCard = ({
                                                                     option.value
                                                                 }
                                                                 className={cn(
-                                                                    'px-3 py-1 text-xs',
+                                                                    // A thumb's
+                                                                    // height on
+                                                                    // a phone,
+                                                                    // the drawn
+                                                                    // one above
+                                                                    // it.
+                                                                    'px-3 py-1 text-xs max-sm:min-h-11',
                                                                     level ===
                                                                         option.value
                                                                         ? 'bg-primary text-primary-foreground font-bold'

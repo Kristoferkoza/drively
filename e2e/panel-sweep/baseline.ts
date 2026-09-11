@@ -12,20 +12,11 @@
  * **Entries are removed, never added, without a queue row in the value.**
  */
 export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
-  // QA-63: controls a thumb has to hit are drawn at desktop size on a phone.
-  "owner /szkoly/[slug]/lekcje/kalendarz": "QA-63 section toggles 28 px tall",
-  "owner /szkoly/[slug]/pracownicy": "QA-63 permission popover button 16x16",
-  "office /szkoly/[slug]/pracownicy": "QA-63 permission popover button 16x16",
-  "owner /szkoly/[slug]/pracownicy/[staffuuid]": "QA-63 permission segmented control 26 px tall",
-  "owner /szkoly/[slug]/szkola/kalendarz": "QA-63 section toggle 28 px tall",
-  "owner /szkoly/[slug]/szkola/organizacja": "QA-63 join-code switch row 21 px tall",
-  "office /szkoly/[slug]/szkola/organizacja": "QA-63 join-code switch row 21 px tall",
-  "owner /szkoly/[slug]/szkola/preferencje": "QA-63 school-active switch row 26 px tall",
-  "office /szkoly/[slug]/szkola/preferencje": "QA-63 school-active switch row 26 px tall",
 
   // QA-64: links that fill a list row are wide enough and far too short.
   "owner /szkoly/[slug]/analityka": "QA-64 funnel stage links 21 px tall",
   "owner /szkoly/[slug]/operacje": "QA-64 name and phone links 18-21 px tall",
+  "owner /szkoly/[slug]/pracownicy": "QA-64 link into the queue 21 px tall",
   "owner /szkoly/[slug]/operacje/kolejka": "QA-64 name and phone links 18-21 px tall",
   "owner /szkoly/[slug]/operacje/pierwsza-jazda": "QA-64 name and phone links 18-21 px tall",
   "owner /szkoly/[slug]/operacje/propozycje": "QA-64 name and phone links 18-21 px tall",
@@ -37,12 +28,7 @@ export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
   // QA-68: the same controls and row links, on the screens the instructor and
   // the learner work from.
   "instructor /szkoly/[slug]/analityka": "QA-68 funnel stage links 21 px tall",
-  "instructor /szkoly/[slug]/lekcje/kalendarz": "QA-68 section toggles 28 px tall",
   "instructor /szkoly/[slug]/operacje/rozliczenia": "QA-68 name and phone links 18-21 px tall",
-  "instructor /szkoly/[slug]/szkola/organizacja": "QA-68 join-code switch row 21 px tall",
-  "instructor /szkoly/[slug]/szkola/preferencje": "QA-68 school-active switch row 26 px tall",
-  "student /kalendarz": "QA-68 section toggles 28 px tall",
-  "student /moje-kursy/[uuid]/jazdy": "QA-68 section toggles 28 px tall",
   "student /profil/dane": "QA-68 support mail link 17 px tall",
   "student /profil/powiazania": "QA-68 role cards 37 px and course links 22 px tall",
   "student /strona-glowna": "QA-68 school panel link 21 px tall",

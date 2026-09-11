@@ -63,8 +63,11 @@ export const PermissionsSummary = ({
                 {` i ${hidden.length} więcej `}
 
                 <Tooltip>
+                    {/* The icon stays 16 px inside a line of text; the reach
+                        around it grows to a thumb. An icon this size cannot be
+                        drawn bigger without pushing the sentence apart. */}
                     <TooltipTrigger
-                        className="inline-block align-middle"
+                        className="relative inline-block align-middle after:absolute after:-inset-[14px] after:content-['']"
                         aria-label="Pokaż wszystkie uprawnienia pracownika"
                     >
                         <InfoIcon
