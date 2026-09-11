@@ -22,7 +22,10 @@ from ...models import (
     LessonOfficialEntry,
 )
 from ..course_closure import assert_enrollment_open
-from ..lesson_daily_limit import describe_documented_daily_practice_excess
+from ..lesson_daily_limit import (
+    DAILY_LIMIT_SENSITIVE_FIELDS,
+    describe_documented_daily_practice_excess,
+)
 from ..lessons import build_lesson_time_label, create_lesson_notification
 from .access import can_correct_lesson_official_entry, can_view_lesson_documentation
 from .audit import record_lesson_documentation_audit_event
@@ -52,11 +55,6 @@ LESSON_ENTRY_AMENDMENT_FIELDS = {
     # generic `setattr(official_entry, model_field, ...)` path.
     "status": (None, "Status lekcji"),
 }
-
-# Corrections that can change how many practical hours a calendar day holds.
-# `endedAt` and `durationMinutes` are not among them: the cap counts units on
-# the day the drive began, so neither can cause a breach.
-DAILY_LIMIT_SENSITIVE_FIELDS = frozenset({"practiceUnits", "startedAt"})
 
 # Which terminal status a closed lesson may be corrected to. No open status is
 # ever a target: a closure cannot be undone from the app, only pointed at the

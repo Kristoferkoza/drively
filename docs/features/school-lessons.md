@@ -357,6 +357,12 @@ odbyła. Bez tego korekta przenosząca jazdę przez północ zostawiała wpis m�
 dwie rzeczy naraz: jeden dzień w dacie, drugi w godzinie rozpoczęcia. Godziny
 zaliczone kursantowi taka korekta zostawia bez zmian, tak samo jak dotąd.
 
+Ten sam ślad zostawia **zwykła edycja przed podpisem**, i to droga łatwiejsza
+z tych dwóch: do zamknięcia karty podniesienie jazdy z trzech godzin do czterech
+nie wymaga ani zgłoszenia, ani zatwierdzającego. Zapis przechodzi, a zdarzenie
+audytu dostaje ten sam opis przekroczenia co przy korekcie, więc edycja przed
+podpisem nie jest cichszą drogą obejścia limitu niż korekta po nim.
+
 Korekta, po której dzień przekracza **dobowy limit z § 11**, jest mimo to
 zatwierdzana, ale **zostawia ślad**. Limit rządzi planowaniem, a karta
 dokumentuje jazdę, która już się odbyła, więc odrzucanie korekty tak jak

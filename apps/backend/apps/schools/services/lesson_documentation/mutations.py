@@ -9,6 +9,10 @@ from ...models import (
     LessonSignatureMethod,
     LessonTeachingNote,
 )
+from ..lesson_daily_limit import (
+    DAILY_LIMIT_SENSITIVE_FIELDS,
+    describe_documented_daily_practice_excess,
+)
 from .access import (
     can_edit_lesson_official_entry,
     can_edit_lesson_teaching_note,
@@ -50,6 +54,18 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
         if not can_edit_lesson_official_entry(membership, lesson):
             raise PermissionDenied("Nie masz uprawnień do edycji oficjalnego wpisu lekcji.")
         _update_official_entry(official_entry, data["officialEntry"], updated_by=updated_by)
+        metadata = {"fields": sorted(data["officialEntry"].keys())}
+        # The same trace a correction leaves, for the same reason and against an
+        # easier road: before the entry is signed, raising a drive from three
+        # hours to four is one PATCH, with nobody to request it and nobody to
+        # approve it. § 11 caps a learner's practical hours per day and planning
+        # refuses a lesson that would break it, but this documents a drive that
+        # already happened, so the write goes through and the day it lands on is
+        # written down instead.
+        if DAILY_LIMIT_SENSITIVE_FIELDS & data["officialEntry"].keys():
+            excess = describe_documented_daily_practice_excess(official_entry)
+            if excess is not None:
+                metadata.update(excess)
         record_lesson_documentation_audit_event(
             action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_UPDATED,
             membership=membership,
@@ -57,7 +73,7 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
             actor=updated_by,
             official_entry=official_entry,
             teaching_note=teaching_note,
-            metadata={"fields": sorted(data["officialEntry"].keys())},
+            metadata=metadata,
         )
 
     if "teachingNote" in data:

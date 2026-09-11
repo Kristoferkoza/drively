@@ -36,6 +36,16 @@ INTRODUCTORY_DAILY_LIMIT = Decimal("2.00")
 STANDARD_DAILY_LIMIT = Decimal("3.00")
 HEAVY_DAILY_LIMIT = Decimal("4.00")
 
+# Writes to a record-book entry that can change how many practical hours a
+# calendar day holds, whichever way the entry is written: as a correction to a
+# frozen one, or as a plain edit before it is signed. `endedAt` and
+# `durationMinutes` are not among them, because the cap counts units on the day
+# the drive began, so neither can move a day over it.
+#
+# Here rather than beside either writer, because both consult it and neither
+# owns it.
+DAILY_LIMIT_SENSITIVE_FIELDS = frozenset({"practiceUnits", "startedAt"})
+
 REGULATION_REFERENCE = (
     "§ 11 ust. 1 rozporządzenia w sprawie szkolenia osób ubiegających się "
     "o uprawnienia do kierowania pojazdami"
@@ -220,9 +230,9 @@ def describe_documented_daily_practice_excess(official_entry):
     worse than one that misses a real one, and the counter is the same source
     planning trusted when it accepted the day.
 
-    The day is the local date of `started_at`, not `lesson_date`: a correction
-    may move the times without moving `lesson_date`, and the times are the
-    record of when the learner actually drove.
+    The day is the local date of `started_at`, not `lesson_date`: a plain edit
+    writes the two independently, and the times are the record of when the
+    learner actually drove. A correction keeps them in step.
     """
     lesson = official_entry.lesson
     if lesson.enrollment_id is not None:
