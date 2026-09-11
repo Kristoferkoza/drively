@@ -41,12 +41,12 @@ export const StudentPipelineSection = ({
                                 {stage.count > 0 ? (
                                     <Link
                                         href={`${schoolRoutes.students.format({ schoolSlug })}?etap=${stage.stage}`}
-                                        className="hover:text-primary underline-offset-4 hover:underline"
+                                        className="hover:text-primary underline-offset-4 hover:underline max-sm:flex max-sm:min-h-11 max-sm:items-center"
                                     >
                                         {stage.label}
                                     </Link>
                                 ) : (
-                                    <span className="text-muted-foreground">
+                                    <span className="text-muted-foreground max-sm:flex max-sm:min-h-11 max-sm:items-center">
                                         {stage.label}
                                     </span>
                                 )}

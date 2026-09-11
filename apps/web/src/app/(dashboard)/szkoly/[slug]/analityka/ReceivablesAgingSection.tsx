@@ -51,12 +51,12 @@ export const ReceivablesAgingSection = ({
                             {bucket.studentCount > 0 ? (
                                 <Link
                                     href={`${schoolRoutes.students.format({ schoolSlug })}?naleznosci=${bucket.bucket}`}
-                                    className="hover:text-primary underline-offset-4 hover:underline"
+                                    className="hover:text-primary underline-offset-4 hover:underline max-sm:flex max-sm:min-h-11 max-sm:items-center"
                                 >
                                     {bucket.label}
                                 </Link>
                             ) : (
-                                <span className="text-muted-foreground">
+                                <span className="text-muted-foreground max-sm:flex max-sm:min-h-11 max-sm:items-center">
                                     {bucket.label}
                                 </span>
                             )}

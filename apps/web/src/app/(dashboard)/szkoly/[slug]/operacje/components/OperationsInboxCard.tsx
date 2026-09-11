@@ -76,7 +76,9 @@ export const OperationsInboxCard = ({
 
                     <Link
                         href={inboxHref}
-                        className="focus-visible:focus-ring text-primary-text mt-1 block rounded-md text-center text-sm font-bold"
+                        // The last thing in the card and the way out of it, so
+                        // it gets a thumb's height on a phone.
+                        className="focus-visible:focus-ring text-primary-text mt-1 flex items-center justify-center rounded-md text-center text-sm font-bold max-sm:min-h-11"
                     >
                         {moreCount > 0
                             ? `+${moreCount} więcej spraw, otwórz skrzynkę`

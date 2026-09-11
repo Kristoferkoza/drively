@@ -13,22 +13,15 @@
  */
 export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
 
-  // QA-64: links that fill a list row are wide enough and far too short.
-  "owner /szkoly/[slug]/analityka": "QA-64 funnel stage links 21 px tall",
-  "owner /szkoly/[slug]/operacje": "QA-64 name and phone links 18-21 px tall",
-  "owner /szkoly/[slug]/pracownicy": "QA-64 link into the queue 21 px tall",
-  "owner /szkoly/[slug]/operacje/kolejka": "QA-64 name and phone links 18-21 px tall",
-  "owner /szkoly/[slug]/operacje/pierwsza-jazda": "QA-64 name and phone links 18-21 px tall",
-  "owner /szkoly/[slug]/operacje/propozycje": "QA-64 name and phone links 18-21 px tall",
 
   // QA-66: the office reaches a not-found page, so what is measured here is that
   // page rather than the calendar. The entry goes when the office can open it.
   "office /szkoly/[slug]/lekcje/kalendarz": "QA-66 office lands on the not-found page",
 
-  // QA-68: the same controls and row links, on the screens the instructor and
   // the learner work from.
-  "instructor /szkoly/[slug]/analityka": "QA-68 funnel stage links 21 px tall",
-  "instructor /szkoly/[slug]/operacje/rozliczenia": "QA-68 name and phone links 18-21 px tall",
+
+  // QA-68: the same row links, on the screens the learner works from. The
+  // instructor's two went with the panel links they shared components with.
   "student /profil/dane": "QA-68 support mail link 17 px tall",
   "student /profil/powiazania": "QA-68 role cards 37 px and course links 22 px tall",
   "student /strona-glowna": "QA-68 school panel link 21 px tall",

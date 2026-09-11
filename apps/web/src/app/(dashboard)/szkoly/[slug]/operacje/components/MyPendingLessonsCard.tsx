@@ -81,7 +81,7 @@ export const MyPendingLessonsCard = ({
                                 {studentHref ? (
                                     <Link
                                         href={studentHref}
-                                        className="hover:text-primary-text block truncate text-sm font-bold transition-colors"
+                                        className="hover:text-primary-text block truncate text-sm font-bold transition-colors max-sm:py-3"
                                     >
                                         {lesson.studentName}
                                     </Link>
@@ -121,7 +121,7 @@ export const MyPendingLessonsCard = ({
                                 >
                                     <a
                                         href={`tel:${lesson.studentPhone.replace(/\s/g, '')}`}
-                                        className="hover:text-primary-text transition-colors"
+                                        className="hover:text-primary-text relative transition-colors max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
                                     >
                                         {lesson.studentPhone}
                                     </a>

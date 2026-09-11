@@ -86,7 +86,9 @@ const noticeBoxDescriptionVariants = cva('', {
 });
 
 const noticeBoxActionVariants = cva(
-    'inline-flex items-center font-bold underline underline-offset-4 transition-opacity hover:opacity-80',
+    // A thumb's height on a phone. The link sits on its own row at that width,
+    // with the box's padding under it, so the height it takes is its own.
+    'inline-flex items-center font-bold underline underline-offset-4 transition-opacity hover:opacity-80 max-sm:min-h-11',
     {
         variants: {
             variant: {

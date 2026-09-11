@@ -77,7 +77,7 @@ export const WaitingInstructorDashboardCard = ({
                                 schoolSlug,
                                 student.uuid,
                             )}
-                            className="hover:text-primary-text block truncate text-sm font-bold transition-colors"
+                            className="hover:text-primary-text block truncate text-sm font-bold transition-colors max-sm:py-3"
                         >
                             {student.fullName}
                         </Link>
@@ -103,7 +103,7 @@ export const WaitingInstructorDashboardCard = ({
                             >
                                 <a
                                     href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
-                                    className="hover:text-primary-text truncate transition-colors"
+                                    className="hover:text-primary-text relative truncate transition-colors max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
                                 >
                                     {student.phoneNumber}
                                 </a>
