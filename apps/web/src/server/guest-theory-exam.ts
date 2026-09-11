@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 
 import { theoryApiPaths } from './api-paths/theory';
 import { getAccessToken } from './auth';
-import { backendUrl } from './env';
+import { backendFetch } from './backend-fetch';
 
 interface ClaimGuestTheoryExamSessionsOptions {
     accessToken?: string | null;
@@ -31,8 +31,8 @@ export const claimGuestTheoryExamSessions = async ({
     if (!forwardedCookieHeader) return 0;
 
     try {
-        const response = await fetch(
-            backendUrl(theoryApiPaths.publicExamSessionClaim.format()),
+        const response = await backendFetch(
+            theoryApiPaths.publicExamSessionClaim.format(),
             {
                 method: 'POST',
                 headers: {

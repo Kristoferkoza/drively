@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { backendUrl } from '@/server';
+import { backendFetch } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import {
@@ -13,8 +13,8 @@ export const getSocialOnboardingPreview = async (
 ): Promise<SocialOnboardingPreview | null> => {
     let response: Response;
     try {
-        response = await fetch(
-            backendUrl(authApiPaths.socialOnboardingPreview.format()),
+        response = await backendFetch(
+            authApiPaths.socialOnboardingPreview.format(),
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

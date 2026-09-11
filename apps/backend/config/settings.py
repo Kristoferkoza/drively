@@ -543,7 +543,16 @@ REST_FRAMEWORK = {
     # that was already empty. The count is the number of proxies that append a
     # trusted address; 0 means "trust nothing but the socket", which is the only
     # safe default for a deployment target nobody has chosen yet.
-    "NUM_PROXIES": env("DJANGO_NUM_PROXIES"),
+    #
+    # It decides two things at once, and they have to agree: which bucket a rate
+    # limit counts into, and which address the sign-in journal records
+    # (`apps/users/serializers/common.py`, `get_client_ip`).
+    #
+    # Pytest always gets 0, the same way the throttle multiplier is pinned
+    # below. Two regression tests assert what an untrusted deployment does with
+    # an invented header, and a compose value reaching them would turn both
+    # green for the wrong reason.
+    "NUM_PROXIES": 0 if "pytest" in sys.modules else env("DJANGO_NUM_PROXIES"),
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/day",
         # A burst ceiling, not a daily quota: what this bucket defends against is
@@ -554,8 +563,11 @@ REST_FRAMEWORK = {
         # See docs/development/rate-limiting.md.
         "user": "300/min",
         # Public catalogue reads carry their own budget. The rate is aggregate
-        # per source address, and server-side rendering makes every visitor
-        # share the web server's, so it has to fit a whole site's reading.
+        # per source address, and this is the one bucket where every visitor
+        # still shares the web server's: these reads are cached for an hour
+        # (`publicQuery`, `next: { revalidate }`), and an address on the request
+        # would split that cache into one entry per reader. So it has to fit a
+        # whole site's reading.
         "public_discovery": "1200/hour",
         # Funnel beacons write, reads do not, and a beacon storm must not be able
         # to close the catalogue - which is exactly what one shared bucket did.

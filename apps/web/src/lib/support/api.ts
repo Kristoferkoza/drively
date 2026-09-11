@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { backendUrl } from '@/server';
+import { backendFetch } from '@/server';
 import { supportApiPaths } from '@/server/api-paths/support';
 import { REQUEST_ID_HEADER, getCorrelationId } from '@/server/correlation';
 import { getRequestHeaders } from '@/server/headers';
@@ -36,7 +36,7 @@ export const postSupportReport = async (
         'Content-Type': 'application/json',
     };
 
-    const response = await fetch(backendUrl(supportApiPaths.reports.format()), {
+    const response = await backendFetch(supportApiPaths.reports.format(), {
         method: 'POST',
         headers: { ...headers, [REQUEST_ID_HEADER]: correlationId },
         body: JSON.stringify({ ...input, correlationId }),

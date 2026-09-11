@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
-import { backendUrl } from '@/server';
+import { backendFetch } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { passwordResetRequestSchema } from './schemas';
@@ -24,7 +24,7 @@ export const requestPasswordReset = async (
 
     return runMutationAction<Response, { success: boolean; message: string }>({
         mutate: () =>
-            fetch(backendUrl(authApiPaths.passwordResetRequest.format()), {
+            backendFetch(authApiPaths.passwordResetRequest.format(), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: validated.data.email }),

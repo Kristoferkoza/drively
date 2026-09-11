@@ -85,6 +85,48 @@ measure the production limits. A browser spec that wanted to assert a 429 would
 have to spend a hundred times the budget first, so none does; that assertion
 belongs to pytest.
 
+## Whose address is counted
+
+An address-keyed limit is only worth its name if the address is the caller's.
+Every call the web server makes opens its own socket, so until the web forwarded
+the caller's address there was one address for the whole site: `login` at 10/min
+meant ten attempts for everyone at once, and the sixth guest of the day could not
+sit the mock exam.
+
+The web now sends `X-Forwarded-For` on every server-side call, through
+`apps/web/src/server/client-address.ts`. Two places attach it and between them
+they cover everything: `server/api.ts` for the authenticated layer, which is
+every server component, server action and route handler, and
+`server/backend-fetch.ts` for the calls that build their own request, which are
+sign-in, registration, password reset, e-mail confirmation and the guest exam.
+Those last ones are exactly the throttled ones, and eleven call sites each
+remembering a header is eleven chances to forget.
+
+`publicQuery` is the deliberate exception. Its reads are cached for an hour, and
+a per-reader header would split that cache into one entry per address, which is
+why `public_discovery` stays an aggregate budget.
+
+**Whether the backend believes the header is a separate decision**, and it is
+`NUM_PROXIES`: how many hops in front of this service are trusted to have
+appended an address. It decides two things at once, and they have to agree,
+because the sign-in journal reads it too (`get_client_ip` in
+`apps/users/serializers/common.py`).
+
+| Deployment | Value | What it does with the header |
+|---|---|---|
+| shipped default, and production until PROD-03 | `0` | ignores it, counts the socket |
+| local compose | `1` | trusts the last entry, which the web appended |
+| pytest | `0`, pinned in `settings.py` | so the regression tests measure an untrusted deployment |
+
+The local `1` buys a local trust boundary and nothing more. Podman gives every
+request from the host the same source address, so the mobile client looks exactly
+like the web server, and nothing in front of Next overwrites a header a browser
+wrote: Next fills `x-forwarded-for` from the socket only when the header is
+absent. A browser that sends its own therefore reaches the bucket key. On a
+development machine that is a rotated counter; on a public host it is the hole of
+2026-08-01 again, which is why production keeps `0` until a topology exists to
+put a header-overwriting proxy in front (PROD-03).
+
 ## Where the counters live
 
 `CACHES["throttle"]`, which `docker-compose.yml` points at a Redis service

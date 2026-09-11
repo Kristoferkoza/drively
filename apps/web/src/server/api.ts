@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { refreshAuthTokens } from './auth/client';
+import { clientAddressHeader } from './client-address';
 import { REQUEST_ID_HEADER, getCorrelationId } from './correlation';
 import { getInternalApiUrl } from './env';
 import { createRequestHeaders, getRequestHeaders } from './headers';
@@ -30,7 +31,12 @@ const fetchApi = async (
 
     // The same id on the browser request, this call and the backend log line.
     const correlationId = await getCorrelationId();
-    const correlated = { ...headers, [REQUEST_ID_HEADER]: correlationId };
+    const forwarded = await clientAddressHeader();
+    const correlated = {
+        ...headers,
+        [REQUEST_ID_HEADER]: correlationId,
+        ...forwarded,
+    };
 
     const url = buildBackendUrl(API_URL, path, params);
     const request: RequestInit & { next?: NextFetchRequestConfig } = {
@@ -54,6 +60,7 @@ const fetchApi = async (
         headers: {
             ...createRequestHeaders(refreshedAccess, { json }),
             [REQUEST_ID_HEADER]: correlationId,
+            ...forwarded,
         },
     });
 };

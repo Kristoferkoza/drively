@@ -1,7 +1,7 @@
 'use server';
 
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
-import { backendUrl } from '@/server';
+import { backendFetch } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
@@ -38,12 +38,10 @@ export const submitStudentInquiry = async (
     }
 
     try {
-        const response = await fetch(
-            backendUrl(
-                schoolsApiPaths.publicStudentLeads.format({
-                    schoolUuid: parsed.data.schoolUuid,
-                }),
-            ),
+        const response = await backendFetch(
+            schoolsApiPaths.publicStudentLeads.format({
+                schoolUuid: parsed.data.schoolUuid,
+            }),
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

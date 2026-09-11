@@ -3,7 +3,7 @@
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
-import { backendUrl } from '@/server';
+import { backendFetch } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { resetPasswordSchema, type ResetPasswordPayload } from './schemas';
@@ -40,7 +40,7 @@ const submitNewPassword = async (
 
     return runMutationAction<Response, { success: boolean; message?: string }>({
         mutate: () =>
-            fetch(backendUrl(path), {
+            backendFetch(path, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(validated.data),

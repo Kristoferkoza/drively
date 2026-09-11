@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { z } from 'zod';
 
 import { authApiPaths } from '../api-paths/auth';
-import { backendUrl } from '../env';
+import { backendFetch } from '../backend-fetch';
 import {
     canPersistAuthCookies,
     getRefreshToken,
@@ -26,7 +26,7 @@ export const requestAuthTokens = async (
     password: string,
     userAgent?: string | null,
 ): Promise<Response> => {
-    return fetch(backendUrl(authApiPaths.token.format()), {
+    return backendFetch(authApiPaths.token.format(), {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -38,7 +38,7 @@ export const requestAuthTokens = async (
 };
 
 const requestTokenRefresh = async (refresh: string): Promise<Response> => {
-    return fetch(backendUrl(authApiPaths.tokenRefresh.format()), {
+    return backendFetch(authApiPaths.tokenRefresh.format(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh }),

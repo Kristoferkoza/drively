@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { FUNNEL_EVENTS } from '@/lib/funnel/track';
-import { backendUrl } from '@/server';
+import { backendFetch } from '@/server';
 import { getRequestHeaders } from '@/server/headers';
 
 // The browser cannot call the backend directly: only `/media/*` is rewritten,
@@ -31,8 +31,8 @@ export async function POST(request: Request) {
     if (!parsed.success) return new Response(null, { status: 204 });
 
     const headers = await getRequestHeaders({ json: true });
-    const response = await fetch(
-        backendUrl('/api/v1/schools/public/funnel-events/'),
+    const response = await backendFetch(
+        '/api/v1/schools/public/funnel-events/',
         {
             method: 'POST',
             headers: headers ?? {

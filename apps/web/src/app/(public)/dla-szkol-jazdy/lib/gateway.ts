@@ -1,4 +1,4 @@
-import { backendUrl } from '@/server';
+import { backendFetch } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 export interface SchoolLeadApiPayload {
@@ -18,7 +18,7 @@ export interface SchoolLeadApiPayload {
 export const schoolLeadGateway = (
     payload: SchoolLeadApiPayload,
 ): Promise<Response> => {
-    return fetch(backendUrl(schoolsApiPaths.publicSchoolLeads.format()), {
+    return backendFetch(schoolsApiPaths.publicSchoolLeads.format(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

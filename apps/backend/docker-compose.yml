@@ -18,6 +18,17 @@ services:
       # product's. Only the counts scale, so a limit is still a limit here, and
       # nothing outside this file sets the variable: production stays at 1.
       DJANGO_THROTTLE_RATE_MULTIPLIER: "100"
+      # One hop in front: the web server, which now forwards the caller's
+      # address. Without this the backend counts one address for the whole
+      # site, because every call the web makes opens its own socket.
+      #
+      # The trust boundary this buys is a local one and nothing more. Podman
+      # gives every request from the host the same source address, so the
+      # mobile client and anything else on this machine look exactly like the
+      # web server, and nothing in front of Next overwrites a header a browser
+      # wrote. Production keeps the safe default of 0 until a topology decides
+      # otherwise, which is PROD-03.
+      DJANGO_NUM_PROXIES: "1"
       # SCOPE-03: on for the local stack only. Production defaults to off, and
       # the pilot web build never calls these routes anyway, but the browser
       # suite has a lane that rebuilds the web with the marketplace on
