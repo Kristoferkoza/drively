@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { firstSchoolSlug, submitRevalidatingAction } from "./helpers";
+import { firstSchoolSlug } from "./helpers";
 
 // PANEL-01. A school with payments switched off had no way at all to put a
 // learner on a course: an enrolment could only come from a paid checkout or
@@ -31,9 +31,7 @@ test("the office enrols a learner from the roster page", async ({ page }) => {
   await dialog.getByLabel("Kurs z cennika").click();
   await page.getByRole("option").first().click();
 
-  await submitRevalidatingAction(page, () =>
-    dialog.getByRole("button", { name: "Zapisz kursanta" }).click(),
-  );
+  await dialog.getByRole("button", { name: "Zapisz kursanta" }).click();
 
   await expect(dialog).toBeHidden();
 

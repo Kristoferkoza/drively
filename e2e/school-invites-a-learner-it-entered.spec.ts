@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { firstSchoolSlug, submitRevalidatingAction } from "./helpers";
+import { firstSchoolSlug } from "./helpers";
 
 // PANEL-03, the panel half. A learner the school entered has no way in until
 // somebody sends them one, so the offer to send it has to be on the card and
@@ -31,20 +31,36 @@ test("a learner the school just entered is offered a way into their account", as
   await dialog.getByLabel("Uzgodniona cena (zł)").fill("3000");
   await dialog.getByLabel("Kurs z cennika").click();
   await page.getByRole("option").first().click();
-  await submitRevalidatingAction(page, () =>
-    dialog.getByRole("button", { name: "Zapisz kursanta" }).click(),
-  );
+  await dialog.getByRole("button", { name: "Zapisz kursanta" }).click();
   await expect(dialog).toBeHidden();
 
   await page.goto(`/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`);
-  const card = await page
-    .locator('a[href*="/kursanci/"]')
-    .evaluateAll((links) =>
-      links
-        .map((link) => link.getAttribute("href") ?? "")
-        .find((value) => /\/kursanci\/[0-9a-f-]{36}$/.test(value)),
-    );
-  expect(card, "zapisana kursantka nie pojawiła się na liście").toBeTruthy();
+
+  // The search can still be showing the whole roster for a moment after the
+  // address bar changes, and a card read then belongs to somebody else: to a
+  // learner who has used their account, whose card offers no invitation at all.
+  // One row means the filter has landed, because the address is unique to this
+  // run.
+  // Counted as distinct addresses: a row links to the same card more than once.
+  const learnerCards = async () =>
+    [
+      ...new Set(
+        await page
+          .locator('a[href*="/kursanci/"]')
+          .evaluateAll((links) =>
+            links
+              .map((link) => link.getAttribute("href") ?? "")
+              .filter((value) => /\/kursanci\/[0-9a-f-]{36}$/.test(value)),
+          ),
+      ),
+    ];
+  await expect
+    .poll(async () => (await learnerCards()).length, {
+      message: "zapisana kursantka nie pojawiła się na liście",
+      timeout: 15000,
+    })
+    .toBe(1);
+  const [card] = await learnerCards();
 
   await page.goto(card!);
   const invite = page.getByRole("button", {
@@ -52,6 +68,6 @@ test("a learner the school just entered is offered a way into their account", as
   });
   await expect(invite).toBeVisible();
 
-  await submitRevalidatingAction(page, () => invite.click());
+  await invite.click();
   await expect(page.getByText("Zaproszenie zostało wysłane.")).toBeVisible();
 });
