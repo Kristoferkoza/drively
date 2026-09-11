@@ -14,9 +14,7 @@
 export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
 
 
-  // QA-66: the office reaches a not-found page, so what is measured here is that
   // page rather than the calendar. The entry goes when the office can open it.
-  "office /szkoly/[slug]/lekcje/kalendarz": "QA-66 office lands on the not-found page",
 
   // the learner work from.
 

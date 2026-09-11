@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 
 import { lessonCalendarPatternLegend } from '@/lib/lesson/calendar-pattern';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { isForbidden } from '@/server';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import { InstructorCalendarToolbar } from '../../calendar/components/InstructorCalendarToolbar';
@@ -123,6 +124,18 @@ const LessonCalendarPage = async ({
             : Promise.resolve(null),
     ]);
 
+    // A reader whose access reaches no instructor's calendar is refused, not
+    // shown an absence: the backend says so and the page says which access is
+    // missing, instead of the "not found" both used to collapse into.
+    if (isForbidden(calendar)) {
+        return (
+            <SchoolAreaForbidden
+                titleAs="h2"
+                schoolSlug={slug}
+                denied="section:lesson-calendar"
+            />
+        );
+    }
     if (!calendar) notFound();
 
     const selectedInstructorUuid = getDefaultInstructorUuid(

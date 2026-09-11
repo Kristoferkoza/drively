@@ -165,6 +165,14 @@ const DENIALS = new Map<string, AreaDenial>([
         },
     ],
     [
+        'section:lesson-calendar',
+        {
+            title: 'Kalendarz jazd jest poza Twoim zakresem',
+            reason: 'Kalendarz pokazuje grafik jednego instruktora, a Twój dostęp nie sięga żadnego. Jazdy swojego zakresu masz na liście w zakładce Przegląd.',
+            ask: ['canManageLessons'],
+        },
+    ],
+    [
         'section:analytics',
         {
             title: 'Analityka jest poza Twoim zakresem',
@@ -277,6 +285,7 @@ const FALLBACK: AreaDenial = {
 // rather than a capability at all. Spelled out so a typo is a type error.
 type SectionName =
     | 'section:analytics'
+    | 'section:lesson-calendar'
     | 'section:operations'
     | 'tab:operations:queue'
     | 'tab:operations:proposals'

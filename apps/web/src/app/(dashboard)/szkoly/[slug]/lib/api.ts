@@ -130,13 +130,16 @@ type SchoolLessonAvailableSlotsParams = {
 export const getSchoolCalendarRange = async (
     uuid: string,
     params: SchoolCalendarRangeParams,
-): Promise<SchoolCalendarRange | null> => {
-    return query(
+): Promise<SchoolCalendarRange | Forbidden | null> => {
+    // A refusal is not an absence. The backend turns down a reader whose access
+    // reaches no instructor's calendar, and folding that into `null` gave them
+    // "not found": neither that the page exists nor what their access is missing.
+    return queryOrForbidden(
         schoolsApiPaths.membershipCalendarRange.format({ schoolSlug: uuid }),
         rawSchoolCalendarRangeSchema,
         {
             params,
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [401, 404],
         },
     );
 };
