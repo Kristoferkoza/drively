@@ -43,7 +43,7 @@ export const DocumentationReportSection = ({
                             <p
                                 className={
                                     documentation.lessonsWithoutEntryCount > 0
-                                        ? 'text-destructive font-bold tabular-nums'
+                                        ? 'text-danger-text font-bold tabular-nums'
                                         : 'font-bold tabular-nums'
                                 }
                             >

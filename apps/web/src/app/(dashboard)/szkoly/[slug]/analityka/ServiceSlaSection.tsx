@@ -93,7 +93,7 @@ export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
                                         <p
                                             className={
                                                 metric.openOverdueCount > 0
-                                                    ? 'text-destructive text-xs'
+                                                    ? 'text-danger-text text-xs'
                                                     : 'text-muted-foreground text-xs'
                                             }
                                         >

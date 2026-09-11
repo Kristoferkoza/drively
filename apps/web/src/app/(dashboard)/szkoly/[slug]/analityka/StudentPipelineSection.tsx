@@ -71,7 +71,7 @@ export const StudentPipelineSection = ({
 
                             {stage.overdueCount > 0 &&
                                 stage.overdueDays !== null && (
-                                    <p className="text-destructive text-xs">
+                                    <p className="text-danger-text text-xs">
                                         {stage.overdueCount} ponad{' '}
                                         {dayLabel(stage.overdueDays)} na tym
                                         etapie

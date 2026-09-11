@@ -102,7 +102,7 @@ export const CoursePaymentCard = ({
                                     <span
                                         className={
                                             installment.isOverdue
-                                                ? 'text-destructive'
+                                                ? 'text-danger-text'
                                                 : 'text-muted-foreground'
                                         }
                                     >

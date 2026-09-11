@@ -47,7 +47,7 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                             <p
                                 className={
                                     fleet.inServiceCount > 0
-                                        ? 'text-destructive font-bold tabular-nums'
+                                        ? 'text-danger-text font-bold tabular-nums'
                                         : 'font-bold tabular-nums'
                                 }
                             >
@@ -93,7 +93,7 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                                         <span
                                             className={
                                                 doc.daysLeft < 0
-                                                    ? 'text-destructive text-xs tabular-nums'
+                                                    ? 'text-danger-text text-xs tabular-nums'
                                                     : 'text-muted-foreground text-xs tabular-nums'
                                             }
                                         >

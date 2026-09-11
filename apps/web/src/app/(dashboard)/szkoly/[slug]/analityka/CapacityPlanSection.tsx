@@ -56,7 +56,7 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
                             <p
                                 className={
                                     shortfall
-                                        ? 'text-destructive font-bold tabular-nums'
+                                        ? 'text-danger-text font-bold tabular-nums'
                                         : 'font-bold tabular-nums'
                                 }
                             >
@@ -85,7 +85,7 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
                     )}
 
                     {plan.categoriesWithoutVehicle.length > 0 && (
-                        <p className="text-destructive text-xs">
+                        <p className="text-danger-text text-xs">
                             Kategorie bez czynnego pojazdu:{' '}
                             {plan.categoriesWithoutVehicle.join(', ')}. Godziny
                             instruktorów są, ale nie ma czym jeździć.

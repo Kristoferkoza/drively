@@ -59,15 +59,9 @@ export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
   "anonymous /zaproszenie/[uid]/[token]": "QA-73 password reveal 36 px wide",
   "anonymous /zapomnialem-hasla": "QA-73 helper links 19 px tall",
 
-  // QA-65: muted and destructive text at `text-xs` loses contrast in the dark.
-  "dark owner /szkoly/[slug]/analityka": "QA-65 text-destructive on the stage card",
-  "dark owner /szkoly/[slug]/kursanci/[courseuuid]/egzamin/[examuuid]":
-    "QA-65 text-muted-foreground on the exam sheet",
-  "dark office /szkoly/[slug]/kursanci/[courseuuid]/egzamin/[examuuid]":
-    "QA-65 text-muted-foreground on the exam sheet",
 
-  // QA-69: contrast on the screens the instructor and the learner work from.
-  "dark instructor /szkoly/[slug]/analityka": "QA-69 text-destructive on the stage card",
+  // QA-69: contrast on the two screens the learner reads. The instructor's
+  // stage card went with the red text token the panel now shares.
   "light student /moje-kursy/[uuid]/egzaminy": "QA-69 exam status badge",
   "light student /moje-kursy/[uuid]/wiadomosci": "QA-69 message timestamp at opacity 70",
   "dark student /moje-kursy/[uuid]/wiadomosci": "QA-69 message timestamp at opacity 70",
