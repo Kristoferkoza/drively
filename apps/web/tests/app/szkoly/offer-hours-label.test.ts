@@ -4,15 +4,29 @@ import { describe, it } from 'node:test';
 import { formatOfferHoursLabel } from '@/app/(dashboard)/szkoly/[slug]/finanse/cennik/lib/offer-hours-label';
 
 describe('formatOfferHoursLabel', () => {
-    // The pricing column is narrower than this label, so the label wraps in
-    // both the table and the card. With ordinary spaces it wrapped between a
-    // count and its unit, leaving "20" on one line and "godz." on the next.
-    // The assertion pins the no-break spaces, because the obvious cleanup here
-    // is to reach for a shared hours formatter that spells them as plain ones.
-    it('binds every count to its unit with a no-break space', () => {
+    // The column is about 98 px wide and the sentence this label used to spell
+    // out needed 238 px, so it wrapped onto three lines. What the numbers count
+    // moved to the column header, which the card at 360 px reuses as its field
+    // label, and the label itself is down to two numbers and one unit.
+    it('says the two counts and the unit once', () => {
         assert.equal(
             formatOfferHoursLabel({ theoryHours: 30, practiceHours: 20 }),
-            '30\u00A0godz. teorii · 20\u00A0godz. praktyki',
+            '30 / 20 godz.',
+        );
+    });
+
+    // The obvious cleanup here is a shared hours formatter that spells its
+    // spaces as plain ones, and the break it would allow leaves a number
+    // reading as a count of nothing.
+    it('binds the second count to its unit with a no-break space', () => {
+        const label = formatOfferHoursLabel({
+            theoryHours: 30,
+            practiceHours: 20,
+        });
+
+        assert.ok(
+            label.includes('20 godz.'),
+            `"${label}" may break between the count and its unit`,
         );
     });
 });

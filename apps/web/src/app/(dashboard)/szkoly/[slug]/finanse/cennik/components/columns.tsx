@@ -48,7 +48,18 @@ export const getCourseOfferColumns = ({
         cell: (_offer, price) => formatMoney(price),
     }),
     createColumn<CourseOffer>({
-        header: 'Godziny',
+        // The header carries what the two numbers count, so the cell does not
+        // have to spell it out twice in a column narrower than the sentence.
+        // The card at 360 px takes its field label from here as well.
+        header: 'Teoria / praktyka',
+        // Table headers are `whitespace-nowrap`, and two words held on one line
+        // made this column 174 px for a label that needs 94, which pushed the
+        // last column off the edge. The header may take two lines; the label
+        // underneath is the one that has to stay on one, and `fit` keeps the
+        // column at what that label measures instead of a share of the table.
+        headerClassName: 'whitespace-normal',
+        cellClassName: 'whitespace-nowrap',
+        width: 'fit',
         cell: (offer) => formatOfferHoursLabel(offer),
     }),
     createColumn<CourseOffer>({
