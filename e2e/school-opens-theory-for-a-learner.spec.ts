@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { demoStudent, firstSchoolSlug } from "./helpers";
+import {
+  PANEL_MUTATION_TIMEOUT,
+  demoStudent,
+  firstSchoolSlug,
+} from "./helpers";
 
 // PANEL-04, and the row's criterion word for word: an action in the school
 // panel produces access the learner can see.
@@ -49,7 +53,10 @@ test("what the office opens, the learner sees with its end date", async ({
   await dialog.getByLabel("Powód").fill("Kurs opłacony gotówką w biurze");
   await dialog.getByRole("button", { name: "Otwórz dostęp" }).click();
 
-  await expect(dialog).toBeHidden();
+  // The budget is the stack's, not Playwright's: three workers share one local
+  // backend and this round trip takes four times as long as it does alone. It
+  // always answers, so a dialog still open past this is a defect, not traffic.
+  await expect(dialog).toBeHidden({ timeout: PANEL_MUTATION_TIMEOUT });
 
   await signInAs(page, "student");
   await page.goto("/teoria");

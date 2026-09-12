@@ -1,7 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
+import {
+  PANEL_MUTATION_TIMEOUT,
+  expectNoPageErrors,
+  trackPageTelemetry,
+} from "./helpers";
 
 // L26-TEO-01: the office schedules a theory class and marks who attended.
 // Runs against the seeded demo school, so it also proves the tab reaches real
@@ -17,7 +21,9 @@ test("schedules a theory class and records attendance", async ({ page }) => {
   await signIn(page);
 
   await page.goto(`/szkoly/${SCHOOL_SLUG}/kursanci/teoria`);
-  await expect(page.getByRole("heading", { name: "Zajęcia teoretyczne" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Zajęcia teoretyczne" }),
+  ).toBeVisible();
 
   const topic = `Zajecia e2e ${Date.now()}`;
   await page.getByRole("button", { name: "Zaplanuj zajęcia" }).click();
@@ -34,14 +40,13 @@ test("schedules a theory class and records attendance", async ({ page }) => {
   await dialog.getByLabel("Godzina zakończenia").fill("19:00");
   await dialog.getByRole("button", { name: "Zaplanuj zajęcia" }).click();
 
-  // Environment note: this machine serves the production bundle through the
-  // standalone server, where the response of a server action never reaches the
-  // client (verified against a pre-existing dialog too), so the dialog does not
-  // close by itself here. The write does happen, so the check is the effect
-  // after a reload rather than the optimistic UI reaction.
+  // The dialog does close by itself, measured: it just takes four times longer
+  // when three workers share one local backend. Reloading rather than waiting
+  // for it keeps this test about the write landing in the list, which is what
+  // it is for, and the budget below is the same one the dialog gets.
   await page.reload();
   const sessionLink = page.getByRole("link", { name: new RegExp(topic) });
-  await expect(sessionLink).toBeVisible({ timeout: 15000 });
+  await expect(sessionLink).toBeVisible({ timeout: PANEL_MUTATION_TIMEOUT });
 
   await sessionLink.click();
   // Wait for the navigation, not for the heading: under six workers the
@@ -53,29 +58,40 @@ test("schedules a theory class and records attendance", async ({ page }) => {
   });
   await expect(page.getByText("Sala e2e, ul. Testowa 1")).toBeVisible();
 
-  await page.getByRole("button", { name: "Zaznacz wszystkich obecnych" }).click();
+  await page
+    .getByRole("button", { name: "Zaznacz wszystkich obecnych" })
+    .click();
   await page.getByRole("button", { name: "Zapisz obecność" }).click();
   // The action posts without answering the client here, so wait for the request
   // to land rather than for two seconds to pass.
   await page.waitForResponse(
-    (response) => response.request().method() === "POST" && response.status() < 400,
+    (response) =>
+      response.request().method() === "POST" && response.status() < 400,
   );
   await page.reload();
-  await expect(page.getByRole("button", { name: "Zapisz obecność" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Zapisz obecność" }),
+  ).toBeVisible();
 
   // Next.js aborts in-flight prefetches and action posts on navigation, so an
   // aborted request says nothing about this flow. A 4xx/5xx response does.
   expectNoPageErrors(telemetry);
 });
 
-test("the theory tab has no horizontal overflow on a phone viewport", async ({ page }) => {
+test("the theory tab has no horizontal overflow on a phone viewport", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page);
   await page.goto(`/szkoly/${SCHOOL_SLUG}/kursanci/teoria`);
 
-  await expect(page.getByRole("heading", { name: "Zajęcia teoretyczne" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Zajęcia teoretyczne" }),
+  ).toBeVisible();
   const overflows = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    () =>
+      document.documentElement.scrollWidth >
+      document.documentElement.clientWidth + 1,
   );
   expect(overflows).toBe(false);
 });

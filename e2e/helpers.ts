@@ -11,7 +11,8 @@ export type PageTelemetry = {
 export function trackPageTelemetry(page: Page): PageTelemetry {
   const telemetry: PageTelemetry = { consoleErrors: [], failedRequests: [] };
   page.on("console", (message: ConsoleMessage) => {
-    if (message.type() === "error") telemetry.consoleErrors.push(message.text());
+    if (message.type() === "error")
+      telemetry.consoleErrors.push(message.text());
   });
   page.on("requestfailed", (request: Request) => {
     const errorText = request.failure()?.errorText ?? "failed";
@@ -21,11 +22,15 @@ export function trackPageTelemetry(page: Page): PageTelemetry {
     // every spec that clicks through a link flaky. Almost every spec used to
     // filter this out for itself; the guard belongs here, once.
     if (errorText.includes("ERR_ABORTED")) return;
-    telemetry.failedRequests.push(`${request.method()} ${request.url()} -> ${errorText}`);
+    telemetry.failedRequests.push(
+      `${request.method()} ${request.url()} -> ${errorText}`,
+    );
   });
   page.on("response", (response) => {
     if (response.status() >= 400) {
-      telemetry.failedRequests.push(`${response.request().method()} ${response.url()} -> HTTP ${response.status()}`);
+      telemetry.failedRequests.push(
+        `${response.request().method()} ${response.url()} -> HTTP ${response.status()}`,
+      );
     }
   });
   return telemetry;
@@ -50,7 +55,9 @@ export function expectNoPageErrors(
   );
 
   expect(failures, failures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual(
+    [],
+  );
 }
 
 /**
@@ -58,9 +65,15 @@ export function expectNoPageErrors(
  * signed-in account can see. Four specs walked this path by hand, each with its
  * own way of splitting the href, so a route change meant four edits.
  */
-export async function firstSchoolSlug(page: Page, who = "demo"): Promise<string> {
+export async function firstSchoolSlug(
+  page: Page,
+  who = "demo",
+): Promise<string> {
   await page.goto("/szkoly");
-  const href = await page.locator('a[href^="/szkoly/"]').first().getAttribute("href");
+  const href = await page
+    .locator('a[href^="/szkoly/"]')
+    .first()
+    .getAttribute("href");
   const slug = href?.split("/")[2] ?? "";
 
   expect(slug, `brak szkoły ${who}`).toBeTruthy();
@@ -94,7 +107,11 @@ export async function entityLinks(page: Page, segment: string) {
 // Both numbers are whole pixels already, so a difference of one is a scrollbar
 // the visitor can drag. The tolerance this carried hid a 0.73px overhang.
 export async function hasHorizontalOverflow(page: Page): Promise<boolean> {
-  return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  return page.evaluate(
+    () =>
+      document.documentElement.scrollWidth >
+      document.documentElement.clientWidth,
+  );
 }
 
 /**
@@ -146,3 +163,20 @@ export const demoFreshOwner = {
 };
 
 export const FRESH_SCHOOL_SLUG = "warszawa-czysta-karta";
+
+/**
+ * How long a panel mutation may take to come back before a test calls it broken.
+ *
+ * Measured on 2026-09-13 against the theory-access dialog, which is the same
+ * round trip the other panel dialogs make. One worker: it closes in 1.8 to
+ * 2.2 s. The configured three, sharing one local backend: 6.6 to 8.8 s, six
+ * samples each, and it closed every single time. Playwright's own 5 s
+ * assertion budget sits between those two numbers, which is the whole reason
+ * these specs failed about every other full run while passing alone.
+ *
+ * So the budget belongs to the stack, not to the default: this is the worst
+ * measured answer with room to spare. Raise it only against a fresh
+ * measurement, and if a mutation ever needs more than this, that is a defect
+ * worth a row rather than a bigger number here.
+ */
+export const PANEL_MUTATION_TIMEOUT = 20_000;

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { firstSchoolSlug } from "./helpers";
+import { PANEL_MUTATION_TIMEOUT, firstSchoolSlug } from "./helpers";
 
 // PANEL-03, the panel half. A learner the school entered has no way in until
 // somebody sends them one, so the offer to send it has to be on the card and
@@ -34,7 +34,9 @@ test("a learner the school just entered is offered a way into their account", as
   await dialog.getByRole("button", { name: "Zapisz kursanta" }).click();
   await expect(dialog).toBeHidden();
 
-  await page.goto(`/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`);
+  await page.goto(
+    `/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`,
+  );
 
   // The search can still be showing the whole roster for a moment after the
   // address bar changes, and a card read then belongs to somebody else: to a
@@ -42,18 +44,17 @@ test("a learner the school just entered is offered a way into their account", as
   // One row means the filter has landed, because the address is unique to this
   // run.
   // Counted as distinct addresses: a row links to the same card more than once.
-  const learnerCards = async () =>
-    [
-      ...new Set(
-        await page
-          .locator('a[href*="/kursanci/"]')
-          .evaluateAll((links) =>
-            links
-              .map((link) => link.getAttribute("href") ?? "")
-              .filter((value) => /\/kursanci\/[0-9a-f-]{36}$/.test(value)),
-          ),
-      ),
-    ];
+  const learnerCards = async () => [
+    ...new Set(
+      await page
+        .locator('a[href*="/kursanci/"]')
+        .evaluateAll((links) =>
+          links
+            .map((link) => link.getAttribute("href") ?? "")
+            .filter((value) => /\/kursanci\/[0-9a-f-]{36}$/.test(value)),
+        ),
+    ),
+  ];
   await expect
     .poll(async () => (await learnerCards()).length, {
       message: "zapisana kursantka nie pojawiła się na liście",
@@ -69,5 +70,9 @@ test("a learner the school just entered is offered a way into their account", as
   await expect(invite).toBeVisible();
 
   await invite.click();
-  await expect(page.getByText("Zaproszenie zostało wysłane.")).toBeVisible();
+  // Same round trip as the theory dialog, same budget: the toast arrives when
+  // the action answers, and under three workers that is well past the default.
+  await expect(page.getByText("Zaproszenie zostało wysłane.")).toBeVisible({
+    timeout: PANEL_MUTATION_TIMEOUT,
+  });
 });
