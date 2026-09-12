@@ -12,12 +12,14 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    Branch,
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolVehicleStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.capacity_planning import (
     build_capacity_plan,
@@ -131,7 +133,7 @@ def test_outstanding_hours_count_only_what_is_still_owed(school):
     _enroll(school, required="30.00", done="30.00")
     _enroll(school, required="30.00", done="0.00", status="INACTIVE")
 
-    queues = outstanding_hours_by_category(school)
+    queues = outstanding_hours_by_category(_owner(school))
 
     assert len(queues) == 1
     assert queues[0]["outstandingHours"] == 18.0
@@ -146,7 +148,7 @@ def test_the_cancellation_rate_counts_a_no_show_as_a_wasted_hour(school):
     _lesson(school, enrollment, status=DrivingLessonStatus.CANCELLED, days_ago=12)
     _lesson(school, enrollment, status=DrivingLessonStatus.NO_SHOW, days_ago=13)
 
-    assert cancellation_rate(school, today=TODAY) == 0.5
+    assert cancellation_rate(_owner(school), today=TODAY) == 0.5
 
 
 def test_a_scheduled_lesson_is_not_yet_a_cancellation(school):
@@ -154,11 +156,11 @@ def test_a_scheduled_lesson_is_not_yet_a_cancellation(school):
     _lesson(school, enrollment, status=DrivingLessonStatus.COMPLETED, days_ago=5)
     _lesson(school, enrollment, status=DrivingLessonStatus.SCHEDULED, days_ago=-5)
 
-    assert cancellation_rate(school, today=TODAY) == 0.0
+    assert cancellation_rate(_owner(school), today=TODAY) == 0.0
 
 
 def test_a_school_with_no_history_has_no_cancellation_rate(school):
-    assert cancellation_rate(school, today=TODAY) == 0.0
+    assert cancellation_rate(_owner(school), today=TODAY) == 0.0
 
 
 def test_the_balance_is_exactly_supply_minus_demand(school):
@@ -374,3 +376,77 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/capacity-plan/")
 
     assert response.status_code in (403, 404)
+
+
+def _scoped_reader(school, email, *, scope, branches=()):
+    membership = create_membership(
+        create_user(email),
+        school,
+        OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+        data_scope=scope,
+    )
+    membership.branches.set(branches)
+    return membership
+
+
+def test_the_queue_a_branch_member_reads_is_their_branches(school):
+    """The demand side narrows with the supply side it is subtracted from."""
+
+    here = Branch.objects.create(school=school, name="Kazimierz")
+    elsewhere = Branch.objects.create(school=school, name="Podgórze")
+    mine = _enroll(school, required="30.00", done="10.00")
+    mine.branch = here
+    mine.save(update_fields=["branch", "updated_at"])
+    theirs = _enroll(school, required="30.00", done="0.00")
+    theirs.branch = elsewhere
+    theirs.save(update_fields=["branch", "updated_at"])
+
+    scoped = _scoped_reader(
+        school,
+        "cap-branch@example.com",
+        scope=SchoolStaffDataScope.BRANCHES,
+        branches=[here],
+    )
+    wide = _scoped_reader(school, "cap-wide@example.com", scope=SchoolStaffDataScope.SCHOOL)
+
+    assert outstanding_hours_by_category(scoped)[0]["outstandingHours"] == 20.0
+    assert outstanding_hours_by_category(wide)[0]["outstandingHours"] == 50.0
+
+
+def test_an_own_scoped_member_reads_the_queue_of_their_own_students(school):
+    mine = _enroll(school, required="30.00", done="10.00")
+    _enroll(school, required="30.00", done="0.00")
+
+    scoped = _scoped_reader(school, "cap-own@example.com", scope=SchoolStaffDataScope.OWN)
+    mine.assigned_instructor = scoped
+    mine.save(update_fields=["assigned_instructor", "updated_at"])
+
+    assert outstanding_hours_by_category(scoped)[0]["outstandingHours"] == 20.0
+
+
+def test_the_waste_rate_is_read_off_the_lessons_the_member_reaches(school):
+    """A narrowed supply discounted by somebody else's history is the mixed
+    reading the scope rule exists to prevent."""
+
+    enrollment = _enroll(school)
+    scoped = _scoped_reader(school, "cap-own-waste@example.com", scope=SchoolStaffDataScope.OWN)
+    stranger = _instructor(school, hours_per_week=0)
+
+    for status, owner, days_ago in (
+        (DrivingLessonStatus.COMPLETED, scoped, 10),
+        (DrivingLessonStatus.CANCELLED, scoped, 11),
+        (DrivingLessonStatus.CANCELLED, stranger, 12),
+        (DrivingLessonStatus.CANCELLED, stranger, 13),
+    ):
+        lesson = _lesson(school, enrollment, status=status, days_ago=days_ago)
+        lesson.instructor = owner
+        lesson.save(update_fields=["instructor", "updated_at"])
+
+    # Half of this member's own history is wasted and three quarters of the
+    # school's. Both numbers are non-zero on purpose: a rate of zero would also
+    # come back from an empty queryset, so the assertion would pass for a scope
+    # that failed closed to nothing.
+    assert cancellation_rate(scoped, today=TODAY) == 0.5
+    wide = _scoped_reader(school, "cap-wide-waste@example.com", scope=SchoolStaffDataScope.SCHOOL)
+    assert cancellation_rate(wide, today=TODAY) == 0.75

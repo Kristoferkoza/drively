@@ -13,6 +13,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    Branch,
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
@@ -21,6 +22,7 @@ from apps.schools.models import (
     LessonOfficialEntry,
     LessonOfficialEntryStatus,
     TrainingCompletionCertificate,
+    TrainingCompletionCertificateRefusal,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
@@ -367,3 +369,79 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school, reader):
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/documentation/")
 
     assert response.status_code in (403, 404)
+
+
+def _reader_scoped(school, email, *, scope, branches=()):
+    membership = create_membership(
+        create_user(email),
+        school,
+        OWNER_WORK_PERMISSIONS,
+        data_scope=scope,
+    )
+    membership.branches.set(branches)
+    return membership
+
+
+def test_amendments_are_counted_for_the_lessons_the_reader_reaches(school):
+    """A correction belongs to the lesson it corrects, like the unsigned entries."""
+
+    here = Branch.objects.create(school=school, name="Kazimierz")
+    elsewhere = Branch.objects.create(school=school, name="Podgórze")
+    enrollment = _enroll(school)
+
+    for branch in (here, elsewhere):
+        lesson = _lesson(school, enrollment)
+        lesson.branch = branch
+        lesson.save(update_fields=["branch", "updated_at"])
+        LessonEntryAmendment.objects.create(
+            official_entry=_entry(school, lesson),
+            lesson=lesson,
+            school=school,
+            status=LessonEntryAmendmentStatus.PENDING,
+            reason="Korekta",
+        )
+
+    scoped = _reader_scoped(
+        school,
+        "doc-branch-reader@example.com",
+        scope=SchoolStaffDataScope.BRANCHES,
+        branches=[here],
+    )
+    wide = _reader_scoped(school, "doc-wide-reader@example.com", scope=SchoolStaffDataScope.SCHOOL)
+
+    assert build_documentation_report(scoped, today=TODAY)["amendments"]["total"] == 1
+    assert build_documentation_report(wide, today=TODAY)["amendments"]["total"] == 2
+
+
+def test_certificates_are_counted_for_the_courses_the_reader_reaches(school):
+    """A certificate carries no scope; the enrolment behind it does."""
+
+    mine = _enroll(school, closed=True)
+    theirs = _enroll(school, closed=True)
+    # The number is unique per school, so each certificate gets its own.
+    for index, enrollment in enumerate((mine, theirs), start=1):
+        TrainingCompletionCertificate.objects.create(
+            enrollment=enrollment,
+            school=school,
+            number=f"{index}/2026",
+            issued_at=timezone.now(),
+        )
+    TrainingCompletionCertificateRefusal.objects.create(
+        enrollment=theirs,
+        school=school,
+        missing_requirements=["PRACTICE_HOURS"],
+    )
+
+    scoped = _reader_scoped(school, "doc-own-reader@example.com", scope=SchoolStaffDataScope.OWN)
+    mine.assigned_instructor = scoped
+    mine.save(update_fields=["assigned_instructor", "updated_at"])
+    wide = _reader_scoped(school, "doc-wide-certs@example.com", scope=SchoolStaffDataScope.SCHOOL)
+
+    own_report = build_documentation_report(scoped, today=TODAY)
+    assert own_report["certificatesIssued"] == 1
+    # The refusal belongs to the course this member does not teach.
+    assert own_report["certificatesRefused"] == 0
+
+    wide_report = build_documentation_report(wide, today=TODAY)
+    assert wide_report["certificatesIssued"] == 2
+    assert wide_report["certificatesRefused"] == 1

@@ -54,6 +54,7 @@ from ..models import (
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
+from .analytics_scope import enrollment_reach, visible_enrollments
 from .object_scope import visible_to
 
 DEFAULT_WINDOW_DAYS = 90
@@ -146,10 +147,13 @@ def _courses_ready_for_export(membership):
     """
 
     rows = (
-        visible_to(
+        # `visible_enrollments`, not a bare `visible_to`: a stand-in who drives
+        # somebody else's learner reaches their card, and the certificate counts
+        # in the same payload read ownership that way too. Two readings of
+        # "mine" in one report is the bucket that opens a longer list.
+        visible_enrollments(
             CourseEnrollment.objects.filter(school=membership.school, closed_at__isnull=False),
             membership,
-            owner_field="assigned_instructor",
         )
         .exclude(pk__in=TrainingCompletionCertificate.objects.values("enrollment_id"))
         .select_related("user")
@@ -186,6 +190,7 @@ def _courses_ready_for_export(membership):
 def build_documentation_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, today=None) -> dict:
     today = today or timezone.localdate()
     since = today - timedelta(days=window_days)
+    reach = enrollment_reach(membership)
 
     missing = list(_lessons_without_entry(membership, since))
     unsigned = _unsigned_entries(membership, since)
@@ -229,8 +234,15 @@ def build_documentation_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, t
         )
         bucket["entriesWithoutSignature"] += 1
 
-    amendments = LessonEntryAmendment.objects.filter(
-        school=membership.school, created_at__date__gte=since
+    # An amendment belongs to the lesson it corrects, the same relation the
+    # unsigned entries above are narrowed through. Counting the school's
+    # corrections beside a list of one instructor's gaps would put two different
+    # readerships in one report.
+    amendments = visible_to(
+        LessonEntryAmendment.objects.filter(school=membership.school, created_at__date__gte=since),
+        membership,
+        owner_field="lesson__instructor",
+        branch_field="lesson__branch",
     ).aggregate(
         total=Count("id"),
         pending=Count("id", filter=Q(status=LessonEntryAmendmentStatus.PENDING)),
@@ -263,11 +275,14 @@ def build_documentation_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, t
             "approved": amendments["approved"] or 0,
             "rejected": amendments["rejected"] or 0,
         },
+        # A certificate carries no instructor and no branch of its own; the
+        # enrolment behind it does, and the export list above reads ownership
+        # through the same helper.
         "certificatesIssued": TrainingCompletionCertificate.objects.filter(
-            enrollment__school=membership.school
+            enrollment__in=reach
         ).count(),
         "certificatesRefused": TrainingCompletionCertificateRefusal.objects.filter(
-            enrollment__school=membership.school
+            enrollment__in=reach
         ).count(),
         "instructorGaps": sorted(
             gaps.values(),

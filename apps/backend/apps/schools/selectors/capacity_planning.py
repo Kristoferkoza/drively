@@ -45,6 +45,7 @@ from ..models import (
     SchoolVehicle,
     SchoolVehicleStatus,
 )
+from .analytics_scope import visible_enrollments, visible_lessons
 from .staff_workload import build_instructor_workload_rows, week_start_for
 
 DEFAULT_HORIZON_WEEKS = 4
@@ -74,19 +75,25 @@ def resolve_horizon_weeks(raw_value) -> int:
     return max(MIN_HORIZON_WEEKS, min(weeks, MAX_HORIZON_WEEKS))
 
 
-def cancellation_rate(school, *, today: date) -> float:
+def cancellation_rate(membership, *, today: date) -> float:
     """The share of finished-or-abandoned lessons that nobody drove.
 
     `NO_SHOW` counts with `CANCELLED`: from a capacity point of view an hour
     nobody turned up for is as lost as an hour called off.
+
+    Scoped like the supply it discounts. The plan already narrows its free hours
+    to the instructors this membership reaches, so a school-wide waste rate would
+    multiply one person's supply by somebody else's history, which is the mixed
+    reading the scope rule exists to prevent.
     """
 
     since = today - timedelta(days=CANCELLATION_WINDOW_DAYS)
-    counts = DrivingLesson.objects.filter(
-        school=school,
+    lessons = DrivingLesson.objects.filter(
+        school=membership.school,
         starts_at__date__gte=since,
         status__in=(DrivingLessonStatus.COMPLETED, *WASTED_LESSON_STATUSES),
-    ).aggregate(
+    )
+    counts = visible_lessons(lessons, membership).aggregate(
         total=Count("id"),
         wasted=Count("id", filter=Q(status__in=WASTED_LESSON_STATUSES)),
     )
@@ -96,15 +103,22 @@ def cancellation_rate(school, *, today: date) -> float:
     return round((counts["wasted"] or 0) / total, 4)
 
 
-def outstanding_hours_by_category(school) -> list[dict]:
-    """What the school still owes its current students, per licence category."""
+def outstanding_hours_by_category(membership) -> list[dict]:
+    """What is still owed to current students, per licence category.
+
+    Whose students depends on the reader: the balance below subtracts these
+    hours from a supply that is already theirs alone.
+    """
 
     rows = (
-        CourseEnrollment.objects.filter(
-            school=school,
-            status="ACTIVE",
-            closed_at__isnull=True,
-            practice_done__lt=F("practice_required"),
+        visible_enrollments(
+            CourseEnrollment.objects.filter(
+                school=membership.school,
+                status="ACTIVE",
+                closed_at__isnull=True,
+                practice_done__lt=F("practice_required"),
+            ),
+            membership,
         )
         .values("category")
         .annotate(
@@ -192,7 +206,7 @@ def build_capacity_plan(membership, *, weeks=DEFAULT_HORIZON_WEEKS, today=None) 
     first_week = week_start_for(today)
 
     supply = _weekly_supply(membership, first_week=first_week, weeks=weeks)
-    waste = cancellation_rate(school, today=today)
+    waste = cancellation_rate(membership, today=today)
     keep = 1 - waste
 
     for week in supply:
@@ -200,7 +214,7 @@ def build_capacity_plan(membership, *, weeks=DEFAULT_HORIZON_WEEKS, today=None) 
         # history says will be cancelled or not turned up for.
         week["effectiveFreeHours"] = round(week["freeHours"] * keep, 2)
 
-    category_queues = outstanding_hours_by_category(school)
+    category_queues = outstanding_hours_by_category(membership)
     outstanding = round(sum(queue["outstandingHours"] for queue in category_queues), 2)
     effective_supply = round(sum(week["effectiveFreeHours"] for week in supply), 2)
     weekly_supply = effective_supply / weeks if weeks else 0
