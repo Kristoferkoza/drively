@@ -1,8 +1,11 @@
+import { redirect } from 'next/navigation';
+
 import { z } from 'zod';
 
 import { HttpError } from '@/lib/errors';
 
 import { api } from './api';
+import { CONSENT_PATH, namesPendingLegalAcceptance } from './legal-gate';
 import { FORBIDDEN, type Forbidden } from './query-access';
 import {
     TOO_MANY_REQUESTS_STATUS,
@@ -19,6 +22,15 @@ class ThrottledRead extends Error {
     constructor(readonly retryAfterSeconds: number | null) {
         super('THROTTLED_READ');
         this.name = 'ThrottledRead';
+    }
+}
+
+// Carried the same way, and for the same reason: owing an acceptance is a known
+// answer with a screen of its own, not a read that failed.
+class PendingLegalAcceptance extends Error {
+    constructor() {
+        super('PENDING_LEGAL_ACCEPTANCE');
+        this.name = 'PendingLegalAcceptance';
     }
 }
 
@@ -54,10 +66,12 @@ const includesStatus = (
     status: number,
 ): boolean => !!statuses?.includes(status);
 
-const readErrorPreview = async (response: Response): Promise<string> => {
-    const text = await response.text().catch(() => '');
-    return text.slice(0, 500);
-};
+// The whole body, because a truncated one cannot be parsed, and a refusal that
+// names a code has to be recognised before it can be shortened for a log.
+const readErrorBody = async (response: Response): Promise<string> =>
+    response.text().catch(() => '');
+
+const ERROR_PREVIEW_LENGTH = 500;
 
 const logReadValidationError = (path: string, error: z.ZodError) => {
     console.error(`[query] Invalid API response for ${path}:`, error);
@@ -103,6 +117,17 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
                 throw new ThrottledRead(readRetryAfterSeconds(response));
             }
 
+            const body = await readErrorBody(response);
+
+            // Before every other reading of a refusal, including the FORBIDDEN
+            // sentinel and the nullable statuses: an account owing an
+            // acceptance must reach the consent screen from any address, and
+            // rendering a refusal or an empty state would hide the one action
+            // that fixes it.
+            if (namesPendingLegalAcceptance(body)) {
+                throw new PendingLegalAcceptance();
+            }
+
             if (includesStatus(forbiddenStatuses, response.status)) {
                 return FORBIDDEN;
             }
@@ -121,7 +146,7 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
             throw new HttpError(
                 path,
                 response.status,
-                await readErrorPreview(response),
+                body.slice(0, ERROR_PREVIEW_LENGTH),
             );
         }
 
@@ -132,6 +157,10 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
     } catch (error) {
         if (error instanceof ThrottledRead) {
             return redirectToRateLimitNotice(error.retryAfterSeconds);
+        }
+
+        if (error instanceof PendingLegalAcceptance) {
+            redirect(CONSENT_PATH);
         }
 
         logReadError(path, error);
