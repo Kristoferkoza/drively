@@ -86,7 +86,7 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                 <div className="flex justify-end">
                     <Link
                         href="/zapomnialem-hasla"
-                        className="text-primary-text hover:text-primary-text/80 text-sm whitespace-nowrap transition-colors"
+                        className="text-primary-text hover:text-primary-text/80 inline-flex items-center text-sm whitespace-nowrap transition-colors max-sm:min-h-11"
                     >
                         Nie pamiętasz hasła?
                     </Link>

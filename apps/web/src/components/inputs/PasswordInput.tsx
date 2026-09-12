@@ -45,7 +45,10 @@ export const PasswordInput = ({
                         aria-label={toggleLabel}
                         aria-pressed={showPassword}
                         className={cn(
-                            'cursor-pointer',
+                            // Tall enough already, eight pixels too narrow: the
+                            // addon stretches the height, nothing stretches the
+                            // width.
+                            'cursor-pointer max-sm:min-w-11',
                             props.disabled && 'opacity-50',
                         )}
                         onClick={() => setShowPassword((prev) => !prev)}

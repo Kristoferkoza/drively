@@ -29,7 +29,7 @@ const RegistrationPage = async ({ searchParams }: RegistrationPageProps) => {
                 <LogoLink />
                 <Link
                     href={loginHref}
-                    className="focus-visible:focus-ring text-muted-foreground hover:text-foreground rounded-md text-sm transition-colors"
+                    className="focus-visible:focus-ring text-muted-foreground hover:text-foreground inline-flex items-center rounded-md text-sm transition-colors max-sm:min-h-11"
                 >
                     Masz konto? Zaloguj się
                 </Link>

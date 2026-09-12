@@ -73,7 +73,9 @@ export const WizardNav = ({
                 Masz już konto?{' '}
                 <Link
                     href="/logowanie"
-                    className="text-primary-text font-bold hover:underline"
+                    // The answer at the end of a sentence: padding would
+                    // stretch the line, so the reach grows around it.
+                    className="text-primary-text relative font-bold hover:underline max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
                 >
                     Zaloguj się
                 </Link>

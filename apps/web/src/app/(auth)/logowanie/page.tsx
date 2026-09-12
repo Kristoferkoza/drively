@@ -63,7 +63,7 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
                 <LogoLink />
                 <Link
                     href="/"
-                    className="focus-visible:focus-ring text-muted-foreground hover:text-foreground rounded-md text-sm transition-colors"
+                    className="focus-visible:focus-ring text-muted-foreground hover:text-foreground inline-flex items-center rounded-md text-sm transition-colors max-sm:min-h-11"
                 >
                     Strona główna
                 </Link>
@@ -95,7 +95,9 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
                     Nie masz jeszcze konta?{' '}
                     <Link
                         href={registerHref}
-                        className="text-primary-text font-bold hover:underline"
+                        // The answer at the end of a sentence: padding would
+                        // stretch the line, so the reach grows around it.
+                        className="text-primary-text relative font-bold hover:underline max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
                     >
                         Zarejestruj się
                     </Link>

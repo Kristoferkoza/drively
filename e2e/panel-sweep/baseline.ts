@@ -12,15 +12,6 @@
  * **Entries are removed, never added, without a queue row in the value.**
  */
 export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
-  // QA-73: the controls of a form a stranger fills in.
-  "anonymous /logowanie":
-    "QA-73 password reveal 36 px wide, social button 40 px tall",
-  "anonymous /rejestracja":
-    "QA-73 consent links and helper links 19-24 px tall",
-  "anonymous /reset-hasla/[uid]/[token]": "QA-73 password reveal 36 px wide",
-  "anonymous /zaproszenie/[uid]/[token]": "QA-73 password reveal 36 px wide",
-  "anonymous /zapomnialem-hasla": "QA-73 helper links 19 px tall",
-
   // QA-78: the instructor queue, reachable since the seed started producing
   // learners who are waiting for somebody in particular.
   "owner /szkoly/[slug]/kursanci/oczekujacy":

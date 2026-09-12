@@ -41,11 +41,16 @@ export async function undersizedTargets(page: Page) {
           // stylesheet lands, so counting it means measuring something no
           // thumb can reach and no user can see.
           //
+          // Read on the ancestors, not on the control. React Aria puts its own
+          // shadow input inside a one-pixel clipped wrapper that carries the
+          // attribute, and the input overflows that box, so asking the control
+          // alone still measured a date field nobody can see or reach.
+          //
           // Invisible, not untabbable: `tabindex="-1"` was the first cut here
           // and it was wrong. A radio group moves focus with a roving
           // tabindex, so four of five rating stars carry `-1` while being
           // exactly the targets this test exists to measure.
-          if (node.getAttribute("aria-hidden") === "true") return false;
+          if (node.closest('[aria-hidden="true"]')) return false;
           const style = getComputedStyle(node);
           // `visibility: hidden` still reports a real box, so it has to be
           // named here; `display: none` reports a zero one and is already gone.
