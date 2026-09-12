@@ -112,7 +112,10 @@ const getWaitingInstructorColumns = (schoolSlug: string) => [
                             schoolSlug,
                             instructorUuid: row.preferredInstructorUuid,
                         })}
-                        className="font-bold hover:underline"
+                        // One line of a name, and the only way into that
+                        // instructor's own queue, so on a phone the row takes
+                        // the 44 px floor rather than leaving a thumb at 19.
+                        className="inline-flex items-center font-bold hover:underline max-sm:min-h-11"
                     >
                         {row.preferredInstructorName}
                     </Link>

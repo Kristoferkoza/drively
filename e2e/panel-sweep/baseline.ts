@@ -10,15 +10,12 @@
  * because a colour that fails in the dark can be fine in the light.
  *
  * **Entries are removed, never added, without a queue row in the value.**
+ *
+ * Empty on purpose: every finding this sweep ever recorded has been closed, so
+ * the gate now refuses anything at all. An entry appearing here again means a
+ * new queue row was opened for it first.
  */
-export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
-  // QA-78: the instructor queue, reachable since the seed started producing
-  // learners who are waiting for somebody in particular.
-  "owner /szkoly/[slug]/kursanci/oczekujacy":
-    "QA-78 learner name links 19 px tall",
-  "owner /szkoly/[slug]/kursanci/oczekujacy/instruktorzy/[instructoruuid]":
-    "QA-78 learner name links 19 px tall",
-};
+export const KNOWN_PANEL_FINDINGS: Record<string, string> = {};
 
 export const findingKey = (visitor: string, pattern: string) =>
   `${visitor} ${pattern}`;
