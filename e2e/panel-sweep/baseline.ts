@@ -12,14 +12,6 @@
  * **Entries are removed, never added, without a queue row in the value.**
  */
 export const KNOWN_PANEL_FINDINGS: Record<string, string> = {
-  // QA-72: the in-page contents of a legal document, 34 px per entry.
-  "anonymous /licencje": "QA-72 document section links 34 px tall",
-  "anonymous /polityka-prywatnosci": "QA-72 document section links 34 px tall",
-  "anonymous /polityka-zwrotow": "QA-72 document section links 34 px tall",
-  "anonymous /regulamin": "QA-72 document section links 34 px tall",
-  "anonymous /usuniecie-konta": "QA-72 document section links 34 px tall",
-  "anonymous /warunki-kursu": "QA-72 document section links 34 px tall",
-
   // QA-73: the controls of a form a stranger fills in.
   "anonymous /logowanie":
     "QA-73 password reveal 36 px wide, social button 40 px tall",

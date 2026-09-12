@@ -32,7 +32,10 @@ export const LegalLaneNav = ({ sections, activeId }: LegalLaneNavProps) => (
                             href={`#${section.id}`}
                             aria-current={isActive ? 'true' : undefined}
                             className={cn(
-                                'focus-visible:focus-ring group flex items-start gap-3 rounded-md py-1.5 pr-2 text-sm transition-colors',
+                                // A stop is the only way through a legal
+                                // document on a phone, and the drawn padding
+                                // leaves it ten pixels short of a thumb.
+                                'focus-visible:focus-ring group flex items-start gap-3 rounded-md py-1.5 pr-2 text-sm transition-colors max-sm:min-h-11',
                                 isActive
                                     ? 'text-foreground'
                                     : 'text-muted-foreground hover:text-foreground',

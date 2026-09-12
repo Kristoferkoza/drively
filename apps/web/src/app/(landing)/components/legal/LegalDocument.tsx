@@ -129,7 +129,7 @@ export const LegalDocument = ({
                             </p>
                             <a
                                 href={`mailto:${BRAND_EMAIL}`}
-                                className="focus-visible:focus-ring text-info-text mt-4 inline-block rounded-md font-bold"
+                                className="focus-visible:focus-ring text-info-text mt-4 inline-flex items-center rounded-md font-bold max-sm:min-h-11"
                             >
                                 <IconText as="span" icon={Mail} size="sm">
                                     {BRAND_EMAIL}
