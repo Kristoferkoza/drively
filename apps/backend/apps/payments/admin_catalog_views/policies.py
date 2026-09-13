@@ -1,6 +1,7 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
-from apps.payments.admin_api import filter_queryset_by_param
+from apps.payments.admin_api import filter_queryset_by_param, paginated_list_response
 from apps.payments.choices import PaymentProductType, PaymentProvider
 from apps.payments.models import PaymentCommissionPolicy, PaymentProviderFeePolicy
 from apps.payments.selectors.catalog import (
@@ -216,6 +217,9 @@ class PaymentAdminProviderFeePolicyWriteSerializer(
         return value.strip().lower()
 
 
+@extend_schema_view(
+    get=extend_schema(responses=paginated_list_response(PaymentAdminCommissionPolicySerializer)),
+)
 class PaymentAdminCommissionPolicyListCreateView(PaymentAdminListCreateAPIView):
     read_serializer_class = PaymentAdminCommissionPolicySerializer
     write_serializer_class = PaymentAdminCommissionPolicyWriteSerializer
@@ -240,7 +244,7 @@ class PaymentAdminCommissionPolicyListCreateView(PaymentAdminListCreateAPIView):
         code = self.request.query_params.get("code")
         if code:
             queryset = queryset.filter(code__icontains=code)
-        return queryset[: self.get_limit()]
+        return queryset
 
 
 class PaymentAdminCommissionPolicyDetailView(PaymentAdminRetrieveUpdateAPIView):
@@ -250,6 +254,9 @@ class PaymentAdminCommissionPolicyDetailView(PaymentAdminRetrieveUpdateAPIView):
     lookup_url_kwarg = "policy_uuid"
 
 
+@extend_schema_view(
+    get=extend_schema(responses=paginated_list_response(PaymentAdminProviderFeePolicySerializer)),
+)
 class PaymentAdminProviderFeePolicyListCreateView(PaymentAdminListCreateAPIView):
     read_serializer_class = PaymentAdminProviderFeePolicySerializer
     write_serializer_class = PaymentAdminProviderFeePolicyWriteSerializer
@@ -280,7 +287,7 @@ class PaymentAdminProviderFeePolicyListCreateView(PaymentAdminListCreateAPIView)
         code = self.request.query_params.get("code")
         if code:
             queryset = queryset.filter(code__icontains=code)
-        return queryset[: self.get_limit()]
+        return queryset
 
 
 class PaymentAdminProviderFeePolicyDetailView(PaymentAdminRetrieveUpdateAPIView):

@@ -87,8 +87,8 @@ def test_staff_can_create_product_and_price():
     )
 
     assert list_response.status_code == 200
-    assert len(list_response.data) == 1
-    assert list_response.data[0]["uuid"] == price_response.data["uuid"]
+    assert list_response.data["totalCount"] == 1
+    assert list_response.data["items"][0]["uuid"] == price_response.data["uuid"]
 
 
 def test_staff_can_manage_commission_and_provider_fee_policies():
@@ -205,5 +205,5 @@ def test_staff_can_manage_seller_accounts_and_provider_payout_snapshots():
     )
 
     assert seller_list_response.status_code == 200
-    assert len(seller_list_response.data) == 1
-    assert seller_list_response.data[0]["uuid"] == seller_uuid
+    assert seller_list_response.data["totalCount"] == 1
+    assert seller_list_response.data["items"][0]["uuid"] == seller_uuid

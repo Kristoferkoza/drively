@@ -1,6 +1,7 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
-from apps.payments.admin_api import filter_queryset_by_param
+from apps.payments.admin_api import filter_queryset_by_param, paginated_list_response
 from apps.payments.choices import PaymentAccessMode, PaymentProductType
 from apps.payments.models import PaymentProduct
 from apps.payments.selectors.catalog import get_all_products
@@ -65,6 +66,9 @@ class PaymentAdminProductWriteSerializer(ImmutableCodeUpdateMixin, serializers.M
         return value.strip().lower()
 
 
+@extend_schema_view(
+    get=extend_schema(responses=paginated_list_response(PaymentAdminProductSerializer)),
+)
 class PaymentAdminProductListCreateView(PaymentAdminListCreateAPIView):
     read_serializer_class = PaymentAdminProductSerializer
     write_serializer_class = PaymentAdminProductWriteSerializer
@@ -89,7 +93,7 @@ class PaymentAdminProductListCreateView(PaymentAdminListCreateAPIView):
         code = self.request.query_params.get("code")
         if code:
             queryset = queryset.filter(code__icontains=code)
-        return queryset[: self.get_limit()]
+        return queryset
 
 
 class PaymentAdminProductDetailView(PaymentAdminRetrieveUpdateAPIView):

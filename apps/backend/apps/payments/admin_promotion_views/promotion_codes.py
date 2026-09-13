@@ -1,7 +1,12 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
 from rest_framework.response import Response
 
-from apps.payments.admin_api import filter_queryset_by_param, get_payment_admin_list_limit
+from apps.payments.admin_api import (
+    PaymentAdminListMixin,
+    filter_queryset_by_param,
+    paginated_list_response,
+)
 from apps.payments.permissions import IsPaymentAdmin
 from apps.payments.selectors.promotions import get_all_promotion_codes
 
@@ -11,7 +16,10 @@ from .serializers import (
 )
 
 
-class PaymentAdminPromotionCodeListCreateView(generics.ListCreateAPIView):
+@extend_schema_view(
+    get=extend_schema(responses=paginated_list_response(PaymentAdminPromotionCodeSerializer)),
+)
+class PaymentAdminPromotionCodeListCreateView(PaymentAdminListMixin, generics.ListCreateAPIView):
     permission_classes = (IsPaymentAdmin,)
 
     def get_serializer_class(self):
@@ -41,13 +49,12 @@ class PaymentAdminPromotionCodeListCreateView(generics.ListCreateAPIView):
             param="productType",
             field="applies_to_product_type",
         )
-        queryset = filter_queryset_by_param(
+        return filter_queryset_by_param(
             queryset,
             self.request,
             param="sourceType",
             field="source_type",
         )
-        return queryset[: get_payment_admin_list_limit(self.request)]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

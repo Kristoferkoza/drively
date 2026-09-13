@@ -85,27 +85,33 @@ def test_staff_can_read_payment_operational_lists(user):
     )
 
     assert checkout_response.status_code == 200
-    assert checkout_response.data[0]["uuid"] == str(checkout_session.uuid)
-    assert checkout_response.data[0]["orderStatus"] == checkout_session.order.status
+    assert checkout_response.data["items"][0]["uuid"] == str(checkout_session.uuid)
+    assert checkout_response.data["items"][0]["orderStatus"] == checkout_session.order.status
 
     assert order_response.status_code == 200
-    assert order_response.data[0]["checkoutSessionUuid"] == str(checkout_session.uuid)
-    assert order_response.data[0]["userEmail"] == user.email
-    assert len(order_response.data) == 1
+    assert order_response.data["items"][0]["checkoutSessionUuid"] == str(checkout_session.uuid)
+    assert order_response.data["items"][0]["userEmail"] == user.email
+    assert order_response.data["totalCount"] == 1
 
     assert transaction_response.status_code == 200
-    assert transaction_response.data[0]["checkoutSessionUuid"] == str(checkout_session.uuid)
-    assert transaction_response.data[0]["productCode"] == "theory-access"
+    assert transaction_response.data["items"][0]["checkoutSessionUuid"] == str(
+        checkout_session.uuid
+    )
+    assert transaction_response.data["items"][0]["productCode"] == "theory-access"
 
     assert subscription_response.status_code == 200
-    assert subscription_response.data[0]["checkoutSessionUuid"] == str(checkout_session.uuid)
+    assert subscription_response.data["items"][0]["checkoutSessionUuid"] == str(
+        checkout_session.uuid
+    )
 
     assert entitlement_response.status_code == 200
-    assert entitlement_response.data[0]["checkoutSessionUuid"] == str(checkout_session.uuid)
+    assert entitlement_response.data["items"][0]["checkoutSessionUuid"] == str(
+        checkout_session.uuid
+    )
 
     assert refund_response.status_code == 200
-    assert PaymentRefund.objects.get(uuid=refund_response.data[0]["uuid"]) == refund
+    assert PaymentRefund.objects.get(uuid=refund_response.data["items"][0]["uuid"]) == refund
 
     assert event_response.status_code == 200
-    assert len(event_response.data) <= 3
-    assert event_response.data[0]["checkoutSessionUuid"] == str(checkout_session.uuid)
+    assert len(event_response.data["items"]) <= 3
+    assert event_response.data["items"][0]["checkoutSessionUuid"] == str(checkout_session.uuid)

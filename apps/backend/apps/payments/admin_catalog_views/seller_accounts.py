@@ -1,6 +1,7 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
-from apps.payments.admin_api import filter_queryset_by_param
+from apps.payments.admin_api import filter_queryset_by_param, paginated_list_response
 from apps.payments.choices import (
     PaymentProvider,
     PaymentSellerAccountStatus,
@@ -107,6 +108,9 @@ class PaymentAdminSellerAccountWriteSerializer(serializers.ModelSerializer):
         }
 
 
+@extend_schema_view(
+    get=extend_schema(responses=paginated_list_response(PaymentAdminSellerAccountSerializer)),
+)
 class PaymentAdminSellerAccountListCreateView(PaymentAdminListCreateAPIView):
     read_serializer_class = PaymentAdminSellerAccountSerializer
     write_serializer_class = PaymentAdminSellerAccountWriteSerializer
@@ -146,7 +150,7 @@ class PaymentAdminSellerAccountListCreateView(PaymentAdminListCreateAPIView):
         source_id = self.request.query_params.get("sourceId")
         if source_id:
             queryset = queryset.filter(source_id__icontains=source_id)
-        return queryset.order_by("account_type", "display_name")[: self.get_limit()]
+        return queryset.order_by("account_type", "display_name")
 
 
 class PaymentAdminSellerAccountDetailView(PaymentAdminRetrieveUpdateAPIView):

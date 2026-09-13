@@ -74,8 +74,8 @@ def test_staff_can_create_list_and_deactivate_promotion_code(user):
     )
 
     assert list_response.status_code == 200
-    assert list_response.data[0]["uuid"] == promotion_uuid
-    assert list_response.data[0]["successfulRedemptionCount"] == 1
+    assert list_response.data["items"][0]["uuid"] == promotion_uuid
+    assert list_response.data["items"][0]["successfulRedemptionCount"] == 1
 
     assert deactivate_response.status_code == 200, deactivate_response.data
     assert deactivate_response.data["code"] == "SUMMER-20"
@@ -122,7 +122,7 @@ def test_staff_can_filter_promotion_redemptions(user, django_user_model):
     )
 
     assert response.status_code == 200
-    assert len(response.data) == 1
-    assert response.data[0]["uuid"] == str(matching_redemption.uuid)
-    assert response.data[0]["promotionCode"] == "OPS-REPORT"
-    assert response.data[0]["userEmail"] == user.email
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(matching_redemption.uuid)
+    assert response.data["items"][0]["promotionCode"] == "OPS-REPORT"
+    assert response.data["items"][0]["userEmail"] == user.email

@@ -1,13 +1,19 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 
-from apps.payments.admin_api import filter_queryset_by_param, get_payment_admin_list_limit
+from apps.payments.admin_api import (
+    PaymentAdminListMixin,
+    filter_queryset_by_param,
+    paginated_list_response,
+)
 from apps.payments.permissions import IsPaymentAdmin
 from apps.payments.selectors.promotions import get_all_promotion_redemptions
 
 from .serializers import PaymentAdminPromotionRedemptionSerializer
 
 
-class PaymentAdminPromotionRedemptionListView(generics.ListAPIView):
+@extend_schema(responses=paginated_list_response(PaymentAdminPromotionRedemptionSerializer))
+class PaymentAdminPromotionRedemptionListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentAdminPromotionRedemptionSerializer
 
@@ -27,4 +33,4 @@ class PaymentAdminPromotionRedemptionListView(generics.ListAPIView):
         user_email = self.request.query_params.get("userEmail")
         if user_email:
             queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset[: get_payment_admin_list_limit(self.request)]
+        return queryset

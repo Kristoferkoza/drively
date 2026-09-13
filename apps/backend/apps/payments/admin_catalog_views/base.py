@@ -1,7 +1,7 @@
 from rest_framework import generics, status
 from rest_framework.response import Response
 
-from apps.payments.admin_api import get_payment_admin_list_limit
+from apps.payments.admin_api import PaymentAdminListMixin
 from apps.payments.permissions import IsPaymentAdmin
 
 
@@ -11,11 +11,8 @@ class ImmutableCodeUpdateMixin:
         return super().update(instance, validated_data)
 
 
-class PaymentAdminListCreateAPIView(generics.ListCreateAPIView):
+class PaymentAdminListCreateAPIView(PaymentAdminListMixin, generics.ListCreateAPIView):
     permission_classes = (IsPaymentAdmin,)
-
-    def get_limit(self) -> int:
-        return get_payment_admin_list_limit(self.request)
 
     def get_serializer_class(self):
         if self.request.method == "POST":

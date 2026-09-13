@@ -4,7 +4,11 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..admin_api import filter_queryset_by_param, get_payment_admin_list_limit
+from ..admin_api import (
+    PaymentAdminListMixin,
+    filter_queryset_by_param,
+    paginated_list_response,
+)
 from ..permissions import IsPaymentAdmin
 from ..selectors.access import get_all_entitlements, get_all_subscriptions
 from ..selectors.orders import (
@@ -30,7 +34,8 @@ from ..serializers import (
 )
 
 
-class PaymentAdminCheckoutSessionListView(generics.ListAPIView):
+@extend_schema(responses=paginated_list_response(PaymentCheckoutSessionSerializer))
+class PaymentAdminCheckoutSessionListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentCheckoutSessionSerializer
 
@@ -52,10 +57,11 @@ class PaymentAdminCheckoutSessionListView(generics.ListAPIView):
         user_email = self.request.query_params.get("userEmail")
         if user_email:
             queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset[: get_payment_admin_list_limit(self.request)]
+        return queryset
 
 
-class PaymentAdminOrderListView(generics.ListAPIView):
+@extend_schema(responses=paginated_list_response(PaymentAdminOrderSerializer))
+class PaymentAdminOrderListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentAdminOrderSerializer
 
@@ -71,10 +77,11 @@ class PaymentAdminOrderListView(generics.ListAPIView):
         user_email = self.request.query_params.get("userEmail")
         if user_email:
             queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset[: get_payment_admin_list_limit(self.request)]
+        return queryset
 
 
-class PaymentAdminTransactionListView(generics.ListAPIView):
+@extend_schema(responses=paginated_list_response(PaymentAdminTransactionSerializer))
+class PaymentAdminTransactionListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentAdminTransactionSerializer
 
@@ -90,10 +97,11 @@ class PaymentAdminTransactionListView(generics.ListAPIView):
         user_email = self.request.query_params.get("userEmail")
         if user_email:
             queryset = queryset.filter(checkout_session__user__email__icontains=user_email)
-        return queryset[: get_payment_admin_list_limit(self.request)]
+        return queryset
 
 
-class PaymentAdminSubscriptionListView(generics.ListAPIView):
+@extend_schema(responses=paginated_list_response(PaymentSubscriptionSerializer))
+class PaymentAdminSubscriptionListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentSubscriptionSerializer
 
@@ -109,10 +117,11 @@ class PaymentAdminSubscriptionListView(generics.ListAPIView):
         user_email = self.request.query_params.get("userEmail")
         if user_email:
             queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset[: get_payment_admin_list_limit(self.request)]
+        return queryset
 
 
-class PaymentAdminEntitlementListView(generics.ListAPIView):
+@extend_schema(responses=paginated_list_response(PaymentEntitlementSerializer))
+class PaymentAdminEntitlementListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentEntitlementSerializer
 
@@ -123,26 +132,27 @@ class PaymentAdminEntitlementListView(generics.ListAPIView):
         user_email = self.request.query_params.get("userEmail")
         if user_email:
             queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset[: get_payment_admin_list_limit(self.request)]
+        return queryset
 
 
-class PaymentAdminRefundListView(generics.ListAPIView):
+@extend_schema(responses=paginated_list_response(PaymentRefundSerializer))
+class PaymentAdminRefundListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentRefundSerializer
 
     def get_queryset(self):
         queryset = get_all_refunds().order_by("-created_at")
         queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
-        queryset = filter_queryset_by_param(
+        return filter_queryset_by_param(
             queryset,
             self.request,
             param="provider",
             field="provider",
         )
-        return queryset[: get_payment_admin_list_limit(self.request)]
 
 
-class PaymentAdminProviderEventListView(generics.ListAPIView):
+@extend_schema(responses=paginated_list_response(PaymentProviderEventSerializer))
+class PaymentAdminProviderEventListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentProviderEventSerializer
 
@@ -155,13 +165,12 @@ class PaymentAdminProviderEventListView(generics.ListAPIView):
             param="eventType",
             field="event_type",
         )
-        queryset = filter_queryset_by_param(
+        return filter_queryset_by_param(
             queryset,
             self.request,
             param="provider",
             field="provider",
         )
-        return queryset[: get_payment_admin_list_limit(self.request)]
 
 
 @extend_schema(

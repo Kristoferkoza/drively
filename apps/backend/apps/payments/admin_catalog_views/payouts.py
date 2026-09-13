@@ -1,6 +1,7 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
-from apps.payments.admin_api import filter_queryset_by_param
+from apps.payments.admin_api import filter_queryset_by_param, paginated_list_response
 from apps.payments.choices import PaymentPayoutStatus
 from apps.payments.models import PaymentPayout
 from apps.payments.selectors.catalog import get_all_payouts, get_seller_account_by_uuid
@@ -128,6 +129,9 @@ class PaymentAdminPayoutWriteSerializer(serializers.ModelSerializer):
         return attrs
 
 
+@extend_schema_view(
+    get=extend_schema(responses=paginated_list_response(PaymentAdminPayoutSerializer)),
+)
 class PaymentAdminPayoutListCreateView(PaymentAdminListCreateAPIView):
     read_serializer_class = PaymentAdminPayoutSerializer
     write_serializer_class = PaymentAdminPayoutWriteSerializer
@@ -146,7 +150,7 @@ class PaymentAdminPayoutListCreateView(PaymentAdminListCreateAPIView):
         source_type = self.request.query_params.get("sourceType")
         if source_type:
             queryset = queryset.filter(seller_account__source_type=source_type)
-        return queryset.order_by("-period_end", "-created_at")[: self.get_limit()]
+        return queryset.order_by("-period_end", "-created_at")
 
 
 class PaymentAdminPayoutDetailView(PaymentAdminRetrieveUpdateAPIView):
