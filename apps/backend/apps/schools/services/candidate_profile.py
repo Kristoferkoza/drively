@@ -7,13 +7,22 @@ from datetime import date
 
 from django.db import transaction
 from django.utils import timezone
+from rest_framework import status
+from rest_framework.exceptions import APIException
 
 from apps.schools.models import CandidateProfile, CandidateProfileStatus
 from apps.schools.selectors.candidate_profiles import get_live_candidate_profile
 
 
-class CandidateProfileTransitionError(Exception):
-    """A move the profile's current state does not allow."""
+class CandidateProfileTransitionError(APIException):
+    """A move the profile's current state does not allow.
+
+    A conflict rather than a bad request: the payload was fine, it is the profile that is already somewhere else.
+    """
+
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = "Ten profil jest w stanie, który na to nie pozwala."
+    default_code = "candidate_profile_transition"
 
 
 def read_for(requirement_status) -> CandidateProfile | None:

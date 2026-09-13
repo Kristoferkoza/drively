@@ -5,7 +5,6 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..complaints import cancel_payment_complaint_for_user
-from ..exceptions import PaymentCheckoutError
 from ..permissions import IsPaymentAdmin
 from ..selectors.complaints import get_all_complaints, get_user_complaints
 from ..selectors.orders import get_user_checkout_sessions
@@ -65,14 +64,10 @@ class PaymentComplaintCancelView(APIView):
             get_user_complaints(request.user, checkout_session),
             uuid=complaint_uuid,
         )
-        try:
-            complaint = cancel_payment_complaint_for_user(
-                complaint=complaint,
-                user=request.user,
-            )
-        except PaymentCheckoutError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-
+        complaint = cancel_payment_complaint_for_user(
+            complaint=complaint,
+            user=request.user,
+        )
         response_serializer = PaymentComplaintSerializer(complaint)
         return Response(response_serializer.data)
 

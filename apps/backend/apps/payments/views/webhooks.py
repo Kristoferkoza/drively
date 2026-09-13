@@ -11,7 +11,6 @@ from apps.common.observability import log_event
 
 from ..checkout_lifecycle import process_przelewy24_notification
 from ..choices import PaymentProvider
-from ..exceptions import PaymentCheckoutError
 from ..providers import get_provider_adapter
 from ..serializers import (
     PaymentDemoWebhookSerializer,
@@ -94,12 +93,8 @@ class Przelewy24NotificationView(APIView):
         serializer = Przelewy24NotificationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        try:
-            process_przelewy24_notification(serializer.validated_data)
-        except PaymentCheckoutError as error:
-            # The operator retries on a non-2xx, and every one of these is a
-            # message we will never be able to process, so retrying it forever
-            # helps nobody.
-            return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        # A refusal here answers 400, which is what stops the operator
+        # retrying forever a message we will never be able to process.
+        process_przelewy24_notification(serializer.validated_data)
 
         return Response(status=status.HTTP_204_NO_CONTENT)

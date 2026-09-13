@@ -5,7 +5,6 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..admin_api import filter_queryset_by_param, get_payment_admin_list_limit
-from ..exceptions import PaymentCheckoutError
 from ..permissions import IsPaymentAdmin
 from ..selectors.access import get_all_entitlements, get_all_subscriptions
 from ..selectors.orders import (
@@ -179,10 +178,7 @@ class PaymentAdminCheckoutResolveView(APIView):
             context={"request": request, "checkout_session": checkout_session},
         )
         serializer.is_valid(raise_exception=True)
-        try:
-            checkout_session = serializer.save()
-        except PaymentCheckoutError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        checkout_session = serializer.save()
         response_serializer = PaymentCheckoutSessionSerializer(checkout_session)
         return Response(response_serializer.data)
 
@@ -201,10 +197,7 @@ class PaymentAdminCheckoutRefundCreateView(APIView):
             context={"request": request, "checkout_session": checkout_session},
         )
         serializer.is_valid(raise_exception=True)
-        try:
-            refund = serializer.save()
-        except PaymentCheckoutError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        refund = serializer.save()
         response_serializer = PaymentRefundSerializer(refund)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
@@ -223,10 +216,7 @@ class PaymentAdminRefundResolveView(APIView):
             context={"request": request, "refund": refund},
         )
         serializer.is_valid(raise_exception=True)
-        try:
-            refund = serializer.save()
-        except PaymentCheckoutError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        refund = serializer.save()
         response_serializer = PaymentRefundSerializer(refund)
         return Response(response_serializer.data)
 

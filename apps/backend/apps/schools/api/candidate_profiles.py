@@ -5,7 +5,6 @@ No course required, because § 5 ust. 2 has the office issue a profile on the ca
 
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -21,7 +20,6 @@ from ..serializers.candidate_profiles import (
     CandidateProfileWriteSerializer,
 )
 from ..services.candidate_profile import (
-    CandidateProfileTransitionError,
     assign_number,
     block_for_school,
     get_or_create_for_candidate,
@@ -47,14 +45,10 @@ class SchoolCandidateProfileActionView(APIView):
             uuid=profile_uuid,
         )
 
-        try:
-            if action == "block":
-                profile = block_for_school(profile, school=school)
-            else:
-                profile = release(profile)
-        except CandidateProfileTransitionError as error:
-            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
-
+        if action == "block":
+            profile = block_for_school(profile, school=school)
+        else:
+            profile = release(profile)
         return Response(CandidateProfileSerializer(profile).data)
 
 
@@ -80,15 +74,11 @@ class MyCandidateProfileDetailView(APIView):
 
         profile = self._live_profile(request.user, category.upper())
 
-        try:
-            assign_number(
-                profile,
-                number=payload.validated_data["pkkNumber"],
-                issued_at=payload.validated_data.get("issuedAt", profile.issued_at),
-            )
-        except CandidateProfileTransitionError as error:
-            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
-
+        assign_number(
+            profile,
+            number=payload.validated_data["pkkNumber"],
+            issued_at=payload.validated_data.get("issuedAt", profile.issued_at),
+        )
         return Response(CandidateProfileSerializer(profile).data)
 
     @staticmethod
