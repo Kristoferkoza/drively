@@ -17,6 +17,13 @@ paths:
   setup to the test that needs it, not to the shared factory its file uses.
   Siblings that build their own rows collide with a factory that starts
   building them too, which turns one honest failure into five.
+- Build with one small helper per row (`create_user`, `create_school`,
+  `create_enrollment`, `create_driving_lesson`), composed in the test. A
+  scenario fixture that fixes the names and the shape does not get reused:
+  `create_lesson_fixture` serves 7 files while 80 build the same school,
+  membership and enrollment by hand, because each needs its own school name,
+  its own permissions or a second learner. A helper earns its place by filling
+  the fields nobody cares about, not by choosing the cast.
 - Web: `node:test`, one directory per domain under `apps/web/tests/**`, no
   rendered-component tests, pure logic only (URL builders, formatting, parsing,
   state transitions).
