@@ -2,9 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 
+import { EmptyStateAction } from '@/components/EmptyState';
+import { ErrorState } from '@/components/ErrorState';
+import { LoadingState } from '@/components/LoadingState';
+
 import { publicExamSessionClient } from '@/app/(dashboard)/teoria/egzamin-probny/api/examSessionClient';
-import { ExamErrorState } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamErrorState';
-import { ExamLoadingState } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamLoadingState';
 import { ExamQuestionCard } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamQuestionCard';
 import { ExamResultView } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamResultView';
 import { ExamSessionHeader } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamSessionHeader';
@@ -60,7 +62,13 @@ export const GuestTheoryExamClient = ({
     });
 
     if (loading) {
-        return <ExamLoadingState />;
+        return (
+            <LoadingState
+                variant="card"
+                title="Przygotowuję egzamin"
+                description="Ładowanie pytań i konfiguracja sesji..."
+            />
+        );
     }
 
     if (error && !session) {
@@ -68,7 +76,18 @@ export const GuestTheoryExamClient = ({
             return <GuestExamLimitState />;
         }
 
-        return <ExamErrorState error={error} onRetry={startNewSession} />;
+        return (
+            <ErrorState
+                variant="card"
+                title="Nie udało się przygotować egzaminu"
+                description={error}
+                action={
+                    <EmptyStateAction onClick={startNewSession} size="sm">
+                        Spróbuj ponownie
+                    </EmptyStateAction>
+                }
+            />
+        );
     }
 
     if (!session) {

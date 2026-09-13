@@ -2,11 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 
+import { EmptyStateAction } from '@/components/EmptyState';
+import { ErrorState } from '@/components/ErrorState';
+import { LoadingState } from '@/components/LoadingState';
+
 import { getTheoryDashboardPath } from '@/lib/routes';
 
 import { useExamSession } from '../hooks/useExamSession';
-import { ExamErrorState } from './ExamErrorState';
-import { ExamLoadingState } from './ExamLoadingState';
 import { ExamQuestionCard } from './ExamQuestionCard';
 import { ExamResultView } from './ExamResultView';
 import { ExamSessionHeader } from './ExamSessionHeader';
@@ -38,11 +40,28 @@ export const ExamClient = ({ licenseCategoryCode }: ExamClientProps) => {
     } = useExamSession({ licenseCategoryCode });
 
     if (loading) {
-        return <ExamLoadingState />;
+        return (
+            <LoadingState
+                variant="card"
+                title="Przygotowuję egzamin"
+                description="Ładowanie pytań i konfiguracja sesji..."
+            />
+        );
     }
 
     if (error && !session) {
-        return <ExamErrorState error={error} onRetry={startNewSession} />;
+        return (
+            <ErrorState
+                variant="card"
+                title="Nie udało się przygotować egzaminu"
+                description={error}
+                action={
+                    <EmptyStateAction onClick={startNewSession} size="sm">
+                        Spróbuj ponownie
+                    </EmptyStateAction>
+                }
+            />
+        );
     }
 
     if (!session) {
