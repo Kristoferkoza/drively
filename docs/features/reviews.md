@@ -28,9 +28,10 @@ od klikniętej zapełniają się automatycznie.
 
 ## Przeglądanie opinii
 
-Na profilu szkoły jest krótki podgląd opinii, a pełna lista jest pod „Opinie".
-Publicznie widoczne są tylko opinie opublikowane, a średnia ocena liczona jest
-wyłącznie z nich.
+W panelu szkoły opinie czyta się na jej karcie. Krótki podgląd na profilu
+szkoły i pełna lista pod „Opinie" to droga, która wraca razem z profilem
+publicznym. Publicznie widoczne są tylko opinie opublikowane, a średnia ocena
+liczona jest wyłącznie z nich.
 
 Listę można:
 

@@ -6,8 +6,8 @@
 > retencja opisane niżej to zachowanie panelu i wracają razem z wejściem, a nie
 > zamiast niego.
 
-Na profilu szkoły, publicznym (`/szkoly-jazdy/{miasto}/{szkola}`) i tym w
-wyszukiwarce po zalogowaniu, obok karty „Adres i godziny" stoi karta **„Zapytaj
+Kiedy profil szkoły wróci, publiczny (`/szkoly-jazdy/{miasto}/{szkola}`) i ten w
+wyszukiwarce po zalogowaniu, obok karty „Adres i godziny" stanie karta **„Zapytaj
 o kurs"**. Odpowiada na sytuację, której cała reszta wyszukiwarki nie obsługuje:
 ktoś jest zainteresowany, ale nie jest gotowy się zapisać ani nawet założyć
 konta.

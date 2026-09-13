@@ -22,12 +22,17 @@ wiek („od X lat").
 
 ## Wybór kategorii
 
+> **Ta strona wraca w 2027 razem z wyszukiwarką** (`PRODUCT.md` §13). W
+> pilocie kategoria jest etykietą: nie jest odnośnikiem i nigdzie sama nie
+> prowadzi. Opis niżej to zachowanie ekranu wyboru, a nie droga dostępna dziś.
+
 Wyszukiwanie szkoły zaczyna się od strony wyboru kategorii - dopóki użytkownik
 jej nie wskaże, lista szkół nie pokazuje wyników. Każda kategoria to osobna
 karta:
 
-- **kategorie dostępne dla użytkownika** są klikalne i przenoszą do wyszukiwarki
-  szkół dla tej kategorii,
+- **kategorie dostępne dla użytkownika** zaznacza się kliknięciem i tak wybrana
+  kategoria zostaje podświetlona; dalej prowadzi dopiero przycisk „Szukaj szkół
+  jazdy" pod listą, a nie sama karta,
 - **kategorie niedostępne** są wyszarzone, ale nadal widoczne i możliwe do
   zaznaczenia; po najechaniu pokazują powód, dlaczego nie można ich teraz wybrać.
 
