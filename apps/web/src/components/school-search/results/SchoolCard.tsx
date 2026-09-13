@@ -48,6 +48,15 @@ interface SchoolCardProps {
     canCompare?: boolean;
     /** Absent where a surface only lists schools; the card then omits the compare control. */
     onCompareChange?: () => void;
+    /**
+     * Preloads this card's cover instead of waiting for hydration.
+     *
+     * True for the first card of a list and nowhere else: on the school index
+     * that cover is the largest element on the page, and left to the ordinary
+     * lazy path it painted at 2.8 s against a 2.5 s budget. A second preloaded
+     * image would take bandwidth from the one that decides the measurement.
+     */
+    coverPriority?: boolean;
 }
 
 export const SchoolCard = ({
@@ -58,6 +67,7 @@ export const SchoolCard = ({
     isCompared = false,
     canCompare = false,
     onCompareChange,
+    coverPriority = false,
 }: SchoolCardProps) => {
     const course = pickCourse(school.courses, selectedCategory);
     const defaultVariant = course ? getDefaultCourseVariant(course) : null;
@@ -82,7 +92,7 @@ export const SchoolCard = ({
                         fill
                         sizes="(max-width: 768px) 100vw, 600px"
                         className="object-cover"
-                        priority={false}
+                        priority={coverPriority}
                     />
                 ) : (
                     <SchoolCoverFallback schoolName={school.name} />

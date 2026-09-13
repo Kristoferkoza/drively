@@ -15,6 +15,7 @@
  *   node scripts/claude/web-e2e.mjs --serve-only         # serve on 3001, leave it up
  *   node scripts/claude/web-e2e.mjs --serve-only --port 3005
  *   node scripts/claude/web-e2e.mjs --marketplace e2e/... # rebuild with the flag on
+ *   node scripts/claude/web-e2e.mjs --driver-zone e2e/...  # the other switched-off module
  *
  * `--serve-only` exists for the exploratory QA session, which drives the app
  * through Playwright MCP over many turns. The default random port cannot be
@@ -65,9 +66,9 @@ const serverEnv = {
     // says the local setup is meant to do.
 };
 
-// The pilot builds with the marketplace off, and Next bakes a NEXT_PUBLIC_
-// variable into the bundle, so a surface behind that flag cannot be reached by
-// setting the variable on an existing build. This lane rebuilds with it on, for
+// The pilot builds its two optional modules off, and Next bakes a NEXT_PUBLIC_
+// variable into the bundle, so a surface behind such a flag cannot be reached by
+// setting the variable on an existing build. These lanes rebuild with one on, for
 // the specs that check what the flag would put back.
 export function parseArgs(argv) {
     const portIndex = argv.indexOf('--port');
@@ -85,6 +86,7 @@ export function parseArgs(argv) {
         skipBuild: argv.includes('--skip-build'),
         serveOnly: argv.includes('--serve-only'),
         marketplace: argv.includes('--marketplace'),
+        driverZone: argv.includes('--driver-zone'),
         port,
         // The port value is a bare argument sitting right after its flag, so
         // without excluding it by index Playwright would receive "3001" as a
@@ -230,6 +232,7 @@ async function main() {
         skipBuild,
         serveOnly,
         marketplace,
+        driverZone,
         port: portOverride,
         specs,
     } = parseArgs(process.argv.slice(2));
@@ -237,6 +240,11 @@ async function main() {
     if (marketplace) {
         serverEnv.NEXT_PUBLIC_FEATURE_MARKETPLACE = '1';
         console.log('[web-e2e] marketplace flag on for this build');
+    }
+
+    if (driverZone) {
+        serverEnv.NEXT_PUBLIC_FEATURE_DRIVER_ZONE = '1';
+        console.log('[web-e2e] driver zone flag on for this build');
     }
 
     if (!skipBuild) buildWeb();

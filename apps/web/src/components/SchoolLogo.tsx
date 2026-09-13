@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 import { cn } from '@/lib/cn';
@@ -30,10 +32,20 @@ export const SchoolLogo = ({
     return (
         <Avatar className={cn('size-11 shrink-0 rounded-md', className)}>
             {resolvedLogoUrl && (
-                <AvatarImage
-                    src={resolvedLogoUrl}
-                    alt={`Logo szkoły ${schoolName}`}
-                />
+                // Through the image pipeline rather than as a bare tag: the
+                // stored logo is whatever the school uploaded, and at 44 px
+                // square a full-size original is the download nobody needs.
+                // `asChild` keeps Radix's load tracking, so a logo that fails
+                // still falls back to the initials below.
+                <AvatarImage asChild>
+                    <Image
+                        src={resolvedLogoUrl}
+                        alt={`Logo szkoły ${schoolName}`}
+                        fill
+                        sizes="44px"
+                        className="object-cover"
+                    />
+                </AvatarImage>
             )}
             <AvatarFallback
                 className={cn(

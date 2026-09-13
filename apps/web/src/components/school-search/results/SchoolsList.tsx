@@ -152,10 +152,13 @@ export const SchoolsList = ({
                         </p>
                     )}
 
-                    {schools.map((school) => (
+                    {schools.map((school, index) => (
                         <SchoolCard
                             key={school.uuid}
                             school={school}
+                            // Only the first: it is the one above the fold and
+                            // the one the largest-paint measurement lands on.
+                            coverPriority={index === 0}
                             capabilities={capabilities}
                             selectedCategory={categoryName}
                             selectedCourseMode={courseMode}
