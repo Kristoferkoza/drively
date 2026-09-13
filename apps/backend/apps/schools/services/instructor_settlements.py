@@ -1,24 +1,6 @@
-"""What the school owes its instructors for a period.
+"""What the school owes its instructors for a period, from lessons it already records.
 
-Research put this among the basics: competitors have it even in cheap plans, and
-an owner can treat its absence as disqualifying. The school already records
-every completed lesson, what it could not do was turn those hours into "how
-much do I pay Jan this month".
-
-Two rules the module keeps, and both are the owner's decision (2026-07-26,
-question 13):
-
-* **The rate lives on the membership**, per instructor, because that is how
-  schools agree it. No rate means "not agreed": the settlement reports the hours
-  and says the rate is missing, rather than printing a zero that reads like "we
-  owe nothing".
-* **Hours are visible to whoever manages lessons; money is not.** Amounts only
-  appear for `finances:view`. The head instructor checking who drove how much
-  has no business seeing what a colleague earns.
-
-Hours come from lessons that actually happened. A cancelled lesson is not work,
-and a no-show is settled by whatever the school agreed with the student, not
-silently by this report.
+The rate lives on the membership and a missing one is reported as missing rather than as a zero that reads like "we owe nothing". Hours are visible to whoever manages lessons, money only with `finances:view`, and hours come from lessons that actually happened.
 """
 
 from decimal import Decimal
@@ -45,16 +27,9 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
         starts_at__date__lte=date_to,
         instructor__isnull=False,
     )
-    # the panel already tells a plain instructor "Kadra jest
-    # poza Twoim zakresem", so the roster this builds must not hand the whole
-    # team's hours to a token the UI itself denies staff:view. Same object-
-    # scope engine already applied to the lessons list and calendar.
-    # A membership the role vocabulary does not describe at all (a hand-built
-    # permission set whose only relevant key is the `lessons:view` gate this
-    # endpoint already enforced) keeps the school-wide reach that key has
-    # always meant: fail-closed belongs where a role exists and its scope is
-    # empty, not where there is no role to scope (same idiom as
-    # `apply_student_scope`).
+    # The panel already denies a plain instructor the staff list, so this roster
+    # must not hand the team's hours to the same token. A membership no role
+    # describes keeps the school-wide reach its key has always meant.
     lessons = visible_to(lessons, membership, owner_field="instructor")
     lessons = lessons.select_related("instructor__user").order_by("instructor_id")
 
@@ -107,10 +82,7 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
 def set_instructor_hourly_rate(instructor_uuid, *, membership, hourly_rate):
     """Agree (or clear) the hourly rate for one instructor.
 
-    Identified by the user's uuid, the way every other instructor reference in
-    the panel works, a membership has no public id of its own. Reached through
-    the roster's own scope: a branch bookkeeper agrees the rates of the branch's
-    instructors, not of the whole company's.
+    Reached through the roster's own scope, so a branch bookkeeper agrees the branch's rates and not the whole company's.
     """
     instructor = (
         apply_staff_scope(

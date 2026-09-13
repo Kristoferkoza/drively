@@ -1,15 +1,6 @@
 """Enrolling a learner from the school panel, without a checkout.
 
-A ``CourseEnrollment`` used to be born only two ways: a paid
-Drively checkout, or the roster import command. With payments switched off for
-the pilot, that left a school with no way at all to put a learner on a course,
-which is the gap this module closes.
-
-The hours come from the school's own price list rather than from the form. The
-regulation ties them to the category, the offer already states them, and a
-number typed per learner is a number that will eventually be typed wrong. The
-price does come from the form: an offer states what the school advertises, and
-what the school actually agreed with this person is a different figure.
+Hours come from the offer, because a number typed per learner is one that will eventually be typed wrong; the price comes from the form, because what the school agreed with this person is not what it advertises.
 """
 
 from django.contrib.auth import get_user_model
@@ -32,16 +23,7 @@ from .readiness import sync_required_course_documents
 def resolve_panel_learner_account(membership, *, email, first_name, last_name, phone=""):
     """The account a school may put on one of its own courses from the panel.
 
-    An address nobody has creates the account. An address that already belongs
-    to somebody is only usable when that somebody already has something to do
-    with this school, as a learner or on its staff.
-
-    The refusal exists because the roster reads a learner's name, surname and
-    phone off the **account**, not off what the office typed. Without this,
-    anyone holding ``students:manage`` could enter a guessed address and read
-    back the identity behind it, one address at a time. The message names the
-    situation without confirming whose address it is, and without offering the
-    person's name back to the person asking.
+    A known address is usable only for somebody already tied to this school, because the roster reads the name off the account and a guessed address would otherwise read back the identity behind it.
     """
     User = get_user_model()
     existing = User.objects.filter(email__iexact=email).first()
@@ -72,12 +54,7 @@ def resolve_panel_learner_account(membership, *, email, first_name, last_name, p
 def ensure_learner_account(*, email, first_name="", last_name="", phone=""):
     """The account behind a learner the school is entering, reused when it exists.
 
-    Created without a usable password and without any consent: the person has
-    agreed to nothing, and recording an acceptance nobody gave is the one thing
-    a staff-entered account must never do. The invitation gives them a way in.
-
-    Shared with the roster import, which is the other path that creates a
-    learner nobody asked to be created. One rule about consent, in one place.
+    No usable password and no consent, because recording an acceptance nobody gave is the one thing a staff-entered account must never do.
     """
     User = get_user_model()
     existing = User.objects.filter(email__iexact=email).first()
@@ -114,10 +91,8 @@ def create_school_student_enrollment(
         raise ValidationError({"variantUuid": "Ten wariant nie należy do wybranego kursu."})
 
     category_code = offer.category.code
-    # The advertised theory total already contains first aid (§ 9 ust. 1 pkt 1:
-    # 26 h of lectures plus 4 h of first aid), so the two are carved out of one
-    # number rather than added up. Same arithmetic the checkout does, for the
-    # same reason: the sum has to match what the school published.
+    # The advertised theory total already contains first aid (26 h plus 4 h),
+    # so the two are carved out of one number rather than added up.
     total_theory_hours = variant.theory_hours if variant else offer.theory_hours
     first_aid_required = get_first_aid_required_hours(category_code)
 
@@ -143,10 +118,8 @@ def create_school_student_enrollment(
         first_aid_required=first_aid_required,
         practice_required=(variant.practice_hours if variant else offer.practice_hours),
     )
-    # the placeholder documents this course has to collect are created
-    # here, with the course, exactly as the checkout does
-    # (`serializers/enrollments/create.py`). They used to be created by the
-    # documents list instead, so a read wrote, and wrote for the whole school
-    # rather than for the one course somebody had just entered.
+    # Placeholder documents are created here, with the course, as the checkout
+    # does. The documents list used to create them, so a read wrote, and wrote
+    # for the whole school rather than the one course just entered.
     sync_required_course_documents(enrollment)
     return enrollment

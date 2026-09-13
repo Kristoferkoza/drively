@@ -1,23 +1,6 @@
-"""Lesson documentation (legally critical: signatures, audit, amendments, locking).
+"""Lesson documentation: signatures, audit, amendments and locking.
 
-The module was split from a single file into a package for readability. This facade
-re-exports what consumers actually import through the package (including the private
-helpers the tests reach for); everything else is reached through its own submodule,
-e.g. `lesson_documentation.access.can_sign_lesson_official_entry`.
-
-Layers (no import cycles):
-- extractors  - reading fields off a lesson (leaf)
-- access      - can_* permission checks (leaf)
-- entry_state - state/update of the official entry and of the teaching note
-- audit       - writing and reading the audit trail
-- completion  - creating the documentation once a lesson is completed
-- payload     - building the view and export payload
-- card        - aggregate card of the lessons conducted for a student
-- completeness - course documentation export readiness validator (wired into card.py)
-- amendments  - amendments (request/approval/rejection, hash of the old value)
-- mutations   - editing, instructor/student signatures, entry locking
-- student_signature - the learner signing their own card, from their own session
-- purge       - deliberate destruction of documentation (PROTECT-guarded)
+A facade re-exporting what consumers import; everything else comes from its own submodule. Layers in dependency order, so there are no cycles: extractors, access, entry_state, audit, completion, payload, card, completeness, amendments, mutations, student_signature, purge.
 """
 
 from .access import (

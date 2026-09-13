@@ -1,27 +1,6 @@
-"""The training register, książka ewidencji osób szkolonych.
+"""The training register § 6 asks for, with § 17's hours, kept for ten years.
 
-§ 6 of the training regulation (Dz.U. 2016 poz. 280) has the school keep a
-register of the people it trains; § 17 requires the realised hours and the date
-to be entered once training ends *or is interrupted*. The register is kept for
-ten years.
-
-The register is derived, not stored. Every column the regulation asks for
-already lives on the enrollment, the student and the instructor membership, a
-parallel table would be a second copy of the same facts, free to drift from the
-one the panel actually works with. What the closing event snapshots
-is what the register shows; open courses report their running totals and say so.
-
-The ordinal counts within the year training started, in start-date order, the
-way a paper register runs one book per year. Numbering per year rather than per
-school keeps an entry's number the same whether the whole register or a single
-year is on screen; a number that moved with a filter would be no number at all.
-A closed entry's number is frozen the same way its hours are:
-inserting an earlier-starting course afterwards may still renumber the courses
-still in progress, but it may not touch a book that is already written.
-
-Identification is the date of birth, not the PESEL: § 6 asks for the date, and
-the product has no reason to collect a national identity number it would then
-have to protect for ten years.
+Derived rather than stored, because a parallel table would be a second copy free to drift. The ordinal counts within the start year, like one paper book per year, and a closed entry's number is frozen with its hours. Identification is the date of birth, which is what § 6 asks for.
 """
 
 from ..models import CourseClosureReason, CourseEnrollment
@@ -43,8 +22,7 @@ _CLOSURE_LABELS = dict(CourseClosureReason.choices)
 def _pkk_number(enrollment) -> str:
     """The number the register prints, read from the profile that owns it.
 
-    An entry without one is legitimate: the register is written for courses
-    that may still be waiting for the office.
+    An entry without one is legitimate: the course may still be waiting for the office.
     """
     requirements = getattr(enrollment, "requirement_status", None)
     profile = read_candidate_profile(requirements)
@@ -60,11 +38,7 @@ def _open_theory_hours(enrollment) -> int:
 def current_ordinal(enrollment) -> int:
     """Where this entry sits in its start year's sequence right now.
 
-    `close_course_enrollment` calls this once, to freeze the number a closing
-    entry holds at that moment; `build_training_register` below
-    keeps recomputing the same rule live for whatever has not closed yet, so
-    both share this one definition of "position" rather than two that could
-    drift apart.
+    One definition for both callers: closing freezes the number, the register recomputes it live for whatever is still open.
     """
     if enrollment.started_at is None:
         return 0
@@ -83,10 +57,8 @@ def _entry(enrollment, ordinal, entry_year):
     user = enrollment.user
     instructor = enrollment.assigned_instructor
     closed = enrollment.closed_at is not None
-    # A closed entry is the register entry the regulation asks for; nothing
-    # that happens to the account or the assignment afterwards may move it.
-    # Anonymisation freezes the same way even while a course is still open,
-    # because the account it would read no longer describes anybody.
+    # A closed entry is the register the regulation asks for, so nothing later
+    # may move it; anonymisation freezes an open one for the same reason.
     frozen_identity = closed or user.anonymized_at
 
     return {
@@ -118,15 +90,9 @@ def _entry(enrollment, ordinal, entry_year):
             if closed
             else (instructor.instructor_record_number if instructor else "")
         ),
-        # Closed courses report the snapshot the register is meant to carry;
-        # open ones report where the course stands today and are marked as such,
-        # so nobody reads a running total as a final entry.
-        #
-        # theory_done stopped being written once the attendance register shipped
-        # the attendance register, so an open course fell back straight to a
-        # dead counter. Same fallback rule as the closure snapshot and the
-        # certificate gate: the register's hours win, theory_done only stands
-        # in for a school that keeps no register at all.
+        # Closed courses report their snapshot, open ones today's totals and
+        # say so. The register's hours win over `theory_done`, which stopped
+        # being written and now stands in only for a school keeping no register.
         "theoryHours": (
             enrollment.closed_theory_hours if closed else _open_theory_hours(enrollment)
         ),

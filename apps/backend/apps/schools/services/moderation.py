@@ -5,10 +5,8 @@ from ..models import ContentReport, ContentReportStatus, SchoolReview, SchoolRev
 
 
 def create_content_report(*, content_object, reporter, reason, note):
-    # Idempotent per (reporter, target): without this, one account pressing
-    # "Zgłoś" repeatedly on the same review or message would write a fresh row
-    # every time, flooding the moderator's queue with duplicates of a report
-    # already sitting in it (security review).
+    # Idempotent per (reporter, target): one account pressing "Zgłoś" again
+    # would otherwise flood the queue with duplicates already sitting in it.
     report, _created = ContentReport.objects.get_or_create(
         reporter=reporter,
         content_type=ContentType.objects.get_for_model(content_object),

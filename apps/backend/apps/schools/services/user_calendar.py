@@ -68,10 +68,10 @@ def _stamp_event(
 
 
 def _theory_session_status(session):
-    """(status, label, tone) for a class the learner may not have marked
-    attendance for yet: attendance is only ever recorded once the class has
-    been held (`set_session_attendance`), so a future class has no register
-    row to read a status from."""
+    """(status, label, tone) for a class whose attendance may not be marked yet.
+
+    Attendance is recorded once a class is held, so a future one has no row to read.
+    """
     if session.ends_at < timezone.now():
         return "completed", "Zajęcia się odbyły", "muted"
     return "scheduled", "Zaplanowane zajęcia", "info"
@@ -181,10 +181,7 @@ def _build_legend(events):
 def build_user_calendar_range(*, user, date_from, date_to):
     """Aggregate the signed-in user's own calendar events across all roles.
 
-    Learner lessons/slots come from every active enrollment; teaching events
-    come from every active membership that may teach lessons. Each event is
-    re-typed per role and stamped with its school, role and deep-link source so
-    one timeline can mix the user's roles without mixing other people's events.
+    Each event is stamped with its school, role and source, so one timeline mixes the user's roles without mixing other people's events.
     """
     events = []
 
@@ -211,23 +208,18 @@ def build_user_calendar_range(*, user, date_from, date_to):
     for membership in memberships:
         if not membership.permissions.get("canTeachLessons"):
             continue
-        # These lessons hang off other people's enrollments, so the floor has to
-        # hear this school named before it will show them. Declared inside the
-        # loop because the setting holds one school and an instructor can teach
-        # at several: this is the one read in the product that needs the school
-        # scope to move.
+        # These lessons hang off other people's enrolments, so the floor needs
+        # the school named, and inside the loop because one instructor can teach
+        # at several while the setting holds one.
         set_current_school(membership.school_id)
         events.extend(_build_instructor_source_events(membership, date_from, date_to))
 
     # Leaving the last school named would widen every query after this loop.
     set_current_school(None)
 
-    # Defensive dedupe by (uuid, role, start) before sorting. `startsAt` is part
-    # of the key because one availability record can now resolve into several
-    # distinct segments sharing its uuid (a weekly schedule partially
-    # overridden by a date exception splits into more than one range) - an
-    # uuid-only key would keep just the first fragment and silently drop the
-    # rest.
+    # Dedupe by (uuid, role, start): one availability record can resolve into
+    # several segments sharing a uuid, and a uuid-only key would keep the first
+    # fragment and silently drop the rest.
     seen = set()
     deduped = []
     for event in events:

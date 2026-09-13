@@ -1,20 +1,6 @@
-"""The printable certificate of completed training (slice 2/2).
+"""The printable certificate of completed training, the only form art. 27 recognises.
 
-Slice 1/2 built the statutory gate and the issuing record. This is the sheet the
-school actually hands over. Art. 27 allows the course records to be kept
-electronically **except** the certificate, so the printed document is not a
-convenience here, it is the only form the law recognises.
-
-The layout is derived from what the statute and the training regulation require
-the certificate to state, not from a scanned template: the copy the owner
-obtained is an image without a text layer, and inventing column positions from a
-guess is exactly what the backlog note warned against. The document therefore
-carries an explicit working-layout version and **never claims compliance with an
-official template**, the same stance as the other print sheets.
-
-Only an issued certificate produces a document. A sheet printed before the
-school signed anything would be a certificate in every way that matters to
-whoever receives it.
+The layout follows what the statute requires the sheet to state rather than a scanned template, so it carries a working-layout version and never claims compliance with an official one. Only an issued certificate produces a document.
 """
 
 from rest_framework.exceptions import NotFound

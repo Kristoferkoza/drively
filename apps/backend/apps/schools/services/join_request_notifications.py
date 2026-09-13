@@ -1,10 +1,6 @@
 """Notifications for the staff join-request decision.
 
-Approving or rejecting a join request used to leave the requester with no
-signal at all: the screen that submitted the request quietly returned to its
-pre-submission state, and the school's decision reached nobody. This mirrors
-``instructor_notifications.py``: one notification, sent to the requester, the
-moment the school decides.
+One notification to the requester the moment the school decides, because the decision used to reach nobody at all.
 """
 
 from apps.users.models import (

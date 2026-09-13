@@ -21,12 +21,7 @@ def _exam_reminders_enabled(user) -> bool:
 def create_exam_notification(exam, *, created):
     """Build the message that tells a student their exam changed.
 
-    A student with more than one exam of the same kind and type
-    could not tell two "wynik dostępny" notifications apart, because the
-    message named neither the exam's date nor its score. The date and, for
-    theory, the points are already on `exam` by the time this runs (the
-    write serializer sets them before calling here), so every branch that
-    has a date to show now shows it.
+    Names the date, and the points for theory, because two exams of the same kind produced two notifications nobody could tell apart.
     """
     user = exam.enrollment.user
     if not _exam_reminders_enabled(user):
@@ -91,11 +86,7 @@ def create_exam_notification(exam, *, created):
 def create_exam_reassignment_notifications(exam, *, previous_enrollment):
     """Tell both sides when an exam is corrected onto a different enrollment.
 
-    Before this, `SchoolCourseExamDetailView.patch` accepted a new
-    `enrollmentUuid` and moved the exam silently: nobody heard that a result
-    left their history, and nobody heard that a new one arrived in theirs.
-    A reassignment is not a schedule or a result change, so it does not fit
-    `create_exam_notification` above and gets its own pair of messages.
+    The move used to be silent, and it is neither a schedule nor a result change, so it has its own pair of messages.
     """
     label = f"{exam.get_kind_display().lower()} {exam.get_type_display().lower()}"
 
@@ -108,10 +99,8 @@ def create_exam_reassignment_notifications(exam, *, previous_enrollment):
             message=f"Twój {label} został przeniesiony do innego kursanta po korekcie w panelu szkoły.",
             status=UserNotificationStatus.WARNING,
             priority=UserNotificationPriority.MEDIUM,
-            # The enrollment's own school, not `exam.school`: they now differ
-            # in kind (reassignment is same-school today), but naming the
-            # school this student was actually enrolled in stays correct even
-            # if that constraint is ever relaxed.
+            # The enrolment's own school, not `exam.school`: naming where the
+            # learner was enrolled stays correct if that constraint is relaxed.
             school_name=previous_enrollment.school.name,
             action_url=f"/moje-kursy/{previous_enrollment.uuid}",
             action_label="Zobacz kurs",

@@ -204,11 +204,8 @@ def _availability_status_label(slot):
 
 
 def _build_availability_segment_event(segment):
-    # `segment.slot` is whichever raw record (weekly schedule or date
-    # exception) the precedence rule picked as the winner for this range; the
-    # event's own boundaries come from the resolved segment, which may be
-    # narrower than that record's own stored range when something else only
-    # partially overrides it.
+    # `segment.slot` is the record precedence picked, while the boundaries come
+    # from the resolved segment, which a partial override can make narrower.
     slot = segment.slot
     starts_at = _local_datetime(segment.day, segment.starts_at)
     ends_at = _local_datetime(segment.day, segment.ends_at)
@@ -270,10 +267,7 @@ def get_calendar_teaching_instructors(school, instructor_uuid=None):
 def resolve_default_calendar_instructor(membership, instructors):
     """Pick the instructor whose events load when none is explicitly selected.
 
-    Mirrors the frontend default: the current user when they teach lessons,
-    otherwise the first teaching instructor in the school ordering. Returning a
-    single default keeps the first calendar load scoped to one instructor instead
-    of fetching every instructor's events for the week.
+    One default keeps the first load scoped to one instructor rather than the whole week's team.
     """
     for instructor in instructors:
         if instructor.id == membership.id:
@@ -295,10 +289,8 @@ def build_school_calendar_range(
 
     events = []
 
-    # Precedence only ever applies within one owner's own schedule, so the
-    # school's own slots and each instructor's own slots are segmented
-    # separately, never mixed together (F6: the same mechanism closes
-    # the school-level pair, not just the instructor one).
+    # Precedence applies within one owner's schedule, so the school's slots and
+    # each instructor's are segmented separately and never mixed.
     school_level_slots = [
         slot
         for slot in InstructorAvailabilitySlot.objects.filter(
@@ -358,11 +350,8 @@ def build_school_calendar_range(
         )
         .order_by("starts_at", "id")
     )
-    # Always filter, never skip: an empty `event_instructors` is a real case
-    # A branch-scoped office member whose branch overlaps no
-    # teaching instructor), and `instructor_id__in=[]` correctly yields no
-    # rows. Skipping the filter on empty used to mean "every lesson in the
-    # school", the opposite of the empty roster it was answering for.
+    # Always filter, never skip: an empty list is a real case, and skipping it
+    # used to mean every lesson in the school, the opposite of an empty roster.
     lessons = lessons.filter(instructor_id__in=instructor_ids)
     events.extend(_build_lesson_event(lesson) for lesson in lessons)
 

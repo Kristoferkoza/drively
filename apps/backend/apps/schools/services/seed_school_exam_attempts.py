@@ -117,10 +117,9 @@ def upsert_practical_exam_attempts(
             },
         )
 
-    # this is the fifth path that creates a course, and like the demo
-    # seed it writes the row itself instead of going through either enrollment
-    # service. The documents list used to fill the placeholders in on the first
-    # read; it no longer writes, so they are created here, once, after the loop.
+    # The fifth path that creates a course by writing the row itself. The
+    # documents list no longer fills placeholders in on read, so they are
+    # created here, once, after the loop.
     ensure_school_course_documents(school)
 
 

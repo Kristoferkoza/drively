@@ -1,10 +1,6 @@
 """Transition service for ``SchoolStaffMembership``.
 
-The only place allowed to write ``status`` or ``permissions``. Every transition
-is checked against an explicit matrix and, when it changes anything, recorded in
-``SchoolStaffMembershipAudit``. Assigning either field directly would let an
-unsafe transition through, reactivating a revoked membership above all, and
-would leave the change with no accountability trail.
+The only place allowed to write ``status`` or ``permissions``: a direct assignment would skip the matrix, reactivate a revoked membership and leave no audit trail.
 """
 
 from django.utils import timezone
@@ -24,10 +20,8 @@ from ..permissions import (
 )
 from ..selectors.staff import has_full_staff_access
 
-# `revoked` is a terminal state: it has no outgoing transitions, including
-# back to `active`. Moving backwards from `active`/`suspended` into
-# `invited`/`pending` is never allowed. Same-state "transitions" are handled
-# as an idempotent no-op before this matrix is consulted.
+# `revoked` is terminal and no state moves backwards into `invited`/`pending`.
+# Same-state calls never reach here: they are a no-op before the matrix.
 _ALLOWED_TRANSITIONS = {
     SchoolStaffMembershipStatus.INVITED: {
         SchoolStaffMembershipStatus.ACTIVE,
@@ -58,8 +52,7 @@ def transition_membership_status(
 ) -> SchoolStaffMembership:
     """Move ``membership`` to ``to_status`` or raise a domain ``ValidationError``.
 
-    Same-state calls are a no-op (no save, no audit entry) so re-approving an
-    already active membership stays idempotent instead of failing.
+    Same-state calls write nothing, so re-approving an active membership is idempotent.
     """
     from_status = membership.status
     if from_status == to_status:
@@ -104,8 +97,7 @@ def set_membership_permissions(
 ) -> SchoolStaffMembership:
     """Replace ``membership.permissions`` and record the change.
 
-    An unchanged set is a no-op, so re-applying the same preset writes no audit
-    noise. Any real change records the before and after attributes.
+    An unchanged set writes nothing, so re-applying a preset makes no audit noise.
     """
     old_permissions = membership.permissions or {}
     new_permissions = permissions or {}
@@ -131,11 +123,7 @@ def set_membership_permissions(
 def reject_permission_escalation(actor_membership, granted):
     """Nobody hands out access they do not hold themselves.
 
-    Both doors into a permission set are gated on managing staff, which a
-    membership can hold without holding finances or settings. Without this the
-    holder could approve a second account as the owner preset and walk in
-    through the door it just built. An owner needs no exception: they already
-    hold everything.
+    Managing staff is holdable without finances or settings, so without this the holder could approve a second account as owner and walk in through the door it just built.
     """
     actor_permissions = actor_membership.permissions or {}
     exceeded = [key for key, value in granted.items() if value and not actor_permissions.get(key)]
@@ -161,12 +149,7 @@ _SCOPE_RANK = {
 def reject_data_scope_escalation(actor_membership, granted_scope, granted_branch_ids=None):
     """Nobody hands out reach they do not hold themselves.
 
-    The permission check above compares boolean keys and cannot see this field,
-    so without it the whole guard has a hole exactly the width of the second
-    dimension: a branch-scoped member who may edit permissions could give a
-    colleague the whole school, then use that account. Branch assignments are
-    checked the same way, because "these branches" is only a restriction while
-    the branches are ones the actor can already reach.
+    The key check above cannot see this field, so without it a branch-scoped editor could grant a colleague the whole school; branch assignments are checked the same way.
     """
     actor_scope = getattr(actor_membership, "data_scope", SchoolStaffDataScope.OWN)
     if _SCOPE_RANK.get(granted_scope, 0) > _SCOPE_RANK.get(actor_scope, 0):
@@ -188,10 +171,7 @@ def reject_data_scope_escalation(actor_membership, granted_scope, granted_branch
 def scope_contradictions(permissions, data_scope) -> list[str]:
     """Keys that reach the whole school while ``data_scope`` says own rows only.
 
-    Empty for every scope but ``OWN``: a branch or school-wide member holding a
-    whole-school key is the ordinary office configuration. The office
-    documentation keys count only for somebody who teaches nothing, because
-    ``canTeachLessons`` is what narrows them to the member's own lessons.
+    Empty outside ``OWN``, and the documentation keys count only for somebody who teaches nothing, because ``canTeachLessons`` is what narrows them to own lessons.
     """
     if data_scope != SchoolStaffDataScope.OWN:
         return []
@@ -205,10 +185,7 @@ def scope_contradictions(permissions, data_scope) -> list[str]:
 def reject_scope_contradiction(permissions, data_scope):
     """Refuse a membership whose reach and permissions contradict each other.
 
-    The lists narrow to the member's own rows while the gate behind the key
-    hands over the whole school's, so the pair is a misconfiguration rather
-    than a state to serve. Named key by key, the way the escalation
-    refusal is, so the person at the access card knows which control to move.
+    Named key by key, so the person at the access card knows which control to move.
     """
     keys = scope_contradictions(permissions, data_scope)
     if not keys:
@@ -226,15 +203,9 @@ def reject_scope_contradiction(permissions, data_scope):
 
 
 def resolve_approval_reach(actor_membership, granted):
-    """The reach an approval writes next to the preset it grants.
+    """The reach an approval writes next to the preset it grants, as ``(scope, branch_ids)``.
 
-    A preset made of own-row keys (the instructor's) lands with ``OWN``, the
-    narrowest reach there is. A preset carrying a whole-school key cannot: paired
-    with ``OWN`` it is the contradiction refused above, so it lands with the
-    approver's own reach, the school for a school-wide approver and the
-    approver's branches for a branch one. Never more than the approver holds,
-    which is the same rule ``reject_data_scope_escalation`` applies to the card.
-    Returns ``(scope, branch_ids)``.
+    Own-row presets land with ``OWN``; one carrying a whole-school key takes the approver's own reach instead, never more, since ``OWN`` beside it is refused above.
     """
     if not scope_contradictions(granted, SchoolStaffDataScope.OWN):
         return SchoolStaffDataScope.OWN, []
@@ -250,20 +221,7 @@ def resolve_approval_reach(actor_membership, granted):
 def reject_last_full_access_removal(membership, new_permissions):
     """Refuse a write that would leave the school with nobody holding full access.
 
-    ``reject_permission_escalation`` only ever looked at the keys being
-    *granted*, so revoking was never checked at all: a colleague with
-    ``canManageStaffPermissions`` could zero out the only membership that held
-    every permission, including the owner's, and the panel gave nobody a way
-    back in afterwards - editing your own permissions is refused for a
-    different reason (above), and a membership with no permissions left can no
-    longer reach the editor to fix anyone else's either. This is
-    the same floor ``docs/features/school-staff.md`` already draws around
-    self-edits, applied to the case that decision did not consider: a
-    colleague doing it to someone else.
-
-    A no-op unless the write actually takes full access away from a
-    membership that currently holds it, and even then only blocks when no
-    other active membership in the school would still hold it afterwards.
+    Blocks only the last holder, because a colleague could otherwise zero the owner's keys and leave nobody able to reach the editor that would undo it.
     """
     if not has_full_staff_access(membership.permissions):
         return
@@ -286,12 +244,7 @@ def reject_last_full_access_removal(membership, new_permissions):
 def reject_last_full_access_status_change(membership, to_status):
     """Suspending or revoking is a second door to the same room.
 
-    It removes the same full access as zeroing every permission without
-    touching a key, and revoking is terminal, so not even the self-service
-    ``join_code`` path undoes it. A no-op unless the transition takes the last
-    active membership with full access out of ``active``. Mirrors
-    ``reject_last_full_access_removal``, kept apart because one takes a status
-    and the other a permissions dict.
+    It takes the same full access away without touching a key, and revoking is terminal, so not even the self-service ``join_code`` path undoes it.
     """
     if to_status not in (
         SchoolStaffMembershipStatus.SUSPENDED,

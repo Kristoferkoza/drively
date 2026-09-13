@@ -33,11 +33,9 @@ from .lessons import (
 
 
 def get_user_active_course_or_404(user, course_uuid, *, for_update=False):
-    # Row level security is told whose courses these are before the first read.
-    # Declared per entry point rather than once at authentication, because the
-    # suite reaches these views through force_authenticate, which skips the
-    # authentication class entirely: a single declaration there would be correct
-    # in production and invisible to all 509 tests.
+    # Row level security is told whose courses these are before the first read,
+    # per entry point because the suite reaches these views through
+    # force_authenticate, which skips the authentication class entirely.
     set_current_user(user.pk)
     queryset = CourseEnrollment.objects.select_related(
         "school",
@@ -87,10 +85,8 @@ def _get_student_booking_vehicle(
     starts_at,
     ends_at,
 ):
-    # this flow assigns a vehicle without ever offering the
-    # student a picker, so a vehicle whose inspection or OC insurance has
-    # already lapsed is never a candidate here, not even silently, it is
-    # excluded the same way an already-busy vehicle is below.
+    # This flow assigns a vehicle without offering a picker, so a lapsed
+    # inspection is excluded the same way an already-busy vehicle is.
     vehicles = exclude_vehicles_with_expired_documents(
         SchoolVehicle.objects.select_for_update(of=("self",)).filter(
             school=school,

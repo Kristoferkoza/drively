@@ -141,8 +141,7 @@ def is_lesson_within_availability(school, instructor, starts_at, ends_at):
 class ResolvedAvailabilitySegment:
     """One decided (available/unavailable) time range on a single calendar day.
 
-    `slot` is whichever raw record decided this segment: its `is_available`,
-    `note`, `date`/`weekday` and `uuid` are what the calendar shows.
+    `slot` is the raw record that decided the segment, and what the calendar shows.
     """
 
     day: object
@@ -244,17 +243,7 @@ def _build_resolved_availability_segments_for_day(day, day_slots):
 def build_resolved_availability_segments(slots, date_from, date_to):
     """Splits `[date_from, date_to]` into resolved, non-overlapping segments.
 
-    `slots` must all belong to one owner scope (a single instructor's own
-    rows, or the school's own `instructor=None` rows): precedence is only
-    meaningful within one person's or the school's own schedule, never across
-    two different instructors.
-
-    Used to render the calendar as one already-decided state per (owner, day,
-    hour) instead of drawing the weekly schedule and a date exception as two
-    competing peers. A day with no raw record at all - or the part of
-    a day no raw record touches - stays unrendered rather than defaulting to
-    "unavailable": the calendar shows what somebody actually declared, not the
-    precedence rule's fallback for an unmatched lesson booking.
+    One owner scope at a time, because precedence means nothing across two instructors, and a stretch no record touches stays unrendered rather than defaulting to unavailable.
     """
     resolved_slots = list(slots)
     segments = []

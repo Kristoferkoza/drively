@@ -1,9 +1,6 @@
-"""The borrow-and-release cycle of a candidate profile.
+"""The borrow-and-release cycle of a candidate profile (§ 8 of the regulation).
 
-§ 8 of the 2016 regulation lets one training centre block a profile, and lets
-the candidate ask the office to release it. Every move lives here rather than
-in the callers, so "blocked by two schools at once" is impossible by
-construction instead of by discipline.
+Every move lives here, so "blocked by two schools at once" is impossible by construction rather than by discipline.
 """
 
 from datetime import date
@@ -21,13 +18,7 @@ class CandidateProfileTransitionError(Exception):
 def read_for(requirement_status) -> CandidateProfile | None:
     """The profile behind a course, or None when the reader may not see it.
 
-    The profile is row-level secured: it is reachable through its owner, or
-    through an active course of theirs in the current school. An office listing
-    documents walks every enrollment it has, finished ones included, so for some
-    of them the descriptor raises `DoesNotExist` instead of handing back a row
-    the reader is not scoped for. One such course answered the whole document
-    list with a 500. Not seeing the profile is an answer in itself: the number
-    is simply not shown.
+    Row-level secured, so a finished course in a document listing raises instead of handing a row back, and one such course answered the whole list with a 500.
     """
     if getattr(requirement_status, "candidate_profile_id", None) is None:
         return None
@@ -77,10 +68,8 @@ def block_for_school(profile: CandidateProfile, *, school) -> CandidateProfile:
     if locked.status == CandidateProfileStatus.BLOCKED:
         raise CandidateProfileTransitionError("Profil jest już pobrany przez inną szkołę.")
 
-    # A profile still waiting for its number can be collected: the paper
-    # travels to the starostwo and back on its own schedule, and
-    # the office records that journey whether or not the number reached us
-    # first. Only "already held" and "archived" are refusals.
+    # A profile still waiting for its number can be collected: the paper travels
+    # on its own schedule. Only "already held" and "archived" are refusals.
 
     locked.status = CandidateProfileStatus.BLOCKED
     locked.blocked_by_school = school
@@ -113,9 +102,7 @@ def release(profile: CandidateProfile) -> CandidateProfile:
 def get_or_create_for_enrollment(enrollment) -> CandidateProfile:
     """The live profile this course is about, created on first mention.
 
-    Filtered rather than `get_or_create`: the unique constraint ignores
-    archived rows, so a plain lookup by (user, category) could hand back a
-    profile that was closed by a passed exam years ago.
+    Filtered rather than `get_or_create`, because the constraint ignores archived rows and a plain lookup could hand back one closed years ago.
     """
     profile = (
         CandidateProfile.objects.filter(user=enrollment.user, category=enrollment.category)
@@ -134,10 +121,7 @@ def apply_borrow_flags(
 ) -> CandidateProfile:
     """Translate the office's two tick boxes into the profile's state.
 
-    The panel asks "pobrany" and "zwrócony" separately, because that is how the
-    front desk thinks about a piece of paper travelling to the starostwo and
-    back. The profile has one state, so the boxes are folded into it here
-    rather than in the view.
+    The front desk thinks in two boxes and the profile has one state, so they are folded here rather than in the view.
     """
     _refuse_if_archived(profile)
 

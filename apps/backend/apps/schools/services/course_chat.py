@@ -158,12 +158,7 @@ def mark_course_chat_read(*, enrollment, user):
 def get_staff_chat_enrollments(membership):
     """Courses this membership may hold a conversation about.
 
-    The reach used to be "everything, if you can manage students; otherwise only
-    your own", which is a scope ladder written a second time, in one module, out
-    of one permission key. A branch-scoped secretary got the whole school's
-    threads. The shared engine answers it now, and ``also_own`` keeps the
-    stand-in case the old branch had: teaching somebody's lesson is enough to
-    talk to them, even when the course is assigned to a colleague.
+    Through the shared engine, because a second scope ladder written out of one key gave a branch-scoped secretary the whole school's threads.
     """
     queryset = CourseEnrollment.objects.filter(school=membership.school)
     return visible_to(

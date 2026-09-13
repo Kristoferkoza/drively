@@ -40,11 +40,9 @@ STUDENT_CALENDAR_LESSON_STATUSES = (
 
 MINUTES_PER_PRACTICE_UNIT = 60
 
-# a confirmed lesson whose time already passed without the school
-# closing it is not "scheduled and confirmed" anymore, that label describes a
-# future the calendar no longer has. It is its own state for the learner, not
-# the shared office label, which is why this lives here rather than in the
-# office-facing `CALENDAR_LESSON_STATUS_LABELS`.
+# A confirmed lesson whose time passed without the school closing it is no
+# longer "scheduled and confirmed": that label describes a future the calendar
+# no longer has, so the learner gets a state of their own here.
 STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS = "awaiting_school_confirmation"
 STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_LABEL = "Czeka na potwierdzenie szkoły"
 STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_TONE = "warning"
@@ -57,10 +55,7 @@ def _vehicle_label(vehicle):
 def _student_lesson_status(lesson):
     """Resolves the (status, label, tone) triple the learner's calendar shows.
 
-    A `SCHEDULED` lesson whose end already passed is awaiting the school's
-    closing decision (`complete`/`no-show`), not a future appointment, so it
-    gets its own label instead of the shared "Zaplanowana i potwierdzona".
-    Every other status keeps the shared calendar mapping.
+    A scheduled lesson whose end has passed awaits the school's decision rather than being a future appointment, so only it leaves the shared mapping.
     """
     if lesson.status == DrivingLessonStatus.SCHEDULED and lesson.ends_at < timezone.now():
         return (
@@ -204,16 +199,7 @@ def _build_student_bookable_slot_events(
 def build_student_course_calendar_range(*, student_user, course_uuid, query):
     """Builds the learner-facing calendar read model for one active course.
 
-    The learner sees their own course lessons regardless of whether the course
-    has a course-level assigned instructor: a lesson already carries its own
-    instructor and vehicle, so a missing course-level assignment must not hide
-    it. Bookable slots are still drawn strictly from the assigned instructor's
-    materialized availability, resolved against the same availability,
-    conflict and vehicle rules used by the booking list and the final
-    reservation, so without an assigned instructor there is nothing new to
-    offer and that part of the calendar stays empty. Reservation still happens
-    through the existing `bookableSlotUuid` endpoint, so the calendar never
-    invents arbitrary times.
+    Lessons show whether or not the course has an assigned instructor, because each carries its own; bookable slots come only from that instructor's availability, so without one that half stays empty.
     """
     set_current_user(student_user.pk)
     expire_unconfirmed_lesson_proposals()

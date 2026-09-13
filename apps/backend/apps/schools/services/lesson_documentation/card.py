@@ -1,10 +1,6 @@
 """Read model for the aggregated per-enrollment lesson documentation card.
 
-The aggregation came first; this replaces the
-former naive, obvious-gaps-only ``isComplete``/``issues`` projection with the
-authoritative ``evaluate_enrollment_documentation_completeness`` validator, so
-``completeness`` below is the same domain rule enforced elsewhere for export
-readiness.
+``completeness`` runs the same validator export readiness enforces, rather than a second, gaps-only projection of it.
 """
 
 from decimal import Decimal
@@ -76,11 +72,8 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
             "totalDurationMinutes": total_duration_minutes,
             "totalPracticeUnits": total_practice_units,
             "totalKilometers": total_kilometers,
-            # The record-book sum and the course's live
-            # progress counter can legitimately disagree (a completed lesson
-            # without an official entry yet is a normal in-progress state,
-            # `enrollment_lessons_missing_official_entry` above), so the card
-            # names the discrepancy instead of picking one number to show.
+            # The record-book sum and the live counter can legitimately differ
+            # mid-course, so the card names the discrepancy rather than picking one.
             "practiceHoursReconciled": total_practice_units == enrollment.practice_done,
         },
         "completeness": {

@@ -1,17 +1,6 @@
-"""The per-course theory schedule document.
+"""The per-course theory schedule art. 27 ust. 1 pkt 2a asks the manager to keep.
 
-Art. 27 ust. 1 pkt 2a ustawy o kierujących pojazdami: the school manager keeps,
-for each course, a schedule of the theory classes carrying their dates, the
-place they are held and the start and end hours of each class.
-
-The schedule is derived from the attendance record rather than from a separate
-plan: a class a student was marked at (present or not) is a class of their
-course. That keeps one source of truth, a plan that nobody attends and an
-attendance list that nobody planned are exactly the two documents an inspection
-finds contradicting each other.
-
-Attendance share is reported, not judged: the statutory 80% gate lives with the
-certificate, and this document only says what happened.
+Derived from the attendance record rather than a separate plan, because a plan nobody attends and a list nobody planned are the two documents an inspection finds contradicting each other. The 80% gate lives with the certificate.
 """
 
 from decimal import Decimal

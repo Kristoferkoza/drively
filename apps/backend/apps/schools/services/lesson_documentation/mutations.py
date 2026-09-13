@@ -55,13 +55,9 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
             raise PermissionDenied("Nie masz uprawnień do edycji oficjalnego wpisu lekcji.")
         _update_official_entry(official_entry, data["officialEntry"], updated_by=updated_by)
         metadata = {"fields": sorted(data["officialEntry"].keys())}
-        # The same trace a correction leaves, for the same reason and against an
-        # easier road: before the entry is signed, raising a drive from three
-        # hours to four is one PATCH, with nobody to request it and nobody to
-        # approve it. § 11 caps a learner's practical hours per day and planning
-        # refuses a lesson that would break it, but this documents a drive that
-        # already happened, so the write goes through and the day it lands on is
-        # written down instead.
+        # The same trace a correction leaves: before signing, raising a drive
+        # from three hours to four is one PATCH nobody approves. The write
+        # documents a drive that happened, so the day it lands on is recorded.
         if DAILY_LIMIT_SENSITIVE_FIELDS & data["officialEntry"].keys():
             excess = describe_documented_daily_practice_excess(official_entry)
             if excess is not None:

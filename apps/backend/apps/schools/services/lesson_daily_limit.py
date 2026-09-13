@@ -1,14 +1,6 @@
-"""Daily cap on a learner's practical driving hours.
+"""Daily cap on a learner's practical driving hours, from § 11 ust. 1.
 
-§ 11 ust. 1 of the training regulation (rozporządzenie w sprawie szkolenia
-osób ubiegających się o uprawnienia do kierowania pojazdami) caps practical
-training per calendar day: 2 hours during the introductory phase, which is
-the first 8 hours of practical training (the first 4 for the motorcycle
-categories AM, A1, A2 and A), then 3 hours a day, or 4 hours a day for the
-truck and bus categories (the C and D families). Theory has no cap.
-
-One hour here is one practice unit, i.e. sixty minutes of driving
-(`calculate_practice_units_from_time_range` in lessons.py).
+The constants below carry the regulation's own numbers, and one hour is one practice unit of sixty minutes; theory has no cap.
 """
 
 from datetime import datetime, time, timedelta
@@ -36,14 +28,9 @@ INTRODUCTORY_DAILY_LIMIT = Decimal("2.00")
 STANDARD_DAILY_LIMIT = Decimal("3.00")
 HEAVY_DAILY_LIMIT = Decimal("4.00")
 
-# Writes to a record-book entry that can change how many practical hours a
-# calendar day holds, whichever way the entry is written: as a correction to a
-# frozen one, or as a plain edit before it is signed. `endedAt` and
-# `durationMinutes` are not among them, because the cap counts units on the day
-# the drive began, so neither can move a day over it.
-#
-# Here rather than beside either writer, because both consult it and neither
-# owns it.
+# Writes that can change how many practical hours a day holds, by correction
+# or by plain edit. `endedAt` and `durationMinutes` are not among them: the cap
+# counts units on the day the drive began. Here because neither writer owns it.
 DAILY_LIMIT_SENSITIVE_FIELDS = frozenset({"practiceUnits", "startedAt"})
 
 REGULATION_REFERENCE = (
@@ -108,23 +95,7 @@ def resolve_training_hours_before_day(
 ):
     """Practical training the learner had behind them before a given day.
 
-    The course counter is the record of it: it also carries hours imported from
-    paper and hours credited from a package, neither of which has a lesson of
-    its own. It is read as of that day by taking off what is already counted
-    from that day on: nothing for a future day, the later drives for a
-    backdated one. Without a course, what was driven before that day is all
-    there is.
-
-    Adding what is already on the calendar before that day matters for the
-    phase: two hours booked on each of the next four days end the introductory
-    phase, and the fifth day may carry three. Cancelling one of them later does
-    not revisit the fifth.
-
-    Both callers pass their own totals because they count different things (the
-    validator counts lessons under a row lock, the record-book check counts
-    cards), but the shape of the answer is one and lives here. Getting it wrong
-    is not symmetric: too low a phase yields the *smaller* introductory cap, so
-    it does not hide a breach, it invents one.
+    Read off the course counter, which also holds paper and package hours no lesson carries, and wrong in the safe direction: too low a phase invents a breach rather than hiding one.
     """
     hours_done = (
         max(enrollment.practice_done - hours_since_day, ZERO_HOURS)
@@ -155,11 +126,7 @@ def validate_daily_practice_limit(
 ):
     """Refuse a lesson that would push the learner over that day's cap.
 
-    Counts the learner's lessons of this category in this school, course and
-    package-hour lessons alike, and never another school's: training done
-    elsewhere is that school's record. `excluded_lesson` is the lesson being
-    moved, which must not count against its own new slot. One aggregate, as
-    it runs while the instructor and vehicle rows are locked for the insert.
+    This school only, because training done elsewhere is that school's record, and one aggregate because it runs while the instructor and vehicle rows are locked.
     """
     day_start, day_end = get_local_day_bounds(starts_at)
     lessons = DrivingLesson.objects.filter(
@@ -210,29 +177,7 @@ def validate_daily_practice_limit(
 def describe_documented_daily_practice_excess(official_entry):
     """The § 11 daily cap measured against the record book, or None when kept.
 
-    The validator above governs planning and refuses the lesson. This one only
-    describes what the record book now says, because a record-book correction
-    documents a drive that already happened (owner decision 2026-09-07):
-    it is approved either way, and the school is told when the day it lands on
-    went over the cap.
-
-    The day itself is measured off the cards, because that is what a correction
-    changes: approving one moves the entry and the course counter and leaves
-    `DrivingLesson.practice_units` and `starts_at` at their pre-correction
-    values, so counting lessons would measure the day as it was before.
-
-    The phase that decides which cap applies is read the way planning reads it,
-    from the course counter, and not from the cards. A school that imported
-    twenty paper hours into the counter has no cards for them, so reading the
-    phase off the cards would put a learner long past the introductory phase
-    back under the two-hour cap and stamp a breach on a day that kept the
-    three-hour one. An audit trail asserting a breach that did not happen is
-    worse than one that misses a real one, and the counter is the same source
-    planning trusted when it accepted the day.
-
-    The day is the local date of `started_at`, not `lesson_date`: a plain edit
-    writes the two independently, and the times are the record of when the
-    learner actually drove. A correction keeps them in step.
+    Describes rather than refuses, because a correction documents a drive that happened; the day comes off the cards, which is what a correction moves, and the phase off the course counter, which also holds imported paper hours no card carries.
     """
     lesson = official_entry.lesson
     if lesson.enrollment_id is not None:
@@ -246,11 +191,8 @@ def describe_documented_daily_practice_excess(official_entry):
     entries = LessonOfficialEntry.objects.filter(
         school_id=official_entry.school_id,
         lesson__category_id=lesson.category_id,
-        # A status correction turns a completed lesson into a cancellation or a
-        # no-show and leaves its card standing, because the card is the record
-        # that the entry was made at all. Those hours were not driven, and § 11
-        # counts driving, so they are out here exactly as they are out of the
-        # planning validator's `COUNTED_LESSON_STATUSES`.
+        # A status correction leaves the card standing as the record that an
+        # entry was made, but § 11 counts driving, so those hours are out.
         lesson__status=DrivingLessonStatus.COMPLETED,
     ).filter(
         Q(lesson__enrollment__user_id=student_user_id)

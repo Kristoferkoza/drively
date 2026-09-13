@@ -87,12 +87,9 @@ def create_office_task(
 
     return OfficeTask.objects.create(
         school=membership.school,
-        # filed where the creator says, not where they nominally sit.
-        # `resolve_membership_home_branch` answers the school default once a
-        # member has more than one branch, which for a branch-scoped office is
-        # a branch outside their own reach: they could not then see the task
-        # they had just created, and closing it answered 404. Same resolver as
-        # the learner enrolment and the theory class.
+        # Filed where the creator says, because the home-branch resolver falls
+        # back to the school default and a branch-scoped office then could not
+        # see the task it had just created, and closing it answered 404.
         branch=resolve_creation_branch(membership, branch_uuid),
         title=title.strip(),
         note=note or "",

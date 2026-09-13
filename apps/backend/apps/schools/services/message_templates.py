@@ -1,18 +1,6 @@
-"""Message templates a school can edit.
+"""Message templates a school can edit, because the message goes out under its name.
 
-The reminder text used to be a Polish sentence hard-coded in the generator. That
-works until a school wants to say it its own way, and every school does, because
-the message goes out under its name, not ours.
-
-The safety rule the spec is explicit about: **no free interpolation**. A template
-is not a format string the school can point at arbitrary data. It may use a
-closed, per-type list of placeholders, and anything else is refused at save time
-with a message naming what is allowed. A typo therefore fails when the manager
-writes it, not silently at three in the morning when a reminder is sent.
-
-Rendering never raises: a placeholder with no value renders empty rather than
-blowing up a delivery. A message missing one word is worth more than a message
-that never went out.
+No free interpolation: a closed list of placeholders per type, refused at save time, so a typo fails as the manager writes it rather than at three in the morning. Rendering never raises, because a message missing a word beats one that never went out.
 """
 
 import re

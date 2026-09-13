@@ -1,22 +1,6 @@
 """Reminders before a scheduled driving lesson.
 
-A missed lesson costs the school an hour of a car and an instructor, and the
-student a place in a queue. The reminder is the cheapest thing that prevents it,
-and until now the product had the notification type (`LESSON_REMINDER`) and the
-delivery pipeline but nothing that produced one.
-
-Three things this is careful about:
-
-* **Once per lesson.** The generator is idempotent: it looks for a reminder it
-  has already produced before creating another. A scheduler that runs every five
-  minutes must not send twelve e-mails an hour.
-* **The student's choice is respected, twice.** `lesson_reminders` decides
-  whether a reminder happens at all; the `email` channel switch decides whether
-  it also leaves the platform. Someone who kept reminders but turned e-mail off
-  still sees them in the inbox, that is what the two switches mean.
-* **Only lessons that are still going to happen.** Cancelled and completed
-  lessons are not reminded about, and neither is one that starts in ten minutes:
-  a reminder that arrives after the student has already left is noise.
+Once per lesson, because a scheduler running every five minutes must not send twelve mails an hour; two switches, one for the reminder and one for leaving the platform; and only lessons still going to happen.
 """
 
 from datetime import timedelta
@@ -47,8 +31,7 @@ REMINDER_MINIMUM_LEAD_MINUTES = 30
 def _preferences(user):
     """Preferences live in their own model and may simply not exist yet.
 
-    Absent preferences mean the defaults, and the default is to remind, a
-    student who never opened the settings still wants to know about tomorrow.
+    Absent means the default, which is to remind: somebody who never opened the settings still wants to know about tomorrow.
     """
     return getattr(user, "notification_preferences", None)
 

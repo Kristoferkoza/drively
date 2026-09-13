@@ -37,11 +37,7 @@ logger = logging.getLogger(__name__)
 def _get_school_lesson_for_update(membership, lesson_uuid):
     """The lesson this membership may change, or 404.
 
-    Scoped, not merely school-filtered. Every mutation below reaches a lesson by
-    uuid, and a uuid is supplied by the caller, so without this a member scoped
-    to one branch could cancel, reschedule or no-show a colleague's lesson in
-    another simply by naming it. 404 rather than 403 on purpose: a row outside
-    the scope should not confirm that it exists.
+    Scoped, not merely school-filtered, because every mutation reaches a lesson by a uuid the caller supplies; 404 rather than 403, so a row outside the scope does not confirm it exists.
     """
     lessons = visible_to(
         DrivingLesson.objects.select_for_update(of=("self",)).select_related(
@@ -58,11 +54,8 @@ def _get_school_lesson_for_update(membership, lesson_uuid):
 
 @transaction.atomic
 def create_school_driving_lesson(*, membership, data):
-    # unlike a student's self-service booking, the office is a
-    # candidate for naming the blocking lesson's counterpart. `membership`
-    # doubles as `viewer_membership` inside `resolve_scheduled_lesson_payload`,
-    # which still narrows the detail to this membership's own branch scope;
-    # the block itself stays school-wide either way.
+    # Unlike a learner's own booking, the office may be told who blocks the
+    # slot, still narrowed to this membership's branch scope by the payload.
     payload = resolve_scheduled_lesson_payload(membership, data, include_conflict_details=True)
     # a closed course already has its register entry written; a
     # lesson added afterwards would make that entry wrong.
@@ -108,26 +101,15 @@ def create_school_driving_lesson(*, membership, data):
 def record_backdated_school_driving_lesson(*, membership, data, recorded_by, completion_note=""):
     """Record a driving lesson that already happened but was never scheduled.
 
-        Office/owner only (`canManageLessons`): the same gate that already guards
-        every other new lesson. Creates the lesson directly in the past and
-        completes it inside one transaction, so a lesson entered this way is
-        never left sitting as a "scheduled" past lesson waiting for a second step
-        - the settlement queue is for lessons the school forgot to close, not a
-        required second click for lessons the office is entering on purpose
-    .
+    Created and completed in one transaction, so it never sits in the settlement queue, which is for lessons the school forgot to close rather than a second click.
     """
     if not has_school_permission(membership, "canManageLessons"):
         raise PermissionDenied("Nie masz uprawnień do zapisania jazdy, która już się odbyła.")
 
     payload = resolve_scheduled_lesson_payload(membership, data, allow_backdated=True)
-    # a lesson outcome cannot precede the lesson, the same rule
-    # `complete_school_driving_lesson`/`mark_school_driving_lesson_no_show`
-    # already enforce. `allow_backdated=True` above removes the "only
-    # future" bound entirely rather than inverting it, so this is the only
-    # place left that refuses a *future* `startsAt` on this path - without
-    # it, this endpoint could mark a lesson that has not happened yet as
-    # COMPLETED, consuming practice hours and writing a signed register
-    # entry for a drive that never took place.
+    # `allow_backdated` removes the future-only bound rather than inverting
+    # it, so this is the only place left refusing a future start here: without
+    # it the endpoint would complete a drive that has not happened.
     if payload["starts_at"] > timezone.now():
         raise ValidationError({"startsAt": "Wpis wsteczny dotyczy jazdy, która już się odbyła."})
     # a closed course's register entry is already written; a
@@ -155,11 +137,8 @@ def record_backdated_school_driving_lesson(*, membership, data, recorded_by, com
     except DjangoValidationError as exc:
         raise ValidationError(exc.messages) from exc
 
-    # Same student/instructor notifications as an ordinary completion
-    # (`complete_school_driving_lesson`): a backdated entry still spends the
-    # student's practice hours and still snapshots the instructor's name
-    # into a document they will be asked to sign, so both should hear about
-    # it rather than discover it only by reading the audit log.
+    # A backdated entry still spends the learner's hours and still snapshots
+    # the instructor into a document they will sign, so both are told.
     try:
         send_documentation_reminder(
             entry=official_entry,
@@ -332,11 +311,8 @@ def complete_school_driving_lesson(
     if lesson.status != DrivingLessonStatus.SCHEDULED:
         raise ValidationError("Można zakończyć tylko zaplanowaną lekcję.")
 
-    # a lesson outcome cannot precede the lesson. The scheduling
-    # side already walls off the past (`validate_lesson_proposal_start` /
-    # `resolve_scheduled_lesson_payload` in lessons.py refuse a `starts_at`
-    # that is not in the future); closing must wall off the same edge, or a
-    # lesson booked for tomorrow can be recorded as done today.
+    # An outcome cannot precede the lesson: scheduling already refuses a past
+    # start, and without the same wall here tomorrow's lesson closes today.
     if lesson.starts_at > timezone.now():
         raise ValidationError("Można zakończyć tylko lekcję, która się już zaczęła.")
 

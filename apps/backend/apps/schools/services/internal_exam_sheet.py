@@ -1,12 +1,6 @@
-"""The internal exam sheet.
+"""The internal exam sheet §§ 13 and 20-21 want: what was examined and who signed.
 
-§§ 13 and 20-21 of the training regulation want the internal exam recorded as a
-sheet: what was examined, how it went, and the signatures of the examiner and
-of the person examined. Until now the exam existed as a flag and a score.
-
-A signature is a fact with a time, not a checkbox: once given it is not taken
-back through this path, and the sheet cannot be signed by the examiner before
-the exam has a result, a signature under an empty result says nothing.
+A signature is a fact with a time rather than a checkbox, so it is not taken back here, and the examiner cannot sign before the exam has a result.
 """
 
 from django.utils import timezone
@@ -38,8 +32,7 @@ def sign_exam_sheet_as_examiner(exam, *, signed_by):
 def sign_exam_sheet_as_student(exam):
     """The examined person confirms they were shown the sheet.
 
-    Recorded only after the examiner's signature: a sheet the examiner has not
-    closed is not the document the student is confirming.
+    After the examiner's signature only: an unclosed sheet is not that document.
     """
     _require_internal_exam(exam)
     if exam.examiner_signed_at is None:

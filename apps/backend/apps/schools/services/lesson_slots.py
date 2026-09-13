@@ -287,10 +287,7 @@ def resolve_student_bookable_slot_context(
 ):
     """Loads every input needed to resolve student-bookable lesson slots.
 
-    The student booking list and the student calendar range both materialize the
-    same `InstructorBookableLessonSlot` rows against the same availability,
-    instructor/student conflict and vehicle constraints. Centralizing the loading
-    here keeps both flows on one source of truth instead of duplicating queries.
+    The booking list and the calendar range resolve the same rows, so the loading lives here rather than twice.
     """
     vehicles = _get_active_vehicles_for_category(school, category)
     instructor_slots = list(
@@ -343,11 +340,7 @@ def iter_student_bookable_slots_for_date(
 ):
     """Yields `(bookable_slot, start_minutes, end_minutes, vehicle)` for one day.
 
-    A slot is offered only when it still fits the current instructor
-    availability, does not collide with the instructor's or the learner's active
-    lessons, starts in the future and has a free vehicle for the course category.
-    `duration_minutes=None` returns slots of any length, which the calendar uses
-    to show every prepared slot regardless of the selected booking duration.
+    Offered only when it fits availability, collides with nobody, starts in the future and has a free vehicle; `duration_minutes=None` returns every prepared slot.
     """
     available_ranges = _availability_ranges_for_date(
         context.instructor_slots,

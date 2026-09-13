@@ -1,23 +1,6 @@
-"""Reports a school owes the starosta.
+"""Reports a school owes the starosta under art. 27 ust. 1: pkt 1 and pkt 6.
 
-Art. 27 ust. 1 ustawy o kierujących pojazdami obliges the head of a driving
-school to notify the starosta:
-
-* pkt 1, the list of course participants and the date of the first class, no
-  later than the next working day after the course starts,
-* pkt 6, an annual report on the courses run, by 31 January.
-
-The product generates the document; the school files it. That mirrors the
-existing decision on PKK: we do not pretend to have an integration that does
-not exist, and a generated document a human files is worth more than an
-integration nobody can use yet.
-
-Pkt 3 and pkt 4 used to live here too, reporting internal exam dates and
-completed participants' data. Both provisions were repealed
-(uchylony) in the current consolidated text, and pkt 4 additionally disclosed
-a graduate's PESEL, date and place of birth and address to the starosta
-without a valid legal basis once the repeal took effect. The owner decided to
-remove both reports rather than relabel them as voluntary.
+The product generates the document and the school files it, because we do not pretend to an integration that does not exist. Pkt 3 and pkt 4 were removed rather than relabelled voluntary: both are repealed, and pkt 4 disclosed a graduate's PESEL and address without a basis.
 """
 
 from django.utils import timezone
@@ -90,13 +73,7 @@ ANNUAL_REPORT_DEADLINE = "31 stycznia"
 def build_annual_report(membership, *, year):
     """Art. 27 ust. 1 pkt 6: what the school ran during one calendar year.
 
-    Counted from the enrollment dates rather than from a separate register: a
-    course that started is a course that started, and a second place to record
-    it would only be a second place to get it wrong.
-
-    A course still running at the turn of the year appears as started and not
-    yet finished, that is the truth about it, and the report says so instead of
-    forcing every row into a closed/completed shape.
+    Counted from the enrolment dates, and a course still running at the turn of the year says so rather than being forced into a closed shape.
     """
     started = CourseEnrollment.objects.filter(
         school=membership.school,

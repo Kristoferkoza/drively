@@ -1,27 +1,6 @@
 """Moving a school's existing learners and instructors in.
 
-The panel is free, so the question a school asks second is what it costs to
-leave the system it already has. Until now the answer was "type ninety people in
-by hand", which is the whole objection: nobody migrates a business by typing.
-
-Two files rather than one, because a learner and an instructor share almost no
-columns and a single file with a role column would validate to the union of
-both. Polish headers, because the person filling the file in is the school's
-office, not a developer.
-
-**Dry run first, always.** Import is the operation people are most afraid of,
-and the fear is reasonable: a file half-applied leaves a roster nobody can tell
-apart from a real one. So the plan is computed without writing, reported row by
-row, and only then applied inside one transaction.
-
-**Accounts are created without consents on purpose** (owner's ruling of
-2026-08-18). An imported learner has agreed to nothing, so the account holds no
-acceptance and the gate refuses it every byte of data until
-it does. They cannot sign in at all before that: the account has no usable
-password and no verified address. What the school gets on day one is its own
-panel, the roster and the hours and the schedule. What the learner gets is an
-account waiting for them, rather than a password sent through a channel we do
-not have.
+Two files with Polish headers, always dry run first, and one transaction: a file half applied leaves a roster nobody can tell from a real one. An imported learner agreed to nothing, so the account is created without consents (owner's ruling) and cannot sign in until it gives them.
 """
 
 import csv
@@ -103,9 +82,7 @@ class ImportPlan:
     def is_applicable(self) -> bool:
         """A file with one bad row is fixed and rerun, never half-applied.
 
-        Partial import is the failure nobody recovers from: the roster ends up
-        neither the old one nor the new one, and telling which rows landed means
-        reading all of them.
+        A partial roster is neither the old one nor the new one, and telling which rows landed means reading all of them.
         """
         return not self.problems
 
@@ -187,12 +164,9 @@ def plan_student_import(school, text) -> ImportPlan:
                     "started_at": _clean_date(row["data_rozpoczecia"], column="data_rozpoczecia"),
                     "practice_done": _clean_decimal(row["jazdy_odbyte"], column="jazdy_odbyte"),
                     "theory_done": _clean_int(row["teoria_odbyta"], column="teoria_odbyta"),
-                    # Whole zloty, like the course price it is read beside.
-                    # Read with .get, not [], because this column is optional:
-                    # files were already written against the required set
-                    # above, and a school whose learners owe it nothing has
-                    # nothing to put here. Missing column and empty cell both
-                    # mean zero; a value that is not a number is still refused.
+                    # Whole zloty, like the price beside it, and optional:
+                    # files predate this column. Missing and empty both mean
+                    # zero, while a value that is not a number is still refused.
                     "prepaid": _clean_int(
                         row.get("wplacono_wczesniej"), column="wplacono_wczesniej"
                     ),
@@ -250,9 +224,7 @@ def plan_instructor_import(school, text) -> ImportPlan:
 def _user_for(entry):
     """The account behind an imported row, reused when it already exists.
 
-    The rule about consent lives in `ensure_learner_account`, shared with the
-    panel's own enrolment path, because both create a learner nobody
-    asked to be created and both must record no acceptance at all.
+    The consent rule lives in `ensure_learner_account`, shared with the panel's enrolment path, because both create a learner who asked for nothing.
     """
     return ensure_learner_account(
         email=entry["email"],
@@ -269,12 +241,9 @@ def apply_student_import(school, plan: ImportPlan) -> int:
         raise ValueError("Plik ma błędy, popraw je i uruchom import ponownie.")
     created = 0
     with global_scope():
-        # The vehicle import a few functions down already set this and the
-        # learner import did not, which is the whole shape of the defect: every
-        # learner imported after the backfill was invisible to a branch-scoped
-        # office member. A roster file covers the school rather than one branch,
-        # so the default branch is the honest answer, and resolving it once
-        # outside the loop keeps a whole file from asking for it per row.
+        # Without this every imported learner was invisible to a branch-scoped
+        # office member. A roster file covers the school, so the default branch
+        # is the honest answer, resolved once rather than per row.
         branch = ensure_default_branch(school)
         for entry in plan.to_create:
             CourseEnrollment.objects.create(
@@ -291,16 +260,9 @@ def apply_student_import(school, plan: ImportPlan) -> int:
             )
             created += 1
         if created:
-            # the placeholder documents these courses have to collect
-            # are created here, with the courses. Inside the declaration block
-            # because it reads tenant-scoped tables and this runs from a
-            # management command, where no request has declared a scope and
-            # `TenantScopedManager` refuses to build the queryset at all.
-            #
-            # School-wide rather than only the rows just written: an import is
-            # the one moment an administrator is present for a whole roster, so
-            # a school carrying a gap from before this change is filled by the
-            # run that would have to scan it anyway.
+            # Placeholder documents, inside the declaration block because a
+            # command declares no scope and the tenant manager would refuse the
+            # queryset. School-wide: an import is the one moment somebody is there.
             ensure_school_course_documents(school)
     return created
 
@@ -331,11 +293,7 @@ def apply_instructor_import(school, plan: ImportPlan) -> int:
 def _clean_optional_date(value, *, column):
     """A date the school may not have to hand.
 
-    Unlike ``_clean_date``, blank is an answer here: a school migrating its
-    fleet knows the plate and the model, and may be looking for the inspection
-    certificate in a drawer. Refusing the row for that would send them back to
-    typing the fleet in by hand, which is the objection this whole import
-    exists to remove. A wrong date is still refused.
+    Blank is an answer here, because refusing a fleet row over a certificate still in a drawer sends the school back to typing; a wrong date is still refused.
     """
     raw = (value or "").strip()
     if not raw:
@@ -356,9 +314,7 @@ def _clean_choice(value, *, column, choices, default):
 def plan_vehicle_import(school, text) -> ImportPlan:
     """Read the fleet file and say what importing it would do.
 
-    Keyed on the registration plate, which is what a car is called by everyone
-    in the school and the only column that identifies one. Two rows with the
-    same plate are a mistake in the file, not two cars.
+    Keyed on the plate, the only column that identifies a car, so two rows sharing one are a mistake in the file rather than two cars.
     """
     plan = ImportPlan()
     seen = set()

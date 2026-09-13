@@ -26,9 +26,7 @@ def get_or_create_requirement_status(enrollment):
 def get_requirement_status(enrollment):
     """The row if there is one, otherwise an unsaved one carrying the defaults.
 
-    For a read: the row is written by the paths that change a requirement, and
-    the answer for a course that has none yet is the same either way, so a
-    checklist does not need to create it to render.
+    A checklist does not need to create the row to render the same answer.
     """
     return CourseRequirementStatus.objects.filter(
         enrollment=enrollment
@@ -54,12 +52,9 @@ def is_guardian_consent_required(enrollment, category=_UNRESOLVED):
         category = get_enrollment_license_category(enrollment)
     if category is not None and not category.requires_guardian_consent_under_18:
         return False
-    # minority is fixed at the moment the obligation arose, the
-    # day training started, not at the moment someone happens to look at the
-    # screen. Checking against today's date made the requirement, and its
-    # unmet state, evaporate the instant the student turned 18 mid-course.
-    # Clamped to today: a future `started_at` (e.g. a roster import row dated
-    # ahead) must not let a currently-minor student compute as already adult.
+    # Minority is fixed on the day training started, because checking against
+    # today made the requirement evaporate when the learner turned 18 mid-course.
+    # Clamped to today, so a future start date cannot age a minor into an adult.
     reference_date = min(enrollment.started_at, timezone.localdate())
     return is_user_minor(enrollment.user, today=reference_date)
 
@@ -67,9 +62,7 @@ def is_guardian_consent_required(enrollment, category=_UNRESOLVED):
 def get_required_course_document_types(enrollment, category=_UNRESOLVED):
     """The document types this course has to collect.
 
-    ``category`` lets a caller that already resolved the catalog row pass it
-    in, None included when the code is not in the catalog; a course without an
-    offer otherwise costs a catalog lookup each time.
+    ``category`` lets a caller pass a catalog row it already resolved, None included.
     """
     if category is _UNRESOLVED:
         category = get_enrollment_license_category(enrollment)
@@ -90,9 +83,7 @@ def get_required_course_document_types(enrollment, category=_UNRESOLVED):
 def get_required_course_document_types_for(enrollments):
     """The required types of many courses, keyed by enrollment id.
 
-    One catalog lookup for every course that carries no offer, instead of one
-    per course: the documents list backfills a whole school and then
-    serializes a page, and both used to pay that lookup per course.
+    One catalog lookup for all the courses without an offer, rather than one each.
     """
     enrollments = list(enrollments)
     codes = {

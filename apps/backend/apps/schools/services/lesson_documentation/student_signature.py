@@ -1,14 +1,6 @@
 """The learner's own signature on the card of a lesson they took.
 
-Split from the staff path in ``mutations.py`` deliberately. §6 ust. 7 of the
-training regulation accepts, as the trainee's signature, "a unique identifier
-and password issued in this system"; a staff session is not that, so the staff
-action can only ever record a paper signature. ``SESSION_CONFIRMATION`` is
-produced here and nowhere else, where the signing user *is* the learner.
-
-Authorization follows the learner pattern rather than the staff one: no
-membership lookup, an ORM filter through ``enrollment.user`` after
-``set_current_user`` has declared the row-level-security scope.
+Split from the staff path because §6 ust. 7 accepts an identifier and password issued in this system as the trainee's signature, and a staff session is not that, so ``SESSION_CONFIRMATION`` is produced only here.
 """
 
 from django.db import transaction
@@ -35,10 +27,7 @@ from .entry_state import (
 def get_student_lesson_cards_awaiting_signature(*, student_user, course_uuid):
     """Cards of this course that are the learner's turn to sign.
 
-    Gated on the instructor's signature rather than on the readiness fields:
-    the instructor path already refuses an incomplete entry, so an
-    instructor-signed card is always signable, and the list never offers a
-    card that would answer 400.
+    Gated on the instructor's signature, which already implies a complete entry, so the list never offers a card that would answer 400.
     """
 
     enrollment = get_user_active_course_or_404(student_user, course_uuid)

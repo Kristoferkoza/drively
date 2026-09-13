@@ -23,18 +23,7 @@ def _existing_requirement_status(enrollment):
 def ensure_school_course_documents(school):
     """Create the placeholder rows every enrollment of the school should have.
 
-    Two reads (three when a course carries no offer), at most two writes
-    whatever the size of the school, and no write at all when nothing is
-    missing. The per-enrollment shape, a `get_or_create` per required
-    type, is `sync_required_course_documents`; use that when one course was
-    created and this when many were.
-
-    Called by the two paths that create courses in bulk: the roster import and
-    the demo seed. The documents list used to call it instead, on every
-    request, which is how a read came to write and to walk a whole school to do
-    it. There is no backfill command beside those callers, because there is no
-    data predating them: the pilot has not launched, and the demo database is
-    rebuilt by `seed_demo_data`, which now calls this itself.
+    For the paths that create courses in bulk; the documents list used to call it per request, which is how a read came to write and to walk a whole school doing it.
     """
     enrollments = list(
         CourseEnrollment.objects.filter(school=school).select_related(
@@ -111,20 +100,6 @@ def attach_course_document_file(*, document, uploaded_file, uploaded_by, note=""
 def remove_course_document_attachment(*, attachment):
     """Delete one attachment a member of staff put on the wrong document.
 
-    Takes the attachment alone, not the document it hangs off: the caller has
-    already resolved and scoped both (school, capability, the pairing between
-    the two uuids in the URL), so a second identity check here would only
-    repeat that decision in a form nothing enforces.
-
-    Deletes through the ORM, not the queryset, because the ``post_delete``
-    receiver in ``apps.schools.signals`` is what actually unlinks the stored
-    file from disk; a raw queryset delete would skip it and leave the scan
-    behind with nothing pointing at it.
-
-    Does not touch ``document.status``: a document can be "Otrzymany" from
-    paperwork handed in on paper with nothing ever uploaded, so status is a
-    call the school makes on its own, independent of which files happen to be
-    attached. Removing a misfiled scan is not, by itself, a verdict on the
-    document.
+    Through the ORM, because the ``post_delete`` receiver unlinks the file, and without touching the status: removing a misfiled scan is not a verdict on the document.
     """
     attachment.delete()

@@ -1,18 +1,6 @@
-"""How long the funnel log is kept.
+"""How long the funnel log is kept: thirteen months, and the extra one is the point.
 
-The table has no privacy clock to obey: `FunnelEvent` cannot name anybody, and
-that is a property of its schema rather than a promise. What it
-does have is a growth problem - every search by every visitor writes rows, and
-nothing was ever deleting them.
-
-**Thirteen months**, and the extra month is the whole point. Demand for driving
-courses is seasonal: the question a school asks in April is "how does this April
-compare with last April". A twelve-month window answers that on the first day of
-the month and stops answering it on the last, because last April has already
-fallen out. Thirteen keeps the comparison alive all month.
-
-This is a product default, not a legal finding - a knob with a stated reason,
-like the attachment retention window it sits next to.
+The table names nobody, so this is a growth rule rather than a privacy clock, and twelve months would stop answering "this April against last April" halfway through the month.
 """
 
 from datetime import timedelta

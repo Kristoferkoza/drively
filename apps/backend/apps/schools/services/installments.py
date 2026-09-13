@@ -1,9 +1,6 @@
 """The instalment schedule a school keeps for a course.
 
-Money arrives by transfer or in cash and the office records it. The domain
-question this answers is not "has the gateway confirmed" but "is this student
-behind on what they agreed to pay", and the answer never blocks a lesson, it
-warns whoever is about to schedule one (owner's decision, 2026-07-26).
+Answers whether the learner is behind on what they agreed to pay, and never blocks a lesson: it warns whoever is about to schedule one.
 """
 
 from django.db import transaction
@@ -69,10 +66,7 @@ def add_installment(enrollment, *, amount, due_on, note="", created_by=None):
 def _locked(installment):
     """Re-read the row under a row lock before a paid/unpaid decision.
 
-    Mirrors `close_course_enrollment` (`services/course_closure.py`): the
-    instance a view already fetched can be stale by the time this runs, and
-    two requests racing the same instalment (a payment and a correction, or a
-    payment and its own undo) must not both see the pre-race state.
+    A payment and its own undo racing the same instalment must not both see the pre-race state.
     """
     return CourseInstallment.objects.select_for_update(of=("self",)).get(pk=installment.pk)
 
@@ -93,9 +87,7 @@ def mark_installment_paid(installment, *, paid_at=None):
 def unmark_installment_paid(installment):
     """Undo `mark_installment_paid`.
 
-    Symmetric with recording a payment twice: undoing a payment that was never
-    recorded means the same thing as undoing one that was, so there is nothing
-    here worth refusing either.
+    Undoing a payment never recorded means the same as undoing one that was, so nothing is refused.
     """
     locked = _locked(installment)
     if locked.paid_at is not None:
@@ -108,13 +100,7 @@ def unmark_installment_paid(installment):
 def update_installment(installment, *, amount, due_on, note=""):
     """Correct a mistake in a schedule the office typed by hand.
 
-    Refused once the instalment is paid: the amount and date then describe
-    money the office has already reconciled, and rewriting them here could
-    drift from a contract printout that may already be in the student's
-    hands. Undo the payment first (`unmark_installment_paid`) if the
-    correction still needs to happen. No closure guard on purpose: unlike
-    `add_installment`, this does not agree anything new, it fixes a recording
-    error, and that stays fixable after the course closes.
+    Refused once paid, because the row then describes reconciled money that may already sit on a printout; no closure guard, since fixing a recording error stays allowed.
     """
     if amount is None or amount <= 0:
         raise DRFValidationError({"amount": "Kwota raty musi być większa od zera."})
@@ -136,10 +122,7 @@ def update_installment(installment, *, amount, due_on, note=""):
 def delete_installment(installment):
     """Remove a mistaken row entirely.
 
-    Refused once paid: past that point the row is a financial record, not a
-    draft, and deleting it would erase that the payment happened. Undo the
-    payment first if the row itself turns out to be a duplicate. No closure
-    guard, same reasoning as `update_installment`.
+    Refused once paid, because the row is then a financial record and deleting it would erase that the payment happened.
     """
     locked = _locked(installment)
     if locked.is_paid:

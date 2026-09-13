@@ -1,29 +1,6 @@
-"""Mass document export.
+"""Mass document export, on the single-course path's scope and permissions.
 
-The office already had a way to see what one course hands over
-(``build_completion_package``). What it did not have was a way to
-ask the same question about a hundred courses at once: everything closed last
-month, everything one instructor taught, everything ready to archive.
-
-Three things this module refuses to do differently from the single-course view,
-because a bulk path is exactly where those guarantees usually get lost:
-
-* **It does not widen the scope.** The selection starts from
-  ``get_school_student_enrollments(membership)``, the same scoped queryset the
-  roster uses, so an instructor exports their own courses and nobody else's.
-* **It does not widen the permissions.** Every course goes through
-  ``build_completion_package``, which decides per document whether this
-  membership may see it. Exporting a hundred courses cannot reveal a field that
-  opening one of them would have hidden.
-* **It does not promise more than it delivers.** The preview and the export run
-  the same code and count the same way, so the number shown before the start is
-  the number produced at the end, not an estimate of it.
-
-The ceiling is a course count rather than a clock. In a synchronous endpoint the
-two are the same statement, and a count is the one the caller can act on: it
-comes back with the number found so the filter can be narrowed. An asynchronous
-job is deliberately not built yet; the spec asks for one only when real volume
-demands it.
+A bulk path is where those guarantees usually get lost, so the selection is the roster's own scoped queryset, every course still goes through ``build_completion_package``, and the preview runs the same code as the export.
 """
 
 import re
@@ -41,12 +18,9 @@ MAX_COURSES_PER_EXPORT = 200
 
 NOTHING_READY_REASON = "Kurs nie ma ani jednego gotowego dokumentu."
 
-# The document that makes a package an end-of-course handover rather than a
-# progress report. `ready_only` skips a course that lacks it, which is what the
-# "everyone ready to archive" use case asks for. It is a filter and not the
-# default, deliberately: whether an unfinished course belongs in an export is
-# the office's call, so the export answers the question it was asked instead of
-# quietly imposing one.
+# The document that makes a package a handover rather than a progress report.
+# `ready_only` is a filter, not a default: whether an unfinished course belongs
+# in an export is the office's call.
 COMPLETION_CERTIFICATE_KEY = "completionCertificate"
 
 
@@ -72,9 +46,7 @@ def _document(package, key):
 def _skip_reason(package, *, ready_only) -> str | None:
     """Why a selected course is not in the export, or ``None`` if it is.
 
-    The package already explains each missing document in the office's own
-    words, so the report repeats that sentence rather than inventing a second
-    vocabulary for the same fact.
+    Repeats the package's own sentence rather than inventing a second vocabulary.
     """
     if package["readyCount"] == 0:
         return NOTHING_READY_REASON
@@ -90,9 +62,7 @@ def _skip_reason(package, *, ready_only) -> str | None:
 def build_export_file_name(school, *, closed_from=None, closed_to=None) -> str:
     """A file name safe to write to disk and free of anybody's name.
 
-    Built from the school slug and the requested period only. Student names
-    never enter it: a directory listing is a place where a file name is read by
-    people who were never given the file.
+    A directory listing is read by people who were never given the file.
     """
     parts = ["dokumenty", slugify(school.slug or school.name) or "szkola"]
     if closed_from:
@@ -115,10 +85,7 @@ def build_bulk_document_export(
 ) -> dict:
     """Everything the selection hands over, plus what it could not.
 
-    With ``preview=True`` the per-course document lists are left out and only
-    the counts and the skipped report come back. The work is identical either
-    way on purpose: a preview that counted differently from the export would be
-    worse than no preview at all.
+    ``preview=True`` drops the document lists and keeps the same work, because a preview that counted differently would be worse than none.
     """
     enrollments = _filtered_enrollments(
         membership,

@@ -95,24 +95,12 @@ def sync_required_course_documents(enrollment):
 
 
 def sync_documents_after_birth_date_change(user):
-    """Fill in the placeholders a learner's courses need once their date of
-    birth is known.
+    """Fill in the placeholders a learner's courses need once the birth date is known.
 
-    Guardian consent follows the learner's age on the day training started, and
-    nothing on the two paths that enroll somebody asks for a date of birth: the
-    panel form has no such field and the roster file has no such column. So a
-    course is routinely created before the answer exists, and the answer
-    arrives later, when the learner fills in their own profile.
-
-    The documents list used to paper over this by backfilling on every
-    read. It no longer writes, so the write that changes the answer is what
-    creates the row. Active courses only: a finished course collects nothing
-    more, and a document nobody will ever hand in is noise on the list.
+    Neither enrolment path asks for one, so the answer arrives later and the write that brings it is what creates the row; active courses only.
     """
-    # The learner is not staff, so no membership set the school floor. Their own
-    # courses are readable under the user policy, which this declares; without
-    # it the query answers with nothing at all and the repair silently does
-    # none.
+    # The learner is not staff, so no membership set the school floor; without
+    # this declaration the query answers nothing and the repair does none.
     set_current_user(user.pk)
     for enrollment in CourseEnrollment.objects.filter(
         user=user,

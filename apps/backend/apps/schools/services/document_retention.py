@@ -1,29 +1,6 @@
-"""Retention of course document attachments.
+"""Retention of course document attachments, the most sensitive payload stored.
 
-An attachment is the most sensitive payload the platform stores: a scan of the
-student's own paperwork. PKK, a medical certificate (health data under art. 9
-GDPR), a guardian's consent. Nothing obliges a school to keep those scans once
-the course is over, so keeping them forever is the one option that is certainly
-wrong.
-
-Two clocks guard the deletion, and both must have run out:
-
-* the attachment itself is older than the retention window, and
-* its enrollment is no longer ``ACTIVE``.
-
-The second clock is what makes the first safe. A course that drags on past the
-window still needs its paperwork, so an ongoing enrollment keeps every scan
-alive regardless of age; only a finished or suspended course lets them expire.
-
-The window is deliberately the same 24 months the lesson card gets under § 18
-of Dz.U. 2018 poz. 1885 (see ``lesson_documentation.retention``). That regime
-does not govern these scans and no statute names them, so the window is a
-product decision by analogy to § 18, not a legal finding: the shortest period
-the product already applies, rather than a second one. The owner settled it on
-2026-09-05. The other candidate, the ten-year clock of the student register
-(§ 18 ust. 1 pkt 1), was rejected because it would hold personal data five
-times as long as anything requires, and GDPR asks for such a period to be
-justified.
+Two clocks must both run out, the attachment's age and its course no longer being active, so a course that drags on keeps its paperwork. The 24-month window is a product decision by analogy to § 18 rather than a legal finding: no statute names these scans.
 """
 
 from django.utils import timezone
@@ -46,9 +23,7 @@ def get_attachment_retention_cutoff(now):
 def get_expired_attachments(cutoff):
     """Return attachments past `cutoff` whose course is no longer running.
 
-    Every school at once, declared rather than assumed: retention is
-    one of the few things that is *supposed* to sweep the whole database, and
-    scoping it to a tenant would quietly stop it deleting anything.
+    Every school at once and declared, because scoping retention to one tenant would quietly stop it deleting anything.
     """
     with global_scope():
         return CourseDocumentAttachment.objects.filter(created_at__lt=cutoff).exclude(
@@ -59,12 +34,7 @@ def get_expired_attachments(cutoff):
 def purge_expired_document_attachments(*, now=None) -> int:
     """Delete every expired attachment and return how many went.
 
-    The stored files follow the rows through the ``post_delete`` receiver in
-    ``apps.schools.signals``, which is also why this deletes through the ORM
-    instead of a raw query: the signal is the only thing that unlinks a file.
-
-    Idempotent, a purged attachment leaves no row, so a second run finds it no
-    longer.
+    Through the ORM, because the ``post_delete`` receiver is the only thing that unlinks the stored file.
     """
     cutoff = get_attachment_retention_cutoff(now or timezone.now())
 

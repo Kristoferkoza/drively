@@ -23,10 +23,7 @@ from .lessons import get_bookable_driving_hour_units
 def build_school_driving_lesson_options(membership, category=None):
     """What the new-lesson form may offer: students, instructors, vehicles.
 
-    Every list here is a list of people or resources this membership is allowed
-    to reach, so all three are narrowed. A picker that offers a colleague from
-    another branch is not just untidy, it is the roster leaking through a
-    dropdown.
+    All three are narrowed, because a picker offering another branch's colleague is the roster leaking through a dropdown.
     """
     enrollments = (
         visible_to(
@@ -37,11 +34,8 @@ def build_school_driving_lesson_options(membership, category=None):
             membership,
             owner_field="assigned_instructor",
         ).select_related("user")
-        # the start date now distinguishes one person's enrolments, so
-        # it also orders them. Newest first, which is both what
-        # `CourseEnrollment.Meta.ordering` says everywhere else and the more
-        # useful default: the dialog preselects the first row, and for a
-        # learner who restarted a course the current one is the newer one.
+        # The start date distinguishes one person's enrolments, so it orders
+        # them: newest first, which is what the dialog should preselect.
         .order_by("user__last_name", "user__first_name", "user__email", "-started_at")
     )
     if category:
@@ -112,11 +106,8 @@ def build_school_lesson_student_options(enrollments):
             "name": get_user_display_name(enrollment.user),
             "email": enrollment.user.email,
             "category": enrollment.category,
-            # what tells apart one person's enrolments in the same
-            # category, the same answer the exam dialog gives. The
-            # course label is usually identical across them and the instructor
-            # is often unassigned, while the start date is always filled and
-            # always differs.
+            # What tells one person's enrolments apart: the label repeats and
+            # the instructor is often unassigned, the start date always differs.
             "startedAt": enrollment.started_at,
             # the office decided this while browsing the student's
             # card; it schedules the lesson from here, so the warning has to
@@ -187,10 +178,8 @@ def build_school_lesson_vehicle_options(vehicles):
             "uuid": str(vehicle.uuid),
             "name": get_vehicle_display_name(vehicle),
             "category": vehicle.license_category.code,
-            # the office picks a vehicle here without opening the
-            # separate Serwis tab, so an expired inspection or OC has to
-            # travel with the option, the same way an overdue instalment
-            # already travels with a student option (above).
+            # The office picks a vehicle without opening the service tab, so an
+            # expired inspection has to travel with the option.
             "inspectionValidUntil": vehicle.inspection_valid_until,
             "inspectionExpired": vehicle.is_inspection_expired,
             "insuranceValidUntil": vehicle.insurance_valid_until,

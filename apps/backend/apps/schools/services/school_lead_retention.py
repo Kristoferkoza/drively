@@ -1,22 +1,6 @@
 """How long a declined school's contact details survive.
 
-`decyzje-2026.md` already decided the window; this
-closes the gap that decision left open: the command to actually run it.
-
-Only the two terminal-negative statuses age out. `NEW` through `COMMITTED`
-are still an open conversation, and `ONBOARDED` became a real customer whose
-contact details belong to their own account now, not to this funnel row.
-
-Anonymised, not deleted, unlike a student's inquiry: the row's whole purpose
-is the funnel metrics (the split of decline reasons is a live
-test of the commission decision), and deleting it would erase the
-answer along with the contact.
-
-The clock runs from `status_changed_at`, stamped by `SchoolLeadAdmin.save_model`
-on every status change including creation, so it is never null. That is the
-moment the conversation this data was collected for ended, not the moment the
-form was submitted, which may have sat in `NEW` or `CONTACTED` for a while
-first.
+Only the terminal-negative statuses age out, anonymised rather than deleted because the row's purpose is the funnel metrics, and the clock runs from `status_changed_at`, which is when the conversation ended.
 """
 
 from django.utils import timezone
@@ -41,8 +25,7 @@ def get_school_lead_retention_cutoff(now=None):
 def get_expired_school_leads(cutoff):
     """Declined/unresponsive leads whose status has not changed since ``cutoff``.
 
-    Declared global: a lead has no school of its own yet to scope by,
-    and this sweep is meant to cross every one of them.
+    Declared global, because a lead has no school of its own to scope by.
     """
     with global_scope():
         return SchoolLead.objects.filter(
@@ -55,9 +38,7 @@ def get_expired_school_leads(cutoff):
 def anonymize_expired_school_leads(*, now=None) -> int:
     """Strips contact details from expired leads. Returns how many were touched.
 
-    City, instructor count, source and decline reason survive: those are the
-    fields the funnel measures, and anonymising is only about the contact
-    channel a declined school gave for a conversation that is now over.
+    The fields the funnel measures survive; only the contact channel goes.
     """
     cutoff = get_school_lead_retention_cutoff(now)
 

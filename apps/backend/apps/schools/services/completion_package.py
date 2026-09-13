@@ -1,18 +1,6 @@
-"""The end-of-course document package.
+"""The end-of-course document package: what we hand over and what is missing.
 
-One place to answer "what do we hand this student, and what is still missing".
-The package does not generate anything new, every document in it already exists.
-What was missing was the
-single point where the office sees them together at the moment a course ends.
-
-Two rules the spec is explicit about, and they are the reason this lives in the
-domain rather than in the panel:
-
-* every document carries its own permission, the package must not reveal
-  financial data to someone whose access is limited to lesson records,
-* every document carries its own inclusion rule, and a document that cannot be
-  issued yet says *why* rather than silently disappearing. "Nothing here" and
-  "not yet earned" are different answers.
+In the domain rather than the panel, because every document carries its own permission and its own inclusion rule, and one that cannot be issued yet says why: "nothing here" and "not yet earned" are different answers.
 """
 
 from ..capabilities import has_capability
@@ -29,9 +17,7 @@ from .candidate_profile import read_for as read_candidate_profile
 def _pkk_returned_at(enrollment):
     """When the profile came back, or ``None``. Read from the profile that owns it.
 
-    A profile out of the reader's RLS scope answers `DoesNotExist`, not a
-    missing attribute: the unguarded descriptor read that
-    idiom implies had already 500'd the whole package on one course out of 97.
+    A profile outside the reader's scope raises rather than reading as missing, which had already 500'd the whole package on one course out of 97.
     """
     requirements = getattr(enrollment, "requirement_status", None)
     profile = read_candidate_profile(requirements)

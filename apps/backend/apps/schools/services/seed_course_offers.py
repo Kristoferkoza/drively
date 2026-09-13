@@ -77,11 +77,9 @@ def deprecated_seed_schools_queryset():
     )
 
 
-# Every model holding a ``PROTECT`` foreign key to ``Branch``. A school delete
-# cascades to its branches, so all of these have to go first, and a missing one
-# does not surface until somebody uses the product and then reseeds.
-# ``tests/schools/test_seed_branch_protection.py`` compares this tuple against
-# Django's relation graph, so it cannot fall behind the models again.
+# Every model holding a ``PROTECT`` foreign key to ``Branch``, which a school
+# delete cascades to. ``tests/schools/test_seed_branch_protection.py`` compares
+# this tuple against Django's relation graph, so it cannot fall behind.
 BRANCH_PROTECTING_MODELS = (
     CourseEnrollment,
     DrivingLesson,
@@ -94,26 +92,9 @@ BRANCH_PROTECTING_MODELS = (
 
 
 def delete_seed_school_operational_data(seed_schools) -> int:
-    """Remove the operational rows of seeded schools, journal first.
+    """Remove the operational rows of seeded schools, in dependency order.
 
-    Training documentation, staff memberships and branch resources are
-    ``PROTECT``-guarded, so a seed reset has to destroy them explicitly and in
-    dependency order: documentation, then lessons, then memberships, then every
-    model in ``BRANCH_PROTECTING_MODELS`` and finally the branches themselves.
-    Anything left behind blocks the school delete that follows, because a school
-    delete cascades to ``Branch``.
-
-    Keeping this list in step by hand did not work. ``TheorySession`` was
-    missing once and ``OfficeTask`` after it, and neither failed on seeded
-    data, because the scenario registry removes what the seed itself created.
-    They failed on rows made through the product: an e2e run scheduling a
-    theory class or opening an office task was enough to leave the demo
-    database unseedable until somebody deleted them by hand, which is the one
-    thing an unattended session cannot ask for.
-
-    So the list is declared once in ``BRANCH_PROTECTING_MODELS`` and checked
-    against Django's own relation graph by a test. Adding a ``PROTECT`` to
-    ``Branch`` now fails that test until this function is taught about it.
+    Documentation, lessons and memberships first, then every model in ``BRANCH_PROTECTING_MODELS``, then the branches: anything left behind blocks the school delete that follows.
     """
     deleted_count = 0
 
@@ -261,10 +242,8 @@ def get_school_upsert_defaults(school_data: dict[str, Any], *, now) -> dict[str,
         "registry_authority": school_data["registry_authority"],
         "registry_verified_at": now if school_data["is_registry_verified"] else None,
         "is_registry_verified": school_data["is_registry_verified"],
-        # Provenance of the publicly sourced profile data. Unlike
-        # `registry_verified_at`, this date is the day the data was actually
-        # confirmed against `data_source_url`, so it is carried by the profile
-        # rather than stamped with the current run's `now`.
+        # The day the data was confirmed against `data_source_url`, so it rides
+        # on the profile rather than taking this run's `now`.
         "data_source_url": school_data.get("data_source_url", ""),
         "data_verified_at": parse_date(school_data.get("data_verified_at") or ""),
         "is_active": school_data["is_active"],
@@ -342,14 +321,7 @@ def upsert_offer_verification(
 ) -> None:
     """Seeds the offer's declared scope and, for some offers, a verification.
 
-    The dataset deliberately contains **both** states. A demo where every
-    offer is verified proves nothing about the badge, and one where none is
-    leaves the comparison permanently empty - so the seed has to show the
-    difference for anyone to judge whether it reads correctly.
-
-    Verification is stamped without a reviewer: seeded data was checked by
-    nobody, and inventing a person here would put a fake name in a field whose
-    whole job is naming a real one.
+    Both states on purpose, so the badge can be judged, and stamped without a reviewer, because inventing one would put a fake name in a field whose job is a real one.
     """
     scope_specs = offer_data.get("scope", [])
     seen_items = []

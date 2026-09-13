@@ -21,22 +21,7 @@ from .extractors import (
 def ensure_lesson_completion_documentation(*, lesson, created_by=None):
     """Create the first structured documentation records for a completed lesson.
 
-    The current lesson completion endpoint still accepts a single free-text note.
-    Until the dedicated documentation UI lands, the note is copied into an
-    internal teaching note with STAFF_ONLY visibility so it is not accidentally
-    exposed as an official student-facing record.
-
-    Refuses once the card has been destroyed under the retention rules. The
-    lesson survives destruction, so this ``get_or_create`` would otherwise
-    rebuild the entry from it - any read of the export payload would silently
-    undo a legally mandated destruction, and the rebuilt entry would carry a
-    fresh timestamp that makes the retention job count its hours a second time.
-
-    A package-hour lesson (``driving_hour_balance_id`` set, no
-    ``enrollment_id``) is matched to whichever enrollment was open in the same
-    category and school at lesson time, the same lookup `complete()` uses to
-    credit `practice_done`. Resolved here rather than pushed onto the seven
-    call sites of this function, none of which has the match already in hand.
+    Refuses once the card has been destroyed, because the lesson survives and this would otherwise rebuild the entry and undo a mandated destruction; a package-hour lesson is matched to the enrolment open at the time, here rather than at seven call sites.
     """
 
     if is_lesson_documentation_destroyed(lesson):

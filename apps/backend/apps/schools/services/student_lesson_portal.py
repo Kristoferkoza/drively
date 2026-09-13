@@ -90,10 +90,8 @@ def respond_to_student_course_lesson_proposal(
     lesson_uuid,
     accepted,
 ):
-    # Scope first, because the sweep below has to see this learner's own
-    # proposals. Sweep second and outside the transaction, because responding
-    # to a proposal that just expired raises, and a rollback would undo the
-    # expiry the caller is being told about.
+    # Scope first so the sweep sees this learner's proposals, and sweep outside
+    # the transaction: a rollback would undo the expiry the caller is told about.
     set_current_user(student_user.pk)
     expire_unconfirmed_lesson_proposals()
     with transaction.atomic():

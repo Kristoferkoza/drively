@@ -1,30 +1,6 @@
-"""The training contract between a school and a student.
+"""The training contract between a school and a student: consumer value, not a duty.
 
-The act does not require a written contract, this is consumer value, not a
-statutory duty, which is why the task sat at P2. What it buys is that both sides
-have the same piece of paper: scope, price, what the school owes and what the
-student owes.
-
-Two honesty rules the document keeps:
-
-* **The template is a draft until a lawyer says otherwise.** It carries its
-  version and says so. A product that printed "umowa" without that line would be
-  claiming a legal review nobody has done.
-* **It is generated, not signed.** There is no electronic signature here; the
-  document leaves room for two handwritten ones, which is what schools do today.
-
-The financial terms come from the instalment schedule when one
-exists, so the contract and the panel cannot disagree about what was agreed.
-
-The document also carries the privacy notice. The research behind
-that task overturned its original framing: a driving school does not process a
-student's data **on consent**. It processes it because the law obliges it to
-(art. 6 ust. 1 lit. c RODO, the training register, the reports to the starosta)
-and because it is performing a contract (lit. b). Asking for consent would be
-worse than useless: it would suggest the student can withdraw it and have the
-data erased, when art. 17 ust. 3 lit. b explicitly rules that out for records the
-school must keep. So the product **informs** (art. 13) instead of collecting a
-consent it would then have to honour and could not.
+The template says it is a draft and leaves room for two handwritten signatures, and its financial terms come from the instalment schedule so the two cannot disagree. The privacy notice informs under art. 13 rather than asking for a consent the school could not honour: it processes under lit. b and lit. c, and art. 17 ust. 3 lit. b rules erasure out for records it must keep.
 """
 
 from ..models import CourseInstallment

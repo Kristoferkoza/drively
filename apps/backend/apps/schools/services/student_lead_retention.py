@@ -1,24 +1,6 @@
-"""How long a learner's inquiry is kept.
+"""How long a learner's inquiry is kept: twenty-four months, as the paperwork is.
 
-Unlike the funnel log, this table **does** have a privacy clock. A row holds a
-first name and a phone number or an e-mail of somebody who asked a school a
-question and, in most cases, never became its student. Keeping that forever
-would mean the school accumulates contact details of strangers with no relation
-to it and no reason to be reachable.
-
-**Twenty-four months from the inquiry**, decided by the owner on 2026-07-31.
-The same window the course paperwork already uses, so the product has one answer
-to "how long do we keep something about a person" rather than a different number
-per table.
-
-Deleted, not anonymised: an inquiry stripped of its contact channel is a row
-that cannot be answered and cannot be counted as a person either - it would only
-be litter that looks like data.
-
-The count of inquiries in the operational funnel is read live from
-these rows, so a purged month stops being counted. That is the honest
-consequence of a retention rule and not a bug: we cannot both delete the data
-and report on it.
+Deleted rather than anonymised, because an inquiry without its contact channel is litter that looks like data, and the funnel reads these rows live, so a purged month stops being counted.
 """
 
 from django.utils import timezone
@@ -38,9 +20,7 @@ def get_student_lead_retention_cutoff(now=None):
 def get_expired_student_leads(cutoff):
     """Inquiries older than ``cutoff``, across every school.
 
-    Declared global: retention is one of the few things that is meant
-    to sweep the whole database, and scoping it to a tenant would quietly stop
-    it deleting anything.
+    Declared global, because scoping retention to a tenant would stop it deleting.
     """
     with global_scope():
         return StudentLead.objects.filter(created_at__lt=cutoff)
@@ -49,10 +29,7 @@ def get_expired_student_leads(cutoff):
 def purge_expired_student_leads(*, now=None) -> int:
     """Delete inquiries past the window. Returns how many were removed.
 
-    The clock runs from when the inquiry arrived, not from when the school
-    closed it: an inquiry nobody ever touched is exactly the one with no reason
-    to survive, so leaving it out of the sweep would keep the worst rows the
-    longest.
+    The clock runs from arrival, because an inquiry nobody touched is the one with least reason to survive.
     """
     cutoff = get_student_lead_retention_cutoff(now)
 

@@ -30,8 +30,7 @@ def payload_hash(payload) -> str:
 def record_document_snapshot(enrollment, *, kind, payload, template_version="", user=None):
     """Record a generated version, but only when it differs from the last one.
 
-    Recording every view would turn a page refresh into an audit event and bury
-    the few real versions among hundreds of identical ones.
+    Recording every view would turn a page refresh into an audit event.
     """
     digest = payload_hash(payload)
     last = (

@@ -1,14 +1,6 @@
-"""A pure completeness validator for one enrollment's card.
+"""A pure completeness validator for one enrollment's card, with no queries.
 
-No database access here; callers such as card.py load the
-enrollment, its qualifying ``LessonOfficialEntry`` rows, any completed lessons
-missing an official entry, and which entries have an open amendment.
-
-Assumed severities (pending OSK confirmation, same "documented assumed
-default" precedent the readiness checklist set): everything is ``blocked`` except a
-missing kilometers value, which is ``warning``. Known limitation:
-``LicenseCategory`` has no ``requires_vehicle`` flag, so a blank vehicle
-snapshot is always a gap, not a per-category exemption.
+Everything is ``blocked`` except a missing kilometre value, an assumed default pending confirmation, and a blank vehicle is always a gap because no category declares whether it needs one.
 """
 
 from dataclasses import dataclass, field
@@ -150,9 +142,7 @@ def evaluate_enrollment_documentation_completeness(
 ):
     """Evaluate export readiness for one enrollment's aggregated documentation.
 
-    ``entries`` is the qualifying ``LessonOfficialEntry`` list. ``lessons_missing_official_entry``
-    is completed ``DrivingLesson`` rows with no entry yet. ``entries_with_pending_amendment`` is
-    the set of entry ``uuid`` values with a pending amendment. All caller-supplied; no queries.
+    Everything is caller-supplied, so this runs no queries of its own.
     """
 
     entries = list(entries)

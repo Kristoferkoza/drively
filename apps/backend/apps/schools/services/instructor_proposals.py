@@ -82,11 +82,9 @@ def expire_pending_instructor_assignment_proposals(**filters):
 
 
 def expire_user_instructor_assignment_proposals(user):
-    # Filters through enrollment__user, so the sweep reads a scoped table and
-    # every caller runs it before the view establishes anything. Declared here
-    # rather than at each of them: this function already knows whose proposals
-    # it is for, and an undeclared scope makes it sweep nothing at all, so the
-    # stale proposal stays PENDING and the learner is asked to answer it again.
+    # The sweep reads a scoped table before any view declares one, and an
+    # undeclared scope sweeps nothing, leaving the stale proposal PENDING. The
+    # declaration lives here because this function knows whose proposals these are.
     set_current_user(user.pk)
     return expire_pending_instructor_assignment_proposals(enrollment__user=user)
 

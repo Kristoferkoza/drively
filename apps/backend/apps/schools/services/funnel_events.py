@@ -1,8 +1,6 @@
-"""Recording funnel steps.
+"""Recording funnel steps: the client sends what happened, this decides the row.
 
-The client sends what happened; this decides whether it is worth a row. Two
-things are decided here rather than trusted from the caller: the deduplication
-key, and the fact that nothing identifying anybody is ever stored.
+The deduplication key and the rule that nothing identifying is stored are decided here rather than trusted from the caller.
 """
 
 import hashlib
@@ -11,10 +9,8 @@ from django.utils import timezone
 
 from ..models import DrivingSchool, FunnelEvent
 
-# One row per session, event, subject and minute. A page that re-renders and a
-# learner who reloads produce the same step twice within seconds; counting both
-# would inflate every rate computed from this table. A minute is coarse enough
-# to absorb that and fine enough to keep a genuine second visit.
+# One row per session, event, subject and minute: a re-render and a reload
+# produce the same step twice, and a minute still keeps a genuine second visit.
 DEDUPE_WINDOW = "%Y-%m-%dT%H:%M"
 
 
@@ -43,8 +39,7 @@ def record_funnel_event(
 ):
     """Store one funnel step, or recognise it as one already stored.
 
-    Returns ``(event, created)``. A repeat is not an error: the caller asked for
-    the step to be recorded and it is recorded, once.
+    A repeat is not an error: the step is recorded, once.
     """
     occurred_at = occurred_at or timezone.now()
     school = DrivingSchool.objects.filter(uuid=school_uuid).first() if school_uuid else None

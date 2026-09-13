@@ -9,10 +9,7 @@ from .access import can_view_lesson_documentation_audit_log
 def is_lesson_documentation_destroyed(lesson) -> bool:
     """True once the lesson's card was destroyed under the retention rules.
 
-    The lesson row itself survives destruction - it is an operational record -
-    so the audit log is the only thing left saying the card once existed and
-    was lawfully destroyed. That makes it the guard against rebuilding the
-    entry from the surviving lesson.
+    The lesson survives, so this log is all that says the card existed, and it guards against rebuilding the entry from that surviving lesson.
     """
 
     return LessonDocumentationAuditLog.objects.filter(
@@ -35,8 +32,7 @@ def record_lesson_documentation_audit_event(
 ):
     """Persist a metadata-only documentation audit event.
 
-    Do not pass full note contents, student contact data, PKK, PESEL or other
-    sensitive values in metadata. Store field names and workflow facts only.
+    Field names and workflow facts only: never note contents, contact data or PESEL.
     """
 
     return LessonDocumentationAuditLog.objects.create(

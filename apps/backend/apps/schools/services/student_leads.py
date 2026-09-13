@@ -24,10 +24,7 @@ def create_student_lead(
 ):
     """Store one inquiry, or one place in the queue for a full offer.
 
-    The category is resolved from its code rather than trusted as text: the
-    panel groups inquiries by it and a free-form "kat b" would quietly become
-    its own group. When the learner is queueing for an offer the category is
-    read from that offer instead - asking again would let the two disagree.
+    The category is resolved from its code, or read off the offer when there is one, because asking twice would let the two disagree.
     """
     if course_offer is not None:
         category = course_offer.category
@@ -36,11 +33,9 @@ def create_student_lead(
         if category is None:
             raise DRFValidationError({"category": "Nie znamy takiej kategorii prawa jazdy."})
 
-    # The inquiry is written from a public page, so the request has proved
-    # nothing except which school it is writing to. Declaring that school is what
-    # lets the row level security policy on this table (migration 0101) accept the
-    # insert, and it is also the truth about the scope: this request may write one
-    # school one inquiry, and nothing else.
+    # Written from a public page, so the request has proved nothing but which
+    # school it writes to. Declaring that school is what the row level security
+    # policy needs, and is also the truth: one school, one inquiry.
     set_current_school(school.id)
 
     return StudentLead.objects.create(
@@ -107,8 +102,7 @@ def build_student_lead_list(membership, *, include_closed=False) -> dict:
 def assert_offer_has_no_seats(offer):
     """Refuse a queue entry for an offer somebody can simply buy.
 
-    A waiting list on an offer with room would be a worse version of the
-    checkout: the learner waits for a place that is already there.
+    A waiting list with room is the learner waiting for a place already there.
     """
     seats_left = get_seats_left(offer)
     if seats_left is None or seats_left > 0:
@@ -141,10 +135,6 @@ def set_student_lead_status(lead, *, status, actor):
 def delete_student_lead(lead):
     """Erase one inquiry at the request of the person who left it.
 
-    The twenty-four-month window in ``student_lead_retention`` is a privacy
-    clock: it answers "how long may we keep this if nobody asks". It says
-    nothing about somebody who does ask, today, to have their inquiry gone -
-    that is a different event and this function is the whole answer to it,
-    independent of how much of the window remains.
+    The retention window answers how long we may keep this if nobody asks, which says nothing about somebody who does.
     """
     lead.delete()

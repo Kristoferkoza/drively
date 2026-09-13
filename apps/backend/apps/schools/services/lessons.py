@@ -112,13 +112,9 @@ def expire_unconfirmed_lesson_proposals(*, now=None):
         .order_by("starts_at", "id")
     )
 
-    # Every read path calls this before listing, so in a request it sweeps
-    # schools the caller has nothing to do with. That was harmless until the
-    # tenant floor reached enrollments: the lesson row is readable, the learner
-    # behind it is not, and expiring a proposal whose student we cannot name
-    # means cancelling silently and notifying nobody. The global pass belongs
-    # to `manage.py expire_lesson_proposals`, which runs as the owner outside
-    # any request and sees all of them.
+    # In a request this would sweep schools the caller cannot read, and
+    # expiring a proposal whose student we cannot name notifies nobody. The
+    # global pass belongs to `manage.py expire_lesson_proposals`.
     lessons = [lesson for lesson in lessons if lesson.get_student() is not None]
 
     for lesson in lessons:
@@ -209,10 +205,7 @@ def get_forfeited_course_practice_units(enrollment):
 def get_used_course_practice_units(enrollment):
     """Course practice hours that are permanently gone.
 
-    Completed lessons consume hours; a no-show and a late student cancellation
-    (`hours_forfeited`) are lost as well. Ordinary cancellations release the
-    hour back into the bookable pool, so they are intentionally excluded from
-    used hours; only realized and forfeited hours count here.
+    Realized and forfeited only: an ordinary cancellation releases the hour back into the bookable pool, so it was never used.
     """
     return (
         enrollment.practice_done
@@ -331,15 +324,7 @@ def _describe_conflict_vehicle(vehicle):
 def _conflict_details_visible(lesson, viewer_membership):
     """Whether naming `lesson`'s own counterpart to `viewer_membership` is safe.
 
-    Found in a security review: the office scope is
-    per-branch, not just per-school, so a branch-scoped member could otherwise
-    force a conflict against another branch's vehicle or instructor and read
-    that branch's student/instructor name out of the resulting error, a
-    lesson they could never open directly. `viewer_membership` is only ever a
-    real `SchoolStaffMembership` from an office call site; the two
-    self-service call sites never request details in the first place (see
-    `get_lesson_conflict_errors`), so the `isinstance` guard is a defensive
-    backstop, not the primary gate.
+    Office scope is per branch, so without this a member could force a conflict against another branch and read a name out of the error for a lesson they cannot open.
     """
     if not isinstance(viewer_membership, SchoolStaffMembership):
         return False
@@ -364,18 +349,7 @@ def get_lesson_conflict_errors(
 ):
     """Find the lesson(s) the requested slot collides with.
 
-    `include_conflict_details` names the blocking lesson's own time and
-    counterpart in the message (the office otherwise gets a bare
-    "already taken" with nothing to act on). It defaults to off because this
-    function also runs for a student's own self-service booking and reschedule
-    (`student_lesson_booking.py`, `student_lesson_changes.py`): naming another
-    student there would leak that student's identity to a peer who has no
-    business seeing it. Only office call sites, where the acting membership
-    already has visibility of its own branch's schedule, pass it True, and even
-    then `viewer_membership` narrows the detail to what that membership's own
-    branch scope may see (`_conflict_details_visible`); the block itself stays
-    school-wide regardless, a branch-A office must still be refused a
-    branch-B vehicle or instructor that is genuinely busy.
+    `include_conflict_details` defaults to off because the same function runs for a learner's own booking, where naming the blocking student would leak a peer's identity; the block itself stays school-wide either way.
     """
     queryset = DrivingLesson.objects.filter(
         school=school,
@@ -462,10 +436,8 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
         )
 
     if enrollment_uuid:
-        # A closed course is looked up without the status filter on purpose
-        # "nie znaleziono kursanta" would send the front desk
-        # hunting for a typo, when the truth is that the course is finished and
-        # its register entry is already written.
+        # A closed course is looked up without the status filter: "not found"
+        # would send the front desk hunting for a typo that is not there.
         enrollment = get_object_or_404(
             CourseEnrollment.objects.select_related("user", "school"),
             school=school,
@@ -628,11 +600,8 @@ def resolve_scheduled_lesson_payload(
     # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
     if to_real_utc(ends_at) <= to_real_utc(starts_at):
         raise ValidationError("Godzina zakończenia musi być późniejsza niż rozpoczęcia.")
-    # `allow_backdated` is a caller opt-in, never a default. Only
-    # `record_backdated_school_driving_lesson` passes `True`; the other three
-    # callers of this shared function (office reschedule, both student
-    # self-service paths) keep rejecting a past `starts_at` exactly as before,
-    # by construction rather than by remembering to check this at review time.
+    # `allow_backdated` is a caller opt-in, never a default, so the other three
+    # callers refuse a past start by construction rather than by remembering to.
     if not allow_backdated and starts_at <= timezone.now():
         raise ValidationError("Lekcję można zaplanować wyłącznie w przyszłości.")
 
@@ -648,11 +617,9 @@ def resolve_scheduled_lesson_payload(
         driving_hour_balance=driving_hour_balance,
     )
 
-    # Lock the instructor (and the vehicle below) for the rest of this
-    # transaction so the conflict check and the lesson insert are serialized
-    # against a concurrent booking for the same slot: two parallel writes then
-    # produce one success and one readable conflict instead of a double-booking.
-    # No-op on SQLite (the fast test lane); real row lock on PostgreSQL.
+    # Lock the instructor and the vehicle so the check and the insert are
+    # serialized: two parallel writes give one success and one readable
+    # conflict instead of a double booking. A no-op on the SQLite lane.
     instructor = get_object_or_404(
         SchoolStaffMembership.objects.select_for_update(of=("self",)).select_related("user"),
         school=school,
@@ -760,13 +727,9 @@ def resolve_scheduled_lesson_payload(
         "driving_hour_balance": driving_hour_balance,
         "school": school,
         "instructor": instructor,
-        # Set here, not at the five call sites that spread this payload into
-        # `DrivingLesson.objects.create`: two of them are the learner's own
-        # booking and reschedule, where there is no staff membership to read.
-        # Read off the instructor rather than off whoever creates the record,
-        # because a lesson happens where the instructor works: an office member
-        # of one branch scheduling for an instructor of another would otherwise
-        # hide the lesson from the branch that has to run it.
+        # Set here rather than at five call sites, two of which have no staff
+        # membership, and read off the instructor because a lesson happens where
+        # the instructor works, not where it was typed in.
         "branch": resolve_membership_home_branch(instructor),
         "vehicle": vehicle,
         "category": category,

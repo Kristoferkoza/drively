@@ -79,10 +79,7 @@ def get_lesson_status_amendment_options(lesson_status):
 def get_lesson_entry_amendment_fields(*, lesson=None):
     """The fields a correction may target.
 
-    Without a lesson every field is offered, because the POST path checks
-    inside the locked service call. With one, the list drops to what this
-    lesson's write would accept, so the form never offers a correction the
-    write would refuse.
+    Narrowed by the lesson when there is one, so the form never offers a correction the write would refuse; without one the locked service call checks instead.
     """
     fields = dict(LESSON_ENTRY_AMENDMENT_FIELDS)
     if lesson is None:
@@ -111,9 +108,7 @@ def _hash_old_value(value) -> str:
 def get_lesson_entry_amendments_queryset(*, membership, lesson_uuid):
     """Return `(lesson, queryset)`.
 
-    The lesson comes back too so the view can compute which
-    `status` corrections this particular lesson currently offers, without a
-    second lookup and a second permission check.
+    The lesson travels back so the view can list this lesson's `status` corrections without a second lookup and a second permission check.
     """
     lesson = get_object_or_404(
         DrivingLesson.objects.select_related(
@@ -173,10 +168,8 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         # refuses `FOR UPDATE` on the nullable side of an outer join.
         .select_for_update(of=("self",)).get(pk=official_entry.pk)
     )
-    # Guards the enrollment this entry's hours belong to, which for a
-    # package-hour lesson is the matched one rather than the lesson's. A closed
-    # course's register entry is frozen, so a correction would target a counter
-    # nothing reads.
+    # The enrolment the hours belong to, which for a package lesson is the
+    # matched one. A closed course's entry is frozen: nothing reads the counter.
     assert_enrollment_open(official_entry.enrollment)
     if not _is_official_entry_frozen(official_entry):
         raise ValidationError(
@@ -365,10 +358,7 @@ def _mark_amendment_resolved(amendment, *, status, resolved_by, resolution_note)
 def _apply_practice_units_correction(official_entry, *, delta):
     """Move `practice_done` by exactly what a `practiceUnits` amendment changed.
 
-    Signed, like the credit and reversal paths, rather than recomputed from
-    every lesson. No upper clamp: hours raised above the course's plan should
-    stay visible. A `None` enrollment means nothing was credited at completion,
-    so there is no counter to move.
+    Signed rather than recomputed, and never clamped, because hours above the course's plan should stay visible.
     """
     if not official_entry.enrollment_id:
         return
@@ -382,19 +372,7 @@ def _apply_practice_units_correction(official_entry, *, delta):
 def _reconcile_entry_day(official_entry, field_name, update_fields):
     """Keep the day the entry claims and the clock it records saying one thing.
 
-    The date follows the start, which is how the entry is written in the first
-    place (`lesson_date` comes from `localtime(starts_at).date()` at
-    completion). So a corrected `startedAt` recomputes the date, and a corrected
-    `lessonDate` on its own carries both times onto that day with their time of
-    day and the recorded span intact.
-
-    Without this, a correction moving a drive across midnight left the entry
-    claiming two things at once: one day in `lesson_date` and another in
-    `started_at`.
-
-    The times are rebuilt from the local wall clock rather than shifted by whole
-    days, because a day is not always 24 hours: adding one across a daylight
-    saving change moves the lesson an hour off the time the instructor wrote.
+    A correction across midnight otherwise left one day in `lesson_date` and another in `started_at`; rebuilt from the local wall clock, because a day is not always 24 hours.
     """
     if field_name == "startedAt":
         official_entry.lesson_date = timezone.localtime(official_entry.started_at).date()
@@ -419,10 +397,7 @@ def _reconcile_entry_day(official_entry, field_name, update_fields):
 def _follow_entry_with_the_lesson(lesson, official_entry):
     """Move the lesson record onto the hours the entry now records.
 
-    The entry is the official one, so the lesson may not contradict it about
-    when the drive happened. `practice_units` is deliberately left alone: the
-    counter and the register are allowed to differ there, and that difference
-    has its own row.
+    `practice_units` is left alone: the counter and the register may differ there, and that difference has a row of its own.
     """
     if lesson.starts_at == official_entry.started_at and lesson.ends_at == official_entry.ended_at:
         return
@@ -505,13 +480,9 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
         "fieldName": amendment.field_name,
         "source": "documentation_amendment",
     }
-    # § 11 caps a learner's practical hours per day, and planning
-    # refuses a lesson that would break it. A correction is not planning: it
-    # documents a drive that already happened, so refusing it would leave the
-    # school either with a record book it knows to be wrong or with one it
-    # knowingly falsified. The owner's ruling (2026-09-07) is that the
-    # correction goes through and leaves a trace, so that raising the hours
-    # here cannot quietly become the way around the planning limit.
+    # A correction documents a drive that happened, so the daily cap planning
+    # enforces cannot refuse it. Owner's ruling: it goes through and leaves a
+    # trace, so raising hours here cannot become the way around that limit.
     if amendment.field_name in DAILY_LIMIT_SENSITIVE_FIELDS:
         excess = describe_documented_daily_practice_excess(official_entry)
         if excess is not None:
@@ -530,13 +501,7 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
 def _release_lesson_completion_credit(lesson):
     """Hand back whatever `complete()` credited, locked.
 
-    A balance-sourced lesson releases units on the balance, an
-    enrollment-sourced one releases `practice_done`, and the
-    `driving_lesson_single_source` constraint keeps the branches exclusive.
-
-    ponytail: a balance-sourced lesson may also have credited a matched
-    enrollment, and this releases only the balance half. Correcting the status
-    of a matched package lesson therefore leaves that credit in place.
+    ponytail: a balance-sourced lesson may also have credited a matched enrolment, and only the balance half is released here.
     """
     if lesson.driving_hour_balance_id:
         balance = (
@@ -546,11 +511,8 @@ def _release_lesson_completion_credit(lesson):
         )
         balance.release_units(lesson.practice_units)
     elif lesson.enrollment_id:
-        # Re-point at a freshly locked row rather than the one
-        # `get_lesson_for_documentation_write`'s `select_related` cached,
-        # so `release_enrollment_progress` saves under this transaction's
-        # lock, not a read from before it (the original `complete()` path
-        # has no such lock; new code should not repeat that gap).
+        # A freshly locked row, not the `select_related` cache, so the release
+        # saves under this transaction's lock rather than a read from before it.
         lesson.enrollment = CourseEnrollment.objects.select_for_update(of=("self",)).get(
             pk=lesson.enrollment_id,
         )

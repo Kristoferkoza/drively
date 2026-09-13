@@ -51,19 +51,15 @@ FINANCE_CSV_COLUMNS = (
     "Data rozpoczecia",
 )
 
-# Characters a spreadsheet reads as the start of a formula. A cell beginning with
-# one of these is executed on open (Excel/Sheets), so a student who controls a
-# text field (their own name) could smuggle =HYPERLINK(...)/=cmd|... into a
-# finance export opened by school staff.
+# Characters a spreadsheet executes on open, so a student who controls a text
+# field could smuggle =HYPERLINK(...) into a finance export the office opens.
 _CSV_FORMULA_TRIGGERS = ("=", "+", "-", "@", "\t", "\r")
 
 
 def _csv_safe(value):
     """Neutralize CSV/DDE formula injection by quoting a leading trigger.
 
-    Only strings are touched: numeric columns must keep their type so the
-    spreadsheet's sums still work (a negative amount must stay a number, not
-    become the text ``'-50``).
+    Only strings, because a negative amount has to stay a number for the sums to work.
     """
     if isinstance(value, str) and value and value[0] in _CSV_FORMULA_TRIGGERS:
         return "'" + value
@@ -73,9 +69,7 @@ def _csv_safe(value):
 def sync_course_payment_refund_state(session):
     """Mirror a checkout session's SUCCEEDED refunds onto its CoursePayment.
 
-    Called from the ``payment_refund_succeeded`` signal and from the demo seed
-    (which writes refund rows directly). Recomputes from the refund ledger each
-    time, so repeated calls converge instead of accumulating.
+    Recomputed from the ledger every time, so repeated calls converge instead of adding up.
     """
     payment = CoursePayment.objects.filter(provider_reference=session.provider_reference).first()
     if payment is None or payment.status not in COURSE_PAYMENT_PAID_STATUSES:
@@ -103,19 +97,7 @@ def sync_course_payment_refund_state(session):
 def unwind_school_service_fulfilment_after_refund(session):
     """Take back what a refunded school-service order handed over.
 
-    Refunding a payment revoked the entitlement but left everything the school
-    side had created: the order still read PAID in the panel, and a driving-hour
-    package still had its hours ACTIVE and spendable. Lesson scheduling never
-    consults entitlements, so a student refunded for a ten-hour package could
-    book and drive all ten of them.
-
-    Only a full refund unwinds. A partial one leaves the order standing (the
-    school and the student agreed on something in between) and the panel shows
-    the refunded amount on the payment, which is the honest picture.
-
-    Hours already driven are never taken back below what was used: the balance
-    is capped at ``used_units`` instead, so the record keeps saying what really
-    happened and the check constraint stays satisfied.
+    Scheduling never consults entitlements, so a refunded ten-hour package stayed spendable; only a full refund unwinds, and never below the hours already driven.
     """
     orders = SchoolServiceOrder.objects.filter(checkout_session=session).exclude(
         status=SchoolServiceOrderStatus.REFUNDED
@@ -201,9 +183,7 @@ def get_checkout_sessions_by_provider_reference(enrollments):
 def get_refund_fee_totals_by_provider_reference(checkout_sessions_by_reference):
     """Aggregate SUCCEEDED refund fee splits per checkout session.
 
-    The refund ledger stores the exact proportional split each refund took out
-    of the platform/provider/seller cut, summing it beats recomputing the
-    proportion and keeps the finance summary equal to the settlement's math.
+    Summed from the ledger rather than recomputed, so the summary equals the settlement's math.
     """
     if not checkout_sessions_by_reference:
         return {}
@@ -245,12 +225,8 @@ def build_finance_payment_row(
     platform_fee_amount = 0
     provider_fee_amount = 0
     seller_amount = 0
-    # the school does not decide a Drively promotion code and
-    # today's commission model has it fund most of the discount, so at
-    # minimum it has to see, on its own row, that a discount happened here
-    # and how large it was. Read from the checkout-time snapshot, not the
-    # live promotion row: it survives the code being deleted or renamed
-    # later and needs no extra join.
+    # The school funds most of a Drively discount, so its row has to name one.
+    # Read from the checkout snapshot, which survives the code being deleted.
     promotion_code = ""
     promotion_discount_amount = 0
 
@@ -268,11 +244,8 @@ def build_finance_payment_row(
                 checkout_session.provider_fee_amount
                 - (refund_fee_totals.get("provider_fee_amount") or 0),
             )
-            # "owed to school" has to net out both costs shown next
-            # to it in the same row, not only the platform commission already
-            # baked into checkout_session.seller_amount. Mirrors the only other
-            # place in the codebase that nets the provider fee off the seller
-            # cut (settlements.py's provider_net_amount).
+            # "owed to school" nets out both costs in the row, not only the
+            # commission already inside seller_amount. Mirrors settlements.py.
             seller_amount = max(
                 0,
                 checkout_session.seller_amount
@@ -441,12 +414,7 @@ def build_finance_summary(rows):
 def build_school_finance_overview_payload(membership, request):
     """The finance overview: rows narrowed by scope, settlement only school-wide.
 
-    Everything else here comes from the payments the member may read, so it
-    narrows with them. The settlement block does not: it is the seller account
-    at the payment operator, which knows the school and not its branches. Sent
-    beside narrowed rows it would put one branch's revenue next to the whole
-    school's payouts with nothing on the page saying which is which, so a
-    member of narrower reach gets no block rather than a school-wide one.
+    The seller account knows the school and not its branches, so a narrower member gets no settlement block rather than one branch's revenue beside the whole school's payouts.
     """
     rows = build_school_finance_rows(membership, request)
     total_count = len(rows)
@@ -480,12 +448,7 @@ def finance_csv_status_label(status_value):
 def build_school_finance_csv_response(membership, request):
     """Finance export, with the personal columns held to their own ceiling.
 
-        The endpoint is finance-gated, but the file it produces is not purely
-        financial: the first two columns are a student's name and e-mail. Someone
-        granted the books is not thereby granted the address book, so those columns
-        are redacted unless the subject could read personal data on screen.
-    Redacted rather than dropped, a finance CSV with a shifting
-        column count would break every spreadsheet consuming it.
+    Granting the books is not granting the address book, so the name and e-mail are redacted rather than dropped, because a shifting column count breaks every spreadsheet reading the file.
     """
     can_export_personal = can_export_data(membership, DataSensitivity.PERSONAL, module="students")
     rows = build_school_finance_rows(membership, request)
@@ -522,9 +485,7 @@ def build_school_finance_csv_response(membership, request):
 def build_school_seller_account_payload(school) -> dict:
     """The billing state in the words the school reads, not the enum values.
 
-    `canSell` is the one thing the panel acts on, and it is computed here rather
-    than in the client: whether an account may take money is a rule, and a rule
-    the client reimplements is a rule with two answers.
+    `canSell` is computed here because a rule the client reimplements is a rule with two answers.
     """
     seller_account = ensure_school_seller_account(school)
 

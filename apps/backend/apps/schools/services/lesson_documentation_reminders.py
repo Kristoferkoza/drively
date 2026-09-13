@@ -45,12 +45,9 @@ def escalation_recipients(entry, *, level):
     if level in INSTRUCTOR_LEVELS:
         user = _instructor_user(entry)
         return [user] if user is not None else []
-    # MANAGER_ESCALATION: memberships allowed to lock this entry's documentation.
-    # This runs from the daily scheduler, outside a request, so nothing has set
-    # the tenant scope the reverse relation is guarded by: the
-    # unhandled TenantScopeMissing aborted the whole day's reminder run on the
-    # first entry that reached this branch. `global_scope()` is the declared
-    # escape hatch seven other out-of-request services already use.
+    # Memberships allowed to lock this entry. Outside a request nothing sets the
+    # tenant scope the reverse relation needs, and the unhandled failure aborted
+    # the whole day's run on the first entry that reached this branch.
     with global_scope():
         memberships = list(
             entry.school.staff_memberships.filter(
@@ -143,14 +140,9 @@ def notify_lesson_documentation_reminders(*, now=None) -> int:
                 continue
             total += send_documentation_reminder(entry=entry, level=level, now=now)
         except Exception as error:  # noqa: BLE001
-            # this loop runs once daily across every school on
-            # the platform (`outstanding_official_entries()` carries no school
-            # filter), so one entry raising must not silence the reminder for
-            # every entry queued behind it. `escalation_recipients()` no
-            # longer raises `TenantScopeMissing` here, but
-            # nothing in this loop stopped a *different* per-entry failure
-            # from having the same platform-wide blast radius, so it is
-            # isolated at the loop level rather than trusted to stay absent.
+            # This loop runs daily across every school, so one entry raising
+            # must not silence the reminder for everything queued behind it.
+            # Isolated at the loop rather than trusted to stay absent.
             failed += 1
             log_event(
                 logger,
@@ -161,13 +153,9 @@ def notify_lesson_documentation_reminders(*, now=None) -> int:
                 error_type=type(error).__name__,
             )
     if failed:
-        # Isolating the failure must not also make it invisible: "Created 0.
-        # ", the command's own success line, is indistinguishable from a
-        # healthy day with nothing outstanding. Raising after the pass keeps
-        # every entry attempted while still failing the command loudly, the
-        # same "fails loudly" contract `db_scope.py` documents for a missing
-        # scope, so `run_scheduled_tasks._run()` still logs
-        # `scheduled_task.failed` for a day that had real failures.
+        # Isolating a failure must not hide it: "Created 0" reads exactly like
+        # a healthy day. Raising after the pass keeps every entry attempted and
+        # still fails the command loudly.
         log_event(
             logger,
             "lesson_documentation_reminder.pass_incomplete",

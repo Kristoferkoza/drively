@@ -17,9 +17,7 @@ from .requirements import (
 def format_hours_pl(value) -> str:
     """Hours as a Polish reader writes them: "12", "12,5", never "12.00".
 
-    The counters are Decimal, and putting one straight into a sentence produced
-    "Zrealizowano 12.00 z 30.00 wymaganych godzin": an English decimal point in
-    Polish copy, with two zeros nobody reads.
+    A raw Decimal put an English decimal point into Polish copy, with two zeros nobody reads.
     """
     quantized = Decimal(value).quantize(Decimal("0.01")).normalize()
     if quantized == quantized.to_integral_value():
@@ -45,10 +43,9 @@ def build_requirement_item(
     description="",
     status=None,
 ):
-    """`status` lets a caller report a genuine third state:
-    "no data yet" is a different claim from "does not apply here", so it must
-    not collapse into the same `NOT_REQUIRED` value the default derivation
-    below produces. Leave it `None` to keep that derivation.
+    """`status` reports a genuine third state; leave it `None` for the default.
+
+    "No data yet" is a different claim from "does not apply here".
     """
     if status is None:
         if not required:
@@ -79,13 +76,9 @@ def build_document_requirement_item(document_type, document, *, required=True):
     )
 
 
-# Art. 27 ust. 4: the certificate needs attendance at at least 80% of the
-# theory classes. The checklist reports what the register says; it does not
-# grade the course, the statutory gate itself lives with the certificate.
-# An empty register is a missing observation,
-# not a rule that says attendance does not apply here, so an empty register
-# reports its own "NO_DATA" status instead of reusing NOT_REQUIRED for a
-# different claim.
+# Art. 27 ust. 4 needs 80% attendance, but the gate lives with the certificate
+# and this only reports the register. An empty one is a missing observation, so
+# it says NO_DATA rather than borrowing NOT_REQUIRED for a different claim.
 THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
 
 
@@ -116,10 +109,7 @@ def build_theory_attendance_item(*, present, total):
 def build_readiness_payload(enrollment, *, include_staff_notes=False):
     """The readiness checklist, read only.
 
-    The required set comes from the catalog, so a requirement whose placeholder
-    row does not exist yet still reads as missing, which is the truth. Writing
-    that row belongs to the paths that create a course and to the first save of
-    the checklist, which creates it for any required type it is given.
+    The required set comes from the catalog, so a requirement with no placeholder row yet still reads as missing, which is the truth.
     """
     requirement_status = get_requirement_status(enrollment)
     required_document_types = get_required_course_document_types(enrollment)
@@ -134,11 +124,9 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
         requirement_status.first_aid_completed
         or enrollment.first_aid_done >= enrollment.first_aid_required
     )
-    # theory_done stopped being written once the attendance register shipped
-    # the attendance register; a student with a full register still measured
-    # 0 against it. The register's hours are the true count, theory_done is
-    # only a fallback for a school that keeps no register at all (total == 0),
-    # same rule as the certificate gate and the course-closure snapshot.
+    # The register's hours are the true count: `theory_done` stopped being
+    # written once the register shipped, and is now only the fallback for a
+    # school that keeps no register at all.
     theory_present, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
     theory_measured_done = theory_hours if theory_total else enrollment.theory_done
     theory_completed = (
@@ -287,12 +275,9 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
             if pkk_document is not None
             else _profile_number(requirement_status)
         ),
-        # the checklist note's own placeholder promises staff-only
-        # visibility ("dla pracowników szkoły"), but the payload used to be
-        # sent unfiltered to the student's own readiness view too. Blank it
-        # out for that audience instead of relabeling the field as public,
-        # because the office already writes things here that are not meant
-        # for the student (e.g. suspicion about a mismatched PESEL).
+        # The note promises staff-only visibility and the office writes things
+        # here the learner should not read, so it is blanked for that audience
+        # rather than relabelled as public.
         "notes": requirement_status.notes if include_staff_notes else "",
         "updatedAt": requirement_status.updated_at,
         "items": items,

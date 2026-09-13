@@ -6,12 +6,7 @@ from ...models import DrivingLesson
 def get_lesson_for_documentation_write(*, membership, lesson_uuid):
     """Return the lesson locked for this transaction, scoped to the caller's school.
 
-    The `filter(school=...)` is tenant isolation, not a convenience: a lesson from
-    another school must be a 404 here, never a permission error later. Callers add
-    their own object-level checks on top of it.
-
-    `select_related` covers every relation the documentation payload reads, so the
-    callers stay at one query for the lesson.
+    The school filter is tenant isolation: another school's lesson must be a 404 here, never a permission error later.
     """
     return get_object_or_404(
         DrivingLesson.objects.select_for_update(of=("self",))

@@ -1,28 +1,6 @@
-"""The panel stops waiting to be visited.
+"""Once a week the school hears what its week looked like, without opening anything.
 
-A dashboard answers a question somebody already thought to ask. This is the
-other half: once a week the school hears what its week looked like without
-opening anything.
-
-Three decisions worth stating, because each is a place this could quietly go
-wrong.
-
-**One report per school per week, per recipient.** The guard is a query for a
-report of this type since the week began, not a flag on the school: two managers
-each get their own, and a scheduler that ticks twice on Monday does not send
-twice. `run_scheduled_tasks` re-runs every due task on restart, so "it only runs
-once" was never available as an assumption.
-
-**Money follows the same rule as the panel.** The figure appears only for a
-reader with `finances:view`, and it is decided per recipient rather than per
-school - the manager who may not read finances gets the same report without
-that line, not a different report.
-
-**Who speaks for the school is not re-decided here.** `canManageSchoolOperations`
-is the same explicit permission the completion-certificate, course-closure and
-object-scope gates check, not the derived `is_manager` role badge:
-a gate written twice is a gate that gets widened once, and a label is not a
-gate at all.
+One report per recipient per week, guarded by a query rather than a flag because the scheduler re-runs due tasks on restart; money appears only for a reader with `finances:view`, and who speaks for the school is the same explicit permission the other gates check.
 """
 
 from datetime import timedelta
@@ -56,9 +34,7 @@ REPORT_ACTION_LABEL = "Otwórz analitykę"
 def week_start(now) -> object:
     """Monday of the current week, in local time.
 
-    The period is the calendar week rather than "seven days back", so two
-    recipients in the same school always describe the same week even when the
-    scheduler reaches them minutes apart.
+    A calendar week rather than seven days back, so two recipients describe the same week.
     """
 
     today = timezone.localtime(now).date()
@@ -66,10 +42,8 @@ def week_start(now) -> object:
 
 
 def build_weekly_report(*, school, since, until, show_money: bool) -> dict:
-    # Runs from a management command, where there is no request and therefore
-    # no floor, so the read has to say out loud that it crosses schools. Same
-    # shape as student_lead_retention, which said it when slice 2/3 put the
-    # first personal-data table behind a manager.
+    # A management command has no request and therefore no floor, so the read
+    # says out loud that it crosses schools.
     with global_scope():
         return _build_weekly_report(school=school, since=since, until=until, show_money=show_money)
 
@@ -134,10 +108,8 @@ def notify_school_weekly_reports(*, now=None) -> int:
     since = week_start(now)
     until = since + timedelta(days=7)
 
-    # a revoked or suspended membership keeps its stored
-    # `permissions` map (only `status` changes), so without this filter a
-    # fired manager who still carries `canManageSchoolOperations` would keep
-    # receiving the school's weekly figures.
+    # A revoked membership keeps its `permissions` map, so without this filter
+    # a fired manager would keep receiving the school's weekly figures.
     memberships = (
         SchoolStaffMembership.objects.filter(
             school__is_active=True,

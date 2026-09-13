@@ -1,10 +1,6 @@
-"""Student-initiated changes (cancel / reschedule) of existing course lessons.
+"""Student-initiated cancel and reschedule of existing course lessons.
 
-Both operations are self-service marketplace actions. Reschedule is allowed
-only inside the school's `cancellation_policy_hours` window; cancel works up
-to the lesson start, but inside the window the practice hours are forfeited
-(`hours_forfeited`, counted like a no-show). Both release the originally
-booked bookable slot back to the pool when it still lies in the future.
+Reschedule only outside the school's `cancellation_policy_hours` window; cancel works up to the start, forfeiting the hours inside it, and both release a future slot back to the pool.
 """
 
 from datetime import datetime, timedelta
