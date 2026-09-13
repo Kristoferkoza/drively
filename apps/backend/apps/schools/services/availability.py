@@ -9,6 +9,7 @@ from rest_framework.exceptions import ValidationError
 from ..models import DrivingLesson, InstructorAvailabilitySlot
 from ..presenters.dates import format_availability_time
 from ..presenters.users import get_user_display_name
+from ..selectors.lessons import apply_instructor_lesson_scope
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import minutes_to_label, subtract_range, time_to_minutes
 
@@ -331,10 +332,13 @@ def build_proposed_availability_slots(school, instructor, validated_data):
     return [*weekly_slots, *exception_slots]
 
 
-def _format_lesson_conflict(lesson):
+OUT_OF_REACH_STUDENT = "kursant poza Twoim zasięgiem"
+
+
+def _format_lesson_conflict(lesson, *, named=True):
     starts_at = timezone.localtime(lesson.starts_at)
     ends_at = timezone.localtime(lesson.ends_at)
-    student_name = _get_student_name(lesson)
+    student_name = _get_student_name(lesson) if named else OUT_OF_REACH_STUDENT
     return f"{starts_at:%d.%m.%Y} {starts_at:%H:%M}-{ends_at:%H:%M} ({student_name})"
 
 
@@ -345,7 +349,7 @@ def _get_student_name(lesson):
     return get_user_display_name(student)
 
 
-def _format_lesson_preview(lesson):
+def _format_lesson_preview(lesson, *, named=True):
     starts_at = timezone.localtime(lesson.starts_at)
     ends_at = timezone.localtime(lesson.ends_at)
     return {
@@ -353,9 +357,24 @@ def _format_lesson_preview(lesson):
         "date": starts_at.date().isoformat(),
         "from": starts_at.strftime("%H:%M"),
         "to": ends_at.strftime("%H:%M"),
-        "studentName": _get_student_name(lesson),
-        "summary": _format_lesson_conflict(lesson),
+        "studentName": (_get_student_name(lesson) if named else OUT_OF_REACH_STUDENT.capitalize()),
+        "summary": _format_lesson_conflict(lesson, named=named),
     }
+
+
+def lessons_named_to(lessons, viewer_membership):
+    """The subset of `lessons` whose learner may be named to this reader.
+
+    The school-level preview reads every branch, so a member scoped to one could otherwise force a collision and read a name off a lesson they cannot open.
+    """
+    if viewer_membership is None:
+        return set()
+    return set(
+        apply_instructor_lesson_scope(
+            DrivingLesson.objects.filter(pk__in=[lesson.pk for lesson in lessons]),
+            viewer_membership,
+        ).values_list("pk", flat=True)
+    )
 
 
 def get_availability_conflicting_lessons(
@@ -592,7 +611,9 @@ def _get_current_availability_slots(school, instructor):
     )
 
 
-def build_availability_change_preview(school, instructor, validated_data):
+def build_availability_change_preview(
+    school, instructor, validated_data, *, viewer_membership=None
+):
     proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
     validate_availability_slot_overlaps(proposed_slots)
     conflict_windows = _build_conflict_windows_for_validated_data(
@@ -607,7 +628,10 @@ def build_availability_change_preview(school, instructor, validated_data):
         conflict_windows,
         previous_slots=_get_current_availability_slots(school, instructor),
     )
-    lesson_payloads = [_format_lesson_preview(lesson) for lesson in conflicting_lessons]
+    named = lessons_named_to(conflicting_lessons, viewer_membership)
+    lesson_payloads = [
+        _format_lesson_preview(lesson, named=lesson.pk in named) for lesson in conflicting_lessons
+    ]
     return {
         "conflictingLessons": lesson_payloads,
         "conflictingLessonsCount": len(lesson_payloads),
@@ -619,8 +643,12 @@ def build_availability_change_preview(school, instructor, validated_data):
     }
 
 
-def _raise_availability_conflict_error(conflicting_lessons):
-    examples = [_format_lesson_conflict(lesson) for lesson in conflicting_lessons[:3]]
+def _raise_availability_conflict_error(conflicting_lessons, viewer_membership=None):
+    named = lessons_named_to(conflicting_lessons[:3], viewer_membership)
+    examples = [
+        _format_lesson_conflict(lesson, named=lesson.pk in named)
+        for lesson in conflicting_lessons[:3]
+    ]
     extra_count = len(conflicting_lessons) - len(examples)
     suffix = f" oraz {extra_count} kolejne" if extra_count > 0 else ""
     raise ValidationError(
@@ -633,7 +661,9 @@ def _raise_availability_conflict_error(conflicting_lessons):
     )
 
 
-def validate_availability_change_conflicts(school, instructor, validated_data):
+def validate_availability_change_conflicts(
+    school, instructor, validated_data, *, viewer_membership=None
+):
     proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
     validate_availability_slot_overlaps(proposed_slots)
     conflict_windows = _build_conflict_windows_for_validated_data(
@@ -649,7 +679,7 @@ def validate_availability_change_conflicts(school, instructor, validated_data):
         previous_slots=_get_current_availability_slots(school, instructor),
     )
     if conflicting_lessons:
-        _raise_availability_conflict_error(conflicting_lessons)
+        _raise_availability_conflict_error(conflicting_lessons, viewer_membership)
 
 
 def _build_proposed_slots_with_created_date_exception(
@@ -682,7 +712,9 @@ def _build_proposed_slots_with_created_date_exception(
     ]
 
 
-def create_availability_date_exception(school, instructor, validated_data):
+def create_availability_date_exception(
+    school, instructor, validated_data, *, viewer_membership=None
+):
     date_value = validated_data["date"]
     starts_at = validated_data["starts_at"]
     ends_at = validated_data["ends_at"]
@@ -713,7 +745,7 @@ def create_availability_date_exception(school, instructor, validated_data):
         previous_slots=_get_current_availability_slots(school, instructor),
     )
     if conflicting_lessons:
-        _raise_availability_conflict_error(conflicting_lessons)
+        _raise_availability_conflict_error(conflicting_lessons, viewer_membership)
 
     return InstructorAvailabilitySlot.objects.create(
         school=school,
@@ -726,7 +758,9 @@ def create_availability_date_exception(school, instructor, validated_data):
     )
 
 
-def delete_availability_date_exception(school, instructor, exception_uuid):
+def delete_availability_date_exception(
+    school, instructor, exception_uuid, *, viewer_membership=None
+):
     slot = get_object_or_404(
         InstructorAvailabilitySlot,
         school=school,
@@ -749,15 +783,17 @@ def delete_availability_date_exception(school, instructor, exception_uuid):
         previous_slots=_get_current_availability_slots(school, instructor),
     )
     if conflicting_lessons:
-        _raise_availability_conflict_error(conflicting_lessons)
+        _raise_availability_conflict_error(conflicting_lessons, viewer_membership)
 
     slot.delete()
     return slot
 
 
 @transaction.atomic
-def replace_availability_slots(school, instructor, validated_data):
-    validate_availability_change_conflicts(school, instructor, validated_data)
+def replace_availability_slots(school, instructor, validated_data, *, viewer_membership=None):
+    validate_availability_change_conflicts(
+        school, instructor, validated_data, viewer_membership=viewer_membership
+    )
 
     base_queryset = InstructorAvailabilitySlot.objects.filter(
         school=school,

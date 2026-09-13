@@ -66,6 +66,7 @@ class SchoolAvailabilityDateExceptionListView(APIView):
             membership.school,
             None,
             _validate_single_date_exception(request.data),
+            viewer_membership=membership,
         )
         return _build_school_availability_response(membership)
 
@@ -79,7 +80,9 @@ class SchoolAvailabilityDateExceptionDetailView(APIView):
             request.user,
             school_uuid,
         )
-        delete_availability_date_exception(membership.school, None, exception_uuid)
+        delete_availability_date_exception(
+            membership.school, None, exception_uuid, viewer_membership=membership
+        )
         return _build_school_availability_response(membership)
 
 
@@ -96,6 +99,7 @@ class MyInstructorAvailabilityDateExceptionListView(APIView):
             membership.school,
             membership,
             _validate_single_date_exception(request.data),
+            viewer_membership=membership,
         )
         return _build_my_instructor_availability_response(membership)
 
@@ -113,6 +117,7 @@ class MyInstructorAvailabilityDateExceptionDetailView(APIView):
             membership.school,
             membership,
             exception_uuid,
+            viewer_membership=membership,
         )
         return _build_my_instructor_availability_response(membership)
 
@@ -131,6 +136,7 @@ class InstructorAvailabilityDateExceptionListView(APIView):
             membership.school,
             instructor,
             _validate_single_date_exception(request.data),
+            viewer_membership=membership,
         )
         return _build_instructor_availability_response(instructor)
 
@@ -149,6 +155,7 @@ class InstructorAvailabilityDateExceptionDetailView(APIView):
             membership.school,
             instructor,
             exception_uuid,
+            viewer_membership=membership,
         )
         return _build_instructor_availability_response(instructor)
 
@@ -174,7 +181,9 @@ class SchoolAvailabilityView(APIView):
         )
         serializer = AvailabilityWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        replace_availability_slots(membership.school, None, serializer.validated_data)
+        replace_availability_slots(
+            membership.school, None, serializer.validated_data, viewer_membership=membership
+        )
         response_serializer = SchoolAvailabilitySerializer(
             build_school_availability_payload(membership)
         )
@@ -196,6 +205,7 @@ class SchoolAvailabilityPreviewView(APIView):
                 membership.school,
                 None,
                 serializer.validated_data,
+                viewer_membership=membership,
             )
         )
 
@@ -231,6 +241,7 @@ class MyInstructorAvailabilityView(APIView):
             membership.school,
             membership,
             serializer.validated_data,
+            viewer_membership=membership,
         )
         response_serializer = MyInstructorAvailabilitySerializer(
             build_instructor_availability_profile(membership)
@@ -253,6 +264,7 @@ class MyInstructorAvailabilityPreviewView(APIView):
                 membership.school,
                 membership,
                 serializer.validated_data,
+                viewer_membership=membership,
             )
         )
 
@@ -287,6 +299,7 @@ class InstructorAvailabilityDetailView(APIView):
             membership.school,
             instructor,
             serializer.validated_data,
+            viewer_membership=membership,
         )
         response_serializer = InstructorAvailabilityProfileSerializer(
             build_instructor_availability_profile(instructor)
@@ -310,5 +323,6 @@ class InstructorAvailabilityPreviewView(APIView):
                 membership.school,
                 instructor,
                 serializer.validated_data,
+                viewer_membership=membership,
             )
         )
