@@ -32,6 +32,8 @@ export const StandaloneServiceRow = ({
 }: StandaloneServiceRowProps) => {
     const quantityInputId = `service-${service.uuid}-quantity`;
     const selectionInputId = `service-${service.uuid}-selected`;
+    const selectionTitleId = `${selectionInputId}-title`;
+    const selectionDescriptionId = `${selectionInputId}-description`;
     const quantityRangeLabel = `Od ${service.minQuantity} do ${service.maxQuantity} ${service.unitLabel}.`;
 
     return (
@@ -48,33 +50,50 @@ export const StandaloneServiceRow = ({
                     onCheckedChange={(checked) =>
                         onSelectionChange(service.uuid, checked === true)
                     }
+                    aria-labelledby={selectionTitleId}
+                    aria-describedby={
+                        service.description ? selectionDescriptionId : undefined
+                    }
                 />
                 <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Label
-                            htmlFor={selectionInputId}
-                            className="text-foreground cursor-pointer font-bold max-sm:min-h-11"
-                        >
-                            {service.name}
-                        </Label>
-                        <Badge showIcon={false}>
-                            {getSchoolServiceTypeLabel(service.serviceType)}
-                        </Badge>
-                        <Badge variant="pending">
-                            {getSchoolServiceFulfillmentLabel(
-                                service.fulfillmentType,
+                    {/* Name, tags and description share one label, so the
+                        whole text block toggles the checkbox. A minimum height
+                        on the name alone stretched a single line to 44 px and
+                        put 26 px between it and the description at 375 px; the
+                        thumb-sized reach belongs to the checkbox, which carries
+                        its own. The checkbox is named by the service and takes
+                        the description as a description, not as part of that
+                        name. */}
+                    <Label
+                        htmlFor={selectionInputId}
+                        className="text-foreground cursor-pointer flex-col items-start gap-2 font-normal max-sm:min-h-11"
+                    >
+                        <span className="flex flex-wrap items-center gap-2">
+                            <span id={selectionTitleId} className="font-bold">
+                                {service.name}
+                            </span>
+                            <Badge showIcon={false}>
+                                {getSchoolServiceTypeLabel(service.serviceType)}
+                            </Badge>
+                            <Badge variant="pending">
+                                {getSchoolServiceFulfillmentLabel(
+                                    service.fulfillmentType,
+                                )}
+                            </Badge>
+                            {summary.hasStudentPrice && (
+                                <Badge variant="success">cena kursanta</Badge>
                             )}
-                        </Badge>
-                        {summary.hasStudentPrice && (
-                            <Badge variant="success">cena kursanta</Badge>
-                        )}
-                    </div>
+                        </span>
 
-                    {service.description && (
-                        <p className="text-muted-foreground text-sm">
-                            {service.description}
-                        </p>
-                    )}
+                        {service.description && (
+                            <span
+                                id={selectionDescriptionId}
+                                className="text-muted-foreground text-sm"
+                            >
+                                {service.description}
+                            </span>
+                        )}
+                    </Label>
 
                     <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                         <span>

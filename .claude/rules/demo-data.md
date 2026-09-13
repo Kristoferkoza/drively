@@ -21,6 +21,12 @@ Learned from real regressions in this repository:
   run does not duplicate them.
 - The seed must be deterministic and idempotent: running it again neither piles
   up duplicates nor changes existing data without a reset flag.
+- **`seed_demo_data` without `--with-synthetic-school-data` leaves the browser
+  suite with nothing to test.** The bare command resets the demo users and their
+  progress and reports success, but it does not recreate the synthetic school
+  workflow, so the learner has no course and roughly half the suite fails on the
+  assertion that the demo learner has one. Measured 2026-09-13: two full runs
+  lost to it. Reseeding before a browser session means passing that flag.
 - `seed_demo_data` may be run against the local development database, typically
   to prepare data before a Playwright session. Never against a production or an
   unidentified one: the command resets demo records and has no dry run, so
