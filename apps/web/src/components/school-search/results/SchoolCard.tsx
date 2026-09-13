@@ -90,7 +90,13 @@ export const SchoolCard = ({
                         src={imageSrc}
                         alt={`Zdjęcie szkoły: ${school.name}`}
                         fill
-                        sizes="(max-width: 768px) 100vw, 600px"
+                        // Measured, not guessed: the list is one column, so
+                        // the cover is the content width and caps with the
+                        // container at 1150 px (356 at 390 px, 686 at 768,
+                        // 894 at 1024, 1150 from 1280 up). The old hint said
+                        // 600 px and the browser upscaled a 640 px variant
+                        // across 1150 px of screen.
+                        sizes="(max-width: 767px) 100vw, (max-width: 1279px) 90vw, 1150px"
                         className="object-cover"
                         priority={coverPriority}
                     />
