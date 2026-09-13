@@ -20,6 +20,9 @@ export interface DragRescheduleInput {
     extendAvailability: boolean;
 }
 
+// Outside `runMutationAction`, which answers with a `FormState`: dropping a
+// lesson on a busy hour is a third answer, and the calendar offers to extend
+// the availability only because this result can say so.
 export const rescheduleLessonByDrag = async (
     input: DragRescheduleInput,
 ): Promise<DragRescheduleResult> => {

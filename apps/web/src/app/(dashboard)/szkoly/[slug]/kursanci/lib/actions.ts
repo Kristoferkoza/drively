@@ -1,8 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
-import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import {
+    createMutationAction,
+    runMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import {
     courseReadinessUpdateSchema,
     type CourseReadinessUpdateInput,
@@ -720,32 +722,31 @@ export const grantStudentTheoryAccess = async (
 export const revokeStudentTheoryAccess = async (
     schoolSlug: string,
     courseUuid: string,
-): Promise<FormState> => {
-    const result = await revokeSchoolStudentTheoryAccess({
-        schoolSlug,
-        courseUuid,
-    });
-
-    if (!result.ok) {
-        return {
+): Promise<FormState> =>
+    runMutationAction({
+        logLabel: 'revokeStudentTheoryAccess',
+        mutate: () =>
+            revokeSchoolStudentTheoryAccess({ schoolSlug, courseUuid }),
+        isSuccess: (result) => result.ok,
+        failure: (result) => ({
             success: false,
             message: result.message ?? 'Nie udało się cofnąć dostępu.',
-        };
-    }
-
-    revalidatePath(schoolRoutes.student.format({ schoolSlug, courseUuid }));
-
-    if ((result.revokedCount ?? 0) === 0) {
-        return {
-            success: true,
-            message: 'Ta szkoła nie ma otwartego dostępu dla tego kursanta.',
-            description: 'Nic nie zostało cofnięte.',
-        };
-    }
-
-    return {
-        success: true,
-        message: 'Dostęp do teorii został cofnięty.',
-        description: 'Kursant przestaje mieć dostęp otwarty przez tę szkołę.',
-    };
-};
+        }),
+        revalidate: () => [
+            schoolRoutes.student.format({ schoolSlug, courseUuid }),
+        ],
+        success: (result) =>
+            (result.revokedCount ?? 0) === 0
+                ? {
+                      success: true,
+                      message:
+                          'Ta szkoła nie ma otwartego dostępu dla tego kursanta.',
+                      description: 'Nic nie zostało cofnięte.',
+                  }
+                : {
+                      success: true,
+                      message: 'Dostęp do teorii został cofnięty.',
+                      description:
+                          'Kursant przestaje mieć dostęp otwarty przez tę szkołę.',
+                  },
+    });

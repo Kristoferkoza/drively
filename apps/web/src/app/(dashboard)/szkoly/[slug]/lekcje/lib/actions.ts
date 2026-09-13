@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 
+import { runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessageFromUnknown } from '@/lib/api-errors';
 import type { SchoolAvailability } from '@/lib/availability';
 import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
@@ -465,32 +466,30 @@ export async function requestLessonDocumentationAmendmentAction(
         };
     }
 
-    try {
-        const amendment = await requestSchoolLessonDocumentationAmendment(
-            parsed.data.schoolSlug,
-            parsed.data.lessonUuid,
-            parsed.data.payload,
-        );
-
-        return {
+    return runMutationAction<
+        LessonEntryAmendment,
+        LessonEntryAmendmentMutationResult
+    >({
+        logLabel: 'requestLessonDocumentationAmendmentAction',
+        mutate: () =>
+            requestSchoolLessonDocumentationAmendment(
+                parsed.data.schoolSlug,
+                parsed.data.lessonUuid,
+                parsed.data.payload,
+            ),
+        success: (data) => ({
             success: true,
             message: 'Korekta wpisu oficjalnego została zgłoszona.',
-            data: amendment,
-        };
-    } catch (error) {
-        console.error(
-            'requestLessonDocumentationAmendmentAction failed',
-            error,
-        );
-
-        return {
+            data,
+        }),
+        catchError: async (error) => ({
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się zgłosić korekty dokumentacji.',
             ),
-        };
-    }
+        }),
+    });
 }
 
 export async function approveLessonDocumentationAmendmentAction(
@@ -504,33 +503,31 @@ export async function approveLessonDocumentationAmendmentAction(
         };
     }
 
-    try {
-        const amendment = await approveSchoolLessonDocumentationAmendment(
-            parsed.data.schoolSlug,
-            parsed.data.lessonUuid,
-            parsed.data.amendmentUuid,
-            parsed.data.payload ?? {},
-        );
-
-        return {
+    return runMutationAction<
+        LessonEntryAmendment,
+        LessonEntryAmendmentMutationResult
+    >({
+        logLabel: 'approveLessonDocumentationAmendmentAction',
+        mutate: () =>
+            approveSchoolLessonDocumentationAmendment(
+                parsed.data.schoolSlug,
+                parsed.data.lessonUuid,
+                parsed.data.amendmentUuid,
+                parsed.data.payload ?? {},
+            ),
+        success: (data) => ({
             success: true,
             message: 'Korekta wpisu oficjalnego została zatwierdzona.',
-            data: amendment,
-        };
-    } catch (error) {
-        console.error(
-            'approveLessonDocumentationAmendmentAction failed',
-            error,
-        );
-
-        return {
+            data,
+        }),
+        catchError: async (error) => ({
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się zatwierdzić korekty dokumentacji.',
             ),
-        };
-    }
+        }),
+    });
 }
 
 export async function rejectLessonDocumentationAmendmentAction(
@@ -544,30 +541,31 @@ export async function rejectLessonDocumentationAmendmentAction(
         };
     }
 
-    try {
-        const amendment = await rejectSchoolLessonDocumentationAmendment(
-            parsed.data.schoolSlug,
-            parsed.data.lessonUuid,
-            parsed.data.amendmentUuid,
-            parsed.data.payload ?? {},
-        );
-
-        return {
+    return runMutationAction<
+        LessonEntryAmendment,
+        LessonEntryAmendmentMutationResult
+    >({
+        logLabel: 'rejectLessonDocumentationAmendmentAction',
+        mutate: () =>
+            rejectSchoolLessonDocumentationAmendment(
+                parsed.data.schoolSlug,
+                parsed.data.lessonUuid,
+                parsed.data.amendmentUuid,
+                parsed.data.payload ?? {},
+            ),
+        success: (data) => ({
             success: true,
             message: 'Korekta wpisu oficjalnego została odrzucona.',
-            data: amendment,
-        };
-    } catch (error) {
-        console.error('rejectLessonDocumentationAmendmentAction failed', error);
-
-        return {
+            data,
+        }),
+        catchError: async (error) => ({
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się odrzucić korekty dokumentacji.',
             ),
-        };
-    }
+        }),
+    });
 }
 
 export async function updateLessonDocumentationAction(
@@ -581,29 +579,30 @@ export async function updateLessonDocumentationAction(
         };
     }
 
-    try {
-        const documentation = await updateSchoolLessonDocumentation(
-            parsed.data.schoolSlug,
-            parsed.data.lessonUuid,
-            parsed.data.payload,
-        );
-
-        return {
+    return runMutationAction<
+        LessonDocumentation,
+        LessonDocumentationMutationResult
+    >({
+        logLabel: 'updateLessonDocumentationAction',
+        mutate: () =>
+            updateSchoolLessonDocumentation(
+                parsed.data.schoolSlug,
+                parsed.data.lessonUuid,
+                parsed.data.payload,
+            ),
+        success: (data) => ({
             success: true,
             message: 'Dokumentacja lekcji została zapisana.',
-            data: documentation,
-        };
-    } catch (error) {
-        console.error('updateLessonDocumentationAction failed', error);
-
-        return {
+            data,
+        }),
+        catchError: async (error) => ({
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się zapisać dokumentacji lekcji.',
             ),
-        };
-    }
+        }),
+    });
 }
 
 export async function signLessonDocumentationAsInstructorAction(
@@ -617,32 +616,32 @@ export async function signLessonDocumentationAsInstructorAction(
         };
     }
 
-    try {
-        const documentation = await signSchoolLessonDocumentationAsInstructor(
-            parsed.data.schoolSlug,
-            parsed.data.lessonUuid,
-            parsed.data.payload ?? { signatureMethod: 'session_confirmation' },
-        );
-
-        return {
+    return runMutationAction<
+        LessonDocumentation,
+        LessonDocumentationMutationResult
+    >({
+        logLabel: 'signLessonDocumentationAsInstructorAction',
+        mutate: () =>
+            signSchoolLessonDocumentationAsInstructor(
+                parsed.data.schoolSlug,
+                parsed.data.lessonUuid,
+                parsed.data.payload ?? {
+                    signatureMethod: 'session_confirmation',
+                },
+            ),
+        success: (data) => ({
             success: true,
             message: 'Wpis oficjalny został podpisany przez instruktora.',
-            data: documentation,
-        };
-    } catch (error) {
-        console.error(
-            'signLessonDocumentationAsInstructorAction failed',
-            error,
-        );
-
-        return {
+            data,
+        }),
+        catchError: async (error) => ({
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się podpisać wpisu jako instruktor.',
             ),
-        };
-    }
+        }),
+    });
 }
 
 export async function confirmLessonDocumentationStudentSignatureAction(
@@ -656,33 +655,30 @@ export async function confirmLessonDocumentationStudentSignatureAction(
         };
     }
 
-    try {
-        const documentation =
-            await confirmSchoolLessonDocumentationStudentSignature(
+    return runMutationAction<
+        LessonDocumentation,
+        LessonDocumentationMutationResult
+    >({
+        logLabel: 'confirmLessonDocumentationStudentSignatureAction',
+        mutate: () =>
+            confirmSchoolLessonDocumentationStudentSignature(
                 parsed.data.schoolSlug,
                 parsed.data.lessonUuid,
                 parsed.data.payload ?? { signatureMethod: 'paper' },
-            );
-
-        return {
+            ),
+        success: (data) => ({
             success: true,
             message: 'Podpis kursanta został potwierdzony.',
-            data: documentation,
-        };
-    } catch (error) {
-        console.error(
-            'confirmLessonDocumentationStudentSignatureAction failed',
-            error,
-        );
-
-        return {
+            data,
+        }),
+        catchError: async (error) => ({
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się potwierdzić podpisu kursanta.',
             ),
-        };
-    }
+        }),
+    });
 }
 
 export async function lockLessonDocumentationAction(
@@ -696,26 +692,27 @@ export async function lockLessonDocumentationAction(
         };
     }
 
-    try {
-        const documentation = await lockSchoolLessonDocumentation(
-            parsed.data.schoolSlug,
-            parsed.data.lessonUuid,
-        );
-
-        return {
+    return runMutationAction<
+        LessonDocumentation,
+        LessonDocumentationMutationResult
+    >({
+        logLabel: 'lockLessonDocumentationAction',
+        mutate: () =>
+            lockSchoolLessonDocumentation(
+                parsed.data.schoolSlug,
+                parsed.data.lessonUuid,
+            ),
+        success: (data) => ({
             success: true,
             message: 'Wpis oficjalny został zablokowany.',
-            data: documentation,
-        };
-    } catch (error) {
-        console.error('lockLessonDocumentationAction failed', error);
-
-        return {
+            data,
+        }),
+        catchError: async (error) => ({
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się zablokować wpisu oficjalnego.',
             ),
-        };
-    }
+        }),
+    });
 }

@@ -180,6 +180,8 @@ const parseSchoolSettingsResponse = async (response: Response) => {
     return rawSchoolSettingsSchema.parse(raw);
 };
 
+// The four media actions below throw rather than answer with a `FormState`,
+// which is what their callers catch to keep the previous image on screen.
 export const uploadSchoolCoverImageAction = async (
     schoolSlug: string,
     formData: FormData,
