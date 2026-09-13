@@ -100,7 +100,7 @@ export const getSchoolPreferredInstructorQueue = async (
         rawSchoolPreferredInstructorQueueResponseSchema,
         {
             params: { limit: params.limit, offset: params.offset },
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [403, 404],
         },
     );
 };
@@ -115,7 +115,7 @@ export const getSchoolStudent = async (
             courseUuid,
         }),
         rawSchoolStudentDetailSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -129,7 +129,7 @@ export const getSchoolStudentReadiness = async (
             courseUuid,
         }),
         rawCourseReadinessSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -171,7 +171,7 @@ export const getSchoolStudentCourseClosure = async (
             courseUuid,
         }),
         rawCourseClosureStateSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -206,7 +206,7 @@ export const getSchoolStudentTheoryPractice = async (
             courseUuid,
         }),
         rawTheoryPracticeSignalSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -220,7 +220,7 @@ export const getSchoolStudentCompletionPackage = async (
             courseUuid,
         }),
         rawCompletionPackageSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -251,7 +251,7 @@ export const getSchoolDocumentBulkExport = async (
                 readyOnly: readyOnly ? 'true' : undefined,
                 preview: preview ? 'true' : undefined,
             },
-            nullableStatuses: [401, 404],
+            nullableStatuses: [404],
         },
     );
 };
@@ -266,7 +266,7 @@ export const getSchoolStudentInstallments = async (
             courseUuid,
         }),
         rawCourseInstallmentSummarySchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -378,7 +378,7 @@ export const getSchoolStudentCompletionCertificate = async (
             courseUuid,
         }),
         rawCompletionCertificateStateSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -425,7 +425,7 @@ export const getSchoolStudentInstructorOptions = async (
             courseUuid,
         }),
         rawStudentInstructorOptionsResponseSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 

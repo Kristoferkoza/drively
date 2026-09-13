@@ -48,7 +48,7 @@ export const getSchoolStaffMember = async (
             staffUuid,
         }),
         staffMemberDetailsSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -61,7 +61,7 @@ export const getSchoolPermissionCatalog = async (
     query(
         schoolsApiPaths.membershipPermissionCatalog.format({ schoolSlug }),
         permissionCatalogSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 
 // Null when the viewer cannot manage staff permissions: the endpoint shares its
@@ -76,6 +76,6 @@ export const getSchoolStaffMembershipAuditHistory = async (
             staffUuid,
         }),
         staffMembershipAuditHistorySchema,
-        { params: { limit: 20 }, nullableStatuses: [401, 403, 404] },
+        { params: { limit: 20 }, nullableStatuses: [403, 404] },
     );
 };

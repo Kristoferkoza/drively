@@ -71,7 +71,7 @@ const SchoolAnalyticsPage = async ({
     const analytics = await queryOrForbidden(
         schoolsApiPaths.membershipAnalytics.format({ schoolSlug: slug }),
         rawSchoolAnalyticsSchema,
-        { nullableStatuses: [401, 404] },
+        { nullableStatuses: [404] },
     );
     if (!analytics) notFound();
 
@@ -104,7 +104,7 @@ const SchoolAnalyticsPage = async ({
                       schoolSlug: slug,
                   }),
                   rawSchoolFunnelSchema,
-                  { nullableStatuses: [401, 404] },
+                  { nullableStatuses: [404] },
               )
             : Promise.resolve(null),
         // The operational half, from an inquiry to the state exam.
@@ -113,7 +113,7 @@ const SchoolAnalyticsPage = async ({
                 schoolSlug: slug,
             }),
             rawTrainingFunnelSchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
         // The snapshot next to the cohort, where the open courses stand.
         queryOrForbidden(
@@ -121,19 +121,19 @@ const SchoolAnalyticsPage = async ({
                 schoolSlug: slug,
             }),
             rawStudentPipelineSchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
         // How long the school makes people wait.
         queryOrForbidden(
             schoolsApiPaths.membershipServiceSla.format({ schoolSlug: slug }),
             rawSchoolSlaSchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
         // Will the school get through its contracted hours.
         queryOrForbidden(
             schoolsApiPaths.membershipCapacityPlan.format({ schoolSlug: slug }),
             rawCapacityPlanSchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
         // Gated on `documents:view`, which this page does not
         // require, so a 403 here is an ordinary outcome for a reader without it.
@@ -142,13 +142,13 @@ const SchoolAnalyticsPage = async ({
                 schoolSlug: slug,
             }),
             rawDocumentationReportSchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
         // Gated on `vehicles:view`, same story.
         queryOrForbidden(
             schoolsApiPaths.membershipFleetReport.format({ schoolSlug: slug }),
             rawFleetReportSchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
         // Gated on `reviews:view`, which this page does not
         // require, so the section simply does not render for a reader without it.
@@ -157,7 +157,7 @@ const SchoolAnalyticsPage = async ({
                 schoolSlug: slug,
             }),
             rawReviewQualitySchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
         // What the school is owed. Gated on `finances:view`,
         // narrower than this page.
@@ -166,7 +166,7 @@ const SchoolAnalyticsPage = async ({
                 schoolSlug: slug,
             }),
             rawReceivablesAgingSchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
     ]);
 

@@ -18,7 +18,7 @@ export const getSchoolBranches = async (
         schoolBranchesSchema,
         {
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 
@@ -33,5 +33,5 @@ export const getSchoolBranch = async (
             branchUuid,
         }),
         schoolBranchSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );

@@ -92,14 +92,14 @@ const SchoolAuthorityReportsPage = async ({
                 schoolSlug: slug,
             }),
             rawAuthorityParticipantsReportSchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
         queryOrForbidden(
             schoolsApiPaths.membershipAuthorityAnnualReport.format({
                 schoolSlug: slug,
             }),
             rawAuthorityAnnualReportSchema,
-            { nullableStatuses: [401, 404] },
+            { nullableStatuses: [404] },
         ),
     ]);
     if (isForbidden(participants) || isForbidden(annual)) {

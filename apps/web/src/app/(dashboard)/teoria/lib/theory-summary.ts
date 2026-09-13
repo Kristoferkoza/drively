@@ -34,6 +34,6 @@ export const getTheorySummary = async (
     return query(theoryApiPaths.summary.format(), theorySummarySchema, {
         params: { license_category: licenseCategoryCode },
         fallback: EMPTY_THEORY_SUMMARY,
-        fallbackStatuses: [401, 403, 404],
+        fallbackStatuses: [403, 404],
     });
 };

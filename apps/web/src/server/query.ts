@@ -12,6 +12,7 @@ import {
     readRetryAfterSeconds,
     redirectToRateLimitNotice,
 } from './rate-limit';
+import { redirectToLogin } from './session-expired';
 import type { QueryParams } from './url';
 
 const UNAUTHORIZED_STATUS = 401;
@@ -34,12 +35,22 @@ class PendingLegalAcceptance extends Error {
     }
 }
 
+// And the same again for a session that is gone: the screen it belongs on is
+// the login form, which is where the layout sends anybody without one.
+class SessionExpired extends Error {
+    constructor() {
+        super('SESSION_EXPIRED');
+        this.name = 'SessionExpired';
+    }
+}
+
 interface BaseOptions<TFallback = never> {
     params?: QueryParams;
     next?: NextFetchRequestConfig;
     // Statuses that mean "expected missing" and return `null` rather than
-    // reaching the error boundary. 401 is never one of them: an expired
-    // session has to surface instead of rendering as empty data.
+    // reaching the error boundary. 401 cannot be one of them: it is answered
+    // above with a redirect to the login form, and a guard test keeps it out
+    // of both lists.
     nullableStatuses?: readonly number[];
     fallbackStatuses?: readonly number[];
     // The value an expected empty state returns, such as `[]`.
@@ -128,6 +139,13 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
                 throw new PendingLegalAcceptance();
             }
 
+            // Before every fallback: no option list may turn a dead session
+            // into an empty list, which is what the comment on
+            // `nullableStatuses` has always said and what 31 call sites did.
+            if (response.status === UNAUTHORIZED_STATUS) {
+                throw new SessionExpired();
+            }
+
             if (includesStatus(forbiddenStatuses, response.status)) {
                 return FORBIDDEN;
             }
@@ -161,6 +179,10 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
 
         if (error instanceof PendingLegalAcceptance) {
             redirect(CONSENT_PATH);
+        }
+
+        if (error instanceof SessionExpired) {
+            await redirectToLogin();
         }
 
         logReadError(path, error);
@@ -213,7 +235,7 @@ export async function query<S extends z.ZodTypeAny, O>(
 
 // A 403 comes back as the FORBIDDEN sentinel rather than dissolving into null,
 // so the screen can render a refusal instead of an empty state. 404 stays with
-// `nullableStatuses`, and 401 still throws.
+// `nullableStatuses`, and 401 never gets this far: it redirects to the login form.
 export async function queryOrForbidden<S extends z.ZodTypeAny>(
     path: string,
     schema: S,

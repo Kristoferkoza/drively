@@ -30,6 +30,6 @@ export const getExamAttempts = async (
     return query(theoryApiPaths.examAttempts.format(), examAttemptListSchema, {
         params: { license_category: licenseCategoryCode },
         fallback: [],
-        fallbackStatuses: [401, 403, 404],
+        fallbackStatuses: [403, 404],
     });
 };

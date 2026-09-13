@@ -55,7 +55,7 @@ const SchoolOfficeTasksPage = async ({
         schoolsApiPaths.membershipOfficeTasks.format({ schoolSlug: slug }),
         rawOfficeTaskListSchema,
         {
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [403, 404],
             params: showDone ? { zrobione: '1' } : undefined,
         },
     );

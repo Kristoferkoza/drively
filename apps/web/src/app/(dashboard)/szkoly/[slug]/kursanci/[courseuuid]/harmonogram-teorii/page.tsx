@@ -45,7 +45,7 @@ const SchoolTheorySchedulePage = async ({
             courseUuid: courseuuid,
         }),
         rawTheoryScheduleSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
     if (!schedule) notFound();
 

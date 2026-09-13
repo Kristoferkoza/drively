@@ -45,7 +45,7 @@ const SchoolStudentContractPage = async ({
             courseUuid: courseuuid,
         }),
         rawStudentContractSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
     if (!contract) notFound();
 

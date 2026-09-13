@@ -187,7 +187,7 @@ const SchoolTrainingRegisterPage = async ({
         schoolsApiPaths.membershipTrainingRegister.format({ schoolSlug: slug }),
         rawTrainingRegisterSchema,
         {
-            nullableStatuses: [401, 404],
+            nullableStatuses: [404],
             params: rok ? { rok } : undefined,
         },
     );

@@ -38,7 +38,7 @@ const EMPTY_ACCESS: PaymentAccessSummary = {
 export const getPaymentProducts = async (): Promise<PaymentProduct[]> => {
     return query(paymentsApiPaths.products.format(), paymentProductListSchema, {
         fallback: [],
-        fallbackStatuses: [401, 403, 404],
+        fallbackStatuses: [403, 404],
     });
 };
 
@@ -49,7 +49,7 @@ export const getPaymentAccessSummary =
             paymentAccessSummarySchema,
             {
                 fallback: EMPTY_ACCESS,
-                fallbackStatuses: [401, 403, 404],
+                fallbackStatuses: [403, 404],
             },
         );
     };
@@ -62,7 +62,7 @@ export const getPaymentCheckoutSessions = async (): Promise<
         paymentCheckoutSessionListSchema,
         {
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -75,7 +75,7 @@ export const getPaymentEntitlements = async (): Promise<
         paymentEntitlementListSchema,
         {
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -88,7 +88,7 @@ export const getPaymentSubscriptions = async (): Promise<
         paymentSubscriptionListSchema,
         {
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -101,7 +101,7 @@ export const getPaymentPromotionRedemptions = async (): Promise<
         paymentPromotionRedemptionListSchema,
         {
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -114,7 +114,7 @@ export const getPaymentAdminComplaints = async (params?: {
         paymentComplaintAdminListSchema,
         {
             params,
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [403, 404],
         },
     );
 };
@@ -125,7 +125,7 @@ export const getPaymentOperationsSummary =
             paymentsApiPaths.paymentOperationsSummary.format(),
             paymentOperationsSummarySchema,
             {
-                nullableStatuses: [401, 403, 404],
+                nullableStatuses: [403, 404],
             },
         );
     };

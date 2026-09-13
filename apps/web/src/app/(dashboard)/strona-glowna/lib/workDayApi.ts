@@ -11,5 +11,5 @@ import { rawWorkDaySchema, type WorkDayEntry } from './workDay';
 export const getWorkDay = async (): Promise<WorkDayEntry[]> =>
     query(dashboardApiPaths.workDay.format(), rawWorkDaySchema, {
         fallback: [],
-        fallbackStatuses: [401, 403, 404],
+        fallbackStatuses: [403, 404],
     });

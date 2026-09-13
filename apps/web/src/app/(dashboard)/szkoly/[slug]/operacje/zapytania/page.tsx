@@ -55,7 +55,7 @@ const SchoolStudentLeadsPage = async ({
         schoolsApiPaths.membershipStudentLeads.format({ schoolSlug: slug }),
         rawStudentLeadListSchema,
         {
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [403, 404],
             params: showClosed ? { zamkniete: '1' } : undefined,
         },
     );

@@ -29,7 +29,7 @@ export const getUserCalendarRange = async (
         {
             params,
             fallback,
-            fallbackStatuses: [401, 403],
+            fallbackStatuses: [403],
         },
     );
 };

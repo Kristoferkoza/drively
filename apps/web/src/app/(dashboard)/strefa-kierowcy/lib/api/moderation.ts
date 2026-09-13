@@ -27,7 +27,7 @@ export const getDriverZoneModerationStatsOrNotFound =
         const stats = await query(
             driverZoneApiPaths.moderationStats.format(),
             driverZoneModerationStatsSchema,
-            { nullableStatuses: [401, 403, 404] },
+            { nullableStatuses: [403, 404] },
         );
 
         if (!stats) {

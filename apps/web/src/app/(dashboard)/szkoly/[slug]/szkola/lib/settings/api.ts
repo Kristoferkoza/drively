@@ -11,6 +11,6 @@ export const getSchoolSettings = async (
     return query(
         schoolsApiPaths.membershipSettings.format({ schoolSlug: uuid }),
         rawSchoolSettingsSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };

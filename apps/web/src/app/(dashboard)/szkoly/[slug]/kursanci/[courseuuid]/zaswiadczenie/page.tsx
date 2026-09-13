@@ -55,7 +55,7 @@ const SchoolCompletionCertificatePage = async ({
             courseUuid: courseuuid,
         }),
         rawCompletionCertificateDocumentSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
     if (!certificate) {
         return (

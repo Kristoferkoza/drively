@@ -49,7 +49,7 @@ export const getSchoolManagerialFinance = async (
     queryOrForbidden(
         schoolsApiPaths.membershipFinancesManagerial.format({ schoolSlug }),
         rawManagerialFinanceSchema,
-        { nullableStatuses: [401, 404] },
+        { nullableStatuses: [404] },
     );
 
 export const getSchoolFinancesCsv = async (
@@ -84,7 +84,7 @@ export const getSchoolInstructorSettlements = async (
     return queryOrForbidden(
         schoolsApiPaths.membershipInstructorSettlements.format({ schoolSlug }),
         rawInstructorSettlementsSchema,
-        { nullableStatuses: [401, 404] },
+        { nullableStatuses: [404] },
     );
 };
 
@@ -97,6 +97,6 @@ export const getSchoolSellerAccount = async (
     return query(
         schoolsApiPaths.membershipSellerAccount.format({ schoolSlug }),
         rawSellerAccountSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };

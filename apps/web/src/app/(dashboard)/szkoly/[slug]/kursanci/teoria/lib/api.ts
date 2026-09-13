@@ -34,7 +34,7 @@ export const getSchoolTheorySession = async (
             sessionUuid,
         }),
         rawTheorySessionDetailSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -46,7 +46,7 @@ export const getSchoolTheoryInstructorOptions = async (
             schoolSlug,
         }),
         rawTheoryInstructorOptionsResponseSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 

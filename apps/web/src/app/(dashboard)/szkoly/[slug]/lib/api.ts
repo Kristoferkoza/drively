@@ -75,7 +75,7 @@ export const getWorkSchoolDetails = cache(
         return query(
             schoolsApiPaths.membership.format({ schoolSlug: uuid }),
             schoolDetails,
-            { nullableStatuses: [401, 403, 404] },
+            { nullableStatuses: [403, 404] },
         );
     },
 );
@@ -86,7 +86,7 @@ export const getSchoolDashboard = async (
     return query(
         schoolsApiPaths.membershipDashboard.format({ schoolSlug: uuid }),
         rawSchoolDashboardSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -139,7 +139,7 @@ export const getSchoolCalendarRange = async (
         rawSchoolCalendarRangeSchema,
         {
             params,
-            nullableStatuses: [401, 404],
+            nullableStatuses: [404],
         },
     );
 };
@@ -155,7 +155,7 @@ export const getSchoolCalendarInstructorPreferences = async (
         rawSchoolCalendarInstructorPreferencesSchema,
         {
             params,
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [403, 404],
         },
     );
 };
@@ -170,7 +170,7 @@ export const getSchoolLessons = async (
         {
             params: buildLessonParams(params),
             fallback: EMPTY_LESSONS_RESPONSE,
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -186,7 +186,7 @@ export const getSchoolLessonSchedulingOptions = async (
         rawLessonSchedulingOptionsSchema,
         {
             params: category ? { category } : undefined,
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [403, 404],
         },
     );
 };
@@ -202,7 +202,7 @@ export const getSchoolLessonAvailableSlots = async (
         rawLessonAvailableSlotsResponseSchema,
         {
             params,
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [403, 404],
         },
     );
 };
@@ -217,7 +217,7 @@ export const getSchoolLessonDocumentation = async (
             lessonUuid,
         }),
         rawLessonDocumentationSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -450,7 +450,7 @@ export const getSchoolAvailability = async (
     return query(
         schoolsApiPaths.membershipAvailability.format({ schoolSlug: uuid }),
         rawSchoolAvailabilitySchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -460,6 +460,6 @@ export const getMyInstructorAvailability = async (
     return query(
         schoolsApiPaths.membershipOwnAvailability.format({ schoolSlug: uuid }),
         rawInstructorAvailabilityProfileSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };

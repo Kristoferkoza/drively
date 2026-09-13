@@ -18,7 +18,7 @@ export const getSchoolDetails = async (
     return query(
         schoolsApiPaths.publicSchool.format({ schoolUuid: uuid }),
         rawDrivingSchoolDetailsSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
 };
 
@@ -31,7 +31,7 @@ export const getPublicSchoolReviews = async (
         publicReviewsResponseSchema,
         {
             params,
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [403, 404],
         },
     );
 };

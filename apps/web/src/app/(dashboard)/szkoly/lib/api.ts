@@ -16,7 +16,7 @@ export const getSchoolMemberships = async (): Promise<SchoolMemberships> => {
         schoolMembershipsSchema,
         {
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -31,7 +31,7 @@ export const getPendingJoinRequests =
             pendingJoinRequestsSchema,
             {
                 fallback: [],
-                fallbackStatuses: [401, 403, 404],
+                fallbackStatuses: [403, 404],
             },
         );
     };

@@ -20,7 +20,7 @@ export const getSchoolAnnouncements = async (
         announcementsSchema,
         {
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };

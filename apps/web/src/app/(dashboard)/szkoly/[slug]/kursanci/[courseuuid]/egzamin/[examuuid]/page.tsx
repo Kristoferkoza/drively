@@ -54,7 +54,7 @@ const SchoolInternalExamSheetPage = async ({
             examUuid: examuuid,
         }),
         rawInternalExamSheetSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [403, 404] },
     );
     if (!sheet) notFound();
 

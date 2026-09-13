@@ -43,7 +43,7 @@ export const getSchoolVehicles = async (
         {
             params: { branch: params.branch },
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };

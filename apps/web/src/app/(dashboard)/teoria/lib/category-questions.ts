@@ -47,7 +47,7 @@ export const getTheoryCategoryQuestions = async (
         categoryQuestionListSchema,
         {
             params: { license_category: licenseCategoryCode },
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [403, 404],
         },
     );
 

@@ -84,7 +84,7 @@ export const getMyServiceOrders = async (
         {
             params: buildMyServiceOrderParams(params),
             fallback: { orders: [], ordersTotalCount: 0 },
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -97,7 +97,7 @@ export const getMyDrivingHourBalances = async (): Promise<
         rawDrivingHourBalancesSchema,
         {
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -105,7 +105,7 @@ export const getMyDrivingHourBalances = async (): Promise<
 export const getMyCourses = async (): Promise<MyCourse[]> => {
     return query(myCoursesApiPaths.list.format(), rawMyCoursesSchema, {
         fallback: [],
-        fallbackStatuses: [401, 403, 404],
+        fallbackStatuses: [403, 404],
     });
 };
 
@@ -114,7 +114,7 @@ export const getMyCourse = cache(
         query(
             myCoursesApiPaths.detail.format({ courseUuid: uuid }),
             rawMyCourseSchema,
-            { nullableStatuses: [401, 403, 404] },
+            { nullableStatuses: [403, 404] },
         ),
 );
 
@@ -132,7 +132,7 @@ export const getMyCourseCalendarRange = async (
         rawStudentCalendarRangeSchema,
         {
             params,
-            nullableStatuses: [400, 401, 403, 404],
+            nullableStatuses: [400, 403, 404],
         },
     );
 };
@@ -197,7 +197,7 @@ export const getMyCourseLessonCards = async (
         rawMyCourseLessonCardsSchema,
         {
             fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -291,7 +291,7 @@ export const getMyCourseReadiness = cache(
         query(
             myCoursesApiPaths.readiness.format({ courseUuid: uuid }),
             rawCourseReadinessSchema,
-            { nullableStatuses: [401, 403, 404] },
+            { nullableStatuses: [403, 404] },
         ),
 );
 
