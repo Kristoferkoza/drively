@@ -44,20 +44,40 @@ def _hand_built_error_bodies(path):
     return found
 
 
+def _answers_with_failure(node) -> bool:
+    """Whether this ``Response`` call carries a 4xx or 5xx status."""
+
+    for keyword in node.keywords:
+        if keyword.arg != "status":
+            continue
+        value = keyword.value
+        if isinstance(value, ast.Constant) and isinstance(value.value, int):
+            return value.value >= 400
+        if isinstance(value, ast.Attribute):
+            return value.attr.startswith(("HTTP_4", "HTTP_5"))
+    return False
+
+
 def _is_hand_built_error(node) -> bool:
+    """A refusal written as a body instead of raised as an exception.
+
+    Only a body that is nothing but detail counts: the same dict under a 200 is a success message, and a body adding a machine readable code is a contract of its own that the handler would not have written.
+    """
+
     if not isinstance(node, ast.Call) or not node.args:
         return False
     if getattr(node.func, "id", "") != "Response":
         return False
     body = node.args[0]
-    if not isinstance(body, ast.Dict):
+    if not isinstance(body, ast.Dict) or len(body.keys) != 1:
         return False
-    for key, value in zip(body.keys, body.values, strict=True):
-        if not isinstance(key, ast.Constant) or key.value != "detail":
-            continue
-        if isinstance(value, ast.Call) and getattr(value.func, "id", "") == "str":
-            return True
-    return False
+    key = body.keys[0]
+    if not isinstance(key, ast.Constant) or key.value != "detail":
+        return False
+    value = body.values[0]
+    if isinstance(value, ast.Call) and getattr(value.func, "id", "") == "str":
+        return True
+    return _answers_with_failure(node)
 
 
 def test_no_view_translates_an_exception_into_a_body():

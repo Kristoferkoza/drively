@@ -15,6 +15,7 @@ from apps.common.image_uploads import (
     validate_content_length,
 )
 from apps.common.throttling import MediaUploadThrottled, UserScopedRateThrottle
+from apps.users.exceptions import InvalidRefreshToken
 from apps.users.selectors.accounts import get_recent_login_events
 from apps.users.serializers.api_responses import (
     AvatarUploadSerializer,
@@ -113,10 +114,7 @@ class AccountOverviewView(generics.RetrieveAPIView):
                 token = RefreshToken(refresh)
                 token.blacklist()
             except TokenError:
-                return Response(
-                    {"detail": "Nieprawidłowy albo wygasły refresh token."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
+                raise InvalidRefreshToken from None
 
         anonymize_user(request.user)
 

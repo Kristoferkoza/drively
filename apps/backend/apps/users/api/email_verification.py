@@ -6,7 +6,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.throttling import AtomicScopedRateThrottle
-from apps.users.emails import EMAIL_UNAVAILABLE_DETAIL, send_email_verification_message
+from apps.users.emails import send_email_verification_message
+from apps.users.exceptions import EmailUnavailable
 from apps.users.serializers.api_responses import DetailResponseSerializer
 from apps.users.serializers.auth import (
     EmailVerificationConfirmSerializer,
@@ -56,10 +57,7 @@ class EmailVerificationRequestView(APIView):
             # into an existence oracle.
             return Response(data, status=status.HTTP_200_OK)
         except EmailDeliveryError:
-            return Response(
-                {"detail": EMAIL_UNAVAILABLE_DETAIL},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
+            raise EmailUnavailable from None
 
         if settings.EMAIL_DEBUG_LINKS:
             data["debugEmailVerificationUrl"] = verification_url

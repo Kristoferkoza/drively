@@ -12,11 +12,6 @@ from apps.users.services.email_content import (
 from apps.users.services.email_delivery import send_account_email
 
 SUPPORT_NOTE = "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomość."
-# What the API says when the mail channel is down. The alternative was a
-# success response for a message that never left.
-EMAIL_UNAVAILABLE_DETAIL = (
-    "Nie udało się wysłać wiadomości na podany adres. Spróbuj ponownie za kilka minut."
-)
 # The one thing registration says back, identical whether the address was new or
 # already had an account, so the endpoint never confirms who is registered here.
 REGISTRATION_PENDING_DETAIL = (

@@ -7,7 +7,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.throttling import AtomicScopedRateThrottle
-from apps.users.emails import EMAIL_UNAVAILABLE_DETAIL, send_password_reset_message
+from apps.users.emails import send_password_reset_message
+from apps.users.exceptions import EmailUnavailable
 from apps.users.serializers.api_responses import DetailResponseSerializer
 from apps.users.serializers.auth import (
     PasswordChangeSerializer,
@@ -50,10 +51,7 @@ class PasswordResetRequestView(APIView):
                 # A 503 gives away which addresses have accounts for as long as
                 # the outage lasts, and it still wins: nobody can reset anything
                 # meanwhile, and the alternative promises a link nobody sent.
-                return Response(
-                    {"detail": EMAIL_UNAVAILABLE_DETAIL},
-                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
-                )
+                raise EmailUnavailable from None
 
         data = {
             "detail": (

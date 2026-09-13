@@ -7,6 +7,7 @@ import logging
 
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -41,10 +42,7 @@ class ResendEmailWebhookView(APIView):
                 level=logging.WARNING,
                 provider=EmailProvider.RESEND,
             )
-            return Response(
-                {"detail": "Nieprawidłowy podpis zdarzenia dostawcy poczty."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            raise PermissionDenied("Nieprawidłowy podpis zdarzenia dostawcy poczty.")
 
         # Shape is checked only after attribution: a message we cannot
         # attribute is not worth telling anybody why it was malformed.

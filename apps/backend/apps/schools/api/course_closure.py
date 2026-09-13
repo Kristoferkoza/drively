@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -59,10 +60,7 @@ class SchoolStudentCourseClosureView(APIView):
     def post(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         if not has_school_permission(membership, "canManageSchoolOperations"):
-            return Response(
-                {"detail": "Kurs zamyka kierownik szkoły."},
-                status=403,
-            )
+            raise PermissionDenied("Kurs zamyka kierownik szkoły.")
 
         enrollment = get_object_or_404(
             get_school_student_enrollments(membership), uuid=enrollment_uuid

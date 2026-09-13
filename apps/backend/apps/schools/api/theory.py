@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -68,10 +68,7 @@ class SchoolTheorySessionListView(APIView):
     def post(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         if not _may_manage(membership):
-            return Response(
-                {"detail": "Nie masz uprawnień do planowania zajęć teoretycznych."},
-                status=403,
-            )
+            raise PermissionDenied("Nie masz uprawnień do planowania zajęć teoretycznych.")
 
         payload = TheorySessionWriteSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
@@ -108,10 +105,7 @@ class SchoolTheorySessionInstructorOptionsView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         if not _may_manage(membership):
-            return Response(
-                {"detail": "Nie masz uprawnień do planowania zajęć teoretycznych."},
-                status=403,
-            )
+            raise PermissionDenied("Nie masz uprawnień do planowania zajęć teoretycznych.")
         options = get_theory_instructor_options(membership)
         return Response(TheorySessionInstructorSerializer(options, many=True).data)
 
@@ -149,10 +143,7 @@ class SchoolTheorySessionDetailView(APIView):
         membership = get_school_student_membership(request.user, school_uuid)
         session = self._get_session(membership, session_uuid)
         if not _may_manage(membership, session):
-            return Response(
-                {"detail": "Nie masz uprawnień do zapisu obecności na tych zajęciach."},
-                status=403,
-            )
+            raise PermissionDenied("Nie masz uprawnień do zapisu obecności na tych zajęciach.")
 
         payload = TheoryAttendanceWriteSerializer(data=request.data)
         payload.is_valid(raise_exception=True)

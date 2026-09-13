@@ -11,11 +11,11 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.emails import (
-    EMAIL_UNAVAILABLE_DETAIL,
     REGISTRATION_PENDING_DETAIL,
     send_email_verification_message,
     send_existing_account_notice,
 )
+from apps.users.exceptions import EmailUnavailable, InvalidRefreshToken
 from apps.users.selectors.accounts import get_user_by_email
 from apps.users.serializers.auth import (
     EmailTokenObtainPairSerializer,
@@ -71,10 +71,7 @@ class RegisterView(generics.CreateAPIView):
             # and save(); stay indistinguishable rather than leaking a 500.
             return self._pending_response(None)
         except EmailDeliveryError:
-            return Response(
-                {"detail": EMAIL_UNAVAILABLE_DETAIL},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
+            raise EmailUnavailable from None
 
         return self._pending_response(verification_url)
 
@@ -113,9 +110,6 @@ class LogoutView(APIView):
             token = RefreshToken(serializer.validated_data["refresh"])
             token.blacklist()
         except TokenError:
-            return Response(
-                {"detail": "Nieprawidłowy albo wygasły refresh token."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            raise InvalidRefreshToken from None
 
         return Response(status=status.HTTP_204_NO_CONTENT)

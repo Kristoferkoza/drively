@@ -6,6 +6,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.exceptions import StaleWrite
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import CourseExamKind
@@ -173,10 +174,7 @@ class SchoolCourseExamDetailView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         if _is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), exam.updated_at):
-            return Response(
-                {"detail": describe_exam_update_conflict(exam)},
-                status=status.HTTP_409_CONFLICT,
-            )
+            raise StaleWrite(describe_exam_update_conflict(exam))
         exam = serializer.save(
             user=request.user,
             membership=membership,
@@ -265,10 +263,7 @@ class MyCourseExamDetailView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         if _is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), exam.updated_at):
-            return Response(
-                {"detail": describe_exam_update_conflict(exam)},
-                status=status.HTTP_409_CONFLICT,
-            )
+            raise StaleWrite(describe_exam_update_conflict(exam))
         exam = serializer.save(
             user=request.user,
             enrollment=enrollment,

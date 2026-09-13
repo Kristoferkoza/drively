@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.emails import send_school_invitation_message
+from apps.users.exceptions import EmailUnavailable
 from apps.users.services.email_delivery import EmailDeliveryError, EmailSuppressedError
 
 from ..selectors.course_offers import get_active_offer_variants, get_school_enrollable_offers
@@ -494,10 +495,9 @@ class SchoolStudentInvitationView(APIView):
                 }
             ) from None
         except EmailDeliveryError:
-            return Response(
-                {"detail": "Nie udało się wysłać zaproszenia. Spróbuj ponownie za chwilę."},
-                status=503,
-            )
+            raise EmailUnavailable(
+                "Nie udało się wysłać zaproszenia. Spróbuj ponownie za chwilę."
+            ) from None
 
         data = {"detail": "Zaproszenie zostało wysłane."}
         if settings.EMAIL_DEBUG_LINKS:
