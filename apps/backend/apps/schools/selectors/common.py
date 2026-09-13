@@ -3,7 +3,7 @@ from uuid import UUID
 
 from apps.common.db_scope import scope_bootstrap
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
-from apps.users.models import UserNotification, UserNotificationPreferences
+from apps.users.models import UserNotificationPreferences
 
 from ..models import (
     CourseEnrollment,
@@ -123,12 +123,6 @@ def has_theory_activity(user) -> bool:
         TheoryPracticeAnswer.objects.filter(user=user).exists()
         or ExamSession.objects.filter(user=user).exists()
     )
-
-
-def count_unread_notifications(user) -> int:
-    """How many notifications this person has not opened yet."""
-
-    return UserNotification.objects.filter(user=user, read_at__isnull=True).count()
 
 
 def get_findable_schools():

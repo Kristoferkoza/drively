@@ -16,6 +16,7 @@ from apps.users.emails import (
     send_email_verification_message,
     send_existing_account_notice,
 )
+from apps.users.selectors.accounts import get_user_by_email
 from apps.users.serializers.auth import (
     EmailTokenObtainPairSerializer,
     EmailVerifiedTokenRefreshSerializer,
@@ -51,7 +52,7 @@ class RegisterView(generics.CreateAPIView):
         email = serializer.validated_data["email"]
 
         try:
-            existing = User.objects.filter(email__iexact=email).first()
+            existing = get_user_by_email(email)
             if existing is not None:
                 # Enumeration-safe: an address that already has an account gets
                 # the same 201 as a new one, and the real owner is nudged to log

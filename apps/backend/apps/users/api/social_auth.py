@@ -1,7 +1,6 @@
 from urllib.parse import urlencode
 
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.core import signing
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -14,7 +13,8 @@ from rest_framework.views import APIView
 
 from apps.common.brand import BRAND_SLUG
 from apps.common.throttling import AtomicScopedRateThrottle
-from apps.users.models import SocialAccount, SocialAuthTokenKind
+from apps.users.models import SocialAuthTokenKind
+from apps.users.selectors.accounts import get_social_account, get_user_by_email
 from apps.users.serializers.api_responses import (
     AuthSessionResponseSerializer,
     SocialOnboardingPreviewSerializer,
@@ -154,11 +154,7 @@ class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
         return payload
 
     def create_frontend_redirect(self, profile: SocialProfile):
-        social_account = (
-            SocialAccount.objects.select_related("user")
-            .filter(provider=profile.provider, provider_user_id=profile.provider_user_id)
-            .first()
-        )
+        social_account = get_social_account(profile.provider, profile.provider_user_id)
         if social_account:
             if not social_account.user.is_active:
                 return self.redirect_with_error("inactive_account")
@@ -173,7 +169,7 @@ class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
                 self.get_frontend_url("/logowanie/social/callback", {"token": raw_token})
             )
 
-        if get_user_model().objects.filter(email__iexact=profile.email).exists():
+        if get_user_by_email(profile.email) is not None:
             return self.redirect_with_error("email_exists")
 
         raw_token, _ = create_social_auth_token(

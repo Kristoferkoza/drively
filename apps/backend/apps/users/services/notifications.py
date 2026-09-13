@@ -10,6 +10,7 @@ from apps.users.models import (
     UserNotificationDelivery,
     UserNotificationDeliveryChannel,
     UserNotificationDeliveryStatus,
+    UserNotificationPreferences,
     UserNotificationPriority,
     UserNotificationStatus,
     UserNotificationType,
@@ -80,3 +81,32 @@ def create_user_notification(
         )
 
     return notification
+
+
+def mark_notification_read(notification) -> None:
+    """Record that the owner opened this notice, once."""
+
+    if notification.read_at is not None:
+        return
+
+    notification.read_at = timezone.now()
+    notification.save(update_fields=["read_at", "updated_at"])
+
+
+def mark_all_notifications_read(user) -> int:
+    """Empty the unread badge in one statement, returning how many it cleared."""
+
+    now = timezone.now()
+    return UserNotification.objects.filter(user=user, read_at__isnull=True).update(
+        read_at=now, updated_at=now
+    )
+
+
+def get_or_create_notification_preferences(user):
+    """The consent rows this person's settings screen edits, written on first visit.
+
+    Created rather than defaulted, because one toggle would otherwise PATCH the whole set and overwrite consent nobody gave.
+    """
+
+    preferences, _ = UserNotificationPreferences.objects.get_or_create(user=user)
+    return preferences

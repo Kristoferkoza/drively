@@ -1,15 +1,15 @@
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
-from apps.users.models import (
-    UserNotification,
-    UserNotificationDeliveryChannel,
-    UserNotificationPreferences,
+from apps.users.models import UserNotificationDeliveryChannel
+from apps.users.selectors.notifications import (
+    apply_notification_filters,
+    count_unread_notifications,
+    get_user_notifications,
 )
 from apps.users.serializers.api_responses import (
     NotificationReadAllResponseSerializer,
@@ -20,14 +20,13 @@ from apps.users.serializers.notifications import (
     UserNotificationListResponseSerializer,
     UserNotificationSerializer,
 )
+from apps.users.services.notifications import (
+    get_or_create_notification_preferences,
+    mark_all_notifications_read,
+    mark_notification_read,
+)
 
 NOTIFICATION_LIST_DEFAULT_LIMIT = 20
-
-
-def get_notification_queryset(user):
-    """Return platform inbox notifications owned by the authenticated user."""
-
-    return UserNotification.objects.filter(user=user).prefetch_related("deliveries")
 
 
 @extend_schema(responses=UserNotificationListResponseSerializer)
@@ -38,26 +37,13 @@ class NotificationInboxView(APIView):
     """
 
     def get(self, request):
-        queryset = get_notification_queryset(request.user)
-        status_filter = request.query_params.get("status", "all")
-        type_filter = request.query_params.get("type", "")
-        priority_filter = request.query_params.get("priority", "")
-
-        if status_filter == "unread":
-            queryset = queryset.filter(read_at__isnull=True)
-        elif status_filter == "read":
-            queryset = queryset.filter(read_at__isnull=False)
-
-        if type_filter:
-            queryset = queryset.filter(type=type_filter)
-        if priority_filter:
-            queryset = queryset.filter(priority=priority_filter)
+        queryset = apply_notification_filters(
+            get_user_notifications(request.user),
+            request,
+        )
 
         total_count = queryset.count()
-        unread_count = UserNotification.objects.filter(
-            user=request.user,
-            read_at__isnull=True,
-        ).count()
+        unread_count = count_unread_notifications(request.user)
         limit = get_limit_query_param(
             request,
             default=NOTIFICATION_LIST_DEFAULT_LIMIT,
@@ -82,18 +68,11 @@ class NotificationReadView(APIView):
 
     def post(self, request, notification_uuid):
         notification = get_object_or_404(
-            get_notification_queryset(request.user),
+            get_user_notifications(request.user),
             uuid=notification_uuid,
         )
-
-        if notification.read_at is None:
-            notification.read_at = timezone.now()
-            notification.save(update_fields=["read_at", "updated_at"])
-
-        unread_count = UserNotification.objects.filter(
-            user=request.user,
-            read_at__isnull=True,
-        ).count()
+        mark_notification_read(notification)
+        unread_count = count_unread_notifications(request.user)
         return Response(
             {
                 "notification": UserNotificationSerializer(notification).data,
@@ -107,10 +86,7 @@ class NotificationReadAllView(APIView):
     """Mark all platform inbox notifications as read for the current user."""
 
     def post(self, request):
-        updated_count = UserNotification.objects.filter(
-            user=request.user,
-            read_at__isnull=True,
-        ).update(read_at=timezone.now(), updated_at=timezone.now())
+        updated_count = mark_all_notifications_read(request.user)
 
         return Response(
             {
@@ -124,7 +100,4 @@ class NotificationPreferencesView(generics.RetrieveUpdateAPIView):
     serializer_class = NotificationPreferencesSerializer
 
     def get_object(self):
-        preferences, _ = UserNotificationPreferences.objects.get_or_create(
-            user=self.request.user,
-        )
-        return preferences
+        return get_or_create_notification_preferences(self.request.user)

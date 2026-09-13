@@ -1,7 +1,7 @@
 from rest_framework import generics
 from rest_framework.response import Response
 
-from apps.driver_zone.models import LearnerDeclaration
+from apps.driver_zone.selectors.declarations import user_learner_declarations
 from apps.driver_zone.serializers import (
     LearnerDeclarationListSerializer,
     LearnerDeclarationSerializer,
@@ -17,7 +17,7 @@ class LearnerDeclarationListCreateView(generics.ListCreateAPIView):
     serializer_class = LearnerDeclarationSerializer
 
     def get_queryset(self):
-        return LearnerDeclaration.objects.filter(user=self.request.user)
+        return user_learner_declarations(user=self.request.user)
 
     def list(self, request, *args, **kwargs):
         serializer = LearnerDeclarationListSerializer({"items": self.get_queryset()})
@@ -31,4 +31,4 @@ class LearnerDeclarationDetailView(generics.DestroyAPIView):
     lookup_url_kwarg = "declaration_uuid"
 
     def get_queryset(self):
-        return LearnerDeclaration.objects.filter(user=self.request.user)
+        return user_learner_declarations(user=self.request.user)

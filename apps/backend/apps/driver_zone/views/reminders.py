@@ -1,7 +1,6 @@
 from rest_framework import generics
 from rest_framework.response import Response
 
-from apps.driver_zone.models import DriverZoneReminder
 from apps.driver_zone.selectors.reminders import user_driver_zone_reminders
 from apps.driver_zone.serializers import (
     DriverZoneReminderListSerializer,
@@ -27,4 +26,4 @@ class DriverZoneReminderDetailView(generics.RetrieveUpdateDestroyAPIView):
     http_method_names = ("get", "patch", "delete", "head", "options")
 
     def get_queryset(self):
-        return DriverZoneReminder.objects.filter(user=self.request.user)
+        return user_driver_zone_reminders(user=self.request.user)

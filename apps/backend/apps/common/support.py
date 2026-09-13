@@ -1,18 +1,12 @@
-import logging
-
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.brand import EVENTS_LOGGER
-
-from .models import SupportReport, SupportSurface
-from .observability import log_event
+from .models import SupportSurface
+from .support_reports import create_support_report
 from .throttling import AtomicScopedRateThrottle, SupportReportEmailRateThrottle
-
-logger = logging.getLogger(EVENTS_LOGGER)
 
 
 class SupportReportCreateSerializer(serializers.Serializer):
@@ -41,28 +35,6 @@ class SupportReportCreateSerializer(serializers.Serializer):
 class SupportReportResponseSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     createdAt = serializers.DateTimeField(source="created_at")
-
-
-def create_support_report(*, user, data: dict) -> SupportReport:
-    reporter = user if user.is_authenticated else None
-    report = SupportReport.objects.create(
-        surface=data["surface"],
-        subject=data["subject"],
-        message=data["message"],
-        reporter=reporter,
-        contact_email=data.get("contactEmail", ""),
-        app_version=data.get("appVersion", ""),
-        route=data.get("route", ""),
-        correlation_id=data.get("correlationId", ""),
-    )
-    log_event(
-        logger,
-        "support.report_created",
-        report_uuid=str(report.uuid),
-        surface=report.surface,
-        authenticated=reporter is not None,
-    )
-    return report
 
 
 @extend_schema(

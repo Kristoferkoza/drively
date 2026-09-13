@@ -40,6 +40,11 @@ from .response_serializers import (
     TheoryPracticeQuestionSerializer,
     TheorySummarySerializer,
 )
+from .selectors import (
+    get_finished_exam_attempts,
+    get_practice_questions,
+    get_user_exam_sessions,
+)
 from .serializers import (
     CreateExamSessionSerializer,
     QuestionListSerializer,
@@ -339,14 +344,7 @@ class QuestionListView(generics.ListAPIView):
         return context
 
     def get_queryset(self):
-        return (
-            Question.objects.filter(
-                is_active=True,
-                license_categories__code=get_license_category_code(self.request),
-            )
-            .distinct()
-            .prefetch_related("options", "options__translations", "translations")
-        )
+        return get_practice_questions(get_license_category_code(self.request))
 
 
 @extend_schema(
@@ -385,9 +383,7 @@ class ExamSessionDetailView(APIView):
 
     def get(self, request, session_id):
         session = get_object_or_404(
-            ExamSession.objects.filter(user=request.user).prefetch_related(
-                "session_questions", "answers"
-            ),
+            get_user_exam_sessions(request.user),
             id=session_id,
         )
         return Response(serialize_session_payload(session))
@@ -441,14 +437,9 @@ class ExamSessionFinishView(APIView):
 class ExamAttemptListView(APIView):
 
     def get(self, request):
-        sessions = (
-            ExamSession.objects.filter(
-                user=request.user,
-                license_category_id=get_license_category_code(request),
-            )
-            .exclude(status="in-progress")
-            .prefetch_related("session_questions", "answers")
-            .order_by("-started_at")
+        sessions = get_finished_exam_attempts(
+            request.user,
+            get_license_category_code(request),
         )
         return Response([serialize_exam_attempt_summary(session) for session in sessions])
 

@@ -5,9 +5,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.db_scope import set_current_user
+from apps.users.selectors.notifications import count_unread_notifications
 
 from ..selectors.common import (
-    count_unread_notifications,
     get_active_staff_memberships,
     get_user_learning_hidden,
     has_learner_enrollments,

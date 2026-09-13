@@ -15,7 +15,7 @@ from apps.common.image_uploads import (
     validate_content_length,
 )
 from apps.common.throttling import MediaUploadThrottled, UserScopedRateThrottle
-from apps.users.models import UserLoginEvent
+from apps.users.selectors.accounts import get_recent_login_events
 from apps.users.serializers.api_responses import (
     AvatarUploadSerializer,
     ProfileSecurityResponseSerializer,
@@ -157,12 +157,7 @@ class AccountDataExportView(APIView):
 class ProfileSecurityView(APIView):
 
     def get(self, request):
-        events = list(
-            UserLoginEvent.objects.filter(user=request.user).order_by(
-                "-logged_at",
-                "-id",
-            )[:10]
-        )
+        events = list(get_recent_login_events(request.user))
         # The token carries the login it was issued for, so "current" means the
         # session making this request rather than the most recent row.
         token = request.auth
