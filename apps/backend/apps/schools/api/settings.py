@@ -14,7 +14,7 @@ from apps.common.image_uploads import (
 )
 from apps.common.throttling import MediaUploadThrottled
 
-from ..models import DrivingSchool
+from ..selectors.branches import lock_school_settings
 from ..serializers.settings import (
     SchoolJoinCodeSerializer,
     SchoolMediaUploadRequestSerializer,
@@ -63,7 +63,7 @@ class SchoolSettingsView(APIView):
     def patch(self, request, school_uuid):
         membership = get_school_settings_management_membership(request.user, school_uuid)
         school = get_object_or_404(
-            DrivingSchool.objects.select_for_update(),
+            lock_school_settings(),
             pk=membership.school_id,
         )
         serializer = SchoolSettingsUpdateSerializer(
@@ -92,7 +92,7 @@ class SchoolJoinCodeRotateView(APIView):
     def post(self, request, school_uuid):
         membership = get_school_settings_management_membership(request.user, school_uuid)
         school = get_object_or_404(
-            DrivingSchool.objects.select_for_update(),
+            lock_school_settings(),
             pk=membership.school_id,
         )
         return Response({"joinCode": rotate_school_join_code(school)})
@@ -129,7 +129,7 @@ class SchoolMediaUploadView(APIView):
     def post(self, request, school_uuid):
         membership = get_school_settings_management_membership(request.user, school_uuid)
         school = get_object_or_404(
-            DrivingSchool.objects.select_for_update(),
+            lock_school_settings(),
             pk=membership.school_id,
         )
         validate_content_length(request, self.media_spec.max_file_size + 64 * 1024)
@@ -154,7 +154,7 @@ class SchoolMediaUploadView(APIView):
     def delete(self, request, school_uuid):
         membership = get_school_settings_management_membership(request.user, school_uuid)
         school = get_object_or_404(
-            DrivingSchool.objects.select_for_update(),
+            lock_school_settings(),
             pk=membership.school_id,
         )
         previous_url = getattr(school, self.model_field)

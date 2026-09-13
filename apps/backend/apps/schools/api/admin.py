@@ -10,7 +10,8 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import DrivingSchool, SchoolCourseOffer
+from ..models import DrivingSchool
+from ..selectors.course_offers import get_offer_for_admin_review
 from ..selectors.funnel_report import build_school_funnel, resolve_window_days
 from ..selectors.leakage import build_leakage_report
 from ..serializers.admin import LeakageReportSerializer
@@ -58,13 +59,7 @@ class CourseOfferVerificationView(APIView):
     permission_classes = (IsAdminUser,)
 
     def _get_offer(self, offer_uuid):
-        return get_object_or_404(
-            SchoolCourseOffer.objects.select_related("school", "category").prefetch_related(
-                "variants",
-                "scope_items",
-            ),
-            uuid=offer_uuid,
-        )
+        return get_object_or_404(get_offer_for_admin_review(offer_uuid))
 
     def post(self, request, offer_uuid):
         offer = verify_offer(offer=self._get_offer(offer_uuid), verified_by=request.user)

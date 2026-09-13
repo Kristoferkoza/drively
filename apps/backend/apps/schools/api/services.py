@@ -5,7 +5,12 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import SchoolService
+from ..selectors.school_services import (
+    get_school_service,
+    get_school_services,
+    get_written_school_service,
+    lock_school_service,
+)
 from ..serializers.services import (
     SchoolServiceManagementSerializer,
     SchoolServiceWriteSerializer,
@@ -21,17 +26,10 @@ from .memberships import get_school_pricing_management_membership, get_school_pr
 )
 class SchoolServiceListCreateView(APIView):
 
-    def get_queryset(self, school):
-        return (
-            SchoolService.objects.filter(school=school)
-            .prefetch_related("categories")
-            .order_by("sort_order", "name")
-        )
-
     def get(self, request, school_uuid):
         membership = get_school_pricing_membership(request.user, school_uuid)
         serializer = SchoolServiceManagementSerializer(
-            self.get_queryset(membership.school),
+            get_school_services(membership.school),
             many=True,
         )
         return Response(serializer.data)
@@ -46,7 +44,7 @@ class SchoolServiceListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         service = serializer.save()
         response_serializer = SchoolServiceManagementSerializer(
-            self.get_queryset(membership.school).get(pk=service.pk)
+            get_school_services(membership.school).get(pk=service.pk)
         )
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
@@ -62,7 +60,7 @@ class SchoolServiceDetailView(APIView):
 
     def get_object(self, school, service_uuid):
         return get_object_or_404(
-            SchoolService.objects.filter(school=school).prefetch_related("categories"),
+            get_school_service(school),
             uuid=service_uuid,
         )
 
@@ -92,7 +90,7 @@ class SchoolServiceDetailView(APIView):
     def delete(self, request, school_uuid, service_uuid):
         membership = get_school_pricing_management_membership(request.user, school_uuid)
         service = get_object_or_404(
-            SchoolService.objects.select_for_update().filter(school=membership.school),
+            lock_school_service(membership.school),
             uuid=service_uuid,
         )
         service.is_active = False
@@ -107,12 +105,12 @@ class SchoolServiceDeactivateView(APIView):
     def post(self, request, school_uuid, service_uuid):
         membership = get_school_pricing_management_membership(request.user, school_uuid)
         service = get_object_or_404(
-            SchoolService.objects.select_for_update().filter(school=membership.school),
+            lock_school_service(membership.school),
             uuid=service_uuid,
         )
         service.is_active = False
         service.save(update_fields=("is_active", "updated_at"))
         response_serializer = SchoolServiceManagementSerializer(
-            SchoolService.objects.prefetch_related("categories").get(pk=service.pk)
+            get_written_school_service(service.pk)
         )
         return Response(response_serializer.data)

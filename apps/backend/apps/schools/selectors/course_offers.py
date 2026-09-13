@@ -73,3 +73,58 @@ def active_course_offers():
         # a query per offer on a page of sixty.
         .prefetch_related("variants", "theory_options", "scope_items")
     )
+
+
+def get_school_course_offers(school):
+    """The price list as the panel shows it, in the order it reads."""
+
+    return (
+        SchoolCourseOffer.objects.filter(school=school)
+        .select_related("category", "verified_by")
+        .prefetch_related("variants", "scope_items")
+        .order_by("category__display_order", "category__code", "base_price")
+    )
+
+
+def get_school_course_offer(school):
+    """One offer of one school, with what the card renders beside it."""
+
+    return (
+        SchoolCourseOffer.objects.filter(school=school)
+        .select_related("category")
+        .prefetch_related("variants")
+    )
+
+
+def lock_school_course_offer(school):
+    """The rows a deactivation may claim, locked so two clicks settle in order."""
+
+    return SchoolCourseOffer.objects.select_for_update().filter(school=school)
+
+
+def get_written_course_offer(offer_pk):
+    """The offer a write just saved, reloaded the way the response needs it."""
+
+    return (
+        SchoolCourseOffer.objects.select_related("category")
+        .prefetch_related("variants")
+        .get(pk=offer_pk)
+    )
+
+
+def get_offer_for_admin_review(offer_uuid):
+    """One offer as the internal reviewer reads it, across every school."""
+
+    return (
+        SchoolCourseOffer.objects.select_related("school", "category")
+        .prefetch_related("variants", "scope_items")
+        .filter(uuid=offer_uuid)
+    )
+
+
+def get_school_offer_for_inquiry(school, offer_uuid):
+    """The offer a learner's inquiry names, inside the school it was sent to."""
+
+    return SchoolCourseOffer.objects.select_related("category").filter(
+        school=school, uuid=offer_uuid
+    )

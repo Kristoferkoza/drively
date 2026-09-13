@@ -86,3 +86,12 @@ def resolve_creation_branch(membership, branch_uuid=None) -> Branch:
             }
         )
     return ensure_default_branch(membership.school)
+
+
+def create_school_branch(school, fields):
+    """A branch the office adds, never the default one.
+
+    The default is the school's own address and there can only be one, which the database constraint keeps true.
+    """
+
+    return Branch.objects.create(school=school, is_default=False, **fields)

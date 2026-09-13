@@ -12,18 +12,19 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import Branch
+from ..selectors.branches import get_school_branches, lock_school_branch
 from ..serializers.branches import (
     SchoolBranchSerializer,
     SchoolBranchWriteSerializer,
 )
-from ..services.branches import ensure_default_branch
+from ..services.branches import create_school_branch, ensure_default_branch
 from .memberships import (
     get_school_settings_membership_for_branches,
 )
 
 
 def _branch_queryset(school):
-    return Branch.objects.filter(school=school).order_by("-is_default", "name")
+    return get_school_branches(school)
 
 
 @extend_schema_view(
@@ -56,13 +57,7 @@ class SchoolBranchListCreateView(APIView):
         payload = SchoolBranchWriteSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
 
-        # A new branch is never the default one: the default is the school's
-        # own address and there can only ever be one (DB constraint).
-        branch = Branch.objects.create(
-            school=membership.school,
-            is_default=False,
-            **payload.validated_data,
-        )
+        branch = create_school_branch(membership.school, payload.validated_data)
         return Response(
             SchoolBranchSerializer(branch).data,
             status=status.HTTP_201_CREATED,
@@ -100,7 +95,7 @@ class SchoolBranchDetailView(APIView):
             school_uuid,
         )
         branch = get_object_or_404(
-            Branch.objects.select_for_update(),
+            lock_school_branch(),
             school=membership.school,
             uuid=branch_uuid,
         )
@@ -121,7 +116,7 @@ class SchoolBranchDetailView(APIView):
             school_uuid,
         )
         branch = get_object_or_404(
-            Branch.objects.select_for_update(),
+            lock_school_branch(),
             school=membership.school,
             uuid=branch_uuid,
         )

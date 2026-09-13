@@ -10,7 +10,7 @@ from apps.common.feature_flags import MarketplaceOnlyMixin
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.common.throttling import AtomicScopedRateThrottle
 
-from ..models import DrivingSchool, SchoolService
+from ..models import DrivingSchool
 from ..selectors.course_offers import active_course_offers
 from ..selectors.public_search import (
     get_public_driving_school_detail_queryset,
@@ -19,6 +19,7 @@ from ..selectors.public_search import (
 )
 from ..selectors.public_search.cities import get_public_city_index
 from ..selectors.public_search.sitemap import get_public_sitemap_index
+from ..selectors.school_services import get_public_course_addon_services
 from ..serializers.public_search.course_offers import PublicCourseOfferDetailSerializer
 from ..serializers.public_search.detail import PublicDrivingSchoolDetailSerializer
 from ..serializers.public_search.list import (
@@ -126,12 +127,7 @@ class PublicCourseOfferDetailView(
         return active_course_offers().prefetch_related(
             Prefetch(
                 "school__services",
-                queryset=SchoolService.objects.filter(
-                    is_active=True,
-                    available_as_course_addon=True,
-                )
-                .prefetch_related("categories")
-                .order_by("sort_order", "name"),
+                queryset=get_public_course_addon_services(),
                 to_attr="prefetched_public_course_addon_services",
             ),
         )

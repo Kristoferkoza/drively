@@ -13,7 +13,8 @@ from rest_framework.views import APIView
 from apps.common.feature_flags import MarketplaceOnlyMixin
 from apps.common.throttling import AtomicScopedRateThrottle
 
-from ..models import DrivingSchool, SchoolCourseOffer
+from ..models import DrivingSchool
+from ..selectors.course_offers import get_school_offer_for_inquiry
 from ..serializers.student_leads import (
     StudentLeadCreateSerializer,
     StudentLeadListSerializer,
@@ -63,11 +64,7 @@ class PublicStudentLeadCreateView(MarketplaceOnlyMixin, APIView):
         course_offer = None
         offer_uuid = data.get("courseOfferUuid")
         if offer_uuid:
-            course_offer = get_object_or_404(
-                SchoolCourseOffer.objects.select_related("category"),
-                uuid=offer_uuid,
-                school=school,
-            )
+            course_offer = get_object_or_404(get_school_offer_for_inquiry(school, offer_uuid))
             assert_offer_has_no_seats(course_offer)
 
         create_student_lead(
