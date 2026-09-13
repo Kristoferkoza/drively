@@ -5,7 +5,10 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import SchoolAnnouncement, SchoolAnnouncementVisibility
+from ..selectors.announcements import (
+    get_school_announcement_for_write,
+    get_school_announcements,
+)
 from ..serializers.announcements import (
     SchoolAnnouncementSerializer,
     SchoolAnnouncementWriteSerializer,
@@ -26,17 +29,7 @@ class SchoolAnnouncementListCreateView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_announcement_membership(request.user, school_uuid)
-        announcements = (
-            SchoolAnnouncement.objects.filter(
-                school=membership.school,
-                visibility__in=[
-                    SchoolAnnouncementVisibility.STAFF,
-                    SchoolAnnouncementVisibility.PUBLIC,
-                ],
-            )
-            .select_related("author")
-            .order_by("-pinned", "-published_at", "-created_at")
-        )
+        announcements = get_school_announcements(membership.school)
         serializer = SchoolAnnouncementSerializer(announcements, many=True)
         return Response(serializer.data)
 
@@ -66,7 +59,7 @@ class SchoolAnnouncementDetailView(APIView):
             school_uuid,
         )
         announcement = get_object_or_404(
-            SchoolAnnouncement.objects.filter(school=membership.school),
+            get_school_announcement_for_write(membership.school),
             uuid=announcement_uuid,
         )
         serializer = SchoolAnnouncementWriteSerializer(
@@ -84,7 +77,7 @@ class SchoolAnnouncementDetailView(APIView):
             school_uuid,
         )
         announcement = get_object_or_404(
-            SchoolAnnouncement.objects.filter(school=membership.school),
+            get_school_announcement_for_write(membership.school),
             uuid=announcement_uuid,
         )
         announcement.delete()

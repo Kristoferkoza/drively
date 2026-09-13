@@ -9,7 +9,8 @@ from rest_framework.views import APIView
 from apps.common.db_scope import set_current_user
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
-from ..models import CourseEnrollment, SchoolReview, SchoolReviewStatus
+from ..models import SchoolReviewStatus
+from ..selectors.reviews import get_school_reviews, lock_own_enrollment_for_review
 from ..serializers.reviews import (
     CourseReviewCreateSerializer,
     SchoolReviewListResponseSerializer,
@@ -28,9 +29,7 @@ def get_school_review_membership(user, school_uuid):
 
 
 def get_school_review_queryset(school):
-    return SchoolReview.objects.filter(school=school).select_related(
-        "category", "author", "enrollment"
-    )
+    return get_school_reviews(school)
 
 
 def get_review_status_filter(value):
@@ -145,16 +144,11 @@ class MyCourseReviewCreateView(APIView):
 
     @transaction.atomic
     def post(self, request, course_uuid):
-        # Any status, not just ACTIVE, because a finished course is the normal
-        # thing to review, so this cannot reuse get_user_active_course_or_404
-        # and declares the scope itself.
+        # The scope is declared here rather than reused from the active-course
+        # helper: a finished course is the normal thing to review.
         set_current_user(request.user.pk)
         enrollment = get_object_or_404(
-            CourseEnrollment.objects.select_for_update(of=("self",)).select_related(
-                "school",
-                "course_offer",
-                "course_offer__category",
-            ),
+            lock_own_enrollment_for_review(),
             user=request.user,
             uuid=course_uuid,
         )

@@ -13,7 +13,9 @@ from apps.common.pagination import get_limit_query_param
 from apps.common.permissions import HasStaffPermission
 from apps.common.throttling import AtomicScopedRateThrottle
 
-from ..models import ContentReport, SchoolReview, SchoolReviewStatus
+from ..models import ContentReport
+from ..selectors.moderation import get_content_reports
+from ..selectors.reviews import get_public_review
 from ..selectors.students import get_user_course_enrollments
 from ..serializers.moderation import (
     ContentReportAdminSerializer,
@@ -69,10 +71,7 @@ class ReviewReportCreateView(APIView):
     throttle_scope = CONTENT_REPORT_THROTTLE_SCOPE
 
     def post(self, request, review_uuid):
-        review = get_object_or_404(
-            SchoolReview.objects.filter(status=SchoolReviewStatus.PUBLIC),
-            uuid=review_uuid,
-        )
+        review = get_object_or_404(get_public_review(review_uuid))
         return _create_report(request, review)
 
 
@@ -108,7 +107,7 @@ class ContentReportAdminListView(generics.ListAPIView):
     serializer_class = ContentReportAdminSerializer
 
     def get_queryset(self):
-        queryset = ContentReport.objects.select_related("reporter", "resolved_by", "content_type")
+        queryset = get_content_reports()
         status_filter = (self.request.query_params.get("status") or "").strip().upper()
         if status_filter:
             queryset = queryset.filter(status=status_filter)

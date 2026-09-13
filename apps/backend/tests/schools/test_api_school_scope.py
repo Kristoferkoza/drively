@@ -51,11 +51,6 @@ ENGINE = frozenset(
 # The school-wide reads, each with the reason it is one. A model with no branch
 # and no owner has nothing to narrow by; the rest are rulings.
 SCHOOL_WIDE_BY_DESIGN = {
-    "api/announcements.py": {
-        "delete": "an announcement carries no branch and no author scope",
-        "get": "an announcement carries no branch and no author scope",
-        "patch": "an announcement carries no branch and no author scope",
-    },
     "api/branches.py": {
         "_branch_queryset": "the branch list is the school's own structure",
     },
@@ -67,9 +62,6 @@ SCHOOL_WIDE_BY_DESIGN = {
         "get_object": "an offer carries no branch: one price list per school",
         "get_queryset": "an offer carries no branch: one price list per school",
         "post": "an offer carries no branch: one price list per school",
-    },
-    "api/reviews.py": {
-        "get_school_review_queryset": "a review reaches a branch through its enrollment, and the payload names none: a first name and an initial, a rating and a date",
     },
     "api/services.py": {
         "delete": "the service catalogue carries no branch, unlike an order",
