@@ -33,6 +33,7 @@ from ..models import (
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from ..selectors.lessons import apply_instructor_lesson_scope
+from ..selectors.object_scope import instructor_within_branch_scope
 from .availability import create_availability_date_exception, is_lesson_within_availability
 from .branches import resolve_membership_home_branch
 from .course_closure import assert_enrollment_open
@@ -428,6 +429,15 @@ def get_schedule_payload_value(data, field_name, lesson, fallback):
     return None
 
 
+def _staff_viewer(membership):
+    """The membership whose reach narrows a lookup, or None for the learner.
+
+    The learner's own booking reaches the same resolver with a stand-in that carries the school and nothing else, and staff scope is not the question there: the course is their own and the instructor came off the slot they picked.
+    """
+
+    return membership if isinstance(membership, SchoolStaffMembership) else None
+
+
 def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_uuid):
     school = membership.school
     if bool(enrollment_uuid) == bool(driving_hour_balance_uuid):
@@ -675,7 +685,15 @@ def resolve_scheduled_lesson_payload(
         # the same recovery the drag-to-reschedule calendar already
         # offers (create the one-off exception and proceed) instead of a dead
         # end, shared by every caller of this function, not just reschedule.
-        if data.get("extendAvailability", False):
+        # Booking across branches is the product's own behaviour: a lesson
+        # belongs where it is driven. Adding hours to somebody's week is not
+        # part of booking them, so only a reach that reaches the instructor
+        # may extend their schedule.
+        staff_viewer = _staff_viewer(membership)
+        may_extend = staff_viewer is None or instructor_within_branch_scope(
+            staff_viewer, instructor
+        )
+        if data.get("extendAvailability", False) and may_extend:
             local_start = timezone.localtime(starts_at)
             local_end = timezone.localtime(ends_at)
             create_availability_date_exception(
