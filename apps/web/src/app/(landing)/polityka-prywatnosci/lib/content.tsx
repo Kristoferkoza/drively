@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { BRAND_EMAIL, BRAND_NAME, OPERATOR_IDENTITY } from '@/lib/brand';
+import { legalRoutes } from '@/lib/routes';
 
 import type {
     LegalDocumentMeta,
@@ -179,7 +180,10 @@ export const privacyPolicySections: LegalSectionData[] = [
                     <a href={`mailto:${BRAND_EMAIL}`}>{BRAND_EMAIL}</a>. Konto
                     możesz też usunąć samodzielnie, bez udziału obsługi:
                     opisujemy to na stronie{' '}
-                    <Link href="/usuniecie-konta">Usunięcie konta</Link>.
+                    <Link href={legalRoutes.accountDeletion.format()}>
+                        Usunięcie konta
+                    </Link>
+                    .
                 </p>
             </>
         ),
@@ -241,7 +245,7 @@ export const privacyPolicySections: LegalSectionData[] = [
                 Politykę możemy aktualizować, gdy zmienią się przepisy lub
                 zakres Usług. O istotnych zmianach poinformujemy w Platformie
                 lub wiadomością e-mail. Zasady korzystania z Platformy opisuje{' '}
-                <Link href="/regulamin">Regulamin</Link>.
+                <Link href={legalRoutes.terms.format()}>Regulamin</Link>.
             </p>
         ),
     },

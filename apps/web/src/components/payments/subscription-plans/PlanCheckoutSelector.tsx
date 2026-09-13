@@ -22,6 +22,7 @@ import type {
     PaymentPrice,
     PaymentPromotionCodePreview,
 } from '@/lib/payments/schemas';
+import { webApiRoutes } from '@/lib/routes';
 
 import { getPlanDescription } from './planHelpers';
 
@@ -146,7 +147,7 @@ export const PlanCheckoutSelector = ({
         setPromotionPreview(null);
         startPreviewTransition(async () => {
             const response = await fetch(
-                '/api/payments/promotion-codes/preview',
+                webApiRoutes.previewPromotionCode.format(),
                 {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -191,16 +192,19 @@ export const PlanCheckoutSelector = ({
             const checkoutPayload = getCheckoutPayload({
                 priceCode: selectedPrice.code,
             });
-            const response = await fetch('/api/payments/checkout-sessions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...checkoutPayload,
-                    idempotencyKey,
-                    promotionCode: promotionCode.trim() || undefined,
-                    acceptedConsents: getCheckoutConsents(),
-                }),
-            });
+            const response = await fetch(
+                webApiRoutes.checkoutSessions.format(),
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ...checkoutPayload,
+                        idempotencyKey,
+                        promotionCode: promotionCode.trim() || undefined,
+                        acceptedConsents: getCheckoutConsents(),
+                    }),
+                },
+            );
 
             const data = await response.json().catch(() => null);
             if (!response.ok || !data?.checkoutUrl) {

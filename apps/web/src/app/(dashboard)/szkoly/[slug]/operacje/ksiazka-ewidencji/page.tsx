@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/card';
 
 import { formatPkkNumber } from '@/lib/pkk';
+import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -201,7 +202,10 @@ const SchoolTrainingRegisterPage = async ({
     }
     if (!register) notFound();
 
-    const basePath = `/szkoly/${slug}/operacje/ksiazka-ewidencji`;
+    const basePath = schoolRoutes.operationsTab.format({
+        schoolSlug: slug,
+        tab: 'ksiazka-ewidencji',
+    });
     const yearGroups = groupEntriesByRegisterYear(register.entries);
 
     return (

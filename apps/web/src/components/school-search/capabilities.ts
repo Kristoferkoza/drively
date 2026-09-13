@@ -1,3 +1,5 @@
+import { publicRoutes, searchRoutes } from '@/lib/routes';
+
 // The complete list of ways the two search surfaces may differ. A sixth field
 // means the split has come back under a new name: filters, results, map,
 // comparison and funnel events are the same code on both surfaces on purpose.
@@ -12,12 +14,12 @@ export interface SchoolSearchCapabilities {
 
 export const PUBLIC_SEARCH_CAPABILITIES: SchoolSearchCapabilities = {
     fetcher: 'public',
-    routePrefix: '/szkoly-jazdy',
+    routePrefix: publicRoutes.schoolsIndex.format(),
     enrollWithoutSession: 'register',
 };
 
 export const APP_SEARCH_CAPABILITIES: SchoolSearchCapabilities = {
     fetcher: 'session',
-    routePrefix: '/wyszukiwarka/szkoly',
+    routePrefix: searchRoutes.schools.format(),
     enrollWithoutSession: 'checkout',
 };

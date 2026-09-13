@@ -2,6 +2,8 @@
 
 import { Briefcase, ChevronDown } from 'lucide-react';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getWorkSchoolSubItems } from '../lib/constants';
 import type { DashboardNavState } from '../lib/schemas';
 import { isRouteActive } from '../lib/utils';
@@ -27,19 +29,21 @@ export const WorkNavSection = ({
             <SidebarItem
                 label="Praca"
                 href={
-                    workSchools.length === 1 ? workSchools[0].href : '/szkoly'
+                    workSchools.length === 1
+                        ? workSchools[0].href
+                        : schoolRoutes.list.format()
                 }
                 icon={Briefcase}
                 // The item stands for the whole work area, not for one route:
                 // matching only the school link left the sidebar unmarked on
                 // the school picker, so the panel looked like nowhere.
-                isActive={isRouteActive(pathname, '/szkoly')}
+                isActive={isRouteActive(pathname, schoolRoutes.list.format())}
                 collapsed={collapsed}
             />
         );
     }
 
-    const openByDefault = pathname.startsWith('/szkoly');
+    const openByDefault = pathname.startsWith(schoolRoutes.list.format());
 
     return (
         <li>
@@ -67,9 +71,9 @@ export const WorkNavSection = ({
                     ))}
 
                     <SchoolSubItem
-                        href="/szkoly"
+                        href={schoolRoutes.list.format()}
                         label="Wszystkie szkoły"
-                        isActive={pathname === '/szkoly'}
+                        isActive={pathname === schoolRoutes.list.format()}
                     />
                 </ul>
             </details>

@@ -2,6 +2,7 @@ import { SupportReportDialog } from '@/components/support/SupportReportDialog';
 
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
+import { legalRoutes } from '@/lib/routes';
 
 interface FooterLinkProps {
     href: string;
@@ -48,13 +49,16 @@ export const Footer = ({ className }: { className?: string }) => {
                     footer to the bottom of a phone screen, and four rows at the
                     44 px floor would take a quarter of it away from the form. */}
                 <ul className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-8">
-                    <FooterLink href="/regulamin" label="Regulamin" />
                     <FooterLink
-                        href="/polityka-prywatnosci"
+                        href={legalRoutes.terms.format()}
+                        label="Regulamin"
+                    />
+                    <FooterLink
+                        href={legalRoutes.privacy.format()}
                         label="Polityka prywatności"
                     />
                     <FooterLink
-                        href="/usuniecie-konta"
+                        href={legalRoutes.accountDeletion.format()}
                         label="Usunięcie konta"
                     />
                     <li>

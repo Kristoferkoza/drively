@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 
 import { getPaymentPromotionRedemptionStatusLabel } from '@/lib/payments/labels';
 import type { PaymentPromotionRedemption } from '@/lib/payments/schemas';
+import { webApiRoutes } from '@/lib/routes';
 
 export const PromotionCodeRedeemCard = () => {
     const router = useRouter();
@@ -43,7 +44,7 @@ export const PromotionCodeRedeemCard = () => {
 
         startTransition(async () => {
             const response = await fetch(
-                '/api/payments/promotion-codes/redeem',
+                webApiRoutes.redeemPromotionCode.format(),
                 {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },

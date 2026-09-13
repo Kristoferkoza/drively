@@ -82,7 +82,7 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
         courseUuid: uuid,
     });
     const breadcrumbItems = [
-        { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
+        { name: 'Szkoły jazdy', path: publicRoutes.schoolsIndex.format() },
         {
             name: school.city,
             path: publicRoutes.city.format({ citySlug: school.citySlug }),

@@ -1,4 +1,5 @@
 import { createNextPathHref } from '@/lib/auth/next-path';
+import { authRoutes } from '@/lib/routes';
 
 interface EnrollmentCtaSecondaryLink {
     href: string;
@@ -33,11 +34,17 @@ export const getOfferEnrollmentCta = (
     }
 
     return {
-        href: createNextPathHref('/rejestracja', enrollmentNextTarget),
+        href: createNextPathHref(
+            authRoutes.register.format(),
+            enrollmentNextTarget,
+        ),
         label: 'Zapisz się na kurs',
         hint: seatsHint ?? DEFAULT_HINT_ANONYMOUS,
         secondary: {
-            href: createNextPathHref('/logowanie', enrollmentNextTarget),
+            href: createNextPathHref(
+                authRoutes.login.format(),
+                enrollmentNextTarget,
+            ),
             label: 'Masz już konto? Zaloguj się',
         },
     };

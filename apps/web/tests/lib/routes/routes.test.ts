@@ -3,11 +3,9 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
 import { appendQueryString } from '@/lib/routes/path';
-import {
-    getPaymentPricingPath,
-    getTheoryUnlockPath,
-} from '@/lib/routes/payments';
+import { getPaymentPricingPath } from '@/lib/routes/payments';
 import { getTheoryDashboardPath } from '@/lib/routes/theory';
+import { getTheoryUnlockPath } from '@/lib/routes/theory-unlock';
 
 const MARKETPLACE_VAR = 'NEXT_PUBLIC_FEATURE_MARKETPLACE';
 const ORIGINAL_MARKETPLACE = process.env[MARKETPLACE_VAR];

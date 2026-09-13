@@ -5,6 +5,7 @@ import { CandidateProfilesCard } from '@/components/candidate-profile';
 import { getMyCandidateProfiles } from '@/lib/candidate-profile/api';
 import { getLicenseCategoryCodeOptions } from '@/lib/category';
 import { getLicenseCategories } from '@/lib/category/api';
+import { authRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { ProfilePersonalTab } from './components/ProfilePersonalTab';
@@ -21,7 +22,7 @@ const ProfilePersonalPage = async () => {
         getLicenseCategories(),
     ]);
 
-    if (!profile) redirect('/logowanie');
+    if (!profile) redirect(authRoutes.login.format());
 
     return (
         <div className="space-y-6">

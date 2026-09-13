@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { PublicSiteShell, publicNavItems } from '@/components/public-site';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { dashboardRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUserOptional } from '@/server';
 
@@ -22,7 +23,7 @@ export const metadata = publicPageMetadata({
 
 const LandingPage = async () => {
     const currentUser = await getCurrentUserOptional();
-    if (currentUser) redirect('/strona-glowna');
+    if (currentUser) redirect(dashboardRoutes.home.format());
 
     return (
         <PublicSiteShell

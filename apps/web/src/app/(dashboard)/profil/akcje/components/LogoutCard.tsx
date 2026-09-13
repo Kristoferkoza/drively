@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/card';
 
 import { logout } from '@/app/(auth)/wyloguj/actions';
+import { authRoutes } from '@/lib/routes';
 
 export const LogoutCard = () => {
     const router = useRouter();
@@ -28,7 +29,7 @@ export const LogoutCard = () => {
             await logout();
 
             toast.success('Wylogowano pomyślnie');
-            router.replace('/logowanie');
+            router.replace(authRoutes.login.format());
             router.refresh();
         } finally {
             setPending(false);

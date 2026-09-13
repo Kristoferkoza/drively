@@ -4,13 +4,14 @@ import { cookies } from 'next/headers';
 
 import { authCookieOptions } from '@/lib/auth/cookies';
 import { BRAND_SLUG } from '@/lib/brand';
+import { authRoutes } from '@/lib/routes';
 
 export const SOCIAL_ONBOARDING_TOKEN_COOKIE = `${BRAND_SLUG}_social_onboarding`;
 export const SOCIAL_ONBOARDING_TOKEN_MAX_AGE_SECONDS = 60 * 10;
 
 export const socialOnboardingTokenCookieOptions = {
     ...authCookieOptions,
-    path: '/rejestracja/social/uzupelnij',
+    path: authRoutes.socialOnboarding.format(),
 };
 
 export const getSocialOnboardingTokenCookie = async (): Promise<

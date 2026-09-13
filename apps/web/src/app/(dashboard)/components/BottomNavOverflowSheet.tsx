@@ -18,6 +18,7 @@ import {
 
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
+import { legalRoutes } from '@/lib/routes';
 
 import type { ResolvedNavItem } from '../lib/constants';
 import type { DashboardNavState } from '../lib/schemas';
@@ -133,7 +134,7 @@ export const BottomNavOverflowSheet = ({
                         >
                             <SheetClose asChild>
                                 <Link
-                                    href="/regulamin"
+                                    href={legalRoutes.terms.format()}
                                     className="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
                                 >
                                     Regulamin
@@ -141,7 +142,7 @@ export const BottomNavOverflowSheet = ({
                             </SheetClose>
                             <SheetClose asChild>
                                 <Link
-                                    href="/polityka-prywatnosci"
+                                    href={legalRoutes.privacy.format()}
                                     className="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
                                 >
                                     Polityka prywatności

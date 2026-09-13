@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { rememberNextPath } from '@/lib/auth/remembered-next-path';
+import { appendQueryString, authRoutes } from '@/lib/routes';
 
 import { registerGateway } from './gateway';
 import type { RegisterApiPayload } from './schemas';
@@ -54,7 +55,9 @@ export const registerService = async (
         const searchParams = new URLSearchParams({ email: payload.email });
         if (nextPath) searchParams.set('next', nextPath);
 
-        redirect(`/sprawdz-email?${searchParams.toString()}`);
+        redirect(
+            appendQueryString(authRoutes.checkEmail.format(), searchParams),
+        );
     }
 
     // No account was created, so this is a "try again", not a "you did

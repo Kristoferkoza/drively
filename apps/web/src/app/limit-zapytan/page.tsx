@@ -13,6 +13,7 @@ import {
     isSafeReturnPath,
     parseWaitSeconds,
 } from '@/lib/rate-limit-copy';
+import { dashboardRoutes } from '@/lib/routes';
 
 export const metadata: Metadata = {
     title: 'Za dużo zapytań',
@@ -32,7 +33,7 @@ const RateLimitNotice = async ({
     const wait = describeWait(parseWaitSeconds(za));
     // An open redirect would be a real hole, so anything that is not a path on
     // this site falls back to the panel entry point.
-    const back = isSafeReturnPath(wroc) ? wroc : '/strona-glowna';
+    const back = isSafeReturnPath(wroc) ? wroc : dashboardRoutes.home.format();
 
     return (
         <div className="bg-background flex min-h-dvh w-full flex-col items-center overflow-hidden pt-8 md:pt-16">

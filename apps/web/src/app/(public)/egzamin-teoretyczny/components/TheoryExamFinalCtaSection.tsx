@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { CtaBand } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 
-import { publicRoutes } from '@/lib/routes';
+import { authRoutes, publicRoutes } from '@/lib/routes';
 
 export const TheoryExamFinalCtaSection = () => (
     <CtaBand
@@ -26,7 +26,7 @@ export const TheoryExamFinalCtaSection = () => (
                     variant="outline"
                     className="border-white/40 bg-transparent text-white hover:border-white/60 hover:bg-white/10 hover:text-white"
                 >
-                    <Link href="/rejestracja">Załóż konto</Link>
+                    <Link href={authRoutes.register.format()}>Załóż konto</Link>
                 </Button>
             </>
         }

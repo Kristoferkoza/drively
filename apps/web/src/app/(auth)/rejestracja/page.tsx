@@ -4,6 +4,7 @@ import { LogoLink } from '@/components/LogoLink';
 
 import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { BRAND_NAME } from '@/lib/brand';
+import { authRoutes } from '@/lib/routes';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { RegisterWizard } from './components/RegisterWizard';
@@ -20,8 +21,8 @@ const RegistrationPage = async ({ searchParams }: RegistrationPageProps) => {
     const { next } = await searchParams;
     const nextPath = sanitizeNextPath(next);
     const loginHref = nextPath
-        ? createNextPathHref('/logowanie', nextPath)
-        : '/logowanie';
+        ? createNextPathHref(authRoutes.login.format(), nextPath)
+        : authRoutes.login.format();
     return (
         <div className="flex flex-col gap-8 p-6 sm:p-10 lg:py-12">
             {/* pr-16 below lg: the layout's floating theme toggle sits here */}

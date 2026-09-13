@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
+import { dashboardRoutes } from '@/lib/routes';
 
 import type {
     LegalDocumentMeta,
@@ -33,10 +34,12 @@ export const accountDeletionSections: LegalSectionData[] = [
                     </li>
                     <li>
                         <strong>Panel w przeglądarce:</strong>{' '}
-                        <Link href="/profil/akcje">Profil → Akcje</Link>, sekcja
-                        „Usunięcie konta". Wymaga zalogowania i potwierdzenia
-                        hasłem (albo samej treści usuwanej frazy, jeśli logujesz
-                        się przez Google lub Facebook).
+                        <Link href={dashboardRoutes.profileActions.format()}>
+                            Profil → Akcje
+                        </Link>
+                        , sekcja „Usunięcie konta". Wymaga zalogowania i
+                        potwierdzenia hasłem (albo samej treści usuwanej frazy,
+                        jeśli logujesz się przez Google lub Facebook).
                     </li>
                 </ul>
             </>

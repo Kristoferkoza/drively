@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
 import { isModuleEnabled } from '@/lib/feature-flags';
-import { getTheoryUnlockPath } from '@/lib/routes';
+import { authRoutes, getTheoryUnlockPath } from '@/lib/routes';
 
 import { CheckItem } from './CheckItem';
 
@@ -72,7 +72,7 @@ export const TheoryExamTopicsSection = () => (
                 >
                     <Link
                         href={createNextPathHref(
-                            '/rejestracja',
+                            authRoutes.register.format(),
                             theoryUnlockPath,
                         )}
                     >

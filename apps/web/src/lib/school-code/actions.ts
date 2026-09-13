@@ -6,6 +6,7 @@ import {
     type ValidationResult,
 } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
+import { dashboardRoutes, schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
@@ -48,7 +49,10 @@ export const requestJoinSchoolAction = createMutationAction<
     // Without this, both screens that render this form kept
     // their empty "no schools" state until the next unrelated navigation, so
     // a pending request had no visible sign that it existed.
-    revalidate: () => ['/szkoly', '/profil/powiazania'],
+    revalidate: () => [
+        schoolRoutes.list.format(),
+        dashboardRoutes.profileConnections.format(),
+    ],
     failure: async ({ result }) => ({
         success: false,
         message: await parseApiErrorMessage(

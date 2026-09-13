@@ -13,6 +13,7 @@ import {
 import { isRouteDisabled } from '@/lib/feature-flags';
 import {
     calendarRoutes,
+    dashboardRoutes,
     driverZoneRoutes,
     myCourseRoutes,
     schoolRoutes,
@@ -57,7 +58,7 @@ const navItems: NavItem[] = [
         icon: Home,
         label: 'Strona główna',
         shortLabel: 'Start',
-        href: '/strona-glowna',
+        href: dashboardRoutes.home.format(),
         show: () => true,
         mobile: 'tab',
         tabPriority: 0,
@@ -130,7 +131,7 @@ const navItems: NavItem[] = [
         icon: Bell,
         label: 'Powiadomienia',
         shortLabel: 'Alerty',
-        href: '/powiadomienia',
+        href: dashboardRoutes.notifications.format(),
         show: () => true,
         badge: (nav) =>
             nav.unreadNotificationsCount > 0
@@ -143,7 +144,7 @@ const navItems: NavItem[] = [
         key: 'profile',
         icon: User,
         label: 'Profil',
-        href: '/profil',
+        href: dashboardRoutes.profile.format(),
         show: () => true,
         mobile: 'tab',
         tabPriority: 95,

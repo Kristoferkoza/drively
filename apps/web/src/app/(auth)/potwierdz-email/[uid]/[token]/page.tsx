@@ -1,6 +1,7 @@
 import { createNextPathHref } from '@/lib/auth/next-path';
 import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
 import { BRAND_NAME } from '@/lib/brand';
+import { authRoutes } from '@/lib/routes';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { AuthScreen } from '../../../components/AuthScreen';
@@ -22,8 +23,8 @@ const ConfirmEmailPage = async ({ params }: ConfirmEmailPageProps) => {
     const { uid, token } = await params;
     const nextPath = await getRememberedNextPath();
     const loginHref = nextPath
-        ? createNextPathHref('/logowanie', nextPath)
-        : '/logowanie';
+        ? createNextPathHref(authRoutes.login.format(), nextPath)
+        : authRoutes.login.format();
 
     return (
         <AuthScreen>

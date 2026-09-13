@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { LogoLink } from '@/components/LogoLink';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { authRoutes, dashboardRoutes } from '@/lib/routes';
 import { authPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
 
@@ -20,14 +21,14 @@ export const metadata = authPageMetadata(
 const LegalReconsentPage = async () => {
     const profile = await getCurrentUser();
     if (!profile) {
-        redirect('/logowanie');
+        redirect(authRoutes.login.format());
     }
 
     const documents = describePendingDocuments(profile.pendingLegalDocuments);
     // Nothing owed means nobody sent them here, so the screen has no question to
     // ask. Rendering an empty card would be a dead end with a button on it.
     if (documents.length === 0) {
-        redirect('/strona-glowna');
+        redirect(dashboardRoutes.home.format());
     }
 
     return (

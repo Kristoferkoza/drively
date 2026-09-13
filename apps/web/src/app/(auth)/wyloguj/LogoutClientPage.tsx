@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 
 import { Spinner } from '@/components/ui/spinner';
 
+import { authRoutes } from '@/lib/routes';
+
 import { AuthScreen } from '../components/AuthScreen';
 import { logout } from './actions';
 
@@ -14,7 +16,7 @@ export const LogoutClientPage = () => {
     useEffect(() => {
         void (async () => {
             await logout();
-            router.replace('/logowanie');
+            router.replace(authRoutes.login.format());
             router.refresh();
         })();
     }, [router]);

@@ -10,6 +10,7 @@ import {
     getPaymentSubscriptions,
 } from '@/lib/payments/api';
 import { paymentSubscriptionSchema } from '@/lib/payments/schemas';
+import { paymentRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
 
@@ -45,7 +46,7 @@ export const cancelPaymentSubscriptionAction = async (
 
     const raw = await response.json();
     const subscription = paymentSubscriptionSchema.parse(raw);
-    revalidatePath('/profil/platnosci');
+    revalidatePath(paymentRoutes.account.format());
 
     return {
         success: true,

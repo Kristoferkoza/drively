@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { ExamPreview, PageHero } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 
-import { publicRoutes } from '@/lib/routes';
+import { authRoutes, publicRoutes } from '@/lib/routes';
 
 import { examPreview } from '../lib/content';
 
@@ -23,7 +23,7 @@ export const PublicTheoryExamHeroSection = () => (
                     </Link>
                 </Button>
                 <Button variant="outline" asChild>
-                    <Link href="/rejestracja">Załóż konto</Link>
+                    <Link href={authRoutes.register.format()}>Załóż konto</Link>
                 </Button>
             </>
         }

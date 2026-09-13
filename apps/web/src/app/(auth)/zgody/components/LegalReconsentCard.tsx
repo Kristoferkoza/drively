@@ -18,6 +18,8 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
+import { dashboardRoutes } from '@/lib/routes';
+
 import { acceptLegalDocumentsAction } from '../actions';
 import type { PendingLegalDocument } from '../lib/documents';
 
@@ -55,7 +57,7 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
                 return;
             }
 
-            router.replace('/strona-glowna');
+            router.replace(dashboardRoutes.home.format());
             router.refresh();
         });
     };

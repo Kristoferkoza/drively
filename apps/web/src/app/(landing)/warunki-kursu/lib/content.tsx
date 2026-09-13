@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
+import { legalRoutes } from '@/lib/routes';
 
 import type {
     LegalDocumentMeta,
@@ -24,10 +25,11 @@ export const courseTermsSections: LegalSectionData[] = [
             <>
                 <ol>
                     <li>
-                        <Link href="/regulamin">Regulamin</Link> opisuje zasady
-                        korzystania z samej Platformy. Ten dokument opisuje coś
-                        innego: <strong>kurs prawa jazdy</strong>, na który
-                        zapisujesz się przez Platformę.
+                        <Link href={legalRoutes.terms.format()}>Regulamin</Link>{' '}
+                        opisuje zasady korzystania z samej Platformy. Ten
+                        dokument opisuje coś innego:{' '}
+                        <strong>kurs prawa jazdy</strong>, na który zapisujesz
+                        się przez Platformę.
                     </li>
                     <li>
                         Umowa o szkolenie zawierana jest{' '}
@@ -365,7 +367,7 @@ export const courseTermsSections: LegalSectionData[] = [
                 </li>
                 <li>
                     Szczegóły przetwarzania danych opisuje{' '}
-                    <Link href="/polityka-prywatnosci">
+                    <Link href={legalRoutes.privacy.format()}>
                         polityka prywatności
                     </Link>
                     .

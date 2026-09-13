@@ -8,6 +8,7 @@ import { CheckCircle2, MailCheck, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
+import { authRoutes } from '@/lib/routes';
 
 import { AuthResult } from '../../../../components/AuthResult';
 import { confirmEmail } from '../../../lib/actions';
@@ -29,8 +30,8 @@ export const ConfirmEmailCard = ({
     );
     const [message, setMessage] = useState<string | null>(null);
     const loginHref = nextPath
-        ? createNextPathHref('/logowanie', nextPath)
-        : '/logowanie';
+        ? createNextPathHref(authRoutes.login.format(), nextPath)
+        : authRoutes.login.format();
 
     useEffect(() => {
         startTransition(async () => {
@@ -78,7 +79,9 @@ export const ConfirmEmailCard = ({
                     signed out and /profil/konto only bounces them to login. */}
                 <div className="space-y-3">
                     <Button asChild className="w-full">
-                        <Link href="/sprawdz-email">Wyślij nowy link</Link>
+                        <Link href={authRoutes.checkEmail.format()}>
+                            Wyślij nowy link
+                        </Link>
                     </Button>
 
                     <Button variant="outline" asChild className="w-full">

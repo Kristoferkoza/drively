@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import { parseApiErrorMessage } from '@/lib/api-errors';
+import { dashboardRoutes } from '@/lib/routes';
 import { readAuthTokens, setAuthCookies } from '@/server';
 
 import { clearSocialOnboardingTokenCookie } from './cookies';
@@ -44,7 +45,7 @@ export const completeSocialOnboardingService = async (
         const tokens = await readAuthTokens(response);
         await clearSocialOnboardingTokenCookie();
         await setAuthCookies(tokens);
-        redirect('/strona-glowna');
+        redirect(dashboardRoutes.home.format());
     }
 
     if (response.status === 400 || response.status === 401) {

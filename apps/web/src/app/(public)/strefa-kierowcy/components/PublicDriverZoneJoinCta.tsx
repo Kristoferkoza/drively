@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
-import { driverZoneRoutes } from '@/lib/routes';
+import { authRoutes, driverZoneRoutes } from '@/lib/routes';
 import { getCurrentUserOptional } from '@/server/auth/user';
 
 interface PublicDriverZoneJoinCtaProps {
@@ -42,7 +42,10 @@ export const PublicDriverZoneJoinCta = async ({
                         href={
                             viewer
                                 ? driverZoneRoutes.hub.format()
-                                : createNextPathHref('/rejestracja', returnTo)
+                                : createNextPathHref(
+                                      authRoutes.register.format(),
+                                      returnTo,
+                                  )
                         }
                     >
                         {viewer

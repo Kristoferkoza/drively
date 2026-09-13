@@ -5,6 +5,7 @@ import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
+import { authRoutes } from '@/lib/routes';
 import { getCurrentUserOptional } from '@/server/auth/user';
 
 import type { DriverZonePost } from '../../lib/schemas';
@@ -50,7 +51,12 @@ export const DriverZonePostResourceActions = async ({
                     size="sm"
                     className="w-full sm:w-auto"
                 >
-                    <Link href={createNextPathHref('/logowanie', detailsHref)}>
+                    <Link
+                        href={createNextPathHref(
+                            authRoutes.login.format(),
+                            detailsHref,
+                        )}
+                    >
                         Zaloguj się, aby zapisać
                     </Link>
                 </Button>

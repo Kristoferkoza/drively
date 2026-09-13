@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { dashboardRoutes, driverZoneRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { candidateProfileApiPaths } from '@/server/api-paths/candidate-profiles';
 
@@ -33,8 +34,8 @@ export async function saveCandidateProfileNumberAction(
     const saved = rawCandidateProfileSchema.parse(await response.json());
 
     // Both surfaces read the same list, so both go stale on one write.
-    revalidatePath('/profil/dane');
-    revalidatePath('/strefa-kierowcy');
+    revalidatePath(dashboardRoutes.profileData.format());
+    revalidatePath(driverZoneRoutes.hub.format());
 
     return saved;
 }

@@ -1,3 +1,5 @@
+import { webApiRoutes } from '@/lib/routes';
+
 import { getFunnelSessionKey } from './session';
 
 // Fire and forget by decision: measurement must never break the page it measures.
@@ -30,7 +32,7 @@ type FunnelEventSubject = {
 // Same-origin route handler, not the backend: only `/media/*` is rewritten, so
 // `/api/v1/...` would resolve against the web origin. The handler forwards the
 // token, which is how the backend tells public traffic from authenticated.
-const ENDPOINT = '/api/funnel';
+const ENDPOINT = webApiRoutes.funnelEvents.format();
 
 export function trackFunnelEvent(
     eventType: FunnelEventType,

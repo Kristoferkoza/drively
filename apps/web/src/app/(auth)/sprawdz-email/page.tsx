@@ -2,6 +2,7 @@ import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
 import { BRAND_NAME } from '@/lib/brand';
 import { FunnelStep } from '@/lib/funnel/FunnelStep';
+import { authRoutes } from '@/lib/routes';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { AuthScreen } from '../components/AuthScreen';
@@ -23,8 +24,8 @@ const CheckEmailPage = async ({ searchParams }: CheckEmailPageProps) => {
     const { email, next } = await searchParams;
     const nextPath = sanitizeNextPath(next) ?? (await getRememberedNextPath());
     const loginHref = nextPath
-        ? createNextPathHref('/logowanie', nextPath)
-        : '/logowanie';
+        ? createNextPathHref(authRoutes.login.format(), nextPath)
+        : authRoutes.login.format();
 
     return (
         <AuthScreen>

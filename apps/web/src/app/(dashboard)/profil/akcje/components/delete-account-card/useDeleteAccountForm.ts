@@ -5,6 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { authRoutes } from '@/lib/routes';
+
 import { deleteAccountAction } from '../../lib/actions';
 import {
     deleteAccountSchema,
@@ -41,7 +43,7 @@ export const useDeleteAccountForm = (onDeleted: () => void) => {
             onDeleted();
             reset();
 
-            router.replace('/logowanie');
+            router.replace(authRoutes.login.format());
             router.refresh();
         } catch (error) {
             if (error instanceof Error) {

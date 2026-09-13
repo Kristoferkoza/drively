@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { authRoutes } from '@/lib/routes';
 
 import { AuthResult } from '../../../../components/AuthResult';
 import { acceptSchoolInvitation, resetPassword } from '../../../lib/actions';
@@ -36,7 +37,7 @@ const COPY = {
         successTitle: 'Hasło zostało zmienione',
         successDescription:
             'Możesz teraz zalogować się przy użyciu nowego hasła.',
-        recoveryHref: '/zapomnialem-hasla',
+        recoveryHref: authRoutes.forgotPassword.format(),
         recoveryLabel: 'Poproś o nowy link',
         button: 'Zmień hasło',
     },
@@ -51,7 +52,7 @@ const COPY = {
         // Not the reset form: this person has no password to have forgotten,
         // and their link comes from the school, so the school is who reissues
         // it.
-        recoveryHref: '/logowanie',
+        recoveryHref: authRoutes.login.format(),
         recoveryLabel: 'Przejdź do logowania',
         button: 'Ustaw hasło',
     },
@@ -110,7 +111,9 @@ export const ResetPasswordForm = ({
                 description={copy.successDescription}
             >
                 <Button asChild className="w-full">
-                    <Link href="/logowanie">Przejdź do logowania</Link>
+                    <Link href={authRoutes.login.format()}>
+                        Przejdź do logowania
+                    </Link>
                 </Button>
             </AuthResult>
         );

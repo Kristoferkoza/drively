@@ -9,6 +9,7 @@ import { SchoolsList } from '@/components/school-search/results/SchoolsList';
 import { loadSchoolSearchParams } from '@/components/school-search/search-params';
 
 import { getPublicLicenseCategories } from '@/lib/category/api';
+import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { CityListView } from './components/CityListView';
@@ -20,7 +21,7 @@ export const metadata = publicPageMetadata({
     title: 'Szkoły jazdy w Polsce - znajdź szkołę w swoim mieście',
     description:
         'Porównaj szkoły jazdy w swoim mieście: oceny kursantów, zdawalność, ceny kursów i opinie. Wybierz szkołę i zapisz się na kurs prawa jazdy online.',
-    canonical: '/szkoly-jazdy',
+    canonical: publicRoutes.schoolsIndex.format(),
 });
 
 const PublicSchoolsPage = async ({

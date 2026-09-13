@@ -3,6 +3,7 @@ import { LayoutDashboard, UserCheck, Workflow } from 'lucide-react';
 import { FeatureCard, PageHero, SectionIntro } from '@/components/marketing';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolLeadForm } from './components/SchoolLeadForm';
@@ -11,7 +12,7 @@ export const metadata = publicPageMetadata({
     title: `${BRAND_NAME} dla szkół jazdy, pozyskuj kursantów bez abonamentu`,
     description:
         'Bezpłatny system do prowadzenia szkoły jazdy i dostęp do kursantów szukających kursu. Bez opłaty abonamentowej. Zostaw kontakt i porozmawiajmy.',
-    canonical: '/dla-szkol-jazdy',
+    canonical: publicRoutes.forSchools.format(),
 });
 
 const PROMISES = [

@@ -5,6 +5,7 @@ import type { z } from 'zod';
 import { createMutationAction, responseSucceeded } from '@/lib/actions';
 import { parseApiFieldErrors } from '@/lib/api-errors';
 import { getStringValue } from '@/lib/forms/formData';
+import { schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
@@ -66,7 +67,10 @@ export const submitSellerCompanyDataAction = createMutationAction<
         };
     },
     revalidate: ({ input }) => [
-        `/szkoly/${input.schoolSlug}/finanse/rozliczenia`,
+        schoolRoutes.financesTab.format({
+            schoolSlug: input.schoolSlug,
+            tab: 'rozliczenia',
+        }),
     ],
     success: () => ({
         success: true,

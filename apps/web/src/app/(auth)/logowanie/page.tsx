@@ -7,6 +7,7 @@ import { SeparatorWithText } from '@/components/SeparatorWithText';
 import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
 import { BRAND_NAME } from '@/lib/brand';
+import { authRoutes, publicRoutes } from '@/lib/routes';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { FacebookButton } from './components/FacebookButton';
@@ -53,8 +54,8 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
     const socialAuthErrorMessage = getSocialAuthErrorMessage(socialAuthError);
     const nextPath = sanitizeNextPath(next) ?? (await getRememberedNextPath());
     const registerHref = nextPath
-        ? createNextPathHref('/rejestracja', nextPath)
-        : '/rejestracja';
+        ? createNextPathHref(authRoutes.register.format(), nextPath)
+        : authRoutes.register.format();
 
     return (
         <div className="flex min-h-full flex-col justify-center space-y-8 p-6 sm:p-10 lg:py-12">
@@ -62,7 +63,7 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
             <div className="flex items-center justify-between pr-16 lg:pr-0">
                 <LogoLink />
                 <Link
-                    href="/"
+                    href={publicRoutes.home.format()}
                     className="focus-visible:focus-ring text-muted-foreground hover:text-foreground inline-flex items-center rounded-md text-sm transition-colors max-sm:min-h-11"
                 >
                     Strona główna

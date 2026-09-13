@@ -9,6 +9,7 @@ import {
     REFRESH_TOKEN_MAX_AGE_SECONDS,
     authCookieOptions,
 } from '@/lib/auth/cookies';
+import { SOCIAL_SESSION_ERROR_HREF, dashboardRoutes } from '@/lib/routes';
 import { backendFetch } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 import { claimGuestTheoryExamSessions } from '@/server/guest-theory-exam';
@@ -24,7 +25,7 @@ const buildRedirect = (request: NextRequest, path: string): NextResponse =>
     NextResponse.redirect(new URL(path, request.url));
 
 const redirectToLoginError = (request: NextRequest): NextResponse =>
-    buildRedirect(request, '/logowanie?socialAuthError=invalid_session');
+    buildRedirect(request, SOCIAL_SESSION_ERROR_HREF);
 
 export async function GET(request: NextRequest) {
     const token = request.nextUrl.searchParams.get('token');
@@ -54,7 +55,10 @@ export async function GET(request: NextRequest) {
         cookieHeader: request.headers.get('cookie'),
     });
 
-    const redirectResponse = buildRedirect(request, '/strona-glowna');
+    const redirectResponse = buildRedirect(
+        request,
+        dashboardRoutes.home.format(),
+    );
     redirectResponse.cookies.set(ACCESS_TOKEN_COOKIE, tokens.data.access, {
         ...authCookieOptions,
         maxAge: ACCESS_TOKEN_MAX_AGE_SECONDS,

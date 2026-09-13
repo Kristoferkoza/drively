@@ -11,6 +11,7 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
+import { dashboardRoutes } from '@/lib/routes';
 
 import { getSidebarBottomItems, getSidebarNavItems } from '../lib/constants';
 import { SIDEBAR_COLLAPSED_COOKIE } from '../lib/sidebar-preference';
@@ -93,7 +94,7 @@ export const Sidebar = ({
                     // so nothing shifts on hover.
                     <span className="relative size-[34px]">
                         <Link
-                            href="/strona-glowna"
+                            href={dashboardRoutes.home.format()}
                             className="focus-visible:focus-ring absolute inset-0 rounded-md transition-opacity group-focus-within:opacity-0 group-hover:opacity-0"
                             aria-label={`${BRAND_NAME}, strona główna`}
                         >
@@ -114,7 +115,7 @@ export const Sidebar = ({
                 ) : (
                     <>
                         <LogoLink
-                            href="/strona-glowna"
+                            href={dashboardRoutes.home.format()}
                             className="min-w-0 flex-1"
                         />
                         <SidebarCollapseButton

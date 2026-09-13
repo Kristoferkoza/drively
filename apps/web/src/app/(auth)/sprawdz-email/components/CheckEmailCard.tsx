@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
+import { authRoutes } from '@/lib/routes';
 
 import { AuthResult } from '../../components/AuthResult';
 import { requestPublicEmailVerificationAction } from '../actions';
@@ -37,8 +38,8 @@ export const CheckEmailCard = ({
     const [pending, startTransition] = useTransition();
 
     const loginHref = nextPath
-        ? createNextPathHref('/logowanie', nextPath)
-        : '/logowanie';
+        ? createNextPathHref(authRoutes.login.format(), nextPath)
+        : authRoutes.login.format();
 
     const form = useForm<
         EmailVerificationRequestInput,

@@ -1,3 +1,5 @@
+import { authRoutes } from '@/lib/routes';
+
 // The backend refuses every read until the account has accepted the current
 // terms and privacy policy, and says so with a machine-readable code
 // (`apps/backend/apps/users/permissions.py`). The dashboard layout redirects on
@@ -11,7 +13,7 @@
 export const PENDING_LEGAL_ACCEPTANCE_CODE = 'terms_not_accepted';
 
 /** Where somebody owing an acceptance is sent, from anywhere in the panel. */
-export const CONSENT_PATH = '/zgody';
+export const CONSENT_PATH = authRoutes.consents.format();
 
 /**
  * Whether a refusal is the backend asking for an acceptance rather than denying

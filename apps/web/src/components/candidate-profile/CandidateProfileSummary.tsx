@@ -14,6 +14,7 @@ import {
 import type { CandidateProfile } from '@/lib/candidate-profile/schemas';
 import { describeCandidateProfileStatus } from '@/lib/candidate-profile/status';
 import { displayPkkNumber } from '@/lib/pkk';
+import { dashboardRoutes } from '@/lib/routes';
 
 // Answers "where is my PKK profile", which formalities never did. Read-only:
 // editing lives in the profile, so one place writes and one explains.
@@ -64,7 +65,7 @@ export const CandidateProfileSummary = ({
             )}
 
             <Button asChild variant="outline" size="sm">
-                <Link href="/profil/dane">
+                <Link href={dashboardRoutes.profileData.format()}>
                     {profiles.length === 0
                         ? 'Dodaj numer PKK'
                         : 'Zarządzaj profilami'}

@@ -8,6 +8,8 @@ import { useFormContext, type Control } from 'react-hook-form';
 import { InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 
+import { appendQueryString, webApiRoutes } from '@/lib/routes';
+
 import type { SchoolSettingsDataUpdateInput } from '../../../lib/settings/schemas';
 
 interface SchoolDataCoordinatesFieldsProps {
@@ -56,7 +58,9 @@ export const SchoolDataCoordinatesFields = ({
         setLookup({ status: 'pending' });
 
         try {
-            const response = await fetch(`/api/geokodowanie?${params}`);
+            const response = await fetch(
+                appendQueryString(webApiRoutes.geocoding.format(), params),
+            );
             const payload = await response.json();
 
             if (!response.ok) {

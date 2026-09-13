@@ -1,6 +1,7 @@
 import { useState, useTransition } from 'react';
 
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
+import { webApiRoutes } from '@/lib/routes';
 
 interface UseCoursePromotionPreviewParams {
     courseUuid: string;
@@ -28,7 +29,7 @@ export const useCoursePromotionPreview = ({
         clearPromotionPreview();
         startPreviewTransition(async () => {
             const response = await fetch(
-                '/api/payments/promotion-codes/preview',
+                webApiRoutes.previewPromotionCode.format(),
                 {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },

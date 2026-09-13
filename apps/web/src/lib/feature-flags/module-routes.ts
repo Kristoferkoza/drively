@@ -1,15 +1,22 @@
+import { driverZoneRoutes } from '@/lib/routes/driver-zone';
+import { editorialRoutes } from '@/lib/routes/editorial';
+import { paymentRoutes } from '@/lib/routes/payments';
+import { publicRoutes } from '@/lib/routes/public';
+import { searchRoutes } from '@/lib/routes/search';
+import { webApiRoutes } from '@/lib/routes/web-api';
+
 import { isModuleEnabled, type ModuleId } from './resolve';
 
 // The route trees the pilot switches off, keyed by the module flag that brings
 // them back. One list serves the proxy, the navigation and the sitemap, and
 // matching is on whole segments.
 const MODULE_ROUTE_PREFIXES: ReadonlyArray<readonly [string, ModuleId]> = [
-    ['/szkoly-jazdy', 'marketplace'],
-    ['/wyszukiwarka', 'marketplace'],
-    ['/api/funnel', 'marketplace'],
-    ['/platnosci', 'marketplace'],
-    ['/strefa-kierowcy', 'driverZone'],
-    ['/redakcja', 'driverZone'],
+    [publicRoutes.schoolsIndex.format(), 'marketplace'],
+    [searchRoutes.root.format(), 'marketplace'],
+    [webApiRoutes.funnelEvents.format(), 'marketplace'],
+    [paymentRoutes.root.format(), 'marketplace'],
+    [driverZoneRoutes.hub.format(), 'driverZone'],
+    [editorialRoutes.root.format(), 'driverZone'],
 ];
 
 // The payments tree goes off as a whole (SCOPE-02): the price list sells access
@@ -18,8 +25,8 @@ const MODULE_ROUTE_PREFIXES: ReadonlyArray<readonly [string, ModuleId]> = [
 // money already taken, and they are listed rather than pattern-matched so a
 // route added here later is off by default, the same way an unset flag is.
 const ALWAYS_ON_ROUTES: readonly string[] = [
-    '/platnosci/operacje',
-    '/platnosci/reklamacje',
+    paymentRoutes.operationsAdmin.format(),
+    paymentRoutes.complaintAdmin.format(),
 ];
 
 // A nav href may carry a query or a hash; only the path decides ownership.

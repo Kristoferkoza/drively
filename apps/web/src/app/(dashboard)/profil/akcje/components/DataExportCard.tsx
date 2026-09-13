@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/card';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { dashboardRoutes } from '@/lib/routes';
 
 export const DataExportCard = () => (
     <Card className="border-border">
@@ -22,7 +23,7 @@ export const DataExportCard = () => (
 
         <CardContent>
             <Button asChild variant="outline" icon={Download} className="gap-2">
-                <a href="/profil/akcje/eksport" download>
+                <a href={dashboardRoutes.profileDataExport.format()} download>
                     Pobierz swoje dane
                 </a>
             </Button>

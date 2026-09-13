@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { BRAND_EMAIL, BRAND_NAME, OPERATOR_IDENTITY } from '@/lib/brand';
+import { legalRoutes } from '@/lib/routes';
 
 import type {
     LegalDocumentMeta,
@@ -272,8 +273,10 @@ export const termsSections: LegalSectionData[] = [
         body: (
             <p>
                 Zasady przetwarzania danych osobowych Użytkowników opisuje{' '}
-                <Link href="/polityka-prywatnosci">Polityka prywatności</Link>,
-                stanowiąca integralne uzupełnienie Regulaminu.
+                <Link href={legalRoutes.privacy.format()}>
+                    Polityka prywatności
+                </Link>
+                , stanowiąca integralne uzupełnienie Regulaminu.
             </p>
         ),
     },

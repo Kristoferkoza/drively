@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
-import { getTheoryUnlockPath, publicRoutes } from '@/lib/routes';
+import { authRoutes, getTheoryUnlockPath, publicRoutes } from '@/lib/routes';
 
 const theoryUnlockPath = getTheoryUnlockPath();
 
@@ -32,7 +32,7 @@ export const GuestExamLimitState = () => (
                 <Button asChild>
                     <Link
                         href={createNextPathHref(
-                            '/rejestracja',
+                            authRoutes.register.format(),
                             theoryUnlockPath,
                         )}
                     >

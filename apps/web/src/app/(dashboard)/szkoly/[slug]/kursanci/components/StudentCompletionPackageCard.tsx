@@ -6,6 +6,8 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import type { CompletionPackage } from '../lib/completionPackageSchemas';
 
 // One place the office looks the moment a course ends; every document already
@@ -90,7 +92,11 @@ export const StudentCompletionPackageCard = ({
                                 icon={FileText}
                             >
                                 <Link
-                                    href={`/szkoly/${schoolSlug}/kursanci/${courseUuid}/${document.route}`}
+                                    href={schoolRoutes.studentTab.format({
+                                        schoolSlug,
+                                        courseUuid,
+                                        tab: document.route,
+                                    })}
                                 >
                                     Otwórz
                                 </Link>

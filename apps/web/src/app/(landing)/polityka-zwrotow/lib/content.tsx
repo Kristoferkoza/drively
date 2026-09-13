@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
+import { legalRoutes } from '@/lib/routes';
 
 import type {
     LegalDocumentMeta,
@@ -31,7 +32,7 @@ export const refundsSections: LegalSectionData[] = [
                     <li>
                         Zasady samego szkolenia, w tym odwoływanie i
                         przekładanie pojedynczych jazd, opisują{' '}
-                        <Link href="/warunki-kursu">
+                        <Link href={legalRoutes.courseTerms.format()}>
                             warunki uczestnictwa w kursie
                         </Link>
                         . Odwołana jazda a rezygnacja z kursu to dwie różne
@@ -189,7 +190,7 @@ export const refundsSections: LegalSectionData[] = [
                     <li>
                         Odwołanie pojedynczej jazdy nie jest rezygnacją z kursu.
                         Kiedy godziny przepadają, opisują{' '}
-                        <Link href="/warunki-kursu">
+                        <Link href={legalRoutes.courseTerms.format()}>
                             warunki uczestnictwa w kursie
                         </Link>
                         .

@@ -5,7 +5,7 @@ import { Building2 } from 'lucide-react';
 import { EmptyStateAction } from '@/components/EmptyState';
 import { ForbiddenState } from '@/components/ForbiddenState';
 
-import { schoolRoutes } from '@/lib/routes';
+import { dashboardRoutes, schoolRoutes } from '@/lib/routes';
 
 import { getSchoolMemberships } from '../lib/api';
 import { SchoolSwitcher } from './components/SchoolSwitcher';
@@ -36,7 +36,7 @@ const SchoolAreaLayout = async ({
                 description={description}
                 titleAs="h1"
                 action={
-                    <EmptyStateAction href="/strona-glowna">
+                    <EmptyStateAction href={dashboardRoutes.home.format()}>
                         Wróć do strony głównej
                     </EmptyStateAction>
                 }

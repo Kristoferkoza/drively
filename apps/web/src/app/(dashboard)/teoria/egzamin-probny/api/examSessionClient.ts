@@ -4,6 +4,7 @@ import type {
     ExamSessionPayload,
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { parseApiErrorMessage } from '@/lib/api-errors';
+import { webApiRoutes } from '@/lib/routes';
 
 interface SubmitExamAnswerParams {
     sessionId: string;
@@ -87,13 +88,13 @@ const createExamSessionClient = ({
 });
 
 export const authenticatedExamSessionClient = createExamSessionClient({
-    basePath: '/api/theory/exam-session',
+    basePath: webApiRoutes.theoryExamSession.format(),
     createFailureMessage: 'Nie udało się utworzyć sesji.',
     restoreFailureMessage: 'Nie udało się przywrócić sesji.',
 });
 
 export const publicExamSessionClient = createExamSessionClient({
-    basePath: '/api/public/theory/exam-session',
+    basePath: webApiRoutes.guestTheoryExamSession.format(),
     createFailureMessage:
         'Nie udało się rozpocząć darmowego egzaminu próbnego.',
     restoreFailureMessage:

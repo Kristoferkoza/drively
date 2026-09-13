@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 
 import { useIsClient } from '@/hooks/use-is-client';
 import { hasSessionFlag } from '@/lib/auth/cookies';
+import { authRoutes, dashboardRoutes } from '@/lib/routes';
 
 type PublicSiteAuthActionsVariant = 'landing' | 'public' | 'legal';
 
@@ -33,7 +34,7 @@ export const PublicSiteAuthActions = ({
                 icon={LayoutDashboard}
                 className="whitespace-nowrap"
             >
-                <Link href="/strona-glowna">
+                <Link href={dashboardRoutes.home.format()}>
                     <span className="hidden sm:inline">Wróć do panelu</span>
                     <span className="sm:hidden">Panel</span>
                 </Link>
@@ -49,7 +50,7 @@ export const PublicSiteAuthActions = ({
                 size={buttonSize}
                 className="hidden whitespace-nowrap sm:inline-flex"
             >
-                <Link href="/logowanie">
+                <Link href={authRoutes.login.format()}>
                     <span className="sm:hidden">Logowanie</span>
                     <span className="hidden sm:inline">Zaloguj się</span>
                 </Link>
@@ -63,7 +64,7 @@ export const PublicSiteAuthActions = ({
                 size={buttonSize}
                 className="whitespace-nowrap max-sm:px-4"
             >
-                <Link href="/rejestracja">
+                <Link href={authRoutes.register.format()}>
                     {variant === 'landing' ? (
                         <>
                             {/* Full "darmowe" CTA only from xl; on mid widths the

@@ -5,6 +5,7 @@ import {
     clearRememberedNextPath,
     rememberNextPath,
 } from '@/lib/auth/remembered-next-path';
+import { appendQueryString, authRoutes, dashboardRoutes } from '@/lib/routes';
 import { readAuthTokens, requestAuthTokens, setAuthCookies } from '@/server';
 import { claimGuestTheoryExamSessions } from '@/server/guest-theory-exam';
 
@@ -74,7 +75,7 @@ export const loginService = async (
         await setAuthCookies(tokens);
         await claimGuestTheoryExamSessions({ accessToken: tokens.access });
         await clearRememberedNextPath();
-        redirect(nextPath ?? '/strona-glowna');
+        redirect(nextPath ?? dashboardRoutes.home.format());
     }
 
     if (
@@ -89,7 +90,9 @@ export const loginService = async (
             const searchParams = new URLSearchParams({ email });
             if (nextPath) searchParams.set('next', nextPath);
 
-            redirect(`/sprawdz-email?${searchParams.toString()}`);
+            redirect(
+                appendQueryString(authRoutes.checkEmail.format(), searchParams),
+            );
         }
 
         throw new LoginUnauthorizedError(`${response.status}`);

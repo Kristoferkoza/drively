@@ -51,7 +51,7 @@ const CityPage = async ({ params }: CityPageProps) => {
     const schools = await getCitySchools(city);
     const cityPath = publicRoutes.city.format({ citySlug });
     const breadcrumbItems = [
-        { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
+        { name: 'Szkoły jazdy', path: publicRoutes.schoolsIndex.format() },
         { name: city.city, path: cityPath },
     ];
 

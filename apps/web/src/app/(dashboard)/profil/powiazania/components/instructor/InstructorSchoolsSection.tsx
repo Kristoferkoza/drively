@@ -5,6 +5,8 @@ import { PlusIcon } from 'lucide-react';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import type {
     InstructorAffiliation,
     PendingJoinRequest,
@@ -30,7 +32,10 @@ export const InstructorSchoolsSection = ({
                 title="Brak współprac"
                 description="Nie masz aktywnych współprac ze szkołami."
                 action={
-                    <EmptyStateAction href="/szkoly" icon={PlusIcon}>
+                    <EmptyStateAction
+                        href={schoolRoutes.list.format()}
+                        icon={PlusIcon}
+                    >
                         Dodaj szkołę
                     </EmptyStateAction>
                 }

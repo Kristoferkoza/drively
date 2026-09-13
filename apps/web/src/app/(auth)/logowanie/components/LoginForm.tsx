@@ -14,6 +14,7 @@ import { Form } from '@/components/ui/form';
 
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { authRoutes } from '@/lib/routes';
 
 import { login } from '../lib/actions';
 import { loginSchema } from '../lib/schemas';
@@ -85,7 +86,7 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
 
                 <div className="flex justify-end">
                     <Link
-                        href="/zapomnialem-hasla"
+                        href={authRoutes.forgotPassword.format()}
                         className="text-primary-text hover:text-primary-text/80 inline-flex items-center text-sm whitespace-nowrap transition-colors max-sm:min-h-11"
                     >
                         Nie pamiętasz hasła?

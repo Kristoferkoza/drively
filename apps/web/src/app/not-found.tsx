@@ -8,6 +8,7 @@ import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { publicRoutes } from '@/lib/routes';
 
 export const metadata: Metadata = {
     title: 'Nie znaleziono strony',
@@ -49,7 +50,9 @@ const NotFound = () => {
                         iconPosition="end"
                         iconClassName="size-5 shrink-0"
                     >
-                        <Link href="/">Strona główna</Link>
+                        <Link href={publicRoutes.home.format()}>
+                            Strona główna
+                        </Link>
                     </Button>
                 </div>
             </main>

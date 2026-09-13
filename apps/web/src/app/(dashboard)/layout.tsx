@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
+import { appendQueryString, authRoutes } from '@/lib/routes';
 import { getCurrentUser } from '@/server';
 
 import { Footer } from '../../components/Footer';
@@ -35,18 +36,23 @@ const RootLayout = async ({
     if (!profile) {
         // Keep where they were heading so sign-in returns them there.
         const pathname = (await headers()).get('x-pathname');
-        redirect(createNextPathHref('/logowanie', pathname));
+        redirect(createNextPathHref(authRoutes.login.format(), pathname));
     }
 
     if (!profile.emailVerifiedAt) {
-        redirect(`/sprawdz-email?email=${encodeURIComponent(profile.email)}`);
+        redirect(
+            appendQueryString(
+                authRoutes.checkEmail.format(),
+                new URLSearchParams({ email: profile.email }),
+            ),
+        );
     }
 
     // Article 7(1) GDPR asks the controller to show what somebody agreed to, and
     // an account holding an acceptance of a text that no longer exists cannot
     // answer that.
     if (profile.pendingLegalDocuments.length > 0) {
-        redirect('/zgody');
+        redirect(authRoutes.consents.format());
     }
 
     const navState = await getDashboardNavState();

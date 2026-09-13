@@ -1,6 +1,8 @@
 import { routePath } from '@/lib/routes/path';
 
 export const schoolsApiPaths = {
+    // The prefix the document proxy slices off an attachment address.
+    attachmentsRoot: routePath('/api/v1/schools/'),
     memberships: routePath('/api/v1/schools/memberships/'),
     membership: routePath('/api/v1/schools/memberships/{schoolSlug}/'),
     membershipDashboard: routePath(
@@ -396,6 +398,7 @@ export const schoolsApiPaths = {
     ),
     publicCities: routePath('/api/v1/schools/public/cities/'),
     publicSchoolLeads: routePath('/api/v1/schools/public/school-leads/'),
+    publicFunnelEvents: routePath('/api/v1/schools/public/funnel-events/'),
     publicStudentLeads: routePath('/api/v1/schools/public/{schoolUuid}/leads/'),
     publicSitemap: routePath('/api/v1/schools/public/sitemap/'),
     courseOffer: routePath('/api/v1/schools/course-offers/{courseUuid}/'),

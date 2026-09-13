@@ -24,6 +24,7 @@ export const driverZoneRoutes = {
     educationalMaterialDetails: routePath(
         '/strefa-kierowcy/materialy/{postUuid}',
     ),
+    moderation: routePath('/strefa-kierowcy/moderacja'),
     legalUpdates: routePath('/strefa-kierowcy/aktualnosci'),
     legalUpdateSubscriptions: routePath(
         '/strefa-kierowcy/aktualnosci/powiadomienia',

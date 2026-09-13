@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { LogoLink } from '@/components/LogoLink';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { SOCIAL_SESSION_ERROR_HREF } from '@/lib/routes';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { SocialOnboardingForm } from './components/SocialOnboardingForm';
@@ -15,10 +16,10 @@ export const metadata = authPageMetadata(
 );
 const SocialOnboardingPage = async () => {
     const token = await getSocialOnboardingTokenCookie();
-    if (!token) redirect('/logowanie?socialAuthError=invalid_session');
+    if (!token) redirect(SOCIAL_SESSION_ERROR_HREF);
 
     const preview = await getSocialOnboardingPreview(token);
-    if (!preview) redirect('/logowanie?socialAuthError=invalid_session');
+    if (!preview) redirect(SOCIAL_SESSION_ERROR_HREF);
 
     return (
         <div className="flex flex-col gap-8 p-6 sm:p-10 lg:py-12">

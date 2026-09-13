@@ -20,6 +20,7 @@ import type {
 import { Button } from '@/components/ui/button';
 
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
+import { webApiRoutes } from '@/lib/routes';
 
 interface PaymentCheckoutButtonProps {
     children: ReactNode;
@@ -121,16 +122,19 @@ export const PaymentCheckoutButton = ({
                 quantity,
                 schoolServiceItems,
             });
-            const response = await fetch('/api/payments/checkout-sessions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...checkoutPayload,
-                    idempotencyKey,
-                    promotionCode: promotionCode.trim() || undefined,
-                    acceptedConsents: getCheckoutConsents(sourceType),
-                }),
-            });
+            const response = await fetch(
+                webApiRoutes.checkoutSessions.format(),
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ...checkoutPayload,
+                        idempotencyKey,
+                        promotionCode: promotionCode.trim() || undefined,
+                        acceptedConsents: getCheckoutConsents(sourceType),
+                    }),
+                },
+            );
 
             const data = await response.json().catch(() => null);
             if (!response.ok || !data?.checkoutUrl) {
@@ -161,7 +165,7 @@ export const PaymentCheckoutButton = ({
                 schoolServiceItems,
             });
             const response = await fetch(
-                '/api/payments/promotion-codes/preview',
+                webApiRoutes.previewPromotionCode.format(),
                 {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },

@@ -18,6 +18,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
+import { webApiRoutes } from '@/lib/routes';
+
 interface PaymentComplaintCancelButtonProps {
     sessionUuid: string;
     complaintUuid: string;
@@ -36,7 +38,10 @@ export const PaymentComplaintCancelButton = ({
         startTransition(() => {
             void (async () => {
                 const response = await fetch(
-                    `/api/payments/checkout-sessions/${sessionUuid}/complaints/${complaintUuid}/cancel`,
+                    webApiRoutes.cancelComplaint.format({
+                        sessionUuid,
+                        complaintUuid,
+                    }),
                     { method: 'POST' },
                 );
                 const data = await response.json().catch(() => null);

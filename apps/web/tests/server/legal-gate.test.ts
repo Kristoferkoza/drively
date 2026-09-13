@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
+import { authRoutes } from '@/lib/routes';
 import {
     CONSENT_PATH,
     PENDING_LEGAL_ACCEPTANCE_CODE,
@@ -79,7 +80,8 @@ describe('the code and the destination', () => {
 
     it('is the address the dashboard layout redirects to', () => {
         const layout = readFileSync('src/app/(dashboard)/layout.tsx', 'utf8');
-        assert.ok(layout.includes(`redirect('${CONSENT_PATH}')`));
+        assert.ok(layout.includes('redirect(authRoutes.consents.format())'));
+        assert.equal(CONSENT_PATH, authRoutes.consents.format());
     });
 });
 

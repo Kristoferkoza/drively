@@ -10,6 +10,7 @@ import { Form } from '@/components/ui/form';
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { createNextPathHref } from '@/lib/auth/next-path';
+import { authRoutes } from '@/lib/routes';
 
 import { register } from '../lib/actions';
 import { WIZARD_STEPS } from '../lib/constants';
@@ -92,7 +93,9 @@ export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
 
     const handleBack = () => {
         if (stepIndex === 0) {
-            router.push(createNextPathHref('/logowanie', nextPath));
+            router.push(
+                createNextPathHref(authRoutes.login.format(), nextPath),
+            );
             return;
         }
 

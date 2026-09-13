@@ -13,6 +13,8 @@ import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
+import { authRoutes } from '@/lib/routes';
+
 import { AuthResult } from '../components/AuthResult';
 import { AuthScreen } from '../components/AuthScreen';
 import { AuthTopBar } from '../components/AuthTopBar';
@@ -105,7 +107,7 @@ export const ForgotPasswordClientPage = () => {
                     <p className="text-muted-foreground text-center text-sm">
                         Pamiętasz hasło?{' '}
                         <Link
-                            href="/logowanie"
+                            href={authRoutes.login.format()}
                             // The answer at the end of a sentence: padding
                             // would stretch the line, so the reach grows around it.
                             className="text-primary-text hover:text-primary-text/80 relative font-bold transition-colors max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"

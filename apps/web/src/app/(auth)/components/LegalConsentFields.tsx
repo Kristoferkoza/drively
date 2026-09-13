@@ -4,6 +4,8 @@ import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 
 import { CheckboxFormField } from '@/components/form-fields';
 
+import { legalRoutes } from '@/lib/routes';
+
 /** The three answers every account has to give before it can be created. */
 export interface LegalConsentValues {
     confirmData: boolean;
@@ -48,7 +50,10 @@ export const LegalConsentFields = <
             name={'acceptTerms' as FieldPath<TFieldValues>}
             label={
                 <>
-                    Akceptuję <LegalLink href="/regulamin">regulamin</LegalLink>
+                    Akceptuję{' '}
+                    <LegalLink href={legalRoutes.terms.format()}>
+                        regulamin
+                    </LegalLink>
                 </>
             }
             labelClassName={labelClassName}
@@ -61,7 +66,7 @@ export const LegalConsentFields = <
             label={
                 <>
                     Akceptuję{' '}
-                    <LegalLink href="/polityka-prywatnosci">
+                    <LegalLink href={legalRoutes.privacy.format()}>
                         politykę prywatności
                     </LegalLink>
                 </>

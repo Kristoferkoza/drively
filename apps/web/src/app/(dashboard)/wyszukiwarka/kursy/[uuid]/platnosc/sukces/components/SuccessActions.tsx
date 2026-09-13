@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, Home } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import { myCourseRoutes, theoryRoutes } from '@/lib/routes';
+import { dashboardRoutes, myCourseRoutes, theoryRoutes } from '@/lib/routes';
 
 export const SuccessActions = () => (
     <div className="w-full space-y-3">
@@ -25,7 +25,9 @@ export const SuccessActions = () => (
             </Button>
 
             <Button variant="ghost" className="w-full" asChild icon={Home}>
-                <Link href="/strona-glowna">Wróć do ekranu głównego</Link>
+                <Link href={dashboardRoutes.home.format()}>
+                    Wróć do ekranu głównego
+                </Link>
             </Button>
         </div>
     </div>

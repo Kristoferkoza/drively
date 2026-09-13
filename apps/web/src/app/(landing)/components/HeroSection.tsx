@@ -5,6 +5,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { ExamPreview, PageHero } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 
+import { authRoutes, publicRoutes } from '@/lib/routes';
 import {
     theoryExamFacts,
     theoryExamPreviewFacts,
@@ -45,10 +46,12 @@ export const HeroSection = () => (
         actions={
             <>
                 <Button asChild icon={ArrowRight} iconPosition="end">
-                    <Link href="/rejestracja">Załóż darmowe konto</Link>
+                    <Link href={authRoutes.register.format()}>
+                        Załóż darmowe konto
+                    </Link>
                 </Button>
                 <Button variant="outline" asChild>
-                    <Link href="/egzamin-teoretyczny">
+                    <Link href={publicRoutes.theoryExam.format()}>
                         Sprawdź egzamin teoretyczny
                     </Link>
                 </Button>

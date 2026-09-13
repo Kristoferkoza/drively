@@ -1,6 +1,7 @@
 'use server';
 
 import { runMutationAction } from '@/lib/actions';
+import { dashboardRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -8,7 +9,10 @@ import {
     markNotificationAsReadService,
 } from './api';
 
-const NOTIFICATION_PATHS = ['/powiadomienia', '/strona-glowna'];
+const NOTIFICATION_PATHS = [
+    dashboardRoutes.notifications.format(),
+    dashboardRoutes.home.format(),
+];
 
 interface NotificationActionState extends FormState {
     unreadCount?: number;

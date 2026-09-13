@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 
 import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentComplaint, PaymentRefund } from '@/lib/payments/schemas';
+import { webApiRoutes } from '@/lib/routes';
 
 import { PaymentComplaintDecisionFields } from './admin-actions/PaymentComplaintDecisionFields';
 import { PaymentComplaintRefundAmountField } from './admin-actions/PaymentComplaintRefundAmountField';
@@ -63,7 +64,9 @@ export const PaymentComplaintAdminActions = ({
 
         startTransition(async () => {
             const response = await fetch(
-                `/api/payments/admin/complaints/${complaint.uuid}/resolve`,
+                webApiRoutes.resolveComplaint.format({
+                    complaintUuid: complaint.uuid,
+                }),
                 {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },

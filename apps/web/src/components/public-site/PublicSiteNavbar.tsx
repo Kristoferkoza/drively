@@ -5,6 +5,7 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
+import { publicRoutes } from '@/lib/routes';
 
 import { PublicSiteAuthActions } from './PublicSiteAuthActions';
 import { PublicSiteMobileNav } from './PublicSiteMobileNav';
@@ -79,7 +80,9 @@ export const PublicSiteNavbar = ({
 
                 {showHomeAction && (
                     <Button asChild variant="ghost" size="xs">
-                        <Link href="/">Strona główna</Link>
+                        <Link href={publicRoutes.home.format()}>
+                            Strona główna
+                        </Link>
                     </Button>
                 )}
 

@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 
+import { webApiRoutes } from '@/lib/routes';
+
 import { PaymentComplaintContactField } from './complaint-form/PaymentComplaintContactField';
 import { PaymentComplaintContentFields } from './complaint-form/PaymentComplaintContentFields';
 import { PaymentComplaintTypeFields } from './complaint-form/PaymentComplaintTypeFields';
@@ -61,7 +63,7 @@ export const PaymentComplaintForm = ({
 
         startTransition(async () => {
             const response = await fetch(
-                `/api/payments/checkout-sessions/${sessionUuid}/complaints`,
+                webApiRoutes.sessionComplaints.format({ sessionUuid }),
                 {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
