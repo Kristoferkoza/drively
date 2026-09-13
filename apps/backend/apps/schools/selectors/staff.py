@@ -1,10 +1,18 @@
 """Staff panel filtering helpers."""
 
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 
-from ..models import SchoolStaffMembershipStatus
+from ..models import (
+    DrivingLessonStatus,
+    InstructorAvailabilitySlot,
+    SchoolStaffJoinRequest,
+    SchoolStaffJoinRequestStatus,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+)
 from ..models.choices import SchoolStaffDataScope
 from ..permissions import normalize_work_permissions
+from .lessons import get_driving_lesson_queryset
 
 # What the roster's access filter accepts: the stored scope is the only short,
 # true answer the roster has about a person, and an unrecognised value means
@@ -64,3 +72,80 @@ def apply_staff_scope(queryset, membership):
             reach |= Q(branches__in=branch_ids)
 
     return queryset.filter(reach).distinct()
+
+
+def get_staff_target_queryset(membership, *, for_update=False):
+    """The memberships a staff-card action may be about, inside the caller's reach.
+
+    A subquery, because the scope helper de-duplicates and PostgreSQL refuses ``FOR UPDATE`` on ``DISTINCT``.
+    """
+
+    reachable = apply_staff_scope(
+        SchoolStaffMembership.objects.filter(school=membership.school),
+        membership,
+    ).values("pk")
+    queryset = SchoolStaffMembership.objects.filter(pk__in=reachable).select_related("user")
+    if for_update:
+        queryset = queryset.select_for_update(of=("self",))
+    return queryset
+
+
+def get_school_staff_roster(membership):
+    """The roster as the caller may see it, by surname."""
+
+    return apply_staff_scope(
+        SchoolStaffMembership.objects.filter(school=membership.school)
+        .select_related("user", "school")
+        .order_by("user__last_name", "user__first_name", "user__email"),
+        membership,
+    )
+
+
+def get_staff_detail_queryset(membership, now):
+    """One staff card: the person, their branches, their week and their history.
+
+    Two prefetches over the same relation because the card shows what is coming separately from what already happened, and one ordering cannot serve both.
+    """
+
+    return (
+        apply_staff_scope(
+            SchoolStaffMembership.objects.filter(school=membership.school),
+            membership,
+        )
+        .select_related("user", "school")
+        .prefetch_related(
+            "branches",
+            Prefetch(
+                "availability_slots",
+                queryset=InstructorAvailabilitySlot.objects.order_by(
+                    "date",
+                    "weekday",
+                    "starts_at",
+                ),
+                to_attr="prefetched_availability_slots",
+            ),
+            Prefetch(
+                "driving_lessons",
+                queryset=get_driving_lesson_queryset()
+                .filter(status=DrivingLessonStatus.SCHEDULED, starts_at__gte=now)
+                .order_by("starts_at", "id"),
+                to_attr="prefetched_upcoming_staff_lessons",
+            ),
+            Prefetch(
+                "driving_lessons",
+                queryset=get_driving_lesson_queryset()
+                .exclude(status=DrivingLessonStatus.SCHEDULED)
+                .order_by("-starts_at", "-id"),
+                to_attr="prefetched_staff_lesson_history",
+            ),
+        )
+    )
+
+
+def count_pending_staff_join_requests(school):
+    """How many people are waiting for somebody to let them onto the staff."""
+
+    return SchoolStaffJoinRequest.objects.filter(
+        school=school,
+        status=SchoolStaffJoinRequestStatus.PENDING,
+    ).count()

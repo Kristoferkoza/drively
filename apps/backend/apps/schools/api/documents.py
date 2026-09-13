@@ -11,13 +11,17 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.common.throttling import UserScopedRateThrottle
 
-from ..models import CourseDocument, CourseDocumentAttachment
 from ..selectors.documents import (
     apply_school_document_filters,
+    get_course_document_attachments,
     get_document_counts,
+    get_enrollment_course_documents,
     get_school_course_document_queryset,
+    get_scoped_course_documents,
+    lock_enrollment_course_document,
+    lock_scoped_course_document,
 )
-from ..selectors.students import get_scoped_enrollment_ids, get_user_course_enrollments
+from ..selectors.students import get_user_course_enrollments
 from ..serializers.documents.read import (
     SchoolCourseDocumentListResponseSerializer,
     SchoolCourseDocumentSerializer,
@@ -72,15 +76,7 @@ class SchoolCourseDocumentDetailView(APIView):
     def patch(self, request, school_uuid, document_uuid):
         membership = get_school_document_management_membership(request.user, school_uuid)
         document = get_object_or_404(
-            CourseDocument.objects.select_for_update(of=("self",))
-            .select_related(
-                "enrollment",
-                "enrollment__user",
-                "enrollment__course_offer",
-                "enrollment__course_offer__category",
-            )
-            .prefetch_related("attachments__uploaded_by")
-            .filter(enrollment__in=get_scoped_enrollment_ids(membership)),
+            lock_scoped_course_document(membership),
             uuid=document_uuid,
         )
         serializer = CourseDocumentUpdateSerializer(
@@ -111,15 +107,7 @@ class SchoolCourseDocumentUploadView(APIView):
     def post(self, request, school_uuid, document_uuid):
         membership = get_school_document_management_membership(request.user, school_uuid)
         document = get_object_or_404(
-            CourseDocument.objects.select_for_update(of=("self",))
-            .select_related(
-                "enrollment",
-                "enrollment__user",
-                "enrollment__course_offer",
-                "enrollment__course_offer__category",
-            )
-            .prefetch_related("attachments__uploaded_by")
-            .filter(enrollment__in=get_scoped_enrollment_ids(membership)),
+            lock_scoped_course_document(membership),
             uuid=document_uuid,
         )
         serializer = CourseDocumentUploadSerializer(data=request.data)
@@ -150,15 +138,7 @@ class MyCourseDocumentUploadView(APIView):
             uuid=course_uuid,
         )
         document = get_object_or_404(
-            CourseDocument.objects.select_for_update(of=("self",))
-            .select_related(
-                "enrollment",
-                "enrollment__user",
-                "enrollment__course_offer",
-                "enrollment__course_offer__category",
-            )
-            .prefetch_related("attachments__uploaded_by"),
-            enrollment=enrollment,
+            lock_enrollment_course_document(enrollment),
             uuid=document_uuid,
         )
         serializer = CourseDocumentUploadSerializer(data=request.data)
@@ -208,11 +188,11 @@ class SchoolCourseDocumentAttachmentDetailView(APIView):
         # needs one row, not the list's joins, prefetches and ordering.
         membership = get_school_document_membership(request.user, school_uuid)
         document = get_object_or_404(
-            CourseDocument.objects.filter(enrollment__in=get_scoped_enrollment_ids(membership)),
+            get_scoped_course_documents(membership),
             uuid=document_uuid,
         )
         attachment = get_object_or_404(
-            CourseDocumentAttachment.objects.filter(document=document),
+            get_course_document_attachments(document),
             uuid=attachment_uuid,
         )
         return _attachment_response(attachment)
@@ -221,19 +201,11 @@ class SchoolCourseDocumentAttachmentDetailView(APIView):
     def delete(self, request, school_uuid, document_uuid, attachment_uuid):
         membership = get_school_document_management_membership(request.user, school_uuid)
         document = get_object_or_404(
-            CourseDocument.objects.select_for_update(of=("self",))
-            .select_related(
-                "enrollment",
-                "enrollment__user",
-                "enrollment__course_offer",
-                "enrollment__course_offer__category",
-            )
-            .prefetch_related("attachments__uploaded_by")
-            .filter(enrollment__in=get_scoped_enrollment_ids(membership)),
+            lock_scoped_course_document(membership),
             uuid=document_uuid,
         )
         attachment = get_object_or_404(
-            CourseDocumentAttachment.objects.filter(document=document),
+            get_course_document_attachments(document),
             uuid=attachment_uuid,
         )
         remove_course_document_attachment(attachment=attachment)
@@ -258,11 +230,11 @@ class MyCourseDocumentAttachmentDownloadView(APIView):
             uuid=course_uuid,
         )
         document = get_object_or_404(
-            CourseDocument.objects.filter(enrollment=enrollment),
+            get_enrollment_course_documents(enrollment),
             uuid=document_uuid,
         )
         attachment = get_object_or_404(
-            CourseDocumentAttachment.objects.filter(document=document),
+            get_course_document_attachments(document),
             uuid=attachment_uuid,
         )
         return _attachment_response(attachment)

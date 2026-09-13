@@ -90,3 +90,56 @@ def get_enrollment_completion_certificate(enrollment):
     """The certificate issued for one course, or nothing when none was."""
 
     return TrainingCompletionCertificate.objects.filter(enrollment=enrollment).first()
+
+
+def _course_document_detail_queryset():
+    """One document with everything its response prints, locked for the write about to change it.
+
+    The lock is on the document row alone (``of=("self",)``), so a second upload waits for this one instead of racing it into a stale status.
+    """
+
+    return (
+        CourseDocument.objects.select_for_update(of=("self",))
+        .select_related(
+            "enrollment",
+            "enrollment__user",
+            "enrollment__course_offer",
+            "enrollment__course_offer__category",
+        )
+        .prefetch_related("attachments__uploaded_by")
+    )
+
+
+def lock_scoped_course_document(membership):
+    """A document of one of the membership's students, locked for an office write."""
+
+    return _course_document_detail_queryset().filter(
+        enrollment__in=get_scoped_enrollment_ids(membership)
+    )
+
+
+def lock_enrollment_course_document(enrollment):
+    """A document of one course, locked for a write the learner themselves makes."""
+
+    return _course_document_detail_queryset().filter(enrollment=enrollment)
+
+
+def get_scoped_course_documents(membership):
+    """The membership's reach over documents, without the joins a listing needs.
+
+    A download reads one row and streams a file, so the detail query's prefetches would be paid for nothing.
+    """
+
+    return CourseDocument.objects.filter(enrollment__in=get_scoped_enrollment_ids(membership))
+
+
+def get_enrollment_course_documents(enrollment):
+    """The documents of one course, as the learner's own view reaches them."""
+
+    return CourseDocument.objects.filter(enrollment=enrollment)
+
+
+def get_course_document_attachments(document):
+    """The scans stored under one document."""
+
+    return CourseDocumentAttachment.objects.filter(document=document)

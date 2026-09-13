@@ -54,9 +54,6 @@ SCHOOL_WIDE_BY_DESIGN = {
     "api/join_requests.py": {
         "get": "a join request is made by somebody with no membership to scope by",
     },
-    "api/staff.py": {
-        "get": "the access card offers every branch, because it posts people to them",
-    },
     "api/students.py": {
         "_get_offer": "an offer carries no branch: one price list per school",
     },

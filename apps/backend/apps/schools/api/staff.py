@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Prefetch, Q
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -12,12 +12,6 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import (
-    Branch,
-    DrivingLessonStatus,
-    InstructorAvailabilitySlot,
-    SchoolStaffJoinRequest,
-    SchoolStaffJoinRequestStatus,
-    SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
 from ..models.choices import SchoolStaffDataScope
@@ -32,12 +26,15 @@ from ..permissions import (
     normalize_work_permissions,
 )
 from ..selectors.branch_scope import get_requested_branch_uuid
-from ..selectors.lessons import get_driving_lesson_queryset
+from ..selectors.branches import get_active_branch_options, get_school_branches_by_uuid
 from ..selectors.staff import (
     STAFF_SCOPE_VALUES,
-    apply_staff_scope,
+    count_pending_staff_join_requests,
     get_membership_audit_entries,
+    get_school_staff_roster,
+    get_staff_detail_queryset,
     get_staff_member_status,
+    get_staff_target_queryset,
     has_full_staff_access,
 )
 from ..selectors.staff_workload import (
@@ -74,18 +71,10 @@ _STAFF_SCOPE_SORT_RANK = {"school": 0, "branches": 1, "own": 2}
 
 
 def _get_staff_target(membership, staff_uuid, *, for_update=False):
-    """The membership a staff-card action is about, inside the caller's reach.
-
-    A subquery, because the scope helper de-duplicates and PostgreSQL refuses ``FOR UPDATE`` on ``DISTINCT``.
-    """
-    reachable = apply_staff_scope(
-        SchoolStaffMembership.objects.filter(school=membership.school),
-        membership,
-    ).values("pk")
-    queryset = SchoolStaffMembership.objects.filter(pk__in=reachable).select_related("user")
-    if for_update:
-        queryset = queryset.select_for_update(of=("self",))
-    return get_object_or_404(queryset, user__uuid=staff_uuid)
+    return get_object_or_404(
+        get_staff_target_queryset(membership, for_update=for_update),
+        user__uuid=staff_uuid,
+    )
 
 
 def _staff_scope_sort_key(membership):
@@ -102,12 +91,7 @@ class SchoolStaffListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_staff_list_membership(request.user, school_uuid)
-        staff_memberships = apply_staff_scope(
-            SchoolStaffMembership.objects.filter(school=membership.school)
-            .select_related("user", "school")
-            .order_by("user__last_name", "user__first_name", "user__email"),
-            membership,
-        )
+        staff_memberships = get_school_staff_roster(membership)
 
         # Who was assigned to the branch, not who can reach it: a school-wide
         # membership reaches every branch and would staff them all. Same
@@ -183,12 +167,7 @@ class SchoolStaffListView(APIView):
             STAFF_MANAGE_PERMISSION_KEYS,
         )
         pending_requests_count = (
-            SchoolStaffJoinRequest.objects.filter(
-                school=membership.school,
-                status=SchoolStaffJoinRequestStatus.PENDING,
-            ).count()
-            if can_manage_staff
-            else 0
+            count_pending_staff_join_requests(membership.school) if can_manage_staff else 0
         )
 
         serializer = SchoolStaffListResponseSerializer(
@@ -208,37 +187,7 @@ class SchoolStaffDetailView(APIView):
         membership = get_staff_list_membership(request.user, school_uuid)
         now = timezone.now()
         staff_member = get_object_or_404(
-            apply_staff_scope(
-                SchoolStaffMembership.objects.filter(school=membership.school),
-                membership,
-            )
-            .select_related("user", "school")
-            .prefetch_related(
-                "branches",
-                Prefetch(
-                    "availability_slots",
-                    queryset=InstructorAvailabilitySlot.objects.order_by(
-                        "date",
-                        "weekday",
-                        "starts_at",
-                    ),
-                    to_attr="prefetched_availability_slots",
-                ),
-                Prefetch(
-                    "driving_lessons",
-                    queryset=get_driving_lesson_queryset()
-                    .filter(status=DrivingLessonStatus.SCHEDULED, starts_at__gte=now)
-                    .order_by("starts_at", "id"),
-                    to_attr="prefetched_upcoming_staff_lessons",
-                ),
-                Prefetch(
-                    "driving_lessons",
-                    queryset=get_driving_lesson_queryset()
-                    .exclude(status=DrivingLessonStatus.SCHEDULED)
-                    .order_by("-starts_at", "-id"),
-                    to_attr="prefetched_staff_lesson_history",
-                ),
-            ),
+            get_staff_detail_queryset(membership, now),
             user__uuid=staff_uuid,
         )
         serializer = SchoolStaffDetailSerializer(staff_member)
@@ -286,14 +235,7 @@ class SchoolStaffPermissionsView(APIView):
         # dropped every edit that only moved a branch, and skipped its check too.
         if granted_scope is not None or granted_branch_uuids is not None:
             scope = granted_scope if granted_scope is not None else target.data_scope
-            branches = (
-                Branch.objects.filter(
-                    school=membership.school,
-                    uuid__in=granted_branch_uuids,
-                )
-                if granted_branch_uuids
-                else Branch.objects.none()
-            )
+            branches = get_school_branches_by_uuid(membership.school, granted_branch_uuids)
             # Nobody hands out more than they hold. Written directly, because
             # the permission service owns the map and the scope has its own field.
             reject_data_scope_escalation(
@@ -452,13 +394,7 @@ class SchoolPermissionCatalogView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_staff_permissions_management_membership(request.user, school_uuid)
-        # Active only: a closed branch is not somewhere to post a colleague, and
-        # an existing assignment to one is a separate cleanup.
-        branches = (
-            Branch.objects.filter(school=membership.school, is_active=True)
-            .order_by("name")
-            .values("uuid", "name")
-        )
+        branches = get_active_branch_options(membership.school)
         return Response(
             SchoolPermissionCatalogSerializer(
                 {
