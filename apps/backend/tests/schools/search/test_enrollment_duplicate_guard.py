@@ -55,8 +55,6 @@ def _offer():
         school=school,
         category=LicenseCategory.objects.get(code="B"),
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
 
 

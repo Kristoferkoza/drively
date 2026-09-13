@@ -37,8 +37,6 @@ def test_course_checkout_promotion_can_grant_theory_bonus(django_user_model):
         school=school,
         category=get_category("B"),
         base_price=4000,
-        theory_hours=30,
-        practice_hours=30,
     )
     PaymentPromotionCode.objects.create(
         code="KURS-TEORIA7",

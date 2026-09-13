@@ -312,3 +312,17 @@ def create_enrollment(**fields):
         "status": CourseEnrollmentStatus.ACTIVE,
     }
     return CourseEnrollment.objects.create(**{**defaults, **fields})
+
+
+def create_driving_lesson(**fields):
+    """Put one lesson in the calendar.
+
+    Two fields nearly every call repeated are defaults here: a lesson is
+    scheduled unless the test is about another state, and it lasts the ninety
+    minutes the product books by default. Anything passed in still wins.
+    """
+    starts_at = fields.get("starts_at")
+    defaults = {"status": DrivingLessonStatus.SCHEDULED}
+    if starts_at is not None:
+        defaults["ends_at"] = starts_at + timedelta(minutes=90)
+    return DrivingLesson.objects.create(**{**defaults, **fields})

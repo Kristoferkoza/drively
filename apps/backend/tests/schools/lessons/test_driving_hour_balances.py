@@ -9,7 +9,6 @@ from apps.schools.models import (
     CourseEnrollmentStatus,
     DrivingHourBalance,
     DrivingLesson,
-    DrivingLessonStatus,
     SchoolService,
     SchoolServiceFulfillmentType,
     SchoolServiceType,
@@ -18,6 +17,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_P
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_selling_school,
@@ -122,15 +122,13 @@ def test_standalone_lesson_completion_consumes_driving_hour_balance():
         create_standalone_balance_fixture(quantity=3)
     )
     starts_at = get_past_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )
     client = authenticated_client(manager)
@@ -151,13 +149,12 @@ def test_school_lesson_schedule_rejects_overbooking_driving_hour_balance():
         create_standalone_balance_fixture(quantity=2)
     )
     first_start = get_next_available_lesson_start(days_ahead=2)
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=first_start,
         ends_at=first_start + timedelta(minutes=90),
         practice_units=1,
@@ -190,15 +187,13 @@ def test_my_upcoming_lessons_include_standalone_balance_lessons():
         create_standalone_balance_fixture(quantity=2)
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=1,
     )
     client = authenticated_client(student)
@@ -232,15 +227,13 @@ def test_completing_a_standalone_lesson_credits_the_open_matching_enrollment():
     )
     enrollment = _open_enrollment(student, school, practice_done="30.00", practice_required="30.00")
     starts_at = get_past_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
     )
 
@@ -260,15 +253,13 @@ def test_completing_a_standalone_lesson_without_a_category_credits_no_enrollment
     balance.save(update_fields=["category"])
     enrollment = _open_enrollment(student, school)
     starts_at = get_past_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
     )
 
@@ -288,15 +279,13 @@ def test_completing_a_standalone_lesson_does_not_credit_a_closed_enrollment():
     enrollment.closure_reason = CourseClosureReason.COMPLETED
     enrollment.save(update_fields=["status", "closed_at", "closure_reason"])
     starts_at = get_past_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
     )
 
@@ -320,15 +309,13 @@ def test_completing_a_standalone_lesson_credits_the_most_recently_started_open_e
     newer.started_at = date(2026, 2, 1)
     newer.save(update_fields=["started_at"])
     starts_at = get_past_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
     )
 

@@ -63,8 +63,6 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
     instructor = create_membership(
         create_user(
@@ -133,8 +131,6 @@ def test_course_offer_enrollment_uses_selected_theory_mode(django_user_model):
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
     SchoolCourseTheoryOption.objects.create(
         course_offer=offer,
@@ -196,8 +192,6 @@ def test_course_offer_enrollment_rejects_no_theory_for_theory_variant(
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     client = authenticated_client(user)
@@ -386,8 +380,6 @@ def test_course_offer_enrollment_rolls_back_charge_when_enrollment_fails(
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     client = authenticated_client(user)
@@ -430,8 +422,6 @@ def test_course_offer_enrollment_uses_selected_course_variant(django_user_model)
         category=category_b,
         name="Kurs B",
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
     variant = SchoolCourseVariant.objects.create(
         course_offer=offer,
@@ -523,8 +513,6 @@ def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_mode
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
     service = SchoolService.objects.create(
         school=school,
@@ -760,8 +748,6 @@ def test_course_offer_enrollment_requires_the_early_service_start_request(
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     client = authenticated_client(user)
@@ -797,8 +783,6 @@ def test_course_offer_enrollment_requires_the_early_service_start_field(
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     client = authenticated_client(user)
@@ -834,8 +818,6 @@ def test_course_offer_enrollment_records_the_early_service_start_consent(
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     client = authenticated_client(user)

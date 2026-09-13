@@ -11,6 +11,7 @@ from apps.schools.services.lessons import build_lesson_time_label
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_lesson_fixture,
     create_membership,
@@ -35,13 +36,12 @@ def test_school_lesson_reschedule_returns_structured_conflicts():
         started_at=date(2026, 1, 10),
     )
     second_lesson_start = get_next_available_lesson_start(days_ahead=3)
-    second_lesson = DrivingLesson.objects.create(
+    second_lesson = create_driving_lesson(
         enrollment=second_enrollment,
         school=school,
         instructor=instructor,
         vehicle=lesson.vehicle,
         category=lesson.category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=second_lesson_start,
         ends_at=second_lesson_start + timedelta(minutes=90),
         practice_units=2,

@@ -8,7 +8,6 @@ wrongly marked COMPLETED to CANCELLED or NO_SHOW). The reverse direction
 needs an official entry to be created at approval time and ships separately.
 """
 
-from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -18,7 +17,6 @@ from apps.payments.choices import PaymentProvider, PaymentRefundStatus
 from apps.payments.models import PaymentRefund
 from apps.schools.models import (
     DrivingHourBalanceStatus,
-    DrivingLesson,
     DrivingLessonStatus,
     LessonEntryAmendment,
     LessonEntryAmendmentStatus,
@@ -36,6 +34,7 @@ from apps.schools.services.lesson_documentation.amendments import STATUS_AMENDME
 from apps.schools.services.payments import unwind_school_service_fulfilment_after_refund
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_lesson_fixture,
     create_membership,
     create_user,
@@ -228,15 +227,13 @@ def test_correcting_a_balance_sourced_lesson_releases_units():
         create_standalone_balance_fixture(quantity=4)
     )
     starts_at = get_next_available_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
     )
     lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")
@@ -289,15 +286,13 @@ def test_a_refunded_balance_refuses_the_hours_back():
         create_standalone_balance_fixture(quantity=4)
     )
     starts_at = get_next_available_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
     )
     lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")
@@ -335,15 +330,13 @@ def test_a_fully_used_refunded_balance_refuses_the_hours_back():
         create_standalone_balance_fixture(quantity=2)
     )
     starts_at = get_next_available_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
     )
     lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")

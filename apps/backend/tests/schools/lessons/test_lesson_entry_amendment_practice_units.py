@@ -11,7 +11,7 @@ from decimal import Decimal
 import pytest
 from rest_framework.exceptions import ValidationError
 
-from apps.schools.models import DrivingLesson, DrivingLessonStatus, LessonEntryAmendmentStatus
+from apps.schools.models import LessonEntryAmendmentStatus
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.course_closure import close_course_enrollment
 from apps.schools.services.lesson_documentation import (
@@ -21,6 +21,7 @@ from apps.schools.services.lesson_documentation import (
     request_lesson_entry_amendment,
 )
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_lesson_fixture,
     create_membership,
     create_user,
@@ -118,18 +119,17 @@ def test_approved_correction_is_not_clamped_to_practice_required():
     )
     # `_apply_practice_units_correction` writes through a freshly queried
     # `CourseEnrollment` row, not this stale Python object - refresh before
-    # handing it to `DrivingLesson.objects.create(enrollment=enrollment, ...)`
+    # handing it to `create_driving_lesson(enrollment=enrollment, ...)`
     # below, or the second lesson's own (legitimate) credit would compute
     # from the pre-correction value and clobber the correction just applied.
     enrollment.refresh_from_db()
 
-    second_lesson = DrivingLesson.objects.create(
+    second_lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=lesson.vehicle,
         category=lesson.category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=get_next_available_lesson_start(2),
         ends_at=get_next_available_lesson_start(2) + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
@@ -156,15 +156,13 @@ def test_approved_correction_on_a_package_lesson_without_a_matched_enrollment_is
         create_standalone_balance_fixture(quantity=4)
     )
     starts_at = get_next_available_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
     )
     official_entry = _complete_and_sign(lesson, manager)

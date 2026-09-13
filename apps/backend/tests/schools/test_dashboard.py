@@ -7,7 +7,6 @@ from apps.common.day_bounds import get_local_day_bounds
 from apps.schools.models import (
     Branch,
     CoursePayment,
-    DrivingLesson,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalReason,
@@ -34,6 +33,7 @@ from apps.theory.models import (
 from apps.users.models import UserNotification, UserNotificationPreferences
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -126,12 +126,11 @@ def test_school_dashboard_returns_card_data_for_manager():
         status="SUCCEEDED",
         paid_at=timezone.now(),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=timezone.now() + timedelta(days=1),
         ends_at=timezone.now() + timedelta(days=1, minutes=90),
     )
@@ -256,25 +255,23 @@ def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
     today_at_9 = tomorrow_at_9 - timedelta(days=1)
     day_after_tomorrow_at_9 = tomorrow_at_9 + timedelta(days=1)
 
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=today_at_9,
         ends_at=today_at_9 + timedelta(minutes=90),
     )
-    tomorrow_lesson = DrivingLesson.objects.create(
+    tomorrow_lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=tomorrow_at_9,
         ends_at=tomorrow_at_9 + timedelta(minutes=90),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
@@ -283,12 +280,11 @@ def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
         starts_at=tomorrow_at_9 + timedelta(hours=2),
         ends_at=tomorrow_at_9 + timedelta(hours=3, minutes=30),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=day_after_tomorrow_at_9,
         ends_at=day_after_tomorrow_at_9 + timedelta(minutes=90),
     )
@@ -371,39 +367,35 @@ def test_school_dashboard_scopes_lessons_to_the_instructor_own_schedule():
     day_after_at_9 = timezone.make_aware(
         datetime.combine(timezone.localdate() + timedelta(days=2), time(hour=9)),
     )
-    own_upcoming = DrivingLesson.objects.create(
+    own_upcoming = create_driving_lesson(
         enrollment=own_enrollment,
         school=school,
         instructor=membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=day_after_at_9,
         ends_at=day_after_at_9 + timedelta(minutes=90),
     )
-    own_tomorrow = DrivingLesson.objects.create(
+    own_tomorrow = create_driving_lesson(
         enrollment=own_enrollment,
         school=school,
         instructor=membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=tomorrow_at_9,
         ends_at=tomorrow_at_9 + timedelta(minutes=90),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=colleague_enrollment,
         school=school,
         instructor=colleague_membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=day_after_at_9,
         ends_at=day_after_at_9 + timedelta(minutes=90),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=colleague_enrollment,
         school=school,
         instructor=colleague_membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=tomorrow_at_9,
         ends_at=tomorrow_at_9 + timedelta(minutes=90),
     )
@@ -460,12 +452,11 @@ def test_school_dashboard_schedule_follows_the_stored_scope():
         assigned_instructor_at=timezone.now() - timedelta(days=1),
         started_at=timezone.localdate(),
     )
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=other_membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=timezone.now() + timedelta(hours=1),
         ends_at=timezone.now() + timedelta(hours=2, minutes=30),
     )
@@ -991,40 +982,36 @@ def test_school_dashboard_returns_instructor_today_lessons():
         practice_done=6,
         practice_required=30,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=today_at_12,
         ends_at=today_at_12 + timedelta(minutes=90),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=tomorrow_at_10,
         ends_at=tomorrow_at_10 + timedelta(minutes=90),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=yesterday_at_10,
         ends_at=yesterday_at_10 + timedelta(minutes=90),
         topic="MANEUVERS",
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=other_membership,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=today_at_10,
         ends_at=today_at_10 + timedelta(minutes=90),
     )

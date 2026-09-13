@@ -20,7 +20,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.schools.models import DrivingLesson, DrivingLessonStatus
+from apps.schools.models import DrivingLessonStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.lesson_daily_limit import (
     format_hours_with_unit_pl,
@@ -34,6 +34,7 @@ from apps.schools.services.lesson_mutations import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_user,
@@ -108,7 +109,7 @@ def _next_monday_at_ten(days_ahead=2):
 
 
 def _create_lesson(enrollment, instructor, vehicle, starts_at, hours, *, status=None):
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,

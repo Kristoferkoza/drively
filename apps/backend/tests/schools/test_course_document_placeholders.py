@@ -155,8 +155,6 @@ def test_enrolling_from_the_panel_creates_the_placeholders():
         category=get_category("B"),
         name="Kurs standardowy",
         base_price=4200,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     enrollment = create_school_student_enrollment(
@@ -260,8 +258,6 @@ def test_filling_in_a_birth_date_adds_the_guardian_consent_the_course_now_needs(
         category=get_category("B"),
         name="Kurs standardowy",
         base_price=4200,
-        theory_hours=30,
-        practice_hours=30,
     )
     learner = create_user(f"minor-learner-{school.pk}@example.com")
     enrollment = create_school_student_enrollment(
@@ -294,8 +290,6 @@ def test_a_birth_date_that_does_not_change_the_requirements_adds_nothing():
         category=get_category("B"),
         name="Kurs standardowy",
         base_price=4200,
-        theory_hours=30,
-        practice_hours=30,
     )
     learner = create_user(f"adult-learner-{school.pk}@example.com")
     enrollment = create_school_student_enrollment(

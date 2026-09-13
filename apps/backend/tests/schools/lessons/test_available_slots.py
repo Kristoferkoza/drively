@@ -4,13 +4,12 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    DrivingLesson,
-    DrivingLessonStatus,
     InstructorAvailabilitySlot,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -66,13 +65,12 @@ def test_school_lesson_available_slots_skip_scheduled_instructor_lessons():
         second=0,
         microsecond=0,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
         ends_at=starts_at + timedelta(hours=1),
         practice_units=1,
@@ -131,13 +129,12 @@ def test_school_lesson_available_slots_skip_scheduled_vehicle_lessons_when_vehic
         second=0,
         microsecond=0,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=other_enrollment,
         school=school,
         instructor=other_instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
         ends_at=starts_at + timedelta(hours=1),
         practice_units=1,
@@ -198,13 +195,12 @@ def test_school_lesson_available_slots_skip_scheduled_student_lessons_when_sourc
         second=0,
         microsecond=0,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=other_instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
         ends_at=starts_at + timedelta(hours=1),
         practice_units=1,

@@ -23,8 +23,6 @@ def test_school_course_offers_can_be_listed_by_pricing_staff():
         category=category,
         name="Kurs podstawowy",
         base_price=3200,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     client = authenticated_client(user)

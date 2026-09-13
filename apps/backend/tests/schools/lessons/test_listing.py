@@ -3,13 +3,12 @@ from datetime import timedelta
 import pytest
 
 from apps.schools.models import (
-    DrivingLesson,
-    DrivingLessonStatus,
     DrivingLessonTopic,
     SchoolVehicleStatus,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_lesson_fixture,
     create_membership,
@@ -107,13 +106,12 @@ def test_school_lessons_can_be_filtered_by_course_enrollment():
         status="ACTIVE",
         started_at=first_lesson.starts_at.date(),
     )
-    second_lesson = DrivingLesson.objects.create(
+    second_lesson = create_driving_lesson(
         enrollment=second_enrollment,
         school=school,
         instructor=instructor,
         vehicle=first_lesson.vehicle,
         category=first_lesson.category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=first_lesson.starts_at + timedelta(days=1),
         ends_at=first_lesson.ends_at + timedelta(days=1),
         practice_units=2,
@@ -139,13 +137,12 @@ def test_school_lessons_can_be_filtered_by_vehicle():
         create_lesson_fixture()
     )
     second_vehicle = create_vehicle(school, first_lesson.category, brand="Skoda", model="Fabia")
-    second_lesson = DrivingLesson.objects.create(
+    second_lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=second_vehicle,
         category=first_lesson.category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=first_lesson.starts_at + timedelta(days=1),
         ends_at=first_lesson.ends_at + timedelta(days=1),
         practice_units=2,
@@ -243,13 +240,12 @@ def test_school_lessons_return_paginated_response():
     _student, instructor_user, school, enrollment, instructor, first_lesson = (
         create_lesson_fixture()
     )
-    second_lesson = DrivingLesson.objects.create(
+    second_lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=first_lesson.vehicle,
         category=first_lesson.category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=first_lesson.starts_at + timedelta(days=1),
         ends_at=first_lesson.ends_at + timedelta(days=1),
         practice_units=2,

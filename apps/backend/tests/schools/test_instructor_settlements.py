@@ -11,7 +11,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    DrivingLesson,
     DrivingLessonStatus,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
@@ -22,6 +21,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -60,7 +60,7 @@ def _completed_lesson(school, instructor, *, hours=2, slug="a", days_ago=1):
     )
     vehicle = create_vehicle(school, get_category("B"))
     starts_at = timezone.now() - timedelta(days=days_ago)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         school=school,
         category=get_category("B"),
         enrollment=enrollment,

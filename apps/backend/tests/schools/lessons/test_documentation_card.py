@@ -5,7 +5,7 @@ Covers the selector + presenter + serializer + endpoint that back the aggregated
 wired in DOC-002 slice 2/2. No print view (DOC-003) is covered here.
 """
 
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -14,7 +14,6 @@ from rest_framework.test import APIClient
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollmentStatus,
-    DrivingLesson,
     DrivingLessonStatus,
     LessonOfficialEntry,
 )
@@ -30,6 +29,7 @@ from apps.schools.services.lesson_documentation import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_lesson_fixture,
     create_membership,
@@ -100,13 +100,12 @@ def _make_ready(school, instructor, vehicle):
 
 def _add_lesson(*, enrollment, school, instructor, vehicle, days_ahead, practice_units="2.00"):
     starts_at = get_next_available_lesson_start(days_ahead)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=LicenseCategory.objects.get(code="B"),
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
         ends_at=starts_at.replace(hour=starts_at.hour + 1),
         practice_units=Decimal(practice_units),
@@ -154,13 +153,12 @@ def _create_other_school_fixture():
     create_weekly_availability(school, instructor)
     vehicle = create_vehicle(school, category)
     starts_at = get_next_available_lesson_start(3)
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
         ends_at=starts_at.replace(hour=starts_at.hour + 1),
         practice_units=Decimal("2.00"),
@@ -369,15 +367,13 @@ def test_card_includes_a_matched_package_lesson_alongside_course_lessons():
         practice_required=Decimal("30.00"),
     )
     starts_at = get_next_available_lesson_start(2)
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         driving_hour_balance=balance,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
     )
     lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")

@@ -6,13 +6,12 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    DrivingLesson,
     DrivingSchool,
     InstructorBookableLessonSlot,
     SchoolCourseOffer,
     SchoolStaffMembership,
 )
-from tests.helpers.schools import create_enrollment, create_membership
+from tests.helpers.schools import create_driving_lesson, create_enrollment, create_membership
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -97,7 +96,7 @@ def test_a_booked_slot_is_not_offered_as_free():
         status="ACTIVE",
         started_at=timezone.localdate(),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         school=school,
         enrollment=enrollment,
         instructor=instructor,

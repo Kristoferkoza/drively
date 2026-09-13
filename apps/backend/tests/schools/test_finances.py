@@ -54,15 +54,12 @@ def test_school_finances_overview_lists_payments_and_summaries():
         category=category_b,
         name="Kurs B",
         base_price=3200,
-        theory_hours=30,
-        practice_hours=30,
     )
     offer_a = SchoolCourseOffer.objects.create(
         school=school,
         category=category_a,
         name="Kurs A",
         base_price=2600,
-        theory_hours=30,
         practice_hours=20,
     )
     create_membership(
@@ -191,8 +188,6 @@ def test_owed_to_school_nets_out_the_provider_fee_shown_next_to_it():
         category=category,
         name="Kurs B",
         base_price=4960,
-        theory_hours=30,
-        practice_hours=30,
     )
     create_membership(
         manager,
@@ -278,8 +273,6 @@ def test_a_drively_promotion_code_is_visible_on_the_schools_own_row():
         category=category,
         name="Kurs B",
         base_price=5000,
-        theory_hours=30,
-        practice_hours=30,
     )
     create_membership(
         manager,
@@ -367,8 +360,6 @@ def test_a_failed_payment_never_shows_a_promotion_discount():
         category=category,
         name="Kurs B",
         base_price=5000,
-        theory_hours=30,
-        practice_hours=30,
     )
     create_membership(
         manager,
@@ -448,8 +439,6 @@ def test_school_finances_overview_paginates_payments_without_limiting_summary():
         category=category,
         name="Kurs B",
         base_price=3000,
-        theory_hours=30,
-        practice_hours=30,
     )
     create_membership(
         manager,
@@ -503,8 +492,6 @@ def test_school_finances_export_requires_finance_permission():
         category=category,
         name="Kurs B",
         base_price=3200,
-        theory_hours=30,
-        practice_hours=30,
     )
     create_membership(
         manager,
@@ -560,8 +547,6 @@ def test_finance_csv_export_reconciles_with_overview_totals():
         category=get_category("B"),
         name="Kurs B",
         base_price=3200,
-        theory_hours=30,
-        practice_hours=30,
     )
     create_membership(
         manager,

@@ -5,7 +5,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
@@ -20,6 +19,7 @@ from apps.schools.permissions import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -92,7 +92,7 @@ def _create_calendar_fixture():
         practice_done=4,
         practice_required=30,
     )
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
@@ -270,7 +270,7 @@ def test_manager_calendar_scopes_events_to_default_instructor():
         practice_done=2,
         practice_required=30,
     )
-    other_lesson = DrivingLesson.objects.create(
+    other_lesson = create_driving_lesson(
         enrollment=other_enrollment,
         school=school,
         instructor=other_instructor,
@@ -454,7 +454,7 @@ def test_branch_scoped_office_with_no_matching_instructor_sees_no_events_not_the
         practice_done=2,
         practice_required=30,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=other_instructor,

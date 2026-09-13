@@ -5,8 +5,6 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
-    DrivingLesson,
-    DrivingLessonStatus,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
 )
@@ -20,6 +18,7 @@ from apps.schools.services.bookable_slot_generation import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -224,12 +223,11 @@ def test_bookable_slot_generation_respects_availability_lessons_and_existing_slo
         started_at=date(2026, 1, 10),
         practice_required=30,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=_aware(target_date, time(10, 0)),
         ends_at=_aware(target_date, time(11, 30)),
     )
@@ -286,12 +284,11 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
         started_at=date(2026, 1, 10),
         practice_required=30,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=_aware(target_date, time(10, 0)),
         ends_at=_aware(target_date, time(11, 0)),
     )
@@ -440,12 +437,11 @@ def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to
         started_at=date(2026, 1, 10),
         practice_required=30,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=_aware(target_date, time(10, 0)),
         ends_at=_aware(target_date, time(11, 30)),
     )
@@ -685,12 +681,11 @@ def test_bookable_slot_generation_commit_api_refuses_to_delete_occupied_slot():
         started_at=date(2026, 1, 10),
         practice_required=30,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=_aware(target_date, time(10, 0)),
         ends_at=_aware(target_date, time(11, 30)),
     )

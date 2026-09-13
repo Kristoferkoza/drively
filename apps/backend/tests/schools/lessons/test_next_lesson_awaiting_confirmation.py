@@ -3,10 +3,11 @@ from datetime import date, timedelta
 import pytest
 from django.utils import timezone
 
-from apps.schools.models import DrivingLesson, DrivingLessonStatus
+from apps.schools.models import DrivingLessonStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -62,13 +63,12 @@ def test_next_lesson_surfaces_a_past_unclosed_scheduled_lesson():
     student, enrollment, instructor, vehicle, category = _create_enrollment_fixture()
     past_start = timezone.now() - timedelta(days=2)
     past_end = past_start + timedelta(hours=1)
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=past_start,
         ends_at=past_end,
         practice_units=1,
@@ -94,25 +94,23 @@ def test_next_lesson_prefers_the_unclosed_past_lesson_over_a_future_one():
     # future one, and it necessarily sorts first by starts_at anyway.
     student, enrollment, instructor, vehicle, category = _create_enrollment_fixture()
     past_start = timezone.now() - timedelta(days=1)
-    past_lesson = DrivingLesson.objects.create(
+    past_lesson = create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=past_start,
         ends_at=past_start + timedelta(hours=1),
         practice_units=1,
     )
     future_start = timezone.now() + timedelta(days=3)
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=future_start,
         ends_at=future_start + timedelta(hours=1),
         practice_units=1,
@@ -131,7 +129,7 @@ def test_next_lesson_still_expires_an_unconfirmed_past_proposal():
     # passed; only SCHEDULED (already confirmed) lessons get the new grace.
     student, enrollment, instructor, vehicle, category = _create_enrollment_fixture()
     past_start = timezone.now() - timedelta(days=2)
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,

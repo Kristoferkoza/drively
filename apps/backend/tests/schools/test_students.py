@@ -11,7 +11,6 @@ from apps.schools.models import (
     CourseExam,
     CourseInstructorAssignmentHistory,
     CoursePayment,
-    DrivingLesson,
     DrivingLessonStatus,
     DrivingLessonTopic,
     InstructorAssignmentProposal,
@@ -27,6 +26,7 @@ from apps.schools.permissions import (
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -75,7 +75,7 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
         status="SUCCEEDED",
         paid_at=timezone.now(),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,
@@ -473,7 +473,7 @@ def test_school_student_detail_returns_recent_lessons():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,
@@ -528,16 +528,14 @@ def test_school_student_detail_returns_practice_balance():
         practice_required=30,
     )
     starts_at = timezone.now() + timedelta(days=2)
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,
@@ -547,7 +545,7 @@ def test_school_student_detail_returns_practice_balance():
         practice_units=1,
     )
     # Late cancellation by the student: the hours are forfeited for billing.
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,
@@ -1102,18 +1100,17 @@ def test_school_student_detail_returns_operational_timeline():
         verified_by=manager,
         verified_at=timezone.now() - timedelta(days=2),
     )
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,
         instructor=instructor,
-        status=DrivingLessonStatus.SCHEDULED,
         topic=DrivingLessonTopic.EXAM_ROUTES,
         start_location="Plac manewrowy przy szkole",
         starts_at=timezone.now() + timedelta(days=1),
         ends_at=timezone.now() + timedelta(days=1, minutes=90),
     )
-    completed_lesson = DrivingLesson.objects.create(
+    completed_lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,
@@ -1223,7 +1220,7 @@ def test_school_student_detail_returns_operational_risks():
         created_by=manager,
         updated_by=manager,
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,
@@ -1232,7 +1229,7 @@ def test_school_student_detail_returns_operational_risks():
         starts_at=timezone.now() - timedelta(days=2),
         ends_at=timezone.now() - timedelta(days=2, minutes=-90),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,

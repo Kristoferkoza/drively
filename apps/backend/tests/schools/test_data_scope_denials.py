@@ -17,8 +17,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    DrivingLesson,
-    DrivingLessonStatus,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
@@ -28,6 +26,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -76,12 +75,11 @@ def _enrollment(school, instructor=None, *, branch=None):
 
 def _lesson(school, instructor, enrollment, *, branch=None):
     starts_at = timezone.now() + timedelta(days=1)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         category=get_category("B"),
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
         ends_at=starts_at + timedelta(hours=2),
         branch=branch,

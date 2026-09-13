@@ -121,8 +121,6 @@ def _offer(school, *, name, price=4000, category="B"):
         category=get_category(category),
         name=name,
         base_price=price,
-        theory_hours=30,
-        practice_hours=30,
     )
 
 

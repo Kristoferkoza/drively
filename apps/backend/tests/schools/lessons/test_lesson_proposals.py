@@ -16,6 +16,7 @@ from apps.schools.services.lessons import expire_unconfirmed_lesson_proposals
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -71,7 +72,7 @@ def _create_proposed_lesson(*, starts_at=None):
         _create_lesson_proposal_fixture()
     )
     starts_at = starts_at or get_next_available_lesson_start(days_ahead=3)
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
@@ -79,7 +80,6 @@ def _create_proposed_lesson(*, starts_at=None):
         category=category,
         status=DrivingLessonStatus.PROPOSED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=Decimal("1.50"),
     )
     return lesson, enrollment, instructor

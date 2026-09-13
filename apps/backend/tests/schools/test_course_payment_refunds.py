@@ -98,8 +98,6 @@ def create_finance_fixture():
         category=get_category("B"),
         name="Kurs B",
         base_price=3200,
-        theory_hours=30,
-        practice_hours=30,
     )
     create_membership(
         manager,

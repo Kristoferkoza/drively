@@ -3,11 +3,12 @@ from datetime import date, timedelta
 import pytest
 from django.utils import timezone
 
-from apps.schools.models import DrivingLesson, DrivingLessonStatus
+from apps.schools.models import DrivingLessonStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.work_day import work_day_for
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -31,14 +32,13 @@ def _lesson(membership, *, starts_at, status=DrivingLessonStatus.SCHEDULED):
         started_at=date(2026, 1, 10),
     )
 
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=membership.school,
         instructor=membership,
         category=get_category(),
         status=status,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
     )
 
 

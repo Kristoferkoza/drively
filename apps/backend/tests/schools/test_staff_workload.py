@@ -4,8 +4,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    DrivingLesson,
-    DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolStaffMembershipStatus,
 )
@@ -13,6 +11,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_P
 from apps.schools.selectors.staff_workload import week_start_for
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -96,12 +95,11 @@ def test_workload_returns_available_scheduled_and_free_hours():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         category=get_category("B"),
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=lesson_start,
         ends_at=lesson_start + timedelta(hours=2),
     )

@@ -12,10 +12,6 @@ from decimal import Decimal
 import pytest
 from rest_framework.test import APIClient
 
-from apps.schools.models import (
-    DrivingLesson,
-    DrivingLessonStatus,
-)
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -23,6 +19,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_lesson_fixture,
     create_membership,
@@ -72,15 +69,13 @@ def _second_instructor_lesson(school):
     )
     vehicle = create_vehicle(school, get_category("B"), brand="Skoda", model="Fabia")
     starts_at = get_next_available_lesson_start() + timedelta(days=1)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
         vehicle=vehicle,
         category=get_category("B"),
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )
 

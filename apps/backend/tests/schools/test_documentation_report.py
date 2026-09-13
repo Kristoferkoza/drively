@@ -14,7 +14,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    DrivingLesson,
     DrivingLessonStatus,
     LessonEntryAmendment,
     LessonEntryAmendmentStatus,
@@ -31,6 +30,7 @@ from apps.schools.selectors.documentation_report import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -75,7 +75,7 @@ def _enroll(school, *, closed=False):
 
 def _lesson(school, enrollment, *, instructor=None, days_ago=5):
     starts = timezone.make_aware(datetime.combine(TODAY - timedelta(days=days_ago), time(9, 0)))
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,

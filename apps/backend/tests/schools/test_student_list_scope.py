@@ -13,8 +13,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    DrivingLesson,
-    DrivingLessonStatus,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
@@ -24,6 +22,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -166,15 +165,13 @@ def test_instructor_standing_in_for_a_colleague_sees_that_student():
     enrollment = _enrollment(school, "b", "Nowak", instructor=instructor_b)
     vehicle = create_vehicle(school, get_category("B"))
     starts_at = get_next_available_lesson_start()
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor_a,
         vehicle=vehicle,
         category=get_category("B"),
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )
 

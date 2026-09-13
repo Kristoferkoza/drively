@@ -20,7 +20,6 @@ from apps.schools.models import (
     CourseDocumentAttachment,
     CourseDocumentStatus,
     CourseEnrollment,
-    DrivingLesson,
     DrivingLessonStatus,
     LessonOfficialEntry,
 )
@@ -34,6 +33,7 @@ from apps.schools.selectors.service_sla import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -261,7 +261,7 @@ def test_first_lesson_is_measured_from_the_assignment(school):
     assigned = NOW - timedelta(days=30)
     enrollment = _enroll(school, created_at=NOW - timedelta(days=40))
     CourseEnrollment.objects.filter(pk=enrollment.pk).update(assigned_instructor_at=assigned)
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=get_category("B"),
@@ -287,7 +287,7 @@ def test_a_lesson_driven_before_the_assignment_does_not_count_as_the_wait(school
     """
 
     enrollment = _enroll(school, created_at=NOW - timedelta(days=60))
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=get_category("B"),
@@ -403,7 +403,7 @@ def test_a_document_with_no_attachment_is_not_a_wait_at_all(school):
 def test_lesson_documentation_is_measured_from_the_end_of_the_lesson(school):
     enrollment = _enroll(school, created_at=NOW - timedelta(days=40))
     ended = NOW - timedelta(days=4)
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=get_category("B"),

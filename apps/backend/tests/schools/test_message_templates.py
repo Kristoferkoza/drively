@@ -12,8 +12,6 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from apps.schools.models import (
-    DrivingLesson,
-    DrivingLessonStatus,
     SchoolMessageTemplate,
     SchoolMessageTemplateKind,
 )
@@ -31,6 +29,7 @@ from apps.users.models.notifications import (
     UserNotificationType,
 )
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -106,13 +105,12 @@ def test_the_reminder_uses_the_schools_own_wording():
     )
     vehicle = create_vehicle(school, get_category("B"))
     starts_at = timezone.now() + timedelta(hours=10)
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         school=school,
         category=get_category("B"),
         enrollment=enrollment,
         instructor=instructor,
         vehicle=vehicle,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
         ends_at=starts_at + timedelta(hours=2),
     )

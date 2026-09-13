@@ -11,7 +11,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    DrivingLesson,
     DrivingLessonStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
@@ -23,6 +22,7 @@ from apps.users.models.notifications import (
 )
 from apps.users.models.users import UserNotificationPreferences
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -56,7 +56,7 @@ def _lesson(school, *, starts_in, status=DrivingLessonStatus.SCHEDULED, slug="a"
     )
     vehicle = create_vehicle(school, get_category("B"))
     starts_at = timezone.now() + starts_in
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         school=school,
         category=get_category("B"),
         enrollment=enrollment,

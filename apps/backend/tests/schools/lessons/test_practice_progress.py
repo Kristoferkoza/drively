@@ -5,7 +5,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    DrivingLesson,
     DrivingLessonStatus,
     TheoryAttendance,
     TheoryAttendanceStatus,
@@ -14,6 +13,7 @@ from apps.schools.models import (
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -27,7 +27,7 @@ pytestmark = pytest.mark.django_db
 
 def _make_lesson(enrollment, instructor, vehicle, category, *, status, units, offset_days):
     starts_at = timezone.now() + timedelta(days=offset_days)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,

@@ -27,8 +27,6 @@ from apps.payments.choices import CheckoutSessionStatus, PaymentProvider
 from apps.payments.models import PaymentCheckoutSession, PaymentProduct
 from apps.schools.models import (
     CourseEnrollment,
-    DrivingLesson,
-    DrivingLessonStatus,
     SchoolCourseOffer,
     SchoolStaffMembership,
     SchoolVehicle,
@@ -37,6 +35,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PER
 from apps.schools.services.documents import ensure_school_course_documents
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -104,13 +103,12 @@ def _add_lessons(school, count, offset=0):
     enrollment = CourseEnrollment.objects.filter(school=school).first()
     start = timezone.now() + timedelta(days=1)
     for index in range(offset, offset + count):
-        DrivingLesson.objects.create(
+        create_driving_lesson(
             school=school,
             enrollment=enrollment,
             instructor=instructor,
             vehicle=vehicle,
             category=category,
-            status=DrivingLessonStatus.SCHEDULED,
             starts_at=start + timedelta(hours=index * 2),
             ends_at=start + timedelta(hours=index * 2 + 1),
         )

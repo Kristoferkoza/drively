@@ -5,13 +5,13 @@ from decimal import Decimal
 
 import pytest
 
-from apps.schools.models import DrivingLesson, DrivingLessonStatus
+from apps.schools.models import DrivingLessonStatus
 from apps.schools.services.lesson_documentation import (
     CompletenessStatus,
     ensure_lesson_completion_documentation,
     evaluate_enrollment_documentation_completeness,
 )
-from tests.helpers.schools import create_lesson_fixture
+from tests.helpers.schools import create_driving_lesson, create_lesson_fixture
 
 pytestmark = pytest.mark.django_db
 
@@ -135,7 +135,7 @@ def test_missing_school_header_data_is_blocked():
 def test_completed_lesson_without_official_entry_is_blocked():
     enrollment, entry = _make_ready_setup()
     lesson = entry.lesson
-    second_lesson = DrivingLesson.objects.create(
+    second_lesson = create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=lesson.instructor,

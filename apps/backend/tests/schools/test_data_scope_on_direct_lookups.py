@@ -22,7 +22,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    DrivingLesson,
     DrivingLessonStatus,
     SchoolStaffMembershipStatus,
 )
@@ -33,6 +32,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -304,7 +304,7 @@ def test_a_branch_office_opens_documentation_only_of_its_own_branch():
     lesson_here = entry.lesson
     lesson_here.branch = here
     lesson_here.save(update_fields=["branch", "updated_at"])
-    lesson_there = DrivingLesson.objects.create(
+    lesson_there = create_driving_lesson(
         enrollment=lesson_here.enrollment,
         school=school,
         instructor=lesson_here.instructor,

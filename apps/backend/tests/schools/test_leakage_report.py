@@ -29,13 +29,12 @@ from apps.payments.models import (
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentSource,
-    DrivingLesson,
-    DrivingLessonStatus,
     SchoolCourseOffer,
 )
 from apps.schools.selectors.leakage import build_leakage_report
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -195,13 +194,12 @@ def test_panel_only_school_is_active_with_zero_marketplace_sales():
         membership = create_membership(instructor, school, {})
         enrollment = _enrollment(student, school, CourseEnrollmentSource.SCHOOL_DIRECT)
         vehicle = create_vehicle(school, get_category("B"))
-        DrivingLesson.objects.create(
+        create_driving_lesson(
             enrollment=enrollment,
             school=school,
             instructor=membership,
             vehicle=vehicle,
             category=get_category("B"),
-            status=DrivingLessonStatus.SCHEDULED,
             starts_at=now - timedelta(days=5),
             ends_at=now - timedelta(days=5) + timedelta(minutes=90),
             practice_units=2,

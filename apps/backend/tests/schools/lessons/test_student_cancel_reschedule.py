@@ -8,7 +8,7 @@ from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicl
 from apps.schools.services.lessons import get_used_course_practice_units
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_bookable_lesson_slot, create_user
+from tests.helpers.schools import create_bookable_lesson_slot, create_driving_lesson, create_user
 from tests.schools.lessons.test_student_booking import _create_student_booking_fixture
 
 pytestmark = pytest.mark.django_db
@@ -133,13 +133,12 @@ def test_student_cannot_cancel_lesson_after_its_start():
     student, school, enrollment, instructor, vehicle, category, _bookable_slot = (
         _create_student_booking_fixture()
     )
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=timezone.now() - timedelta(hours=1),
         ends_at=timezone.now() + timedelta(hours=1),
     )
@@ -206,13 +205,12 @@ def test_student_cancel_does_not_reactivate_past_slot():
     )
     past_slot.is_active = False
     past_slot.save(update_fields=["is_active"])
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=timezone.now() + timedelta(days=3),
         ends_at=timezone.now() + timedelta(days=3, hours=1),
         booked_slot=past_slot,

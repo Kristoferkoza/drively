@@ -20,6 +20,7 @@ from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.fleet_report import build_fleet_report, resolve_window_days
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -65,7 +66,7 @@ def _enroll(school):
 
 def _lesson(school, vehicle, *, days_ago=5, hours=2, status=DrivingLessonStatus.COMPLETED):
     starts = timezone.make_aware(datetime.combine(TODAY - timedelta(days=days_ago), time(9, 0)))
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=_enroll(school),
         school=school,
         vehicle=vehicle,

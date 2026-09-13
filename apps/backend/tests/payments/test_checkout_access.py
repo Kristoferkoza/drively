@@ -56,8 +56,6 @@ def test_course_enrollment_uses_central_checkout_session(django_user_model):
         school=school,
         category=get_category("B"),
         base_price=4000,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     response = authenticated_client(user).post(

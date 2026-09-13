@@ -41,8 +41,6 @@ def _enroll_with_promotion_code(email: str, *, base_price: int, promotion_code: 
         school=school,
         category=get_category("B"),
         base_price=base_price,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     response = authenticated_client(user).post(

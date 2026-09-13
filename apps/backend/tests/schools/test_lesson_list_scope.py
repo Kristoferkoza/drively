@@ -5,7 +5,7 @@ must not be able to PII-search students of lessons they do not teach. Mirrors th
 calendar's own-instructor scoping; managers/staff overseers still see everyone.
 """
 
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -13,7 +13,6 @@ import pytest
 from apps.schools.models import (
     Branch,
     DrivingLesson,
-    DrivingLessonStatus,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
@@ -24,6 +23,7 @@ from apps.schools.permissions import (
 from apps.schools.selectors.lessons import apply_instructor_lesson_scope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -60,15 +60,13 @@ def _instructor_with_lesson(school, slug, student_last_name):
     )
     vehicle = create_vehicle(school, get_category("B"))
     starts_at = get_next_available_lesson_start()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=membership,
         vehicle=vehicle,
         category=get_category("B"),
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )
     return membership, student, lesson

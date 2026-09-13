@@ -30,8 +30,6 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
     SchoolCourseTheoryOption.objects.create(
         course_offer=offer,
@@ -138,8 +136,6 @@ def test_course_offer_detail_reports_school_cannot_accept_payments_by_default():
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
 
     response = APIClient().get(f"/api/v1/schools/course-offers/{offer.uuid}/")
@@ -155,8 +151,6 @@ def test_course_offer_detail_reports_school_can_accept_payments_once_approved():
         school=school,
         category=category_b,
         base_price=3900,
-        theory_hours=30,
-        practice_hours=30,
     )
     approve_school_seller_account(school)
 

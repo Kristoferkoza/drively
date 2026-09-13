@@ -6,7 +6,6 @@ from rest_framework.test import APIClient
 
 from apps.schools.models import (
     Branch,
-    DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolStaffMembership,
@@ -17,6 +16,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.user_calendar import build_user_calendar_range
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -82,13 +82,12 @@ def _create_multi_role_fixture():
         practice_done=4,
         practice_required=30,
     )
-    taught_lesson = DrivingLesson.objects.create(
+    taught_lesson = create_driving_lesson(
         enrollment=taught_enrollment,
         school=school_a,
         instructor=viewer_membership,
         vehicle=vehicle_a,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=start,
         ends_at=start + timedelta(minutes=90),
         practice_units=1.5,
@@ -105,13 +104,12 @@ def _create_multi_role_fixture():
         practice_done=0,
         practice_required=30,
     )
-    other_lesson = DrivingLesson.objects.create(
+    other_lesson = create_driving_lesson(
         enrollment=other_enrollment,
         school=school_a,
         instructor=other_membership,
         vehicle=vehicle_a,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=start + timedelta(hours=2),
         ends_at=start + timedelta(hours=3, minutes=30),
         practice_units=1.5,
@@ -128,13 +126,12 @@ def _create_multi_role_fixture():
         practice_done=2,
         practice_required=30,
     )
-    learner_lesson = DrivingLesson.objects.create(
+    learner_lesson = create_driving_lesson(
         enrollment=learner_enrollment,
         school=school_b,
         instructor=learn_membership,
         vehicle=vehicle_b,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=start + timedelta(days=1),
         ends_at=start + timedelta(days=1, minutes=90),
         practice_units=1.5,
@@ -229,7 +226,7 @@ def test_cancelled_instructor_lesson_excluded():
         practice_done=0,
         practice_required=30,
     )
-    cancelled_lesson = DrivingLesson.objects.create(
+    cancelled_lesson = create_driving_lesson(
         enrollment=cancelled_enrollment,
         school=data["school_a"],
         instructor=viewer_membership,
@@ -273,13 +270,12 @@ def test_aggregate_calendar_marks_past_unclosed_student_lesson_awaiting_school_c
         practice_required=30,
     )
     past_start = timezone.now() - timedelta(days=2)
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=past_start,
         ends_at=past_start + timedelta(hours=1, minutes=30),
         practice_units=1.5,

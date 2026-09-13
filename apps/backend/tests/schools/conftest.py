@@ -13,11 +13,11 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    DrivingLesson,
     DrivingLessonStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -150,15 +150,13 @@ def scheduled_lesson(school, enrollment, staff_membership, vehicle):
     """A SCHEDULED lesson 1 day ahead using the staff_membership instructor."""
     category = get_category("B")
     starts_at = get_next_available_lesson_start(days_ahead=1)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=staff_membership,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )
 
@@ -168,7 +166,7 @@ def proposed_lesson(school, enrollment, staff_membership, vehicle):
     """A PROPOSED lesson >24 h ahead using the staff_membership instructor."""
     category = get_category("B")
     starts_at = get_next_available_lesson_start(days_ahead=2)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=staff_membership,
@@ -176,6 +174,5 @@ def proposed_lesson(school, enrollment, staff_membership, vehicle):
         category=category,
         status=DrivingLessonStatus.PROPOSED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )

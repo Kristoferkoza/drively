@@ -5,13 +5,12 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseEnrollment,
-    DrivingLesson,
-    DrivingLessonStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_driving_lesson,
     create_membership,
     create_school,
     create_user,
@@ -87,13 +86,12 @@ def test_my_course_calendar_returns_lessons_and_bookable_slots():
         _create_student_calendar_fixture(vehicle_kwargs={"registration_number": "WI 10001"})
     )
     slot_date = get_next_available_lesson_start(days_ahead=2).date()
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=timezone.make_aware(datetime.combine(slot_date, time(12, 0))),
         ends_at=timezone.make_aware(datetime.combine(slot_date, time(13, 0))),
         practice_units=1,
@@ -145,13 +143,12 @@ def test_my_course_calendar_marks_past_unclosed_lesson_as_awaiting_school_confir
     )
     past_start = timezone.now() - timedelta(days=2)
     past_end = past_start + timedelta(hours=1, minutes=30)
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=past_start,
         ends_at=past_end,
         practice_units=1.5,
@@ -216,13 +213,12 @@ def test_my_course_calendar_shows_own_lessons_without_assigned_instructor():
         _create_student_calendar_fixture(assigned_instructor=None, instructor_name="")
     )
     slot_date = get_next_available_lesson_start(days_ahead=2).date()
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=timezone.make_aware(datetime.combine(slot_date, time(12, 0))),
         ends_at=timezone.make_aware(datetime.combine(slot_date, time(13, 0))),
         practice_units=1,

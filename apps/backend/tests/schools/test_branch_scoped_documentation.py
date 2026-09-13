@@ -14,13 +14,13 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    DrivingLesson,
     DrivingLessonStatus,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -62,7 +62,7 @@ def _lesson(school, branch, *, instructor, student_slug):
         branch=branch,
     )
     starts_at = timezone.now() - timedelta(days=2)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         school=school,
         branch=branch,
         enrollment=enrollment,

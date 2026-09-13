@@ -8,20 +8,19 @@ a branch uuid from another school narrows a list to nothing rather than
 widening it.
 """
 
-from datetime import date, timedelta
+from datetime import date
 
 import pytest
 
 from apps.schools.models import (
     Branch,
-    DrivingLesson,
-    DrivingLessonStatus,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -83,7 +82,7 @@ def _enrollment(school, email):
 
 def _lesson(school, branch, instructor, vehicle, enrollment, days_ahead):
     starts_at = get_next_available_lesson_start(days_ahead)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         school=school,
         branch=branch,
         instructor=instructor,
@@ -91,8 +90,6 @@ def _lesson(school, branch, instructor, vehicle, enrollment, days_ahead):
         enrollment=enrollment,
         category=get_category("B"),
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
-        status=DrivingLessonStatus.SCHEDULED,
     )
 
 

@@ -19,13 +19,13 @@ from apps.schools.models import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
-    DrivingLesson,
     DrivingLessonStatus,
     StudentLead,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -60,13 +60,12 @@ def _enroll(school, email, **overrides):
 
 def _complete_a_lesson(enrollment):
     starts_at = timezone.now() - timedelta(days=3)
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         category=LicenseCategory.objects.get(code="B"),
         status=DrivingLessonStatus.COMPLETED,
         starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )
 

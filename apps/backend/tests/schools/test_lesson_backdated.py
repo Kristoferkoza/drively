@@ -30,6 +30,7 @@ from apps.schools.services.lesson_mutations import (
 )
 from apps.schools.services.lessons import resolve_scheduled_lesson_payload
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_membership,
     create_user,
     create_weekly_availability,
@@ -217,13 +218,12 @@ def test_record_backdated_lesson_rejects_instructor_conflict(
 ):
     starts_at = _past_weekday_lesson_start()
     ends_at = starts_at + timedelta(minutes=90)
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=staff_membership,
         vehicle=vehicle,
         category=vehicle.license_category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts_at,
         ends_at=ends_at,
         practice_units=2,

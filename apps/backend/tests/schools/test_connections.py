@@ -11,8 +11,6 @@ from apps.schools.models import (
     CourseExamType,
     CourseInstructorAssignmentHistory,
     CoursePayment,
-    DrivingLesson,
-    DrivingLessonStatus,
     InstructorAssignmentProposal,
     SchoolCourseOffer,
 )
@@ -21,6 +19,7 @@ from apps.schools.services.course_closure import close_course_enrollment
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -107,11 +106,10 @@ def test_my_courses_include_payment_status_and_next_lesson():
         status="SUCCEEDED",
         paid_at=timezone.now(),
     )
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=timezone.now() + timedelta(days=2),
         ends_at=timezone.now() + timedelta(days=2, minutes=90),
     )

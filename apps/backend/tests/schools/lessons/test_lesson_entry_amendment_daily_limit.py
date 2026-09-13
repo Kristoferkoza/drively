@@ -15,7 +15,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    DrivingLesson,
     DrivingLessonStatus,
     LessonDocumentationAuditAction,
     LessonDocumentationAuditLog,
@@ -26,7 +25,12 @@ from apps.schools.services.lesson_documentation import (
     ensure_lesson_completion_documentation,
     request_lesson_entry_amendment,
 )
-from tests.helpers.schools import create_lesson_fixture, create_membership, create_user
+from tests.helpers.schools import (
+    create_driving_lesson,
+    create_lesson_fixture,
+    create_membership,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -159,13 +163,12 @@ def test_moving_the_start_onto_another_day_is_approved_and_recorded():
     _student, instructor_user, school, enrollment, instructor, night_lesson = create_lesson_fixture(
         starts_at=_local_datetime(1, 0, 30)
     )
-    earlier_lesson = DrivingLesson.objects.create(
+    earlier_lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=night_lesson.vehicle,
         category=night_lesson.category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=_local_datetime(2, 10),
         ends_at=_local_datetime(2, 10) + timedelta(minutes=90),
         practice_units=Decimal("2.00"),
@@ -215,13 +218,12 @@ def test_a_cancelled_lessons_card_does_not_fill_the_day():
         starts_at=_local_datetime(1, 9)
     )
     _complete_and_sign(lesson, instructor_user)
-    cancelled_lesson = DrivingLesson.objects.create(
+    cancelled_lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=lesson.vehicle,
         category=lesson.category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=_local_datetime(1, 14),
         ends_at=_local_datetime(1, 14) + timedelta(minutes=90),
         practice_units=Decimal("2.00"),

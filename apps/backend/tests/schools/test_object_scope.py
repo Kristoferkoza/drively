@@ -24,6 +24,7 @@ from apps.schools.selectors.object_scope import (
     visible_to,
 )
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -68,7 +69,7 @@ def _lesson(school, instructor, *, branch=None, days=1):
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         school=school,
         category=get_category("B"),
         enrollment=enrollment,

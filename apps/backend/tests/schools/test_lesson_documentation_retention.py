@@ -13,7 +13,6 @@ from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
     CourseEnrollment,
-    DrivingLesson,
     LessonDocumentationAuditLog,
     LessonOfficialEntry,
 )
@@ -23,7 +22,7 @@ from apps.schools.selectors.lesson_documentation import (
 )
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from apps.schools.services.lesson_documentation.retention import destroy_expired_lesson_cards
-from tests.helpers.schools import create_lesson_fixture
+from tests.helpers.schools import create_driving_lesson, create_lesson_fixture
 
 pytestmark = pytest.mark.django_db
 
@@ -88,7 +87,7 @@ def test_one_recent_entry_keeps_the_whole_card_alive():
     """The clock runs from the last entry of the card, not from each entry."""
     _student, instructor, _school, enrollment, _m, lesson = create_lesson_fixture()
     _document(lesson, instructor, created_at=_aged(30))
-    recent = DrivingLesson.objects.create(
+    recent = create_driving_lesson(
         enrollment=enrollment,
         school=lesson.school,
         instructor=lesson.instructor,

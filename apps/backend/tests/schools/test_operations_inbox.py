@@ -28,6 +28,7 @@ from apps.schools.selectors.operations_inbox import PROVIDERS, bucket_for_due_at
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -118,13 +119,12 @@ def _draft_entry_in_school(school):
     create_weekly_availability(school, instructor)
     vehicle = create_vehicle(school, category)
     now = timezone.now()
-    lesson = DrivingLesson.objects.create(
+    lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         vehicle=vehicle,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=now - timedelta(hours=200),
         ends_at=now - timedelta(hours=199),
         practice_units=2,
@@ -345,7 +345,7 @@ def _create_lesson(school, *, status, ends_at, with_instructor=True):
             INSTRUCTOR_WORK_PERMISSIONS,
             categories=["B"],
         )
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,

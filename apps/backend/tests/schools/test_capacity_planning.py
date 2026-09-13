@@ -14,7 +14,6 @@ from django.utils import timezone
 from apps.schools.models import (
     Branch,
     CourseEnrollment,
-    DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolVehicleStatus,
@@ -30,6 +29,7 @@ from apps.schools.selectors.capacity_planning import (
 from apps.schools.selectors.staff_workload import week_start_for
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
@@ -95,7 +95,7 @@ def _enroll(school, *, category="B", required="30.00", done="0.00", status="ACTI
 
 def _lesson(school, enrollment, *, status, days_ago):
     starts = timezone.make_aware(datetime.combine(TODAY - timedelta(days=days_ago), time(9, 0)))
-    return DrivingLesson.objects.create(
+    return create_driving_lesson(
         enrollment=enrollment,
         school=school,
         category=get_category("B"),
@@ -209,12 +209,11 @@ def test_a_scheduled_lesson_takes_the_hour_out_of_the_free_supply(school):
     instructor = _instructor(school, hours_per_week=10)
     enrollment = _enroll(school)
     starts = timezone.make_aware(datetime.combine(week_start_for(TODAY), time(9, 0)))
-    DrivingLesson.objects.create(
+    create_driving_lesson(
         enrollment=enrollment,
         school=school,
         instructor=instructor,
         category=get_category("B"),
-        status=DrivingLessonStatus.SCHEDULED,
         starts_at=starts,
         ends_at=starts + timedelta(hours=2),
     )
