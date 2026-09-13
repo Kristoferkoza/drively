@@ -1,10 +1,6 @@
 """OSK Horyzont: an invented school, and the proof that a profile is swappable.
 
-Nothing here refers to a real business. It exists so a test can seed two
-different identities through the same scenario and see both stand up: this one
-deliberately differs in shape from Latarnia, with two categories, two branches
-and a fleet of its own, so "the scenario reads the profile" is checked against
-something other than a copy of the default.
+It differs in shape from the default on purpose, with two categories, two branches and a fleet of its own, so "the scenario reads the profile" is checked against something other than a copy.
 """
 
 from __future__ import annotations

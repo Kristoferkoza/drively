@@ -4,9 +4,7 @@ from rest_framework.permissions import IsAdminUser
 class HasStaffPermission(IsAdminUser):
     """Staff who also hold one named Django permission.
 
-    ``is_staff`` alone opens every operator surface, so each of them narrows it
-    to the permission its own group carries. Superusers pass, because
-    ``has_perm`` is always true for them.
+    ``is_staff`` alone opens every operator surface, so each narrows it to the permission its own group carries.
     """
 
     required_permission: str

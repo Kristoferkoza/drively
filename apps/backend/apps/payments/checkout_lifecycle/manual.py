@@ -49,13 +49,9 @@ def manually_resolve_checkout_session(
         and target_status == CheckoutSessionStatus.SUCCEEDED
     )
     if is_terminal_checkout_status(session.status):
-        # our own 30-minute clock can close a session before a
-        # transfer-settled provider confirms it, especially for payment
-        # methods that clear in hours rather than seconds. That is a race
-        # with our own timer, not a genuine terminal state, so it is the one
-        # transition out of a terminal status this tool allows. Every other
-        # terminal status was reached by a real negative signal (the
-        # operator said failed, we cancelled) and stays untouchable.
+        # Our own clock can close a session before a provider that settles in
+        # hours confirms it, which is a race with the timer rather than a real
+        # terminal state: the one way out of one this tool allows.
         if not late_operator_confirmation:
             raise PaymentCheckoutError("Checkout ma już status końcowy.")
 

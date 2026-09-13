@@ -114,9 +114,7 @@ def get_demo_course_offers(
 ) -> dict[str, SchoolCourseOffer]:
     """The two offers the scenario runs on, named by the school's own categories.
 
-    The primary one is the course the learners are taking now, the secondary one
-    the closed historical course. A school selling a single category names it
-    twice, and the closed course is then simply an earlier course of it.
+    The primary is the course the learners are taking now and the secondary the closed one, and a school selling a single category names it twice.
     """
     return {
         "a": get_demo_course_offer(school=school, category=categories["secondary"]),
@@ -243,11 +241,9 @@ def create_demo_school_data(
         manager=manager,
         now=now,
     )
-    # the certificate and its printout only exist once a manager has
-    # signed one, so a demo without an issued certificate leaves both screens
-    # empty. This goes through the statutory gate rather than around it, if the
-    # demo student stopped meeting the conditions, the seed would stop issuing
-    # it, which is the correct thing to notice.
+    # Both screens stay empty until a manager signs a certificate, and this goes
+    # through the statutory gate rather than around it: a demo student who
+    # stopped meeting the conditions stops getting one, which is worth noticing.
     _issue_demo_completion_certificate(enrollments.get("passed_b"), manager)
     create_demo_availability(
         school=school,
@@ -276,12 +272,9 @@ def create_demo_school_data(
         now=now,
         scenario_key=scenario_key,
     )
-    # the seed writes documents itself only for the named scenarios
-    # above, and it creates courses through `update_or_create` rather than
-    # through either service. The documents list used to cover that gap by
-    # backfilling on every read; it no longer writes, so the background
-    # learners get their placeholders here, once, after every course of the
-    # school exists.
+    # The seed creates courses through `update_or_create` rather than either
+    # service, and the documents list no longer backfills on read, so the
+    # background learners get their placeholders here once.
     ensure_school_course_documents(school)
     # Branch layout last: every branch-scoped resource already exists, so the
     # post-pass can place staff, vehicles, enrollments and lessons in one go.
@@ -347,11 +340,9 @@ def create_demo_instructor_assignments(*, enrollments, memberships, changed_by):
 
     for enrollment_key, (instructor, note) in assignments.items():
         enrollment = enrollments[enrollment_key]
-        # A re-seed reaches this with `passed_b`/`student_a` already closed
-        # from the previous run (`close_demo_enrollments`); the assignment
-        # they already carry is exactly the snapshot the closed register
-        # entry is supposed to keep, so the guard rightly refuses a
-        # repeat here, and there is nothing left to update.
+        # A re-seed reaches this with those courses already closed, and the
+        # assignment they carry is the snapshot the register entry keeps, so the
+        # guard rightly refuses and there is nothing to update.
         if enrollment.closed_at is not None:
             continue
         assign_course_instructor(
@@ -422,11 +413,7 @@ def create_demo_instructor_assignment_proposals(
 def create_demo_limited_role_staff(*, school, scenario_key, specs):
     """The limited-role and empty-state staff personas the profile names.
 
-    Self-contained: creates its own persona accounts (idempotent; reset via the
-    shared DEMO_EMAILS teardown) and a narrowly scoped membership each, then
-    registers every membership under the school scenario so
-    `--reset-demo-school-data` removes them. The instructor persona intentionally
-    gets no lessons -- it is the "instructor with no lessons yet" empty state.
+    Self-contained and idempotent, every membership registered so a reset removes it, and the instructor persona gets no lessons on purpose: it is the empty state.
     """
     for spec in specs:
         create_demo_staff_persona(school=school, scenario_key=scenario_key, spec=spec)

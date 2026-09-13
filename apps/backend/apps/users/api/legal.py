@@ -22,10 +22,7 @@ from apps.users.serializers.profile import UserSerializer
 class LegalAcceptanceView(APIView):
     """Accept the current terms and privacy policy.
 
-    Takes the versions the client displayed rather than accepting whatever is
-    current on the server. A client that renders version 1.0 while the server
-    has moved to 1.1 would otherwise record an acceptance of a text the person
-    never saw, which is the failure this whole row exists to prevent.
+    Takes the versions the client displayed, or a client one version behind records an acceptance of a text the person never saw.
     """
 
     # The way out of the gate cannot be behind it.
@@ -58,10 +55,7 @@ class LegalAcceptanceView(APIView):
 class LegalConsentReportView(APIView):
     """Who accepted which version.
 
-    Staff only, and deliberately not school-scoped: this answers a question the
-    operator has to be able to answer about the whole platform under article
-    5(2) GDPR, and a school owner has no business counting other schools'
-    learners.
+    Staff only and not school-scoped, art. 5(2) GDPR asking the operator about the whole platform and a school owner having no business counting other schools' learners.
     """
 
     permission_classes = (IsAdminUser,)

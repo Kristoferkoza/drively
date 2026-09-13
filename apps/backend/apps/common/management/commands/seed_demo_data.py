@@ -122,10 +122,9 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # Set before any seeding call so the background layer, four
-        # frames down, reads the same profile. Exported rather than passed
-        # because every layer in between would gain a parameter it has no
-        # opinion about.
+        # Set before any seeding call so the background layer four frames down
+        # reads the same profile, and exported rather than passed through layers
+        # that have no opinion about it.
         for option, variable in (
             ("students", BACKGROUND_STUDENT_COUNT_ENV),
             ("instructors", BACKGROUND_INSTRUCTOR_COUNT_ENV),

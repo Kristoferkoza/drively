@@ -14,21 +14,14 @@ ANONYMIZED_DISPLAY_NAME = "Konto usunięte"
 def _snapshot_identity(user: User) -> None:
     """Copies the name and the birth date onto the trainee's enrollments.
 
-    The training register reads both off the account, and the regulation makes
-    the school keep that book, so the copy is what lets the account be stripped
-    without emptying a document the school may not lose. The enrollment already
-    holds the instructor name for the same reason.
+    The register reads both off the account and the school may not lose that book, so the copy is what lets the account be stripped.
     """
     from apps.schools.models import CourseEnrollment
     from apps.schools.presenters.users import get_user_display_name
 
-    # The enrollment table sits behind row level security, and this update
-    # runs inside the account request, which has proved no school and, until
-    # now, no user either. Under PostgreSQL the policy then matched no row and
-    # the update was a silent zero: the account was stripped and the training
-    # register lost the name it is required to keep. Declaring whose
-    # rows these are is what the learner-side selectors do before their first
-    # read, and outside a request the call is a no-op.
+    # The enrollment table sits behind a policy and this request has proved no
+    # school, so without declaring whose rows these are the update is a silent
+    # zero and the register loses the name it is required to keep.
     set_current_user(user.pk)
     display_name = get_user_display_name(user)
     CourseEnrollment.objects.filter(user=user).update(
@@ -40,12 +33,7 @@ def _snapshot_identity(user: User) -> None:
 def _anonymize_reviews(user: User) -> None:
     """Strips the leaving person out of the public copy their review carries.
 
-    A review keeps its own snapshot of the author's name and
-    avatar, made at creation for display without an extra join. Deleting the
-    account never touched that copy, so a public school page kept showing a
-    real name and photo for someone whose account promised the operation was
-    irreversible. Retention already requires personal data replaced with
-    markers on deletion; the rating and comment stay, matching that decision.
+    A review carries its own snapshot of the author's name and avatar, so without this a public page keeps showing both; the rating and comment stay.
     """
     from apps.schools.models import SchoolReview
 
@@ -58,15 +46,7 @@ def _anonymize_reviews(user: User) -> None:
 def _delete_social_accounts(user: User) -> None:
     """Removes the person's linked social identities entirely.
 
-    Unlike ``User``, a ``SocialAccount`` row carries no
-    regulatory or audit purpose, only the raw email, display name and avatar
-    URL the provider (Google/Apple) handed over at login, so it is deleted
-    rather than masked. Leaving it in place both retained real PII past
-    account deletion and kept its unique ``(provider, provider_user_id)``
-    key claimed, which permanently blocked the same person from linking the
-    same social account to a new signup (the callback found the surviving
-    row, saw ``user.is_active == False`` and returned ``inactive_account``
-    instead of reaching onboarding).
+    The row carries no regulatory purpose, only what the provider handed over at login, and leaving it kept its unique key claimed, which blocked the same person from ever linking that account to a new signup.
     """
     SocialAccount.objects.filter(user=user).delete()
 
@@ -74,11 +54,7 @@ def _delete_social_accounts(user: User) -> None:
 def _delete_support_reports(user: User) -> None:
     """Removes the person's problem reports entirely.
 
-    Same reasoning as ``_delete_social_accounts``: a support report carries
-    no regulatory or audit purpose, only a contact e-mail and free text the
-    person wrote about themselves. ``reporter`` is ``SET_NULL`` on delete, so
-    leaving the row in place would let it outlive the account for up to
-    ``SUPPORT_REPORT_RETENTION_MONTHS`` with the real address still attached.
+    A report carries no regulatory purpose and ``reporter`` is ``SET_NULL``, so leaving the row lets it outlive the account with the real address attached.
     """
     from apps.common.models import SupportReport
 
@@ -89,13 +65,7 @@ def _delete_support_reports(user: User) -> None:
 def anonymize_user(user: User) -> User:
     """Strips the person from the account and releases their email address.
 
-    Deletion used to be a deactivation, and registration refused an address that
-    already existed, so leaving was a one way door. The address is rewritten to a
-    unique unroutable value, which frees the real one for the same person to sign
-    up again, and the row stays because the school's documentation points at it.
-
-    The password becomes unusable rather than blank: a blank one is a password
-    somebody could guess the check for.
+    The address is rewritten to a unique unroutable value, which frees the real one for the same person to sign up again while the row stays for the school's documentation, and the password becomes unusable rather than blank.
     """
     if user.anonymized_at:
         return user
@@ -105,12 +75,9 @@ def anonymize_user(user: User) -> User:
     _delete_social_accounts(user)
     _delete_support_reports(user)
 
-    # clearing the field only stops the app from linking to the
-    # photo; the file itself stayed in storage under a public, unauthenticated
-    # URL that search engines and CDN caches may already have. The upload and
-    # replace paths already delete the old file the same way (`profile.py`'s
-    # `ProfileAvatarView`); deletion has to, or the promise that it removes a
-    # photo (Apple's account-deletion guidance) is only half kept.
+    # Clearing the field only stops the app linking to the photo, which stays
+    # in storage under a public URL caches may already hold: the upload and
+    # replace paths delete the old file the same way.
     delete_owned_media_url(user.avatar_url, allowed_folder=PROFILE_AVATAR_UPLOAD.folder)
 
     now = timezone.now()

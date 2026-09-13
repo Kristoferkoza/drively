@@ -1,18 +1,6 @@
 """The one road out of the product for e-mail.
 
-Notifications and account mail both leave through one ``EmailAdapter``, chosen
-by ``EMAIL_PROVIDER``. SMTP is the default, because every provider on the
-shortlist relays it, which makes switching five environment variables rather
-than a diff. Resend keeps a REST adapter written against ``urllib``: one POST
-does not justify an SDK, and the seam is what keeps the choice reversible.
-
-An unconfigured provider skips a notification, recording why, and fails account
-mail with ``EmailDeliveryError``, because a registration that promises a message
-and sends none is broken. The key is read from the environment at send time and
-only its absence is ever logged.
-
-Seeded demo addresses are skipped rather than attempted: a burst of bounces from
-a new sending domain ruins its reputation before the first real message.
+One ``EmailAdapter`` chosen by ``EMAIL_PROVIDER``, SMTP by default because every provider on the shortlist relays it; an unconfigured provider skips a notification and fails account mail, a registration that promises a message and sends none being broken, and seeded demo addresses are skipped so a burst of bounces cannot ruin a new domain's reputation.
 """
 
 from __future__ import annotations
@@ -56,19 +44,14 @@ EMAIL_PROVIDER_RESEND = "resend"
 # an unbounded job. What is left waits for the next run, which is the correct
 # behaviour for a queue.
 DELIVERY_BATCH_SIZE = 50
-# A provider that answers 429 or 500 is saying "not now", and treating that as
-# "never" throws away a message nobody asked us to drop. Each entry
-# is how long to wait before the next attempt, so a message gets four tries
-# spread over roughly an hour and then stops. The ticker drains this queue every
-# five minutes, which is why the first wait is not shorter than that: a delay the
-# ticker cannot observe is not a delay.
+# How long to wait before each next attempt, so a message gets four tries over
+# roughly an hour. The first wait is not shorter than the ticker's five minutes:
+# a delay the ticker cannot observe is not a delay.
 RETRY_DELAYS_MINUTES = (5, 15, 45)
 MAX_DELIVERY_ATTEMPTS = len(RETRY_DELAYS_MINUTES) + 1
-# A 429 caused by the provider's daily quota will not lift in 45 minutes: the
-# short ladder above just burns three of the four tries inside the same
-# exhausted day. This cause gets its own, much longer wait instead (owner
-# decision, 2026-08-23): long enough to land past the provider's
-# daily reset regardless of what time of day that reset falls on.
+# A 429 from the provider's daily quota does not lift in 45 minutes, so the
+# ladder above would burn three tries inside the same exhausted day: this wait
+# lands past the daily reset whatever time of day it falls on.
 RATE_LIMIT_RETRY_DELAY_MINUTES = 24 * 60
 # ponytail: the attempt counter lives in `metadata`, not in a column of its own.
 # Nothing queries by it - the queue filters on status and `scheduled_at` - and a
@@ -87,12 +70,7 @@ class EmailDeliveryError(Exception):
 class EmailSuppressedError(EmailDeliveryError):
     """The address is on the suppression list, not merely a busy channel.
 
-    A distinct class from the plain outage above: a caller that
-    answers differently depending on which one it caught would turn "this
-    specific address is suppressed" into an oracle for account existence,
-    exactly the enumeration ``send_password_reset_message`` and
-    ``send_email_verification_message`` are already built to avoid. Callers
-    that need to preserve that neutrality catch this before the parent class.
+    Its own class, because a caller answering differently for the two would turn suppression into an oracle for account existence.
     """
 
 
@@ -100,14 +78,7 @@ class EmailSuppressedError(EmailDeliveryError):
 class DeliveryOutcome:
     """What happened to one message. ``skipped`` is not a failure.
 
-    ``retryable`` separates "the provider is busy" from "the provider will never
-    accept this". Retrying a rejected address forever is spam with extra steps;
-    dropping a message because the provider was rate limited loses a reminder
-    the learner was promised.
-
-    ``rate_limited`` narrows ``retryable`` further: a 5xx is the provider being
-    briefly broken, a 429 is the provider's daily quota being spent, and the two
-    do not deserve the same wait (see ``RATE_LIMIT_RETRY_DELAY_MINUTES``).
+    ``retryable`` separates a busy provider from one that will never accept this, and ``rate_limited`` narrows it again because a spent daily quota deserves a longer wait than a brief outage.
     """
 
     delivered: bool
@@ -121,13 +92,7 @@ class DeliveryOutcome:
 def message_id_domain(sender: str) -> str:
     """The domain a Message-ID is minted on: the sender's own.
 
-    Left to Django, the id is minted on the host's DNS name, which inside a
-    container is a random hostname nobody owns; a receiving server that checks
-    the id against the sender is right to distrust it. The domain comes from
-    the configured From address, so it is the verified sending domain by
-    construction. A sender without an address part (a bare display name) falls
-    back to Django's cached host name rather than to the stdlib default, which
-    would resolve the host again for every message.
+    Django would mint it on a container hostname nobody owns, which a receiving server is right to distrust, and a sender with no address part falls back to the cached host name rather than resolving it per message.
     """
     _, at, domain = parseaddr(sender)[1].rpartition("@")
     return domain if at else str(DNS_NAME)
@@ -153,10 +118,7 @@ class DisabledEmailAdapter(EmailAdapter):
 class SmtpEmailAdapter(EmailAdapter):
     """Django's own mail path, so the provider is configuration rather than code.
 
-    Which server this reaches is ``EMAIL_BACKEND``: a real relay in production,
-    the console in development, ``locmem`` under tests. The provider id of a
-    message is not available here, which is the price of not owning a client
-    per vendor.
+    No provider message id is available here, which is the price of not owning a client per vendor.
     """
 
     def __init__(self, sender: str):
@@ -178,11 +140,9 @@ class SmtpEmailAdapter(EmailAdapter):
         try:
             accepted = message.send(fail_silently=False)
         except SMTPRecipientsRefused as error:
-            # "Not this address", which splits into "not now" and "not ever"
-            # exactly as the REST road does. Only a permanent rejection joins
-            # the suppression table: this also fires for a greylist or a full
-            # mailbox, and an unauthenticated caller can provoke one against
-            # any address through registration or password reset.
+            # "Not this address" splits into "not now" and "not ever" as on the
+            # REST road, and only a permanent rejection joins the suppression
+            # table: an unauthenticated caller can provoke a greylist at will.
             logger.warning("SMTP delivery refused the address: %s", type(error).__name__)
             if _is_permanent_smtp_rejection(error):
                 record_smtp_recipient_refused(to)
@@ -223,11 +183,7 @@ class SmtpEmailAdapter(EmailAdapter):
 def _is_permanent_smtp_rejection(error: SMTPRecipientsRefused) -> bool:
     """Whether every refused recipient got a permanent (5xx) SMTP code.
 
-    ``error.recipients`` maps each refused address to ``(code, message)``. A
-    4xx (greylisting, a momentarily full mailbox) is the relay asking to try
-    again later, not a dead address, so only a rejection where nothing came
-    back below 500 counts as the kind of "not this address, ever" the suppression
-    suppresses on.
+    A 4xx is the relay asking to try again later rather than a dead address, so only a rejection with nothing below 500 counts as permanent.
     """
 
     codes = [code for code, _ in error.recipients.values()]
@@ -268,10 +224,8 @@ class ResendEmailAdapter(EmailAdapter):
                 data = json.loads(response.read().decode("utf-8") or "{}")
             return DeliveryOutcome(delivered=True, message_id=str(data.get("id", "")))
         except urllib.error.HTTPError as error:
-            # A bare status does not say what to fix, that cost a real
-            # debugging session. The provider's error *name* does say it
-            # (validation_error, not_authorized...) and, unlike the message
-            # body, cannot echo the recipient's address.
+            # A bare status does not say what to fix and the provider's error
+            # name does, while unlike the body it cannot echo the recipient.
             return DeliveryOutcome(
                 delivered=False,
                 error=_describe_http_error(error),
@@ -290,10 +244,7 @@ class ResendEmailAdapter(EmailAdapter):
 def is_retryable_status(status_code: int) -> bool:
     """Whether a provider status means "not now" rather than "not ever".
 
-    429 is the provider asking us to slow down and 5xx is the provider being
-    broken; both become a delivered message on the next pass. Everything else in
-    the 4xx range is about this message - a rejected sender, an invalid address -
-    and no amount of waiting fixes it.
+    429 and 5xx become a delivered message on the next pass; the rest of the 4xx range is about this message, and waiting fixes none of it.
     """
 
     return status_code == 429 or status_code >= 500
@@ -335,9 +286,7 @@ def _describe_http_error(error) -> str:
 def get_email_adapter(*, sender: str = "") -> EmailAdapter:
     """Pick the adapter from configuration, never from the caller.
 
-    ``sender`` lets account mail keep its own From address (``no-reply@``)
-    while notifications keep theirs; both have to live on the same verified
-    domain, or the provider rejects them.
+    ``sender`` lets account mail and notifications keep different From addresses on the one verified domain.
     """
     sender = (
         sender
@@ -366,19 +315,13 @@ def get_email_adapter(*, sender: str = "") -> EmailAdapter:
 def send_account_email(*, to: str, subject: str, body: str, html: str = "") -> None:
     """Send one message the account depends on, or raise.
 
-    The notification queue can afford ``skipped``: nobody is blocked by a
-    reminder that was not sent. An address verification link is the account, so
-    every non-delivery here is an error the caller has to answer for, including
-    a blocked demo-domain recipient: the guard applies to every road out of the
-    product, not only the queue.
+    A verification link is the account, so every non-delivery is an error the caller answers for, a blocked demo recipient included.
     """
     if is_blocked_recipient(to):
         raise EmailDeliveryError("Adres należy do danych demonstracyjnych, nie wysyłamy.")
     if is_suppressed(to):
-        # An address that bounced hard or was reported as spam does not become
-        # deliverable on a retry. Its own exception class, so an
-        # enumeration-safe caller can keep giving the same neutral answer it
-        # gives for an address with no account.
+        # A hard bounce does not become deliverable on a retry, and it has its
+        # own class so an enumeration-safe caller keeps one neutral answer.
         raise EmailSuppressedError(
             "Ten adres e-mail nie odbiera poczty (wcześniejsze odbicie lub zgłoszenie spamu)."
         )
@@ -462,11 +405,9 @@ def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> 
         else:
             counts["failed"] += 1
 
-    # What the queue still holds after this pass: rows the batch cap left for
-    # the next run, and rows waiting out a retry (the ones rescheduled just now
-    # included). A report that only counted this pass's outcomes read "nothing
-    # failed" while a message sat in its third wait, or while a backlog beyond
-    # the batch waited unsent.
+    # What the queue still holds after this pass, the batch cap's leftovers and
+    # everything waiting out a retry: counting this pass alone read "nothing
+    # failed" while a message sat in its third wait.
     remaining = UserNotificationDelivery.objects.filter(
         channel=UserNotificationDeliveryChannel.EMAIL,
         status=UserNotificationDeliveryStatus.PENDING,
@@ -483,11 +424,7 @@ def delivery_attempts(delivery) -> int:
 def _reschedule_if_transient(delivery, outcome) -> bool:
     """Put a transient failure back in the queue, or end it with the reason why.
 
-    Returns whether the message will be tried again. The row stays ``PENDING``
-    between attempts on purpose: the queue is "what still has to go out", and a
-    message waiting five minutes has not failed - it has not finished. The team
-    sees the count and the last error either way, so a message stuck in retries
-    is not a message that disappeared.
+    The row stays ``PENDING`` between attempts, the queue being what still has to go out, and the attempt count and last error stay visible either way.
     """
 
     attempts = delivery_attempts(delivery) + 1

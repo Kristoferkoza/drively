@@ -1,9 +1,6 @@
 """Scenario-scoped registry for synthetic seed data.
 
-Registering an object stores a row keyed by `(content_type, object_id)`, so
-re-registering the same object is always an upsert rather than a duplicate.
-Only rows explicitly registered here are ever considered synthetic; cleanup
-functions never touch unregistered (real) data.
+A row is keyed by `(content_type, object_id)`, so re-registering is an upsert, and only what is registered here is ever considered synthetic: cleanup never touches real data.
 """
 
 from django.contrib.contenttypes.models import ContentType
@@ -15,9 +12,7 @@ from apps.common.models import DemoSeedRecord
 def register(scenario_key: str, obj, run_id: str = "") -> None:
     """Upsert a registry row for `obj` under `scenario_key`.
 
-    Registering the same object again - under the same or a different
-    scenario key - updates the existing row instead of creating a duplicate,
-    because `(content_type, object_id)` is unique.
+    Registering the same object again updates the existing row, `(content_type, object_id)` being unique.
     """
     content_type = ContentType.objects.get_for_model(obj)
     DemoSeedRecord.objects.update_or_create(
@@ -30,11 +25,7 @@ def register(scenario_key: str, obj, run_id: str = "") -> None:
 def count_scenario(scenario_key: str) -> int:
     """Return the number of *live* registered objects for `scenario_key`.
 
-    Registry rows whose target object was already deleted are excluded: a
-    re-seed runs `seed_school_course_offers --reset`, which drops the demo
-    school and cascade-deletes its synthetic workflow, leaving the old rows
-    behind pointing at gone objects. Counting raw rows would then double on
-    every repeated run; counting live targets stays accurate.
+    Rows whose target is already deleted are excluded, or a re-seed doubles the count with rows pointing at gone objects.
     """
     rows = DemoSeedRecord.objects.filter(scenario_key=scenario_key)
     ids_by_type: dict[int, list[int]] = {}
@@ -52,11 +43,7 @@ def count_scenario(scenario_key: str) -> int:
 def live_scenario_ids(scenario_key: str, model) -> list[int]:
     """Return the PKs of *live* objects registered under `scenario_key`+`model`.
 
-    Excludes orphaned registry rows (target already deleted). Callers use this
-    to count synthetic rows, or to scope a query onto a scenario's synthetic
-    records without ever matching real data - the registry is the only
-    synthetic/real boundary, so filtering by these ids is safe even on a real
-    demo school that may also carry genuine user records.
+    Orphaned rows are excluded, and filtering by these ids is the only synthetic/real boundary there is, safe even on a school carrying genuine records.
     """
     content_type = ContentType.objects.get_for_model(model)
     object_ids = DemoSeedRecord.objects.filter(
@@ -69,9 +56,7 @@ def live_scenario_ids(scenario_key: str, model) -> list[int]:
 def count_scenario_by_model(scenario_key: str, model) -> int:
     """Return the number of *live* registered rows for `scenario_key`+`model`.
 
-    Breaks a scenario's live count down per model for an operator-facing
-    summary. Excludes orphaned registry rows so the count stays accurate across
-    repeated seed runs instead of doubling (see `count_scenario`).
+    The live count per model for an operator-facing summary, orphaned rows excluded so repeated runs do not double it.
     """
     return len(live_scenario_ids(scenario_key, model))
 
@@ -79,8 +64,7 @@ def count_scenario_by_model(scenario_key: str, model) -> int:
 def iter_scenario_objects(scenario_key: str):
     """Yield the model instances registered under `scenario_key`.
 
-    A registry row whose referenced object was already deleted by other
-    means is skipped silently rather than raising.
+    A row whose object was already deleted by other means is skipped rather than raised on.
     """
     records = DemoSeedRecord.objects.filter(scenario_key=scenario_key)
     for record in records.select_related("content_type"):
@@ -92,12 +76,7 @@ def iter_scenario_objects(scenario_key: str):
 def clear_scenario_model(scenario_key: str, model) -> int:
     """Delete stale registry rows for `model` under `scenario_key`.
 
-    Used before a delete-then-recreate seed step (rather than
-    update_or_create) so registry rows pointing at already-deleted objects
-    don't accumulate across repeated seed runs. Returns the number of rows
-    removed. Does not touch the underlying domain objects (they are
-    expected to already be gone by the time this runs) or rows registered
-    under any other scenario key.
+    Runs before a delete-then-recreate step so rows pointing at deleted objects do not accumulate; it touches neither the domain objects nor another scenario's rows.
     """
     content_type = ContentType.objects.get_for_model(model)
     queryset = DemoSeedRecord.objects.filter(
@@ -112,19 +91,7 @@ def clear_scenario_model(scenario_key: str, model) -> int:
 def delete_scenario(scenario_key: str) -> int:
     """Delete the objects registered under `scenario_key` and their rows.
 
-    Returns the number of underlying objects that were live (registered and
-    not already gone) when this call started. That count is captured before
-    any deletion happens, so it stays accurate even when deleting one
-    registered object cascades onto another registered object earlier in the
-    same scenario (e.g. an enrollment and its instructor assignment proposal):
-    both were live and both end up deleted, whether directly or transitively.
-    Registry rows whose target object is already gone are cleared without
-    error. Rows registered under any other scenario key are never touched.
-
-    Objects are deleted in reverse registration order. Registration follows
-    creation, so parents are registered before the children that reference them
-    and the reverse walk removes children first, which is what `PROTECT` on a
-    staff membership requires before its user can go.
+    The live count is taken before any deletion, so a cascade between two registered objects still reports both, and the walk runs in reverse registration order, which is what `PROTECT` needs: children before the parents they reference.
     """
     live_objects = list(iter_scenario_objects(scenario_key))
     _purge_protected_lesson_documentation(live_objects)
@@ -137,10 +104,7 @@ def delete_scenario(scenario_key: str) -> int:
 def _purge_protected_lesson_documentation(live_objects) -> None:
     """Destroy the training documentation the scenario's lessons carry.
 
-    The seed fabricates official entries and audit logs without registering
-    them, so reverse order alone cannot reach them. They are `PROTECT`-guarded
-    against exactly the cascade this teardown relies on, so the scenario has to
-    say explicitly that its synthetic journal goes too.
+    The seed fabricates entries and audit logs without registering them, and they are `PROTECT`-guarded against the cascade this teardown relies on.
     """
     from apps.schools.models import CourseEnrollment, DrivingLesson
     from apps.schools.services.lesson_documentation import purge_lesson_documentation

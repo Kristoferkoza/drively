@@ -29,14 +29,7 @@ def latest_notification_id() -> int:
 def register_notifications_created_since(*, scenario_key: str, since_id: int) -> None:
     """Register notifications that domain services emitted during seeding.
 
-    Services such as `assign_course_instructor` and
-    `create_instructor_assignment_proposal` create notifications (and their
-    delivery rows) as a side effect. They belong to the synthetic school
-    workflow, but no seed module owns them, so without this pass
-    `--reset-demo-school-data` would leave them behind on the demo user
-    accounts, which scenario cleanup deliberately keeps. Re-registering an
-    already registered row is an upsert, so overlapping with
-    `create_demo_notifications` is harmless.
+    Domain services emit notifications as a side effect and no seed module owns them, so without this pass a data reset leaves them on the demo accounts it keeps; re-registering a row is an upsert.
     """
     if not scenario_key:
         return

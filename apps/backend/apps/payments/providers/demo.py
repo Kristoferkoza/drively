@@ -1,9 +1,6 @@
 """The demo operator, behind the same door a real one will use.
 
-Nothing about how the demo behaves changes here. The functions it delegates to
-are the ones that were already being called directly from the checkout; this
-adapter only gives them a name the rest of the code can ask for by configuration
-instead of by import.
+Nothing about how the demo behaves changes here: the adapter gives the functions the checkout already called a name the rest of the code can ask for by configuration rather than by import.
 """
 
 from ..choices import PaymentProvider, PaymentRefundStatus

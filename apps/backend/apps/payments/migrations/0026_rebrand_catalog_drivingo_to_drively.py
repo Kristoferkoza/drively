@@ -1,12 +1,6 @@
-# Take the persisted payment-catalog copy back from Drivingo to Drively,
-# reversing 0024 now that the Drivingo name has been dropped. Mirrors the
-# source-of-truth change in catalog.py and choices.py.
-#
-# 0024 is left untouched: it is already applied, so the way back is a follow-up,
-# not an edit. AlterField carries the new choices labels into migration state;
-# RunPython rewrites the rows 0024 wrote. Only human-readable name/description/
-# label fields are touched - technical identifiers (code slugs like
-# "drively-premium", source_id, metadata) were never rebranded and stay as they are.
+# Take the persisted payment-catalog copy back to the current brand, a follow-up
+# rather than an edit to the applied migration that moved it. Only human-readable
+# fields are touched, and AlterField carries the labels into migration state.
 from django.db import migrations, models
 
 OLD = "Drivingo"

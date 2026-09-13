@@ -71,9 +71,7 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
 class PaymentComplaintAdminSerializer(PaymentComplaintSerializer):
     """Complaint serializer for staff/admin endpoints.
 
-    Adds the handling agent's e-mail. This field is internal support PII and
-    must never be exposed on the user-facing complaint endpoints, only the base
-    ``PaymentComplaintSerializer`` is used there.
+    It adds the handling agent's e-mail, which is internal and must never reach the user-facing endpoints, where the base serializer is used.
     """
 
     handledByEmail = serializers.SerializerMethodField()

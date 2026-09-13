@@ -186,10 +186,9 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
         return transaction.status if transaction else None
 
     def get_checkoutUrl(self, session):
-        # An operator that hosts its own payment page wins: the payer has to go
-        # there, not to our summary of a payment that has not started. The web
-        # client already sends the browser wherever this points, so the contract
-        # does not move - only the destination does.
+        # An operator that hosts its own payment page wins, the payer having to
+        # go there rather than to our summary, and the client already follows
+        # wherever this points.
         return session.provider_checkout_url or f"/platnosci/{session.uuid}"
 
 

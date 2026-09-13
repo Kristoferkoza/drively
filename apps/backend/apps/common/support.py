@@ -18,10 +18,7 @@ logger = logging.getLogger(EVENTS_LOGGER)
 class SupportReportCreateSerializer(serializers.Serializer):
     """What a caller may say when filing a problem report.
 
-    ``contactEmail`` is required only for an anonymous submission: an
-    authenticated report already has an account to answer through, and a
-    public visitor has none, so "zapisany czas pierwszej odpowiedzi" would be
-    unreachable without one.
+    ``contactEmail`` is required only for an anonymous submission, an authenticated report already having an account to answer through.
     """
 
     surface = serializers.ChoiceField(choices=SupportSurface.choices)
@@ -75,9 +72,7 @@ def create_support_report(*, user, data: dict) -> SupportReport:
 class SupportReportCreateView(APIView):
     """Files a problem report from any surface.
 
-    Open to anonymous traffic, because the public web surface has no session.
-    ``reporter`` is taken from the request, never from the payload, the same
-    rule ``FunnelEventView`` documents.
+    Open to anonymous traffic, the public web having no session, and ``reporter`` comes from the request rather than the payload.
     """
 
     permission_classes = [AllowAny]

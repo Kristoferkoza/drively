@@ -59,10 +59,9 @@ class RegisterView(generics.CreateAPIView):
                 send_existing_account_notice(existing)
                 return self._pending_response(None)
 
-            # The account and the message that unlocks it stand or fall
-            # together. Keeping an account whose owner never got the link, on
-            # an address that can no longer be registered, is a worse state
-            # than no account at all.
+            # The account and the message that unlocks it stand or fall together:
+            # an account whose owner never got the link, on an address nobody can
+            # register again, is worse than no account.
             with transaction.atomic():
                 user = serializer.save()
                 verification_url = send_email_verification_message(user)

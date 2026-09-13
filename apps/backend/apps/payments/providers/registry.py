@@ -1,12 +1,6 @@
 """Which operator handles a checkout, answered by configuration.
 
-Two lookups, because the two questions are genuinely different:
-
-- `get_provider_adapter(code)` answers "who is this webhook from", where an
-  unknown code is untrusted input and belongs in a 4xx;
-- `get_active_provider_adapter()` answers "who takes the money now", where an
-  unknown code means somebody deployed a setting nobody implemented, and a stack
-  that quietly falls back to the demo would take real orders and charge nobody.
+Two lookups, because an unknown code means different things: from a webhook it is untrusted input and belongs in a 4xx, while from the active setting it means somebody deployed a provider nobody implemented, and falling back to the demo would take real orders and charge nobody.
 """
 
 from django.conf import settings

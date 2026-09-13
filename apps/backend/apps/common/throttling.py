@@ -1,15 +1,6 @@
 """Rate limiting that survives a burst.
 
-DRF's `SimpleRateThrottle` reads a list of timestamps and writes the whole list
-back, so concurrent requests overwrite each other and the counter loses most of
-a burst, which is the one moment a limit is for. This counts a fixed window in
-one atomic step instead: `add` is a `SET NX EX` that creates the window, `incr`
-a native `INCRBY`, and nothing reads a value in order to write it back.
-
-Two consequences: a fixed window is not a sliding one, so up to `2 * rate` can
-pass across a boundary, which these burst ceilings can afford. And atomicity
-comes from the store, so it holds under Redis and not under the file cache a
-bare local run uses. The counting logic is the same either way.
+DRF reads a list of timestamps and writes it back, so concurrent requests overwrite each other and the counter loses most of a burst; this counts a fixed window atomically instead, which means up to `2 * rate` can pass across a boundary and that the atomicity comes from Redis rather than from a bare local file cache.
 """
 
 import math
@@ -40,10 +31,7 @@ THROTTLE_CACHE_ALIAS = "throttle"
 def get_throttle_cache():
     """The cache the counters live in.
 
-    `settings.py` always defines the alias, so the fallback is only reached by a
-    test that replaces `CACHES` wholesale. Narrow on purpose: a broad `except`
-    here would swallow a misconfigured Redis and quietly count into a file, and
-    the whole point of this module is not to be quietly wrong.
+    The fallback is only reached by a test that replaces `CACHES` wholesale, and the `except` is narrow so a misconfigured Redis cannot quietly count into a file.
     """
     try:
         return caches[THROTTLE_CACHE_ALIAS]
@@ -63,10 +51,7 @@ def window_cache_key(key: str, now: float, duration: int) -> str:
 def increment_window(cache, key: str, ttl: int) -> int:
     """Count one request in `key`, atomically where the store allows it.
 
-    `incr` first, because on every request but the first of a window that is a
-    single round trip. `add` only runs when the window has just opened, and it
-    is `SET NX`, so exactly one caller creates the counter and the losers
-    increment what the winner created.
+    `incr` first, a single round trip on every request but the first, and `add` is `SET NX` so exactly one caller creates the window.
     """
     try:
         return cache.incr(key)
@@ -137,9 +122,7 @@ def build_locked_media_limit(wait):
 def get_throttle_status(scope, ident):
     """Return whether a scoped throttle is currently available for an identity.
 
-    Reads the counter without touching it: this answers "may I upload", which
-    the profile screen asks on every render, and an answer that spent a request
-    would be a limit that enforces itself.
+    Reads the counter without touching it, because the profile screen asks on every render and an answer that spent a request would be a limit enforcing itself.
     """
 
     rate = api_settings.DEFAULT_THROTTLE_RATES.get(scope)
@@ -170,8 +153,7 @@ def get_throttle_status(scope, ident):
 class AtomicRateThrottleMixin:
     """Counts with `incr` instead of rewriting a list of timestamps.
 
-    Mixed into `SimpleRateThrottle` subclasses so they keep DRF's rate parsing,
-    scope resolution and `get_cache_key`, and only the counting changes.
+    Mixed into `SimpleRateThrottle` subclasses so only the counting changes and DRF keeps its rate parsing and `get_cache_key`.
     """
 
     def allow_request(self, request, view):
@@ -227,19 +209,13 @@ class AtomicUserRateThrottle(AtomicRateThrottleMixin, UserRateThrottle):
 class AtomicScopedRateThrottle(AtomicRateThrottleMixin, ScopedRateThrottle):
     """A view's `throttle_scope`, counted atomically.
 
-    Replaces `rest_framework.throttling.ScopedRateThrottle` everywhere. The
-    tight per-action scopes are the ones a burst is aimed at: login, password
-    reset, sign-up, uploads. They were the least protected of all, because the
-    tighter the limit, the larger the share of it a single burst could take
-    before the counter caught up with itself.
+    Replaces DRF's own everywhere: the tight per-action scopes are what a burst aims at, and the tighter the limit the larger the share one burst could take.
     """
 
     def allow_request(self, request, view):
-        # `ScopedRateThrottle.__init__` is a no-op: the scope lives on the view,
-        # so the rate cannot be resolved until the request arrives. Resolving it
-        # here rather than inheriting DRF's version, because DRF's would then
-        # call `SimpleRateThrottle.allow_request` and put the timestamp list
-        # back.
+        # The scope lives on the view, so the rate waits for the request, and
+        # it resolves here rather than through DRF, which would go on to call
+        # `SimpleRateThrottle.allow_request` and put the timestamp list back.
         self.scope = getattr(view, self.scope_attr, None)
         if not self.scope:
             return True
@@ -260,10 +236,8 @@ class ViewScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
     """Rate throttle that resolves its scope from the view at request time."""
 
     def __init__(self):
-        # SimpleRateThrottle resolves `.scope` in `__init__`, but these throttles
-        # switch scope per HTTP method in the view's `get_throttles()` hook.
-        # Delay resolving the configured rate until `allow_request()` receives
-        # the concrete view instance.
+        # These throttles switch scope per HTTP method in `get_throttles()`, so
+        # the rate waits for the concrete view instance.
         pass
 
     def allow_request(self, request, view):
@@ -297,12 +271,7 @@ class UserScopedRateThrottle(ViewScopedRateThrottle):
 class SupportReportEmailRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
     """Rate-limit support report submission by the reporter's contact e-mail.
 
-    The scoped ``support_report`` throttle bounds volume per source address,
-    but SSR means every anonymous visitor shares the web server's address
-    (see the ``anon``/``public_discovery`` comments in settings.py), so an
-    IP-keyed limit alone would not stop one contact address from being used
-    to flood the inbox. Mirrors ``apps.users.throttling.EmailScopedRateThrottle``
-    for the differently-named ``contactEmail`` field this endpoint accepts.
+    Every anonymous visitor shares the web server's address under SSR, so an IP-keyed limit alone would not stop one contact address flooding the inbox.
     """
 
     scope = "support_report_email"

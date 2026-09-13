@@ -19,9 +19,7 @@ def _parse_time(value: str) -> time:
 def background_leave_dates(now) -> set[date]:
     """Days the "on leave" background instructor is unavailable.
 
-    Single source of truth for the leave window: the availability layer turns
-    these into unavailable date exceptions and the lesson scheduler skips them,
-    so background lessons never land inside the absence.
+    One source for the leave window, which the availability layer turns into exceptions and the scheduler skips, so no lesson lands inside the absence.
     """
     leave_start = background_window_start_date(now) + timedelta(weeks=BACKGROUND_LEAVE_WEEK_OFFSET)
     return {leave_start + timedelta(days=offset) for offset in range(BACKGROUND_LEAVE_DAYS)}
@@ -31,15 +29,9 @@ def create_background_availability(
     *, school, background_instructors, now, scenario_key: str = ""
 ) -> None:
     memberships = [instr.membership for instr in background_instructors]
-    # Delete-then-create scoped strictly to background instructors keeps the layer
-    # idempotent without touching curated or school-wide availability. Unlike
-    # the top-level create_demo_availability, this does not purge stale
-    # registry rows via clear_scenario_model: that helper clears every
-    # InstructorAvailabilitySlot row for the whole scenario_key, which would
-    # also drop the unrelated school-wide rows registered earlier in the same
-    # scenario. delete_scenario already tolerates registry rows whose target
-    # object was already deleted, so any stale rows left by a repeated run are
-    # harmless no-ops during cleanup.
+    # Delete-then-create scoped to background instructors keeps this idempotent
+    # without touching school-wide availability, and it purges no registry rows,
+    # which would clear the whole scenario's slots.
     InstructorAvailabilitySlot.objects.filter(
         school=school,
         instructor__in=memberships,

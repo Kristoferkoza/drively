@@ -1,19 +1,6 @@
 """Bounce and complaint handling for outbound e-mail.
 
-Two moving parts, mirroring how `apps.payments.checkout_lifecycle` turns a
-`PaymentProviderEvent` into a state change:
-
-* `record_email_provider_event` turns one attributed Resend webhook delivery
-  into a row in `EmailProviderEvent` (audit, idempotent by `(provider,
-  provider_event_id)`) and applies whatever effect that event type has on
-  `EmailSuppression`.
-* `is_suppressed` is the one read every send path (`email_delivery.py`) makes
-  before attempting a message. Everything else here exists only to keep that
-  table correct.
-
-`record_smtp_recipient_refused` is the SMTP road's own, much smaller way into
-the same table: a synchronous "550 no such user" during the SMTP conversation
-itself, not a provider webhook, so there is no `EmailProviderEvent` for it.
+`record_email_provider_event` turns one webhook delivery into an audit row and applies its effect, `is_suppressed` is the read every send path makes first, and `record_smtp_recipient_refused` is the SMTP road into the same table: a synchronous refusal rather than a webhook, so nothing is logged beyond the suppression itself.
 """
 
 from datetime import timedelta
@@ -36,11 +23,9 @@ RESEND_EVENT_SUPPRESSION_REMOVED = "suppression.removed"
 
 SUPPRESSION_ORIGIN_MANUAL = "manual"
 
-# Owner decision 2026-08-27 (spec D2): a starting point, not a measurement -
-# the product has no real traffic yet to derive it from. Three distinct
-# messages that never confirmed delivery is worse than one transient mailbox
-# problem and short of weeks of silence; revisit after the first weeks of
-# pilot traffic.
+# A starting point rather than a measurement, the product having no traffic to
+# derive one from: three messages that never confirmed delivery is worse than
+# one transient mailbox problem and short of weeks of silence.
 SOFT_FAILURE_THRESHOLD = 3
 SOFT_FAILURE_WINDOW = timedelta(days=30)
 
@@ -52,9 +37,7 @@ def normalize_email(email: str) -> str:
 def is_suppressed(email: str) -> bool:
     """Whether a send to this address should be skipped instead of attempted.
 
-    The one read every send path makes. Normalized the same way a suppression
-    is written (`_suppress`), or a case difference would make the check miss
-    a row that is really there.
+    Normalized the way a suppression is written, or a case difference makes the check miss a row that is really there.
     """
 
     normalized = normalize_email(email)
@@ -76,10 +59,7 @@ def record_email_provider_event(
 ) -> EmailProviderEvent:
     """Log one webhook delivery and apply its effect, exactly once.
 
-    `get_or_create` on the same unique constraint the table enforces is what
-    makes a Svix retry of the same delivery attempt harmless: the second
-    delivery finds its row already there and the effect below never runs
-    twice.
+    `get_or_create` on the table's own unique constraint makes a retry harmless: the second delivery finds its row and the effect never runs twice.
     """
 
     event, created = EmailProviderEvent.objects.get_or_create(
@@ -102,11 +82,7 @@ def record_email_provider_event(
 def record_smtp_recipient_refused(email: str) -> None:
     """The cheap SMTP-road win the spec calls out (D3).
 
-    `SMTPRecipientsRefused` is a synchronous "550 no such user" from the same
-    SMTP conversation, not an asynchronous DSN, so it costs nothing to fold
-    into the same suppression table the Resend webhook writes to. There is no
-    `EmailProviderEvent` for this path: SMTP has no webhook, so there is
-    nothing to log beyond the suppression itself.
+    A synchronous refusal inside the SMTP conversation rather than an asynchronous notice, so it folds into the same table with no provider event to log.
     """
 
     _suppress(
@@ -155,11 +131,7 @@ def _apply(event: EmailProviderEvent) -> None:
 def _register_soft_failure(event: EmailProviderEvent) -> None:
     """Escalate a recipient whose messages keep not-quite-arriving.
 
-    A single message can retry its own delivery several times before it
-    resolves, so what counts is *distinct messages*, not events: three
-    `email.delivery_delayed` for the same `provider_message_id` is one
-    unresolved message, not three. A confirmed `email.delivered` resets the
-    streak, so a delay before it does not count toward one that starts after.
+    Distinct messages count rather than events, one message retrying itself several times, and a confirmed delivery resets the streak.
     """
 
     recipient = event.recipient
@@ -203,10 +175,7 @@ def _register_soft_failure(event: EmailProviderEvent) -> None:
 def _suppress(email: str, *, reason: str, source: str, event: EmailProviderEvent | None) -> None:
     """Create or reactivate a suppression.
 
-    An address already actively suppressed is left alone: a second bounce
-    does not need a second reason on the same row. A released row is flipped
-    back on rather than duplicated, so its history stays on one line instead
-    of looking new.
+    An address already suppressed is left alone and a released row is flipped back on rather than duplicated, so its history stays on one line.
     """
 
     normalized = normalize_email(email)

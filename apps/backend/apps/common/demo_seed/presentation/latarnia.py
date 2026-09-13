@@ -1,12 +1,6 @@
 """OSK Latarnia, Warszawa: the profile for the first live demo.
 
-**Public data only, and every person invented.** Name, address, opening hours,
-the category the school teaches and its prices come from what the school itself
-publishes (`data_source_url` below, read on 2026-09-09); the map pin is the
-street, rounded, not a surveyed point. Everything a school does not publish is
-demo furniture and is marked as such: the office and instructor accounts are
-made-up people, and so is every car but the automatic one the school names on
-its own page. A real employee must never be typed into a seed.
+Public data only and every person invented: the name, address, hours, categories and prices come from what the school publishes and the map pin is the street rounded, while the office and instructor accounts and every car but the one the school names are demo furniture.
 """
 
 from __future__ import annotations

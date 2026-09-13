@@ -1,10 +1,6 @@
 """Response shapes that had no serializer, only a dict.
 
-These endpoints answer with a literal dictionary built in the view. That is fine
-at runtime and invisible in `/api/schema/`, which is what web and mobile read to
-know what to expect. Declaring the shape here costs one class and makes the
-contract checkable; inventing a model serializer for a two-field answer would
-cost more and say less.
+A literal dictionary is invisible in `/api/schema/`, which is what web and mobile read, and declaring the shape costs one class where a model serializer for a two-field answer would cost more and say less.
 """
 
 from rest_framework import serializers
@@ -16,11 +12,7 @@ from .profile import UserLoginEventSerializer, UserSerializer
 class DetailResponseSerializer(serializers.Serializer):
     """A neutral message, and in development the link that was e-mailed.
 
-    Password reset and address verification answer the same way whether or not
-    the account exists, because a different answer is an account-enumeration
-    oracle. The debug fields appear only when `EMAIL_DEBUG_LINKS` is on, so they
-    are optional here rather than absent: the schema describes what a client may
-    receive, and in a development environment it receives them.
+    Reset and verification answer the same way whether the account exists or not, and the debug fields are optional rather than absent: the schema describes what a client may receive.
     """
 
     detail = serializers.CharField()
@@ -53,8 +45,7 @@ class AuthSessionResponseSerializer(serializers.Serializer):
 class SocialOnboardingPreviewSerializer(serializers.Serializer):
     """What the provider told us about the person, before they confirm it.
 
-    `lockedFields` are the ones the provider verified, so the form shows them
-    read-only rather than inviting an edit the backend would refuse.
+    `lockedFields` are the ones the provider verified, shown read-only rather than inviting an edit the backend would refuse.
     """
 
     provider = serializers.CharField()

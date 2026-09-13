@@ -76,9 +76,7 @@ class UserSerializer(serializers.ModelSerializer):
     def get_currentLegalVersions(self, user):
         """The version each document is at right now.
 
-        A client that does not render the documents itself cannot otherwise know
-        what to send when accepting, and hardcoding the number is the mistake
-        the acceptance check exists to catch.
+        A client that does not render the documents cannot otherwise know what to send, and hardcoding the number is what the acceptance check catches.
         """
         return dict(CURRENT_VERSIONS)
 
@@ -122,11 +120,9 @@ class UserLoginEventSerializer(serializers.ModelSerializer):
         )
 
     def get_current(self, event):
-        # Matched against the session that is asking, which the token names. An
-        # old token still says false for every row, and false is the honest
-        # answer there: this screen exists to make a foreign login stand out,
-        # and calling the newest one "yours" hid exactly the login it was
-        # built to show.
+        # Matched against the session the token names, and an old token says
+        # false everywhere: calling the newest login "yours" hid exactly the
+        # foreign login this screen exists to show.
         current = self.context.get("current_login_event_uuid")
         return bool(current) and str(event.uuid) == str(current)
 
@@ -173,12 +169,9 @@ class AccountDeactivationSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
-        # Account deactivation cannot be reversed through the API, so accounts
-        # that have a password set must confirm it again - the session alone is
-        # not enough (a stolen or abandoned token should not be sufficient to
-        # deactivate an account permanently). Accounts created through social
-        # login (without a usable password) are exempt - they have no password
-        # to verify against.
+        # Deactivation cannot be reversed through the API, so a password is
+        # confirmed again where there is one: a stolen token must not be enough.
+        # A social-login account has none to verify against.
         user = self.context["request"].user
         if user.has_usable_password():
             password = attrs.get("currentPassword") or ""

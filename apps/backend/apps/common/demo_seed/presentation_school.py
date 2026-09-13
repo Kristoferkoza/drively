@@ -1,8 +1,6 @@
 """Build the school a presentation profile describes.
 
-The public dataset seeds the real schools it knows; a presentation school is not
-one of them, so it is upserted here through the same helpers rather than through
-a second implementation of "school with offers, services and a fleet".
+A presentation school is not one the public dataset knows, so it is upserted through the same helpers rather than a second implementation of "school with offers, services and a fleet".
 """
 
 from django.utils import timezone

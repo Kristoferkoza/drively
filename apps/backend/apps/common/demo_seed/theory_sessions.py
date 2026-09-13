@@ -1,12 +1,6 @@
 """One theory class on the school's schedule.
 
-The panel has a page per class (`/kursanci/teoria/<uuid>`) and the seed produced
-none, so the only ones that ever existed were leftovers from browser tests. The
-route audit therefore measured whichever run had gone first, or a "not found"
-page when the database was fresh.
-
-One class, held last week, so the screen shows a class that happened rather than
-an empty schedule.
+The panel has a page per class and the seed produced none, so the only ones that ever existed were leftovers from browser tests; one class, held last week, so the screen shows a class that happened.
 """
 
 from datetime import timedelta

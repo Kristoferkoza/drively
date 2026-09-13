@@ -1,11 +1,6 @@
 """What a provider event does to a checkout, once its payload is understood.
 
-Everything above this point is provider-specific: parsing the payload, checking
-a signature, deciding whether the operator says confirmed or rejected. From here
-down the two providers were doing the same thing in two copies, and the copies
-had already drifted: the demo path cleared `event.error` when an event settled
-as processed and the Przelewy24 path did not, so a Przelewy24 event that had
-failed once kept its old error text after a successful reprocessing.
+Everything above is provider-specific and from here down the two providers were doing the same thing in two copies, which had already drifted: one cleared `event.error` on a successful reprocessing and the other left the old text.
 """
 
 from django.utils import timezone
@@ -27,9 +22,7 @@ def settle_checkout_event(
 ) -> PaymentProviderEvent:
     """Apply the operator's verdict to the checkout, or record why it was not.
 
-    A checkout that already sits in a terminal status is not moved: the same
-    verdict arriving twice is processed, a different one is skipped. The webhook
-    remains the only thing that confirms a payment.
+    A terminal checkout is not moved: the same verdict twice is processed and a different one skipped, and the webhook stays the only thing that confirms a payment.
     """
 
     if is_terminal_checkout_status(session.status):

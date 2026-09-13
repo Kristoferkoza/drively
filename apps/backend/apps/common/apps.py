@@ -12,11 +12,9 @@ class CommonConfig(AppConfig):
     name = "apps.common"
 
     def ready(self):
-        # throttle counters silently fall back from Redis to a
-        # per-process file cache when DJANGO_THROTTLE_REDIS_URL is unset
-        # (settings.py), and nothing said which of the two a running process
-        # was actually in. One line at startup, not a request-time signal:
-        # the mode does not change while the process is alive.
+        # The throttle counters fall back from Redis to a per-process file cache
+        # when the URL is unset, and nothing said which a process was in. One
+        # line at startup, the mode not changing while the process lives.
         from django.conf import settings
 
         from .observability import log_event

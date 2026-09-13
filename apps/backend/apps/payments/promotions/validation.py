@@ -102,14 +102,9 @@ def validate_promotion_code_usage(
     requires_purchase: bool,
     exclude_checkout_session: PaymentCheckoutSession | None = None,
 ) -> None:
-    # Lock the promotion code row so concurrent checkouts cannot both pass the
-    # max_redemptions check and both create redemptions, exceeding the limit.
-    #
-    # Only inside a transaction. The redeeming callers are @transaction.atomic;
-    # the preview endpoint is not, and on PostgreSQL SELECT ... FOR UPDATE in
-    # autocommit raises TransactionManagementError, so typing a valid promo code
-    # answered 500. A lock taken in autocommit would be released immediately
-    # anyway - it can serialise nothing, so the preview simply reads.
+    # Lock the code row so two checkouts cannot both pass the redemption limit,
+    # and only inside a transaction: the preview endpoint is not atomic, a row
+    # lock in autocommit raises, and it could serialise nothing anyway.
     codes = PaymentPromotionCode.objects.all()
     if transaction.get_connection().in_atomic_block:
         codes = codes.select_for_update(of=("self",))

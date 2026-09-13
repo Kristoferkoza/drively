@@ -20,10 +20,9 @@ from .profile import UserSerializer
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    # Declared explicitly to drop the ModelSerializer's automatic UniqueValidator
-    # on the unique email column: a taken address must not raise a distinct 400
-    # here (that is an enumeration vector). Uniqueness stays enforced by the DB
-    # constraint and handled enumeration-safely in RegisterView.
+    # Declared explicitly to drop the automatic UniqueValidator, a distinct 400
+    # for a taken address being an enumeration vector: the database constraint
+    # is still the floor.
     email = serializers.EmailField()
     firstName = serializers.CharField(source="first_name")
     lastName = serializers.CharField(source="last_name")
@@ -55,11 +54,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         read_only_fields = ("id",)
 
     def validate_email(self, value: str) -> str:
-        # Uniqueness is deliberately NOT enforced here. Revealing that an address
-        # already has an account (a distinct 400 field error) lets anyone probe
-        # who is registered. The view keeps registration enumeration-safe: a
-        # taken address gets the same 201 "check your email" as a new one. The DB
-        # unique constraint is still the hard floor against a real duplicate.
+        # Uniqueness is not enforced here, a distinct field error letting anyone
+        # probe who is registered: a taken address gets the same 201 as a new
+        # one, and the database constraint is the floor against a real duplicate.
         return User.objects.normalize_email(value).lower()
 
     def validate_password(self, value: str) -> str:
@@ -156,12 +153,9 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
 
         data["user"] = UserSerializer(self.user).data
 
-        # The pair is reissued rather than patched: the parent already stringified
-        # its tokens, and the claim has to be inside the signature. Recording the
-        # login stays after the verification check, so a refused sign-in still
-        # writes no history. The refresh token carries the claim and SimpleJWT
-        # copies it into every access token minted from it, so it survives a
-        # refresh without a second lookup.
+        # The pair is reissued rather than patched, the parent having already
+        # stringified its tokens and the claim having to be inside the signature.
+        # The refresh carries it, so it survives without a second lookup.
         refresh = self.get_token(self.user)
         refresh["login_event"] = str(record_login_event(self.user, self.context["request"]).uuid)
         data["refresh"] = str(refresh)
@@ -265,27 +259,15 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
     """Accepting a school's invitation: one link, both locks.
 
-    An account a school entered has no usable password and no
-    verified address, and sign-in refuses on the second even after the first is
-    fixed. A password reset alone therefore leaves the learner exactly where
-    they were, which is what made this row necessary at all.
-
-    Inherits the reset's token check rather than repeating it: the token, the
-    expiry and the password rules are the same question and must not drift into
-    two answers. The only difference is the line below, and it is honest to
-    draw: the person is reading the link at the address it was sent to, which
-    is the same proof the verification mail asks for.
+    A password reset alone leaves the learner where they were, sign-in refusing on the unverified address, and this inherits the reset's token check because the token, the expiry and the password rules are one question.
     """
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
         user = attrs["user"]
-        # The same condition the panel uses to decide whether to offer an
-        # invitation at all, repeated here because the token does not carry it.
-        # Every token this project issues comes from one generator, so a plain
-        # reset link would otherwise work on this endpoint and quietly verify an
-        # address its owner had deliberately left unverified. The docstring
-        # above claims the two are tellable apart; this is what makes that true.
+        # The condition the panel uses to offer an invitation, repeated because
+        # the token does not carry it: one generator issues every token, so a
+        # plain reset link would otherwise verify an address on this endpoint.
         if user.email_verified_at or user.has_usable_password():
             raise serializers.ValidationError(
                 {"token": "Ten link nie służy do ustawienia hasła na tym koncie."}

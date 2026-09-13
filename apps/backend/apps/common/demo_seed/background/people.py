@@ -132,10 +132,9 @@ def _create_student_enrollment(*, school, offer, user, instructor, week_plan, no
             "status": status,
             "assigned_instructor": None if unassigned else instructor,
             "assigned_instructor_at": None if unassigned else now,
-            # Waiting *for somebody*, which is the state the panel has a page
-            # for: the queue of one instructor's would-be learners. Without it
-            # the seed produced people waiting for nobody in particular, that
-            # page had no address to open, and no audit ever measured it.
+            # Waiting for somebody, which is the state the panel has a page for:
+            # people waiting for nobody in particular left that page with no
+            # address to open.
             "preferred_instructor": instructor if unassigned else None,
             "instructor_name": "",
             "instructor_phone": "",

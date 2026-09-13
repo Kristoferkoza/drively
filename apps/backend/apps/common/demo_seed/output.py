@@ -39,13 +39,7 @@ from .schools import DEMO_MANAGED_SCHOOL_SLUG
 def _synthetic_school_counts(scenario_key: str) -> list[tuple[str, int]]:
     """Per-category live counts for the synthetic school workflow summary.
 
-    Order matches how an operator scans the workflow: who is enrolled, who
-    staffs the school, then what happens to them. All counts are *live* (they
-    exclude orphaned registry rows, so a repeated seed run does not double
-    them). CourseDocument and CourseExam are not registry-tracked themselves -
-    they cascade from the registered enrollments - so they are
-    counted through this scenario's synthetic enrollments, which keeps real
-    user records on the real demo school out of the count.
+    Every count is live, so a repeated run does not double it, and the two models that cascade from an enrollment rather than carrying a registry row are counted through those enrollments, which leaves real records out.
     """
     enrollment_ids = live_scenario_ids(scenario_key, CourseEnrollment)
     return [

@@ -35,15 +35,7 @@ def build_credentials(user):
 def build_mobile_app_url(path: str) -> str:
     """The same destination reached without a browser.
 
-    A custom scheme rather than a https link: opening the app from an https
-    address needs App Links and Universal Links, which need verification files
-    on the domain and a store-signed build. Those are the owner's steps, and
-    until they are taken this is what actually removes the browser from the
-    journey for somebody who already has the app.
-
-    Empty when no scheme is configured, and the caller then sends the web link
-    alone. A dead app link in a message read by somebody without the app is
-    worse than no line at all.
+    A custom scheme, opening the app from an https address needing verification files and a store-signed build, and empty when none is configured: a dead app link is worse than no line at all.
     """
     scheme = getattr(settings, "MOBILE_APP_SCHEME", "")
     if not scheme:
@@ -102,13 +94,7 @@ def send_password_reset_message(user):
 def send_school_invitation_message(user, *, school_name):
     """The way in for somebody a school entered rather than somebody who signed up.
 
-    Two locks stand between such an account and its owner: no usable
-    password and no verified address, and this link opens both: the person is
-    reading it at the address being verified, which is the proof the
-    verification mail asks for anyway.
-
-    The wording carries as much as the mechanism. "Reset hasła" would reach
-    somebody who never had one and never asked, so this names the school first.
+    One link opens both locks, the person reading it at the address being verified, and the wording names the school first: "reset hasła" would reach somebody who never had one.
     """
     uid, token = build_credentials(user)
     invitation_url = build_frontend_url(f"/zaproszenie/{uid}/{token}")
@@ -130,10 +116,9 @@ def send_school_invitation_message(user, *, school_name):
 
 
 def send_existing_account_notice(user):
-    # Sent when someone tries to register an address that already has an account.
-    # The real owner learns about the attempt and is pointed at logging in; an
-    # attacker probing the address gets the same 201 and never sees this message,
-    # so it cannot be used to enumerate accounts.
+    # Sent when somebody tries to register an address that already has an
+    # account: the owner learns about it, and whoever is probing gets the same
+    # 201 and never sees this message.
     login_url = build_frontend_url("/logowanie")
     app_url = build_mobile_app_url("logowanie")
     send_transactional_email(

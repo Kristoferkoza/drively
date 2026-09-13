@@ -85,9 +85,7 @@ def scope(item: str, is_included: bool, note: str = "") -> dict[str, Any]:
 def standard_scope() -> list[dict[str, Any]]:
     """A typical Polish OSK answer set, for the offers the seed marks verified.
 
-    The state exam fee is excluded and the internal one included, because that is
-    the common shape - a seed that answered everything "yes" would make the scope
-    look like decoration rather than a differentiator.
+    The state exam fee is out and the internal one in, the common shape: answering everything "yes" would make the scope look like decoration.
     """
     return [
         scope("INTERNAL_EXAM", True),

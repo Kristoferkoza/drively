@@ -44,9 +44,7 @@ class EmailProviderEventAdmin(admin.ModelAdmin):
 class EmailSuppressionAdmin(admin.ModelAdmin):
     """Support's registry for "why isn't this student getting reminders".
 
-    `released_at` is editable here on purpose: besides Resend's own
-    `suppression.removed` webhook, this is the only way to lift a suppression
-    in this MVP: there is no self-service unblock.
+    `released_at` is editable because, besides the provider's own webhook, this is the only way to lift a suppression: there is no self-service unblock.
     """
 
     list_display = ("email", "reason", "source", "suppressed_at", "released_at")

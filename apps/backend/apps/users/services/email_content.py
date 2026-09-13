@@ -1,11 +1,6 @@
 """What an outgoing e-mail says, independent of how it travels.
 
-The adapters in ``email_delivery`` move a subject and a body; the senders in
-``apps.users.emails`` decide when an account mail goes out. This module is the
-part both need and neither may import from the other: the brand line, the two
-body builders (text and HTML) and the notification composition. It
-imports settings and nothing from the transport, so the queue drain can call
-``build_notification_email`` at module level without a cycle.
+The part the transport and the senders both need and neither may import from the other, and it imports settings and nothing from the transport, so the queue drain can build a notification body at module level without a cycle.
 """
 
 from html import escape
@@ -30,9 +25,7 @@ def build_frontend_url(path: str) -> str:
 def build_app_link_block(app_url: str) -> str:
     """The second link, offered only when there is an app to open.
 
-    Deliberately a quiet line rather than a second button. It is useful to one
-    reader and noise to another, and the one it is useless to must not be given
-    two equally loud choices where only one of them can work for them.
+    A quiet line rather than a second button, because the reader with no app must not be given two equally loud choices only one of which works.
     """
     if not app_url:
         return ""
@@ -50,9 +43,7 @@ def build_app_link_block(app_url: str) -> str:
 def build_button_block(button_label: str, button_url: str) -> str:
     """The call to action, and the same address in plain text under it.
 
-    Empty when the message has nowhere to send the reader: a notification that
-    only informs ("your report was rejected") has no button, and a button with
-    no address would be a promise with nothing behind it.
+    Empty when the message has nowhere to send the reader, a button with no address being a promise with nothing behind it.
     """
     if not button_url:
         return ""
@@ -146,12 +137,7 @@ def build_html_email(
 def build_notification_email(notification) -> tuple[str, str]:
     """Text and HTML bodies for one queued notification.
 
-    The inbox row already carries everything: the title, the message and the
-    link the notification was created for. The e-mail used to send the first
-    two and drop the third, so a learner reading "your lesson is scheduled" in
-    a mail client had nowhere to click. Same builders as the account mail, so
-    both look alike in one inbox; the footer names the screen that switches
-    this channel off, which a message arriving unasked owes its reader.
+    The inbox row carries the title, the message and the link, and the mail sends all three through the account mail's own builders; the footer names the screen that switches this channel off.
     """
     button_url = build_frontend_url(notification.action_url) if notification.action_url else ""
     footer_note = f"{NOTIFICATION_FOOTER_NOTE} {build_frontend_url('/profil/preferencje')}"

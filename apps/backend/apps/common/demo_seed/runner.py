@@ -43,9 +43,7 @@ CATALOG_MISSING_MESSAGE = (
 def assert_demo_questions_available():
     """Read-only precondition: can this seed build its exam attempts at all.
 
-    Returns the questions so the caller does not pick them twice. Raises before
-    anything has been written, which is the whole point: an aborted seed must
-    leave a database that is recognisably untouched rather than half-built.
+    Returns the questions so the caller does not pick them twice, and raises before anything is written: an aborted seed leaves an untouched database.
     """
 
     if not Question.objects.filter(is_active=True).exists():
@@ -78,10 +76,8 @@ def seed_demo_data(
     # The profile names the school unless the caller points the scenario at a
     # different one, which is what --demo-school is for.
     demo_school_slug = demo_school_slug or profile["school"]["key"]
-    # Checked before the first write, not after it. Picking the questions only
-    # reads, and putting it second meant a database without the catalog got
-    # twenty-seven schools and seventy-eight offers and then an error, leaving a
-    # state that looks seeded and has nobody to log in as.
+    # Checked before the first write: picking the questions only reads, and
+    # second it left a database that looks seeded with nobody to log in as.
     questions = assert_demo_questions_available()
 
     if not skip_offers:

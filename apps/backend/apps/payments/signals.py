@@ -1,9 +1,6 @@
 """Cross-app payment signals.
 
-apps.payments must not import school models (the dependency points the other
-way), yet a successful refund changes what the school panel should report.
-The signal is the seam: payments announces the fact, interested apps mirror
-it into their own read models.
+This app must not import school models, the dependency pointing the other way, yet a successful refund changes what the school panel reports: payments announces the fact and interested apps mirror it into their own read models.
 """
 
 from django.dispatch import Signal

@@ -129,9 +129,8 @@ DEFAULT_PAYMENT_CATALOG = [
         ],
     },
     {
-        # The code is a stored key that orders, entitlements and promotions
-        # already point at, so it keeps the old spelling through a rename. The
-        # previous rebrand froze it for the same reason; only the name a buyer
+        # The code is a stored key that orders, entitlements and promotions point
+        # at, so it keeps its spelling through a rename: only the name a buyer
         # reads follows the brand.
         "code": "drively-premium",
         "name": f"{BRAND_NAME} Premium",

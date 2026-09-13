@@ -1,10 +1,6 @@
-"""Reset (cleanup) of the synthetic school-workflow demo seed scenario.
+"""Reset of the synthetic school-workflow demo seed scenario.
 
-Only rows explicitly registered via `apps.common.demo_seed.registry.register`
-are ever considered eligible for deletion here. Real `DrivingSchool`,
-`SchoolCourseOffer` and other non-synthetic rows are never touched, because
-`delete_scenario` only ever operates on registry rows for the given scenario
-key.
+Only rows registered through the seed registry are eligible for deletion, so a real school or offer is never touched.
 """
 
 from .registry import delete_scenario
@@ -18,9 +14,7 @@ def scenario_key_for_demo_school(demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLU
 def reset_demo_school_data(*, demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG) -> int:
     """Delete registry-tracked synthetic rows for `demo_school_slug`.
 
-    Safe to call when the scenario was never seeded (returns 0) and safe to
-    call repeatedly (subsequent calls also return 0 once the scenario is
-    empty).
+    Safe to call when the scenario was never seeded and safe to call repeatedly, returning 0 either way.
     """
     return delete_scenario(scenario_key_for_demo_school(demo_school_slug))
 

@@ -52,9 +52,7 @@ def update_vehicle_state(
 def create_demo_vehicle_operations(*, school, now, plate_prefix, operations) -> None:
     """Put the fleet into the states the demo needs, per the school's profile.
 
-    Plates are handed out in fleet order by the public seed, so an operation
-    names its car by that position rather than by a registration number no
-    other school has.
+    Plates are handed out in fleet order, so an operation names its car by position rather than by a registration no other school has.
     """
     for operation in operations:
         update_vehicle_state(

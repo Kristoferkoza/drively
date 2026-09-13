@@ -30,13 +30,9 @@ class PaymentDemoWebhookView(APIView):
     permission_classes = (AllowAny,)
 
     def post(self, request):
-        # The raw body is read before `request.data`, because a signature over a
-        # re-serialised payload signs our own formatting, not what was sent - and
-        # Django refuses to hand over the body once the stream has been parsed.
-        #
-        # The header keeps the brand spelled out rather than reading it from
-        # `apps.common.brand`: it is a wire name the demo operator is configured
-        # with, so a rename changes it on both sides at once or not at all.
+        # The raw body is read before `request.data`: a re-serialised payload
+        # signs our own formatting, and Django refuses the body once parsed. The
+        # header spells the brand out because it is a wire name.
         signature = request.META.get("HTTP_X_DRIVELY_DEMO_SIGNATURE", "")
         body = request.body
         # This route is the demo operator's own, so it names its adapter rather
@@ -71,10 +67,7 @@ class PaymentDemoWebhookView(APIView):
 class Przelewy24NotificationView(APIView):
     """The address Przelewy24 is given as `urlStatus`.
 
-    It answers `204` on success, because the operator reads the status code and
-    nothing else, and it answers the same way for a forged signature as for one
-    signed with a rotated key: which check refused is exactly what someone
-    probing the endpoint wants told.
+    `204` on success, the operator reading the status code and nothing else, and one answer for every rejection: which check refused is what a probe wants told.
     """
 
     permission_classes = (AllowAny,)

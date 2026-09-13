@@ -9,8 +9,7 @@ from django.db import models
 class DemoSeedRecord(models.Model):
     """Registry row linking a synthetic seed target to the object it created.
 
-    Only rows explicitly registered here are ever treated as synthetic data,
-    so real school/course data is never at risk during scenario cleanup.
+    Only what is registered here is ever treated as synthetic, so cleanup never reaches real data.
     """
 
     scenario_key = models.CharField(max_length=255, db_index=True)
@@ -52,10 +51,7 @@ class SupportReportStatus(models.TextChoices):
 class SupportReport(models.Model):
     """A problem report filed from any surface.
 
-    ``route`` is the client-supplied page path, not a matched Django URL
-    pattern - it is stored as ordinary content, and unlike
-    ``observability.request_route`` it must never be passed to ``log_event``,
-    since a caller can put anything in it.
+    ``route`` is the client-supplied page path rather than a matched pattern, so it is ordinary content and never reaches ``log_event``.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -97,15 +93,9 @@ class SupportReport(models.Model):
             models.Index(fields=("reporter", "status")),
         ]
         constraints = [
-            # An anonymous report with no contact channel can never receive a
-            # response, which would make "zapisany czas pierwszej odpowiedzi"
-            # unreachable for the one surface (web publiczny) that has no
-            # account to fall back on. Note: this constraint means a hard
-            # ``User`` delete (not the product's anonymize-only path, see
-            # apps/users/services/anonymization.py) would fail closed on a
-            # contact_email-less report whose reporter it SET_NULLs - correct
-            # to refuse rather than silently violate the rule above, but
-            # worth knowing if a hard delete path is ever added.
+            # An anonymous report with no contact channel can never be answered,
+            # and the public web is the one surface with no account to fall back
+            # on. A hard user delete would fail closed here, which is correct.
             models.CheckConstraint(
                 condition=models.Q(reporter__isnull=False) | ~models.Q(contact_email=""),
                 name="support_report_anonymous_has_contact",

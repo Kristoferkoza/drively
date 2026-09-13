@@ -1,18 +1,6 @@
 """Background-layer course payments.
 
-Gives each volume `bg-student-*` enrollment a `CoursePayment` dated across the
-elapsed months of the current year, so the finance dashboard's month-over-month
-revenue chart shows a real trend. `get_school_dashboard_finances`
-(apps/backend/apps/schools/selectors/dashboard/finances.py) groups
-`CoursePayment.paid_at` by month of the current year, and the ~7 curated
-payments alone all land within the last week -- one nonzero bar out of twelve.
-Spreading the 40 background payments across the year turns that flat chart into
-a demonstrable analytics trend.
-
-A deterministic minority is left FAILED (`CoursePaymentStatus` only has
-SUCCEEDED/FAILED -- there is no pending state on this model) so the finance
-panel also shows a non-paid state, not only a healthy revenue line. Every row is
-registered under the school scenario, so `--reset-demo-school-data` removes them.
+One payment per background enrollment, dated across the elapsed months of the year, because the curated ones all land in the last week and leave the revenue chart with a single bar; a deterministic minority stays FAILED so the panel shows a non-paid state too, and every row is registered so a reset removes it.
 """
 
 from __future__ import annotations
@@ -39,9 +27,7 @@ def _background_payment_status(index: int) -> str:
 def _background_paid_at(now: Any, index: int):
     """A SUCCEEDED payment date within the elapsed months of the current year.
 
-    Month cycles over ``1..now.month`` (never a future month, always the current
-    calendar year the finance chart filters on), so the 40 background payments
-    populate every elapsed month instead of piling into one.
+    The month cycles over the elapsed ones of the current year, which the finance chart filters on, so the payments populate each instead of piling into one.
     """
     month = 1 + (index % now.month)
     day = 1 + (index * 3) % 27

@@ -144,16 +144,9 @@ def expire_subscription_period(
         subscription.metadata = metadata
         subscription.save(update_fields=("status", "metadata", "updated_at"))
 
-        # Expire active entitlements of this session that have not themselves
-        # been extended past this period, plus lifetime ones (expires_at=None,
-        # excluded from expires_at__lte=current_time in SQL because NULL
-        # comparisons return NULL, so without the explicit isnull branch they
-        # would stay ACTIVE after the subscription period ends, keeping
-        # access_granted=True indefinitely). Expiring every
-        # active entitlement of the session regardless of its own expires_at
-        # used to cut off access a later, still-running grant of a different
-        # product (or a promotion bonus) had already extended past this
-        # session's own period.
+        # The entitlements of this session that were not themselves extended
+        # past this period, plus lifetime ones, which a NULL comparison leaves
+        # out of the SQL and would otherwise stay active for good.
         entitlements = subscription.checkout_session.entitlements.filter(
             status=PaymentEntitlementStatus.ACTIVE,
         ).filter(models.Q(expires_at__isnull=True) | models.Q(expires_at__lte=current_time))

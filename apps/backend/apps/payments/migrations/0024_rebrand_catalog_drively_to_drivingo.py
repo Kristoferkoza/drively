@@ -1,7 +1,6 @@
-# Rebrand persisted payment-catalog copy from Drively to Drivingo.
-# Only human-readable name/description/label fields are touched; technical
-# identifiers (code slugs like "drively-premium", source_id, metadata) are
-# deliberately preserved, mirroring the source-of-truth change in catalog.py.
+# Rebrand the persisted payment-catalog copy, mirroring the source of truth.
+# Only human-readable fields are touched: the code slugs, source ids and metadata
+# are stored keys and stay as they are.
 from django.db import migrations
 
 OLD = "Drively"

@@ -1,22 +1,6 @@
 """One file with the data the product holds about one person.
 
-The privacy policy promises the right of access, and until now there was nothing
-behind that promise: the person could read individual screens, but nobody could
-hand them the whole set. This builds that set as a single JSON document.
-
-Two decisions shape it.
-
-The export lists rows **the person owns**, not rows where they appear as staff.
-A school employee acting for the school leaves audit trails (`created_by`,
-`updated_by`, `actor`), and those belong to the school's documentation, which
-the school has to keep. What the person owns as an employee is the membership
-itself, and that is in the export.
-
-Fields come from the model rather than a hand written list, because the failure
-that matters here is **leaving data out**, not putting too much in. A new column
-on an exported model therefore reaches the export by itself. The one thing that
-must never leak is a credential, so field names carrying secrets are refused by
-name, and models that exist only to store tokens are not exported at all.
+It lists rows the person owns rather than rows where they appear as staff, an employee's audit trail belonging to the school's documentation, and the fields come from the model rather than a hand-written list, because the failure that matters is leaving data out: a credential-carrying field name is refused by name and a token model is not exported at all.
 """
 
 from __future__ import annotations
@@ -41,9 +25,7 @@ SECRET_FIELD_MARKERS = ("password", "token", "secret", "hash", "signature")
 class ExportSection:
     """One heading in the exported file.
 
-    `key` and `description` are read by the person, so they are Polish. Field
-    names inside a row come from the model and stay English: they are the shape
-    of the data, not prose about it.
+    `key` and `description` are read by the person and stay Polish, while the field names inside a row are the shape of the data rather than prose about it.
     """
 
     key: str
@@ -214,9 +196,7 @@ SECTIONS: tuple[ExportSection, ...] = (
 def _exported_field_names(model) -> list[str]:
     """Concrete columns of a model, minus anything that carries a credential.
 
-    Relations are exported as their raw column (`school_id`), because the export
-    is a record of what exists, not a place to walk the graph. A person who
-    wants to know which school that is reads the course row next to it.
+    Relations are exported as their raw column, the export being a record of what exists rather than a place to walk the graph.
     """
     names = []
     for field in model._meta.concrete_fields:
@@ -235,12 +215,9 @@ def _section_rows(section: ExportSection, user: User) -> list[dict]:
 
 def build_user_data_export(user: User) -> dict:
     """Everything the product holds about this person, as one document."""
-    # Documents, chat messages and their attachments sit behind row level
-    # security, and a learner passes those policies on `app.current_user` alone
-    # (schools/migrations/0074_row_level_security.py). Without this line the
-    # export would hand back empty sections on PostgreSQL and full ones on
-    # SQLite: the worst shape a bug can take, because the tests stay green while
-    # the person loses data they asked for.
+    # Documents, chat messages and attachments sit behind policies a learner
+    # passes on `app.current_user` alone, so without this the export is empty on
+    # PostgreSQL and full on SQLite, which leaves the tests green.
     set_current_user(user.pk)
 
     return {

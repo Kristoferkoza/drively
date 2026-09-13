@@ -6,10 +6,7 @@ from apps.users.legal import CURRENT_VERSIONS, PRIVACY_DOCUMENT, TERMS_DOCUMENT
 class LegalAcceptanceSerializer(serializers.Serializer):
     """What the client says it showed, checked against what is current.
 
-    `versions` is required and validated rather than ignored: an acceptance is
-    only worth recording if the text on the screen was the text being agreed to,
-    and a client running an older bundle would otherwise silently register
-    consent to a document it never rendered.
+    `versions` is required and validated, or a client running an older bundle registers consent to a document it never rendered.
     """
 
     documents = serializers.ListField(

@@ -1,12 +1,6 @@
 """Provider events and the suppression list for outbound e-mail.
 
-Mirrors `apps.payments.models.checkouts.PaymentProviderEvent`: a raw,
-idempotent log of what a provider told us, plus one derived table that
-answers the only question a send path actually needs to ask, "is this address
-still good". `EmailProviderEvent` is the audit trail; `EmailSuppression` is
-what `apps.users.services.email_suppression.is_suppressed` reads before every
-send, in the queue (`process_pending_email_deliveries`) and in account mail
-(`send_account_email`).
+A raw, idempotent log of what a provider told us plus one derived table that answers the only question a send path asks, whether this address is still good.
 """
 
 import uuid
@@ -26,9 +20,7 @@ class EmailProvider(models.TextChoices):
 class EmailProviderEvent(models.Model):
     """One row per webhook delivery attempt from an e-mail provider.
 
-    `event_type` is a free string, not a `TextChoices`: Resend adding an
-    event type must not require a migration to read it, the same reason
-    `PaymentProviderEvent.payload` stores the untouched body.
+    `event_type` is a free string, so a provider adding one does not need a migration before it can be read.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -76,14 +68,9 @@ class EmailSuppressionSource(models.TextChoices):
 
 
 class EmailSuppression(models.Model):
-    """One address, one row. Enforcement (`is_suppressed`) reads only this
-    table; the history of *why* lives in `EmailProviderEvent` and is not
-    duplicated here.
+    """One address, one row, with the history of why kept in the event log.
 
-    Not scoped to a school, on purpose (spec, Global Constraints):
-    a dead mailbox is a property of the address and of the sender's own
-    reputation, not of the school-student relationship, so the same address
-    stays suppressed for every school that might otherwise send to it.
+    Not scoped to a school: a dead mailbox is a property of the address and of our own sending reputation, so it stays suppressed for everybody.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

@@ -284,10 +284,8 @@ def create_demo_enrollments(
     # states the office deals with, paid, upcoming and overdue.
     _add_demo_installments(paperwork_b_enrollment, now)
 
-    # Closing happens later, in `close_demo_enrollments`, once instructors are
-    # assigned: a closed course now refuses a new assignment the
-    # same way the real product does, so the order here has to match how the
-    # school would actually reach this state.
+    # Closing happens later, once instructors are assigned: a closed course
+    # refuses a new assignment, so the order matches how a school gets here.
     return {
         "student_b": student_b_enrollment,
         "student_a": student_a_enrollment,
@@ -302,15 +300,7 @@ def create_demo_enrollments(
 def close_demo_enrollments(*, enrollments, now):
     """Close the two demo courses that should already be done.
 
-    Runs after `create_demo_instructor_assignments`: a closed
-    course refuses a new assignment the same way the real product does, so
-    the seed has to reach "assigned, then closed" in that order, the one a
-    school actually goes through, rather than the other way round.
-
-    A demo school with no closed course would show
-    an empty training register and an empty pkt 4 report, the two documents
-    that only exist once training ends. One recent closure lands inside the
-    14-day reporting window, one old one only reaches the register.
+    Assigned then closed, in the order a school goes through, and two closures rather than one: the recent one lands inside the 14-day reporting window and the old one only reaches the register.
     """
     _close_enrollment(
         enrollments["passed_b"],
@@ -329,10 +319,7 @@ def close_demo_enrollments(*, enrollments, now):
 def _close_enrollment(enrollment, *, reason, closed_at, note):
     """Close a demo enrollment the same way the panel does.
 
-    Backdates `closed_at`, which `close_course_enrollment` never does, so this
-    duplicates the snapshot it takes rather than calling it: the
-    ordinal, name, birth date and instructor all freeze here too, the same
-    columns the register would otherwise keep reading live.
+    It backdates `closed_at`, which the service never does, so it repeats the same snapshot: ordinal, name, birth date and instructor all freeze here too.
     """
     instructor = enrollment.assigned_instructor
     enrollment.closed_at = closed_at

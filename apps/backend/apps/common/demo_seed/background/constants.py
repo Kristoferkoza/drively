@@ -9,29 +9,20 @@ from apps.schools.models import VehicleTransmission
 DEMO_BACKGROUND_RNG_SEED = 20260702
 DEMO_BACKGROUND_LESSON_SEED = 20260703
 
-# a large, multi-month demo school. 12 instructors and 90 students
-# sit inside the target 10-15 / 80-120 ranges. The per-instructor category and
-# weekly-pattern lists are indexed modulo their length, so these counts no longer
-# have to match the list sizes.
+# A large, multi-month demo school. The per-instructor category and pattern
+# lists are indexed modulo their length, so these counts need not match them.
 BACKGROUND_INSTRUCTOR_COUNT = 12
 BACKGROUND_STUDENT_COUNT = 90
 
-# the roster size is a seeding profile, not a product constant.
-# A demo school of 90 students never shows what a list, a counter or a paginated
-# panel does at ten times that, and "works with the seed" was the only volume
-# anyone had ever seen. `seed_demo_data --students N` raises it.
-#
-# Read from the environment rather than threaded through four call layers,
-# because every one of those layers would gain a parameter it has no opinion
-# about. The default is the constant above, so a test importing
-# `BACKGROUND_STUDENT_COUNT` keeps asserting the exact number it always did.
+# The roster size is a seeding profile rather than a product constant, read from
+# the environment rather than threaded through four call layers that would each
+# gain a parameter they have no opinion about.
 BACKGROUND_STUDENT_COUNT_ENV = "DEMO_BACKGROUND_STUDENTS"
 BACKGROUND_INSTRUCTOR_COUNT_ENV = "DEMO_BACKGROUND_INSTRUCTORS"
 
-# Personas are pinned to fixed roster indices below (unassigned, suspended, low
-# availability, on leave). A roster smaller than the largest of them would drop
-# the persona silently and leave a panel filter empty for a reason nobody could
-# see, so the floor is the largest index plus one rather than 1.
+# Personas are pinned to fixed roster indices below, so the floor is the largest
+# of them plus one: a smaller roster drops a persona and leaves a panel filter
+# empty for a reason nobody could see.
 MIN_BACKGROUND_STUDENTS = 32
 MIN_BACKGROUND_INSTRUCTORS = 6
 
@@ -70,11 +61,7 @@ def background_instructor_count() -> int:
 def assert_background_roster_fits_names() -> None:
     """Refuse a roster larger than the name pools before any of it is written.
 
-    `background_person_name` raises on the first index it cannot name, but by
-    then the seed is minutes in and inside its own transaction, so the whole
-    run rolls back and the operator gets an exception instead of a school.
-    Called once the roster size is known, this says the same thing in the first
-    second (review).
+    Naming raises on the first index it cannot cover, but by then the seed is minutes in and rolls back, so this says the same thing in the first second.
     """
     people = background_instructor_count() + background_student_count()
     if people > BACKGROUND_NAME_CAPACITY:
@@ -109,15 +96,9 @@ BACKGROUND_UNASSIGNED_INSTRUCTOR_STUDENT_INDICES = frozenset({3, 19, 31})
 # time-based ACTIVE/INACTIVE computation. Keeps `status=SUSPENDED` non-empty.
 BACKGROUND_SUSPENDED_STUDENT_INDICES = frozenset({7, 23})
 
-# Deterministic theory/practice progress stages cycled across the background
-# roster by student index, so the panel's progress filter buckets
-# (practice_completed / practice_pending) each return a representative result
-# instead of every enrollment sharing one fixed pair.
-#
-# The theory column tops out at 26, not 30, because cat. B's 30h are
-# theory total into 26h of lectures (this counter) plus a separate 4h first
-# aid counter (`_create_student_enrollment` sets both to 4/4 when "completed"),
-# so 26 is what "theory completed" means for `theory_required`.
+# Progress stages cycled across the roster by student index, so each progress
+# filter returns a representative result. The theory column tops out at 26, cat.
+# B's total being 26h of lectures plus 4h of first aid counted on its own.
 BACKGROUND_PROGRESS_STAGES = (
     (0, 0),  # new enrollment, no theory lessons
     (12, 0),  # theory in progress
@@ -133,11 +114,9 @@ BACKGROUND_LOW_AVAILABILITY_INSTRUCTOR_INDEX = 5
 BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX = 0
 BACKGROUND_LEAVE_INSTRUCTOR_INDEX = 3
 
-# Weekly pattern overrides for the two persona indices above, replacing their
-# entry in BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS. The low-availability pattern
-# leaves a single short weekly slot; the heavily-loaded pattern is sized so its
-# few slots are almost always fully booked (near-full schedule) instead of the
-# generous multi-block patterns the other six instructors keep.
+# Weekly pattern overrides for the two personas above: one short slot for the
+# low-availability instructor, and a handful sized to stay almost always booked
+# for the heavily loaded one.
 BACKGROUND_LOW_AVAILABILITY_WEEKLY_PATTERN = {2: [("08:00", "10:00")]}
 BACKGROUND_HEAVY_LOAD_WEEKLY_PATTERN = {
     0: [("08:00", "09:30")],
@@ -311,17 +290,7 @@ def background_student_email(index: int) -> str:
 def background_person_name(index: int) -> tuple[str, str]:
     """A name that no other index in the roster also gets.
 
-    Both halves used to be read modulo the same list length, and `index * 5 + 2`
-    is still a function of `index % 16`, so the two lists advanced in lockstep
-    and produced sixteen distinct people no matter how many the seed asked for.
-    A roster of ninety therefore held five or six "Natalia Kowal", which no
-    panel can tell apart: five identical rows in the exam dialog were what
-    the report was originally raised against.
-
-    Dividing instead of multiplying walks the surname once per full pass of the
-    first names, so every pair is reached before any repeats. Past the last
-    pair this raises rather than wrapping: a silently duplicated demo learner is
-    the defect this function exists to prevent.
+    Dividing rather than multiplying walks the surname once per pass of the first names, so every pair is reached before any repeats, and past the last pair it raises: a silently duplicated demo learner is the defect this prevents.
     """
     if index >= BACKGROUND_NAME_CAPACITY:
         raise ValueError(

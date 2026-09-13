@@ -1,15 +1,6 @@
 """The company data a school gives before it is allowed to sell.
 
-Three numbers, each with a checksum built into it, and checking those checksums
-is the whole reason this module exists. A typed NIP that is one digit off looks
-exactly like a real one, and the place that would find out is the transfer that
-does not arrive, weeks later, with money already taken from a learner.
-
-The owner's decision of 2026-08-11 is deliberately not an external KYC
-integration: the school types its numbers in the panel and a human approves the
-account before the first sale. For a pilot with a handful of schools that is
-enough, and the checksums do the work an integration would otherwise be asked
-for at ten times the cost.
+Three numbers with a checksum built into each, and checking them is the whole reason this exists: a NIP one digit off looks exactly like a real one, and what would otherwise find out is the transfer that never arrives, weeks later, with the learner's money already taken.
 """
 
 from django.core.exceptions import ValidationError

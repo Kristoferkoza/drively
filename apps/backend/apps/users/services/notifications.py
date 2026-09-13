@@ -46,9 +46,7 @@ def create_user_notification(
 ) -> UserNotification:
     """Create a logical notification and delivery rows for selected channels.
 
-    The current product consumes the platform channel immediately. E-mail, SMS and
-    push providers can later process the pending delivery rows without changing
-    the dashboard inbox API contract.
+    The platform channel is consumed at once, and the other providers can process their pending rows later without changing the inbox contract.
     """
 
     channels = normalize_delivery_channels(delivery_channels)

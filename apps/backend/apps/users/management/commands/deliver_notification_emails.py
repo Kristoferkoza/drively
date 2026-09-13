@@ -6,8 +6,7 @@ from apps.users.services.email_delivery import process_pending_email_deliveries
 class Command(BaseCommand):
     """Drain the pending e-mail notification queue once.
 
-    Run on a schedule. One pass handles a bounded batch, so a backlog spreads
-    over several runs instead of turning one invocation into an unbounded job.
+    One pass handles a bounded batch, so a backlog spreads over several runs rather than turning one invocation into an unbounded job.
     """
 
     help = "Wysyła oczekujące powiadomienia e-mail przez skonfigurowanego dostawcę."

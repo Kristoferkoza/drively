@@ -55,10 +55,8 @@ class ProfileAvatarView(APIView):
     )
 
     def get_throttles(self):
-        # Only the upload is limited. Deleting creates no file and costs no
-        # moderation, and the upload limit already bounds the delete-then-upload
-        # cycle, so a separate delete limit only produced a 429 that nothing in
-        # the interface had warned about.
+        # Only the upload is limited: deleting creates no file, and the upload
+        # limit already bounds the delete-then-upload cycle.
         if self.request.method == "DELETE":
             return ()
 
@@ -128,14 +126,12 @@ class AccountOverviewView(generics.RetrieveAPIView):
 class AccountDataExportView(APIView):
     """Hands the person one file with everything the product holds about them.
 
-    Throttled per user because it reads across every app: a held-down button
-    would ask the database for the same broad set of rows over and over.
+    Throttled per user because it reads across every app, and a held-down button would ask for the same broad set of rows repeatedly.
     """
 
-    # Article 15 GDPR is a right, not a feature of the product, and a right
-    # cannot be made conditional on agreeing to a new contract. Somebody who
-    # refuses the updated terms is exactly the person most likely to want their
-    # data out, and the gate must not stand in that doorway.
+    # Art. 15 GDPR is a right rather than a feature, so it cannot be made
+    # conditional on accepting a new contract: whoever refuses the updated terms
+    # is the person most likely to want their data out.
     legal_acceptance_exempt = True
 
     throttle_classes = (UserScopedRateThrottle,)

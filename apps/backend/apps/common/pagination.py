@@ -18,10 +18,7 @@ def get_query_params(request):
 def get_non_negative_int_query_param(request, name: str, default: int) -> int:
     """Read a query parameter as a non-negative integer.
 
-    Invalid, blank and missing values fall back to ``default``. Negative values
-    are normalized to ``0`` so callers can safely use the result in queryset
-    slicing. The helper accepts both DRF requests and plain Django requests used
-    by lower-level tests.
+    Invalid, blank and missing values fall back to ``default`` and a negative one becomes ``0``, so the result is safe in a queryset slice.
     """
 
     raw = get_query_params(request).get(name)

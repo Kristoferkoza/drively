@@ -34,9 +34,7 @@ def get_notification_queryset(user):
 class NotificationInboxView(APIView):
     """List platform notifications for the authenticated user.
 
-    The response intentionally exposes channel metadata even though the current
-    UI renders only platform notifications. This keeps the contract ready for
-    later e-mail, SMS and push delivery processors.
+    The channel metadata travels although only platform notifications are rendered, which keeps the contract ready for the other delivery processors.
     """
 
     def get(self, request):

@@ -106,10 +106,8 @@ def grant_promotion_bonus_for_redemption(
     starts_at = session.completed_at or timezone.now()
     from ..entitlements import get_extended_expiry, grant_manual_entitlement
 
-    # extend from the furthest active grant of this same code
-    # rather than always counting from now, or a bonus that lands on top of
-    # an entitlement the learner already has erases the overlap instead of
-    # adding to it.
+    # Extend from the furthest active grant of this code rather than from now,
+    # or a bonus lands on an entitlement the learner has and erases the overlap.
     expires_at = get_extended_expiry(
         user=session.user,
         code=promotion.bonus_entitlement_code,
@@ -190,10 +188,7 @@ def cancel_promotion_redemptions_for_session(
 def reinstate_promotion_redemptions_for_session(session: PaymentCheckoutSession) -> None:
     """Undo an earlier expiry's cancellation.
 
-    A late operator confirmation means the promotion really was used: the
-    reservation made at checkout creation is legitimate again, so redemption
-    resumes where expiry paused it rather than re-validating a code whose
-    limit may have filled up in the meantime.
+    A late confirmation means the promotion really was used, so redemption resumes where expiry paused it rather than re-validating a code whose limit may since have filled.
     """
     for redemption in session.promotion_redemptions.filter(
         status=PaymentPromotionRedemptionStatus.CANCELLED,

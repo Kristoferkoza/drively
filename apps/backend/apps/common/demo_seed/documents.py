@@ -258,8 +258,7 @@ def set_demo_document(enrollment, document_data, *, verified_by, verified_at):
 def _demo_candidate_profile(enrollment, pkk_number, now):
     """A profile for the learner and category, when the demo gives them a number.
 
-    The number belongs to the person, not to the course, so the seed creates it
-    here and the requirement status only points at it.
+    The number belongs to the person rather than the course, so the requirement status only points at it.
     """
     if not pkk_number:
         return None

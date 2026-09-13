@@ -94,10 +94,9 @@ class UserNotificationPreferences(models.Model):
     exam_reminders = models.BooleanField(default=True)
     progress_updates = models.BooleanField(default=True)
     marketing = models.BooleanField(default=False)
-    # A boolean alone proves nothing was ever demonstrated (art.
-    # 7(1)/7(3) GDPR): which text was agreed to, when, and, since this is the
-    # one preference GDPR requires provable withdrawal for, when it stopped
-    # being true. Mirrors terms_accepted_at/terms_accepted_version above.
+    # A boolean alone demonstrates nothing: which text was agreed to, when, and,
+    # this being the one preference whose withdrawal has to be provable, when it
+    # stopped being true.
     marketing_consent_at = models.DateTimeField(null=True, blank=True)
     marketing_consent_version = models.CharField(max_length=16, blank=True, default="")
     marketing_consent_withdrawn_at = models.DateTimeField(null=True, blank=True)

@@ -1,9 +1,6 @@
 """Course chat messages on the demo student's running course.
 
-The keyboard-semantics spec opens the thread and checks that the message
-log is a named, focusable region. That region renders only once the thread has
-a message, and no persona ever had one, so the spec skipped itself on every run.
-One message from each side makes the log real and shows both bubble variants.
+The message log renders as a named region only once the thread has a message, and no persona ever had one, so the keyboard-semantics spec skipped itself on every run.
 """
 
 from apps.schools.models import CourseChatMessage, CourseChatReadState
@@ -14,12 +11,7 @@ from .time_helpers import demo_datetime_at
 def create_demo_chat_messages(*, enrollment, instructor, now):
     """Two messages, pinned in time; both sides have read the whole thread.
 
-    Not registered on purpose: like documents and exams, the messages cascade
-    from the registered enrollment, so the scenario teardown takes
-    them without a registry row of their own. Written through the ORM rather
-    than the chat service, which is what lets the seed pin `created_at`; the
-    service would also notify each recipient, and a bell entry for a message
-    both sides read three days ago would be noise, so there is none.
+    Not registered, the messages cascading from the enrollment, and written through the ORM so the seed can pin `created_at`: the chat service would also ring a bell for a message both sides read three days ago.
     """
     messages = (
         (

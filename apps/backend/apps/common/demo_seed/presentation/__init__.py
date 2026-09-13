@@ -1,15 +1,6 @@
 """Presentation profiles: one file per school shown in a live demo.
 
-A profile is the school's *identity* and nothing else: the name and address, the
-branches, the categories it sells and for how much, the fleet, and the people on
-its staff. The scenario (learners at their stages, lessons around today, cards
-waiting for a signature, instalments, theory access, office tasks) is shared and
-reads whatever the profile hands it, so preparing a demo for another school is a
-new file here rather than an edit in the seed.
-
-Every person in a profile is invented. A real school's staff must never be typed
-into a seed, and the public data a profile may carry is what the school itself
-publishes: name, address, categories, prices.
+A profile is the school's identity and nothing else, the scenario being shared and reading whatever the profile hands it, so preparing another demo is a new file rather than an edit in the seed; every person in one is invented, and the only real data a profile carries is what the school itself publishes.
 """
 
 from django.core.management.base import CommandError

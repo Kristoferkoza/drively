@@ -1,9 +1,6 @@
 """What to do with a Przelewy24 notification once we believe who sent it.
 
-The signature is checked at the view, because a message we cannot attribute is
-not worth a database round trip. Everything below assumes attribution and then
-refuses to trust the content anyway: the operator is asked, over its own API,
-whether the money is really there. A notification is a nudge, not a receipt.
+The signature is checked at the view, a message we cannot attribute not being worth a round trip, and everything below refuses to trust the content anyway: the operator is asked over its own API whether the money is really there.
 """
 
 import logging
@@ -44,9 +41,7 @@ REJECTED_STATUS = {
 def build_notification_event_id(*, session_id: str, order_id) -> str:
     """One notification, one identity, derived from what the operator sent.
 
-    Przelewy24 does not hand out an event id, so it is built from the pair that
-    identifies the payment. A resent notification lands on the same row and the
-    second attempt is a no-op rather than a second charge in our books.
+    The operator hands out no event id, so it is built from the pair identifying the payment and a resent notification lands on the same row.
     """
 
     return f"PRZELEWY24-{session_id}-{order_id}"[:160]

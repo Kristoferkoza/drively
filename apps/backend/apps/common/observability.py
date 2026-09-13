@@ -1,25 +1,6 @@
 """One identifier that follows a request everywhere.
 
-The starting point was zero. `LOGGING` did not appear in the settings at all, so
-Django's default configuration wrote unformatted lines to the console and nobody
-could tell which of them belonged together. `getLogger` had two callers in the
-whole backend. Nothing anywhere carried a request identifier.
-
-What this module adds is deliberately small and dependency-free:
-
-- a **correlation id** per request, taken from `X-Request-Id` when the caller
-  already has one and generated when it does not, so a click in the browser and
-  the backend work it causes share a name;
-- a **logging filter** that puts that id on every record, so the id is a property
-  of the log rather than something each call site has to remember;
-- a **structured event helper** for the two boundaries the row names, checkout
-  and provider webhooks, emitting counters as log lines rather than reaching for
-  a metrics backend nobody has chosen yet (decision C3 is still open).
-
-**No PII, and that is enforced rather than requested.** `log_event` takes a fixed
-set of value types and refuses anything that could carry a name, an address or a
-message body. A log line is read by more people, and kept longer, than the row it
-describes.
+A correlation id per request, taken from `X-Request-Id` when the caller has one, a logging filter that puts it on every record so no call site has to remember, and a structured event helper that emits counters as log lines while no metrics backend is chosen; `log_event` takes a fixed set of value types, because a log line is read by more people and kept longer than the row it describes.
 """
 
 import json
@@ -81,9 +62,7 @@ def set_correlation_id(value: str) -> None:
 def normalize_correlation_id(raw: str | None) -> str:
     """A caller-supplied id, trimmed to something safe to write into a log.
 
-    Callers are not trusted with length or alphabet: an id is echoed into every
-    log line and into a response header, so a long or control-laden value would
-    be a way to write whatever somebody likes into both.
+    An id is echoed into every log line and into a response header, so a long or control-laden value writes whatever somebody likes into both.
     """
 
     candidate = (raw or "").strip()
@@ -114,10 +93,7 @@ request_logger = logging.getLogger(REQUEST_LOGGER)
 def request_route(request) -> str:
     """The matched URL pattern, never the path the caller typed.
 
-    This is the whole reason the request line cannot leak: a path carries
-    whatever the caller put in it, while `/api/v1/schools/<slug:school_uuid>/`
-    is written by us and names no one. A request that matched nothing has no
-    pattern, and its path is exactly the untrusted string we refuse to keep.
+    A path carries whatever the caller put in it while a pattern is written by us and names no one, and a request that matched nothing has no pattern.
     """
 
     match = getattr(request, "resolver_match", None)
@@ -127,8 +103,7 @@ def request_route(request) -> str:
 class JsonFormatter(logging.Formatter):
     """One line of JSON per record, with a fixed set of keys.
 
-    Anything outside the whitelist is dropped rather than serialised, so a call
-    site that attaches something careless to a record cannot widen the log.
+    Anything outside the whitelist is dropped, so a careless call site cannot widen the log.
     """
 
     def format(self, record):
@@ -151,11 +126,7 @@ class JsonFormatter(logging.Formatter):
 class CorrelationIdMiddleware:
     """Give every request an id, log one line about it, hand the id back.
 
-    Placed early in `MIDDLEWARE` so the id exists before anything else can log,
-    which also means this wraps the whole request and is the honest place to
-    measure it. The response carries the id back because it is only useful to
-    whoever is reading the other end: a user reporting a failure can quote it,
-    and a frontend can put it in an error report without knowing anything else.
+    Early in `MIDDLEWARE` so the id exists before anything else can log, and the response carries it back for whoever is reading the other end.
     """
 
     def __init__(self, get_response):
@@ -170,11 +141,9 @@ class CorrelationIdMiddleware:
         try:
             response = self.get_response(request)
         finally:
-            # Logged inside the `finally` so a request that raised is still
-            # counted: an endpoint that only fails would otherwise be the one
-            # endpoint missing from the log. A raised request has no response,
-            # and by the time Django turns it into one this middleware has
-            # already returned, so 500 is the honest status to record.
+            # Inside the `finally`, so an endpoint that only fails is not the
+            # one missing from the log, and 500 is the honest status: Django
+            # turns the exception into a response after this returns.
             request_logger.info(
                 "request",
                 extra={
@@ -194,9 +163,7 @@ class CorrelationIdMiddleware:
 def log_event(logger: logging.Logger, event: str, /, level: int = logging.INFO, **fields):
     """Emit one structured, countable line about a domain event.
 
-    Deliberately not a metrics client. Choosing one is a hosting decision that
-    has not been made (C3), and a log line with a stable `event` name is
-    countable by every log pipeline that exists, including `grep`.
+    Not a metrics client, choosing one being an open hosting decision, and a stable `event` name is countable by every pipeline including `grep`.
     """
 
     for key, value in fields.items():

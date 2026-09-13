@@ -1,21 +1,6 @@
 """Przelewy24, REST API v1.
 
-Three things are worth knowing before reading the code.
-
-**A notification is not a payment.** Przelewy24 posts to `urlStatus` to say a
-payment happened, and that post is only a claim: it has to be confirmed with
-`PUT /transaction/verify` before any money is treated as received. The signature
-proves who sent the message, not that the message is true. That is why this
-module verifies a signature *and* calls back.
-
-**Every signature is the same construction with a different field list.**
-SHA-384 over a compact JSON object built in a declared order, with the shared
-`crc` as the last field. The three orders live in one table below, because that
-is the only part of this integration that a wrong guess breaks silently, and
-correcting it must be a one-line change rather than a hunt.
-
-**The amounts are already in the operator's unit.** Przelewy24 counts in grosze
-and so do we, so nothing here multiplies or divides.
+A notification is only a claim and is confirmed with `PUT /transaction/verify` before any money counts, the signature proving who sent the message rather than that it is true; every signature is SHA-384 over a compact JSON object in a declared field order, the three orders living in one table because a wrong guess breaks silently, and the amounts are already in grosze on both sides.
 """
 
 import base64
@@ -42,12 +27,9 @@ VERIFY_PATH = "/api/v1/transaction/verify"
 REFUND_PATH = "/api/v1/transaction/refund"
 REDIRECT_PATH = "/trnRequest"
 
-# A stable namespace so the same refund reference always yields the same
-# refundsUuid: Przelewy24 treats it as the request's idempotency key, so a retry
-# of the same refund must carry the same value rather than a fresh random one.
-# That is also why the brand stays spelled out here instead of reading from
-# `apps.common.brand`: a rename would silently re-derive every refund uuid and
-# turn a retry into a second refund.
+# A stable namespace, the operator treating refundsUuid as the idempotency key,
+# so the brand stays spelled out here rather than read from `apps.common.brand`:
+# a rename would re-derive every uuid and turn a retry into a second refund.
 REFUND_UUID_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "drively.przelewy24.refund")
 
 DEFAULT_COUNTRY = "PL"
@@ -75,8 +57,7 @@ VERIFY_SIGN_FIELDS = ("sessionId", "orderId", "amount", "currency", "crc")
 class Przelewy24Config:
     """Credentials and the one switch that decides which host answers.
 
-    Read at call time rather than at import, so a test can override settings and
-    a deployment can rotate a key without a restart being the only way to notice.
+    Read at call time rather than at import, so a key can be rotated without a restart being the only way to notice.
     """
 
     def __init__(self):
@@ -102,8 +83,7 @@ class Przelewy24Config:
 def build_sign(fields: tuple[str, ...], values: dict) -> str:
     """SHA-384 over a compact JSON object in the operator's declared field order.
 
-    Order and separators both matter: the operator hashes the exact string it
-    builds, so a re-ordered or pretty-printed object hashes to something else.
+    Order and separators both matter, the operator hashing the exact string it builds.
     """
 
     ordered = {field: values[field] for field in fields}
@@ -200,9 +180,7 @@ class Przelewy24Adapter:
     def verify_webhook_signature(self, *, header: str, body: bytes) -> bool:
         """Przelewy24 signs in the body, not in a header, so `header` is unused.
 
-        Keeping the parameter is not ceremony: the seam has one shape, and an
-        adapter whose signature lives elsewhere is exactly the case the shape has
-        to survive.
+        The parameter stays because the seam has one shape, and an adapter signing elsewhere is the case that shape has to survive.
         """
 
         del header
@@ -234,9 +212,7 @@ class Przelewy24Adapter:
     ) -> bool:
         """Ask the operator whether the money is really there.
 
-        This is the step the redirect and the notification cannot replace. It is
-        also the step that makes a replayed notification harmless: the operator
-        answers about the transaction, not about the message we received.
+        The step neither the redirect nor the notification can replace, and what makes a replay harmless: the operator answers about the transaction.
         """
 
         config = Przelewy24Config()
@@ -269,15 +245,7 @@ class Przelewy24Adapter:
     def refund(self, intent: RefundIntent) -> None:
         """Ask Przelewy24 to send money back for an order it charged.
 
-        Request shape is Przelewy24 REST API v1 (POST /transaction/refund):
-        `refunds` is a list so the operator can batch, `refundsUuid` is the
-        idempotency key, and Basic auth (posId:apiKey) authenticates the call the
-        same way as verify. Like the signature recipes above, the exact field set
-        is the one thing a wrong guess breaks silently, so it MUST be confirmed
-        against the sandbox before this runs against real money. The refund is
-        asynchronous on the operator's side: acceptance here is not settlement,
-        which arrives later on the status URL (webhook confirmation is a
-        follow-up; ponytail: optimistic accept until the refund webhook lands).
+        The field set must be confirmed against the sandbox before this runs against real money, and acceptance is not settlement: ponytail, optimistic accept until the refund webhook lands on the status URL.
         """
 
         config = Przelewy24Config()
@@ -309,14 +277,7 @@ class Przelewy24Adapter:
     def check_refund_status(self, intent: RefundIntent) -> RefundStatusResult:
         """Ask Przelewy24 what happened to a refund it already accepted.
 
-        Not implemented against the real API: the refund design
-        found no verifiable documentation for the exact request shape and no
-        sandbox account to confirm one against, both required by the
-        slice 3/3, which has not run. The interface exists so this adapter does
-        not differ in shape from `DemoProviderAdapter` and so the reconciliation
-        task has something to call through the same protocol; the gap is
-        provider integration, named here rather than hidden behind a silent
-        `pass`.
+        Not implemented against the real API, no verifiable request shape and no sandbox account being available to confirm one, and the gap is named here rather than hidden behind a silent `pass`.
         """
 
         del intent

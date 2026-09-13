@@ -1,9 +1,8 @@
 from decimal import Decimal
 
-# The rate PRODUCT.md §2 promises, not a number chosen here. The code carried
-# 1.50 while the product document and the ADR said 5, which is the kind of drift
-# that is only ever found by adding up a real payout. A test pins both to the
-# document so the two cannot part again.
+# The rate PRODUCT.md §2 promises rather than a number chosen here: the code
+# once carried another, which is drift only a real payout would have found, and
+# a test pins both to the document.
 COURSE_ENROLLMENT_COMMISSION_RATE = Decimal("5.00")
 SCHOOL_SERVICE_COMMISSION_RATE = Decimal("5.00")
 PLATFORM_COMMISSION_RATE = Decimal("0.00")

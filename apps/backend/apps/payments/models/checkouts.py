@@ -65,10 +65,8 @@ class PaymentCheckoutSession(models.Model):
         default=PaymentProvider.DEMO,
     )
     provider_reference = models.CharField(max_length=80, unique=True)
-    # Where the operator wants the payer sent. Blank for providers that have no
-    # hosted page of their own, and the serializer then falls back to our own
-    # checkout route, which is what every session did before a real operator
-    # existed.
+    # Where the operator wants the payer sent, blank for a provider with no
+    # hosted page of its own, and the serializer falls back to our own route.
     provider_checkout_url = models.URLField(max_length=500, blank=True)
     idempotency_key = models.CharField(max_length=120, blank=True)
     scenario = models.CharField(

@@ -1,7 +1,6 @@
 """One staff persona: the account if it is missing, the membership, the registry row.
 
-Shared by the limited-role staff of the demo school and the owner of the fresh
-school, so the membership defaults live in one place.
+Shared by the limited-role staff of the demo school and the owner of the fresh school, so the membership defaults live in one place.
 """
 
 from django.contrib.auth import get_user_model
@@ -15,9 +14,7 @@ from .users import create_demo_user
 def create_demo_staff_persona(*, school, scenario_key, spec) -> SchoolStaffMembership:
     """Idempotent: an existing account is reused, the membership is upserted.
 
-    ``spec`` carries the account (``email``, ``first_name``, ``last_name``,
-    ``birth_date``, ``phone``) and the membership (``instructor_record_number``,
-    ``categories``, ``permissions``, ``data_scope``).
+    ``spec`` carries the account fields and the membership ones in one mapping.
     """
     user = get_user_model().objects.filter(email=spec["email"]).first()
     if user is None:

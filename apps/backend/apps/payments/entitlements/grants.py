@@ -37,15 +37,7 @@ def ensure_related_school_service_orders(session: PaymentCheckoutSession) -> Non
 def get_extended_expiry(*, user, code: str, now, duration_days):
     """When a newly bought period ends, counted from the one already running.
 
-    A learner who renewed before their access ran out used to lose the overlap:
-    the new expiry was counted from the moment of payment, so buying thirty days
-    with twenty-five still on the clock produced thirty, not fifty-five. Nothing
-    revoked the old row, so access never dropped and nobody noticed; the learner
-    simply paid twice for the same twenty-five days.
-
-    So the clock starts at the later of now and the furthest active expiry for
-    this same code. A price without a duration is lifetime access and has no
-    expiry to compute, and a lapsed period starts today.
+    The clock starts at the later of now and the furthest active expiry, or an early renewal pays twice for the days still on it; a price without a duration is lifetime access and a lapsed period starts today.
     """
     if not duration_days:
         return None
@@ -66,16 +58,9 @@ def get_extended_expiry(*, user, code: str, now, duration_days):
 
 
 def get_extended_subscription_period_end(*, user, product, now, duration_days):
-    """The same overlap-preserving rule as ``get_extended_expiry``, for the
-    subscription row itself.
+    """The same overlap-preserving rule, for the subscription row itself.
 
-    Each renewal creates its own ``PaymentSubscription`` row (one per checkout
-    session), so a row that always started its period at "now" ended before
-    the entitlement it granted whenever the learner still had days on the
-    clock: ``expire_subscription_period`` force-expires every entitlement of
-    its session once its own period ends, so the earlier, wrongly-short
-    period cut off entitlements whose own ``expires_at`` was still correct
-    and still in the future.
+    Each renewal is its own row and expiring one force-expires its session's entitlements, so a period starting at "now" cut off access whose own expiry was still in the future.
     """
     if not duration_days:
         return None

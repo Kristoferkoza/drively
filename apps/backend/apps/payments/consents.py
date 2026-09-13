@@ -49,12 +49,9 @@ def normalize_checkout_consent_types(value) -> set[str]:
 
 
 def get_checkout_request_ip_address(request) -> str:
-    # The client picks whatever it wants to send as X-Forwarded-For, so the
-    # value is only trustworthy after it parses as an actual IP address.
-    # Anything else (forged, empty, malformed) falls through to REMOTE_ADDR,
-    # and an unparsable REMOTE_ADDR becomes "" rather than reaching the model:
-    # PaymentCheckoutConsent.ip_address is a GenericIPAddressField, and a
-    # malformed value there fails on save() instead of at this boundary.
+    # The client picks its own X-Forwarded-For, so the value counts only once it
+    # parses as an address and anything else falls through to REMOTE_ADDR: an
+    # unparsable one becomes "" rather than failing later on save().
     forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
     candidate = forwarded_for or request.META.get("REMOTE_ADDR", "")
     try:
@@ -67,15 +64,9 @@ def get_checkout_request_user_agent(request) -> str:
     return request.META.get("HTTP_USER_AGENT", "")
 
 
-# DIGITAL_CONTENT_ACCESS was written for materials and subscriptions, where
-# "treść lub usługa cyfrowa" is literally true. A driving course or a school
-# service is not digital content, so recording that same sentence as the
-# evidence of a course/service-start request would misdescribe what the buyer
-# actually agreed to. The consent *type* is still DIGITAL_CONTENT_ACCESS
-# (same gate, same mechanism as materials/subscriptions); only the label and
-# statement text are overridden per product type so the stored evidence names
-# the right thing and the right consequence (art. 21 ust. 2 u.p.k.: payment for
-# what was already performed by the time of withdrawal).
+# A driving course is not digital content, so the stored sentence would
+# misdescribe what the buyer agreed to. The consent type stays the same gate,
+# and only the label and statement are overridden per product type.
 CHECKOUT_CONSENT_DEFINITION_OVERRIDES = {
     (PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS, PaymentProductType.COURSE_ENROLLMENT): {
         "label": "Rozpoczęcie szkolenia przed terminem odstąpienia",
@@ -109,12 +100,9 @@ def get_checkout_consent_definition(consent_type: str, product_type: str = "") -
     }
 
 
-# Art. 15 ust. 3 and art. 21 ust. 2 u.p.k. require an explicit consumer request
-# to start performance before the withdrawal deadline; without it, art. 36 pkt
-# 1 lit. b entitles the consumer to a full refund even after performance has
-# started. The same request applies whether what starts is a course enrollment
-# or a school service - neither can be undone once delivered, so both need it
-# before checkout can proceed.
+# Art. 15 ust. 3 and art. 21 ust. 2 u.p.k. want an explicit request to start
+# performance before the withdrawal deadline, and without it art. 36 gives a
+# full refund afterwards: a course and a service both need it before checkout.
 EARLY_PERFORMANCE_REQUEST_PRODUCT_TYPES = (
     PaymentProductType.COURSE_ENROLLMENT,
     PaymentProductType.SCHOOL_SERVICE,

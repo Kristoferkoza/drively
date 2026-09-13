@@ -1,10 +1,6 @@
 """The profile the demo has always run on, written down instead of hard-coded.
 
-Nothing here is new: it is the branch layout, the record numbers, the staff
-categories, the limited-role personas and the fleet notes that used to sit in
-`schools.py`, `branches.py` and `vehicles.py`. Moving them into a profile is
-what lets a second school run the same scenario, and keeping the values
-identical is what keeps the existing demo and its tests unchanged.
+Nothing here is new: moving the branch layout, the record numbers, the personas and the fleet notes into a profile is what lets a second school run the same scenario, and keeping the values identical is what leaves the existing demo unchanged.
 """
 
 from __future__ import annotations

@@ -14,10 +14,7 @@ UNKNOWN_VERSION_LABEL = "nieznana"
 def _count_by_version(field: str, current: str) -> list[dict]:
     """How many active accounts sit on each stored version of one document.
 
-    Counted in the database rather than in Python: the whole point of the report
-    is to answer for every account, and pulling ninety thousand rows to group
-    them in a loop is a different, worse answer that happens to look the same on
-    a demo database.
+    Counted in the database, because the report answers for every account and a Python loop over every row only looks the same on a demo database.
     """
     rows = (
         User.objects.filter(is_active=True)
@@ -27,10 +24,8 @@ def _count_by_version(field: str, current: str) -> list[dict]:
     )
     return [
         {
-            # The empty string is what an acceptance recorded before versions
-            # existed looks like. It is reported as its own row rather than
-            # folded into the current version, because those accounts are
-            # exactly the ones the audit could not account for.
+            # The empty string is an acceptance recorded before versions existed,
+            # reported on its own row because those are the unaccounted accounts.
             "version": row[field] or UNKNOWN_VERSION_LABEL,
             "count": row["count"],
             "isCurrent": row[field] == current,

@@ -1,12 +1,6 @@
 """The ticker that makes the expiry and retention commands actually run.
 
-A ticker, not a task queue: due commands run in one process on a fixed interval,
-in the order listed. That suits work which is idempotent, has no fan-out and
-does not care whether it starts at 12:00 or 12:04, and it costs no broker.
-
-ponytail: one process, no per-task retry, no distributed lock, and a slow task
-delays the ones behind it. Work that needs any of those, a delivery worker with
-backoff being the likely first, is when a real queue earns its keep.
+A ticker rather than a task queue, which suits idempotent work with no fan-out that does not care whether it starts at 12:00 or 12:04. ponytail: one process, no per-task retry and no lock, so a slow task delays the ones behind it; a delivery worker with backoff is when a real queue earns its keep.
 """
 
 import logging
@@ -39,12 +33,9 @@ class ScheduledTask:
 # An expired checkout still holds its slot, so it goes first.
 SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("expire_payment_checkouts", 5 * 60),
-    # a refund only ever starts PENDING now; this is the automatic
-    # half of getting it to a terminal status (the other half is the permanent
-    # manual admin override, for a provider with no reconciliation call yet).
-    # Slower than the checkout clock above because nobody is watching a screen
-    # for a refund the way a payer watches a checkout redirect, but far from a
-    # daily cadence because real money is sitting unconfirmed.
+    # A refund starts PENDING, and this is the automatic half of reaching a
+    # terminal status: slower than the checkout clock, nobody watching a screen
+    # for it, but far from daily, real money sitting unconfirmed.
     ScheduledTask("reconcile_pending_refunds", 15 * 60),
     ScheduledTask("expire_lesson_proposals", 15 * 60),
     ScheduledTask("expire_payment_subscriptions", 60 * 60),
@@ -67,19 +58,14 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     # A declined or unresponsive school gave contact details for a
     # conversation that is now over.
     ScheduledTask("anonymize_expired_school_leads", 24 * 60 * 60),
-    # Day-granular by their own vocabulary ("za 7 dni", a days-left counter),
-    # so a daily pass is enough and anything faster is noise. Each is idempotent
-    # by a watermark, a uniqueness constraint or a period guard, so a repeated
-    # pass costs a query rather than a duplicate notification.
+    # Day-granular by their own vocabulary, so a daily pass is enough, and each
+    # is idempotent by a watermark, a constraint or a period guard.
     ScheduledTask("notify_driver_zone_reminders", 24 * 60 * 60),
     ScheduledTask("notify_lesson_documentation_reminders", 24 * 60 * 60),
     ScheduledTask("notify_payment_subscriptions", 24 * 60 * 60),
     ScheduledTask("notify_driver_zone_legal_updates", 24 * 60 * 60),
-    # Its own period guard keeps it weekly; running it daily only means it goes
-    # out on the first day of a period instead of up to six days into one.
-    # The panel stops waiting to be visited. Same shape as the
-    # digest above: a weekly report on a daily pass, kept weekly by its own
-    # period guard rather than by the interval.
+    # A weekly report on a daily pass, kept weekly by its own period guard
+    # rather than by the interval, so it goes out on the first day of a period.
     ScheduledTask("notify_school_weekly_reports", 24 * 60 * 60),
 )
 
@@ -95,10 +81,8 @@ MANUAL_COMMANDS: frozenset[str] = frozenset(
         # confirmed they meant.
         "seed_demo_data",
         "seed_school_course_offers",
-        # The official theory catalog and its media. Driven by a file that
-        # arrives a few times a year, from a human who has it. Run last, after
-        # the media sync and video conversion above it: it recomputes the
-        # release's own content hashes and bundle sizes.
+        # The official theory catalog, driven by a file that arrives a few times
+        # a year, and run last because it recomputes hashes and bundle sizes.
         "import_theory_questions",
         "sync_theory_question_media",
         "convert_theory_question_videos",
@@ -107,16 +91,12 @@ MANUAL_COMMANDS: frozenset[str] = frozenset(
         # above it, a catalog that arrives a few times a year, and rerunning it
         # on unchanged media only re-reads what is already built.
         "build_theory_mobile_media",
-        # Onboarding a school that is moving in, driven by a file the school
-        # sends once. It writes a roster and refuses to run twice on the same
-        # rows, so a clock would have nothing to do but re-read a file that is
-        # not there.
+        # Onboarding a school that is moving in, driven by a file it sends once,
+        # so a clock would only re-read a file that is not there.
         "import_school_roster",
-        # A census, not a chore. It lists the memberships written before the scope
-        # started refusing the "own rows" scope next to a whole-school key, and
-        # every write since then is refused at the card, so the list can only
-        # shrink as a school fixes each row by hand. On a clock it would find
-        # the same rows every night and exit 1 at nobody.
+        # A census rather than a chore: it lists memberships written before the
+        # card started refusing that combination, so the list only shrinks and on
+        # a clock it would find the same rows nightly and exit 1 at nobody.
         "find_scope_contradictions",
     }
 )
@@ -183,14 +163,9 @@ class Command(BaseCommand):
         try:
             call_command(task.command)
         except Exception as error:  # noqa: BLE001
-            # One failing task must not stop the clock for the others: a broken
-            # retention pass cannot be allowed to keep checkout sessions alive.
-            # that failure still has to be visible past this
-            # process's own stderr, or a task that fails on every tick looks
-            # identical to one that always succeeds to the only automated
-            # signal this layer has (the heartbeat, which is written
-            # unconditionally after the pass and only ever answers "is the
-            # loop still turning", not "did the last pass succeed").
+            # One failing task must not stop the clock for the others, and the
+            # failure still has to be visible past this process's stderr: the
+            # heartbeat only answers whether the loop is still turning.
             self.stderr.write(f"[{started}] {task.command}: {error}")
             log_event(
                 logger,

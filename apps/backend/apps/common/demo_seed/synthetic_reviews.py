@@ -1,12 +1,6 @@
 """Opt-in synthetic reviews for the demo-managed school.
 
-This is a separate opt-in path from the real-only `seed_reviews` profile key
-consumed by `apps.schools.services.seed_school_reviews.upsert_reviews`: that
-helper only ever runs for real school profiles that explicitly documented a
-source for their reviews (none currently do). This module instead generates
-clearly synthetic reviews for `--demo-school`, gated behind
-`--with-synthetic-reviews`, and registers every row so
-`--reset-demo-school-data` removes them again.
+Separate from the real-only `seed_reviews` profile key, which runs for school profiles that documented a source for their reviews: this generates clearly synthetic rows behind `--with-synthetic-reviews` and registers every one so `--reset-demo-school-data` removes it.
 """
 
 from __future__ import annotations
@@ -39,11 +33,9 @@ SYNTHETIC_REVIEW_COUNT = 40
 # Skews generation toward a realistic, not-perfect high rating; independent of
 # any real school's stored `rating` field.
 SYNTHETIC_REVIEW_TARGET_RATING = "4.60"
-# The seed needs all three review statuses. Two coprime cadences (never both
-# hitting the same index within SYNTHETIC_REVIEW_COUNT) carve a moderation-queue
-# bucket and a hidden bucket out of the otherwise-public batch, so the status
-# filter and the summary's public/pending/hidden counts are all demonstrable.
-# 15 -> PENDING at 15, 30; 11 -> HIDDEN at 11, 22, 33; everything else PUBLIC.
+# The seed needs all three review statuses, so two coprime cadences never
+# hitting the same index carve a pending and a hidden bucket out of an otherwise
+# public batch, and the status filter has something to show.
 SYNTHETIC_PENDING_EVERY = 15
 SYNTHETIC_HIDDEN_EVERY = 11
 
@@ -61,21 +53,7 @@ def _qualifying_enrollments_by_category(
 ) -> dict[str, list[CourseEnrollment]]:
     """Group the school's review-eligible background enrollments by category.
 
-    Mirrors the qualification rule enforced by
-    `CourseReviewCreateSerializer.validate`
-    (apps/backend/apps/schools/serializers/reviews.py): an enrollment
-    qualifies for a review once it has a completed driving lesson, recorded
-    practice progress, or is fully finished (`INACTIVE`). Ordered by primary
-    key so repeated seed runs see the same enrollments in the same order,
-    which keeps the review<->enrollment pairing below deterministic.
-
-    Restricted to the volume `bg-student-*` background layer on purpose: a
-    synthetic review takes an enrollment's one-and-only `review` slot
-    (`SchoolReview.enrollment` is a `OneToOneField`), so linking one to a
-    loginable curated persona would make that persona hit the serializer's
-    `duplicate` error when demonstrating "leave your own review". Background
-    students are never logged in as for that flow, so occupying their
-    enrollment is safe.
+    The serializer's own qualification rule, ordered by primary key so repeated runs pair the same way, and restricted to background students: a review takes the enrollment's one `review` slot, which a curated persona needs for the "leave your own review" flow.
     """
     qualifying = (
         CourseEnrollment.objects.filter(school=school)
@@ -103,27 +81,7 @@ def create_demo_synthetic_reviews(
 ) -> list[SchoolReview]:
     """Create/update `SYNTHETIC_REVIEW_COUNT` opt-in synthetic reviews.
 
-    Reuses the rating-pattern and comment-bank helpers already used by the
-    real-only reviews service, but is driven purely by the caller's opt-in
-    flag rather than a school profile's `seed_reviews`/`review_count` keys.
-    Idempotent: rows are keyed by (school, author_name, category, date), so
-    running twice updates the same rows instead of duplicating them. Dates
-    are spread roughly nine days apart so the batch spans well over a year of
-    distinct months.
-
-    Best-effort links each review to a review-eligible background-layer
-    (`bg-student-*`) `CourseEnrollment` of the demo school when one is
-    available (see `_qualifying_enrollments_by_category`), matching the
-    review's `category` to the linked enrollment's category so the two never
-    disagree. Curated, loginable personas are deliberately excluded so a
-    synthetic review never occupies the enrollment they would review
-    themselves. When no school-data workflow ran
-    (`--with-synthetic-school-data` was omitted), there are no qualifying
-    enrollments, so every review keeps `enrollment=None` exactly as before.
-    Author fields stay synthetic
-    (`Kursant Demo NNN`, `author=None`) even when a review is linked to a
-    real enrollment's user, by design: synthetic review authors must never
-    resemble real people from source data.
+    Idempotent by (school, author_name, category, date) and spread over more than a year, linked best-effort to a background enrollment of the matching category, and the author fields stay synthetic however the row is linked: a synthetic reviewer must never resemble a real person.
     """
     anchor = now.date() if hasattr(now, "date") else now
     category_by_code = {category.code: category for category in categories}

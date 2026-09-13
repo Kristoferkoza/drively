@@ -1,19 +1,6 @@
 """Proof that the ticker is still ticking.
 
-A scheduler that dies takes its container with it and `restart` handles that.
-The failure this guards is quieter: the process is alive, the container looks
-fine, and the loop has stopped going round. Nothing in `podman ps` says so, and
-the first symptom is a checkout that never expires.
-
-So the ticker leaves a mark after every pass and the container's healthcheck
-reads its age. Two design choices are deliberate:
-
-- **a file, not a database row.** A health signal that needs the database
-  reports a database outage as a sick scheduler, which sends whoever is on call
-  to the wrong service. The file also survives a database that is merely slow.
-- **written after the tick, not before.** A mark written on entry would stay
-  fresh through a pass that hangs forever, which is precisely the case this
-  exists to catch.
+The failure this guards is the quiet one, a live process whose loop has stopped, whose first symptom is a checkout that never expires; a file rather than a database row, so an outage does not report a sick scheduler, and written after the tick, a mark written on entry staying fresh through a pass that hangs.
 """
 
 import os

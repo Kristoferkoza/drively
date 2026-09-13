@@ -11,10 +11,9 @@ def active_entitlement_filter(now):
 
 
 def get_active_entitlement_codes(user) -> set[str]:
-    # Nobody signed in owns nothing, which is an answer rather than an error.
-    # The driver zone content endpoints serve anonymous readers,
-    # and they build the same serializer context as the signed-in ones; filtering
-    # on an AnonymousUser raises instead of returning empty.
+    # Nobody signed in owns nothing, which is an answer rather than an error:
+    # the driver zone serves anonymous readers through the same serializer
+    # context, and filtering on an AnonymousUser raises.
     if user is None or not user.is_authenticated:
         return set()
 
@@ -48,8 +47,7 @@ def user_has_active_entitlement(user, *codes: str) -> bool:
 def get_furthest_entitlement_expiry(user, *codes: str):
     """When the learner's access to these codes ends, or None if it does not.
 
-    None means one of two different things and the caller must not confuse them:
-    no entitlement at all, or a lifetime one. Ask about access separately.
+    None is either no entitlement or a lifetime one, so ask about access separately.
     """
     if user is None or not user.is_authenticated:
         return None

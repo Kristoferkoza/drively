@@ -226,10 +226,8 @@ def create_demo_availability(*, school, memberships, now, scenario_key: str = ""
         instructor=memberships["instructor_two_schools_bulwar"],
     ).delete()
 
-    # This function deletes and recreates InstructorAvailabilitySlot rows for
-    # `school` every call, so any registry rows left over from a previous run
-    # would point at already-deleted objects. Purge them before creating the
-    # fresh, registered school-wide rows below.
+    # The slots are deleted and recreated on every call, so the registry rows of
+    # a previous run are purged before the fresh ones are registered.
     if scenario_key:
         clear_scenario_model(scenario_key, InstructorAvailabilitySlot)
 
@@ -297,13 +295,9 @@ def create_demo_availability(*, school, memberships, now, scenario_key: str = ""
         ends_at="13:00",
         note="Urlop instruktora - termin niedostępny do zapisów.",
     )
-    # These two "extra availability" exceptions exist to guarantee the
-    # self-service bookable slot below stays reservable. They must land on the
-    # exact same local date as that slot: get_demo_student_booking_slot_date
-    # converts to local time first, so anchoring these to the raw UTC
-    # `(now + 8 days).date()` drifts them one day earlier whenever the test
-    # runs between UTC midnight and local midnight, dropping the slot outside
-    # the instructor's recurring availability for the (different) weekday.
+    # These exceptions keep the bookable slot below reservable, so they take the
+    # slot's own local date: anchoring them to the raw UTC date drifts a day
+    # earlier between UTC and local midnight and lands on another weekday.
     booking_slot_date = get_demo_student_booking_slot_date(now)
     create_date_exception(
         school=school,

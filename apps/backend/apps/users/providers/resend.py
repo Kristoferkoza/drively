@@ -1,12 +1,6 @@
 """Signature verification for Resend's webhook.
 
-Resend delivers webhooks through Svix, so the envelope and the algorithm are
-Svix's, documented and open: HMAC-SHA256 over ``"{svix-id}.{svix-timestamp}."``
-plus the raw body, keyed by the part of the signing secret after its
-``whsec_`` prefix, base64-decoded. This mirrors
-``apps.payments.providers.przelewy24.Przelewy24Adapter.verify_webhook_signature``:
-stdlib ``hmac``/``hashlib``/``base64``, no SDK, no new dependency, the same
-choice ``email_delivery.py`` already made for the REST adapter itself.
+The envelope and the algorithm are Svix's, documented and open, and this uses stdlib ``hmac``, ``hashlib`` and ``base64`` rather than an SDK, the same choice the REST adapter made.
 """
 
 import base64
@@ -25,9 +19,7 @@ SIGNATURE_TOLERANCE_SECONDS = 300
 def verify_resend_webhook_signature(*, headers, body: bytes) -> bool:
     """Whether this exact body, right now, was signed by Resend/Svix.
 
-    Takes the raw body on purpose: a signature checked against a re-encoded
-    payload verifies our own formatting instead of what was sent. ``headers``
-    is ``request.META``, so the values are looked up by their ``HTTP_*`` keys.
+    The raw body, because a signature checked against a re-encoded payload verifies our own formatting instead of what was sent.
     """
 
     secret = getattr(settings, "RESEND_WEBHOOK_SECRET", "") or ""
@@ -41,10 +33,8 @@ def verify_resend_webhook_signature(*, headers, body: bytes) -> bool:
         return False
 
     try:
-        # Svix timestamps are whole Unix seconds. ``int()``, unlike
-        # ``float()``, refuses "nan"/"inf": those parse quietly into a float
-        # for which ``abs(now - value) > tolerance`` is always false, which
-        # would skip the replay window entirely.
+        # Whole Unix seconds, and ``int()`` refuses "nan"/"inf" where
+        # ``float()`` parses them into a value the tolerance check never fails.
         timestamp = int(svix_timestamp)
     except ValueError:
         return False

@@ -4,9 +4,7 @@ from django.db import migrations, models
 def backfill_seller_name(apps, schema_editor):
     """Give already-issued documents the seller name too.
 
-    New documents get it from `issue_demo_billing_document_for_session`; this
-    is the one-time catch-up for whatever was issued before that code
-    existed, resolved the same way (the checkout session's seller_account).
+    The one-time catch-up for whatever was issued before the issuing code carried it, resolved the same way through the checkout session.
     """
     PaymentBillingDocument = apps.get_model("payments", "PaymentBillingDocument")
     documents = PaymentBillingDocument.objects.filter(

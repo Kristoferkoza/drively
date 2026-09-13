@@ -42,9 +42,7 @@ def record_documentation_audit(
 ) -> None:
     """One demo audit entry.
 
-    Nine of these were written out in full, and all nine named the same school,
-    lesson, entry, note, actor and membership. Only the action and whatever the
-    action wants to say about itself ever differed.
+    Nine of these were written out in full and differed only in the action and whatever that action says about itself.
     """
     LessonDocumentationAuditLog.objects.get_or_create(
         school=lesson.school,

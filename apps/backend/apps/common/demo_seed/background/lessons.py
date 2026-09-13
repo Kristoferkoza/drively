@@ -54,10 +54,9 @@ def create_background_lessons(
     leave_dates = background_leave_dates(now)
 
     for instr_index, instructor in enumerate(background_instructors):
-        # The "on leave" persona's absence is a full-day unavailable date
-        # exception, so their weekly pattern alone does not describe when they
-        # can teach. Skipping those days keeps every lesson inside the
-        # availability the same layer published.
+        # The absence is a full-day exception, so the weekly pattern alone does
+        # not say when that persona can teach: skipping those days keeps every
+        # lesson inside the availability this layer published.
         unavailable_dates = (
             leave_dates if instr_index == BACKGROUND_LEAVE_INSTRUCTOR_INDEX else frozenset()
         )

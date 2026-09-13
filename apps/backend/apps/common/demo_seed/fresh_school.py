@@ -1,20 +1,6 @@
 """A school that has just signed up: no students, lessons, money or reviews.
 
-The empty-state spec signed in as the AUTOWERA owner, whose every list
-has rows, so its assertions never ran. The demo needs one owner whose panel is
-genuinely empty, and that owner needs a school of their own: a second
-membership for the AUTOWERA owner would change which school every other spec
-lands on.
-
-The school is synthetic and registered under the school scenario, so
-``--reset-demo-school-data`` removes it together with the membership, and a
-plain ``seed_demo_data`` removes it too (``reset_demo_fresh_school``), the way
-the AUTOWERA workflow goes through the seed registry number. It has no course
-offers on purpose: the public search and the city counts list only schools
-with an active offer, so the fresh school stays out of the Warsaw results.
-The sitemap and a city’s featured schools read that same
-population, so the fresh school is out of those too, which is what makes it
-a fresh school rather than an empty one the product still advertises.
+The empty-state specs need an owner whose panel is genuinely empty, and a second membership for an existing owner would change which school every other spec lands on; it carries no course offers, so the search, the city counts and the sitemap leave it out, which is what makes it fresh rather than an empty school the product still advertises.
 """
 
 from datetime import date
@@ -50,8 +36,7 @@ FRESH_OWNER = {
 def reset_demo_fresh_school() -> None:
     """Remove the fresh school and its owner before every seed run.
 
-    Memberships first: they PROTECT both the school and the account. Registry
-    rows left behind point at nothing, which the registry tolerates.
+    Memberships first, since they PROTECT both the school and the account, and the registry tolerates rows left pointing at nothing.
     """
     schools = DrivingSchool.objects.filter(slug=DEMO_FRESH_SCHOOL_SLUG)
     users = get_user_model().objects.filter(email=FRESH_OWNER_USER_EMAIL)

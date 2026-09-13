@@ -188,11 +188,7 @@ OUTDATED_PRIVACY_VERSION = "1.0"
 def reset_demo_users():
     """Remove the demo accounts, and everything PROTECT keeps attached to them.
 
-    Staff memberships, enrollments and training documentation are
-    `PROTECT`-guarded, so they no longer disappear with the account and have to
-    be destroyed explicitly here. This runs on every seed, including
-    `--skip-offers`, which never reaches the school-scoped teardown in
-    `seed_school_course_offers --reset`.
+    Memberships, enrollments and training documentation are `PROTECT`-guarded, so they no longer follow the account and are destroyed here, on every seed.
     """
     from apps.schools.models import CourseEnrollment, DrivingLesson, SchoolStaffMembership
     from apps.schools.services.lesson_documentation import purge_lesson_documentation
@@ -258,11 +254,7 @@ def create_demo_social_accounts(users):
 def grant_payment_admin_group(user):
     """Put the payments account in the group its screens actually ask for.
 
-    `IsPaymentAdmin` wants `is_staff` **and** `payments.manage_payment_admin`,
-    which is granted through the "Finanse" group (migration 0030). The seed set
-    only the flag, so the account the seed advertises as "staff płatności" was
-    redirected away from the complaints queue and the payment monitor: the one
-    pair of screens it exists for.
+    The permission comes with the group and the flag alone is not enough, so without this the payments account is redirected away from the two screens it exists for.
     """
     group = Group.objects.filter(name=PAYMENT_ADMIN_GROUP).first()
     if group:

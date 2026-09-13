@@ -78,14 +78,7 @@ def grant_manual_entitlement(
 def revoke_school_granted_entitlements(*, user, code: str, school_uuid, revoked_by=None) -> int:
     """Take back what one school opened, and leave every other grant alone.
 
-    A school may only undo its own act. Access the learner bought, or a
-    promotion gave them, keeps standing even when it carries the same code, so
-    the filter is the grant source **and** the school stamped into the grant's
-    metadata, never the code by itself.
-
-    Revoking rather than deleting: the row is how the school proves later what
-    it opened and when it took it back. `revoke_access_after_full_refund` marks
-    its own revocations the same way.
+    The filter is the grant source and the school stamped into the grant, never the code alone, and it revokes rather than deletes: the row is how the school proves what it opened and when it took it back.
     """
     now = timezone.now()
     entitlements = list(

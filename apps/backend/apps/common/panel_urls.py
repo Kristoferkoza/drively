@@ -1,21 +1,6 @@
 """Addresses of web screens, built in one place.
 
-Notifications and reminders carry a link into the web panel, and until now every
-sender wrote that link by hand. The audit of 2026-08-07 found what hand-written
-addresses drift into: seven builders keyed the school by ``uuid`` while the web
-routes are keyed by ``slug``, two of them also pointed at paths that do not exist
-(``/szkoly/{x}/ogloszenia`` and ``/szkoly/{x}/dokumenty``, both answering 404),
-and one - ``weekly_analytics_report`` - already did it correctly, so the codebase
-disagreed with itself.
-
-The web keeps its own registry in ``apps/web/src/lib/routes/`` and that is the
-source of truth. This module mirrors the entries the backend links to. When a web
-route moves, both sides change, and ``tests/common/test_panel_urls.py`` is what
-makes the mirror visible rather than silently stale.
-
-**Schools are addressed by slug, never by uuid.** The API accepts both on purpose
-(``build_school_lookup``: mobile sends the uuid it stores), but the
-web panel answers to the slug alone, so a link built from a uuid is a dead link.
+The web keeps its own registry and is the source of truth, this mirrors the entries the backend links to, and ``tests/common/test_panel_urls.py`` is what makes the mirror visible rather than silently stale. Schools are addressed by slug, never by uuid: the API accepts both, the panel answers to the slug alone.
 """
 
 from __future__ import annotations
@@ -69,10 +54,7 @@ def student_course_url(enrollment) -> str:
 def student_course_lessons_url(enrollment) -> str:
     """Where a lesson reminder sends the student.
 
-    Keyed by the enrollment, not the lesson: the web has no per-lesson screen for
-    a student. The reminder used to point at ``/moje-kursy/jazdy/{lesson_uuid}``,
-    which is not a route at all - 165 of the 1164 notifications in the demo
-    database led there, and every one of them answered "Nie znaleziono strony".
+    Keyed by the enrollment rather than the lesson, the web having no per-lesson screen for a student.
     """
     return f"/moje-kursy/{enrollment.uuid}/jazdy"
 

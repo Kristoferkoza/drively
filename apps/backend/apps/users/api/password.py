@@ -42,21 +42,14 @@ class PasswordResetRequestView(APIView):
             try:
                 reset_url = send_password_reset_message(user)
             except EmailSuppressedError:
-                # suppression is a stable fact about this exact
-                # address, not a transient outage, so answering 503 only when
-                # an account exists would turn the suppression list into an
-                # account-existence oracle - the same enumeration this
-                # endpoint's neutral response otherwise prevents. The address
-                # gets no link either way, which the response below already
-                # says without distinguishing why.
+                # Suppression is a stable fact about this address rather than an
+                # outage, so a 503 only when an account exists would turn the
+                # list into an existence oracle: no link either way.
                 pass
             except EmailDeliveryError:
-                # The neutral 200 below is what keeps this endpoint from
-                # confirming which addresses have accounts, and answering 503
-                # here gives that away for the duration of an outage. It still
-                # wins: while the channel is down nobody can reset a password
-                # anyway, and the alternative is telling every user we sent a
-                # link we did not send.
+                # A 503 gives away which addresses have accounts for as long as
+                # the outage lasts, and it still wins: nobody can reset anything
+                # meanwhile, and the alternative promises a link nobody sent.
                 return Response(
                     {"detail": EMAIL_UNAVAILABLE_DETAIL},
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -112,9 +105,7 @@ class PasswordChangeView(APIView):
 class SchoolInvitationAcceptView(APIView):
     """One link that sets a password and verifies the address.
 
-    Separate from the reset above so the two stay tellable apart: a plain reset
-    says nothing about who owns an address, and making it say so would change
-    what every existing reset means.
+    Separate from the reset above, which says nothing about who owns an address and must not start to.
     """
 
     permission_classes = (AllowAny,)

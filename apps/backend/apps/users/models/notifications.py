@@ -132,11 +132,9 @@ class UserNotification(models.Model):
     class Meta:
         ordering = ("-created_at", "-id")
         constraints = [
-            # A lesson reminder is about one lesson, and the generator dedupes
-            # by looking for an existing row first. Two overlapping runs (a cron
-            # overrun, a manual run during the scheduled one) both look, both
-            # find nothing and both create, so the student gets two messages.
-            # The database is the only place that can decide this race.
+            # The generator dedupes by looking for an existing row, so two
+            # overlapping runs both look, both find nothing and both create:
+            # the database is the only place that can decide the race.
             models.UniqueConstraint(
                 fields=("user", "type", "action_url"),
                 condition=models.Q(type=UserNotificationType.LESSON_REMINDER),
@@ -167,9 +165,7 @@ class UserNotification(models.Model):
 class UserNotificationDelivery(models.Model):
     """Delivery state for one notification channel.
 
-    A single logical notification can have multiple delivery rows: platform,
-    e-mail, SMS and push. The platform channel is available immediately in the
-    dashboard inbox; external channels can be processed asynchronously later.
+    One notification can have several delivery rows, the platform channel landing in the inbox at once and the external ones being processed later.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

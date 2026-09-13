@@ -43,12 +43,7 @@ REFUND_MANUAL_RESOLUTION_TARGET_STATUSES = (
 def _provider_order_id(session: PaymentCheckoutSession) -> int | None:
     """The operator's order id, read back from the checkout-succeeded event.
 
-    The webhook stores it in the event payload; a refund needs it because the
-    operator refunds against its own order id, not our reference. A manual
-    resolution also records a CHECKOUT_SUCCEEDED event, but it
-    never carries an orderId, so the newest event that actually has one wins
-    over the newest event of the right type: otherwise a late-confirmed,
-    genuinely paid session would lose the id it needs for its own refund.
+    The operator refunds against its own order id, and a manual resolution records an event without one, so the newest event that carries an id wins over the newest event of the right type.
     """
     events = PaymentProviderEvent.objects.filter(
         checkout_session=session,
@@ -70,9 +65,7 @@ def _request_provider_refund(
 ) -> None:
     """Ask the operator to move the money before we record that it moved.
 
-    The demo adapter is a no-op; a real one calls its API and raises if the
-    request is rejected, so a rejected refund never reaches the SUCCEEDED record
-    below and never tells a payer money is coming that never left the operator.
+    A real adapter raises when the request is rejected, so a refused refund never becomes a record telling a payer money is coming.
     """
     adapter = get_provider_adapter(session.provider)
     adapter.refund(
@@ -99,13 +92,7 @@ def get_refunded_amount_for_session(session: PaymentCheckoutSession) -> int:
 def get_committed_refund_amount_for_session(session: PaymentCheckoutSession) -> int:
     """Money already back with the payer, plus money already asked for.
 
-    A refund spends time PENDING before it is SUCCEEDED, so a
-    second refund request must not be allowed to ask for more than is left
-    once the first one settles. Counting only SUCCEEDED here would let two
-    requests each pass the availability check while the first is still
-    unconfirmed, and both later succeeding would ask the operator to return
-    more money than it ever took. A refund that later resolves FAILED drops
-    out of this sum on its own, freeing the amount for a new attempt.
+    A refund spends time PENDING, so counting only SUCCEEDED would let two requests pass the availability check and together ask the operator for more than it took; a FAILED one drops out on its own.
     """
     return (
         PaymentRefund.objects.filter(
@@ -230,10 +217,8 @@ def create_refund_for_session(
     transaction_obj = session.transactions.filter(
         status=PaymentTransactionStatus.SUCCEEDED,
     ).first()
-    # ADR D5: a late cancellation keeps the whole commission, the
-    # intermediation service was already delivered at enrollment. The other
-    # two cases correct it in the same proportion as the refund, same as
-    # before this distinction existed.
+    # A late cancellation keeps the whole commission, the intermediation being
+    # delivered at enrollment, and the other two correct it in proportion.
     refunded_platform_fee_amount = (
         0
         if refund_type == PaymentRefundType.LATE_CANCELLATION
@@ -305,13 +290,7 @@ def apply_refund_verdict(
 ) -> PaymentRefund:
     """The one place that ever writes SUCCEEDED or FAILED onto a refund.
 
-        Called only from the reconciliation poll and from manual admin resolution,
-    never from refund creation. Mirrors settle_checkout_event's
-        terminal-status guard (checkout_lifecycle/settlement.py): a refund already
-        at a terminal status is not moved again by a same verdict (idempotent
-        replay, e.g. two overlapping poll ticks) and never overwritten by a
-        conflicting one (money already moved must not flip to FAILED after
-        SUCCEEDED, or the reverse).
+    A terminal refund is never moved again by the same verdict, two poll ticks overlapping, nor overwritten by a conflicting one: money that moved must not flip.
     """
 
     refund = PaymentRefund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
@@ -381,9 +360,7 @@ def manually_resolve_refund(
 ) -> PaymentRefund:
     """The refund-side twin of manually_resolve_checkout_session.
 
-    A refund that never gets a webhook (no sandbox account today, see D2 of the
-    refund design) still needs a way out of PENDING, so this is a permanent
-    operational door, not a stopgap for the missing Przelewy24 integration.
+    A refund that never gets a webhook still needs a way out of PENDING, so this is a permanent operational door rather than a stopgap.
     """
 
     normalized_reason = reason.strip()
@@ -408,10 +385,7 @@ def manually_resolve_refund(
 def reconcile_pending_refund(*, refund: PaymentRefund) -> PaymentRefund:
     """Ask the operator about one PENDING refund and apply what it says.
 
-    Raises whatever the adapter raises (PaymentCheckoutError for a provider
-    that cannot answer yet, UnknownPaymentProvider for one with no adapter at
-    all) so the caller can decide whether that failure should stop the batch
-    behind it.
+    Raises whatever the adapter raises, so the caller decides whether that failure stops the batch behind it.
     """
 
     adapter = get_provider_adapter(refund.provider)
@@ -432,10 +406,7 @@ def reconcile_pending_refund(*, refund: PaymentRefund) -> PaymentRefund:
 def reconcile_pending_refunds(*, batch_size: int = 100) -> int:
     """Settle every PENDING refund the operator now has an answer for.
 
-    One provider not being ready yet (Przelewy24, see providers/przelewy24.py)
-    must not block the demo refunds behind it in the same batch, so a failure
-    is logged and the loop moves on, the same discipline
-    expire_stale_checkout_sessions already applies to its own batch.
+    One provider not being ready must not block the refunds behind it, so a failure is logged and the loop moves on.
     """
 
     refund_ids = list(

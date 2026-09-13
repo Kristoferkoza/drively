@@ -216,11 +216,9 @@ def create_checkout_session(
         source_id=source_id,
     )
     if promotion.discount_amount:
-        # the commission base stays the offer price (PRODUCT.md
-        # §2), so a Drively promo code costs Drively its own commission
-        # before it ever touches the seller's payout. Only a discount larger
-        # than the full-price commission spills onto seller_amount, and even
-        # then never below what was actually collected.
+        # The commission base stays the offer price, so our own promo code costs
+        # us the commission before it touches the seller's payout: only a larger
+        # discount spills over, and never below what was collected.
         platform_fee_amount = max(0, commission.platform_fee_amount - promotion.discount_amount)
         commission = replace(
             commission,

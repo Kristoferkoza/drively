@@ -1,10 +1,6 @@
 """The address configured in the Resend dashboard's webhook settings.
 
-Answers `204` for anything it could attribute to a known signature, even an
-event it goes on to ignore, and `403` only for a signature that does not
-check out - the same one-answer-for-every-rejection-reason shape as the
-payment webhooks (`apps/payments/views/webhooks.py`), so a probe cannot learn
-which check failed.
+`204` for anything it can attribute to a known signature, even an event it ignores, and `403` only for a signature that does not check out, the same one answer per rejection the payment webhooks give, so a probe cannot learn which check failed.
 """
 
 import logging
@@ -28,13 +24,9 @@ logger = logging.getLogger(EVENTS_LOGGER)
 @extend_schema(request=ResendWebhookEventSerializer, responses={204: None})
 class ResendEmailWebhookView(APIView):
     permission_classes = (AllowAny,)
-    # The default anonymous throttle (100/day) is sized for a human hitting
-    # the API from one browser, not for a provider whose webhook infra shares
-    # a handful of egress IPs across every account it serves. Capping this
-    # endpoint at that rate would silently start dropping bounce/complaint
-    # events past the first hundred each day, which is the failure this
-    # endpoint exists to fix, and the signature check above is what stands in for
-    # authentication here, not the throttle.
+    # The anonymous throttle is sized for a person in a browser, not a provider
+    # sharing a handful of egress addresses, and capping this endpoint would
+    # drop the very events it exists to receive; the signature check is the gate.
     throttle_classes = ()
 
     def post(self, request):

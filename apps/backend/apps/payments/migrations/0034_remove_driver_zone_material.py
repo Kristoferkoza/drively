@@ -2,11 +2,9 @@ from django.db import migrations, models
 
 
 def delete_driver_zone_material_rows(apps, schema_editor):
-    # the paid-materials branch is removed from the code in this
-    # same change (owner decision 2026-08-26, DB is pre-production test data
-    # only, confirmed 2026-09-02: delete outright, not deactivate). Order
-    # matters because PaymentProduct/PaymentEntitlement use on_delete=PROTECT:
-    # entitlements and checkout sessions must go first, the product last.
+    # The paid-materials branch goes from the code in this same change, deleted
+    # outright rather than deactivated, and the order matters under PROTECT:
+    # entitlements and checkout sessions first, the product last.
     PaymentProduct = apps.get_model("payments", "PaymentProduct")
     PaymentEntitlement = apps.get_model("payments", "PaymentEntitlement")
     PaymentCheckoutSession = apps.get_model("payments", "PaymentCheckoutSession")

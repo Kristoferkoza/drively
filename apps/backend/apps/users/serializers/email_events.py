@@ -1,17 +1,6 @@
 """Validates and reshapes a Resend webhook body.
 
-Resend's payload nests everything under `data`, and the shape of `data`
-differs by `type`: an `email.*` event carries `data.to` (a list; we always
-send to exactly one recipient, so the first entry is the one we sent to) and
-`data.email_id`, while a `suppression.*` event carries `data.email` directly
-and no `email_id`, because it is not about one message. Both are normalised
-here so `record_email_provider_event` only ever sees one shape.
-
-Field names (`type`, `data`) are the provider's, not ours, the same reason
-`Przelewy24NotificationSerializer` keeps its fields camelCase: renaming them
-would describe a payload nobody sends. The signature is checked before this
-ever runs (`api/email_events.py`), so this only answers whether an attributed
-message is also well formed.
+The shape of `data` differs by `type`, an `email.*` event carrying a recipient list and a message id where a `suppression.*` event carries the address alone, so both are normalised here into one shape; the field names stay the provider's, renaming them describing a payload nobody sends.
 """
 
 from rest_framework import serializers

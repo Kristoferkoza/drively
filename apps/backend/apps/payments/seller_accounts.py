@@ -1,14 +1,6 @@
 """Making sure a seller account exists before money moves through it.
 
-These are ``ensure`` helpers, not sync helpers, and the difference matters.
-They used to ``update_or_create``, so every checkout rewrote the row with the
-same hardcoded defaults: an admin who suspended a school's account during a
-payout dispute (``status=DISABLED``, a note in ``metadata``) had all of it
-undone by the next student who bought anything from that school. The defaults
-describe how an account *starts*, never what it currently is.
-
-The one field that legitimately keeps following its source is the display name:
-a school that renames itself should not keep settling under the old name.
+``ensure`` rather than sync: an ``update_or_create`` rewrote the row with its starting defaults on every checkout, so a suspension survived only until the next purchase; the display name is the one field that keeps following its source.
 """
 
 from django.utils import timezone
@@ -53,10 +45,9 @@ def ensure_school_seller_account(school) -> PaymentSellerAccount:
         display_name=school.name,
         defaults={
             "account_type": PaymentSellerAccountType.SCHOOL,
-            # A school starts unable to sell. The row appears the
-            # first time anything asks for it, which is not the same as somebody
-            # having checked who the school is: until a human approves it, the
-            # account exists and does not take money.
+            # A school starts unable to sell: the row appears the first time
+            # anything asks for it, which is not somebody having checked who the
+            # school is.
             "status": PaymentSellerAccountStatus.NEEDS_VERIFICATION,
             "provider": PaymentProvider.DEMO,
             "provider_account_id": f"demo_school_{school.uuid}",
@@ -84,12 +75,7 @@ def submit_school_company_data(
 ) -> PaymentSellerAccount:
     """Records the numbers a school gives, and puts it in the queue to approve.
 
-    Submitting is not approving. The account moves to PENDING, which says a
-    human has something to look at, and stays unable to sell until that human
-    says otherwise. Re-submitting after an approval takes the approval away on
-    purpose: what was approved was the previous set of numbers, and a bank
-    account that changes without anybody noticing is how money goes to the wrong
-    place.
+    Submitting is not approving, and re-submitting takes an approval away: what was approved was the previous set of numbers, and a bank account that changes unnoticed is how money goes to the wrong place.
     """
     seller_account = ensure_school_seller_account(school)
     seller_account.tax_id = validate_tax_id(tax_id)
@@ -124,10 +110,7 @@ def approve_school_seller_account(school) -> PaymentSellerAccount:
 def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:
     """The school's billing account, refusing the sale when it is not approved.
 
-    The check lives here rather than in each checkout, because "may this school
-    take money" is one question and every path that takes money asks it. The
-    message is the school's problem to fix, not the buyer's, so it says who has
-    to act rather than blaming the person holding the card.
+    One question every path that takes money asks, and the message names who has to act rather than blaming the person holding the card.
     """
     seller_account = ensure_school_seller_account(school)
     if seller_account.status != PaymentSellerAccountStatus.ACTIVE:
@@ -145,18 +128,7 @@ def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:
 def school_can_accept_payments(school) -> bool:
     """Whether the school's billing account is active enough to sell.
 
-    Read-only counterpart to `get_school_seller_account_for_sale`:
-    public pages that decide whether to advertise a purchase read this instead
-    of calling an `ensure_*` helper, which would create a billing account row
-    as a side effect of an anonymous visitor merely looking at an offer. A
-    school that has never submitted anything simply has no account yet, and
-    that reads as "cannot accept payments", the same answer a submitted but
-    unapproved account gives.
-
-    Not an authorization gate: a school can be suspended between this read and
-    the checkout that follows it, so a caller that actually takes money still
-    goes through `get_school_seller_account_for_sale`, inside the same
-    transaction as the sale, not this one.
+    Read-only, so a visitor looking at an offer does not create a billing account, and not an authorization gate: a school can be suspended between this and the checkout, which asks again inside the sale's own transaction.
     """
     return PaymentSellerAccount.objects.filter(
         source_type=SCHOOL_SELLER_SOURCE_TYPE,

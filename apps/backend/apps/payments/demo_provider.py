@@ -26,9 +26,7 @@ def get_demo_webhook_secret() -> str:
 def build_demo_webhook_signature(*, body: bytes, timestamp: int) -> str:
     """The header a sender puts on a webhook: `t=<unix>,v1=<hex hmac>`.
 
-    The signed string is the timestamp, a dot and the raw body, so the timestamp
-    cannot be moved to a different body and a body cannot be moved to a
-    different timestamp.
+    The signed string is the timestamp, a dot and the raw body, so neither half can be moved to another.
     """
 
     secret = get_demo_webhook_secret()
@@ -54,19 +52,7 @@ def _parse_signature_header(header: str) -> tuple[int, str] | None:
 def verify_demo_webhook_signature(header: str, body: bytes) -> bool:
     """Whether this exact body, at this time, was signed by the shared secret.
 
-    The header used to be the secret itself, which is a bearer token wearing the
-    word "signature": it says nothing about the body, so anyone who ever saw one
-    request could resend any amount they liked with the same header.
-
-    Three things have to hold, and failing any of them looks identical from the
-    outside on purpose:
-
-    1. the digest matches an HMAC over `<timestamp>.<raw body>`, so changing one
-       field of the body invalidates it;
-    2. the timestamp is within the tolerance window, so a captured request stops
-       working within minutes rather than never;
-    3. the signature has not been seen before inside that window, so the capture
-       cannot be replayed even while it is still fresh.
+    Three things hold and failing any of them looks identical from outside: the digest matches an HMAC over the timestamp and the raw body, the timestamp is inside the tolerance window, and the signature has not been seen before within it.
     """
 
     secret = get_demo_webhook_secret()
@@ -86,9 +72,8 @@ def verify_demo_webhook_signature(header: str, body: bytes) -> bool:
         return False
 
     # `add` writes only when the key is absent, so the check and the claim are
-    # one operation. It expires with the tolerance window because outside it the
-    # timestamp check already refuses, and keeping the key longer would only
-    # grow a cache nobody reads.
+    # one operation, and it expires with the tolerance window: outside it the
+    # timestamp check already refuses.
     return cache.add(f"payments:demo-webhook:{digest}", True, DEMO_WEBHOOK_TOLERANCE_SECONDS)
 
 

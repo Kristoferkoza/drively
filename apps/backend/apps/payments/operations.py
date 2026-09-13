@@ -53,12 +53,9 @@ def get_payment_operations_summary(*, now=None) -> dict:
         status=PaymentProviderEventStatus.PENDING,
         created_at__lte=stale_checkout_cutoff,
     ).count()
-    # production code never writes FAILED on a provider event; the
-    # one status it writes for "could not apply the operator's verdict" is
-    # SKIPPED (settle_checkout_event, a webhook arriving with a conflicting
-    # verdict after the checkout already went terminal). A counter on FAILED
-    # was permanently zero outside demo data while the real anomaly went
-    # uncounted.
+    # Production never writes FAILED on a provider event: the status for "could
+    # not apply the verdict" is SKIPPED, so a counter on FAILED stayed zero
+    # while the real anomaly went uncounted.
     skipped_provider_event_count = PaymentProviderEvent.objects.filter(
         status=PaymentProviderEventStatus.SKIPPED,
     ).count()

@@ -1,20 +1,6 @@
 """Demo branches (oddziały) for the multi-branch demo school.
 
-The seed never created branches, so every seeded school had
-none and every branch-scoped resource carried ``branch=NULL``. This module gives
-the managed demo school a default branch plus two extra ones, keeps the
-secondary school single-branch for contrast, and spreads staff and resources
-across them.
-
-Branch selection always goes through the branch services
-(``ensure_default_branch``, ``resolve_membership_home_branch``); the scope logic
-itself (``selectors/branch_scope.py``) is untouched.
-
-Branches are deliberately **not** registered in the demo scenario: they are
-structural, like the school's address, so ``--reset-demo-school-data`` removes
-the synthetic workflow but leaves the branch layout intact. The school-level
-teardown deletes branches last (after lessons, vehicles and enrollments), so the
-``PROTECT`` links added here never block a reset.
+Selection goes through the branch services and the scope logic itself is untouched, and the branches are not registered in the scenario: they are structural like the school's address, so a data reset leaves the layout intact and the school-level teardown deletes them last.
 """
 
 from __future__ import annotations
@@ -32,9 +18,7 @@ from .background.constants import BACKGROUND_INSTRUCTOR_EMAIL_PREFIX
 def create_demo_branches(*, school, specs) -> list[Branch]:
     """The school's default branch followed by the extra branches its profile names.
 
-    Idempotent: the default one comes from ``ensure_default_branch`` and the
-    extras are keyed by ``(school, name)``. A school with one address passes no
-    extras and keeps a single-branch layout, which is the common case.
+    Idempotent, the extras being keyed by ``(school, name)``, and a school with one address passes none and keeps the common single-branch layout.
     """
     branches = [ensure_default_branch(school)]
     for spec in specs:
@@ -56,16 +40,7 @@ def create_demo_branches(*, school, specs) -> list[Branch]:
 def assign_demo_branch_scope(*, school, branches: list[Branch]) -> None:
     """Spread background staff and branch-scoped resources across ``branches``.
 
-    Background instructors are scoped round-robin: a third keep the scope they
-    were seeded with and the rest are posted to one of the extra branches. Curated staff (owner, manager, office, curated
-    instructors) always stay school-wide, so the panel keeps a full-visibility
-    persona.
-
-    Vehicles are distributed round-robin. Enrollments and lessons follow their
-    assigned instructor's home branch via ``resolve_membership_home_branch``, so
-    a branch-scoped instructor's students and lessons live in that instructor's
-    branch and nothing contradicts the scope rules. Whatever has no instructor
-    falls back to the default branch.
+    Background instructors and vehicles go round-robin while curated staff stay school-wide so the panel keeps a full-visibility persona, and enrollments and lessons follow their instructor's home branch, falling back to the default when there is none.
     """
     default_branch = branches[0]
 
