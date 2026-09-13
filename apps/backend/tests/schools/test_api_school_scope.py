@@ -60,9 +60,6 @@ SCHOOL_WIDE_BY_DESIGN = {
     "api/students.py": {
         "_get_offer": "an offer carries no branch: one price list per school",
     },
-    "api/training_register.py": {
-        "get": "art. 27 puts the register on the manager, and the gate is school-wide",
-    },
     "serializers/enrollments/create.py": {
         "_build_selected_service_addons": "the buyer has no membership, so the offer's own school is the only scope there is",
     },

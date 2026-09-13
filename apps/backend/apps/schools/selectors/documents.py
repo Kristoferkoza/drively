@@ -1,6 +1,11 @@
 from django.db.models import Count, Prefetch, Q
 
-from ..models import CourseDocument, CourseDocumentAttachment, CourseDocumentStatus
+from ..models import (
+    CourseDocument,
+    CourseDocumentAttachment,
+    CourseDocumentStatus,
+    TrainingCompletionCertificate,
+)
 from .students import get_scoped_enrollment_ids
 
 
@@ -79,3 +84,9 @@ def get_document_counts(queryset):
         ),
         accepted=Count("id", filter=Q(status=CourseDocumentStatus.ACCEPTED)),
     )
+
+
+def get_enrollment_completion_certificate(enrollment):
+    """The certificate issued for one course, or nothing when none was."""
+
+    return TrainingCompletionCertificate.objects.filter(enrollment=enrollment).first()

@@ -118,3 +118,21 @@ def get_course_exam_counts(queryset):
         scheduled_at__gte=now,
     ).count()
     return scheduled_count, passed_count, failed_count, upcoming_count
+
+
+def get_exam_for_sheet(*, for_update=False):
+    """One exam as the internal sheet prints it, optionally locked for signing.
+
+    Locked on the write path because "never signed twice" is a check followed by a save, and without it two concurrent signatures both read an unsigned sheet.
+    """
+
+    queryset = CourseExam.objects.select_related(
+        "enrollment",
+        "enrollment__user",
+        "enrollment__school",
+        "examiner__user",
+        "examiner_signed_by",
+    )
+    if for_update:
+        queryset = queryset.select_for_update(of=("self",))
+    return queryset

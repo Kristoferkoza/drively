@@ -4,8 +4,8 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import CourseExam
 from ..presenters.users import get_user_display_name
+from ..selectors.exams import get_exam_for_sheet
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.internal_exam_sheet import InternalExamSheetSerializer
 from ..services.internal_exam_sheet import (
@@ -64,18 +64,7 @@ class SchoolInternalExamSheetView(APIView):
             get_school_student_enrollments(membership),
             uuid=enrollment_uuid,
         )
-        queryset = CourseExam.objects.select_related(
-            "enrollment",
-            "enrollment__user",
-            "enrollment__school",
-            "examiner__user",
-            "examiner_signed_by",
-        )
-        if for_update:
-            # "Never signed twice" is a check followed by a save, so without the
-            # row lock two concurrent signatures both read an unsigned sheet and
-            # the second overwrites the first one's timestamp and signer.
-            queryset = queryset.select_for_update(of=("self",))
+        queryset = get_exam_for_sheet(for_update=for_update)
         return get_object_or_404(queryset, uuid=exam_uuid, enrollment=enrollment)
 
     def get(self, request, school_uuid, enrollment_uuid, exam_uuid):

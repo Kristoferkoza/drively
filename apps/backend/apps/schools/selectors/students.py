@@ -392,3 +392,28 @@ def get_school_waiting_queue_summary_counts(queryset) -> dict[str, int]:
         "withActiveProposalCount": with_active_proposal,
         "longWaitCount": long_wait,
     }
+
+
+def get_school_register_enrollments(school):
+    """Every course of one school, in the order the training register numbers them.
+
+    School-wide by rule rather than by oversight: art. 27 puts the register on the manager, and the view's own gate refuses a narrower reach.
+    """
+
+    return (
+        CourseEnrollment.objects.filter(school=school)
+        .select_related("user", "assigned_instructor__user", "requirement_status")
+        .order_by("started_at", "created_at", "id")
+    )
+
+
+def get_assignment_proposal_for_learner():
+    """One instructor-assignment proposal, with both sides of the change named."""
+
+    return InstructorAssignmentProposal.objects.select_related(
+        "enrollment",
+        "enrollment__school",
+        "previous_assigned_instructor",
+        "proposed_instructor",
+        "proposed_instructor__user",
+    )

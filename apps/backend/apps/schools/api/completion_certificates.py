@@ -4,8 +4,8 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import TrainingCompletionCertificate
 from ..permissions import has_school_permission
+from ..selectors.documents import get_enrollment_completion_certificate
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.completion_certificates import (
     CompletionCertificateDocumentSerializer,
@@ -33,7 +33,7 @@ def _may_issue(membership) -> bool:
 
 def _build_state(enrollment, membership):
     evaluation = evaluate_completion_eligibility(enrollment)
-    certificate = TrainingCompletionCertificate.objects.filter(enrollment=enrollment).first()
+    certificate = get_enrollment_completion_certificate(enrollment)
     return {
         "canIssue": _may_issue(membership),
         "eligible": evaluation["eligible"],

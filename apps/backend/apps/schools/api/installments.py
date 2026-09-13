@@ -3,7 +3,7 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import CourseInstallment
+from ..selectors.installments import get_enrollment_installments
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.installments import (
     CourseInstallmentCreateSerializer,
@@ -29,7 +29,7 @@ def _get_enrollment(membership, enrollment_uuid):
 
 def _get_installment(enrollment, installment_uuid):
     return get_object_or_404(
-        CourseInstallment.objects.filter(enrollment=enrollment),
+        get_enrollment_installments(enrollment),
         uuid=installment_uuid,
     )
 
