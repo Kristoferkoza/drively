@@ -60,18 +60,6 @@ class SchoolAnnouncementListCreateView(APIView):
 @extend_schema(request=SchoolAnnouncementWriteSerializer, responses=SchoolAnnouncementSerializer)
 class SchoolAnnouncementDetailView(APIView):
 
-    def get_object(self, request, school_uuid, announcement_uuid, *, for_update=False):
-        membership = get_school_announcement_membership(request.user, school_uuid)
-        queryset = SchoolAnnouncement.objects.filter(
-            school=membership.school,
-            uuid=announcement_uuid,
-        )
-        if for_update:
-            queryset = queryset.select_for_update()
-        else:
-            queryset = queryset.select_related("author")
-        return membership, get_object_or_404(queryset)
-
     def patch(self, request, school_uuid, announcement_uuid):
         membership = get_school_announcement_management_membership(
             request.user,
