@@ -18,11 +18,9 @@ class SchoolReview(models.Model):
     enrollment = models.OneToOneField(
         "schools.CourseEnrollment",
         related_name="review",
-        # SET_NULL, not CASCADE: a real user review must survive the deletion of
-        # a demo enrollment during `--reset-demo-school-data`. The
-        # review keeps author/rating/comment/school; it only loses the course
-        # link. Synthetic reviews are removed directly via their scenario
-        # registry entry, not through this cascade, so cleanup is unaffected.
+        # SET_NULL rather than CASCADE, so a real review survives the deletion
+        # of a demo enrollment and only loses the course link: synthetic reviews
+        # are removed through their own registry entry.
         on_delete=models.SET_NULL,
         null=True,
         blank=True,

@@ -99,9 +99,7 @@ class OfflineExamAnswerSerializer(serializers.Serializer):
 class UploadOfflineExamSessionSerializer(serializers.Serializer):
     """One exam solved on a device with no network, sent when the network returns.
 
-    The answers are the whole record: the phone asks its questions in order and
-    fills in every one it did not reach, so their order is the order the exam was
-    asked in. No score travels here on purpose, see `record_offline_exam_session`.
+    The answers are the whole record, in the order the exam asked them, and no score travels with them.
     """
 
     # An identifier the phone generated. It only ever has to be unique for one

@@ -89,10 +89,7 @@ class DriverZoneModerationResolveSubmissionView(APIView):
 class DriverZoneModerationReviseSubmissionView(APIView):
     """Correcting a draft in place before it is published.
 
-    The third verb of the ruling. "Request changes" hands the entry back to its
-    author, which works for a person and is a dead end for the source watcher:
-    that author has no account and never reads anything. Without this, a draft
-    that needed one comma had to be rejected.
+    "Request changes" hands the entry back to an author who, for the source watcher, has no account and never reads it, so a draft needing one comma had to be rejected.
     """
 
     permission_classes = (IsAdminUser,)

@@ -134,10 +134,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         selected_instructor_uuid = attrs.get("selectedInstructorUuid")
         instructor = None
         if selected_instructor_uuid:
-            # The buyer has no membership and no enrollment yet, so under the
-            # tenant floor this reads another school's staff rows. It is the
-            # instructor list the school publishes with the offer, which is why
-            # it is public_scope and not a filter that could be tightened.
+            # The buyer has no membership yet, so under the tenant floor this
+            # reads another school's staff rows: it is the instructor list the
+            # school publishes with the offer, hence public_scope.
             with public_scope():
                 instructor = (
                     offer.school.staff_memberships.filter(
@@ -314,18 +313,13 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
     def create(self, validated_data):
         request = self.context["request"]
         offer = self.context["offer"]
-        # Signing up is the one student path that neither reads nor writes
-        # through get_user_course_enrollments, so the scope is declared here.
-        # Before the guard below, not before the insert further
-        # down: a guard that cannot see the existing course lets the second
-        # submit through to the unique constraint, turning a sentence the
-        # student can act on into a 500. The insert needs it too, because
-        # WITH CHECK refuses a row the session cannot claim.
+        # The one student path that neither reads nor writes through
+        # get_user_course_enrollments, so the scope is declared here, before the
+        # guard: a guard blind to the existing course answers 500, not a sentence.
         set_current_user(request.user.pk)
-        # Checked before anything is charged. The unique constraint on the model
-        # settles the race between two simultaneous submits; this is what turns
-        # the ordinary case - a slow response and a second click - into a
-        # sentence the student can act on instead of a second charge.
+        # Checked before anything is charged: the unique constraint settles the
+        # race, and this turns a slow response plus a second click into a
+        # sentence the student can act on rather than a second charge.
         if CourseEnrollment.objects.filter(
             user=request.user,
             course_offer=offer,
@@ -351,19 +345,13 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         if variant:
             course_label = f"{offer.display_name} · {variant.name}"
 
-        # The successful charge and the enrollment it pays for must commit as a
-        # single unit: if enrollment creation (or document sync) fails after a
-        # successful payment, the charge has to roll back too, so a student is
-        # never billed for a course they did not receive. A *failed* payment is
-        # the opposite case, its record is committed for audit and we raise
-        # outside the transaction so the rollback does not erase it.
+        # The charge and the enrollment it pays for commit as one unit, so
+        # nobody is billed for a course they did not receive; a failed payment
+        # is the opposite, committed for audit and raised outside the block.
         with transaction.atomic():
-            # The seat is claimed inside the same transaction as the charge and
-            # behind a lock on the offer row. Two people buying the
-            # last seat at the same moment therefore serialise here: the second
-            # one is refused before the payment provider is called, not
-            # refunded afterwards. This is why the offer does not need a hold
-            # with a TTL - the seat is never reserved without money.
+            # The seat is claimed in the same transaction as the charge and
+            # behind a lock on the offer row, so the second buyer of the last
+            # seat is refused before the provider is called, never refunded.
             locked_offer = SchoolCourseOffer.objects.select_for_update().filter(pk=offer.pk).first()
             if locked_offer is not None and locked_offer.seat_capacity is not None:
                 if count_taken_seats(locked_offer) >= locked_offer.seat_capacity:
@@ -383,13 +371,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     course_base_amount=validated_data.get("courseBasePrice", total_price),
                     service_addons=validated_data.get("selectedServiceAddons", []),
                     theory_option=selected_theory_option,
-                    # `validate()` already refused the request unless all three
-                    # boxes were checked, so the accepted set below is exactly
-                    # the required one. `require_consents=True` still asks the
-                    # payments layer to enforce it, the same defense-in-depth
-                    # material and subscription checkouts already rely on, and
-                    # is what actually turns the request into a stored
-                    # PaymentCheckoutConsent row.
+                    # `validate()` already refused anything short of all three
+                    # boxes, and `require_consents=True` has the payments layer
+                    # enforce it again and store the consent row.
                     accepted_consents=[
                         PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
                         PaymentCheckoutConsentType.REFUND_POLICY,
@@ -414,13 +398,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
 
             payment_failed = payment.status == CoursePaymentStatus.FAILED
             if not payment_failed:
-                # the advertised theory total (e.g. 30h for cat. B)
-                # already includes first aid in the regulation's own accounting
-                # (§ 9 ust. 1 pkt 1: 26h of lectures + 4h of first aid), so first
-                # aid hours are carved out of the offer's theory total rather
-                # than added on top of it. That keeps
-                # theory_required + first_aid_required equal to the number the
-                # buyer actually saw before paying.
+                # § 9 ust. 1 pkt 1 counts first aid inside the advertised theory
+                # total, so those hours are carved out of it rather than added
+                # on top, and the two together equal the number the buyer saw.
                 total_theory_hours = variant.theory_hours if variant else offer.theory_hours
                 first_aid_required = get_first_aid_required_hours(offer.category.code)
                 enrollment = CourseEnrollment.objects.create(
@@ -434,11 +414,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     # The only path that reaches here is the paid Drively
                     # checkout, so this enrollment is a marketplace match.
                     source=CourseEnrollmentSource.MARKETPLACE,
-                    # Nobody from the school acts here, so the preferred
-                    # instructor is the one person in this record who works out
-                    # of somewhere; without one the school's default branch is
-                    # the only honest answer. Leaving it null hid a learner who
-                    # had just paid from every branch-scoped office member.
+                    # Nobody from the school acts here, so the branch comes from
+                    # the preferred instructor or the school default: null hid a
+                    # learner who had just paid from every branch-scoped member.
                     branch=(
                         resolve_membership_home_branch(instructor)
                         if instructor

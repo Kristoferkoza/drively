@@ -11,9 +11,7 @@ from apps.driver_zone.serializers import (
 class LearnerDeclarationListCreateView(generics.ListCreateAPIView):
     """The learner's own record of steps taken outside the product.
 
-    Private on purpose (owner's ruling of 2026-08-14): the school never sees
-    these, so nobody can mistake a note for a document, and readiness stays the
-    single source of what the school states.
+    Private, so nobody mistakes a note for a document and readiness stays the single source of what the school states.
     """
 
     serializer_class = LearnerDeclarationSerializer

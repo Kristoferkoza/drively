@@ -1,9 +1,6 @@
 """The two scheduling answers that were only ever dictionaries.
 
-Lesson options and the availability change preview are assembled in services and
-returned as-is, so their shape lived in those functions and in a Zod schema on the
-other side. Written field by field from `services/lesson_options.py` and
-`services/availability.py`; declaration only, never used to build a response.
+Declaration only, never used to build a response: both payloads are assembled in services and returned as-is.
 """
 
 from rest_framework import serializers
@@ -94,9 +91,7 @@ class AvailabilityOverlapPreviewSerializer(serializers.Serializer):
 class AvailabilityChangePreviewSerializer(serializers.Serializer):
     """What a proposed availability change would collide with, before saving it.
 
-    The whole point of the endpoint is that the office sees the damage first, so
-    the count and the flag are part of the answer rather than something the
-    client derives and could derive differently.
+    The count and the flag are part of the answer rather than something a client derives, and could derive differently.
     """
 
     conflictingLessons = ConflictingLessonPreviewSerializer(many=True)

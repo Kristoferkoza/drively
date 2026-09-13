@@ -9,15 +9,9 @@ from .querysets import published_driver_zone_posts
 
 
 def attach_author_published_materials_count(posts: Iterable[DriverZonePost]) -> None:
-    """Fill `author_published_materials_count` on posts already fetched, in
-    at most two queries total instead of one per row.
+    """Fill `author_published_materials_count` in two queries, not one per row.
 
-    An author is identified by `author_id` when the post has one, otherwise by
-    the `(author_name, organization_name)` pair a guest contributor is
-    recorded under (`DriverZonePostAuthorMixinBase.get_authorPublishedMaterialsCount`
-    mirrors the same split). Same idiom as `attach_taken_seats` in course
-    offers: attached after the page is sliced, so cost is bound to the page
-    shown, not every post a filter matched.
+    An author is `author_id` when the post has one and the name pair otherwise, and this attaches after the page is sliced, so it costs the posts shown.
     """
     materials = [post for post in posts if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL]
     if not materials:

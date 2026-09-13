@@ -132,8 +132,7 @@ class SchoolFinanceSettlementDetailSerializer(serializers.Serializer):
 def run_field_validator(validator, value: str) -> str:
     """Turns a Django ValidationError into the DRF one a field expects.
 
-    The validators are Django's kind because the model uses them too, and a
-    serializer field that let that exception through would answer 500 to a typo.
+    The validators are Django's because the model uses them too, and letting that exception through answers 500 to a typo.
     """
     try:
         return validator(value)
@@ -158,8 +157,7 @@ class SchoolSellerAccountSerializer(serializers.Serializer):
 class SchoolSellerAccountSubmissionSerializer(serializers.Serializer):
     """The three numbers, validated by their own checksums.
 
-    The validators live in `apps.payments.company_data`, next to the model they
-    describe, so the panel and any other caller refuse the same numbers.
+    The validators live next to the model they describe, so every caller refuses the same numbers.
     """
 
     taxId = serializers.CharField(max_length=32)

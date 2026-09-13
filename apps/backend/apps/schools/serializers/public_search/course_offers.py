@@ -18,10 +18,8 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     category = serializers.CharField(source="category.code")
     theoryHours = serializers.IntegerField(source="theory_hours")
     practiceHours = serializers.IntegerField(source="practice_hours")
-    # The legal first aid minimum baked into theoryHours (e.g. 4 of
-    # the 30 hours advertised for cat. B), so a buyer can see the breakdown
-    # before paying instead of meeting it for the first time on a post-purchase
-    # progress bar.
+    # The legal first aid minimum baked into theoryHours, so a buyer sees the
+    # breakdown before paying rather than on a post-purchase progress bar.
     firstAidHours = serializers.SerializerMethodField()
     price = serializers.IntegerField(source="base_price")
     schoolUuid = serializers.UUIDField(source="school.uuid")
@@ -32,11 +30,9 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     # `null` means the school never stated a capacity; the checkout
     # says nothing rather than inventing a number.
     seatsLeft = serializers.SerializerMethodField()
-    # The seller-account-active check used to live only inside the
-    # enrollment call, so a visitor could configure a whole checkout for a
-    # school that cannot take money and only learn that after the last click.
-    # The offer page reads this to gate the "Przejdź do płatności" action
-    # before that point.
+    # Whether the school can take money at all, read by the offer page to gate
+    # the payment action: the enrollment call alone told a visitor only after
+    # they had configured the whole checkout.
     schoolAcceptsPayments = serializers.SerializerMethodField()
 
     class Meta:

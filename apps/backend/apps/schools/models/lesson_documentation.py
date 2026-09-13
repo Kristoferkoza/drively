@@ -20,15 +20,7 @@ from .choices import (
 class LessonOfficialEntry(models.Model):
     """Formal lesson documentation snapshot created after a driving lesson.
 
-    This model intentionally duplicates selected lesson, student, instructor and
-    vehicle values. Official training records must describe what was true at the
-    time of the lesson, even if linked objects are changed later.
-
-    ``lesson`` and ``school`` are ``PROTECT`` so that no cascade can destroy the
-    training record as a side effect. Deleting the student user, the school or
-    the lesson raises ``ProtectedError`` instead. Destroying an entry is a
-    deliberate, separately authorized act governed by the retention rules of
-    § 18 of Dz.U. 2018 poz. 1885, never a consequence of removing something else.
+    It duplicates the lesson, student, instructor and vehicle values, an official record describing what was true at the time, and every foreign key is ``PROTECT``: destroying an entry is a separately authorized act under § 18.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -257,14 +249,7 @@ class LessonTeachingNote(models.Model):
 class LessonDocumentationAuditLog(models.Model):
     """Append-only audit event for lesson documentation access and changes.
 
-    The metadata field stores structural information only, such as changed field
-    names or signature method. It must not store full note contents, PESEL/PKK,
-    phone numbers, emails or other sensitive document values.
-
-    Append-only means the log also survives the objects it describes.
-    ``school`` and ``lesson`` are ``PROTECT``: an access log exists for lessons
-    that never produced an official entry, so protecting the entry alone would
-    still leave those records reachable by cascade.
+    The metadata holds structure only, never note contents or a personal identifier, and the log survives what it describes: ``PROTECT`` on the lesson too, an access log existing without an entry.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -339,10 +324,7 @@ class LessonDocumentationAuditLog(models.Model):
 class LessonEntryAmendment(models.Model):
     """Requested correction for a signed or locked official lesson entry.
 
-    Amendments are append-only requests. Creating an amendment must not silently
-    modify the official entry; applying or rejecting it is handled by a separate
-    approval workflow. The old value is stored only as a hash to keep the audit
-    trail useful without duplicating sensitive record data.
+    Append-only requests that never touch the entry themselves, and the old value is kept as a hash rather than a second copy of the record.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -394,14 +376,9 @@ class LessonEntryAmendment(models.Model):
     reason = models.TextField()
     resolution_note = models.TextField(blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
-    # set only for an approved `practiceUnits` correction, in the
-    # same transaction as the `practice_done` propagation it records having
-    # happened (or having been checked and found to need no write, for a
-    # balance-sourced entry with no matched enrollment). Stays `None` forever
-    # for every other field, which never touches `practice_done` at all.
-    # Exists so a future backfill can tell "already synced" from "not yet"
-    # without recomputing anything, and so the correction history can answer
-    # whether and when a given amendment moved the course counter.
+    # Set only for an approved `practiceUnits` correction, in the transaction
+    # that propagated it, so the history can answer whether and when an
+    # amendment moved the course counter without recomputing anything.
     practice_done_synced_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

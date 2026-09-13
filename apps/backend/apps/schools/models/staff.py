@@ -17,11 +17,7 @@ from .choices import (
 class SchoolStaffMembership(models.Model):
     """Staff member of a driving school.
 
-    A membership is never hard-deleted: the instructor hours it links to are
-    legally bound training records. Deactivation goes through ``status``
-    (``apps.schools.services.membership``), and both foreign keys are
-    ``PROTECT`` so deleting a user or a school cannot remove the membership as
-    a cascade side effect.
+    Never hard-deleted, the instructor hours behind it being legally bound training records, so both foreign keys are ``PROTECT`` and deactivation goes through ``status``.
     """
 
     class PreferredLessonDuration(models.IntegerChoices):
@@ -29,10 +25,9 @@ class SchoolStaffMembership(models.Model):
         NINETY = 90, "90 minut"
         ONE_TWENTY = 120, "120 minut"
 
-    # The floor is the policy from migration 0109 inside a request and this
-    # manager outside one. The one read the policy cannot serve - the lookup
-    # that proves which school the request is in - goes through
-    # `db_scope.scope_bootstrap()` and is the single named exception.
+    # The floor is the row level policy inside a request and this manager
+    # outside one, with one named exception: the lookup proving which school the
+    # request is in goes through `db_scope.scope_bootstrap()`.
     objects = TenantScopedManager()
 
     user = models.ForeignKey(
@@ -46,43 +41,29 @@ class SchoolStaffMembership(models.Model):
         on_delete=models.PROTECT,
     )
     instructor_record_number = models.CharField(max_length=64, blank=True)
-    # what the school pays this instructor for an hour of driving,
-    # in whole złote like every other amount. Null means "not agreed", the
-    # settlement then reports the hours and says the rate is missing, instead of
-    # inventing a zero that reads like "we owe nothing".
+    # What the school pays this instructor for an hour of driving, in whole
+    # złote. Null means "not agreed", so the settlement reports the hours and
+    # names the missing rate rather than inventing a zero.
     hourly_rate = models.PositiveIntegerField(null=True, blank=True)
     categories = models.JSONField(default=list, blank=True)
-    # an instructor stops being allowed to teach the day one of
-    # these lapses, and the school finds out from the register, or from an
-    # inspection. Vehicles have carried their deadlines for longer; the people
-    # driving them did not. Optional: a school that does not track a date leaves
-    # it empty and gets no alert for it, rather than a false one.
+    # An instructor stops being allowed to teach the day one of these lapses,
+    # and the school otherwise finds out from an inspection. Optional, so a
+    # school that tracks no date gets no alert rather than a false one.
     medical_exam_valid_until = models.DateField(null=True, blank=True)
     psychological_exam_valid_until = models.DateField(null=True, blank=True)
     instructor_licence_valid_until = models.DateField(null=True, blank=True)
     permissions = models.JSONField(default=dict, blank=True)
-    # The second dimension of access, and the only one that answers "whose
-    # rows". ``permissions`` says what a member may do; this says which records
-    # they may do it to. The two are independent: neither is derived from the
-    # other, which is the whole point of removing the inferred role tier that
-    # used to compute this from the permission map.
-    #
-    # ``OWN`` is the default because a membership nobody has scoped yet must see
-    # the least, not the most. The four fail-open branches this replaces did the
-    # opposite: they handed the full school queryset to anyone the role
-    # vocabulary failed to describe.
+    # The second dimension of access: ``permissions`` says what a member may do
+    # and this says which records they may do it to, neither derived from the
+    # other. ``OWN`` is the default, a membership nobody scoped seeing least.
     data_scope = models.CharField(
         max_length=16,
         choices=SchoolStaffDataScope.choices,
         default=SchoolStaffDataScope.OWN,
     )
-    # Which branches this membership is posted to. Read together
-    # with ``data_scope``: the list narrows reach only while the scope is
-    # ``BRANCHES``, and it is cleared whenever the scope moves away from it, so
-    # a stale assignment cannot come back to life. There is deliberately no
-    # second boolean saying "all": that was a separate field nothing kept in
-    # step with the scope, which made an endpoint report a reach it had not
-    # written.
+    # Which branches this membership is posted to, read with ``data_scope``:
+    # the list narrows reach only under ``BRANCHES`` and is cleared when the
+    # scope moves, so a stale assignment cannot come back to life.
     branches = models.ManyToManyField(
         "schools.Branch",
         related_name="staff_memberships",
@@ -132,14 +113,9 @@ class SchoolStaffMembership(models.Model):
 
 
 class SchoolStaffMembershipAudit(models.Model):
-    """Immutable log of every SchoolStaffMembership status transition and
-    permissions change.
+    """Immutable log of every membership status and permissions change.
 
-    Written exclusively by ``apps.schools.services.membership``, which is the
-    only place allowed to mutate ``SchoolStaffMembership.status`` or
-    ``SchoolStaffMembership.permissions``. Status transitions fill
-    ``from_status``/``to_status``; permissions changes fill
-    ``from_permissions``/``to_permissions``.
+    Written only by ``apps.schools.services.membership``, the one place allowed to mutate either field.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

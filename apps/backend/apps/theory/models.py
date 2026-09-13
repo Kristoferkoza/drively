@@ -39,9 +39,7 @@ class QuestionCatalogReleaseQuerySet(models.QuerySet):
 class QuestionCatalogRelease(models.Model):
     """One published state of the ministry question catalog.
 
-    The version is the ministry's own, taken from the catalog filename
-    (KATALOG_..._072026.xlsx is 2026-07), because inventing a second numbering
-    would mean nobody could tell which file a release came from.
+    The version is the ministry's own, read off the catalog filename, so a release can always be traced to the file it came from.
     """
 
     version = models.CharField(
@@ -150,10 +148,9 @@ class Question(models.Model):
     media_title = models.CharField(max_length=255, blank=True)
     media_alt = models.CharField(max_length=255, blank=True)
     media_bytes = models.PositiveIntegerField(default=0)
-    # The mobile variant, built by build_theory_mobile_media. Originals run to
-    # 3.3 GB for category B alone, which is not something anyone downloads to a
-    # phone, so the offline manifest points here instead. Empty means the
-    # variant has not been built yet, not that the question carries no media.
+    # The mobile variant the offline manifest points at, the originals running
+    # to 3.3 GB for category B alone. Empty means it has not been built yet,
+    # never that the question carries no media.
     mobile_media_url = models.URLField(blank=True)
     mobile_media_bytes = models.PositiveIntegerField(default=0)
 
@@ -295,10 +292,9 @@ class ExamSession(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Set only by a session solved on a device with no network and uploaded
-    # afterwards. It is the phone's own identifier, so a repeated upload finds
-    # the attempt already recorded instead of writing a second one. Scoped to the
-    # user by the constraint below, so one device cannot name another's session.
+    # The phone's own identifier for a session solved offline, so a repeated
+    # upload finds the attempt already recorded, and scoped to the user by the
+    # constraint below so one device cannot name another's session.
     client_session_id = models.CharField(max_length=64, blank=True, default="")
 
     class Meta:

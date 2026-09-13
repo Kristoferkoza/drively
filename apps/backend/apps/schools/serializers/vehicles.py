@@ -68,10 +68,8 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         trim_whitespace=True,
     )
     licenseCategory = serializers.CharField(max_length=16, trim_whitespace=True)
-    # which branch the vehicle is filed in, on the branch rule.
-    # Read by the create view only: moving a vehicle between branches is a
-    # different decision from adding one, and this serializer is shared with
-    # the edit, which leaves the branch where it was.
+    # Which branch the vehicle is filed in, read by the create view only: the
+    # edit shares this serializer and leaves the branch where it was.
     branchUuid = serializers.UUIDField(required=False, allow_null=True)
     transmission = serializers.ChoiceField(
         choices=VehicleTransmission.values,

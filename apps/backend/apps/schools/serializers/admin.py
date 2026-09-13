@@ -11,12 +11,9 @@ class LeakageReportWaitingMetricSerializer(serializers.Serializer):
 
 
 class LeakageReportSerializer(serializers.Serializer):
-    """The internal leakage report (slice 2), Drively team only.
+    """The internal leakage report, Drively team only.
 
-    Declared for the same reason as every other admin surface, even though
-    no client consumes it: an endpoint that answers with a body the document
-    does not describe is the thing the row removes, and "nobody reads it yet"
-    is how that comes back.
+    Declared like every other admin surface although no client consumes it, because "nobody reads it yet" is how an undescribed response body comes back.
     """
 
     sourceStructure = serializers.DictField()

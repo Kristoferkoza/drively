@@ -22,9 +22,7 @@ class CandidateProfileSerializer(serializers.ModelSerializer):
 class CandidateProfileWriteSerializer(serializers.Serializer):
     """What the candidate may say about their own profile.
 
-    Only the number and the date the office issued it. The state is not here on
-    purpose: whether a school is holding the profile is answered by the school
-    taking it, never by the person typing into a form.
+    The number and the issue date only, because whether a school holds the profile is answered by the school taking it.
     """
 
     pkkNumber = serializers.CharField(max_length=32)

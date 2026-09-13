@@ -93,11 +93,9 @@ def convert_theory_question_videos(
     deleted_sources = 0
 
     for conversion in plan.conversions:
-        # Nothing to transcode when the target is already there, and nothing to
-        # transcode from when the source is gone. The second case is not a
-        # failure: it is a reimported catalog pointing at a `.wmv` that was
-        # deleted after it had already been converted, and all such a question
-        # needs is its row moved back to the `.mp4`.
+        # Nothing to transcode when the target is there and nothing to
+        # transcode from when the source is gone, the second being a reimport
+        # pointing at a `.wmv` deleted after it was already converted.
         already_converted = conversion.target_path.exists()
         can_convert = conversion.source_path.exists()
 

@@ -28,10 +28,7 @@ class SchoolBranchSerializer(serializers.ModelSerializer):
     def get_staffCount(self, branch):
         """How many memberships are pinned to this branch.
 
-        School-wide memberships are deliberately not counted: they reach every
-        branch, so counting them here would make each branch look staffed by
-        people who were never posted to it. Only a membership scoped to
-        ``BRANCHES`` is posted anywhere.
+        School-wide memberships reach every branch, so counting them would make each one look staffed by people never posted to it.
         """
         return branch.staff_memberships.filter(data_scope=SchoolStaffDataScope.BRANCHES).count()
 

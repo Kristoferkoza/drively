@@ -1,9 +1,6 @@
-# Carry the Drively choice labels into migration state after retiring Drivingo.
-#
-# Labels only. The stored values were never rebranded - DRIVELY_PARTNER already
-# said Drively before this change - so no row is touched and no data migration
-# is needed. Django keeps choices in migration state rather than in the schema,
-# so this emits no DDL; without it makemigrations --check reports model drift.
+# Carry the Drively choice labels into migration state.
+# Labels only, so no row is touched and no DDL is emitted, but Django keeps
+# choices in migration state and without this makemigrations reports drift.
 from django.db import migrations, models
 
 

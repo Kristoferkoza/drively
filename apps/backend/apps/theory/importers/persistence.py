@@ -134,11 +134,9 @@ def import_theory_questions(
         QuestionCatalogRelease.objects.exclude(version=release_version).filter(
             status=CatalogReleaseStatus.PUBLISHED
         ).update(status=CatalogReleaseStatus.SUPERSEDED)
-        # The measured bundle size is deliberately not set here. Media URLs are
-        # still empty at this point: sync_theory_question_media fills them in and
-        # convert_theory_question_videos repoints them afterwards, so anything
-        # measured now describes a catalog nobody will be served.
-        # refresh_theory_catalog_release closes the sequence and sets it.
+        # The bundle size is not measured here: the media URLs are still empty
+        # and two later steps rewrite them, so refresh_theory_catalog_release
+        # closes the sequence and sets it.
         QuestionCatalogRelease.objects.update_or_create(
             version=release_version,
             defaults={

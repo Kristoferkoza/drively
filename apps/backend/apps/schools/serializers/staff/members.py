@@ -29,11 +29,8 @@ class SchoolStaffMemberSerializer(
     preferredLessonDurationMinutes = serializers.IntegerField(
         source="preferred_lesson_duration_minutes",
     )
-    # What the roster shows about a person's access. A derived
-    # role here because the free-text `position` was never written by the panel
-    # and read empty; the role has since turned out to be a guess that moved
-    # when an unrelated key was granted, so the roster reports the stored scope
-    # and `position` is gone from the model entirely.
+    # What the roster shows about a person's access: the stored scope, because
+    # a derived role moved whenever an unrelated key was granted.
     dataScope = serializers.CharField(source="data_scope", read_only=True)
 
     class Meta:
@@ -86,10 +83,9 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     lessonHistory = serializers.SerializerMethodField()
     weeklyAvailability = serializers.SerializerMethodField()
     dateExceptions = serializers.SerializerMethodField()
-    # The raw transition-matrix value, not the ACTIVE/INACTIVE
-    # label `status` collapses to. The card that ends a membership needs to
-    # tell "suspended" (reversible) from "revoked" (terminal) to offer the
-    # right actions; the list's collapsed label is a separate concern.
+    # The raw transition-matrix value rather than the collapsed label, because
+    # the card ending a membership offers different actions for a reversible
+    # suspension and a terminal revocation.
     membershipStatus = serializers.CharField(source="status")
 
     class Meta(SchoolStaffMemberSerializer.Meta):
@@ -209,19 +205,13 @@ class SchoolStaffListResponseSerializer(serializers.Serializer):
 class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
     """The permission set an admin writes onto an existing membership.
 
-    A complete map, not a patch: sending only the keys that change would make
-    "take this away" indistinguishable from "leave it alone", and revoking is
-    the half that matters. Unknown keys are dropped and missing keys read as
-    false through ``normalize_work_permissions``, so the stored map always has
-    exactly the keys the backend knows.
+    A complete map rather than a patch, or "take this away" reads the same as "leave it alone", and normalisation keeps the stored keys to the ones the backend knows.
     """
 
     permissions = serializers.DictField(child=serializers.BooleanField(), required=False)
-    # A named preset instead of the map. Resolved here rather than by the client,
-    # because a client carrying its own copy of the preset is a second statement
-    # of the same policy - and a drifted copy grants the wrong thing silently
-    # instead of failing loudly. Screens too small for a 35-checkbox grid (the
-    # phone) send this; the panel still sends the full map.
+    # A named preset instead of the map, resolved here because a client copy of
+    # the policy grants the wrong thing silently when it drifts. The phone sends
+    # this, the panel still sends the full map.
     preset = serializers.ChoiceField(
         choices=sorted(WORK_PERMISSION_PRESETS.keys()),
         required=False,
@@ -264,15 +254,9 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
 
 
 class SchoolStaffCertificatesUpdateSerializer(serializers.Serializer):
-    """The three teaching-eligibility deadlines an admin records for an
-    instructor.
+    """The three teaching-eligibility deadlines an admin records for an instructor.
 
-    The whole set is replaced, not merged, the same rule
-    ``SchoolStaffPermissionsUpdateSerializer`` uses for its map. All three keys
-    are required (``null`` clears a date): this is public REST surface under
-    ``PATCH``, and there is no audit trail on this field the way there is on
-    permissions, so a client that leaves a key out gets a 400 instead of
-    silently wiping the other two dates a partial payload never mentioned.
+    The whole set is replaced rather than merged and all three keys are required, ``null`` clearing a date, because there is no audit trail to recover a date a partial payload wiped.
     """
 
     medicalExamValidUntil = serializers.DateField(allow_null=True)
@@ -283,12 +267,7 @@ class SchoolStaffCertificatesUpdateSerializer(serializers.Serializer):
 class SchoolStaffMembershipStatusUpdateSerializer(serializers.Serializer):
     """The status an admin sends a membership to from the staff card.
 
-    Only the three states an admin can choose from the panel: suspend (a
-    reversible pause), restore from a suspension, or revoke (the terminal end
-    of a membership, mirroring how a school retires a vehicle or an offer).
-    ``invited``/``pending`` describe how a membership starts, never a target an
-    admin picks here; ``transition_membership_status`` also rejects them, this
-    just gives an unreachable request a clear 400 instead of a generic one.
+    Suspend, restore and revoke only: ``invited`` and ``pending`` describe how a membership starts, so naming one here earns a clear 400 rather than a generic one.
     """
 
     status = serializers.ChoiceField(
@@ -341,10 +320,7 @@ class PermissionImplicationSerializer(serializers.Serializer):
 class PermissionCatalogBranchSerializer(serializers.Serializer):
     """A branch the access card can post someone to.
 
-    Carried by the catalog rather than fetched from the branch endpoint: that
-    one is gated on reading school settings, and managing staff access is a
-    different key. Somebody who may scope a colleague but not open the settings
-    tab would otherwise see the scope option and no branches to pick.
+    Carried by the catalog, because the branch endpoint is gated on reading settings and somebody scoping a colleague would see the option with nothing to pick.
     """
 
     uuid = serializers.UUIDField()

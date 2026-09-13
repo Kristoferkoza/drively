@@ -54,16 +54,7 @@ def build_video_conversion(
 ) -> VideoConversion | None:
     """A conversion to perform, or one already performed, or nothing.
 
-    A missing source used to end the story. That reads as "the file is gone"
-    and it is wrong in the one case that matters most: the catalog is reimported
-    every few months, the spreadsheet only ever names the original `.wmv`, so
-    every video question goes back to pointing at a source that was deleted
-    after the last conversion - while the converted `.mp4` sits right next to
-    where the source used to be.
-
-    So the target is checked too. Source present is work to do; source gone but
-    target present is work already done and only the rows need repointing;
-    neither means the file really is missing.
+    The target is checked as well as the source, because a reimport points every video question back at an original deleted after the last conversion.
     """
 
     source_path = media_directory / source_title

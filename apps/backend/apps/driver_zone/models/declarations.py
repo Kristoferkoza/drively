@@ -9,15 +9,7 @@ from ..choices import LearnerDeclarationKind
 class LearnerDeclaration(models.Model):
     """What the learner did outside the product, recorded by the learner.
 
-    Half the road to a licence happens where Drively cannot see: a medical
-    appointment, an application filed at the office, a date booked with the
-    WORD. Without this the panel had to stay silent about those steps, and
-    silence reads as "nothing is happening".
-
-    It is deliberately separate from CourseReadiness. Readiness is what the
-    school states and it gates the exam; a declaration is what the learner
-    remembers and it gates nothing. Merging the two would let somebody talk
-    their way into an exam, which is why the school keeps the pen.
+    Separate from CourseReadiness, which the school states and which gates the exam: a declaration gates nothing, or somebody could talk their way into one.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

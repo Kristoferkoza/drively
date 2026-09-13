@@ -1,8 +1,6 @@
 """Learner inquiry to one school: intake and panel views.
 
-The intake serializer is the place where "minimum data" stops being an
-intention. It accepts four things and refuses everything else, so a client that
-starts sending a surname gets a 400 rather than a column nobody asked for.
+The intake accepts four things and refuses everything else, so a client that starts sending a surname gets a 400 rather than a column nobody asked for.
 """
 
 import re

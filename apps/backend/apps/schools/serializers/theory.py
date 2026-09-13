@@ -32,10 +32,8 @@ class TheorySessionSerializer(serializers.Serializer):
 class TheorySessionListResponseSerializer(serializers.Serializer):
     items = TheorySessionSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
-    # Whether the list was narrowed to the caller's own classes (an instructor
-    # without school-wide scope), as opposed to the school's whole schedule
-    # genuinely having no rows. The empty-state copy on the panel depends on
-    # telling those two apart.
+    # Whether the list was narrowed to the caller's own classes rather than the
+    # school's schedule genuinely having no rows, which the empty state says.
     scopedToOwnSessions = serializers.BooleanField()
 
 

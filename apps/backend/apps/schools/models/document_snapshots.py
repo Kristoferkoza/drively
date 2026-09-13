@@ -1,21 +1,6 @@
 """History of generated documents.
 
-A printout is always rendered from current data, which cannot answer the one
-question an inspection asks: *which version did the student actually get*. Hours
-get corrected, an instructor changes, a template is fixed, and the sheet handed
-over in March stops being reproducible in June.
-
-This records that a version existed: who generated it, when, for which course,
-from which template, and a hash of the payload it was built from.
-
-**A new row appears only when the content actually differs.** Recording every
-view would turn a page refresh into an audit event and bury the three real
-versions among hundreds of identical ones. What matters is that the document
-changed, not that someone looked at it.
-
-The PDF itself is deliberately not stored, the spec says so, and it is right:
-the payload hash proves what was generated without keeping a copy of a document
-containing personal data for ten years.
+A printout renders from current data and cannot answer which version the student actually got, so this records that a version existed, by whom and from which template, with a hash of the payload; a row appears only when the content differs, and the PDF itself is never stored.
 """
 
 import uuid

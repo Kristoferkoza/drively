@@ -10,18 +10,10 @@ from .work_permissions import WorkPermissionsSerializerMixin
 
 
 class ResolvedAuthorizationSerializerMixin(WorkPermissionsSerializerMixin):
-    """Server-resolved session authorization (expand phase).
+    """Server-resolved session authorization, so no client derives its own.
 
-    Emits the derived authorization so that no client recomputes it from the raw
-    ``permissions`` dict: the role attributes (``is_*``), the single role label,
-    and the resolved capability set (``resolve_capabilities``). The web
-    heuristic this once ran in parallel with is gone, so this is the only
-    derivation left. Applied only to the member's OWN session serializers, not
-    the staff roster.
-
-    The three ``SerializerMethodField`` declarations live on each concrete
-    serializer (DRF only collects declared fields from the serializer's own
-    namespace, not a plain mixin's); this mixin carries the shared getters."""
+    The declarations live on each concrete serializer, DRF collecting fields from the serializer's own namespace rather than a plain mixin's, and this carries the shared getters.
+    """
 
     def get_capabilities(self, membership):
         return resolve_capabilities(membership.permissions)
@@ -54,11 +46,7 @@ class DashboardNavSchoolSerializer(serializers.ModelSerializer):
 class WorkDayEntrySerializer(serializers.Serializer):
     """One school this person works at, and what they have on there today.
 
-    Every count is about the asker: lessons they teach, documentation waiting on
-    them, students assigned to them. Nothing here says what their position is
-    called, because the home screen hides a sub-block whose number is zero and
-    that is the whole difference between an instructor's day and an office
-    member's.
+    Every count is about the asker and nothing names their position, the home screen hiding a block whose number is zero.
     """
 
     schoolUuid = serializers.UUIDField(source="school_uuid")
@@ -88,10 +76,9 @@ class SchoolMembershipSerializer(
     slug = serializers.CharField(source="school.slug")
     schoolName = serializers.CharField(source="school.name")
     city = serializers.CharField(source="school.city")
-    # Replaces roleLabel/roleAttributes. Those were a role inferred from the
-    # permission map, which is exactly what the panel stopped having; this is a
-    # stored field and it answers the only question they were really asked,
-    # namely how much of the school this person sees.
+    # A stored field rather than a role inferred from the permission map, and
+    # it answers the only question that role was ever asked: how much of the
+    # school this person sees.
     dataScope = serializers.CharField(source="data_scope", read_only=True)
     capabilities = serializers.SerializerMethodField()
     modules = serializers.SerializerMethodField()
@@ -152,10 +139,9 @@ class SchoolMembershipDetailSerializer(
     # the branches this member has to choose between when it enrols a
     # learner or plans a class; empty when the choice is not theirs to make.
     branchChoices = serializers.SerializerMethodField()
-    # Replaces roleLabel/roleAttributes. Those were a role inferred from the
-    # permission map, which is exactly what the panel stopped having; this is a
-    # stored field and it answers the only question they were really asked,
-    # namely how much of the school this person sees.
+    # A stored field rather than a role inferred from the permission map, and
+    # it answers the only question that role was ever asked: how much of the
+    # school this person sees.
     dataScope = serializers.CharField(source="data_scope", read_only=True)
     capabilities = serializers.SerializerMethodField()
     modules = serializers.SerializerMethodField()

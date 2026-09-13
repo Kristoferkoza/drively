@@ -6,9 +6,7 @@ from apps.theory.content_hash import build_question_content_hash
 def fill_content_hash(apps, schema_editor):
     """Give questions imported before versioning existed a hash.
 
-    Without this, the first manifest would report every pre-existing question
-    with an empty hash, and a client comparing hashes would treat the whole
-    catalog as changed on the very next import.
+    Without it the first manifest reports an empty hash everywhere and a client treats the whole catalog as changed.
     """
     Question = apps.get_model("theory", "Question")
     QuestionOption = apps.get_model("theory", "QuestionOption")

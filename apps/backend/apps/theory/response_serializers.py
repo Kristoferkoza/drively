@@ -1,16 +1,6 @@
-"""Response shapes of the theory API.
+"""Response shapes of the theory API, declaration only.
 
-Every one of these endpoints answers with a dictionary assembled in a service,
-so the shape lived in that function and in a Zod schema on the other side of the
-wire, and `/api/schema/` said "No response body" about all of them. These classes
-are declaration only: they mirror what the services already return and are never
-used to build a response, which is why they carry no `create`/`update`.
-
-Written from the services, field by field, rather than guessed from names:
-`exam_sessions.serialize_session_payload`, `serialize_answer`,
-`serialize_question`, `calculate_result`, `serialize_exam_attempt_summary`,
-`question_selection.serialize_question_from_model`, `build_options_snapshot`,
-`build_media_snapshot`, `progress.get_theory_categories`, `get_theory_summary`.
+Every endpoint here answers with a dictionary assembled in a service, so these classes mirror what those services already return and are never used to build a response, which is why they carry no `create`/`update`.
 """
 
 from rest_framework import serializers
@@ -75,9 +65,7 @@ class TheorySummarySerializer(serializers.Serializer):
 class TheoryPracticeAnswerResultSerializer(serializers.Serializer):
     """What comes back after answering one practice question.
 
-    `resolved` repeats `isCorrect` on purpose: the mistakes list uses it to
-    decide whether the question leaves the list, and the two could drift apart
-    later without the client having to change.
+    `resolved` repeats `isCorrect` so the mistakes list can decide whether a question leaves it, and the two may drift apart later.
     """
 
     sourceQuestionId = serializers.CharField()
@@ -92,9 +80,7 @@ class TheoryPracticeAnswerResultSerializer(serializers.Serializer):
 class ExamSessionQuestionSerializer(serializers.Serializer):
     """The snapshot taken when the session started, not the live question.
 
-    An exam has to stay the exam it was: editing a question afterwards must not
-    change what someone was asked, which is why these fields come from the
-    snapshot columns.
+    An exam has to stay the exam it was, so editing a question afterwards cannot change what somebody was asked.
     """
 
     id = serializers.CharField()
@@ -167,9 +153,7 @@ class GuestExamClaimResultSerializer(serializers.Serializer):
 class OfflineExamUploadResultSerializer(ExamAttemptSummarySerializer):
     """The attempt as history now holds it, after the server scored it itself.
 
-    `skippedQuestions` is how many answers named a question the catalog no longer
-    has. It is normally zero, and when it is not, the phone owes the learner an
-    explanation for a score lower than the one it showed them offline.
+    `skippedQuestions` counts answers naming a question the catalog no longer has, which is what the phone owes the learner an explanation for.
     """
 
     skippedQuestions = serializers.IntegerField()
@@ -209,8 +193,7 @@ class TheoryExamBlueprintEntrySerializer(serializers.Serializer):
 class TheoryExamRulesSerializer(serializers.Serializer):
     """The exam rules as data, so the phone follows them without restating them.
 
-    Offline the draw happens on the device, and copying the blueprint into the
-    app would be the same domain rule written twice in two languages.
+    The draw happens on the device offline, and a copy in the app would be the same rule written twice in two languages.
     """
 
     blueprint = TheoryExamBlueprintEntrySerializer(many=True)

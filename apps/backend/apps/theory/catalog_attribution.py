@@ -1,14 +1,6 @@
 """The one sentence naming where the questions come from.
 
-The owner's decision of 2026-09-09 (`docs/backlog/teoria/theory-l01-l05-offline.md`,
-L26-THEORY-L01) is to serve the ministry's catalogue online with an attribution
-rather than to ask anyone for a licence. The sentence is therefore a legal
-statement, not decoration, and it is built here so that the web and the mobile
-app cannot drift apart on its wording.
-
-The version is shown the way the ministry names its own files
-(KATALOG_..._072026.xlsx), because that is what a reader can match against
-gov.pl; the database keeps it the other way round, as 2026-07.
+A legal statement rather than decoration, built here so web and mobile cannot drift apart on its wording, and the version reads the way the ministry names its own files so a reader can match it against gov.pl.
 """
 
 from .models import QuestionCatalogRelease
@@ -26,9 +18,7 @@ def format_catalog_version(version: str) -> str:
 def build_catalog_attribution() -> str:
     """Raise QuestionCatalogRelease.DoesNotExist when nothing is published.
 
-    A missing release means the deployment has no questions at all, so the
-    honest answer is that there is nothing to attribute, not a sentence with a
-    made-up version in it.
+    A deployment with no release has no questions to attribute, so it says so rather than print a made-up version.
     """
 
     release = QuestionCatalogRelease.objects.current()

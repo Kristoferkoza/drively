@@ -1,11 +1,6 @@
 """How a lesson reads to a person, shared by the serializers that show one.
 
-The panel serializer and the documentation serializer answer the same questions
-about a lesson (when, who, which car) and used to answer them in two identical
-copies. The field lists stay declared on each serializer rather than inherited:
-the documentation payload is deliberately narrower than the panel one, and a
-reader should see what it sends without having to subtract one class from
-another.
+The field lists stay declared on each serializer rather than inherited, the documentation payload being narrower than the panel one and worth reading without subtracting one class from another.
 """
 
 from django.utils import timezone
@@ -18,8 +13,7 @@ from ..presenters.vehicles import get_vehicle_display_name
 class LessonDisplayFieldsMixin:
     """Getters for the lesson fields both payloads carry.
 
-    Declare the matching `SerializerMethodField`s on the serializer; this only
-    supplies their bodies.
+    The matching `SerializerMethodField`s are declared on the serializer, this supplies their bodies.
     """
 
     def _local_start(self, lesson):
@@ -61,9 +55,6 @@ class LessonDisplayFieldsMixin:
     def get_vehicleUnavailable(self, lesson):
         """Whether the assigned vehicle can no longer be used.
 
-        A vehicle's status can change to service or retired after a lesson was
-        already booked on it; the lesson itself is never touched by that
-        transition, so this flags it for whoever is looking at the lesson
-        list, since nothing else does.
+        A vehicle can go into service or be retired after a lesson is booked on it, and the lesson itself is never touched by that.
         """
         return bool(lesson.vehicle_id and lesson.vehicle.status != SchoolVehicleStatus.ACTIVE)

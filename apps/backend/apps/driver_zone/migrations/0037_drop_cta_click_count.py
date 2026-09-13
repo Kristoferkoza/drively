@@ -1,10 +1,6 @@
 """Drops the CTA click counter and the index built on it.
 
-It counted clicks through `posts/{uuid}/cta-redirect/`, an endpoint every link
-answered 404 for, because `apps/web` neither serves nor proxies `/api/v1/*`.
-Four of its five targets left with the scope decision, and the fifth is a plain
-external link now. The popularity sort is unaffected: `view_count` was already
-its primary key and this counter only broke ties.
+It counted clicks through an endpoint every link answered 404 for, and the popularity sort is unaffected: `view_count` was already its primary key and this counter only broke ties.
 """
 
 from django.db import migrations

@@ -42,11 +42,9 @@ class CourseExamSerializer(serializers.ModelSerializer):
     startedAt = serializers.DateField(source="enrollment.started_at")
     label = serializers.SerializerMethodField()
     examinerUuid = serializers.SerializerMethodField()
-    # The edit dialog's examiner picker only offers staff
-    # currently eligible to manage exams, so an already-recorded examiner who
-    # was since deactivated or lost that permission would otherwise vanish
-    # from the picker with no way to tell who it still is. Carrying the name
-    # here lets the picker keep showing them alongside the eligible list.
+    # The picker only offers staff eligible today, so the recorded examiner's
+    # name travels with the exam: deactivated, they would otherwise vanish from
+    # the dialog with no way to tell who ran it.
     examinerName = serializers.SerializerMethodField()
     courseScope = serializers.CharField(source="course_scope", allow_blank=True)
 
@@ -153,10 +151,8 @@ class CourseExamWriteSerializer(serializers.Serializer):
     )
     practicePassed = serializers.BooleanField(required=False, allow_null=True)
     resultNote = serializers.CharField(required=False, allow_blank=True, max_length=1000)
-    # who ran the exam and what it covered, the two sheet fields
-    # that used to have no write path at all. Both are internal
-    # exam matters only; a WORD term is the state's document, not the
-    # school's own.
+    # Who ran the exam and what it covered, internal exam matters only: a WORD
+    # term is the state's document rather than the school's own.
     examinerUuid = serializers.UUIDField(required=False, allow_null=True)
     courseScope = serializers.CharField(required=False, allow_blank=True, max_length=2000)
 
@@ -199,19 +195,9 @@ class CourseExamWriteSerializer(serializers.Serializer):
         exam_kind = attrs.get("examKind")
         status = attrs.get("status")
         status_was_submitted = "status" in self.initial_data
-        # A change, not just the key: the field is nullable, so a client that
-        # always serializes its optional keys (null instead of omitting them)
-        # must not trip the admin-only guard below for a plain null that
-        # matches what is already stored (`getattr` covers create, where
-        # there is no instance yet and the stored value reads as `None`).
-        # Comparing against the *raw* request rather than `attrs` matters for
-        # updates specifically: `CourseExamUpdateSerializer.validate()`
-        # defaults `attrs["practicePassed"]` from the existing instance
-        # before calling this method, so `attrs` alone can't tell "untouched"
-        # apart from "resubmitted unchanged". Requiring an actual change also
-        # closes the other direction: an explicit `practicePassed: null`
-        # would otherwise sail through this guard and then silently erase an
-        # already-recorded result in `save()` below.
+        # A change, not just the key, and read from the raw request rather than
+        # `attrs`, which the update serializer has already defaulted from the
+        # instance: a resubmitted null would otherwise erase a stored result.
         instance = self.context.get("instance")
         current_practice_passed = getattr(instance, "practice_passed", None)
         practice_result_was_submitted = (
@@ -258,12 +244,9 @@ class CourseExamWriteSerializer(serializers.Serializer):
             self.fail("enrollment_required")
         queryset = CourseEnrollment.objects.select_related("user", "school", "course_offer")
         if membership is not None:
-            # School alone was too wide: `exams:manage` sits on branch-scoped
-            # office members and on instructors granted the key by hand,
-            # and either could otherwise create or reassign an
-            # exam onto a student outside their own object scope.
-            # `get_scoped_enrollment_ids` is the same narrowing the exam list
-            # queryset already applies, so read and write scope now agree.
+            # The narrowing the exam list already applies, so read and write
+            # scope agree: `exams:manage` sits on branch-scoped members too, and
+            # school alone let them reassign an exam outside their own scope.
             queryset = queryset.filter(
                 school=membership.school,
                 pk__in=get_scoped_enrollment_ids(membership),
@@ -274,12 +257,9 @@ class CourseExamWriteSerializer(serializers.Serializer):
             self.fail("school_mismatch")
 
     def _validate_scheduled_at(self, enrollment, *, instance=None):
-        """`scheduledAt` used to carry no rule at all, so a school
-        or a student could record an exam for a course day that had not
-        started yet, or two exams for the same person at the exact same
-        minute (a duplicate submission, or two different exam types the
-        office never noticed collide). Both symptoms trace back to this one
-        missing check.
+        """`scheduledAt` sits inside the course and is unique per person.
+
+        Without the rule an exam could land before the course began, or twice on the same minute from a duplicate submission.
         """
         if "scheduledAt" not in self.validated_data:
             return
@@ -305,12 +285,9 @@ class CourseExamWriteSerializer(serializers.Serializer):
         examiner_uuid = self.validated_data["examinerUuid"]
         if examiner_uuid is None:
             return None
-        # An unchanged examiner is not re-validated against today's
-        # active/permission state. The panel form always resubmits the whole
-        # exam (review), so treating "unchanged" the same as "newly
-        # chosen" would lock an exam out of every future edit, including ones
-        # unrelated to the examiner, the moment that person is deactivated or
-        # loses `exams:manage`.
+        # An unchanged examiner is not re-validated against today's state: the
+        # form resubmits the whole exam, so treating it as newly chosen would
+        # lock every later edit once that person is deactivated.
         if (
             instance is not None
             and instance.examiner_id
@@ -385,11 +362,9 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
     examKind = serializers.ChoiceField(choices=CourseExamKind.values, required=False)
     examType = serializers.ChoiceField(choices=CourseExamType.values, required=False)
     status = serializers.ChoiceField(choices=CourseExamStatus.values, required=False)
-    # the client's own copy of `updatedAt`, echoed back so the view
-    # can tell a stale read from the current row before writing over it. Optional
-    # so a caller that has not been updated to send it (today, no client outside
-    # the school office exam dialog) keeps writing unconditionally, exactly as
-    # before.
+    # The client's own copy of `updatedAt`, echoed back so the view can tell a
+    # stale read from the current row. Optional, so a caller that does not send
+    # it keeps writing unconditionally.
     expectedUpdatedAt = serializers.DateTimeField(required=False)
 
     # What the internal exam sheet puts under the examiner's signature.

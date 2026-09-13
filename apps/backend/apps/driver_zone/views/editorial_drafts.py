@@ -22,10 +22,7 @@ from apps.driver_zone.services.editorial_drafts import (
 class DriverZoneEditorialDraftView(APIView):
     """Where a draft written outside the product comes in.
 
-    Authentication is a shared key rather than a session, because the caller is
-    an automation with no account. The endpoint answers 201 with the uuid and
-    the status, so the agent can log where its draft went, and it can answer
-    nothing else: reading, editing and publishing are not on this door.
+    A shared key rather than a session, the caller being an automation with no account, and the answer is the uuid and the status: nothing else is on this door.
     """
 
     authentication_classes = ()

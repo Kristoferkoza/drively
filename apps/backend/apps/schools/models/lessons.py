@@ -14,16 +14,7 @@ from .enrollments import CourseEnrollment
 def find_active_enrollment_for_balance(balance, *, at):
     """The enrollment a package-hour lesson's practice time belongs to.
 
-    A package purchase (`DrivingHourBalance`) has no direct link to a course;
-    The owner decision counts a lesson paid from it toward whichever
-    enrollment was open, in the same category and school, at the moment the
-    lesson happened. No match (no category on the balance, no open enrollment)
-    means the lesson affects no enrollment's hours, same as before that
-    decision.
-
-    `CourseEnrollment.category` stores the category code (a plain field, not a
-    foreign key), while `balance.category` is a `LicenseCategory` row, hence
-    the comparison against `balance.category.code` rather than the id.
+    A package carries no course, so its hours count towards whichever enrollment was open in the same category and school, and no match means the lesson moves nobody's counter.
     """
     if not balance.category_id:
         return None
@@ -112,11 +103,9 @@ class DrivingLesson(models.Model):
     )
     start_location = models.CharField(max_length=255, blank=True)
     start_location_note = models.TextField(blank=True)
-    # set once, at creation, exclusively by
-    # `record_backdated_school_driving_lesson`. Deliberately not derived from
-    # comparing `created_at` to `starts_at` - that heuristic would also catch
-    # an ordinary lesson entered a moment after it actually started, and would
-    # not tie the fact to one accountable person's deliberate decision.
+    # Set once at creation by the backdating service rather than derived from
+    # `created_at` against `starts_at`, which would catch an ordinary lesson
+    # entered late and name nobody accountable for it.
     scheduled_backdated_at = models.DateTimeField(null=True, blank=True)
     scheduled_backdated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -211,10 +200,9 @@ class DrivingLesson(models.Model):
         return "course_enrollment"
 
     def get_student(self):
-        # The id column is on this row and always readable; the row it points at
-        # is not, because enrollments carry a tenant policy. A select_related
-        # join to a row outside the scope yields None, so "there is a student"
-        # and "I may read the student" are two different questions here.
+        # The id column is always readable and the row it points at is not, so
+        # "there is a student" and "I may read the student" differ: a join
+        # outside the scope yields None.
         if self.enrollment_id:
             return self.enrollment.user if self.enrollment else None
         if self.driving_hour_balance_id:
@@ -297,11 +285,7 @@ class DrivingLesson(models.Model):
     def update_enrollment_progress(self, now, *, enrollment):
         """Credit this lesson's practice time to `enrollment`.
 
-        `enrollment` is the lesson's own `self.enrollment` for a course-linked
-        lesson, or the matched enrollment (`find_active_enrollment_for_balance`)
-        for a package-hour lesson - the two branches `complete()` calls this
-        from. No longer clamps to `practice_required`, because the owner
-        decided the surplus above the plan must stay visible, not disappear.
+        Uncapped by `practice_required`, because the surplus above the plan has to stay visible rather than disappear.
         """
         enrollment.practice_done = enrollment.practice_done + self.practice_units
         enrollment.last_lesson_at = self.starts_at
@@ -324,16 +308,9 @@ class DrivingLesson(models.Model):
         )
 
     def release_enrollment_progress(self):
-        """Reverse of `update_enrollment_progress`: a lesson
-        that credited this enrollment is corrected away from completed.
+        """The reverse: a lesson that credited this enrollment is corrected away.
 
-        Since the `practice_required` clamp was removed, crediting is
-        unconditional, so subtracting the full `practice_units` here is exact,
-        not an approximation. Flooring at zero still guards a correction
-        arriving after some other write already lowered `practice_done` below
-        this lesson's own share. `last_lesson_at`/`next_lesson_at` are left
-        alone: this lesson was never a `SCHEDULED` candidate for either, so a
-        correction away from completed does not change what they should be.
+        Crediting is uncapped, so subtracting the full `practice_units` is exact, and the floor at zero guards a correction arriving after another write.
         """
         enrollment = self.enrollment
         enrollment.practice_done = max(

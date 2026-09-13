@@ -1,17 +1,6 @@
 """Office tasks: the work the inbox cannot derive.
 
-The operations inbox reads live state, a missing document, an unassigned
-student, an expiring licence. It is very good at that, and it can never hold
-"call the printer about the certificate paper" or "Anna asked us to move her
-course to evenings". Those exist only because somebody said so.
-
-Hence a model rather than another provider: the inbox answers *what does the
-product see*, this answers *what did we agree to do*. Mixing the two would make
-one of them lie, a derived row that nobody can close, or a manual row that
-silently disappears when the underlying state changes.
-
-The optional link to a student is what makes a task actionable rather than a
-sticky note. It is a plain reference, not a second copy of the student's data.
+The inbox answers what the product sees and this answers what somebody agreed to do, which is why it is a model rather than another provider: mixing them leaves either a derived row nobody can close or a manual one that vanishes when the state changes.
 """
 
 import uuid
@@ -79,10 +68,9 @@ class OfficeTask(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # The policy from migration 0102 is the floor inside a request; this is the
-    # floor outside one, where no request has proved anything. Both, like every
-    # other school-scoped table: a policy alone leaves commands and scripts
-    # reading every school, and the coverage gate asks for exactly this pair.
+    # The row level policy is the floor inside a request and this is the floor
+    # outside one, like every school-scoped table: a policy alone leaves
+    # commands and scripts reading every school.
     objects = TenantScopedManager()
 
     class Meta:

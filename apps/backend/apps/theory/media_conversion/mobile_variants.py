@@ -1,18 +1,6 @@
 """Smaller copies of question media, sized for a phone that keeps them offline.
 
-The official catalog ships originals: for category B alone that is 912 images at
-414 MB and 1031 clips at 2.9 GB. Nobody downloads 3.3 GB to a phone, so the
-offline manifest points at these variants instead.
-
-Measured on the real catalog, the settings below take category B from 3.3 GB to
-roughly 550 MB: images average 116 kB as WebP at 1080 px (17% smaller than JPEG
-at the same quality), clips average 430 kB at 480p. The clips carry no audio
-track at all, so dropping it costs nothing and saves the AAC stream.
-
-Both tools are already in the backend image. Pillow and ffmpeg are used rather
-than a new dependency, and quality is deliberately not pushed lower: these are
-road scenes where a sign has to stay legible, and a variant nobody can read is
-worse than one nobody downloads.
+Nobody downloads the 3.3 GB of originals category B ships, and these settings take it to roughly 550 MB with Pillow and ffmpeg, both already in the image; the quality is not pushed lower because a road sign has to stay legible and a variant nobody can read is worse than one nobody downloads.
 """
 
 from __future__ import annotations
@@ -59,14 +47,7 @@ def content_hash(path: Path) -> str:
 def name_variant_by_content(path: Path) -> Path:
     """Rename a freshly built variant so its name carries its content.
 
-    A phone decides what to download by name: it holds a file, the manifest
-    declares one, and matching names mean "already have it". With a name derived
-    only from the ministry's file name, a variant rebuilt at a different quality
-    keeps that name and never reaches a device holding the old one. The hash is
-    what makes "download only what you do not have" true rather than hopeful.
-
-    Eight hex characters. This is a cache key over a catalog of two thousand
-    files, not a signature: a collision would mean one stale picture.
+    A phone decides what to download by name, so without the hash a rebuilt variant never reaches a device holding the old one; eight hex characters, a cache key rather than a signature.
     """
     final_path = path.with_name(f"{path.stem}-{content_hash(path)}{path.suffix}")
     if final_path != path:
@@ -81,10 +62,9 @@ def build_image_variant(source_path: Path, target_path: Path) -> None:
     temporary_path.unlink(missing_ok=True)
 
     with Image.open(source_path) as image:
-        # Honour EXIF orientation before resizing. Measured on the current
-        # catalog none of 200 sampled photos carries a rotation flag, but a
-        # future one taken on a phone will, and a road scene silently served
-        # sideways is the kind of defect nobody reports as a bug.
+        # Honour EXIF orientation before resizing: today's catalog carries no
+        # rotation flag, but a road scene served sideways is a defect nobody
+        # reports as a bug.
         resized = ImageOps.exif_transpose(image)
         # thumbnail keeps the aspect ratio and never upscales, so a picture that
         # is already small is re-encoded rather than stretched.

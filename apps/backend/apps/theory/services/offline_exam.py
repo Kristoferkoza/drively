@@ -41,12 +41,7 @@ def record_offline_exam_session(
 ) -> OfflineExamUpload:
     """Record an exam solved with no network, once, and score it from our own data.
 
-    The phone sends answers, never points. A result the device calculated is a
-    preview; history has to hold what the server makes of the same answers, or
-    the exam history becomes a field the user fills in.
-
-    Repeating an upload is safe: the phone's own identifier is unique per user,
-    so the second attempt to record the same session finds the first one.
+    The phone sends answers and never points, or the history becomes a field the user fills in, and a repeated upload finds the first attempt through the device's own identifier.
     """
     normalized_license_category = normalize_license_category_code(license_category_code)
 
@@ -65,13 +60,9 @@ def record_offline_exam_session(
         .prefetch_related("options")
     }
 
-    # A question withdrawn since the download cannot be recorded: there is no row
-    # to point the snapshot at, and inventing one from what the device sent would
-    # let the client write its own questions into its own history.
-    #
-    # The first answer to a question wins. An exam asks each question once, so a
-    # repeated id is a malformed upload rather than a second attempt, and taking
-    # it at face value would count one question twice towards the score.
+    # A question withdrawn since the download cannot be recorded: inventing the
+    # row from what the device sent would let a client write its own history.
+    # The first answer wins, a repeated id being a malformed upload.
     recorded = []
     seen: set[str] = set()
     for answer in answers:
@@ -126,10 +117,9 @@ def record_offline_exam_session(
                 ]
             )
     except IntegrityError:
-        # Two uploads of the same attempt raced. The constraint is the arbiter,
-        # and the row that won is the answer. If nothing is there, the conflict
-        # was something else entirely and hiding it as a duplicate would be a
-        # lie; let it out so it is seen rather than swallowed.
+        # Two uploads of the same attempt raced and the constraint is the
+        # arbiter, so the winning row is the answer; anything else was a
+        # different conflict and is let out rather than hidden as a duplicate.
         winner = _find_recorded(user, client_session_id)
         if winner is None:
             raise

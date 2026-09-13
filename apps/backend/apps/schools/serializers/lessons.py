@@ -149,11 +149,8 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
     def get_canComplete(self, lesson):
         if lesson.status != DrivingLessonStatus.SCHEDULED:
             return False
-        # a lesson outcome cannot precede the lesson. Web and
-        # mobile both render the close actions straight off this flag, so
-        # gating it here is what keeps the menu from offering "Zakończ" on a
-        # lesson that has not started yet, matching the mirrored check in
-        # `complete_school_driving_lesson`.
+        # A lesson outcome cannot precede the lesson, and both clients render
+        # the close actions straight off this flag, so it mirrors the service.
         if lesson.starts_at > timezone.now():
             return False
         can_complete = self.context.get("can_complete_lesson")
@@ -273,10 +270,7 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
 class DrivingLessonBackdatedCreateSerializer(serializers.Serializer):
     """Payload for recording a lesson that already happened.
 
-    Deliberately not a subclass of `DrivingLessonWriteSerializer`: it has no
-    `requiresStudentConfirmation` (a lesson that already happened is never a
-    pending proposal) and adds `completionNote`, since a backdated entry is
-    created and completed in the same request.
+    Not a subclass of the write serializer: a lesson that already happened is never a pending proposal, and it is created and completed in one request.
     """
 
     enrollmentUuid = serializers.UUIDField(required=False)

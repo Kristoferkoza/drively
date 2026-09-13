@@ -22,10 +22,9 @@ class CourseInstallmentSummarySerializer(serializers.Serializer):
 
 
 class CourseInstallmentCreateSerializer(serializers.Serializer):
-    # Reused for both agreeing a new instalment and correcting one.
-    # The ceiling matches the model's PositiveIntegerField
-    # column so an oversized amount is a 400, not an unhandled 500 from
-    # Postgres' int4 overflow.
+    # Reused for agreeing a new instalment and for correcting one, and the
+    # ceiling matches the column so an oversized amount is a 400 rather than an
+    # unhandled overflow.
     amount = serializers.IntegerField(min_value=1, max_value=2_147_483_647)
     dueOn = serializers.DateField()
     note = serializers.CharField(max_length=255, required=False, allow_blank=True)

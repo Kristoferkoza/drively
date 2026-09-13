@@ -9,8 +9,7 @@ from apps.common.db_scope import TenantScopedManager
 class CourseChatMessage(models.Model):
     """Message in a course chat thread (student <-> school).
 
-    No editing or deletion in v1 - the thread is a plain record of
-    school-student communication (useful in disputes).
+    No editing or deletion: the thread is a plain record of what was said, which is what a dispute needs.
     """
 
     # see CourseDocument - a thread read with no scope is a bug, not a

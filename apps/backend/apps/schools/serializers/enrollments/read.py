@@ -36,24 +36,17 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     startedAt = serializers.DateField(source="started_at")
     lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
     nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
-    # the enrollment `status` collapses "completed" and
-    # "interrupted" into the same INACTIVE value, so a closed course needs its
-    # own reason exposed too, the same one the school panel already shows
-    # (StudentCourseClosureCard). `closureReasonLabel` reuses Django's choice
-    # display rather than duplicating the Polish label here, so it can never
-    # drift from what the school sees. Blank/null on a course that never closed.
+    # `status` collapses "completed" and "interrupted" into one INACTIVE, so a
+    # closed course carries its own reason, labelled through Django's choice
+    # display rather than a second copy of the Polish text.
     closedAt = serializers.DateTimeField(source="closed_at", allow_null=True)
     closureReason = serializers.CharField(source="closure_reason", allow_blank=True)
     closureReasonLabel = serializers.CharField(source="get_closure_reason_display")
     closureNote = serializers.CharField(source="closure_note", allow_blank=True)
     nextLesson = serializers.SerializerMethodField()
-    # a SCHEDULED lesson the school has not closed yet is still the
-    # learner's most relevant lesson even once its end passed, but its status
-    # stays "scheduled" (a shared, closed enum other consumers of
-    # DrivingLessonSerializer rely on) rather than switching to the calendar's
-    # student-only pseudo-status. This sibling flag carries that distinction
-    # instead, so `nextLesson.status` never gains a value web/mobile schemas
-    # do not expect.
+    # A sibling flag rather than a new `status` value: the enum is shared with
+    # every other consumer of the lesson serializer, so a lesson whose end has
+    # passed and which the school has not closed says so here.
     nextLessonAwaitingSchoolConfirmation = serializers.SerializerMethodField()
     school = serializers.SerializerMethodField()
     instructor = serializers.SerializerMethodField()
@@ -131,10 +124,8 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
                     enrollment=enrollment,
                 )
                 .filter(
-                    # a SCHEDULED lesson the school has not closed
-                    # yet stays relevant even once its end passed (it is
-                    # awaiting the school's decision, not gone); a PROPOSED one
-                    # that never got confirmed genuinely expires and drops off.
+                    # A SCHEDULED lesson past its end awaits the school's
+                    # decision and stays; an unconfirmed PROPOSED one expires.
                     Q(status=DrivingLessonStatus.SCHEDULED)
                     | Q(status=DrivingLessonStatus.PROPOSED, ends_at__gte=timezone.now()),
                 )
@@ -183,16 +174,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     def get_installments(self, enrollment):
         """What the school agreed with this learner, and what it has recorded.
 
-        ``payment`` above is a Drively checkout transaction, so it is
-        null for everybody the school entered itself, which is everybody during
-        the pilot. Money that arrives in cash or by transfer is recorded by the
-        office as an instalment, and until now the learner could not see any of
-        it: three of their screens said "Brak płatności" while the panel showed
-        the same course paid.
-
-        Built by the same service the panel uses, minus ``note``. The note is
-        the office writing to itself ("dopłata po rozmowie z mamą"), and a
-        column nobody wrote for the learner is not a column to hand them.
+        ``payment`` above covers only a Drively checkout, so cash and transfers reach the learner through the instalments, built by the panel's own service minus ``note``, which the office writes to itself.
         """
         summary = build_installment_summary(
             enrollment,
@@ -251,10 +233,8 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         ).count()
 
     def get_progress(self, enrollment):
-        # theory_done stopped being written once the attendance register shipped
-        # the attendance register. Same fallback rule as the certificate gate
-        # and course closure: the register's hours win, theory_done only stands
-        # in for a school that keeps no register at all.
+        # The register's hours win, as at the certificate gate and at closure,
+        # and theory_done stands in only for a school that keeps no register.
         _, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
         theory_done = theory_hours if theory_total else enrollment.theory_done
 

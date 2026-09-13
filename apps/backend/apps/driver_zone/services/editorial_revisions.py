@@ -1,16 +1,6 @@
-"""Correcting a draft before it is published (slice 2/2).
+"""Correcting a draft before it is published.
 
-The queue could already accept and reject. The third verb from the ruling,
-**poprawić**, had no path for a draft filed by the source watcher: "request
-changes" sends the entry back to its author, and this author has no account and
-never reads anything. A draft that only needed a comma was therefore a draft
-that had to be rejected.
-
-So a moderator edits it in place. The fields are exactly the ones the agent may
-file, which keeps the two sides of the same document describable by one list,
-and the correction is recorded in the status history rather than applied
-silently: an entry published after a human rewrote half of it is a different
-thing from one published as it arrived.
+"Request changes" sends an entry back to an author with no account who never reads it, so a draft needing a comma had to be rejected; a moderator now edits the same fields the agent may file, and the correction is recorded in the status history rather than applied silently.
 """
 
 from django.utils import timezone

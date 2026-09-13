@@ -15,10 +15,7 @@ from ...permissions import WORK_PERMISSION_PRESETS
 class SchoolStaffJoinRequestApproveSerializer(serializers.Serializer):
     """The grant an approval hands out, never a default.
 
-    Approving used to write ``INSTRUCTOR_WORK_PERMISSIONS`` unconditionally, so a
-    single click handed out thirteen permissions nobody chose, among them the
-    price list and the school settings. The preset is required: a grant is a
-    decision, and a request body without one is a 400 rather than a guess.
+    The preset is required, because a grant is a decision and the unconditional default handed out thirteen permissions nobody chose.
     """
 
     preset = serializers.ChoiceField(choices=sorted(WORK_PERMISSION_PRESETS))
@@ -47,9 +44,7 @@ class SchoolStaffJoinRequestSerializer(serializers.ModelSerializer):
 class MySchoolStaffJoinRequestSerializer(serializers.ModelSerializer):
     """The requester's own view of a join request.
 
-    Unlike ``SchoolStaffJoinRequestSerializer``, this identifies the *school*
-    rather than the candidate: the caller already knows who they are, they
-    need to know which pending request is waiting for a decision.
+    It identifies the school rather than the candidate, the caller already knowing who they are.
     """
 
     schoolName = serializers.CharField(source="school.name")
@@ -67,13 +62,9 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
     default_error_messages = {
         "invalid_code": "Nie znaleziono aktywnej szkoły o podanym kodzie.",
         "already_member": "Jesteś już pracownikiem tej szkoły.",
-        # `revoked` is a terminal membership state
-        # (services/membership.py:_ALLOWED_TRANSITIONS): approving a join
-        # request from an account in this state fails deep inside the domain
-        # service with a message built from the enum values themselves, and
-        # the request has no way out of the pending queue afterwards. The
-        # rejection has to happen here, at submission, before a request the
-        # school can never approve gets created at all.
+        # `revoked` is terminal, so an approval from such an account fails deep
+        # in the service and the request is stuck pending: it is refused here,
+        # before a request the school can never approve is created.
         "membership_revoked": (
             "Twoje członkostwo w tej szkole zostało zakończone i nie da się go "
             "wznowić przez ten link. Skontaktuj się bezpośrednio ze szkołą, aby "
@@ -103,14 +94,9 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
         request = self.context["request"]
         school = attrs["code"]
 
-        # The caller's own membership at the school they are trying to join,
-        # by definition read before that school has entered the request's
-        # scope: `SchoolStaffMembership` sits behind row level security keyed
-        # on `app.current_school`/`app.current_user`, and this
-        # request has proved neither yet. Without `scope_bootstrap()` the
-        # query below silently returns nothing under Postgres RLS - the fast
-        # SQLite test lane has no policies, so a suite that never exercises
-        # this against Postgres cannot see the check going dark.
+        # Read before the school has entered the request's scope, so it needs
+        # `scope_bootstrap()`: under the policy the query silently returns
+        # nothing, and the SQLite lane has no policies to show it going dark.
         with scope_bootstrap():
             own_status = (
                 SchoolStaffMembership.objects.filter(user=request.user, school=school)

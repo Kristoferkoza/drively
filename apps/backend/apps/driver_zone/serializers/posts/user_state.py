@@ -4,17 +4,7 @@ from apps.driver_zone.choices import DriverZonePostKind
 class DriverZonePostUserStateMixin:
     """What the reader has done with a post, answered from the view's context.
 
-    Every one of these used to end in a per-post database query for the case
-    where the context carried no prefetched ids but did carry an authenticated
-    request. That case does not exist: the three places that pass a
-    context at all (`views/helpers._build_post_serializer_context` and the
-    recommendations view) always pass all four id sets, and every other caller
-    passes no context, so the request was absent and the neutral answer returned
-    before any query ran. The fallbacks were an N+1 nobody could reach.
-
-    What remains is the honest rule: prefetched ids mean "this reader", and no
-    ids mean the caller is not asking about a reader at all, which is exactly
-    what the moderation queues do.
+    Prefetched ids mean "this reader" and no ids mean the caller is not asking about one, which is what the moderation queues do.
     """
 
     def get_isSaved(self, post):

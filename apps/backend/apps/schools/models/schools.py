@@ -46,10 +46,9 @@ class DrivingSchool(models.Model):
     image_url = models.URLField(blank=True)
     logo_url = models.URLField(blank=True)
     opening_hours = models.CharField(max_length=255, blank=True)
-    # No `rating` / `review_count` columns here. They existed, nothing ever
-    # recomputed them, and one API response ended up carrying "rating: 0"
-    # alongside five reviews. Both numbers are annotated from the reviews by
-    # `selectors/review_stats.py`.
+    # No `rating` or `review_count` columns: nothing recomputed them and one
+    # response carried "rating: 0" beside five reviews. Both are annotated from
+    # the reviews by `selectors/review_stats.py`.
     pass_rate = models.PositiveSmallIntegerField(default=0)
     cancellation_policy_hours = models.PositiveSmallIntegerField(default=24)
     documentation_workflow_enabled = models.BooleanField(default=True)
@@ -60,13 +59,9 @@ class DrivingSchool(models.Model):
     registry_authority = models.CharField(max_length=255, blank=True)
     registry_verified_at = models.DateTimeField(null=True, blank=True)
     is_registry_verified = models.BooleanField(default=False)
-    # Provenance of the publicly sourced profile data, kept
-    # deliberately separate from the registry fields above. `data_source_url` is
-    # the public page the identity data (address, phone, e-mail) was read from
-    # and `data_verified_at` is the calendar day it was last confirmed there --
-    # a day-level fact, which is why it is a DateField rather than a timestamp.
-    # A school can have verified source data while its entry in the official OSK
-    # register stays unconfirmed, so the two must never be collapsed into one.
+    # Provenance of the publicly sourced profile data, separate from the
+    # registry fields above, because a school can have a verified source and an
+    # unconfirmed register entry. A day-level fact, hence a DateField.
     data_source_url = models.URLField(blank=True)
     data_verified_at = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=True)

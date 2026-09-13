@@ -1,19 +1,6 @@
 """Instalments a school agrees with a student.
 
-Paying a driving course in instalments is the industry standard, not an
-add-on: an advance of 900-1500 zł and the rest during the course is what
-schools actually do. The product knew only about one online payment per
-enrollment, so everything a school arranged by hand lived outside it.
-
-This is the schedule, not a payment gateway. Money that arrives by transfer or
-in cash is recorded by the office; the amount due, the date it is due and the
-date it was actually paid are what the school needs to answer "can this student
-keep driving".
-
-Deliberately no automatic block: the owner's decision (2026-07-26, question 10)
-is that an overdue instalment **warns** whoever schedules a lesson and leaves
-the decision with the school. A product that refuses to teach a student over a
-few days' delay makes the school's relationship worse, not its cash flow better.
+The schedule rather than a payment gateway, money arriving by transfer or in cash being recorded by the office, and an overdue instalment warns whoever schedules a lesson rather than blocking: a product that refuses to teach over a few days' delay makes the relationship worse and not the cash flow better.
 """
 
 import uuid

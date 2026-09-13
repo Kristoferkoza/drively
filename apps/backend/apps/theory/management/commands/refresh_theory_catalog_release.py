@@ -51,10 +51,7 @@ class Command(BaseCommand):
     def _adopt(self, version: str) -> None:
         """Give already-imported questions a release without guessing which one.
 
-        A migration cannot do this. The version says which ministry catalog the
-        rows came from, and nothing in the database records that, so guessing it
-        would put a false answer where the whole point of the release is to hold
-        a true one. The operator knows and passes it in.
+        Nothing in the database records which ministry catalog the rows came from, so the operator passes it in rather than a migration inventing it.
         """
         if QuestionCatalogRelease.objects.current() is not None:
             raise CommandError(

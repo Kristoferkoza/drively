@@ -1,12 +1,6 @@
 """The one place that decides whether two questions are the same question.
 
-A phone that already holds the catalog needs to know which questions changed.
-``updated_at`` cannot answer that: it moves on every save, including a re-import
-that rewrote a row with identical values, which would make an unchanged catalog
-look like a full replacement to every device.
-
-Only fields a learner can actually see take part. Anything else would report a
-change nobody would notice, and every reported change costs a download.
+``updated_at`` moves on every save, including a re-import that rewrote a row with identical values, and only fields a learner can see take part: every reported change costs a download.
 """
 
 from __future__ import annotations

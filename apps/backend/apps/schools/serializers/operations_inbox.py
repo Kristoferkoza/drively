@@ -24,10 +24,8 @@ class OperationsInboxItemSerializer(serializers.Serializer):
     bucket = serializers.CharField()
     urgent = serializers.BooleanField()
     dueAt = serializers.DateTimeField(allow_null=True)
-    # Nullable, because two event types genuinely have no date to point at:
-    # a course with no start date has nothing to count the wait from, and an
-    # enrolment with no assignment moment has no moment. The web
-    # schema already read it as nullable; this side raised instead of rendering.
+    # Nullable, because two event types have no date to point at: a course
+    # without a start date and an enrolment without an assignment moment.
     stateSince = serializers.DateTimeField(allow_null=True)
     title = serializers.CharField()
     subjectType = serializers.CharField()

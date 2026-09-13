@@ -7,8 +7,7 @@ from django.db import migrations
 def build_url(filename: str) -> str:
     """Deliberately a copy of `apps.theory.media_urls.build_question_media_url`.
 
-    A migration is a historical record and has to keep producing the same rows
-    if the helper is reworked later, so it does not import it.
+    A migration is a historical record and keeps producing the same rows however the helper is reworked later.
     """
     if not filename:
         return ""
@@ -25,16 +24,7 @@ def build_url(filename: str) -> str:
 def backfill_media_url(apps, schema_editor):
     """Give every question with a media file the address of that file.
 
-    Two bugs left this column unusable. Imported questions got an empty string
-    whenever THEORY_MEDIA_BASE_URL was unset, which is the default, so 1711
-    questions declared an image with no address. Converted videos got
-    `//media/...`, which a browser reads as protocol-relative and resolves to a
-    host named `media`, so all 1274 of them pointed at nothing.
-
-    The filename survived both bugs in `media_title`, so the address is
-    recomputable. Rows are rewritten rather than patched: recomputing is
-    idempotent, and a deployment with a CDN base configured lands on the value
-    it already had.
+    The filename survived both bugs that emptied this column, in `media_title`, so every row is recomputed rather than patched: recomputing is idempotent and a CDN deployment lands where it already was.
     """
     Question = apps.get_model("theory", "Question")
 

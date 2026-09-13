@@ -1,21 +1,6 @@
-# Take AnswerKey's stored values from "TAK"/"NIE" to "YES"/"NO". The member
-# names were already English; only the values were Polish, and a serialized
-# value is part of the data contract (docs/development/language-convention.md,
-# "Enum and domain values"). The "Tak"/"Nie" labels stay Polish - they are copy.
-#
-# "TAK" was never an external contract: importers/parsing.py maps the question
-# bank's own "T"/"N" onto AnswerKey, so the Polish spelling was Drively's choice.
-#
-# Two parts, and both are needed:
-#   - AlterField on all five fields, because choices go through deconstruct()
-#     and are frozen into migration state (0001_initial and 0002 still carry the
-#     ("TAK", "Tak") tuple). Without it, test_migrations_consistency reports
-#     model drift and the tree goes red without saying why.
-#   - RunPython for the rows already written.
-#
-# max_length=3 already fits "YES"/"NO", so there is no DDL change and no risk of
-# truncating data. The rewrite is reversible; backward() restores the Polish
-# values so a revert of this migration leaves a consistent database.
+# Take AnswerKey's stored values from "TAK"/"NIE" to "YES"/"NO", a serialized
+# value being part of the data contract while the "Tak"/"Nie" labels stay copy.
+# AlterField as well as RunPython, choices being frozen into migration state.
 from django.db import migrations, models
 
 ANSWER_KEY_VALUES = (("TAK", "YES"), ("NIE", "NO"))

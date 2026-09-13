@@ -110,10 +110,9 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
     verifiedAt = serializers.DateTimeField(source="verified_at", allow_null=True)
     verifiedByName = serializers.SerializerMethodField()
     isVerified = serializers.BooleanField(source="is_verified")
-    # Whether the offer may be put side by side with another one.
-    # Sent rather than recomputed by each client: verification, a price source and
-    # a declared scope are three conditions, and a client re-deriving them drifts
-    # from the search that actually decides comparability.
+    # Whether the offer may be put side by side with another one, sent rather
+    # than recomputed: three conditions decide it, and a client re-deriving them
+    # drifts from the search that actually answers.
     isComparable = serializers.SerializerMethodField()
     scopeItems = SchoolCourseOfferScopeSerializer(source="scope_items", many=True)
     # The school sets the capacity; the taken count is read from the

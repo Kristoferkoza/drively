@@ -422,17 +422,9 @@ class DrivingHourBalance(models.Model):
         self.save(update_fields=("used_units", "status", "updated_at"))
 
     def release_units(self, units) -> None:
-        """Reverse of `consume_units`: a lesson that consumed
-        hours from this balance is corrected away from completed.
+        """The reverse of `consume_units`, for a lesson corrected away.
 
-        A balance whose order is not `PAID` any more (refunded or cancelled)
-        had its `purchased_units` clamped to `used_units` by a refund unwind
-        (`services/payments.py`), so lowering `used_units` here would hand
-        back hours the school was already paid back for. That balance is not
-        this correction's to touch, regardless of its own `status` field: a
-        fully-consumed balance is `USED_UP`, not `CANCELLED`, at the moment
-        the refund unwind runs, so the order's own status is the only
-        reliable signal.
+        A balance whose order is no longer `PAID` had its units clamped by the refund unwind, so lowering them here would hand back hours the school was already paid back for, and the order's status is the only reliable signal.
         """
         if units <= 0:
             raise ValidationError("Liczba zwracanych godzin musi być dodatnia.")

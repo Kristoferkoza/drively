@@ -17,12 +17,8 @@ class TrainingFunnelStepSerializer(serializers.Serializer):
 class TrainingFunnelChurnSerializer(serializers.Serializer):
     interrupted = serializers.IntegerField()
     # The actionable half: people who paid and never got behind the wheel.
-    #
-    # Named "before first lesson" rather than "without a lesson" for a reason
-    # the wire cares about: the web client runs every response through
-    # `camelcaseKeys`, which reads a run of capitals as an acronym, so
-    # `interruptedWithoutALesson` arrived as `interruptedWithoutaLesson` and the
-    # whole analytics page fell over. Two capitals never touch in this name.
+    # Named so that no two capitals touch, the web client reading a run of them
+    # as an acronym and spelling the key differently.
     interruptedBeforeFirstLesson = serializers.IntegerField()
     rate = serializers.IntegerField(allow_null=True)
 

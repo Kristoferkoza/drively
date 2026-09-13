@@ -1,7 +1,6 @@
 """Public model exports for the schools app.
 
-The domain models are split into small modules, but existing imports should use
-``apps.schools.models`` so call sites stay decoupled from the internal layout.
+The domain models are split into small modules, but call sites import ``apps.schools.models`` so they stay decoupled from the internal layout.
 """
 
 from .announcements import SchoolAnnouncement

@@ -26,15 +26,7 @@ class PublicVehicleSerializer(serializers.ModelSerializer):
 class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     """The school as a visitor sees it, with no way off the platform.
 
-    No phone, no e-mail (decision D3 of 2026-08-01) and no website
-    (owner's decision). The address was the last
-    one left, and it was the weakest of the three: a school's own page usually
-    carries the same number, so hiding the number and linking to the page that
-    prints it hid nothing. Contact runs through the inquiry form, which is what
-    lets the platform answer for the conversation it started.
-
-    The school keeps its website in the panel and in its own settings; this is
-    about what the public profile publishes.
+    No phone, no e-mail and no website, a page that prints the same number making the other two pointless to hide, so contact runs through the inquiry form.
     """
 
     imageUrl = serializers.URLField(source="image_url", allow_blank=True)

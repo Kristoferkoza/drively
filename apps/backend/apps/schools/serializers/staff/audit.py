@@ -7,12 +7,9 @@ _MEMBERSHIP_STATUS_LABELS = dict(SchoolStaffMembershipStatus.choices)
 
 
 def _membership_status_label(value: str) -> str:
-    """A status value's Polish label, or the raw value for one the enum no
-    longer carries. A trail written under a status the product has since
-    renamed or dropped must keep reading rather than 500 on
-    ``SchoolStaffMembershipStatus(value)`` raising ``ValueError`` - the same
-    "outlives the live vocabulary" fallback the web side applies to permission
-    keys in ``lib/membershipHistory.ts``.
+    """A status value's Polish label, or the raw value for an unknown one.
+
+    A trail written under a status since renamed or dropped has to keep reading rather than raise.
     """
     if not value:
         return ""
@@ -22,12 +19,7 @@ def _membership_status_label(value: str) -> str:
 class SchoolStaffMembershipAuditEntrySerializer(serializers.ModelSerializer):
     """One row of the accountability trail a staff card promises.
 
-    ``fromStatus``/``toStatus`` and ``fromPermissions``/``toPermissions`` are
-    mutually exclusive on the model (one pair per ``action``); both travel on
-    every entry so the client does not need to branch on ``action`` to know
-    which pair is populated, an empty status pair reads as "" on the wire, the
-    same way ``from_status``/``to_status`` read blank before a membership's
-    first status change.
+    Both pairs travel on every entry although the model fills one, so the client never branches on ``action`` and an empty pair reads as "" on the wire.
     """
 
     action = serializers.CharField()

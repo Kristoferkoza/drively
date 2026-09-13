@@ -19,13 +19,9 @@ class ContentReportStatus(models.TextChoices):
 
 
 class ContentReport(models.Model):
-    """A user's report of a review or a chat message (Apple 1.2).
+    """A user's report of a review or a chat message.
 
-    Points at its target through a GenericForeignKey (same pattern as
-    ``apps.common.models.DemoSeedRecord``) so reviews and chat messages share one
-    queue instead of one report table per surface. Reporting never hides the
-    target by itself: a moderator resolves the report, and only resolving a
-    review report as founded flips ``SchoolReview.status`` to ``HIDDEN``.
+    A GenericForeignKey so every surface shares one queue, and reporting never hides the target: only a moderator resolving a review report as founded does.
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

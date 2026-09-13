@@ -1,18 +1,6 @@
-"""The manifest is a declaration of the complete catalog, not a list of changes.
+"""The manifest declares the complete catalog, never a list of changes.
 
-A client compares it against what it holds: anything present locally and absent
-here has been withdrawn and must go. That is why there is no separate tombstone
-list, and why the questions array is never paginated or filtered by anything
-other than licence category.
-
-The ministry revises the catalog once or twice a year and separately withdraws
-individual questions with immediate effect. One mechanism covers both, because
-a withdrawal is simply a question the next manifest no longer declares.
-
-Media addresses here are the phone-sized variants built by
-build_theory_mobile_media, never the originals: category B alone ships 3.3 GB of
-them. A question whose variant has not been built yet reports an empty address
-and zero bytes, which is what tells the download screen it cannot offer it.
+A client drops whatever it holds and the manifest no longer declares, which is why there is no tombstone list and why a withdrawal needs no mechanism of its own; the addresses are the phone-sized variants, so a question whose variant is unbuilt reports zero bytes and the download screen cannot offer it.
 """
 
 from __future__ import annotations
@@ -110,8 +98,7 @@ def build_catalog_manifest(*, license_category: str, access_expires_at) -> dict:
 def build_manifest_etag(manifest: dict) -> str:
     """A validator over everything a client would have to act on.
 
-    ``accessExpiresAt`` is deliberately excluded: it differs per user and
-    changing it must not force every device to re-download an unchanged catalog.
+    ``accessExpiresAt`` is excluded, differing per user, so it cannot force every device to re-download an unchanged catalog.
     """
     comparable = {key: value for key, value in manifest.items() if key != "accessExpiresAt"}
     encoded = json.dumps(comparable, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
@@ -121,9 +108,7 @@ def build_manifest_etag(manifest: dict) -> str:
 def build_catalog_bundle(*, license_category: str) -> dict:
     """Everything a device needs to run the catalog without a network.
 
-    The correct answer travels with the question on purpose: offline feedback is
-    impossible otherwise. The spec records this as a decision, and it holds only
-    for the practice exam, never for a state one.
+    The correct answer travels with the question, offline feedback being impossible otherwise, and this holds for the practice exam only.
     """
     release = _require_current_release()
 
@@ -162,10 +147,7 @@ def build_catalog_bundle(*, license_category: str) -> dict:
 def measure_text_bundle_bytes() -> dict[str, int]:
     """Serialised size of the text bundle for every licence category.
 
-    Measured rather than estimated from column lengths, because the download
-    screen promises a number of megabytes and an estimate is a promise nothing
-    guarantees. Doing it per request would serialise the whole catalog twice on
-    every manifest call, so it is stored on the release instead.
+    Measured rather than estimated, the download screen promising megabytes, and stored on the release rather than serialised on every manifest call.
     """
     sizes = {}
     for code in LicenseCategory.objects.values_list("code", flat=True):
@@ -181,24 +163,10 @@ def measure_text_bundle_bytes() -> dict[str, int]:
 def refresh_release_metadata() -> tuple[int, dict[str, int]]:
     """Bring hashes and sizes up to what clients would actually download.
 
-    Neither value can be settled at import time. The documented sequence runs
-    the import first, then ``sync_theory_question_media``, then
-    ``convert_theory_question_videos``, and both later steps rewrite
-    ``media_url``: the sync fills it in, the conversion repoints it from .wmv to.
-    mp4. A hash computed before them describes content nobody will be served,
-    so a device that downloaded in between would see an unchanged hash and keep
-    a video address that no longer resolves. The measured bundle size drifts the
-    same way, low by however much the media URLs weigh.
-
-    The same applies to build_theory_mobile_media, which writes the phone-sized
-    copies the manifest actually points at, so this has to run after it too.
-
-    Returns the number of questions whose hash moved and the new sizes.
+    Runs last, after the media sync, the video conversion and the mobile variants, because each of them rewrites ``media_url`` and a hash computed earlier describes content nobody will be served.
     """
-    # Checked before any writing: this used to sit after the loop, so a run
-    # against an environment with no published release still rewrote every hash
-    # and only then reported failure. A command that fails should leave nothing
-    # behind.
+    # Checked before any writing, so a run against an environment with no
+    # published release leaves nothing behind when it fails.
     release = _require_current_release()
 
     changed = 0
@@ -211,10 +179,8 @@ def refresh_release_metadata() -> tuple[int, dict[str, int]]:
             points=question.points,
             scope=question.scope,
             category=question.category,
-            # The variant address, because that is what the client is handed.
-            # Hashing the original would leave the hash unchanged when a rebuilt
-            # variant moves, which is the same silent drift this function exists
-            # to close.
+            # The variant address, because that is what the client is handed:
+            # hashing the original leaves the hash still when a rebuild moves it.
             media_url=question.mobile_media_url,
             options=[
                 {"key": option.key, "label": option.label, "order": option.order}

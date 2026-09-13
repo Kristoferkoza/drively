@@ -17,11 +17,9 @@ class SchoolStudentWaitEstimate:
     instructorActiveStudentsCount: int | None
 
 
-# The thresholds live here and nowhere else. The queue screen also
-# reports how many students are waiting long, which is a question about the whole
-# queue rather than the page on screen, so a second caller counts them over the
-# filtered set. Two copies of these numbers would answer differently the first
-# time one of them moved, and the tile is the copy nobody would check.
+# The thresholds live here and nowhere else: the queue screen counts the long
+# waits over the whole filtered set rather than the page, and a second copy of
+# these numbers would be the one nobody checks when it drifts.
 LONG_WAIT_LEVELS = frozenset({"LONG", "VERY_LONG"})
 
 _LEVEL_COPY = {

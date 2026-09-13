@@ -1,13 +1,6 @@
 """Two September 2026 legal updates, filed as drafts.
 
-Owner's ruling of 2026-08-01 (decision E1) says nothing publishes without a
-human, so this migration creates the entries with status PENDING and stops
-there. Publishing stays where it was: the moderation queue at
-`/redakcja/zgloszenia`, which needs a signed-in editor.
-
-They arrive as a migration rather than through the ingest endpoint because the
-text is worth reviewing alongside the code and worth keeping in the history. The
-endpoint needs a shared key that this process has no business reading.
+Nothing publishes without a human, so these arrive as PENDING and stop there; a migration rather than the ingest endpoint, because the text is worth reviewing alongside the code and the endpoint needs a key this process has no business reading.
 """
 
 import uuid

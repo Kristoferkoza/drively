@@ -1,11 +1,6 @@
 """Training completion certificate.
 
-Art. 27 ust. 4-5 of the driver licensing act lets a school hand out the
-certificate of completed training **only** to someone who attended at least 80%
-of the theory classes, completed the practical hours in full and passed the
-internal exam; the school manager signs it. The gate therefore lives in the
-domain, not in a hidden button: a refused attempt is recorded, so "why was this
-never issued" has an answer months later.
+Art. 27 ust. 4-5 sets the conditions and has the manager sign, so the gate lives in the domain rather than in a hidden button, and a refused attempt is recorded.
 """
 
 import uuid
@@ -50,10 +45,9 @@ class TrainingCompletionCertificate(models.Model):
         null=True,
         blank=True,
     )
-    # What the statutory conditions looked like at the moment of issue. Kept as
-    # a snapshot because the enrollment keeps moving: hours get corrected, exams
-    # get re-entered, and a certificate must stay auditable against the state it
-    # was actually issued on.
+    # What the statutory conditions looked like at the moment of issue: the
+    # enrollment keeps moving and the certificate stays auditable against the
+    # state it was issued on.
     requirements_snapshot = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -77,10 +71,7 @@ class TrainingCompletionCertificate(models.Model):
 class TrainingCompletionCertificateRefusal(models.Model):
     """A recorded attempt that the statutory gate turned down.
 
-    The refusal is the audit trail the criterion asks for: the system must not
-    issue a certificate whose conditions are unmet, and the attempt must leave a
-    trace. Issued certificates are their own record, so this table holds only
-    what did *not* happen.
+    Issued certificates are their own record, so this table holds only what did not happen.
     """
 
     data_sensitivity = DataSensitivity.PERSONAL

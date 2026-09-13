@@ -12,9 +12,7 @@ class CourseEnrollmentStatus(models.TextChoices):
 class CourseClosureReason(models.TextChoices):
     """Why a course stopped.
 
-    § 17 of the training regulation closes the record-book entry either way and
-    only completion leads to a certificate, so one field with two values keeps
-    any code from guessing which of two dates it is looking at.
+    § 17 closes the record-book entry either way and only completion leads to a certificate, so one field with two values leaves nothing to guess.
     """
 
     COMPLETED = "COMPLETED", "Szkolenie ukończone"
@@ -24,9 +22,7 @@ class CourseClosureReason(models.TextChoices):
 class CourseEnrollmentSource(models.TextChoices):
     """How the school got this student.
 
-    Without this column the courses lost to a school's own channel are
-    invisible. Set by the server at creation: an attribution the measured party
-    can edit measures nothing.
+    Set by the server, because an attribution the measured party can edit measures nothing, and without it the courses lost to a school's own channel are invisible.
     """
 
     MARKETPLACE = "MARKETPLACE", f"Marketplace {BRAND_NAME}"
@@ -107,9 +103,7 @@ class SchoolStaffMembershipAuditAction(models.TextChoices):
 class SchoolStaffDataScope(models.TextChoices):
     """Which of the school's records a membership reaches.
 
-    A ladder, not three buckets: BRANCHES reaches its branches' rows and the
-    member's own, SCHOOL reaches everything, and the object-scope engine ORs
-    them together.
+    A ladder rather than three buckets: BRANCHES reaches its branches' rows and the member's own, SCHOOL everything, and the engine ORs them together.
     """
 
     OWN = "own", "Tylko własne"
@@ -411,8 +405,7 @@ class TheoryAttendanceStatus(models.TextChoices):
 class SchoolLeadCity(models.TextChoices):
     """Launch cities, plus the expansion signal.
 
-    ``OTHER`` is an answer rather than a rejection: a school outside the launch
-    cities is stored with its typed-in city instead of dropped.
+    ``OTHER`` is an answer rather than a rejection, so a school outside the launch cities is stored with its typed-in city.
     """
 
     WARSAW = "WARSAW", "Warszawa"
@@ -462,10 +455,7 @@ class SchoolLeadStatus(models.TextChoices):
 class StudentLeadStatus(models.TextChoices):
     """What the front desk did with an inquiry.
 
-    Three states, because a fourth would be a report nobody reads: the school
-    either has not called yet, has called, or is done with the row. Whether the
-    learner later enrolled is answered by the enrollment, not by a status
-    somebody would have to remember to set.
+    Three states, because whether the learner later enrolled is answered by the enrollment rather than by a status somebody has to remember to set.
     """
 
     NEW = "NEW", "Nowe zapytanie"
@@ -487,8 +477,7 @@ class SchoolLeadDeclineReason(models.TextChoices):
 class CourseOfferPriceSource(models.TextChoices):
     """Where the offer's price came from.
 
-    A price typed into the panel and one confirmed on the phone are different
-    amounts of evidence, so the comparison view needs to know which it has.
+    A price typed into the panel and one confirmed on the phone are different amounts of evidence.
     """
 
     SCHOOL_PANEL = "SCHOOL_PANEL", "Szkoła podała w panelu"
@@ -500,9 +489,7 @@ class CourseOfferPriceSource(models.TextChoices):
 class CourseOfferScopeItem(models.TextChoices):
     """What a course price may or may not cover.
 
-    A closed set, because free text cannot be compared. Each item is something
-    schools genuinely differ on, so the mandatory parts of the curriculum are
-    absent: "included" is no differentiator when the law requires it.
+    A closed set, because free text cannot be compared, and only what schools differ on: "included" is no differentiator when the law requires it.
     """
 
     INTERNAL_EXAM = "INTERNAL_EXAM", "Egzamin wewnętrzny"
@@ -516,8 +503,7 @@ class CourseOfferScopeItem(models.TextChoices):
 class OperationsInboxBucket(models.TextChoices):
     """Time and priority buckets for the operational inbox.
 
-    There is no "resolved recently" bucket: every provider re-queries live
-    state, so a resolved item stops appearing instead of moving.
+    No "resolved recently" bucket, because every provider re-queries live state and a resolved item stops appearing.
     """
 
     OVERDUE = "OVERDUE", "Przeterminowane"
@@ -530,8 +516,7 @@ class OperationsInboxBucket(models.TextChoices):
 class FunnelEventType(models.TextChoices):
     """Steps of the discovery funnel, in the order a learner walks them.
 
-    The two terminal steps are both worth counting: a funnel that only records
-    success cannot tell a step nobody reaches from a step everybody abandons.
+    Both terminal steps count, because recording success alone cannot tell a step nobody reaches from one everybody abandons.
     """
 
     SEARCH_RESULTS = "SEARCH_RESULTS", "Wyniki wyszukiwania"

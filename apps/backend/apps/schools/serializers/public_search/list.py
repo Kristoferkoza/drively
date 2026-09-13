@@ -86,10 +86,9 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     requirements = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
     theoryOptions = serializers.SerializerMethodField()
-    # An unverified offer is still shown - hiding a real school
-    # over missing metadata is worse than showing it plainly - but the comparison
-    # is only allowed to line up offers where this is true. `isComparable` is the
-    # single answer that question has, so no consumer re-derives it from parts.
+    # An unverified offer is still shown, hiding a real school over missing
+    # metadata being worse, but only offers where this is true may be lined up,
+    # and it is the one answer so nobody re-derives it from parts.
     isVerified = serializers.BooleanField(source="is_verified")
     verifiedAt = serializers.DateTimeField(source="verified_at", allow_null=True)
     priceSource = serializers.CharField(source="price_source", allow_blank=True)
@@ -160,10 +159,8 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(PublicCourseVariantPreviewSerializer(many=True))
     def get_variants(self, offer):
-        # A filtered manager call ignores a prefetch, which is how this route
-        # ended up asking the database twice per offer. The
-        # selector now hands the filtered rows over on an attribute, and the
-        # query below is the fallback for callers that did not prefetch.
+        # A filtered manager call ignores a prefetch, so the selector hands the
+        # rows over on an attribute and the query below is the fallback.
         variants = getattr(offer, "prefetched_active_variants", None)
         if variants is None:
             variants = offer.variants.filter(is_active=True, accepts_enrollments=True)
@@ -271,9 +268,7 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
     def get_nearestAvailability(self, school):
         """Nearest free lesson slot, or null when the school publishes none.
 
-        Null is the normal answer, not an error: a school imported from the
-        register has no Drively account and no calendar, and the client turns
-        that into a contact route rather than a blank.
+        Null is the normal answer, a school imported from the register having no calendar, and the client turns it into a contact route.
         """
         nearest = getattr(school, "nearest_availability", None)
         if not nearest:

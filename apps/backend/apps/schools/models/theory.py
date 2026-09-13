@@ -1,17 +1,6 @@
 """Group theory classes and attendance.
 
-Until now the school side of theory was three declarative fields on the
-enrollment (``theory_mode``, ``theory_done``, ``theory_completed``): a number
-somebody typed, with nothing behind it. Art. 27 ust. 1 pkt 2a of the driver
-licensing act expects a school to run a schedule of theory classes carrying the
-date, the place and the start/end hours of each class, and art. 27 ust. 4 ties
-the certificate to attending at least 80% of them, neither survives a hand-kept
-counter.
-
-Scope of this model, deliberately narrow (owner decision 2026-07-16): classes
-belong to the school and attendance hangs off an enrollment. There is no group
-roster, no capacity and no enrolment-into-a-group flow; a class simply records
-who was there.
+Art. 27 ust. 1 pkt 2a expects a schedule with the date, the place and the hours, and ust. 4 ties the certificate to attending 80% of it, neither of which a hand-kept counter survives; narrow on purpose, a class records who was there and nothing enrols anyone into a group.
 """
 
 import uuid
@@ -86,8 +75,7 @@ class TheorySession(models.Model):
 class TheoryAttendance(models.Model):
     """Whether one student was at one theory class.
 
-    Marked, never inferred: an absence is a fact the school records, and the
-    certificate gate later counts on it.
+    Marked and never inferred, an absence being a fact the school records and the certificate gate counts on.
     """
 
     # It says where a named person was on a given day.

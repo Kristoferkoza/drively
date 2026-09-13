@@ -22,10 +22,8 @@ def get_latest_theory_answer_events(
     license_category_code: str | None = None,
 ) -> list[TheoryAnswerEvent]:
     normalized_license_category = normalize_license_category_code(license_category_code)
-    # Withdrawn questions drop out here, which is what keeps them off the
-    # mistakes list and out of the accuracy. A question the ministry no longer
-    # asks is not a mistake worth repeating, and the whole staleness design says
-    # so: the catalog is what is active now, not what was ever answered.
+    # Withdrawn questions drop out here, off the mistakes list and out of the
+    # accuracy: the catalog is what is active now, not what was ever answered.
     exam_answers = (
         ExamAnswer.objects.filter(
             session__user=user,
@@ -146,12 +144,7 @@ def submit_theory_practice_answer(
 ) -> dict[str, Any]:
     """Record one practice answer.
 
-    ``client_answer_id`` is sent only by an answer given with no network and
-    replayed afterwards. It makes the replay safe to repeat: without it a lost
-    response would be re-sent and counted twice in the accuracy the summary
-    reports. ``answered_at`` travels with it so a replayed answer keeps its place
-    in time; whichever answer to a question came last decides whether it is still
-    a mistake, and the replay landing "now" would undo a later, better answer.
+    ``client_answer_id`` makes an offline replay safe to repeat and ``answered_at`` keeps it in its own place in time, the last answer to a question deciding whether it is still a mistake.
     """
     filters = {
         "external_id": question_external_id,

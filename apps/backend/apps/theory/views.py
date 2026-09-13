@@ -463,13 +463,7 @@ class ExamAttemptListView(APIView):
 class OfflineExamSessionUploadView(APIView):
     """Take an exam solved with no network into history, once.
 
-    `200` says the attempt was already recorded, which is the normal answer to a
-    phone whose queue was not emptied because the response got lost. Only `201`
-    means a new attempt.
-
-    There is no daily-limit check here on purpose: the catalog cannot be
-    downloaded without paid theory access, so an offline exam only ever exists
-    for an account that has no daily limit.
+    `200` means the attempt was already recorded and only `201` a new one, and there is no daily limit to check: the catalog needs paid access to download at all.
     """
 
     def post(self, request):
@@ -509,9 +503,7 @@ class OfflineExamSessionUploadView(APIView):
 class TheoryCatalogAttributionView(APIView):
     """Where the questions come from, in one sentence, for anyone who asks.
 
-    Open to everyone on purpose: the guest mock exam shows the same line as the
-    signed-in screens, and an attribution that only logged-in people can read
-    would not be an attribution.
+    Open to everyone, an attribution only logged-in people can read not being one.
     """
 
     permission_classes = (AllowAny,)
@@ -664,9 +656,7 @@ class GuestExamSessionFinishView(APIView):
 class TheoryCatalogManifestView(APIView):
     """Serves the complete catalog declaration for one licence category.
 
-    The ETag is computed from the payload itself rather than from the release
-    version, because a question withdrawn inside a published release changes
-    what clients must hold while the version stays the same.
+    The ETag comes from the payload rather than the release version, a withdrawal changing what clients hold while the version stands.
     """
 
     def get(self, request):

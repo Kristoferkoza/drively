@@ -16,10 +16,9 @@ class CourseReadinessItemSerializer(serializers.Serializer):
 
 
 class CourseReadinessManualSerializer(serializers.ModelSerializer):
-    # The number and the whereabouts come from the candidate profile, which owns
-    # them (§ 8), but the payload keeps its shape so the panel is unchanged.
-    # Method fields, not dotted sources: the profile is null until the office
-    # issues one, and a dotted source walks into that null.
+    # The number and the whereabouts come from the candidate profile, which
+    # owns them (§ 8). Method fields rather than dotted sources, the profile
+    # being null until the office issues one.
     pkkNumber = serializers.SerializerMethodField()
     pkkCompleted = serializers.BooleanField(source="pkk_completed")
     # Read as timestamps, written as ticks (see CourseReadinessUpdateSerializer):
@@ -41,11 +40,9 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
         return profile.released_at if profile else None
 
     medicalCertificateCompleted = serializers.BooleanField(source="medical_certificate_completed")
-    # the same "when does this stop being valid" signal the school
-    # already tracks for an instructor's medical exam and a vehicle's
-    # inspection, applied to the candidate's own certificate. Nullable: a
-    # school that does not track the date leaves it empty and gets no alert
-    # for it, rather than a false one.
+    # The expiry signal the school already tracks for an instructor's medical
+    # exam and a vehicle's inspection, applied to the candidate's certificate.
+    # Nullable, so an untracked date gets no alert rather than a false one.
     medicalCertificateValidUntil = serializers.DateField(
         source="medical_certificate_valid_until", allow_null=True, required=False
     )

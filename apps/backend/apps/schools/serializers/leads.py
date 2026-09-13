@@ -1,9 +1,6 @@
 """Public intake for a school's interest form.
 
-Write-only by design: the response carries no lead data back, so the endpoint
-cannot be turned into a read oracle for who else applied (§ 7). Validation is
-server-side for every field the funnel later counts on, because the form is
-anonymous, there is no account behind it to trust.
+Write-only, so the endpoint cannot be turned into a read oracle for who else applied, and validated server-side for every field the funnel counts on: the form is anonymous, with no account behind it to trust.
 """
 
 import re

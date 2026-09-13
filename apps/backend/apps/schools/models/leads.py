@@ -1,17 +1,6 @@
-"""B2B lead: a driving school asking to join Drively.
+"""B2B lead: a driving school asking to join Drively, not a learner asking a school.
 
-Not to be confused with a student lead to a school, the direction is
-the opposite one. This row is the cheapest possible test of whether schools
-will enter the marketplace at all, so it holds exactly what a phone
-conversation needs and nothing that would slow the form down: no account, no
-tax id, no price list.
-
-``source`` is attribution, so it does arrive from the entry link (§ 2), but an
-unrecognised value falls back to ``ORGANIC`` instead of being stored, because a
-funnel that can be filled with arbitrary strings measures nothing. The funnel
-timestamps (``status_changed_at``/``status_changed_by``) exist for the same
-reason: time-to-contact has to be a measurement, not a memory, or the SLA in
-§ 5 is unenforceable.
+It holds what a phone conversation needs and nothing that would slow the form down, ``source`` falls back to ``ORGANIC`` rather than store an unrecognised value, and the status timestamps make time-to-contact a measurement rather than a memory.
 """
 
 import uuid
@@ -31,12 +20,9 @@ from .choices import (
 
 
 class SchoolLead(models.Model):
-    # An enquiry is Drively's own record about a school that has no account
-    # yet, so it is not tenant data in the usual sense. It gained a direct
-    # foreign key to DrivingSchool when the funnel started recording what a
-    # lead became, and the coverage gate is right to ask about it: reading
-    # leads crosses every school by nature, so code outside a request has to
-    # say global_scope() rather than get the whole table by forgetting.
+    # An enquiry is Drively's own record about a school with no account yet,
+    # so reading leads crosses every school by nature and code outside a
+    # request says global_scope() rather than get the table by forgetting.
     objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -55,10 +41,8 @@ class SchoolLead(models.Model):
 
     contact_consent = models.BooleanField()
     marketing_consent = models.BooleanField(default=False)
-    # Which checkbox text was agreed to (art. 7(1) GDPR); the
-    # moment is already the row's own created_at, this form is submitted once.
-    # Blank when marketing_consent is False: nothing was agreed to, so there is
-    # no version to name.
+    # Which checkbox text was agreed to (art. 7(1) GDPR), the moment being the
+    # row's own created_at, and blank when nothing was agreed to.
     marketing_consent_version = models.CharField(max_length=16, blank=True, default="")
 
     source = models.CharField(
@@ -116,10 +100,9 @@ class SchoolLead(models.Model):
             models.Index(fields=("city", "-created_at"), name="school_lead_city_idx"),
         ]
         constraints = [
-            # A refusal without a reason is the one outcome that costs the test
-            # its answer: the share of "because of the commission" is what the pricing
-            # is measured against (§ 1). Enforced in the database because the
-            # admin form is not the only way a row can be written.
+            # A refusal without a reason costs the test its answer, the share of
+            # "because of the commission" being what the pricing is measured
+            # against, and the admin form is not the only way in.
             models.CheckConstraint(
                 condition=~models.Q(status=SchoolLeadStatus.DECLINED)
                 | ~models.Q(decline_reason=""),

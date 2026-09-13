@@ -27,20 +27,7 @@ class CourseDocumentAttachmentSerializer(serializers.ModelSerializer):
     def get_url(self, attachment):
         """The authorised address of this file, never the storage path.
 
-        Until 2026-08-08 this returned ``attachment.file.url``, a ``/media/...``
-        path that Django served to anybody holding the string. The file now lives
-        outside MEDIA_ROOT, so ``.url`` would raise; what a caller gets instead is
-        the endpoint that checks their permission before streaming.
-
-        Returned relative: this is the API naming its own address, and each client
-        resolves it the way it already resolves every other path - mobile against its
-        API base, the web through its own proxy route, which is the only way a
-        browser can add the bearer token it keeps in an httpOnly cookie.
-
-        Which of the two endpoints depends on who is asking, and the audience is
-        always the requester: a student reads their own document through the
-        course, an employee reads it through the school. The document arrives in
-        the context from the parent serializer, so this costs no extra query.
+        The endpoint that checks a permission before streaming, picked by who is asking, and relative so each client resolves it the way it resolves every other path.
         """
 
         if not attachment.file:
@@ -78,10 +65,8 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
     required = serializers.SerializerMethodField()
     attachments = serializers.SerializerMethodField()
     latestAttachment = serializers.SerializerMethodField()
-    # mirrors the instructor/vehicle expiry mechanism, but only for
-    # the medical certificate so far (the requirement status this reads has no
-    # date for the other document types yet). None for every other type,
-    # never a fabricated date.
+    # The instructor and vehicle expiry mechanism, so far for the medical
+    # certificate alone: None for every other type, never a fabricated date.
     validUntil = serializers.SerializerMethodField()
 
     class Meta:

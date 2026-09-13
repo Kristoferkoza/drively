@@ -7,12 +7,9 @@ from apps.driver_zone.choices import (
 
 
 class DriverZoneDraftRevisionSerializer(serializers.Serializer):
-    """What a moderator may rewrite in a draft (slice 2/2).
+    """What a moderator may rewrite in a draft.
 
-    The same fields the editorial agent may file, so both sides of one document
-    are described by one list. Every field is optional: a correction is usually
-    a sentence, not a rewrite, and demanding the whole entry back would make the
-    panel resend text nobody touched.
+    The same fields the editorial agent may file, all optional: a correction is usually a sentence, and the panel would otherwise resend text nobody touched.
     """
 
     title = serializers.CharField(max_length=180, required=False)

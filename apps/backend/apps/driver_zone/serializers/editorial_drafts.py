@@ -9,9 +9,7 @@ from apps.driver_zone.choices import (
 class DriverZoneEditorialDraftSerializer(serializers.Serializer):
     """What the editorial agent may say about a legal change.
 
-    Deliberately narrow, and in one direction: everything here describes the
-    change itself. There is no `status` and no `publishedAt`, because the one
-    thing the caller must never be able to say is that this is ready to read.
+    Everything here describes the change itself: no `status` and no `publishedAt`, which is the one thing the caller must never be able to say.
     """
 
     title = serializers.CharField(max_length=180)

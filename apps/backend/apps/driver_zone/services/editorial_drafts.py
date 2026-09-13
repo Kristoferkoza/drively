@@ -1,14 +1,6 @@
 """Filing a draft written outside the product.
 
-Owner's ruling of 2026-08-01 (decision E1): an agent watches the legal sources
-and drafts the entry, a human corrects, accepts or rejects it. The rule that
-governs every line here is the last sentence of that ruling: **nothing publishes
-without a human**.
-
-That is why this service creates and never publishes. It cannot take a status
-from the caller, so no bug in the agent and no stolen key can turn a draft into
-a published article; the only path to `PUBLISHED` remains the moderation queue,
-which needs a signed-in moderator.
+Nothing publishes without a human, so this service creates and never publishes and cannot take a status from the caller: the only path to `PUBLISHED` is the moderation queue and a signed-in moderator.
 """
 
 from apps.common.brand import BRAND_NAME

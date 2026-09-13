@@ -31,10 +31,8 @@ class SchoolCourseOffer(models.Model):
     is_active = models.BooleanField(default=True)
     accepts_enrollments = models.BooleanField(default=True)
 
-    # Verification is Drively's, not the school's: a self-declared
-    # "verified" badge says only that somebody clicked it. Editing any compared
-    # field clears both columns, because otherwise "verified" degrades into "was
-    # true once".
+    # Verification is Drively's rather than the school's, and editing any
+    # compared field clears it, or "verified" degrades into "was true once".
     verified_at = models.DateTimeField(null=True, blank=True)
     verified_by = models.ForeignKey(
         "users.User",
@@ -53,11 +51,9 @@ class SchoolCourseOffer(models.Model):
     # nearest free lesson slot is a different question and belongs to.
     next_course_start = models.DateField(null=True, blank=True)
 
-    # How many learners this offer takes. NULL is "the school never
-    # said", not "unlimited": a default number would invent a limit nobody set,
-    # and a zero would close every offer that exists today. A seat is held by a
-    # course that has not ended - the checkout charges before it enrolls, so a
-    # seat is always paid for, which is the whole of "no money, no reservation".
+    # How many learners this offer takes, where NULL is "the school never said"
+    # rather than "unlimited". A seat is held by a course that has not ended,
+    # and the checkout charges before it enrols: no money, no reservation.
     seat_capacity = models.PositiveSmallIntegerField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -91,9 +87,7 @@ class SchoolCourseOffer(models.Model):
 class SchoolCourseOfferScope(models.Model):
     """One answered question about what the course price covers.
 
-    A row exists only when the school actually answered. Absence means "nobody
-    said", which is exactly the state the discovery spec forbids comparing as if
-    it were a "no" - so the comparison reads rows, never the lack of them.
+    A row exists only where the school answered, so the comparison reads rows and never the lack of them, which would read "nobody said" as "no".
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

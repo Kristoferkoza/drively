@@ -212,9 +212,7 @@ class SchoolServiceOrderFulfillmentUpdateSerializer(serializers.Serializer):
 class MySchoolServiceOrderListResponseSerializer(serializers.Serializer):
     """The envelope this list actually answers with.
 
-    The view paginates and reports the count alongside the page, and the schema
-    said "a bare array" - so did the mobile client, which then silently rendered
-    nothing at all. Declared here so the two cannot disagree again in silence.
+    The view paginates and the schema said "a bare array", so the mobile client silently rendered nothing.
     """
 
     orders = MySchoolServiceOrderSerializer(many=True)

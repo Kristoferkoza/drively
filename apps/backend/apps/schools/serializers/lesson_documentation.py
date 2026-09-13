@@ -210,9 +210,7 @@ class LessonOfficialEntrySignatureSerializer(serializers.Serializer):
 class MyCourseLessonCardSerializer(serializers.Serializer):
     """The learner's own view of a card they are asked to sign.
 
-    Narrower than LessonOfficialEntrySerializer on purpose: the learner signs
-    what the regulation puts on the card, and nothing the panel keeps for the
-    office. lessonUuid is what the signing call addresses.
+    Narrower than the office's serializer: the learner signs what the regulation puts on the card and nothing the panel keeps for itself.
     """
 
     lessonUuid = serializers.UUIDField(source="lesson.uuid")
@@ -366,19 +364,13 @@ class LessonStatusAmendmentOptionSerializer(serializers.Serializer):
 class LessonEntryAmendmentListSerializer(serializers.Serializer):
     items = LessonEntryAmendmentSerializer(many=True)
     totalCount = serializers.IntegerField()
-    # Which fields may be corrected at all, as {fieldName: label}. Sent with the
-    # list so a client offering the correction form does not keep a second copy
-    # of LESSON_ENTRY_AMENDMENT_FIELDS - the copy is what drifts, and a field
-    # offered here but rejected on POST is a form that fails after it is filled.
+    # Which fields may be corrected at all, sent with the list so the form does
+    # not keep a second copy: a field offered there and refused on POST is a
+    # form that fails after it is filled.
     fields = serializers.DictField(child=serializers.CharField())
-    # Valid targets for the `status` correction from this lesson's current
-    # status. A list of {status, label}, not a dict keyed by
-    # status: `createRawSchema` camelCases keys recursively on the client, so
-    # a dict here would arrive as {cancelled: ..., noShow: ...} and no longer
-    # match `DrivingLessonStatus`'s own values (already learned the hard way
-    # once, see the memory on enum-keyed dicts through this pipeline). Empty
-    # when there is no target, in which case `fields` already omits `status`
-    # too - a select with no options would be worse than not offering it.
+    # Valid targets for the `status` correction, as a list rather than a dict
+    # keyed by status: the client camelCases keys recursively, which would stop
+    # them matching `DrivingLessonStatus`. Empty when there is no target.
     statusOptions = LessonStatusAmendmentOptionSerializer(many=True)
 
 
@@ -414,11 +406,8 @@ class LessonEntryAmendmentCreateSerializer(serializers.Serializer):
             "officialTopic": serializers.CharField(allow_blank=True, max_length=255),
             "vehicleRegistrationSnapshot": serializers.CharField(max_length=32),
             "instructorRecordNumberSnapshot": serializers.CharField(max_length=64),
-            # Broader than any one lesson's actual targets on purpose
-            # which of these three is actually offered from the
-            # lesson's current status is a service-layer, per-request
-            # question (`get_lesson_status_amendment_options`), not a static
-            # shape this serializer can answer.
+            # Broader than one lesson's actual targets: which are offered from
+            # its current status is a per-request question for the service.
             "status": serializers.ChoiceField(
                 choices=[
                     DrivingLessonStatus.COMPLETED,
@@ -582,9 +571,7 @@ class EnrollmentDocumentationCompletenessSerializer(serializers.Serializer):
 class EnrollmentDocumentationCardResponseSerializer(serializers.Serializer):
     """Read model: the aggregated card for one CourseEnrollment.
 
-    ``completeness`` is the authoritative export-readiness
-    result from ``evaluate_enrollment_documentation_completeness``, replacing
-    the earlier naive ``isComplete``/``issues`` projection.
+    ``completeness`` is the export-readiness validator's own result rather than a second projection of it.
     """
 
     school = LessonDocumentationExportSchoolSerializer()

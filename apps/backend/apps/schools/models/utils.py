@@ -11,13 +11,7 @@ SCHOOL_JOIN_CODE_LENGTH = 10
 class PrivateFileSystemStorage(FileSystemStorage):
     """A store with no public address at all.
 
-    Refusing ``url()`` is the point, not a side effect. Passing ``base_url=None``
-    to plain ``FileSystemStorage`` does not achieve it: ``base_url`` falls back to
-    ``settings.MEDIA_URL``, so ``.url`` would keep handing out
-    ``/media/course-documents/...`` - the very string the audit of 2026-08-07
-    downloaded without any credentials. Raising here means the next person who
-    reaches for ``.url`` on a student's scan gets a stack trace instead of
-    shipping a leak.
+    Refusing ``url()`` is the point: ``base_url=None`` falls back to ``MEDIA_URL`` and keeps handing out a path anybody can download, so reaching for it here raises instead.
     """
 
     def url(self, name):
@@ -31,11 +25,7 @@ class PrivateFileSystemStorage(FileSystemStorage):
 def private_document_storage():
     """Storage for files that may only leave through a permission check.
 
-    The location is outside ``MEDIA_ROOT``, so no static handler and no
-    misconfigured web server can serve these by path.
-
-    A callable rather than an instance, because Django then records the reference
-    in migrations instead of a serialised storage object bound to one path.
+    Outside ``MEDIA_ROOT`` so no static handler can serve them by path, and a callable so migrations record the reference rather than a storage bound to one path.
     """
 
     return PrivateFileSystemStorage(location=settings.PRIVATE_MEDIA_ROOT)

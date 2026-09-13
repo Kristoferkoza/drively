@@ -111,12 +111,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     def get_nextLessonAt(self, enrollment):
         """The next lesson, or nothing once that date has gone by.
 
-        `next_lesson_at` is a snapshot written when a lesson is closed or marked
-        a no-show, so a lesson nobody settled leaves the column pointing at it
-        for good. The office read "najbliższa lekcja 13.08" on 16 August, which
-        is the one thing this column must never say. A stale value answers
-        empty; the lesson itself is still in the "do uzupełnienia" queue, which
-        is where an unsettled lesson belongs.
+        `next_lesson_at` is written when a lesson is settled, so an unsettled one leaves the column pointing at a date already past, and a stale value answers empty.
         """
         next_lesson_at = enrollment.next_lesson_at
         if next_lesson_at is None or next_lesson_at < timezone.now():
@@ -127,8 +122,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     def _can_read_money(self) -> bool:
         """Money needs the finance capability, not merely students:view.
 
-        Fails closed when the view forgot to pass a membership, a serializer
-        that cannot tell who is asking must not answer with amounts.
+        Fails closed without a membership, a serializer that cannot tell who is asking having no business answering with amounts.
         """
         return can_read_sensitivity(self.context.get("membership"), DataSensitivity.FINANCIAL)
 
@@ -163,10 +157,9 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
         return get_enrollment_instructor_payload(enrollment)
 
     def get_progress(self, enrollment):
-        # theory_done stopped being written once the attendance register shipped
-        # the attendance register, so a roster fell back straight to a dead
-        # counter. The register's hours win; theory_done only stands in for a
-        # school that keeps no register at all (no attendance recorded, ever).
+        # The register's hours win, and theory_done stands in only for a school
+        # that keeps no register at all: it stopped being written when the
+        # attendance register shipped.
         theory_summaries = self.context.get("theory_attendance_summaries")
         if theory_summaries is not None:
             _, theory_total, theory_hours = theory_summaries.get(enrollment.id, (0, 0, 0))
@@ -195,20 +188,14 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     def get_prepaidBeforeImport(self, enrollment):
         """What this learner paid their school before it moved in.
 
-        Behind the same gate as the course price, because it is the same kind
-        of fact: it says what somebody owes. It is not a payment in this system
-        and appears in no finance report, it only lets the office answer "how
-        much is left" without opening the system they left behind.
+        The same gate as the course price, because it says what somebody owes, and it appears in no finance report.
         """
         return enrollment.prepaid_before_import if self._can_read_money() else None
 
     def get_payment(self, enrollment):
         """Payment state stays; the amount is what classification withholds.
 
-        Whether a course is paid for is operational, the office schedules
-        around it. How much it costs is financial, so it is dropped rather than
-        the whole object: hiding the status too would break the roster for
-        everyone without adding any protection.
+        Whether a course is paid for is operational and the office schedules around it, so only the amount drops.
         """
         payment = getattr(enrollment, "payment", None)
         can_read_money = self._can_read_money()
@@ -430,11 +417,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     def get_accountActivated(self, enrollment):
         """Whether this learner is using the account, rather than merely having one.
 
-        An account a school entered starts with no usable password and
-        no verified address, and both have to go before anybody can sign in. The
-        panel offers to send an invitation exactly while this is false, and
-        stops offering once the account is somebody's: from that point their
-        password is their business, not the school's.
+        The panel offers an invitation exactly while this is false, and once the account is somebody's their password is their business.
         """
         user = enrollment.user
         return bool(user.email_verified_at) or user.has_usable_password()
@@ -454,9 +437,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     def get_payments(self, enrollment):
         """The payment ledger is financial end to end, so it is withheld whole.
 
-        Unlike the roster's payment object, where the status is operational and
-        worth keeping, a ledger entry exists to state an amount. Handing back a
-        row with the amount stripped would be noise pretending to be data.
+        A ledger entry exists to state an amount, so stripping it would leave noise pretending to be data.
         """
         payment = getattr(enrollment, "payment", None)
         if payment is None or not self._can_read_money():
@@ -607,11 +588,7 @@ class SchoolStudentInstructorProposalCancelSerializer(serializers.Serializer):
 class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     """The office putting a learner on a course.
 
-    The person is identified by e-mail and nothing else. That one field covers
-    both cases the row asks for: an address already on the platform enrols that
-    person, an address nobody has creates the account. A separate picker over
-    existing people would be a second way in, and a search surface over
-    everyone's addresses, to answer a question the address already answers.
+    The e-mail and nothing else, because it covers both cases and a picker over existing people would be a search surface over everyone's addresses.
     """
 
     email = serializers.EmailField()
@@ -640,9 +617,7 @@ class SchoolStudentEnrollmentCreatedSerializer(serializers.Serializer):
 class SchoolStudentInvitationResponseSerializer(serializers.Serializer):
     """A confirmation, and in development the link that was e-mailed.
 
-    The debug field appears only when `EMAIL_DEBUG_LINKS` is on, so it is
-    optional here rather than absent: the schema describes what a client may
-    receive.
+    The debug field is optional rather than absent, the schema describing what a client may receive.
     """
 
     detail = serializers.CharField()

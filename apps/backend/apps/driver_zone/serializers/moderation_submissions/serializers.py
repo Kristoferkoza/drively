@@ -210,10 +210,7 @@ class DriverZoneModerationSubmissionSerializer(
     def get_isEditorialDraft(self, obj) -> bool:
         """Whether the source watcher filed this, rather than a person.
 
-        Derived rather than stored, because a column would need a migration and
-        the two facts together already say it: an entry with no account behind
-        it and the agent byline on it. If the intake ever grows a second
-        automation, this is the line that becomes a field.
+        Derived rather than stored, no account plus the agent byline already saying it, and this is the line that becomes a field if a second automation appears.
         """
         return obj.author_id is None and obj.author_name == EDITORIAL_AGENT_AUTHOR_NAME
 

@@ -6,16 +6,7 @@ from django.db import models
 class Branch(models.Model):
     """A physical location (oddział) of a driving school.
 
-    Every school has at least one branch. The migration that introduces this
-    model creates a default branch for each existing school and copies its
-    address, and ``apps.schools.services.branches.ensure_default_branch`` keeps
-    that invariant for schools created afterwards.
-
-    Branch scope narrows staff access *inside* a school: a membership scoped to
-    ``BRANCHES`` reaches only resources of the branches it is posted to
-    (``SchoolStaffMembership.branches``). An empty branch set is never "all", it
-    is "none": school-wide access is a scope of its own, not an empty list.
-    Branch scope sits *inside* tenant scope, never instead of it.
+    Every school has at least one, kept by ``ensure_default_branch``, and branch scope narrows staff access inside a school rather than instead of the tenant one: an empty branch set is "none", never "all".
     """
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
