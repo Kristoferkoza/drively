@@ -9,6 +9,7 @@ from apps.payments.choices import (
     PaymentSettlementModel,
 )
 from apps.payments.models import PaymentSellerAccount
+from apps.payments.selectors.catalog import get_all_seller_accounts
 
 from .base import (
     PaymentAdminListCreateAPIView,
@@ -111,7 +112,7 @@ class PaymentAdminSellerAccountListCreateView(PaymentAdminListCreateAPIView):
     write_serializer_class = PaymentAdminSellerAccountWriteSerializer
 
     def get_queryset(self):
-        queryset = PaymentSellerAccount.objects.all().prefetch_related("payouts")
+        queryset = get_all_seller_accounts()
         queryset = filter_queryset_by_param(
             queryset,
             self.request,
@@ -149,7 +150,7 @@ class PaymentAdminSellerAccountListCreateView(PaymentAdminListCreateAPIView):
 
 
 class PaymentAdminSellerAccountDetailView(PaymentAdminRetrieveUpdateAPIView):
-    queryset = PaymentSellerAccount.objects.all().prefetch_related("payouts")
+    queryset = get_all_seller_accounts()
     read_serializer_class = PaymentAdminSellerAccountSerializer
     write_serializer_class = PaymentAdminSellerAccountWriteSerializer
     lookup_url_kwarg = "seller_account_uuid"

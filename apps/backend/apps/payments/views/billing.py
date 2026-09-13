@@ -1,6 +1,6 @@
 from rest_framework import generics
 
-from ..models import PaymentBillingDocument
+from ..selectors.orders import get_user_billing_documents
 from ..serializers import PaymentBillingDocumentSerializer
 
 
@@ -8,8 +8,4 @@ class PaymentBillingDocumentListView(generics.ListAPIView):
     serializer_class = PaymentBillingDocumentSerializer
 
     def get_queryset(self):
-        return (
-            PaymentBillingDocument.objects.filter(user=self.request.user)
-            .select_related("checkout_session", "order")
-            .order_by("-issue_date", "-created_at")
-        )
+        return get_user_billing_documents(self.request.user)

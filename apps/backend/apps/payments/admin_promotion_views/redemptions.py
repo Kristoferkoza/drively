@@ -1,8 +1,8 @@
 from rest_framework import generics
 
 from apps.payments.admin_api import filter_queryset_by_param, get_payment_admin_list_limit
-from apps.payments.models import PaymentPromotionRedemption
 from apps.payments.permissions import IsPaymentAdmin
+from apps.payments.selectors.promotions import get_all_promotion_redemptions
 
 from .serializers import PaymentAdminPromotionRedemptionSerializer
 
@@ -12,12 +12,7 @@ class PaymentAdminPromotionRedemptionListView(generics.ListAPIView):
     serializer_class = PaymentAdminPromotionRedemptionSerializer
 
     def get_queryset(self):
-        queryset = PaymentPromotionRedemption.objects.select_related(
-            "promotion_code",
-            "user",
-            "checkout_session",
-            "bonus_entitlement",
-        ).order_by("-created_at")
+        queryset = get_all_promotion_redemptions().order_by("-created_at")
         queryset = filter_queryset_by_param(
             queryset,
             self.request,

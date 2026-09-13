@@ -1,7 +1,8 @@
 from rest_framework import serializers
 
 from apps.payments.choices import PaymentPromotionDiscountType
-from apps.payments.models import PaymentPrice, PaymentProduct, PaymentPromotionCode
+from apps.payments.models import PaymentPromotionCode
+from apps.payments.selectors.catalog import get_price_by_code, get_product_by_code
 
 
 class PaymentAdminPromotionCodeSerializer(serializers.ModelSerializer):
@@ -258,7 +259,7 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
         attrs.pop("bonusProductCode", None)
 
         if product_code:
-            product = PaymentProduct.objects.filter(code=product_code).first()
+            product = get_product_by_code(product_code)
             if product is None:
                 raise serializers.ValidationError(
                     {"appliesToProductCode": ["Nie znaleziono produktu płatniczego."]}
@@ -268,7 +269,7 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
             attrs["applies_to_product"] = None
 
         if price_code:
-            price = PaymentPrice.objects.filter(code=price_code).first()
+            price = get_price_by_code(price_code)
             if price is None:
                 raise serializers.ValidationError(
                     {"appliesToPriceCode": ["Nie znaleziono ceny płatniczej."]}
@@ -278,7 +279,7 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
             attrs["applies_to_price"] = None
 
         if bonus_product_code:
-            bonus_product = PaymentProduct.objects.filter(code=bonus_product_code).first()
+            bonus_product = get_product_by_code(bonus_product_code)
             if bonus_product is None:
                 raise serializers.ValidationError(
                     {"bonusProductCode": ["Nie znaleziono produktu bonusowego."]}

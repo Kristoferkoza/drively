@@ -6,16 +6,15 @@ from rest_framework.views import APIView
 
 from ..admin_api import filter_queryset_by_param, get_payment_admin_list_limit
 from ..exceptions import PaymentCheckoutError
-from ..models import (
-    PaymentCheckoutSession,
-    PaymentEntitlement,
-    PaymentOrder,
-    PaymentProviderEvent,
-    PaymentRefund,
-    PaymentSubscription,
-    PaymentTransaction,
-)
 from ..permissions import IsPaymentAdmin
+from ..selectors.access import get_all_entitlements, get_all_subscriptions
+from ..selectors.orders import (
+    get_all_checkout_sessions,
+    get_all_orders,
+    get_all_provider_events,
+    get_all_refunds,
+    get_all_transactions,
+)
 from ..serializers import (
     PaymentAdminCheckoutResolveSerializer,
     PaymentAdminOrderSerializer,
@@ -37,7 +36,7 @@ class PaymentAdminCheckoutSessionListView(generics.ListAPIView):
     serializer_class = PaymentCheckoutSessionSerializer
 
     def get_queryset(self):
-        queryset = get_admin_checkout_session_queryset().order_by("-created_at")
+        queryset = get_all_checkout_sessions().order_by("-created_at")
         queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
@@ -62,11 +61,7 @@ class PaymentAdminOrderListView(generics.ListAPIView):
     serializer_class = PaymentAdminOrderSerializer
 
     def get_queryset(self):
-        queryset = (
-            PaymentOrder.objects.select_related("user", "checkout_session")
-            .prefetch_related("lines")
-            .order_by("-created_at")
-        )
+        queryset = get_all_orders().order_by("-created_at")
         queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
@@ -85,11 +80,7 @@ class PaymentAdminTransactionListView(generics.ListAPIView):
     serializer_class = PaymentAdminTransactionSerializer
 
     def get_queryset(self):
-        queryset = PaymentTransaction.objects.select_related(
-            "checkout_session",
-            "checkout_session__user",
-            "checkout_session__product",
-        ).order_by("-created_at")
+        queryset = get_all_transactions().order_by("-created_at")
         queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
@@ -108,12 +99,7 @@ class PaymentAdminSubscriptionListView(generics.ListAPIView):
     serializer_class = PaymentSubscriptionSerializer
 
     def get_queryset(self):
-        queryset = PaymentSubscription.objects.select_related(
-            "user",
-            "product",
-            "price",
-            "checkout_session",
-        ).order_by("-created_at")
+        queryset = get_all_subscriptions().order_by("-created_at")
         queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
@@ -132,12 +118,7 @@ class PaymentAdminEntitlementListView(generics.ListAPIView):
     serializer_class = PaymentEntitlementSerializer
 
     def get_queryset(self):
-        queryset = PaymentEntitlement.objects.select_related(
-            "user",
-            "product",
-            "checkout_session",
-            "granted_by",
-        ).order_by("-created_at")
+        queryset = get_all_entitlements().order_by("-created_at")
         queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
         queryset = filter_queryset_by_param(queryset, self.request, param="code", field="code")
         user_email = self.request.query_params.get("userEmail")
@@ -151,11 +132,7 @@ class PaymentAdminRefundListView(generics.ListAPIView):
     serializer_class = PaymentRefundSerializer
 
     def get_queryset(self):
-        queryset = PaymentRefund.objects.select_related(
-            "checkout_session",
-            "order",
-            "transaction",
-        ).order_by("-created_at")
+        queryset = get_all_refunds().order_by("-created_at")
         queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
@@ -171,12 +148,7 @@ class PaymentAdminProviderEventListView(generics.ListAPIView):
     serializer_class = PaymentProviderEventSerializer
 
     def get_queryset(self):
-        queryset = PaymentProviderEvent.objects.select_related(
-            "checkout_session",
-            "checkout_session__user",
-            "transaction",
-            "refund",
-        ).order_by("-created_at")
+        queryset = get_all_provider_events().order_by("-created_at")
         queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
@@ -270,34 +242,10 @@ class PaymentOperationsSummaryView(APIView):
 
 def get_admin_checkout_session_or_404(session_uuid):
     return get_object_or_404(
-        get_admin_checkout_session_queryset(),
+        get_all_checkout_sessions(),
         uuid=session_uuid,
     )
 
 
 def get_admin_refund_or_404(refund_uuid):
-    return get_object_or_404(
-        PaymentRefund.objects.select_related("checkout_session", "order", "transaction"),
-        uuid=refund_uuid,
-    )
-
-
-def get_admin_checkout_session_queryset():
-    return PaymentCheckoutSession.objects.select_related(
-        "product",
-        "price",
-        "seller_account",
-        "commission_policy",
-        "provider_fee_policy",
-        "promotion_code",
-        "order",
-    ).prefetch_related(
-        "transactions",
-        "order__lines",
-        "refunds",
-        "consents",
-        "billing_documents__order",
-        "promotion_redemptions__promotion_code",
-        "promotion_redemptions__bonus_entitlement",
-        "complaints",
-    )
+    return get_object_or_404(get_all_refunds(), uuid=refund_uuid)

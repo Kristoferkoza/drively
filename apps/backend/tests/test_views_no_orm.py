@@ -17,6 +17,9 @@ VIEW_ROOTS = (
     "theory/views.py",
     "driver_zone/views",
     "common/support.py",
+    "payments/views",
+    "payments/admin_catalog_views",
+    "payments/admin_promotion_views",
 )
 
 # Both spellings of the same thing. `Model.objects` is the obvious one;
@@ -29,23 +32,36 @@ def _python_files(root: Path):
     return [root] if root.is_file() else sorted(root.rglob("*.py"))
 
 
-def _orm_reads(path):
-    """The functions in one module that reach a model instead of a selector."""
+def _is_orm_read(node) -> bool:
+    """Whether this node queries a model, in either spelling."""
 
-    tree = ast.parse(path.read_text(encoding="utf-8"))
+    if isinstance(node, ast.Attribute) and node.attr == "objects":
+        return True
+    if not isinstance(node, ast.Call) or not node.args:
+        return False
+    called = getattr(node.func, "id", "") or getattr(node.func, "attr", "")
+    first = node.args[0]
+    return called in LOOKUP_HELPERS and isinstance(first, ast.Name) and first.id[:1].isupper()
+
+
+def _orm_reads(path):
+    """The functions and classes in one module that reach a model directly.
+
+    Classes count as well as functions: a queryset = Model.objects... on a generic view is the same query, written where a reader scanning method bodies will not see it.
+    """
+
     found = set()
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-            continue
-        for inner in ast.walk(node):
-            if isinstance(inner, ast.Attribute) and inner.attr == "objects":
-                found.add(node.name)
-            if not isinstance(inner, ast.Call) or not inner.args:
-                continue
-            called = getattr(inner.func, "id", "") or getattr(inner.func, "attr", "")
-            first = inner.args[0]
-            if called in LOOKUP_HELPERS and isinstance(first, ast.Name) and first.id[:1].isupper():
-                found.add(node.name)
+
+    def walk(node, label):
+        for child in ast.iter_child_nodes(node):
+            child_label = label
+            if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+                child_label = child.name
+            if _is_orm_read(child):
+                found.add(child_label)
+            walk(child, child_label)
+
+    walk(ast.parse(path.read_text(encoding="utf-8")), "<module>")
     return found
 
 

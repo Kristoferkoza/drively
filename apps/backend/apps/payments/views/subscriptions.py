@@ -3,7 +3,7 @@ from rest_framework import generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import PaymentSubscription
+from ..selectors.access import get_user_subscriptions
 from ..serializers import PaymentSubscriptionCancelSerializer, PaymentSubscriptionSerializer
 
 
@@ -11,11 +11,7 @@ class PaymentSubscriptionListView(generics.ListAPIView):
     serializer_class = PaymentSubscriptionSerializer
 
     def get_queryset(self):
-        return PaymentSubscription.objects.filter(user=self.request.user).select_related(
-            "product",
-            "price",
-            "checkout_session",
-        )
+        return get_user_subscriptions(self.request.user)
 
 
 @extend_schema(

@@ -2,7 +2,8 @@ from rest_framework import serializers
 
 from apps.payments.admin_api import filter_queryset_by_param
 from apps.payments.choices import PaymentBillingPeriod
-from apps.payments.models import PaymentPrice, PaymentProduct
+from apps.payments.models import PaymentPrice
+from apps.payments.selectors.catalog import get_all_prices, get_product_by_code
 
 from .base import (
     ImmutableCodeUpdateMixin,
@@ -95,14 +96,14 @@ class PaymentAdminPriceWriteSerializer(ImmutableCodeUpdateMixin, serializers.Mod
         return value.strip().lower()
 
     def validate_productCode(self, value: str) -> str:
-        if not PaymentProduct.objects.filter(code=value).exists():
+        if get_product_by_code(value) is None:
             raise serializers.ValidationError("Nie znaleziono produktu o podanym kodzie.")
         return value
 
     def validate(self, attrs):
         product_code = attrs.pop("productCode", None)
         if product_code:
-            attrs["product"] = PaymentProduct.objects.get(code=product_code)
+            attrs["product"] = get_product_by_code(product_code)
         return attrs
 
 
@@ -111,7 +112,7 @@ class PaymentAdminPriceListCreateView(PaymentAdminListCreateAPIView):
     write_serializer_class = PaymentAdminPriceWriteSerializer
 
     def get_queryset(self):
-        queryset = PaymentPrice.objects.select_related("product").order_by(
+        queryset = get_all_prices().order_by(
             "product__product_type",
             "sort_order",
             "amount",
@@ -138,7 +139,7 @@ class PaymentAdminPriceListCreateView(PaymentAdminListCreateAPIView):
 
 
 class PaymentAdminPriceDetailView(PaymentAdminRetrieveUpdateAPIView):
-    queryset = PaymentPrice.objects.select_related("product")
+    queryset = get_all_prices()
     read_serializer_class = PaymentAdminPriceSerializer
     write_serializer_class = PaymentAdminPriceWriteSerializer
     lookup_url_kwarg = "price_uuid"

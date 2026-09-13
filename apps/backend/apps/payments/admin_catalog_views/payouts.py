@@ -2,7 +2,8 @@ from rest_framework import serializers
 
 from apps.payments.admin_api import filter_queryset_by_param
 from apps.payments.choices import PaymentPayoutStatus
-from apps.payments.models import PaymentPayout, PaymentSellerAccount
+from apps.payments.models import PaymentPayout
+from apps.payments.selectors.catalog import get_all_payouts, get_seller_account_by_uuid
 
 from .base import (
     PaymentAdminListCreateAPIView,
@@ -107,14 +108,14 @@ class PaymentAdminPayoutWriteSerializer(serializers.ModelSerializer):
         }
 
     def validate_sellerAccountUuid(self, value):
-        if not PaymentSellerAccount.objects.filter(uuid=value).exists():
+        if get_seller_account_by_uuid(value) is None:
             raise serializers.ValidationError("Nie znaleziono konta sprzedającego.")
         return value
 
     def validate(self, attrs):
         seller_account_uuid = attrs.pop("sellerAccountUuid", None)
         if seller_account_uuid:
-            attrs["seller_account"] = PaymentSellerAccount.objects.get(uuid=seller_account_uuid)
+            attrs["seller_account"] = get_seller_account_by_uuid(seller_account_uuid)
         period_start = attrs.get("period_start")
         period_end = attrs.get("period_end")
         if self.instance is not None:
@@ -132,7 +133,7 @@ class PaymentAdminPayoutListCreateView(PaymentAdminListCreateAPIView):
     write_serializer_class = PaymentAdminPayoutWriteSerializer
 
     def get_queryset(self):
-        queryset = PaymentPayout.objects.select_related("seller_account")
+        queryset = get_all_payouts()
         queryset = filter_queryset_by_param(
             queryset,
             self.request,
@@ -149,7 +150,7 @@ class PaymentAdminPayoutListCreateView(PaymentAdminListCreateAPIView):
 
 
 class PaymentAdminPayoutDetailView(PaymentAdminRetrieveUpdateAPIView):
-    queryset = PaymentPayout.objects.select_related("seller_account")
+    queryset = get_all_payouts()
     read_serializer_class = PaymentAdminPayoutSerializer
     write_serializer_class = PaymentAdminPayoutWriteSerializer
     lookup_url_kwarg = "payout_uuid"

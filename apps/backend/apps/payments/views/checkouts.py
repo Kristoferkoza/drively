@@ -3,7 +3,7 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import PaymentCheckoutSession
+from ..selectors.orders import get_user_checkout_sessions
 from ..serializers import (
     PaymentCheckoutSessionCreateSerializer,
     PaymentCheckoutSessionSerializer,
@@ -20,7 +20,7 @@ from ..serializers import (
 class PaymentCheckoutSessionListCreateView(APIView):
 
     def get_queryset(self):
-        return get_user_checkout_session_queryset(self.request.user)
+        return get_user_checkout_sessions(self.request.user)
 
     def get(self, request):
         serializer = PaymentCheckoutSessionSerializer(self.get_queryset(), many=True)
@@ -43,29 +43,4 @@ class PaymentCheckoutSessionDetailView(generics.RetrieveAPIView):
     lookup_url_kwarg = "session_uuid"
 
     def get_queryset(self):
-        return get_user_checkout_session_queryset(self.request.user)
-
-
-def get_user_checkout_session_queryset(user):
-    return (
-        PaymentCheckoutSession.objects.filter(user=user)
-        .select_related(
-            "product",
-            "price",
-            "seller_account",
-            "commission_policy",
-            "provider_fee_policy",
-            "promotion_code",
-            "order",
-        )
-        .prefetch_related(
-            "transactions",
-            "order__lines",
-            "refunds",
-            "consents",
-            "billing_documents__order",
-            "promotion_redemptions__promotion_code",
-            "promotion_redemptions__bonus_entitlement",
-            "complaints",
-        )
-    )
+        return get_user_checkout_sessions(self.request.user)

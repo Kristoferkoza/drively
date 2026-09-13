@@ -3,7 +3,7 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import PaymentPromotionRedemption
+from ..selectors.promotions import get_user_promotion_redemptions
 from ..serializers import (
     PaymentPromotionCodePreviewResponseSerializer,
     PaymentPromotionCodePreviewSerializer,
@@ -16,15 +16,7 @@ class PaymentPromotionRedemptionListView(generics.ListAPIView):
     serializer_class = PaymentPromotionRedemptionSerializer
 
     def get_queryset(self):
-        return (
-            PaymentPromotionRedemption.objects.filter(user=self.request.user)
-            .select_related(
-                "promotion_code",
-                "checkout_session",
-                "bonus_entitlement",
-            )
-            .order_by("-created_at")
-        )
+        return get_user_promotion_redemptions(self.request.user)
 
 
 @extend_schema(

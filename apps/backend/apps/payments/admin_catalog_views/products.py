@@ -3,6 +3,7 @@ from rest_framework import serializers
 from apps.payments.admin_api import filter_queryset_by_param
 from apps.payments.choices import PaymentAccessMode, PaymentProductType
 from apps.payments.models import PaymentProduct
+from apps.payments.selectors.catalog import get_all_products
 
 from .base import (
     ImmutableCodeUpdateMixin,
@@ -69,9 +70,7 @@ class PaymentAdminProductListCreateView(PaymentAdminListCreateAPIView):
     write_serializer_class = PaymentAdminProductWriteSerializer
 
     def get_queryset(self):
-        queryset = (
-            PaymentProduct.objects.all().prefetch_related("prices").order_by("product_type", "name")
-        )
+        queryset = get_all_products().order_by("product_type", "name")
         queryset = filter_queryset_by_param(
             queryset,
             self.request,
@@ -94,7 +93,7 @@ class PaymentAdminProductListCreateView(PaymentAdminListCreateAPIView):
 
 
 class PaymentAdminProductDetailView(PaymentAdminRetrieveUpdateAPIView):
-    queryset = PaymentProduct.objects.all().prefetch_related("prices")
+    queryset = get_all_products()
     read_serializer_class = PaymentAdminProductSerializer
     write_serializer_class = PaymentAdminProductWriteSerializer
     lookup_url_kwarg = "product_uuid"

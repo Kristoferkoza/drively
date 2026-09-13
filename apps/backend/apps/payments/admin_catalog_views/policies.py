@@ -3,6 +3,10 @@ from rest_framework import serializers
 from apps.payments.admin_api import filter_queryset_by_param
 from apps.payments.choices import PaymentProductType, PaymentProvider
 from apps.payments.models import PaymentCommissionPolicy, PaymentProviderFeePolicy
+from apps.payments.selectors.catalog import (
+    get_all_commission_policies,
+    get_all_provider_fee_policies,
+)
 
 from .base import (
     ImmutableCodeUpdateMixin,
@@ -217,7 +221,7 @@ class PaymentAdminCommissionPolicyListCreateView(PaymentAdminListCreateAPIView):
     write_serializer_class = PaymentAdminCommissionPolicyWriteSerializer
 
     def get_queryset(self):
-        queryset = PaymentCommissionPolicy.objects.order_by("-priority", "code")
+        queryset = get_all_commission_policies()
         queryset = filter_queryset_by_param(
             queryset,
             self.request,
@@ -240,7 +244,7 @@ class PaymentAdminCommissionPolicyListCreateView(PaymentAdminListCreateAPIView):
 
 
 class PaymentAdminCommissionPolicyDetailView(PaymentAdminRetrieveUpdateAPIView):
-    queryset = PaymentCommissionPolicy.objects.all()
+    queryset = get_all_commission_policies()
     read_serializer_class = PaymentAdminCommissionPolicySerializer
     write_serializer_class = PaymentAdminCommissionPolicyWriteSerializer
     lookup_url_kwarg = "policy_uuid"
@@ -251,7 +255,7 @@ class PaymentAdminProviderFeePolicyListCreateView(PaymentAdminListCreateAPIView)
     write_serializer_class = PaymentAdminProviderFeePolicyWriteSerializer
 
     def get_queryset(self):
-        queryset = PaymentProviderFeePolicy.objects.order_by("-priority", "code")
+        queryset = get_all_provider_fee_policies()
         queryset = filter_queryset_by_param(
             queryset,
             self.request,
@@ -280,7 +284,7 @@ class PaymentAdminProviderFeePolicyListCreateView(PaymentAdminListCreateAPIView)
 
 
 class PaymentAdminProviderFeePolicyDetailView(PaymentAdminRetrieveUpdateAPIView):
-    queryset = PaymentProviderFeePolicy.objects.all()
+    queryset = get_all_provider_fee_policies()
     read_serializer_class = PaymentAdminProviderFeePolicySerializer
     write_serializer_class = PaymentAdminProviderFeePolicyWriteSerializer
     lookup_url_kwarg = "policy_uuid"

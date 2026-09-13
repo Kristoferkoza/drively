@@ -2,8 +2,8 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 
 from apps.payments.admin_api import filter_queryset_by_param, get_payment_admin_list_limit
-from apps.payments.models import PaymentPromotionCode
 from apps.payments.permissions import IsPaymentAdmin
+from apps.payments.selectors.promotions import get_all_promotion_codes
 
 from .serializers import (
     PaymentAdminPromotionCodeSerializer,
@@ -20,15 +20,7 @@ class PaymentAdminPromotionCodeListCreateView(generics.ListCreateAPIView):
         return PaymentAdminPromotionCodeSerializer
 
     def get_queryset(self):
-        queryset = (
-            PaymentPromotionCode.objects.select_related(
-                "applies_to_product",
-                "applies_to_price",
-                "bonus_product",
-            )
-            .prefetch_related("redemptions")
-            .order_by("code")
-        )
+        queryset = get_all_promotion_codes().order_by("code")
         is_active = self.request.query_params.get("isActive")
         if is_active == "true":
             queryset = queryset.filter(is_active=True)
@@ -76,11 +68,7 @@ class PaymentAdminPromotionCodeDetailView(generics.RetrieveUpdateAPIView):
         return PaymentAdminPromotionCodeSerializer
 
     def get_queryset(self):
-        return PaymentPromotionCode.objects.select_related(
-            "applies_to_product",
-            "applies_to_price",
-            "bonus_product",
-        ).prefetch_related("redemptions")
+        return get_all_promotion_codes()
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop("partial", False)

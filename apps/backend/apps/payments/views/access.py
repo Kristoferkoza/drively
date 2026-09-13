@@ -3,7 +3,7 @@ from rest_framework import generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import PaymentEntitlement
+from ..selectors.access import get_user_entitlements
 from ..serializers import (
     PaymentAccessSummaryResponseSerializer,
     PaymentEntitlementSerializer,
@@ -15,11 +15,7 @@ class PaymentEntitlementListView(generics.ListAPIView):
     serializer_class = PaymentEntitlementSerializer
 
     def get_queryset(self):
-        return (
-            PaymentEntitlement.objects.filter(user=self.request.user)
-            .select_related("product", "checkout_session", "granted_by")
-            .order_by("-created_at")
-        )
+        return get_user_entitlements(self.request.user)
 
 
 @extend_schema(responses=PaymentAccessSummaryResponseSerializer)

@@ -6,8 +6,9 @@ from rest_framework.views import APIView
 
 from ..complaints import cancel_payment_complaint_for_user
 from ..exceptions import PaymentCheckoutError
-from ..models import PaymentCheckoutSession, PaymentComplaint
 from ..permissions import IsPaymentAdmin
+from ..selectors.complaints import get_all_complaints, get_user_complaints
+from ..selectors.orders import get_user_checkout_sessions
 from ..serializers import (
     PaymentComplaintAdminSerializer,
     PaymentComplaintCreateSerializer,
@@ -27,16 +28,13 @@ class PaymentComplaintListCreateView(APIView):
 
     def get_checkout_session(self, request, session_uuid):
         return get_object_or_404(
-            PaymentCheckoutSession.objects.filter(user=request.user),
+            get_user_checkout_sessions(request.user),
             uuid=session_uuid,
         )
 
     def get(self, request, session_uuid):
         checkout_session = self.get_checkout_session(request, session_uuid)
-        complaints = PaymentComplaint.objects.filter(
-            checkout_session=checkout_session,
-            user=request.user,
-        )
+        complaints = get_user_complaints(request.user, checkout_session)
         serializer = PaymentComplaintSerializer(complaints, many=True)
         return Response(serializer.data)
 
@@ -60,14 +58,11 @@ class PaymentComplaintCancelView(APIView):
 
     def post(self, request, session_uuid, complaint_uuid):
         checkout_session = get_object_or_404(
-            PaymentCheckoutSession.objects.filter(user=request.user),
+            get_user_checkout_sessions(request.user),
             uuid=session_uuid,
         )
         complaint = get_object_or_404(
-            PaymentComplaint.objects.filter(
-                user=request.user,
-                checkout_session=checkout_session,
-            ),
+            get_user_complaints(request.user, checkout_session),
             uuid=complaint_uuid,
         )
         try:
@@ -87,7 +82,7 @@ class PaymentComplaintAdminListView(generics.ListAPIView):
     serializer_class = PaymentComplaintAdminSerializer
 
     def get_queryset(self):
-        queryset = get_admin_complaint_queryset()
+        queryset = get_all_complaints()
         status_filter = self.request.query_params.get("status")
         if status_filter:
             queryset = queryset.filter(status=status_filter)
@@ -103,7 +98,7 @@ class PaymentComplaintAdminStatusUpdateView(APIView):
 
     def post(self, request, complaint_uuid):
         complaint = get_object_or_404(
-            get_admin_complaint_queryset(),
+            get_all_complaints(),
             uuid=complaint_uuid,
         )
         serializer = PaymentComplaintStatusUpdateSerializer(
@@ -114,12 +109,3 @@ class PaymentComplaintAdminStatusUpdateView(APIView):
         complaint = serializer.save()
         response_serializer = PaymentComplaintAdminSerializer(complaint)
         return Response(response_serializer.data)
-
-
-def get_admin_complaint_queryset():
-    return PaymentComplaint.objects.select_related(
-        "user",
-        "checkout_session",
-        "refund",
-        "handled_by",
-    ).order_by("-created_at")
