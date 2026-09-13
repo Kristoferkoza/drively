@@ -1,8 +1,8 @@
 'use client';
 
-import { RefreshCcw, TriangleAlert } from 'lucide-react';
+import { RefreshCcw } from 'lucide-react';
 
-import { EmptyState } from '@/components/EmptyState';
+import { ErrorState } from '@/components/ErrorState';
 import { Button } from '@/components/ui/button';
 
 interface RouteErrorProps {
@@ -19,8 +19,7 @@ export const RouteError = ({
     title = 'Nie udało się załadować tej sekcji',
     description = 'Coś poszło nie tak podczas pobierania danych. Spróbuj ponownie - jeśli problem się powtarza, odśwież stronę lub wróć później.',
 }: RouteErrorProps) => (
-    <EmptyState
-        icon={TriangleAlert}
+    <ErrorState
         title={title}
         description={
             <>
