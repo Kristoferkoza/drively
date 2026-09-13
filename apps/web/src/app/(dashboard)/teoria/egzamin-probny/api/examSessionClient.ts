@@ -51,6 +51,24 @@ const postJson = (url: string, body?: unknown) =>
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
 
+const requestExamSession = async (
+    send: () => Promise<Response>,
+    failureMessage: string,
+): Promise<ExamSessionPayload> => {
+    let response: Response;
+
+    try {
+        response = await send();
+    } catch {
+        // A request that never arrives rejects with the browser's own
+        // English sentence, and this screen shows the message verbatim to
+        // somebody mid-exam.
+        throw new Error(failureMessage);
+    }
+
+    return readExamSessionResponse(response, failureMessage);
+};
+
 /** A learner and a guest run the identical exam; two hand-written clients drifted in one sentence. */
 const createExamSessionClient = ({
     basePath,
@@ -62,14 +80,14 @@ const createExamSessionClient = ({
     restoreFailureMessage: string;
 }): ExamSessionApiClient => ({
     createExamSession: async (licenseCategoryCode: string) =>
-        readExamSessionResponse(
-            await postJson(basePath, { licenseCategory: licenseCategoryCode }),
+        requestExamSession(
+            () => postJson(basePath, { licenseCategory: licenseCategoryCode }),
             createFailureMessage,
         ),
 
     getExamSession: async (sessionId: string) =>
-        readExamSessionResponse(
-            await fetch(`${basePath}/${sessionId}`),
+        requestExamSession(
+            () => fetch(`${basePath}/${sessionId}`),
             restoreFailureMessage,
         ),
 
@@ -78,11 +96,12 @@ const createExamSessionClient = ({
         questionId,
         selectedAnswer,
     }: SubmitExamAnswerParams) =>
-        readExamSessionResponse(
-            await postJson(`${basePath}/${sessionId}/answer`, {
-                questionId,
-                selectedAnswer,
-            }),
+        requestExamSession(
+            () =>
+                postJson(`${basePath}/${sessionId}/answer`, {
+                    questionId,
+                    selectedAnswer,
+                }),
             'Nie udało się zapisać odpowiedzi.',
         ),
 });
