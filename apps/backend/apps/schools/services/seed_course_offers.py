@@ -20,12 +20,14 @@ from apps.schools.models import (
     DrivingHourBalance,
     DrivingLesson,
     DrivingSchool,
+    OfficeTask,
     SchoolCourseOffer,
     SchoolCourseOfferScope,
     SchoolServiceOrder,
     SchoolStaffMembership,
     SchoolVehicle,
     SchoolVehicleStatus,
+    StudentLead,
     TheorySession,
 )
 from apps.schools.services.lesson_documentation import purge_lesson_documentation
@@ -75,24 +77,43 @@ def deprecated_seed_schools_queryset():
     )
 
 
+# Every model holding a ``PROTECT`` foreign key to ``Branch``. A school delete
+# cascades to its branches, so all of these have to go first, and a missing one
+# does not surface until somebody uses the product and then reseeds.
+# ``tests/schools/test_seed_branch_protection.py`` compares this tuple against
+# Django's relation graph, so it cannot fall behind the models again.
+BRANCH_PROTECTING_MODELS = (
+    CourseEnrollment,
+    DrivingLesson,
+    OfficeTask,
+    SchoolServiceOrder,
+    SchoolVehicle,
+    StudentLead,
+    TheorySession,
+)
+
+
 def delete_seed_school_operational_data(seed_schools) -> int:
     """Remove the operational rows of seeded schools, journal first.
 
     Training documentation, staff memberships and branch resources are
     ``PROTECT``-guarded, so a seed reset has to destroy them explicitly and in
-    dependency order: documentation, then lessons, then memberships, then the
-    branch-referencing resources (vehicles, enrollments, theory sessions) and
-    finally the branches themselves. Anything left behind would block the school
-    delete that follows, a school delete cascades to ``Branch``, which
-    ``vehicles``, ``course_enrollments``, ``driving_lessons`` and
-    ``theory_sessions`` protect.
+    dependency order: documentation, then lessons, then memberships, then every
+    model in ``BRANCH_PROTECTING_MODELS`` and finally the branches themselves.
+    Anything left behind blocks the school delete that follows, because a school
+    delete cascades to ``Branch``.
 
-    Keep this list in step with every ``PROTECT`` pointing at ``Branch``: the
-    one that was missing (``TheorySession``) did not fail on seeded data,
-    because the scenario registry removes what the seed itself created. It
-    failed on rows made through the product, an e2e run scheduling a theory
-    class was enough to leave the demo database unseedable until someone
-    deleted them by hand.
+    Keeping this list in step by hand did not work. ``TheorySession`` was
+    missing once and ``OfficeTask`` after it, and neither failed on seeded
+    data, because the scenario registry removes what the seed itself created.
+    They failed on rows made through the product: an e2e run scheduling a
+    theory class or opening an office task was enough to leave the demo
+    database unseedable until somebody deleted them by hand, which is the one
+    thing an unattended session cannot ask for.
+
+    So the list is declared once in ``BRANCH_PROTECTING_MODELS`` and checked
+    against Django's own relation graph by a test. Adding a ``PROTECT`` to
+    ``Branch`` now fails that test until this function is taught about it.
     """
     deleted_count = 0
 
@@ -120,6 +141,14 @@ def delete_seed_school_operational_data(seed_schools) -> int:
     deleted_count += deleted
 
     deleted, _ = TheorySession.objects.filter(school__in=seed_schools).delete()
+    deleted_count += deleted
+
+    # Both are made through the product rather than by the seed: a task the
+    # office opens and a lead that arrives from the school's public profile.
+    deleted, _ = OfficeTask.objects.filter(school__in=seed_schools).delete()
+    deleted_count += deleted
+
+    deleted, _ = StudentLead.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
 
     deleted, _ = Branch.objects.filter(school__in=seed_schools).delete()
