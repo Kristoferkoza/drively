@@ -14,6 +14,9 @@ import {
     loginService,
 } from './service';
 
+// Outside `createMutationAction`: signing in ends in a `redirect()`, which
+// Next performs by throwing, and the helper's catch would answer with a
+// failure state instead of moving the browser.
 export const login = async (
     _prev: FormState,
     formData: FormData,

@@ -13,6 +13,8 @@ import { toUserProfile } from '../../lib/profile';
 /**
  * Server Action: uploads and replaces the authenticated user's avatar.
  */
+// Outside the mutation helper, like the school's own media actions: these
+// throw so the caller can keep the previous picture on screen.
 export async function uploadUserAvatarAction(
     formData: FormData,
 ): Promise<MediaUploadResult> {

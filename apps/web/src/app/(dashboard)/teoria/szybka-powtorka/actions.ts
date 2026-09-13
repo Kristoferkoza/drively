@@ -6,6 +6,8 @@ import { submitPracticeAnswer } from '../lib/practice-answer-actions';
 import type { SubmitPracticeAnswerState } from '../lib/practice-answer-types';
 import type { QuickReviewAnswerKey } from '../lib/quick-review';
 
+// The orchestration lives one file over, in `submitPracticeAnswer`, which
+// runs every practice answer through the mutation helper.
 export const submitQuickReviewAnswerAction = async (
     sourceQuestionId: string,
     selectedAnswer: QuickReviewAnswerKey,

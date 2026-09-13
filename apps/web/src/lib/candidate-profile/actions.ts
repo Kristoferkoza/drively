@@ -15,6 +15,8 @@ import {
 
 // The backend upserts, so one call covers a new number and a mistyped old one,
 // which is the only correction path a person has, since nothing deletes a profile.
+// Outside the mutation helper: the caller renders the saved profile, which a
+// `FormState` does not carry, and a failure here is a thrown message.
 export async function saveCandidateProfileNumberAction(
     input: CandidateProfileFormInput,
 ): Promise<CandidateProfile> {

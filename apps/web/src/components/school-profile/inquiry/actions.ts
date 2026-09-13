@@ -1,5 +1,6 @@
 'use server';
 
+import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { backendFetch } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -37,43 +38,39 @@ export const submitStudentInquiry = async (
         return { success: true };
     }
 
-    try {
-        const response = await backendFetch(
-            schoolsApiPaths.publicStudentLeads.format({
-                schoolUuid: parsed.data.schoolUuid,
-            }),
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name: parsed.data.name,
-                    category: parsed.data.category,
-                    // Sent only when it exists: null would be a claim, an
-                    // absent key is the honest "this is a plain question".
-                    ...(parsed.data.courseOfferUuid
-                        ? { courseOfferUuid: parsed.data.courseOfferUuid }
-                        : {}),
-                    phone: parsed.data.phone,
-                    email: parsed.data.email,
-                    message: parsed.data.message,
+    return runMutationAction({
+        logLabel: 'submitStudentInquiry',
+        mutate: () =>
+            backendFetch(
+                schoolsApiPaths.publicStudentLeads.format({
+                    schoolUuid: parsed.data.schoolUuid,
                 }),
-                cache: 'no-store',
-            },
-        );
-
-        if (response.status === TOO_MANY_REQUESTS) {
-            return {
-                success: false,
-                message: 'Za dużo zapytań z tego adresu. Spróbuj później.',
-            };
-        }
-
-        if (!response.ok) {
-            return { success: false, message: UNEXPECTED_SERVER_ERROR };
-        }
-
-        return { success: true };
-    } catch {
-        return { success: false, message: UNEXPECTED_SERVER_ERROR };
-    }
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: parsed.data.name,
+                        category: parsed.data.category,
+                        // Sent only when it exists: null would be a claim, an
+                        // absent key is the honest "this is a plain question".
+                        ...(parsed.data.courseOfferUuid
+                            ? { courseOfferUuid: parsed.data.courseOfferUuid }
+                            : {}),
+                        phone: parsed.data.phone,
+                        email: parsed.data.email,
+                        message: parsed.data.message,
+                    }),
+                    cache: 'no-store',
+                },
+            ),
+        isSuccess: responseSucceeded,
+        failure: (response) => ({
+            success: false,
+            message:
+                response.status === TOO_MANY_REQUESTS
+                    ? 'Za dużo zapytań z tego adresu. Spróbuj później.'
+                    : UNEXPECTED_SERVER_ERROR,
+        }),
+        success: () => ({ success: true }),
+    });
 };

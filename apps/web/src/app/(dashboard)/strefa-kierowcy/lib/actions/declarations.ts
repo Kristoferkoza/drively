@@ -1,7 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import { createMutationAction, runMutationAction } from '@/lib/actions';
 import { driverZoneRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
@@ -11,47 +10,45 @@ import {
 } from '../api';
 import { learnerDeclarationKindSchema } from '../schemas';
 
+const hubPath = () => [driverZoneRoutes.hub.format()];
+
 /** Writes to its own model, nowhere near readiness: the school keeps the pen on the exam gate. */
-export const saveLearnerDeclarationAction = async (
-    _previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => {
-    const kind = learnerDeclarationKindSchema.safeParse(formData.get('kind'));
-    const happenedOn = String(formData.get('happenedOn') ?? '').trim();
+export const saveLearnerDeclarationAction = createMutationAction({
+    logLabel: 'saveLearnerDeclarationAction',
+    parse: (formData) => {
+        const kind = learnerDeclarationKindSchema.safeParse(
+            formData.get('kind'),
+        );
+        const happenedOn = String(formData.get('happenedOn') ?? '').trim();
 
-    if (!kind.success || !happenedOn) {
-        return { success: false, message: 'Wybierz krok i podaj datę.' };
-    }
+        if (!kind.success || !happenedOn) {
+            return { success: false, message: 'Wybierz krok i podaj datę.' };
+        }
 
-    try {
-        await saveLearnerDeclarationService({
-            kind: kind.data,
-            happenedOn,
-            note: String(formData.get('note') ?? '').trim(),
-        });
-    } catch (error) {
-        console.error('saveLearnerDeclarationAction failed', error);
-
-        return { success: false, message: 'Nie udało się zapisać notatki.' };
-    }
-
-    revalidatePath(driverZoneRoutes.hub.format());
-
-    return { success: true, message: 'Zapisano Twoją notatkę.' };
-};
+        return {
+            success: true,
+            data: {
+                kind: kind.data,
+                happenedOn,
+                note: String(formData.get('note') ?? '').trim(),
+            },
+        };
+    },
+    mutate: (input) => saveLearnerDeclarationService(input),
+    isSuccess: () => true,
+    revalidate: hubPath,
+    success: () => ({ success: true, message: 'Zapisano Twoją notatkę.' }),
+    errorMessage: 'Nie udało się zapisać notatki.',
+});
 
 export const deleteLearnerDeclarationAction = async (
     declarationUuid: string,
-): Promise<FormState> => {
-    try {
-        await deleteLearnerDeclarationService(declarationUuid);
-    } catch (error) {
-        console.error('deleteLearnerDeclarationAction failed', error);
-
-        return { success: false, message: 'Nie udało się usunąć notatki.' };
-    }
-
-    revalidatePath(driverZoneRoutes.hub.format());
-
-    return { success: true, message: 'Notatka usunięta.' };
-};
+): Promise<FormState> =>
+    runMutationAction({
+        logLabel: 'deleteLearnerDeclarationAction',
+        mutate: () => deleteLearnerDeclarationService(declarationUuid),
+        isSuccess: () => true,
+        revalidate: hubPath,
+        success: () => ({ success: true, message: 'Notatka usunięta.' }),
+        errorMessage: 'Nie udało się usunąć notatki.',
+    });

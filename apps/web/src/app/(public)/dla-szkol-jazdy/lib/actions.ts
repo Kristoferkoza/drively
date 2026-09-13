@@ -1,5 +1,6 @@
 'use server';
 
+import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
@@ -46,34 +47,30 @@ export const submitSchoolLead = async (
         return { success: true };
     }
 
-    try {
-        const response = await schoolLeadGateway({
-            schoolName: parsed.data.schoolName,
-            city: parsed.data.city,
-            cityOther: parsed.data.cityOther,
-            contactName: parsed.data.contactName,
-            phone: parsed.data.phone,
-            email: parsed.data.email,
-            instructorCount: parsed.data.instructorCount,
-            interests: collectLeadInterests(parsed.data),
-            contactConsent: parsed.data.contactConsent,
-            marketingConsent: parsed.data.marketingConsent,
-            source: normalizeLeadSource(formData.get('source')),
-        });
-
-        if (response.status === TOO_MANY_REQUESTS) {
-            return {
-                success: false,
-                message: 'Za dużo zgłoszeń z tego adresu. Spróbuj później.',
-            };
-        }
-
-        if (!response.ok) {
-            return { success: false, message: UNEXPECTED_SERVER_ERROR };
-        }
-
-        return { success: true };
-    } catch {
-        return { success: false, message: UNEXPECTED_SERVER_ERROR };
-    }
+    return runMutationAction({
+        logLabel: 'submitSchoolLead',
+        mutate: () =>
+            schoolLeadGateway({
+                schoolName: parsed.data.schoolName,
+                city: parsed.data.city,
+                cityOther: parsed.data.cityOther,
+                contactName: parsed.data.contactName,
+                phone: parsed.data.phone,
+                email: parsed.data.email,
+                instructorCount: parsed.data.instructorCount,
+                interests: collectLeadInterests(parsed.data),
+                contactConsent: parsed.data.contactConsent,
+                marketingConsent: parsed.data.marketingConsent,
+                source: normalizeLeadSource(formData.get('source')),
+            }),
+        isSuccess: responseSucceeded,
+        failure: (response) => ({
+            success: false,
+            message:
+                response.status === TOO_MANY_REQUESTS
+                    ? 'Za dużo zgłoszeń z tego adresu. Spróbuj później.'
+                    : UNEXPECTED_SERVER_ERROR,
+        }),
+        success: () => ({ success: true }),
+    });
 };

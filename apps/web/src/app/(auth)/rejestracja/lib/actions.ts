@@ -13,6 +13,8 @@ import {
     registerService,
 } from './service';
 
+// Outside `createMutationAction` for the same reason as sign-in: the service
+// ends in a `redirect()`, which Next performs by throwing.
 export const register = async (
     _prev: FormState,
     formData: FormData,

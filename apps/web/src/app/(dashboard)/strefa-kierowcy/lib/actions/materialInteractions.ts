@@ -10,6 +10,9 @@ import {
 } from '../api';
 import { getMaterialProgressRevalidationPaths } from './revalidationPaths';
 
+// The four below answer with nothing: the button is optimistic and the list
+// re-reads, so there is no state for the mutation helper to return. They do
+// share its `revalidatePaths`.
 export const saveMaterial = async (
     postUuid: string,
     _formData?: FormData,

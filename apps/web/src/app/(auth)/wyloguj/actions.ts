@@ -27,6 +27,8 @@ const backendLogout = async () => {
     });
 };
 
+// Outside the mutation helper: signing out clears the cookies and ends in a
+// redirect, so there is no state to answer with.
 export const logout = async () => {
     await backendLogout();
     await clearAuthCookies();

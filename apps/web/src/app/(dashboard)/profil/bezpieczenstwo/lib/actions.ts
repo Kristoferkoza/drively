@@ -6,6 +6,8 @@ import { authApiPaths } from '@/server/api-paths/auth';
 
 import { changePasswordSchema, type ChangePassword } from './schemas';
 
+// Outside the mutation helper, which answers with a `FormState`: this throws
+// so the dialog that called it can keep the form open on the message.
 export const changePasswordAction = async (
     payload: ChangePassword,
 ): Promise<void> => {

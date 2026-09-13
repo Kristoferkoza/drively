@@ -12,6 +12,8 @@ import {
     completeSocialOnboardingService,
 } from './service';
 
+// Outside `createMutationAction` for the same reason as the other two auth
+// forms: finishing the sign-up ends in a `redirect()`, thrown by Next.
 export const completeSocialOnboarding = async (
     _prev: FormState,
     formData: FormData,

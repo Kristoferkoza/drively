@@ -8,6 +8,8 @@ import type { AnswerKey } from '../../lib/category-questions';
 import { submitPracticeAnswer } from '../../lib/practice-answer-actions';
 import type { SubmitPracticeAnswerState } from '../../lib/practice-answer-types';
 
+// The orchestration lives one file over, in `submitPracticeAnswer`, which
+// runs every practice answer through the mutation helper.
 export const submitCategoryPracticeAnswerAction = async (
     categoryId: string,
     sourceQuestionId: string,

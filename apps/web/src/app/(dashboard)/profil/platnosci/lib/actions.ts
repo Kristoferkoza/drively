@@ -1,7 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import {
     getPaymentCheckoutSessions,
@@ -9,10 +8,14 @@ import {
     getPaymentPromotionRedemptions,
     getPaymentSubscriptions,
 } from '@/lib/payments/api';
-import { paymentSubscriptionSchema } from '@/lib/payments/schemas';
+import {
+    paymentSubscriptionSchema,
+    type PaymentSubscription,
+} from '@/lib/payments/schemas';
 import { paymentRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
+import type { FormState } from '@/types/formState';
 
 export const getProfilePaymentsAction = async () => {
     const [sessions, entitlements, subscriptions, promotionRedemptions] =
@@ -26,32 +29,40 @@ export const getProfilePaymentsAction = async () => {
     return { sessions, entitlements, subscriptions, promotionRedemptions };
 };
 
+// The message is required on both branches, because the button renders one
+// or the other and has nothing to fall back on.
+interface CancelSubscriptionState extends FormState {
+    message: string;
+    subscription?: PaymentSubscription;
+}
+
 export const cancelPaymentSubscriptionAction = async (
     subscriptionUuid: string,
-) => {
-    const response = await api.post(
-        paymentsApiPaths.subscriptionCancel.format({ subscriptionUuid }),
-        { reason: 'Anulowanie z panelu użytkownika.' },
-    );
-
-    if (!response.ok) {
-        return {
+): Promise<CancelSubscriptionState> =>
+    runMutationAction<Response, CancelSubscriptionState>({
+        logLabel: 'cancelPaymentSubscriptionAction',
+        mutate: () =>
+            api.post(
+                paymentsApiPaths.subscriptionCancel.format({
+                    subscriptionUuid,
+                }),
+                { reason: 'Anulowanie z panelu użytkownika.' },
+            ),
+        isSuccess: responseSucceeded,
+        failure: async (response) => ({
             success: false,
             message: await parseApiErrorMessage(
                 response,
                 'Nie udało się anulować subskrypcji.',
             ),
-        };
-    }
-
-    const raw = await response.json();
-    const subscription = paymentSubscriptionSchema.parse(raw);
-    revalidatePath(paymentRoutes.account.format());
-
-    return {
-        success: true,
-        message:
-            'Odnowienie zostało anulowane. Dostęp pozostaje aktywny do końca opłaconego okresu bez automatycznego zwrotu.',
-        subscription,
-    };
-};
+        }),
+        revalidate: () => [paymentRoutes.account.format()],
+        success: async (response) => ({
+            success: true,
+            message:
+                'Odnowienie zostało anulowane. Dostęp pozostaje aktywny do końca opłaconego okresu bez automatycznego zwrotu.',
+            subscription: paymentSubscriptionSchema.parse(
+                await response.json(),
+            ),
+        }),
+    });

@@ -18,6 +18,8 @@ export async function getUserProfileAction(): Promise<UserProfile | null> {
 /**
  * Server Action: saves editable profile data in drively-backend.
  */
+// Outside the mutation helper: the form renders the saved profile it answers
+// with, and a failure is thrown for the dialog to show.
 export async function saveUserProfileAction(
     next: UserProfileInput,
 ): Promise<UserProfile> {

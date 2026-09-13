@@ -16,6 +16,8 @@ export async function getNotificationPreferencesAction(): Promise<NotificationPr
     );
 }
 
+// Outside the mutation helper: the caller needs the saved preferences back,
+// and a `FormState` cannot carry them without the toggle losing its state.
 export async function updateNotificationPreferencesAction(
     preferences: NotificationPreferences,
 ): Promise<NotificationPreferences> {

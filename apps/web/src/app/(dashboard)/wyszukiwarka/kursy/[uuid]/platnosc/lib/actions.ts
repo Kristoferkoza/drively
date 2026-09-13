@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 
+import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
@@ -62,40 +63,37 @@ export const createCourseEnrollmentAction = async (
         promotionCode,
     } = parsed.data;
 
-    try {
-        const response = await api.post(
-            schoolsApiPaths.courseOfferEnrollment.format({ courseUuid }),
-            {
-                selectedServiceAddons,
-                selectedVariantUuid,
-                selectedTheoryMode,
-                acceptedTerms,
-                acceptedPolicy,
-                acceptedServiceStart,
-                ...(promotionCode ? { promotionCode } : {}),
-                ...(paymentScenario ? { paymentScenario } : {}),
-            },
-        );
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message: await getEnrollmentErrorMessage(response),
-            };
-        }
-
-        const raw = await response.json();
-        const enrollment = enrollmentResponseSchema.parse(raw);
-
-        return {
-            success: true,
-            enrollmentUuid: enrollment.enrollment.uuid,
-            paymentReference: enrollment.payment?.providerReference,
-        };
-    } catch {
-        return {
+    return runMutationAction({
+        logLabel: 'createCourseEnrollmentAction',
+        mutate: () =>
+            api.post(
+                schoolsApiPaths.courseOfferEnrollment.format({ courseUuid }),
+                {
+                    selectedServiceAddons,
+                    selectedVariantUuid,
+                    selectedTheoryMode,
+                    acceptedTerms,
+                    acceptedPolicy,
+                    acceptedServiceStart,
+                    ...(promotionCode ? { promotionCode } : {}),
+                    ...(paymentScenario ? { paymentScenario } : {}),
+                },
+            ),
+        isSuccess: responseSucceeded,
+        failure: async (response) => ({
             success: false,
-            message: UNEXPECTED_SERVER_ERROR,
-        };
-    }
+            message: await getEnrollmentErrorMessage(response),
+        }),
+        success: async (response) => {
+            const enrollment = enrollmentResponseSchema.parse(
+                await response.json(),
+            );
+
+            return {
+                success: true,
+                enrollmentUuid: enrollment.enrollment.uuid,
+                paymentReference: enrollment.payment?.providerReference,
+            };
+        },
+    });
 };
