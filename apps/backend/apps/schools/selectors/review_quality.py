@@ -1,44 +1,6 @@
 """How the school's reviews are moving, not just how they stand.
 
-Same discipline as the finance report: half of what the spec asks is already
-delivered, and delivering it twice would give a school two places that answer one
-question. The reviews page summary (`api/reviews.py:build_review_summary`)
-already carries the rating distribution, the pending and hidden counts, and the
-review count per licence category.
-
-| The spec asks for | Where it lives |
-|---|---|
-| rozklad ocen | already: `build_review_summary` |
-| opinie oczekujace i ukryte | already: `build_review_summary` |
-| **trend sredniej publicznych opinii** | here |
-| **liczba nowych opinii** | here |
-| **udzial opinii z komentarzem** | here |
-| **porownanie kategorii prawa jazdy** | here (the summary counts them; this rates them) |
-| czas obslugi negatywnej opinii | **not measurable**, see below |
-| najczestsze recznie przypisane kategorie problemow | **not measurable**, see below |
-
-**Two of the eight cannot be measured, and the payload says so** rather than
-omitting them. `SchoolReview` records no internal reaction of any kind, so the
-time to handle a negative review has no end timestamp - the same finding slice
-2/8 reported for `NEGATIVE_REVIEW_RESPONSE`, and stated the same way here so the
-two reports agree. It also has no problem-category field: its `category` is the
-licence category, not a manually assigned problem tag, and reading one as the
-other would put "kat. B" at the top of a list of complaints.
-
-**The average follows the definition the reviews page already uses**: public
-reviews only. A trend computed over pending and hidden ones would drift from the
-number shown a click away, and the school would have no way to tell which is
-wrong.
-
-**Sample size travels with every average.** A month with two reviews and a month
-with sixty produce the same kind of number and deserve very different trust, so
-`reviewCount` sits next to every `averageRating` rather than being available
-somewhere else. The spec does not ask for a confidence interval and this does not
-invent one; it just refuses to show an average with the sample hidden.
-
-**No sentiment analysis**, which the spec rules out explicitly until there is real
-data and consent to process the text. Nothing here reads a comment; it only
-counts whether one exists.
+Only what the reviews page does not already answer, averaged over public reviews alone so the trend cannot drift from the number a click away, with the sample size next to every average; the two metrics `SchoolReview` records nothing for say so in the payload, and no comment text is read.
 """
 
 from functools import partial

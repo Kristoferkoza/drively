@@ -46,12 +46,7 @@ from .memberships import get_staff_join_request_management_membership
 class SchoolStaffJoinRequestListCreateView(APIView):
     """The requester's own view of the join code they submitted.
 
-    Before this, ``join-requests/`` only accepted a ``POST``: the screen that
-    submits a code has no way to learn its own request is still pending, so it
-    resets to the empty form as if nothing had happened. ``GET``
-    answers that with the caller's own pending requests, scoped by ``user``
-    alone - ``SchoolStaffJoinRequest`` carries no row level security policy
-    (unlike ``SchoolStaffMembership``), so no scope bootstrap is needed here.
+    Scoped by ``user`` alone, ``SchoolStaffJoinRequest`` carrying no row level policy, so no scope bootstrap is needed.
     """
 
     def get(self, request):
@@ -137,11 +132,9 @@ class SchoolStaffJoinRequestApproveView(APIView):
                 "data_scope": SchoolStaffDataScope.OWN,
             },
         )
-        # The reach follows the preset, never a default: an instructor lands
-        # with their own rows, a front-desk or owner preset with the approver's
-        # reach, because those keys read the whole school and ``OWN`` next to
-        # them is the contradiction the card refuses. Widening or
-        # narrowing later stays a deliberate edit on the access card.
+        # The reach follows the preset rather than a default: an instructor
+        # lands on their own rows, an office preset on the approver's reach,
+        # and changing it later stays a deliberate edit on the access card.
         if staff_membership.data_scope != scope:
             staff_membership.data_scope = scope
             staff_membership.save(update_fields=["data_scope", "updated_at"])

@@ -28,10 +28,7 @@ def get_course_exam_queryset():
 def get_exam_examiner_options(school):
     """Staff who may be named the examiner on an internal exam sheet.
 
-    Narrowed to active memberships with exam-management rights: whoever
-    conducted and recorded the exam had to be able to manage it in the first
-    place, so the picker offers the same population the write endpoint would
-    accept, not a wider "everyone on staff" list.
+    The same population the write endpoint accepts, rather than a wider "everyone on staff" list the sheet could not save.
     """
     memberships = (
         SchoolStaffMembership.objects.filter(
@@ -50,9 +47,7 @@ def get_exam_examiner_options(school):
 def get_school_course_exam_queryset(membership):
     """Exams of the school, narrowed to the membership's students.
 
-    Same reason as the document list: ``exams:view`` sits in the instructor
-    preset, and an exam row carries the student's name and category, so a
-    school-wide list here would hand back the roster the scope narrowed.
+    ``exams:view`` sits in the instructor preset and a row carries the student's name, so a school-wide list would hand back the roster the scope narrowed.
     """
     # Deferred: the student selectors already import this module.
     from .students import get_scoped_enrollment_ids

@@ -1,45 +1,6 @@
-"""The managerial half of the finances page.
+"""The managerial half of the finances page: what the finances page still lacked.
 
-The spec says "rozszerzyc obecne finanse o", and that
-word matters: half of its list is already on the page and already in the data
-dictionary. Re-delivering those numbers here would give the school two places
-that answer the same question and eventually disagree. So this module adds only
-what was missing.
-
-| The spec asks for | Where it lives |
-|---|---|
-| przychod brutto i netto | already: `build_finance_summary` |
-| kwota oplacona i nalezna | already: `build_finance_summary` |
-| prowizje Drively | already: `build_finance_summary` |
-| przychod per kategoria | already: `build_finance_category_totals` |
-| wykres przychodu miesiecznego | already: `build_finance_monthly_revenue` |
-| zaleglosci wg wieku | slice 3/8: `receivables_aging` |
-| **zwroty i reklamacje** | here |
-| **przychod per oferta** | here |
-| **srednia wartosc zapisu** | here |
-| **udzial rat** | here |
-| **przychod z jazd dodatkowych** | here |
-| **rozliczenia oczekujace i zakonczone** | here |
-
-Three decisions worth stating.
-
-**Refunds and complaints are two different numbers, not one.** A refund is money
-that went back; a complaint is somebody saying something is wrong, which may or
-may not end in a refund. Adding them would double-count every complaint that was
-resolved with one, and hide every complaint that was rejected - which is the half
-a school most needs to see.
-
-**Average enrolment value divides by enrolments that actually paid.** A course
-the office created and nobody ever paid for is not a cheap course, it is an
-unpaid one, and counting it in the denominator would report the school's average
-as lower than any price it charges. How many such courses exist is a separate
-number in the same block, so the gap stays visible instead of being averaged
-away.
-
-**Extra-lesson revenue is only the driving-hours service.** `SchoolServiceOrder`
-covers medical exams, materials and car rental too. Summing all of them under
-"jazdy dodatkowe" would answer a different question than the spec asks, so
-the other service types are reported separately rather than folded in.
+Only the missing numbers, because re-delivering the summary, the category totals and the monthly chart would give the school two places that answer one question. Refunds and complaints stay two numbers, the average enrolment value divides by the enrolments that actually paid, and "jazdy dodatkowe" is the driving-hours service alone.
 """
 
 from django.db.models import Count, Sum
@@ -74,9 +35,7 @@ OPEN_COMPLAINT_STATUSES = (
 def _school_seller_account(school):
     """Read-only lookup, deliberately not `ensure_school_seller_account`.
 
-    That helper creates the account when it is missing, and a report must not
-    write rows as a side effect of being opened. A school that has never sold
-    anything simply has no account yet, and zero is the honest answer.
+    That helper creates the account, and a report must not write rows as a side effect of being opened.
     """
 
     return PaymentSellerAccount.objects.filter(
@@ -101,9 +60,7 @@ def _refunds(school) -> dict:
 def _complaints(school) -> dict:
     """Somebody saying something is wrong, which is not the same as a refund.
 
-    Scoped through the seller account rather than through the enrolment: a
-    complaint hangs off the checkout session, and a school's sessions are the
-    ones sold on its behalf whether they bought a course or a service.
+    Scoped through the seller account, because a complaint hangs off the checkout session rather than off an enrolment.
     """
 
     seller_account = _school_seller_account(school)
@@ -122,9 +79,7 @@ def _complaints(school) -> dict:
 def _revenue_by_offer(school) -> list[dict]:
     """What each offer actually brought in, net of refunds.
 
-    The category breakdown already on the page answers "which licence sells";
-    this answers "which of my offers sells", which is the question behind
-    changing a price or retiring a variant.
+    The category breakdown answers "which licence sells", this answers "which of my offers sells".
     """
 
     rows = (
@@ -138,10 +93,8 @@ def _revenue_by_offer(school) -> list[dict]:
             "enrollment__course_offer__name",
         )
         .annotate(
-            # Net, and sorted by net. Summing gross and subtracting afterwards
-            # would order the list by a number it does not display: an offer
-            # that sold well and was refunded would sit above one that kept its
-            # money.
+            # Net, and sorted by net: ordering by gross would put an offer that
+            # sold well and was refunded above one that kept its money.
             revenue=Sum("amount") - Sum("refunded_amount"),
             payments_count=Count("id"),
         )

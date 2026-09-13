@@ -1,10 +1,6 @@
 """What a member of staff has on today, per school they work at.
 
-Composed from what the person holds, never from what their position is called:
-somebody with no lessons assigned simply gets zeros, which is the honest answer
-for office work and needs no role to produce. The home screen hides a sub-block
-whose number is zero, so an office member sees the school and the way in, and an
-instructor sees their day.
+Composed from what the person holds rather than what their position is called, so office work honestly gets zeros and the home screen hides the blocks that are zero.
 """
 
 from apps.common.day_bounds import get_local_day_bounds
@@ -22,20 +18,7 @@ from .lesson_documentation import outstanding_official_entries
 def work_day_for(user, *, now):
     """One entry per active membership, in the order the memberships come.
 
-    ``get_active_staff_memberships`` has already run inside ``scope_bootstrap()``
-    and returned a list, precisely so those rows are not re-evaluated under the
-    restricted role. That list also carries ``active_students_count``, which is
-    counted over enrolments, a table that does have a policy on it.
-
-    The scope is then set per school, from the membership that was just proved
-    rather than from anything a caller supplied. Be precise about
-    what that buys today: neither ``schools_drivinglesson`` nor the official
-    entry table is among the twelve tables carrying policies, so removing the
-    call leaves this suite green, and that was checked rather than assumed. It
-    stays because every other panel read is written this way, and because the
-    first query added here that touches an enrolment would otherwise return
-    nothing at all, silently, which is a failure this repository has already
-    paid for once.
+    The memberships arrive as a list from ``scope_bootstrap()`` so they are not re-read under the restricted role, and the scope is then set per school from the membership just proved: no table read below carries a policy today, but the first enrolment query added here would silently return nothing.
     """
     day_start, day_end = get_local_day_bounds(now.date())
     entries = []

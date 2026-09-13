@@ -18,20 +18,7 @@ OCCUPIED_ENROLLMENT_STATUSES = (
 def attach_taken_seats(offers) -> None:
     """Fill ``taken_seats`` on offers already fetched, in one query.
 
-    This was an annotation on the offers queryset until the tenant floor reached
-    ``schools_courseenrollment``. An annotation is a join evaluated whenever the
-    outer queryset is, which is outside any scope block, so under the policy it
-    counted zero and every offer reported a full house. The count has to be its
-    own eager query, and this is it.
-
-    Missing a call site costs a query per offer, never a wrong number, because
-    ``get_seats_left`` falls back to ``count_taken_seats``. That asymmetry is the
-    whole reason for this shape: the seat count gates a sale, and slow is a
-    tolerable way to fail while wrong is not.
-
-    Same idiom as ``nearest_availability`` in the school search: attached after
-    the page is sliced, so it costs the offers actually shown rather than every
-    offer the filters matched.
+    An eager query rather than an annotation, which the tenant floor evaluates outside any scope block and counts as zero, and missing a call site then costs a query per offer rather than a wrong seat count.
     """
     offers = [offer for offer in offers if offer is not None]
     if not offers:
@@ -52,11 +39,7 @@ def attach_taken_seats(offers) -> None:
 def count_taken_seats(offer) -> int:
     """Seats held right now, read straight from the enrollments.
 
-    Runs in ``public_scope``: it counts the enrollments of the school being
-    looked at, which under the floor is another tenant's rows for every visitor
-    who is not staff there. The school publishes this number itself as "N places
-    left", and the same call gates capacity in checkout, so a policy here hides
-    nothing and oversells instead.
+    ``public_scope``, because the school publishes this number itself and the same call gates checkout capacity, so a floor here would hide nothing and oversell instead.
     """
     with public_scope():
         return offer.course_enrollments.filter(status__in=OCCUPIED_ENROLLMENT_STATUSES).count()
@@ -65,9 +48,7 @@ def count_taken_seats(offer) -> int:
 def get_seats_left(offer) -> int | None:
     """Seats still on sale, or ``None`` when the school never set a limit.
 
-    ``None`` is not "unlimited" and must not be rendered as a number: an offer
-    whose school never answered the question says nothing about seats, and the
-    search shows nothing rather than inventing a figure.
+    ``None`` is not "unlimited" and is shown as nothing rather than invented into a figure.
     """
     if offer.seat_capacity is None:
         return None

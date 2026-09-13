@@ -26,8 +26,7 @@ from .memberships import get_school_student_management_membership
 class SchoolOfficeTaskListView(APIView):
     """Manual office work.
 
-    Gated on managing students rather than merely viewing them: a task list is
-    what the front desk works from, and its rows name students.
+    Gated on managing students rather than viewing them, a task list being what the front desk works from and its rows naming students.
     """
 
     def get(self, request, school_uuid):

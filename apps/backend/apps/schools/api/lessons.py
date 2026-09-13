@@ -111,13 +111,9 @@ def _get_request_user_agent(request):
 
 @extend_schema(responses=LessonDocumentationOutstandingSerializer(many=True))
 class SchoolLessonDocumentationOutstandingListView(APIView):
-    """Read-only list of outstanding (unsigned) lesson documentation entries for a school.
+    """Read-only list of outstanding (unsigned) lesson documentation entries.
 
-    Returns entries in DRAFT or COMPLETED status where the school's documentation
-    workflow is enabled.  Optionally filter by instructor UUID via ``?instructor=<uuid>``.
-
-    This is a pure read-only projection, no LessonOfficialEntry field, status,
-    signature, or retention data is mutated.
+    A pure projection: nothing about the entry, its signatures or its retention moves.
     """
 
     def get(self, request, school_uuid):
@@ -139,11 +135,8 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request)
 
-        # the overdue-state filter. The level is computed in
-        # Python from the school's thresholds (entry_due_level) rather than
-        # stored in a column, so filtering happens on the list, the overdue
-        # queue is small by nature (unsigned entries) and pagination has to
-        # count after the filter.
+        # The level is computed from the school's thresholds rather than stored,
+        # so the filter runs on the list and pagination counts after it.
         due_level = request.query_params.get("due_level")
         if due_level:
             wanted = due_level.upper()
@@ -171,9 +164,7 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
 class SchoolStudentDocumentationCardView(APIView):
     """Read-only aggregated lesson documentation card for one enrollment.
 
-    The card built aggregation and sums first; this wires in the
-    authoritative export-readiness validator as ``completeness``. No print
-    view yet.
+    ``completeness`` is the export-readiness validator rather than a second sum.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):
@@ -416,10 +407,7 @@ class SchoolDrivingLessonListView(APIView):
 class SchoolDrivingLessonBackdatedCreateView(APIView):
     """Record a lesson that already happened but was never entered.
 
-    Gated the same way as ordinary lesson creation
-    (`get_school_lesson_management_membership` = `canManageLessons`), on
-    purpose: the set of people who can reach this endpoint is exactly the set
-    who could already reach "Zaplanuj jazdę".
+    Gated like ordinary lesson creation, so this reaches exactly who could already plan one.
     """
 
     def post(self, request, school_uuid):
@@ -447,10 +435,8 @@ class SchoolDrivingLessonDetailView(APIView):
 
     def get(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_membership(request.user, school_uuid)
-        # Same scope as the list: a member who only teaches reads their
-        # own lessons and nobody else's, because the payload carries student PII
-        # (name, e-mail, phone). Out of scope resolves to 404, not 403 - a
-        # colleague's lesson must not be confirmed to exist.
+        # Same scope as the list, because the payload carries student contact
+        # data, and out of scope is 404: a colleague's lesson is not confirmed.
         queryset = apply_instructor_lesson_scope(
             get_driving_lesson_queryset().filter(school=membership.school),
             membership,
@@ -570,10 +556,8 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
             {
                 "items": amendments,
                 "totalCount": total_count,
-                # Same map the POST validates against, so a client cannot offer
-                # a field the write would then refuse. Lesson-aware
-                # `status` drops out here when this lesson's
-                # current status has no correction target to offer.
+                # The map the POST validates against, so the form cannot offer a
+                # field the write refuses; `status` drops out with no target.
                 "fields": {
                     field_name: label
                     for field_name, (
@@ -807,12 +791,9 @@ class SchoolDrivingLessonCancelView(APIView):
 class SchoolDrivingLessonCompleteView(APIView):
 
     def post(self, request, school_uuid, lesson_uuid):
-        # Closing a lesson is the instructor's own job, so the coarse gate is
-        # `lessons:view` and the authoritative check is per-object, inside
-        # `complete_school_driving_lesson`: whoever taught the lesson may close
-        # it, anyone else needs `canManageLessons`. Gating the route on
-        # `lessons:manage` locked out exactly the role the settlements tab is
-        # documented for - the button rendered and the request answered 403.
+        # Closing is the instructor's own job, so the coarse gate is `lessons:view`
+        # and the real check is per object. Gating the route on `lessons:manage`
+        # locked out the role the settlements tab is documented for.
         membership = get_school_lesson_membership(request.user, school_uuid)
         serializer = DrivingLessonCompleteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

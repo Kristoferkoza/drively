@@ -1,20 +1,6 @@
 """The student's own theory practice, shown to the school as a signal.
 
-A student has **one global theory account** in `apps.theory`, it exists whether
-or not any school is involved. That is exactly why this module is careful about
-two things:
-
-* **Scope.** Staff read this through an enrollment they may already see. The
-  account is global; the permission is not. Reaching it any other way would let
-  one school read a person's practice because another school trains them.
-* **Status.** This is a signal, never the source of formal readiness. The
-  statutory flags (`theory_completed`, `internal_theory_exam_passed`) stay a
-  human decision, the 2026-07-16 decision recorded in the backlog, and the only
-  defensible one: passing Drively's question bank is not passing the exam the
-  law means.
-
-The panel therefore learns "this person has been practising and how it goes",
-and nothing about it changes a single readiness checkbox.
+The theory account is global while the permission is not, so staff reach it only through an enrollment they already see, and it stays a signal: the statutory flags remain a human decision, because passing Drively's question bank is not passing the exam the law means.
 """
 
 from apps.theory.models import ExamSession, ExamSessionStatus

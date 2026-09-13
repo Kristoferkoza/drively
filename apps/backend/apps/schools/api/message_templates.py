@@ -19,9 +19,7 @@ from .memberships import get_school_announcement_management_membership
 class SchoolMessageTemplateView(APIView):
     """Wording of the messages a school sends.
 
-    Gated like announcements, because it is the same job: deciding what the
-    school says to its students. A separate capability for one screen would be
-    a permission nobody knows they have.
+    Gated like announcements, the same job of deciding what the school says, because a capability for one screen is one nobody knows they have.
     """
 
     def get(self, request, school_uuid):

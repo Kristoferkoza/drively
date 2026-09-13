@@ -32,9 +32,7 @@ from .memberships import get_school_student_membership
 def _may_manage(membership, session=None) -> bool:
     """Who may create a class and mark its attendance.
 
-    The office runs the timetable, and the instructor standing in front of the
-    room marks their own class: attendance taken by anyone but the person who
-    held the class is how a register drifts from what happened.
+    The office runs the timetable and the lecturer marks their own class, because attendance taken by anyone else is how a register drifts.
     """
     if has_capability(membership, "students:manage"):
         return True
@@ -112,9 +110,7 @@ class SchoolTheorySessionListView(APIView):
 class SchoolTheorySessionInstructorOptionsView(APIView):
     """Staff the office may name as the instructor when planning a class.
 
-    Gated exactly like the ability to plan a class itself (``_may_manage``
-    without a session): the picker offers nothing to a role that could not
-    submit the field anyway.
+    Gated like planning a class itself, so the picker offers nothing to somebody who could not submit the field.
     """
 
     def get(self, request, school_uuid):
@@ -170,14 +166,9 @@ class SchoolTheorySessionDetailView(APIView):
         payload.is_valid(raise_exception=True)
 
         wanted = payload.validated_data["entries"]
-        # the sheet saves what the sheet offered. Resolving through
-        # `get_attendance_candidates` rather than by school alone applies the
-        # candidate rule (school, active, the class's branch or none) to the
-        # write as well, so a lecturer cannot mark a learner of another branch
-        # or one whose course has closed, neither of whom the sheet ever
-        # showed them. An id outside that list is refused rather than dropped:
-        # skipping it quietly returned 200 and a sheet missing a name the
-        # caller believed they had saved.
+        # The sheet saves what the sheet offered, so the write resolves through
+        # `get_attendance_candidates` too, and an id outside that list is
+        # refused rather than dropped into a 200 with a name missing.
         enrollments = {
             enrollment.uuid: enrollment
             for enrollment in get_attendance_candidates(session, membership).filter(

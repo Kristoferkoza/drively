@@ -17,9 +17,7 @@ from .staff_counts import with_active_students_count
 def build_school_lookup(school_ref, field_prefix=""):
     """Match a URL segment against the school uuid or slug.
 
-    Web routes carry ``DrivingSchool.slug`` so the address bar stays readable;
-    mobile keeps sending the uuid it already stores. Both name the same school,
-    so the segment is resolved by shape rather than by a second set of routes.
+    Web carries the slug and mobile the uuid, so the segment is resolved by shape rather than by a second set of routes.
     """
 
     try:
@@ -31,9 +29,7 @@ def build_school_lookup(school_ref, field_prefix=""):
 def get_school_id_for_reference(school_ref):
     """Return the school's primary key for a uuid or slug segment, or ``None``.
 
-    Anything that keys per-school state off the URL has to collapse both
-    spellings onto one school first, or the second spelling silently opens a
-    second bucket.
+    Anything keying per-school state off the URL collapses both spellings first, or the second one opens a second bucket.
     """
 
     return (
@@ -53,10 +49,7 @@ def get_user_learning_hidden(user) -> bool:
 def active_staff_membership_queryset(user):
     """The caller's own active memberships, unevaluated.
 
-    Only the two bootstrap entry points below build on this, and both consume it
-    inside ``scope_bootstrap()``: the school scope does not exist yet at this
-    point, so the policy on ``schools_schoolstaffmembership`` would answer with
-    nothing.
+    Both callers consume it inside ``scope_bootstrap()``, because the school scope does not exist yet and the row level policy would answer with nothing.
     """
     return (
         with_active_students_count(
@@ -74,9 +67,7 @@ def active_staff_membership_queryset(user):
 def get_active_staff_memberships(user):
     """Every school this person works for, as a list.
 
-    A list rather than a queryset on purpose: the read runs outside the policies
-    and a queryset handed back lazily would be evaluated by the caller, one line
-    later, back inside the restricted role - which is where it returns nothing.
+    A list rather than a queryset, because a lazy one would be evaluated by the caller back inside the restricted role, where it returns nothing.
     """
     with scope_bootstrap():
         return list(active_staff_membership_queryset(user))
@@ -85,10 +76,7 @@ def get_active_staff_memberships(user):
 def get_pending_join_requests(user):
     """This person's own join requests still waiting on a school.
 
-    ``SchoolStaffJoinRequest`` carries no row level security policy (unlike
-    ``SchoolStaffMembership``), so unlike ``get_active_staff_memberships``
-    above, this read needs no ``scope_bootstrap()``: filtering by ``user``
-    alone is already exact.
+    ``SchoolStaffJoinRequest`` carries no row level policy, so filtering by ``user`` is already exact and no ``scope_bootstrap()`` is needed.
     """
     return list(
         SchoolStaffJoinRequest.objects.filter(

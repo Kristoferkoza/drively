@@ -40,13 +40,7 @@ def _parse_urgent(request):
 class SchoolOperationsInboxView(APIView):
     """Unified operational inbox read model.
 
-        See ``apps.schools.selectors.operations_inbox`` for the item shape,
-        bucket rules and permission-gated provider registry.
-
-        ``bucket`` and ``urgent`` filter the list, ``limit``/``offset`` page it.
-    A rejected filter value is a 400, not a silently ignored
-        parameter: an office that believes a filter is applied while the list shows
-        everything is worse off than one that sees an error.
+    A rejected filter value is a 400 rather than a silently ignored parameter, an office believing a filter applies being worse off than one seeing an error.
     """
 
     def get(self, request, school_uuid):

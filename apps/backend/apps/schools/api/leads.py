@@ -1,8 +1,6 @@
 """Public endpoint for the school interest form.
 
-There is exactly one route here, and it only writes. Leads are data about the
-competition, so no school may read them and no list endpoint exists outside the
-Django admin (§ 7), the absence of a GET is the feature.
+One route, and it only writes: leads are data about the competition, so no school may read them and the absence of a GET is the feature.
 """
 
 from drf_spectacular.utils import extend_schema

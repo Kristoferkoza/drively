@@ -1,45 +1,6 @@
 """Where every course is standing right now, and for how long.
 
-The funnel follows a cohort forward: of the people who enrolled, how many drove
-and how many sat the exam. This is the other question, the one asked on a Monday
-morning: **of the courses running today, where is each one stuck, and which have
-been stuck too long.**
-
-Four decisions, because each is somewhere this could quietly go wrong.
-
-**The stage is derived, never stored.** The same ruling the funnel takes: a
-parallel table of stage events would be written by the code paths that already
-write the enrolment, the payment and the lesson, and the only thing it could add
-is the ability to disagree with them. Every stage below is a condition over rows
-the product already keeps.
-
-**One definition, used by the report and by the drill-down.** The spec asks that
-clicking a stage opens the matching student list. A count of 7 that opens a list
-of 5 is worse than no link at all, and that is exactly what happens when the
-report classifies in one place and the list filters in another. So the
-classification is a single `CASE` expression annotated onto the queryset:
-`build_student_pipeline` groups by it, `apply_pipeline_stage_filter` filters on
-it, and a test asserts the two agree stage by stage.
-
-**Stages are ordered and the first match wins**, so every course lands in exactly
-one. The evaluation order is not the display order: a suspended course is
-suspended whatever else is true of it, and a course that failed the state exam is
-reported there rather than back among the practising, because that is the stage
-the office acts on. `STAGE_DISPLAY_ORDER` puts them back into the order a person
-reads the journey in.
-
-**Time on stage means time since entering it**, and every stage names the field
-its clock starts from (`entry_field` below, and the data dictionary in
-`docs/development/analytics-metrics-data-dictionary.md`). Where a course carries
-no such stamp - a suspension that never closed the course - it counts toward the
-stage but not toward its median, because a median is worth less than the
-confidence that it measures what its label says.
-
-**What this deliberately does not report** is the spec's "przejscie do nastepnego
-etapu". A snapshot cannot state a transition rate without the event history this
-module just declined to keep, and the cohort conversion that *can* be stated is
-already delivered by the funnel. Reporting it twice from weaker data would give
-the panel two numbers with one name.
+The stage is derived rather than stored, from a single `CASE` the report groups by and the drill-down filters on, so a count of 7 can never open a list of 5; stages are ordered and the first match wins, time on stage runs from the field each stage names, and the transition rate the spec asks for stays with the funnel rather than being restated from weaker data.
 """
 
 from dataclasses import dataclass
@@ -89,10 +50,8 @@ class PipelineStage:
     condition: Q
     # The field whose value marks the moment this course entered this stage.
     entry_field: str | None
-    # How long a course may sit here before the office should look at it. A
-    # product constant with a written justification, which is what the spec asks
-    # for until schools have enough history to set their own. `None` means the
-    # stage is terminal and nothing about it is late.
+    # How long a course may sit here before the office should look at it, and
+    # `None` means the stage is terminal and nothing about it is late.
     overdue_days: int | None
 
 
@@ -223,8 +182,7 @@ _window_start = partial(month_window_start, months=WINDOW_MONTHS)
 def annotate_pipeline_stage(queryset):
     """Attach the stage, and the moment the course entered it, to every row.
 
-    Two `CASE` expressions over the same ordered conditions, so the stage and its
-    clock can never disagree about which branch a row took.
+    Two `CASE` expressions over the same ordered conditions, so the stage and its clock can never disagree about which branch a row took.
     """
 
     completed_lesson = DrivingLesson.objects.filter(
@@ -256,10 +214,8 @@ def annotate_pipeline_stage(queryset):
             )
         },
         pipeline_entered_at=Case(
-            # Every stage gets a branch, including one with no clock at all.
-            # Dropping those branches would shift the ones after them: a stage
-            # without a stamp would fall through and be handed the timestamp of
-            # the next condition that happened to match.
+            # Every stage gets a branch, including one with no clock at all:
+            # dropping it would hand that stage the next matching timestamp.
             *(
                 When(
                     stage.condition,

@@ -13,10 +13,7 @@ from .memberships import get_school_student_membership
 class SchoolStudentCompletionPackageView(APIView):
     """What the school hands over when a course ends.
 
-    Every entry carries its own permission and its own inclusion rule, decided
-    here rather than in the panel: the package must not reveal financial data to
-    someone whose access is limited to lesson records, and a document that
-    cannot be issued yet has to say why instead of quietly disappearing.
+    Each entry's permission and inclusion rule is decided here rather than in the panel, so lesson-only access never sees money and a document that cannot be issued says why.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):

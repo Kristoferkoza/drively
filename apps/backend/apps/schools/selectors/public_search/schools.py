@@ -42,16 +42,7 @@ class PublicSchoolSearchPage:
 def _city_names_for_slug(city_slug: str) -> list[str]:
     """City names whose slug is this one.
 
-    The slug is computed, not stored: the serializers derive it with
-    `polish_slugify`, so there is no column to filter on. Resolving it back to
-    names keeps one definition of the slug rather than a second one written in
-    SQL, and the list is short because it is the distinct cities of active
-    schools.
-
-    Exactness is the whole point of the parameter. `city` matches with
-    `icontains`, so a picked "Ruda" also returned schools from "Ruda Slaska",
-    which is a different city and a wrong answer to a question the learner had
-    answered precisely.
+    The slug is computed rather than stored, so resolving it back to names keeps one definition of it, and it is exact where `city` matches with `icontains` and returns a neighbouring city too.
     """
     return [
         name
@@ -100,10 +91,9 @@ def get_school_min_course_price(school):
 
 
 def apply_min_pass_rate_filter(items, min_pass_rate):
-    # a school below the publication sample threshold has no pass
-    # rate to compare (get_public_pass_rate returns None). Filtering
-    # on the raw, unpublished value let the threshold on either side of a
-    # minPassRate query be read back as the hidden percentage itself.
+    # A school below the publication sample threshold has no pass rate to
+    # compare, and filtering on the raw value let a minPassRate query read the
+    # hidden percentage back.
     if min_pass_rate is None:
         return items
     return [
@@ -155,16 +145,9 @@ def sort_public_school_items(items, sort):
 
 
 def _offers_with_prefetched_details(offers_queryset):
-    """``offers_queryset``, with its active variants and theory options
-    collected onto an attribute a filtered manager call cannot bypass.
+    """``offers_queryset`` with its variants and theory options on `to_attr`.
 
-    `PublicCourseOfferPreviewSerializer` reads `offer.variants`/`theory_options`
-    through a *filtered* manager call, and a filtered call ignores a plain
-    prefetch: the route paid for the prefetch and then repeated it
-    per offer. They hang off the offers queryset rather than being written as
-    `course_offers__variants`, because a prefetch cannot traverse a relation
-    that was itself collected into `to_attr`: the offers the serializer reads
-    are that list, not the manager Django would follow.
+    A filtered manager call ignores a plain prefetch, and a prefetch cannot traverse a relation already collected into `to_attr`, so these hang off the offers queryset rather than `course_offers__variants`.
     """
     return offers_queryset.prefetch_related(
         Prefetch(
@@ -201,11 +184,8 @@ def get_public_driving_school_detail_queryset():
             .order_by("sort_order", "name"),
             to_attr="prefetched_public_standalone_services",
         ),
-        # Same reasoning as offers above: `PublicDrivingSchoolDetailSerializer`
-        # reads all three of these through a filtered manager call
-        # (`school.course_offers.filter(...)`, twice per school; `.vehicles`;
-        # `.reviews`), so a plain prefetch on the relation was paid for and
-        # discarded on every field.
+        # Same reasoning as offers above: the detail serializer reads all three
+        # through a filtered manager call, which discards a plain prefetch.
         Prefetch(
             "course_offers",
             queryset=offers_with_details,

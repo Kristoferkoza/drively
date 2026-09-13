@@ -1,7 +1,6 @@
 """A school opening theory for its own learner, for a while.
 
-Goes through the same service the promotion path uses, so the grant carries a
-reason and who gave it. See `docs/features/theory.md`.
+The same service the promotion path uses, so the grant carries a reason and who gave it.
 """
 
 from datetime import timedelta
@@ -72,10 +71,8 @@ class SchoolStudentTheoryAccessView(APIView):
             granted_by=request.user,
             reason=serializer.validated_data["reason"],
             grant_source=PaymentEntitlementGrantSource.SCHOOL,
-            # The school itself, not only the person who clicked. Staff leave,
-            # and the question a year from now is which school opened this,
-            # which `granted_by` alone stops answering the day that account is
-            # deactivated.
+            # The school itself, not only the person who clicked: `granted_by`
+            # stops answering the day that account is deactivated.
             metadata={
                 "sourceType": "school",
                 "sourceId": str(enrollment.school.uuid),
@@ -87,11 +84,7 @@ class SchoolStudentTheoryAccessView(APIView):
     def delete(self, request, school_uuid, enrollment_uuid):
         """Take back the access this school opened, and only that.
 
-        A learner may hold the same code from a purchase or a promotion, and a
-        school undoing its own mistake must not touch those. The service filters
-        on the grant source and on this school's own stamp, so the answer is a
-        count rather than a silent success: nothing to take back is a different
-        outcome from having taken something back, and the panel says which.
+        A learner may hold the same code from a purchase, so the service filters on the grant source and answers with a count: nothing taken back is not a silent success.
         """
         membership = get_school_student_management_membership(request.user, school_uuid)
         enrollment = get_object_or_404(

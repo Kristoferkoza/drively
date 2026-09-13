@@ -44,24 +44,7 @@ def _get_installment(enrollment, installment_uuid):
 class SchoolStudentInstallmentsView(APIView):
     """The instalment schedule for one course.
 
-    Reading the schedule is managing a student, not merely viewing one: every
-    row is an amount, and ``CourseInstallment`` is classified ``FINANCIAL``. The
-    student card already hides ``totalPrice`` from anyone without the finance
-    capability, and the training contract gates at ``students:manage`` for the
-    same reason, the price is not part of an instructor's job. With
-    ``students:view`` here, the instructor preset could not see the course price
-    on the card but could read the whole payment schedule one endpoint over.
-
-    The front desk keeps the feature: it runs the payment schedule even though
-    it deliberately has no finance capability.
-
-    A narrower exception lives one gate over: ``build_school_lesson_student_options``
-    (``services/lesson_options.py``) exposes each student's *overdue amount*
-    alone, not the schedule this view returns, to anyone who can schedule a
-    lesson (``lessons:manage``) rather than to whoever can manage the student.
-    That is not a copy of this gate, it is the instalment rule doing what it
-    says on its own: an overdue instalment warns whoever schedules a lesson,
-    and that audience is not always this view's audience.
+    ``students:manage``, because every row is an amount and the price is not part of an instructor's job, while the front desk runs the schedule without a finance capability; whoever schedules a lesson sees the overdue amount alone, one gate over.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):
@@ -98,11 +81,7 @@ class SchoolStudentInstallmentsView(APIView):
 class SchoolStudentInstallmentDetailView(APIView):
     """Correct or remove one instalment before it is paid.
 
-    The schedule is typed by hand, so a mistyped amount, date or description
-    should be fixable where it was made rather than only in the database. Both
-    operations refuse once the instalment is paid, see ``update_installment``
-    and ``delete_installment`` for why; undo the payment first through
-    ``SchoolStudentInstallmentPaymentView.delete``.
+    The schedule is typed by hand, and both operations refuse once it is paid: undo the payment first.
     """
 
     def patch(self, request, school_uuid, enrollment_uuid, installment_uuid):
@@ -139,9 +118,7 @@ class SchoolStudentInstallmentDetailView(APIView):
 class SchoolStudentInstallmentPaymentView(APIView):
     """Record, or undo recording, that an agreed instalment was paid.
 
-    The instalment plan gained ``post`` first and ``delete`` after, so the office can
-    take back a payment marked by mistake, the only way back the card offered
-    used to be the database.
+    ``delete`` exists so the office can take back a payment marked by mistake without the database.
     """
 
     def post(self, request, school_uuid, enrollment_uuid, installment_uuid):

@@ -6,22 +6,16 @@ from ..models import SchoolStaffMembershipStatus
 from ..models.choices import SchoolStaffDataScope
 from ..permissions import normalize_work_permissions
 
-# What the roster's access filter accepts. It used to offer four derived roles,
-# which were guesses read back out of the permission map and could
-# flip because somebody was granted one unrelated key. The stored scope is the
-# only short, true answer the roster has about a person, so it is what the
-# filter offers. An unrecognised value is treated as "no filter" rather than
-# "zero results", the same fallback the role filter used.
+# What the roster's access filter accepts: the stored scope is the only short,
+# true answer the roster has about a person, and an unrecognised value means
+# "no filter" rather than "zero results".
 STAFF_SCOPE_VALUES = frozenset(SchoolStaffDataScope.values)
 
 
 def get_staff_member_status(value):
     """The set of membership statuses the "status" query param resolves to.
 
-    Returns a set, not a single value: the list badge collapses ``suspended``
-    and ``revoked`` into the same "Nieaktywny" label, so the
-    "Nieaktywni" filter has to match both, not just the reversible one. A
-    caller filters with ``status__in``.
+    A set, because the badge collapses ``suspended`` and ``revoked`` into one label and the filter has to match both.
     """
     if value in {"active", "ACTIVE"}:
         return {SchoolStaffMembershipStatus.ACTIVE}
@@ -38,9 +32,7 @@ def has_full_staff_access(permissions):
 def matches_staff_scope(membership, scope):
     """Whether ``membership``'s stored data scope equals ``scope``.
 
-    ``scope`` is expected to be one of ``STAFF_SCOPE_VALUES``; any other value
-    (including an empty one) never matches, which the caller treats as "no
-    filter" rather than "zero results".
+    Anything outside ``STAFF_SCOPE_VALUES`` never matches, which the caller reads as "no filter".
     """
     return membership.data_scope == scope
 
@@ -48,9 +40,7 @@ def matches_staff_scope(membership, scope):
 def get_membership_audit_entries(membership):
     """The accountability trail for one staff membership.
 
-    Newest first (the model's own default ordering), with the actor
-    preloaded: every entry names who acted, so the list view would otherwise
-    run one query per row.
+    The actor is preloaded because every entry names who acted, so the list would run one query per row.
     """
     return membership.audit_log.select_related("actor")
 
@@ -58,20 +48,7 @@ def get_membership_audit_entries(membership):
 def apply_staff_scope(queryset, membership):
     """Narrow an already school-scoped staff queryset to ``membership``.
 
-    Least privilege: running the school means seeing the team, teaching in it
-    does not. An instructor without office standing reaches exactly one row,
-    their own, instead of every colleague's contact data behind the single
-    ``canViewStaff`` key.
-
-    A membership *is* in a branch, through ``SchoolStaffMembership.branches``,
-    which is the field the branch's "team" page already lists staff by, so the
-    branch tier applies here as it does elsewhere: someone scoped to a branch
-    sees that branch's team and themselves.
-
-    The final ``return queryset`` this replaces was a fail-open. It handed every
-    colleague's phone number, medical-exam dates and student list to anyone
-    holding ``canViewStaff`` whose permission map the role vocabulary happened
-    not to describe, which after the roles are gone is simply everyone.
+    Least privilege: running the school means seeing the team and teaching in it does not, so an instructor without office standing reaches their own row and a branch-scoped member their branch's team.
     """
     if membership is None:
         return queryset.none()

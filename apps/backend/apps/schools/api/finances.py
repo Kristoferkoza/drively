@@ -63,11 +63,7 @@ class SchoolFinanceSettlementView(APIView):
 class SchoolManagerialFinanceView(APIView):
     """The managerial figures the report needs and the page did not have.
 
-    Deliberately a separate endpoint rather than more
-    fields on the overview: the overview reacts to the finance filter bar and
-    these numbers do not. Mixing filtered and unfiltered figures in one payload
-    is exactly the confusion the metrics dictionary already records between the
-    dashboard revenue widget and the finances one.
+    Its own endpoint, because the overview reacts to the filter bar and these numbers do not, and one payload holding both is a confusion the metrics dictionary already records.
     """
 
     def get(self, request, school_uuid):
@@ -80,10 +76,7 @@ class SchoolManagerialFinanceView(APIView):
 class SchoolSellerAccountView(APIView):
     """The school's billing account: what state it is in, and its company data.
 
-    Reading takes `finances:view`, submitting takes `finances:manage`, the same
-    split the rest of finances uses. Both resolve the school through the
-    membership helper, so the identifier in the URL only ever reaches a school
-    the caller belongs to.
+    Reading takes `finances:view` and submitting `finances:manage`, both resolved through the membership so the URL reaches only the caller's own school.
     """
 
     def get(self, request, school_uuid):

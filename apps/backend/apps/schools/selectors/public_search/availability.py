@@ -1,22 +1,6 @@
 """Nearest free lesson slot per school, for the public search results.
 
-A price tells a learner what a course costs; it does not tell them whether the
-school can take them this month. That answer lives in the bookable slots the
-school publishes, so the search result carries it.
-
-Two facts about the data shape this module:
-
-1. **A booked slot stays active.** Booking does not flip ``is_active``; it
-   creates a lesson that overlaps the slot. Reading ``is_active`` alone would
-   therefore advertise taken hours as free, so the lessons have to be subtracted.
-2. **Most schools publish nothing.** Schools imported from the register have no
-   Drively account, so the honest answer for them is "no date", and the result
-   card offers contact instead of inventing availability.
-
-Cost is two queries for the whole page rather than two per school: slots and
-lessons are fetched in bulk and matched in memory. The window is deliberately
-short - a first free hour seven weeks out is not an argument for choosing a
-school, and the contact route serves the learner better than a distant date.
+Booking does not flip ``is_active``, so the overlapping lessons are subtracted, and the whole page costs two bulk queries matched in memory; a school that publishes nothing honestly has no date and the card offers contact instead.
 """
 
 from __future__ import annotations
@@ -62,9 +46,7 @@ def _lesson_ranges_by_instructor_and_date(school_ids, *, date_from, date_to):
 def get_nearest_availability_by_school(schools):
     """Map school id -> nearest free slot, for schools that have one.
 
-    A school missing from the map either publishes no slots or has none free in
-    the window; both are the same answer to the learner, so the caller does not
-    need to tell them apart.
+    A missing school publishes no slots or has none free, which is one answer to the learner either way.
     """
     school_ids = [school.id for school in schools]
     if not school_ids:

@@ -39,10 +39,8 @@ class DashboardNavStateView(APIView):
             ],
         ).exists()
 
-        # Whether this person has ever opened theory at all. The home screen
-        # needs it to leave the theory block out for somebody who never has,
-        # rather than showing them a progress card that reads zero. A started
-        # exam counts even with no answers yet: they opened theory.
+        # Whether this person ever opened theory, so the home screen can leave
+        # the block out rather than show a progress card reading zero.
         has_theory_activity = (
             TheoryPracticeAnswer.objects.filter(user=request.user).exists()
             or ExamSession.objects.filter(user=request.user).exists()
@@ -67,8 +65,7 @@ class DashboardNavStateView(APIView):
 class WorkDayView(APIView):
     """What the asker has on today, per school they work at.
 
-    Empty for somebody who works nowhere, which is not an error: the home screen
-    only calls it when the nav state already said there is a school.
+    Empty for somebody who works nowhere, which the home screen never asks for anyway.
     """
 
     def get(self, request):

@@ -83,16 +83,9 @@ def get_school_dashboard_lessons(membership):
         status=DrivingLessonStatus.SCHEDULED,
         ends_at__gte=timezone.now(),
     )
-    # `canViewLessons` is part of the standard instructor
-    # preset (permissions.py's INSTRUCTOR_WORK_PERMISSIONS), so gating the
-    # narrowing on its absence never triggered for a plain instructor and
-    # this leaked the whole team's upcoming lessons, contact details
-    # included. Same object-scope engine `apply_instructor_lesson_scope`
-    # already puts on the lessons list: owner/manager see
-    # everything, office sees their branches, an instructor sees only their
-    # own. The narrowing is now unconditional: it used to be skipped for a
-    # membership no role described, which after the roles are gone would mean
-    # everyone.
+    # The same engine the lessons list uses, applied unconditionally: gating
+    # the narrowing on a key the instructor preset holds never triggered, and
+    # this tile handed out the whole team's lessons with their contact details.
     queryset = visible_to(queryset, membership, owner_field="instructor")
 
     return queryset.order_by("starts_at", "id")[:4]

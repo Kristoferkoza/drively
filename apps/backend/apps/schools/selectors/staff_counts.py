@@ -1,14 +1,6 @@
 """How many active students an instructor is actually carrying.
 
-``SchoolStaffMembership`` used to store this as ``active_students_count``, a
-denormalised column nothing ever incremented: assigning a student did not touch
-it, and neither did closing a course. Only the demo seed wrote values into it,
-so on demo data the workload board looked right and on a real school every
-instructor read 0 - the number that decides who gets the next student.
-
-Counted from the assignments themselves. At the scale of one school's staff
-this is a join, not a problem, and a number that cannot drift is worth more
-than one that is cheap to read and wrong.
+Counted from the assignments rather than the denormalised column nothing ever incremented, which only the demo seed wrote and which read 0 for every instructor of a real school.
 """
 
 from django.db.models import Count, Q

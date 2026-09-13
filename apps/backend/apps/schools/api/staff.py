@@ -76,10 +76,7 @@ _STAFF_SCOPE_SORT_RANK = {"school": 0, "branches": 1, "own": 2}
 def _get_staff_target(membership, staff_uuid, *, for_update=False):
     """The membership a staff-card action is about, inside the caller's reach.
 
-    Narrowed by ``apply_staff_scope`` like the roster and the card, so a uuid
-    from outside the caller's branch is not found here either. The reach is a
-    subquery because that helper de-duplicates, and PostgreSQL refuses
-    ``FOR UPDATE`` on ``DISTINCT``.
+    A subquery, because the scope helper de-duplicates and PostgreSQL refuses ``FOR UPDATE`` on ``DISTINCT``.
     """
     reachable = apply_staff_scope(
         SchoolStaffMembership.objects.filter(school=membership.school),
@@ -264,17 +261,13 @@ class SchoolStaffPermissionsView(APIView):
         granted_branch_uuids = payload.validated_data.get("branch_uuids")
 
         target = _get_staff_target(membership, staff_uuid, for_update=True)
-        # Editing your own set is how an admin locks themselves out of their own
-        # school with one click, and there is no second admin guaranteed to undo
-        # it. Changing your own access is a different job than administering
-        # someone else's.
+        # Editing your own set is how an admin locks themselves out with one
+        # click, and no second admin is guaranteed to undo it.
         if target.pk == membership.pk:
             raise PermissionDenied("Nie możesz zmienić własnych uprawnień.")
 
-        # Both halves are one decision, so the pair the card would leave behind
-        # is judged before either half is written: a scope narrowed to own rows
-        # next to a key that reaches the whole school is refused, whichever of
-        # the two this request carries.
+        # Both halves are one decision, so the pair is judged before either is
+        # written, whichever of the two this request happens to carry.
         reject_scope_contradiction(
             granted if granted is not None else target.permissions,
             granted_scope if granted_scope is not None else target.data_scope,
@@ -289,11 +282,8 @@ class SchoolStaffPermissionsView(APIView):
                 reason="Zmieniono uprawnienia pracownika w panelu kadry.",
             )
 
-        # Reach is written whenever the request carries either half of it. The
-        # scope and the branch list are one decision made of two fields, so
-        # gating the branch write on "did the scope change" silently dropped
-        # every edit that only added or removed a branch, and skipped the
-        # escalation check with it.
+        # Either half writes the reach: gating the branch list on a scope change
+        # dropped every edit that only moved a branch, and skipped its check too.
         if granted_scope is not None or granted_branch_uuids is not None:
             scope = granted_scope if granted_scope is not None else target.data_scope
             branches = (
@@ -304,10 +294,8 @@ class SchoolStaffPermissionsView(APIView):
                 if granted_branch_uuids
                 else Branch.objects.none()
             )
-            # Nobody hands out more than they hold. Written directly rather
-            # than through ``set_membership_permissions``, which owns the
-            # permission map and its audit entry; the scope has its own field
-            # and no separate audit action to reuse.
+            # Nobody hands out more than they hold. Written directly, because
+            # the permission service owns the map and the scope has its own field.
             reject_data_scope_escalation(
                 membership,
                 scope,
@@ -346,10 +334,7 @@ _CERTIFICATE_FIELD_MAP = {
 class SchoolStaffCertificatesView(APIView):
     """Record the teaching-eligibility deadlines the staff card alerts on.
 
-    Gated like the permission and branch editors, because it sits on the same
-    admin surface, but this is a compliance record rather than an access grant:
-    recording your own medical exam date escalates nothing, so a solo
-    owner-instructor school can keep it current without a second admin.
+    A compliance record rather than a grant, so recording your own date is allowed and a solo owner-instructor school can keep it current.
     """
 
     @transaction.atomic
@@ -391,8 +376,7 @@ _STATUS_CHANGE_REASONS = {
 class SchoolStaffStatusView(APIView):
     """Suspend, restore or revoke a membership from the staff card.
 
-    Shares the gate and the self-edit guard with the permission editor:
-    narrowing someone's access is narrowing their access either way.
+    Same gate and self-edit guard as the permission editor: it narrows access either way.
     """
 
     @transaction.atomic
@@ -419,8 +403,7 @@ class SchoolStaffStatusView(APIView):
 class SchoolStaffMembershipAuditView(APIView):
     """Read the accountability trail behind a staff card.
 
-    Gated like the two mutations it records: the people who can change a
-    colleague's access are the people the question is for.
+    Gated like the mutations it records, because they are who the question is for.
     """
 
     def get(self, request, school_uuid, staff_uuid):
@@ -464,10 +447,7 @@ class SchoolStaffWorkloadView(APIView):
 class SchoolPermissionCatalogView(APIView):
     """The declaration both clients draw the access card from.
 
-    Emitted rather than shipped with each client, because a drifted copy draws
-    a checkbox that does not match the gate behind it. It describes the
-    vocabulary rather than one person's access, but stays gated on managing
-    permissions, since that is the only screen that needs it.
+    Emitted rather than shipped per client, because a drifted copy draws a checkbox that does not match the gate behind it.
     """
 
     def get(self, request, school_uuid):

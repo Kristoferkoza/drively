@@ -1,13 +1,6 @@
-"""Read model for the school operational inbox.
+"""Read model for the school operational inbox: one item shape, one bucket engine.
 
-One item shape, a permission-gated provider registry in ``PROVIDERS`` below, and
-one date-bucket engine every dated provider reuses: ``overdue``, ``today``,
-``this_week`` to the end of the ISO week, otherwise ``later``, with an
-orthogonal ``urgent`` flag for anything due inside 24 hours. No provider
-invents its own window, and nothing here prioritises an undated cause.
-
-Every provider re-queries live state on each call, so a cause that has been
-dealt with disappears on its own and there is no "resolved" flag to maintain.
+No provider invents its own window, and every one re-queries live state, so a cause that was dealt with disappears on its own and there is no resolved flag to keep.
 """
 
 from __future__ import annotations
@@ -82,10 +75,7 @@ def _owner(instructor_membership):
 def _vehicle(vehicle):
     """Identify the vehicle a document-expiry item is about.
 
-    A vehicle has no single responsible staff member, unlike an instructor, so
-    it cannot ride in ``instructor``/``owner``. Without this, two vehicles due
-    on the same date produce two rows with an identical title and date and no
-    way to tell them apart short of opening each one.
+    A vehicle has no responsible staff member to ride in, so without this two due on one date are two identical rows.
     """
     return {
         "uuid": vehicle.uuid,
@@ -121,10 +111,8 @@ def _build_item(
         "title": title,
         "subjectType": subject_type,
         "subjectUuid": subject_uuid,
-        # The enrolment the item hangs off, when it has one. Every write in this
-        # domain is addressed through the enrolment, so an item without it can be
-        # read and opened but never acted on - which is why a client offering a
-        # one-tap action has to be able to tell the difference.
+        # Every write here is addressed through the enrolment, so an item without
+        # one can be opened but never acted on, and a client needs to know that.
         "enrollmentUuid": enrollment_uuid,
         "student": student,
         "instructor": instructor,
@@ -245,9 +233,7 @@ def _instructor_proposal_pending_items(membership, *, now):
 def _student_waiting_for_instructor_item(enrollment, *, now):
     """A student who started training and still has nobody teaching them.
 
-    The waiting starts on the day the course did, so that date *is* the due
-    date, no invented "reasonable waiting window" is needed to know that a
-    course running without an instructor is already late.
+    The start date is the due date: a course running without an instructor is already late.
     """
     started_at = enrollment.started_at
     due_at = datetime.combine(started_at, time.min, tzinfo=UTC) if started_at else None
@@ -286,9 +272,7 @@ def _student_waiting_for_instructor_items(membership, *, now):
 def _student_without_first_lesson_item(enrollment, *, now):
     """An assigned student whose practice has not started yet.
 
-    The clock runs from the assignment, not from the enrolment: before a student
-    has an instructor the case is the *other* row (waiting for one), and showing
-    both for the same student would double-count one problem.
+    The clock runs from the assignment, because before that the other row covers it.
     """
     assigned_at = enrollment.assigned_instructor_at
     bucket, urgent = (
@@ -495,18 +479,9 @@ def _has_staff_permission(membership):
 
 
 def _staff_certificate_expiring_items(membership, *, now):
-    """Instructor certificates about to lapse.
+    """Instructor certificates about to lapse, which an inspection should not be first to say.
 
-        An instructor may not teach the day their medical exam or licence expires,
-        and a school that learns this from an inspection learns it too late. Only
-        dates the school actually keeps produce an item: an empty field means "not
-        tracked", never "expired".
-
-        ``apply_staff_scope`` matches the staff list/detail endpoints: an
-        instructor holding ``staff:view`` without office standing reaches only
-        their own row there, and this provider narrowed the same way rather than
-        handing that person every colleague's health-adjacent expiry dates
-    .
+    An empty field means "not tracked" rather than expired, and the staff scope applies here too, so nobody gains a colleague's health-adjacent dates.
     """
     staff = apply_staff_scope(
         SchoolStaffMembership.objects.filter(
@@ -581,12 +556,7 @@ def _student_medical_certificate_expiring_item(requirement_status, *, now):
 def _student_medical_certificate_expiring_items(membership, *, now):
     """A candidate's medical certificate about to lapse.
 
-    Mirrors ``_staff_certificate_expiring_items``: only a date the school
-    actually recorded produces an item, an empty field means "not tracked",
-    never "expired". Scoped through ``get_scoped_enrollment_ids``, the same
-    predicate the readiness endpoint and the documents list already use, so an
-    instructor holding only their own students' view does not gain every other
-    candidate's health-adjacent expiry date.
+    An empty field means "not tracked", and the same scope the documents list uses applies, so nobody gains another candidate's health-adjacent date.
     """
     from .students import get_scoped_enrollment_ids
 
@@ -657,10 +627,7 @@ _UNDATED_PLACEHOLDER = datetime.min.replace(tzinfo=UTC)
 def _ordering_key(item):
     """Most pressing first: bucket, then urgency, then the due date itself.
 
-    An undated item sorts after dated ones inside its bucket, there is no date
-    to act on, so it cannot be the next thing to do. The placeholder is only
-    ever compared against itself (the ``is None`` rank separates the two
-    groups first), so it never meets a real timestamp.
+    An undated item sorts last inside its bucket, because there is no date to act on.
     """
     due_at = item["dueAt"]
     return (
@@ -675,11 +642,7 @@ def _ordering_key(item):
 def _build_counts(items):
     """Counts per bucket and per event type, plus the cross-cutting urgent one.
 
-    Buckets and types are **values in a list**, not keys of a dictionary: the
-    web client camel-cases every key of every response, deeply, so a dictionary
-    keyed by ``OVERDUE`` reaches the browser as ``overdue`` and every lookup by
-    the enum value silently reads zero. Urgency cuts across buckets,
-    so it cannot be summed out of ``byBucket`` and gets its own number.
+    Values in a list rather than dictionary keys, because the client camel-cases every key and a lookup by the enum value would then read zero.
     """
     bucket_counter = Counter(item["bucket"] for item in items)
     type_counter = Counter(item["eventType"] for item in items)
@@ -698,19 +661,7 @@ def _build_counts(items):
 def build_school_operations_inbox(membership, *, bucket=None, urgent_only=False):
     """Build the operations inbox read model for one staff membership.
 
-    Types the membership lacks permission for are omitted entirely -- no
-    error, no partial item.
-
-    ``bucket`` (a time bucket) and ``urgent_only`` (the priority flag) narrow
-    the returned ``items``. ``counts`` stay computed from the
-    **unfiltered** set the membership may see: they label the filter controls,
-    and a count that shrank with the filter it labels would tell the office
-    there is nothing left to look at. ``totalCount`` is the size of the filtered
-    set, so a caller paginating ``items`` knows how far the list goes.
-
-    Items come back in one deterministic order, bucket, then urgent, then
-    due date, instead of provider registration order. A page of results only
-    means something if page 2 holds what page 1 left behind.
+    The filters narrow ``items`` while ``counts`` stay unfiltered, because they label the filter controls and a count shrinking with its own filter would say there is nothing left to look at.
     """
 
     now = timezone.now()

@@ -1,21 +1,6 @@
-"""The discovery funnel as one school reads it.
+"""The discovery funnel as one school reads it, and nothing else.
 
-Owner's ruling of 2026-07-31: **a school sees its own funnel and nothing else**.
-No market benchmark, no "average school in your city": with a dozen schools in a
-city an average is reversible to a single competitor, and publishing that would
-make the marketplace a place where your numbers leak to the school next door.
-
-Four steps, and they come from two different sources on purpose:
-
-* seen in results, profile opened, offer opened - from ``FunnelEvent``, the only
-  place a browser step exists at all;
-* paid - from the enrolments, because a payment is in the ledger and a beacon is
-  not. A blocked script costs the top of the funnel a visitor; it must never
-  cost the bottom of it a sale that really happened.
-
-Counts are **distinct sessions**, not rows: the same person reloading a profile
-twice is one person who opened it. The last step counts enrolments, which are
-people by construction.
+No benchmark, because with a dozen schools in a city an average is reversible to one competitor; the browser steps count distinct ``FunnelEvent`` sessions while the last one counts enrolments, so a blocked script cannot cost the funnel a sale that really happened.
 """
 
 from datetime import timedelta
@@ -52,9 +37,7 @@ resolve_window_days = partial(
 def _count_paid(school, since):
     """Enrolments bought through Drively in the window.
 
-    ``MARKETPLACE`` is the only source that means "this sale came from the
-    funnel"; a student the school added by hand did not walk this path and
-    counting them would turn the conversion rate into fiction.
+    ``MARKETPLACE`` alone, because a student the school added by hand never walked this path.
     """
     enrollments = CourseEnrollment.objects.filter(
         school=school,

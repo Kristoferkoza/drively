@@ -1,8 +1,6 @@
 """Drively-internal admin API for the schools domain.
 
-Gated on ``IsAdminUser`` (``user.is_staff``), the same door the payments and
-driver-zone admin surfaces use. This is not a school-scoped panel endpoint: the
-leakage report is platform-wide and the school it measures must never see it.
+Gated on ``IsAdminUser``, not school-scoped: the leakage report is platform-wide and the school it measures must never see it.
 """
 
 from django.shortcuts import get_object_or_404
@@ -23,12 +21,9 @@ from ..services.offer_verification import clear_offer_verification, verify_offer
 
 @extend_schema(responses=LeakageReportSerializer)
 class LeakageReportView(APIView):
-    """Internal leakage report (slice 2), Drively team only.
+    """Internal leakage report, Drively team only.
 
-    Returns the three metrics computable on today's schema plus the two that
-    wait on Phase 8, so the payload is honest about what it cannot yet measure.
-    The response is the report shape built by the selector; there is no client
-    schema to keep in sync because no web or mobile client consumes it.
+    The selector's shape verbatim, with the metrics it cannot yet compute named rather than dropped, and no client schema to keep in sync.
     """
 
     permission_classes = (IsAdminUser,)
@@ -41,10 +36,7 @@ class LeakageReportView(APIView):
 class SchoolFunnelReportView(APIView):
     """One school's discovery funnel, read by the Drively team.
 
-    The same report the school sees in its own panel, reachable per school for
-    whoever is helping it. It is deliberately not a cross-school ranking: the
-    owner's ruling is that a school sees its own funnel and nothing else, and a
-    league table here would be the same comparison built one door further in.
+    Per school and never a cross-school ranking, which would be the comparison a school may not see, built one door further in.
     """
 
     permission_classes = (IsAdminUser,)
@@ -60,13 +52,7 @@ class SchoolFunnelReportView(APIView):
 class CourseOfferVerificationView(APIView):
     """Marks a course offer as checked by Drively, or withdraws that.
 
-    Deliberately not a school-panel endpoint. The whole value of the badge is
-    that the school cannot award it to itself; putting this behind the same door
-    as the school's own pricing screen would make "zweryfikowana" mean nothing.
-
-    POST stamps the offer with the reviewer and the moment. DELETE withdraws it,
-    for when a check turns out to have been wrong - which has to be possible, or
-    the only way back is editing the offer to trip the automatic reset.
+    Not a school-panel endpoint, because the whole value of the badge is that the school cannot award it to itself, and DELETE exists so a wrong check has a way back.
     """
 
     permission_classes = (IsAdminUser,)

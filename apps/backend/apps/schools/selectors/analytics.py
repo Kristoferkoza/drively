@@ -1,24 +1,6 @@
-"""School analytics: a dozen numbers a school owner actually asks about.
+"""School analytics: enrolments, lessons, money and where courses get stuck.
 
-The owner narrowed this deliberately (2026-07-26, question 14): a handful of
-charts now, the rest later. That is the right call, a dashboard of twenty
-panels nobody reads is worse than four that answer real questions.
-
-The four questions this answers:
-
-* are we getting more students, or fewer (enrolments per month),
-* are the cars busy (lessons per month),
-* does the money arrive (instalments paid vs due, for finance roles only),
-* where do courses get stuck (students by progress band).
-
-Every series is scoped to the school and, within it, to what the reader may
-see: a member scoped to a branch counts their branches' rows, a member scoped
-to their own counts theirs. The rule is `analytics_scope`, shared with the six
-other reports so one decision cannot drift into seven.
-
-The payload is cached, and the reach is part of the key for the same reason the
-money capability is: two readers of the same school are not interchangeable.
-See `analytics_cache`.
+Four questions rather than twenty panels nobody reads, every series narrowed through `analytics_scope` so one decision cannot drift into seven, and the payload cached with the reader's reach in the key, two readers of one school not being interchangeable.
 """
 
 from decimal import Decimal
@@ -70,9 +52,7 @@ def _monthly_series(queryset, field):
 def build_school_analytics(membership) -> dict:
     """The panel payload, served from cache when one is warm.
 
-    The capability is resolved *before* the cache is consulted, because it is
-    part of the key: a payload built for a finance reader must never be handed
-    to somebody without `finances:view`.
+    The capability is resolved before the cache is consulted, because it is part of the key.
     """
 
     school = membership.school
@@ -110,12 +90,9 @@ def _compute_school_analytics(*, membership, today, show_money: bool) -> dict:
         membership,
     )
 
-    # Progress bands over active courses only: a closed course is not stuck.
-    #
-    # One pass over the rows, and the last band is closed at the top: a student
-    # who drove more than the plan required (a repeated manoeuvre, an extra
-    # hour) lands above 100% and used to fall out of every band, so the chart
-    # quietly counted fewer students than the school has.
+    # Progress bands over active courses only, and the last band is open at
+    # the top: a student who drove more than the plan required lands above 100%
+    # and used to fall out of every band.
     active = visible_enrollments(
         CourseEnrollment.objects.filter(school=school, status="ACTIVE", closed_at__isnull=True),
         membership,

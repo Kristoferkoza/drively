@@ -13,11 +13,9 @@ from ..services.authority_report import (
 )
 from .memberships import get_school_wide_student_management_membership
 
-# Every report here lists the whole school: art. 27 obliges the manager, not the
-# instructor standing in the car. `students:view` would let an instructor preset
-# read the full roster with names, categories and closure dates, exactly the
-# data the course endpoint stopped serving them, so these gate at
-# `students:manage`, the same way the training register does.
+# Every report here lists the whole school and art. 27 obliges the manager, so
+# they gate at `students:manage` like the training register: `students:view`
+# would hand an instructor preset the full roster with names and dates.
 
 
 @extend_schema(responses=AuthorityParticipantsReportSerializer)

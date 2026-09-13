@@ -12,12 +12,7 @@ from ..students import apply_student_scope, get_school_waiting_instructor_enroll
 def get_school_dashboard_students(membership):
     """The tile's numbers, narrowed the same way the module it links to is.
 
-    This used to count every active enrollment in the school
-    regardless of who was asking, so an instructor's own tile named 91
-    students and the roster one click away named 3. ``apply_student_scope``
-    is the one ladder every reader of this list already climbs; an
-    owner or manager keeps the school-wide count, an instructor gets their
-    own, and the two screens finally agree.
+    ``apply_student_scope`` is the ladder the roster already climbs, so the tile and the list one click away cannot name two different numbers.
     """
     if not has_capability(membership, "students:view"):
         return {
@@ -46,10 +41,8 @@ def get_school_dashboard_students(membership):
     }
 
 
-# Dashboard tiles show a preview list capped at DASHBOARD_PREVIEW_LIMIT plus a
-# KPI that must be the *true* size of the same population, counting len() of the
-# capped list stalls the number exactly when it matters. Preview and
-# count therefore share one gated base queryset so they can never drift.
+# A tile's KPI must be the true size of the population its capped preview
+# samples, so both read one gated base queryset and cannot drift.
 DASHBOARD_PREVIEW_LIMIT = 6
 
 
@@ -69,11 +62,8 @@ def get_students_waiting_for_instructor_count(membership):
 
 
 def get_enrollments_without_first_lesson(membership):
-    # this used to filter only by school, so an office member
-    # scoped to one branch saw contact data for students assigned to
-    # instructors from the school's other branches. ``apply_student_scope`` is
-    # the same narrowing ``get_students_waiting_for_instructor`` in this
-    # module already applies.
+    # ``apply_student_scope``, the same narrowing the waiting list applies:
+    # filtering by school alone showed a branch office other branches' contacts.
     if not (
         has_capability(membership, "students:view")
         and has_capability(membership, "lessons:view")

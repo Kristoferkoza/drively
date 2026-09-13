@@ -34,9 +34,7 @@ def _parse_date(raw, fallback):
 class SchoolInstructorSettlementsView(APIView):
     """Hours and, for finance roles, amounts owed per instructor.
 
-    Reading hours is part of running lessons; reading money is not. The service
-    decides which of the two this membership gets, the panel only renders what
-    it was given.
+    Reading hours is part of running lessons and reading money is not, so the service decides which this membership gets and the panel renders it.
     """
 
     def get(self, request, school_uuid):

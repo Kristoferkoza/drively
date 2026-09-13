@@ -20,18 +20,9 @@ OUTSTANDING_STATUSES = (
 
 
 def outstanding_official_entries(*, now=None):
-    """Entries still needing work: signed and drafted, never a lesson that
-    was corrected away from completed.
+    """Entries still needing work, never a lesson corrected away from completed.
 
-    Before lesson status amendments existed, every entry's lesson was
-    COMPLETED by construction: only `ensure_lesson_completion_documentation`
-    creates one, and only for a COMPLETED lesson, and a lesson could never
-    leave COMPLETED afterwards. A status amendment breaks that invariant on
-    purpose, so this selector - unlike `enrollment_official_entries`, which
-    already filtered on the same field - has to check it explicitly now, or
-    a lesson corrected to cancelled/no-show keeps nagging the reminder queue
-    and the operations inbox for documentation of a drive that did not
-    happen.
+    A status amendment breaks the invariant that an entry's lesson is COMPLETED, so the status is checked explicitly, or the inbox nags for documentation of a drive that did not happen.
     """
     return (
         LessonOfficialEntry.objects.filter(
@@ -47,11 +38,7 @@ def outstanding_official_entries(*, now=None):
 def enrollment_official_entries(*, enrollment):
     """Return qualifying ``LessonOfficialEntry`` rows for one enrollment's card.
 
-    Each entry has a one-to-one relation with its lesson, so a lesson is never
-    represented twice even after an amendment mutates the entry's fields in
-    place. Filtering on ``lesson__status=COMPLETED`` defends against legacy or
-    inconsistent data; cancelled/expired/no-show lessons never reach
-    ``ensure_lesson_completion_documentation`` in normal operation.
+    The one-to-one relation keeps a lesson from appearing twice after an amendment, and the status filter defends against legacy rows.
     """
 
     return (
@@ -68,12 +55,7 @@ def enrollment_official_entries(*, enrollment):
 def enrollment_lessons_missing_official_entry(*, enrollment):
     """Completed lessons of one enrollment that have no ``LessonOfficialEntry`` yet.
 
-    The completeness validator treats these as a blocking gap.
-
-    A lesson whose card was destroyed under the retention rules is not such a
-    gap. Its entry is missing lawfully and cannot be recreated, so counting it
-    here would report the whole course as blocked and ask the office to rebuild
-    exactly what was just destroyed.
+    A blocking gap for the completeness validator, except a card destroyed under the retention rules: that entry is missing lawfully and cannot be rebuilt.
     """
 
     return (

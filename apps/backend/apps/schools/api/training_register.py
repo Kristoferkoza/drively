@@ -12,10 +12,7 @@ from .memberships import get_school_wide_student_management_membership
 class SchoolTrainingRegisterView(APIView):
     """The training register, książka ewidencji osób szkolonych.
 
-    Kept by the school, not by an instructor: the register covers everyone the
-    school trains, so it needs the capability to manage students rather than the
-    scoped view an instructor has over their own group, and the
-    reach of the whole school rather than a branch (see the gate).
+    Kept by the school rather than by an instructor, so it takes managing students and the reach of the whole school rather than one branch.
     """
 
     def get(self, request, school_uuid):

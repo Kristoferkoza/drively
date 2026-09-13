@@ -1,10 +1,6 @@
-"""Content reporting (D1) and the Drively-internal moderation queue.
+"""Content reporting and the Drively-internal moderation queue.
 
-Reporting a review or a chat message never touches the target itself (that is
-the whole point of a report, versus school staff hiding their own reviews).
-The queue that reads reports is gated on ``IsContentModerator``, never on a
-school capability: the reported school's own staff must not be able to see or
-resolve reports about themselves.
+Reporting never touches the target itself, and the queue is gated on ``IsContentModerator`` rather than a school capability: the reported school's staff must not resolve reports about themselves.
 """
 
 from django.shortcuts import get_object_or_404

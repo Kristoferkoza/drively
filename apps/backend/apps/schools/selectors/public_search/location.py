@@ -25,10 +25,7 @@ def calculate_distance_km(origin_latitude, origin_longitude, school):
 def annotate_distances(schools, location_filter):
     """Measures every school against the reference point, dropping nothing.
 
-    A district is a **point of reference, not a filter** (G3, 2026-07-21). So a
-    school the school owner never geocoded still belongs in the results with an
-    unknown distance - excluding it would hide a real school because of missing
-    metadata the learner cannot see and did not ask about.
+    A district is a point of reference rather than a filter, so a school nobody geocoded stays in the results with an unknown distance.
     """
     items = list(schools)
     for school in items:
@@ -41,18 +38,9 @@ def annotate_distances(schools, location_filter):
 
 
 def apply_location_filter(schools, location_filter):
-    """Schools measured against the reference point, and whether the radius was
-    widened to avoid an empty list.
+    """Schools measured against the point, plus whether the radius was widened.
 
-    Returns ``(items, widened)``.
-
-    Without a radius nothing is filtered: the point only orders the results.
-    With a radius the schools outside it are dropped - unless that would empty a
-    list that had something in it, in which case the radius is ignored and
-    ``widened`` says so. An empty page in a city that demonstrably has schools
-    reads as "no schools here", which is the one thing the search must never say
-    when it is false; a radius is the learner's hint about convenience, not a
-    claim about supply.
+    A radius that would empty a list which had something in it is ignored, and ``widened`` says so, because an empty page reads as "no schools here" and the radius was a hint about convenience rather than a claim about supply.
     """
     if location_filter is None:
         return list(schools), False

@@ -28,12 +28,7 @@ def get_school_vehicle_queryset(school):
 def exclude_vehicles_with_expired_documents(queryset):
     """Drop a vehicle whose mandatory inspection or OC insurance has lapsed.
 
-    The two callers of this helper (the student's own booking and
-    the available-slots preview behind it) never show the person a vehicle
-    picker, so there is nowhere to put a warning, silently handing out a
-    vehicle nobody may legally drive is simply not an option there. A null
-    date means the school never tracked it, not that it is expired, so that
-    vehicle stays eligible (same rule as ``SchoolVehicle.is_inspection_expired``).
+    Both callers book without showing a vehicle picker, so there is nowhere to put a warning, and a null date means the school never tracked it rather than that it lapsed.
     """
     today = timezone.localdate()
     return queryset.exclude(

@@ -14,11 +14,7 @@ from .memberships import get_school_student_membership
 class SchoolStudentTheoryScheduleView(APIView):
     """The course's theory schedule as a document.
 
-    Art. 27 ust. 1 pkt 2a of the driver licensing act has the school manager
-    keep, for every course, a schedule of the theory classes with their dates,
-    the place they are held and the start and end hours. The classes and the
-    attendance behind this already exist; this is the document
-    view over them, per course.
+    Art. 27 ust. 1 pkt 2a has the manager keep the dates, the place and the hours per course, so this is the document view over classes that already exist.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):

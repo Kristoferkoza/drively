@@ -11,9 +11,7 @@ from .memberships import get_school_student_membership
 class SchoolDocumentBulkExportView(APIView):
     """Documents for a whole selection of courses at once.
 
-    The same membership check as the single-course package, and the same
-    per-document permissions inside it: exporting in bulk is a faster way to ask
-    the question, never a way around the answer.
+    The same membership check and per-document permissions as the single-course package: bulk is a faster way to ask, never a way around the answer.
     """
 
     def get(self, request, school_uuid):

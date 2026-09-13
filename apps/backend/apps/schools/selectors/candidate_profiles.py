@@ -6,11 +6,7 @@ from ..models import CandidateProfile, CandidateProfileStatus
 def get_user_candidate_profiles(user):
     """The caller's own profiles, with the scope that lets the database agree.
 
-    The student-side counterpart of resolve_active_membership, same as
-    get_user_course_enrollments: this is where a request establishes that the
-    profiles it is about belong to the caller, so it is where row level security
-    learns whose paperwork may be read. Without the declaration the
-    policy sees no owner and the reader gets an empty list, or a refused insert.
+    Where the request tells row level security whose paperwork this is, without which the policy sees no owner and answers with an empty list or a refused insert.
     """
     set_current_user(user.pk)
 
@@ -24,9 +20,7 @@ def get_user_candidate_profiles(user):
 def get_live_candidate_profile(user, category: str):
     """The profile in play for this category, or None if there is none yet.
 
-    Archived profiles are skipped rather than reused: applying again for a
-    category already passed is a new case at the office, and the closed record
-    keeps the number it ended with.
+    Archived profiles are skipped rather than reused, because applying again is a new case and the closed record keeps its number.
     """
     return (
         get_user_candidate_profiles(user)

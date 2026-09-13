@@ -49,21 +49,7 @@ def _truncate_to_milliseconds(value):
 def _is_stale_write(expected_updated_at, current_updated_at) -> bool:
     """Has the row moved since the client last read it.
 
-    `expected_updated_at` is the client's own copy of `updatedAt`, echoed back
-    as `expectedUpdatedAt`. `select_for_update` (see the two `.patch()` methods
-    below) already serializes two concurrent writers, so by the time either
-    request reaches this check it is reading the row's true, current, committed
-    `updated_at` under PostgreSQL's read-committed isolation, never a stale
-    snapshot from before the lock was granted. Without this comparison the
-    second writer to commit still just overwrites the first, unconditionally,
-    and its `200` response answers with its own submitted result as if nothing
-    else had happened.
-
-    Both sides are compared at millisecond precision: `updated_at` carries
-    microseconds from PostgreSQL, but a JS `Date` (what the web client's
-    `expectedUpdatedAt` round-trips through) cannot represent anything finer
-    than a millisecond, so comparing full precision would flag every write as
-    "stale" purely from that round trip, never from an actual second writer.
+    The row lock serializes two writers but does not stop the second overwriting the first, and the comparison is at millisecond precision, because a JS date cannot carry the microseconds PostgreSQL stores.
     """
     if expected_updated_at is None:
         return False
@@ -87,11 +73,8 @@ class SchoolPracticalExamAttemptListView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_quality_membership(request.user, school_uuid)
         school_queryset = get_practical_exam_attempt_queryset(membership.school)
-        # The rate and its breakdown stay school-wide on purpose: that number is
-        # published by the starosta and this product already shows it in public
-        # search. The individual attempts are not, each row names a student,
-        # so the list follows the roster scope while the aggregate
-        # keeps answering the question the module exists for.
+        # The rate stays school-wide because the starosta publishes it anyway,
+        # while the attempts name students, so the list follows the roster scope.
         listed_queryset = school_queryset.filter(
             enrollment__in=get_scoped_enrollment_ids(membership)
         )
@@ -162,8 +145,7 @@ class SchoolCourseExamListCreateView(APIView):
 class SchoolCourseExamExaminerOptionsView(APIView):
     """Staff the office may name as the examiner.
 
-    Gated exactly like the ability to record it: the picker offers nothing to
-    a role that could not submit `examinerUuid` on the write endpoint anyway.
+    Gated like recording one, so the picker offers nothing the write would refuse.
     """
 
     def get(self, request, school_uuid):
@@ -202,16 +184,12 @@ class SchoolCourseExamDetailView(APIView):
             allow_state=False,
         )
         if exam.enrollment_id != old_enrollment.id:
-            # The exam left the old enrollment's record, so its readiness
-            # flags (`internal_theory_exam_passed` and friends) need to drop
-            # a result that no longer belongs to it (`sync_readiness_from_exam`
-            # below only recomputes the *new* enrollment it now sits on).
+            # The exam left the old enrolment, so its readiness flags drop a
+            # result that is no longer theirs; the sync below covers only the new one.
             sync_readiness_from_exams(old_enrollment, updated_by=request.user)
             create_exam_reassignment_notifications(exam, previous_enrollment=old_enrollment)
-        # Not `elif`: a single request can both reassign and change the
-        # status or date (the panel form always submits the whole exam), and
-        # the newly-assigned student deserves the result, not just the fact
-        # that an exam landed on their account.
+        # Not `elif`: one request can reassign and change the result, and the
+        # new student deserves the result, not just the fact of an exam arriving.
         if exam.status != old_status or exam.scheduled_at != old_scheduled_at:
             create_exam_notification(exam, created=False)
         response_serializer = CourseExamSerializer(exam)
@@ -243,10 +221,8 @@ class MyCourseExamListCreateView(APIView):
 
     @transaction.atomic
     def post(self, request, course_uuid):
-        # Same lookup the lesson paths use, and the reason to share it is not
-        # brevity: that helper is where row level security is told whose course
-        # this is, and locking only the enrollment row rather than every joined
-        # table is its behaviour too.
+        # The lesson paths' lookup, because that helper is where row level
+        # security is told whose course this is, and it locks the enrolment only.
         enrollment = get_user_active_course_or_404(request.user, course_uuid, for_update=True)
         payload = {**request.data}
         payload.setdefault("examKind", CourseExamKind.STATE)
@@ -267,10 +243,8 @@ class MyCourseExamDetailView(APIView):
 
     @transaction.atomic
     def patch(self, request, course_uuid, exam_uuid):
-        # Same lookup the lesson paths use, and the reason to share it is not
-        # brevity: that helper is where row level security is told whose course
-        # this is, and locking only the enrollment row rather than every joined
-        # table is its behaviour too.
+        # The lesson paths' lookup, because that helper is where row level
+        # security is told whose course this is, and it locks the enrolment only.
         enrollment = get_user_active_course_or_404(request.user, course_uuid, for_update=True)
         exam = get_object_or_404(
             get_course_exam_queryset()

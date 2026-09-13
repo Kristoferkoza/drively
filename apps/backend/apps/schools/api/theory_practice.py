@@ -13,9 +13,7 @@ from .memberships import get_school_student_membership
 class SchoolStudentTheoryPracticeView(APIView):
     """The student's theory practice, as a signal for the school.
 
-    The theory account is global; the permission is not. Staff reach it only
-    through an enrollment they may already see, so one school cannot read a
-    person's practice because another school trains them.
+    The account is global and the permission is not, so staff reach it only through an enrollment they may already see.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):

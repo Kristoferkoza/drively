@@ -1,19 +1,6 @@
 """How long the school makes people wait, and how often it is too long.
 
-One of the seven waits the spec names cannot be measured from any timestamp the
-product writes, so it ships as a metric with `isMeasurable: false` and a reason
-rather than being dropped or faked from the nearest column.
-
-Open cases are counted, not skipped: a median over finished cases only is the
-most flattering number an SLA report can produce, because the slowest cases are
-the ones still open. `openOverdueCount` is what somebody acts on today.
-
-Targets are product constants, each with its reason written beside it, until
-schools have enough history to set their own.
-
-The percentile is nearest-rank, computed in Python because the fast test lane is
-SQLite. It always returns an observed value, so p90 is a wait somebody had, and
-it is defined for a single sample.
+Open cases count, because a median over finished ones only is the most flattering number an SLA report can produce; a wait no timestamp records ships as `isMeasurable: false` with its reason rather than faked from the nearest column.
 """
 
 from dataclasses import dataclass
@@ -154,10 +141,7 @@ def _hours_between(start, end) -> float:
 def percentile_nearest_rank(values: list[float], share: float) -> float:
     """The smallest observed value at or above `share` of the sorted sample.
 
-    Nearest-rank rather than interpolation: p90 should be a wait somebody
-    actually had. It is also defined for a single observation, which matters
-    here because a small school can easily have one document decision in a
-    quarter.
+    Nearest-rank, so p90 is a wait somebody actually had and a single observation still has one.
     """
 
     ordered = sorted(values)
@@ -214,11 +198,9 @@ def _unmeasurable(metric: SlaMetric) -> dict:
 
 
 def _chat_intervals(membership, since) -> tuple[list[tuple], dict]:
-    """Both chat-derived metrics from one pass over the thread: reply intervals,
-    and the first school message per enrollment.
+    """Both chat-derived metrics from one pass over the thread.
 
-    A school message is any whose sender is not the student. The thread has two
-    sides, so no role lookup is needed and both staff writers count.
+    A school message is any whose sender is not the student: the thread has two sides, so no role lookup is needed.
     """
 
     rows = (
@@ -286,9 +268,7 @@ def _instructor_assignment(membership, since) -> list[tuple]:
 def _first_lesson_after_assignment(membership, since) -> list[tuple]:
     """The first lesson driven after the assignment, not the first ever.
 
-    An instructor can be changed mid-course, so the earliest lesson overall
-    belongs to the old one and reports a negative wait. It is also the right
-    operational answer: a reassigned student is waiting again.
+    An instructor can change mid-course, so the earliest lesson belongs to the old one and a reassigned student is waiting again.
     """
 
     first_lesson = (
@@ -315,10 +295,7 @@ def _first_lesson_after_assignment(membership, since) -> list[tuple]:
 def _document_decision(membership, since) -> list[tuple]:
     """Upload to decision, where the upload is the first attachment.
 
-    `CourseDocument.created_at` is when the checklist row appeared, which for
-    most documents is the moment the course started and nobody had uploaded
-    anything. Measuring from there would report the student's own delay as the
-    school's response time.
+    `CourseDocument.created_at` is when the checklist row appeared, so measuring from it would report the student's own delay as the school's.
     """
 
     first_attachment = (

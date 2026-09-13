@@ -1,26 +1,6 @@
 """From an inquiry to the state exam, and who stopped on the way.
 
-The discovery funnel ends where the money arrives. This one starts
-roughly there and follows the school's own people: enrolled, drove, sat the
-exam - or stopped.
-
-Two open questions from the spec are answered here, and both answers are "the
-state we already keep is enough":
-
-* **stages from statuses, not from a new event model.** An enrolment knows when
-  it started, a lesson knows when it was completed and an exam knows whether it
-  was taken. A parallel table of stage events would have to be written by the
-  same code paths that already write those rows, and would then be able to
-  disagree with them - which is the only thing it could add.
-* **churn from the closure reason, not from a new field.** The closure reason already
-  records why a course stopped, with completion and interruption as two values
-  of one field. Interrupted *is* churn; a second column would be the same fact
-  written twice.
-
-The stages after the enrolment are a **cohort**: the same people, counted as
-they progress. The inquiry stage is not - a lead has no account, so it cannot be
-followed into an enrolment. It is reported as its own count and labelled as such
-rather than pretended into the cohort.
+Stages come from the statuses the product already keeps and churn from the closure reason, because a parallel event table could only add the ability to disagree with them; the stages after the enrolment are a cohort while the inquiry count is reported as its own, a lead having no account to follow.
 """
 
 from datetime import timedelta
@@ -59,8 +39,7 @@ resolve_window_days = partial(
 def _cohort(membership, since):
     """Enrolments started in the window, annotated with how far they got.
 
-    Narrowed to the reader's reach: a member scoped to a branch follows their
-    branches' cohort, not the school's.
+    Narrowed to the reader's reach, so a branch-scoped member follows their branches' cohort rather than the school's.
     """
     completed_lesson = DrivingLesson.objects.filter(
         enrollment=OuterRef("pk"),
@@ -99,11 +78,9 @@ def build_training_funnel(membership, *, window_days=DEFAULT_WINDOW_DAYS) -> dic
         ),
     )
 
-    # An inquiry carries a branch and no instructor. A member scoped to
-    # branches counts theirs plus the unfiled ones; a member scoped to their own
-    # counts none, because nobody owns an inquiry. Counting the school's here
-    # while the cohort below is narrowed is exactly the mixed reading the
-    # discovery funnel refuses to serve rather than get wrong.
+    # An inquiry carries a branch and no instructor, so a branch-scoped member
+    # counts theirs plus the unfiled ones and an own-scoped member counts none:
+    # the school's count here would mix readings with the narrowed cohort below.
     if membership.data_scope == SchoolStaffDataScope.OWN:
         inquiries = 0
     else:

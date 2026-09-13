@@ -1,37 +1,6 @@
 """What the cars actually did, and which papers are about to expire.
 
-Four of the eight things the spec asks for are
-measurable from rows the product already keeps, and four are not - one because
-the spec itself defers it, three because the data to answer them was never
-recorded.
-
-| The spec asks for | Here |
-|---|---|
-| **godziny wykorzystania pojazdu** | yes, from completed lessons |
-| **liczba jazd** | yes |
-| **wygasajace dokumenty** | yes, three dates per car |
-| **wykorzystanie wg kategorii** | yes |
-| przestoje serwisowe | **partly**: how many cars are off the road now, not for how long |
-| odwolania z niedostepnosci pojazdu | **no**: see below |
-| koszt serwisu | **no**, and the spec says so itself: *"po wdrozeniu danych kosztowych"* |
-| koszt na godzine jazdy | **no**, it is the one above divided by the hours |
-
-**Why cancellations caused by a car cannot be counted.** `DrivingLesson`
-records `cancellation_reason` as free text. Matching words in it would produce a
-number that moves when somebody phrases a note differently, and a fleet report
-whose worst figure depends on spelling is worse than one that admits the gap. A
-structured reason code is a product change, not an analytics one.
-
-**Why service downtime is only half-answered.** `SchoolVehicleStatus.SERVICE` is
-a current state with no history behind it: the product knows a car is off the
-road, never since when or how often. Counting the cars in service today is
-honest and useful; calling it "przestoje" in hours would not be.
-
-**Utilisation counts completed lessons only.** A scheduled lesson is an
-intention and a cancelled one is an hour the car did not work, so neither
-belongs in "how much did this car actually drive". The window is the last 90
-days, because a fleet question is about the season, not about the lifetime of a
-car the school may have bought used.
+Utilisation counts completed lessons over the last 90 days, service downtime is answered as "how many cars are off the road now" because `SchoolVehicleStatus` keeps no history, and cancellations caused by a car are left out rather than grepped from the free-text `cancellation_reason`.
 """
 
 from datetime import date, timedelta
@@ -94,12 +63,7 @@ UNMEASURABLE = (
 def _fleet(school):
     """The cars the school still has, i.e. everything not retired.
 
-    Deliberately **not** filtered on `is_active`. That field looks like an
-    independent flag and is not: `SchoolVehicle.save()` overwrites it with
-    `status == ACTIVE` on every write. Filtering on it would have made
-    `inServiceCount` permanently zero and, worse, hidden a car sitting in the
-    garage with a lapsed inspection - which is precisely the row this report
-    exists to surface.
+    Not filtered on `is_active`, which `SchoolVehicle.save()` overwrites with `status == ACTIVE`, so filtering on it would hide the car in the garage with a lapsed inspection.
     """
 
     return SchoolVehicle.objects.filter(school=school).exclude(status=SchoolVehicleStatus.RETIRED)
@@ -117,9 +81,7 @@ def _hours(seconds) -> float:
 def _expiring_documents(school, *, today: date) -> list[dict]:
     """Papers already expired or expiring within the horizon, soonest first.
 
-    Expired ones are included rather than filtered out: a car whose inspection
-    lapsed last week is a bigger problem than one expiring next week, and a list
-    that only looks forward would drop it exactly when it starts to matter.
+    Expired ones stay in, because a lapsed inspection is a bigger problem than one expiring next week.
     """
 
     limit = today + timedelta(days=EXPIRY_HORIZON_DAYS)

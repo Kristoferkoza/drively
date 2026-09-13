@@ -14,8 +14,7 @@ from .memberships import get_school_student_management_membership
 class SchoolStudentContractView(APIView):
     """The training contract for one course.
 
-    Managing students rather than merely viewing them: the contract carries the
-    price and the payment terms, which is not part of an instructor's job.
+    Managing students rather than viewing them, because the contract carries the price and the payment terms.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):

@@ -1,8 +1,6 @@
 """Membership lookup helpers used by school panel API views.
 
-Panel gates enforce capabilities rather than raw permission-key
-groups. Each capability resolves to the same ``*_PERMISSION_KEYS`` group the
-panel used before, so this is exact parity, no gate widens or narrows.
+Gates enforce capabilities, each resolving to the permission-key group the panel used before, so no gate widens or narrows.
 """
 
 from django.shortcuts import get_object_or_404
@@ -18,11 +16,7 @@ from ..selectors.common import active_staff_membership_queryset, build_school_lo
 def resolve_active_membership(user, school_uuid):
     """Look up an active membership in this school, or 404.
 
-    Every school-scoped route resolves through here, so the database scope is
-    set in exactly one place and no route can forget it.
-
-    The URL kwarg keeps the name ``school_uuid`` across ~90 views; the value it
-    carries may be either identifier.
+    Every school-scoped route resolves through here, so the database scope is set in one place and no route can forget it; the kwarg name may carry either identifier.
     """
 
     # The one read that cannot pass the policy it is about to feed: it runs
@@ -74,8 +68,7 @@ def get_staff_join_request_management_membership(user, school_uuid):
 def get_school_settings_membership_for_branches(user, school_uuid, manage=True):
     """Gate for branch management.
 
-    Reading the branch list is part of reading settings; changing the school's
-    structure is part of managing them.
+    Reading the list is reading settings; changing the structure is managing them.
     """
     if manage:
         return get_staff_membership_with_capabilities(
@@ -177,25 +170,7 @@ SETTLEMENT_SCOPE_REASON = (
 def get_school_wide_finance_membership(user, school_uuid, reason=MANAGERIAL_REPORT_SCOPE_REASON):
     """``finances:view`` plus the reach of the whole school, with a named reason.
 
-    Half of what these surfaces state cannot be narrowed at all: refunds,
-    complaints and payouts hang off the payment operator's seller account,
-    which knows the school and nothing about its branches. Handing a
-    branch-scoped member a page whose revenue was narrowed and whose payouts
-    were not would be worse than refusing it, because nothing on the page says
-    which half is which. Their own branch's payments stay readable on the
-    finance list, which does narrow (``selectors/finances.py``).
-
-    The managerial report was the first surface to take this gate and the
-    settlement detail is the second. The finance overview keeps serving every
-    ``finances:view`` holder and drops its settlement block instead, so the
-    narrowed half survives without the school-wide half beside it. The
-    analytics reports narrow their rows instead, except the discovery funnel,
-    which takes this same shape for the same reason
-    (``get_school_funnel_membership``).
-
-    Same shape as the training register's gate: the reason is named rather
-    than the document quietly reduced. The rule is in
-    ``docs/features/finances.md``.
+    Payouts hang off the seller account, which knows no branches, so a page with narrowed revenue beside school-wide payouts would be worse than a refusal that says why.
     """
     membership = get_school_finance_membership(user, school_uuid)
     if membership.data_scope != SchoolStaffDataScope.SCHOOL:
@@ -222,11 +197,10 @@ def get_school_student_membership(user, school_uuid):
 
 
 def get_school_analytics_membership(user, school_uuid):
-    """`students:view` means "only my students" for an
-    instructor, so it cannot be the gate for reports that aggregate the
-    whole school. `finances:view`/`reviews:view` are the two capabilities
-    the panel's own denial screen already names for this section
-    (`areaDenial.ts`'s `section:analytics` entry)."""
+    """The analytics gate: `finances:view` or `reviews:view`, the pair the panel's denial screen already names.
+
+    Not `students:view`, which for an instructor means "only mine" and cannot aggregate the school.
+    """
     return get_staff_membership_with_capabilities(
         user,
         school_uuid,
@@ -247,16 +221,7 @@ FUNNEL_SCOPE_REASON = (
 def get_school_funnel_membership(user, school_uuid):
     """The analytics gate plus the reach of the whole school, with a named reason.
 
-    Every other report in this module narrows its rows to the reader's reach.
-    This one cannot: it counts sessions on the school's public profile, and a
-    stranger browsing it belongs to no branch and no instructor. Narrowing the
-    sale at the end of the funnel while the views at the top stayed school-wide
-    would leave a conversion rate divided by the wrong number, with nothing on
-    the page saying so.
-
-    Same shape and the same reasoning as
-    ``get_school_wide_finance_membership``: the reason is named rather than the
-    report quietly reduced.
+    A stranger browsing the public profile belongs to no branch, so narrowing the sale while the views stayed school-wide would divide a conversion rate by the wrong number.
     """
     membership = get_school_analytics_membership(user, school_uuid)
     if membership.data_scope != SchoolStaffDataScope.SCHOOL:
@@ -276,10 +241,7 @@ def get_school_student_management_membership(user, school_uuid):
 def get_school_wide_student_management_membership(user, school_uuid):
     """The gate of the training register and the reports for the authority.
 
-    ``students:manage`` plus the reach of the whole school: those documents are
-    one per centre by law, so a member scoped narrower is refused with the
-    reason named rather than handed a narrowed document (the ruling and
-    its reason are in ``docs/features/school-students.md``).
+    Those documents are one per centre by law, so a narrower member is refused with the reason named rather than handed a narrowed one.
     """
     membership = get_school_student_management_membership(user, school_uuid)
     if membership.data_scope != SchoolStaffDataScope.SCHOOL:

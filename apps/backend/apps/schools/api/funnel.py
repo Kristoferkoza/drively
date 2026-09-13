@@ -14,9 +14,7 @@ from ..services.funnel_events import record_funnel_event
 class FunnelEventSerializer(serializers.Serializer):
     """What the client may say about a funnel step.
 
-    Deliberately narrow. There is no free-text field and no identifier of a
-    person, so an accidental leak of personal data into the log is not a matter
-    of client discipline: the shape does not accept one.
+    No free-text field and no identifier of a person, so personal data in the log is not a matter of client discipline.
     """
 
     eventType = serializers.ChoiceField(choices=FunnelEventType.choices)
@@ -53,10 +51,7 @@ class FunnelEventResponseSerializer(serializers.Serializer):
 class FunnelEventView(MarketplaceOnlyMixin, APIView):
     """Records one step of the discovery funnel.
 
-    Open to anonymous traffic, because the first half of the funnel happens
-    before anyone signs in and a measurement that starts at login cannot answer
-    where people leave. `is_authenticated` is taken from the request, never from
-    the payload, so a client cannot claim to be signed in.
+    Open to anonymous traffic, the first half of the funnel happening before anyone signs in, and `is_authenticated` comes from the request rather than the payload.
     """
 
     permission_classes = [AllowAny]

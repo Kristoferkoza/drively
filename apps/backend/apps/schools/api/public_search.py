@@ -30,14 +30,9 @@ from ..serializers.public_search.reviews import PublicReviewListResponseSerializ
 
 
 class PublicDiscoveryThrottleMixin:
-    """Reading the catalogue is its own budget, separate from every other
-    anonymous action.
+    """Reading the catalogue is its own budget, separate from every other anonymous action.
 
-    Sharing the `anon` bucket meant that one visitor browsing schools spent the
-    quota that the sign-up form, the guest exam and the inquiry form also drew
-    from, and that a scraper closed the shop for real people. Scoping it here
-    also replaces the default anon/user pair on these views on purpose: a signed
-    in visitor reads the same catalogue and belongs in the same budget.
+    The shared `anon` bucket let a scraper spend the quota the sign-up form drew from, and a signed in visitor reads the same catalogue so shares this one.
     """
 
     throttle_classes = (AtomicScopedRateThrottle,)

@@ -1,9 +1,6 @@
 """Learner inquiry to a school: public intake, panel handling.
 
-Two audiences, two permission stories. The intake is ``AllowAny`` because the
-whole point is a learner who has no account yet; the panel side is scoped to the
-membership's school, so an inquiry can only ever be read by the school it was
-addressed to.
+The intake is ``AllowAny`` because the learner has no account yet, and the panel side is scoped to the membership's school.
 """
 
 from django.shortcuts import get_object_or_404
@@ -40,8 +37,7 @@ HONEYPOT_FIELD = "website"
 class PublicStudentLeadCreateView(MarketplaceOnlyMixin, APIView):
     """One inquiry, from a learner who may not have an account.
 
-    Write-only, like the B2B form: nothing about the stored lead comes back, so
-    the endpoint cannot be turned into a way of reading who else asked.
+    Write-only, so the endpoint cannot be turned into a way of reading who else asked.
     """
 
     permission_classes = (AllowAny,)
@@ -90,8 +86,7 @@ class PublicStudentLeadCreateView(MarketplaceOnlyMixin, APIView):
 class SchoolStudentLeadListView(APIView):
     """The inquiry queue in the school panel.
 
-    Gated on managing students, the same gate as the office task list: these
-    rows name people the front desk is about to call.
+    Gated on managing students, because these rows name people the front desk is about to call.
     """
 
     def get(self, request, school_uuid):
@@ -125,10 +120,7 @@ class SchoolStudentLeadDetailView(APIView):
     def delete(self, request, school_uuid, lead_uuid):
         """Delete one inquiry on the request of the person who left it.
 
-        Same gate as every other action on this row: the front desk that can
-        mark an inquiry contacted or closed is the same front desk that can
-        erase it. This is independent of the 24-month retention job, which
-        only ever reaches inquiries nobody asked about.
+        The same gate as marking it contacted, and independent of the 24-month retention job, which only reaches inquiries nobody asked about.
         """
         membership = get_school_student_management_membership(request.user, school_uuid)
         lead = get_object_or_404(get_student_leads(membership), uuid=lead_uuid)

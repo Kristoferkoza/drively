@@ -7,15 +7,7 @@ from .students import get_scoped_enrollment_ids
 def get_school_course_document_queryset(membership):
     """Course documents of the school, narrowed to the membership's students.
 
-    Takes a membership, not a school, for the reason the roster gave the
-    roster: ``documents:view`` sits in the instructor preset, so the school-only
-    signature let an instructor page through every student's name, document
-    number and status, the same data the roster had just stopped serving them.
-
-    Reads only. It used to backfill the placeholder rows first, so
-    every request walked every course of the school to write what the creating
-    path should have written; the four paths that create a course now create
-    them (``services/documents.py``).
+    A membership rather than a school, because ``documents:view`` sits in the instructor preset, and it reads only: the placeholder rows are written by the paths that create a course.
     """
     return (
         CourseDocument.objects.filter(enrollment__in=get_scoped_enrollment_ids(membership))
@@ -71,8 +63,7 @@ def apply_school_document_filters(queryset, request):
 def get_document_counts(queryset):
     """The list's four headline numbers in one round trip.
 
-    Four separate counts each re-ran the scope subquery and the joins; one
-    aggregate with filtered counts reads the rows once.
+    Four separate counts each re-ran the scope subquery and the joins.
     """
     return queryset.aggregate(
         total=Count("id"),

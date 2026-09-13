@@ -1,12 +1,6 @@
 """Branch (oddział) management for the settings panel.
 
-The ``Branch`` model and its scope existed before this, but nothing let
-a school see or change its own branches, the structure was set by a migration
-and then frozen. These endpoints are the missing door.
-
-Everything here is school-structure editing, so it is gated on managing school
-settings, and every lookup goes through the caller's membership rather than a
-uuid supplied by the client.
+School-structure editing, so it is gated on managing school settings and every lookup goes through the caller's membership rather than a uuid supplied by the client.
 """
 
 from django.db import transaction
@@ -46,13 +40,9 @@ class SchoolBranchListCreateView(APIView):
             school_uuid,
             manage=False,
         )
-        # The model says every school has at least one branch, but nothing in
-        # the product ever enforced it: ensure_default_branch is called by
-        # the seed, by migration 0062 and lazily when a resource needs a home
-        # branch, so a school created after that migration has none until
-        # someone adds a vehicle. Repairing it here, idempotently, means the
-        # tab tells the truth instead of showing a school with no branches at
-        # all - the same lazy repair resolve_membership_home_branch does.
+        # Nothing enforces the model's "every school has a branch" until a
+        # resource needs a home branch, so the tab repairs it idempotently the
+        # same way resolve_membership_home_branch does.
         ensure_default_branch(membership.school)
         branches = _branch_queryset(membership.school)
         return Response(SchoolBranchSerializer(branches, many=True).data)
@@ -89,12 +79,7 @@ class SchoolBranchDetailView(APIView):
     def get(self, request, school_uuid, branch_uuid):
         """One branch, for the branch detail screen.
 
-        The screen used to have no source but the list, which meant loading
-        every branch to show one and losing the difference between "this branch
-        does not exist" and "this school has no branches". Reading one branch is
-        reading settings, exactly like reading the list, and the lookup goes
-        through the caller's own school, so a uuid from another school is a 404
-        rather than a leak.
+        The lookup goes through the caller's own school, so a uuid from another one is a 404 rather than a leak.
         """
         membership = get_school_settings_membership_for_branches(
             request.user,
@@ -129,10 +114,7 @@ class SchoolBranchDetailView(APIView):
     def delete(self, request, school_uuid, branch_uuid):
         """Deactivate a branch. Never a hard delete.
 
-        Lessons, vehicles and enrolments point at branches with ``PROTECT``, so
-        a real delete would either fail or take history with it. The default
-        branch cannot be deactivated at all: it is the one every school is
-        guaranteed to have, and the fallback that resource creation assigns to.
+        Lessons, vehicles and enrolments point at a branch with ``PROTECT``, and the default one cannot be deactivated because resource creation falls back to it.
         """
         membership = get_school_settings_membership_for_branches(
             request.user,

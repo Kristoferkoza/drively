@@ -48,12 +48,9 @@ class SchoolVehicleListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         vehicle = serializer.save(
             school=membership.school,
-            # filed where the creator says, not where they nominally
-            # sit. `resolve_membership_home_branch` answers the school default
-            # once a member has more than one branch, and for a branch-scoped
-            # office that is a branch outside their own reach: the vehicle they
-            # had just added was missing from their own list. Same resolver as
-            # the learner enrolment, the theory class and the office task.
+            # Filed where the creator says rather than where they nominally
+            # sit, through the resolver the enrolment and the office task use:
+            # the school default can be a branch outside their own reach.
             branch=resolve_creation_branch(membership, serializer.validated_data.get("branchUuid")),
         )
         response_serializer = SchoolVehicleSerializer(
@@ -94,11 +91,9 @@ class SchoolVehicleDetailView(APIView):
             ),
             uuid=vehicle_uuid,
         )
-        # The write serializer is shared with the create, so it
-        # accepts `branchUuid`. Moving a vehicle between branches is a separate
-        # decision and this endpoint does not make it, so the key is refused
-        # rather than accepted and dropped: a 200 that silently ignores a field
-        # the schema advertises is the worse answer.
+        # The create serializer is shared, so `branchUuid` is refused rather
+        # than accepted and dropped: moving a vehicle is a separate decision and
+        # a 200 ignoring an advertised field is the worse answer.
         if "branchUuid" in request.data:
             raise ValidationError(
                 {

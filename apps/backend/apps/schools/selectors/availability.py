@@ -35,10 +35,7 @@ def build_instructor_availability_profile(instructor):
 def build_school_availability_payload(membership):
     """The school's opening hours plus every instructor this membership reaches.
 
-    Takes a membership rather than a school because the instructor list is a
-    staff list: names, and when each of them works. It goes through the same
-    narrowing as the roster, so a branch office plans with its own team rather
-    than reading the whole company's week.
+    A membership rather than a school, because the instructor list is a staff list and follows the roster's narrowing.
     """
     school_slots = list(get_availability_slots(membership.school, None))
     instructors = (
@@ -66,9 +63,7 @@ def build_school_availability_payload(membership):
 def get_school_instructor_or_404(school, instructor_uuid):
     """An active membership of ``school`` by the user's uuid, reach unchecked.
 
-    The tenant half only. A caller that shows the row or acts on it goes through
-    ``get_instructor_availability_profile`` below; this one exists for the route
-    that has to answer a permission question before the scope one.
+    The tenant half only, for the route that has to answer a permission question before the scope one.
     """
     return get_object_or_404(
         SchoolStaffMembership.objects.select_related("user"),
@@ -81,12 +76,7 @@ def get_school_instructor_or_404(school, instructor_uuid):
 def get_instructor_availability_profile(membership, instructor_uuid):
     """One instructor's membership, inside the caller's reach, or 404.
 
-    Working hours are a staff record, so they follow the boundary the calendar
-    already draws with ``instructor_within_branch_scope``: an instructor reads
-    their own, a branch office its branch's, the whole school only a school-wide
-    member. A colleague's row is not found rather than refused, because the
-    request must not confirm it exists. Until this took the membership, the
-    school alone decided, and any instructor could read any colleague's week.
+    Working hours are a staff record, so they follow the calendar's boundary, and a colleague's row is not found rather than refused: the request must not confirm it exists.
     """
     instructor = get_school_instructor_or_404(membership.school, instructor_uuid)
     if not instructor_within_branch_scope(membership, instructor):

@@ -249,10 +249,8 @@ class SchoolStudentInstructorAssignmentView(APIView):
 
     def _get_enrollment(self, membership, enrollment_uuid, *, lock=False):
         if lock:
-            # select_for_update() is incompatible with GROUP BY (annotations),
-            # so lock on a plain queryset, then re-read with annotations below.
-            # Scoped as well: a row this membership may not see is not a row it
-            # may lock and then mutate.
+            # select_for_update() cannot take a GROUP BY, so the lock is on a
+            # plain, scoped queryset and the annotations are re-read below.
             get_object_or_404(
                 apply_student_scope(
                     CourseEnrollment.objects.select_for_update(of=("self",)).filter(
@@ -436,9 +434,7 @@ class SchoolStudentReadinessView(APIView):
 class SchoolStudentEnrollmentCreateView(APIView):
     """The office puts a learner on a course, without a checkout.
 
-    Everything that decides hours is resolved here from the school's own price
-    list rather than taken from the request, so a caller cannot enrol somebody
-    on another school's offer or invent a theory total.
+    Everything deciding hours comes from the school's own price list rather than the request, so nobody enrols on another school's offer.
     """
 
     def _get_offer(self, membership, offer_uuid):
@@ -497,11 +493,7 @@ class SchoolStudentEnrollmentCreateView(APIView):
 class SchoolStudentInvitationView(APIView):
     """The school hands a learner the way into their own account.
 
-    Only for an account nobody has used yet. Once somebody has set a password
-    and verified their address, the account is theirs, and a school being able
-    to trigger a password link for it would make "my learner" a lever on
-    somebody else's login. From that point the ordinary reset is the way back
-    in, and it belongs to the person, not to the school.
+    Only for an account nobody has used yet, or "my learner" becomes a lever on somebody else's login; after that the ordinary reset belongs to the person.
     """
 
     throttle_classes = (AtomicScopedRateThrottle,)

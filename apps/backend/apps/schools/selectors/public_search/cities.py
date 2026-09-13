@@ -54,16 +54,9 @@ def _serialize_coordinate(value) -> float | None:
 
 
 def _get_school_counts_by_city() -> dict[str, int]:
-    """Schools per city, counting only the ones the matching city page's list
-    shows.
+    """Schools per city, counting only the ones the city page's list shows.
 
-    `schoolCount` used to count every `is_active` school, while the city
-    landing page's list applies the same `course_offers__in=active_course_offers()`
-    filter as the search results (`schools.py:get_public_school_search_page`).
-    A registry school with zero active offers inflated the header and the
-    page title without ever appearing below them. Counting the
-    same population the list queries keeps the two numbers from diverging
-    again.
+    The same active-offer filter the list applies, or a registry school with no offers inflates the header without appearing below it.
     """
     counts = (
         DrivingSchool.objects.filter(
@@ -93,10 +86,8 @@ def get_public_city_index() -> list[dict]:
     featured_by_city = _get_featured_schools_by_city()
     school_counts = _get_school_counts_by_city()
 
-    # Every active-school city keeps its entry, even at a school_count of
-    # zero: the landing page and its "no school takes enrollments" empty
-    # state still exist and still deserve the internal link. Only the
-    # promised count changes.
+    # Every active-school city keeps its entry even at a count of zero: the
+    # landing page and its empty state still deserve the internal link.
     entries = [
         {
             "city": row["city"],

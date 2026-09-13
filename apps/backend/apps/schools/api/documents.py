@@ -175,11 +175,7 @@ class MyCourseDocumentUploadView(APIView):
 def _attachment_response(attachment):
     """Stream one stored attachment back to a caller that proved its permission.
 
-    ``as_attachment=False`` so a scan opens in the browser tab the office just
-    clicked, which is what the previous ``/media/`` link did; the difference is
-    that reaching this line means a membership or an ownership check passed.
-    The stored name is never echoed - the browser gets the name the uploader
-    used, and the random 32-hex on disk stays an implementation detail.
+    ``as_attachment=False`` opens the scan in the tab the office just clicked, and the browser gets the uploader's name rather than the random one on disk.
     """
 
     return FileResponse(
@@ -197,25 +193,7 @@ def _attachment_response(attachment):
 class SchoolCourseDocumentAttachmentDetailView(APIView):
     """A school employee reads or removes a scan belonging to one of their students.
 
-    ``GET`` is gated by ``documents:view``, the same capability as the list this
-    link comes from. Before 2026-08-08 the API answered with a ``/media/...``
-    address that Django's static handler served to anybody who had the string -
-    no header, no cookie - so the gate existed on the list and not on the file
-    it pointed at.
-
-    ``DELETE`` needs the stronger ``documents:manage`` capability, the same one
-    that gates upload and status changes: a scan uploaded to the wrong
-    student's document (two students sharing a surname is routine for an
-    office) used to have no way out of the product at all except the 24-month
-    retention sweep. Scoped by ``get_scoped_enrollment_ids``, the
-    same predicate ``GET`` already uses, rather than the school-wide floor
-    PATCH and upload still use: ``documents:manage`` alone already reads as
-    "office" for object scope, so this changes nothing for a school-wide
-    membership. What it does close is the
-    narrower, real case: an office member explicitly scoped to specific
-    branches could otherwise irreversibly delete a scan belonging to a
-    student of a branch they were never granted, a school-wide predicate has
-    no idea branches exist.
+    ``GET`` takes ``documents:view`` like the list this link comes from, ``DELETE`` the stronger ``documents:manage``, and both narrow through ``get_scoped_enrollment_ids`` so a branch-scoped member cannot irreversibly delete another branch's scan.
     """
 
     # same abuse/storage-exhaustion guard as upload, mirrored for the
@@ -225,12 +203,9 @@ class SchoolCourseDocumentAttachmentDetailView(APIView):
     throttle_scope = "document_delete"
 
     def get(self, request, school_uuid, document_uuid, attachment_uuid):
-        # this download must resolve access exactly like the list
-        # this link comes from, not just the school's RLS floor, or a staff
-        # member reaches a document their membership cannot see on any screen.
-        # The bare scope predicate rather than
-        # get_school_course_document_queryset: a download needs one row, not
-        # the list's joins, prefetches and ordering.
+        # Access resolves exactly like the list this link comes from, not the
+        # school's RLS floor, but through the bare scope predicate: a download
+        # needs one row, not the list's joins, prefetches and ordering.
         membership = get_school_document_membership(request.user, school_uuid)
         document = get_object_or_404(
             CourseDocument.objects.filter(enrollment__in=get_scoped_enrollment_ids(membership)),
@@ -274,8 +249,7 @@ class SchoolCourseDocumentAttachmentDetailView(APIView):
 class MyCourseDocumentAttachmentDownloadView(APIView):
     """A student reads a scan of their own document.
 
-    Scoped by the enrollment rather than by a capability: the only documents
-    reachable here are the ones on a course this account is enrolled in.
+    Scoped by the enrollment rather than by a capability, so only a course this account is enrolled in is reachable.
     """
 
     def get(self, request, course_uuid, document_uuid, attachment_uuid):

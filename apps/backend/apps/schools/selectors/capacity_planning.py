@@ -1,35 +1,6 @@
 """Will the school get through its contracted hours, and when.
 
-The spec is explicit about the shape: *"pierwsza
-wersja ma byc prostym, wyjasnialnym obliczeniem, nie modelem ML"*. So every
-number below is one subtraction or one division that a person can check by hand,
-and the payload carries the inputs, not only the answer - a forecast nobody can
-argue with is a forecast nobody will trust.
-
-**Supply is not re-derived here.** `selectors/staff_workload.py` already turns
-the weekly schedule, the one-off exceptions and the leave entries into
-`availableHours`, `scheduledHours` and `freeHours`, and it is the definition the
-staff page already shows. A second one would drift from it, and the two would
-disagree in front of the same person. This module calls it once per week of the
-horizon and adds the results up.
-
-**Cancellations discount the supply rather than being reported beside it.** Of
-the free hours a school books, a historically stable share evaporates: a lesson
-cancelled the evening before is an hour nobody else gets. Reporting raw free
-hours next to a cancellation rate leaves the reader to multiply, and most will
-not. `CANCELLED` and `NO_SHOW` both count, because both waste the slot.
-
-**The fleet is a named ceiling, not a modelled one.** Vehicles carry no
-availability calendar and no instructor link, so there is no honest way to turn
-them into hours. What *is* honest, and worth surfacing, is the case where a
-category has instructors and no working car at all: its availability hours are
-real and its capacity is zero. That is reported as its own list rather than
-folded into a number.
-
-**Time to a first lesson is the first week with any free hour**, not the time to
-clear the backlog. A new student needs one hour to start, not the whole queue to
-empty, and the second reading would quote months to somebody who could drive on
-Thursday.
+Every number is one subtraction or one division a person can check by hand, supply comes from `selectors/staff_workload.py` rather than a second definition that would drift from it, cancellations discount that supply instead of being reported beside it, a category with instructors and no working car is its own list rather than a modelled ceiling, and time to a first lesson is the first week with any free hour.
 """
 
 from datetime import date, timedelta
@@ -78,13 +49,7 @@ def resolve_horizon_weeks(raw_value) -> int:
 def cancellation_rate(membership, *, today: date) -> float:
     """The share of finished-or-abandoned lessons that nobody drove.
 
-    `NO_SHOW` counts with `CANCELLED`: from a capacity point of view an hour
-    nobody turned up for is as lost as an hour called off.
-
-    Scoped like the supply it discounts. The plan already narrows its free hours
-    to the instructors this membership reaches, so a school-wide waste rate would
-    multiply one person's supply by somebody else's history, which is the mixed
-    reading the scope rule exists to prevent.
+    `NO_SHOW` counts with `CANCELLED` because both waste the slot, and it is scoped like the supply it discounts, or one person's supply would meet somebody else's history.
     """
 
     since = today - timedelta(days=CANCELLATION_WINDOW_DAYS)
@@ -106,8 +71,7 @@ def cancellation_rate(membership, *, today: date) -> float:
 def outstanding_hours_by_category(membership) -> list[dict]:
     """What is still owed to current students, per licence category.
 
-    Whose students depends on the reader: the balance below subtracts these
-    hours from a supply that is already theirs alone.
+    Whose students depends on the reader, because the balance subtracts these hours from a supply that is already theirs alone.
     """
 
     rows = (
@@ -181,8 +145,7 @@ def _instructors_needing_relief(rows: list[dict]) -> list[dict]:
 def _categories_without_a_working_car(school, category_queues: list[dict]) -> list[str]:
     """Categories the school teaches and currently has no working car for.
 
-    Availability hours say the instructors are there. This says the hours cannot
-    be driven, which no amount of scheduling will fix.
+    The availability hours are real and the capacity is zero, which no amount of scheduling will fix.
     """
 
     working = set(

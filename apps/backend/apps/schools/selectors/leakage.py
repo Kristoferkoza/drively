@@ -1,19 +1,6 @@
-"""Internal leakage report (slice 2), for the Drively team only.
+"""Internal leakage report, for the Drively team only.
 
-The panel is free and unconditional, so a school can consume the whole platform
-and sell through its own channel for nothing. The North Star counts paid courses
-but cannot see the ones **lost** to the direct channel. These selectors turn the
-server-set ``CourseEnrollment.source`` (slice 1) into the three leakage signals
-that are computable on today's schema.
-
-Two more metrics from the spec, lead-to-direct and contact-without-checkout,
-wait on the inquiry and funnel sources and are reported here as waiting,
-not faked into a false total.
-
-Only REAL data is counted: anything registered as synthetic in ``DemoSeedRecord``
-(the provenance mechanism) is excluded, so seed rows never pollute a
-leakage figure. On a pre-launch, all-seed database the report is legitimately
-near-empty, that is the honest state, not a bug.
+Turns the server-set ``CourseEnrollment.source`` into the signals the North Star cannot see, counting real rows only (anything in ``DemoSeedRecord`` is out), so a near-empty report on a seed database is the honest state.
 """
 
 from datetime import timedelta
@@ -43,9 +30,7 @@ DEFAULT_PANEL_ONLY_WINDOW_DAYS = 90  # ~3 months; a report window, not a calenda
 def _synthetic_enrollment_ids():
     """Primary keys of enrollments registered as synthetic.
 
-    An object is synthetic exactly when it has a ``DemoSeedRecord`` row; real
-    data is never registered. Returned as a list so callers can reuse it in
-    several ``exclude`` clauses without re-querying.
+    A list rather than a queryset, so callers reuse it across ``exclude`` clauses without re-querying.
     """
     content_type = ContentType.objects.get_for_model(CourseEnrollment)
     return list(
@@ -66,9 +51,7 @@ def real_enrollments(synthetic_ids=None):
 def build_source_structure(synthetic_ids=None):
     """Share of MARKETPLACE/SCHOOL_DIRECT/IMPORT in new enrollments.
 
-    Per school with a monthly trend, plus a per-city and a platform rollup, so
-    the reader can see both a single school drifting to its own channel and the
-    aggregate the North Star cannot.
+    Per school, per city and platform-wide, so one school drifting to its own channel and the aggregate are both readable.
     """
     rows = (
         real_enrollments(synthetic_ids)
@@ -146,14 +129,7 @@ def find_cancel_and_rebook(
 ):
     """A 14-day withdrawal followed by the same person rebooking direct.
 
-    A succeeded refund on a course-enrollment checkout is the marketplace sale
-    being unwound; if the same user then reappears at the same school as a
-    SCHOOL_DIRECT enrollment within ``window_days``, that is the commission-free
-    rebook the thesis warns about. The refund's checkout carries the buyer and
-    the course offer (hence the school); the offer uuid is resolved to a school.
-
-    ponytail: naive per-refund scan. Refund volume is tiny pre-launch and small
-    for a periodic internal report; batch the offer/rebook lookups if it grows.
+    A succeeded refund unwinds the marketplace sale, so the same buyer reappearing as SCHOOL_DIRECT within ``window_days`` is the commission-free rebook. ponytail: naive per-refund scan, batch the offer and rebook lookups if refund volume grows.
     """
     if synthetic_ids is None:
         synthetic_ids = _synthetic_enrollment_ids()
@@ -231,9 +207,7 @@ def find_panel_only_schools(
 ):
     """Schools running lessons but selling nothing through the marketplace.
 
-    Accepted by design (the panel is an acquisition hook), but it is a cost that
-    has to be measured. A school is panel-only when it has lessons inside the
-    window yet zero MARKETPLACE (real) enrollments in the same window.
+    Accepted by design, the panel being an acquisition hook, but it is a cost that has to be measured.
     """
     if synthetic_ids is None:
         synthetic_ids = _synthetic_enrollment_ids()
@@ -295,10 +269,7 @@ WAITING_METRICS = [
 def build_leakage_report(reference_date):
     """Assemble the internal leakage report for a given reference date.
 
-        Wrapped in ``operator_scope`` as a whole rather than per query: every part
-        of it is a platform-wide aggregate, and a tenant floor here would not
-        protect a school from anything, it would report zero leakage everywhere.
-    Authorization is the view's ``IsAdminUser``, unchanged.
+    Wrapped in ``operator_scope`` as a whole because every part is a platform-wide aggregate, and a tenant floor would report zero leakage everywhere; authorization stays the view's ``IsAdminUser``.
     """
     with operator_scope():
         synthetic_ids = _synthetic_enrollment_ids()

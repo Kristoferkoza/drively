@@ -47,11 +47,9 @@ def annotate_practical_exam_pass_rate(queryset):
     )
 
 
-# Below this many attempts a published pass rate stops being a statistic about a
-# school and becomes one about a person: at one attempt, "0%" says that the one
-# learner who took the state exam failed it, and the school's own page says who
-# was on the course. The number of attempts leaks the same thing, so neither is
-# published below the threshold.
+# Below this many attempts a published pass rate stops being a statistic about
+# a school and becomes one about a person, and the attempt count leaks the same
+# thing, so neither is published under the threshold.
 PUBLIC_PASS_RATE_MIN_SAMPLE = 5
 
 
@@ -64,9 +62,7 @@ def calculate_pass_rate(*, passed_count: int, total_count: int) -> int:
 def get_school_practical_exam_sample_size(school) -> int:
     """How many exam attempts the pass rate is computed from.
 
-    A percentage without it is not comparable: 100% from two attempts and 78%
-    from ninety are not the same claim, and a comparison that shows only the
-    percentage invites the wrong conclusion.
+    A percentage without it is not comparable: 100% from two attempts and 78% from ninety are not the same claim.
     """
     total_count = getattr(school, PASS_RATE_TOTAL_ATTR, None)
     if total_count is not None:
@@ -109,8 +105,7 @@ def get_school_practical_exam_pass_rate(school) -> int:
 def get_public_pass_rate_sample_size(school) -> int | None:
     """The sample a stranger may see, or nothing at all.
 
-    The school's own panel keeps the exact figure: it is their result and their
-    learners. What is withheld here is publication.
+    The school's own panel keeps the exact figure, what is withheld here is publication.
     """
 
     sample_size = get_school_practical_exam_sample_size(school)
@@ -174,15 +169,7 @@ def build_practical_exam_attempt_summary(queryset):
 def build_pass_rate_breakdown(membership):
     """Pass rate split by instructor and by category.
 
-    Art. 43 ust. 1 pkt 6 obliges the starosta to publish an analysis of pass
-    rates per school and category, so a school that keeps its own numbers can
-    compare like with like instead of guessing. The breakdown counts state
-    practical exams with a result, which is the same population the school-wide
-    number already uses, one definition, two views.
-
-    A row with no results reports zero attempts rather than a 0% pass rate: an
-    instructor whose students have not sat the exam yet has no pass rate, and
-    printing one would be a verdict the data does not support.
+    The same population as the school-wide number, so a school can compare like with like against the starosta's published analysis, and a row with no results reports zero attempts rather than a 0% verdict the data does not support.
     """
     from django.db.models import Count, Q
 
@@ -199,10 +186,8 @@ def build_pass_rate_breakdown(membership):
         exams__status=CourseExamStatus.PASSED,
     )
 
-    # Scoped: the per-instructor rows carry colleagues' names next to their
-    # students' exam results, which is exactly the kind of cross-branch reading
-    # the scope exists to stop. The school-wide number above stays unscoped, it
-    # is an aggregate the school publishes about itself.
+    # Scoped, because the per-instructor rows carry colleagues' names next to
+    # their students' results; the school-wide aggregate above stays unscoped.
     enrollments = visible_to(
         CourseEnrollment.objects.filter(school=membership.school),
         membership,

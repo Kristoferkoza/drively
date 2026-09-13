@@ -1,28 +1,6 @@
 """What the school is owed, and for how long it has been owed it.
 
-Five buckets, an amount and a number of students in
-each, and a link to exactly those students.
-
-**The spec's precondition is already met.** It is marked "wymaga modelu
-naleznosci i rat" because it was written before one existed; `CourseInstallment`
-now carries `due_on`, so this needs no migration and no invented due date.
-
-**A failed payment is not a debt, and this report cannot confuse the two**,
-which is the warning the spec spends its last sentence on. The numbers here come
-only from the agreed instalment schedule and its `paid_at`: a card that was
-declined at the gateway never appears, because a declined attempt does not change
-what was agreed or what has been settled. The two live in different models and
-this one reads only the second.
-
-**The buckets are date ranges, defined once.** `bucket_date_range` produces them
-for both the report and the student-list drill-down, so a bucket reading eleven
-students opens a list of eleven. The same reason as the pipeline in slice 1: a
-count that disagrees with the list it links to is worse than no link.
-
-**A student is counted once per bucket, not once per instalment.** Somebody with
-three overdue instalments in the same bucket is one person the office has to
-call. The amount is the opposite: it sums every instalment, because that is the
-money.
+Read only from the agreed instalment schedule and its `paid_at`, so a declined card never becomes a debt; the buckets are date ranges defined once for the report and its drill-down, and a student counts once per bucket while the amount sums every instalment.
 """
 
 from dataclasses import dataclass
@@ -68,10 +46,7 @@ def resolve_bucket_code(raw_value) -> str | None:
 def bucket_date_range(bucket: AgingBucket, today: date) -> tuple[date | None, date | None]:
     """The `due_on` window this bucket covers, as an inclusive pair.
 
-    Older debt means an earlier due date, so the bounds swap: the *maximum* days
-    overdue produces the *earliest* date. Getting that backwards is the easiest
-    way to write an aging report that silently reports empty buckets, so it is
-    done once here and used by both callers.
+    The bounds swap, because the *maximum* days overdue produces the *earliest* date, and getting it backwards silently empties every bucket.
     """
 
     earliest = (
@@ -90,8 +65,7 @@ def bucket_date_range(bucket: AgingBucket, today: date) -> tuple[date | None, da
 def bucket_condition(bucket: AgingBucket, today: date, *, prefix: str = "") -> Q:
     """The unpaid instalments this bucket holds, as a queryset condition.
 
-    `prefix` lets the same condition be applied from the student side
-    (`installments__`) as from the instalment side (no prefix).
+    `prefix` applies the same condition from the student side (`installments__`) as from the instalment side.
     """
 
     earliest, latest = bucket_date_range(bucket, today)
@@ -106,9 +80,7 @@ def bucket_condition(bucket: AgingBucket, today: date, *, prefix: str = "") -> Q
 def apply_receivables_bucket_filter(queryset, bucket_code: str | None, *, today=None):
     """The drill-down: students holding at least one instalment in this bucket.
 
-    `distinct()` is not decoration. The join is multi-valued, so a student with
-    three overdue instalments would otherwise appear three times, and the list
-    would disagree with a count that treats them as one person to call.
+    `distinct()` is not decoration: the join is multi-valued, so three overdue instalments would list one student three times.
     """
 
     if not bucket_code:

@@ -24,13 +24,9 @@ from .memberships import get_school_student_management_membership, get_school_st
 
 
 def _may_issue(membership) -> bool:
-    """Art. 27: the certificate is signed by whoever explicitly holds the right
-    to sign it.
+    """Art. 27: the certificate is signed by whoever explicitly holds that right.
 
-    Not the ``is_manager`` role badge: that label is derived from any one of
-    three unrelated permissions and grants nothing on its own. Answered here
-    rather than by the client: the panel names the policy, it does not hold a
-    second copy of it.
+    The explicit key rather than a role badge derived from three unrelated permissions, and answered here so the panel names the policy instead of copying it.
     """
     return has_school_permission(membership, "canSignCompletionCertificate")
 
@@ -64,10 +60,7 @@ def _build_state(enrollment, membership):
 class SchoolStudentCompletionCertificateView(APIView):
     """Statutory state of the completion certificate for one enrollment.
 
-        ``GET`` is part of reading a student's paperwork. ``POST`` issues, and is
-        reserved for whoever explicitly holds ``canSignCompletionCertificate``:
-    art. 27 has the school manager sign the certificate, so the
-        front desk seeing the state does not mean the front desk signs it.
+    ``GET`` is reading a student's paperwork, ``POST`` issues and takes the signing key: the front desk seeing the state does not mean it signs.
     """
 
     def _get_enrollment(self, membership, enrollment_uuid):
@@ -103,13 +96,9 @@ class SchoolStudentCompletionCertificateView(APIView):
 
 @extend_schema(responses=CompletionCertificateDocumentSerializer)
 class SchoolStudentCompletionCertificateDocumentView(APIView):
-    """The printable certificate for one enrollment (slice 2/2).
+    """The printable certificate for one enrollment.
 
-    Art. 27 allows electronic course records except the certificate itself, so
-    this sheet is the only form the law recognises. Reading it needs no more
-    than reading the student's paperwork, but there is nothing to read until
-    the manager has issued the certificate, and the service says so with a 404
-    rather than rendering an unsigned lookalike.
+    Art. 27 allows electronic records except this one, and before it is issued there is a 404 rather than an unsigned lookalike.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):

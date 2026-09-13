@@ -19,10 +19,7 @@ FINANCE_PAYMENT_STATUSES = (
 def get_school_finance_enrollments(membership):
     """Course enrollments this membership may see the money for.
 
-    Takes the membership rather than the school because the finance screen has
-    the same two questions as every other one: the permission decides whether it
-    opens, the data scope decides how many rows it shows. It used to take only
-    the school, so a branch-scoped bookkeeper read the whole company.
+    The membership rather than the school, because the permission decides whether the screen opens and the data scope decides how many rows it shows.
     """
     enrollments = (
         CourseEnrollment.objects.filter(school=membership.school)

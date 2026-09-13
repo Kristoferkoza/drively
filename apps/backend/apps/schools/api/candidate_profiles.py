@@ -1,8 +1,6 @@
 """The candidate's own view of their PKK profiles.
 
-These routes deliberately do not require a course. The office issues a profile
-on the candidate's own application (§ 5 ust. 2), often before they pick a
-school, so somebody who already has a number has somewhere to put it.
+No course required, because § 5 ust. 2 has the office issue a profile on the candidate's own application, often before they pick a school.
 """
 
 from django.db.models import F
@@ -36,10 +34,7 @@ from .memberships import get_school_document_management_membership
 class SchoolCandidateProfileActionView(APIView):
     """The school collects the profile from the starostwo, and returns it.
 
-    The lookup carries the authorisation: a profile is reachable only through an
-    active course of that person, in this school, for that category. A wrong
-    category is a 404 rather than a 403, because a school teaching B has no
-    business learning that a C profile exists.
+    The lookup carries the authorisation, and a wrong category is a 404: a school teaching B has no business learning that a C profile exists.
     """
 
     def post(self, request, school_uuid, profile_uuid, action: str):
@@ -104,8 +99,7 @@ class MyCandidateProfileDetailView(APIView):
     def _live_profile(user, category: str) -> CandidateProfile:
         """The profile in play for this category, or a fresh one.
 
-        The selector declares the scope, which the insert below also needs: the
-        policy checks the new row too, and a row nobody vouched for is refused.
+        The selector declares the scope the insert below also needs, the policy checking the new row too.
         """
         profile = get_live_candidate_profile(user, category)
         if profile is not None:

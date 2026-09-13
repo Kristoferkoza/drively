@@ -39,12 +39,9 @@ from ..services.calendar import (
 from ..services.lessons import expire_unconfirmed_lesson_proposals
 from .memberships import get_school_calendar_membership
 
-# Trimmed to the two keys that pass today's whole conjunction. The other two
-# (`canManageAvailability`, `canViewStaff`) cleared this list but were cut off
-# by the `not is_office` clause in `instructor_within_branch_scope`. That clause
-# goes away with the inferred roles, and without this trim either key would
-# become a way into every instructor's calendar, which carries student names and
-# pickup addresses.
+# The two keys that pass today's whole conjunction: with the inferred roles
+# gone, `canManageAvailability` or `canViewStaff` would become a way into every
+# instructor's calendar, which carries student names and pickup addresses.
 CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS = (
     "canManageLessons",
     "canManageStaff",
@@ -156,12 +153,9 @@ class SchoolCalendarRangeView(APIView):
         return Response(response_serializer.data)
 
     def _resolve_instructors(self, membership, instructor_uuid):
-        # Returns (selector_instructors, event_instructors). They only differ on
-        # the first calendar load: when a viewer who may see everyone opens the
-        # calendar without picking an instructor, the picker still lists the full
-        # teaching roster but events are scoped to a single default instructor so
-        # the whole school's week is not fetched. An explicit instructorUuid keeps
-        # the existing contract (both lists hold just that instructor).
+        # The two lists differ only on the first load, where the picker holds
+        # the roster and the events one default instructor, so an unfiltered
+        # calendar does not fetch the whole school's week.
         if instructor_uuid:
             event_instructor = resolve_calendar_teaching_instructor(
                 membership,
@@ -175,10 +169,8 @@ class SchoolCalendarRangeView(APIView):
             CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS,
         )
         if can_view_all:
-            # The permission grants seeing other instructors at all; it says
-            # nothing about *which* ones. An office member scoped to specific
-            # branches still reaches only the roster
-            # their own branch assignment overlaps.
+            # The permission grants seeing other instructors at all, never
+            # which ones: a branch-scoped member still reaches their own roster.
             selector_instructors = [
                 instructor
                 for instructor in get_calendar_teaching_instructors(membership.school)

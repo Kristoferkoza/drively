@@ -54,10 +54,7 @@ from .reviews import get_school_review_membership
 class SchoolAnalyticsView(APIView):
     """A dozen numbers the owner actually asks about.
 
-    Money appears only for finance roles. Gated on `finances:view` or
-    `reviews:view`, not on `students:view`: for an
-    instructor that capability means "only my students", so it cannot open
-    an aggregate over the whole school's roster.
+    Not gated on `students:view`, which for an instructor means "only mine" and cannot open an aggregate over the whole roster.
     """
 
     def get(self, request, school_uuid):
@@ -70,10 +67,7 @@ class SchoolAnalyticsView(APIView):
 class SchoolFunnelView(APIView):
     """How many people saw this school, opened it, and bought.
 
-    Scoped to the membership's school and to nothing else. The owner's ruling of
-    2026-07-31 is that a school sees its own funnel without any market
-    comparison: with a dozen schools in a city an average is reversible to a
-    single competitor, so there is no benchmark to leak in the first place.
+    No market comparison by decision: with a dozen schools in a city an average is reversible to one competitor.
     """
 
     def get(self, request, school_uuid):
@@ -87,9 +81,7 @@ class SchoolFunnelView(APIView):
 class SchoolTrainingFunnelView(APIView):
     """Inquiry, enrolment, first lesson, state exam - and churn.
 
-    The discovery funnel ends where the money arrives; this one starts there and
-    follows the school's own students. Same gate as the rest of the analytics
-    module, and school-scoped like everything else in it.
+    The discovery funnel ends where the money arrives; this one starts there.
     """
 
     def get(self, request, school_uuid):
@@ -103,10 +95,7 @@ class SchoolTrainingFunnelView(APIView):
 class SchoolStudentPipelineView(APIView):
     """Where the courses running today are standing, and for how long.
 
-    The training funnel above follows a cohort forward. This one is a snapshot:
-    of the courses open right now, how many sit at each stage and how many have
-    sat there longer than they should. Same school-scoped gate as the rest of the
-    analytics module.
+    A snapshot of the open courses, where the funnel above follows a cohort forward.
     """
 
     def get(self, request, school_uuid):
@@ -119,10 +108,7 @@ class SchoolStudentPipelineView(APIView):
 class SchoolServiceSlaView(APIView):
     """How long the school makes people wait, and how often it is too long.
 
-    Six of the seven waits the spec names are measurable from
-    timestamps the product already writes; the seventh is reported as
-    unmeasurable with its reason rather than dropped. Same school-scoped gate as
-    the rest of the analytics module.
+    The seventh wait is reported as unmeasurable with its reason rather than dropped.
     """
 
     def get(self, request, school_uuid):
@@ -134,12 +120,9 @@ class SchoolServiceSlaView(APIView):
 
 @extend_schema(responses=ReceivablesAgingSerializer)
 class SchoolReceivablesAgingView(APIView):
-    """What the school is owed and for how long (slice 3/8).
+    """What the school is owed and for how long.
 
-    Gated on `finances:view` alone, narrower than the rest of this module's
-    `finances:view` or `reviews:view`. Every number here is money, and the
-    analytics gate is deliberately wider than the finance one: serving this
-    payload through it would hand outstanding balances to a reviews-only role.
+    On `finances:view` alone, because the module's wider gate would hand balances to a reviews-only role.
     """
 
     def get(self, request, school_uuid):
@@ -152,9 +135,7 @@ class SchoolReceivablesAgingView(APIView):
 class SchoolCapacityPlanView(APIView):
     """Will the school get through its contracted hours, and when.
 
-    Slice 5/8. Deliberately a subtraction and a division rather than a model:
-    the spec asks for a first version somebody can check by hand, so the
-    payload carries the inputs next to the answer.
+    A subtraction and a division rather than a model, with the inputs beside the answer.
     """
 
     def get(self, request, school_uuid):
@@ -168,14 +149,7 @@ class SchoolCapacityPlanView(APIView):
 class SchoolReviewQualityView(APIView):
     """How the school's reviews are moving, not just how they stand.
 
-    Slice 6/8. The rating distribution and the pending/hidden counts stay on
-    the reviews page, where they already are; this adds the trend, the comment
-    share and the per-category comparison, and names the two things the spec asks
-    for that the product does not record.
-
-    Gated on `reviews:view` alone, narrower than the rest of this module's
-    `finances:view` or `reviews:view`, because that is the gate the reviews
-    module itself carries.
+    On `reviews:view` alone, which is the gate the reviews module itself carries.
     """
 
     def get(self, request, school_uuid):
@@ -188,9 +162,7 @@ class SchoolReviewQualityView(APIView):
 class SchoolFleetReportView(APIView):
     """What the cars did, and which papers are about to expire.
 
-    Slice 7/8. Gated on `vehicles:view`, the gate the fleet module already
-    carries, narrower than the rest of this module's `finances:view` or
-    `reviews:view`.
+    On `vehicles:view`, the gate the fleet module already carries.
     """
 
     def get(self, request, school_uuid):
@@ -202,15 +174,9 @@ class SchoolFleetReportView(APIView):
 
 @extend_schema(responses=DocumentationReportSerializer)
 class SchoolDocumentationReportView(APIView):
-    """What paperwork is missing, and whose (slice 8/8).
+    """What paperwork is missing, and whose.
 
-    Section 18 of Dz.U. 2018 poz. 1885 makes the lesson card a legal record, so
-    a driven lesson nobody wrote down is the difference between a training
-    register that can be filed and one that cannot.
-
-    The per-instructor breakdown the spec asks for travels only through this
-    school-scoped endpoint. The spec forbids a public ranking in the same
-    sentence that asks for the breakdown, and keeping it here is how that holds.
+    The per-instructor breakdown travels only through this endpoint, because the spec forbids a public ranking in the sentence that asks for it.
     """
 
     def get(self, request, school_uuid):

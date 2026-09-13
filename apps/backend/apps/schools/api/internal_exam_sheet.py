@@ -21,10 +21,7 @@ from .memberships import (
 def _examiner_name(exam):
     """Who ran the exam, as the sheet has to name them.
 
-        ``CourseExam.examiner`` is assigned through the exam write endpoints;
-    the examiner's own signature falls back to whoever signed,
-        so an older exam recorded before that write path existed still names a
-        real person instead of showing an empty examiner line.
+    Falls back to whoever signed, so an exam recorded before the examiner field existed still names a real person.
     """
     for user in (getattr(exam.examiner, "user", None), exam.examiner_signed_by):
         if user is None:
@@ -59,8 +56,7 @@ def _sheet_payload(exam):
 class SchoolInternalExamSheetView(APIView):
     """The internal exam sheet of one exam.
 
-    Reading it is part of reading the student's paperwork; signing it is an exam
-    management action, because a signature closes a document.
+    Reading is part of the student's paperwork and signing is exam management, because a signature closes a document.
     """
 
     def _get_exam(self, membership, enrollment_uuid, exam_uuid, *, for_update=False):

@@ -28,21 +28,16 @@ from .student_pipeline import apply_pipeline_stage_filter, resolve_stage_code
 
 
 def get_user_course_enrollments(user):
-    # The student-side counterpart of resolve_active_membership: this is where a
-    # request establishes that the courses it is about belong to the caller, so
-    # it is where row level security learns whose paperwork may be read.
-    # Every caller passes request.user, never another account, and
-    # a student is enrolled across schools - one school setting cannot cover the
-    # course list's per-enrollment unread counters.
+    # Where a request establishes that these courses belong to the caller, so
+    # where row level security learns whose paperwork may be read. Per user, not
+    # per school: a learner is enrolled across several.
     set_current_user(user.pk)
 
     upcoming_lessons = (
         get_driving_lesson_queryset()
         .filter(
-            # a SCHEDULED lesson the school has not closed yet stays
-            # relevant to the learner even once its end passed (it is awaiting
-            # the school's decision, not gone); a PROPOSED one that never got
-            # confirmed genuinely expires and drops off.
+            # A scheduled lesson past its end is awaiting the school's decision
+            # rather than gone; a proposal nobody confirmed genuinely expires.
             Q(status=DrivingLessonStatus.SCHEDULED)
             | Q(status=DrivingLessonStatus.PROPOSED, ends_at__gte=timezone.now()),
         )
@@ -107,19 +102,7 @@ def get_user_course_enrollments(user):
 def apply_student_scope(queryset, membership):
     """Narrow an already school-scoped enrollment queryset to ``membership``.
 
-    Object scope classifies owner / manager / office / instructor, and
-    an instructor's own rows are the courses assigned to them. A membership the
-    role vocabulary does not describe at all, a hand-built permission set whose
-    only student key is the ``students:view`` gate this route already enforced,
-    keeps the school-wide reach that key has always meant. Fail-closed belongs
-    where a role exists and its scope is empty (an office member assigned to no
-    branch), not where there is no role to scope: silently emptying "Kursanci:
-    podgląd" would make the permission mean nothing without anyone changing it.
-
-    "Theirs" is assignment **or** teaching: an instructor standing in for a
-    colleague drives that student, documents the lesson and already reaches its
-    documentation card (owner decision 2026-07-20), so refusing them the
-    student's contact data would only leave the queue's "Karta" link dead.
+    "Theirs" is assignment or teaching, because a stand-in already reaches the documentation card; a membership no role describes keeps the reach its key has always meant.
     """
     return visible_to(
         queryset,
@@ -134,10 +117,7 @@ def apply_student_scope(queryset, membership):
 def get_scoped_enrollment_ids(membership):
     """Ids of the enrollments ``membership`` may reach, for scoping related rows.
 
-    Documents and exams hang off an enrollment, so "which students may I see"
-    is the only question that decides who may list them. Sharing the answer
-    keeps them from re-deriving it, a second copy of the role ladder is how
-    the roster ends up narrowed while the documents tab still lists everyone.
+    Shared rather than re-derived: a second copy of the ladder is how the roster narrows while the documents tab still lists everyone.
     """
     return apply_student_scope(
         CourseEnrollment.objects.filter(school=membership.school),
@@ -148,16 +128,7 @@ def get_scoped_enrollment_ids(membership):
 def get_school_student_enrollments(membership):
     """Enrollments of ``membership``'s school, narrowed to what it may see.
 
-    Takes a membership, not a school: the school-only signature is exactly what
-    let every holder of ``canViewStudents``, the instructor preset included,
-    read the whole roster with its contact data. Object scope decides
-    here, once, so every reader built on this queryset (list, detail, readiness,
-    instructor assignment, proposals) is scoped by construction instead of by
-    each call site remembering to filter.
-
-    An instructor's own rows are the courses assigned to them; a course still
-    waiting for an instructor belongs to nobody yet, so it stays with the office
-    that assigns it.
+    A membership rather than a school, because the school-only signature let every holder of the view key read the whole roster with its contact data.
     """
     return (
         apply_student_scope(
@@ -293,10 +264,8 @@ def apply_school_student_filters(queryset, request):
     elif progress == "practice_pending":
         queryset = queryset.filter(practice_done__lt=F("practice_required"))
 
-    # The analytics pipeline's drill-down. Deliberately the same
-    # expression the report counted with rather than a second set of conditions
-    # meaning roughly the same thing: a stage reading 7 that opens a list of 5 is
-    # worse than not linking the two at all.
+    # The same expression the report counted with: a stage reading 7 that opens
+    # a list of 5 is worse than not linking the two at all.
     stage = resolve_stage_code(request.query_params.get("stage"))
     if stage:
         queryset = apply_pipeline_stage_filter(queryset, stage)
@@ -314,11 +283,7 @@ def apply_school_student_filters(queryset, request):
 def order_school_student_enrollments(queryset, sort_by):
     """Order the register, every mode ending on the same tie-break.
 
-    One learner with two active courses gives two rows a name or a date cannot
-    tell apart, and the database is free to return them in either order and to
-    change its mind between calls, which also lets a row repeat or vanish
-    across pages. `-started_at` settles it the way `CourseEnrollment.Meta`
-    and the lesson-planning dialog already do: the newer course first.
+    Without one, a learner's two courses may swap between calls and a row can repeat or vanish across pages.
     """
     if sort_by == "name-desc":
         return queryset.order_by(
@@ -357,14 +322,7 @@ def order_school_student_enrollments(queryset, sort_by):
 def get_school_student_summary_counts(queryset) -> dict[str, int]:
     """The roster tiles, counted over the filter rather than over one page.
 
-        The tiles used to mix one number from the whole set with three counted from
-        the ten rows on screen, and only one of them admitted it in its label.
-    A school with ninety learners read "3 bez instruktora" and it
-        meant "3 among the ten you can see", which is the kind of number somebody
-        plans a week around.
-
-        Counted here, on the same filtered queryset the page is built from, so the
-        tiles answer the question the filter asked.
+    A school with ninety learners read "3 bez instruktora" meaning three of the ten on screen, which is the kind of number somebody plans a week around.
     """
     return queryset.aggregate(
         activeCount=Count("id", filter=Q(status=CourseEnrollmentStatus.ACTIVE)),
@@ -379,12 +337,7 @@ def get_school_student_summary_counts(queryset) -> dict[str, int]:
 def get_school_waiting_queue_summary_counts(queryset) -> dict[str, int]:
     """The queue tiles, counted over the whole queue.
 
-    `withPreferenceCount` and `withActiveProposalCount` are plain set questions.
-    `longWaitCount` is not: the level comes from a per-enrollment estimate whose
-    inputs are per-instructor aggregates, so it is computed here from those
-    aggregates and classified by `classify_wait_estimate_level`, the same
-    function the per-row estimate uses. Re-deriving the thresholds would put the
-    tile and the row it summarises on two different rulebooks.
+    `longWaitCount` runs through the same classifier the rows use, because re-deriving the thresholds would put a tile and its rows on two rulebooks.
     """
     rows = list(
         queryset.values(

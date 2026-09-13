@@ -1,26 +1,6 @@
-"""Read model for weekly instructor workload (SCH-SCHED-002).
+"""Read model for weekly instructor workload, Monday through Sunday.
 
-Metric definitions:
-
-- ``availableHours`` - the total availability hours of an instructor in a given
-  week. Computed from the weekly schedule (``InstructorAvailabilitySlot``
-  without a date) for each weekday, reduced by the weekly unavailability ranges
-  on the same weekday, and then adjusted by the one-off exceptions for that day
-  (``date`` set): available exceptions (``is_available=True``) add time,
-  unavailable exceptions (``is_available=False``, e.g. leave) subtract time
-  regardless of the weekly schedule.
-- ``scheduledHours`` - the total duration of the instructor's scheduled driving
-  lessons (``DrivingLessonStatus.SCHEDULED``) in the week.
-- ``freeHours`` - ``max(availableHours - scheduledHours, 0)``.
-- ``queueCount`` - active students assigned to the instructor, counted from the
-  assignments themselves (see ``selectors/staff_counts.py``)
-  (an existing, denormalized field - the queue of assigned students).
-
-The week runs from Monday (ISO) through Sunday inclusive. Rows cover active
-staff members whose permissions grant ``canTeachLessons`` - staff without it
-have no availability and no driving lessons, so they are not useful in this
-view. The key is read directly; it used to be reached through the ``is_instructor``
-role attribute, which was this exact key wearing another name.
+``availableHours`` is the weekly schedule less its unavailability ranges and then adjusted by that day's one-off exceptions, ``scheduledHours`` the scheduled lessons, ``freeHours`` the difference floored at zero, and rows cover active staff holding ``canTeachLessons``, who are the only ones with availability at all.
 """
 
 from __future__ import annotations
@@ -140,17 +120,13 @@ def _build_row(membership: SchoolStaffMembership, week_start: date) -> dict:
 def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict]:
     """Weekly workload rows for the team this membership may see.
 
-    Takes a membership rather than a school for the same reason the roster does:
-    an instructor's workload view is their own week, not a board of who on the
-    team still has free hours.
+    A membership rather than a school, because an instructor's workload view is their own week and not a board of the team's free hours.
     """
     week_end_date = week_start + timedelta(days=WEEK_LENGTH_DAYS)
     week_starts_at, week_ends_at = _week_datetime_bounds(week_start)
 
-    # The instructor role can only be resolved in Python: it is derived from
-    # the JSON `permissions` map, not a column the database can
-    # filter on directly, so the role check runs after the query materializes
-    # rather than as a `.filter(...)` clause.
+    # The instructor key lives in the JSON `permissions` map rather than a
+    # column, so the check runs after the query materializes.
     memberships = [
         candidate
         for candidate in with_active_students_count(
