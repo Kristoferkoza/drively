@@ -10,7 +10,7 @@ from apps.common.feature_flags import MarketplaceOnlyMixin
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.common.throttling import AtomicScopedRateThrottle
 
-from ..models import DrivingSchool
+from ..selectors.common import get_findable_schools
 from ..selectors.course_offers import active_course_offers
 from ..selectors.public_search import (
     get_public_driving_school_detail_queryset,
@@ -95,7 +95,7 @@ class PublicDrivingSchoolReviewListView(
     permission_classes = (AllowAny,)
 
     def get(self, request, school_uuid):
-        school = get_object_or_404(DrivingSchool, uuid=school_uuid, is_active=True)
+        school = get_object_or_404(get_findable_schools(), uuid=school_uuid)
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request)
         page = get_public_review_list_page(

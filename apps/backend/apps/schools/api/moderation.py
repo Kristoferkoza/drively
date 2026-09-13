@@ -13,7 +13,6 @@ from apps.common.pagination import get_limit_query_param
 from apps.common.permissions import HasStaffPermission
 from apps.common.throttling import AtomicScopedRateThrottle
 
-from ..models import ContentReport
 from ..selectors.moderation import get_content_reports
 from ..selectors.reviews import get_public_review
 from ..selectors.students import get_user_course_enrollments
@@ -125,7 +124,7 @@ class ContentReportAdminResolveView(APIView):
     permission_classes = (IsContentModerator,)
 
     def post(self, request, report_uuid):
-        report = get_object_or_404(ContentReport, uuid=report_uuid)
+        report = get_object_or_404(get_content_reports(), uuid=report_uuid)
         serializer = ContentReportResolveSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         resolved_report = resolve_content_report(

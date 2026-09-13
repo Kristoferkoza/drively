@@ -4,7 +4,12 @@ from django.db.models import Count
 
 from apps.common.db_scope import public_scope
 
-from ..models import CourseEnrollment, CourseEnrollmentStatus, SchoolCourseOffer
+from ..models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    SchoolCourseOffer,
+    SchoolCourseVariant,
+)
 
 # A seat is held by a course that has not ended. A suspended
 # learner still belongs to the group and still has somewhere to come back to, so
@@ -128,3 +133,21 @@ def get_school_offer_for_inquiry(school, offer_uuid):
     return SchoolCourseOffer.objects.select_related("category").filter(
         school=school, uuid=offer_uuid
     )
+
+
+def get_school_enrollable_offers(school):
+    """The offers the office may put a learner on today.
+
+    An offer carries no branch: one price list per school, so the school is the whole scope there is.
+    """
+
+    return SchoolCourseOffer.objects.select_related("category").filter(
+        school=school,
+        is_active=True,
+    )
+
+
+def get_active_offer_variants(offer):
+    """The variants still on sale under one offer."""
+
+    return SchoolCourseVariant.objects.filter(course_offer=offer, is_active=True)

@@ -6,9 +6,12 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import SchoolVehicle
 from ..selectors.branch_scope import apply_branch_scope
-from ..selectors.vehicles import apply_school_vehicle_filters, get_school_vehicle_queryset
+from ..selectors.vehicles import (
+    apply_school_vehicle_filters,
+    get_school_vehicle_queryset,
+    lock_scoped_school_vehicle,
+)
 from ..serializers.vehicles import SchoolVehicleSerializer, SchoolVehicleWriteSerializer
 from ..services.branches import resolve_creation_branch
 from ..services.vehicles import deactivate_school_vehicle
@@ -83,12 +86,7 @@ class SchoolVehicleDetailView(APIView):
             school_uuid,
         )
         vehicle = get_object_or_404(
-            apply_branch_scope(
-                SchoolVehicle.objects.select_for_update()
-                .select_related("license_category")
-                .filter(school=membership.school),
-                membership,
-            ),
+            lock_scoped_school_vehicle(membership),
             uuid=vehicle_uuid,
         )
         # The create serializer is shared, so `branchUuid` is refused rather
@@ -125,10 +123,7 @@ class SchoolVehicleDeactivateView(APIView):
             school_uuid,
         )
         vehicle = get_object_or_404(
-            apply_branch_scope(
-                SchoolVehicle.objects.select_for_update().filter(school=membership.school),
-                membership,
-            ),
+            lock_scoped_school_vehicle(membership),
             uuid=vehicle_uuid,
         )
         deactivate_school_vehicle(vehicle)

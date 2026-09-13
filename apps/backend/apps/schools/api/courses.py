@@ -7,7 +7,10 @@ from rest_framework.views import APIView
 from apps.common.feature_flags import MarketplaceOnlyMixin
 
 from ..selectors.course_offers import active_course_offers
-from ..selectors.students import get_assignment_proposal_for_learner, get_user_course_enrollments
+from ..selectors.students import (
+    get_instructor_assignment_proposal,
+    get_user_course_enrollments,
+)
 from ..serializers.enrollments.create import CourseEnrollmentCreateSerializer
 from ..serializers.enrollments.read import CourseEnrollmentSerializer
 from ..serializers.instructor_proposals import (
@@ -60,7 +63,7 @@ class MyCourseInstructorProposalResponseView(APIView):
             uuid=course_uuid,
         )
         proposal = get_object_or_404(
-            get_assignment_proposal_for_learner(),
+            get_instructor_assignment_proposal(),
             uuid=proposal_uuid,
             enrollment=enrollment,
             school=enrollment.school,

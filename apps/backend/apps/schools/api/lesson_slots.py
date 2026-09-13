@@ -7,16 +7,14 @@ from rest_framework.views import APIView
 
 from ..models import (
     CourseEnrollment,
-    CourseEnrollmentStatus,
     DrivingHourBalance,
-    DrivingHourBalanceStatus,
-    SchoolVehicle,
-    SchoolVehicleStatus,
 )
 from ..permissions import has_school_permission
 from ..selectors.availability import get_school_instructor_or_404
 from ..selectors.object_scope import instructor_within_branch_scope
-from ..selectors.students import apply_student_scope
+from ..selectors.service_orders import get_active_school_hour_balances
+from ..selectors.students import get_scoped_active_enrollments
+from ..selectors.vehicles import get_bookable_school_vehicles
 from ..serializers.availability import (
     InstructorLessonSlotQuerySerializer,
     InstructorLessonSlotResponseSerializer,
@@ -50,33 +48,22 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
             # The learner's other lessons shape the answer, so naming one is
             # reading their timetable: only a learner this membership may see.
             student_source = get_object_or_404(
-                apply_student_scope(
-                    CourseEnrollment.objects.select_related("user").filter(
-                        school=membership.school,
-                        status=CourseEnrollmentStatus.ACTIVE,
-                    ),
-                    membership,
-                ),
+                get_scoped_active_enrollments(membership),
                 uuid=data["enrollmentUuid"],
             )
             student_user = student_source.user
         elif data.get("drivingHourBalanceUuid"):
             student_source = get_object_or_404(
-                DrivingHourBalance.objects.select_related("user"),
-                school=membership.school,
+                get_active_school_hour_balances(membership.school),
                 uuid=data["drivingHourBalanceUuid"],
-                status=DrivingHourBalanceStatus.ACTIVE,
             )
             student_user = student_source.user
 
         vehicle = None
         if data.get("vehicleUuid"):
             vehicle = get_object_or_404(
-                SchoolVehicle,
-                school=membership.school,
+                get_bookable_school_vehicles(membership.school),
                 uuid=data["vehicleUuid"],
-                status=SchoolVehicleStatus.ACTIVE,
-                is_active=True,
             )
 
         payload = {

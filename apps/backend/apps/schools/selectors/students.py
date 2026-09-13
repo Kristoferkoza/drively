@@ -8,6 +8,7 @@ from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     CourseInstallment,
+    CourseInstructorAssignmentHistory,
     CoursePaymentStatus,
     DrivingLesson,
     DrivingLessonStatus,
@@ -407,7 +408,7 @@ def get_school_register_enrollments(school):
     )
 
 
-def get_assignment_proposal_for_learner():
+def get_instructor_assignment_proposal():
     """One instructor-assignment proposal, with both sides of the change named."""
 
     return InstructorAssignmentProposal.objects.select_related(
@@ -416,4 +417,57 @@ def get_assignment_proposal_for_learner():
         "previous_assigned_instructor",
         "proposed_instructor",
         "proposed_instructor__user",
+    )
+
+
+def get_scoped_active_enrollments(membership):
+    """The learners this membership may name, limited to courses still running."""
+
+    return apply_student_scope(
+        CourseEnrollment.objects.select_related("user").filter(
+            school=membership.school,
+            status=CourseEnrollmentStatus.ACTIVE,
+        ),
+        membership,
+    )
+
+
+def get_enrollment_instructor_history():
+    """Who taught this learner before, newest change first."""
+
+    return CourseInstructorAssignmentHistory.objects.select_related(
+        "previous_instructor",
+        "previous_instructor__user",
+        "assigned_instructor",
+        "assigned_instructor__user",
+        "changed_by",
+    ).order_by("-created_at", "-id")
+
+
+def get_enrollment_instructor_proposals():
+    """Every instructor change proposed on this learner, newest first.
+
+    Both instructors on both sides of the change, because the card names who was asked to take over from whom.
+    """
+
+    return InstructorAssignmentProposal.objects.select_related(
+        "proposed_instructor",
+        "proposed_instructor__user",
+        "previous_preferred_instructor",
+        "previous_preferred_instructor__user",
+        "previous_assigned_instructor",
+        "previous_assigned_instructor__user",
+        "created_by",
+    ).order_by("-created_at", "-id")
+
+
+def lock_scoped_enrollment(membership):
+    """The course rows a write may claim, inside the membership's reach.
+
+    Plain and scoped, because ``select_for_update`` cannot take the ``GROUP BY`` the annotated student queryset carries.
+    """
+
+    return apply_student_scope(
+        CourseEnrollment.objects.select_for_update(of=("self",)).filter(school=membership.school),
+        membership,
     )

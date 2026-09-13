@@ -12,25 +12,22 @@ from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.emails import send_school_invitation_message
 from apps.users.services.email_delivery import EmailDeliveryError, EmailSuppressedError
 
-from ..models import (
-    CourseDocument,
-    CourseEnrollment,
-    CourseInstructorAssignmentHistory,
-    InstructorAssignmentProposal,
-    SchoolCourseOffer,
-    SchoolCourseVariant,
-    SchoolStaffMembership,
-)
+from ..selectors.course_offers import get_active_offer_variants, get_school_enrollable_offers
+from ..selectors.documents import get_student_card_documents
 from ..selectors.exams import get_course_exam_queryset
 from ..selectors.lessons import get_driving_lesson_queryset
+from ..selectors.staff import get_school_teaching_instructors
 from ..selectors.students import (
     apply_school_student_filters,
-    apply_student_scope,
+    get_enrollment_instructor_history,
+    get_enrollment_instructor_proposals,
+    get_instructor_assignment_proposal,
     get_school_preferred_instructor_queue_enrollments,
     get_school_student_enrollments,
     get_school_student_summary_counts,
     get_school_waiting_instructor_enrollments,
     get_school_waiting_queue_summary_counts,
+    lock_scoped_enrollment,
     order_school_student_enrollments,
 )
 from ..selectors.theory import get_theory_attendance_summaries
@@ -135,10 +132,7 @@ class SchoolPreferredInstructorQueueView(APIView):
         membership = get_school_student_membership(request.user, school_uuid)
         expire_school_instructor_assignment_proposals(membership.school)
         instructor = get_object_or_404(
-            SchoolStaffMembership.objects.filter(
-                school=membership.school,
-                permissions__canTeachLessons=True,
-            ).select_related("user"),
+            get_school_teaching_instructors(membership.school),
             user__uuid=instructor_uuid,
         )
         queryset = get_school_preferred_instructor_queue_enrollments(
@@ -188,9 +182,7 @@ class SchoolStudentDetailView(APIView):
                 ),
                 Prefetch(
                     "documents",
-                    queryset=CourseDocument.objects.select_related("verified_by").order_by(
-                        "type", "id"
-                    ),
+                    queryset=get_student_card_documents(),
                     to_attr="prefetched_course_documents",
                 ),
                 Prefetch(
@@ -209,26 +201,12 @@ class SchoolStudentDetailView(APIView):
                 ),
                 Prefetch(
                     "instructor_assignment_history",
-                    queryset=CourseInstructorAssignmentHistory.objects.select_related(
-                        "previous_instructor",
-                        "previous_instructor__user",
-                        "assigned_instructor",
-                        "assigned_instructor__user",
-                        "changed_by",
-                    ).order_by("-created_at", "-id"),
+                    queryset=get_enrollment_instructor_history(),
                     to_attr="prefetched_instructor_assignment_history",
                 ),
                 Prefetch(
                     "instructor_assignment_proposals",
-                    queryset=InstructorAssignmentProposal.objects.select_related(
-                        "proposed_instructor",
-                        "proposed_instructor__user",
-                        "previous_preferred_instructor",
-                        "previous_preferred_instructor__user",
-                        "previous_assigned_instructor",
-                        "previous_assigned_instructor__user",
-                        "created_by",
-                    ).order_by("-created_at", "-id"),
+                    queryset=get_enrollment_instructor_proposals(),
                     to_attr="prefetched_instructor_assignment_proposals",
                 ),
             ),
@@ -249,15 +227,10 @@ class SchoolStudentInstructorAssignmentView(APIView):
 
     def _get_enrollment(self, membership, enrollment_uuid, *, lock=False):
         if lock:
-            # select_for_update() cannot take a GROUP BY, so the lock is on a
-            # plain, scoped queryset and the annotations are re-read below.
+            # The lock is taken on its own row first, then the annotated
+            # queryset is re-read for the payload.
             get_object_or_404(
-                apply_student_scope(
-                    CourseEnrollment.objects.select_for_update(of=("self",)).filter(
-                        school=membership.school
-                    ),
-                    membership,
-                ),
+                lock_scoped_enrollment(membership),
                 uuid=enrollment_uuid,
             )
         qs = get_school_student_enrollments(membership)
@@ -351,13 +324,7 @@ class SchoolStudentInstructorProposalCancelView(APIView):
             uuid=enrollment_uuid,
         )
         proposal = get_object_or_404(
-            InstructorAssignmentProposal.objects.select_related(
-                "enrollment",
-                "enrollment__school",
-                "previous_assigned_instructor",
-                "proposed_instructor",
-                "proposed_instructor__user",
-            ),
+            get_instructor_assignment_proposal(),
             uuid=proposal_uuid,
             enrollment=enrollment,
             school=membership.school,
@@ -439,10 +406,7 @@ class SchoolStudentEnrollmentCreateView(APIView):
 
     def _get_offer(self, membership, offer_uuid):
         return get_object_or_404(
-            SchoolCourseOffer.objects.select_related("category").filter(
-                school=membership.school,
-                is_active=True,
-            ),
+            get_school_enrollable_offers(membership.school),
             uuid=offer_uuid,
         )
 
@@ -450,7 +414,7 @@ class SchoolStudentEnrollmentCreateView(APIView):
         if variant_uuid is None:
             return None
         return get_object_or_404(
-            SchoolCourseVariant.objects.filter(course_offer=offer, is_active=True),
+            get_active_offer_variants(offer),
             uuid=variant_uuid,
         )
 

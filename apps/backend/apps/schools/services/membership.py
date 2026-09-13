@@ -13,6 +13,7 @@ from ..models.choices import (
 )
 from ..models.staff import SchoolStaffMembership, SchoolStaffMembershipAudit
 from ..permissions import (
+    EMPTY_WORK_PERMISSIONS,
     OFFICE_DOCUMENTATION_KEYS,
     SCHOOL_REACH_KEYS,
     WORK_PERMISSION_LABELS,
@@ -267,3 +268,21 @@ def reject_last_full_access_status_change(membership, to_status):
         "Nie możesz zawiesić ani zakończyć członkostwa ostatniej osoby z pełnym "
         "dostępem. Najpierw nadaj pełny dostęp komuś innemu.",
     )
+
+
+def get_or_create_pending_membership(*, user, school) -> SchoolStaffMembership:
+    """The membership an approval writes into, created empty when there is none.
+
+    Created with nothing: a pending membership is a placeholder, and the permissions arrive with the approval that follows in the same transaction, never before somebody chose them.
+    """
+
+    membership, _ = SchoolStaffMembership.objects.get_or_create(
+        user=user,
+        school=school,
+        defaults={
+            "permissions": EMPTY_WORK_PERMISSIONS,
+            "status": SchoolStaffMembershipStatus.PENDING,
+            "data_scope": SchoolStaffDataScope.OWN,
+        },
+    )
+    return membership

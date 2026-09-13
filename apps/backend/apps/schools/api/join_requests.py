@@ -6,18 +6,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import (
-    SchoolStaffJoinRequest,
-    SchoolStaffJoinRequestStatus,
-    SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ..models.choices import SchoolStaffDataScope
 from ..permissions import (
-    EMPTY_WORK_PERMISSIONS,
     WORK_PERMISSION_PRESET_LABELS,
     WORK_PERMISSION_PRESETS,
 )
 from ..selectors.common import get_pending_join_requests
+from ..selectors.staff import get_pending_school_join_requests, lock_pending_join_request
 from ..serializers.staff.join_requests import (
     MySchoolStaffJoinRequestSerializer,
     SchoolStaffJoinRequestApproveSerializer,
@@ -28,6 +24,7 @@ from ..services.join_request_notifications import (
     notify_user_about_join_request_decision,
 )
 from ..services.membership import (
+    get_or_create_pending_membership,
     reject_permission_escalation,
     resolve_approval_reach,
     set_membership_permissions,
@@ -80,14 +77,7 @@ class SchoolStaffJoinRequestListView(APIView):
             request.user,
             school_uuid,
         )
-        join_requests = (
-            SchoolStaffJoinRequest.objects.filter(
-                school=membership.school,
-                status=SchoolStaffJoinRequestStatus.PENDING,
-            )
-            .select_related("user")
-            .order_by("-requested_at")
-        )
+        join_requests = get_pending_school_join_requests(membership.school)
         serializer = SchoolStaffJoinRequestSerializer(join_requests, many=True)
         return Response(serializer.data)
 
@@ -111,26 +101,13 @@ class SchoolStaffJoinRequestApproveView(APIView):
         scope, branch_ids = resolve_approval_reach(membership, granted)
 
         join_request = get_object_or_404(
-            SchoolStaffJoinRequest.objects.select_for_update().select_related(
-                "school",
-                "user",
-            ),
-            school=membership.school,
+            lock_pending_join_request(membership.school),
             uuid=request_uuid,
-            status=SchoolStaffJoinRequestStatus.PENDING,
         )
 
-        # Created with nothing: a pending membership is a placeholder, and the
-        # permissions arrive with the approval that follows in this same
-        # transaction, never before someone chose them.
-        staff_membership, _ = SchoolStaffMembership.objects.get_or_create(
+        staff_membership = get_or_create_pending_membership(
             user=join_request.user,
             school=join_request.school,
-            defaults={
-                "permissions": EMPTY_WORK_PERMISSIONS,
-                "status": SchoolStaffMembershipStatus.PENDING,
-                "data_scope": SchoolStaffDataScope.OWN,
-            },
         )
         # The reach follows the preset rather than a default: an instructor
         # lands on their own rows, an office preset on the approver's reach,
@@ -178,10 +155,8 @@ class SchoolStaffJoinRequestRejectView(APIView):
             school_uuid,
         )
         join_request = get_object_or_404(
-            SchoolStaffJoinRequest.objects.select_for_update().select_related("user"),
-            school=membership.school,
+            lock_pending_join_request(membership.school),
             uuid=request_uuid,
-            status=SchoolStaffJoinRequestStatus.PENDING,
         )
 
         join_request.reject(request.user)

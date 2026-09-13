@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 from apps.common.feature_flags import MarketplaceOnlyMixin
 from apps.common.throttling import AtomicScopedRateThrottle
 
-from ..models import DrivingSchool
+from ..selectors.common import get_findable_schools
 from ..selectors.course_offers import get_school_offer_for_inquiry
 from ..serializers.student_leads import (
     StudentLeadCreateSerializer,
@@ -51,9 +51,7 @@ class PublicStudentLeadCreateView(MarketplaceOnlyMixin, APIView):
             # without the trap field; a bot told it succeeded stops.
             return Response(status=status.HTTP_201_CREATED)
 
-        # Same visibility rule as the public profile: a school nobody can find
-        # is a school nobody can write to either.
-        school = get_object_or_404(DrivingSchool, uuid=school_uuid, is_active=True)
+        school = get_object_or_404(get_findable_schools(), uuid=school_uuid)
 
         serializer = StudentLeadCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

@@ -2,9 +2,12 @@ from datetime import date
 from uuid import UUID
 
 from apps.common.db_scope import scope_bootstrap
-from apps.users.models import UserNotificationPreferences
+from apps.theory.models import ExamSession, TheoryPracticeAnswer
+from apps.users.models import UserNotification, UserNotificationPreferences
 
 from ..models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
     DrivingSchool,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
@@ -96,3 +99,51 @@ def parse_date_query_param(request, name):
         return date.fromisoformat(value)
     except ValueError:
         return None
+
+
+def has_learner_enrollments(user) -> bool:
+    """Whether this person is learning anywhere right now.
+
+    A suspended course still counts: the home screen asks whether to show the learner side at all, and somebody mid-break has not stopped being a learner.
+    """
+
+    return CourseEnrollment.objects.filter(
+        user=user,
+        status__in=[CourseEnrollmentStatus.ACTIVE, CourseEnrollmentStatus.SUSPENDED],
+    ).exists()
+
+
+def has_theory_activity(user) -> bool:
+    """Whether this person ever opened theory, in practice or in a mock exam.
+
+    Asked so the home screen can leave the block out rather than show a progress card reading zero.
+    """
+
+    return (
+        TheoryPracticeAnswer.objects.filter(user=user).exists()
+        or ExamSession.objects.filter(user=user).exists()
+    )
+
+
+def count_unread_notifications(user) -> int:
+    """How many notifications this person has not opened yet."""
+
+    return UserNotification.objects.filter(user=user, read_at__isnull=True).count()
+
+
+def get_findable_schools():
+    """The schools a visitor may reach.
+
+    A school nobody can find is a school nobody can write to either, so the same filter serves the public profile and the contact form behind it.
+    """
+
+    return DrivingSchool.objects.filter(is_active=True)
+
+
+def get_internal_schools():
+    """Every school on the platform, as the internal panel reads them.
+
+    Across tenants on purpose: the reader is Drively staff with no membership anywhere, and a school filter here would empty the screen.
+    """
+
+    return DrivingSchool.objects.all()

@@ -171,3 +171,11 @@ def get_enrollment_theory_attendance(enrollment):
         .select_related("session")
         .order_by("-session__starts_at", "-id")
     )
+
+
+def get_theory_session_for_response(session_pk):
+    """One class as its own response prints it, straight after a write."""
+
+    return TheorySession.objects.filter(pk=session_pk).select_related(
+        "instructor", "instructor__user", "branch"
+    )

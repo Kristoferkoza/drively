@@ -5,11 +5,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.db_scope import set_current_user
-from apps.theory.models import ExamSession, TheoryPracticeAnswer
-from apps.users.models import UserNotification
 
-from ..models import CourseEnrollment, CourseEnrollmentStatus
-from ..selectors.common import get_active_staff_memberships, get_user_learning_hidden
+from ..selectors.common import (
+    count_unread_notifications,
+    get_active_staff_memberships,
+    get_user_learning_hidden,
+    has_learner_enrollments,
+    has_theory_activity,
+)
 from ..selectors.dashboard import build_school_dashboard_payload
 from ..selectors.work_day import work_day_for
 from ..serializers.dashboard import SchoolDashboardSerializer
@@ -31,31 +34,17 @@ class DashboardNavStateView(APIView):
         # enrollments, so the request says whose paperwork it is about before
         # the policy is asked.
         set_current_user(request.user.pk)
-        has_enrollments = CourseEnrollment.objects.filter(
-            user=request.user,
-            status__in=[
-                CourseEnrollmentStatus.ACTIVE,
-                CourseEnrollmentStatus.SUSPENDED,
-            ],
-        ).exists()
+        has_enrollments = has_learner_enrollments(request.user)
 
-        # Whether this person ever opened theory, so the home screen can leave
-        # the block out rather than show a progress card reading zero.
-        has_theory_activity = (
-            TheoryPracticeAnswer.objects.filter(user=request.user).exists()
-            or ExamSession.objects.filter(user=request.user).exists()
-        )
+        theory_activity = has_theory_activity(request.user)
 
         serializer = DashboardNavStateSerializer(
             {
                 "hideLearningSection": get_user_learning_hidden(request.user),
-                "unreadNotificationsCount": UserNotification.objects.filter(
-                    user=request.user,
-                    read_at__isnull=True,
-                ).count(),
+                "unreadNotificationsCount": count_unread_notifications(request.user),
                 "schools": schools,
                 "hasEnrollments": has_enrollments,
-                "hasTheoryActivity": has_theory_activity,
+                "hasTheoryActivity": theory_activity,
             }
         )
         return Response(serializer.data)

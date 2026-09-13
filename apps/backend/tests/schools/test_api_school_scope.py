@@ -51,12 +51,6 @@ ENGINE = frozenset(
 # The school-wide reads, each with the reason it is one. A model with no branch
 # and no owner has nothing to narrow by; the rest are rulings.
 SCHOOL_WIDE_BY_DESIGN = {
-    "api/join_requests.py": {
-        "get": "a join request is made by somebody with no membership to scope by",
-    },
-    "api/students.py": {
-        "_get_offer": "an offer carries no branch: one price list per school",
-    },
     "serializers/enrollments/create.py": {
         "_build_selected_service_addons": "the buyer has no membership, so the offer's own school is the only scope there is",
     },

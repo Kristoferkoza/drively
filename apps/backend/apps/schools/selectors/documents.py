@@ -143,3 +143,9 @@ def get_course_document_attachments(document):
     """The scans stored under one document."""
 
     return CourseDocumentAttachment.objects.filter(document=document)
+
+
+def get_student_card_documents():
+    """The documents a student card lists, in the order the card groups them."""
+
+    return CourseDocument.objects.select_related("verified_by").order_by("type", "id")

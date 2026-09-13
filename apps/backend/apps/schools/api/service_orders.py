@@ -6,7 +6,11 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import DrivingHourBalance, SchoolServiceOrder
+from ..selectors.service_orders import (
+    get_user_driving_hour_balances,
+    get_user_service_order_details,
+    get_user_service_orders,
+)
 from ..serializers.service_orders import (
     DrivingHourBalanceSerializer,
     MySchoolServiceOrderListResponseSerializer,
@@ -25,12 +29,7 @@ from .memberships import (
 class MyDrivingHourBalanceListView(APIView):
 
     def get_queryset(self):
-        return (
-            DrivingHourBalance.objects.filter(user=self.request.user)
-            .select_related("school", "service", "service_order", "category")
-            .prefetch_related("service__categories")
-            .order_by("school__name", "service__name", "-created_at")
-        )
+        return get_user_driving_hour_balances(self.request.user)
 
     def get(self, request):
         serializer = DrivingHourBalanceSerializer(self.get_queryset(), many=True)
@@ -41,11 +40,7 @@ class MyDrivingHourBalanceListView(APIView):
 class MySchoolServiceOrderListView(APIView):
 
     def get_queryset(self):
-        queryset = (
-            SchoolServiceOrder.objects.filter(user=self.request.user)
-            .select_related("school", "service", "driving_hour_balance")
-            .order_by("-paid_at", "-created_at")
-        )
+        queryset = get_user_service_orders(self.request.user)
         status_filter = self.request.query_params.get("status")
         if status_filter:
             queryset = queryset.filter(status=status_filter.upper())
@@ -92,11 +87,7 @@ class MySchoolServiceOrderListView(APIView):
 class MySchoolServiceOrderDetailView(APIView):
 
     def get_queryset(self):
-        return SchoolServiceOrder.objects.filter(user=self.request.user).select_related(
-            "school",
-            "service",
-            "driving_hour_balance",
-        )
+        return get_user_service_order_details(self.request.user)
 
     def get(self, request, order_uuid):
         order = get_object_or_404(self.get_queryset(), uuid=order_uuid)

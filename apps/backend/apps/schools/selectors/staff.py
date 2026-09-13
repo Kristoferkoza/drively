@@ -149,3 +149,52 @@ def count_pending_staff_join_requests(school):
         school=school,
         status=SchoolStaffJoinRequestStatus.PENDING,
     ).count()
+
+
+def get_active_school_memberships(school):
+    """The people currently on one school's staff, with their names joined.
+
+    Active only, because a removed colleague is not somebody a calendar may still be filed under.
+    """
+
+    return SchoolStaffMembership.objects.select_related("user").filter(
+        school=school, status=SchoolStaffMembershipStatus.ACTIVE
+    )
+
+
+def get_school_teaching_instructors(school):
+    """The staff who actually drive with learners, by the permission that says so.
+
+    The stored permission rather than a role, because teaching is granted per person and the queue is about who can take the next learner.
+    """
+
+    return SchoolStaffMembership.objects.filter(
+        school=school,
+        permissions__canTeachLessons=True,
+    ).select_related("user")
+
+
+def get_pending_school_join_requests(school):
+    """Who asked to join this school and is still waiting, longest wait last.
+
+    A join request is made by somebody with no membership, so the school it names is the only scope there is.
+    """
+
+    return (
+        SchoolStaffJoinRequest.objects.filter(
+            school=school,
+            status=SchoolStaffJoinRequestStatus.PENDING,
+        )
+        .select_related("user")
+        .order_by("-requested_at")
+    )
+
+
+def lock_pending_join_request(school):
+    """The waiting requests a decision may claim, locked so two clicks settle in order."""
+
+    return (
+        SchoolStaffJoinRequest.objects.select_for_update()
+        .select_related("school", "user")
+        .filter(school=school, status=SchoolStaffJoinRequestStatus.PENDING)
+    )

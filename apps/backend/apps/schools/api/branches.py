@@ -11,7 +11,6 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import Branch
 from ..selectors.branches import get_school_branches, lock_school_branch
 from ..serializers.branches import (
     SchoolBranchSerializer,
@@ -82,8 +81,7 @@ class SchoolBranchDetailView(APIView):
             manage=False,
         )
         branch = get_object_or_404(
-            Branch,
-            school=membership.school,
+            get_school_branches(membership.school),
             uuid=branch_uuid,
         )
         return Response(SchoolBranchSerializer(branch).data)

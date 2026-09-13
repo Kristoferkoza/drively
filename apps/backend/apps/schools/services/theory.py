@@ -3,7 +3,12 @@
 from django.db import transaction
 from django.db.models import Q
 
-from ..models import CourseEnrollmentStatus, TheoryAttendance, TheoryAttendanceStatus
+from ..models import (
+    CourseEnrollmentStatus,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+    TheorySession,
+)
 
 
 @transaction.atomic
@@ -38,3 +43,19 @@ def set_session_attendance(session, *, entries, marked_by):
         )
     removable.exclude(pk__in=kept_ids).delete()
     return TheoryAttendance.objects.filter(session=session)
+
+
+def create_theory_session(*, membership, branch, data, created_by, instructor=None):
+    """Put a theory class in the school's schedule."""
+
+    return TheorySession.objects.create(
+        school=membership.school,
+        branch=branch,
+        topic=data["topic"],
+        location=data["location"],
+        starts_at=data["startsAt"],
+        ends_at=data["endsAt"],
+        notes=data.get("notes", ""),
+        instructor=instructor,
+        created_by=created_by,
+    )

@@ -3,7 +3,6 @@
 No course required, because § 5 ust. 2 has the office issue a profile on the candidate's own application, often before they pick a school.
 """
 
-from django.db.models import F
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
@@ -12,9 +11,9 @@ from rest_framework.views import APIView
 
 from apps.common.db_scope import set_current_school
 
-from ..models import CandidateProfile, CourseEnrollmentStatus
+from ..models import CandidateProfile
 from ..selectors.candidate_profiles import (
-    get_live_candidate_profile,
+    get_school_candidate_profile,
     get_user_candidate_profiles,
 )
 from ..serializers.candidate_profiles import (
@@ -25,6 +24,7 @@ from ..services.candidate_profile import (
     CandidateProfileTransitionError,
     assign_number,
     block_for_school,
+    get_or_create_for_candidate,
     release,
 )
 from .memberships import get_school_document_management_membership
@@ -43,12 +43,8 @@ class SchoolCandidateProfileActionView(APIView):
         set_current_school(school.id)
 
         profile = get_object_or_404(
-            CandidateProfile.objects.filter(
-                uuid=profile_uuid,
-                user__course_enrollments__school=school,
-                user__course_enrollments__status=CourseEnrollmentStatus.ACTIVE,
-                category=F("user__course_enrollments__category"),
-            )
+            get_school_candidate_profile(school),
+            uuid=profile_uuid,
         )
 
         try:
@@ -97,12 +93,4 @@ class MyCandidateProfileDetailView(APIView):
 
     @staticmethod
     def _live_profile(user, category: str) -> CandidateProfile:
-        """The profile in play for this category, or a fresh one.
-
-        The selector declares the scope the insert below also needs, the policy checking the new row too.
-        """
-        profile = get_live_candidate_profile(user, category)
-        if profile is not None:
-            return profile
-
-        return CandidateProfile.objects.create(user=user, category=category)
+        return get_or_create_for_candidate(user, category)

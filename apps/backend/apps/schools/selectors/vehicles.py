@@ -2,7 +2,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from ..models import DrivingLessonStatus, SchoolVehicle, SchoolVehicleStatus
-from .branch_scope import get_requested_branch_uuid
+from .branch_scope import apply_branch_scope, get_requested_branch_uuid
 
 
 def get_school_vehicle_queryset(school):
@@ -58,3 +58,27 @@ def apply_school_vehicle_filters(queryset, request):
         queryset = queryset.filter(branch__uuid=branch_uuid)
 
     return queryset
+
+
+def lock_scoped_school_vehicle(membership):
+    """One vehicle of the caller's branch, locked for the write about to change it.
+
+    Scoped through the branch rather than the school, so a branch office edits the cars posted to it and not the whole fleet.
+    """
+
+    return apply_branch_scope(
+        SchoolVehicle.objects.select_for_update()
+        .select_related("license_category")
+        .filter(school=membership.school),
+        membership,
+    )
+
+
+def get_bookable_school_vehicles(school):
+    """The cars a lesson may actually be planned in, of one school."""
+
+    return SchoolVehicle.objects.filter(
+        school=school,
+        status=SchoolVehicleStatus.ACTIVE,
+        is_active=True,
+    )

@@ -7,12 +7,12 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..capabilities import has_capability
-from ..models import TheorySession
 from ..selectors.theory import (
     get_attendance_candidates,
     get_school_theory_sessions,
     get_session_attendance,
     get_theory_instructor_options,
+    get_theory_session_for_response,
     is_theory_session_scope_narrowed_to_instructor,
     with_attendance_counts,
 )
@@ -25,7 +25,7 @@ from ..serializers.theory import (
     TheorySessionWriteSerializer,
 )
 from ..services.branches import resolve_creation_branch
-from ..services.theory import set_session_attendance
+from ..services.theory import create_theory_session, set_session_attendance
 from .memberships import get_school_student_membership
 
 
@@ -87,22 +87,14 @@ class SchoolTheorySessionListView(APIView):
                 get_theory_instructor_options(membership), user__uuid=instructor_uuid
             )
 
-        session = TheorySession.objects.create(
-            school=membership.school,
+        session = create_theory_session(
+            membership=membership,
             branch=resolve_creation_branch(membership, data.get("branchUuid")),
-            topic=data["topic"],
-            location=data["location"],
-            starts_at=data["startsAt"],
-            ends_at=data["endsAt"],
-            notes=data.get("notes", ""),
-            instructor=instructor,
+            data=data,
             created_by=request.user,
+            instructor=instructor,
         )
-        created = with_attendance_counts(
-            TheorySession.objects.filter(pk=session.pk).select_related(
-                "instructor", "instructor__user", "branch"
-            )
-        ).first()
+        created = with_attendance_counts(get_theory_session_for_response(session.pk)).first()
         return Response(TheorySessionSerializer(created).data, status=201)
 
 

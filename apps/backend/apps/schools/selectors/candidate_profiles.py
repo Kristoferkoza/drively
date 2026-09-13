@@ -1,6 +1,8 @@
+from django.db.models import F
+
 from apps.common.db_scope import set_current_user
 
-from ..models import CandidateProfile, CandidateProfileStatus
+from ..models import CandidateProfile, CandidateProfileStatus, CourseEnrollmentStatus
 
 
 def get_user_candidate_profiles(user):
@@ -27,4 +29,17 @@ def get_live_candidate_profile(user, category: str):
         .filter(category=category)
         .exclude(status=CandidateProfileStatus.ARCHIVED)
         .first()
+    )
+
+
+def get_school_candidate_profile(school):
+    """A profile the school may act on, reached through the course it teaches.
+
+    The category has to match the course as well, because a school teaching B has no business learning that a C profile exists.
+    """
+
+    return CandidateProfile.objects.filter(
+        user__course_enrollments__school=school,
+        user__course_enrollments__status=CourseEnrollmentStatus.ACTIVE,
+        category=F("user__course_enrollments__category"),
     )

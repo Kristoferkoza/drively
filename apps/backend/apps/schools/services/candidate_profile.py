@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.schools.models import CandidateProfile, CandidateProfileStatus
+from apps.schools.selectors.candidate_profiles import get_live_candidate_profile
 
 
 class CandidateProfileTransitionError(Exception):
@@ -152,3 +153,16 @@ def archive(profile: CandidateProfile) -> CandidateProfile:
     profile.blocked_by_school = None
     profile.save(update_fields=("status", "blocked_by_school", "updated_at"))
     return profile
+
+
+def get_or_create_for_candidate(user, category: str) -> CandidateProfile:
+    """The candidate's own live profile for this category, created on first mention.
+
+    Through the selector rather than a bare lookup, because it tells row level security whose paperwork this is, which the insert below needs as much as the read.
+    """
+
+    profile = get_live_candidate_profile(user, category)
+    if profile is not None:
+        return profile
+
+    return CandidateProfile.objects.create(user=user, category=category)
