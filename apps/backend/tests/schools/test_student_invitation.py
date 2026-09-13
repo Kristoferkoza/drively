@@ -13,14 +13,14 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.schools.models import CourseEnrollment, CourseEnrollmentStatus
+from apps.schools.models import CourseEnrollmentStatus
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
 from apps.schools.services.student_enrollment import ensure_learner_account
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_membership, create_school, create_user
+from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -30,7 +30,7 @@ PASSWORD = "PierwszeHaslo123!"
 def _entered_learner(school, email="wprowadzona@example.com"):
     """A learner the school entered: no password, no verified address."""
     learner = ensure_learner_account(email=email, first_name="Lena", last_name="Wprowadzona")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=learner,
         school=school,
         category="B",

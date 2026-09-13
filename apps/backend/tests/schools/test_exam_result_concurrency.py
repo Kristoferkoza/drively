@@ -22,7 +22,6 @@ import pytest
 from django.db import connection, connections
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -30,7 +29,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_membership, create_school, create_user
+from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
 pytestmark = [
     # serialized_rollback: the flush after a transactional test also empties what the
@@ -54,7 +53,7 @@ def test_two_concurrent_exam_result_writes_yield_exactly_one_conflict():
         create_user("race-office-b@example.com"), school, MANAGER_WORK_PERMISSIONS
     )
     student = create_user("race-exam-student@example.com")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

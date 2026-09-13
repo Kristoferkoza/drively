@@ -33,7 +33,6 @@ from apps.common.db_scope import (
     set_current_user,
 )
 from apps.schools.models import (
-    CourseEnrollment,
     CourseInstallment,
     GeneratedDocumentSnapshot,
     TheoryAttendance,
@@ -41,7 +40,7 @@ from apps.schools.models import (
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_enrollment, create_school, create_user
 
 pytestmark = [
     pytest.mark.django_db,
@@ -139,7 +138,7 @@ class World:
         }
 
     def _enrollment(self, school):
-        return CourseEnrollment.objects.create(
+        return create_enrollment(
             user=self.student,
             school=school,
             category="B",

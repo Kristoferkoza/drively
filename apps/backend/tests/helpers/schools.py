@@ -14,6 +14,7 @@ from apps.licensing.models import LicenseCategory
 from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import (
     CourseEnrollment,
+    CourseEnrollmentStatus,
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
@@ -260,7 +261,7 @@ def create_lesson_fixture(*, starts_at=None):
     school = create_school("OSK Lekcje")
     create_weekly_availability(school)
     category = get_category("B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -297,3 +298,17 @@ def create_lesson_fixture(*, starts_at=None):
         practice_units=2,
     )
     return student, instructor_user, school, enrollment, instructor, lesson
+
+
+def create_enrollment(**fields):
+    """Put a learner on a course of one school.
+
+    The three fields every call used to repeat are defaults here, so a new
+    required column on the model is one edit rather than one per test file.
+    """
+    defaults = {
+        "category": "B",
+        "course_label": "Kurs kat. B",
+        "status": CourseEnrollmentStatus.ACTIVE,
+    }
+    return CourseEnrollment.objects.create(**{**defaults, **fields})

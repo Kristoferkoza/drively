@@ -13,7 +13,6 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    CourseEnrollment,
     CourseEnrollmentStatus,
     DrivingLesson,
     DrivingLessonStatus,
@@ -31,6 +30,7 @@ from apps.schools.services.lesson_documentation import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_lesson_fixture,
     create_membership,
     create_school,
@@ -135,7 +135,7 @@ def _create_other_school_fixture():
     school = create_school("OSK Inna Szkoła")
     create_weekly_availability(school)
     category = get_category("B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -358,7 +358,7 @@ def test_card_includes_a_matched_package_lesson_alongside_course_lessons():
     manager, student, instructor, school, vehicle, category, balance = (
         create_standalone_balance_fixture(quantity=4)
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

@@ -33,6 +33,7 @@ from apps.schools.services.seed_course_offers import (
     delete_seed_schools,
 )
 from tests.helpers.schools import (
+    create_enrollment,
     create_user,
     create_vehicle,
 )
@@ -59,7 +60,7 @@ def test_delete_seed_schools_tears_down_branch_scoped_resources():
     )
     branch = Branch.objects.create(school=school, name="Oddział główny")
     create_vehicle(school, LicenseCategory.objects.get(code="B"), branch=branch)
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=create_user("seed-branch-teardown-student@example.com"),
         school=school,
         branch=branch,

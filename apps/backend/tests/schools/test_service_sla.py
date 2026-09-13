@@ -34,6 +34,7 @@ from apps.schools.selectors.service_sla import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -69,7 +70,7 @@ def _enroll(school, **overrides):
     _counter["n"] += 1
     index = _counter["n"]
     created_at = overrides.pop("created_at", NOW - timedelta(days=10))
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user(f"sla-{index}@example.com"),
         school=school,
         category="B",

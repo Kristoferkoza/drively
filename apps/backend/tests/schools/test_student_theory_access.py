@@ -22,20 +22,20 @@ from apps.payments.choices import (
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.entitlements import grant_manual_entitlement, user_has_theory_access
 from apps.payments.models import PaymentEntitlement
-from apps.schools.models import CourseEnrollment, CourseEnrollmentStatus
+from apps.schools.models import CourseEnrollmentStatus
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_membership, create_school, create_user
+from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
 pytestmark = pytest.mark.django_db
 
 
 def _learner(school, email="kursantka@example.com"):
     learner = create_user(email)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=learner,
         school=school,
         category="B",
@@ -222,7 +222,7 @@ def test_another_school_s_grant_is_not_this_school_s_to_take_back():
     ours = create_school("OSK Nasza Teoria")
     theirs = create_school("OSK Obca Teoria")
     learner, enrollment = _learner(ours)
-    their_enrollment = CourseEnrollment.objects.create(
+    their_enrollment = create_enrollment(
         user=learner,
         school=theirs,
         category="B",

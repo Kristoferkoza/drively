@@ -22,6 +22,7 @@ from apps.schools.services.document_bulk_export import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -46,7 +47,7 @@ def _client(membership):
 
 
 def _closed_enrollment(school, slug="a", *, days_ago=1, instructor=None):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"bulk-student-{slug}-{school.pk}@example.com"),
         school=school,
         category="B",
@@ -62,7 +63,7 @@ def test_only_closed_courses_are_selected_by_default():
     school = create_school("OSK Eksport Zamkniete")
     manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
     _closed_enrollment(school, "closed")
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=create_user(f"bulk-open-{school.pk}@example.com"),
         school=school,
         category="B",

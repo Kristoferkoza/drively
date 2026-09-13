@@ -26,7 +26,7 @@ from apps.schools.models import (
     CandidateProfileStatus,
     CourseEnrollment,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_enrollment, create_school, create_user
 
 pytestmark = [
     pytest.mark.django_db,
@@ -49,7 +49,7 @@ class World:
         self.school_b = create_school("OSK Kategoria B")
         self.other_school = create_school("OSK Obca")
 
-        self.enrollment_b = CourseEnrollment.objects.create(
+        self.enrollment_b = create_enrollment(
             user=self.student,
             school=self.school_b,
             category="B",

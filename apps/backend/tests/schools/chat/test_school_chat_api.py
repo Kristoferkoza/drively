@@ -5,7 +5,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseChatMessage,
-    CourseEnrollment,
     CourseEnrollmentStatus,
 )
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
@@ -13,6 +12,7 @@ from apps.schools.services.course_chat import send_course_chat_message
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_user,
 )
@@ -91,7 +91,7 @@ def test_assigned_instructor_sees_only_own_threads():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    other_enrollment = CourseEnrollment.objects.create(
+    other_enrollment = create_enrollment(
         user=other_student,
         school=school,
         category="B",
@@ -177,7 +177,7 @@ def test_membership_without_chat_permissions_gets_403():
 
 def test_school_chat_inbox_sorts_by_last_message_desc_and_shows_unread_count():
     student, school, enrollment_a, instructor, *_ = _create_student_booking_fixture()
-    enrollment_b = CourseEnrollment.objects.create(
+    enrollment_b = create_enrollment(
         user=student,
         school=school,
         category="B",

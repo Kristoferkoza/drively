@@ -23,11 +23,11 @@ from apps.schools.models import (
     CourseDocumentAttachment,
     CourseDocumentStatus,
     CourseDocumentType,
-    CourseEnrollment,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -134,7 +134,7 @@ def test_instructor_downloads_a_document_of_their_own_student():
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
     )
-    own_enrollment = CourseEnrollment.objects.create(
+    own_enrollment = create_enrollment(
         user=create_user(
             "kursant-wlasny@example.com",
             first_name="Ela",
@@ -175,7 +175,7 @@ def test_instructor_cannot_download_a_document_outside_own_students():
         first_name="Ola",
         last_name="Obca",
     )
-    other_enrollment = CourseEnrollment.objects.create(
+    other_enrollment = create_enrollment(
         user=other_student,
         school=school,
         category="B",

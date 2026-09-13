@@ -12,7 +12,6 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     SchoolMessageTemplate,
@@ -32,6 +31,7 @@ from apps.users.models.notifications import (
     UserNotificationType,
 )
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -90,7 +90,7 @@ def test_the_reminder_uses_the_schools_own_wording():
         body="{imie}, widzimy się {data} o {godzina}.",
     )
     student = create_user(f"template-student-{school.pk}@example.com", first_name="Ola")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

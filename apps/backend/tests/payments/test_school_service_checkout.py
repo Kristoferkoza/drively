@@ -14,7 +14,6 @@ from apps.payments.models import (
     PaymentPromotionCode,
 )
 from apps.schools.models import (
-    CourseEnrollment,
     CourseEnrollmentStatus,
     DrivingHourBalance,
     SchoolCourseOffer,
@@ -24,7 +23,7 @@ from apps.schools.models import (
     SchoolServiceType,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_selling_school, get_category
+from tests.helpers.schools import create_enrollment, create_selling_school, get_category
 from tests.payments.helpers import (
     school_service_bundle_checkout_payload,
     school_service_checkout_payload,
@@ -350,7 +349,7 @@ def test_school_service_checkout_uses_course_price_for_existing_school_student(u
         base_price=3900,
     )
     service = create_standalone_driving_service(school)
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=user,
         school=school,
         course_offer=offer,
@@ -393,7 +392,7 @@ def test_school_service_checkout_keeps_standalone_price_for_free_course_addon(us
         available_as_course_addon=True,
         available_standalone=True,
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=user,
         school=school,
         course_offer=offer,

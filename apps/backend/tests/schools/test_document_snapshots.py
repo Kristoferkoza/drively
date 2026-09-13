@@ -10,7 +10,6 @@ from datetime import date
 import pytest
 
 from apps.schools.models import (
-    CourseEnrollment,
     GeneratedDocumentSnapshot,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
@@ -20,6 +19,7 @@ from apps.schools.services.document_snapshots import (
     record_document_snapshot,
 )
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -29,7 +29,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _enrollment(school, slug="a"):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"snapshot-{slug}-{school.pk}@example.com"),
         school=school,
         category="B",

@@ -21,13 +21,13 @@ from rest_framework.exceptions import ValidationError
 from apps.common.db_scope import global_scope
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.lesson_mutations import create_school_driving_lesson
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -80,7 +80,7 @@ def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
-    enrollment_1 = CourseEnrollment.objects.create(
+    enrollment_1 = create_enrollment(
         user=create_user("race-student-1@example.com"),
         school=school,
         category="B",
@@ -88,7 +88,7 @@ def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    enrollment_2 = CourseEnrollment.objects.create(
+    enrollment_2 = create_enrollment(
         user=create_user("race-student-2@example.com"),
         school=school,
         category="B",

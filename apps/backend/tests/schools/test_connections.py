@@ -5,7 +5,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseClosureReason,
-    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -22,6 +21,7 @@ from apps.schools.services.course_closure import close_course_enrollment
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -43,7 +43,7 @@ def test_user_connections_include_courses_and_staff_affiliations():
         categories=["B"],
         next_lesson_at=next_lesson_at,
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -85,7 +85,7 @@ def test_my_courses_include_payment_status_and_next_lesson():
     user = create_user("my-courses@example.com")
     school = create_school("OSK Moje Kursy")
     category = get_category("B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -139,7 +139,7 @@ def test_my_courses_include_payment_status_and_next_lesson():
 def test_my_courses_have_blank_closure_fields_while_active():
     user = create_user("open-course-closure@example.com")
     school = create_school()
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -169,14 +169,14 @@ def test_my_courses_expose_the_closure_reason_the_school_recorded():
     student = create_user("closed-course-student@example.com")
     manager = create_user("closed-course-manager@example.com")
     school = create_school("OSK Zamknięte Kursy")
-    completed = CourseEnrollment.objects.create(
+    completed = create_enrollment(
         user=student,
         school=school,
         category="B",
         status="ACTIVE",
         started_at=date(2026, 1, 5),
     )
-    interrupted = CourseEnrollment.objects.create(
+    interrupted = create_enrollment(
         user=student,
         school=school,
         category="A",
@@ -222,7 +222,7 @@ def test_my_course_detail_is_limited_to_current_user():
     owner = create_user("my-course-owner@example.com")
     other = create_user("my-course-other@example.com")
     school = create_school("OSK Szczegóły Kursu")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=owner,
         school=school,
         category="B",
@@ -259,7 +259,7 @@ def test_my_course_detail_includes_instructor_assignment_proposals():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -306,7 +306,7 @@ def test_my_course_detail_expires_stale_instructor_assignment_proposal():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -360,7 +360,7 @@ def test_student_can_accept_instructor_assignment_proposal():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -435,7 +435,7 @@ def test_student_can_decline_instructor_assignment_proposal():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -512,7 +512,7 @@ def test_school_membership_detail_includes_public_profile_data():
         start=1,
     ):
         exam_student = create_user(f"membership-profile-result-{index}@example.com")
-        enrollment = CourseEnrollment.objects.create(
+        enrollment = create_enrollment(
             user=exam_student,
             school=school,
             category="B",

@@ -14,7 +14,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseRequirementStatus,
     TheoryAttendance,
     TheoryAttendanceStatus,
@@ -30,6 +29,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -57,7 +57,7 @@ def _enrollment(
     internal_practical=True,
     theory_passed_in_word=False,
 ):
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user(f"cert-student-{slug}@example.com", first_name="Lena", last_name="K"),
         school=school,
         category="B",

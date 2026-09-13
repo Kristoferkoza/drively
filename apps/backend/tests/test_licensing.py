@@ -15,7 +15,7 @@ from apps.licensing.services import (
 from apps.schools.models import CourseEnrollment, SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.theory.constants import LICENSE_CATEGORY_CODES
-from tests.helpers.schools import create_membership, create_school
+from tests.helpers.schools import create_enrollment, create_membership, create_school
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -243,7 +243,7 @@ def test_the_tram_rename_moves_every_stored_code_and_back():
     membership = create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
     membership.categories = ["B", "PT"]
     membership.save(update_fields=["categories"])
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user("motorniczy@example.com"),
         school=school,
         category="PT",

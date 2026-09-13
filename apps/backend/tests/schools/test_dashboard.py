@@ -6,7 +6,6 @@ from django.utils import timezone
 from apps.common.day_bounds import get_local_day_bounds
 from apps.schools.models import (
     Branch,
-    CourseEnrollment,
     CoursePayment,
     DrivingLesson,
     DrivingLessonStatus,
@@ -35,6 +34,7 @@ from apps.theory.models import (
 from apps.users.models import UserNotification, UserNotificationPreferences
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -49,7 +49,7 @@ def test_dashboard_nav_state_reflects_user_school_and_course_data():
     user = create_user()
     school = create_school()
     create_membership(user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -98,7 +98,7 @@ def test_school_dashboard_returns_card_data_for_manager():
         school,
         MANAGER_WORK_PERMISSIONS,
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -108,7 +108,7 @@ def test_school_dashboard_returns_card_data_for_manager():
         started_at=timezone.localdate(),
         total_price=3200,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -240,7 +240,7 @@ def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
         school,
         MANAGER_WORK_PERMISSIONS,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -342,7 +342,7 @@ def test_school_dashboard_scopes_lessons_to_the_instructor_own_schedule():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    own_enrollment = CourseEnrollment.objects.create(
+    own_enrollment = create_enrollment(
         user=own_student,
         school=school,
         category="B",
@@ -352,7 +352,7 @@ def test_school_dashboard_scopes_lessons_to_the_instructor_own_schedule():
         assigned_instructor_at=timezone.now() - timedelta(days=1),
         started_at=timezone.localdate(),
     )
-    colleague_enrollment = CourseEnrollment.objects.create(
+    colleague_enrollment = create_enrollment(
         user=colleague_student,
         school=school,
         category="B",
@@ -450,7 +450,7 @@ def test_school_dashboard_schedule_follows_the_stored_scope():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -520,7 +520,7 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    waiting_enrollment = CourseEnrollment.objects.create(
+    waiting_enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -538,7 +538,7 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         reason=InstructorAssignmentProposalReason.LONG_WAIT,
         expires_at=timezone.now() + timedelta(days=2),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=assigned_student,
         school=school,
         category="B",
@@ -576,7 +576,7 @@ def test_dashboard_waiting_count_is_the_real_total_not_the_capped_preview():
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     for index in range(7):
         student = create_user(f"waiting-count-student-{index}@example.com")
-        CourseEnrollment.objects.create(
+        create_enrollment(
             user=student,
             school=school,
             category="B",
@@ -618,7 +618,7 @@ def test_school_dashboard_returns_students_without_first_lesson():
         categories=["B"],
     )
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    missing_first_lesson = CourseEnrollment.objects.create(
+    missing_first_lesson = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -628,7 +628,7 @@ def test_school_dashboard_returns_students_without_first_lesson():
         assigned_instructor_at=assigned_at,
         started_at=timezone.localdate() - timedelta(days=6),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=scheduled_student,
         school=school,
         category="B",
@@ -638,7 +638,7 @@ def test_school_dashboard_returns_students_without_first_lesson():
         started_at=timezone.localdate() - timedelta(days=6),
         next_lesson_at=timezone.now() + timedelta(days=2),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=completed_student,
         school=school,
         category="B",
@@ -648,7 +648,7 @@ def test_school_dashboard_returns_students_without_first_lesson():
         started_at=timezone.localdate() - timedelta(days=6),
         last_lesson_at=timezone.now() - timedelta(days=1),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=unassigned_student,
         school=school,
         category="B",
@@ -722,7 +722,7 @@ def test_students_without_first_lesson_hides_other_branch_for_branch_scoped_offi
     )
     office_membership.branches.set([own_branch])
     assigned_at = timezone.now() - timedelta(days=4)
-    own_branch_enrollment = CourseEnrollment.objects.create(
+    own_branch_enrollment = create_enrollment(
         user=own_branch_student,
         school=school,
         branch=own_branch,
@@ -733,7 +733,7 @@ def test_students_without_first_lesson_hides_other_branch_for_branch_scoped_offi
         assigned_instructor_at=assigned_at,
         started_at=timezone.localdate() - timedelta(days=6),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=other_branch_student,
         school=school,
         branch=other_branch,
@@ -791,7 +791,7 @@ def test_students_without_first_lesson_stays_school_wide_for_school_wide_office(
     )
     create_membership(office_worker, school, OFFICE_WORK_PERMISSIONS)
     assigned_at = timezone.now() - timedelta(days=4)
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=student_a,
         school=school,
         branch=branch_a,
@@ -801,7 +801,7 @@ def test_students_without_first_lesson_stays_school_wide_for_school_wide_office(
         assigned_instructor_at=assigned_at,
         started_at=timezone.localdate() - timedelta(days=6),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=student_b,
         school=school,
         branch=branch_b,
@@ -858,7 +858,7 @@ def test_school_dashboard_returns_pending_instructor_proposals():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -878,7 +878,7 @@ def test_school_dashboard_returns_pending_instructor_proposals():
         message="Jan ma wolne terminy popołudniami.",
         expires_at=timezone.now() + timedelta(days=2),
     )
-    accepted_enrollment = CourseEnrollment.objects.create(
+    accepted_enrollment = create_enrollment(
         user=accepted_student,
         school=school,
         category="B",
@@ -895,7 +895,7 @@ def test_school_dashboard_returns_pending_instructor_proposals():
         status=InstructorAssignmentProposalStatus.ACCEPTED,
         expires_at=timezone.now() + timedelta(days=2),
     )
-    expired_enrollment = CourseEnrollment.objects.create(
+    expired_enrollment = create_enrollment(
         user=expired_student,
         school=school,
         category="B",
@@ -978,7 +978,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
     today_at_12_time_label = timezone.localtime(today_at_12).strftime("%H:%M:%S")
     tomorrow_at_10 = today_at_10 + timedelta(days=1)
     yesterday_at_10 = today_at_10 - timedelta(days=1)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1075,7 +1075,7 @@ def test_the_students_tile_matches_the_roster_it_links_to_for_an_instructor():
     )
     # Somebody else's active student: counts toward the school, not this
     # instructor's own tile.
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=other_student,
         school=school,
         category="B",
@@ -1084,7 +1084,7 @@ def test_the_students_tile_matches_the_roster_it_links_to_for_an_instructor():
         instructor_name="",
         started_at=timezone.localdate(),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=my_student,
         school=school,
         category="B",

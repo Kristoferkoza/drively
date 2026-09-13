@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.schools.models.choices import LessonOfficialEntryStatus
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_user,
     create_vehicle,
@@ -66,7 +67,6 @@ def _make_fixture(n):
 
     from apps.licensing.models import LicenseCategory
     from apps.schools.models import (
-        CourseEnrollment,
         DrivingLesson,
         DrivingLessonStatus,
         DrivingSchool,
@@ -81,7 +81,7 @@ def _make_fixture(n):
     school = DrivingSchool.objects.create(name=f"OSK Factory {n}", city="Kraków")
     create_weekly_availability(school)
     category = LicenseCategory.objects.get(code="B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

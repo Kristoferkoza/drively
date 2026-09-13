@@ -12,7 +12,6 @@ from decimal import Decimal
 import pytest
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseEnrollmentStatus,
 )
 from apps.schools.permissions import (
@@ -23,6 +22,7 @@ from apps.schools.permissions import (
 from apps.users.services.anonymization import anonymize_user
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -52,7 +52,7 @@ def _client(membership):
 
 
 def _enrollment(school, slug="a", *, instructor=None):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"closure-student-{slug}@example.com", last_name="Kursant"),
         school=school,
         category="B",
@@ -147,7 +147,7 @@ def test_closing_leaves_an_already_anonymised_identity_untouched():
         last_name="Kursantka",
         birth_date=date(2000, 3, 12),
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

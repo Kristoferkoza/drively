@@ -13,19 +13,18 @@ import pytest
 from apps.schools.models import (
     CandidateProfile,
     CandidateProfileStatus,
-    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_enrollment, create_school, create_user
 
 
 def _course(category="B"):
     school = create_school(f"OSK Egzamin {category}")
     student = create_user(f"pkk-exam-{category}@example.com")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category=category,
@@ -120,7 +119,7 @@ def test_a_course_without_a_profile_does_not_break_the_exam():
     """Not every course has a profile recorded, and passing must still work."""
     school = create_school("OSK Bez profilu")
     student = create_user("pkk-exam-noprofile@example.com")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

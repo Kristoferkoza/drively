@@ -12,7 +12,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     SchoolVehicleStatus,
@@ -21,6 +20,7 @@ from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.fleet_report import build_fleet_report, resolve_window_days
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -53,7 +53,7 @@ def _car(school, *, category="B", status=SchoolVehicleStatus.ACTIVE, **dates):
 
 def _enroll(school):
     _counter["n"] += 1
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"fleet-{_counter['n']}@example.com"),
         school=school,
         category="B",

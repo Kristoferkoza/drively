@@ -8,7 +8,6 @@ from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
-    CourseEnrollment,
     CourseExam,
     CourseInstructorAssignmentHistory,
     CoursePayment,
@@ -28,6 +27,7 @@ from apps.schools.permissions import (
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -48,7 +48,7 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
     school = create_school("OSK Kursanci")
     category = get_category("B")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -120,7 +120,7 @@ def test_school_students_list_reports_attendance_hours_not_the_dead_counter():
     )
     school = create_school("OSK Kursanci Rejestr")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -167,7 +167,7 @@ def test_school_students_list_supports_filters_and_pagination():
     )
     school = create_school("OSK Filtry Kursantów")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    first_enrollment = CourseEnrollment.objects.create(
+    first_enrollment = create_enrollment(
         user=first_student,
         school=school,
         category="B",
@@ -176,7 +176,7 @@ def test_school_students_list_supports_filters_and_pagination():
         instructor_name="",
         started_at=date(2026, 1, 10),
     )
-    second_enrollment = CourseEnrollment.objects.create(
+    second_enrollment = create_enrollment(
         user=second_student,
         school=school,
         category="A",
@@ -231,7 +231,7 @@ def test_school_register_orders_two_courses_of_one_learner_like_the_dialog():
     )
     # Oldest inserted first, so insertion order is not what the assertion reads.
     for started_at in (date(2025, 3, 4), date(2026, 2, 14)):
-        CourseEnrollment.objects.create(
+        create_enrollment(
             user=student,
             school=school,
             category="B",
@@ -289,7 +289,7 @@ def test_school_waiting_instructor_list_returns_queue_context():
         categories=["B"],
     )
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    waiting_enrollment = CourseEnrollment.objects.create(
+    waiting_enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -299,7 +299,7 @@ def test_school_waiting_instructor_list_returns_queue_context():
         started_at=date(2026, 1, 10),
         total_price=320000,
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=assigned_student,
         school=school,
         category="B",
@@ -394,7 +394,7 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         categories=["B"],
     )
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    first_enrollment = CourseEnrollment.objects.create(
+    first_enrollment = create_enrollment(
         user=first_student,
         school=school,
         category="B",
@@ -403,7 +403,7 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         preferred_instructor=preferred_instructor,
         started_at=date(2026, 1, 5),
     )
-    second_enrollment = CourseEnrollment.objects.create(
+    second_enrollment = create_enrollment(
         user=second_student,
         school=school,
         category="B",
@@ -412,7 +412,7 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         preferred_instructor=preferred_instructor,
         started_at=date(2026, 1, 10),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=other_student,
         school=school,
         category="B",
@@ -421,7 +421,7 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         preferred_instructor=other_instructor,
         started_at=date(2026, 1, 1),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=assigned_student,
         school=school,
         category="B",
@@ -465,7 +465,7 @@ def test_school_student_detail_returns_recent_lessons():
     school = create_school("OSK Szczegóły Kursanta")
     category = get_category("B")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -517,7 +517,7 @@ def test_school_student_detail_returns_practice_balance():
     school = create_school("OSK Saldo Kursanta")
     category = get_category("B")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -598,7 +598,7 @@ def test_school_can_assign_instructor_to_student_course():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -678,7 +678,7 @@ def test_school_cannot_assign_an_instructor_to_a_closed_course():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -730,7 +730,7 @@ def test_school_can_track_instructor_change_and_unassignment_history():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -792,7 +792,7 @@ def test_school_can_create_instructor_assignment_proposal():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -853,7 +853,7 @@ def test_school_can_cancel_instructor_assignment_proposal():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -911,7 +911,7 @@ def test_school_rejects_second_pending_instructor_assignment_proposal():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -965,7 +965,7 @@ def test_school_can_create_new_proposal_after_previous_one_expired():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1032,7 +1032,7 @@ def test_school_student_instructor_assignment_rejects_wrong_category():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["A"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1070,7 +1070,7 @@ def test_school_student_detail_returns_operational_timeline():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1180,7 +1180,7 @@ def test_school_student_detail_returns_operational_risks():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

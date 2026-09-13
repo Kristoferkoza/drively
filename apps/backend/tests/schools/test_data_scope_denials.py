@@ -17,7 +17,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -29,6 +28,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -62,7 +62,7 @@ def _member(school, permissions, *, scope=SchoolStaffDataScope.OWN, branches=())
 
 def _enrollment(school, instructor=None, *, branch=None):
     _counter["n"] += 1
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"denial-student-{_counter['n']}@example.com"),
         school=school,
         category="B",

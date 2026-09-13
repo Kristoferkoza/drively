@@ -17,24 +17,13 @@ from apps.payments.choices import (
     PaymentRefundStatus,
     PaymentRefundType,
 )
-from apps.payments.models import PaymentCheckoutSession, PaymentProviderEvent
+from apps.payments.models import PaymentProviderEvent
 from apps.payments.providers.przelewy24 import Przelewy24Adapter
 from apps.payments.refunds import create_refund_for_session, reconcile_pending_refunds
-from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
-from tests.payments.helpers import subscription_checkout_payload
+from tests.payments.helpers import create_paid_checkout
 
 pytestmark = pytest.mark.django_db
-
-
-def _create_paid_checkout(user):
-    response = authenticated_client(user).post(
-        "/api/v1/payments/checkout-sessions/",
-        subscription_checkout_payload("theory-monthly"),
-        format="json",
-    )
-    assert response.status_code == 201
-    return PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
 
 
 def _configure_przelewy24(settings):
@@ -46,7 +35,7 @@ def _configure_przelewy24(settings):
 
 
 def _succeeded_przelewy24_session(user, *, order_id=987):
-    session = _create_paid_checkout(user)
+    session = create_paid_checkout(user)
     session.provider = PaymentProvider.PRZELEWY24
     session.provider_reference = f"sess-p24-{user.pk}"
     session.save(update_fields=("provider", "provider_reference", "updated_at"))
@@ -62,7 +51,7 @@ def _succeeded_przelewy24_session(user, *, order_id=987):
 
 
 def test_reconcile_pending_refunds_settles_a_demo_refund(user):
-    session = _create_paid_checkout(user)
+    session = create_paid_checkout(user)
     refund = create_refund_for_session(
         session=session,
         refund_type=PaymentRefundType.WITHDRAWAL,
@@ -90,7 +79,7 @@ def test_reconcile_pending_refunds_leaves_przelewy24_refund_pending_and_continue
         )
 
     other_user = create_user(email="second-driver@example.com")
-    demo_session = _create_paid_checkout(other_user)
+    demo_session = create_paid_checkout(other_user)
     demo_refund = create_refund_for_session(
         session=demo_session,
         refund_type=PaymentRefundType.WITHDRAWAL,
@@ -107,7 +96,7 @@ def test_reconcile_pending_refunds_leaves_przelewy24_refund_pending_and_continue
 
 
 def test_reconcile_pending_refunds_command_settles_a_demo_refund(user):
-    session = _create_paid_checkout(user)
+    session = create_paid_checkout(user)
     refund = create_refund_for_session(
         session=session,
         refund_type=PaymentRefundType.WITHDRAWAL,

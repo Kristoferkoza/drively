@@ -35,7 +35,7 @@ from apps.schools.models.choices import (
 )
 from apps.schools.permissions import OFFICE_WORK_PERMISSIONS
 from apps.schools.services.document_retention import purge_expired_document_attachments
-from tests.helpers.schools import create_membership, create_school, create_user
+from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
 pytestmark = pytest.mark.django_db
@@ -52,7 +52,7 @@ def outside_a_request():
 
 
 def _enrollment(email, school_name):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(email),
         school=create_school(school_name),
         category="B",

@@ -9,12 +9,12 @@ from apps.schools.models import (
     CourseDocumentAttachment,
     CourseDocumentStatus,
     CourseDocumentType,
-    CourseEnrollment,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -32,7 +32,7 @@ def create_document_fixture():
     manager = create_user("document-upload-manager@example.com")
     school = create_school("OSK Dokumenty Upload")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -160,7 +160,7 @@ def _create_branch_scoped_office_fixture(school_name):
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     office_membership.branches.set([own_branch])
-    own_enrollment = CourseEnrollment.objects.create(
+    own_enrollment = create_enrollment(
         user=create_user(f"wlasny-oddzial-{school.pk}@example.com"),
         school=school,
         branch=own_branch,
@@ -169,7 +169,7 @@ def _create_branch_scoped_office_fixture(school_name):
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    other_enrollment = CourseEnrollment.objects.create(
+    other_enrollment = create_enrollment(
         user=create_user(f"obcy-oddzial-{school.pk}@example.com"),
         school=school,
         branch=other_branch,

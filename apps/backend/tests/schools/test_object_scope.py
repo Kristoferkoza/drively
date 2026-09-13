@@ -12,7 +12,7 @@ from datetime import date, timedelta
 import pytest
 from django.utils import timezone
 
-from apps.schools.models import Branch, CourseEnrollment, DrivingLesson
+from apps.schools.models import Branch, DrivingLesson
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -24,6 +24,7 @@ from apps.schools.selectors.object_scope import (
     visible_to,
 )
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -59,7 +60,7 @@ def _membership(
 def _lesson(school, instructor, *, branch=None, days=1):
     """A lesson needs exactly one source (enrollment xor hour balance)."""
     starts_at = timezone.now() + timedelta(days=days)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user(f"scope-student-{days}-{instructor.id}@example.com"),
         school=school,
         category="B",

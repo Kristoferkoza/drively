@@ -4,7 +4,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
@@ -14,6 +13,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_P
 from apps.schools.selectors.staff_workload import week_start_for
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -42,7 +42,7 @@ def _make_instructor(school, *, active_students_count=3, categories=None):
     # The queue count is derived from the assignments themselves, so the
     # fixture has to create them rather than write a number nothing backs.
     for index in range(active_students_count):
-        CourseEnrollment.objects.create(
+        create_enrollment(
             user=create_user(f"workload-student-{index}@example.com"),
             school=school,
             category="B",
@@ -88,7 +88,7 @@ def test_workload_returns_available_scheduled_and_free_hours():
     week_start = _next_week_start()
     lesson_start = timezone.make_aware(datetime.combine(week_start, time(10, 0)))
     student = create_user("workload-student@example.com")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseClosureReason,
-    CourseEnrollment,
     CourseEnrollmentStatus,
     DrivingHourBalance,
     DrivingLesson,
@@ -19,6 +18,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_P
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_selling_school,
     create_user,
@@ -211,7 +211,7 @@ def test_my_upcoming_lessons_include_standalone_balance_lessons():
 
 
 def _open_enrollment(student, school, *, practice_done="0.00", practice_required="30.00"):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=student,
         school=school,
         category="B",

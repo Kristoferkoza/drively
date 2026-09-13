@@ -12,10 +12,11 @@ from decimal import Decimal
 
 import pytest
 
-from apps.schools.models import CourseEnrollment, SchoolStaffMembership
+from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.staff_counts import with_active_students_count
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -34,7 +35,7 @@ def _instructor(school):
 
 
 def _enrollment(school, slug, *, instructor, status="ACTIVE", closed_at=None):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"{slug}@example.com", first_name="Kursant", last_name=slug),
         school=school,
         category="B",

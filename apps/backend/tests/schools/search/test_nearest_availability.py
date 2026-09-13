@@ -6,14 +6,13 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingSchool,
     InstructorBookableLessonSlot,
     SchoolCourseOffer,
     SchoolStaffMembership,
 )
-from tests.helpers.schools import create_membership
+from tests.helpers.schools import create_enrollment, create_membership
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -90,7 +89,7 @@ def test_a_booked_slot_is_not_offered_as_free():
     free = _slot(school, instructor, tomorrow, time(18, 0))
 
     student = create_user(email="kursant@example.com", password="StrongPass123!")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

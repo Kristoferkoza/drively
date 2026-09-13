@@ -5,7 +5,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
@@ -21,6 +20,7 @@ from apps.schools.permissions import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -81,7 +81,7 @@ def _create_calendar_fixture():
         note="Poranny slot",
     )
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -259,7 +259,7 @@ def test_manager_calendar_scopes_events_to_default_instructor():
     )
     category = get_category("B")
     other_vehicle = create_vehicle(school, category, brand="Skoda", model="Fabia")
-    other_enrollment = CourseEnrollment.objects.create(
+    other_enrollment = create_enrollment(
         user=create_user("calendar-other-student@example.com"),
         school=school,
         category="B",
@@ -443,7 +443,7 @@ def test_branch_scoped_office_with_no_matching_instructor_sees_no_events_not_the
     category = get_category("B")
     vehicle = create_vehicle(school, category)
     target_start = get_next_available_lesson_start(days_ahead=3)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user("calendar-empty-branch-student@example.com"),
         school=school,
         category="B",

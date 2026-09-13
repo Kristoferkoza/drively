@@ -37,6 +37,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PER
 from apps.schools.services.documents import ensure_school_course_documents
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -70,7 +71,7 @@ def panel():
 def _add_students(school, count, offset=0, category="B"):
     for index in range(offset, offset + count):
         student = create_user(f"student-{index}@example.com", first_name=f"Kursant{index}")
-        CourseEnrollment.objects.create(
+        create_enrollment(
             user=student,
             school=school,
             category=category,

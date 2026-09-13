@@ -3,13 +3,13 @@ from datetime import date
 import pytest
 
 from apps.schools.models import (
-    CourseEnrollment,
     SchoolReview,
     SchoolReviewStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -127,7 +127,7 @@ def test_student_can_create_one_public_review_for_own_course_after_progress():
         avatar_url="https://example.com/avatar.png",
     )
     school = create_school("OSK Kursant")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -168,7 +168,7 @@ def test_student_cannot_review_course_without_progress_or_other_user_course():
     student = create_user("reviews-too-early@example.com")
     other_student = create_user("reviews-other@example.com")
     school = create_school("OSK Za wcześnie")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

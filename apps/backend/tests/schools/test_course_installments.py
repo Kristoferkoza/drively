@@ -11,7 +11,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseInstallment,
 )
 from apps.schools.permissions import (
@@ -21,6 +20,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -50,7 +50,7 @@ def _staff(school, slug, permissions):
 
 
 def _enrollment(school, slug="a"):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"instalment-student-{slug}-{school.pk}@example.com"),
         school=school,
         category="B",

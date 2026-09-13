@@ -13,7 +13,6 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    CourseEnrollment,
     CourseEnrollmentStatus,
     SchoolCourseOffer,
     StudentLead,
@@ -25,6 +24,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -343,7 +343,7 @@ class TestSeatQueue:
             seat_capacity=seat_capacity,
         )
         for index in range(seat_capacity):
-            CourseEnrollment.objects.create(
+            create_enrollment(
                 user=create_user(f"zajete-{index}-{school.pk}@example.com"),
                 school=school,
                 course_offer=offer,

@@ -26,7 +26,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_membership
+from tests.helpers.schools import create_enrollment, create_membership
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -276,7 +276,7 @@ def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_
         category=category_b,
         base_price=3900,
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=user,
         school=school,
         course_offer=existing_offer,

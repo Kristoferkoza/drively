@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
@@ -26,4 +28,21 @@ def create_user(email="driver@example.com", password="StrongPass123!", **extra_f
         email=email,
         password=password,
         **{**defaults, **extra_fields},
+    )
+
+
+def create_person(email: str, password: str = "StrongPass123!"):
+    """A user with a full name, phone and birth date, as the account screens read it.
+
+    Anonymisation and data export both need somebody whose personal data is
+    actually there to remove or to hand over, so both used to build the same
+    person side by side.
+    """
+    return create_user(
+        email=email,
+        password=password,
+        first_name="Anna",
+        last_name="Kowalska",
+        phone="+48 500 100 200",
+        birth_date=date(1998, 4, 12),
     )

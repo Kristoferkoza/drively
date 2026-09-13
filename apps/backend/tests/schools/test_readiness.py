@@ -8,7 +8,6 @@ from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
-    CourseEnrollment,
     CourseRequirementStatus,
     TheoryAttendance,
     TheoryAttendanceStatus,
@@ -19,6 +18,7 @@ from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.documents import ensure_school_course_documents
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -36,7 +36,7 @@ def test_my_course_readiness_marks_missing_documents_and_lessons():
     minor_birth_date = date(today.year - 17, 1, 15)
     user = create_user("readiness-student@example.com", birth_date=minor_birth_date)
     school = create_school("OSK Readiness")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -75,7 +75,7 @@ def test_guardian_consent_stays_required_after_the_student_turns_18_mid_course()
     birth_date = date(2000, 1, 1)
     user = create_user("readiness-turned-18@example.com", birth_date=birth_date)
     school = create_school("OSK Pelnoletniosc")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -109,7 +109,7 @@ def test_guardian_consent_required_survives_a_started_at_dated_in_the_future():
     minor_birth_date = date(today.year - 17, 1, 15)
     user = create_user("readiness-future-start@example.com", birth_date=minor_birth_date)
     school = create_school("OSK Import Przyszly")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -134,7 +134,7 @@ def test_a_full_attendance_register_completes_theory_even_when_the_dead_counter_
     read as MISSING on their own readiness checklist."""
     user = create_user("readiness-register@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Frekwencja")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -175,7 +175,7 @@ def test_the_hours_read_as_polish_not_as_a_decimal_dump():
     """An English decimal point had been sitting in Polish copy: 12.00 z 30.00."""
     user = create_user("readiness-hours@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Godziny")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",
@@ -199,7 +199,7 @@ def test_staff_can_update_course_readiness_and_documents():
     student = create_user("readiness-managed-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Readiness Staff")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -259,7 +259,7 @@ def test_my_course_readiness_hides_the_staff_only_checklist_note():
     student = create_user("readiness-note-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Readiness Note")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -295,7 +295,7 @@ def test_art23a_exemption_makes_the_practical_exam_ready_without_an_internal_the
     student = create_user("readiness-23a-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Readiness 23a")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -348,7 +348,7 @@ def test_staff_readiness_update_requires_student_management_permission():
         {"canViewStudents": True},
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -377,7 +377,7 @@ def _managed_enrollment(prefix: str):
     student = create_user(f"{prefix}-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school(f"OSK {prefix}")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

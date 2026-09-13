@@ -14,20 +14,19 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseEnrollmentStatus,
     CourseInstallment,
     CoursePayment,
     CoursePaymentStatus,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_enrollment, create_school, create_user
 
 pytestmark = pytest.mark.django_db
 
 
 def _enrollment(user, school, *, total_price=4000):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=user,
         school=school,
         category="B",

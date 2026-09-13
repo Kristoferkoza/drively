@@ -22,7 +22,6 @@ from apps.payments.models import PaymentCheckoutSession, PaymentProduct
 from apps.payments.refunds import create_refund_for_session
 from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import (
-    CourseEnrollment,
     CoursePayment,
     CoursePaymentStatus,
     SchoolCourseOffer,
@@ -30,6 +29,7 @@ from apps.schools.models import (
 from apps.schools.models.choices import SchoolStaffDataScope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -51,7 +51,7 @@ def create_paid_enrollment(
     payment_product,
     provider_fee_amount=0,
 ):
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         course_offer=offer,

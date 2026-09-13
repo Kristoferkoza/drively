@@ -17,7 +17,6 @@ from apps.schools.models import (
     CandidateProfile,
     CandidateProfileStatus,
     CourseClosureReason,
-    CourseEnrollment,
     CourseEnrollmentStatus,
     CourseRequirementStatus,
     TheoryAttendance,
@@ -33,6 +32,7 @@ from apps.schools.services.course_closure import close_course_enrollment
 from apps.schools.services.training_register import _pkk_number
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -57,7 +57,7 @@ def _client(membership):
 
 
 def _enrollment(school, slug, *, started_at, instructor=None, **extra):
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user(
             f"register-student-{slug}@example.com",
             first_name="Anna",

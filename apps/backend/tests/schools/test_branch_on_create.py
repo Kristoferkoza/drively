@@ -14,7 +14,6 @@ import pytest
 
 from apps.schools.models import (
     Branch,
-    CourseEnrollment,
     DrivingLesson,
     SchoolStaffMembership,
 )
@@ -27,6 +26,7 @@ from apps.schools.selectors.branch_scope import apply_branch_scope
 from apps.schools.services.branches import ensure_default_branch
 from apps.schools.services.lesson_mutations import create_school_driving_lesson
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -73,7 +73,7 @@ def _office_scoped_to(school, branch, email):
 
 
 def _enrollment(school, email="branch-student@example.com"):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(email, first_name="Lena", last_name="Kursantka"),
         school=school,
         category="B",

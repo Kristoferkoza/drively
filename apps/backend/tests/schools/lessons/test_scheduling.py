@@ -4,7 +4,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseInstallment,
     DrivingLessonTopic,
     InstructorAvailabilitySlot,
@@ -14,6 +13,7 @@ from apps.schools.services.lessons import build_lesson_time_label
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_lesson_fixture,
     create_membership,
     create_school,
@@ -43,7 +43,7 @@ def test_school_lesson_schedule_blocks_instructor_vacation():
     )
     create_weekly_availability(school, instructor)
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -100,7 +100,7 @@ def test_school_lesson_can_be_scheduled_by_manager():
     )
     create_weekly_availability(school, instructor)
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -168,7 +168,7 @@ def test_school_lesson_schedule_allows_manager_to_pick_expired_vehicle():
         category,
         inspection_valid_until=today - timedelta(days=9),
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -267,7 +267,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
         categories=["A"],
     )
     student_b = create_user("lesson-options-b-student@example.com")
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=student_b,
         school=school,
         category="B",
@@ -275,7 +275,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=create_user("lesson-options-a-student@example.com"),
         school=school,
         category="A",
@@ -331,7 +331,7 @@ def test_school_lesson_options_tell_two_enrolments_of_one_student_apart():
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     student = create_user("lesson-options-twice-student@example.com")
     for started_at in (date(2026, 2, 14), date(2025, 3, 4)):
-        CourseEnrollment.objects.create(
+        create_enrollment(
             user=student,
             school=school,
             category="B",
@@ -412,7 +412,7 @@ def test_school_lesson_options_carry_overdue_installment_amount():
     get_category("B")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     student = create_user("lesson-overdue-student@example.com")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -469,7 +469,7 @@ def test_school_lesson_can_be_scheduled_outside_school_hours():
     )
     create_weekly_availability(school, instructor, start=time(6, 0), end=time(22, 0))
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

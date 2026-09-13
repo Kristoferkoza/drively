@@ -23,6 +23,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -37,7 +38,7 @@ AMOUNT = 320000
 def school_with_paid_student():
     school = create_school("OSK Klasyfikacja Kwot")
     student = create_user("money-student@example.com", first_name="Lena", last_name="K")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

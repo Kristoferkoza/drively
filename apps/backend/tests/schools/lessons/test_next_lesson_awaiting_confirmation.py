@@ -3,10 +3,11 @@ from datetime import date, timedelta
 import pytest
 from django.utils import timezone
 
-from apps.schools.models import CourseEnrollment, DrivingLesson, DrivingLessonStatus
+from apps.schools.models import DrivingLesson, DrivingLessonStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -37,7 +38,7 @@ def _create_enrollment_fixture():
         categories=["B"],
     )
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

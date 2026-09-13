@@ -22,13 +22,13 @@ from apps.payments.models import (
 )
 from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import (
-    CourseEnrollment,
     CoursePayment,
     SchoolCourseOffer,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -71,7 +71,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
         {"canViewFinances": True},
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
-    paid_enrollment = CourseEnrollment.objects.create(
+    paid_enrollment = create_enrollment(
         user=paid_student,
         school=school,
         course_offer=offer_b,
@@ -122,7 +122,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
         payout_amount=980,
         paid_at=timezone.now(),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=missing_student,
         school=school,
         course_offer=offer_a,
@@ -200,7 +200,7 @@ def test_owed_to_school_nets_out_the_provider_fee_shown_next_to_it():
         {"canViewFinances": True},
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         course_offer=offer,
@@ -287,7 +287,7 @@ def test_a_drively_promotion_code_is_visible_on_the_schools_own_row():
         {"canViewFinances": True},
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         course_offer=offer,
@@ -376,7 +376,7 @@ def test_a_failed_payment_never_shows_a_promotion_discount():
         {"canViewFinances": True},
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         course_offer=offer,
@@ -464,7 +464,7 @@ def test_school_finances_overview_paginates_payments_without_limiting_summary():
             first_name=f"Kursant{index}",
             last_name="Finanse",
         )
-        CourseEnrollment.objects.create(
+        create_enrollment(
             user=student,
             school=school,
             course_offer=offer,
@@ -513,7 +513,7 @@ def test_school_finances_export_requires_finance_permission():
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
     create_membership(viewer, school, {"canViewStudents": True})
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         course_offer=offer,
@@ -569,7 +569,7 @@ def test_finance_csv_export_reconciles_with_overview_totals():
         {"canViewFinances": True, "canViewStudents": True},
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
-    paid_enrollment = CourseEnrollment.objects.create(
+    paid_enrollment = create_enrollment(
         user=paid_student,
         school=school,
         course_offer=offer,
@@ -588,7 +588,7 @@ def test_finance_csv_export_reconciles_with_overview_totals():
         status="SUCCEEDED",
         paid_at=timezone.now(),
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=missing_student,
         school=school,
         course_offer=offer,

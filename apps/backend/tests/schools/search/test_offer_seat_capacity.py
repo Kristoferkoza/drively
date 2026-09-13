@@ -18,7 +18,7 @@ from apps.schools.models import (
     SchoolCourseOffer,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_selling_school, create_user
+from tests.helpers.schools import create_enrollment, create_selling_school, create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -36,7 +36,7 @@ def _offer(school, *, seat_capacity=None):
 
 
 def _enroll_someone(offer, email, *, status=CourseEnrollmentStatus.ACTIVE):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(email),
         school=offer.school,
         course_offer=offer,

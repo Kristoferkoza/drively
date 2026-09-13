@@ -4,7 +4,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -16,6 +15,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_P
 from apps.users.models import UserNotification, UserNotificationPreferences, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -29,7 +29,7 @@ def test_school_course_exams_can_be_managed_and_sync_readiness():
     student = create_user("exam-student@example.com", first_name="Jan", last_name="Egzamin")
     school = create_school("OSK Egzaminy")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -87,7 +87,7 @@ def test_a_student_who_turned_off_exam_reminders_gets_no_exam_notification():
     UserNotificationPreferences.objects.create(user=student, exam_reminders=False)
     school = create_school("OSK Bez Przypomnien")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -125,7 +125,7 @@ def test_exam_result_notification_names_the_date_and_theory_points():
     student = create_user("exam-result-student@example.com")
     school = create_school("OSK Wyniki")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -168,7 +168,7 @@ def test_exam_result_notification_for_practical_omits_points_but_keeps_date():
     student = create_user("exam-result-practical-student@example.com")
     school = create_school("OSK Wyniki Praktyczne")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -210,7 +210,7 @@ def test_two_exam_results_for_the_same_student_produce_distinguishable_notificat
     student = create_user("exam-result-two-student@example.com")
     school = create_school("OSK Dwa Podejscia")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -262,7 +262,7 @@ def test_school_staff_can_not_manage_state_exams():
     student = create_user("word-school-student@example.com")
     school = create_school("OSK Bez WORD")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -313,7 +313,7 @@ def test_school_staff_can_not_manage_state_exams():
 def test_student_can_add_state_exam_date_to_own_course():
     student = create_user("word-student@example.com")
     school = create_school("OSK WORD")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -368,7 +368,7 @@ def test_student_can_add_state_practical_exam_date_with_explicit_null_result_fie
     fail with an error about a panel the student cannot reach."""
     student = create_user("word-null-result-student@example.com")
     school = create_school("OSK WORD Null")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -408,7 +408,7 @@ def test_student_can_edit_state_practical_exam_note_after_result_was_recorded_el
     every further edit."""
     student = create_user("word-existing-result-student@example.com")
     school = create_school("OSK WORD Existing Result")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -446,7 +446,7 @@ def test_student_cannot_erase_recorded_state_practical_result_by_submitting_null
     it to null, still needs the admin-only guard."""
     student = create_user("word-erase-attempt-student@example.com")
     school = create_school("OSK WORD Erase Attempt")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -482,7 +482,7 @@ def test_practical_exam_attempts_summary_uses_state_practical_results_only():
     student = create_user("attempt-student@example.com", first_name="Anna", last_name="WORD")
     school = create_school("OSK Zdawalnosc")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -547,7 +547,7 @@ def test_state_practical_exam_result_can_not_be_set_through_school_or_student_ap
     student = create_user("word-result-student@example.com")
     school = create_school("OSK Wynik WORD")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -586,7 +586,7 @@ def test_state_practical_exam_result_can_not_be_set_through_school_or_student_ap
 def test_student_cannot_add_exam_to_inactive_own_enrollment():
     student = create_user("exam-inactive-own-student@example.com")
     school = create_school("OSK Nieaktywny Student")
-    inactive_enrollment = CourseEnrollment.objects.create(
+    inactive_enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -625,7 +625,7 @@ def test_an_instructor_lists_exams_only_for_their_own_students():
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
     )
-    mine = CourseEnrollment.objects.create(
+    mine = create_enrollment(
         user=create_user("exam-scope-mine@example.com", first_name="Moja", last_name="Kursantka"),
         school=school,
         category="B",
@@ -634,7 +634,7 @@ def test_an_instructor_lists_exams_only_for_their_own_students():
         started_at=date(2026, 1, 10),
         assigned_instructor=instructor,
     )
-    theirs = CourseEnrollment.objects.create(
+    theirs = create_enrollment(
         user=create_user("exam-scope-theirs@example.com", first_name="Obcy", last_name="Kursant"),
         school=school,
         category="B",
@@ -678,7 +678,7 @@ def test_the_pass_rate_stays_school_wide_while_the_attempts_follow_the_scope():
         school,
         {**INSTRUCTOR_WORK_PERMISSIONS, "canViewReviews": True},
     )
-    mine = CourseEnrollment.objects.create(
+    mine = create_enrollment(
         user=create_user("rate-mine@example.com"),
         school=school,
         category="B",
@@ -687,7 +687,7 @@ def test_the_pass_rate_stays_school_wide_while_the_attempts_follow_the_scope():
         started_at=date(2026, 1, 10),
         assigned_instructor=instructor,
     )
-    theirs = CourseEnrollment.objects.create(
+    theirs = create_enrollment(
         user=create_user("rate-theirs@example.com"),
         school=school,
         category="B",
@@ -727,7 +727,7 @@ def test_school_can_correct_a_misassigned_internal_exam_by_reassigning_it():
     )
     school = create_school("OSK Korekta")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    wrong_enrollment = CourseEnrollment.objects.create(
+    wrong_enrollment = create_enrollment(
         user=wrong_student,
         school=school,
         category="B",
@@ -735,7 +735,7 @@ def test_school_can_correct_a_misassigned_internal_exam_by_reassigning_it():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    right_enrollment = CourseEnrollment.objects.create(
+    right_enrollment = create_enrollment(
         user=right_student,
         school=school,
         category="B",
@@ -801,7 +801,7 @@ def test_a_scoped_instructor_can_not_reassign_an_exam_outside_their_own_students
         school,
         {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True},
     )
-    mine = CourseEnrollment.objects.create(
+    mine = create_enrollment(
         user=create_user("reassign-scope-mine@example.com"),
         school=school,
         category="B",
@@ -810,7 +810,7 @@ def test_a_scoped_instructor_can_not_reassign_an_exam_outside_their_own_students
         started_at=date(2026, 1, 10),
         assigned_instructor=instructor,
     )
-    theirs = CourseEnrollment.objects.create(
+    theirs = create_enrollment(
         user=create_user("reassign-scope-theirs@example.com"),
         school=school,
         category="B",
@@ -852,7 +852,7 @@ def test_a_scoped_instructor_can_not_create_an_exam_for_a_student_outside_their_
         school,
         {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True},
     )
-    theirs = CourseEnrollment.objects.create(
+    theirs = create_enrollment(
         user=create_user("create-scope-theirs@example.com"),
         school=school,
         category="B",
@@ -884,7 +884,7 @@ def test_reassigning_an_internal_exam_to_another_school_is_rejected():
     school = create_school("OSK Korekta Obca A")
     other_school = create_school("OSK Korekta Obca B")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -892,7 +892,7 @@ def test_reassigning_an_internal_exam_to_another_school_is_rejected():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    other_school_enrollment = CourseEnrollment.objects.create(
+    other_school_enrollment = create_enrollment(
         user=outsider,
         school=other_school,
         category="B",
@@ -933,7 +933,7 @@ def test_office_can_record_the_examiner_and_the_scope_of_an_internal_exam():
     examiner_membership = create_membership(examiner_user, school, INSTRUCTOR_WORK_PERMISSIONS)
     examiner_membership.permissions = {**examiner_membership.permissions, "canManageExams": True}
     examiner_membership.save(update_fields=["permissions"])
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -985,7 +985,7 @@ def test_examiner_must_belong_to_the_same_school():
         other_school,
         {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True},
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1018,7 +1018,7 @@ def test_examiner_must_have_exam_management_permission():
     school = create_school("OSK Egzaminator Bez Uprawnien")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     create_membership(plain_instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1049,7 +1049,7 @@ def test_examiner_and_scope_are_rejected_for_a_state_exam():
     only covers the internal exam sheet)."""
     student = create_user("examiner-state-student@example.com")
     school = create_school("OSK Egzaminator WORD")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1086,7 +1086,7 @@ def test_examiner_and_scope_can_not_be_changed_after_the_sheet_is_signed():
     create_membership(
         other_examiner, school, {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True}
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1164,7 +1164,7 @@ def test_editing_an_unrelated_field_keeps_a_now_ineligible_recorded_examiner():
     examiner_membership = create_membership(
         examiner_user, school, {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True}
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1219,7 +1219,7 @@ def test_a_signed_internal_exam_sheet_can_not_be_reassigned():
     other_student = create_user("reassign-signed-other@example.com")
     school = create_school("OSK Podpisany Arkusz")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    signed_enrollment = CourseEnrollment.objects.create(
+    signed_enrollment = create_enrollment(
         user=signed_student,
         school=school,
         category="B",
@@ -1227,7 +1227,7 @@ def test_a_signed_internal_exam_sheet_can_not_be_reassigned():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    other_enrollment = CourseEnrollment.objects.create(
+    other_enrollment = create_enrollment(
         user=other_student,
         school=school,
         category="B",
@@ -1269,7 +1269,7 @@ def test_school_office_can_not_schedule_an_internal_exam_before_the_course_start
     student = create_user("before-start-student@example.com")
     school = create_school("OSK Przed Startem")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1300,7 +1300,7 @@ def test_student_can_not_add_a_word_exam_date_before_the_course_started():
     """Same QA-WEB-063 gap, on the student's own WORD term form."""
     student = create_user("before-start-word-student@example.com")
     school = create_school("OSK WORD Przed Startem")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1332,7 +1332,7 @@ def test_school_office_can_not_schedule_two_exams_for_the_same_student_at_the_sa
     student = create_user("collision-student@example.com")
     school = create_school("OSK Kolizja Terminow")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1386,7 +1386,7 @@ def test_a_cancelled_exam_does_not_block_a_new_one_at_the_same_minute():
     student = create_user("cancelled-slot-student@example.com")
     school = create_school("OSK Odwolany Termin")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1431,7 +1431,7 @@ def test_editing_an_exam_can_keep_its_own_unchanged_scheduled_at():
     student = create_user("self-conflict-student@example.com")
     school = create_school("OSK Wlasny Termin")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1473,7 +1473,7 @@ def test_a_stale_expected_updated_at_is_rejected_instead_of_silently_overwriting
     student = create_user("exam-race-student@example.com")
     school = create_school("OSK Wyscig Wynikow")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1534,7 +1534,7 @@ def test_expected_updated_at_survives_the_millisecond_precision_a_js_date_keeps(
     student = create_user("exam-precision-student@example.com")
     school = create_school("OSK Precyzja Czasu")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -1580,7 +1580,7 @@ def test_a_student_rescheduling_a_word_exam_from_a_stale_copy_gets_a_conflict():
     `CourseExamUpdateSerializer` and the same `.patch()` shape."""
     student = create_user("word-reschedule-student@example.com")
     school = create_school("OSK WORD Przelicz")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

@@ -13,7 +13,6 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -24,6 +23,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_lesson_fixture,
     create_membership,
     create_school,
@@ -60,7 +60,7 @@ def _second_instructor_lesson(school):
         categories=["B"],
     )
     student = create_user("lesson-detail-other-student@example.com", last_name="Nowak")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

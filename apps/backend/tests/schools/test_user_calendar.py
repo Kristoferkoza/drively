@@ -6,7 +6,6 @@ from rest_framework.test import APIClient
 
 from apps.schools.models import (
     Branch,
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
@@ -18,6 +17,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.user_calendar import build_user_calendar_range
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -71,7 +71,7 @@ def _create_multi_role_fixture():
     vehicle_b = create_vehicle(school_b, category, brand="Skoda", model="Fabia")
 
     # Enrollment of someone the viewer teaches at school A.
-    taught_enrollment = CourseEnrollment.objects.create(
+    taught_enrollment = create_enrollment(
         user=teach_student,
         school=school_a,
         category="B",
@@ -94,7 +94,7 @@ def _create_multi_role_fixture():
         practice_units=1.5,
     )
     # A lesson taught by the OTHER instructor at school A (must not appear).
-    other_enrollment = CourseEnrollment.objects.create(
+    other_enrollment = create_enrollment(
         user=create_user("other-student@example.com"),
         school=school_a,
         category="B",
@@ -117,7 +117,7 @@ def _create_multi_role_fixture():
         practice_units=1.5,
     )
     # Viewer's OWN learner enrollment + lesson at school B.
-    learner_enrollment = CourseEnrollment.objects.create(
+    learner_enrollment = create_enrollment(
         user=viewer,
         school=school_b,
         category="B",
@@ -218,7 +218,7 @@ def test_cancelled_instructor_lesson_excluded():
     start = get_next_available_lesson_start(days_ahead=4)
 
     cancelled_student = create_user("cancelled-student@example.com")
-    cancelled_enrollment = CourseEnrollment.objects.create(
+    cancelled_enrollment = create_enrollment(
         user=cancelled_student,
         school=data["school_a"],
         category="B",
@@ -261,7 +261,7 @@ def test_aggregate_calendar_marks_past_unclosed_student_lesson_awaiting_school_c
         instructor_user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"]
     )
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -335,7 +335,7 @@ def test_split_availability_segments_are_not_deduped_away():
 
 
 def _theory_enrollment(school, *, branch=None, last_name="Kursant"):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"theory-cal-{last_name.lower()}@example.com", last_name=last_name),
         school=school,
         branch=branch,

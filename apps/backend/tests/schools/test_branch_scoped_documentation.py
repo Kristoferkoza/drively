@@ -14,7 +14,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -22,6 +21,7 @@ from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -49,7 +49,7 @@ def _office(school, branch):
 
 
 def _lesson(school, branch, *, instructor, student_slug):
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user(f"{student_slug}@example.com", first_name="Kursant", last_name="B"),
         school=school,
         category="B",

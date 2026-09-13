@@ -13,12 +13,12 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -90,7 +90,7 @@ def vehicle(school):
 
 @pytest.fixture()
 def enrollment(school, student_user):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=student_user,
         school=school,
         category="B",

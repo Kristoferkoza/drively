@@ -11,7 +11,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -24,6 +23,7 @@ from apps.users.models.notifications import (
 )
 from apps.users.models.users import UserNotificationPreferences
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -36,7 +36,7 @@ pytestmark = pytest.mark.django_db
 
 def _lesson(school, *, starts_in, status=DrivingLessonStatus.SCHEDULED, slug="a"):
     student = create_user(f"reminder-student-{slug}-{school.pk}@example.com")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

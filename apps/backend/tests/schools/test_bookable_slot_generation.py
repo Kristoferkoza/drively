@@ -5,7 +5,6 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
@@ -21,6 +20,7 @@ from apps.schools.services.bookable_slot_generation import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -214,7 +214,7 @@ def test_bookable_slot_generation_respects_availability_lessons_and_existing_slo
     )
     student = create_user("slot-generator-student@example.com")
     category = get_category("B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -276,7 +276,7 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
     )
     student = create_user("slot-generator-diagnostics-student@example.com")
     category = get_category("B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -430,7 +430,7 @@ def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to
     )
     student = create_user("slot-generator-occupied-student@example.com")
     category = get_category("B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -675,7 +675,7 @@ def test_bookable_slot_generation_commit_api_refuses_to_delete_occupied_slot():
     )
     student = create_user("slot-generator-commit-student@example.com")
     category = get_category("B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

@@ -2,12 +2,12 @@ from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
 )
+from tests.helpers.schools import create_enrollment
 from tests.helpers.users import create_user
 
 
@@ -18,7 +18,7 @@ def create_practical_exam_results(school, *, passed: int, failed: int):
         start=1,
     ):
         student = create_user(email=f"{school.uuid}-result-{index}@example.com")
-        enrollment = CourseEnrollment.objects.create(
+        enrollment = create_enrollment(
             user=student,
             school=school,
             category=category.code,

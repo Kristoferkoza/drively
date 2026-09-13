@@ -30,6 +30,7 @@ from apps.schools.selectors.capacity_planning import (
 from apps.schools.selectors.staff_workload import week_start_for
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -80,7 +81,7 @@ def _owner(school):
 
 def _enroll(school, *, category="B", required="30.00", done="0.00", status="ACTIVE"):
     _counter["n"] += 1
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"cap-student-{_counter['n']}@example.com"),
         school=school,
         category=category,

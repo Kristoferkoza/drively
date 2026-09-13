@@ -14,7 +14,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -25,6 +24,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OFFICE_WORK_PE
 from apps.schools.services.documents import ensure_school_course_documents
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -49,7 +49,7 @@ def _membership(school, slug, permissions):
 
 
 def _enrollment(school, slug, last_name, *, instructor=None):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"student-{slug}@example.com", first_name="Kursant", last_name=last_name),
         school=school,
         category="B",

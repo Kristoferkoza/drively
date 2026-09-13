@@ -17,12 +17,11 @@ from apps.schools.models import (
     CourseDocumentAttachment,
     CourseDocumentStatus,
     CourseDocumentType,
-    CourseEnrollment,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_membership, create_school, create_user
+from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 from tests.schools.test_document_uploads import create_document_fixture
 
 pytestmark = pytest.mark.django_db
@@ -194,7 +193,7 @@ def test_branch_scoped_office_member_cannot_delete_another_branchs_attachment():
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     office_membership.branches.set([own_branch])
-    own_enrollment = CourseEnrollment.objects.create(
+    own_enrollment = create_enrollment(
         user=create_user(
             "wlasny-oddzial-kursant@example.com",
             first_name="Ela",
@@ -207,7 +206,7 @@ def test_branch_scoped_office_member_cannot_delete_another_branchs_attachment():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    other_enrollment = CourseEnrollment.objects.create(
+    other_enrollment = create_enrollment(
         user=create_user("obcy-oddzial-kursant@example.com"),
         school=school,
         branch=other_branch,
@@ -244,7 +243,7 @@ def test_attachment_uuid_scoped_to_its_own_document():
     must not resolve: the URL names both a document and an attachment, and
     the two have to agree."""
     _student, manager, school, _enrollment, document = create_document_fixture()
-    other_enrollment = CourseEnrollment.objects.create(
+    other_enrollment = create_enrollment(
         user=create_user("other-course-student@example.com"),
         school=school,
         category="B",

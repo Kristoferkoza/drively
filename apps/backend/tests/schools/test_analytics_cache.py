@@ -13,7 +13,6 @@ from django.core.cache import cache
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
-from apps.schools.models import CourseEnrollment
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.analytics import build_school_analytics
 from apps.schools.selectors.analytics_cache import (
@@ -22,6 +21,7 @@ from apps.schools.selectors.analytics_cache import (
     payload_cache_key,
 )
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -38,7 +38,7 @@ def _clear_cache():
 
 
 def _enroll(school, email="analytics-student@example.com"):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(email),
         school=school,
         category="B",

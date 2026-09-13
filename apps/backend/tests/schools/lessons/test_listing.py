@@ -3,7 +3,6 @@ from datetime import timedelta
 import pytest
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     DrivingLessonTopic,
@@ -11,6 +10,7 @@ from apps.schools.models import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_lesson_fixture,
     create_membership,
     create_school,
@@ -99,7 +99,7 @@ def test_school_lessons_can_be_filtered_by_course_enrollment():
         create_lesson_fixture()
     )
     second_student = create_user("lesson-filter-second-student@example.com")
-    second_enrollment = CourseEnrollment.objects.create(
+    second_enrollment = create_enrollment(
         user=second_student,
         school=school,
         category="B",

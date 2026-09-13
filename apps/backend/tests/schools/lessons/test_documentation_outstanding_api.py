@@ -13,7 +13,6 @@ from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -22,6 +21,7 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_P
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -51,7 +51,7 @@ def _make_completed_entry(school, *, status=LessonOfficialEntryStatus.COMPLETED,
         f"outstanding-instructor-{n}@example.com", first_name="Adam", last_name="I"
     )
     category = LicenseCategory.objects.get(code="B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

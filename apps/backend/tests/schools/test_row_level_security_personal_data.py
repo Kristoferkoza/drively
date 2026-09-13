@@ -26,7 +26,7 @@ from apps.common.db_scope import (
 from apps.schools.models import CourseEnrollment, SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.common import get_active_staff_memberships
-from tests.helpers.schools import create_membership, create_school, create_user
+from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
 pytestmark = [
     pytest.mark.django_db,
@@ -62,7 +62,7 @@ class World:
             self.stranger, self.school_b, INSTRUCTOR_WORK_PERMISSIONS
         )
 
-        self.enrollment_a = CourseEnrollment.objects.create(
+        self.enrollment_a = create_enrollment(
             user=self.student,
             school=self.school_a,
             category="B",
@@ -70,7 +70,7 @@ class World:
             status="ACTIVE",
             started_at=date(2026, 1, 10),
         )
-        self.enrollment_b = CourseEnrollment.objects.create(
+        self.enrollment_b = create_enrollment(
             user=self.stranger,
             school=self.school_b,
             category="B",
@@ -121,7 +121,7 @@ def test_an_enrollment_cannot_be_written_into_another_school(world, restricted):
     set_current_school(world.school_a.id)
 
     with pytest.raises(ProgrammingError), transaction.atomic():
-        CourseEnrollment.objects.create(
+        create_enrollment(
             user=world.student,
             school=world.school_b,
             category="B",
@@ -135,7 +135,7 @@ def test_an_enrollment_is_writable_into_the_current_school(world, restricted):
     """The floor must not block the path it exists to protect."""
     set_current_school(world.school_a.id)
 
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=world.student,
         school=world.school_a,
         category="C",

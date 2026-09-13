@@ -36,6 +36,7 @@ from apps.schools.models import (
 from apps.schools.selectors.leakage import build_leakage_report
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -48,7 +49,7 @@ pytestmark = pytest.mark.django_db
 
 def _enrollment(user, school, source, created_at=None, **extra):
     extra.setdefault("started_at", date(2026, 1, 10))
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=user,
         school=school,
         category="B",

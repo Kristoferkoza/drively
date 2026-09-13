@@ -10,7 +10,7 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
-from apps.schools.models import CourseEnrollment, SchoolStaffMembershipStatus
+from apps.schools.models import SchoolStaffMembershipStatus
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -22,6 +22,7 @@ from apps.schools.services.weekly_analytics_report import (
 )
 from apps.users.models.notifications import UserNotification, UserNotificationType
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -40,7 +41,7 @@ def _manager(school, email="report-owner@example.com", permissions=None):
 
 
 def _enroll(school, email, started_at=None):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(email),
         school=school,
         category="B",

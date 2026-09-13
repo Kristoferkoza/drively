@@ -17,13 +17,13 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseClosureReason,
-    CourseEnrollment,
     TheorySession,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -55,7 +55,7 @@ def _narrowed_manager(school, scope):
 
 
 def _enrollment(school, slug, last_name="Kursant", status="ACTIVE"):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"authority-student-{slug}@example.com", last_name=last_name),
         school=school,
         category="B",

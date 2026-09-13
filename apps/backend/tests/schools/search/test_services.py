@@ -4,7 +4,6 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseEnrollmentStatus,
     SchoolCourseOffer,
     SchoolService,
@@ -12,7 +11,7 @@ from apps.schools.models import (
     SchoolServiceType,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import create_enrollment, create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
 
@@ -106,7 +105,7 @@ def test_public_school_detail_includes_student_pricing_for_school_students():
         category=category_b,
         base_price=3900,
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=user,
         school=school,
         course_offer=offer,
@@ -155,7 +154,7 @@ def test_public_school_detail_does_not_turn_free_course_addon_into_standalone_st
         category=category_b,
         base_price=3900,
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=user,
         school=school,
         course_offer=offer,

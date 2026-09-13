@@ -40,6 +40,7 @@ from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.document_retention import purge_expired_document_attachments
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -85,7 +86,7 @@ class World:
         )
 
     def _enrollment(self, school):
-        return CourseEnrollment.objects.create(
+        return create_enrollment(
             user=self.student,
             school=school,
             category="B",

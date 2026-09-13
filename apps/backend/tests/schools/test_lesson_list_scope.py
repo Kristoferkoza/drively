@@ -12,7 +12,6 @@ import pytest
 
 from apps.schools.models import (
     Branch,
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -25,6 +24,7 @@ from apps.schools.permissions import (
 from apps.schools.selectors.lessons import apply_instructor_lesson_scope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -48,7 +48,7 @@ def _instructor_with_lesson(school, slug, student_last_name):
     student = create_user(
         f"student-{slug}@example.com", first_name="Kursant", last_name=student_last_name
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

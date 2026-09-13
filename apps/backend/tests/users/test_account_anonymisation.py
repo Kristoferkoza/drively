@@ -10,11 +10,11 @@ from django.test import override_settings
 from rest_framework.test import APIClient
 
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
-from apps.schools.models import CourseEnrollment, SchoolReview, SchoolReviewStatus
+from apps.schools.models import SchoolReview, SchoolReviewStatus
 from apps.users.models import SocialAccount, SocialAuthProvider
 from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, anonymize_user
-from tests.helpers.schools import create_school, get_category
-from tests.helpers.users import create_user
+from tests.helpers.schools import create_enrollment, create_school, get_category
+from tests.helpers.users import create_person
 from tests.users.test_social_auth import (
     configure_social_auth,
     finish_google_callback,
@@ -30,17 +30,6 @@ User = get_user_model()
 PASSWORD = "StrongPass123!"
 
 
-def _create_person(email: str = "odchodzi@example.com"):
-    return create_user(
-        email=email,
-        password=PASSWORD,
-        first_name="Anna",
-        last_name="Kowalska",
-        phone="+48 500 100 200",
-        birth_date=date(1998, 4, 12),
-    )
-
-
 def test_deleting_an_account_frees_the_address_for_the_same_person(settings):
     """The criterion of L26-OPER-04, stated as its own test.
 
@@ -49,7 +38,7 @@ def test_deleting_an_account_frees_the_address_for_the_same_person(settings):
     back rather than the internals: after erasure the same address registers.
     """
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
-    person = _create_person()
+    person = create_person("odchodzi@example.com")
 
     anonymize_user(person)
 
@@ -89,9 +78,9 @@ def test_deleting_the_account_through_the_api_keeps_the_name_on_the_register():
     rows: the account request proves no school and, before the fix, declared
     no user either, and the policy on the enrollment table matched nothing.
     """
-    person = _create_person(email="rejestr@example.com")
+    person = create_person(email="rejestr@example.com")
     school = create_school("OSK Rejestr")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=person,
         school=school,
         category="B",
@@ -117,7 +106,7 @@ def test_deleting_the_account_through_the_api_keeps_the_name_on_the_register():
 
 
 def test_anonymisation_strips_the_person_and_blocks_the_password():
-    person = _create_person(email="strip@example.com")
+    person = create_person(email="strip@example.com")
 
     anonymize_user(person)
     person.refresh_from_db()
@@ -138,7 +127,7 @@ def test_anonymisation_strips_the_public_review_copy_but_keeps_the_review():
     creation. Deleting the account must not leave a real name and photo public
     on the school's page, but the rating and comment are not personal data on
     their own and stay, per L26-OPER-04's marker-not-erasure rule."""
-    person = _create_person(email="recenzent@example.com")
+    person = create_person(email="recenzent@example.com")
     school = create_school("OSK Anonimizacja")
     review = SchoolReview.objects.create(
         school=school,
@@ -169,7 +158,7 @@ def test_anonymisation_deletes_the_avatar_file_not_just_the_url():
     left the photo of the person who left still downloadable."""
     storage_path = f"{PROFILE_AVATAR_UPLOAD.folder}/anonimizacja-test.webp"
     default_storage.save(storage_path, ContentFile(b"fake-avatar-bytes"))
-    person = _create_person(email="zdjecie@example.com")
+    person = create_person(email="zdjecie@example.com")
     person.avatar_url = f"/media/{storage_path}"
     person.save(update_fields=["avatar_url"])
     assert default_storage.exists(storage_path)
@@ -180,7 +169,7 @@ def test_anonymisation_deletes_the_avatar_file_not_just_the_url():
 
 
 def test_anonymising_twice_changes_nothing():
-    person = _create_person(email="dwarazy@example.com")
+    person = create_person(email="dwarazy@example.com")
 
     anonymize_user(person)
     person.refresh_from_db()
@@ -202,7 +191,7 @@ def test_anonymisation_deletes_the_linked_social_account():
     and avatar, none of which is masked by stripping the User row. It has no
     regulatory purpose like the enrollment snapshot does, so it must be gone
     entirely, not just have its user marked inactive."""
-    person = _create_person(email="polaczony@example.com")
+    person = create_person(email="polaczony@example.com")
     SocialAccount.objects.create(
         user=person,
         provider=SocialAuthProvider.GOOGLE,
@@ -224,7 +213,7 @@ def test_anonymisation_deletes_the_persons_support_reports():
     with the address still attached. No regulatory purpose keeps it."""
     from apps.common.models import SupportReport, SupportSurface
 
-    person = _create_person(email="zglaszajacy@example.com")
+    person = create_person(email="zglaszajacy@example.com")
     SupportReport.objects.create(
         surface=SupportSurface.WEB_APP,
         subject="Problem z płatnością",
@@ -245,7 +234,7 @@ def test_deleting_an_account_frees_the_social_link_for_the_same_person(settings,
     inactive_account instead of routing to onboarding."""
     cache.clear()
     configure_social_auth(settings)
-    person = _create_person(email="wraca@example.com")
+    person = create_person(email="wraca@example.com")
     SocialAccount.objects.create(
         user=person,
         provider=SocialAuthProvider.GOOGLE,

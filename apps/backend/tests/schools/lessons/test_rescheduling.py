@@ -3,7 +3,6 @@ from datetime import date, timedelta
 import pytest
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -12,6 +11,7 @@ from apps.schools.services.lessons import build_lesson_time_label
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_lesson_fixture,
     create_membership,
     create_user,
@@ -26,7 +26,7 @@ def test_school_lesson_reschedule_returns_structured_conflicts():
     manager = create_user("lesson-reschedule-conflict-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     second_student = create_user("lesson-reschedule-conflict-student@example.com")
-    second_enrollment = CourseEnrollment.objects.create(
+    second_enrollment = create_enrollment(
         user=second_student,
         school=school,
         category="B",

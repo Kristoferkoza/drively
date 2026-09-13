@@ -27,7 +27,6 @@ from apps.payments.models import (
 )
 from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import (
-    CourseEnrollment,
     CourseInstallment,
     CoursePayment,
     CoursePaymentStatus,
@@ -47,6 +46,7 @@ from apps.schools.permissions import (
 from apps.schools.selectors.managerial_finance import build_managerial_finance
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -60,7 +60,7 @@ _counter = {"n": 0}
 
 def _enroll(school, *, offer=None):
     _counter["n"] += 1
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"mf-{_counter['n']}@example.com"),
         school=school,
         course_offer=offer,

@@ -14,11 +14,11 @@ from rest_framework import status
 from apps.schools.models import (
     CandidateProfile,
     CandidateProfileStatus,
-    CourseEnrollment,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -35,7 +35,7 @@ def _manager(school):
 
 def _learner_with_course(school, category="B"):
     student = create_user(f"pkk-student-{school.uuid}@example.com")
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=student,
         school=school,
         category=category,

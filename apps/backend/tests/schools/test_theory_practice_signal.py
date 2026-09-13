@@ -11,13 +11,13 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseRequirementStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.theory.models import ExamSession, ExamSessionStatus, LicenseCategory
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -38,7 +38,7 @@ def _manager_client(school, slug):
 
 
 def _enrollment(school, slug):
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user(f"practice-student-{slug}-{school.pk}@example.com"),
         school=school,
         category="B",

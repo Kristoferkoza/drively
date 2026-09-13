@@ -6,10 +6,10 @@ from datetime import date, datetime, time as dtime, timedelta
 import pytest
 from django.utils import timezone
 
-from apps.schools.models import CourseEnrollment
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -51,7 +51,7 @@ def test_backdated_lesson_can_be_recorded_by_manager():
     )
     create_weekly_availability(school, instructor)
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -113,7 +113,7 @@ def test_backdated_lesson_rejects_future_starts_at():
     )
     create_weekly_availability(school, instructor)
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -156,7 +156,7 @@ def test_backdated_lesson_forbidden_without_can_manage_lessons():
     )
     create_weekly_availability(school, instructor)
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

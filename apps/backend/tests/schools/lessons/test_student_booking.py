@@ -16,6 +16,7 @@ from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -345,7 +346,7 @@ def test_course_practice_capacity_error_writes_hours_with_a_polish_comma():
     student = create_user("student-comma@example.com", first_name="Ola", last_name="Kowalska")
     school = create_school("OSK Przecinek")
     category = get_category("B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category=category.code,

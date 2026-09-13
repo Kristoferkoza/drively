@@ -12,7 +12,6 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    CourseEnrollment,
     CourseEnrollmentSource,
     FunnelEvent,
     FunnelEventType,
@@ -26,6 +25,7 @@ from apps.schools.services.funnel_retention import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -64,7 +64,7 @@ def _enroll_from_marketplace(school, email):
             base_price=4000,
         )
     )
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(email),
         school=school,
         course_offer=offer,

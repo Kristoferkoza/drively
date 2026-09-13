@@ -6,7 +6,9 @@ from rest_framework.test import APIClient
 
 from apps.payments.choices import PaymentCheckoutConsentType, PaymentRefundStatus
 from apps.payments.demo_provider import build_demo_webhook_signature
+from apps.payments.models import PaymentCheckoutSession
 from apps.payments.refunds import apply_refund_verdict
+from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
 
 
@@ -104,3 +106,15 @@ def school_service_bundle_checkout_payload(items, **overrides):
         "acceptedConsents": SCHOOL_SERVICE_CHECKOUT_CONSENTS,
         **overrides,
     }
+
+
+def create_paid_checkout(user):
+    """A checkout somebody has already paid for, which is where a refund starts."""
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+    assert response.status_code == 201
+    return PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])

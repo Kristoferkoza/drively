@@ -29,6 +29,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -162,7 +163,7 @@ def test_somebody_the_school_already_teaches_is_enrolled_on_a_second_course():
     offer = _offer(school)
     office = _office(school)
     returning = create_user("wraca@example.com", first_name="Ewa", last_name="Nowak")
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=returning,
         school=school,
         category="B",

@@ -3,11 +3,12 @@ from datetime import date, timedelta
 import pytest
 from django.utils import timezone
 
-from apps.schools.models import CourseEnrollment, DrivingLesson, DrivingLessonStatus
+from apps.schools.models import DrivingLesson, DrivingLessonStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.work_day import work_day_for
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -21,7 +22,7 @@ def _lesson(membership, *, starts_at, status=DrivingLessonStatus.SCHEDULED):
     # A lesson needs exactly one source (`driving_lesson_single_source`), so it
     # hangs off an enrolment rather than a standalone hour balance.
     student = create_user(email=f"work-day-student-{starts_at.timestamp()}@example.com")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=membership.school,
         category="B",

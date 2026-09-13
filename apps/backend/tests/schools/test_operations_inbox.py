@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
-    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -29,6 +28,7 @@ from apps.schools.selectors.operations_inbox import PROVIDERS, bucket_for_due_at
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -99,7 +99,7 @@ def _draft_entry_in_school(school):
         f"inbox-scope-instr-{n}@example.com", first_name="Adam", last_name=f"I{n}"
     )
     category = LicenseCategory.objects.get(code="B")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -239,7 +239,7 @@ def _create_proposal(
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -327,7 +327,7 @@ def _create_lesson(school, *, status, ends_at, with_instructor=True):
     # here; only the instructor FK (SET_NULL) is exercised as nullable.
     category = LicenseCategory.objects.get(code="B")
     student = create_user(f"lesson-student-{DrivingLesson.objects.count()}@example.com")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -425,7 +425,7 @@ def _create_exam(school, *, status, scheduled_at):
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -775,7 +775,7 @@ def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user("inbox-waiting-student@example.com", last_name="Czekajacy"),
         school=school,
         category="B",
@@ -809,7 +809,7 @@ def test_the_waiting_row_vanishes_once_someone_teaches_the_student():
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user("inbox-assigned-student@example.com"),
         school=school,
         category="B",
@@ -836,7 +836,7 @@ def test_the_waiting_row_vanishes_once_someone_teaches_the_student():
 
 def test_waiting_students_are_out_of_reach_for_staff_who_cannot_manage_them():
     school = create_school("OSK Skrzynka Uprawnienia")
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=create_user("inbox-hidden-student@example.com"),
         school=school,
         category="B",
@@ -879,7 +879,7 @@ def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
     assigned_at = timezone.now() - timedelta(days=9)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user("inbox-first-lesson-student@example.com"),
         school=school,
         category="B",
@@ -913,7 +913,7 @@ def test_a_student_still_waiting_for_an_instructor_is_only_one_case():
     manager, membership = _make_manager(school)
     client = authenticated_client(manager)
 
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=create_user("inbox-single-case-student@example.com"),
         school=school,
         category="B",
@@ -935,7 +935,7 @@ def test_student_medical_certificate_expiring_appears_and_disappears():
     tracked", never "expired"."""
     school = create_school("OSK Waznosci Kursantow")
     manager, _ = _make_manager(school)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user("qawe031-student@example.com", last_name="Kandydatka"),
         school=school,
         category="B",
@@ -985,7 +985,7 @@ def test_student_medical_certificates_need_the_students_capability():
         EMPTY_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user("qawe031-no-view-student@example.com"),
         school=school,
         category="B",
@@ -1030,7 +1030,7 @@ def test_student_medical_certificates_are_scoped_like_the_student_list():
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
-    own_enrollment = CourseEnrollment.objects.create(
+    own_enrollment = create_enrollment(
         user=create_user("qawe031-own-student@example.com"),
         school=school,
         category="B",
@@ -1043,7 +1043,7 @@ def test_student_medical_certificates_are_scoped_like_the_student_list():
         enrollment=own_enrollment,
         medical_certificate_valid_until=timezone.localdate() + timedelta(days=5),
     )
-    other_enrollment = CourseEnrollment.objects.create(
+    other_enrollment = create_enrollment(
         user=create_user("qawe031-other-student@example.com"),
         school=school,
         category="B",

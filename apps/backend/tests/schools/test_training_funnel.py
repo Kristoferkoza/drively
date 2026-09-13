@@ -26,6 +26,7 @@ from apps.schools.models import (
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -46,7 +47,7 @@ def _panel_client(school):
 
 
 def _enroll(school, email, **overrides):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(email),
         school=school,
         category="B",

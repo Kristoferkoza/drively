@@ -11,7 +11,6 @@ from datetime import date
 import pytest
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -20,6 +19,7 @@ from apps.schools.models import (
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -40,7 +40,7 @@ def _instructor(school, slug):
 
 
 def _enrollment(school, slug, *, instructor=None, category="B"):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"passrate-student-{slug}@example.com"),
         school=school,
         category=category,

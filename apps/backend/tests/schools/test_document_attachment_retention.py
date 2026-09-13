@@ -17,17 +17,16 @@ from apps.schools.models import (
     CourseDocumentAttachment,
     CourseDocumentStatus,
     CourseDocumentType,
-    CourseEnrollment,
 )
 from apps.schools.services.document_retention import purge_expired_document_attachments
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_enrollment, create_school, create_user
 
 pytestmark = pytest.mark.django_db
 
 
 def _attachment(*, status="ACTIVE", age_months=0, email="retention-student@example.com"):
     """Create one attachment with a real stored file, aged `age_months` back."""
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user(email, first_name="Jan", last_name="Kursant"),
         school=create_school(f"OSK Retencja {email}"),
         category="B",

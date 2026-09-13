@@ -13,7 +13,6 @@ from django.utils import timezone
 from apps.schools.models import (
     CandidateProfile,
     CandidateProfileStatus,
-    CourseEnrollment,
     CourseInstallment,
     CourseRequirementStatus,
 )
@@ -24,6 +23,7 @@ from apps.schools.permissions import (
 from apps.schools.services.completion_package import _pkk_returned_at
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -46,7 +46,7 @@ def _client(school, slug, permissions):
 
 
 def _enrollment(school, slug="a", **extra):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"package-student-{slug}-{school.pk}@example.com"),
         school=school,
         category="B",

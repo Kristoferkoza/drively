@@ -20,7 +20,6 @@ from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
-    CourseEnrollment,
     CourseExam,
     CourseExamStatus,
     CourseExamType,
@@ -34,6 +33,7 @@ from apps.schools.models import (
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -80,7 +80,7 @@ def _vehicle(school):
 
 
 def _enrollment(school, email):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(email),
         school=school,
         category="B",

@@ -1,5 +1,4 @@
 import json
-from datetime import date
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -8,24 +7,13 @@ from rest_framework.test import APIClient
 from apps.users.models import UserLoginEvent
 from apps.users.services.data_export import SECRET_FIELD_MARKERS, SECTIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.users import create_user
+from tests.helpers.users import create_person
 
 pytestmark = pytest.mark.django_db
 
 User = get_user_model()
 
 EXPORT_URL = "/api/v1/auth/account/export/"
-
-
-def _create_person(email: str):
-    return create_user(
-        email=email,
-        password="StrongPass123!",
-        first_name="Anna",
-        last_name="Kowalska",
-        phone="+48 500 100 200",
-        birth_date=date(1998, 4, 12),
-    )
 
 
 def _export(user) -> dict:
@@ -37,7 +25,7 @@ def _export(user) -> dict:
 
 
 def test_export_is_one_downloadable_file_covering_every_app():
-    person = _create_person("eksport@example.com")
+    person = create_person("eksport@example.com")
 
     response = _export(person)
     payload = json.loads(response.content)
@@ -60,8 +48,8 @@ def test_export_is_one_downloadable_file_covering_every_app():
 
 
 def test_export_carries_the_persons_rows_and_nobody_elses():
-    person = _create_person("moje@example.com")
-    other = _create_person("obce@example.com")
+    person = create_person("moje@example.com")
+    other = create_person("obce@example.com")
 
     UserLoginEvent.objects.create(user=person, ip_address="192.0.2.10")
     UserLoginEvent.objects.create(user=other, ip_address="198.51.100.20")
@@ -75,7 +63,7 @@ def test_export_carries_the_persons_rows_and_nobody_elses():
 
 
 def test_export_never_carries_a_credential():
-    person = _create_person("bezhasla@example.com")
+    person = create_person("bezhasla@example.com")
 
     payload = json.loads(_export(person).content)
 

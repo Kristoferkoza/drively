@@ -13,13 +13,13 @@ from datetime import date
 
 import pytest
 
-from apps.schools.models import CourseEnrollment
 from apps.schools.permissions import (
     DOCUMENT_MANAGE_PERMISSION_KEYS,
     DOCUMENT_VIEW_PERMISSION_KEYS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -47,7 +47,7 @@ def test_document_permissions_do_not_require_managing_students():
 
 def test_a_documents_only_member_reaches_the_documents_module():
     school = create_school("OSK Dokumenty Uprawnienia")
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=create_user(f"docperm-student-{school.pk}@example.com"),
         school=school,
         category="B",

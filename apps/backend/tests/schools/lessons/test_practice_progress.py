@@ -5,7 +5,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     TheoryAttendance,
@@ -15,6 +14,7 @@ from apps.schools.models import (
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -52,7 +52,7 @@ def test_my_course_progress_reports_used_and_reserved_practice_units():
         categories=["B"],
     )
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -113,7 +113,7 @@ def test_my_course_progress_reports_theory_attendance_not_the_dead_counter():
     hours after they sat through a full register-tracked class."""
     student = create_user("progress-theory-student@example.com")
     school = create_school("OSK Postep Teorii")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",

@@ -10,7 +10,6 @@ from datetime import date
 import pytest
 
 from apps.schools.models import (
-    CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -19,6 +18,7 @@ from apps.schools.models import (
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -37,7 +37,7 @@ def _setup(status=CourseExamStatus.PASSED, kind=CourseExamKind.INTERNAL):
         school,
         MANAGER_WORK_PERMISSIONS,
     )
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=create_user(f"sheet-student-{school.pk}@example.com", last_name="Kursant"),
         school=school,
         category="B",

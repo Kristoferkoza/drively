@@ -10,7 +10,6 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     OfficeTask,
     OfficeTaskStatus,
 )
@@ -20,6 +19,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -60,7 +60,7 @@ def test_a_task_can_point_at_a_student_of_this_school_only():
     school = create_school("OSK Zadania Kursant")
     other = create_school("OSK Zadania Obca")
     client, _ = _client(school, "office", MANAGER_WORK_PERMISSIONS)
-    foreign = CourseEnrollment.objects.create(
+    foreign = create_enrollment(
         user=create_user(f"task-foreign-{other.pk}@example.com"),
         school=other,
         category="B",

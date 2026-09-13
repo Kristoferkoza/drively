@@ -13,7 +13,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -25,6 +24,7 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -51,7 +51,7 @@ def _instructor(school, slug, *, branch=None):
 
 
 def _enrollment(school, slug, last_name, *, instructor=None, branch=None):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"student-{slug}@example.com", first_name="Kursant", last_name=last_name),
         school=school,
         category="B",

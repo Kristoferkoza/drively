@@ -12,11 +12,11 @@ from datetime import date
 
 import pytest
 
-from apps.schools.models import CourseEnrollment
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -31,7 +31,7 @@ FINANCE_ONLY = {**EMPTY_WORK_PERMISSIONS, "canViewFinances": True}
 def school_with_student():
     school = create_school("OSK Pulap Eksportu")
     student = create_user("export-student@example.com", first_name="Lena", last_name="Kursantka")
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=student,
         school=school,
         category="B",
@@ -85,7 +85,7 @@ def test_finance_export_neutralizes_a_formula_in_a_student_name(school_with_stud
         first_name='=HYPERLINK("http://evil.example")',
         last_name="X",
     )
-    CourseEnrollment.objects.create(
+    create_enrollment(
         user=attacker,
         school=school_with_student,
         category="B",

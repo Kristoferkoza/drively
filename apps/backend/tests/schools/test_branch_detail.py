@@ -14,7 +14,6 @@ import pytest
 
 from apps.schools.models import (
     Branch,
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -23,6 +22,7 @@ from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMIS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -69,7 +69,7 @@ def _pinned_membership(school, branch, email):
 
 
 def _enrollment(school, email):
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(email),
         school=school,
         category="B",

@@ -15,31 +15,19 @@ from apps.payments.choices import (
 )
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import (
-    PaymentCheckoutSession,
     PaymentEntitlement,
     PaymentOrder,
     PaymentProviderEvent,
 )
 from apps.payments.refunds import apply_refund_verdict, create_refund_for_session
 from apps.users.models import UserNotification, UserNotificationType
-from tests.helpers.api import authenticated_client
-from tests.payments.helpers import subscription_checkout_payload
+from tests.payments.helpers import create_paid_checkout
 
 pytestmark = pytest.mark.django_db
 
 
-def _create_paid_checkout(user):
-    response = authenticated_client(user).post(
-        "/api/v1/payments/checkout-sessions/",
-        subscription_checkout_payload("theory-monthly"),
-        format="json",
-    )
-    assert response.status_code == 201
-    return PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
-
-
 def test_create_refund_for_session_starts_pending_without_settlement_effects(user):
-    session = _create_paid_checkout(user)
+    session = create_paid_checkout(user)
 
     refund = create_refund_for_session(
         session=session,
@@ -70,7 +58,7 @@ def test_create_refund_for_session_starts_pending_without_settlement_effects(use
 
 
 def test_apply_refund_verdict_succeeded_settles_a_pending_refund(user):
-    session = _create_paid_checkout(user)
+    session = create_paid_checkout(user)
     refund = create_refund_for_session(
         session=session,
         refund_type=PaymentRefundType.WITHDRAWAL,
@@ -108,7 +96,7 @@ def test_apply_refund_verdict_succeeded_settles_a_pending_refund(user):
 
 
 def test_apply_refund_verdict_failed_leaves_access_and_order_untouched(user):
-    session = _create_paid_checkout(user)
+    session = create_paid_checkout(user)
     refund = create_refund_for_session(
         session=session,
         refund_type=PaymentRefundType.WITHDRAWAL,
@@ -146,7 +134,7 @@ def test_apply_refund_verdict_failed_leaves_access_and_order_untouched(user):
 
 
 def test_apply_refund_verdict_same_verdict_replay_is_a_noop(user):
-    session = _create_paid_checkout(user)
+    session = create_paid_checkout(user)
     refund = create_refund_for_session(
         session=session,
         refund_type=PaymentRefundType.WITHDRAWAL,
@@ -184,7 +172,7 @@ def test_apply_refund_verdict_same_verdict_replay_is_a_noop(user):
 
 
 def test_apply_refund_verdict_conflicting_verdict_does_not_overwrite_terminal_status(user):
-    session = _create_paid_checkout(user)
+    session = create_paid_checkout(user)
     refund = create_refund_for_session(
         session=session,
         refund_type=PaymentRefundType.WITHDRAWAL,

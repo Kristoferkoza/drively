@@ -29,7 +29,13 @@ from apps.schools.services.documents import ensure_school_course_documents
 from apps.schools.services.roster_import import apply_student_import, plan_student_import
 from apps.schools.services.student_enrollment import create_school_student_enrollment
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_membership, create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_enrollment,
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -52,7 +58,7 @@ def _school_with_manager(name):
 def _bare_enrollment(school, slug, **extra):
     """A course with neither documents nor a requirement status, as a direct
     write leaves it."""
-    return CourseEnrollment.objects.create(
+    return create_enrollment(
         user=create_user(f"placeholders-student-{slug}-{school.pk}@example.com", **extra),
         school=school,
         category="B",

@@ -20,7 +20,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.schools.models import CourseEnrollment, DrivingLesson, DrivingLessonStatus
+from apps.schools.models import DrivingLesson, DrivingLessonStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.lesson_daily_limit import (
     format_hours_with_unit_pl,
@@ -34,6 +34,7 @@ from apps.schools.services.lesson_mutations import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_enrollment,
     create_membership,
     create_user,
     create_vehicle,
@@ -296,7 +297,7 @@ def test_heavy_category_allows_four_hours_a_day_after_the_introductory_phase(sch
     )
     create_weekly_availability(school, instructor)
     vehicle = create_vehicle(school, category, brand="MAN", model="TGX")
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student_user,
         school=school,
         category="C",

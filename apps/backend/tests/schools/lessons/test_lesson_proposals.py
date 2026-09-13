@@ -7,7 +7,6 @@ from django.core.management import call_command
 from django.utils import timezone
 
 from apps.schools.models import (
-    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     SchoolStaffMembership,
@@ -17,6 +16,7 @@ from apps.schools.services.lessons import expire_unconfirmed_lesson_proposals
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_school,
     create_user,
@@ -53,7 +53,7 @@ def _create_lesson_proposal_fixture():
     )
     create_weekly_availability(school, instructor)
     vehicle = create_vehicle(school, category)
-    enrollment = CourseEnrollment.objects.create(
+    enrollment = create_enrollment(
         user=student,
         school=school,
         category="B",
