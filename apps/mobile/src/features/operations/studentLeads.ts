@@ -39,7 +39,7 @@ export type StudentLeadList = z.infer<typeof studentLeadListSchema>;
 
 const listPath = (schoolUuid: string, includeClosed: boolean) =>
     `/api/v1/schools/memberships/${schoolUuid}/student-leads/${
-        includeClosed ? '?zamkniete=1' : ''
+        includeClosed ? '?includeClosed=1' : ''
     }`;
 
 export function fetchStudentLeads(

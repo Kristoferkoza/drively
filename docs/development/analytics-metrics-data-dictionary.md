@@ -275,8 +275,8 @@ that quietly drops the question it could not answer teaches the reader that
 everything asked was answered.
 
 - **Source:** `apps/schools/selectors/service_sla.py:build_school_sla`
-- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/service-sla/?dni=<N>`, served by `SchoolServiceSlaView` (`apps/schools/api/analytics.py`)
-- **Window:** `dni` days back from now, default 90, clamped to 1..365. An SLA answers "how are we doing lately"; a lifetime average hides a school that got worse last month. The window filters on the **start** of each interval.
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/service-sla/`, served by `SchoolServiceSlaView` (`apps/schools/api/analytics.py`)
+- **Window:** the last 90 days (`DEFAULT_WINDOW_DAYS`), reported back as `windowDays`; no client ever asked for another, so the query parameter went. An SLA answers "how are we doing lately"; a lifetime average hides a school that got worse last month. The window filters on the **start** of each interval.
 
 | Metric | Clock starts | Clock stops | Target |
 |---|---|---|---|
@@ -412,8 +412,8 @@ subtraction or one division and the payload carries its inputs next to the
 answer. A forecast nobody can check is a forecast nobody will trust.
 
 - **Source:** `apps/schools/selectors/capacity_planning.py:build_capacity_plan`
-- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/capacity-plan/?tygodnie=<N>`, served by `SchoolCapacityPlanView`
-- **Horizon:** `tygodnie` weeks from the current ISO week, default 4, clamped to 2..8 (the range AN-009 names).
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/capacity-plan/`, served by `SchoolCapacityPlanView`
+- **Horizon:** 4 weeks from the current ISO week (`DEFAULT_HORIZON_WEEKS`), reported back as `horizonWeeks`; no client ever asked for another, so the query parameter went.
 
 ### Supply
 
@@ -512,8 +512,8 @@ defers it.
 | odwolania z niedostepnosci pojazdu, koszt serwisu, koszt na godzine | **no**, reported as unmeasurable |
 
 - **Source:** `apps/schools/selectors/fleet_report.py:build_fleet_report`
-- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/fleet/?dni=<N>`, served by `SchoolFleetReportView`
-- **Window:** `dni` days back, default 90, clamped to 1..365. A fleet question is about the season, not the lifetime of a car the school may have bought used.
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/fleet/`, served by `SchoolFleetReportView`
+- **Window:** the last 90 days (`DEFAULT_WINDOW_DAYS`), reported back as `windowDays`. A fleet question is about the season, not the lifetime of a car the school may have bought used.
 
 ### The `is_active` trap
 
@@ -563,8 +563,8 @@ record, so this is not a tidiness report: it is the difference between a
 training register that can be filed and one that cannot.
 
 - **Source:** `apps/schools/selectors/documentation_report.py:build_documentation_report`
-- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/documentation/?dni=<N>`, served by `SchoolDocumentationReportView`
-- **Window:** `dni` days back, default 90, clamped to 1..365. Applies to lessons and amendments; the certificate counts and the export-ready list are lifetime.
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/documentation/`, served by `SchoolDocumentationReportView`
+- **Window:** the last 90 days (`DEFAULT_WINDOW_DAYS`), reported back as `windowDays`. Applies to lessons and amendments; the certificate counts and the export-ready list are lifetime.
 
 ### zakonczone jazdy bez wpisu
 

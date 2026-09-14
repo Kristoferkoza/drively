@@ -48,7 +48,7 @@ export const getTheoryCategoryQuestions = async (
         theoryApiPaths.categoryQuestions.format({ categoryId }),
         categoryQuestionListSchema,
         {
-            params: { license_category: licenseCategoryCode },
+            params: { licenseCategory: licenseCategoryCode },
             nullableStatuses: [403, 404],
         },
     );

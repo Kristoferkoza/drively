@@ -58,7 +58,7 @@ describe('fetchOfficeTasks', () => {
 
         await fetchOfficeTasks('s-1');
 
-        expect(lastRequest().url).not.toContain('zrobione');
+        expect(lastRequest().url).not.toContain('includeDone');
     });
 
     it('asks for the finished ones with the Polish query the backend reads', async () => {
@@ -66,7 +66,7 @@ describe('fetchOfficeTasks', () => {
 
         await fetchOfficeTasks('s-1', true);
 
-        expect(lastRequest().url).toContain('zrobione=1');
+        expect(lastRequest().url).toContain('includeDone=1');
     });
 
     it('carries both counters, because the header shows them', async () => {
@@ -91,7 +91,7 @@ describe('createOfficeTask', () => {
 
         const { url, init } = lastRequest();
         expect(url).toContain('/office-tasks/');
-        expect(url).not.toContain('zrobione');
+        expect(url).not.toContain('includeDone');
         expect(init.method).toBe('POST');
         expect(JSON.parse(init.body as string)).toEqual({
             title: 'Zamówić duplikat zaświadczenia',

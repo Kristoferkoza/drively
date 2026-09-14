@@ -32,7 +32,7 @@ export const getTheorySummary = async (
     licenseCategoryCode: string,
 ): Promise<TheorySummary> => {
     return query(theoryApiPaths.summary.format(), theorySummarySchema, {
-        params: { license_category: licenseCategoryCode },
+        params: { licenseCategory: licenseCategoryCode },
         fallback: EMPTY_THEORY_SUMMARY,
         fallbackStatuses: [403, 404],
     });

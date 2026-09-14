@@ -21,6 +21,7 @@ from apps.schools.models import (
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.capacity_planning import (
+    DEFAULT_HORIZON_WEEKS,
     build_capacity_plan,
     cancellation_rate,
     outstanding_hours_by_category,
@@ -344,14 +345,12 @@ def test_the_endpoint_answers_for_a_member_of_the_school(school):
     _enroll(school, required="30.00", done="0.00")
     client = authenticated_client(owner.user)
 
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/analytics/capacity-plan/?tygodnie=2"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/capacity-plan/")
 
     assert response.status_code == 200
     body = response.json()
-    assert body["horizonWeeks"] == 2
-    assert len(body["weeks"]) == 2
+    assert body["horizonWeeks"] == DEFAULT_HORIZON_WEEKS
+    assert len(body["weeks"]) == DEFAULT_HORIZON_WEEKS
 
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):

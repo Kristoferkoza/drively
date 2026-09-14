@@ -189,7 +189,7 @@ const SchoolTrainingRegisterPage = async ({
         rawTrainingRegisterSchema,
         {
             nullableStatuses: [404],
-            params: rok ? { rok } : undefined,
+            params: rok ? { year: rok } : undefined,
         },
     );
     if (isForbidden(register)) {

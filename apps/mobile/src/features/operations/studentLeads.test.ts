@@ -69,7 +69,7 @@ describe('fetchStudentLeads', () => {
 
         await fetchStudentLeads('s-1');
 
-        expect(lastRequest().url).not.toContain('zamkniete');
+        expect(lastRequest().url).not.toContain('includeClosed');
     });
 
     it('asks for the closed ones with the Polish query the backend reads', async () => {
@@ -77,7 +77,7 @@ describe('fetchStudentLeads', () => {
 
         await fetchStudentLeads('s-1', true);
 
-        expect(lastRequest().url).toContain('zamkniete=1');
+        expect(lastRequest().url).toContain('includeClosed=1');
     });
 
     it('carries both counters, because the header shows them', async () => {

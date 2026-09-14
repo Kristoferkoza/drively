@@ -41,7 +41,7 @@ export const getQuickReviewQuestions = async (
         theoryApiPaths.quickReview.format(),
         quickReviewQuestionListSchema,
         {
-            params: { license_category: licenseCategoryCode },
+            params: { licenseCategory: licenseCategoryCode },
             fallback: [],
             fallbackStatuses: [403, 404],
         },

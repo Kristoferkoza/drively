@@ -19,7 +19,7 @@ from apps.schools.models import (
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
-from apps.schools.selectors.fleet_report import build_fleet_report
+from apps.schools.selectors.fleet_report import DEFAULT_WINDOW_DAYS, build_fleet_report
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -297,11 +297,11 @@ def test_the_endpoint_answers_for_a_reader_of_vehicles(school):
     _lesson(school, _car(school), hours=2)
     client = authenticated_client(owner)
 
-    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/fleet/?dni=30")
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/fleet/")
 
     assert response.status_code == 200
     body = response.json()
-    assert body["windowDays"] == 30
+    assert body["windowDays"] == DEFAULT_WINDOW_DAYS
     assert body["totalHours"] == 2.0
 
 

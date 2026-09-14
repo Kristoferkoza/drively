@@ -56,7 +56,7 @@ const SchoolOfficeTasksPage = async ({
         rawOfficeTaskListSchema,
         {
             nullableStatuses: [403, 404],
-            params: showDone ? { zrobione: '1' } : undefined,
+            params: showDone ? { includeDone: '1' } : undefined,
         },
     );
     if (!tasks) notFound();

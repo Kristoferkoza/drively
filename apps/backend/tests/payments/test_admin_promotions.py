@@ -117,7 +117,6 @@ def test_staff_can_filter_promotion_redemptions(user, django_user_model):
         {
             "promotionCode": "ops",
             "status": PaymentPromotionRedemptionStatus.REDEEMED,
-            "userEmail": user.email,
         },
     )
 

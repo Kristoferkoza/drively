@@ -25,6 +25,7 @@ from apps.schools.models import (
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.documentation_report import (
+    DEFAULT_WINDOW_DAYS,
     build_documentation_report,
 )
 from tests.helpers.api import authenticated_client
@@ -337,13 +338,11 @@ def test_the_endpoint_answers_for_a_reader_of_documents(school, reader):
     _lesson(school, _enroll(school))
     client = authenticated_client(owner)
 
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/analytics/documentation/?dni=30"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/documentation/")
 
     assert response.status_code == 200
     body = response.json()
-    assert body["windowDays"] == 30
+    assert body["windowDays"] == DEFAULT_WINDOW_DAYS
     assert body["lessonsWithoutEntryCount"] == 1
 
 

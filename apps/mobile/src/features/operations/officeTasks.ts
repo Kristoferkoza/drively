@@ -31,7 +31,7 @@ const tasksPath = (schoolUuid: string) =>
     `/api/v1/schools/memberships/${schoolUuid}/office-tasks/`;
 
 const listPath = (schoolUuid: string, includeDone: boolean) =>
-    `${tasksPath(schoolUuid)}${includeDone ? '?zrobione=1' : ''}`;
+    `${tasksPath(schoolUuid)}${includeDone ? '?includeDone=1' : ''}`;
 
 export function fetchOfficeTasks(
     schoolUuid: string,

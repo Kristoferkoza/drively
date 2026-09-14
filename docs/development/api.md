@@ -90,6 +90,13 @@ Payloads are camelCase at the API boundary in both directions. Serializers
 (or explicit service code) convert camelCase fields to snake_case model
 fields and back; never leak snake_case into a response.
 
+Query parameters follow the same rule: English, camelCase, one name per
+filter and no aliases (`tests/test_views_read_query_through_serializers.py`
+refuses a query serializer field that is not). The Polish address bar is the
+client's: web maps `?trybTeorii=` onto `theoryMode` before the request leaves
+(`components/school-search/api-params.ts`), and nothing Polish reaches the API.
+A parameter no client sends is removed rather than kept for symmetry.
+
 ### Addressing a school
 
 Panel and work routes are written `memberships/<slug:school_uuid>/…`. The

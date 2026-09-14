@@ -26,6 +26,7 @@ from apps.schools.models import (
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.service_sla import (
+    DEFAULT_WINDOW_DAYS,
     METRIC_CODES,
     build_school_sla,
     percentile_nearest_rank,
@@ -463,13 +464,11 @@ def test_the_endpoint_answers_for_a_member_of_the_school(school):
     _enroll(school, created_at=NOW - timedelta(days=2))
     client = authenticated_client(owner)
 
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/analytics/service-sla/?dni=30"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/service-sla/")
 
     assert response.status_code == 200
     body = response.json()
-    assert body["windowDays"] == 30
+    assert body["windowDays"] == DEFAULT_WINDOW_DAYS
     assert len(body["metrics"]) == 7
 
 

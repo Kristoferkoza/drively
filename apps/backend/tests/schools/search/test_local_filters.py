@@ -94,19 +94,19 @@ class TestTheoryModeFilter:
         self._with_theory("OSK Zdalna", CourseTheoryMode.ONLINE)
         self._with_theory("OSK Stacjonarna", CourseTheoryMode.ON_SITE)
 
-        assert _names(trybTeorii="ONLINE") == {"OSK Zdalna"}
+        assert _names(theoryMode="ONLINE") == {"OSK Zdalna"}
 
     def test_an_offer_without_theory_options_is_not_a_match(self):
         # No declaration is not the same as "any mode": treating it as a match
         # would put the least described offers in every result.
         _school("OSK Bez Deklaracji")
 
-        assert _names(trybTeorii="ONLINE") == set()
+        assert _names(theoryMode="ONLINE") == set()
 
     def test_an_unknown_mode_is_ignored_rather_than_emptying_the_list(self):
         self._with_theory("OSK Zdalna", CourseTheoryMode.ONLINE)
 
-        assert _names(trybTeorii="TELEPATIA") == {"OSK Zdalna"}
+        assert _names(theoryMode="TELEPATIA") == {"OSK Zdalna"}
 
 
 class TestCourseStartFilter:
@@ -115,17 +115,17 @@ class TestCourseStartFilter:
         _school("OSK Wrzesien", next_course_start=soon)
         _school("OSK Grudzien", next_course_start=date(2026, 12, 1))
 
-        assert _names(startDo="2026-09-30") == {"OSK Wrzesien"}
+        assert _names(startsBefore="2026-09-30") == {"OSK Wrzesien"}
 
     def test_an_offer_without_a_start_date_is_not_a_match(self):
         _school("OSK Bez Daty")
 
-        assert _names(startDo="2026-12-31") == set()
+        assert _names(startsBefore="2026-12-31") == set()
 
     def test_a_malformed_date_is_ignored(self):
         _school("OSK Bez Daty")
 
-        assert _names(startDo="kiedykolwiek") == {"OSK Bez Daty"}
+        assert _names(startsBefore="kiedykolwiek") == {"OSK Bez Daty"}
 
 
 class TestWeekendFilter:

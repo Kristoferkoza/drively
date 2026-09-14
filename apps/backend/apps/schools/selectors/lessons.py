@@ -78,21 +78,17 @@ def apply_school_lesson_filters(queryset, params):
     if category:
         queryset = queryset.filter(category__code=category)
 
-    enrollment_uuid = (
-        params.get("enrollmentUuid") or params.get("courseUuid") or params.get("course")
-    )
+    enrollment_uuid = params.get("enrollmentUuid")
     if enrollment_uuid:
         queryset = queryset.filter(enrollment__uuid=enrollment_uuid)
 
-    driving_hour_balance_uuid = (
-        params.get("drivingHourBalanceUuid") or params.get("balanceUuid") or params.get("balance")
-    )
+    driving_hour_balance_uuid = params.get("drivingHourBalanceUuid")
     if driving_hour_balance_uuid:
         queryset = queryset.filter(driving_hour_balance__uuid=driving_hour_balance_uuid)
 
     # Retiring a vehicle names the lessons still booked on it, and the value is
     # validated rather than passed through into an unhandled 500.
-    vehicle_uuid = params.get("vehicleUuid") or params.get("vehicle")
+    vehicle_uuid = params.get("vehicleUuid")
     if vehicle_uuid:
         queryset = queryset.filter(vehicle__uuid=vehicle_uuid)
 

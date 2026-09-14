@@ -68,7 +68,7 @@ export async function fetchTheorySummary(
 ): Promise<TheorySummary> {
     try {
         const data = await apiFetch(
-            `/api/v1/theory/summary/?license_category=${encodeURIComponent(
+            `/api/v1/theory/summary/?licenseCategory=${encodeURIComponent(
                 licenseCategory,
             )}`,
         );
@@ -140,7 +140,7 @@ export async function fetchExamAttempts(
 ): Promise<ExamAttempt[]> {
     try {
         const data = await apiFetch(
-            `/api/v1/theory/exam-attempts/?license_category=${encodeURIComponent(
+            `/api/v1/theory/exam-attempts/?licenseCategory=${encodeURIComponent(
                 licenseCategory,
             )}`,
         );
@@ -226,7 +226,7 @@ export function fetchQuickReviewQuestions(
     licenseCategory: string,
 ): Promise<PracticeQuestion[]> {
     return apiFetch(
-        `/api/v1/theory/quick-review/?license_category=${encodeURIComponent(
+        `/api/v1/theory/quick-review/?licenseCategory=${encodeURIComponent(
             licenseCategory,
         )}`,
     ).then(parseQuestions);
@@ -259,7 +259,7 @@ export function fetchMistakeQuestions(
     licenseCategory: string,
 ): Promise<PracticeQuestion[]> {
     return apiFetch(
-        `/api/v1/theory/mistakes/?license_category=${encodeURIComponent(
+        `/api/v1/theory/mistakes/?licenseCategory=${encodeURIComponent(
             licenseCategory,
         )}`,
     ).then(parseQuestions);
@@ -298,7 +298,7 @@ export function fetchTheoryCategories(
     licenseCategory: string,
 ): Promise<TheoryCategory[]> {
     return apiFetch(
-        `/api/v1/theory/categories/?license_category=${encodeURIComponent(
+        `/api/v1/theory/categories/?licenseCategory=${encodeURIComponent(
             licenseCategory,
         )}`,
     ).then((data) => z.array(theoryCategorySchema).parse(data));
@@ -312,7 +312,7 @@ export function fetchCategoryQuestions(
     return apiFetch(
         `/api/v1/theory/categories/${encodeURIComponent(
             categoryId,
-        )}/questions/?license_category=${encodeURIComponent(licenseCategory)}`,
+        )}/questions/?licenseCategory=${encodeURIComponent(licenseCategory)}`,
     ).then(parseQuestions);
 }
 

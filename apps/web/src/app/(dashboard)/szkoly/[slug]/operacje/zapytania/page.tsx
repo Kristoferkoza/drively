@@ -56,7 +56,7 @@ const SchoolStudentLeadsPage = async ({
         rawStudentLeadListSchema,
         {
             nullableStatuses: [403, 404],
-            params: showClosed ? { zamkniete: '1' } : undefined,
+            params: showClosed ? { includeClosed: '1' } : undefined,
         },
     );
     if (!leads) notFound();

@@ -57,7 +57,7 @@ def test_staff_can_read_payment_operational_lists(user):
 
     checkout_response = staff_client.get(
         "/api/v1/payments/admin/checkout-sessions/",
-        {"status": checkout_session.status, "userEmail": "driver@"},
+        {"status": checkout_session.status},
     )
     order_response = staff_client.get(
         "/api/v1/payments/admin/orders/",
@@ -71,10 +71,7 @@ def test_staff_can_read_payment_operational_lists(user):
         "/api/v1/payments/admin/subscriptions/",
         {"productCode": "theory-access"},
     )
-    entitlement_response = staff_client.get(
-        "/api/v1/payments/admin/entitlements/",
-        {"userEmail": user.email},
-    )
+    entitlement_response = staff_client.get("/api/v1/payments/admin/entitlements/")
     refund_response = staff_client.get(
         "/api/v1/payments/admin/refunds/",
         {"status": refund.status},

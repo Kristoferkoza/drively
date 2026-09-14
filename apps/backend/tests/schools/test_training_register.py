@@ -275,7 +275,7 @@ def test_the_ordinal_stays_the_same_when_a_single_year_is_selected():
     _enrollment(school, "e", started_at=date(2026, 4, 5))
 
     full = _client(manager).get(REGISTER_URL.format(uuid=school.uuid))
-    narrowed = _client(manager).get(REGISTER_URL.format(uuid=school.uuid), {"rok": "2026"})
+    narrowed = _client(manager).get(REGISTER_URL.format(uuid=school.uuid), {"year": "2026"})
 
     assert [entry["ordinal"] for entry in full.data["entries"]] == [1, 1, 2]
     assert full.data["availableYears"] == [2026, 2025]

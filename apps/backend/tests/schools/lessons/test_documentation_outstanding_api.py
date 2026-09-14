@@ -267,7 +267,7 @@ def test_outstanding_due_level_filter_returns_only_matching_entries():
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
-    resp = client.get(_outstanding_url(school), {"due_level": "manager_escalation"})
+    resp = client.get(_outstanding_url(school), {"dueLevel": "manager_escalation"})
 
     assert resp.status_code == 200
     assert resp.data["count"] == 1
@@ -281,6 +281,6 @@ def test_outstanding_invalid_due_level_returns_400():
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
-    resp = client.get(_outstanding_url(school), {"due_level": "nonsense"})
+    resp = client.get(_outstanding_url(school), {"dueLevel": "nonsense"})
 
     assert resp.status_code == 400

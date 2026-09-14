@@ -34,7 +34,7 @@ class SchoolOfficeTaskListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        include_done = read_query(OfficeTaskListQuerySerializer, request)["zrobione"]
+        include_done = read_query(OfficeTaskListQuerySerializer, request)["includeDone"]
         payload = build_office_task_list(membership, include_done=include_done)
         return Response(OfficeTaskListSerializer(payload).data)
 

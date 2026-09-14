@@ -111,7 +111,7 @@ export const getTheoryCategories = async (
         theoryApiPaths.categories.format(),
         theoryCategoryListSchema,
         {
-            params: { license_category: licenseCategoryCode },
+            params: { licenseCategory: licenseCategoryCode },
             fallback: [],
             fallbackStatuses: [403, 404],
         },

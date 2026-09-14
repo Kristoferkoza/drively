@@ -18,72 +18,22 @@ from apps.common.query_serializers import (
 )
 
 from ..models.choices import OperationsInboxBucket
-from ..selectors import (
-    capacity_planning,
-    documentation_report,
-    fleet_report,
-    funnel_report,
-    service_sla,
-    training_funnel,
-)
 
 BRANCH_UUID_ERRORS = {"invalid": "Podaj poprawny identyfikator oddziału."}
 
 
-class FunnelWindowQuerySerializer(serializers.Serializer):
-    dni = ClampedIntegerField(
-        default=funnel_report.DEFAULT_WINDOW_DAYS, minimum=1, maximum=funnel_report.MAX_WINDOW_DAYS
-    )
-
-
-class TrainingFunnelWindowQuerySerializer(serializers.Serializer):
-    dni = ClampedIntegerField(
-        default=training_funnel.DEFAULT_WINDOW_DAYS,
-        minimum=1,
-        maximum=training_funnel.MAX_WINDOW_DAYS,
-    )
-
-
-class SlaWindowQuerySerializer(serializers.Serializer):
-    dni = ClampedIntegerField(
-        default=service_sla.DEFAULT_WINDOW_DAYS, minimum=1, maximum=service_sla.MAX_WINDOW_DAYS
-    )
-
-
-class FleetWindowQuerySerializer(serializers.Serializer):
-    dni = ClampedIntegerField(
-        default=fleet_report.DEFAULT_WINDOW_DAYS, minimum=1, maximum=fleet_report.MAX_WINDOW_DAYS
-    )
-
-
-class DocumentationWindowQuerySerializer(serializers.Serializer):
-    dni = ClampedIntegerField(
-        default=documentation_report.DEFAULT_WINDOW_DAYS,
-        minimum=1,
-        maximum=documentation_report.MAX_WINDOW_DAYS,
-    )
-
-
-class CapacityHorizonQuerySerializer(serializers.Serializer):
-    tygodnie = ClampedIntegerField(
-        default=capacity_planning.DEFAULT_HORIZON_WEEKS,
-        minimum=capacity_planning.MIN_HORIZON_WEEKS,
-        maximum=capacity_planning.MAX_HORIZON_WEEKS,
-    )
-
-
 class YearQuerySerializer(serializers.Serializer):
-    """``rok`` when it is a year, the caller's fallback otherwise."""
+    """``year`` when it is a year, the caller's fallback otherwise."""
 
-    rok = ClampedIntegerField(default=None, minimum=1)
+    year = ClampedIntegerField(default=None, minimum=1)
 
 
 class OfficeTaskListQuerySerializer(serializers.Serializer):
-    zrobione = FlagField()
+    includeDone = FlagField()
 
 
 class StudentLeadListQuerySerializer(serializers.Serializer):
-    zamkniete = FlagField()
+    includeClosed = FlagField()
 
 
 class OperationsInboxQuerySerializer(PagedQuerySerializer):
@@ -155,7 +105,7 @@ class OutstandingDocumentationQuerySerializer(PagedQuerySerializer):
     instructor = OptionalUUIDField(
         error_messages={"invalid": "Nieprawidłowy identyfikator instruktora."}
     )
-    due_level = TextField()
+    dueLevel = TextField()
 
 
 class LessonLimitQuerySerializer(serializers.Serializer):
@@ -171,15 +121,10 @@ class SchoolLessonListQuerySerializer(PagedQuerySerializer):
     search = TextField()
     category = TextField()
     enrollmentUuid = TextField()
-    courseUuid = TextField()
-    course = TextField()
     drivingHourBalanceUuid = TextField()
-    balanceUuid = TextField()
-    balance = TextField()
     vehicleUuid = OptionalUUIDField(
         error_messages={"invalid": "Podaj poprawny identyfikator pojazdu."}
     )
-    vehicle = OptionalUUIDField(error_messages={"invalid": "Podaj poprawny identyfikator pojazdu."})
     term = TextField()
     scope = TextField()
     branch = OptionalUUIDField(error_messages=BRANCH_UUID_ERRORS)
@@ -245,7 +190,6 @@ class CalendarInstructorPreferencesQuerySerializer(serializers.Serializer):
 class PublicSchoolSearchQuerySerializer(PagedQuerySerializer):
     category = TextField()
     query = TextField()
-    q = TextField()
     city = TextField()
     citySlug = TextField()
     sort = TextField()
@@ -258,8 +202,8 @@ class PublicSchoolSearchQuerySerializer(PagedQuerySerializer):
     minPracticeHours = TextField()
     availableNow = TextField()
     courseMode = TextField()
-    trybTeorii = TextField()
-    startDo = LenientDateField()
+    theoryMode = TextField()
+    startsBefore = LenientDateField()
     minRating = TextField()
     minPassRate = TextField()
     verifiedOnly = TextField()

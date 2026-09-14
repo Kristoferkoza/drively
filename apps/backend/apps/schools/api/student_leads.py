@@ -88,7 +88,7 @@ class SchoolStudentLeadListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        include_closed = read_query(StudentLeadListQuerySerializer, request)["zamkniete"]
+        include_closed = read_query(StudentLeadListQuerySerializer, request)["includeClosed"]
         payload = build_student_lead_list(membership, include_closed=include_closed)
         return Response(StudentLeadListSerializer(payload).data)
 
@@ -110,7 +110,7 @@ class SchoolStudentLeadDetailView(APIView):
             actor=request.user,
         )
 
-        include_closed = read_query(StudentLeadListQuerySerializer, request)["zamkniete"]
+        include_closed = read_query(StudentLeadListQuerySerializer, request)["includeClosed"]
         payload = build_student_lead_list(membership, include_closed=include_closed)
         return Response(StudentLeadListSerializer(payload).data)
 

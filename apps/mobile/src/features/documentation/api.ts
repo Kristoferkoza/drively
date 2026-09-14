@@ -94,7 +94,7 @@ export function buildOutstandingDocumentationPath(
     const path = withListLimit(
         `/api/v1/schools/memberships/${schoolUuid}/lessons/documentation/outstanding/`,
     );
-    return dueLevel ? `${path}&due_level=${dueLevel}` : path;
+    return dueLevel ? `${path}&dueLevel=${dueLevel}` : path;
 }
 
 export function fetchOutstandingDocumentation(

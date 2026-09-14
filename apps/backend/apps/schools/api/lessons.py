@@ -135,7 +135,7 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
 
         # The level is computed from the school's thresholds rather than stored,
         # so the filter runs on the list and pagination counts after it.
-        due_level = query.get("due_level")
+        due_level = query.get("dueLevel")
         if due_level:
             wanted = due_level.upper()
             allowed = {

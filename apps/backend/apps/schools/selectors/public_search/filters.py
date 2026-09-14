@@ -154,8 +154,8 @@ def get_course_filters(query_params):
         min_practice_hours=parse_positive_int(query_params.get("minPracticeHours")),
         available_now=parse_boolean(query_params.get("availableNow")),
         variant_type=parse_course_variant_type(query_params.get("courseMode")),
-        theory_mode=parse_theory_mode(query_params.get("trybTeorii")),
-        starts_before=query_params.get("startDo"),
+        theory_mode=parse_theory_mode(query_params.get("theoryMode")),
+        starts_before=query_params.get("startsBefore"),
     )
 
 
@@ -171,7 +171,7 @@ def get_school_filters(query_params):
 def get_public_school_search_filters(query_params):
     return PublicSchoolSearchFilters(
         category=query_params.get("category"),
-        query=(query_params.get("query") or query_params.get("q")),
+        query=query_params.get("query"),
         city=query_params.get("city"),
         city_slug=query_params.get("citySlug"),
         sort=(query_params.get("sort") or "rating"),

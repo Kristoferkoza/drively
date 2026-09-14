@@ -21,7 +21,7 @@ class SchoolTrainingRegisterView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_wide_student_management_membership(request.user, school_uuid)
 
-        year = read_query(YearQuerySerializer, request)["rok"]
+        year = read_query(YearQuerySerializer, request)["year"]
 
         enrollments = get_school_register_enrollments(membership.school)
         payload = build_training_register(

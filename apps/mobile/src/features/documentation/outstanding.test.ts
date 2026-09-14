@@ -59,7 +59,7 @@ describe('buildOutstandingDocumentationPath', () => {
     it('passes the level in the snake_case name the backend reads', () => {
         expect(
             buildOutstandingDocumentationPath('s-1', 'INSTRUCTOR_OVERDUE'),
-        ).toContain('due_level=INSTRUCTOR_OVERDUE');
+        ).toContain('dueLevel=INSTRUCTOR_OVERDUE');
     });
 });
 

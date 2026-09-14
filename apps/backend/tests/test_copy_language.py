@@ -73,7 +73,7 @@ ENGLISH = re.compile(
 POLISH_LETTERS = re.compile(r"[ąćęłńóśźż]", re.IGNORECASE)
 POLISH_WORDS = re.compile(
     r"\b(i|w|z|na|do|jest|nie|się|lub|albo|oraz|dla|od|po|przez|tylko|bez|brak|ten|ta"
-    r"|jak|masz|twoj\w*)\b",
+    r"|jak|masz|twoj\w*|dni|rok|tygodnie|zamkniete|zrobione)\b",
     re.IGNORECASE,
 )
 

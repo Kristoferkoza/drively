@@ -157,7 +157,7 @@ def test_the_annual_report_counts_what_the_school_ran_in_one_year():
     finished.save(update_fields=["closed_at", "closure_reason"])
     _enrollment(school, "annual-open", "Trwajacy")
 
-    response = client.get(ANNUAL_URL.format(uuid=school.uuid), {"rok": "2026"})
+    response = client.get(ANNUAL_URL.format(uuid=school.uuid), {"year": "2026"})
 
     assert response.status_code == 200
     assert response.data["year"] == 2026
@@ -173,7 +173,7 @@ def test_a_course_running_over_the_new_year_is_started_but_not_finished():
     school, client = _school_with_manager("OSK Raport Przelom")
     _enrollment(school, "annual-crossing", "Przelom")
 
-    response = client.get(ANNUAL_URL.format(uuid=school.uuid), {"rok": "2026"})
+    response = client.get(ANNUAL_URL.format(uuid=school.uuid), {"year": "2026"})
 
     assert response.data["startedTotal"] == 1
     assert response.data["closedTotal"] == 0

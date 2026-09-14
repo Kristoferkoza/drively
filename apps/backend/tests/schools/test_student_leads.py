@@ -276,7 +276,7 @@ class TestPanel:
         client.delete(PANEL_DETAIL_URL.format(uuid=school.uuid, lead=lead.uuid))
 
         open_view = client.get(PANEL_URL.format(uuid=school.uuid))
-        closed_view = client.get(PANEL_URL.format(uuid=school.uuid), {"zamkniete": "1"})
+        closed_view = client.get(PANEL_URL.format(uuid=school.uuid), {"includeClosed": "1"})
 
         assert open_view.data["leads"] == []
         assert closed_view.data["leads"] == []
@@ -327,7 +327,7 @@ class TestPanel:
 
         assert closed.data["leads"] == []
 
-        with_closed = client.get(PANEL_URL.format(uuid=school.uuid), {"zamkniete": "1"})
+        with_closed = client.get(PANEL_URL.format(uuid=school.uuid), {"includeClosed": "1"})
 
         assert len(with_closed.data["leads"]) == 1
 

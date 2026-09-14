@@ -28,7 +28,7 @@ export const getExamAttempts = async (
     licenseCategoryCode: string,
 ): Promise<ExamAttempt[]> => {
     return query(theoryApiPaths.examAttempts.format(), examAttemptListSchema, {
-        params: { license_category: licenseCategoryCode },
+        params: { licenseCategory: licenseCategoryCode },
         fallback: [],
         fallbackStatuses: [403, 404],
     });

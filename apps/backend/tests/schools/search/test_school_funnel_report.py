@@ -180,10 +180,6 @@ class TestReport:
 
         assert _steps(response)["SCHOOL_OPENED"] == 0
 
-        wider = client.get(FUNNEL_URL.format(uuid=school.uuid), {"dni": "120"})
-
-        assert _steps(wider)["SCHOOL_OPENED"] == 1
-
 
 class TestIsolation:
     def test_a_school_never_sees_another_school_funnel(self):

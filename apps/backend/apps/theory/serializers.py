@@ -125,9 +125,7 @@ class UploadOfflineExamSessionSerializer(serializers.Serializer):
 
 
 class TheoryQuerySerializer(serializers.Serializer):
-    """The two switches every theory read accepts, each under the name the web and the app send."""
+    """The two switches every theory read accepts."""
 
-    license_category = serializers.CharField(required=False, allow_blank=True)
     licenseCategory = serializers.CharField(required=False, allow_blank=True)
-    lang = serializers.CharField(required=False, allow_blank=True)
     language = serializers.CharField(required=False, allow_blank=True)

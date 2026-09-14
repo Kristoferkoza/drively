@@ -31,7 +31,7 @@ export const fetchOutstandingDocumentation = async (
         {
             params: {
                 instructor: params.instructor,
-                due_level: params.dueLevel,
+                dueLevel: params.dueLevel,
                 limit: params.limit,
                 offset: params.offset,
             },

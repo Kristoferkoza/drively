@@ -17,11 +17,11 @@ from apps.common.query_serializers import (
 
 
 class _Query(PagedQuerySerializer):
-    dni = ClampedIntegerField(default=90, minimum=1, maximum=365)
-    zrobione = FlagField()
+    days = ClampedIntegerField(default=90, minimum=1, maximum=365)
+    includeDone = FlagField()
     branch = OptionalUUIDField()
     dateFrom = OptionalDateField()
-    startDo = LenientDateField()
+    startsBefore = LenientDateField()
 
 
 def _read(params):
@@ -31,12 +31,12 @@ def _read(params):
 
 
 def test_a_window_is_clamped_rather_than_refused():
-    assert _read({"dni": "30"})["dni"] == 30
-    assert _read({})["dni"] == 90
-    assert _read({"dni": "nonsens"})["dni"] == 90
-    assert _read({"dni": "0"})["dni"] == 1
-    assert _read({"dni": "-5"})["dni"] == 1
-    assert _read({"dni": "99999"})["dni"] == 365
+    assert _read({"days": "30"})["days"] == 30
+    assert _read({})["days"] == 90
+    assert _read({"days": "nonsens"})["days"] == 90
+    assert _read({"days": "0"})["days"] == 1
+    assert _read({"days": "-5"})["days"] == 1
+    assert _read({"days": "99999"})["days"] == 365
 
 
 def test_a_page_reads_like_every_other_page():
@@ -47,10 +47,10 @@ def test_a_page_reads_like_every_other_page():
 
 
 def test_a_flag_is_on_for_one_and_true_only():
-    assert _read({"zrobione": "1"})["zrobione"] is True
-    assert _read({"zrobione": "true"})["zrobione"] is True
-    assert _read({"zrobione": "yes"})["zrobione"] is False
-    assert _read({})["zrobione"] is False
+    assert _read({"includeDone": "1"})["includeDone"] is True
+    assert _read({"includeDone": "true"})["includeDone"] is True
+    assert _read({"includeDone": "yes"})["includeDone"] is False
+    assert _read({})["includeDone"] is False
 
 
 def test_an_empty_uuid_or_date_means_no_filter():
@@ -77,5 +77,5 @@ def test_a_list_overrides_only_the_page_size():
 
 
 def test_a_lenient_date_ignores_what_it_cannot_read():
-    assert _read({"startDo": "kiedykolwiek"})["startDo"] is None
-    assert _read({"startDo": "2026-03-01"})["startDo"] == date(2026, 3, 1)
+    assert _read({"startsBefore": "kiedykolwiek"})["startsBefore"] is None
+    assert _read({"startsBefore": "2026-03-01"})["startsBefore"] == date(2026, 3, 1)
