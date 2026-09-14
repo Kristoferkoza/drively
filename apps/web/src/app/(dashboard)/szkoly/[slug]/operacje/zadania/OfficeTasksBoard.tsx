@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { CircleAlert, ClipboardList, Plus } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import {
     DatePickerFormField,
     InputFormField,
@@ -98,9 +99,7 @@ export const OfficeTasksBoard = ({
         <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
-                    <h2 className="font-heading text-lg font-bold">
-                        Zadania biura
-                    </h2>
+                    <Heading level={2}>Zadania biura</Heading>
                     <p className="text-muted-foreground text-sm">
                         Sprawy, których skrzynka nie policzy sama, bo istnieją
                         tylko dlatego, że ktoś się na nie umówił.

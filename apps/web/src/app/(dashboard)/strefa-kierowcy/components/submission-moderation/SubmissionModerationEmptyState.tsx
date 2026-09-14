@@ -1,5 +1,6 @@
 import { Clock } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Card, CardContent } from '@/components/ui/card';
 
 export const SubmissionModerationEmptyState = () => (
@@ -9,7 +10,7 @@ export const SubmissionModerationEmptyState = () => (
                 className="text-muted-foreground mx-auto size-8"
                 aria-hidden="true"
             />
-            <h2 className="text-lg font-bold">Brak zgłoszeń do moderacji</h2>
+            <Heading level={2}>Brak zgłoszeń do moderacji</Heading>
             <p className="text-muted-foreground text-sm">
                 W kolejce nie ma nowych materiałów czekających na decyzję
                 moderatora.

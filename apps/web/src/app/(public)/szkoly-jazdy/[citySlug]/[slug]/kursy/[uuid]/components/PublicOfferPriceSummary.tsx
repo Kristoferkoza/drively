@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 import { formatMoney } from '@/lib/formatters/money';
 
 import type { SchoolCourse } from '../../../../../lib/schemas';
@@ -34,9 +36,9 @@ export const PublicOfferPriceSummary = ({
             className="border-border bg-card space-y-3 rounded-md border p-6"
             aria-labelledby="oferta-cena"
         >
-            <h2 id="oferta-cena" className="font-heading text-base font-bold">
+            <Heading level={2} size="sm" id="oferta-cena">
                 Co składa się na cenę
-            </h2>
+            </Heading>
 
             <dl className="space-y-2 text-sm">
                 <div className="flex items-baseline justify-between gap-3">

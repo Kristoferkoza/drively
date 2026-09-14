@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { ErrorBox } from '@/components/ErrorBox';
+import { Heading } from '@/components/Heading';
 import { LogoLink } from '@/components/LogoLink';
 import { SeparatorWithText } from '@/components/SeparatorWithText';
 
@@ -71,9 +72,7 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
             </div>
             <div className="mx-auto w-full max-w-md space-y-6">
                 <div className="space-y-1 text-center">
-                    <h1 className="font-heading text-3xl font-bold tracking-tight">
-                        Witaj ponownie
-                    </h1>
+                    <Heading level={1}>Witaj ponownie</Heading>
                     <p className="text-muted-foreground">
                         Zaloguj się, aby kontynuować naukę
                     </p>

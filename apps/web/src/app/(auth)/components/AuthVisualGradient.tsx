@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { BrandLogo } from '@/components/LogoLink';
 
 const benefits = [
@@ -54,9 +55,13 @@ export const AuthVisualGradient = () => (
             <BrandLogo size={60} />
 
             <div className="space-y-3">
-                <h2 className="font-heading text-3xl font-bold text-balance text-white">
+                <Heading
+                    level={2}
+                    size="lg"
+                    className="text-balance text-white"
+                >
                     Twoja droga do prawa jazdy
-                </h2>
+                </Heading>
                 <p className="text-base text-pretty text-blue-100/70">
                     Teoria, kursy i postęp w jednym miejscu. Zacznij dziś -
                     egzamin będzie formalnością.

@@ -3,6 +3,7 @@
 import { Mail, RefreshCcw } from 'lucide-react';
 
 import { Footer } from '@/components/Footer';
+import { Heading } from '@/components/Heading';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
@@ -44,9 +45,7 @@ const ErrorPage = ({
                     </span>
                 </div>
 
-                <h1 className="text-2xl font-bold">
-                    Ups, wystąpił nieoczekiwany błąd
-                </h1>
+                <Heading level={1}>Ups, wystąpił nieoczekiwany błąd</Heading>
 
                 <p className="text-muted-foreground max-w-prose text-sm text-balance">
                     Spróbuj odświeżyć stronę. Jeśli to nie pomoże, napisz do nas

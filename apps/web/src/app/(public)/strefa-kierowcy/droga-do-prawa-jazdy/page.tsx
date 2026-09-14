@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { Heading } from '@/components/Heading';
+
 import { LearnerJourneyStepCard } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyStepCard';
 import { getLearnerJourneyCourseFacts } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learner-journey-course-facts';
 import {
@@ -44,7 +46,7 @@ const LearnerJourneyPage = async () => {
 
             <section className="space-y-4">
                 <div className="space-y-1">
-                    <h2 className="text-xl font-bold">Plan krok po kroku</h2>
+                    <Heading level={2}>Plan krok po kroku</Heading>
                     <p className="text-muted-foreground max-w-3xl text-sm">
                         Każdy krok prowadzi do konkretnej funkcji: preferencji,
                         wyszukiwarki szkół, materiałów albo modułu kursu.

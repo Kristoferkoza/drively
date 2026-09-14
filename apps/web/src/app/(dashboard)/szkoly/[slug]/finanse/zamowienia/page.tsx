@@ -1,5 +1,6 @@
 import type { SearchParams } from 'nuqs/server';
 
+import { Heading } from '@/components/Heading';
 import {
     Card,
     CardContent,
@@ -61,9 +62,7 @@ const SchoolServiceOrdersPage = async ({
     return (
         <div className="space-y-4">
             <div className="space-y-1">
-                <h2 className="font-heading text-xl font-bold tracking-tight">
-                    Zamówienia usług
-                </h2>
+                <Heading level={2}>Zamówienia usług</Heading>
                 <p className="text-muted-foreground text-sm">
                     Monitoruj opłacone usługi dodatkowe i zarządzaj ich
                     realizacją operacyjną.

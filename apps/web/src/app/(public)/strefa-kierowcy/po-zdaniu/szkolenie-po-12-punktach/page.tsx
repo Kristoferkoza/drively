@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Lightbulb } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import { driverZoneRoutes } from '@/lib/routes';
@@ -41,7 +42,9 @@ const HazardTrainingPage = () => (
                 <Card key={fact.title} className="h-full">
                     <CardHeader className="flex flex-row items-center gap-3">
                         <BgIcon icon={fact.icon} color={fact.color} />
-                        <h2 className="text-base font-bold">{fact.title}</h2>
+                        <Heading level={2} size="sm">
+                            {fact.title}
+                        </Heading>
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground text-sm leading-6">
@@ -59,9 +62,9 @@ const HazardTrainingPage = () => (
                 <p className="text-primary-text text-sm font-bold">
                     Zanim zadzwonisz
                 </p>
-                <h2 className="text-xl font-bold">
+                <Heading level={2}>
                     Cztery rzeczy, których nie ma w wezwaniu ze starostwa
-                </h2>
+                </Heading>
             </CardHeader>
             <CardContent className="space-y-4">
                 <ul className="space-y-3 text-sm leading-6">

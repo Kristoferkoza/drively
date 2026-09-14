@@ -1,6 +1,7 @@
 import { BookOpenCheck } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
@@ -18,9 +19,9 @@ export const StudentTheoryPracticeCard = ({
         <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
-                    <h2 className="font-heading text-sm font-bold">
+                    <Heading level={2} size="sm">
                         Nauka teorii w aplikacji
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-xs">
                         Podgląd informacyjny, nie wpływa na checklistę gotowości
                         ani na zaświadczenie.

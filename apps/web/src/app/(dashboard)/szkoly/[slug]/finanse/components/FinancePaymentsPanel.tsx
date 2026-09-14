@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { Download } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 
 import type { LicenseCategory } from '@/lib/category';
@@ -27,9 +28,7 @@ export const FinancePaymentsPanel = ({
     <div className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1">
-                <h2 className="font-heading text-xl font-bold tracking-tight">
-                    Płatności
-                </h2>
+                <Heading level={2}>Płatności</Heading>
                 <p className="text-muted-foreground text-sm">
                     Filtruj wpłaty, zaległości i statusy płatności kursantów.
                 </p>

@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 
 import type { SearchParams } from 'nuqs/server';
 
+import { Heading } from '@/components/Heading';
+
 import { loadPaginationParams } from '@/lib/pagination';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -62,9 +64,7 @@ const PreferredInstructorQueuePage = async ({
     return (
         <StudentsAreaShell schoolDetails={schoolDetails}>
             <div className="space-y-1">
-                <h2 className="text-lg font-bold">
-                    Kolejka: {queue.instructor.name}
-                </h2>
+                <Heading level={2}>Kolejka: {queue.instructor.name}</Heading>
                 <p className="text-muted-foreground text-sm">
                     Kursanci oczekujący na tego preferowanego instruktora.{' '}
                     {statusLabel}. {categoriesLabel}.

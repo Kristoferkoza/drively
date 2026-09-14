@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 
 import { BgIcon, type BgIconColor } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -79,12 +80,14 @@ export const ExamResultSummary = ({
                             </Badge>
 
                             <div className="space-y-2">
-                                <h2
+                                <Heading
+                                    level={2}
+                                    size="lg"
+                                    className="leading-tight"
                                     id="exam-session-result-title"
-                                    className="text-2xl leading-tight font-bold"
                                 >
                                     {score} / {maxScore} pkt
-                                </h2>
+                                </Heading>
                                 <p className="text-muted-foreground text-sm sm:text-base">
                                     {getScoreDeltaLabel(score, passScore)} ·{' '}
                                     {correctAnswers} / {totalAnswers} poprawnych

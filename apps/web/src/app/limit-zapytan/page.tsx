@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Hourglass } from 'lucide-react';
 
 import { Footer } from '@/components/Footer';
+import { Heading } from '@/components/Heading';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
@@ -53,7 +54,7 @@ const RateLimitNotice = async ({
                     />
                 </div>
 
-                <h1 className="text-2xl font-bold">Za dużo zapytań</h1>
+                <Heading level={1}>Za dużo zapytań</Heading>
 
                 <p className="text-muted-foreground max-w-prose text-sm text-balance">
                     Wysłaliśmy do serwera więcej zapytań, niż pozwala chwilowy

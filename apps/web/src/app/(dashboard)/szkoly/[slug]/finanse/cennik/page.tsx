@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
@@ -43,9 +45,7 @@ const PricingPage = async ({
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
-                    <h2 className="font-heading text-xl font-bold tracking-tight">
-                        Cennik kursów
-                    </h2>
+                    <Heading level={2}>Cennik kursów</Heading>
                     <p className="text-muted-foreground text-sm">
                         Zarządzaj kursami, wariantami, promocjami i dodatkami
                         dostępnymi przy zapisie na kurs.

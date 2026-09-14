@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { BookOpen } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { StaticTable, createColumn } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
@@ -217,9 +218,9 @@ const SchoolTrainingRegisterPage = async ({
                 className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
             >
                 <div className="space-y-1">
-                    <h2 className="font-heading text-lg font-bold">
+                    <Heading level={2}>
                         Książka ewidencji osób szkolonych
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-sm">
                         Rejestr prowadzony przez szkołę. Wpis uzupełnia się sam,
                         gdy zamkniesz kurs kursanta, godziny i data pochodzą z

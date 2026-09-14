@@ -1,5 +1,6 @@
 import { GraduationCap } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { SignTile } from '@/components/brand';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -67,9 +68,9 @@ export const DriverZoneStateHeader = ({
             <SignTile icon={GraduationCap} size="sm" />
 
             <div className="min-w-0 space-y-1">
-                <h2 className="font-heading text-xl font-bold">
+                <Heading level={2}>
                     {getHeadline(course, moves, waiting, failed)}
-                </h2>
+                </Heading>
 
                 {course ? (
                     <p className="text-muted-foreground text-sm">

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 
+import { Heading } from '@/components/Heading';
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -52,7 +53,7 @@ const SchoolWorkingHoursPage = async ({
         >
             <div className="space-y-4">
                 <div className="space-y-1">
-                    <h2 className="text-lg font-bold">Godziny pracy</h2>
+                    <Heading level={2}>Godziny pracy</Heading>
                     <p className="text-muted-foreground text-sm">
                         Ustaw, w jakich godzinach szkoła przyjmuje jazdy w
                         każdym dniu tygodnia, oraz dni, w których jest zamknięta

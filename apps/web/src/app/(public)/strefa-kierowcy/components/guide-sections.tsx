@@ -4,6 +4,7 @@ import { ClipboardList } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import type { BgIconColor } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 
@@ -59,7 +60,7 @@ export const GuideLegalUpdatesSection = ({
         <section className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
-                    <h2 className="text-xl font-bold">{title}</h2>
+                    <Heading level={2}>{title}</Heading>
                     <p className="text-muted-foreground max-w-3xl text-sm">
                         {description}
                     </p>
@@ -95,7 +96,7 @@ export const GuideShortcutsSection = ({
 }: GuideShortcutsSectionProps) => (
     <section className="space-y-4">
         <div className="space-y-1">
-            <h2 className="text-xl font-bold">{title}</h2>
+            <Heading level={2}>{title}</Heading>
             <p className="text-muted-foreground max-w-3xl text-sm">
                 {description}
             </p>
@@ -133,7 +134,7 @@ export const GuideUsageNotice = ({
             className="gap-3"
         >
             <div className="space-y-1">
-                <h2 className="font-bold">{title}</h2>
+                <Heading level={2}>{title}</Heading>
                 <p className="text-muted-foreground text-sm">{description}</p>
             </div>
         </IconText>

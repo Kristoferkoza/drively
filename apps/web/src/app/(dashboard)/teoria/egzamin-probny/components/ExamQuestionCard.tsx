@@ -1,5 +1,6 @@
 import { AlertTriangle, Clock3 } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { NoticeBox } from '@/components/NoticeBox';
 import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
@@ -106,9 +107,9 @@ export const ExamQuestionCard = ({
                                 <span>{getTimingLabel(question)}</span>
                             </IconText>
 
-                            <h2 className="text-xl leading-tight font-bold">
+                            <Heading level={2} className="leading-tight">
                                 {question.text}
-                            </h2>
+                            </Heading>
                         </div>
 
                         <fieldset disabled={!canAnswer}>

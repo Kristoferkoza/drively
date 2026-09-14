@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { Heading } from '@/components/Heading';
+
 import { cn } from '@/lib/cn';
 
 interface CtaBandProps {
@@ -34,12 +36,14 @@ export const CtaBand = ({
         )}
     >
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h2
+            <Heading
+                level={2}
+                size="lg"
+                className="text-balance text-white md:text-4xl"
                 id={titleId}
-                className="font-heading text-3xl font-bold tracking-tight text-balance text-white md:text-4xl"
             >
                 {title}
-            </h2>
+            </Heading>
             <p className="mt-5 text-lg text-pretty text-white/80">
                 {description}
             </p>

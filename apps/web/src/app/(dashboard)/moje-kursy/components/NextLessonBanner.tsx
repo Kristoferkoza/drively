@@ -1,5 +1,6 @@
 import { Calendar, Clock, User } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -25,9 +26,7 @@ export const NextLessonBanner = ({
                 Następna jazda
             </p>
 
-            <h2 className="font-heading text-lg font-bold tracking-tight">
-                {topic}
-            </h2>
+            <Heading level={2}>{topic}</Heading>
 
             <div className="text-muted-foreground flex flex-col gap-2 text-sm sm:flex-row sm:gap-4">
                 <IconText icon={Calendar} iconClassName="size-4">

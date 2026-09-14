@@ -5,6 +5,7 @@ import { KeyRound, Send } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { ErrorBox } from '@/components/ErrorBox';
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 import {
     Form,
@@ -66,7 +67,7 @@ export const SchoolCodeInput = () => {
                     <BgIcon icon={KeyRound} color="navy" />
 
                     <div>
-                        <h2 className="font-bold">Dołącz do szkoły</h2>
+                        <Heading level={2}>Dołącz do szkoły</Heading>
                         <p className="text-muted-foreground text-xs">
                             Wpisz 10-znakowy kod otrzymany od szkoły
                         </p>

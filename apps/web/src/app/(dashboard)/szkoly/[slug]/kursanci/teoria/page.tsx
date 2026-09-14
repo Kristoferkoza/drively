@@ -1,5 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
+import { Heading } from '@/components/Heading';
+
 import { loadPaginationParams } from '@/lib/pagination';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
@@ -56,9 +58,7 @@ const SchoolTheoryPage = async ({
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1">
-                        <h2 className="text-lg font-bold">
-                            Zajęcia teoretyczne
-                        </h2>
+                        <Heading level={2}>Zajęcia teoretyczne</Heading>
                         <p className="text-muted-foreground text-sm">
                             Terminy, miejsce i godziny zajęć oraz lista
                             obecności każdego spotkania.

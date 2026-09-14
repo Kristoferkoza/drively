@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 
+import { Heading } from '@/components/Heading';
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -81,9 +82,7 @@ const MySchedulePage = async ({
             <div className="space-y-8">
                 <section className="space-y-4">
                     <div className="space-y-1">
-                        <h2 className="text-lg font-bold">
-                            Grafik i dostępność
-                        </h2>
+                        <Heading level={2}>Grafik i dostępność</Heading>
                         <p className="text-muted-foreground text-sm">
                             Ustaw stały tygodniowy grafik instruktora oraz
                             wyjątki: urlopy i jednorazowe dodatkowe terminy

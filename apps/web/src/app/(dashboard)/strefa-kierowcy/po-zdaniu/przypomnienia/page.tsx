@@ -9,6 +9,7 @@ import {
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -158,7 +159,7 @@ const DriverZoneRemindersPage = async () => {
 
             <section className="space-y-4">
                 <div className="space-y-1">
-                    <h2 className="text-xl font-bold">Moje przypomnienia</h2>
+                    <Heading level={2}>Moje przypomnienia</Heading>
                     <p className="text-muted-foreground text-sm">
                         Aktywne przypomnienia są sprawdzane cyklicznie. Gdy
                         termin zbliży się do wybranego progu, {BRAND_NAME} doda

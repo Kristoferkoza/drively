@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { FileText } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { StaticTable } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
 import {
@@ -122,9 +123,7 @@ const SchoolAuthorityReportsPage = async ({
                 className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
             >
                 <div className="space-y-1">
-                    <h2 className="font-heading text-lg font-bold">
-                        Zgłoszenia do starosty
-                    </h2>
+                    <Heading level={2}>Zgłoszenia do starosty</Heading>
                     <p className="text-muted-foreground text-sm">
                         Dokumenty do samodzielnego złożenia. Produkt ich nie
                         wysyła, przygotowuje treść wymaganą art. 27 ustawy.

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Home } from 'lucide-react';
 
 import { Footer } from '@/components/Footer';
+import { Heading } from '@/components/Heading';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
@@ -35,7 +36,7 @@ const NotFound = () => {
                     <span className="text-info-text text-3xl font-bold">?</span>
                 </div>
 
-                <h1 className="text-2xl font-bold">Nie znaleziono strony</h1>
+                <Heading level={1}>Nie znaleziono strony</Heading>
 
                 <p className="text-muted-foreground max-w-prose text-sm text-balance">
                     Wygląda na to, że ten adres jest nieprawidłowy albo strona

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { ArrowRight, CheckCircle2, Lightbulb } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
@@ -47,7 +48,7 @@ const GuideSection = ({
 }) => (
     <Card className="h-full">
         <CardHeader>
-            <h2 className="text-xl font-bold">{section.title}</h2>
+            <Heading level={2}>{section.title}</Heading>
         </CardHeader>
         <CardContent>
             <ul className="space-y-3 text-sm leading-6">
@@ -98,9 +99,7 @@ const StepGuidePage = async ({ params }: StepGuidePageProps) => {
                     <p className="text-primary-text text-sm font-bold">
                         Z doświadczenia
                     </p>
-                    <h2 className="text-xl font-bold">
-                        Czego nie napisano w cenniku
-                    </h2>
+                    <Heading level={2}>Czego nie napisano w cenniku</Heading>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <ul className="space-y-3 text-sm leading-6">

@@ -1,6 +1,7 @@
 import { History } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
@@ -22,9 +23,9 @@ interface StudentTimelineCardProps {
 export const StudentTimelineCard = ({ timeline }: StudentTimelineCardProps) => (
     <div className="bg-card space-y-3 rounded-lg border p-4">
         <div>
-            <h2 className="font-heading text-sm font-bold">
+            <Heading level={2} size="sm">
                 Oś czasu kursanta
-            </h2>
+            </Heading>
             <p className="text-muted-foreground text-xs">
                 Najważniejsze zdarzenia z kursu, dokumentów, płatności,
                 instruktora, lekcji i egzaminów.

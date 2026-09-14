@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { Heading } from '@/components/Heading';
 import { SectionEyebrow } from '@/components/brand';
 
 import { cn } from '@/lib/cn';
@@ -53,9 +54,9 @@ export const PageHero = ({
                     </div>
 
                     <div className={cn('space-y-5', animate('-d1'))}>
-                        <h1 className="font-heading text-foreground text-4xl font-bold tracking-tight text-balance md:text-5xl">
+                        <Heading level={1} className="text-balance md:text-5xl">
                             {title}
-                        </h1>
+                        </Heading>
                         <p className="text-muted-foreground max-w-xl text-lg text-pretty">
                             {lede}
                         </p>

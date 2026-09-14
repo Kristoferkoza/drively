@@ -1,3 +1,4 @@
+import { Heading } from '@/components/Heading';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
@@ -26,9 +27,9 @@ export const SubmissionModerationCard = ({
                 <SubmissionModerationBadges post={post} />
 
                 <div className="space-y-2">
-                    <h2 className="text-xl font-bold text-balance">
+                    <Heading level={2} className="text-balance">
                         {post.title}
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground max-w-3xl text-sm">
                         {post.excerpt}
                     </p>

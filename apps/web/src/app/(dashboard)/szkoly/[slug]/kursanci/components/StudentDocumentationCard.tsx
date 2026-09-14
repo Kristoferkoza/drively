@@ -4,6 +4,7 @@ import { FileCheck2, Printer } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { ForbiddenState } from '@/components/ForbiddenState';
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -34,9 +35,9 @@ export const StudentDocumentationCard = ({
     if (isForbidden(card)) {
         return (
             <div className="bg-card space-y-3 rounded-lg border p-4">
-                <h2 className="font-heading text-sm font-bold">
+                <Heading level={2} size="sm">
                     Dokumentacja szkolenia
-                </h2>
+                </Heading>
                 <ForbiddenState
                     variant="inline"
                     titleAs="h3"
@@ -49,9 +50,9 @@ export const StudentDocumentationCard = ({
     if (!card) {
         return (
             <div className="bg-card space-y-3 rounded-lg border p-4">
-                <h2 className="font-heading text-sm font-bold">
+                <Heading level={2} size="sm">
                     Dokumentacja szkolenia
-                </h2>
+                </Heading>
                 <EmptyState
                     icon={FileCheck2}
                     title="Brak zapisu dokumentacji"
@@ -70,9 +71,9 @@ export const StudentDocumentationCard = ({
     return (
         <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-heading text-sm font-bold">
+                <Heading level={2} size="sm">
                     Dokumentacja szkolenia
-                </h2>
+                </Heading>
                 <Badge variant={completeness.variant}>
                     {completeness.label}
                 </Badge>

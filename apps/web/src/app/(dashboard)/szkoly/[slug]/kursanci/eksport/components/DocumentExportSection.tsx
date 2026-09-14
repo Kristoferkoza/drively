@@ -3,6 +3,7 @@ import { FileStack } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { ForbiddenState } from '@/components/ForbiddenState';
+import { Heading } from '@/components/Heading';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
@@ -82,10 +83,10 @@ export const DocumentExportSection = ({
                     {exportData.skippedCount > 0 && (
                         <Card>
                             <CardContent className="space-y-3 p-6">
-                                <h2 className="text-foreground font-bold">
+                                <Heading level={2}>
                                     Pominięte:{' '}
                                     {formatCourses(exportData.skippedCount)}
-                                </h2>
+                                </Heading>
                                 <ul className="space-y-2 text-sm">
                                     {exportData.skipped.map((item) => (
                                         <li

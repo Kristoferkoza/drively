@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { LessonStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
@@ -74,9 +75,9 @@ export const StudentCourseRecentLessonsCard = ({
         <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 className="font-heading text-sm font-bold">
+                    <Heading level={2} size="sm">
                         Lekcje kursanta
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-xs">
                         Ostatnie i najbliższe jazdy przypisane do tego kursu.
                     </p>

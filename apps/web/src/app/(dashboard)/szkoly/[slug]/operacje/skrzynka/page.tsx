@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { ForbiddenState } from '@/components/ForbiddenState';
+import { Heading } from '@/components/Heading';
 
 import { resolvePageSize } from '@/lib/pagination';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -64,9 +65,7 @@ const SchoolOperationsInboxPage = async ({
                 straight into the list, so the heading outline had a hole in
                 it and the tab never named itself. */}
             <div className="space-y-1">
-                <h2 className="font-heading text-lg font-bold">
-                    Skrzynka spraw
-                </h2>
+                <Heading level={2}>Skrzynka spraw</Heading>
                 <p className="text-muted-foreground text-sm">
                     Wszystko, co produkt potrafi wyliczyć z danych szkoły,
                     posortowane po tym, co pali się najbardziej.

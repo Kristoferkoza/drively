@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, BookOpenCheck } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -15,9 +16,7 @@ import {
 export const AfterPassingMaterialsSections = () => (
     <section className="space-y-4">
         <div className="space-y-1">
-            <h2 className="text-xl font-bold">
-                Materiały dla świeżego kierowcy
-            </h2>
+            <Heading level={2}>Materiały dla świeżego kierowcy</Heading>
             <p className="text-muted-foreground max-w-3xl text-sm">
                 Zamiast pokazywać kolejne listy na tej stronie, przejdź do
                 wyszukiwarki materiałów z ustawionym filtrem po zdaniu egzaminu.

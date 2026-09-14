@@ -1,3 +1,4 @@
+import { Heading } from '@/components/Heading';
 import { SectionEyebrow } from '@/components/brand';
 import {
     Accordion,
@@ -52,9 +53,9 @@ export const FAQSection = () => (
                     <div className="mb-5">
                         <SectionEyebrow>FAQ</SectionEyebrow>
                     </div>
-                    <h2 className="font-heading text-foreground mb-4 text-3xl font-bold tracking-tight md:text-4xl">
+                    <Heading level={2} size="lg" className="mb-4 md:text-4xl">
                         Często zadawane pytania
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-sm">
                         Masz inne pytania?{' '}
                         <a

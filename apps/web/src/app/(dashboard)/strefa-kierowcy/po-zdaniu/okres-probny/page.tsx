@@ -5,6 +5,7 @@ import { AlarmClock, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -39,9 +40,9 @@ const ProbationPeriodPage = () => {
                     <p className="text-primary-text text-sm font-bold">
                         Kogo dotyczy
                     </p>
-                    <h2 className="text-xl font-bold">
+                    <Heading level={2}>
                         Nowe zasady dla praw jazdy wydanych od 4 września 2026
-                    </h2>
+                    </Heading>
                 </CardHeader>
                 <CardContent>
                     <ul className="space-y-3 text-sm">
@@ -62,7 +63,7 @@ const ProbationPeriodPage = () => {
 
             <section className="space-y-4">
                 <div className="space-y-1">
-                    <h2 className="text-xl font-bold">Zasady w pigułce</h2>
+                    <Heading level={2}>Zasady w pigułce</Heading>
                     <p className="text-muted-foreground max-w-3xl text-sm">
                         Najważniejsze ograniczenia i obowiązki świeżego kierowcy
                         w okresie próbnym.

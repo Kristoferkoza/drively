@@ -2,6 +2,7 @@
 
 import { Car, GraduationCap } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import type { UserConnections } from '../lib/schemas';
@@ -36,12 +37,16 @@ export const ProfileConnectionsTab = ({
             {/* The tab list is not a heading and the cards below are h3s,
                 so each panel names its level in the outline. */}
             <TabsContent value="student">
-                <h2 className="sr-only">Twoje kursy</h2>
+                <Heading level={2} className="sr-only">
+                    Twoje kursy
+                </Heading>
                 <StudentCoursesSection courses={connections.studentCourses} />
             </TabsContent>
 
             <TabsContent value="instructor">
-                <h2 className="sr-only">Twoje szkoły</h2>
+                <Heading level={2} className="sr-only">
+                    Twoje szkoły
+                </Heading>
                 <InstructorSchoolsSection
                     schools={connections.instructorAffiliations}
                     pendingJoinRequests={connections.pendingJoinRequests}

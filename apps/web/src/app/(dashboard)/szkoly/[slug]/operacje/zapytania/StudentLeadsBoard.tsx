@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Mail, MessageSquare, Phone, Trash2 } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 import {
     AlertDialog,
@@ -71,9 +72,7 @@ export const StudentLeadsBoard = ({
         <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
-                    <h2 className="font-heading text-lg font-bold">
-                        Zapytania kursantów
-                    </h2>
+                    <Heading level={2}>Zapytania kursantów</Heading>
                     <p className="text-muted-foreground text-sm">
                         Pytania z profilu szkoły i osoby czekające na miejsce w
                         pełnym kursie. Każda z nich czeka na telefon albo

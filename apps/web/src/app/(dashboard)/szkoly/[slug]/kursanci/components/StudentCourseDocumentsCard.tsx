@@ -1,6 +1,7 @@
 import { FileText } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { DocumentStatusBadge } from '@/components/status';
 
 import { formatDate } from '@/lib/formatters/date';
@@ -18,7 +19,9 @@ export const StudentCourseDocumentsCard = ({
     formalitiesHref,
 }: StudentCourseDocumentsCardProps) => (
     <div className="bg-card space-y-3 rounded-lg border p-4">
-        <h2 className="font-heading text-sm font-bold">Dokumenty</h2>
+        <Heading level={2} size="sm">
+            Dokumenty
+        </Heading>
         {documents.length > 0 ? (
             <div className="space-y-2">
                 {documents.map((document) => (

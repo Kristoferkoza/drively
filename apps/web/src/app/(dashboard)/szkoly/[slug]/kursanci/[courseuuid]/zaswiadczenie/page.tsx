@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { AlertCircle } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { PrintPageActions } from '@/components/PrintPageActions';
 import { Button } from '@/components/ui/button';
 
@@ -60,9 +61,9 @@ const SchoolCompletionCertificatePage = async ({
     if (!certificate) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-                <h1 className="font-heading text-2xl font-bold">
+                <Heading level={1}>
                     Zaświadczenie o ukończeniu szkolenia
-                </h1>
+                </Heading>
                 <div
                     role="alert"
                     className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"

@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { ArrowRight, ClipboardList } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
@@ -30,9 +31,7 @@ export const TheoryExamHeroCard = ({
             </div>
 
             <div className="space-y-1">
-                <h2 className="font-heading text-lg font-bold tracking-tight">
-                    Egzamin próbny
-                </h2>
+                <Heading level={2}>Egzamin próbny</Heading>
                 <p className="text-muted-foreground text-sm">{description}</p>
             </div>
         </div>

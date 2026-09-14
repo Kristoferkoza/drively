@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 
 import { Clock, ImageIcon } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { UserAvatar } from '@/components/UserAvatar';
 import { ImageUploadControl } from '@/components/image-upload/ImageUploadControl';
 import { profileAvatarUploadConfig } from '@/components/image-upload/image-upload-config';
@@ -71,9 +72,9 @@ export const ProfileAvatarTab = ({
     return (
         <section aria-labelledby={titleId} className="space-y-6">
             <div className="space-y-1">
-                <h2 id={titleId} className="text-xl font-bold tracking-tight">
+                <Heading level={2} id={titleId}>
                     Zdjęcie profilowe
-                </h2>
+                </Heading>
                 <p className="text-muted-foreground text-sm">
                     Dodaj zdjęcie, które będzie widoczne w Twoim profilu oraz w
                     miejscach powiązanych z kontem.

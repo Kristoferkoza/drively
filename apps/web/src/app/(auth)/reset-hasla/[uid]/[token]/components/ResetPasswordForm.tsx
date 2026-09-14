@@ -8,6 +8,7 @@ import { CheckCircle2, LockKeyhole } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
 import { ErrorBox } from '@/components/ErrorBox';
+import { Heading } from '@/components/Heading';
 import { InputFormField } from '@/components/form-fields';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
@@ -122,9 +123,7 @@ export const ResetPasswordForm = ({
     return (
         <>
             <div className="space-y-2">
-                <h1 className="text-foreground text-3xl font-bold">
-                    {copy.heading}
-                </h1>
+                <Heading level={1}>{copy.heading}</Heading>
                 <p className="text-muted-foreground">{copy.intro}</p>
             </div>
 

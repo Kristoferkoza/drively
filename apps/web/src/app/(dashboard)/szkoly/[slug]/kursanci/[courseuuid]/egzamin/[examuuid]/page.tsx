@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 
+import { Heading } from '@/components/Heading';
 import { PrintPageActions } from '@/components/PrintPageActions';
 import { DateTime } from '@/components/time/DateTime';
 
@@ -85,9 +86,9 @@ const SchoolInternalExamSheetPage = async ({
                 className="space-y-4 rounded-lg border bg-white p-6"
             >
                 <header className="space-y-1">
-                    <h2 className="text-lg font-bold">
+                    <Heading level={2}>
                         Arkusz przebiegu egzaminu wewnętrznego
-                    </h2>
+                    </Heading>
                     <p className="text-sm">{sheet.schoolName}</p>
                     <p className="text-sm">
                         {sheet.studentName} · kategoria {sheet.category} ·

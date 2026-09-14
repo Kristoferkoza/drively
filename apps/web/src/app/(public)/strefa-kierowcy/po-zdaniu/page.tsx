@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { ArrowRight } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
@@ -68,9 +69,7 @@ const DriverZoneAfterPassingPage = async () => {
                     <p className="text-primary-text text-sm font-bold">
                         Nowe przepisy od 4 września 2026
                     </p>
-                    <h2 className="text-xl font-bold">
-                        Okres próbny świeżego kierowcy
-                    </h2>
+                    <Heading level={2}>Okres próbny świeżego kierowcy</Heading>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <p className="text-muted-foreground max-w-3xl text-sm">

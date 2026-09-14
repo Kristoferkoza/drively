@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { LucideIcon } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { signTileVariants } from '@/components/brand/SignTile';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -43,9 +44,9 @@ export const AuthResult = ({
             {loading ? <Spinner /> : <Icon className="size-7 shrink-0" />}
         </div>
 
-        <h1 className="text-foreground mb-3 text-3xl font-bold text-balance">
+        <Heading level={1} className="mb-3 text-balance">
             {title}
-        </h1>
+        </Heading>
 
         {description && (
             <p className="text-muted-foreground mb-6">{description}</p>

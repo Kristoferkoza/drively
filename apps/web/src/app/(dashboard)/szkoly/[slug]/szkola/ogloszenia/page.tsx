@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
@@ -31,7 +33,7 @@ const AnnouncementsPage = async ({
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1">
-                        <h2 className="text-lg font-bold">Ogłoszenia</h2>
+                        <Heading level={2}>Ogłoszenia</Heading>
                         <p className="text-muted-foreground text-sm">
                             Publikuj komunikaty dla kursantów i pracowników
                             szkoły.

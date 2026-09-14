@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { ArrowRight, type LucideIcon } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { SignTile } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -36,7 +37,7 @@ export const HomeBlockCard = ({
                 <p className="font-heading text-label text-muted-foreground uppercase">
                     {eyebrow}
                 </p>
-                <h2 className="font-heading text-xl font-bold">{title}</h2>
+                <Heading level={2}>{title}</Heading>
             </div>
         </div>
 

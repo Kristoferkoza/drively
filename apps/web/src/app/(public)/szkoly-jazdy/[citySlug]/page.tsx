@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { JsonLd } from '@/components/JsonLd';
 import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
 import { schoolCountLabel } from '@/components/school-search/labels';
@@ -85,9 +86,9 @@ const CityPage = async ({ params }: CityPageProps) => {
             />
 
             <div className="max-w-2xl space-y-2">
-                <h1 className="font-heading text-3xl font-bold tracking-tight">
+                <Heading level={1}>
                     Szkoły jazdy {city.city} - ranking, ceny i opinie
-                </h1>
+                </Heading>
                 <p className="text-muted-foreground">
                     {schoolCountLabel(city.schoolCount)} w mieście {city.city}.
                     Porównaj oceny, zdawalność i ceny kursów, a potem zapisz się

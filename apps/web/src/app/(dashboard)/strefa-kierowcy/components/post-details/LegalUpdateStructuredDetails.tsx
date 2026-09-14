@@ -6,6 +6,7 @@ import {
     Globe2,
 } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 
 import { formatDate } from '@/lib/formatters/date';
@@ -48,9 +49,9 @@ export const LegalUpdateStructuredDetails = ({
                 <div className="bg-muted/40 space-y-3 rounded-md border p-4">
                     <IconText icon={AlertTriangle} align="start" size="sm">
                         <div className="space-y-1">
-                            <h2 className="text-base font-bold">
+                            <Heading level={2} size="sm">
                                 {post.legalAlertTitle || 'Ważny alert prawny'}
-                            </h2>
+                            </Heading>
                             {post.legalAlertSummary && (
                                 <p className="text-muted-foreground text-sm leading-6">
                                     {post.legalAlertSummary}
@@ -69,9 +70,9 @@ export const LegalUpdateStructuredDetails = ({
 
             {hasLegalMeta && (
                 <div className="bg-muted/40 space-y-3 rounded-md border p-4">
-                    <h2 className="text-base font-bold">
+                    <Heading level={2} size="sm">
                         Standard aktualności
-                    </h2>
+                    </Heading>
                     <div className="text-muted-foreground grid gap-3 text-sm md:grid-cols-2">
                         {post.legalScopeLabel && (
                             <DriverZoneDetailInfoItem icon={Globe2}>
@@ -116,9 +117,9 @@ export const LegalUpdateStructuredDetails = ({
                             key={item.label}
                             className="bg-muted/40 space-y-2 rounded-md border p-4"
                         >
-                            <h2 className="text-base font-bold">
+                            <Heading level={2} size="sm">
                                 {item.label}
-                            </h2>
+                            </Heading>
                             <p className="text-muted-foreground text-sm leading-6">
                                 {item.value}
                             </p>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { CircleCheckBig, TriangleAlert } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 import {
     AlertDialog,
@@ -69,9 +70,9 @@ export const StudentCourseClosureCard = ({
         return (
             <div className="bg-card space-y-3 rounded-lg border p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h2 className="font-heading text-sm font-bold">
+                    <Heading level={2} size="sm">
                         Zakończenie kursu
-                    </h2>
+                    </Heading>
                     <Badge variant="secondary">{reasonLabel}</Badge>
                 </div>
                 <dl className="grid gap-2 text-sm sm:grid-cols-3">
@@ -114,9 +115,9 @@ export const StudentCourseClosureCard = ({
 
     return (
         <div className="bg-card space-y-3 rounded-lg border p-4">
-            <h2 className="font-heading text-sm font-bold">
+            <Heading level={2} size="sm">
                 Zakończenie kursu
-            </h2>
+            </Heading>
             <p className="text-muted-foreground text-xs">
                 Zamknięcie kursu zapisuje liczbę zrealizowanych godzin i datę w
                 książce ewidencji oraz uruchamia 14-dniowy termin zgłoszenia

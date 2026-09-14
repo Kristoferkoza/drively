@@ -8,6 +8,7 @@ import { CheckCircle2, Mail, Repeat2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
 import { ErrorBox } from '@/components/ErrorBox';
+import { Heading } from '@/components/Heading';
 import { InputFormField } from '@/components/form-fields';
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
@@ -60,9 +61,7 @@ export const ForgotPasswordClientPage = () => {
             {!isSubmitted ? (
                 <>
                     <div className="space-y-2">
-                        <h1 className="text-foreground text-3xl font-bold">
-                            Resetuj hasło
-                        </h1>
+                        <Heading level={1}>Resetuj hasło</Heading>
                         <p className="text-muted-foreground">
                             Podaj adres e-mail powiązany z Twoim kontem, a
                             wyślemy Ci link do zresetowania hasła

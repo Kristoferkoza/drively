@@ -14,7 +14,7 @@ export const NotificationsSection = ({
     onMarkAsRead,
 }: NotificationsSectionProps) => (
     <section className="space-y-2">
-        <SectionHeader label={getSectionTitle(section.id)} headingTag="h3" />
+        <SectionHeader label={getSectionTitle(section.id)} level={3} />
 
         <ul className="space-y-2">
             {section.items.map((notification) => (

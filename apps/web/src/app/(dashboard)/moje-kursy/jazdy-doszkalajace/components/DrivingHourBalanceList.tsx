@@ -1,6 +1,7 @@
 import { SearchIcon } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
@@ -47,9 +48,7 @@ export const DrivingHourBalanceList = ({
     return (
         <section className="space-y-3">
             <div>
-                <h2 className="font-heading text-foreground text-lg font-bold tracking-tight">
-                    Twoje salda godzin
-                </h2>
+                <Heading level={2}>Twoje salda godzin</Heading>
                 <p className="text-muted-foreground text-sm">
                     Monitoruj godziny kupione poza kursem oraz jednostki już
                     zarezerwowane przez szkołę.

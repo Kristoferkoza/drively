@@ -42,6 +42,9 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
 - Only `font-normal` and `font-bold`.
 - Do not use native select/date/time/datetime-local inputs; use shared adapters.
 - Barrel files use explicit named exports, never `export *`.
+- Headings render through `Heading` (`src/components/Heading.tsx`): `level`
+  picks the tag, `size` the step of the scale in `DESIGN.md`; a literal
+  `<h1>`/`<h2>` lives only in print documents (`*Document.tsx`).
 - Preserve keyboard, screen-reader and focus behavior for dialogs, sheets, menus, forms and dense school-panel views.
 - Every data surface needs loading, empty, error, forbidden and relevant destructive-confirmation states.
 - Design responsive behavior intentionally; do not hide core actions at narrow widths.

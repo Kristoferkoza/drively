@@ -4,6 +4,7 @@ import { BellRing, PauseCircle, PlayCircle, Trash2 } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import type { SelectOption } from '@/components/select';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -157,7 +158,7 @@ const DriverZoneLegalUpdateSubscriptionsPage = async () => {
 
             <section className="space-y-4">
                 <div className="space-y-1">
-                    <h2 className="text-xl font-bold">Moje powiadomienia</h2>
+                    <Heading level={2}>Moje powiadomienia</Heading>
                     <p className="text-muted-foreground text-sm">
                         Powiadomienia działają na nowych, opublikowanych
                         aktualnościach prawnych i można je w każdej chwili

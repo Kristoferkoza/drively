@@ -1,5 +1,6 @@
 import { MapPin, Star } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { SchoolLogo } from '@/components/SchoolLogo';
 import type { DrivingSchoolDetails } from '@/components/school-profile/schemas';
 import { Badge } from '@/components/ui/badge';
@@ -46,9 +47,9 @@ export const SchoolHeaderCard = ({
                         className="size-14"
                     />
                     <div className="min-w-0">
-                        <h1 className="truncate text-xl font-bold">
+                        <Heading level={1} size="md" className="truncate">
                             {school.name}
-                        </h1>
+                        </Heading>
 
                         <div className="text-muted-foreground flex items-center gap-2 text-sm">
                             <MapPin

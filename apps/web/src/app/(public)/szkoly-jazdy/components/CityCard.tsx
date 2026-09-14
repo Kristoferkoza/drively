@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { MapPin } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { schoolCountLabel } from '@/components/school-search/labels';
 import type { SearchCity } from '@/components/school-search/schemas';
@@ -16,14 +17,14 @@ interface CityCardProps {
 export const CityCard = ({ city }: CityCardProps) => (
     <Card className="focus-within:ring-primary hover:border-primary/60 relative transition-colors focus-within:ring-2">
         <CardContent className="space-y-1 p-4">
-            <h2 className="text-lg font-bold">
+            <Heading level={2}>
                 <Link
                     href={publicRoutes.city.format({ citySlug: city.citySlug })}
                     className="after:absolute after:inset-0 focus:outline-none"
                 >
                     {city.city}
                 </Link>
-            </h2>
+            </Heading>
             <IconText
                 icon={MapPin}
                 size="sm"

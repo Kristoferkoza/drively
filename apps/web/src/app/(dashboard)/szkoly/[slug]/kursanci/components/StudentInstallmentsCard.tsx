@@ -7,6 +7,7 @@ import { CircleAlert, Trash2, Undo2, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 import {
     AlertDialog,
@@ -136,9 +137,9 @@ export const StudentInstallmentsCard = ({
         <div className="bg-card space-y-4 rounded-lg border p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
-                    <h2 className="font-heading text-sm font-bold">
+                    <Heading level={2} size="sm">
                         Raty i wpłaty
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-xs">
                         Harmonogram uzgodniony ze szkołą. Wpłaty gotówką i
                         przelewem odnotowuje biuro.

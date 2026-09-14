@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 import type { SchoolDetails } from '../../lib/schemas';
 import type { SchoolDashboardData } from '../../lib/schemas/dashboard';
 import {
@@ -29,7 +31,7 @@ export const OperationsOverview = ({
     return (
         <div className="space-y-5">
             <div className="space-y-1">
-                <h2 className="font-heading text-lg font-bold">Do zrobienia</h2>
+                <Heading level={2}>Do zrobienia</Heading>
                 <p className="text-muted-foreground text-sm">
                     Najważniejsze sprawy operacyjne zebrane w jednym miejscu.
                     Szczegóły znajdziesz w zakładkach powyżej.

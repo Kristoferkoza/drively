@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { ArrowLeft } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { StaticTable, createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -195,7 +196,7 @@ const SchoolBranchPage = async ({
 
                     <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-lg font-bold">{branch.name}</h2>
+                            <Heading level={2}>{branch.name}</Heading>
                             {branch.isDefault && (
                                 <Badge variant="secondary">Główny</Badge>
                             )}

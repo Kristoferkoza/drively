@@ -1,6 +1,7 @@
 import { SearchIcon } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 
 import { BRAND_NAME } from '@/lib/brand';
 import { isModuleEnabled } from '@/lib/feature-flags';
@@ -35,9 +36,7 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
     return (
         <section className="space-y-3">
             <div>
-                <h2 className="font-heading text-foreground text-lg font-bold tracking-tight">
-                    Twoje kursy
-                </h2>
+                <Heading level={2}>Twoje kursy</Heading>
                 <p className="text-muted-foreground text-sm">
                     Śledź postęp teorii, praktyki, płatności i najbliższe
                     lekcje.

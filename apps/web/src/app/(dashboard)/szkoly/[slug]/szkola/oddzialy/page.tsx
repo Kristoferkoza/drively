@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
@@ -42,7 +44,7 @@ const SchoolBranchesPage = async ({
         >
             <div className="space-y-4">
                 <div className="space-y-1">
-                    <h2 className="text-lg font-bold">Oddziały</h2>
+                    <Heading level={2}>Oddziały</Heading>
                     <p className="text-muted-foreground text-sm">
                         Każda szkoła ma oddział główny. Kolejne dodajesz, gdy
                         pracujecie z więcej niż jednej lokalizacji.

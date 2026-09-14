@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { AlertTriangle } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader } from '@/components/ui/card';
 
@@ -61,9 +62,7 @@ const ExamMistakeCard = ({ mistake }: ExamMistakeCardProps) => (
 export const ExamMistakesSection = ({ mistakes }: ExamMistakesSectionProps) => (
     <section className="space-y-4">
         <div className="space-y-1">
-            <h2 className="text-xl font-bold">
-                Najczęstsze błędy do przepracowania
-            </h2>
+            <Heading level={2}>Najczęstsze błędy do przepracowania</Heading>
             <p className="text-muted-foreground max-w-3xl text-sm">
                 To baza problemów zarządzana z panelu administracyjnego. Każdy
                 błąd może prowadzić do materiałów, jazdy kontrolnej albo rozmowy

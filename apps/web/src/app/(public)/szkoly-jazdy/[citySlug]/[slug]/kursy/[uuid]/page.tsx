@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { Heading } from '@/components/Heading';
 import { JsonLd } from '@/components/JsonLd';
 import { SchoolInquiryCard } from '@/components/school-profile/inquiry/SchoolInquiryCard';
 
@@ -126,9 +127,7 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
             />
 
             <div className="max-w-2xl space-y-2">
-                <h1 className="font-heading text-3xl font-bold tracking-tight">
-                    {offer.name}
-                </h1>
+                <Heading level={1}>{offer.name}</Heading>
                 <p className="text-muted-foreground">
                     {school.name} · {school.city}
                 </p>

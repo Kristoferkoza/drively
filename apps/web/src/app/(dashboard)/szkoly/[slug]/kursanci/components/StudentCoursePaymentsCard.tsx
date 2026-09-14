@@ -1,6 +1,7 @@
 import { ReceiptText } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 
 import { formatMoney } from '@/lib/formatters/money';
@@ -16,7 +17,9 @@ export const StudentCoursePaymentsCard = ({
     payments,
 }: StudentCoursePaymentsCardProps) => (
     <div className="bg-card space-y-3 rounded-lg border p-4">
-        <h2 className="font-heading text-sm font-bold">Płatności</h2>
+        <Heading level={2} size="sm">
+            Płatności
+        </Heading>
         {payments.length > 0 ? (
             <div className="space-y-2">
                 {payments.map((payment) => (

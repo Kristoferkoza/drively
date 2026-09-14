@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { BadgeCheck, Check, Printer, X } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,9 +47,9 @@ export const StudentCompletionCertificateCard = ({
     if (!state) {
         return (
             <div className="bg-card space-y-3 rounded-lg border p-4">
-                <h2 className="font-heading text-sm font-bold">
+                <Heading level={2} size="sm">
                     Zaświadczenie o ukończeniu szkolenia
-                </h2>
+                </Heading>
                 <EmptyState
                     icon={BadgeCheck}
                     title="Brak danych o przesłankach"
@@ -65,9 +66,9 @@ export const StudentCompletionCertificateCard = ({
         <div className="bg-card space-y-4 rounded-lg border p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
-                    <h2 className="font-heading text-sm font-bold">
+                    <Heading level={2} size="sm">
                         Zaświadczenie o ukończeniu szkolenia
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-xs">
                         Art. 27 ust. 4-5 ustawy o kierujących pojazdami
                     </p>

@@ -1,3 +1,4 @@
+import { Heading } from '@/components/Heading';
 import { SectionEyebrow } from '@/components/brand';
 
 import { cn } from '@/lib/cn';
@@ -39,7 +40,8 @@ export const SectionIntro = ({
                 <SectionEyebrow onInk={onInk}>{eyebrow}</SectionEyebrow>
             </div>
         )}
-        <h2
+        <Heading
+            level={2}
             id={titleId}
             className={cn(
                 'font-heading text-3xl font-bold tracking-tight text-balance md:text-4xl',
@@ -48,7 +50,7 @@ export const SectionIntro = ({
             )}
         >
             {title}
-        </h2>
+        </Heading>
         {description && (
             <p
                 className={cn(

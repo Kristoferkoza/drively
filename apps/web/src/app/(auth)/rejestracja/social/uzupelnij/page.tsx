@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 
+import { Heading } from '@/components/Heading';
 import { LogoLink } from '@/components/LogoLink';
 
 import { BRAND_NAME } from '@/lib/brand';
@@ -29,7 +30,7 @@ const SocialOnboardingPage = async () => {
 
             <div className="mx-auto w-full max-w-md space-y-6">
                 <div className="space-y-1 text-center">
-                    <h1 className="text-3xl font-bold">Dokończ rejestrację</h1>
+                    <Heading level={1}>Dokończ rejestrację</Heading>
                     <p className="text-muted-foreground">
                         Potrzebujemy jeszcze kilku danych wymaganych do
                         korzystania z {BRAND_NAME}.

@@ -4,6 +4,8 @@ import { useId } from 'react';
 
 import { Calendar, Clock } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
+
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 
 import type { UserAccount } from '../lib/schemas';
@@ -30,9 +32,9 @@ export const ProfileAccountTab = ({
     return (
         <section aria-labelledby={titleId} className="space-y-6">
             <header className="space-y-1">
-                <h2 id={titleId} className="text-lg leading-tight font-bold">
+                <Heading level={2} className="leading-tight" id={titleId}>
                     Informacje o koncie
-                </h2>
+                </Heading>
                 <p className="text-muted-foreground text-sm">
                     Dane systemowe Twojego konta
                 </p>

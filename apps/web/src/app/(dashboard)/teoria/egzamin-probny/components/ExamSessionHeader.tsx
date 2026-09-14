@@ -7,6 +7,7 @@ import {
     Timer,
 } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -120,9 +121,7 @@ export const ExamSessionHeader = ({
                         </div>
 
                         <div className="space-y-1">
-                            <h2 className="text-xl font-bold">
-                                {getScopeLabel(scope)}
-                            </h2>
+                            <Heading level={2}>{getScopeLabel(scope)}</Heading>
                             <p className="text-muted-foreground text-sm">
                                 {currentPhase.description}
                             </p>

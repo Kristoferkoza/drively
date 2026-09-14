@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { Check, FileText, X } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,9 +29,9 @@ export const StudentCompletionPackageCard = ({
         <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
-                    <h2 className="font-heading text-sm font-bold">
+                    <Heading level={2} size="sm">
                         Pakiet zakończenia kursu
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-xs">
                         {packageState.isClosed && packageState.closedAt ? (
                             <>

@@ -176,6 +176,16 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
   godziny i liczniki porównywane w kolumnie renderujemy z `tabular-nums`
   (TableCell i MetricTile mają to w prymitywie).
 - Unikamy nadmiaru wielkich nagłówków i wielu wag fontu na jednym ekranie.
+- Skala nagłówków ma trzy rozmiary i jedną rodzinę klas (`font-heading
+  font-bold tracking-tight`): `lg` (`text-2xl`) to tytuł strony, jeden `h1`
+  na ekran, w panelu przez `DashboardHeader`; `md` (`text-lg`) to sekcja,
+  zwykle `h2`, ten sam rozmiar co `CardTitle`; `sm` (`text-sm`) to
+  podsekcja. Etykieta wersalikami (`text-label`, `SectionHeader`) jest
+  nierozmiarowym wariantem tej samej rodziny. Każdy nagłówek renderuje
+  prymityw `Heading` z `apps/web/src/components/Heading.tsx` (`level`
+  wybiera znacznik, `size` rozmiar); poza nim `<h1>`/`<h2>` piszemy tylko w
+  dokumentach do druku (`*Document.tsx`), a hero strony publicznej skaluje
+  `lg` w górę przez `className`.
 
 ### Kolor i status
 

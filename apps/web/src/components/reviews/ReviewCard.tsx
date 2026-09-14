@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { Heading } from '@/components/Heading';
 import { UserAvatar } from '@/components/UserAvatar';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -62,14 +63,15 @@ export const ReviewCard = <TReview extends ReviewCardData>({
 
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h2
+                                <Heading
+                                    level={2}
                                     className={cn(
                                         'font-bold',
                                         variant === 'compact' && 'text-sm',
                                     )}
                                 >
                                     {review.authorName}
-                                </h2>
+                                </Heading>
                                 {statusSlot}
                             </div>
 

@@ -4,6 +4,7 @@ import { AlertCircle } from 'lucide-react';
 
 import { EmptyStateAction } from '@/components/EmptyState';
 import { ForbiddenState } from '@/components/ForbiddenState';
+import { Heading } from '@/components/Heading';
 import { PrintPageActions } from '@/components/PrintPageActions';
 import { Button } from '@/components/ui/button';
 
@@ -56,9 +57,9 @@ const LessonDocumentationPrintPage = async ({
     if (!exportPayload) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-                <h2 className="font-heading text-2xl font-bold">
+                <Heading level={2} size="lg">
                     Dokumentacja lekcji jazdy
-                </h2>
+                </Heading>
                 <div
                     role="alert"
                     className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"

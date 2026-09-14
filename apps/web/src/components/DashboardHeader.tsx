@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import { ArrowLeft } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
+
 type BackLinkProps =
     | {
           backLinkHref: string;
@@ -27,37 +29,40 @@ type DashboardHeaderProps = React.HTMLAttributes<HTMLDivElement> &
 export const DashboardHeader = ({
     title,
     description,
-    titleAs: TitleTag = 'h1',
+    titleAs = 'h1',
     backLinkText,
     backLinkHref,
     children,
     ...props
-}: DashboardHeaderProps) => (
-    <div className="space-y-2">
-        {backLinkHref && backLinkText && (
-            <Link
-                href={backLinkHref}
-                // On every panel route, and a line of text is 21 px tall.
-                className="text-muted-foreground hover:text-foreground focus-visible:focus-ring inline-flex items-center gap-1 rounded-md text-sm transition-colors max-sm:min-h-11"
-            >
-                <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-                {backLinkText}
-            </Link>
-        )}
+}: DashboardHeaderProps) => {
+    const titleLevel = titleAs === 'h1' ? 1 : 2;
+    return (
+        <div className="space-y-2">
+            {backLinkHref && backLinkText && (
+                <Link
+                    href={backLinkHref}
+                    // On every panel route, and a line of text is 21 px tall.
+                    className="text-muted-foreground hover:text-foreground focus-visible:focus-ring inline-flex items-center gap-1 rounded-md text-sm transition-colors max-sm:min-h-11"
+                >
+                    <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+                    {backLinkText}
+                </Link>
+            )}
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 space-y-1" {...props}>
-                <TitleTag className="font-heading text-foreground text-2xl font-bold tracking-tight">
-                    {title}
-                </TitleTag>
-                {description && (
-                    <p className="text-muted-foreground max-w-prose text-sm">
-                        {description}
-                    </p>
-                )}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 space-y-1" {...props}>
+                    <Heading level={titleLevel} size="lg">
+                        {title}
+                    </Heading>
+                    {description && (
+                        <p className="text-muted-foreground max-w-prose text-sm">
+                            {description}
+                        </p>
+                    )}
+                </div>
+
+                {children && <div className="w-full sm:w-auto">{children}</div>}
             </div>
-
-            {children && <div className="w-full sm:w-auto">{children}</div>}
         </div>
-    </div>
-);
+    );
+};

@@ -11,6 +11,7 @@ import {
     User,
 } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import {
     CoursePaymentStatusBadge,
@@ -70,9 +71,9 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
 
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="font-heading text-foreground text-base font-bold tracking-tight">
+                                <Heading level={2} size="sm">
                                     {title}
-                                </h2>
+                                </Heading>
 
                                 <CourseStatusBadge status={course.status} />
                                 <CoursePaymentStatusBadge

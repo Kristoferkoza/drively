@@ -1,6 +1,7 @@
 import { CalendarCheck } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { ExamStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 
@@ -19,7 +20,9 @@ export const StudentCourseExamsCard = ({
     exams,
 }: StudentCourseExamsCardProps) => (
     <div className="bg-card space-y-3 rounded-lg border p-4">
-        <h2 className="font-heading text-sm font-bold">Egzaminy</h2>
+        <Heading level={2} size="sm">
+            Egzaminy
+        </Heading>
         {exams.length > 0 ? (
             <div className="space-y-2">
                 {exams.map((exam) => (

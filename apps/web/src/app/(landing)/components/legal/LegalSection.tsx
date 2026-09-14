@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 import { cn } from '@/lib/cn';
 
 import type { LegalSectionData } from './legal-types';
@@ -9,9 +11,9 @@ export const LegalSection = ({ section }: { section: LegalSectionData }) => (
             <span className="font-heading text-info-text text-2xl font-bold tracking-tight tabular-nums">
                 §{section.no}
             </span>
-            <h2 className="font-heading text-xl font-bold tracking-tight sm:text-2xl">
+            <Heading level={2} className="sm:text-2xl">
                 {section.title}
-            </h2>
+            </Heading>
         </div>
 
         <div

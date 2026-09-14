@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CalendarClock } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -17,9 +18,9 @@ export const GuestExamLimitState = () => (
             <div className="flex items-start gap-4">
                 <BgIcon icon={CalendarClock} color="blue" size="xl" />
                 <div className="space-y-2">
-                    <h2 className="text-xl font-bold">
+                    <Heading level={2}>
                         Dzisiejsze darmowe podejście jest już wykorzystane
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-sm text-pretty sm:text-base">
                         Bez logowania możesz wykonać jeden egzamin próbny
                         dziennie. Załóż konto, aby wrócić do nauki, odblokować

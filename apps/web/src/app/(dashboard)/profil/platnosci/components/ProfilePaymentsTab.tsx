@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 import type {
     PaymentCheckoutSession,
     PaymentEntitlement,
@@ -41,9 +43,9 @@ export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
     return (
         <section className="space-y-6" aria-labelledby="profile-payments-title">
             <header className="space-y-1">
-                <h2 id="profile-payments-title" className="text-lg font-bold">
+                <Heading level={2} id="profile-payments-title">
                     Płatności i dostępy
-                </h2>
+                </Heading>
                 <p className="text-muted-foreground text-sm">
                     Sprawdzaj historię płatności, aktywne dostępy i statusy
                     subskrypcji w jednym miejscu.

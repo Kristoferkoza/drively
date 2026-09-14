@@ -22,7 +22,7 @@ export const BranchResourceSection = ({
     children,
 }: BranchResourceSectionProps) => (
     <section className="space-y-2">
-        <SectionHeader label={label} headingTag="h3" />
+        <SectionHeader label={label} level={3} />
         {hint && <p className="text-muted-foreground text-sm">{hint}</p>}
         {canView ? (
             <Card>

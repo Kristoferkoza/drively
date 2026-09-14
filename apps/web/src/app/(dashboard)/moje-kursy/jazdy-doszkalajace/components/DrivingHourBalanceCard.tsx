@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { Building2, CalendarClock, Car, Clock3 } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { MetricTile } from '@/components/metrics';
 import { Badge } from '@/components/ui/badge';
@@ -56,9 +57,9 @@ export const DrivingHourBalanceCard = ({
 
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="font-heading text-foreground text-base font-bold tracking-tight">
+                                <Heading level={2} size="sm">
                                     {balance.serviceName}
-                                </h2>
+                                </Heading>
                                 <Badge
                                     variant={getBalanceStatusVariant(balance)}
                                 >

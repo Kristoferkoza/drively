@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowLeft, ClipboardList } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { QuestionSourceNote } from '@/components/theory/QuestionSourceNote';
 import { Badge } from '@/components/ui/badge';
 
@@ -45,9 +46,12 @@ const GuestTheoryExamStartPage = () => {
                             Jedno darmowe podejście dziennie
                         </Badge>
                         <div className="space-y-1">
-                            <h1 className="font-heading text-foreground text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                            <Heading
+                                level={1}
+                                className="text-balance sm:text-4xl"
+                            >
                                 Darmowy egzamin teoretyczny
-                            </h1>
+                            </Heading>
                             <p className="text-muted-foreground max-w-3xl text-pretty">
                                 Rozwiąż pełny test próbny w warunkach zbliżonych
                                 do egzaminu państwowego: 32 pytania, 25 minut i

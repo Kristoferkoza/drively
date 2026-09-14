@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { ArrowLeft } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 
 import { searchRoutes } from '@/lib/routes';
@@ -27,7 +28,9 @@ export const CourseEnrollmentHeader = ({
         </Button>
 
         <div>
-            <h1 className="text-xl font-bold">Konfiguracja kursu</h1>
+            <Heading level={1} size="md">
+                Konfiguracja kursu
+            </Heading>
             <p className="text-muted-foreground text-sm">{courseName}</p>
         </div>
     </div>

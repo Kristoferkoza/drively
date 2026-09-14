@@ -1,5 +1,6 @@
 import { CircleAlert, ExternalLink, MapPin } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
@@ -112,9 +113,9 @@ export const OdtjCoverageSection = () => {
     return (
         <section className="space-y-4">
             <div className="space-y-2">
-                <h2 className="text-xl font-bold">
+                <Heading level={2}>
                     Gdzie w Polsce są ośrodki doskonalenia techniki jazdy
-                </h2>
+                </Heading>
                 <p className="text-muted-foreground max-w-3xl text-sm leading-6">
                     W {published.length} województwach, które publikują swój
                     rejestr, jest {centerTotal} czynnych ośrodków w{' '}

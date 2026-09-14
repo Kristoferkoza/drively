@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 export const StepHeader = ({
     title,
     description,
@@ -6,7 +8,9 @@ export const StepHeader = ({
     description: string;
 }) => (
     <div className="space-y-2 text-center">
-        <h2 className="text-foreground text-3xl font-bold">{title}</h2>
+        <Heading level={2} size="lg">
+            {title}
+        </Heading>
         <p className="text-muted-foreground">{description}</p>
     </div>
 );

@@ -1,15 +1,14 @@
-type HeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+import { Heading } from '@/components/Heading';
+
+type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 interface SectionHeaderProps {
     label: string;
-    headingTag?: HeadingTag;
+    level?: HeadingLevel;
 }
 
-export const SectionHeader = ({
-    label,
-    headingTag: Heading = 'h2',
-}: SectionHeaderProps) => (
-    <Heading className="font-heading text-label text-muted-foreground uppercase">
+export const SectionHeader = ({ label, level = 2 }: SectionHeaderProps) => (
+    <Heading level={level} size="label">
         {label}
     </Heading>
 );

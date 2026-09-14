@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 
+import { Heading } from '@/components/Heading';
+
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import {
@@ -49,7 +51,7 @@ export const renderSchoolSettingsPage =
             >
                 <div className="space-y-4">
                     <div className="space-y-1">
-                        <h2 className="text-lg font-bold">{title}</h2>
+                        <Heading level={2}>{title}</Heading>
                         <p className="text-muted-foreground text-sm">
                             {description}
                         </p>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { Heading } from '@/components/Heading';
 import { LogoLink } from '@/components/LogoLink';
 
 import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
@@ -38,7 +39,7 @@ const RegistrationPage = async ({ searchParams }: RegistrationPageProps) => {
 
             <div className="mx-auto w-full max-w-md">
                 <div className="mb-6 space-y-1">
-                    <h1 className="text-3xl font-bold">Załóż konto</h1>
+                    <Heading level={1}>Załóż konto</Heading>
                     <p className="text-muted-foreground text-sm">
                         Bezpłatny dostęp do pełnej bazy pytań egzaminacyjnych.
                     </p>

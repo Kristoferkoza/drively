@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 
+import { Heading } from '@/components/Heading';
 import {
     ScheduleCalendar,
     formatScheduleCalendarDateParam,
@@ -110,9 +111,7 @@ const SchoolCalendarPage = async ({
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                     <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-lg font-bold">
-                                Kalendarz szkoły
-                            </h2>
+                            <Heading level={2}>Kalendarz szkoły</Heading>
                             <Badge variant="pending">{calendar.timezone}</Badge>
                         </div>
                         <p className="text-muted-foreground max-w-3xl text-sm">

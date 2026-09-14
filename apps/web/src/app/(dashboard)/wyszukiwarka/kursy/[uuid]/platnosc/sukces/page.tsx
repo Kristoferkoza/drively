@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -114,9 +115,9 @@ const CoursePaymentSuccessPage = async ({
             )}
 
             <div className="space-y-3">
-                <h1 className="font-heading text-center text-2xl font-bold">
+                <Heading level={1} className="text-center">
                     {heading}
-                </h1>
+                </Heading>
                 <p className="text-muted-foreground mx-auto max-w-prose text-center">
                     {description}
                 </p>

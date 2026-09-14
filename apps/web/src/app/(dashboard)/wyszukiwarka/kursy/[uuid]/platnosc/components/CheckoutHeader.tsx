@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { ArrowLeft } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 
 import { searchRoutes } from '@/lib/routes';
@@ -28,7 +29,9 @@ export const CheckoutHeader = ({ courseUuid }: CheckoutHeaderProps) => {
             </Button>
 
             <div>
-                <h1 className="text-xl font-bold">Potwierdzenie zapisu</h1>
+                <Heading level={1} size="md">
+                    Potwierdzenie zapisu
+                </Heading>
                 <p className="text-muted-foreground text-sm">
                     Ostatni krok przed zapisem
                 </p>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { CalendarCheck2 } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { MetricTile } from '@/components/metrics';
 import { Button } from '@/components/ui/button';
@@ -34,7 +35,7 @@ export const ExamSummarySection = ({
         <Card>
             <CardHeader className="space-y-2">
                 <IconText icon={CalendarCheck2} iconTone="primary">
-                    <h2 className="text-lg font-bold">Ostatni tydzień</h2>
+                    <Heading level={2}>Ostatni tydzień</Heading>
                 </IconText>
             </CardHeader>
             <CardContent className="space-y-3">

@@ -1,5 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
+import { Heading } from '@/components/Heading';
+
 import { loadPaginationParams } from '@/lib/pagination';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
@@ -47,7 +49,7 @@ const WaitingInstructorStudentsPage = async ({
     return (
         <StudentsAreaShell schoolDetails={schoolDetails}>
             <div className="space-y-1">
-                <h2 className="text-lg font-bold">Kolejka do instruktora</h2>
+                <Heading level={2}>Kolejka do instruktora</Heading>
                 <p className="text-muted-foreground text-sm">
                     Kursanci, którzy są aktywni, ale nadal nie mają faktycznie
                     przypisanego instruktora.

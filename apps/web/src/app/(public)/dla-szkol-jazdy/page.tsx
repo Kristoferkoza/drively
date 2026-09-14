@@ -1,5 +1,6 @@
 import { LayoutDashboard, UserCheck, Workflow } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { FeatureCard, PageHero, SectionIntro } from '@/components/marketing';
 
 import { BRAND_NAME } from '@/lib/brand';
@@ -72,9 +73,9 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
 
             <section className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
                 <div className="space-y-4">
-                    <h2 className="font-heading text-2xl font-bold tracking-tight">
+                    <Heading level={2} size="lg">
                         Porozmawiajmy
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-sm">
                         Zostawcie kontakt, a oddzwonimy w ciągu jednego dnia
                         roboczego. Nie zakładamy konta, nie prosimy o NIP ani o

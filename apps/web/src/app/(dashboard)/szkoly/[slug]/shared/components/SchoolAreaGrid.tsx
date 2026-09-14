@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 import { cn } from '@/lib/cn';
 
 import type { SchoolDetails } from '../../lib/schemas';
@@ -62,9 +64,7 @@ export const SchoolAreaGrid = ({
         <section className={cn('space-y-6', className)}>
             {urgent.length > 0 ? (
                 <div className="space-y-3">
-                    <h2 className="font-heading text-xl font-bold tracking-tight">
-                        Wymaga uwagi
-                    </h2>
+                    <Heading level={2}>Wymaga uwagi</Heading>
                     {/* Dense flow, so a role that reaches fewer modules still
                         gets a packed board instead of holes where the wide
                         cards would have been. */}
@@ -78,11 +78,11 @@ export const SchoolAreaGrid = ({
 
             <div className="space-y-3">
                 <div className="space-y-1">
-                    <h2 className="font-heading text-xl font-bold tracking-tight">
+                    <Heading level={2}>
                         {urgent.length > 0
                             ? 'Pozostałe obszary'
                             : 'Centrum zarządzania'}
-                    </h2>
+                    </Heading>
                     <p className="text-muted-foreground text-sm">
                         Wybierz obszar szkoły. Szczegółowe sprawy i zakładki są
                         dostępne dopiero na podstronach.

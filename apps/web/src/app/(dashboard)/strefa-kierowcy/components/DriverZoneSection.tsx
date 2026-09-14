@@ -1,5 +1,6 @@
 import { BgIcon } from '@/components/BgIcon';
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 
 import type { DriverZonePost } from '../lib/schemas';
 import type { DriverZoneSectionDefinition } from '../lib/utils';
@@ -25,7 +26,7 @@ export const DriverZoneSection = ({
             <div className="flex items-start gap-3">
                 <BgIcon icon={section.icon} color={section.color} />
                 <div className="space-y-1">
-                    <h2 className="text-xl font-bold">{section.title}</h2>
+                    <Heading level={2}>{section.title}</Heading>
                     <p className="text-muted-foreground max-w-3xl text-sm">
                         {section.description}
                     </p>

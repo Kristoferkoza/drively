@@ -1,3 +1,4 @@
+import { Heading } from '@/components/Heading';
 import {
     CoursePaymentStatusBadge,
     CourseStatusBadge,
@@ -29,9 +30,9 @@ export const CourseHero = ({ course, paymentStatus }: CourseHeroProps) => (
                         {course.category}
                     </span>
                     <div className="min-w-0 space-y-1">
-                        <h2 className="font-heading text-xl leading-tight font-bold tracking-tight">
+                        <Heading level={2} className="leading-tight">
                             {formatCourseTitle(course)}
-                        </h2>
+                        </Heading>
                         <p className="text-muted-foreground text-sm">
                             {course.school.name}, {course.school.city}
                         </p>
