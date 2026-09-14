@@ -1,15 +1,14 @@
-import uuid
-
 from django.db import models
 
+from apps.common.models import TimeStampedModel, UuidModel
 
-class Branch(models.Model):
+
+class Branch(UuidModel, TimeStampedModel):
     """A physical location (oddział) of a driving school.
 
     Every school has at least one, kept by ``ensure_default_branch``, and branch scope narrows staff access inside a school rather than instead of the tenant one: an empty branch set is "none", never "all".
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="branches",
@@ -33,9 +32,6 @@ class Branch(models.Model):
     )
     is_default = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("school_id", "name")

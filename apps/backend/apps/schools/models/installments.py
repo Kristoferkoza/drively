@@ -3,17 +3,16 @@
 The schedule rather than a payment gateway, money arriving by transfer or in cash being recorded by the office, and an overdue instalment warns whoever schedules a lesson rather than blocking: a product that refuses to teach over a few days' delay makes the relationship worse and not the cash flow better.
 """
 
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import DataSensitivity
 
 
-class CourseInstallment(models.Model):
+class CourseInstallment(UuidModel, TimeStampedModel):
     """One agreed payment towards a course."""
 
     data_sensitivity = DataSensitivity.FINANCIAL
@@ -21,7 +20,6 @@ class CourseInstallment(models.Model):
     # row level security is the floor inside a request.
     objects = TenantScopedManager()
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     enrollment = models.ForeignKey(
         "schools.CourseEnrollment",
         related_name="installments",
@@ -39,8 +37,6 @@ class CourseInstallment(models.Model):
         null=True,
         blank=True,
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("due_on", "created_at", "id")

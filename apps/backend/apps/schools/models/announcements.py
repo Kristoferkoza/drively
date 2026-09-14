@@ -1,14 +1,13 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from apps.common.models import TimeStampedModel, UuidModel
+
 from .choices import SchoolAnnouncementVisibility
 
 
-class SchoolAnnouncement(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class SchoolAnnouncement(UuidModel, TimeStampedModel):
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="announcements",
@@ -31,9 +30,6 @@ class SchoolAnnouncement(models.Model):
     )
     published_at = models.DateTimeField(default=timezone.now)
     edited_at = models.DateTimeField(null=True, blank=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-pinned", "-published_at", "-created_at")

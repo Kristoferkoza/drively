@@ -1,8 +1,8 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from ..choices import (
     PaymentProductType,
@@ -11,8 +11,7 @@ from ..choices import (
 )
 
 
-class PaymentPromotionCode(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentPromotionCode(UuidModel, TimeStampedModel):
     code = models.CharField(max_length=40, unique=True)
     name = models.CharField(max_length=160)
     description = models.TextField(blank=True)
@@ -64,8 +63,6 @@ class PaymentPromotionCode(models.Model):
     ends_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("code",)
@@ -86,8 +83,7 @@ class PaymentPromotionCode(models.Model):
         return self.code
 
 
-class PaymentPromotionRedemption(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentPromotionRedemption(UuidModel, TimeStampedModel):
     promotion_code = models.ForeignKey(
         "PaymentPromotionCode",
         related_name="redemptions",
@@ -125,8 +121,6 @@ class PaymentPromotionRedemption(models.Model):
     source_id = models.CharField(max_length=120, blank=True)
     redeemed_at = models.DateTimeField(null=True, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at",)

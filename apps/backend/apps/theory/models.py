@@ -6,6 +6,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.common.models import TimeStampedModel
+
 
 class QuestionScope(models.TextChoices):
     BASIC = "basic", "Podstawowe"
@@ -36,7 +38,7 @@ class QuestionCatalogReleaseQuerySet(models.QuerySet):
         return self.filter(status=CatalogReleaseStatus.PUBLISHED).order_by("-published_at").first()
 
 
-class QuestionCatalogRelease(models.Model):
+class QuestionCatalogRelease(TimeStampedModel):
     """One published state of the ministry question catalog.
 
     The version is the ministry's own, read off the catalog filename, so a release can always be traced to the file it came from.
@@ -64,8 +66,6 @@ class QuestionCatalogRelease(models.Model):
     text_bundle_bytes = models.JSONField(default=dict, blank=True)
     notes = models.TextField(blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     objects = QuestionCatalogReleaseQuerySet.as_manager()
 
@@ -78,13 +78,11 @@ class QuestionCatalogRelease(models.Model):
         return f"{self.version} ({self.status})"
 
 
-class LicenseCategory(models.Model):
+class LicenseCategory(TimeStampedModel):
     code = models.CharField(max_length=10, primary_key=True)
     name = models.CharField(max_length=80)
     order = models.PositiveSmallIntegerField(default=0)
     is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("order", "code")
@@ -118,7 +116,7 @@ class ExamSessionAccessMode(models.TextChoices):
     GUEST_FREE = "guest-free", "Anonimowy egzamin próbny"
 
 
-class Question(models.Model):
+class Question(TimeStampedModel):
     external_id = models.SlugField(max_length=160, unique=True)
     scope = models.CharField(max_length=20, choices=QuestionScope.choices)
     points = models.PositiveSmallIntegerField(
@@ -153,9 +151,6 @@ class Question(models.Model):
     # never that the question carries no media.
     mobile_media_url = models.URLField(blank=True)
     mobile_media_bytes = models.PositiveIntegerField(default=0)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("scope", "-points", "external_id")
@@ -252,7 +247,7 @@ class QuestionOptionTranslation(models.Model):
         return f"{self.option_id} [{self.language}]"
 
 
-class ExamSession(models.Model):
+class ExamSession(TimeStampedModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -288,9 +283,6 @@ class ExamSession(models.Model):
     pass_score = models.PositiveSmallIntegerField(default=68)
     max_score = models.PositiveSmallIntegerField(default=74)
     finished_at = models.DateTimeField(null=True, blank=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     # The phone's own identifier for a session solved offline, so a repeated
     # upload finds the attempt already recorded, and scoped to the user by the

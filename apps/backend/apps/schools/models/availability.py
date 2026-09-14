@@ -1,12 +1,11 @@
-import uuid
-
 from django.db import models
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import AvailabilityWeekday
 
 
-class InstructorAvailabilitySlot(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class InstructorAvailabilitySlot(UuidModel, TimeStampedModel):
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="availability_slots",
@@ -29,9 +28,6 @@ class InstructorAvailabilitySlot(models.Model):
     ends_at = models.TimeField()
     is_available = models.BooleanField(default=True)
     note = models.CharField(max_length=255, blank=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("instructor_id", "date", "weekday", "starts_at")
@@ -66,8 +62,7 @@ class InstructorAvailabilitySlot(models.Model):
         return f"{owner} - {day} {self.starts_at:%H:%M}-{self.ends_at:%H:%M} ({availability})"
 
 
-class InstructorBookableLessonSlot(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class InstructorBookableLessonSlot(UuidModel, TimeStampedModel):
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="bookable_lesson_slots",
@@ -83,9 +78,6 @@ class InstructorBookableLessonSlot(models.Model):
     ends_at = models.TimeField()
     is_active = models.BooleanField(default=True)
     note = models.CharField(max_length=255, blank=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("date", "starts_at", "id")

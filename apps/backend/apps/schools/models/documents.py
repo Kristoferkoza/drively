@@ -1,15 +1,14 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import CourseDocumentStatus, CourseDocumentType, DataSensitivity
 from .utils import course_document_attachment_upload_path, private_document_storage
 
 
-class CourseDocument(models.Model):
+class CourseDocument(UuidModel, TimeStampedModel):
     # PKK, medical certificates, guardian consents, the record is
     # about a person's paperwork, so the whole entity carries the tag.
     data_sensitivity = DataSensitivity.PERSONAL
@@ -18,7 +17,6 @@ class CourseDocument(models.Model):
     # refuses to answer at all rather than answering for every school.
     objects = TenantScopedManager()
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     enrollment = models.ForeignKey(
         "schools.CourseEnrollment",
         related_name="documents",
@@ -43,8 +41,6 @@ class CourseDocument(models.Model):
         blank=True,
     )
     verified_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("type", "id")
@@ -62,12 +58,11 @@ class CourseDocument(models.Model):
         return f"{self.enrollment} - {self.type} ({self.status})"
 
 
-class CourseDocumentAttachment(models.Model):
+class CourseDocumentAttachment(UuidModel):
     data_sensitivity = DataSensitivity.PERSONAL
 
     objects = TenantScopedManager()
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     document = models.ForeignKey(
         "schools.CourseDocument",
         related_name="attachments",

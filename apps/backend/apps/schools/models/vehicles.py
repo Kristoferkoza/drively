@@ -1,13 +1,12 @@
-import uuid
-
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import UuidModel
 
 from .choices import SchoolVehicleStatus, VehicleTransmission
 
 
-class SchoolVehicle(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class SchoolVehicle(UuidModel):
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="vehicles",

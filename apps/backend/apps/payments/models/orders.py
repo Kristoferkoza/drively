@@ -1,13 +1,12 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from ..choices import PaymentOrderStatus
 
 
-class PaymentOrder(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentOrder(UuidModel, TimeStampedModel):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="payment_orders",
@@ -35,8 +34,6 @@ class PaymentOrder(models.Model):
     closed_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at",)
@@ -50,8 +47,7 @@ class PaymentOrder(models.Model):
         return f"{self.uuid} - {self.status}"
 
 
-class PaymentOrderLine(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentOrderLine(UuidModel, TimeStampedModel):
     order = models.ForeignKey(
         "PaymentOrder",
         related_name="lines",
@@ -78,8 +74,6 @@ class PaymentOrderLine(models.Model):
     source_type = models.CharField(max_length=60, blank=True)
     source_id = models.CharField(max_length=120, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("created_at", "id")

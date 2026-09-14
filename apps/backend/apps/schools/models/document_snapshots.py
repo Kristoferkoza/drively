@@ -3,17 +3,16 @@
 A printout renders from current data and cannot answer which version the student actually got, so this records that a version existed, by whom and from which template, with a hash of the payload; a row appears only when the content differs, and the PDF itself is never stored.
 """
 
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import UuidModel
 
 from .choices import DataSensitivity
 
 
-class GeneratedDocumentSnapshot(models.Model):
+class GeneratedDocumentSnapshot(UuidModel):
     """One version of one generated document for one course."""
 
     # It names a person and what they were handed.
@@ -22,7 +21,6 @@ class GeneratedDocumentSnapshot(models.Model):
     # row level security is the floor inside a request.
     objects = TenantScopedManager()
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     enrollment = models.ForeignKey(
         "schools.CourseEnrollment",
         related_name="document_snapshots",

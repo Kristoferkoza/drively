@@ -1,7 +1,7 @@
-import uuid
-
 from django.db import models
 from django.db.models import Q
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import (
     CourseOfferPriceSource,
@@ -11,8 +11,7 @@ from .choices import (
 )
 
 
-class SchoolCourseOffer(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class SchoolCourseOffer(UuidModel, TimeStampedModel):
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="course_offers",
@@ -56,9 +55,6 @@ class SchoolCourseOffer(models.Model):
     # and the checkout charges before it enrols: no money, no reservation.
     seat_capacity = models.PositiveSmallIntegerField(null=True, blank=True)
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
     class Meta:
         ordering = ("school__name", "category__display_order", "base_price")
         constraints = [
@@ -84,13 +80,12 @@ class SchoolCourseOffer(models.Model):
         return self.verified_at is not None
 
 
-class SchoolCourseOfferScope(models.Model):
+class SchoolCourseOfferScope(UuidModel, TimeStampedModel):
     """One answered question about what the course price covers.
 
     A row exists only where the school answered, so the comparison reads rows and never the lack of them, which would read "nobody said" as "no".
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     course_offer = models.ForeignKey(
         SchoolCourseOffer,
         related_name="scope_items",
@@ -99,9 +94,6 @@ class SchoolCourseOfferScope(models.Model):
     item = models.CharField(max_length=32, choices=CourseOfferScopeItem.choices)
     is_included = models.BooleanField()
     note = models.CharField(max_length=255, blank=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("course_offer", "item")
@@ -117,8 +109,7 @@ class SchoolCourseOfferScope(models.Model):
         return f"{self.get_item_display()} ({state})"
 
 
-class SchoolCourseTheoryOption(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class SchoolCourseTheoryOption(UuidModel, TimeStampedModel):
     course_offer = models.ForeignKey(
         "schools.SchoolCourseOffer",
         related_name="theory_options",
@@ -135,9 +126,6 @@ class SchoolCourseTheoryOption(models.Model):
     sort_order = models.PositiveSmallIntegerField(default=0)
     is_default = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("course_offer__category__display_order", "sort_order", "name")
@@ -167,8 +155,7 @@ class SchoolCourseTheoryOption(models.Model):
         return f"{self.course_offer.display_name} · {self.name}"
 
 
-class SchoolCourseVariant(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class SchoolCourseVariant(UuidModel, TimeStampedModel):
     course_offer = models.ForeignKey(
         "schools.SchoolCourseOffer",
         related_name="variants",
@@ -188,9 +175,6 @@ class SchoolCourseVariant(models.Model):
     is_default = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     accepts_enrollments = models.BooleanField(default=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = (

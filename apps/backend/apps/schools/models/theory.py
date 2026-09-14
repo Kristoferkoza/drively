@@ -3,24 +3,22 @@
 Art. 27 ust. 1 pkt 2a expects a schedule with the date, the place and the hours, and ust. 4 ties the certificate to attending 80% of it, neither of which a hand-kept counter survives; narrow on purpose, a class records who was there and nothing enrols anyone into a group.
 """
 
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import DataSensitivity, TheoryAttendanceStatus
 
 
-class TheorySession(models.Model):
+class TheorySession(UuidModel, TimeStampedModel):
     """One theory class: when, where, how long and who taught it."""
 
     # The class itself is school operations, not personal data, who attended
     # is (see TheoryAttendance).
     data_sensitivity = DataSensitivity.OPERATIONAL
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="theory_sessions",
@@ -53,8 +51,6 @@ class TheorySession(models.Model):
         null=True,
         blank=True,
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-starts_at", "-id")
@@ -72,7 +68,7 @@ class TheorySession(models.Model):
         return f"{self.topic} ({self.starts_at:%Y-%m-%d %H:%M})"
 
 
-class TheoryAttendance(models.Model):
+class TheoryAttendance(UuidModel, TimeStampedModel):
     """Whether one student was at one theory class.
 
     Marked and never inferred, an absence being a fact the school records and the certificate gate counts on.
@@ -83,7 +79,6 @@ class TheoryAttendance(models.Model):
 
     objects = TenantScopedManager()
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     session = models.ForeignKey(
         TheorySession,
         related_name="attendances",
@@ -107,8 +102,6 @@ class TheoryAttendance(models.Model):
         null=True,
         blank=True,
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("enrollment__user__last_name", "enrollment__user__first_name", "id")

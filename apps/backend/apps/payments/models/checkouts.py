@@ -1,8 +1,8 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from ..choices import (
     CheckoutSessionStatus,
@@ -15,8 +15,7 @@ from ..choices import (
 )
 
 
-class PaymentCheckoutSession(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentCheckoutSession(UuidModel, TimeStampedModel):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="payment_checkout_sessions",
@@ -100,8 +99,6 @@ class PaymentCheckoutSession(models.Model):
     completed_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at",)
@@ -126,8 +123,7 @@ class PaymentCheckoutSession(models.Model):
         return f"{self.provider_reference} - {self.status}"
 
 
-class PaymentTransaction(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentTransaction(UuidModel, TimeStampedModel):
     checkout_session = models.ForeignKey(
         "PaymentCheckoutSession",
         related_name="transactions",
@@ -150,8 +146,6 @@ class PaymentTransaction(models.Model):
     failure_reason = models.CharField(max_length=255, blank=True)
     processed_at = models.DateTimeField(null=True, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at",)
@@ -165,8 +159,7 @@ class PaymentTransaction(models.Model):
         return f"{self.provider_reference} - {self.status}"
 
 
-class PaymentCheckoutConsent(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentCheckoutConsent(UuidModel, TimeStampedModel):
     checkout_session = models.ForeignKey(
         "PaymentCheckoutSession",
         related_name="consents",
@@ -183,8 +176,6 @@ class PaymentCheckoutConsent(models.Model):
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.CharField(max_length=255, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("consent_type", "version")
@@ -203,8 +194,7 @@ class PaymentCheckoutConsent(models.Model):
         return f"{self.checkout_session_id}: {self.consent_type}"
 
 
-class PaymentProviderEvent(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentProviderEvent(UuidModel, TimeStampedModel):
     provider = models.CharField(
         max_length=32,
         choices=PaymentProvider.choices,
@@ -244,8 +234,6 @@ class PaymentProviderEvent(models.Model):
     processed_at = models.DateTimeField(null=True, blank=True)
     payload = models.JSONField(default=dict, blank=True)
     error = models.CharField(max_length=255, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at",)

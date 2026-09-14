@@ -1,10 +1,9 @@
-import uuid
-
 from django.db import models
 
+from apps.common.models import TimeStampedModel, UuidModel
 
-class LicenseCategory(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
+class LicenseCategory(UuidModel, TimeStampedModel):
     code = models.CharField(max_length=16, unique=True)
     name = models.CharField(max_length=80)
     description = models.CharField(max_length=255)
@@ -31,9 +30,6 @@ class LicenseCategory(models.Model):
     is_professional = models.BooleanField(default=False)
     professional_qualification_note = models.TextField(blank=True)
     legal_note = models.TextField(blank=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("display_order", "code")

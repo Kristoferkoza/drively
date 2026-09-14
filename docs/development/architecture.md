@@ -55,6 +55,9 @@ imports from `serializers/`.
 - Import models from the package root `apps.schools.models`. Concrete
   files under `models/` are internal, so future moves do not cascade
   through serializers, selectors, services and tests.
+- A model with a public `uuid` extends `apps.common.models.UuidModel`, and
+  one carrying `created_at`/`updated_at` extends `TimeStampedModel`; both
+  are abstract, so inheriting them changes no migration state.
 - Import serializers from concrete modules (e.g. `serializers/lessons.py`
   or `serializers/documents/read.py`). The `serializers` package
   `__init__` deliberately does *not* re-export, so each API module's

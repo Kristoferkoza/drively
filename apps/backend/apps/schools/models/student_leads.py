@@ -3,18 +3,16 @@
 The opposite direction to :class:`SchoolLead`, and the field list is short on purpose: a name, one contact channel, a category and a message, because everything beyond "enough to call back" is data collected from a stranger for no stated purpose. The single-channel rule is a database constraint, a lead nobody can answer not being one.
 """
 
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import StudentLeadStatus
 
 
-class StudentLead(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class StudentLead(UuidModel, TimeStampedModel):
 
     # The floor is two things: the policy from migration 0101 inside a request,
     # and this manager outside one, so a command that reads inquiries has to say
@@ -73,9 +71,6 @@ class StudentLead(models.Model):
         null=True,
         blank=True,
     )
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at", "-id")

@@ -3,23 +3,21 @@
 The inbox answers what the product sees and this answers what somebody agreed to do, which is why it is a model rather than another provider: mixing them leaves either a derived row nobody can close or a manual one that vanishes when the state changes.
 """
 
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import DataSensitivity, OfficeTaskStatus
 
 
-class OfficeTask(models.Model):
+class OfficeTask(UuidModel, TimeStampedModel):
     """One thing the office agreed to do."""
 
     # A task can name a student and what is wrong with their paperwork.
     data_sensitivity = DataSensitivity.OPERATIONAL
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="office_tasks",
@@ -65,8 +63,6 @@ class OfficeTask(models.Model):
         blank=True,
     )
     completed_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     # The row level policy is the floor inside a request and this is the floor
     # outside one, like every school-scoped table: a policy alone leaves

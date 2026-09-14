@@ -1,14 +1,13 @@
-import uuid
-
 from django.db import models
+
+from apps.common.models import UuidModel
 
 from .users import User
 
 
-class UserLoginEvent(models.Model):
+class UserLoginEvent(UuidModel):
     """A lightweight audit entry created after a successful sign-in."""
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,

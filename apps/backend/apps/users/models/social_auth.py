@@ -1,9 +1,10 @@
 import hashlib
-import uuid
 
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import UuidModel
 
 
 class SocialAuthProvider(models.TextChoices):
@@ -20,10 +21,9 @@ def hash_social_auth_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-class SocialAccount(models.Model):
+class SocialAccount(UuidModel):
     """External identity linked to a fully onboarded Drively user."""
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -57,10 +57,9 @@ class SocialAccount(models.Model):
         return f"{self.provider}:{self.email}"
 
 
-class SocialAuthToken(models.Model):
+class SocialAuthToken(UuidModel):
     """Short-lived one-time token used by the frontend after OAuth redirects."""
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     token_hash = models.CharField(max_length=64, unique=True)
     kind = models.CharField(max_length=32, choices=SocialAuthTokenKind.choices)
     provider = models.CharField(max_length=32, choices=SocialAuthProvider.choices)

@@ -1,4 +1,3 @@
-import uuid
 from decimal import Decimal
 
 from django.conf import settings
@@ -6,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import (
     LessonDocumentationAuditAction,
@@ -17,13 +18,12 @@ from .choices import (
 )
 
 
-class LessonOfficialEntry(models.Model):
+class LessonOfficialEntry(UuidModel, TimeStampedModel):
     """Formal lesson documentation snapshot created after a driving lesson.
 
     It duplicates the lesson, student, instructor and vehicle values, an official record describing what was true at the time, and every foreign key is ``PROTECT``: destroying an entry is a separately authorized act under § 18.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     lesson = models.OneToOneField(
         "schools.DrivingLesson",
         related_name="official_entry",
@@ -111,8 +111,6 @@ class LessonOfficialEntry(models.Model):
         null=True,
         blank=True,
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-lesson_date", "-started_at", "-id")
@@ -168,10 +166,9 @@ class LessonOfficialEntry(models.Model):
         return True
 
 
-class LessonTeachingNote(models.Model):
+class LessonTeachingNote(UuidModel, TimeStampedModel):
     """Internal teaching note separated from the formal lesson documentation."""
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     lesson = models.OneToOneField(
         "schools.DrivingLesson",
         related_name="teaching_note",
@@ -222,8 +219,6 @@ class LessonTeachingNote(models.Model):
         null=True,
         blank=True,
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at", "-id")
@@ -246,13 +241,12 @@ class LessonTeachingNote(models.Model):
         return f"{self.lesson} - teaching note ({self.visibility})"
 
 
-class LessonDocumentationAuditLog(models.Model):
+class LessonDocumentationAuditLog(UuidModel):
     """Append-only audit event for lesson documentation access and changes.
 
     The metadata holds structure only, never note contents or a personal identifier, and the log survives what it describes: ``PROTECT`` on the lesson too, an access log existing without an entry.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="lesson_documentation_audit_logs",
@@ -321,13 +315,12 @@ class LessonDocumentationAuditLog(models.Model):
         return f"{self.lesson} - {self.action} at {self.created_at:%Y-%m-%d %H:%M}"
 
 
-class LessonEntryAmendment(models.Model):
+class LessonEntryAmendment(UuidModel, TimeStampedModel):
     """Requested correction for a signed or locked official lesson entry.
 
     Append-only requests that never touch the entry themselves, and the old value is kept as a hash rather than a second copy of the record.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     official_entry = models.ForeignKey(
         "schools.LessonOfficialEntry",
         related_name="amendments",
@@ -380,8 +373,6 @@ class LessonEntryAmendment(models.Model):
     # that propagated it, so the history can answer whether and when an
     # amendment moved the course counter without recomputing anything.
     practice_done_synced_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at", "-id")
@@ -411,10 +402,9 @@ class LessonEntryAmendment(models.Model):
         return f"{self.lesson} - amendment {self.field_name} ({self.status})"
 
 
-class LessonDocumentationReminder(models.Model):
+class LessonDocumentationReminder(UuidModel):
     """Audit log of completion reminders/escalations sent for an official entry."""
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     official_entry = models.ForeignKey(
         "schools.LessonOfficialEntry",
         related_name="reminders",

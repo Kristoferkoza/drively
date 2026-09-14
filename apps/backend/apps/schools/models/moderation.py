@@ -1,9 +1,9 @@
-import uuid
-
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
+
+from apps.common.models import UuidModel
 
 
 class ContentReportReason(models.TextChoices):
@@ -18,13 +18,12 @@ class ContentReportStatus(models.TextChoices):
     RESOLVED = "RESOLVED", "Rozpatrzone"
 
 
-class ContentReport(models.Model):
+class ContentReport(UuidModel):
     """A user's report of a review or a chat message.
 
     A GenericForeignKey so every surface shares one queue, and reporting never hides the target: only a moderator resolving a review report as founded does.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     reporter = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="content_reports_filed",

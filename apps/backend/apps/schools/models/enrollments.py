@@ -1,4 +1,3 @@
-import uuid
 from decimal import Decimal
 
 from django.conf import settings
@@ -6,6 +5,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import (
     CourseClosureReason,
@@ -19,7 +19,7 @@ from .choices import (
 )
 
 
-class CourseEnrollment(models.Model):
+class CourseEnrollment(UuidModel, TimeStampedModel):
     """One trained person in one school - also their row in the record book.
 
     § 18 keeps the register ten years, far longer than the lesson card, so this row outlives the official entries and `user` is ``PROTECT``.
@@ -29,7 +29,6 @@ class CourseEnrollment(models.Model):
     # inside a request, this manager outside one, where a global read says so.
     objects = TenantScopedManager()
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     course_offer = models.ForeignKey(
         "schools.SchoolCourseOffer",
         related_name="course_enrollments",
@@ -186,9 +185,6 @@ class CourseEnrollment(models.Model):
     closed_instructor_name = models.CharField(max_length=255, blank=True)
     closed_instructor_record_number = models.CharField(max_length=64, blank=True)
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
     class Meta:
         ordering = ("status", "-started_at", "-created_at")
         constraints = [
@@ -214,7 +210,7 @@ class CourseEnrollment(models.Model):
         return f"{self.user} - kat. {self.category} ({self.status})"
 
 
-class CourseRequirementStatus(models.Model):
+class CourseRequirementStatus(TimeStampedModel):
     # holds the PKK number and the medical-certificate state. The spec
     # listed documents and payments but missed this one, and it is where the
     # identifier actually lives.
@@ -257,8 +253,6 @@ class CourseRequirementStatus(models.Model):
         null=True,
         blank=True,
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "course requirement status"
@@ -271,8 +265,7 @@ class CourseRequirementStatus(models.Model):
         return f"Requirements for {self.enrollment}"
 
 
-class InstructorAssignmentProposal(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class InstructorAssignmentProposal(UuidModel, TimeStampedModel):
     enrollment = models.ForeignKey(
         CourseEnrollment,
         related_name="instructor_assignment_proposals",
@@ -323,8 +316,6 @@ class InstructorAssignmentProposal(models.Model):
     response_note = models.TextField(blank=True)
     expires_at = models.DateTimeField()
     responded_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at", "-id")
@@ -354,8 +345,7 @@ class InstructorAssignmentProposal(models.Model):
         return f"Instructor proposal {self.status} for {self.enrollment}"
 
 
-class CourseInstructorAssignmentHistory(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class CourseInstructorAssignmentHistory(UuidModel):
     enrollment = models.ForeignKey(
         CourseEnrollment,
         related_name="instructor_assignment_history",

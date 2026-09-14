@@ -3,12 +3,11 @@
 It holds what a phone conversation needs and nothing that would slow the form down, ``source`` falls back to ``ORGANIC`` rather than store an unrecognised value, and the status timestamps make time-to-contact a measurement rather than a memory.
 """
 
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import (
     SchoolLeadCity,
@@ -19,13 +18,11 @@ from .choices import (
 )
 
 
-class SchoolLead(models.Model):
+class SchoolLead(UuidModel, TimeStampedModel):
     # An enquiry is Drively's own record about a school with no account yet,
     # so reading leads crosses every school by nature and code outside a
     # request says global_scope() rather than get the table by forgetting.
     objects = TenantScopedManager()
-
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     school_name = models.CharField(max_length=200)
     city = models.CharField(max_length=16, choices=SchoolLeadCity.choices)
@@ -89,9 +86,6 @@ class SchoolLead(models.Model):
         blank=True,
     )
     anonymized_at = models.DateTimeField(null=True, blank=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at", "-id")

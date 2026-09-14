@@ -1,15 +1,14 @@
-import uuid
-
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
+from apps.common.models import UuidModel
+
 from .choices import SchoolReviewStatus
 
 
-class SchoolReview(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class SchoolReview(UuidModel):
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="reviews",

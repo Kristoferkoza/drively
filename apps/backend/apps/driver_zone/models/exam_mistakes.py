@@ -1,6 +1,6 @@
-import uuid
-
 from django.db import models
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 
 class DriverZoneExamMistakeSeverity(models.TextChoices):
@@ -9,8 +9,7 @@ class DriverZoneExamMistakeSeverity(models.TextChoices):
     HIGH = "HIGH", "Wysoki"
 
 
-class DriverZoneExamMistake(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class DriverZoneExamMistake(UuidModel, TimeStampedModel):
     slug = models.SlugField(max_length=100, unique=True)
     title = models.CharField(max_length=140)
     description = models.CharField(max_length=420)
@@ -25,8 +24,6 @@ class DriverZoneExamMistake(models.Model):
     )
     is_active = models.BooleanField(default=True)
     order = models.PositiveSmallIntegerField(default=100)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("order", "title")

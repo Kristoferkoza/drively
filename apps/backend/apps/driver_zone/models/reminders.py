@@ -1,13 +1,12 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from ..choices import DriverZoneReminderType
 
 
-class DriverZoneReminder(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class DriverZoneReminder(UuidModel, TimeStampedModel):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="driver_zone_reminders",
@@ -26,8 +25,6 @@ class DriverZoneReminder(models.Model):
     is_active = models.BooleanField(default=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     last_notified_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("completed_at", "due_date", "-updated_at", "-id")

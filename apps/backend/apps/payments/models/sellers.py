@@ -1,6 +1,6 @@
-import uuid
-
 from django.db import models
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from ..choices import (
     PaymentPayoutStatus,
@@ -12,8 +12,7 @@ from ..choices import (
 )
 
 
-class PaymentSellerAccount(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentSellerAccount(UuidModel, TimeStampedModel):
     account_type = models.CharField(max_length=20, choices=PaymentSellerAccountType.choices)
     source_type = models.CharField(max_length=60)
     source_id = models.CharField(max_length=120)
@@ -51,8 +50,6 @@ class PaymentSellerAccount(models.Model):
     payouts_managed_by_provider = models.BooleanField(default=True)
     currency = models.CharField(max_length=3, default="PLN")
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("account_type", "display_name")
@@ -71,8 +68,7 @@ class PaymentSellerAccount(models.Model):
         return self.display_name
 
 
-class PaymentPayout(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentPayout(UuidModel, TimeStampedModel):
     seller_account = models.ForeignKey(
         PaymentSellerAccount,
         related_name="payouts",
@@ -96,8 +92,6 @@ class PaymentPayout(models.Model):
     paid_at = models.DateTimeField(null=True, blank=True)
     notes = models.CharField(max_length=255, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-period_end", "-created_at")

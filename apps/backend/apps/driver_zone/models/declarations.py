@@ -1,18 +1,17 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from ..choices import LearnerDeclarationKind
 
 
-class LearnerDeclaration(models.Model):
+class LearnerDeclaration(UuidModel, TimeStampedModel):
     """What the learner did outside the product, recorded by the learner.
 
     Separate from CourseReadiness, which the school states and which gates the exam: a declaration gates nothing, or somebody could talk their way into one.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="driver_zone_declarations",
@@ -21,8 +20,6 @@ class LearnerDeclaration(models.Model):
     kind = models.CharField(max_length=32, choices=LearnerDeclarationKind.choices)
     happened_on = models.DateField()
     note = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-happened_on", "-id")

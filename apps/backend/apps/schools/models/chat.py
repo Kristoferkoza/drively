@@ -1,12 +1,11 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import UuidModel
 
 
-class CourseChatMessage(models.Model):
+class CourseChatMessage(UuidModel):
     """Message in a course chat thread (student <-> school).
 
     No editing or deletion: the thread is a plain record of what was said, which is what a dispute needs.
@@ -16,7 +15,6 @@ class CourseChatMessage(models.Model):
     # request for every school's messages.
     objects = TenantScopedManager()
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     enrollment = models.ForeignKey(
         "schools.CourseEnrollment",
         related_name="chat_messages",

@@ -1,10 +1,9 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import (
     SchoolStaffDataScope,
@@ -14,7 +13,7 @@ from .choices import (
 )
 
 
-class SchoolStaffMembership(models.Model):
+class SchoolStaffMembership(TimeStampedModel):
     """Staff member of a driving school.
 
     Never hard-deleted, the instructor hours behind it being legally bound training records, so both foreign keys are ``PROTECT`` and deactivation goes through ``status``.
@@ -90,9 +89,6 @@ class SchoolStaffMembership(models.Model):
     accepted_at = models.DateTimeField(null=True, blank=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
     class Meta:
         ordering = ("school__name",)
         constraints = [
@@ -112,13 +108,12 @@ class SchoolStaffMembership(models.Model):
         return f"{self.user} @ {self.school}"
 
 
-class SchoolStaffMembershipAudit(models.Model):
+class SchoolStaffMembershipAudit(UuidModel):
     """Immutable log of every membership status and permissions change.
 
     Written only by ``apps.schools.services.membership``, the one place allowed to mutate either field.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     membership = models.ForeignKey(
         SchoolStaffMembership,
         related_name="audit_log",
@@ -166,8 +161,7 @@ class SchoolStaffMembershipAudit(models.Model):
         return f"{self.membership} {self.from_status} -> {self.to_status}"
 
 
-class SchoolStaffJoinRequest(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class SchoolStaffJoinRequest(UuidModel):
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="staff_join_requests",

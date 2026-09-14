@@ -3,17 +3,16 @@
 Art. 27 ust. 4-5 sets the conditions and has the manager sign, so the gate lives in the domain rather than in a hidden button, and a refused attempt is recorded.
 """
 
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import DataSensitivity
 
 
-class TrainingCompletionCertificate(models.Model):
+class TrainingCompletionCertificate(UuidModel, TimeStampedModel):
     """A certificate that has actually been issued for one enrollment."""
 
     # It names a person and their training record.
@@ -22,7 +21,6 @@ class TrainingCompletionCertificate(models.Model):
     # row level security is the floor inside a request.
     objects = TenantScopedManager()
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     enrollment = models.OneToOneField(
         "schools.CourseEnrollment",
         related_name="completion_certificate",
@@ -49,8 +47,6 @@ class TrainingCompletionCertificate(models.Model):
     # enrollment keeps moving and the certificate stays auditable against the
     # state it was issued on.
     requirements_snapshot = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-issued_at", "-id")
@@ -68,7 +64,7 @@ class TrainingCompletionCertificate(models.Model):
         return f"Zaświadczenie {self.number} ({self.enrollment})"
 
 
-class TrainingCompletionCertificateRefusal(models.Model):
+class TrainingCompletionCertificateRefusal(UuidModel):
     """A recorded attempt that the statutory gate turned down.
 
     Issued certificates are their own record, so this table holds only what did not happen.
@@ -78,7 +74,6 @@ class TrainingCompletionCertificateRefusal(models.Model):
 
     objects = TenantScopedManager()
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     enrollment = models.ForeignKey(
         "schools.CourseEnrollment",
         related_name="completion_certificate_refusals",

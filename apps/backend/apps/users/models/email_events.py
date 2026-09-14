@@ -3,9 +3,9 @@
 A raw, idempotent log of what a provider told us plus one derived table that answers the only question a send path asks, whether this address is still good.
 """
 
-import uuid
-
 from django.db import models
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 
 class EmailProvider(models.TextChoices):
@@ -17,13 +17,12 @@ class EmailProvider(models.TextChoices):
     RESEND = "resend", "Resend"
 
 
-class EmailProviderEvent(models.Model):
+class EmailProviderEvent(UuidModel):
     """One row per webhook delivery attempt from an e-mail provider.
 
     `event_type` is a free string, so a provider adding one does not need a migration before it can be read.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     provider = models.CharField(max_length=32, choices=EmailProvider.choices)
     # The Svix `svix-id` header: stable across Svix's own retries of the same
     # delivery attempt, which is what makes re-processing safe.
@@ -67,13 +66,12 @@ class EmailSuppressionSource(models.TextChoices):
     ADMIN = "admin", "Panel administracyjny"
 
 
-class EmailSuppression(models.Model):
+class EmailSuppression(UuidModel, TimeStampedModel):
     """One address, one row, with the history of why kept in the event log.
 
     Not scoped to a school: a dead mailbox is a property of the address and of our own sending reputation, so it stays suppressed for everybody.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     email = models.EmailField(unique=True)
     reason = models.CharField(max_length=32, choices=EmailSuppressionReason.choices)
     source = models.CharField(max_length=32, choices=EmailSuppressionSource.choices)
@@ -89,8 +87,6 @@ class EmailSuppression(models.Model):
         related_name="suppressions",
     )
     notes = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         indexes = [models.Index(fields=("email", "released_at"))]

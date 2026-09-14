@@ -1,14 +1,13 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import CandidateProfileStatus, DataSensitivity
 
 
-class CandidateProfile(models.Model):
+class CandidateProfile(UuidModel, TimeStampedModel):
     """The driver candidate profile (PKK), as the regulation defines it.
 
     A profile belongs to a person and one category, and a school borrows it for the training rather than owning it (§ 8), which is why the borrow state lives here and not on the enrolment.
@@ -17,7 +16,6 @@ class CandidateProfile(models.Model):
     # The number is a person's paperwork, so the whole entity carries the tag.
     data_sensitivity = DataSensitivity.PERSONAL
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="candidate_profiles",
@@ -43,8 +41,6 @@ class CandidateProfile(models.Model):
     )
     blocked_at = models.DateTimeField(null=True, blank=True)
     released_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     # Two floors, like every table holding paperwork: the row level policy
     # inside a request, this manager outside one, where a command reading every

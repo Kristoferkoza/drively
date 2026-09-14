@@ -1,8 +1,8 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from ..choices import (
     DriverZoneAuthorVerificationStatus,
@@ -21,8 +21,7 @@ from ..choices import (
 from .tags import DriverZoneTag
 
 
-class DriverZonePost(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class DriverZonePost(UuidModel, TimeStampedModel):
     kind = models.CharField(
         max_length=32,
         choices=DriverZonePostKind.choices,
@@ -143,9 +142,6 @@ class DriverZonePost(models.Model):
     view_count = models.PositiveIntegerField(default=0)
     report_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-published_at", "-created_at")

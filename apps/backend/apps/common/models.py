@@ -6,6 +6,25 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
 
+class UuidModel(models.Model):
+    """The public identifier an API-facing row carries beside its integer key."""
+
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
+    class Meta:
+        abstract = True
+
+
+class TimeStampedModel(models.Model):
+    """Creation and last-change instants, set on the way through the database."""
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+
 class DemoSeedRecord(models.Model):
     """Registry row linking a synthetic seed target to the object it created.
 
@@ -48,13 +67,12 @@ class SupportReportStatus(models.TextChoices):
     REJECTED = "REJECTED", "Odrzucone"
 
 
-class SupportReport(models.Model):
+class SupportReport(UuidModel, TimeStampedModel):
     """A problem report filed from any surface.
 
     ``route`` is the client-supplied page path rather than a matched pattern, so it is ordinary content and never reaches ``log_event``.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     surface = models.CharField(max_length=16, choices=SupportSurface.choices)
     status = models.CharField(
         max_length=16,
@@ -83,8 +101,6 @@ class SupportReport(models.Model):
     )
     first_responded_at = models.DateTimeField(null=True, blank=True)
     resolution_note = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at",)

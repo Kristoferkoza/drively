@@ -1,7 +1,7 @@
-import uuid
-
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .users import User
 
@@ -96,10 +96,9 @@ class UserNotificationDeliveryStatus(models.TextChoices):
     SKIPPED = "skipped", "Pominięto"
 
 
-class UserNotification(models.Model):
+class UserNotification(UuidModel):
     """Logical notification displayed in the platform inbox."""
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -162,13 +161,12 @@ class UserNotification(models.Model):
         return self.read_at is not None
 
 
-class UserNotificationDelivery(models.Model):
+class UserNotificationDelivery(UuidModel, TimeStampedModel):
     """Delivery state for one notification channel.
 
     One notification can have several delivery rows, the platform channel landing in the inbox at once and the external ones being processed later.
     """
 
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     notification = models.ForeignKey(
         UserNotification,
         on_delete=models.CASCADE,
@@ -189,8 +187,6 @@ class UserNotificationDelivery(models.Model):
     provider_message_id = models.CharField(max_length=255, blank=True)
     error_message = models.TextField(blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at", "-id")

@@ -1,4 +1,3 @@
-import uuid
 from decimal import Decimal
 
 from django.conf import settings
@@ -6,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import DrivingLessonStatus, DrivingLessonTopic
 from .enrollments import CourseEnrollment
@@ -31,8 +32,7 @@ def find_active_enrollment_for_balance(balance, *, at):
     )
 
 
-class DrivingLesson(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class DrivingLesson(UuidModel, TimeStampedModel):
     enrollment = models.ForeignKey(
         "schools.CourseEnrollment",
         related_name="driving_lessons",
@@ -160,9 +160,6 @@ class DrivingLesson(models.Model):
     # as forfeited for billing (like a no-show), but do not reduce the bookable
     # pool - the student must still be able to drive the course's required hours.
     hours_forfeited = models.BooleanField(default=False)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("starts_at", "id")

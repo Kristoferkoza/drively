@@ -3,15 +3,14 @@
 No personal data by construction, so there is no user, e-mail or IP column and none may be added, authenticated traffic being told apart by a boolean; `dedupe_key` is unique so a retry is refused by the schema rather than by whichever caller remembered to check, and a session is a rotating opaque token generated per visit.
 """
 
-import uuid
-
 from django.db import models
+
+from apps.common.models import UuidModel
 
 from .choices import FunnelEventType
 
 
-class FunnelEvent(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class FunnelEvent(UuidModel):
     event_type = models.CharField(max_length=32, choices=FunnelEventType.choices)
     occurred_at = models.DateTimeField()
 

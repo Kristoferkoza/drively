@@ -1,7 +1,7 @@
-import uuid
-
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from ..choices import (
     PaymentAccessMode,
@@ -11,8 +11,7 @@ from ..choices import (
 )
 
 
-class PaymentProduct(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentProduct(UuidModel, TimeStampedModel):
     code = models.SlugField(max_length=100, unique=True)
     name = models.CharField(max_length=160)
     description = models.TextField(blank=True)
@@ -20,8 +19,6 @@ class PaymentProduct(models.Model):
     access_mode = models.CharField(max_length=20, choices=PaymentAccessMode.choices)
     is_active = models.BooleanField(default=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("product_type", "name")
@@ -39,8 +36,7 @@ class PaymentProduct(models.Model):
         return self.name
 
 
-class PaymentPrice(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentPrice(UuidModel, TimeStampedModel):
     product = models.ForeignKey(
         "PaymentProduct",
         related_name="prices",
@@ -60,8 +56,6 @@ class PaymentPrice(models.Model):
     is_active = models.BooleanField(default=True)
     sort_order = models.PositiveSmallIntegerField(default=0)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("product__product_type", "sort_order", "amount")
@@ -74,8 +68,7 @@ class PaymentPrice(models.Model):
         return f"{self.product.name} - {self.label}"
 
 
-class PaymentCommissionPolicy(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentCommissionPolicy(UuidModel, TimeStampedModel):
     code = models.SlugField(max_length=120, unique=True)
     name = models.CharField(max_length=160)
     product_type = models.CharField(
@@ -95,8 +88,6 @@ class PaymentCommissionPolicy(models.Model):
     ends_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-priority", "code")
@@ -110,8 +101,7 @@ class PaymentCommissionPolicy(models.Model):
         return self.name
 
 
-class PaymentProviderFeePolicy(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class PaymentProviderFeePolicy(UuidModel, TimeStampedModel):
     code = models.SlugField(max_length=120, unique=True)
     name = models.CharField(max_length=160)
     provider = models.CharField(
@@ -136,8 +126,6 @@ class PaymentProviderFeePolicy(models.Model):
     ends_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-priority", "code")

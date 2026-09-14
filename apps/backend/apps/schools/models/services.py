@@ -1,4 +1,3 @@
-import uuid
 from decimal import Decimal
 
 from django.conf import settings
@@ -6,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from ..service_pricing import normalize_school_service_discount_rules
 from .choices import (
@@ -18,8 +19,7 @@ from .choices import (
 )
 
 
-class SchoolService(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class SchoolService(UuidModel, TimeStampedModel):
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="services",
@@ -59,8 +59,6 @@ class SchoolService(models.Model):
     available_standalone = models.BooleanField(default=True)
     is_active = models.BooleanField(default=True)
     sort_order = models.PositiveSmallIntegerField(default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("school__name", "sort_order", "name")
@@ -199,8 +197,7 @@ class SchoolService(models.Model):
         )
 
 
-class SchoolServiceOrder(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class SchoolServiceOrder(UuidModel, TimeStampedModel):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="school_service_orders",
@@ -256,8 +253,6 @@ class SchoolServiceOrder(models.Model):
     fulfilled_at = models.DateTimeField(null=True, blank=True)
     fulfillment_note = models.CharField(max_length=1000, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-paid_at", "-created_at")
@@ -322,8 +317,7 @@ class SchoolServiceOrder(models.Model):
         )
 
 
-class DrivingHourBalance(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class DrivingHourBalance(UuidModel, TimeStampedModel):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="driving_hour_balances",
@@ -371,8 +365,6 @@ class DrivingHourBalance(models.Model):
     )
     unit_label = models.CharField(max_length=32, default="godz.")
     expires_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("school__name", "user__email", "-created_at")

@@ -1,10 +1,10 @@
-import uuid
-
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 
 class UserManager(BaseUserManager):
@@ -38,11 +38,10 @@ class UserManager(BaseUserManager):
 UserManager.__module__ = "apps.users.models"
 
 
-class User(AbstractUser):
+class User(AbstractUser, UuidModel):
     """Application user authenticated with e-mail and password."""
 
     username = None
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     email = models.EmailField(_("email address"), unique=True)
     birth_date = models.DateField(null=True, blank=True)
     phone = models.CharField(
@@ -79,7 +78,7 @@ class User(AbstractUser):
         return self.email
 
 
-class UserNotificationPreferences(models.Model):
+class UserNotificationPreferences(TimeStampedModel):
     """Notification and UI preferences for a user profile."""
 
     user = models.OneToOneField(
@@ -101,8 +100,6 @@ class UserNotificationPreferences(models.Model):
     marketing_consent_version = models.CharField(max_length=16, blank=True, default="")
     marketing_consent_withdrawn_at = models.DateTimeField(null=True, blank=True)
     show_learning_section = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "user notification preferences"

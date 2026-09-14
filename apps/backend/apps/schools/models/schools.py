@@ -1,7 +1,7 @@
-import uuid
-
 from django.core.exceptions import ValidationError
 from django.db import models
+
+from apps.common.models import TimeStampedModel, UuidModel
 
 from .utils import (
     SCHOOL_JOIN_CODE_LENGTH,
@@ -12,8 +12,7 @@ from .utils import (
 GOOGLE_MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query="
 
 
-class DrivingSchool(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+class DrivingSchool(UuidModel, TimeStampedModel):
     join_code = models.CharField(
         max_length=SCHOOL_JOIN_CODE_LENGTH,
         unique=True,
@@ -65,9 +64,6 @@ class DrivingSchool(models.Model):
     data_source_url = models.URLField(blank=True)
     data_verified_at = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("name", "city")
