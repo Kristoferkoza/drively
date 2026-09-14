@@ -16,7 +16,7 @@ const staffMemberBaseSchema = z.object({
     lastName: z.string(),
     email: z.email(),
     dataScope: dataScopeSchema,
-    status: z.enum(['ACTIVE', 'INACTIVE']),
+    isActive: z.boolean(),
     permissions: workPermissionsSchema,
     joinDate: dateSchema,
 });
@@ -42,7 +42,7 @@ const staffStudentSummarySchema = z.object({
     nextLessonAt: dateTimeSchema.nullable(),
 });
 
-// The raw transition-matrix value, not the collapsed ACTIVE/INACTIVE label: the
+// The raw transition-matrix value, not the collapsed `isActive` flag: the
 // card ending a membership has to tell suspended from revoked.
 const membershipStatusSchema = z.enum([
     'invited',

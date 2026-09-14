@@ -54,7 +54,7 @@ const staffColumns = [
         header: 'Status',
         width: 'fit',
         cell: (member) =>
-            member.status === 'ACTIVE' ? (
+            member.isActive ? (
                 <Badge variant="success">Aktywny</Badge>
             ) : (
                 <Badge variant="secondary">Nieaktywny</Badge>

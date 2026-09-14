@@ -29,7 +29,7 @@ export function StaffRow({
         .filter(Boolean)
         .join(' ');
     const displayName = fullName || member.email;
-    const isActive = member.status === 'ACTIVE';
+    const isActive = member.isActive;
 
     const body = (
         <>

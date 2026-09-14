@@ -36,7 +36,7 @@ WRITE_METHODS = ("post", "put", "patch")
 # return annotation, which the schema describes as a string. The number may
 # only fall; every other warning is a contract the clients cannot read.
 TYPE_HINT_WARNING = "unable to resolve type hint"
-TYPE_HINT_WARNINGS = 285
+TYPE_HINT_WARNINGS = 283
 
 
 @pytest.fixture(scope="module")

@@ -72,10 +72,9 @@ export default function StaffMemberScreen() {
                                 stats={[
                                     {
                                         label: 'Status',
-                                        value:
-                                            data.status === 'ACTIVE'
-                                                ? 'Aktywny'
-                                                : 'Nieaktywny',
+                                        value: data.isActive
+                                            ? 'Aktywny'
+                                            : 'Nieaktywny',
                                     },
                                     {
                                         label: 'Kategorie',

@@ -23,7 +23,9 @@ class SchoolStaffMemberSerializer(
     firstName = serializers.CharField(source="user.first_name", allow_blank=True)
     lastName = serializers.CharField(source="user.last_name", allow_blank=True)
     email = serializers.EmailField(source="user.email")
-    status = serializers.SerializerMethodField()
+    # A boolean, not a two-value enum posing as the five-state status: the
+    # roster asks only who is on it, and the status card reads the real value.
+    isActive = serializers.SerializerMethodField()
     joinDate = serializers.SerializerMethodField()
     schoolUuid = serializers.UUIDField(source="school.uuid")
     preferredLessonDurationMinutes = serializers.IntegerField(
@@ -42,14 +44,14 @@ class SchoolStaffMemberSerializer(
             "email",
             "dataScope",
             "preferredLessonDurationMinutes",
-            "status",
+            "isActive",
             "joinDate",
             "permissions",
             "schoolUuid",
         )
 
-    def get_status(self, membership):
-        return "ACTIVE" if membership.status == SchoolStaffMembershipStatus.ACTIVE else "INACTIVE"
+    def get_isActive(self, membership) -> bool:
+        return membership.status == SchoolStaffMembershipStatus.ACTIVE
 
     def get_joinDate(self, membership):
         return membership.created_at.date().isoformat()

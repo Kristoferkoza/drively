@@ -23,8 +23,8 @@ export const buildStaffColumns = (schoolSlug: string) => [
     createColumn<StaffMember>({
         header: 'Status',
         cell: (row) => (
-            <Badge variant={getStaffStatusVariant(row.status)}>
-                {getStaffStatusLabel(row.status)}
+            <Badge variant={getStaffStatusVariant(row.isActive)}>
+                {getStaffStatusLabel(row.isActive)}
             </Badge>
         ),
     }),

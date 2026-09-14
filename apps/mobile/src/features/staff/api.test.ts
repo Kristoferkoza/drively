@@ -10,7 +10,7 @@ const RAW_MEMBER = {
     email: 'anna@example.com',
     dataScope: 'own',
     preferredLessonDurationMinutes: 90,
-    status: 'ACTIVE',
+    isActive: true,
     joinDate: '2026-01-05',
     permissions: { canTeachLessons: true },
     schoolUuid: 's-1',
@@ -21,7 +21,7 @@ describe('staffMemberSchema', () => {
         const member = parseFixture(staffMemberSchema, RAW_MEMBER);
 
         expect(member.email).toBe('anna@example.com');
-        expect(member.status).toBe('ACTIVE');
+        expect(member.isActive).toBe(true);
         expect(member.permissions.canTeachLessons).toBe(true);
         // Omitted permission key defaults to false.
         expect(member.permissions.canManageStaff).toBe(false);

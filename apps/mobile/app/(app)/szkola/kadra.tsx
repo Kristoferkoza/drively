@@ -35,9 +35,7 @@ export default function SchoolStaffScreen() {
     // Counted over the rows that arrived, so it may only be stated when the
     // page holds the whole roster: past the 100-row limit "AKTYWNI 100" beside
     // "OSOBY 130" reads as thirty inactive people rather than as a page size.
-    const activeCount = items.filter(
-        (member) => member.status === 'ACTIVE',
-    ).length;
+    const activeCount = items.filter((member) => member.isActive).length;
     const wholeRosterLoaded = items.length === staff.data?.totalCount;
 
     return (

@@ -11,7 +11,7 @@ const member = (overrides: Record<string, unknown>) =>
         email: 'anna@example.com',
         dataScope: 'own',
         preferredLessonDurationMinutes: 90,
-        status: 'ACTIVE',
+        isActive: true,
         joinDate: '2026-01-05',
         permissions: {},
         schoolUuid: 's-1',
@@ -42,9 +42,7 @@ describe('StaffRow', () => {
     });
 
     it('marks an inactive member', () => {
-        renderWithProviders(
-            <StaffRow member={member({ status: 'INACTIVE' })} />,
-        );
+        renderWithProviders(<StaffRow member={member({ isActive: false })} />);
 
         expect(screen.getByText('Nieaktywny')).toBeTruthy();
     });

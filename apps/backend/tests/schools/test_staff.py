@@ -54,7 +54,7 @@ def test_school_staff_list_returns_staff_members_and_pending_count():
     assert response.data["items"][0]["email"] == instructor.email
     assert response.data["items"][0]["firstName"] == "Adam"
     assert response.data["items"][0]["lastName"] == "Instruktor"
-    assert response.data["items"][0]["status"] == "ACTIVE"
+    assert response.data["items"][0]["isActive"] is True
     assert response.data["items"][0]["dataScope"] == SchoolStaffDataScope.OWN
     assert response.data["items"][0]["permissions"] == INSTRUCTOR_WORK_PERMISSIONS
     assert response.data["items"][0]["schoolUuid"] == str(school.uuid)
@@ -140,9 +140,9 @@ def test_school_staff_list_inactive_status_filter_finds_suspended_and_revoked_me
 
     unfiltered = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
     assert unfiltered.status_code == 200
-    statuses_by_email = {item["email"]: item["status"] for item in unfiltered.data["items"]}
-    assert statuses_by_email[suspended.email] == "INACTIVE"
-    assert statuses_by_email[revoked.email] == "INACTIVE"
+    active_by_email = {item["email"]: item["isActive"] for item in unfiltered.data["items"]}
+    assert active_by_email[suspended.email] is False
+    assert active_by_email[revoked.email] is False
 
     inactive_only = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/",

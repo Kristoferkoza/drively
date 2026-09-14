@@ -10,8 +10,8 @@ import {
 } from '@/lib/permissions/workPermissions';
 
 // One staff member row, mirroring the backend list serializer. First and last name
-// are blank-able, because a member may have only an e-mail, and `status` is exactly
-// ACTIVE or INACTIVE.
+// are blank-able, because a member may have only an e-mail; `isActive` is the
+// roster's whole answer, the five-state status stays on the status edit.
 export const staffMemberSchema = z.object({
     uuid: z.string(), // user uuid
     firstName: z.string(),
@@ -19,7 +19,7 @@ export const staffMemberSchema = z.object({
     email: z.string(),
     dataScope: dataScopeSchema,
     preferredLessonDurationMinutes: z.number().int(),
-    status: z.enum(['ACTIVE', 'INACTIVE']),
+    isActive: z.boolean(),
     joinDate: z.string(), // 'YYYY-MM-DD'
     permissions: workPermissionsSchema,
     schoolUuid: z.string(),

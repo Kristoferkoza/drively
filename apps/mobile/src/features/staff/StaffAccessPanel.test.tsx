@@ -47,7 +47,7 @@ const member = (overrides: Partial<StaffDetail> = {}) =>
         email: 'anna@example.com',
         dataScope: 'own',
         preferredLessonDurationMinutes: 90,
-        status: 'ACTIVE',
+        isActive: true,
         joinDate: '2026-01-05',
         permissions: {},
         schoolUuid: 's-1',
