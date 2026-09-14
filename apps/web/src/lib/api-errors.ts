@@ -66,9 +66,7 @@ const collectConflictMessages = (conflicts: unknown): string[] => {
         if (typeof conflict === 'string') return [conflict];
         if (!isRecord(conflict)) return [];
 
-        return collectStringMessages(
-            conflict.message ?? conflict.detail ?? conflict.error,
-        );
+        return collectStringMessages(conflict.message ?? conflict.detail);
     });
 };
 
@@ -78,14 +76,19 @@ const getPrimaryErrorSource = (raw: unknown): unknown => {
     return (
         raw.detail ??
         raw.message ??
-        raw.error ??
-        raw.errors ??
         raw.fields ??
         raw.nonFieldErrors ??
-        raw.non_field_errors ??
         raw.conflicts ??
         raw
     );
+};
+
+/** Every sentence a refusal body carries, in the backend's three shapes (see docs/development/api.md). */
+export const collectApiErrorMessages = (raw: unknown): string[] => {
+    const primarySource = getPrimaryErrorSource(raw);
+    return isRecord(raw) && primarySource === raw.conflicts
+        ? collectConflictMessages(primarySource)
+        : collectStringMessages(primarySource);
 };
 
 export const parseApiErrorResponse = async (
@@ -104,11 +107,7 @@ export const parseApiErrorResponse = async (
         return { status: response.status, message, messages: [message], raw };
     }
 
-    const primarySource = getPrimaryErrorSource(raw);
-    const messages =
-        isRecord(raw) && primarySource === raw.conflicts
-            ? collectConflictMessages(primarySource)
-            : collectStringMessages(primarySource);
+    const messages = collectApiErrorMessages(raw);
 
     return {
         status: response.status,
@@ -229,7 +228,7 @@ const addConflictFieldErrors = <TField extends string>(
         addFieldError(
             fieldErrors,
             field,
-            conflict.message ?? conflict.detail ?? conflict.error,
+            conflict.message ?? conflict.detail,
             fieldMapEntries,
             hasFieldMap,
         );
@@ -249,12 +248,6 @@ export const parseApiFieldErrors = <TField extends string>(
     addFieldErrorContainer(
         fieldErrors,
         raw.fields,
-        fieldMapEntries,
-        hasFieldMap,
-    );
-    addFieldErrorContainer(
-        fieldErrors,
-        raw.errors,
         fieldMapEntries,
         hasFieldMap,
     );

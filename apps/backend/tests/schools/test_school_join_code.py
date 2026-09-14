@@ -169,7 +169,7 @@ def test_an_active_member_cannot_submit_a_second_join_request():
     )
 
     assert response.status_code == 400
-    assert response.data["non_field_errors"] == [ALREADY_MEMBER_MESSAGE]
+    assert response.data["nonFieldErrors"] == [ALREADY_MEMBER_MESSAGE]
     assert not SchoolStaffJoinRequest.objects.filter(user=active_staff, school=school).exists()
 
 
@@ -195,7 +195,7 @@ def test_a_revoked_membership_is_refused_at_submission_not_left_hanging():
     )
 
     assert response.status_code == 400
-    assert response.data["non_field_errors"] == [REVOKED_MEMBERSHIP_MESSAGE]
+    assert response.data["nonFieldErrors"] == [REVOKED_MEMBERSHIP_MESSAGE]
     assert not SchoolStaffJoinRequest.objects.filter(user=former_staff, school=school).exists()
 
 

@@ -24,9 +24,9 @@ describe('api error helpers', () => {
         assert.equal(message, 'Nie można zapisać danych.');
     });
 
-    it('collects nested API error messages', async () => {
+    it('collects the non-field messages', async () => {
         const error = await parseApiErrorResponse(
-            jsonResponse({ errors: { name: ['To pole jest wymagane.'] } }),
+            jsonResponse({ nonFieldErrors: ['To pole jest wymagane.'] }),
             'Błąd walidacji.',
         );
 
@@ -178,11 +178,10 @@ describe('api error helpers', () => {
         assert.equal(typedErrorMessage, 'Pole jest wymagane.');
     });
 
-    it('maps field errors from fields, errors and conflicts containers', () => {
+    it('maps field errors from the fields and conflicts containers', () => {
         const fieldErrors = parseApiFieldErrors(
             {
                 fields: { school_uuid: ['Nieprawidłowa szkoła.'] },
-                errors: { name: 'Nazwa jest wymagana.' },
                 conflicts: [
                     { field: 'starts_at', message: 'Termin jest zajęty.' },
                 ],

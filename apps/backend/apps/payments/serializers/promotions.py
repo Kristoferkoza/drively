@@ -31,7 +31,7 @@ class PaymentPromotionCodeRedeemSerializer(serializers.Serializer):
                 raw_code=self.validated_data["code"],
             )
         except PaymentCheckoutError as exc:
-            raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+            raise serializers.ValidationError(str(exc)) from exc
 
 
 class PaymentPromotionCodeRestrictionsSerializer(serializers.Serializer):
@@ -189,4 +189,4 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                 raw_code=raw_code,
             ).payload
         except PaymentCheckoutError as exc:
-            raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+            raise serializers.ValidationError(str(exc)) from exc

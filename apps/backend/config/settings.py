@@ -530,6 +530,10 @@ REST_FRAMEWORK = {
         "apps.users.permissions.HasAcceptedCurrentLegalDocuments",
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # One key for a sentence about the whole request, whether `validate()`
+    # raised it or a service did; the handler folds the second into the first.
+    "NON_FIELD_ERRORS_KEY": "nonFieldErrors",
+    "EXCEPTION_HANDLER": "apps.common.exceptions.api_exception_handler",
     # Not DRF's own classes: theirs rewrite a list of timestamps and lose most
     # of a burst. See apps/common/throttling.py and docs/development/rate-limiting.md.
     "DEFAULT_THROTTLE_CLASSES": [

@@ -76,4 +76,4 @@ class PaymentSubscriptionCancelSerializer(serializers.Serializer):
                 reason=self.validated_data.get("reason", ""),
             )
         except PaymentCheckoutError as exc:
-            raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+            raise serializers.ValidationError(str(exc)) from exc

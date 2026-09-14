@@ -76,11 +76,7 @@ class DriverZoneLegalUpdateSubscriptionSerializer(serializers.ModelSerializer):
         has_filter = any(data.get(field) for field in LEGAL_UPDATE_SUBSCRIPTION_FILTER_FIELDS)
         if not has_filter:
             raise serializers.ValidationError(
-                {
-                    "nonFieldErrors": [
-                        "Wybierz co najmniej jeden warunek powiadomienia o zmianach prawnych."
-                    ]
-                }
+                "Wybierz co najmniej jeden warunek powiadomienia o zmianach prawnych."
             )
 
         user = self.context["request"].user

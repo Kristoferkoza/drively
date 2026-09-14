@@ -154,7 +154,7 @@ def test_no_show_lesson_cannot_be_completed_later():
     )
 
     assert response.status_code == 400
-    assert response.data[0] == "Nieobecności nie można oznaczyć jako zakończonej."
+    assert response.data["nonFieldErrors"][0] == "Nieobecności nie można oznaczyć jako zakończonej."
 
 
 def test_school_lesson_cannot_be_completed_before_it_starts():
@@ -173,7 +173,9 @@ def test_school_lesson_cannot_be_completed_before_it_starts():
     )
 
     assert response.status_code == 400
-    assert response.data[0] == "Można zakończyć tylko lekcję, która się już zaczęła."
+    assert (
+        response.data["nonFieldErrors"][0] == "Można zakończyć tylko lekcję, która się już zaczęła."
+    )
     lesson.refresh_from_db()
     enrollment.refresh_from_db()
     assert lesson.status == DrivingLessonStatus.SCHEDULED
@@ -200,7 +202,10 @@ def test_school_lesson_cannot_be_marked_no_show_before_it_starts():
     )
 
     assert response.status_code == 400
-    assert response.data[0] == "Nieobecność można oznaczyć tylko dla lekcji, która się już zaczęła."
+    assert (
+        response.data["nonFieldErrors"][0]
+        == "Nieobecność można oznaczyć tylko dla lekcji, która się już zaczęła."
+    )
     lesson.refresh_from_db()
     enrollment.refresh_from_db()
     assert lesson.status == DrivingLessonStatus.SCHEDULED

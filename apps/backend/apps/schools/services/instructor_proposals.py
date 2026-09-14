@@ -106,12 +106,7 @@ def validate_proposed_instructor(enrollment, instructor):
         raise ValidationError({"instructorUuid": "Ten instruktor jest już przypisany do kursanta."})
     if get_pending_instructor_proposals(enrollment).exists():
         raise ValidationError(
-            {
-                "nonFieldErrors": (
-                    "Kursant ma już aktywną propozycję instruktora. "
-                    "Najpierw anuluj obecną propozycję."
-                )
-            }
+            "Kursant ma już aktywną propozycję instruktora. Najpierw anuluj obecną propozycję."
         )
 
 

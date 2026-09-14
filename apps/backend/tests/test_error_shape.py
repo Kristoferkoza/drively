@@ -1,11 +1,24 @@
 """One error shape leaves the backend.
 
 The default handler already turns an API exception into a body with the right status, so a view rebuilding that body by hand keeps a second copy of the same decision, and the copy is the one that drifts.
+
+A sentence about the whole request has one key, ``nonFieldErrors``, and one
+way to raise it: ``ValidationError("...")``. A serializer's ``validate()`` files
+it there through ``NON_FIELD_ERRORS_KEY``; a service raising the same thing on a
+view's behalf used to answer as a bare list, which is why the handler in
+``apps.common.exceptions`` exists. It is thin on purpose: the default handler
+still decides the status and the body, and the only thing added is the wrap
+around that list. Nobody spells the key by hand, so nobody can misspell it.
 """
 
 import ast
 
-from rest_framework.exceptions import APIException
+from rest_framework import serializers
+from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.response import Response
+from rest_framework.settings import api_settings
+from rest_framework.test import APIRequestFactory
+from rest_framework.views import APIView
 
 from apps.payments.exceptions import PaymentCheckoutError
 from apps.schools.services.candidate_profile import CandidateProfileTransitionError
@@ -90,3 +103,70 @@ def test_no_view_translates_an_exception_into_a_body():
             if translated:
                 offenders[path.relative_to(APPS_ROOT).as_posix()] = sorted(translated)
     assert offenders == {}
+
+
+NON_FIELD_KEY = "nonFieldErrors"
+
+
+class _RefusingSerializer(serializers.Serializer):
+    name = serializers.CharField()
+
+    def validate(self, attrs):
+        raise serializers.ValidationError("Nie da się tego zapisać.")
+
+
+def _refuse_in_a_service():
+    raise ValidationError("Nie da się tego zapisać.")
+
+
+class _RefusingView(APIView):
+    authentication_classes = ()
+    permission_classes = ()
+    throttle_classes = ()
+
+    def post(self, request):
+        _refuse_in_a_service()
+        return Response({})
+
+
+def test_a_sentence_from_validate_files_under_the_non_field_key():
+    assert api_settings.NON_FIELD_ERRORS_KEY == NON_FIELD_KEY
+    serializer = _RefusingSerializer(data={"name": "x"})
+    assert not serializer.is_valid()
+    assert serializer.errors == {NON_FIELD_KEY: ["Nie da się tego zapisać."]}
+
+
+def test_a_sentence_from_a_service_answers_under_the_same_key():
+    request = APIRequestFactory().post("/", {}, format="json")
+    response = _RefusingView.as_view()(request)
+    assert response.status_code == 400
+    assert response.data == {NON_FIELD_KEY: ["Nie da się tego zapisać."]}
+
+
+def test_a_field_keyed_refusal_passes_through_the_handler_untouched():
+    class FieldView(_RefusingView):
+        def post(self, request):
+            raise ValidationError({"name": ["Zajęte."]})
+
+    response = FieldView.as_view()(APIRequestFactory().post("/", {}, format="json"))
+    assert response.data == {"name": ["Zajęte."]}
+
+
+def _spells_the_key(path) -> bool:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    return any(
+        isinstance(node, ast.Constant) and node.value == NON_FIELD_KEY for node in ast.walk(tree)
+    )
+
+
+def test_the_key_is_spelled_only_in_the_setting():
+    """Raise the sentence; the setting and the handler put it under the key."""
+
+    backend_root = APPS_ROOT.parent
+    spelled = sorted(
+        path.relative_to(backend_root).as_posix()
+        for root in (APPS_ROOT, backend_root / "config")
+        for path in _python_files(root)
+        if path != backend_root / "config" / "settings.py" and _spells_the_key(path)
+    )
+    assert spelled == []

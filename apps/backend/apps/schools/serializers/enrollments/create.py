@@ -384,7 +384,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     require_consents=True,
                 ).session
             except PaymentCheckoutError as exc:
-                raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+                raise serializers.ValidationError(str(exc)) from exc
             payment = CoursePayment.objects.create(
                 user=request.user,
                 course_offer=offer,

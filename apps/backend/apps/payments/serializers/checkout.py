@@ -308,7 +308,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
 
             raise serializers.ValidationError(self.error_messages["missing_product"])
         except PaymentCheckoutError as exc:
-            raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+            raise serializers.ValidationError(str(exc)) from exc
 
     def create_school_service_checkout(
         self,

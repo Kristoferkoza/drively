@@ -152,6 +152,23 @@ environment variables (`docs/development/environment.md`):
   multiplies each limit by the number of workers, so the default is a file
   cache shared by the workers of a host; more than one host needs Redis.
 
+### Error shape
+
+A refusal leaves the backend in one of three bodies, and a client reads only
+these:
+
+- `{"detail": "..."}` for a permission, lookup or throttle refusal;
+- `{"<field>": ["..."]}` for a field the serializer rejected, plus the
+  `conflicts` and `fields` containers a few lesson writes add;
+- `{"nonFieldErrors": ["..."]}` for a sentence about the whole request,
+  whether `validate()` raised it (`NON_FIELD_ERRORS_KEY`) or a service raised
+  `ValidationError("...")` on a view's behalf. The default handler answered
+  the second as a bare list; `apps.common.exceptions.api_exception_handler`
+  wraps that list and changes nothing else.
+
+Raise the sentence, never build the dict: `tests/test_error_shape.py` refuses
+the literal key anywhere but the setting.
+
 ### Provider webhooks
 
 A payment webhook is the only trustworthy word that money moved, a redirect
@@ -360,9 +377,8 @@ components.
 Parse errors with `src/lib/api-errors.ts` instead of route-local schemas:
 
 - `parseApiErrorMessage(response, fallback)` when the UI needs one message.
-  It understands `detail`, `message`, `error`, `errors`, `fields`,
-  `nonFieldErrors`, `non_field_errors`, `conflicts` and top-level field
-  arrays.
+  It understands `detail`, `fields`, `nonFieldErrors`, `conflicts` and
+  top-level field arrays, the shapes listed under **Error shape** above.
 - `parseApiErrorResponse(response, fallback)` for the status, all messages
   or the raw payload.
 - `parseApiFieldErrors(raw, fieldMap)` to map backend field names to form

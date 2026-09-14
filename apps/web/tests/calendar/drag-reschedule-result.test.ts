@@ -40,10 +40,10 @@ test('a field-keyed refusal maps to its sentence', () => {
     });
 });
 
-test('a bare list refusal maps to its first sentence', () => {
-    const result = mapDragRescheduleResponse(false, [
-        'Lekcję można zaplanować wyłącznie w przyszłości.',
-    ]);
+test('a non-field refusal maps to its sentence', () => {
+    const result = mapDragRescheduleResponse(false, {
+        nonFieldErrors: ['Lekcję można zaplanować wyłącznie w przyszłości.'],
+    });
     assert.deepEqual(result, {
         status: 'error',
         message: 'Lekcję można zaplanować wyłącznie w przyszłości.',

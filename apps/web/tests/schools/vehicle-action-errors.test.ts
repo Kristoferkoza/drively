@@ -51,7 +51,7 @@ describe('getVehicleErrorState', () => {
 
     it('maps snake_case backend keys to camelCase form fields', () => {
         const state = getVehicleErrorState(
-            makeError({ errors: { registration_number: ['Zajęty.'] } }),
+            makeError({ fields: { registration_number: ['Zajęty.'] } }),
             'fallback',
         );
 
