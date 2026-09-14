@@ -20,8 +20,9 @@ paths:
 - A data migration (`RunPython`) needs all four: a reverse plan, `apps.get_model`
   rather than an imported model, no application model imports, and a test on
   representative data.
-- Running migrations against the application database needs explicit interactive
-  human approval, and is forbidden in unattended sessions. Pytest test databases
-  migrate themselves, and that is allowed.
+- Which databases a migration may run against, and when that needs a human, is
+  decided in `.claude/rules/security.md` alone (the local development database
+  without asking, anything else with approval). Pytest test databases migrate
+  themselves, and that is allowed.
 - Destructive operations (dropping a column or table, `migrate ... zero`,
   `flush`) need a human decision and an auditable path.
