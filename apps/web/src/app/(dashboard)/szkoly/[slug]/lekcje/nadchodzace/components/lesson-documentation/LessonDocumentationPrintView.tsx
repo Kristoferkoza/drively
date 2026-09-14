@@ -1,4 +1,4 @@
-import type { LessonDocumentationExportPayload } from '@/lib/lesson/documentation-schemas';
+import type { LessonDocumentationExportPayload } from '@/lib/lesson/schemas/documentation';
 
 import { LessonDocumentationPrintDocument } from './LessonDocumentationPrintDocument';
 import { LESSON_DOCUMENTATION_PRINT_STYLES } from './lesson-documentation-print-styles';

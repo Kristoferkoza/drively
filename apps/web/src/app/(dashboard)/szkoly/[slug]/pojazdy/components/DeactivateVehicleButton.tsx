@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import { formatDate } from '@/lib/formatters/date';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import {
     deactivateSchoolVehicle,

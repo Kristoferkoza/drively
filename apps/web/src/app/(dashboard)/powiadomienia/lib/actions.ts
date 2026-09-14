@@ -2,7 +2,7 @@
 
 import { runMutationAction } from '@/lib/actions';
 import { dashboardRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     markAllNotificationsAsReadService,

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     hasOverdueWork,
     type WorkDayEntry,
-} from '@/app/(dashboard)/strona-glowna/lib/workDay';
+} from '@/app/(dashboard)/strona-glowna/lib/work-day';
 
 const entry = (overrides: Partial<WorkDayEntry> = {}): WorkDayEntry => ({
     schoolUuid: '00000000-0000-0000-0000-000000000001',

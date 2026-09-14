@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { sortAnnouncements } from '@/app/(dashboard)/szkoly/[slug]/szkola/ogloszenia/components/announcement-dialogs/announcementDialogHelpers';
+import { sortAnnouncements } from '@/app/(dashboard)/szkoly/[slug]/szkola/ogloszenia/components/announcement-dialogs/announcement-dialog-helpers';
 import {
     getAnnouncementUpdateInput,
     parseCreateAnnouncementInput,

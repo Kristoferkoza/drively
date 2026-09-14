@@ -6,7 +6,7 @@ import {
     getSellerOnboardingLabel,
 } from '@/lib/status/payments';
 
-import { paymentChoiceMembers as membersOf } from '../helpers/paymentChoices';
+import { paymentChoiceMembers as membersOf } from '../helpers/payment-choices';
 
 /**
  * The settlements page names the seller account in Polish, and the names have

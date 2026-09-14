@@ -7,7 +7,7 @@ import {
 
 import { CityMarkerIcon } from './CityMarkerIcon';
 import { ClusterIcon } from './ClusterIcon';
-import { getCityMarkerLabel, getCityPosition } from './cityMapUtils';
+import { getCityMarkerLabel, getCityPosition } from './city-map-utils';
 import type { CitySelectHandler } from './types';
 
 interface CityMarkersLayerProps {

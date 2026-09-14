@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/card';
 
 import { DeleteAccountDialog } from './delete-account-card/DeleteAccountDialog';
-import { useDeleteAccountForm } from './delete-account-card/useDeleteAccountForm';
+import { useDeleteAccountForm } from './delete-account-card/use-delete-account-form';
 
 export const DeleteAccountCard = () => {
     const [open, setOpen] = useState(false);

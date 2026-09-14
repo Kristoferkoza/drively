@@ -18,7 +18,7 @@ import type { WeeklyAvailability } from '@/lib/time';
 import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
-} from '../../lib/calendar-schemas';
+} from '../../lib/schemas/calendar';
 import { isBookableSlotEditable } from '../lib/bookable-slot-drag';
 import {
     isOwnDateExceptionEditable,

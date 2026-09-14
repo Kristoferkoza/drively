@@ -7,7 +7,7 @@ import {
     courseInstallmentTargetSchema,
     courseInstallmentUpdateFormSchema,
     courseInstallmentUpdateSchema,
-} from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/installmentSchemas';
+} from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/schemas/installment';
 
 // QA-WEB-026: a thousands-separator space typed the way money looks on
 // paper ("1 200") must reach the same result as "1200", on both the field

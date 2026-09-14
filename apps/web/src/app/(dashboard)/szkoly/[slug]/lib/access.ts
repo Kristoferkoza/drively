@@ -11,7 +11,7 @@ import {
     type WorkPermissions,
 } from '@/lib/work-permissions';
 
-import type { DeniedRequirement } from '../shared/lib/areaDenial';
+import type { DeniedRequirement } from '../shared/lib/area-denial';
 import { getWorkSchoolDetails } from './api';
 import type { SchoolDetails } from './schemas';
 

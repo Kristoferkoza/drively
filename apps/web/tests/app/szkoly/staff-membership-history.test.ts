@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     diffPermissions,
     formatPermissionKeyLabel,
-} from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/membershipHistory';
+} from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/membership-history';
 
 describe('staff membership audit history (QA-WEB-043)', () => {
     describe('diffPermissions', () => {

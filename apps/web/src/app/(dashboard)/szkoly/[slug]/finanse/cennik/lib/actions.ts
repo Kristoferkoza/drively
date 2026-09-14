@@ -10,9 +10,9 @@ import {
     getFormArrayIndexes,
     getOptionalStringValue,
     getStringValue,
-} from '@/lib/forms/formData';
+} from '@/lib/forms/form-data';
 import { schoolRoutes, searchRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     createCourseOfferService,

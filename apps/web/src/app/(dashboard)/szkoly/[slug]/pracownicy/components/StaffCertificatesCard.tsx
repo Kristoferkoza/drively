@@ -18,9 +18,9 @@ import {
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 
-import { formatDaysPl } from '@/utils/pluralizePl';
+import { formatDaysPl } from '@/utils/pluralize-pl';
 
-import { updateStaffCertificatesAction } from '../lib/certificateActions';
+import { updateStaffCertificatesAction } from '../lib/actions/certificate';
 
 const EXPIRY_WARNING_DAYS = 30;
 

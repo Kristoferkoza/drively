@@ -3,8 +3,8 @@ import type { UseFieldArrayAppend } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 
-import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/availability-schemas';
-import { createEmptyException } from './dateExceptionHelpers';
+import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/schemas/availability';
+import { createEmptyException } from './date-exception-helpers';
 
 interface AvailabilityDateExceptionsActionsProps {
     pending: boolean;

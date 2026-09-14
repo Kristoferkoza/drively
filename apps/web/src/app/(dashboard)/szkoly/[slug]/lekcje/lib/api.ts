@@ -3,7 +3,7 @@ import 'server-only';
 import {
     rawLessonDocumentationOutstandingListResponseSchema,
     type LessonDocumentationOutstandingListResponse,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 

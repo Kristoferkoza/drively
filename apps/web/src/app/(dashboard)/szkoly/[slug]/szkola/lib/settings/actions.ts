@@ -6,7 +6,7 @@ import {
     runMutationAction,
 } from '@/lib/actions';
 import { parseApiErrorMessage, throwApiErrorResponse } from '@/lib/api-errors';
-import { getBooleanValue, getStringValue } from '@/lib/forms/formData';
+import { getBooleanValue, getStringValue } from '@/lib/forms/form-data';
 import type {
     MediaUploadLimit,
     MediaUploadResult,
@@ -14,7 +14,7 @@ import type {
 import { schoolRoutes, searchRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     rawSchoolSettingsSchema,

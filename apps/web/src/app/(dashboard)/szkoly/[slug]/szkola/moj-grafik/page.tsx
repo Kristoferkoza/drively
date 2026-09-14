@@ -11,18 +11,18 @@ import {
     isSchoolAreaDenied,
 } from '../../lib/access';
 import {
+    createMyAvailabilityDateExceptionsAction,
+    deleteMyAvailabilityDateExceptionAction,
+    previewMyAvailabilityDateExceptionsAction,
+    updateMyAvailabilityAction,
+} from '../../lib/actions';
+import {
     getMyInstructorAvailability,
     getSchoolAvailability,
     getSchoolCalendarInstructorPreferences,
     getSchoolLessonSchedulingOptions,
     getSchoolLessons,
 } from '../../lib/api';
-import {
-    createMyAvailabilityDateExceptionsAction,
-    deleteMyAvailabilityDateExceptionAction,
-    previewMyAvailabilityDateExceptionsAction,
-    updateMyAvailabilityAction,
-} from '../../lib/availability-actions';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { ExtraAvailabilityEditor } from '../dodatkowa-dostepnosc/components/ExtraAvailabilityEditor';

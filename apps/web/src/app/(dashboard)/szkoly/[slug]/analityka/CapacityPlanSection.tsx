@@ -1,7 +1,7 @@
 import { EmptyState } from '@/components/EmptyState';
 
 import { formatPracticeHours } from '@/lib/formatters/number';
-import { formatDaysPl } from '@/utils/pluralizePl';
+import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection } from './AnalyticsSection';
 import type { CapacityPlan } from './analytics-schemas';

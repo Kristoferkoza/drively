@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     getOperationsInboxEventTypeLabel,
     getOperationsInboxItemHref,
-} from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/operationsInboxSchemas';
+} from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/schemas';
 
 const slug = 'warszawa-autowera';
 const SUBJECT = '11111111-2222-3333-4444-555555555555';

@@ -10,8 +10,8 @@ import type {
     LessonEntryAmendmentListResponse,
     LessonEntryAmendmentResolutionPayload,
     LessonOfficialEntry,
-} from '@/lib/lesson/documentation-schemas';
-import { formatCountPl } from '@/utils/pluralizePl';
+} from '@/lib/lesson/schemas/documentation';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { LessonDocumentationAmendmentForm } from './LessonDocumentationAmendmentForm';
 import { LessonDocumentationAmendmentList } from './LessonDocumentationAmendmentList';

@@ -13,8 +13,8 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { submitSupportReportAction } from '@/lib/support/actions';
 import {
     createPublicSupportReportSchema,

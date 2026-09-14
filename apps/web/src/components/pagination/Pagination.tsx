@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 
 import { PaginationNavigation } from './PaginationNavigation';
 import { PaginationSelect } from './PaginationSelect';
-import { usePagination } from './usePagination';
+import { usePagination } from './use-pagination';
 
 interface PaginationProps {
     totalItems: number;

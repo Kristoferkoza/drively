@@ -6,7 +6,7 @@ import { toSchoolSearchApiParams } from '@/components/school-search/api-params';
 import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
 import { resolveCityFilter } from '@/components/school-search/city-filter';
 import { SchoolsList } from '@/components/school-search/results/SchoolsList';
-import { loadSchoolSearchParams } from '@/components/school-search/search-params';
+import { loadSchoolSearchParams } from '@/components/school-search/searchParams';
 
 import { getPublicLicenseCategories } from '@/lib/category/api';
 import { publicRoutes } from '@/lib/routes';

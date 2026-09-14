@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import { formatDateTime } from '@/lib/formatters/date';
-import { type LessonDocumentationAuditLogResponse } from '@/lib/lesson/documentation-schemas';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { type LessonDocumentationAuditLogResponse } from '@/lib/lesson/schemas/documentation';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { Section } from './lesson-documentation-fields';
 import { formatSignatureMethod } from './lesson-documentation-formatters';

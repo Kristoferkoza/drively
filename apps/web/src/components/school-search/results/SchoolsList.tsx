@@ -19,7 +19,7 @@ import { CATEGORY_VALUES, type LicenseCategory } from '@/lib/category';
 import {
     useFunnelImpressions,
     useFunnelStep,
-} from '@/lib/funnel/useFunnelStep';
+} from '@/lib/funnel/use-funnel-step';
 
 import { SchoolCard } from './SchoolCard';
 import { SchoolComparisonBar } from './SchoolComparisonBar';

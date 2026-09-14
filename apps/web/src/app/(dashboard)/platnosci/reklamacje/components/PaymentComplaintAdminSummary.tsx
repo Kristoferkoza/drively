@@ -1,6 +1,6 @@
 import { MetricTile } from '@/components/metrics';
 
-import type { PaymentComplaintAdminStats } from './complaintAdminHelpers';
+import type { PaymentComplaintAdminStats } from './complaint-admin-helpers';
 
 interface PaymentComplaintAdminSummaryProps {
     stats: PaymentComplaintAdminStats;

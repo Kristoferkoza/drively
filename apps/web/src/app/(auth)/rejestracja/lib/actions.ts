@@ -4,7 +4,7 @@ import { isRedirectError } from 'next/dist/client/components/redirect-error';
 
 import { sanitizeNextPath } from '@/lib/auth/next-path';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { registerSchema } from './schemas';
 import {

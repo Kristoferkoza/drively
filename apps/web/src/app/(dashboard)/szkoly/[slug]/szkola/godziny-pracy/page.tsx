@@ -10,11 +10,11 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
-import { getSchoolAvailability } from '../../lib/api';
 import {
     updateSchoolAvailabilityAction,
     updateSchoolAvailabilityDateExceptionsAction,
-} from '../../lib/availability-actions';
+} from '../../lib/actions';
+import { getSchoolAvailability } from '../../lib/api';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { AvailabilityDateExceptionsEditor } from '../moj-grafik/components/AvailabilityDateExceptionsEditor';

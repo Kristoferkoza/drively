@@ -5,7 +5,7 @@ import {
     getMembershipStatusActionCopy,
     getMembershipStatusPresentation,
     getReachableMembershipStatusTargets,
-} from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/membershipStatus';
+} from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/membership-status';
 import type { MembershipStatus } from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/schemas';
 
 describe('staff membership status transitions (QA-WEB-037)', () => {

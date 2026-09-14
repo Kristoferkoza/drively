@@ -1,6 +1,6 @@
 import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
-import { formatDaysPl } from '@/utils/pluralizePl';
+import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import { buildPromotionRestrictionLabels } from './promotion-code-labels';
 

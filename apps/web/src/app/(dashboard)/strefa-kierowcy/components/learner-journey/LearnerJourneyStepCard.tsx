@@ -7,15 +7,15 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { getLearnerJourneyStepGuideByStepId } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/stepGuides';
+import { getLearnerJourneyStepGuideByStepId } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/step-guides';
 import { cn } from '@/lib/cn';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import type {
     LearnerJourneyStep,
     LearnerJourneyStepStatus,
-} from './learnerJourneyData';
-import { getLearnerJourneyStatusMeta } from './learnerJourneyStatusMeta';
+} from './learner-journey-data';
+import { getLearnerJourneyStatusMeta } from './learner-journey-status-meta';
 
 interface LearnerJourneyStepCardProps {
     step: LearnerJourneyStep;

@@ -13,7 +13,7 @@ import {
     FileUploadList,
 } from '@/components/ui/file-upload';
 
-import type { ImageUploadConfig } from './imageUploadConfig';
+import type { ImageUploadConfig } from './image-upload-config';
 
 type ImageDropzoneProps = {
     config: ImageUploadConfig;

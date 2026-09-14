@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import {
     NEXT_TOP_LEVEL_STATEMENT,
     guardBranch,
-} from '../../helpers/sourceBranches';
+} from '../../helpers/source-branches';
 
 // L26-DOC-05 s1: karta „Dokumentacja szkolenia" na karcie kursanta, trzy
 // uczciwe gałęzie (brak dostępu / brak zapisu / dane) i wejście do wydruku.

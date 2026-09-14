@@ -16,7 +16,7 @@ import {
     HAZARD_TRAINING_LEGAL_BASIS,
     hazardTrainingFacts,
     hazardTrainingPractice,
-} from './components/hazardTrainingContent';
+} from './components/hazard-training-content';
 
 export const metadata: Metadata = publicPageMetadata({
     title: 'Szkolenie po 12 punktach w okresie próbnym - gdzie i za ile',

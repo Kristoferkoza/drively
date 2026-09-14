@@ -1,4 +1,4 @@
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import {
     DAY_LABELS_PL,

@@ -10,7 +10,7 @@ import {
 import {
     describeSellerAccountState,
     type SellerAccount,
-} from '../../lib/seller-account-schemas';
+} from '../../lib/schemas/seller-account';
 import { SellerCompanyDataForm } from './SellerCompanyDataForm';
 
 interface SellerAccountCardProps {

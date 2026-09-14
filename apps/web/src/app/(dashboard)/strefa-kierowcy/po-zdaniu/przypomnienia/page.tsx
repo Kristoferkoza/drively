@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { driverZoneRoutes } from '@/lib/routes';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { PendingActionButton } from '../../components/PendingActionButton';
 import {
@@ -27,7 +27,7 @@ import { getDriverZoneReminders } from '../../lib/api';
 import type { DriverZoneReminder } from '../../lib/schemas';
 import { DeleteReminderButton } from './components/DeleteReminderButton';
 import { ReminderCreateForm } from './components/ReminderCreateForm';
-import { getReminderTypeLabel } from './components/reminderOptions';
+import { getReminderTypeLabel } from './components/reminder-options';
 
 export const metadata: Metadata = {
     title: 'Przypomnienia kierowcy - Strefa kierowcy',

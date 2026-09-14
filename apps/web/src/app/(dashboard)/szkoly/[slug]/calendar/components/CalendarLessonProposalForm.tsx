@@ -11,12 +11,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
-import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { applyFieldErrors } from '@/lib/forms/apply-field-errors';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
-import { createLessonAction } from '../../lekcje/lib/lesson-actions';
+import { createLessonAction } from '../../lekcje/lib/actions/lesson';
 import { lessonScheduleSchema } from '../../lekcje/lib/schemas';
 import { LessonScheduleFields } from '../../lekcje/nadchodzace/components/LessonScheduleFields';
 import { getDefaultLessonScheduleValues } from '../../lekcje/nadchodzace/components/lesson-schedule-defaults';

@@ -22,7 +22,7 @@ import type {
     SchoolServiceFormData,
     SchoolServiceFormInput,
 } from '../../lib/schemas';
-import { toSchoolServiceDiscountRule } from './serviceFormDefaults';
+import { toSchoolServiceDiscountRule } from './service-form-defaults';
 
 type SchoolServiceForm = UseFormReturn<
     SchoolServiceFormInput,

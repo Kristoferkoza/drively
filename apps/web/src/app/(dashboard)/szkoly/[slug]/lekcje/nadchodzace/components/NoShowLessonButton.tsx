@@ -2,7 +2,7 @@
 
 import { UserX } from 'lucide-react';
 
-import { markLessonNoShowAction } from '../../lib/lesson-actions';
+import { markLessonNoShowAction } from '../../lib/actions/lesson';
 import { LessonOutcomeDialog } from './LessonOutcomeDialog';
 
 interface NoShowLessonButtonProps {

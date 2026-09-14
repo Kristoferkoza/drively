@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { learnerJourneySteps } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyData';
+import { learnerJourneySteps } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learner-journey-data';
 import {
     getLearnerJourneyStepGuide,
     getLearnerJourneyStepGuideByStepId,
     learnerJourneyStepGuides,
-} from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/stepGuides';
+} from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/step-guides';
 
 /**
  * L26-DZ-05: a guide that exists is a guide that answers all three questions.

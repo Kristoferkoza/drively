@@ -19,15 +19,15 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
-import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
+import type { OperationsInboxItem } from '../lib/schemas';
 import {
     getOperationsInboxActionLabel,
     getOperationsInboxBadgeVariant,
     getOperationsInboxEventTypeLabel,
     getOperationsInboxItemHref,
-} from '../lib/operationsInboxSchemas';
+} from '../lib/schemas';
 import { OperationsInboxAssignAction } from './OperationsInboxAssignAction';
 
 /** Square wash tile holding the case-type glyph. */

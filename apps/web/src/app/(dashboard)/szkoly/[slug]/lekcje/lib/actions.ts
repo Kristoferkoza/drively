@@ -6,6 +6,7 @@ import { runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessageFromUnknown } from '@/lib/api-errors';
 import type { SchoolAvailability } from '@/lib/availability';
 import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
+import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import {
     lessonDocumentationUpdatePayloadSchema,
     lessonEntryAmendmentCreatePayloadSchema,
@@ -16,8 +17,7 @@ import {
     type LessonDocumentationExportPayload,
     type LessonEntryAmendment,
     type LessonEntryAmendmentListResponse,
-} from '@/lib/lesson/documentation-schemas';
-import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
+} from '@/lib/lesson/schemas/documentation';
 import { schoolSlugSchema } from '@/lib/schemas/transforms';
 import { isForbidden } from '@/server';
 

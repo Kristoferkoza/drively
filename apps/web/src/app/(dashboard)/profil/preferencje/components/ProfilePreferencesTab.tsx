@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 import { useDashboardNavState } from '@/app/(dashboard)/components/DashboardNavStateProvider';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import { updateNotificationPreferencesAction } from '../lib/actions';
 import { CHANNEL_ROWS, TYPE_ROWS, UI_ROWS } from '../lib/constants';

@@ -20,10 +20,10 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { BRAND_NAME } from '@/lib/brand';
 import { reportMyCourseChatMessageAction } from '@/lib/moderation/actions';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     markMyCourseChatReadAction,

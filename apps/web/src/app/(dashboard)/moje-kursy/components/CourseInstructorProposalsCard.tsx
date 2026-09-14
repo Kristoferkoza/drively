@@ -5,7 +5,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import type { InstructorAssignmentProposal, MyCourse } from '../lib/schemas';
 import { ProposalResponseForm } from './ProposalResponseForm';

@@ -1,7 +1,7 @@
 import { MetricTile } from '@/components/metrics';
 
 import type { DriverZoneModerationStats } from '../../lib/schemas';
-import { getModerationPrimaryStats } from './moderationStatsHelpers';
+import { getModerationPrimaryStats } from './moderation-stats-helpers';
 
 interface ModerationPrimaryStatsGridProps {
     stats: DriverZoneModerationStats;

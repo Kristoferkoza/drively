@@ -3,7 +3,7 @@ import type {
     ExamAnswerRecord,
     ExamQuestion,
     ExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/exam-session.types';
+} from '@/app/(dashboard)/teoria/lib/exam-session-types';
 
 export type QuestionReviewStatus =
     'correct' | 'incorrect' | 'unanswered' | 'timed-out';

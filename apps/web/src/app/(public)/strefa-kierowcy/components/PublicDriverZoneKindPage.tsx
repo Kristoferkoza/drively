@@ -13,7 +13,7 @@ import { DriverZoneSection } from '@/app/(dashboard)/strefa-kierowcy/components/
 import {
     buildDriverZoneListRequestParams,
     hasActiveDriverZoneListFilters,
-} from '@/app/(dashboard)/strefa-kierowcy/components/list-page/driverZoneKindPageParams';
+} from '@/app/(dashboard)/strefa-kierowcy/components/list-page/driver-zone-kind-page-params';
 import {
     getCompletedDriverZoneMaterials,
     getDriverZonePosts,
@@ -29,7 +29,7 @@ import {
     getPublicDriverZonePosts,
 } from '../lib/api';
 import { PublicGuideHeader } from './PublicGuideHeader';
-import { personalListLoginRedirectHref } from './personalListRedirect';
+import { personalListLoginRedirectHref } from './personal-list-redirect';
 
 interface PublicDriverZoneKindPageProps {
     kind: DriverZonePostKind;

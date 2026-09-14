@@ -16,8 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
-import { useFunnelStep } from '@/lib/funnel/useFunnelStep';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useFunnelStep } from '@/lib/funnel/use-funnel-step';
 
 import { submitStudentInquiry } from './actions';
 import { resolveDefaultInquiryCategory } from './default-category';

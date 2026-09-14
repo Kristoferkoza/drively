@@ -12,7 +12,7 @@ import { theoryRoutes } from '@/lib/routes';
 import { TheoryPracticeEmptyState } from '../components/TheoryPracticeEmptyState';
 import { TheoryPracticeResultSummary } from '../components/TheoryPracticeResultSummary';
 import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
-import { useTheoryPracticeFlow } from '../hooks/useTheoryPracticeFlow';
+import { useTheoryPracticeFlow } from '../hooks/use-theory-practice-flow';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { PracticeAnswerResult } from '../lib/practice-answer-types';
 import { theoryQuestionScopeLabels } from '../lib/question-format';

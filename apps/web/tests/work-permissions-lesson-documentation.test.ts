@@ -9,7 +9,7 @@ import {
     workPermissionsSchema,
 } from '@/lib/work-permissions';
 
-import { buildSchoolPolicy } from './helpers/schoolPolicy';
+import { buildSchoolPolicy } from './helpers/school-policy';
 
 describe('lesson documentation work permissions', () => {
     it('keeps lesson documentation permissions in presets and schema', () => {

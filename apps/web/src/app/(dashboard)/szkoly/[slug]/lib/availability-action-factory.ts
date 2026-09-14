@@ -1,7 +1,7 @@
 import { createMutationAction, responseSucceeded } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api } from '@/server';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import type { AvailabilityMutationInput } from './availability-payload';
 import { getAvailabilityPaths } from './availability-revalidation';

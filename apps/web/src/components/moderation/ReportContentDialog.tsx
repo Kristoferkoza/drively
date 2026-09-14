@@ -20,13 +20,13 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import {
     CONTENT_REPORT_REASON_OPTIONS,
     createContentReportSchema,
 } from '@/lib/moderation/schemas';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 interface ReportContentDialogProps {
     action: (prev: FormState, formData: FormData) => Promise<FormState>;

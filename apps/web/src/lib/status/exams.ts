@@ -5,7 +5,7 @@ import type {
     CourseExamStatus,
     CourseExamType,
 } from '@/lib/course-exams/schemas';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import type { StatusPresentation } from './presentation';
 

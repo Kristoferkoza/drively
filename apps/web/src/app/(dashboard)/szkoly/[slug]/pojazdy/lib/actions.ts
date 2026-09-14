@@ -7,7 +7,7 @@ import {
 } from '@/lib/actions';
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { schoolRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { getSchoolLessons } from '../../lib/api';
 import {

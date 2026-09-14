@@ -13,9 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
-import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { applyFieldErrors } from '@/lib/forms/apply-field-errors';
 
 import { createReminder } from '../../../lib/actions/reminders';
 import {
@@ -25,7 +25,7 @@ import {
 import {
     REMINDER_TYPE_OPTIONS,
     REPEAT_INTERVAL_OPTIONS,
-} from './reminderOptions';
+} from './reminder-options';
 
 const REMINDER_FORM_DEFAULT_VALUES: ReminderFormData = {
     title: '',

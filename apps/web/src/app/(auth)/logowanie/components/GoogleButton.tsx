@@ -4,8 +4,8 @@ import { authApiPaths } from '@/server/api-paths/auth';
 
 import { GoogleIcon } from './GoogleIcon';
 import { SocialLoginButton } from './SocialLoginButton';
-import { socialLoginButtonBaseStyles } from './socialLoginButtonStyles';
-import { getSocialLoginUrl } from './socialLoginUrl';
+import { socialLoginButtonBaseStyles } from './social-login-button-styles';
+import { getSocialLoginUrl } from './social-login-url';
 
 const getGoogleLoginUrl = () =>
     getSocialLoginUrl(authApiPaths.googleLogin.format(), getPublicApiUrl());

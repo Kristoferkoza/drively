@@ -1,4 +1,4 @@
-import type { EditableAvailabilityDateException } from './dateExceptionHelpers';
+import type { EditableAvailabilityDateException } from './date-exception-helpers';
 
 interface DateExceptionsHiddenFieldsProps {
     exceptions: EditableAvailabilityDateException[];

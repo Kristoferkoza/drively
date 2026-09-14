@@ -7,7 +7,7 @@ import { Map, MapTileLayer, MapZoomControl } from '@/components/ui/map';
 
 import { CityMarkersLayer } from './CityMarkersLayer';
 import { MapEmptyCoordinatesOverlay } from './MapEmptyCoordinatesOverlay';
-import { POLAND_BOUNDS, POLAND_CENTER } from './mapConfig';
+import { POLAND_BOUNDS, POLAND_CENTER } from './map-config';
 import type { CitySelectHandler } from './types';
 
 interface SchoolsMapProps {

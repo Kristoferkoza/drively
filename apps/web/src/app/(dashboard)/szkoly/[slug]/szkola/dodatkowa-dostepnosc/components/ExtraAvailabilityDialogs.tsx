@@ -21,14 +21,14 @@ import { formatDate } from '@/lib/formatters/date';
 import { formatPracticeHours } from '@/lib/formatters/number';
 import { schoolRoutes } from '@/lib/routes';
 import type { TimeRange } from '@/lib/time';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import type {
     ExtraAvailabilityConfirmation,
     ExtraAvailabilityExistingTermConflict,
     ExtraAvailabilityVacationConflict,
-} from './extraAvailabilityEditorHelpers';
-import { getSuggestedHours } from './extraAvailabilityEditorHelpers';
+} from './extra-availability-editor-helpers';
+import { getSuggestedHours } from './extra-availability-editor-helpers';
 
 interface ExtraAvailabilityVacationConflictDialogProps {
     schoolSlug: string;

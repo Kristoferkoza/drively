@@ -26,7 +26,7 @@ import type {
     ScheduleCalendarEventDetail,
     ScheduleCalendarEventDraft,
 } from '../types';
-import { useScheduleCalendarEventDrag } from '../useScheduleCalendarEventDrag';
+import { useScheduleCalendarEventDrag } from '../use-schedule-calendar-event-drag';
 import {
     getDefaultScheduleCalendarEventDetails,
     getScheduleCalendarEventSummary,

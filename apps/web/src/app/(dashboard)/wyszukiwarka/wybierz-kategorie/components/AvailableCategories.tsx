@@ -14,7 +14,7 @@ import {
     type LicenseCategory,
     type LicenseCategoryCode,
 } from '@/lib/category';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 interface AvailableCategoriesProps {
     categories: LicenseCategory[];

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import { StepElement } from './StepElement';
 

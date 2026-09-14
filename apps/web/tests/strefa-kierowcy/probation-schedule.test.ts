@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     PROBATION_LAW_START,
     getProbationSchedule,
-} from '@/app/(dashboard)/strefa-kierowcy/po-zdaniu/okres-probny/lib/probationSchedule';
+} from '@/app/(dashboard)/strefa-kierowcy/po-zdaniu/okres-probny/lib/probation-schedule';
 
 const base = {
     startDate: '',

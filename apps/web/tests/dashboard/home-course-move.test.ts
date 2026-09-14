@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { DriverZoneMove } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/nextMoves';
+import type { DriverZoneMove } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
 import { pickHomeMove } from '@/app/(dashboard)/strona-glowna/lib/blocks';
 
 const move = (

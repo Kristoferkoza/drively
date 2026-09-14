@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
-import type { ConsentSegment } from './checkoutHelpers';
+import type { ConsentSegment } from './checkout-helpers';
 
 interface PaymentCheckoutConsentProps {
     id: string;

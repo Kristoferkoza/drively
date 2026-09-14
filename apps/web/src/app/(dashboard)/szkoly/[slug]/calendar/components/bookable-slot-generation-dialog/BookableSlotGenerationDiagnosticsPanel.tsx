@@ -7,7 +7,7 @@ import { Info } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 
 import { cn } from '@/lib/cn';
-import { formatCountPl, formatDaysPl } from '@/utils/pluralizePl';
+import { formatCountPl, formatDaysPl } from '@/utils/pluralize-pl';
 
 import {
     getBookableSlotGenerationBlockedRangeGroups,

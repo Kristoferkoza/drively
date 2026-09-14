@@ -2,7 +2,7 @@
 
 import { createMutationAction, runMutationAction } from '@/lib/actions';
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     ANNOUNCEMENT_CREATED_MESSAGE,

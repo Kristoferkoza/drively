@@ -14,7 +14,7 @@ import {
     getAccessibleStaffTabs,
     getAccessibleStudentTabs,
     getAccessibleVehicleTabs,
-} from '../lib/schoolAreaNavigation';
+} from '../lib/school-area-navigation';
 
 type SchoolAreaTabsProps = {
     schoolSlug: string;

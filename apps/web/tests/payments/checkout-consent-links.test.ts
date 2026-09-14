@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     getCheckoutConsents,
     getConsentSegments,
-} from '@/components/payments/checkout-button/checkoutHelpers';
+} from '@/components/payments/checkout-button/checkout-helpers';
 
 import { legalRoutes } from '@/lib/routes';
 

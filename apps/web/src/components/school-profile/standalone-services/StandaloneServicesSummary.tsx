@@ -1,7 +1,7 @@
 import { PaymentCheckoutButton } from '@/components/payments/PaymentCheckoutButton';
 
 import { formatMoney } from '@/lib/formatters/money';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import type { SelectedStandaloneServiceSummary } from './types';
 

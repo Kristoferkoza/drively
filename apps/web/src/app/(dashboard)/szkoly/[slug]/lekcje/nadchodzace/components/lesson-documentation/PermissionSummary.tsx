@@ -2,7 +2,7 @@
 
 import { ShieldCheck } from 'lucide-react';
 
-import { type LessonDocumentation } from '@/lib/lesson/documentation-schemas';
+import { type LessonDocumentation } from '@/lib/lesson/schemas/documentation';
 
 export const PermissionSummary = ({
     documentation,

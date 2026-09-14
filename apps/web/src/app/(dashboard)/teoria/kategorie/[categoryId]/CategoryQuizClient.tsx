@@ -11,7 +11,7 @@ import { theoryRoutes } from '@/lib/routes';
 
 import { TheoryPracticeEmptyState } from '../../components/TheoryPracticeEmptyState';
 import { TheoryPracticeSessionView } from '../../components/TheoryPracticeSessionView';
-import { useTheoryPracticeFlow } from '../../hooks/useTheoryPracticeFlow';
+import { useTheoryPracticeFlow } from '../../hooks/use-theory-practice-flow';
 import type {
     AnswerKey,
     TheoryCategoryQuestion,

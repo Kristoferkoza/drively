@@ -11,9 +11,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import type { FormState } from '@/types/formState';
-import { safeGet } from '@/utils/safeGet';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import type { FormState } from '@/types/form-state';
+import { safeGet } from '@/utils/safe-get';
 
 import { saveTheoryAttendance } from '../lib/actions';
 import type { TheorySessionDetail } from '../lib/schemas';

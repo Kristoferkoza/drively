@@ -1,5 +1,5 @@
 import type { ValidationResult } from '@/lib/actions';
-import { getBooleanValue, getStringValue } from '@/lib/forms/formData';
+import { getBooleanValue, getStringValue } from '@/lib/forms/form-data';
 
 import {
     draftRevisionFormSchema,

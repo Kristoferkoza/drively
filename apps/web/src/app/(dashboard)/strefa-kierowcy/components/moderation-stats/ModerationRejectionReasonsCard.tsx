@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { DriverZoneModerationStats } from '../../lib/schemas';
-import { formatModerationCount } from './moderationStatsHelpers';
+import { formatModerationCount } from './moderation-stats-helpers';
 
 interface ModerationRejectionReasonsCardProps {
     stats: DriverZoneModerationStats;

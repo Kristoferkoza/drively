@@ -3,7 +3,7 @@
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { createFieldGetter } from '@/lib/form';
 import { schoolRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { createSchoolTheorySession, saveSchoolTheoryAttendance } from './api';
 import {

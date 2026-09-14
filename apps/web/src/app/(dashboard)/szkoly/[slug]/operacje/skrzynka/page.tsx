@@ -12,7 +12,7 @@ import { OperationsInboxList } from '../components/OperationsInboxList';
 import {
     parseOperationsInboxBucketFilter,
     parseOperationsInboxUrgentFilter,
-} from '../lib/operationsInboxParams';
+} from '../lib/operations-inbox-params';
 
 export const metadata = privatePageMetadata(
     'Skrzynka spraw',

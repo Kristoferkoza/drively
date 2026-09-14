@@ -24,19 +24,19 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import type { AvailabilityDateException } from '@/lib/availability';
 import type {
     DrivingLesson,
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 import type { WeeklyAvailability } from '@/lib/time';
-import type { FormState } from '@/types/formState';
-import { formatDaysPl } from '@/utils/pluralizePl';
+import type { FormState } from '@/types/form-state';
+import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import { DateExceptionsHiddenFields } from '../../moj-grafik/components/date-exceptions/DateExceptionsHiddenFields';
 import { PlannedDateExceptionsList } from '../../moj-grafik/components/date-exceptions/PlannedDateExceptionsList';
-import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/dateExceptionHelpers';
+import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/date-exception-helpers';
 import {
     buildDateExceptionsFormData,
     buildVacationDateExceptions,
@@ -46,13 +46,13 @@ import {
     mergeDateExceptions,
     normalizeEditableDateExceptions,
     toGroupedVacationDateExceptionSummary,
-} from '../../moj-grafik/components/date-exceptions/dateExceptionPlanning';
+} from '../../moj-grafik/components/date-exceptions/date-exception-planning';
 import { VacationLeaveConfirmationDialog } from './VacationLeaveConfirmationDialog';
 import type {
     AvailabilityPreviewAction,
     VacationConfirmation,
-} from './vacationLeaveEditorHelpers';
-import { getVacationSummaryLabel } from './vacationLeaveEditorHelpers';
+} from './vacation-leave-editor-helpers';
+import { getVacationSummaryLabel } from './vacation-leave-editor-helpers';
 
 interface VacationLeaveEditorProps {
     schoolSlug: string;

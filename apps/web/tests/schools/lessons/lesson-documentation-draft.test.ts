@@ -10,7 +10,7 @@ import {
     lessonDocumentationUpdatePayloadSchema,
     rawLessonDocumentationSchema,
     type LessonDocumentation,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 
 // Buduje poprawny, sparsowany obiekt dokumentacji (oficjalny wpis + notatka +
 // wszystkie uprawnienia), z ktorego testy wyprowadzaja warianty. Logika draftu

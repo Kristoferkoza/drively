@@ -8,12 +8,12 @@ import { InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
-import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { applyFieldErrors } from '@/lib/forms/apply-field-errors';
 
-import { submitSellerCompanyDataAction } from '../../lib/seller-account-actions';
-import { sellerCompanyDataSchema } from '../../lib/seller-account-schemas';
+import { submitSellerCompanyDataAction } from '../../lib/actions';
+import { sellerCompanyDataSchema } from '../../lib/schemas/seller-account';
 
 interface SellerCompanyDataFormProps {
     schoolSlug: string;

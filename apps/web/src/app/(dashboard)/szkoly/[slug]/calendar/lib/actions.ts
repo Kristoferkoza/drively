@@ -8,8 +8,8 @@ import { schoolRoutes } from '@/lib/routes/schools';
 import { timeHHmmSchema } from '@/lib/time/schemas';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
-import type { FormState } from '@/types/formState';
-import { formatCountPl } from '@/utils/pluralizePl';
+import type { FormState } from '@/types/form-state';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import {
     rawBookableSlotGenerationPreviewSchema,

@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import {
     NEXT_TOP_LEVEL_STATEMENT,
     guardBranch,
-} from '../helpers/sourceBranches';
+} from '../helpers/source-branches';
 
 // An empty state leads to an action; a missing permission is a separate
 // pattern. This guard reads the primitives' sources, with paths literal

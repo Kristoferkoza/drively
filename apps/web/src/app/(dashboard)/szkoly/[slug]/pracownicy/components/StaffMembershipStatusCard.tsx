@@ -27,13 +27,13 @@ import {
 } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 
+import { updateStaffMembershipStatusAction } from '../lib/actions/status';
 import {
     getMembershipStatusActionCopy,
     getMembershipStatusPresentation,
     getReachableMembershipStatusTargets,
-} from '../lib/membershipStatus';
+} from '../lib/membership-status';
 import type { MembershipStatus } from '../lib/schemas';
-import { updateStaffMembershipStatusAction } from '../lib/statusActions';
 
 interface StatusTransitionButtonProps {
     schoolSlug: string;

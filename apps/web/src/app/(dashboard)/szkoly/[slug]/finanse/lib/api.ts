@@ -10,23 +10,23 @@ import {
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
-    rawInstructorSettlementsSchema,
-    type InstructorSettlements,
-} from './instructorSettlementSchemas';
-import {
-    rawManagerialFinanceSchema,
-    type ManagerialFinance,
-} from './managerial-schemas';
-import {
     rawFinanceOverviewSchema,
     rawFinanceSettlementDetailSchema,
     type FinanceOverview,
     type FinanceSettlementDetail,
 } from './schemas';
 import {
+    rawInstructorSettlementsSchema,
+    type InstructorSettlements,
+} from './schemas/instructor-settlement';
+import {
+    rawManagerialFinanceSchema,
+    type ManagerialFinance,
+} from './schemas/managerial';
+import {
     rawSellerAccountSchema,
     type SellerAccount,
-} from './seller-account-schemas';
+} from './schemas/seller-account';
 import type { SchoolFinanceParams } from './types';
 
 export const getSchoolFinances = async (

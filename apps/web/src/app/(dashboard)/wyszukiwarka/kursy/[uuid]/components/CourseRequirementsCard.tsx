@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseEligibility } from '@/lib/category';
 import { formatDate } from '@/lib/formatters/date';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 const getStatusLabel = (status: LicenseEligibility['status']): string => {
     switch (status) {

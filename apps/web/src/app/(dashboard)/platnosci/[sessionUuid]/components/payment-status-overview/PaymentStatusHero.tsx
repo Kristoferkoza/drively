@@ -8,7 +8,7 @@ import {
 } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
-import { checkoutStatusContent } from './paymentStatusContent';
+import { checkoutStatusContent } from './payment-status-content';
 
 interface PaymentStatusHeroProps {
     session: PaymentCheckoutSession;

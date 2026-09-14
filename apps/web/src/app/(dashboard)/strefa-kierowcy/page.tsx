@@ -13,14 +13,14 @@ import { DriverZoneRoadmap } from './components/panel/DriverZoneRoadmap';
 import { DriverZoneStateHeader } from './components/panel/DriverZoneStateHeader';
 import { DriverZoneWaitingSection } from './components/panel/DriverZoneWaitingSection';
 import { getDriverZoneReminders, getLearnerDeclarations } from './lib/api';
-import { getDriverZonePanelData } from './lib/panel/activeCourse';
+import { getDriverZonePanelData } from './lib/panel/active-course';
 import {
     getDriverZoneDeadlines,
     getTemporaryLicenceWindow,
 } from './lib/panel/deadlines';
-import { getDriverZoneMoves } from './lib/panel/nextMoves';
+import { getDriverZoneMoves } from './lib/panel/next-moves';
 import { getDriverZoneRoadmap } from './lib/panel/roadmap';
-import { getDriverZoneWaitingTracks } from './lib/panel/waitingTracks';
+import { getDriverZoneWaitingTracks } from './lib/panel/waiting-tracks';
 
 export const metadata: Metadata = {
     title: 'Strefa kierowcy',

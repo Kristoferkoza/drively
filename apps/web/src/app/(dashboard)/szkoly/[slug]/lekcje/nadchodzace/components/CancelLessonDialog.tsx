@@ -18,10 +18,10 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
-import { cancelLessonAction } from '../../lib/lesson-actions';
+import { cancelLessonAction } from '../../lib/actions/lesson';
 import { cancelLessonSchema } from '../../lib/schemas';
 
 interface CancelLessonDialogProps {

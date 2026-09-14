@@ -10,7 +10,7 @@ import { ImageUploadControl } from '@/components/image-upload/ImageUploadControl
 import {
     schoolCoverUploadConfig,
     schoolLogoUploadConfig,
-} from '@/components/image-upload/imageUploadConfig';
+} from '@/components/image-upload/image-upload-config';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';

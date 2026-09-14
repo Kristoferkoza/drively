@@ -8,8 +8,8 @@ import { ForbiddenState } from '@/components/ForbiddenState';
 import { schoolRoutes } from '@/lib/routes';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
-import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
-import { groupOperationsInboxItemsByBucket } from '../lib/operationsInboxSchemas';
+import type { OperationsInboxItem } from '../lib/schemas';
+import { groupOperationsInboxItemsByBucket } from '../lib/schemas';
 import { OperationsInboxRow } from './OperationsInboxRow';
 
 const EMPTY_DESCRIPTION = 'Brak spraw operacyjnych wymagających reakcji.';

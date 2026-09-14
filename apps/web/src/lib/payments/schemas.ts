@@ -7,13 +7,13 @@ export {
     type PaymentEntitlement,
     type PaymentSubscription,
 } from './schemas/access';
-export { type PaymentBillingDocument } from './schemas/billingDocuments';
+export { type PaymentBillingDocument } from './schemas/billing-documents';
 export {
     schoolServiceItemRequestSchema,
     paymentCheckoutSessionListSchema,
     paymentCheckoutSessionSchema,
     type PaymentCheckoutSession,
-} from './schemas/checkoutSessions';
+} from './schemas/checkout-sessions';
 export {
     paymentComplaintAdminListSchema,
     paymentComplaintSchema,
@@ -35,5 +35,5 @@ export {
     paymentPromotionRedemptionSchema,
     type PaymentPromotionCodePreview,
     type PaymentPromotionRedemption,
-} from './schemas/promotionCodes';
+} from './schemas/promotion-codes';
 export { type PaymentRefund } from './schemas/refunds';

@@ -8,7 +8,7 @@ import {
     isEnrollmentDocumentationCardDraft,
     sortEnrollmentDocumentationCompletenessIssues,
 } from '@/app/(dashboard)/szkoly/[slug]/kursanci/[courseuuid]/dokumentacja/wydruk/enrollment-documentation-card-helpers';
-import type { EnrollmentDocumentationCompletenessIssue } from '@/lib/lesson/documentation-schemas';
+import type { EnrollmentDocumentationCompletenessIssue } from '@/lib/lesson/schemas/documentation';
 
 const issue = (
     overrides: Partial<EnrollmentDocumentationCompletenessIssue>,

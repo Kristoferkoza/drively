@@ -6,7 +6,7 @@ import { Send } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 
 import { sendStudentInvitation } from '../lib/actions';
 

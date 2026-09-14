@@ -7,7 +7,7 @@ import { Download, ExternalLink, FileText, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { formatDateTime } from '@/lib/formatters/date';
-import type { LessonDocumentationExportPayload } from '@/lib/lesson/documentation-schemas';
+import type { LessonDocumentationExportPayload } from '@/lib/lesson/schemas/documentation';
 import { schoolRoutes } from '@/lib/routes';
 
 import { LessonDocumentationPrintView } from './LessonDocumentationPrintView';

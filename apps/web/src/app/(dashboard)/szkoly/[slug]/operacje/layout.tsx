@@ -6,7 +6,7 @@ import { toSchoolPolicy } from '@/lib/work-permissions';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolOperationsTabs } from '../shared/components/SchoolAreaTabs';
-import { canAccessOperationsHub } from '../shared/lib/schoolAreaNavigation';
+import { canAccessOperationsHub } from '../shared/lib/school-area-navigation';
 
 const SchoolOperationsLayout = async ({
     children,

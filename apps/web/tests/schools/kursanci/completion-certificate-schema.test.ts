@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { rawCompletionCertificateStateSchema } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/completionCertificateSchemas';
+import { rawCompletionCertificateStateSchema } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/schemas/completion-certificate';
 
 // L26-DOC-07: the panel reads the state of the statutory conditions and
 // whether THIS member may sign, both answers come from the backend.

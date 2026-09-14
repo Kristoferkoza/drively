@@ -30,7 +30,7 @@ import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden
 import {
     canAccessSchoolWideDocuments,
     canAccessStudentOperations,
-} from '../../shared/lib/schoolAreaNavigation';
+} from '../../shared/lib/school-area-navigation';
 import { AuthorityReportPrintButton } from '../zgloszenia/AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from '../zgloszenia/authority-report-print-styles';
 import type { TrainingRegister } from './training-register-schemas';

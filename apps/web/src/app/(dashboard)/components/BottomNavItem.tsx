@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 
 import { cn } from '@/lib/cn';
-import { pluralizePl } from '@/utils/pluralizePl';
+import { pluralizePl } from '@/utils/pluralize-pl';
 
 export const BottomNavItem = ({
     label,

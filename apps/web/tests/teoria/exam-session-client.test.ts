@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
-import { publicExamSessionClient } from '@/app/(dashboard)/teoria/egzamin-probny/api/examSessionClient';
+import { publicExamSessionClient } from '@/app/(dashboard)/teoria/egzamin-probny/api/exam-session-client';
 
 /**
  * An exam that cannot start says so in Polish.

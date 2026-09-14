@@ -10,9 +10,9 @@ import {
     type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
 import { createFieldGetter } from '@/lib/form';
-import { getBooleanValue } from '@/lib/forms/formData';
+import { getBooleanValue } from '@/lib/forms/form-data';
 import { schoolRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     addSchoolStudentInstallment,
@@ -32,20 +32,6 @@ import {
     updateSchoolStudentReadiness,
 } from './api';
 import {
-    studentEnrollmentCreateFormSchema,
-    studentTheoryAccessFormSchema,
-    type StudentEnrollmentCreateInput,
-    type StudentTheoryAccessInput,
-} from './enrollmentSchemas';
-import {
-    courseInstallmentCreateSchema,
-    courseInstallmentTargetSchema,
-    courseInstallmentUpdateSchema,
-    type CourseInstallmentCreateInput,
-    type CourseInstallmentTargetInput,
-    type CourseInstallmentUpdateInput,
-} from './installmentSchemas';
-import {
     studentInstructorAssignmentSchema,
     studentInstructorProposalCancelSchema,
     studentInstructorProposalSchema,
@@ -53,6 +39,20 @@ import {
     type StudentInstructorProposalCancelInput,
     type StudentInstructorProposalInput,
 } from './schemas';
+import {
+    studentEnrollmentCreateFormSchema,
+    studentTheoryAccessFormSchema,
+    type StudentEnrollmentCreateInput,
+    type StudentTheoryAccessInput,
+} from './schemas/enrollment';
+import {
+    courseInstallmentCreateSchema,
+    courseInstallmentTargetSchema,
+    courseInstallmentUpdateSchema,
+    type CourseInstallmentCreateInput,
+    type CourseInstallmentTargetInput,
+    type CourseInstallmentUpdateInput,
+} from './schemas/installment';
 
 const READINESS_UPDATE_ERROR_MESSAGE = 'Nie udało się zapisać checklisty.';
 

@@ -4,7 +4,7 @@ import { NoticeBox } from '@/components/NoticeBox';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { formatCountPl, pluralizePl } from '@/utils/pluralizePl';
+import { formatCountPl, pluralizePl } from '@/utils/pluralize-pl';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';

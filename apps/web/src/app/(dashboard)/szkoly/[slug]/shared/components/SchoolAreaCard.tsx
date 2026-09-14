@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 
-import type { SchoolAreaHighlight } from '../lib/schoolAreaHighlights';
+import type { SchoolAreaHighlight } from '../lib/school-area-highlights';
 
 export interface SchoolAreaMetric {
     label: string;

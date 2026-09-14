@@ -16,9 +16,9 @@ import type {
     SubmissionModerationFormField,
     SubmissionModerationFormState,
 } from '../schemas';
-import { getDriverZoneErrorFormState } from './errorState';
+import { getDriverZoneErrorFormState } from './error-state';
 import { getDraftRevisionInput, getSubmissionModerationInput } from './parsers';
-import { getSubmissionModerationRevalidationPaths } from './revalidationPaths';
+import { getSubmissionModerationRevalidationPaths } from './revalidation-paths';
 
 const INVALID_MODERATION_DATA_MESSAGE =
     'Nieprawidłowe dane decyzji moderacyjnej.';

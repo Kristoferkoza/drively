@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
-import { pickPanelCourse } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/panelCourse';
+import { pickPanelCourse } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/panel-course';
 
 const course = (
     uuid: string,

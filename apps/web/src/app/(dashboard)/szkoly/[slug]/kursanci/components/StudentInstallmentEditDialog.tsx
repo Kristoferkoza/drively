@@ -6,16 +6,16 @@ import { formatDateInputValue } from '@/components/date-picker/date-utils';
 import { EntityFormDialog } from '@/components/entity';
 import { DateFieldFormField, InputFormField } from '@/components/form-fields';
 
-import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
-import { useDialogFormReset } from '@/hooks/useDialogFormReset';
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
+import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
 import { updateStudentInstallment } from '../lib/actions';
 import {
     courseInstallmentUpdateFormSchema,
     type CourseInstallmentSummary,
-} from '../lib/installmentSchemas';
+} from '../lib/schemas/installment';
 
 /** The backend refuses a paid instalment, so this opens only from an unpaid row. */
 export const StudentInstallmentEditDialog = ({

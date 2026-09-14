@@ -1,6 +1,6 @@
 import { DateTime } from '@/components/time/DateTime';
 
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import { THEORY_ATTENDANCE_STATUS_LABELS } from '../../teoria/lib/schemas';
 import type { TheorySchedule } from './theory-schedule-schemas';

@@ -7,4 +7,4 @@ export {
     setDateRangeFilter,
     setFiltersWithPageReset,
     setNullableFilter,
-} from './useUrlFilterState';
+} from './use-url-filter-state';

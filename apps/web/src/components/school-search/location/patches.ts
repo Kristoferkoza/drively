@@ -3,7 +3,7 @@ import {
     DEFAULT_SCHOOL_SEARCH_SORTING,
     DISTANCE_SCHOOL_SEARCH_SORTING,
     type SchoolSearchQueryPatch,
-} from '../search-params';
+} from '../searchParams';
 
 export const DEFAULT_LOCATION_RADIUS_KM = '10';
 

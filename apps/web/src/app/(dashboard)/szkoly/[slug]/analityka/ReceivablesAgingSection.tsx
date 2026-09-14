@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { formatMoney } from '@/lib/formatters/money';
 import { schoolRoutes } from '@/lib/routes';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { ReceivablesAging } from './analytics-schemas';

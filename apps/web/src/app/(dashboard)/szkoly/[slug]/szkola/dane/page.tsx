@@ -1,7 +1,7 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolDataSettingsForm } from '../components/settings/SchoolDataSettingsForm';
-import { renderSchoolSettingsPage } from '../lib/settings/renderSchoolSettingsPage';
+import { renderSchoolSettingsPage } from '../lib/settings/render-school-settings-page';
 
 export const metadata = privatePageMetadata(
     'Dane szkoły',

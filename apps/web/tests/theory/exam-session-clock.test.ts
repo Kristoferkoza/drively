@@ -13,17 +13,17 @@ import {
     getReadDeadlineAtMs,
     getReadRemainingMs,
     toQuestionState,
-} from '@/app/(dashboard)/teoria/lib/exam-session.clock';
+} from '@/app/(dashboard)/teoria/lib/exam-session-clock';
 import {
     BASIC_ANSWER_SECONDS,
     BASIC_READ_SECONDS,
     EXAM_TOTAL_SECONDS,
     SPECIALIST_TOTAL_SECONDS,
-} from '@/app/(dashboard)/teoria/lib/exam-session.constants';
+} from '@/app/(dashboard)/teoria/lib/exam-session-constants';
 import type {
     ExamQuestion,
     ExamQuestionState,
-} from '@/app/(dashboard)/teoria/lib/exam-session.types';
+} from '@/app/(dashboard)/teoria/lib/exam-session-types';
 
 const SECOND_IN_MS = 1000;
 

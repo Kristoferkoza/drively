@@ -2,8 +2,8 @@
 
 import { CheckboxFormField, InputFormField } from '@/components/form-fields';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
 import { updateSchoolSettingsAction } from '../../lib/settings/actions';
 import {

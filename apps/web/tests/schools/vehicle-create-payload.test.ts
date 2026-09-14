@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { SchoolVehicleFormInput } from '@/app/(dashboard)/szkoly/[slug]/pojazdy/lib/schemas';
-import { buildVehiclePayload } from '@/app/(dashboard)/szkoly/[slug]/pojazdy/lib/vehiclePayload';
+import { buildVehiclePayload } from '@/app/(dashboard)/szkoly/[slug]/pojazdy/lib/vehicle-payload';
 
 const baseInput: SchoolVehicleFormInput = {
     schoolSlug: 'warszawa-autowera',

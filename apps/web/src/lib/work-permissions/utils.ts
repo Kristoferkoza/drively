@@ -1,4 +1,4 @@
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import type { WorkPermissions } from './schemas';
 

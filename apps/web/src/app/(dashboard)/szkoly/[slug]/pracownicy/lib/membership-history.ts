@@ -1,0 +1,38 @@
+import {
+    PERMISSION_KEYS,
+    getPermissionLabel,
+    type PermissionKey,
+} from '@/lib/work-permissions';
+import { safeGet } from '@/utils/safe-get';
+
+const isKnownPermissionKey = (key: string): key is PermissionKey =>
+    (PERMISSION_KEYS as string[]).includes(key);
+
+// The trail outlives the live permission vocabulary, so a renamed or dropped key
+// falls back to the raw string instead of `getPermissionLabel`'s throw.
+export const formatPermissionKeyLabel = (key: string): string =>
+    isKnownPermissionKey(key) ? getPermissionLabel(key) : key;
+
+export interface PermissionsDiff {
+    granted: string[];
+    revoked: string[];
+}
+
+/** Either side missing a key reads as not granted, as an unset permission does live. */
+export const diffPermissions = (
+    before: Record<string, boolean> | null,
+    after: Record<string, boolean> | null,
+): PermissionsDiff => {
+    const from = before ?? {};
+    const to = after ?? {};
+    const keys = new Set([...Object.keys(from), ...Object.keys(to)]);
+    const granted: string[] = [];
+    const revoked: string[] = [];
+    for (const key of keys) {
+        const wasGranted = safeGet(from, key) === true;
+        const isGranted = safeGet(to, key) === true;
+        if (!wasGranted && isGranted) granted.push(key);
+        if (wasGranted && !isGranted) revoked.push(key);
+    }
+    return { granted, revoked };
+};

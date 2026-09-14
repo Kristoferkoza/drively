@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { formatModerationReviewTime } from '@/app/(dashboard)/strefa-kierowcy/components/moderation-stats/moderationStatsHelpers';
+import { formatModerationReviewTime } from '@/app/(dashboard)/strefa-kierowcy/components/moderation-stats/moderation-stats-helpers';
 
 describe('formatModerationReviewTime', () => {
     it('keeps the existing hour thresholds', () => {

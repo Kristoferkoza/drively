@@ -33,12 +33,12 @@ import {
 } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { reportSchoolReviewAction } from '@/lib/moderation/actions';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     createMyCourseReviewSchema,

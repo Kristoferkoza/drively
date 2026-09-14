@@ -30,7 +30,7 @@ import {
     canCreatePaymentComplaintRefund,
     isInvalidRefundAmount,
     parseRefundAmount,
-} from './admin-actions/adminComplaintActionHelpers';
+} from './admin-actions/admin-complaint-action-helpers';
 import type { PaymentComplaintSupportStatus } from './admin-actions/types';
 
 interface PaymentComplaintAdminActionsProps {

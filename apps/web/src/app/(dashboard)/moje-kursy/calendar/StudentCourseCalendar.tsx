@@ -17,11 +17,11 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { toLessonCalendarLegend } from '@/lib/calendar/event-adapter';
 import { formatDate } from '@/lib/formatters/date';
 import { formatPracticeHours } from '@/lib/formatters/number';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     cancelMyCourseLessonAction,

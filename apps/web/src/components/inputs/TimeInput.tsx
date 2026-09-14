@@ -14,7 +14,7 @@ import {
 import { cn } from '@/lib/cn';
 
 import { TimeSegmentControl } from './TimeSegmentControl';
-import { useTimeInput } from './useTimeInput';
+import { useTimeInput } from './use-time-input';
 
 export type TimeInputProps = ComponentProps<'input'> & {
     minuteStep?: number;

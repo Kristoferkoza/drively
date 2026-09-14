@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     describeSellerAccountState,
     type SellerAccount,
-} from '@/app/(dashboard)/szkoly/[slug]/finanse/lib/seller-account-schemas';
+} from '@/app/(dashboard)/szkoly/[slug]/finanse/lib/schemas/seller-account';
 
 const account = (overrides: Partial<SellerAccount> = {}): SellerAccount => ({
     status: 'NEEDS_VERIFICATION',

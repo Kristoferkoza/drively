@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { learnerJourneyStepGuides } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/stepGuides';
+import { learnerJourneyStepGuides } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/step-guides';
 import { getPublicDriverZonePosts } from '@/app/(public)/strefa-kierowcy/lib/api';
 import { getPublicSitemapData } from '@/app/(public)/szkoly-jazdy/lib/api';
 import { isModuleEnabled } from '@/lib/feature-flags';

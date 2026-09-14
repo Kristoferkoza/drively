@@ -2,7 +2,7 @@ import { AlertTriangle } from 'lucide-react';
 
 import { NoticeBox } from '@/components/NoticeBox';
 
-import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session-types';
 
 import { ExamQuestionReview } from './ExamQuestionReview';
 import { ExamResultSummary } from './ExamResultSummary';

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
-import { getDriverZoneWaitingTracks } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/waitingTracks';
+import { getDriverZoneWaitingTracks } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/waiting-tracks';
 import type {
     CourseDocument,
     CourseReadiness,

@@ -4,7 +4,7 @@ import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { DriverZoneModerationStats } from '../../lib/schemas';
-import { getOldestPendingSubmissionLabel } from './moderationStatsHelpers';
+import { getOldestPendingSubmissionLabel } from './moderation-stats-helpers';
 
 interface ModerationAttentionSignalsCardProps {
     stats: DriverZoneModerationStats;

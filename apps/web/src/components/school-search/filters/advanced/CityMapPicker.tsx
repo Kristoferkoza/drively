@@ -9,8 +9,8 @@ import { SchoolsMap } from '@/components/school-search/map/SchoolsMap';
 import {
     getCityPosition,
     hasCityCoordinates,
-} from '@/components/school-search/map/cityMapUtils';
-import { SELECTED_CITY_ZOOM } from '@/components/school-search/map/mapConfig';
+} from '@/components/school-search/map/city-map-utils';
+import { SELECTED_CITY_ZOOM } from '@/components/school-search/map/map-config';
 import type { SearchCity } from '@/components/school-search/schemas';
 import { Button } from '@/components/ui/button';
 

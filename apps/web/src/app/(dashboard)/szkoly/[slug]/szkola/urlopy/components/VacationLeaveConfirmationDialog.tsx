@@ -27,7 +27,7 @@ import { LessonScheduleDialog } from '../../../lekcje/nadchodzace/components/Les
 import type {
     VacationConfirmation,
     VacationConflictLesson,
-} from './vacationLeaveEditorHelpers';
+} from './vacation-leave-editor-helpers';
 
 const getUpcomingLessonsHref = (schoolSlug: string, studentName: string) =>
     `${schoolRoutes.lessonTab.format({

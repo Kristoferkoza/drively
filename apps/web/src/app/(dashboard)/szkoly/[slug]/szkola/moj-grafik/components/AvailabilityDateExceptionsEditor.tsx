@@ -7,22 +7,22 @@ import { useFieldArray } from 'react-hook-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import type { AvailabilityDateException } from '@/lib/availability';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     availabilityDateExceptionsFormSchema,
     type AvailabilityDateExceptionsFormInput,
-} from '../../../lib/availability-schemas';
+} from '../../../lib/schemas/availability';
 import type { AvailabilityDateExceptionRowLabels } from './date-exceptions/AvailabilityDateExceptionRow';
 import { AvailabilityDateExceptionsActions } from './date-exceptions/AvailabilityDateExceptionsActions';
 import { AvailabilityDateExceptionsList } from './date-exceptions/AvailabilityDateExceptionsList';
 import {
     normalizeDateException,
     sortDateExceptions,
-} from './date-exceptions/dateExceptionHelpers';
+} from './date-exceptions/date-exception-helpers';
 
 type AvailabilityAction = (
     state: FormState,

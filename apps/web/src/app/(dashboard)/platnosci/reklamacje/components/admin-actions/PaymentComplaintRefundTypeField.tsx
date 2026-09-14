@@ -11,7 +11,7 @@ import {
 
 import type { PaymentRefund } from '@/lib/payments/schemas';
 
-import { paymentComplaintRefundTypeOptions } from './refundTypeOptions';
+import { paymentComplaintRefundTypeOptions } from './refund-type-options';
 
 interface PaymentComplaintRefundTypeFieldProps {
     complaintUuid: string;

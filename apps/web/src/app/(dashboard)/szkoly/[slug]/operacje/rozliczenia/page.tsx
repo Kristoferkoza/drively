@@ -1,7 +1,7 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { MyPendingLessonsCard } from '../components/MyPendingLessonsCard';
-import { renderOperationsTabPage } from '../lib/renderOperationsTabPage';
+import { renderOperationsTabPage } from '../lib/render-operations-tab-page';
 
 export const metadata = privatePageMetadata(
     'Operacje rozliczeniowe',

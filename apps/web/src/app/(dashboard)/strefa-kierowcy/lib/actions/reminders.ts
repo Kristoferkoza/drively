@@ -13,9 +13,9 @@ import type {
     ReminderFormField,
     ReminderFormState,
 } from '../schemas';
-import { getDriverZoneErrorFormState } from './errorState';
+import { getDriverZoneErrorFormState } from './error-state';
 import { getReminderFormInput } from './parsers';
-import { getReminderRevalidationPaths } from './revalidationPaths';
+import { getReminderRevalidationPaths } from './revalidation-paths';
 
 const INVALID_REMINDER_DATA_MESSAGE = 'Nieprawidłowe dane przypomnienia.';
 const UNEXPECTED_REMINDER_ERROR_MESSAGE =

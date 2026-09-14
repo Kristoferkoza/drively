@@ -1,7 +1,7 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { PendingInstructorProposalsCard } from '../components/PendingInstructorProposalsCard';
-import { renderOperationsTabPage } from '../lib/renderOperationsTabPage';
+import { renderOperationsTabPage } from '../lib/render-operations-tab-page';
 
 export const metadata = privatePageMetadata(
     'Propozycje terminów',

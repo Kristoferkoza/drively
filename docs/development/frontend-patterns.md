@@ -14,15 +14,15 @@ Server actions that validate input, call the backend, revalidate and return a
 - `runMutationAction` for imperative mutations without `FormData` (delete,
   deactivate, complete, approve, notification read-state, public auth).
 
-Parse `FormData` with `src/lib/forms/formData.ts` (`getStringValue`,
+Parse `FormData` with `src/lib/forms/form-data.ts` (`getStringValue`,
 `getBooleanValue`, `getFormArrayIndexes`, ...) and parse backend errors with
 `src/lib/api-errors.ts`. Never `throw response`; use `throwApiErrorResponse`
 then map the typed error to a `FormState`. Map backend field errors to RHF with
-`applyFieldErrors` (`src/lib/forms/applyFieldErrors.ts`).
+`applyFieldErrors` (`src/lib/forms/apply-field-errors.ts`).
 
 A `'use server'` module may export only async functions, and
 `createMutationAction` returns one, so exporting its result directly is legal:
-`branches/actions.ts` and `seller-account-actions.ts` do exactly that and are
+`branches/actions.ts` and `actions.ts` do exactly that and are
 imported by client components. Most actions still wrap the factory in a named
 async function, which is worth keeping where the extra name says something (a
 different argument order, a log label, a comment about the call). Both shapes

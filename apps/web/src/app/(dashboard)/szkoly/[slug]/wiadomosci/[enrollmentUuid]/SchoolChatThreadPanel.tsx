@@ -11,11 +11,11 @@ import {
 import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
 import { Card, CardContent } from '@/components/ui/card';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { BRAND_NAME } from '@/lib/brand';
 import { reportSchoolChatMessageAction } from '@/lib/moderation/actions';
 import { schoolRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     markSchoolChatReadAction,

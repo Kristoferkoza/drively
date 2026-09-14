@@ -10,7 +10,7 @@ import type {
     ExamAnswerKey,
     ExamQuestionPhase,
     ExamQuestionState,
-} from '@/app/(dashboard)/teoria/lib/exam-session.types';
+} from '@/app/(dashboard)/teoria/lib/exam-session-types';
 import { cn } from '@/lib/cn';
 
 import { getAnswerGridClassName } from '../lib/utils';

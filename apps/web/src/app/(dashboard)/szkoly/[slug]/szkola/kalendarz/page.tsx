@@ -11,15 +11,15 @@ import { Badge } from '@/components/ui/badge';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 import { isForbidden } from '@/server';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api';
-import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
+import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 

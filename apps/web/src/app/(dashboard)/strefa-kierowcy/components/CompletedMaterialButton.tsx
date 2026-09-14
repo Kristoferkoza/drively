@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
     completeMaterial,
     removeCompletedMaterial,
-} from '../lib/actions/materialInteractions';
+} from '../lib/actions/material-interactions';
 
 interface CompletedMaterialButtonProps {
     postUuid: string;

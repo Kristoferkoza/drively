@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { PAYMENT_PRODUCT_TYPES } from '@/lib/payments/schemas/products';
 
-import { paymentChoiceMembers } from '../helpers/paymentChoices';
+import { paymentChoiceMembers } from '../helpers/payment-choices';
 
 /*
  * The catalogue is parsed as one list, so a single product of a type this app

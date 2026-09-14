@@ -9,7 +9,7 @@ import { RatingDistributionChart } from '@/components/reviews/RatingDistribution
 import type { PublicReviewsSummary } from '@/components/school-profile/schemas';
 
 import { formatRating } from '@/lib/formatters/number';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 interface PublicReviewsRatingChartProps {
     summary: PublicReviewsSummary;

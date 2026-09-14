@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import type { ValidationResult } from '@/lib/actions';
-import { getStringValue } from '@/lib/forms/formData';
+import { getStringValue } from '@/lib/forms/form-data';
 
 import {
     lessonFieldErrorKeys,

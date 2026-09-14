@@ -7,7 +7,7 @@ import {
     describeAreaDenial,
     describedRequirements,
     formatAskSentence,
-} from '@/app/(dashboard)/szkoly/[slug]/shared/lib/areaDenial';
+} from '@/app/(dashboard)/szkoly/[slug]/shared/lib/area-denial';
 
 const PANEL = join(
     process.cwd(),

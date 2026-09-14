@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { instructorDashboardStudentSchema } from '@/app/(dashboard)/szkoly/[slug]/(students)/lib/schemas';
-import { lessonEntryAmendmentFieldNameSchema } from '@/lib/lesson/documentation-schemas';
+import { lessonEntryAmendmentFieldNameSchema } from '@/lib/lesson/schemas/documentation';
 
 // Each case below is a payload the backend really produces and the schema used
 // to refuse (L26-HYG-07). They are written from the serializer side, not from

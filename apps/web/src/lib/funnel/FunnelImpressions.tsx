@@ -1,7 +1,7 @@
 'use client';
 
 import type { FunnelEventType } from './track';
-import { useFunnelImpressions } from './useFunnelStep';
+import { useFunnelImpressions } from './use-funnel-step';
 
 interface FunnelImpressionsProps {
     event: FunnelEventType;

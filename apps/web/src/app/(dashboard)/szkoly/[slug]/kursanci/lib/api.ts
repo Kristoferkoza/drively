@@ -16,31 +16,6 @@ import {
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
-    rawCompletionCertificateStateSchema,
-    type CompletionCertificateState,
-} from './completionCertificateSchemas';
-import {
-    rawCompletionPackageSchema,
-    type CompletionPackage,
-} from './completionPackageSchemas';
-import {
-    rawCourseClosureStateSchema,
-    type CourseClosureState,
-} from './courseClosureSchemas';
-import {
-    rawDocumentBulkExportSchema,
-    type DocumentBulkExport,
-} from './documentBulkExportSchemas';
-import type {
-    StudentEnrollmentCreateInput,
-    StudentTheoryAccessInput,
-} from './enrollmentSchemas';
-import {
-    normalizeAmountInput,
-    rawCourseInstallmentSummarySchema,
-    type CourseInstallmentSummary,
-} from './installmentSchemas';
-import {
     rawSchoolPreferredInstructorQueueResponseSchema,
     rawSchoolStudentDetailSchema,
     rawSchoolStudentsResponseSchema,
@@ -56,9 +31,34 @@ import {
     type StudentInstructorProposalInput,
 } from './schemas';
 import {
+    rawCompletionCertificateStateSchema,
+    type CompletionCertificateState,
+} from './schemas/completion-certificate';
+import {
+    rawCompletionPackageSchema,
+    type CompletionPackage,
+} from './schemas/completion-package';
+import {
+    rawCourseClosureStateSchema,
+    type CourseClosureState,
+} from './schemas/course-closure';
+import {
+    rawDocumentBulkExportSchema,
+    type DocumentBulkExport,
+} from './schemas/document-bulk-export';
+import type {
+    StudentEnrollmentCreateInput,
+    StudentTheoryAccessInput,
+} from './schemas/enrollment';
+import {
+    normalizeAmountInput,
+    rawCourseInstallmentSummarySchema,
+    type CourseInstallmentSummary,
+} from './schemas/installment';
+import {
     rawTheoryPracticeSignalSchema,
     type TheoryPracticeSignal,
-} from './theoryPracticeSchemas';
+} from './schemas/theory-practice';
 import type { SchoolStudentsParams } from './types';
 
 export const getSchoolStudents = async (

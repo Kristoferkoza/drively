@@ -6,8 +6,8 @@ import { EyeOff } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import type { FormState } from '@/types/formState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import type { FormState } from '@/types/form-state';
 
 import { hideBookableSlotAction } from '../lib/actions';
 

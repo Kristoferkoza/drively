@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import { WEEKDAYS } from './constants';
 import {

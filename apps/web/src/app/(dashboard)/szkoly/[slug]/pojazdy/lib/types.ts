@@ -1,5 +1,5 @@
 import type { ParsedApiErrorResponse } from '@/lib/api-errors';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import type { SchoolVehicle } from './schemas';
 

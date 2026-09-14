@@ -169,7 +169,7 @@ if (isSchoolAreaDenied(access)) {
 `getSchoolAccessOrForbidden()` is the helper to reach for whenever a permission
 is required. It reports the unmet requirement instead of throwing, and
 `SchoolAreaForbidden` turns that into a sentence naming the switch the owner sees
-on the staff screen: the copy lives in `shared/lib/areaDenial.ts` and reads its
+on the staff screen: the copy lives in `shared/lib/area-denial.ts` and reads its
 labels from `PERMISSION_META`, so it cannot drift from the rule that produced it.
 A page must not write that wording itself.
 

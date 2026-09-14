@@ -21,7 +21,7 @@ import {
 
 import { formatDateTime } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { formatLessonLabel } from '../lib/utils';
 import { CourseInfoStat } from './CourseInfoStat';

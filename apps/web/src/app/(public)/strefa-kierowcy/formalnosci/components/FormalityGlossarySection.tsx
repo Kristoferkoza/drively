@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import type { DriverZoneGlossaryTerm } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 interface FormalityGlossaryCardProps {
     item: DriverZoneGlossaryTerm;

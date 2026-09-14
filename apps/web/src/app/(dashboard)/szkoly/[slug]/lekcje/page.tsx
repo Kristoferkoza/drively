@@ -3,7 +3,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { getSchoolLessons } from '../lib/api';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
-import { canAccessLessonSettlements } from '../shared/lib/schoolAreaNavigation';
+import { canAccessLessonSettlements } from '../shared/lib/school-area-navigation';
 import { LessonsOverview } from './components/LessonsOverview';
 
 export const metadata = privatePageMetadata(

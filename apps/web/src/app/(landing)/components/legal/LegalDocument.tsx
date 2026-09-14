@@ -14,7 +14,7 @@ import { formatDate } from '@/lib/formatters/date';
 import { LegalLaneNav } from './LegalLaneNav';
 import { LegalSection } from './LegalSection';
 import type { LegalDocumentMeta, LegalSectionData } from './legal-types';
-import { useActiveSection } from './useActiveSection';
+import { useActiveSection } from './use-active-section';
 
 // The bare `YYYY-MM-DD` is parsed as UTC midnight, which is still the same day
 // in Warsaw. Appending `T00:00:00` would make it local midnight instead, and

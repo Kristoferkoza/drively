@@ -9,7 +9,7 @@ import type {
     ExamQuestionPublic,
     ExamQuestionState,
     ExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/exam-session.types';
+} from '@/app/(dashboard)/teoria/lib/exam-session-types';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 
 type DjangoExamMedia = {

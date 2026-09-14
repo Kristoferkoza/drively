@@ -13,15 +13,15 @@ import {
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import {
     courseReadinessUpdateSchema,
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
 import { formatDate } from '@/lib/formatters/date';
 import { PKK_DIGITS, toPkkDigits } from '@/lib/pkk';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 interface CourseReadinessFormProps {
     readiness: CourseReadiness;

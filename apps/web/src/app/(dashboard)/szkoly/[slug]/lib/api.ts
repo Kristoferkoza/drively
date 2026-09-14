@@ -10,6 +10,14 @@ import {
     type SchoolAvailability,
 } from '@/lib/availability';
 import {
+    rawDrivingLessonListResponseSchema,
+    rawLessonAvailableSlotsResponseSchema,
+    rawLessonSchedulingOptionsSchema,
+    type DrivingLessonListResponse,
+    type LessonAvailableSlotsResponse,
+    type LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
+import {
     rawEnrollmentDocumentationCardResponseSchema,
     rawLessonDocumentationAuditLogResponseSchema,
     rawLessonDocumentationExportPayloadSchema,
@@ -26,41 +34,33 @@ import {
     type LessonEntryAmendmentListResponse,
     type LessonEntryAmendmentResolutionPayload,
     type LessonOfficialEntrySignaturePayload,
-} from '@/lib/lesson/documentation-schemas';
-import {
-    rawDrivingLessonListResponseSchema,
-    rawLessonAvailableSlotsResponseSchema,
-    rawLessonSchedulingOptionsSchema,
-    type DrivingLessonListResponse,
-    type LessonAvailableSlotsResponse,
-    type LessonSchedulingOptions,
-} from '@/lib/lesson/schemas';
+} from '@/lib/lesson/schemas/documentation';
 import { api, query, queryOrForbidden, type Forbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     buildOperationsInboxParams,
     type OperationsInboxParams,
-} from '../operacje/lib/operationsInboxParams';
+} from '../operacje/lib/operations-inbox-params';
 import {
     rawOperationsInboxResponseSchema,
     type OperationsInboxResponse,
-} from '../operacje/lib/operationsInboxSchemas';
-import {
-    rawSchoolCalendarInstructorPreferencesSchema,
-    rawSchoolCalendarRangeSchema,
-    type SchoolCalendarInstructorPreferences,
-    type SchoolCalendarRange,
-} from './calendar-schemas';
-import {
-    rawSchoolDashboardSchema,
-    type SchoolDashboardData,
-} from './dashboard-schemas';
+} from '../operacje/lib/schemas';
 import {
     buildLessonParams,
     type SchoolLessonsParams,
 } from './lesson-api-params';
 import { schoolDetails, type SchoolDetails } from './schemas';
+import {
+    rawSchoolCalendarInstructorPreferencesSchema,
+    rawSchoolCalendarRangeSchema,
+    type SchoolCalendarInstructorPreferences,
+    type SchoolCalendarRange,
+} from './schemas/calendar';
+import {
+    rawSchoolDashboardSchema,
+    type SchoolDashboardData,
+} from './schemas/dashboard';
 
 const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {
     items: [],

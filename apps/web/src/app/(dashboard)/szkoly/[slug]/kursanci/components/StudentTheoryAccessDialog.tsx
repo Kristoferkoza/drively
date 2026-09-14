@@ -5,14 +5,14 @@ import { useMemo, useState } from 'react';
 import { EntityFormDialog } from '@/components/entity';
 import { DateFieldFormField, InputFormField } from '@/components/form-fields';
 
-import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
-import { useDialogFormReset } from '@/hooks/useDialogFormReset';
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
+import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { BRAND_NAME } from '@/lib/brand';
 
 import { grantStudentTheoryAccess } from '../lib/actions';
-import { studentTheoryAccessFormSchema } from '../lib/enrollmentSchemas';
+import { studentTheoryAccessFormSchema } from '../lib/schemas/enrollment';
 
 export const StudentTheoryAccessDialog = ({
     schoolSlug,

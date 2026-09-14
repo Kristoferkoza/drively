@@ -21,7 +21,7 @@ import {
     getDriverZoneFilterVisibility,
     getDriverZoneSortOptions,
 } from './filters/options';
-import { driverZoneQueryParsers } from './filters/queryState';
+import { driverZoneQueryParsers } from './filters/query-state';
 import type {
     DriverZoneFilterActions,
     DriverZoneFilterValues,

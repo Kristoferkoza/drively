@@ -25,15 +25,15 @@ import {
 } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { courseExamTypeOptions } from '@/lib/course-exams/constants';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 import {
     getCourseExamKindLabel,
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { createMyCourseStateExamSchema } from '../lib/schemas';
 

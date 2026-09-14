@@ -7,7 +7,7 @@ import type { PaymentComplaint } from '@/lib/payments/schemas';
 import {
     buildComplaintStatusFilterHref,
     complaintStatusFilters,
-} from './complaintAdminHelpers';
+} from './complaint-admin-helpers';
 
 interface PaymentComplaintStatusFiltersProps {
     status?: PaymentComplaint['status'];

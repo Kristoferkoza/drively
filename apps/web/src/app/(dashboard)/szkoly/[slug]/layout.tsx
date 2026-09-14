@@ -10,7 +10,7 @@ import { dashboardRoutes, schoolRoutes } from '@/lib/routes';
 import { getSchoolMemberships } from '../lib/api';
 import { SchoolSwitcher } from './components/SchoolSwitcher';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from './lib/access';
-import { describeAreaDenial } from './shared/lib/areaDenial';
+import { describeAreaDenial } from './shared/lib/area-denial';
 
 // School context on every page: a person working at two schools could stand on a
 // student list with nothing saying which school it was. The bar is chrome, not

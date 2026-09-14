@@ -1,6 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
-import { formatCountPl, formatDaysPl } from '@/utils/pluralizePl';
+import { formatCountPl, formatDaysPl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { FleetReport } from './analytics-schemas';

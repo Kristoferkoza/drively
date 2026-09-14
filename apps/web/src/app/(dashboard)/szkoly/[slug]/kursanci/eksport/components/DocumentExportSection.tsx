@@ -7,9 +7,9 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
 import { isForbidden, type Forbidden } from '@/server';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
-import type { DocumentBulkExport } from '../../lib/documentBulkExportSchemas';
+import type { DocumentBulkExport } from '../../lib/schemas/document-bulk-export';
 import { DocumentExportFilters } from './DocumentExportFilters';
 
 interface DocumentExportSectionProps {

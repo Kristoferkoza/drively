@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { BRAND_NAME } from '@/lib/brand';
 
 import { submitSchoolLead } from '../lib/actions';

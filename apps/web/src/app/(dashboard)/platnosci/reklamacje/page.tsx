@@ -15,7 +15,7 @@ import { PaymentComplaintStatusFilters } from './components/PaymentComplaintStat
 import {
     getPaymentComplaintAdminStats,
     resolveComplaintStatusFilter,
-} from './components/complaintAdminHelpers';
+} from './components/complaint-admin-helpers';
 
 export const metadata: Metadata = {
     title: 'Reklamacje płatności',

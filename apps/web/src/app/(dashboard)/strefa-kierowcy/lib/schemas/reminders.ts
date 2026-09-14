@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { driverZoneReminderTypeSchema } from './enums';
 

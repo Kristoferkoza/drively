@@ -13,11 +13,11 @@ import { Button } from '@/components/ui/button';
 import type {
     LessonDocumentationDueLevel,
     LessonDocumentationOutstandingItem,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 import { schoolRoutes } from '@/lib/routes';
 
 import { LessonDocumentationDialog } from '../../nadchodzace/components/LessonDocumentationDialog';
-import { dueLevelLabel } from '../lib/dueLevelLabel';
+import { dueLevelLabel } from '../lib/due-level-label';
 
 const DueLevelBadge = ({ level }: { level: LessonDocumentationDueLevel }) => {
     if (level === 'manager_escalation') {

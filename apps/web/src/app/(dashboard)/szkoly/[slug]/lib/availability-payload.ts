@@ -3,7 +3,7 @@ import {
     getBooleanValue,
     getFormArrayIndexes,
     getStringValue,
-} from '@/lib/forms/formData';
+} from '@/lib/forms/form-data';
 import type {
     DayAvailability,
     DayOfWeek,
@@ -15,7 +15,7 @@ import {
     availabilityWeeklyFormSchema,
     type AvailabilityDateExceptionsFormData,
     type AvailabilityWeeklyFormData,
-} from './availability-schemas';
+} from './schemas/availability';
 
 interface AvailabilityMutationInput {
     schoolSlug: string;

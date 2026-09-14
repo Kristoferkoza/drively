@@ -10,8 +10,8 @@ import {
     formatCourseTitle,
     formatLessonLabel,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
-import { getDriverZonePanelData } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/activeCourse';
-import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/nextMoves';
+import { getDriverZonePanelData } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/active-course';
+import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import {
     calculatePercent,
@@ -19,7 +19,7 @@ import {
     formatPercent,
 } from '@/lib/formatters/number';
 import { driverZoneRoutes, myCourseRoutes } from '@/lib/routes';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { pickHomeMove } from '../lib/blocks';
 import { HomeBlockCard } from './HomeBlockCard';

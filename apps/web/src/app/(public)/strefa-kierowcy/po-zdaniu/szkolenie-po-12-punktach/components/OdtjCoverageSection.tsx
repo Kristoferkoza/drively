@@ -11,7 +11,7 @@ import {
     getOdtjCoverage,
     getOdtjMapPoints,
     type OdtjVoivodeshipGroup,
-} from '../lib/odtjCenters';
+} from '../lib/odtj-centers';
 import { OdtjMap, type OdtjMapPoint } from './OdtjMap';
 
 const publishedGroupNote = (group: OdtjVoivodeshipGroup): string =>

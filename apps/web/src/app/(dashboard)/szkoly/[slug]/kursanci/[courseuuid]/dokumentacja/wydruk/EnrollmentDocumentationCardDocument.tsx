@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatPracticeHours } from '@/lib/formatters/number';
-import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documentation-schemas';
+import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation';
 import { printTemplateLine } from '@/lib/print/template-version';
 import { formatOptionalText } from '@/lib/print/text';
 

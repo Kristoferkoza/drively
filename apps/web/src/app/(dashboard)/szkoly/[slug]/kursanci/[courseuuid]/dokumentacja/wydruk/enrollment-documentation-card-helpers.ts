@@ -2,9 +2,9 @@ import { formatNumber } from '@/lib/formatters/number';
 import type {
     EnrollmentDocumentationCompletenessIssue,
     EnrollmentDocumentationCompletenessStatus,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 import { EMPTY_VALUE } from '@/lib/print/text';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 const COMPLETENESS_ISSUE_SEVERITY_ORDER: Record<string, number> = {
     blocked: 0,

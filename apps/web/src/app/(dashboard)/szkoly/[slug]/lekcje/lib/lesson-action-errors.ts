@@ -1,5 +1,5 @@
 import { parseApiErrorResponse, parseApiFieldErrors } from '@/lib/api-errors';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 export interface LessonFieldErrors {
     schoolSlug?: string;

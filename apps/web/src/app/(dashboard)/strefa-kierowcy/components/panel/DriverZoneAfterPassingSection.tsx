@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/card';
 
 import { driverZoneRoutes } from '@/lib/routes';
-import { formatDaysPl } from '@/utils/pluralizePl';
+import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { TemporaryLicenceWindow } from '../../lib/panel/deadlines';
 

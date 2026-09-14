@@ -4,7 +4,7 @@ import type { Announcement } from '../../lib/schemas';
 import { AnnouncementDeleteDialog } from '../AnnouncementDeleteDialog';
 import { AnnouncementEditDialog } from '../AnnouncementEditDialog';
 import { AnnouncementViewDialog } from '../AnnouncementViewDialog';
-import type { ActiveAnnouncementDialog } from './announcementDialogTypes';
+import type { ActiveAnnouncementDialog } from './announcement-dialog-types';
 
 interface ManagedAnnouncementDialogsProps {
     schoolSlug: string;

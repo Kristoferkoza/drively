@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { lessonCalendarPatternLegend } from '@/lib/lesson/calendar-pattern';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { InstructorCalendarToolbar } from '../../calendar/components/InstructorCalendarToolbar';
 import { InstructorScheduleCalendar } from '../../calendar/components/InstructorScheduleCalendar';
@@ -23,8 +23,8 @@ import {
     getSchoolCalendarRange,
     getSchoolLessonSchedulingOptions,
 } from '../../lib/api';
-import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
+import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 
 export const metadata = privatePageMetadata(

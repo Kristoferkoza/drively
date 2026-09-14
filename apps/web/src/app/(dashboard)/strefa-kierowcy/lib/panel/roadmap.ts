@@ -1,8 +1,8 @@
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 
-import { learnerJourneySteps } from '../../components/learner-journey/learnerJourneyStaticData';
-import { hasPassedStatePracticalExam } from './stateExam';
+import { learnerJourneySteps } from '../../components/learner-journey/learner-journey-static-data';
+import { hasPassedStatePracticalExam } from './state-exam';
 
 // A status comes from `readiness`, never from the index of the active step. The
 // old checklist ticked the profile for everybody enrolled, so a learner who

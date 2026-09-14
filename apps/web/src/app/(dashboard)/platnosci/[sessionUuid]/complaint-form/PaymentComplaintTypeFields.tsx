@@ -12,7 +12,7 @@ import {
 
 import { formatMoney } from '@/lib/formatters/money';
 
-import { complaintTypeOptions } from './complaintTypeOptions';
+import { complaintTypeOptions } from './complaint-type-options';
 import type { PaymentComplaintType } from './types';
 
 interface PaymentComplaintTypeFieldsProps {

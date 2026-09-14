@@ -10,7 +10,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { getCourseExamStatusLabel } from '@/lib/status/exams';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import {
     getSchoolAccessOrForbidden,

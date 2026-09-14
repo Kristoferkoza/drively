@@ -12,7 +12,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { StandaloneServiceRow } from './standalone-services/StandaloneServiceRow';
 import { StandaloneServicesSummary } from './standalone-services/StandaloneServicesSummary';

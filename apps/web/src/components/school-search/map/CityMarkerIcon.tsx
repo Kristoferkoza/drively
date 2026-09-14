@@ -4,7 +4,7 @@ import type { SearchCity } from '@/components/school-search/schemas';
 
 import { cn } from '@/lib/cn';
 
-import { getCityMarkerLabel } from './cityMapUtils';
+import { getCityMarkerLabel } from './city-map-utils';
 
 interface CityMarkerIconProps {
     city: SearchCity;

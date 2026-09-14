@@ -32,18 +32,18 @@ import {
 } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import type { AvailabilityChangePreview } from '@/lib/availability';
 import { formatDate } from '@/lib/formatters/date';
-import type { FormState } from '@/types/formState';
-import { formatCountPl, formatDaysPl } from '@/utils/pluralizePl';
+import type { FormState } from '@/types/form-state';
+import { formatCountPl, formatDaysPl } from '@/utils/pluralize-pl';
 
-import type { EditableAvailabilityDateException } from './dateExceptionHelpers';
+import type { EditableAvailabilityDateException } from './date-exception-helpers';
 import {
     buildDateExceptionsFormData,
     removeDateExceptionsByUuid,
     type PlannedDateExceptionSummary,
-} from './dateExceptionPlanning';
+} from './date-exception-planning';
 
 /** "2 dni kalendarzowe", "5 dni kalendarzowych" - the adjective inflects too. */
 const formatCalendarDays = (daysCount: number): string =>

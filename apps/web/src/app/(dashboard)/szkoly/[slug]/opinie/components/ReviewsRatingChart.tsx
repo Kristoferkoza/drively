@@ -8,7 +8,7 @@ import { setNullableFilter } from '@/components/entity/filters';
 import { RatingDistributionChart } from '@/components/reviews/RatingDistributionChart';
 
 import { formatRating } from '@/lib/formatters/number';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import type { SchoolReviewsSummary } from '../lib/schemas';
 

@@ -7,7 +7,7 @@ import { PlanCheckoutSelector } from '@/components/payments/subscription-plans/P
 import {
     getPremiumPrices,
     getTheoryPrices,
-} from '@/components/payments/subscription-plans/planHelpers';
+} from '@/components/payments/subscription-plans/plan-helpers';
 
 import { BRAND_NAME } from '@/lib/brand';
 import { isModuleEnabled } from '@/lib/feature-flags';

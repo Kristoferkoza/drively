@@ -6,7 +6,7 @@ import {
     INVALID_FORM_DATA_MESSAGE,
     UNEXPECTED_SERVER_ERROR,
 } from '@/lib/errors';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 export type ValidationResult<TInput> =
     | { success: true; data: TInput }

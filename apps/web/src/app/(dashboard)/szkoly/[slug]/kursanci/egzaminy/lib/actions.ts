@@ -8,7 +8,7 @@ import {
 import { courseExamWriteSchema } from '@/lib/course-exams/schemas';
 import type { CourseExamWriteInput } from '@/lib/course-exams/schemas';
 import { schoolRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     createSchoolCourseExamService,

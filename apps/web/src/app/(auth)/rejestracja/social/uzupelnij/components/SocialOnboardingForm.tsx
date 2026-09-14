@@ -9,8 +9,8 @@ import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateErrorToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { BRAND_NAME } from '@/lib/brand';
 
 import { LegalConsentFields } from '../../../../components/LegalConsentFields';

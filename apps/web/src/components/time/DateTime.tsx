@@ -5,7 +5,7 @@ import {
     formatMonthYear,
     formatTime,
 } from '@/lib/formatters/date';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 export type DateTimeFormat =
     'date' | 'time' | 'datetime' | 'monthYear' | 'custom';

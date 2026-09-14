@@ -8,7 +8,7 @@ import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import {
     type LessonOfficialEntry,
     type LessonOfficialEntryStatus,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 
 import {
     getFieldError,

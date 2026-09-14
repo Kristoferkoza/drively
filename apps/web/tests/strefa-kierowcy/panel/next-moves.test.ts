@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
-import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/nextMoves';
+import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
 import type {
     CourseDocument,
     CourseReadiness,

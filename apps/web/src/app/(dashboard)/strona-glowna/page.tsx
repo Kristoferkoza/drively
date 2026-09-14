@@ -4,8 +4,8 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
 
 import { getDashboardNavState } from '../lib/api';
-import { getDriverZonePanelData } from '../strefa-kierowcy/lib/panel/activeCourse';
-import { getDriverZoneMoves } from '../strefa-kierowcy/lib/panel/nextMoves';
+import { getDriverZonePanelData } from '../strefa-kierowcy/lib/panel/active-course';
+import { getDriverZoneMoves } from '../strefa-kierowcy/lib/panel/next-moves';
 import { CourseBlock } from './components/CourseBlock';
 import { StartBlock } from './components/StartBlock';
 import { TheoryBlock } from './components/TheoryBlock';
@@ -15,8 +15,8 @@ import {
     resolveHomeBlocks,
     type HomeBlockKey,
 } from './lib/blocks';
-import { hasOverdueWork } from './lib/workDay';
-import { getWorkDay } from './lib/workDayApi';
+import { hasOverdueWork } from './lib/work-day';
+import { getWorkDay } from './lib/work-day-api';
 
 export const metadata = privatePageMetadata(
     'Strona główna',

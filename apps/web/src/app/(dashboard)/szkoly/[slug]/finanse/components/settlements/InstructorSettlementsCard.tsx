@@ -16,7 +16,7 @@ import {
 import { formatMoney } from '@/lib/formatters/money';
 import { formatPracticeHours } from '@/lib/formatters/number';
 
-import type { InstructorSettlements } from '../../lib/instructorSettlementSchemas';
+import type { InstructorSettlements } from '../../lib/schemas/instructor-settlement';
 
 type SettlementRow = InstructorSettlements['rows'][number];
 

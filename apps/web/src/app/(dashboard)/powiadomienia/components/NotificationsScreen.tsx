@@ -7,7 +7,7 @@ import type { NotificationSection } from '../lib/schemas';
 import { MarkAllAsReadButton } from './notifications-list/MarkAllAsReadButton';
 import { NotificationsEmptyState } from './notifications-list/NotificationsEmptyState';
 import { NotificationsSection } from './notifications-list/NotificationsSection';
-import { useNotificationsListState } from './notifications-list/useNotificationsListState';
+import { useNotificationsListState } from './notifications-list/use-notifications-list-state';
 
 // The mark-all action works on the whole screen, so it belongs beside the unread
 // count in `DashboardHeader`; the state it needs lives in a hook below the

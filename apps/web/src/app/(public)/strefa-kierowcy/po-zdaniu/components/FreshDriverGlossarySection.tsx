@@ -4,7 +4,7 @@ import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import type { FreshDriverTerm } from './afterPassingGuideData';
+import type { FreshDriverTerm } from './after-passing-guide-data';
 
 interface FreshDriverTermCardProps {
     item: FreshDriverTerm;

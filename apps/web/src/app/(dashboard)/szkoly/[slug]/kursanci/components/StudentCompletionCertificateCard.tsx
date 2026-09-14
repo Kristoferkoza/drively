@@ -11,12 +11,12 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { schoolRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { issueStudentCompletionCertificate } from '../lib/actions';
-import type { CompletionCertificateState } from '../lib/completionCertificateSchemas';
+import type { CompletionCertificateState } from '../lib/schemas/completion-certificate';
 
 const INITIAL_STATE: FormState = { success: false };
 

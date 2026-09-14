@@ -8,10 +8,10 @@ import { FileFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 const ACCEPTED_DOCUMENT_TYPES = '.pdf,.jpg,.jpeg,.png,.webp';
 const DOCUMENT_UPLOAD_DESCRIPTION =

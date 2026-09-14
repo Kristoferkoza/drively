@@ -6,7 +6,7 @@ import {
     normalizeDateException,
     sortDateExceptions,
     type EditableAvailabilityDateException,
-} from '@/app/(dashboard)/szkoly/[slug]/szkola/moj-grafik/components/date-exceptions/dateExceptionHelpers';
+} from '@/app/(dashboard)/szkoly/[slug]/szkola/moj-grafik/components/date-exceptions/date-exception-helpers';
 
 describe('sortDateExceptions', () => {
     it('sorts by date ascending, and within a day by the "from" hour', () => {

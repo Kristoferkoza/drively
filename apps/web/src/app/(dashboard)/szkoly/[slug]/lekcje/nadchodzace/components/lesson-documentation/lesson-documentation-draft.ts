@@ -2,7 +2,7 @@ import type {
     LessonDocumentation,
     LessonDocumentationUpdateInput,
     lessonDocumentationUpdatePayloadSchema,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 
 export interface LessonOfficialEntryDraft {
     durationMinutes: string;

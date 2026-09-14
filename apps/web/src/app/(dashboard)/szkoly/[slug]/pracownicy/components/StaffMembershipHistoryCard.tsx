@@ -8,12 +8,12 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import {
     diffPermissions,
     formatPermissionKeyLabel,
-} from '../lib/membershipHistory';
+} from '../lib/membership-history';
 import type {
     StaffMembershipAuditEntry,
     StaffMembershipAuditHistory,

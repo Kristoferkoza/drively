@@ -2,7 +2,7 @@ import {
     DEFAULT_SCHOOL_SEARCH_SORTING,
     DISTANCE_SCHOOL_SEARCH_SORTING,
     type SchoolSearchQueryPatch,
-} from './search-params';
+} from './searchParams';
 
 const getSortAfterLocationReset = (sortowanie: string) => {
     return sortowanie === DISTANCE_SCHOOL_SEARCH_SORTING

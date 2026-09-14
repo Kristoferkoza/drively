@@ -14,9 +14,9 @@ import { Progress } from '@/components/ui/progress';
 import type {
     ExamQuestionPhase,
     ExamScope,
-} from '@/app/(dashboard)/teoria/lib/exam-session.types';
+} from '@/app/(dashboard)/teoria/lib/exam-session-types';
 import { clampPercent, formatPercent } from '@/lib/formatters/number';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import { formatClock } from '../lib/utils';
 import { TimerCard } from './TimerCard';

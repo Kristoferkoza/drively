@@ -13,9 +13,9 @@ import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
 import { createAnnouncement } from '../lib/actions';
 import { createAnnouncementSchema } from '../lib/schemas';

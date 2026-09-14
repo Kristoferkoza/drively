@@ -32,9 +32,9 @@ import { resolveMediaUrl } from '@/lib/media-url';
 import { ImageCropDialog } from './ImageCropDialog';
 import { ImageDropzone } from './ImageDropzone';
 import { MediaUploadLimitNotice } from './MediaUploadLimitNotice';
-import { cropImageFile } from './cropImage';
-import type { ImageUploadConfig } from './imageUploadConfig';
-import { useImageUploadState } from './useImageUploadState';
+import { cropImageFile } from './crop-image';
+import type { ImageUploadConfig } from './image-upload-config';
+import { useImageUploadState } from './use-image-upload-state';
 
 type ImageUploadControlProps = {
     config: ImageUploadConfig;

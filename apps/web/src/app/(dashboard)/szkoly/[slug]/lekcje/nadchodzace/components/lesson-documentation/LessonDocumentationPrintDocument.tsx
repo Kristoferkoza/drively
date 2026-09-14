@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
-import type { LessonDocumentationExportPayload } from '@/lib/lesson/documentation-schemas';
+import type { LessonDocumentationExportPayload } from '@/lib/lesson/schemas/documentation';
 import { printTemplateLine } from '@/lib/print/template-version';
 
 import {

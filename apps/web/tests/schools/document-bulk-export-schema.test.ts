@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { rawDocumentBulkExportSchema } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/documentBulkExportSchemas';
+import { rawDocumentBulkExportSchema } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/schemas/document-bulk-export';
 
 const base = {
     fileName: 'dokumenty-osk-test-2026-06-01-2026-06-30',

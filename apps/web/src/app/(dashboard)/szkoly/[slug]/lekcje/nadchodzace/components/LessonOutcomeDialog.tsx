@@ -17,7 +17,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 type ButtonVariant = ComponentProps<typeof Button>['variant'];
 type ButtonIcon = ComponentProps<typeof Button>['icon'];

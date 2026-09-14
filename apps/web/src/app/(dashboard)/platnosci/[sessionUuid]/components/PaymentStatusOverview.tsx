@@ -9,7 +9,7 @@ import { PaymentTransactionSummary } from './payment-status-overview/PaymentTran
 import {
     checkoutStatusContent,
     pendingCheckoutStatuses,
-} from './payment-status-overview/paymentStatusContent';
+} from './payment-status-overview/payment-status-content';
 
 interface PaymentStatusOverviewProps {
     session: PaymentCheckoutSession;

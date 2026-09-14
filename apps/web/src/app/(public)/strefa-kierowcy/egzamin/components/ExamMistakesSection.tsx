@@ -7,7 +7,7 @@ import { Card, CardHeader } from '@/components/ui/card';
 
 import type { DriverZoneExamMistake } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
 
-import { createGuideMaterialHref } from '../../components/guideSections';
+import { createGuideMaterialHref } from '../../components/guide-sections';
 
 interface ExamMistakeCardProps {
     mistake: DriverZoneExamMistake;

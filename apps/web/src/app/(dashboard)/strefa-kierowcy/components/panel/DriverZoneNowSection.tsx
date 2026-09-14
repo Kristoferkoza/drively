@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 
-import type { DriverZoneMove } from '../../lib/panel/nextMoves';
+import type { DriverZoneMove } from '../../lib/panel/next-moves';
 
 interface DriverZoneNowSectionProps {
     moves: DriverZoneMove[];

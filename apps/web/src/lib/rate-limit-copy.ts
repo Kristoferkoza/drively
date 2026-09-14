@@ -1,4 +1,4 @@
-import { pluralizePl } from '@/utils/pluralizePl';
+import { pluralizePl } from '@/utils/pluralize-pl';
 
 /** Client-reachable code imports this, and the server helper is marked `server-only`. */
 export const TOO_MANY_REQUESTS_STATUS = 429;

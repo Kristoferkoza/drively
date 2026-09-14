@@ -5,13 +5,13 @@ export {
 export {
     paymentBillingDocumentStatusLabels,
     paymentBillingDocumentTypeLabels,
-} from './labels/billingDocuments';
+} from './labels/billing-documents';
 export {
     getPaymentCheckoutStatusLabel,
     getPaymentCheckoutStatusVariant,
     getPaymentOrderStatusLabel,
     paymentTransactionStatusLabels,
-} from './labels/checkoutSessions';
+} from './labels/checkout-sessions';
 export {
     getPaymentComplaintStatusLabel,
     getPaymentComplaintStatusVariant,
@@ -20,7 +20,7 @@ export {
 export {
     getPaymentPromotionRedemptionStatusLabel,
     getPaymentPromotionRedemptionStatusVariant,
-} from './labels/promotionRedemptions';
+} from './labels/promotion-redemptions';
 export {
     paymentRefundStatusLabels,
     paymentRefundTypeLabels,

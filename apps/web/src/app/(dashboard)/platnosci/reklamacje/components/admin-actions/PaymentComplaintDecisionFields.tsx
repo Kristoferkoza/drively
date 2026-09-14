@@ -9,7 +9,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 
-import { paymentComplaintSupportStatusOptions } from './statusOptions';
+import { paymentComplaintSupportStatusOptions } from './status-options';
 import type { PaymentComplaintSupportStatus } from './types';
 
 interface PaymentComplaintDecisionFieldsProps {

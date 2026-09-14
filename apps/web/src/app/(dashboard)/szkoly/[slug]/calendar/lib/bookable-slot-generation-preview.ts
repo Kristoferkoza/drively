@@ -5,7 +5,7 @@ import type {
     BookableSlotGenerationPreview,
     BookableSlotGenerationWarningCode,
     GeneratedBookableSlotDay,
-} from './bookable-slot-generation-schemas';
+} from './schemas';
 
 export const isGeneratedBookableSlotPreviewDayRequiringAttention = (
     day: GeneratedBookableSlotDay,

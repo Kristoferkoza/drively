@@ -2,8 +2,8 @@
 
 import { InputFormField, PhoneFormField } from '@/components/form-fields';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
 import { updateSchoolSettingsAction } from '../../lib/settings/actions';
 import {
@@ -15,7 +15,7 @@ import { SchoolDataAddressFields } from './school-data-settings/SchoolDataAddres
 import { SchoolDataContactFields } from './school-data-settings/SchoolDataContactFields';
 import { SchoolDataCoordinatesFields } from './school-data-settings/SchoolDataCoordinatesFields';
 import { SchoolDataPublicFields } from './school-data-settings/SchoolDataPublicFields';
-import { getSchoolDataDefaultValues } from './school-data-settings/schoolDataFormDefaults';
+import { getSchoolDataDefaultValues } from './school-data-settings/school-data-form-defaults';
 
 interface SchoolDataSettingsFormProps {
     schoolSlug: string;

@@ -17,8 +17,8 @@ import type { SelectOption } from '../types';
 import { normalizeOptions } from '../utils';
 import { CheckIndicator } from './CheckIndicator';
 import type { MultiSelectProps } from './types';
-import { useLocalValue } from './useLocalValue';
-import { useRovingFocus } from './useRovingFocus';
+import { useLocalValue } from './use-local-value';
+import { useRovingFocus } from './use-roving-focus';
 
 export const MultiSelect = ({
     id,

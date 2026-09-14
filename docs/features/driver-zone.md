@@ -217,7 +217,7 @@ regulacji do rozporządzenia Dz.U. 2026 poz. 1118 twierdziła, że dwa z tych
 województw nie mają ani jednego ośrodka, i najprawdopodobniej pomyliła brak
 publikacji z pustką.
 
-Zbiór danych leży w `lib/odtjCenters.ts` przy trasie. Nie zawiera adresów
+Zbiór danych leży w `lib/odtj-centers.ts` przy trasie. Nie zawiera adresów
 ośrodków, tylko nazwę, miejscowość i numer wpisu, a przy każdym województwie
 odnośnik do rejestru i deklarowaną przez urząd datę stanu. Datę podaje tylko
 część urzędów, więc pole jest nullowalne i strona nie podstawia w to miejsce

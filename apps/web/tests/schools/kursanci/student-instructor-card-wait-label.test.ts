@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import {
     NEXT_TOP_LEVEL_STATEMENT,
     guardBranch,
-} from '../../helpers/sourceBranches';
+} from '../../helpers/source-branches';
 
 // QA-WEB-050: the queue list's "OCZEKUJĄCY" tile counts active students with
 // no assigned instructor, school-wide. This card's row counts students

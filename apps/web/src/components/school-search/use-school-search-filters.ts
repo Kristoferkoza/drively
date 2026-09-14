@@ -23,7 +23,7 @@ import {
     getSchoolSearchFilters,
     schoolSearchQueryParsers,
     updateSchoolSearchFilters,
-} from '@/components/school-search/search-params';
+} from '@/components/school-search/searchParams';
 
 import type { LicenseCategory } from '@/lib/category';
 

@@ -12,7 +12,7 @@ import {
     getCheckoutConsents,
     getCheckoutPayload,
     getConsentSegments,
-} from '@/components/payments/checkout-button/checkoutHelpers';
+} from '@/components/payments/checkout-button/checkout-helpers';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -24,7 +24,7 @@ import type {
 } from '@/lib/payments/schemas';
 import { webApiRoutes } from '@/lib/routes';
 
-import { getPlanDescription } from './planHelpers';
+import { getPlanDescription } from './plan-helpers';
 
 interface PlanCheckoutSelectorProps {
     prices: PaymentPrice[];

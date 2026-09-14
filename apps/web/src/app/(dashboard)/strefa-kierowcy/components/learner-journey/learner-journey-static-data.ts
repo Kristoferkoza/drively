@@ -1,0 +1,171 @@
+import {
+    BadgeCheck,
+    BookOpenCheck,
+    CarFront,
+    ClipboardCheck,
+    FileText,
+    MapPinned,
+    Search,
+} from 'lucide-react';
+
+import { driverZoneRoutes, myCourseRoutes, searchRoutes } from '@/lib/routes';
+
+import type { LearnerJourneyStep } from './learner-journey-types';
+
+export const learnerJourneySteps: LearnerJourneyStep[] = [
+    {
+        id: 'goal',
+        order: '01',
+        stage: 'Start',
+        title: 'Wybierz kategorię i cel kursu',
+        description:
+            'Ustal, czy chcesz szybko zdobyć prawo jazdy, spokojnie przejść cały proces, czy przygotować się do konkretnego terminu egzaminu.',
+        checklist: [
+            'wybierz kategorię prawa jazdy',
+            'sprawdź, od jakiego wieku możesz zacząć kurs i zdawać egzamin',
+            'określ miasto, w którym chcesz się szkolić',
+        ],
+        primaryAction: {
+            label: 'Przeczytaj, od czego zacząć',
+            href: driverZoneRoutes.learnerJourneyStep.format({
+                stepSlug: 'wybor-kategorii',
+            }),
+        },
+        secondaryAction: {
+            label: 'Znajdź szkołę jazdy',
+            href: searchRoutes.schools.format(),
+        },
+        icon: MapPinned,
+        color: 'green',
+    },
+    {
+        id: 'formalities',
+        order: '02',
+        stage: 'Formalności',
+        title: 'Przygotuj PKK i dokumenty',
+        description:
+            'Zbierz dokumenty potrzebne do rozpoczęcia kursu, uporządkuj badania i sprawdź, co trzeba załatwić przed zapisem do szkoły.',
+        checklist: [
+            'sprawdź wymagane dokumenty i zdjęcie',
+            'zaplanuj badanie lekarskie',
+            'przygotuj się do wygenerowania profilu PKK',
+        ],
+        primaryAction: {
+            label: 'Przejdź do formalności',
+            href: driverZoneRoutes.formalities.format(),
+        },
+        icon: FileText,
+        color: 'blue',
+    },
+    {
+        id: 'school',
+        order: '03',
+        stage: 'Wybór szkoły',
+        title: 'Porównaj szkoły w Twojej okolicy',
+        description:
+            'Przejdź do wyszukiwarki, porównaj oferty, opinie i dostępność, a potem wybierz szkołę pasującą do Twojego celu.',
+        checklist: [
+            'porównaj ceny kursów i jazd dodatkowych',
+            'sprawdź lokalizacje, opinie oraz dostępność instruktorów',
+            'wybierz szkołę, która pasuje do Twojego planu tygodnia',
+        ],
+        primaryAction: {
+            label: 'Szukaj szkół jazdy',
+            href: searchRoutes.schools.format(),
+        },
+        secondaryAction: {
+            label: 'Oblicz koszt kursu',
+            href: driverZoneRoutes.educationalMaterials.format(),
+        },
+        icon: Search,
+        color: 'navy',
+    },
+    {
+        id: 'theory',
+        order: '04',
+        stage: 'Teoria',
+        title: 'Ułóż naukę teorii',
+        description:
+            'Połącz materiały ze Strefy Kierowcy z modułem teorii, żeby regularnie ćwiczyć testy i nie zostawiać nauki na ostatni tydzień.',
+        checklist: [
+            'ustal dzienny czas nauki',
+            'przerabiaj tematy z największym ryzykiem błędów',
+            'wracaj do materiałów po słabszych wynikach',
+        ],
+        primaryAction: {
+            label: 'Otwórz plan teorii',
+            href: driverZoneRoutes.educationalMaterials.format(),
+        },
+        secondaryAction: {
+            label: 'Materiały edukacyjne',
+            href: driverZoneRoutes.educationalMaterials.format(),
+        },
+        icon: BookOpenCheck,
+        color: 'green',
+    },
+    {
+        id: 'practice',
+        order: '05',
+        stage: 'Praktyka',
+        title: 'Kontroluj postęp jazd',
+        description:
+            'Używaj checklist i pytań do instruktora, żeby każda lekcja miała konkretny cel, a braki były widoczne przed egzaminem.',
+        checklist: [
+            'zapisuj tematy do przećwiczenia z instruktorem',
+            'pilnuj manewrów, obserwacji i jazdy po trudniejszych trasach',
+            'sprawdzaj gotowość przed rezerwacją egzaminu',
+        ],
+        primaryAction: {
+            label: 'Otwórz narzędzia',
+            href: driverZoneRoutes.educationalMaterials.format(),
+        },
+        secondaryAction: {
+            label: 'Moje kursy',
+            href: myCourseRoutes.list.format(),
+        },
+        icon: CarFront,
+        color: 'blue',
+    },
+    {
+        id: 'exam',
+        order: '06',
+        stage: 'Egzamin',
+        title: 'Przygotuj ostatni tydzień przed WORD',
+        description:
+            'Zbierz materiały egzaminacyjne, najczęstsze błędy i checklistę gotowości w jednym miejscu, zanim wybierzesz termin egzaminu.',
+        checklist: [
+            'powtórz najczęstsze błędy praktyczne',
+            'sprawdź, co zabrać na egzamin',
+            'zaplanuj ostatnią jazdę kontrolną',
+        ],
+        primaryAction: {
+            label: 'Przejdź do egzaminu',
+            href: driverZoneRoutes.exam.format(),
+        },
+        icon: ClipboardCheck,
+        color: 'yellow',
+    },
+    {
+        id: 'after-passing',
+        order: '07',
+        stage: 'Po zdaniu',
+        title: 'Zadbaj o pierwsze samodzielne jazdy',
+        description:
+            'Po zdanym egzaminie przejdź przez odbiór dokumentu, pierwsze trasy, koszty samochodu i przypomnienia świeżego kierowcy.',
+        checklist: [
+            'sprawdź zasady okresu próbnego świeżego kierowcy',
+            'ustaw przypomnienia o ważnych terminach',
+            'wróć do materiałów o bezpiecznych nawykach',
+        ],
+        primaryAction: {
+            label: 'Zobacz etap po zdaniu',
+            href: driverZoneRoutes.afterPassing.format(),
+        },
+        secondaryAction: {
+            label: 'Ustaw przypomnienia',
+            href: driverZoneRoutes.driverReminders.format(),
+        },
+        icon: BadgeCheck,
+        color: 'green',
+    },
+];

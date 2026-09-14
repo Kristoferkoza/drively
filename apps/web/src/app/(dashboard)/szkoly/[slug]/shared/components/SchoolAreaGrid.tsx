@@ -1,10 +1,10 @@
 import { cn } from '@/lib/cn';
 
-import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import type { SchoolDetails } from '../../lib/schemas';
-import { getAreaHighlight } from '../lib/schoolAreaHighlights';
-import { getAreaMetrics } from '../lib/schoolAreaMetrics';
-import { getAccessibleSchoolAreas } from '../lib/schoolAreaNavigation';
+import type { SchoolDashboardData } from '../../lib/schemas/dashboard';
+import { getAreaHighlight } from '../lib/school-area-highlights';
+import { getAreaMetrics } from '../lib/school-area-metrics';
+import { getAccessibleSchoolAreas } from '../lib/school-area-navigation';
 import { SchoolAreaCard, type SchoolAreaMetric } from './SchoolAreaCard';
 
 // A module asks for attention when one of its own numbers says so: a warning or

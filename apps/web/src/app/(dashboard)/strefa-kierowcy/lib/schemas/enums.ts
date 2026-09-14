@@ -1,7 +1,7 @@
 export {
     driverZoneLegalImpactLevelSchema,
     driverZoneLegalUpdateScopeSchema,
-} from './enums/legalUpdates';
+} from './enums/legal-updates';
 export {} from './enums/materials';
 export {
     driverZoneSubmissionModerationActionSchema,

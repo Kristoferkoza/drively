@@ -1,7 +1,7 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolPreferencesSettingsForm } from '../components/settings/SchoolPreferencesSettingsForm';
-import { renderSchoolSettingsPage } from '../lib/settings/renderSchoolSettingsPage';
+import { renderSchoolSettingsPage } from '../lib/settings/render-school-settings-page';
 
 export const metadata = privatePageMetadata(
     'Preferencje szkoły',

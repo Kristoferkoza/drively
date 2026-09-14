@@ -19,7 +19,7 @@ import {
     getVehicleLicenseCategoryOptions,
     transmissionOptions,
     vehicleStatusOptions,
-} from './vehicleFormOptions';
+} from './vehicle-form-options';
 
 type SchoolVehicleFormValues = z.input<typeof schoolVehicleFormSchema>;
 

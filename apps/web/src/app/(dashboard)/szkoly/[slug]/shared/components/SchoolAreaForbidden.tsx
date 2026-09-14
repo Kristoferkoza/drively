@@ -3,7 +3,7 @@ import { ForbiddenState } from '@/components/ForbiddenState';
 
 import { schoolRoutes } from '@/lib/routes';
 
-import { describeAreaDenial, type DeniedRequirement } from '../lib/areaDenial';
+import { describeAreaDenial, type DeniedRequirement } from '../lib/area-denial';
 
 // `notFound()` made you-may-not and there-is-nothing-here the same screen, so an
 // instructor learned neither that the section exists nor whom to ask. The wording

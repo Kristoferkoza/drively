@@ -6,10 +6,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import { BRAND_NAME } from '@/lib/brand';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
-import { formatCountPl, type PluralForms } from '@/utils/pluralizePl';
+import { formatCountPl, type PluralForms } from '@/utils/pluralize-pl';
 
-import type { DriverZoneMove } from '../../lib/panel/nextMoves';
-import type { DriverZoneWaitingTrack } from '../../lib/panel/waitingTracks';
+import type { DriverZoneMove } from '../../lib/panel/next-moves';
+import type { DriverZoneWaitingTrack } from '../../lib/panel/waiting-tracks';
 
 const ACTIVE_COURSE_FORMS: PluralForms = {
     one: 'aktywny kurs',

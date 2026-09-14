@@ -12,7 +12,7 @@ import {
 import { TheoryPracticeResultActions } from './practice-result-summary/TheoryPracticeResultActions';
 import { TheoryPracticeResultMetrics } from './practice-result-summary/TheoryPracticeResultMetrics';
 import { TheoryPracticeResultReviewList } from './practice-result-summary/TheoryPracticeResultReviewList';
-import { getTheoryPracticeSummary } from './practice-result-summary/summaryHelpers';
+import { getTheoryPracticeSummary } from './practice-result-summary/summary-helpers';
 import type {
     TheoryPracticeResult,
     TheoryPracticeResultQuestion,

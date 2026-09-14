@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { EmptyState } from '@/components/EmptyState';
 
 import { schoolRoutes } from '@/lib/routes';
-import { formatDaysPl } from '@/utils/pluralizePl';
+import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { StudentPipeline } from './analytics-schemas';

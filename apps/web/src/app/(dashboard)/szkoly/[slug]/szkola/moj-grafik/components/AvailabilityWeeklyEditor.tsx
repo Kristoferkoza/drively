@@ -13,8 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { cn } from '@/lib/cn';
 import {
     WEEKDAYS,
@@ -24,14 +24,14 @@ import {
     type WeeklyAvailability,
 } from '@/lib/time';
 import { formatDayAvailability, getDayLabel } from '@/lib/time/utils';
-import type { FormState } from '@/types/formState';
-import { safeGet } from '@/utils/safeGet';
+import type { FormState } from '@/types/form-state';
+import { safeGet } from '@/utils/safe-get';
 
 import {
     availabilityWeeklyFormSchema,
     type AvailabilityWeeklyFormData,
     type AvailabilityWeeklyFormInput,
-} from '../../../lib/availability-schemas';
+} from '../../../lib/schemas/availability';
 
 type AvailabilityAction = (
     state: FormState,

@@ -5,7 +5,7 @@ import { createFieldGetter } from '@/lib/form';
 import { schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     officeTaskFormSchema,

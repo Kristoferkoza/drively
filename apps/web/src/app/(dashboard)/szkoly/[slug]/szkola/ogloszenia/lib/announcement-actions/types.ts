@@ -1,4 +1,4 @@
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import type { Announcement, UpdateAnnouncementInput } from '../schemas';
 

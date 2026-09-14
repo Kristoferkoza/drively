@@ -25,7 +25,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { cn } from '@/lib/cn';
 
-import type { ImageUploadConfig } from './imageUploadConfig';
+import type { ImageUploadConfig } from './image-upload-config';
 
 type ImageCropDialogProps = {
     open: boolean;

@@ -5,7 +5,7 @@ import { MapPin } from 'lucide-react';
 import {
     POLAND_BOUNDS,
     POLAND_CENTER,
-} from '@/components/school-search/map/mapConfig';
+} from '@/components/school-search/map/map-config';
 import {
     Map,
     MapMarker,

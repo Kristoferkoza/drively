@@ -1,4 +1,4 @@
-import { splitScheduledAtParts } from '@/lib/course-exams/scheduledAtParts';
+import { splitScheduledAtParts } from '@/lib/course-exams/scheduled-at-parts';
 import type {
     CourseExam,
     CourseExamExaminerOption,

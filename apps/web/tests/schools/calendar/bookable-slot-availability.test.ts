@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { getBookableSlotAvailabilityStatus } from '@/app/(dashboard)/szkoly/[slug]/calendar/components/bookable-slot-availability';
-import type { SchoolCalendarEvent } from '@/app/(dashboard)/szkoly/[slug]/lib/calendar-schemas';
+import type { SchoolCalendarEvent } from '@/app/(dashboard)/szkoly/[slug]/lib/schemas/calendar';
 
 const instructorUuid = '00000000-0000-4000-8000-000000000001';
 const otherInstructorUuid = '00000000-0000-4000-8000-000000000002';

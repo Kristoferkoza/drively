@@ -9,9 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DashboardNavState } from '@/app/(dashboard)/lib/schemas';
 import { formatTime } from '@/lib/formatters/date';
 import { schoolRoutes } from '@/lib/routes';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
-import type { WorkDayEntry } from '../lib/workDay';
+import type { WorkDayEntry } from '../lib/work-day';
 
 // Composed from what this person holds, with nothing classified: an office member
 // has no lessons, so the day line does not appear. The schools come from the nav

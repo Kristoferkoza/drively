@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { SchoolDashboardData } from '@/app/(dashboard)/szkoly/[slug]/lib/dashboard-schemas';
+import type { SchoolDashboardData } from '@/app/(dashboard)/szkoly/[slug]/lib/schemas/dashboard';
 import {
     getAreaMetrics,
     getCurrentMonthRevenue,
-} from '@/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaMetrics';
+} from '@/app/(dashboard)/szkoly/[slug]/shared/lib/school-area-metrics';
 import type { WorkPermissions } from '@/lib/work-permissions/schemas';
 
 const withFinancesAccess = {

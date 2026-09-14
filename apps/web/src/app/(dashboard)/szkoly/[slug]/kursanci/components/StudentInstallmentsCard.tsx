@@ -23,16 +23,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { formatMoney } from '@/lib/formatters/money';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     deleteStudentInstallment,
     markStudentInstallmentPaid,
     unmarkStudentInstallmentPaid,
 } from '../lib/actions';
-import type { CourseInstallmentSummary } from '../lib/installmentSchemas';
+import type { CourseInstallmentSummary } from '../lib/schemas/installment';
 import { StudentInstallmentEditDialog } from './StudentInstallmentEditDialog';
 import { StudentInstallmentForm } from './StudentInstallmentForm';
 

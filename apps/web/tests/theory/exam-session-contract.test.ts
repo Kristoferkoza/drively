@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { examSessionPayloadSchema } from '@/app/(dashboard)/teoria/lib/exam-session.schemas';
+import { examSessionPayloadSchema } from '@/app/(dashboard)/teoria/lib/schemas';
 
 // L26-HYG-07 slice 2/2. `examSessionClient` used to read every exam response as
 // `(await response.json()) as ExamSessionPayload`. Both payloads below were

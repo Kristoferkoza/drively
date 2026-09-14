@@ -7,7 +7,7 @@ import { ForbiddenState } from '@/components/ForbiddenState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documentation-schemas';
+import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation';
 import { schoolRoutes } from '@/lib/routes';
 import { isForbidden, type Forbidden } from '@/server';
 

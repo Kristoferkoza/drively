@@ -10,7 +10,7 @@ import {
 
 import type { LicenseCategoryCode, LicenseEligibility } from '@/lib/category';
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import { resolveCourseAvailability } from './course-availability';
 

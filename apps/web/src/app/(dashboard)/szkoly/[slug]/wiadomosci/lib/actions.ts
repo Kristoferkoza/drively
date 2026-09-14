@@ -6,7 +6,7 @@ import {
     type ValidationResult,
 } from '@/lib/actions';
 import { schoolRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { markSchoolChatRead, sendSchoolChatMessage } from './api';
 import {

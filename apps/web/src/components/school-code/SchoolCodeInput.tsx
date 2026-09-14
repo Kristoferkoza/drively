@@ -20,8 +20,8 @@ import {
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { requestJoinSchoolAction, schoolCodeSchema } from '@/lib/school-code';
 
 // School code is 10 alphanumeric characters - split into 5 readable pairs.

@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import type {
     ExamAnswerKey,
     ExamQuestionOption,
-} from '@/app/(dashboard)/teoria/lib/exam-session.types';
+} from '@/app/(dashboard)/teoria/lib/exam-session-types';
 import { cn } from '@/lib/cn';
 
 import { AnswerOptionKey } from '../../components/AnswerOptionKey';

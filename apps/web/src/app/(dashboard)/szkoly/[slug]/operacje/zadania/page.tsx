@@ -9,7 +9,7 @@ import {
     isSchoolAreaDenied,
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { canAccessStudentOperations } from '../../shared/lib/schoolAreaNavigation';
+import { canAccessStudentOperations } from '../../shared/lib/school-area-navigation';
 import { OfficeTasksBoard } from './OfficeTasksBoard';
 import { rawOfficeTaskListSchema } from './office-task-schemas';
 

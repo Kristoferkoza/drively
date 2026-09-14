@@ -11,7 +11,7 @@ import { SchoolCard } from '@/components/school-search/results/SchoolCard';
 import { FunnelImpressions } from '@/lib/funnel/FunnelImpressions';
 import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { findCityBySlug, getCitySchools } from '../lib/api';
 import { buildBreadcrumbJsonLd, buildCityItemListJsonLd } from '../lib/seo';

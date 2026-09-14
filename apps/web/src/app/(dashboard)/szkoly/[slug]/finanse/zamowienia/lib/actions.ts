@@ -2,7 +2,7 @@
 
 import { runMutationAction } from '@/lib/actions';
 import { schoolRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { updateSchoolServiceOrderFulfillmentService } from './api';
 import {

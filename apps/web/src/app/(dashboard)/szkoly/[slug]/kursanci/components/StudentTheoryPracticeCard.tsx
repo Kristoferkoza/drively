@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
-import type { TheoryPracticeSignal } from '../lib/theoryPracticeSchemas';
+import type { TheoryPracticeSignal } from '../lib/schemas/theory-practice';
 
 /** Informational: passing the question bank is not passing the exam the act means. */
 export const StudentTheoryPracticeCard = ({

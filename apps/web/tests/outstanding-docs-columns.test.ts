@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { dueLevelLabel } from '@/app/(dashboard)/szkoly/[slug]/lekcje/do-uzupelnienia/lib/dueLevelLabel';
+import { dueLevelLabel } from '@/app/(dashboard)/szkoly/[slug]/lekcje/do-uzupelnienia/lib/due-level-label';
 
 describe('dueLevelLabel', () => {
     it('maps due levels to Polish labels', () => {

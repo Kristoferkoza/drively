@@ -6,7 +6,7 @@ import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDateTime } from '@/lib/formatters/date';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import type { InstructorAffiliation } from '../../lib/schemas';
 import { CategoriesBadges } from './CategoriesBadges';

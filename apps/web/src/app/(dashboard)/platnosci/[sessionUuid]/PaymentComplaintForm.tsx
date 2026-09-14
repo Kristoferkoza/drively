@@ -15,7 +15,7 @@ import { PaymentComplaintTypeFields } from './complaint-form/PaymentComplaintTyp
 import {
     isInvalidRequestedAmount,
     parseRequestedAmount,
-} from './complaint-form/complaintFormHelpers';
+} from './complaint-form/complaint-form-helpers';
 import type { PaymentComplaintType } from './complaint-form/types';
 
 interface PaymentComplaintFormProps {

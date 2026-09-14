@@ -25,7 +25,7 @@ import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden
 import {
     canAccessSchoolWideDocuments,
     canAccessStudentOperations,
-} from '../../shared/lib/schoolAreaNavigation';
+} from '../../shared/lib/school-area-navigation';
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
 import {
     annualCategoryColumns,

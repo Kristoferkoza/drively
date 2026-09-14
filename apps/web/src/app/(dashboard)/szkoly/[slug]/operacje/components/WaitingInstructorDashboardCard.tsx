@@ -7,7 +7,7 @@ import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
-import { formatDaysPl } from '@/utils/pluralizePl';
+import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { SchoolWaitingInstructorStudent } from '../../(students)/lib/schemas';
 import { OperationsQueueCard } from './OperationsQueueCard';

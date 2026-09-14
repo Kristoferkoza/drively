@@ -23,7 +23,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useDialogFormReset } from '@/hooks/useDialogFormReset';
+import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
 
 import { updateAnnouncement } from '../lib/actions';
 import {

@@ -6,7 +6,7 @@ import { Clock, ImageIcon } from 'lucide-react';
 
 import { UserAvatar } from '@/components/UserAvatar';
 import { ImageUploadControl } from '@/components/image-upload/ImageUploadControl';
-import { profileAvatarUploadConfig } from '@/components/image-upload/imageUploadConfig';
+import { profileAvatarUploadConfig } from '@/components/image-upload/image-upload-config';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,

@@ -5,7 +5,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import type { MyCourseLessonCard } from '../lib/schemas';
 import { LessonCardSignForm } from './LessonCardSignForm';

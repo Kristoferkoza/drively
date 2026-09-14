@@ -14,7 +14,7 @@ import {
     createInstructorAvailabilityDateExceptionsAction,
     deleteInstructorAvailabilityDateExceptionAction,
     previewInstructorAvailabilityDateExceptionsAction,
-} from '../../lib/availability-actions';
+} from '../../lib/actions';
 import { VacationLeaveEditor } from '../../szkola/urlopy/components/VacationLeaveEditor';
 import type { StaffMemberDetails } from '../lib/schemas';
 

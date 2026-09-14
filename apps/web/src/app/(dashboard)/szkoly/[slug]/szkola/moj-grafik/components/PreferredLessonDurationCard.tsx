@@ -8,15 +8,15 @@ import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import {
     getPreferredLessonDurationLabel,
     preferredLessonDurationOptions,
     type PreferredLessonDurationMinutes,
 } from '@/lib/lesson/preferred-lesson-duration';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
-import { updateInstructorPreferredLessonDurationAction } from '../../../lib/availability-actions';
+import { updateInstructorPreferredLessonDurationAction } from '../../../lib/actions';
 
 const initialState: FormState = { success: false };
 

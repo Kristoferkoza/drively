@@ -8,7 +8,7 @@ export {
 export {
     driverZoneExamMistakesResponseSchema,
     type DriverZoneExamMistake,
-} from './schemas/examMistakes';
+} from './schemas/exam-mistakes';
 export {
     driverZoneGlossaryTermsResponseSchema,
     type DriverZoneGlossaryTerm,
@@ -21,7 +21,7 @@ export {
     type LegalUpdateSubscriptionFormData,
     type LegalUpdateSubscriptionFormField,
     type LegalUpdateSubscriptionFormState,
-} from './schemas/legalUpdateSubscriptions';
+} from './schemas/legal-update-subscriptions';
 export {
     driverZoneReminderSchema,
     driverZoneRemindersResponseSchema,
@@ -60,7 +60,7 @@ export {
     type DraftRevisionFormField,
     type DraftRevisionFormState,
     type SubmissionModerationFormState,
-} from './schemas/submissionForms';
+} from './schemas/submission-forms';
 export {
     DECLARATION_LABELS,
     DECLARATION_STEP_IDS,

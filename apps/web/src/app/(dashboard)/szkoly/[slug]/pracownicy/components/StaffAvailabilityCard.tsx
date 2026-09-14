@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { WEEKDAYS, type TimeRange } from '@/lib/time';
 import { getDayLabel } from '@/lib/time/utils';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import type { StaffMemberDetails } from '../lib/schemas';
 

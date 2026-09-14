@@ -1,8 +1,8 @@
 import { cn } from '@/lib/cn';
 
 import { TimeSegmentButton } from './TimeSegmentButton';
-import type { TimeSegmentStepDirection } from './useTimeSegmentControl';
-import { useTimeSegmentControl } from './useTimeSegmentControl';
+import type { TimeSegmentStepDirection } from './use-time-segment-control';
+import { useTimeSegmentControl } from './use-time-segment-control';
 
 interface TimeSegmentControlProps {
     label: string;

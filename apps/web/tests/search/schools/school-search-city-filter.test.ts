@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     createStringFilterSetter,
     type SetSchoolSearchQueryState,
-} from '@/components/school-search/search-params';
+} from '@/components/school-search/searchParams';
 
 type Patch = Record<string, unknown>;
 

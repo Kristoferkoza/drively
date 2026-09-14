@@ -8,7 +8,7 @@ import {
     getSchoolLessons,
 } from '../../lib/api';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { canAccessLessonTab } from '../../shared/lib/schoolAreaNavigation';
+import { canAccessLessonTab } from '../../shared/lib/school-area-navigation';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from '../nadchodzace/components/UpcomingLessons';
 import { groupPastLessonsByDay } from '../nadchodzace/lib/utils';

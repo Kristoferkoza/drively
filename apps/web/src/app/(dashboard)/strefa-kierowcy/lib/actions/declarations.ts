@@ -2,7 +2,7 @@
 
 import { createMutationAction, runMutationAction } from '@/lib/actions';
 import { driverZoneRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import {
     deleteLearnerDeclarationService,

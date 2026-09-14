@@ -4,7 +4,7 @@ import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { backendFetch } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { studentInquirySchema } from './schemas';
 

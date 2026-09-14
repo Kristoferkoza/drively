@@ -1,7 +1,7 @@
 import { formatRating } from '@/lib/formatters/number';
 import { publicRoutes } from '@/lib/routes';
 import { absoluteUrl } from '@/lib/site-origin';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 const SCHEMA_ORG_CONTEXT = 'https://schema.org';
 

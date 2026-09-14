@@ -24,7 +24,7 @@ import {
     formatPracticeHours,
     formatRating,
 } from '@/lib/formatters/number';
-import { pluralizePl } from '@/utils/pluralizePl';
+import { pluralizePl } from '@/utils/pluralize-pl';
 
 const normalizeSpaces = (value: string) => value.replace(/\s/g, ' ');
 

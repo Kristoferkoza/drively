@@ -26,9 +26,9 @@ import {
     type PermissionKey,
     type WorkPermissions,
 } from '@/lib/work-permissions';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
-import { updateStaffAccessAction } from '../lib/permissionActions';
+import { updateStaffAccessAction } from '../lib/actions/permission';
 import type { PermissionCatalog, PermissionGroup } from '../lib/types';
 
 interface StaffAccessCardProps {

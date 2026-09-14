@@ -23,11 +23,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import type { FormState } from '@/types/formState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import type { FormState } from '@/types/form-state';
 
 import { closeStudentCourse } from '../lib/actions';
-import type { CourseClosureState } from '../lib/courseClosureSchemas';
+import type { CourseClosureState } from '../lib/schemas/course-closure';
 
 const INITIAL_STATE: FormState = { success: false };
 

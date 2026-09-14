@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/tooltip';
 
 import { formatNumber } from '@/lib/formatters/number';
-import { pluralizePl } from '@/utils/pluralizePl';
+import { pluralizePl } from '@/utils/pluralize-pl';
 
 import type { PracticeProgress } from '../lib/schemas';
 import { getPracticeProgressSegments } from '../lib/utils';

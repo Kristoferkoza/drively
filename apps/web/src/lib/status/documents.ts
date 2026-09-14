@@ -1,7 +1,7 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
 import type { CourseDocumentStatus } from '@/lib/course-readiness/schemas';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import type { StatusPresentation } from './presentation';
 

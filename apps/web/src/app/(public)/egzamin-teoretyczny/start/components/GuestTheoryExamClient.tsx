@@ -6,11 +6,11 @@ import { EmptyStateAction } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 
-import { publicExamSessionClient } from '@/app/(dashboard)/teoria/egzamin-probny/api/examSessionClient';
+import { publicExamSessionClient } from '@/app/(dashboard)/teoria/egzamin-probny/api/exam-session-client';
 import { ExamQuestionCard } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamQuestionCard';
 import { ExamResultView } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamResultView';
 import { ExamSessionHeader } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamSessionHeader';
-import { useExamSession } from '@/app/(dashboard)/teoria/egzamin-probny/hooks/useExamSession';
+import { useExamSession } from '@/app/(dashboard)/teoria/egzamin-probny/hooks/use-exam-session';
 import { createNextPathHref } from '@/lib/auth/next-path';
 import { authRoutes, getTheoryUnlockPath, publicRoutes } from '@/lib/routes';
 

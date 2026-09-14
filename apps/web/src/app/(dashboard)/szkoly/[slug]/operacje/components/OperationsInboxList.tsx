@@ -12,19 +12,19 @@ import { Pagination } from '@/components/pagination';
 import { SingleSelect } from '@/components/select';
 
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
-import { OPERATIONS_INBOX_URGENT_FILTER_VALUE } from '../lib/operationsInboxParams';
+import { OPERATIONS_INBOX_URGENT_FILTER_VALUE } from '../lib/operations-inbox-params';
 import type {
     OperationsInboxItem,
     OperationsInboxResponse,
-} from '../lib/operationsInboxSchemas';
+} from '../lib/schemas';
 import {
     OPERATIONS_INBOX_BUCKET_LABELS,
     OPERATIONS_INBOX_BUCKET_MARKER_CLASSES,
     OPERATIONS_INBOX_BUCKET_ORDER,
     groupOperationsInboxItemsByBucket,
-} from '../lib/operationsInboxSchemas';
+} from '../lib/schemas';
 import { OperationsInboxRow } from './OperationsInboxRow';
 
 interface OperationsInboxListProps {

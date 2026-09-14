@@ -8,8 +8,8 @@ import { DateTime } from '@/components/time/DateTime';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import { LessonScheduleDialog } from '../../lekcje/nadchodzace/components/LessonScheduleDialog';
-import type { CourseInstallmentSummary } from '../lib/installmentSchemas';
 import type { SchoolStudentDetail } from '../lib/schemas';
+import type { CourseInstallmentSummary } from '../lib/schemas/installment';
 
 interface StudentCourseRecentLessonsCardProps {
     schoolSlug: string;

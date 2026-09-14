@@ -1,7 +1,7 @@
 'use server';
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { postSupportReport } from './api';
 import {

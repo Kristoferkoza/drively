@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
-import { getDefaultSchoolProfileAreaHref } from '../shared/lib/schoolAreaNavigation';
+import { getDefaultSchoolProfileAreaHref } from '../shared/lib/school-area-navigation';
 
 export const metadata = privatePageMetadata(
     'Ustawienia szkoły',

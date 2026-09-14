@@ -28,7 +28,7 @@ import type {
     ScheduleCalendarLegendItem,
     ScheduleCalendarRenderOptions,
 } from './types';
-import { useActiveScheduleCalendarView } from './useActiveScheduleCalendarView';
+import { useActiveScheduleCalendarView } from './use-active-schedule-calendar-view';
 import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
     getScheduleCalendarEventsForDate,

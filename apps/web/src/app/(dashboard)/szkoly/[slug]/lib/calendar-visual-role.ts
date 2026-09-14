@@ -5,7 +5,7 @@ import type {
 
 import { getLessonCalendarEventPattern } from '@/lib/lesson/calendar-pattern';
 
-import type { SchoolCalendarEvent } from './calendar-schemas';
+import type { SchoolCalendarEvent } from './schemas/calendar';
 
 const backgroundOverlayCalendarEventTypes = new Set<
     SchoolCalendarEvent['type']

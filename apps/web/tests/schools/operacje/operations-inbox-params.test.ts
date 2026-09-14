@@ -5,7 +5,7 @@ import {
     buildOperationsInboxParams,
     parseOperationsInboxBucketFilter,
     parseOperationsInboxUrgentFilter,
-} from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/operationsInboxParams';
+} from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/operations-inbox-params';
 
 // L26-OPS-02: a Polish URL ("termin", "priorytet") on one side of the
 // boundary, the English API contract ("bucket", "urgent") on the other.

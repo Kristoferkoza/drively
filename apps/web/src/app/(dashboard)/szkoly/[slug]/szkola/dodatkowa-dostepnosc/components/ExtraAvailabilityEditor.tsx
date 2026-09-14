@@ -25,16 +25,16 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import type { AvailabilityDateException } from '@/lib/availability';
 import { getSchoolHoursWarning } from '@/lib/availability';
 import type { TimeRange } from '@/lib/time';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { DateExceptionsHiddenFields } from '../../moj-grafik/components/date-exceptions/DateExceptionsHiddenFields';
 import { PlannedDateExceptionsList } from '../../moj-grafik/components/date-exceptions/PlannedDateExceptionsList';
-import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/dateExceptionHelpers';
+import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/date-exception-helpers';
 import {
     buildDateExceptionsFormData,
     buildExtraAvailabilityDateException,
@@ -43,7 +43,7 @@ import {
     mergeDateExceptions,
     normalizeEditableDateExceptions,
     toPlannedDateExceptionSummary,
-} from '../../moj-grafik/components/date-exceptions/dateExceptionPlanning';
+} from '../../moj-grafik/components/date-exceptions/date-exception-planning';
 import {
     ExtraAvailabilityConfirmationDialog,
     ExtraAvailabilityExistingTermConflictDialog,
@@ -55,13 +55,13 @@ import type {
     ExtraAvailabilityExistingTermConflict,
     ExtraAvailabilityVacationConflict,
     SchoolWorkingHours,
-} from './extraAvailabilityEditorHelpers';
+} from './extra-availability-editor-helpers';
 import {
     getExtraAvailabilityErrorMessage,
     getExtraAvailabilitySummaryLabel,
     getSuggestedHours,
     resolveExtraAvailabilityExceptions,
-} from './extraAvailabilityEditorHelpers';
+} from './extra-availability-editor-helpers';
 
 interface ExtraAvailabilityEditorProps {
     schoolSlug: string;

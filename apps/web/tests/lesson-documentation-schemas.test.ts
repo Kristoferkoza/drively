@@ -10,7 +10,7 @@ import {
     rawLessonDocumentationExportPayloadSchema,
     rawLessonDocumentationSchema,
     rawLessonEntryAmendmentListResponseSchema,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 
 describe('rawLessonDocumentationSchema', () => {
     it('parses official entry decimal fields and preserves scoped permissions', () => {

@@ -6,7 +6,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { learnerJourneyStepGuides } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/stepGuides';
+import { learnerJourneyStepGuides } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/step-guides';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import type { RoadmapRow, RoadmapStatus } from '../../lib/panel/roadmap';

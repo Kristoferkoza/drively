@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { getDriverZonePosts } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
-import { dedupeDriverZonePostsAcrossSections } from '@/app/(dashboard)/strefa-kierowcy/lib/utils/dedupePosts';
+import { dedupeDriverZonePostsAcrossSections } from '@/app/(dashboard)/strefa-kierowcy/lib/utils/dedupe-posts';
 import { driverZoneRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUserOptional } from '@/server/auth/user';
@@ -12,7 +12,7 @@ import {
     GuideLegalUpdatesSection,
     GuideShortcutsSection,
     GuideUsageNotice,
-} from '../components/guideSections';
+} from '../components/guide-sections';
 import {
     getPublicDriverZoneExamMistakes,
     getPublicDriverZonePosts,
@@ -24,7 +24,7 @@ import {
     examLegalUpdatesHref,
     examShortcuts,
     lastWeekPreparationHref,
-} from './components/examGuideData';
+} from './components/exam-guide-data';
 
 export const metadata: Metadata = publicPageMetadata({
     title: 'Egzamin na prawo jazdy - checklisty, typowe błędy, przygotowanie',

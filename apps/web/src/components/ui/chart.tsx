@@ -6,7 +6,7 @@ import * as RechartsPrimitive from 'recharts';
 import { type TooltipPayloadEntry } from 'recharts';
 
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 export type ChartConfig = {
     [k in string]: {

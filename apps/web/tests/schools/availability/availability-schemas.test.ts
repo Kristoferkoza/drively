@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
     availabilityDateExceptionsFormSchema,
     availabilityWeeklyFormSchema,
-} from '@/app/(dashboard)/szkoly/[slug]/lib/availability-schemas';
+} from '@/app/(dashboard)/szkoly/[slug]/lib/schemas/availability';
 
 const DAYS = [
     'MONDAY',

@@ -5,7 +5,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { CourseReadinessBadge } from './CourseReadinessBadge';
 import { CourseReadinessForm } from './CourseReadinessForm';

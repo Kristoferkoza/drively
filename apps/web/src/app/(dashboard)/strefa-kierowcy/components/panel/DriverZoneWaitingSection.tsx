@@ -2,7 +2,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { DriverZoneWaitingTrack } from '../../lib/panel/waitingTracks';
+import type { DriverZoneWaitingTrack } from '../../lib/panel/waiting-tracks';
 
 interface DriverZoneWaitingSectionProps {
     tracks: DriverZoneWaitingTrack[];

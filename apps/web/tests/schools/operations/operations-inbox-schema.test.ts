@@ -7,8 +7,8 @@ import {
     getOperationsInboxEventTypeLabel,
     groupOperationsInboxItemsByBucket,
     rawOperationsInboxResponseSchema,
-} from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/operationsInboxSchemas';
-import type { OperationsInboxItem } from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/operationsInboxSchemas';
+} from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/schemas';
+import type { OperationsInboxItem } from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/schemas';
 
 const buildRawItem = (overrides: Record<string, unknown> = {}) => ({
     id: 'LESSON_DOCUMENTATION_MISSING:11111111-1111-1111-1111-111111111111',

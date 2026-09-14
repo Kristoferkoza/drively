@@ -3,7 +3,7 @@
 import { Badge } from '@/components/ui/badge';
 
 import { formatDateTime } from '@/lib/formatters/date';
-import { type LessonTeachingNote } from '@/lib/lesson/documentation-schemas';
+import { type LessonTeachingNote } from '@/lib/lesson/schemas/documentation';
 
 import {
     getFieldError,

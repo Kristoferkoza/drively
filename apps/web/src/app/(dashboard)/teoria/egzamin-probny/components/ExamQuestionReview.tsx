@@ -7,7 +7,7 @@ import { ListChecks } from 'lucide-react';
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent } from '@/components/ui/card';
 
-import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session-types';
 
 import { buildQuestionReviewItems } from '../lib/result-review';
 import { QuestionReviewEmptyState } from './QuestionReviewEmptyState';

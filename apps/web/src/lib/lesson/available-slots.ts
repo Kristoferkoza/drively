@@ -1,5 +1,5 @@
 import { formatDate, formatDay } from '@/lib/formatters/date';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import type { LessonAvailableSlotDay } from './schemas';
 

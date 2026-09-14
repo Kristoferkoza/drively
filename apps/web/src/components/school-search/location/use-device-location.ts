@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { SetSchoolSearchQueryState } from '@/components/school-search/search-params';
+import type { SetSchoolSearchQueryState } from '@/components/school-search/searchParams';
 
 import { deviceToLocationPatch } from './patches';
 

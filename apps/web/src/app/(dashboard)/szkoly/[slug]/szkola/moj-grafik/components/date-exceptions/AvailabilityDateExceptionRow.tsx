@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/formatters/date';
 
-import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/availability-schemas';
+import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/schemas/availability';
 
 export interface AvailabilityDateExceptionRowLabels {
     date: string;

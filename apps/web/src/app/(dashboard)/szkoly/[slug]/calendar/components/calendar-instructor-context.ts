@@ -1,6 +1,6 @@
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
-import type { SchoolCalendarInstructor } from '../../lib/calendar-schemas';
+import type { SchoolCalendarInstructor } from '../../lib/schemas/calendar';
 import {
     BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION,
     isGeneratedBookableSlotDuration,

@@ -35,9 +35,9 @@ import { CoursePromotionCodeCard } from './CoursePromotionCodeCard';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { PayCTA } from './PayCTA';
 import { TermsCard } from './TermsCard';
-import { useCourseCheckoutSelection } from './course-checkout/useCourseCheckoutSelection';
-import { useCourseEnrollmentSubmit } from './course-checkout/useCourseEnrollmentSubmit';
-import { useCoursePromotionPreview } from './course-checkout/useCoursePromotionPreview';
+import { useCourseCheckoutSelection } from './course-checkout/use-course-checkout-selection';
+import { useCourseEnrollmentSubmit } from './course-checkout/use-course-enrollment-submit';
+import { useCoursePromotionPreview } from './course-checkout/use-course-promotion-preview';
 
 interface CourseCheckoutProps {
     course: SchoolCourse;

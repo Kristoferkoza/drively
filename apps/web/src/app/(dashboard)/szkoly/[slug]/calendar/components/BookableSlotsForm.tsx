@@ -11,15 +11,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { cn } from '@/lib/cn';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
-} from '../../lib/calendar-schemas';
+} from '../../lib/schemas/calendar';
 import { createBookableSlotsAction } from '../lib/actions';
 import {
     getBookableSlotAvailabilityStatus,

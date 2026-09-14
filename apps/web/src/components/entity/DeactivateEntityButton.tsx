@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 interface DeactivateEntityButtonProps {
     // The action and its arguments travel separately: the columns are built on

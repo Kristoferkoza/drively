@@ -15,13 +15,13 @@ import {
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
+import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
-} from '../../lib/calendar-schemas';
+} from '../../lib/schemas/calendar';
 import { BookableSlotsForm } from './BookableSlotsForm';
 import { CalendarLessonProposalForm } from './CalendarLessonProposalForm';
 import {

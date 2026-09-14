@@ -12,7 +12,7 @@ import {
     isGeneratedBookableSlotDuration,
     type BookableSlotGenerationPreview,
     type GeneratedBookableSlotDuration,
-} from './bookable-slot-generation-schemas';
+} from './schemas';
 
 export interface BookableSlotDraft {
     id: string;

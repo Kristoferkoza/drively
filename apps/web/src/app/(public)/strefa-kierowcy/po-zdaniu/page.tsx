@@ -12,14 +12,14 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUserOptional } from '@/server/auth/user';
 
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
-import { GuideLegalUpdatesSection } from '../components/guideSections';
+import { GuideLegalUpdatesSection } from '../components/guide-sections';
 import { getPublicDriverZonePosts } from '../lib/api';
 import { AfterPassingMaterialsSections } from './components/AfterPassingMaterialsSections';
 import { FreshDriverGlossarySection } from './components/FreshDriverGlossarySection';
 import {
     freshDriverTerms,
     postExamLegalUpdatesHref,
-} from './components/afterPassingGuideData';
+} from './components/after-passing-guide-data';
 
 export const metadata: Metadata = publicPageMetadata({
     title: 'Po zdaniu egzaminu - odbiór dokumentu, pierwsze kroki kierowcy',

@@ -10,7 +10,7 @@ import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
-import { formatDaysPl } from '@/utils/pluralizePl';
+import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { SchoolVehicle } from '../lib/schemas';
 import { getVehicleIdentityName, getVehicleName } from '../lib/vehicle-name';

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 
 import { formatDateTime } from '@/lib/formatters/date';
 
-import { requestEmailVerificationAction } from '../lib/email-verification-actions';
+import { requestEmailVerificationAction } from '../lib/actions/email-verification';
 import type { UserAccount } from '../lib/schemas';
 
 const getVerificationMeta = (status: UserAccount['verificationStatus']) => {

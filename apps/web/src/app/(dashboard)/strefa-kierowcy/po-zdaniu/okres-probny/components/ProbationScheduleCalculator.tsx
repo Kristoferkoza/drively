@@ -20,7 +20,7 @@ import { Form } from '@/components/ui/form';
 
 import { formatDate } from '@/lib/formatters/date';
 
-import { getProbationSchedule } from '../lib/probationSchedule';
+import { getProbationSchedule } from '../lib/probation-schedule';
 import { probationCalculatorParams } from '../lib/searchParams';
 
 const calculatorSchema = z

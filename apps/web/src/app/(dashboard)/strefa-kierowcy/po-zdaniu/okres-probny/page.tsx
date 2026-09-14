@@ -16,7 +16,7 @@ import {
     PROBATION_OUTDATED_GUIDES_NOTE,
     probationCoverageFacts,
     probationRules,
-} from './components/probationGuideData';
+} from './components/probation-guide-data';
 
 export const metadata: Metadata = {
     title: 'Okres próbny - Strefa kierowcy',

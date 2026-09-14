@@ -6,7 +6,7 @@ import { formatDateTime } from '@/lib/formatters/date';
 import type {
     LessonEntryAmendment,
     LessonEntryAmendmentResolutionPayload,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 
 import { LessonDocumentationAmendmentResolutionActions } from './LessonDocumentationAmendmentResolutionActions';
 import { getAmendmentStatusVariant } from './lesson-documentation-amendment-fields';

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 
-import type { ExamAnswerKey } from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import type { ExamAnswerKey } from '@/app/(dashboard)/teoria/lib/exam-session-types';
 import { cn } from '@/lib/cn';
 
 interface ExamQuestionActionsProps {

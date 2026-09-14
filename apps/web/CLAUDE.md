@@ -21,6 +21,22 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 - Use `nuqs` for shareable URL-backed filter and pagination state.
 - Use existing shared shadcn/Radix primitives, form fields, tables, empty states, metrics and entity components before creating new abstractions.
 
+## File names
+
+One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
+(part of `pnpm nx check web`):
+
+- A component (`.tsx` exporting one) is `PascalCase.tsx`; everything else,
+  including hooks (`use-exam-clock.ts`), helpers and tests, is kebab-case.
+- The module roles of a `lib/` folder carry fixed names: `schemas.ts`,
+  `actions.ts`, `api.ts`, `searchParams.ts` (the one camelCase name, kept for
+  Next's `searchParams` prop). Several files of one role go under `schemas/`,
+  `actions/` or `api/` as kebab-case files, never as `foo-schemas.ts`.
+- Exceptions: Next's route files (`page.tsx`, `layout.tsx`, `not-found.tsx`,
+  `[param]` segments and the rest of its reserved names) and `*.module.css`.
+- Renaming is `git mv` plus the import specifiers; content does not change in
+  the same commit.
+
 ## UI conventions
 
 - Only `font-normal` and `font-bold`.

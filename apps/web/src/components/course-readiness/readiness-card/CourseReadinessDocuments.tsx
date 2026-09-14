@@ -7,7 +7,7 @@ import {
     getDocumentStatusLabel,
     getDocumentStatusVariant,
 } from '@/lib/status/documents';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { CourseDocumentUploadForm } from '../CourseDocumentUploadForm';
 

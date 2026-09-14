@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
 import { LearnerJourneyStepCard } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyStepCard';
-import { getLearnerJourneyCourseFacts } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyCourseFacts';
+import { getLearnerJourneyCourseFacts } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learner-journey-course-facts';
 import {
     getLearnerJourneyActiveStepId,
     getLearnerJourneyStepStatus,
     learnerJourneySteps,
-} from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyData';
+} from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learner-journey-data';
 import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUserOptional } from '@/server/auth/user';

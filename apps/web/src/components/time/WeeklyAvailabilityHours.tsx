@@ -5,7 +5,7 @@ import {
     type DayOfWeek,
 } from '@/lib/time/constants';
 import type { WeeklyAvailability } from '@/lib/time/schemas';
-import { safeGet } from '@/utils/safeGet';
+import { safeGet } from '@/utils/safe-get';
 
 import { DayAvailabilityHours } from './DayAvailabilityHours';
 

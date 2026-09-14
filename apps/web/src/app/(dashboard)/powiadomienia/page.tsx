@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import type { SearchParams } from 'nuqs/server';
 
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { NotificationsScreen } from './components/NotificationsScreen';
 import { getMyNotifications } from './lib/api';

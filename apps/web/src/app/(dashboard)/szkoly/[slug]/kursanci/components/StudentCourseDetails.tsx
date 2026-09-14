@@ -1,22 +1,22 @@
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
-import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documentation-schemas';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation';
 import { schoolRoutes } from '@/lib/routes';
 import type { Forbidden } from '@/server';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
-import type { CompletionCertificateState } from '../lib/completionCertificateSchemas';
-import type { CompletionPackage } from '../lib/completionPackageSchemas';
 import type { StudentDetailTabValue } from '../lib/constants';
-import type { CourseClosureState } from '../lib/courseClosureSchemas';
-import type { CourseInstallmentSummary } from '../lib/installmentSchemas';
 import type {
     SchoolStudentDetail,
     StudentInstructorOption,
 } from '../lib/schemas';
-import type { TheoryPracticeSignal } from '../lib/theoryPracticeSchemas';
+import type { CompletionCertificateState } from '../lib/schemas/completion-certificate';
+import type { CompletionPackage } from '../lib/schemas/completion-package';
+import type { CourseClosureState } from '../lib/schemas/course-closure';
+import type { CourseInstallmentSummary } from '../lib/schemas/installment';
+import type { TheoryPracticeSignal } from '../lib/schemas/theory-practice';
 import { StudentCompletionCertificateCard } from './StudentCompletionCertificateCard';
 import { StudentCompletionPackageCard } from './StudentCompletionPackageCard';
 import { StudentCourseClosureCard } from './StudentCourseClosureCard';

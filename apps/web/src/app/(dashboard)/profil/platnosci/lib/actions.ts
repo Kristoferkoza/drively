@@ -15,7 +15,7 @@ import {
 import { paymentRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 export const getProfilePaymentsAction = async () => {
     const [sessions, entitlements, subscriptions, promotionRedemptions] =

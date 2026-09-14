@@ -1,4 +1,4 @@
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 export const schoolCountLabel = (count: number): string =>
     formatCountPl(count, {

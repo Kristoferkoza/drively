@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 
-import type { CompletionPackage } from '../lib/completionPackageSchemas';
+import type { CompletionPackage } from '../lib/schemas/completion-package';
 
 // One place the office looks the moment a course ends; every document already
 // exists elsewhere. A document that cannot be issued yet says why, because

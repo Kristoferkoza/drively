@@ -4,7 +4,7 @@ import type {
     LessonEntryAmendmentFieldName,
     LessonEntryAmendmentStatus,
     LessonOfficialEntry,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 
 // The set of correctable fields comes from the backend, so a field added there
 // and not described here renders without a hint rather than disappearing.

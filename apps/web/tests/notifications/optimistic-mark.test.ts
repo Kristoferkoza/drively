@@ -113,7 +113,7 @@ describe('the failure path exists at all', () => {
                 'powiadomienia',
                 'components',
                 'notifications-list',
-                'useNotificationsListState.ts',
+                'use-notifications-list-state.ts',
             ),
             'utf8',
         ),

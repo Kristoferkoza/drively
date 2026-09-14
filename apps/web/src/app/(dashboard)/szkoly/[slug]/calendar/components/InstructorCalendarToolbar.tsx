@@ -7,7 +7,7 @@ import { SearchableSelect } from '@/components/select';
 import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
-} from '../../lib/calendar-schemas';
+} from '../../lib/schemas/calendar';
 import { BookableSlotGenerationDialog } from './BookableSlotGenerationDialog';
 
 interface InstructorCalendarToolbarProps {

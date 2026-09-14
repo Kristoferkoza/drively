@@ -19,7 +19,7 @@ import {
     getPaymentOperationsSectionIcon,
     getPaymentOperationsSeverityLabel,
     getPaymentOperationsSeverityVariant,
-} from './paymentOperationsUi';
+} from './payment-operations-ui';
 
 interface PaymentOperationsSectionCardProps {
     section: PaymentOperationsSection;

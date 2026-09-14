@@ -97,6 +97,93 @@ const restrictedNativeDateTimeInputs = [
     },
 ];
 
+// One name per file kind, so a module is found by the same spelling it is
+// imported by: components PascalCase, everything else kebab-case, and the
+// module roles of a `lib/` folder under their fixed names. Next's own route
+// files are already kebab-case, `*.module.css` is left to CSS modules.
+const NEXT_ROUTE_FILES = new Set([
+    'default',
+    'error',
+    'global-error',
+    'icon',
+    'layout',
+    'loading',
+    'manifest',
+    'not-found',
+    'opengraph-image',
+    'page',
+    'robots',
+    'route',
+    'sitemap',
+    'template',
+]);
+const KEBAB_CASE = /^[a-z0-9][a-z0-9-]*$/;
+const isKebabCase = (value) =>
+    KEBAB_CASE.test(value) && !value.includes('--') && !value.endsWith('-');
+const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/;
+const LIB_ROLE_NAMES = new Set(['schemas', 'actions', 'api', 'searchParams']);
+
+const fileNameRule = {
+    meta: {
+        type: 'problem',
+        docs: {
+            description:
+                'Komponenty PascalCase, wszystko inne kebab-case, role modułu w lib/ pod stałymi nazwami.',
+        },
+        schema: [],
+        messages: {
+            kebab: 'Nazwa pliku "{{name}}" ma być kebab-case (komponent .tsx: PascalCase).',
+            libRole:
+                'Plik "{{name}}" w lib/ ma jedną z nazw: schemas.ts, actions.ts, api.ts, searchParams.ts, albo leży w katalogu schemas/, actions/ lub api/.',
+        },
+    },
+    create(context) {
+        const filename = context.filename.split(path.sep).join('/');
+        const base = path.posix.basename(filename);
+        const name = base.replace(
+            /(\.(test|spec|stories|d|config))?\.(tsx?|mjs|cjs|js|jsx)$/,
+            '',
+        );
+        const ext = base.slice(name.length);
+        const directory = path.posix.dirname(filename);
+        const report = (messageId) =>
+            context.report({
+                loc: { line: 1, column: 0 },
+                messageId,
+                data: { name: base },
+            });
+        return {
+            Program() {
+                if (
+                    name === base ||
+                    NEXT_ROUTE_FILES.has(name) ||
+                    /^\[.*\]$/.test(name)
+                ) {
+                    return;
+                }
+                const isComponent =
+                    ext.startsWith('.tsx') && PASCAL_CASE.test(name);
+                const inLib = /\/lib(\/|$)/.test(directory);
+                const inRoleDir = /\/(schemas|actions|api)$/.test(directory);
+                if (LIB_ROLE_NAMES.has(name)) {
+                    return;
+                }
+                if (
+                    inLib &&
+                    !inRoleDir &&
+                    /(schemas|actions|search-?params)$/i.test(name)
+                ) {
+                    report('libRole');
+                    return;
+                }
+                if (!isComponent && !isKebabCase(name)) {
+                    report('kebab');
+                }
+            },
+        };
+    },
+};
+
 const restrictedZodStringFormats = [
     {
         selector:
@@ -183,6 +270,13 @@ export default defineConfig([
     },
 
     {
+        files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
+        ignores: ['**/*.module.css'],
+        plugins: { local: { rules: { 'file-name': fileNameRule } } },
+        rules: { 'local/file-name': 'error' },
+    },
+
+    {
         linterOptions: {
             reportUnusedDisableDirectives: 'error',
         },
@@ -230,7 +324,7 @@ export default defineConfig([
         ignores: [
             'src/app/(auth)/logowanie/components/FacebookButton.tsx',
             'src/app/(auth)/logowanie/components/GoogleButton.tsx',
-            'src/app/(auth)/logowanie/components/socialLoginButtonStyles.ts',
+            'src/app/(auth)/logowanie/components/social-login-button-styles.ts',
             'src/components/inputs/TimeInput.tsx',
         ],
         languageOptions: {

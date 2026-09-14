@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { lessonDocumentationOutstandingItemSchema } from '@/lib/lesson/documentation-schemas';
+import { lessonDocumentationOutstandingItemSchema } from '@/lib/lesson/schemas/documentation';
 
 describe('lessonDocumentationOutstandingItemSchema', () => {
     it('parses a backend item', () => {

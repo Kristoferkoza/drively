@@ -15,13 +15,13 @@ import type { WeeklyAvailability } from '@/lib/time';
 import {
     createMyAvailabilityDateExceptionsAction,
     updateMyAvailabilityAction,
-} from '../../lib/availability-actions';
-import type { EditableAvailabilityDateException } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionHelpers';
+} from '../../lib/actions';
+import type { EditableAvailabilityDateException } from '../../szkola/moj-grafik/components/date-exceptions/date-exception-helpers';
 import {
     buildDateExceptionsFormData,
     mergeDateExceptions,
     normalizeEditableDateExceptions,
-} from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionPlanning';
+} from '../../szkola/moj-grafik/components/date-exceptions/date-exception-planning';
 import { findDateExceptionBlocker } from '../lib/lesson-conflict-preview';
 import {
     buildScheduleDragSubmission,

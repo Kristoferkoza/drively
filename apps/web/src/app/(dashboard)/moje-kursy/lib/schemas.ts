@@ -5,7 +5,7 @@ import {
     buildScheduledAt,
     optionalExamDateSchema,
     optionalExamTimeSchema,
-} from '@/lib/course-exams/scheduledAtParts';
+} from '@/lib/course-exams/scheduled-at-parts';
 import { courseExamSchema } from '@/lib/course-exams/schemas';
 import { instructorAssignmentProposalSchema } from '@/lib/instructor-assignment/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';

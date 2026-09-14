@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import { appendQueryString } from '@/lib/routes';
-import { formatReviewsCount } from '@/utils/reviewHelper';
+import { formatReviewsCount } from '@/utils/review-helper';
 
 interface SchoolReviewsCardProps {
     schoolUuid: string;

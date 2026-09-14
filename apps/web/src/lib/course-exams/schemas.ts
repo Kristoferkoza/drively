@@ -12,7 +12,7 @@ import {
     buildScheduledAt,
     optionalExamDateSchema,
     optionalExamTimeSchema,
-} from './scheduledAtParts';
+} from './scheduled-at-parts';
 
 const courseExamKindSchema = z.enum(['INTERNAL', 'STATE']);
 const courseExamTypeSchema = z.enum(['THEORY', 'PRACTICAL']);

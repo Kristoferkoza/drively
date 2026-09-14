@@ -8,7 +8,7 @@ import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
-} from '../../lib/calendar-schemas';
+} from '../../lib/schemas/calendar';
 import { BookableSlotEmptyCellAction } from './BookableSlotEmptyCellAction';
 import { HideBookableSlotButton } from './HideBookableSlotButton';
 

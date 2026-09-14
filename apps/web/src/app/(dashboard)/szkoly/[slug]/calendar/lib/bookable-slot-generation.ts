@@ -5,7 +5,7 @@ export {
     isGeneratedBookableSlotDuration,
     rawBookableSlotGenerationPreviewSchema,
     rawGeneratedBookableSlotCommitResponseSchema,
-} from './bookable-slot-generation-schemas';
+} from './schemas';
 
 export type {
     BookableSlotGenerationBlockedRange,
@@ -14,7 +14,7 @@ export type {
     BookableSlotGenerationReplacementRange,
     GeneratedBookableSlotCommitResponse,
     GeneratedBookableSlotDay,
-} from './bookable-slot-generation-schemas';
+} from './schemas';
 
 export {
     getBookableSlotGenerationBlockedRangeGroups,

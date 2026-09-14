@@ -13,9 +13,9 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
-import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { applyFieldErrors } from '@/lib/forms/apply-field-errors';
 
 import { resolveDriverZoneSubmission } from '../../lib/actions/moderation';
 import {

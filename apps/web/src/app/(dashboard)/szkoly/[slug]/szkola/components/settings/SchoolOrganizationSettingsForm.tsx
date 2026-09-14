@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
 import { updateSchoolSettingsAction } from '../../lib/settings/actions';
 import {
@@ -15,7 +15,7 @@ import {
     SchoolOrganizationStats,
     SchoolRegistryStatus,
 } from './school-organization-settings/SchoolOrganizationMetadata';
-import { getSchoolOrganizationDefaultValues } from './school-organization-settings/schoolOrganizationFormDefaults';
+import { getSchoolOrganizationDefaultValues } from './school-organization-settings/school-organization-form-defaults';
 
 interface SchoolOrganizationSettingsFormProps {
     schoolSlug: string;

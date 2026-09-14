@@ -6,11 +6,11 @@ import {
     runMutationAction,
 } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
-import { getStringValue } from '@/lib/forms/formData';
+import { getStringValue } from '@/lib/forms/form-data';
 import { schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
-import type { FormState } from '@/types/formState';
+import type { FormState } from '@/types/form-state';
 
 import { schoolBranchCreateSchema } from './schemas';
 

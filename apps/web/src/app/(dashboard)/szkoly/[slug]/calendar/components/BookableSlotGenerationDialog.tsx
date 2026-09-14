@@ -14,11 +14,11 @@ import {
 import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
-} from '../../lib/calendar-schemas';
+} from '../../lib/schemas/calendar';
 import { BookableSlotGenerationDiagnosticsPanel } from './bookable-slot-generation-dialog/BookableSlotGenerationDiagnosticsPanel';
 import { BookableSlotGenerationDraftReview } from './bookable-slot-generation-dialog/BookableSlotGenerationDraftReview';
 import { BookableSlotGenerationSettingsForm } from './bookable-slot-generation-dialog/BookableSlotGenerationSettingsForm';
-import { useBookableSlotGenerationDialog } from './bookable-slot-generation-dialog/useBookableSlotGenerationDialog';
+import { useBookableSlotGenerationDialog } from './bookable-slot-generation-dialog/use-bookable-slot-generation-dialog';
 
 interface BookableSlotGenerationDialogProps {
     schoolSlug: string;

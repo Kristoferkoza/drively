@@ -3,7 +3,7 @@
 import type { Announcement } from '../lib/schemas';
 import { AnnouncementsList } from './AnnouncementsList';
 import { ManagedAnnouncementDialogs } from './announcement-dialogs/ManagedAnnouncementDialogs';
-import { useAnnouncementDialogs } from './announcement-dialogs/useAnnouncementDialogs';
+import { useAnnouncementDialogs } from './announcement-dialogs/use-announcement-dialogs';
 
 interface AnnouncementsDialogsControllerProps {
     schoolSlug: string;

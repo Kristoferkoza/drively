@@ -6,7 +6,7 @@ import { AlertCircle, Zap } from 'lucide-react';
 
 import type { PaymentAccessSummary } from '@/lib/payments/schemas';
 import { theoryRoutes } from '@/lib/routes';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import { QuickModeCard } from './QuickModeCard';

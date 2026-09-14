@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 
 import type { DriverZonePost } from '../../lib/schemas';
 import { getDriverZoneKindBadgeVariant } from '../../lib/utils';
-import { getDriverZonePostCardStatusBadge } from './postCardStatusBadge';
+import { getDriverZonePostCardStatusBadge } from './post-card-status-badge';
 
 interface DriverZonePostCardBadgesProps {
     post: DriverZonePost;

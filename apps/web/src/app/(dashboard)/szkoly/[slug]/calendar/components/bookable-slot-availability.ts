@@ -1,6 +1,6 @@
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 
-import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
+import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
 
 export type BookableSlotAvailabilityStatusKind =
     'success' | 'warning' | 'destructive' | 'muted';

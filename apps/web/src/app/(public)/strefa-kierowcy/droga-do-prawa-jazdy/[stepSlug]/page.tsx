@@ -16,7 +16,7 @@ import {
     getLearnerJourneyStepGuide,
     learnerJourneyStepGuides,
     type LearnerJourneyStepGuideSection,
-} from '../lib/stepGuides';
+} from '../lib/step-guides';
 
 interface StepGuidePageProps {
     params: Promise<{ stepSlug: string }>;

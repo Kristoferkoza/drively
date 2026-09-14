@@ -1,10 +1,10 @@
-import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import type { SchoolDetails } from '../../lib/schemas';
+import type { SchoolDashboardData } from '../../lib/schemas/dashboard';
 import {
     canAccessFirstLessonPlanning,
     canAccessOperationTab,
-} from '../../shared/lib/schoolAreaNavigation';
-import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
+} from '../../shared/lib/school-area-navigation';
+import type { OperationsInboxItem } from '../lib/schemas';
 import { FirstLessonPlanningCard } from './FirstLessonPlanningCard';
 import { OperationsInboxCard } from './OperationsInboxCard';
 import { WaitingInstructorDashboardCard } from './WaitingInstructorDashboardCard';

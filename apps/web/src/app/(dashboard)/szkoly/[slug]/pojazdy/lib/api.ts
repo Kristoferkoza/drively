@@ -11,7 +11,7 @@ import {
     type SchoolVehicleFormInput,
 } from './schemas';
 import type { SchoolVehicleMutationResult } from './types';
-import { buildVehiclePayload } from './vehiclePayload';
+import { buildVehiclePayload } from './vehicle-payload';
 
 const SAVE_ERROR_FALLBACK = 'Nie udało się zapisać pojazdu.';
 

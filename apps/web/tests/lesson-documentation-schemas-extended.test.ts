@@ -14,7 +14,7 @@ import {
     lessonTeachingNoteUpdatePayloadSchema,
     lessonTeachingNoteVisibilitySchema,
     rawLessonEntryAmendmentSchema,
-} from '@/lib/lesson/documentation-schemas';
+} from '@/lib/lesson/schemas/documentation';
 
 // The panel receives these values screaming from the backend and stores them
 // lowercase. Four schemas answered the same two questions, so they answer them

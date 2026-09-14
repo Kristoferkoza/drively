@@ -1,7 +1,7 @@
 import { EmptyState } from '@/components/EmptyState';
 
 import { formatPracticeHours } from '@/lib/formatters/number';
-import { formatCountPl, formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
+import { formatCountPl, formatDaysPl, pluralizePl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection } from './AnalyticsSection';
 import type { SchoolSla } from './analytics-schemas';

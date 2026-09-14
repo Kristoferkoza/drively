@@ -12,7 +12,7 @@ import {
     getCheckoutConsents,
     getCheckoutPayload,
     getConsentSegments,
-} from '@/components/payments/checkout-button/checkoutHelpers';
+} from '@/components/payments/checkout-button/checkout-helpers';
 import type {
     PaymentCheckoutSourceType,
     PaymentSchoolServiceCheckoutItem,

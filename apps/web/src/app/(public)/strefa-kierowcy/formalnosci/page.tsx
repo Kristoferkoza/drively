@@ -10,7 +10,7 @@ import { PublicGuideHeader } from '../components/PublicGuideHeader';
 import {
     GuideShortcutsSection,
     GuideUsageNotice,
-} from '../components/guideSections';
+} from '../components/guide-sections';
 import {
     getPublicDriverZoneGlossaryTerms,
     getPublicDriverZonePosts,
@@ -18,7 +18,7 @@ import {
 import { FormalityContentSections } from './components/FormalityContentSections';
 import { FormalityGlossarySection } from './components/FormalityGlossarySection';
 import { FormalitySummarySection } from './components/FormalitySummarySection';
-import { formalityShortcuts } from './components/formalityGuideData';
+import { formalityShortcuts } from './components/formality-guide-data';
 
 export const metadata: Metadata = publicPageMetadata({
     title: 'Formalności w kursie prawa jazdy - PKK, WORD, dokumenty',

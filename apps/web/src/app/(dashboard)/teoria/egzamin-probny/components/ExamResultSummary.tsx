@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
-import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session-types';
 import { cn } from '@/lib/cn';
 import { calculatePercent, formatPercent } from '@/lib/formatters/number';
 

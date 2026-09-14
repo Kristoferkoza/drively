@@ -1,6 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
-import { formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
+import { formatDaysPl, pluralizePl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { SchoolFunnel } from './analytics-schemas';

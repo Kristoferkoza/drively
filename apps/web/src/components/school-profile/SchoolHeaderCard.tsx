@@ -12,7 +12,7 @@ import {
     formatPassRate,
     formatRating,
 } from '@/lib/formatters/number';
-import { formatReviewsCount } from '@/utils/reviewHelper';
+import { formatReviewsCount } from '@/utils/review-helper';
 
 interface MetricProps {
     label: string;

@@ -4,11 +4,11 @@ import { describe, it } from 'node:test';
 import {
     isInvalidRequestedAmount,
     parseRequestedAmount,
-} from '@/app/(dashboard)/platnosci/[sessionUuid]/complaint-form/complaintFormHelpers';
+} from '@/app/(dashboard)/platnosci/[sessionUuid]/complaint-form/complaint-form-helpers';
 import {
     isInvalidRefundAmount,
     parseRefundAmount,
-} from '@/app/(dashboard)/platnosci/reklamacje/components/admin-actions/adminComplaintActionHelpers';
+} from '@/app/(dashboard)/platnosci/reklamacje/components/admin-actions/admin-complaint-action-helpers';
 
 // Kwoty reklamacji/zwrotow sa w calych PLN (nie w groszach) - spojnie z
 // backendem i z formatMoney. Te testy pilnuja, ze parsery NIE skaluja x100

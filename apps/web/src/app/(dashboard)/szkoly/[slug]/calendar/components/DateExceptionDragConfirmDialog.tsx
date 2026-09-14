@@ -14,13 +14,13 @@ import type { AvailabilityDateException } from '@/lib/availability';
 import {
     createMyAvailabilityDateExceptionsAction,
     deleteMyAvailabilityDateExceptionAction,
-} from '../../lib/availability-actions';
-import type { EditableAvailabilityDateException } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionHelpers';
+} from '../../lib/actions';
+import type { EditableAvailabilityDateException } from '../../szkola/moj-grafik/components/date-exceptions/date-exception-helpers';
 import {
     buildDateExceptionsFormData,
     mergeDateExceptions,
     normalizeEditableDateExceptions,
-} from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionPlanning';
+} from '../../szkola/moj-grafik/components/date-exceptions/date-exception-planning';
 import { findDateExceptionBlocker } from '../lib/lesson-conflict-preview';
 import { buildDateExceptionEditSubmission } from '../lib/schedule-drag';
 import { DragConfirmDialog } from './DragConfirmDialog';

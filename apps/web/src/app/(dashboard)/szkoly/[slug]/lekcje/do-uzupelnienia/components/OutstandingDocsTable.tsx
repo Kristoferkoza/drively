@@ -12,10 +12,10 @@ import { Pagination } from '@/components/pagination';
 import { SingleSelect } from '@/components/select';
 import { StaticTable } from '@/components/static-table';
 
-import type { LessonDocumentationOutstandingItem } from '@/lib/lesson/documentation-schemas';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+import type { LessonDocumentationOutstandingItem } from '@/lib/lesson/schemas/documentation';
 
-import { dueLevelLabel } from '../lib/dueLevelLabel';
+import { dueLevelLabel } from '../lib/due-level-label';
 import { getOutstandingDocsColumns } from './columns';
 
 interface OutstandingDocsTableProps {

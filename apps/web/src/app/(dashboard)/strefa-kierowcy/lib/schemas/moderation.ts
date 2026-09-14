@@ -10,4 +10,4 @@ export {
     type DriverZoneModerationSubmissionQueueResponse,
     type DriverZoneSubmissionModerationResponse,
     type DriverZoneSubmissionStatusHistory,
-} from './moderation/submissionQueue';
+} from './moderation/submission-queue';

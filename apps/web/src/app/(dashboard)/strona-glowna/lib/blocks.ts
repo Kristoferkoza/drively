@@ -1,4 +1,4 @@
-import type { DriverZoneMove } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/nextMoves';
+import type { DriverZoneMove } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
 
 // The question is never who they are but what they have. Roles must not appear
 // here: access is described by permission keys and a data scope, and a role

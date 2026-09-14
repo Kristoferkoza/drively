@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
     afterPassingMaterialFilters,
     afterPassingMaterialsHref,
-} from './afterPassingGuideData';
+} from './after-passing-guide-data';
 
 export const AfterPassingMaterialsSections = () => (
     <section className="space-y-4">

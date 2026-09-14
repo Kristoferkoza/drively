@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { pluralizePl } from '@/utils/pluralizePl';
+import { pluralizePl } from '@/utils/pluralize-pl';
 
 // One Polish message map for every schema: 407 `.min(N)` calls carry no custom
 // message against 34 that do, so fixing them field by field never finishes. Zod's

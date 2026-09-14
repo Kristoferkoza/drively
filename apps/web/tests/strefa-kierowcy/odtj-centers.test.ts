@@ -8,7 +8,7 @@ import {
     VOIVODESHIP_NAMES,
     getOdtjCoverage,
     getOdtjMapPoints,
-} from '@/app/(public)/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach/lib/odtjCenters';
+} from '@/app/(public)/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach/lib/odtj-centers';
 
 // Poland's bounding box, the same one the school search map clamps to.
 const POLAND_LAT = [48.8, 55.2] as const;

@@ -8,7 +8,7 @@ import { LoadingState } from '@/components/LoadingState';
 
 import { getTheoryDashboardPath } from '@/lib/routes';
 
-import { useExamSession } from '../hooks/useExamSession';
+import { useExamSession } from '../hooks/use-exam-session';
 import { ExamQuestionCard } from './ExamQuestionCard';
 import { ExamResultView } from './ExamResultView';
 import { ExamSessionHeader } from './ExamSessionHeader';

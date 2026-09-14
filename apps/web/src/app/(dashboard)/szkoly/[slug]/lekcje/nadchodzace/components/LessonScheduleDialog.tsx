@@ -18,11 +18,11 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
-import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
-import { useDialogFormReset } from '@/hooks/useDialogFormReset';
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
-import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
+import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
+import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { applyFieldErrors } from '@/lib/forms/apply-field-errors';
 import type {
     DrivingLesson,
     LessonSchedulingOptions,
@@ -31,7 +31,7 @@ import type {
 import {
     createLessonAction,
     rescheduleLessonAction,
-} from '../../lib/lesson-actions';
+} from '../../lib/actions/lesson';
 import { lessonScheduleSchema } from '../../lib/schemas';
 import { LessonScheduleFields } from './LessonScheduleFields';
 import { getDefaultLessonScheduleValues } from './lesson-schedule-defaults';
