@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button, Card, Field, Input, Text } from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
+import { keys } from '@/lib/query/keys';
 
 import {
     completeSchoolLesson,
@@ -37,16 +38,16 @@ export function LessonCloseCard({
             setError(null);
             setNote('');
             queryClient.setQueryData(
-                ['school-lesson', schoolUuid, lesson.uuid],
+                keys.lessons.detail(schoolUuid, lesson.uuid),
                 updated,
             );
             // The home screen counts lessons awaiting closure and the agenda
             // paints the status; both are now stale.
             void queryClient.invalidateQueries({
-                queryKey: ['school-dashboard', schoolUuid],
+                queryKey: keys.school.dashboard(schoolUuid),
             });
             void queryClient.invalidateQueries({
-                queryKey: ['school-calendar', schoolUuid],
+                queryKey: keys.schoolCalendar.school(schoolUuid),
             });
         },
         onError: (cause) =>

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 
 import { fetchPayment, type Payment } from '@/features/payments/api';
 import { openCheckout } from '@/features/payments/openCheckout';
+import { keys } from '@/lib/query/keys';
 import {
     createTestQueryClient,
     fireEvent,
@@ -198,11 +199,11 @@ describe('checkout handoff screen', () => {
 
         await waitFor(() =>
             expect(invalidate).toHaveBeenCalledWith({
-                queryKey: ['payments'],
+                queryKey: keys.payments.all,
             }),
         );
         expect(invalidate).toHaveBeenCalledWith({
-            queryKey: ['payment-subscriptions'],
+            queryKey: keys.payments.subscriptions,
         });
     });
 

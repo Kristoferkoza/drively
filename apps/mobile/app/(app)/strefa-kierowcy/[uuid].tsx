@@ -16,6 +16,7 @@ import { SaveMaterialButton } from '@/features/driverZone/SaveMaterialButton';
 import { fetchDriverZonePost } from '@/features/driverZone/api';
 import { isSavable } from '@/features/driverZone/postMeta';
 import { formatDate } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The body is left alone: it is prose, and prose does not want a box around it. */
@@ -23,7 +24,7 @@ export default function DriverZonePostScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
 
     const post = useQuery({
-        queryKey: ['driver-zone-post', uuid],
+        queryKey: keys.driverZone.post(uuid),
         queryFn: () => fetchDriverZonePost(uuid),
         enabled: !!uuid,
     });

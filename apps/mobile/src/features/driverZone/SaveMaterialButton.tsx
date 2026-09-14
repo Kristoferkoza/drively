@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/ui';
+import { keys } from '@/lib/query/keys';
 
 import { saveMaterial, unsaveMaterial } from './api';
 
@@ -22,13 +23,13 @@ export function SaveMaterialButton({
         onSuccess: () => {
             // The article itself and both lists that can show the same entry.
             void queryClient.invalidateQueries({
-                queryKey: ['driver-zone-post', postUuid],
+                queryKey: keys.driverZone.post(postUuid),
             });
             void queryClient.invalidateQueries({
-                queryKey: ['driver-zone-saved-materials'],
+                queryKey: keys.driverZone.savedMaterials,
             });
             void queryClient.invalidateQueries({
-                queryKey: ['driver-zone-posts'],
+                queryKey: keys.driverZone.postsAll,
             });
         },
     });

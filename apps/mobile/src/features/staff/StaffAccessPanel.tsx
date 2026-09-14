@@ -24,6 +24,7 @@ import {
     type WorkPermissionKey,
     type WorkPermissions,
 } from '@/lib/permissions/workPermissions';
+import { keys } from '@/lib/query/keys';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import {
@@ -118,7 +119,7 @@ export function StaffAccessPanel({
     const [activeGroup, setActiveGroup] = useState(0);
 
     const catalog = useQuery({
-        queryKey: ['permission-catalog', member.schoolUuid],
+        queryKey: keys.staff.permissionCatalog(member.schoolUuid),
         queryFn: () => fetchPermissionCatalog(member.schoolUuid),
         enabled: canManage && !isSelf,
     });
@@ -132,9 +133,9 @@ export function StaffAccessPanel({
             }),
         onSuccess: () => {
             setError(null);
-            void queryClient.invalidateQueries({ queryKey: ['school-staff'] });
+            void queryClient.invalidateQueries({ queryKey: keys.staff.all });
             void queryClient.invalidateQueries({
-                queryKey: ['staff-member', member.uuid],
+                queryKey: keys.staff.member(member.schoolUuid, member.uuid),
             });
         },
         onError: (cause) => {

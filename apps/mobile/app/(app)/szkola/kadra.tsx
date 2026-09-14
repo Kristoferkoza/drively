@@ -15,6 +15,7 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StaffRow } from '@/features/staff/StaffRow';
 import { fetchSchoolStaff } from '@/features/staff/api';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The waiting count has no screen, so it is a fact rather than a row pretending to be a door. */
@@ -23,7 +24,7 @@ export default function SchoolStaffScreen() {
     const schoolUuid = access.schoolUuid;
 
     const staff = useQuery({
-        queryKey: ['school-staff', schoolUuid],
+        queryKey: keys.staff.list(schoolUuid),
         queryFn: () => fetchSchoolStaff(schoolUuid as string),
         enabled: !!schoolUuid,
     });

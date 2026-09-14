@@ -36,6 +36,7 @@ import {
 import { cn } from '@/lib/cn';
 import { formatDateTime, warsawParts } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useMotion } from '@/theme/motion';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
@@ -81,7 +82,7 @@ export default function SchoolStudentLeadsScreen() {
     // query key stays the flag, not the segment: it is the same fetch.
     const includeClosed = view === 'closed';
 
-    const queryKey = ['student-leads', schoolUuid, includeClosed];
+    const queryKey = keys.leads.list(schoolUuid, includeClosed);
     const leads = useQuery({
         queryKey,
         queryFn: () => fetchStudentLeads(schoolUuid as string, includeClosed),

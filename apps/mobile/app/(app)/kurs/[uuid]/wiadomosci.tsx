@@ -31,6 +31,7 @@ import {
     describeTranscriptTruncation,
     type TranscriptRow,
 } from '@/lib/chatTranscript';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
@@ -58,7 +59,7 @@ export default function CourseChatScreen() {
     const queryClient = useQueryClient();
     const [draft, setDraft] = useState('');
 
-    const chatKey = ['my-course', uuid, 'chat'];
+    const chatKey = keys.courses.chat(uuid);
     const {
         data: chat,
         isLoading,
@@ -76,7 +77,7 @@ export default function CourseChatScreen() {
     // needs. Same key as the course screen, so arriving from there is free, and
     // a failure leaves the thread rendered rather than gating it.
     const { data: course } = useQuery({
-        queryKey: ['my-course', uuid],
+        queryKey: keys.courses.detail(uuid),
         queryFn: () => fetchMyCourse(uuid),
         enabled: Boolean(uuid),
     });
@@ -96,10 +97,10 @@ export default function CourseChatScreen() {
             // not wait a second round trip for the badge to clear.
             void markCourseChatRead(uuid).then(() => {
                 void queryClient.invalidateQueries({
-                    queryKey: ['my-courses'],
+                    queryKey: keys.courses.list,
                 });
                 void queryClient.invalidateQueries({
-                    queryKey: ['my-course', uuid],
+                    queryKey: keys.courses.detail(uuid),
                 });
             });
 

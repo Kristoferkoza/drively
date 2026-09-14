@@ -6,6 +6,7 @@ import { SessionLoading } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
 import { ActiveSchoolProvider } from '@/features/memberships/ActiveSchoolProvider';
 import { useSession } from '@/lib/auth/session';
+import { keys } from '@/lib/query/keys';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 export default function AppLayout() {
@@ -13,7 +14,7 @@ export default function AppLayout() {
     // Enabled only once signed in: an anonymous request would answer 401 and the
     // gate would read that as 'nothing owed' at the exact moment it matters least.
     const meQuery = useQuery({
-        queryKey: ['me'],
+        queryKey: keys.me.all,
         queryFn: fetchMe,
         enabled: status === 'authenticated',
     });

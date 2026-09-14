@@ -12,6 +12,7 @@ import {
     ListTruncationNotice,
     QueryState,
 } from '@/components/ui';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 import { PostColumnHeader, PostLead, PostRow } from './PostEntry';
@@ -43,7 +44,7 @@ export function PostList({
     }, [search]);
 
     const posts = useQuery({
-        queryKey: ['driver-zone-posts', kind, debouncedSearch],
+        queryKey: keys.driverZone.posts(kind, debouncedSearch),
         queryFn: () => fetchDriverZonePosts(kind, debouncedSearch),
         placeholderData: (previous) => previous,
     });

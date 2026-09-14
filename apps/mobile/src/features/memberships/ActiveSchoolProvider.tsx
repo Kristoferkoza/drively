@@ -13,6 +13,7 @@ import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiError } from '@/lib/api/client';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 import {
@@ -52,7 +53,7 @@ const looksLikeLostAccess = (error: unknown): boolean =>
 export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
     const queryClient = useQueryClient();
     const membershipsQuery = useQuery({
-        queryKey: ['memberships'],
+        queryKey: keys.memberships.all,
         queryFn: fetchMyMemberships,
     });
     useAuthErrorSignOut(membershipsQuery.error);
@@ -91,7 +92,7 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
         null;
 
     const refetch = useCallback(() => {
-        void queryClient.refetchQueries({ queryKey: ['memberships'] });
+        void queryClient.refetchQueries({ queryKey: keys.memberships.all });
     }, [queryClient]);
 
     // Re-read the memberships whenever a school-scoped request says no. The
@@ -103,7 +104,7 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
             if (event.query.queryKey[0] === 'memberships') return;
             if (!looksLikeLostAccess(event.query.state.error)) return;
             if (isFetchingMemberships) return;
-            void queryClient.refetchQueries({ queryKey: ['memberships'] });
+            void queryClient.refetchQueries({ queryKey: keys.memberships.all });
         });
     }, [queryClient, isFetchingMemberships]);
 

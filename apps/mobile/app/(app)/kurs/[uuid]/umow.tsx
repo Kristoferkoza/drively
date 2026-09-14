@@ -41,6 +41,7 @@ import {
 import { rescheduleLesson } from '@/features/courses/lessonActions';
 import { formatDayHeader } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Clock times, dates and counters are scanned down a column rather than read
@@ -74,7 +75,7 @@ export default function CourseBookingScreen() {
     const window = bookingWindow(new Date(), offset);
 
     const slots = useQuery({
-        queryKey: ['course-slots', uuid, window.dateFrom],
+        queryKey: keys.courses.slots(uuid, window.dateFrom),
         queryFn: () =>
             fetchBookableSlots(uuid, {
                 ...window,
@@ -97,9 +98,9 @@ export default function CourseBookingScreen() {
             setError(null);
             // The lesson list, the course card and the home feed all just
             // learned something none of them can find out on its own.
-            void queryClient.invalidateQueries({ queryKey: ['my-course'] });
-            void queryClient.invalidateQueries({ queryKey: ['my-courses'] });
-            void queryClient.invalidateQueries({ queryKey: ['course-slots'] });
+            void queryClient.invalidateQueries({ queryKey: keys.courses.all });
+            void queryClient.invalidateQueries({ queryKey: keys.courses.list });
+            void queryClient.invalidateQueries({ queryKey: keys.courses.all });
             router.back();
         },
         onError: (cause) => {

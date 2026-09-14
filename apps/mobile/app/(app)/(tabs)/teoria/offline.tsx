@@ -66,6 +66,7 @@ import { applyManifest } from '@/features/theory/offline/sync';
 import { cn } from '@/lib/cn';
 import { formatDate, toWarsawISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -99,7 +100,7 @@ export default function TheoryOfflineScreen() {
     const [free, setFree] = useState(() => availableDiskSpace());
 
     const categoriesQuery = useQuery({
-        queryKey: ['theory', 'categories'],
+        queryKey: keys.theory.categories,
         queryFn: fetchLicenseCategories,
     });
     // The hub passes the category the learner is studying. Ignoring it meant
@@ -110,7 +111,7 @@ export default function TheoryOfflineScreen() {
     );
 
     const manifestQuery = useQuery({
-        queryKey: ['theory', 'catalog', 'manifest', code],
+        queryKey: keys.theory.catalogManifest(code),
         queryFn: () => fetchCatalogManifest(code),
         enabled: Boolean(code),
     });

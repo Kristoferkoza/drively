@@ -18,6 +18,7 @@ import {
     fetchSavedMaterials,
 } from '@/features/driverZone/api';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // A material is evergreen, a rule starts applying on a date and can expire on a
@@ -25,11 +26,11 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 // one marker. Both queries reuse the key their destination already owns.
 export default function DriverZoneHubScreen() {
     const legalUpdates = useQuery({
-        queryKey: ['driver-zone-posts', 'LEGAL_UPDATE', ''],
+        queryKey: keys.driverZone.posts('LEGAL_UPDATE', ''),
         queryFn: () => fetchDriverZonePosts('LEGAL_UPDATE', ''),
     });
     const saved = useQuery({
-        queryKey: ['driver-zone-saved-materials'],
+        queryKey: keys.driverZone.savedMaterials,
         queryFn: fetchSavedMaterials,
     });
     useAuthErrorSignOut(legalUpdates.error ?? saved.error);

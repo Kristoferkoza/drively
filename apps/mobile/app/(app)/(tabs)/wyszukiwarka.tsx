@@ -27,6 +27,7 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const DEFAULT_CATEGORY: SearchCategory = 'B';
@@ -55,7 +56,7 @@ export default function SearchScreen() {
     }, [city]);
 
     const search = useQuery({
-        queryKey: ['school-search', category, debouncedCity],
+        queryKey: keys.schoolSearch.results(category, debouncedCity),
         queryFn: () =>
             fetchSchoolSearch({
                 category,

@@ -26,6 +26,7 @@ import {
 } from '@/features/lessons/status';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { formatDayHeader } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The backend narrows further, because this payload carries student PII: a colleague's lesson 404s. */
@@ -35,7 +36,7 @@ export default function SchoolLessonDetailScreen() {
     const schoolUuid = access.schoolUuid;
 
     const lesson = useQuery({
-        queryKey: ['school-lesson', schoolUuid, uuid],
+        queryKey: keys.lessons.detail(schoolUuid, uuid),
         queryFn: () => fetchSchoolLesson(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });

@@ -22,6 +22,7 @@ import {
 } from '@/features/vehicles/status';
 import { isValidityExpired } from '@/features/vehicles/validity';
 import { formatDate } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The answer comes first and only when it is not a plain yes: one card, one marker. */
@@ -33,7 +34,7 @@ export default function VehicleDetailScreen() {
     const schoolUuid = access.schoolUuid;
 
     const vehicle = useQuery({
-        queryKey: ['school-vehicle', schoolUuid, uuid],
+        queryKey: keys.vehicles.detail(schoolUuid, uuid),
         queryFn: () => fetchSchoolVehicle(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });

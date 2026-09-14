@@ -24,6 +24,7 @@ import {
 } from '@/features/operations/officeTasks';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Every other queue in the school is generated; each row here exists because a
@@ -40,11 +41,11 @@ export default function SchoolOfficeTasksScreen() {
     // to, and only the membership detail carries that list. Failure is silent: the
     // backend still refuses a task that needs a branch and has none.
     const membership = useQuery({
-        queryKey: ['school-membership-detail', schoolUuid],
+        queryKey: keys.memberships.detail(schoolUuid),
         queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    const queryKey = ['office-tasks', schoolUuid, includeDone];
+    const queryKey = keys.officeTasks.list(schoolUuid, includeDone);
     const tasks = useQuery({
         queryKey,
         queryFn: () => fetchOfficeTasks(schoolUuid as string, includeDone),

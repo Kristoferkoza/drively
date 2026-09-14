@@ -27,6 +27,7 @@ import {
 import { NetworkError } from '@/lib/api/client';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { feedback } from '@/theme/haptics';
 import { useThemeColors } from '@/theme/useThemeColors';
@@ -109,7 +110,7 @@ export function PracticeScreen({
     const [attempt, setAttempt] = useState(0);
 
     const accessQuery = useQuery({
-        queryKey: ['theory', 'access'],
+        queryKey: keys.theory.access,
         queryFn: fetchTheoryAccess,
     });
     const hasAccess = accessQuery.data?.hasTheoryAccess ?? false;
@@ -118,7 +119,7 @@ export function PracticeScreen({
     // asks the reader to work out what it means. The route param is a string
     // anybody can type, so it reaches the sign only once the server names it.
     const categoriesQuery = useQuery({
-        queryKey: ['theory', 'categories'],
+        queryKey: keys.theory.categories,
         queryFn: fetchLicenseCategories,
     });
     const category = categoriesQuery.data?.find((item) => item.code === code);
@@ -174,7 +175,12 @@ export function PracticeScreen({
     const questionsEnabled =
         source.offline || (accessQuery.isSuccess && hasAccess);
     const questionsQuery = useQuery({
-        queryKey: ['theory', queryKeyPart, code, attempt, source.offline],
+        queryKey: keys.theory.practice(
+            queryKeyPart,
+            code,
+            attempt,
+            source.offline,
+        ),
         queryFn: () => source.fetch(code),
         enabled: questionsEnabled,
     });
@@ -187,7 +193,7 @@ export function PracticeScreen({
     // Answering shifts progress / mistake counts, so refresh the hub on leave.
     useEffect(
         () => () => {
-            queryClient.invalidateQueries({ queryKey: ['theory', 'summary'] });
+            queryClient.invalidateQueries({ queryKey: keys.theory.summaries });
         },
         [queryClient],
     );

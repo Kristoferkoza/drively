@@ -168,7 +168,7 @@ describe('delete account screen', () => {
         fireEvent.press(button);
 
         // `signOut()` empties the query cache. An observer switched back on
-        // here would refetch `['me']` with no token, throw `AuthError` and sign
+        // here would refetch `keys.me.all` with no token, throw `AuthError` and sign
         // the session out a second time on the way to the login screen.
         await waitFor(() => expect(button).toBeBusy());
         expect(mockedMe).toHaveBeenCalledTimes(1);

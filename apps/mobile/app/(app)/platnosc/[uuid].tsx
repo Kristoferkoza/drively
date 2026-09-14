@@ -31,6 +31,7 @@ import {
 } from '@/features/payments/presentation';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** An empty value is a label pointing at nothing, which on a money screen reads as a fact lost. */
@@ -74,7 +75,7 @@ export default function CheckoutHandoffScreen() {
     const [attempt, setAttempt] = useState(0);
 
     const payment = useQuery({
-        queryKey: ['payment', uuid],
+        queryKey: keys.payments.detail(uuid),
         queryFn: () => fetchPayment(uuid),
         enabled: Boolean(uuid),
     });
@@ -114,9 +115,9 @@ export default function CheckoutHandoffScreen() {
     // Once it is settled, the list and everything gated on access are stale.
     useEffect(() => {
         if (view && !view.keepChecking) {
-            void queryClient.invalidateQueries({ queryKey: ['payments'] });
+            void queryClient.invalidateQueries({ queryKey: keys.payments.all });
             void queryClient.invalidateQueries({
-                queryKey: ['payment-subscriptions'],
+                queryKey: keys.payments.subscriptions,
             });
         }
     }, [view, queryClient]);

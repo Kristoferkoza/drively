@@ -26,6 +26,7 @@ import { fetchMe } from '@/features/account/api';
 import { LEGAL_DOCUMENT_LINKS } from '@/features/account/legal';
 import { useSession } from '@/lib/auth/session';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemePreference } from '@/theme/ThemeProvider';
 import { type ThemePreference } from '@/theme/themePreference';
@@ -40,7 +41,7 @@ export default function ProfileScreen() {
         isLoading,
         error,
         refetch,
-    } = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+    } = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
 
     useAuthErrorSignOut(error);
 

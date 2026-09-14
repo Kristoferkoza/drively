@@ -20,6 +20,7 @@ import { formatPracticeAmount } from '@/features/lessons/status';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -30,7 +31,7 @@ export default function CoursesScreen() {
         isLoading,
         error,
         refetch,
-    } = useQuery({ queryKey: ['my-courses'], queryFn: fetchMyCourses });
+    } = useQuery({ queryKey: keys.courses.list, queryFn: fetchMyCourses });
 
     useAuthErrorSignOut(error);
 

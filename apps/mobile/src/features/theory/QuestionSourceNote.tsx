@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { Text } from '@/components/ui';
+import { keys } from '@/lib/query/keys';
 
 import { fetchCatalogAttribution } from './api';
 
@@ -13,7 +14,7 @@ import { fetchCatalogAttribution } from './api';
  */
 export function QuestionSourceNote() {
     const { data } = useQuery({
-        queryKey: ['theory', 'catalog-attribution'],
+        queryKey: keys.theory.catalogAttribution,
         queryFn: fetchCatalogAttribution,
         staleTime: 24 * 60 * 60 * 1000,
     });

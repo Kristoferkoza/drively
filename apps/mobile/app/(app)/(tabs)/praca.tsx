@@ -38,6 +38,7 @@ import { formatDate, formatDayHeader, toWarsawISODate } from '@/lib/date';
 import { hasCapability } from '@/lib/permissions/capabilities';
 import { type Capabilities } from '@/lib/permissions/workPermissions';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -53,7 +54,7 @@ export default function SchoolWorkHubScreen() {
     // rating, categories). Sections below come from permissions and render
     // immediately, so a detail failure never blocks navigation.
     const detail = useQuery({
-        queryKey: ['school-membership', schoolUuid],
+        queryKey: keys.memberships.school(schoolUuid),
         queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),
         enabled: !!schoolUuid,
     });
@@ -65,7 +66,7 @@ export default function SchoolWorkHubScreen() {
     const isInstructor = activeSchool?.permissions.canTeachLessons === true;
     const canSeeDashboard = canSeeSummary || isInstructor;
     const dashboard = useQuery({
-        queryKey: ['school-dashboard', schoolUuid],
+        queryKey: keys.school.dashboard(schoolUuid),
         queryFn: () => fetchSchoolDashboard(schoolUuid as string),
         enabled: !!schoolUuid && canSeeDashboard,
     });

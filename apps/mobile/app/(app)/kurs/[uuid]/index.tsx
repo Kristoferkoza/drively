@@ -36,6 +36,7 @@ import {
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The group is titled with a feminine noun, so the feminine column is the one that agrees. */
@@ -74,7 +75,7 @@ export default function CourseDetailScreen() {
         error,
         refetch,
     } = useQuery({
-        queryKey: ['my-course', uuid],
+        queryKey: keys.courses.detail(uuid),
         queryFn: () => fetchMyCourse(uuid),
         enabled: Boolean(uuid),
     });

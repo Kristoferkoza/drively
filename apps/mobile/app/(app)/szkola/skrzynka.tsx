@@ -42,6 +42,7 @@ import {
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -68,7 +69,7 @@ export default function SchoolInboxScreen() {
     const [error, setError] = useState<string | null>(null);
 
     const inbox = useQuery({
-        queryKey: ['operations-inbox', schoolUuid, bucket],
+        queryKey: keys.inbox.list(schoolUuid, bucket),
         queryFn: () =>
             fetchOperationsInbox(schoolUuid as string, bucket ?? undefined),
         enabled: !!schoolUuid,
@@ -89,7 +90,7 @@ export default function SchoolInboxScreen() {
         onSuccess: () => {
             setError(null);
             void queryClient.invalidateQueries({
-                queryKey: ['operations-inbox'],
+                queryKey: keys.inbox.all,
             });
         },
         onError: () =>

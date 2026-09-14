@@ -15,6 +15,7 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { ReviewRow } from '@/features/reviews/ReviewRow';
 import { fetchSchoolReviews } from '@/features/reviews/api';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Three numbers about the list rather than entries in it, so they belong in the header. */
@@ -23,7 +24,7 @@ export default function SchoolReviewsScreen() {
     const schoolUuid = access.schoolUuid;
 
     const reviews = useQuery({
-        queryKey: ['school-reviews', schoolUuid],
+        queryKey: keys.school.reviews(schoolUuid),
         queryFn: () => fetchSchoolReviews(schoolUuid as string),
         enabled: !!schoolUuid,
     });

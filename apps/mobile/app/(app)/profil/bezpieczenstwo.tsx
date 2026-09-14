@@ -32,6 +32,7 @@ import { ApiError } from '@/lib/api/client';
 import { useSession } from '@/lib/auth/session';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
@@ -43,9 +44,9 @@ export default function SecurityScreen() {
     const [formError, setFormError] = useState<string | null>(null);
     const [successNote, setSuccessNote] = useState<string | null>(null);
 
-    const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+    const me = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
     const history = useQuery({
-        queryKey: ['login-history'],
+        queryKey: keys.profile.loginHistory,
         queryFn: fetchLoginHistory,
     });
 
@@ -88,7 +89,7 @@ export default function SecurityScreen() {
             await signIn(me.data.email, values.newPassword);
             reset();
             await queryClient.invalidateQueries({
-                queryKey: ['login-history'],
+                queryKey: keys.profile.loginHistory,
             });
             setSuccessNote(
                 'Hasło zmienione. Pozostałe urządzenia zostały wylogowane.',

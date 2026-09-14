@@ -23,6 +23,7 @@ import {
     type SchoolSettingsEdit,
 } from '@/features/schoolSettings/api';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const EMPTY_EDIT: Required<SchoolSettingsEdit> = {
@@ -50,7 +51,7 @@ export default function SchoolSettingsScreen() {
     const [saved, setSaved] = useState(false);
 
     const settings = useQuery({
-        queryKey: ['school-settings', schoolUuid],
+        queryKey: keys.school.settings(schoolUuid),
         queryFn: () => fetchSchoolSettings(schoolUuid as string),
         enabled: !!schoolUuid,
     });
@@ -78,9 +79,11 @@ export default function SchoolSettingsScreen() {
             setError(null);
             setSaved(true);
             void queryClient.invalidateQueries({
-                queryKey: ['school-settings', schoolUuid],
+                queryKey: keys.school.settings(schoolUuid),
             });
-            void queryClient.invalidateQueries({ queryKey: ['school-detail'] });
+            void queryClient.invalidateQueries({
+                queryKey: keys.school.detail,
+            });
         },
         onError: (cause) => {
             setSaved(false);

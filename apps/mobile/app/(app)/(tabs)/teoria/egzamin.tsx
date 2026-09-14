@@ -33,6 +33,7 @@ import { useOfflineStudy } from '@/features/theory/offline/useOfflineStudy';
 import { useExamSession } from '@/features/theory/useExamSession';
 import { NetworkError } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -56,7 +57,7 @@ export default function ExamScreen() {
     const queryClient = useQueryClient();
 
     const accessQuery = useQuery({
-        queryKey: ['theory', 'access'],
+        queryKey: keys.theory.access,
         queryFn: fetchTheoryAccess,
     });
     useAuthErrorSignOut(accessQuery.error);
@@ -102,9 +103,11 @@ export default function ExamScreen() {
     // refresh the hub queries on leave.
     useEffect(
         () => () => {
-            queryClient.invalidateQueries({ queryKey: ['theory', 'summary'] });
-            queryClient.invalidateQueries({ queryKey: ['theory', 'attempts'] });
-            queryClient.invalidateQueries({ queryKey: ['theory', 'access'] });
+            queryClient.invalidateQueries({ queryKey: keys.theory.summaries });
+            queryClient.invalidateQueries({
+                queryKey: keys.theory.attemptsAll,
+            });
+            queryClient.invalidateQueries({ queryKey: keys.theory.access });
         },
         [queryClient],
     );

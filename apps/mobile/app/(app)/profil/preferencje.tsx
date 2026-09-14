@@ -21,10 +21,11 @@ import {
 import { NOTIFICATION_CHANNELS } from '@/features/account/notificationChannels';
 import { ApiError } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-const PREFERENCES_QUERY_KEY = ['notification-preferences'];
+const PREFERENCES_QUERY_KEY = keys.notifications.preferences;
 
 /** The switch governs one thing: the reminder inside the 24-hour window, not reschedules. */
 const TOPICS: {
@@ -72,7 +73,7 @@ export default function PreferencesScreen() {
     // Same key and queryFn as the other account screens, so this is a cache
     // hit. It only names the mailbox a copy would go to, and a missing line is
     // the honest degradation when it is not there.
-    const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+    const me = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
 
     const {
         data: preferences,

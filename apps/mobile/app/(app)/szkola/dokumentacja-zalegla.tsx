@@ -20,6 +20,7 @@ import {
 } from '@/features/documentation/api';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const FILTERS: { value: OutstandingDueLevel; label: string }[] = [
@@ -35,7 +36,7 @@ export default function OutstandingDocumentationScreen() {
     const [dueLevel, setDueLevel] = useState<OutstandingDueLevel>(null);
 
     const outstanding = useQuery({
-        queryKey: ['school-documentation-outstanding', schoolUuid, dueLevel],
+        queryKey: keys.documentation.outstanding(schoolUuid, dueLevel),
         queryFn: () =>
             fetchOutstandingDocumentation(schoolUuid as string, dueLevel),
         enabled: !!schoolUuid,

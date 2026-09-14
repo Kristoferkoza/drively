@@ -38,6 +38,7 @@ import { groupNotificationsByDate } from '@/features/notifications/grouping';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
@@ -96,7 +97,7 @@ export default function NotificationsScreen() {
     const queryClient = useQueryClient();
 
     const { data, isLoading, error, refetch, isRefetching } = useQuery({
-        queryKey: ['notifications', status],
+        queryKey: keys.notifications.list(status),
         queryFn: () => fetchNotifications(status),
     });
 
@@ -104,7 +105,7 @@ export default function NotificationsScreen() {
     // filter variant. ponytail: invalidate-then-refetch, not optimistic, the
     // round trip is quick and keeps the count authoritative.
     const invalidate = () =>
-        queryClient.invalidateQueries({ queryKey: ['notifications'] });
+        queryClient.invalidateQueries({ queryKey: keys.notifications.all });
     const markRead = useMutation({
         mutationFn: markNotificationRead,
         onSuccess: invalidate,

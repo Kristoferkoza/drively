@@ -20,6 +20,7 @@ import {
 } from '@/features/theory/api';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatDuration } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Scores, thresholds and dates are scanned down a column rather than read
@@ -39,7 +40,7 @@ export default function ExamHistoryScreen() {
         DEFAULT_LICENSE_CATEGORY;
 
     const { data, isLoading, error, refetch, isRefetching } = useQuery({
-        queryKey: ['theory', 'attempts', code],
+        queryKey: keys.theory.attempts(code),
         queryFn: () => fetchExamAttempts(code),
     });
     useAuthErrorSignOut(error);

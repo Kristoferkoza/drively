@@ -34,6 +34,7 @@ import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDayHeader, toISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // The three lengths a lesson is booked in. The values are strings because a
@@ -73,13 +74,12 @@ export default function SchoolSlotsScreen() {
     const durationMinutes = Number(duration);
 
     const preview = useQuery({
-        queryKey: [
-            'slot-preview',
+        queryKey: keys.slots.preview(
             schoolUuid,
             dateFrom,
             dateTo,
             durationMinutes,
-        ],
+        ),
         queryFn: () =>
             previewSlots(schoolUuid as string, {
                 dateFrom,
@@ -114,9 +114,9 @@ export default function SchoolSlotsScreen() {
             ),
         onSuccess: () => {
             void queryClient.invalidateQueries({
-                queryKey: ['school-calendar'],
+                queryKey: keys.schoolCalendar.all,
             });
-            void queryClient.invalidateQueries({ queryKey: ['slot-preview'] });
+            void queryClient.invalidateQueries({ queryKey: keys.slots.all });
             router.back();
         },
         onError: (cause) =>

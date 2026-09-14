@@ -19,6 +19,7 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { fetchSchoolFinances } from '@/features/schoolFinances/api';
 import { BRAND_NAME } from '@/lib/brand';
 import { formatPlnAmount } from '@/lib/money';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The month is the news, so it gets the one card and the one marker; the total is context. */
@@ -31,7 +32,7 @@ export default function SchoolFinancesScreen() {
     const schoolUuid = access.schoolUuid;
 
     const finances = useQuery({
-        queryKey: ['school-finances', schoolUuid],
+        queryKey: keys.school.finances(schoolUuid),
         queryFn: () => fetchSchoolFinances(schoolUuid as string),
         enabled: !!schoolUuid,
     });

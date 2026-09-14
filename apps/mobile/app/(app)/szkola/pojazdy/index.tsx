@@ -15,6 +15,7 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { VehicleRow } from '@/features/vehicles/VehicleRow';
 import { fetchSchoolVehicles } from '@/features/vehicles/api';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Adding a car stays computer-only, named at the end rather than a silently missing button. */
@@ -24,7 +25,7 @@ export default function SchoolVehiclesScreen() {
     const schoolUuid = access.schoolUuid;
 
     const vehicles = useQuery({
-        queryKey: ['school-vehicles', schoolUuid],
+        queryKey: keys.vehicles.list(schoolUuid),
         queryFn: () => fetchSchoolVehicles(schoolUuid as string),
         enabled: !!schoolUuid,
     });

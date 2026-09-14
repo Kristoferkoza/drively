@@ -14,6 +14,7 @@ import {
     Text,
 } from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
+import { keys } from '@/lib/query/keys';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import { updateSchoolVehicle, type Vehicle } from './api';
@@ -89,10 +90,10 @@ export function VehicleEditForm({
             setSaved(true);
             setDraft(draftFromVehicle(updated));
             void queryClient.invalidateQueries({
-                queryKey: ['school-vehicle', schoolUuid, vehicle.uuid],
+                queryKey: keys.vehicles.detail(schoolUuid, vehicle.uuid),
             });
             void queryClient.invalidateQueries({
-                queryKey: ['school-vehicles', schoolUuid],
+                queryKey: keys.vehicles.list(schoolUuid),
             });
         },
         onError: (cause) => {

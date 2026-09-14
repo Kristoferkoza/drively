@@ -17,6 +17,7 @@ import { WaitingStudentRow } from '@/features/students/WaitingStudentRow';
 import { fetchSchoolStudentsWaitingInstructor } from '@/features/students/api';
 import { cn } from '@/lib/cn';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Guarded on `students:manage`, not `students:view`: this is the queue somebody acts on. */
@@ -25,7 +26,7 @@ export default function SchoolWaitingStudentsScreen() {
     const schoolUuid = access.schoolUuid;
 
     const waiting = useQuery({
-        queryKey: ['school-students-waiting', schoolUuid],
+        queryKey: keys.students.waiting(schoolUuid),
         queryFn: () =>
             fetchSchoolStudentsWaitingInstructor(schoolUuid as string),
         enabled: !!schoolUuid,

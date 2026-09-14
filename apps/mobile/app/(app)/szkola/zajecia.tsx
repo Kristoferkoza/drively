@@ -42,6 +42,7 @@ import {
     warsawParts,
 } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -82,7 +83,7 @@ export default function SchoolLessonsCalendarScreen() {
     const dateTo = toISODate(addDays(weekStart, 6));
 
     const calendar = useQuery({
-        queryKey: ['school-calendar', schoolUuid, dateFrom],
+        queryKey: keys.schoolCalendar.range(schoolUuid, dateFrom),
         queryFn: () =>
             fetchSchoolCalendarRange(schoolUuid as string, dateFrom, dateTo),
         enabled: !!schoolUuid,

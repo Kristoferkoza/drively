@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button, Text } from '@/components/ui';
+import { keys } from '@/lib/query/keys';
 
 import { type CourseLesson } from './api';
 import {
@@ -31,8 +32,8 @@ export function LessonActionRow({
     const queryClient = useQueryClient();
 
     const refresh = () => {
-        void queryClient.invalidateQueries({ queryKey: ['my-course'] });
-        void queryClient.invalidateQueries({ queryKey: ['my-courses'] });
+        void queryClient.invalidateQueries({ queryKey: keys.courses.all });
+        void queryClient.invalidateQueries({ queryKey: keys.courses.list });
     };
 
     const respond = useMutation({

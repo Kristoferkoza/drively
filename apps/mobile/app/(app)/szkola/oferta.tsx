@@ -15,6 +15,7 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { OfferCard } from '@/features/schoolOffers/OfferCard';
 import { fetchSchoolOffers } from '@/features/schoolOffers/api';
 import { BRAND_NAME } from '@/lib/brand';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Offers stay cards: each is an object with a decision attached, a price somebody defends. */
@@ -23,7 +24,7 @@ export default function SchoolOffersScreen() {
     const schoolUuid = access.schoolUuid;
 
     const offers = useQuery({
-        queryKey: ['school-offers', schoolUuid],
+        queryKey: keys.school.offers(schoolUuid),
         queryFn: () => fetchSchoolOffers(schoolUuid as string),
         enabled: !!schoolUuid,
     });

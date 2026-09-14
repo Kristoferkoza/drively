@@ -40,24 +40,25 @@ import {
 } from '@/features/theory/api';
 import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The course is the object of this screen, so it goes on the plate: a feed looks subjectless. */
 export default function HomeScreen() {
-    const meQuery = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+    const meQuery = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
     const coursesQuery = useQuery({
-        queryKey: ['my-courses'],
+        queryKey: keys.courses.list,
         queryFn: fetchMyCourses,
     });
     const categoriesQuery = useQuery({
-        queryKey: ['theory', 'categories'],
+        queryKey: keys.theory.categories,
         queryFn: fetchLicenseCategories,
     });
     const code = categoriesQuery.data
         ? resolveLicenseCategory(categoriesQuery.data)
         : undefined;
     const summaryQuery = useQuery({
-        queryKey: ['theory', 'summary', code],
+        queryKey: keys.theory.summary(code),
         queryFn: () => fetchTheorySummary(code as string),
         enabled: Boolean(code),
     });
@@ -75,7 +76,7 @@ export default function HomeScreen() {
     // has landed. Like the theory summary, it enriches the feed rather than
     // gating it: paperwork appears when its answer arrives.
     const readinessQuery = useQuery({
-        queryKey: ['course-readiness', course?.uuid],
+        queryKey: keys.courses.readiness(course?.uuid),
         queryFn: () => fetchCourseReadiness(course?.uuid as string),
         enabled: Boolean(course?.uuid),
     });

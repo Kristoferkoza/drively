@@ -24,6 +24,7 @@ import {
     type StudentListFilters as Filters,
 } from '@/features/students/api';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The strip narrows to one status; 'ALL' is the absence of that filter. */
@@ -67,7 +68,7 @@ export default function SchoolStudentsScreen() {
     }, [search]);
 
     const students = useQuery({
-        queryKey: ['school-students', schoolUuid, debouncedSearch, status],
+        queryKey: keys.students.list(schoolUuid, debouncedSearch, status),
         queryFn: () =>
             fetchSchoolStudents(schoolUuid as string, {
                 search: debouncedSearch,

@@ -36,6 +36,7 @@ import {
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -50,7 +51,7 @@ export default function CourseFormalitiesScreen() {
         error,
         refetch,
     } = useQuery({
-        queryKey: ['course-readiness', uuid],
+        queryKey: keys.courses.readiness(uuid),
         queryFn: () => fetchCourseReadiness(uuid),
         enabled: Boolean(uuid),
     });
@@ -275,7 +276,7 @@ function DocumentTaskRow({
             }),
         onSuccess: () =>
             queryClient.invalidateQueries({
-                queryKey: ['course-readiness', courseUuid],
+                queryKey: keys.courses.readiness(courseUuid),
             }),
         onError: (uploadError) => setError(uploadErrorMessage(uploadError)),
     });

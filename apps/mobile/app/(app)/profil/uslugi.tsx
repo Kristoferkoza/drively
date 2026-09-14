@@ -28,6 +28,7 @@ import {
 } from '@/features/services/presentation';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Amounts, hours and dates are scanned down a column rather than read
@@ -37,11 +38,11 @@ const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 /** Closed pools stay visible, because where a package went is a real question. */
 export default function ServicesScreen() {
     const balances = useQuery({
-        queryKey: ['hour-balances'],
+        queryKey: keys.profile.hourBalances,
         queryFn: fetchHourBalances,
     });
     const orders = useQuery({
-        queryKey: ['service-orders'],
+        queryKey: keys.profile.serviceOrders,
         queryFn: fetchServiceOrders,
     });
     useAuthErrorSignOut(balances.error ?? orders.error);

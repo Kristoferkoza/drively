@@ -30,6 +30,7 @@ import {
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatDayHeader } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Read from the status, never a clock: the backend decides when a lesson stops being ahead. */
@@ -52,7 +53,7 @@ export default function CourseLessonsScreen() {
         error,
         refetch,
     } = useQuery({
-        queryKey: ['my-course', uuid, 'lessons', month.dateFrom],
+        queryKey: keys.courses.lessons(uuid, month.dateFrom),
         queryFn: () => fetchCourseLessons(uuid, month.dateFrom, month.dateTo),
         enabled: Boolean(uuid),
     });
@@ -63,7 +64,7 @@ export default function CourseLessonsScreen() {
     // no request and a cancellation refreshes the header too. It enriches the
     // header rather than gating the screen: if it fails, the month still renders.
     const courseQuery = useQuery({
-        queryKey: ['my-course', uuid],
+        queryKey: keys.courses.detail(uuid),
         queryFn: () => fetchMyCourse(uuid),
         enabled: Boolean(uuid),
     });

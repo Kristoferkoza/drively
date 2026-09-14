@@ -31,6 +31,7 @@ import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { formatDate, toWarsawISODate } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -97,7 +98,7 @@ export default function PaymentComplaintScreen() {
     // [uuid].tsx`), so arriving from there reads the cache instead of the
     // network.
     const payment = useQuery({
-        queryKey: ['payment', uuid],
+        queryKey: keys.payments.detail(uuid),
         queryFn: () => fetchPayment(uuid),
         enabled: Boolean(uuid),
     });
@@ -114,12 +115,12 @@ export default function PaymentComplaintScreen() {
         // one in flight, so it goes the moment a new one starts.
         onMutate: () => setError(null),
         onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ['payments'] });
-            // Prefix matching does not reach this one: `['payments']` and
-            // `['payment', uuid]` are different first segments, and the
+            void queryClient.invalidateQueries({ queryKey: keys.payments.all });
+            // Prefix matching does not reach this one: `keys.payments.all` and
+            // `keys.payments.detail(uuid)` are different first segments, and the
             // payment this screen re-reads now carries one more complaint.
             void queryClient.invalidateQueries({
-                queryKey: ['payment', uuid],
+                queryKey: keys.payments.detail(uuid),
             });
             router.back();
         },

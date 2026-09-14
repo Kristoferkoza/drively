@@ -38,6 +38,7 @@ import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDayHeader, toISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -69,7 +70,7 @@ export default function MyAvailabilityScreen() {
     const [error, setError] = useState<string | null>(null);
 
     const availability = useQuery({
-        queryKey: ['my-availability', schoolUuid],
+        queryKey: keys.availability.mine(schoolUuid),
         queryFn: () => fetchMyAvailability(schoolUuid as string),
         enabled: !!schoolUuid,
     });
@@ -77,10 +78,12 @@ export default function MyAvailabilityScreen() {
 
     const refresh = () => {
         void queryClient.invalidateQueries({
-            queryKey: ['my-availability', schoolUuid],
+            queryKey: keys.availability.mine(schoolUuid),
         });
         // The week agenda paints these blocks.
-        void queryClient.invalidateQueries({ queryKey: ['school-calendar'] });
+        void queryClient.invalidateQueries({
+            queryKey: keys.schoolCalendar.all,
+        });
     };
 
     // Not the same as `refresh` above, which a mutation runs on success. `refetch`

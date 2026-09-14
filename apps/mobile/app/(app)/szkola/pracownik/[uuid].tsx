@@ -12,6 +12,7 @@ import { isValidityExpired } from '@/features/vehicles/validity';
 import { formatDate } from '@/lib/date';
 import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Their students, lessons and availability arrive in the same payload and are
@@ -25,7 +26,7 @@ export default function StaffMemberScreen() {
     const schoolUuid = access.schoolUuid;
 
     const member = useQuery({
-        queryKey: ['staff-member', uuid, schoolUuid],
+        queryKey: keys.staff.member(schoolUuid, uuid),
         queryFn: () => fetchStaffMember(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });
@@ -34,7 +35,7 @@ export default function StaffMemberScreen() {
     // Only to keep the screen from offering an action the backend refuses; the
     // refusal itself stays server-side. Reuses the profile's cached query, so it
     // costs nothing on a phone that has been to the profile tab.
-    const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+    const me = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
 
     const data = member.data;
     const fullName = data

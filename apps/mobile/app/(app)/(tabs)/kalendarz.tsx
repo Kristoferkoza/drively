@@ -35,6 +35,7 @@ import {
 } from '@/lib/date';
 import { groupByDay } from '@/lib/groupByDay';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -67,7 +68,7 @@ export default function LearnerCalendarScreen() {
     }, []);
 
     const calendar = useQuery({
-        queryKey: ['user-calendar', dateFrom, dateTo],
+        queryKey: keys.userCalendar.range(dateFrom, dateTo),
         queryFn: () => fetchCalendarRange(dateFrom, dateTo),
     });
     useAuthErrorSignOut(calendar.error);

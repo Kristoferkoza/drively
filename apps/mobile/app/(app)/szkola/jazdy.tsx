@@ -23,6 +23,7 @@ import {
 } from '@/features/lessons/lessonFilters';
 import { fetchSchoolLessons } from '@/features/lessons/listApi';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The week agenda answers what my Thursday is; this answers what still needs me. */
@@ -33,7 +34,7 @@ export default function SchoolLessonListScreen() {
     const filter = getLessonFilter(filterKey);
 
     const lessons = useQuery({
-        queryKey: ['school-lesson-list', schoolUuid, filterKey],
+        queryKey: keys.lessons.list(schoolUuid, filterKey),
         queryFn: () => fetchSchoolLessons(schoolUuid as string, filter.query),
         enabled: !!schoolUuid,
     });

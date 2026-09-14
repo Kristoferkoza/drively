@@ -46,6 +46,7 @@ import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -72,7 +73,7 @@ export default function TheoryHubScreen() {
     const queryClient = useQueryClient();
 
     const categoriesQuery = useQuery({
-        queryKey: ['theory', 'categories'],
+        queryKey: keys.theory.categories,
         queryFn: fetchLicenseCategories,
     });
     const categories = categoriesQuery.data ?? [];
@@ -84,16 +85,16 @@ export default function TheoryHubScreen() {
             : DEFAULT_LICENSE_CATEGORY);
 
     const summaryQuery = useQuery({
-        queryKey: ['theory', 'summary', code],
+        queryKey: keys.theory.summary(code),
         queryFn: () => fetchTheorySummary(code),
         enabled: categoriesQuery.isSuccess,
     });
     const accessQuery = useQuery({
-        queryKey: ['theory', 'access'],
+        queryKey: keys.theory.access,
         queryFn: fetchTheoryAccess,
     });
     const attemptsQuery = useQuery({
-        queryKey: ['theory', 'attempts', code],
+        queryKey: keys.theory.attempts(code),
         queryFn: () => fetchExamAttempts(code),
         enabled: categoriesQuery.isSuccess,
     });
@@ -129,7 +130,7 @@ export default function TheoryHubScreen() {
         if (!accessQuery.isSuccess) return;
         void flushOutbox(code).then((result) => {
             if (result.sent > 0) {
-                queryClient.invalidateQueries({ queryKey: ['theory'] });
+                queryClient.invalidateQueries({ queryKey: keys.theory.all });
             }
         });
     }, [accessQuery.isSuccess, code, queryClient]);
@@ -138,7 +139,7 @@ export default function TheoryHubScreen() {
     // be used, and this is where a learner comes back. Asking only on the download
     // screen meant a withdrawal never reached a phone. An ETag makes it 304.
     const manifestQuery = useQuery({
-        queryKey: ['theory', 'catalog', 'manifest', code],
+        queryKey: keys.theory.catalogManifest(code),
         queryFn: () => fetchCatalogManifest(code),
         enabled: study.state !== null && accessQuery.isSuccess,
     });

@@ -26,6 +26,7 @@ import {
 import { ApiError } from '@/lib/api/client';
 import { BRAND_EMAIL } from '@/lib/brand';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** A restriction has to name a real way forward; mobile has no brand module for one string. */
@@ -42,7 +43,7 @@ export default function PersonalDataScreen() {
         isLoading,
         error,
         refetch,
-    } = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+    } = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
 
     useAuthErrorSignOut(error);
 
@@ -85,7 +86,7 @@ export default function PersonalDataScreen() {
     const mutation = useMutation({
         mutationFn: updateMe,
         onSuccess: (updated) => {
-            queryClient.setQueryData(['me'], updated);
+            queryClient.setQueryData(keys.me.all, updated);
             router.back();
         },
         onError: (mutationError) => {

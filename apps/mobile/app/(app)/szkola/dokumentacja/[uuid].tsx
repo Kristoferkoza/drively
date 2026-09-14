@@ -48,6 +48,7 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -76,7 +77,7 @@ export default function LessonDocumentationScreen() {
     const [error, setError] = useState<string | null>(null);
 
     const documentation = useQuery({
-        queryKey: ['lesson-documentation', schoolUuid, uuid],
+        queryKey: keys.documentation.lesson(schoolUuid, uuid),
         queryFn: () => fetchLessonDocumentation(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });
@@ -88,13 +89,13 @@ export default function LessonDocumentationScreen() {
     const isLocked = Boolean(documentation.data?.officialEntry?.lockedAt);
 
     const amendments = useQuery({
-        queryKey: ['lesson-amendments', schoolUuid, uuid],
+        queryKey: keys.documentation.amendments(schoolUuid, uuid),
         queryFn: () => fetchAmendments(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid && isLocked,
     });
 
     const audit = useQuery({
-        queryKey: ['lesson-audit', schoolUuid, uuid],
+        queryKey: keys.documentation.audit(schoolUuid, uuid),
         queryFn: () => fetchAuditLog(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid && isLocked,
     });
@@ -103,7 +104,7 @@ export default function LessonDocumentationScreen() {
         setError(null);
         if (updated && typeof updated === 'object' && 'lesson' in updated) {
             queryClient.setQueryData(
-                ['lesson-documentation', schoolUuid, uuid],
+                keys.documentation.lesson(schoolUuid, uuid),
                 updated,
             );
         } else {
@@ -112,12 +113,14 @@ export default function LessonDocumentationScreen() {
         // Lists that count outstanding paperwork just changed. The queue of
         // lessons still waiting for a signature is one of those lists and was
         // missing here: signing a card left it in "Do uzupełnienia".
-        void queryClient.invalidateQueries({ queryKey: ['school-dashboard'] });
         void queryClient.invalidateQueries({
-            queryKey: ['school-lesson-list'],
+            queryKey: keys.school.dashboardAll,
         });
         void queryClient.invalidateQueries({
-            queryKey: ['school-documentation-outstanding'],
+            queryKey: keys.lessons.all,
+        });
+        void queryClient.invalidateQueries({
+            queryKey: keys.documentation.outstandingAll,
         });
     };
 
@@ -540,10 +543,10 @@ function CorrectionRequest({
             setError(null);
             setDraft(EMPTY_DRAFT);
             void queryClient.invalidateQueries({
-                queryKey: ['lesson-amendments', schoolUuid, lessonUuid],
+                queryKey: keys.documentation.amendments(schoolUuid, lessonUuid),
             });
             void queryClient.invalidateQueries({
-                queryKey: ['lesson-audit', schoolUuid, lessonUuid],
+                queryKey: keys.documentation.audit(schoolUuid, lessonUuid),
             });
         },
         onError: (cause) =>

@@ -11,14 +11,15 @@ import {
     type MobileNavState,
 } from '@/features/navigation/tabs';
 import { fetchNotifications } from '@/features/notifications/api';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The list is the registry's answer, so a destination can never appear in both places or neither. */
 export default function MoreScreen() {
     const { status, activeSchool } = useActiveSchool();
-    const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+    const me = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
     const notifications = useQuery({
-        queryKey: ['notifications', 'all'],
+        queryKey: keys.notifications.list('all'),
         queryFn: () => fetchNotifications('all'),
     });
     useAuthErrorSignOut(notifications.error);

@@ -23,6 +23,7 @@ import {
 import { ApiError } from '@/lib/api/client';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 
 // `legal.ts` stores the titles in lower case, for the middle of a sentence.
 // Every name this screen shows opens a phrase of its own after a colon, so it
@@ -36,7 +37,7 @@ export default function LegalConsentScreen() {
     const [accepted, setAccepted] = useState<string[]>([]);
     const [formError, setFormError] = useState<string | null>(null);
 
-    const meQuery = useQuery({ queryKey: ['me'], queryFn: fetchMe });
+    const meQuery = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
 
     const pendingKeys = meQuery.data?.pendingLegalDocuments ?? [];
     const documents = describePendingLegalDocuments(
@@ -56,7 +57,7 @@ export default function LegalConsentScreen() {
                 ),
             ),
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['me'] });
+            await queryClient.invalidateQueries({ queryKey: keys.me.all });
             router.replace('/');
         },
         onError: (error) =>

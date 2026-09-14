@@ -25,6 +25,7 @@ import {
     fetchTheoryCategories,
 } from '@/features/theory/api';
 import { BRAND_NAME } from '@/lib/brand';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useMotion } from '@/theme/motion';
 
@@ -40,13 +41,13 @@ export default function CategoriesScreen() {
     const router = useRouter();
 
     const accessQuery = useQuery({
-        queryKey: ['theory', 'access'],
+        queryKey: keys.theory.access,
         queryFn: fetchTheoryAccess,
     });
     const hasAccess = accessQuery.data?.hasTheoryAccess ?? false;
 
     const categoriesQuery = useQuery({
-        queryKey: ['theory', 'category-list', code],
+        queryKey: keys.theory.categoryList(code),
         queryFn: () => fetchTheoryCategories(code),
         enabled: accessQuery.isSuccess && hasAccess,
     });

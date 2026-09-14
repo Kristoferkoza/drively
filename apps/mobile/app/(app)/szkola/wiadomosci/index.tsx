@@ -21,6 +21,7 @@ import {
 import { groupThreads, previewLine } from '@/features/schoolChat/threads';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Sorted purely by time, one unanswered question sinks under ten finished conversations. */
@@ -29,7 +30,7 @@ export default function SchoolThreadsScreen() {
     const schoolUuid = access.schoolUuid;
 
     const threads = useQuery({
-        queryKey: ['school-chat-threads', schoolUuid],
+        queryKey: keys.chat.threads(schoolUuid),
         queryFn: () => fetchSchoolChatThreads(schoolUuid as string),
         enabled: !!schoolUuid,
     });

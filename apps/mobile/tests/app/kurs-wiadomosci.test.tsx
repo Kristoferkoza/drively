@@ -10,6 +10,7 @@ import {
     type CourseChat,
     type MyCourseDetail,
 } from '@/features/courses/api';
+import { keys } from '@/lib/query/keys';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 
 import CourseChatScreen from '../../app/(app)/kurs/[uuid]/wiadomosci';
@@ -50,7 +51,7 @@ const mockedSend = sendCourseChatMessage as jest.MockedFunction<
     typeof sendCourseChatMessage
 >;
 
-const CHAT_KEY = ['my-course', 'course-1', 'chat'];
+const CHAT_KEY = keys.courses.chat('course-1');
 
 const COURSE: MyCourseDetail = {
     uuid: 'course-1',
@@ -222,11 +223,11 @@ describe('CourseChatScreen', () => {
         // The badge is drawn from the course list and the course card.
         await waitFor(() =>
             expect(invalidate).toHaveBeenCalledWith({
-                queryKey: ['my-courses'],
+                queryKey: keys.courses.list,
             }),
         );
         expect(invalidate).toHaveBeenCalledWith({
-            queryKey: ['my-course', 'course-1'],
+            queryKey: keys.courses.detail('course-1'),
         });
     });
 

@@ -40,6 +40,7 @@ import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime, toWarsawISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -56,11 +57,11 @@ export default function PaymentsScreen() {
     const [openPayment, setOpenPayment] = useState<string | null>(null);
 
     const payments = useQuery({
-        queryKey: ['payments'],
+        queryKey: keys.payments.all,
         queryFn: fetchPayments,
     });
     const subscriptions = useQuery({
-        queryKey: ['payment-subscriptions'],
+        queryKey: keys.payments.subscriptions,
         queryFn: fetchSubscriptions,
     });
     useAuthErrorSignOut(payments.error ?? subscriptions.error);
@@ -564,7 +565,7 @@ function SubscriptionItem({
         onSuccess: () => {
             setError(null);
             void queryClient.invalidateQueries({
-                queryKey: ['payment-subscriptions'],
+                queryKey: keys.payments.subscriptions,
             });
         },
         onError: () =>

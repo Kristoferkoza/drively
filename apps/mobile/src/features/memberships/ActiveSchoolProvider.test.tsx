@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 import { saveTokens } from '@/lib/auth/storage';
+import { keys } from '@/lib/query/keys';
 import {
     createTestQueryClient,
     fakeResponse,
@@ -83,7 +84,7 @@ function Probe() {
 // calling the internals.
 function SchoolScopedQuery({ schoolUuid }: { schoolUuid: string }) {
     useQuery({
-        queryKey: ['school-lessons', schoolUuid],
+        queryKey: keys.lessons.school(schoolUuid),
         queryFn: () =>
             fetchValidated(
                 z.array(z.unknown()),

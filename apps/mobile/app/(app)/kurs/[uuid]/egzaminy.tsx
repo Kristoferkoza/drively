@@ -46,6 +46,7 @@ import {
     toWarsawClockTime,
     toWarsawISODate,
 } from '@/lib/date';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Dates, hours and counters are scanned down a column rather than read
@@ -88,7 +89,7 @@ export default function CourseExamsScreen() {
         error,
         refetch,
     } = useQuery({
-        queryKey: ['my-course', uuid, 'exams'],
+        queryKey: keys.courses.exams(uuid),
         queryFn: () => fetchCourseExams(uuid),
         enabled: Boolean(uuid),
     });
@@ -99,7 +100,7 @@ export default function CourseExamsScreen() {
     // needs. Same key as the course screen, so arriving from there is free, and
     // a failure leaves the exams rendered rather than gating the screen.
     const { data: course } = useQuery({
-        queryKey: ['my-course', uuid],
+        queryKey: keys.courses.detail(uuid),
         queryFn: () => fetchMyCourse(uuid),
         enabled: Boolean(uuid),
     });
@@ -530,7 +531,7 @@ function StateExamDateForm({
             setError(null);
             if (!exam) setDraft(EMPTY_STATE_EXAM_DRAFT);
             void queryClient.invalidateQueries({
-                queryKey: ['my-course', courseUuid, 'exams'],
+                queryKey: keys.courses.exams(courseUuid),
             });
             onDone();
         },

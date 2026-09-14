@@ -23,6 +23,7 @@ import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { useSession } from '@/lib/auth/session';
 import { getTokens } from '@/lib/auth/storage';
 import { cn } from '@/lib/cn';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Every line is checked against `anonymize_user`: it rewrites the account and touches no course. */
@@ -56,7 +57,7 @@ export default function DeleteAccountScreen() {
     // cache, and an observer still mounted would refetch with no token and sign
     // the session out a second time on the way to the login.
     const me = useQuery({
-        queryKey: ['me'],
+        queryKey: keys.me.all,
         queryFn: fetchMe,
         enabled: !isDeleting,
     });

@@ -26,6 +26,7 @@ import { formatDate } from '@/lib/date';
 import { WEB_URL } from '@/lib/env';
 import { formatPlnAmount } from '@/lib/money';
 import { plural } from '@/lib/plural';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -36,7 +37,7 @@ export default function PublicSchoolScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
 
     const school = useQuery({
-        queryKey: ['public-school', uuid],
+        queryKey: keys.publicSchool.detail(uuid),
         queryFn: () => fetchSchoolDetail(uuid),
         enabled: !!uuid,
     });

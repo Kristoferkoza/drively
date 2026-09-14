@@ -68,7 +68,10 @@ Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration 
 - Routes live in `app/`; reusable application code lives in `src/`.
 - Bearer tokens are stored in `expo-secure-store`, never AsyncStorage.
 - Refresh rotation persists the new refresh token after each successful refresh.
-- Use React Query for server state and React Hook Form + Zod for forms.
+- Use React Query for server state and React Hook Form + Zod for forms. Every
+  query key comes from the factory in `src/lib/query/keys.ts` (`keys.<domain>.all`,
+  `keys.<domain>.<read>(...)`), for reads, invalidations and `setQueryData`
+  alike; a literal `queryKey: [...]` is a regression.
 - Validate every backend response at the feature boundary.
 - NativeWind class mapping is reliable for core React Native components; use `style` or a documented adapter for third-party components.
 

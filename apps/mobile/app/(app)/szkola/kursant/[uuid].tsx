@@ -33,6 +33,7 @@ import { STUDENT_STATUS } from '@/features/students/status';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 type Risk = Student['risks'][number];
@@ -49,7 +50,7 @@ export default function SchoolStudentDetailScreen() {
     const schoolUuid = access.schoolUuid;
 
     const student = useQuery({
-        queryKey: ['school-student', schoolUuid, uuid],
+        queryKey: keys.students.detail(schoolUuid, uuid),
         queryFn: () => fetchSchoolStudent(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });

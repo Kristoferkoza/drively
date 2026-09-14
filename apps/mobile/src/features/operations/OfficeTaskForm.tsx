@@ -12,6 +12,7 @@ import {
     Text,
 } from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
+import { keys } from '@/lib/query/keys';
 
 import { createOfficeTask } from './officeTasks';
 
@@ -50,7 +51,7 @@ export function OfficeTaskForm({
             // so whichever one is on screen refetches and the other one goes
             // stale instead of quietly keeping the pre-creation count.
             void queryClient.invalidateQueries({
-                queryKey: ['office-tasks', schoolUuid],
+                queryKey: keys.officeTasks.school(schoolUuid),
             });
         },
         onError: (cause) =>

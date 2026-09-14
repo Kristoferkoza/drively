@@ -10,6 +10,7 @@ import {
     type MobileNavState,
 } from '@/features/navigation/tabs';
 import { fetchNotifications } from '@/features/notifications/api';
+import { keys } from '@/lib/query/keys';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // Screens are always registered, so every route stays reachable, and the ones the
@@ -23,7 +24,7 @@ export default function TabsLayout() {
     // shares that cache instead of firing a request of its own, and refreshes
     // when marking one read invalidates it.
     const notifications = useQuery({
-        queryKey: ['notifications', 'all'],
+        queryKey: keys.notifications.list('all'),
         queryFn: () => fetchNotifications('all'),
     });
 

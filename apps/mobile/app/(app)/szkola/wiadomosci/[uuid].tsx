@@ -30,6 +30,7 @@ import {
     describeTranscriptTruncation,
     type TranscriptRow,
 } from '@/lib/chatTranscript';
+import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
@@ -45,7 +46,7 @@ export default function SchoolConversationScreen() {
     const [draft, setDraft] = useState('');
 
     const conversation = useQuery({
-        queryKey: ['school-conversation', schoolUuid, uuid],
+        queryKey: keys.chat.conversation(schoolUuid, uuid),
         queryFn: () => fetchSchoolConversation(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });
@@ -56,7 +57,7 @@ export default function SchoolConversationScreen() {
         if (!loaded || !schoolUuid || !uuid) return;
         void markConversationRead(schoolUuid, uuid).then(() =>
             queryClient.invalidateQueries({
-                queryKey: ['school-chat-threads'],
+                queryKey: keys.chat.all,
             }),
         );
     }, [loaded, schoolUuid, uuid, queryClient]);
@@ -68,7 +69,7 @@ export default function SchoolConversationScreen() {
             setDraft('');
             void conversation.refetch();
             void queryClient.invalidateQueries({
-                queryKey: ['school-chat-threads'],
+                queryKey: keys.chat.all,
             });
         },
     });
