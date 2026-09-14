@@ -9,7 +9,7 @@ from apps.payments.admin_api import (
 from apps.payments.permissions import IsPaymentAdmin
 from apps.payments.selectors.promotions import get_all_promotion_redemptions
 
-from .serializers import PaymentAdminPromotionRedemptionSerializer
+from ..serializers.admin_promotions import PaymentAdminPromotionRedemptionSerializer
 
 
 @extend_schema(responses=paginated_list_response(PaymentAdminPromotionRedemptionSerializer))

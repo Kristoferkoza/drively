@@ -1,26 +1,7 @@
 from django.urls import path
 
-from .admin_catalog_views import (
-    PaymentAdminCommissionPolicyDetailView,
-    PaymentAdminCommissionPolicyListCreateView,
-    PaymentAdminPayoutDetailView,
-    PaymentAdminPayoutListCreateView,
-    PaymentAdminPriceDetailView,
-    PaymentAdminPriceListCreateView,
-    PaymentAdminProductDetailView,
-    PaymentAdminProductListCreateView,
-    PaymentAdminProviderFeePolicyDetailView,
-    PaymentAdminProviderFeePolicyListCreateView,
-    PaymentAdminSellerAccountDetailView,
-    PaymentAdminSellerAccountListCreateView,
-)
-from .admin_promotion_views import (
-    PaymentAdminPromotionCodeDetailView,
-    PaymentAdminPromotionCodeListCreateView,
-    PaymentAdminPromotionRedemptionListView,
-)
-from .views import (
-    PaymentAccessSummaryView,
+from .api.access import PaymentAccessSummaryView, PaymentEntitlementListView
+from .api.admin import (
     PaymentAdminCheckoutRefundCreateView,
     PaymentAdminCheckoutResolveView,
     PaymentAdminCheckoutSessionListView,
@@ -31,24 +12,42 @@ from .views import (
     PaymentAdminRefundResolveView,
     PaymentAdminSubscriptionListView,
     PaymentAdminTransactionListView,
-    PaymentBillingDocumentListView,
-    PaymentCheckoutSessionDetailView,
-    PaymentCheckoutSessionListCreateView,
+    PaymentOperationsSummaryView,
+)
+from .api.admin_payouts import PaymentAdminPayoutDetailView, PaymentAdminPayoutListCreateView
+from .api.admin_policies import (
+    PaymentAdminCommissionPolicyDetailView,
+    PaymentAdminCommissionPolicyListCreateView,
+    PaymentAdminProviderFeePolicyDetailView,
+    PaymentAdminProviderFeePolicyListCreateView,
+)
+from .api.admin_prices import PaymentAdminPriceDetailView, PaymentAdminPriceListCreateView
+from .api.admin_products import PaymentAdminProductDetailView, PaymentAdminProductListCreateView
+from .api.admin_promotion_codes import (
+    PaymentAdminPromotionCodeDetailView,
+    PaymentAdminPromotionCodeListCreateView,
+)
+from .api.admin_promotion_redemptions import PaymentAdminPromotionRedemptionListView
+from .api.admin_seller_accounts import (
+    PaymentAdminSellerAccountDetailView,
+    PaymentAdminSellerAccountListCreateView,
+)
+from .api.billing import PaymentBillingDocumentListView
+from .api.catalog import PaymentProductListView
+from .api.checkouts import PaymentCheckoutSessionDetailView, PaymentCheckoutSessionListCreateView
+from .api.complaints import (
     PaymentComplaintAdminListView,
     PaymentComplaintAdminStatusUpdateView,
     PaymentComplaintCancelView,
     PaymentComplaintListCreateView,
-    PaymentDemoWebhookView,
-    PaymentEntitlementListView,
-    PaymentOperationsSummaryView,
-    PaymentProductListView,
+)
+from .api.promotions import (
     PaymentPromotionCodePreviewView,
     PaymentPromotionCodeRedeemView,
     PaymentPromotionRedemptionListView,
-    PaymentSubscriptionCancelView,
-    PaymentSubscriptionListView,
-    Przelewy24NotificationView,
 )
+from .api.subscriptions import PaymentSubscriptionCancelView, PaymentSubscriptionListView
+from .api.webhooks import PaymentDemoWebhookView, Przelewy24NotificationView
 
 webhook_urlpatterns = [
     path(

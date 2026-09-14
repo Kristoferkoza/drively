@@ -62,7 +62,9 @@ imports from `serializers/`.
 - URL modules import view classes directly from concrete
   `api/<domain>.py` modules.
 
-`apps/users` and `apps/theory` follow the same per-domain layer split.
+Every other app follows the same per-domain layer split, and the view layer
+has one name everywhere: `<app>/api/`, which `tests/test_views_no_orm.py`
+audits as a single rule rather than a list of roots.
 
 ### Conventions
 

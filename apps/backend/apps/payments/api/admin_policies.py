@@ -9,7 +9,7 @@ from apps.payments.selectors.catalog import (
     get_all_provider_fee_policies,
 )
 
-from .base import (
+from .admin_base import (
     ImmutableCodeUpdateMixin,
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,

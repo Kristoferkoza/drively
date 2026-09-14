@@ -33,7 +33,7 @@ class ResendEmailWebhookView(APIView):
     def post(self, request):
         # The raw body is read before `request.data`, because the signature
         # covers the raw bytes and Django refuses to hand over the body once
-        # the stream has been parsed (same reason as `payments/views/webhooks.py`).
+        # the stream has been parsed (same reason as `payments/api/webhooks.py`).
         body = request.body
         if not verify_resend_webhook_signature(headers=request.META, body=body):
             log_event(

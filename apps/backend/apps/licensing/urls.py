@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import LicenseCategoryEligibilityView, LicenseCategoryListView
+from .api.categories import LicenseCategoryEligibilityView, LicenseCategoryListView
 
 urlpatterns = [
     path("categories/", LicenseCategoryListView.as_view(), name="license-category-list"),

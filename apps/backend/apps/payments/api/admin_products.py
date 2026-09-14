@@ -6,7 +6,7 @@ from apps.payments.choices import PaymentAccessMode, PaymentProductType
 from apps.payments.models import PaymentProduct
 from apps.payments.selectors.catalog import get_all_products
 
-from .base import (
+from .admin_base import (
     ImmutableCodeUpdateMixin,
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,

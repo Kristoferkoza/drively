@@ -5,17 +5,13 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import LicenseCategory
-from .serializers import (
+from ..selectors import active_categories
+from ..serializers import (
     LicenseCategorySerializer,
     LicenseEligibilityQuerySerializer,
     LicenseEligibilitySerializer,
 )
-from .services import build_eligibility
-
-
-def active_categories():
-    return LicenseCategory.objects.filter(is_active=True).order_by("display_order", "code")
+from ..services import build_eligibility
 
 
 @extend_schema(responses=LicenseCategorySerializer(many=True))

@@ -6,7 +6,7 @@ from apps.payments.choices import PaymentPayoutStatus
 from apps.payments.models import PaymentPayout
 from apps.payments.selectors.catalog import get_all_payouts, get_seller_account_by_uuid
 
-from .base import (
+from .admin_base import (
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,
 )

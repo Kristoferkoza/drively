@@ -10,7 +10,7 @@ from apps.payments.admin_api import (
 from apps.payments.permissions import IsPaymentAdmin
 from apps.payments.selectors.promotions import get_all_promotion_codes
 
-from .serializers import (
+from ..serializers.admin_promotions import (
     PaymentAdminPromotionCodeSerializer,
     PaymentAdminPromotionCodeWriteSerializer,
 )

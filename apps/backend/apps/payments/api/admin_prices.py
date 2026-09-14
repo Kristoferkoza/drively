@@ -6,7 +6,7 @@ from apps.payments.choices import PaymentBillingPeriod
 from apps.payments.models import PaymentPrice
 from apps.payments.selectors.catalog import get_all_prices, get_product_by_code
 
-from .base import (
+from .admin_base import (
     ImmutableCodeUpdateMixin,
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,

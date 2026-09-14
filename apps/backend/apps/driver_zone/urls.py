@@ -1,27 +1,36 @@
 from django.urls import path
 
-from apps.driver_zone.views import (
-    DriverZoneCompletedEducationalMaterialListView,
-    DriverZoneCompletedEducationalMaterialView,
-    DriverZoneEditorialDraftView,
-    DriverZoneExamMistakeListView,
-    DriverZoneGlossaryTermListView,
+from apps.driver_zone.api.declarations import (
+    LearnerDeclarationDetailView,
+    LearnerDeclarationListCreateView,
+)
+from apps.driver_zone.api.editorial_drafts import DriverZoneEditorialDraftView
+from apps.driver_zone.api.legal_update_subscriptions import (
     DriverZoneLegalUpdateSubscriptionDetailView,
     DriverZoneLegalUpdateSubscriptionListCreateView,
+)
+from apps.driver_zone.api.materials import (
+    DriverZoneCompletedEducationalMaterialListView,
+    DriverZoneCompletedEducationalMaterialView,
+    DriverZoneSavedEducationalMaterialListView,
+    DriverZoneSavedEducationalMaterialView,
+)
+from apps.driver_zone.api.moderation import (
     DriverZoneModerationResolveSubmissionView,
     DriverZoneModerationReviseSubmissionView,
     DriverZoneModerationStatsView,
     DriverZoneModerationSubmissionQueueView,
-    DriverZonePostDetailView,
+)
+from apps.driver_zone.api.options import (
+    DriverZoneExamMistakeListView,
+    DriverZoneGlossaryTermListView,
     DriverZonePostFilterOptionsView,
     DriverZonePostKindListView,
-    DriverZonePostListView,
+)
+from apps.driver_zone.api.posts import DriverZonePostDetailView, DriverZonePostListView
+from apps.driver_zone.api.reminders import (
     DriverZoneReminderDetailView,
     DriverZoneReminderListCreateView,
-    DriverZoneSavedEducationalMaterialListView,
-    DriverZoneSavedEducationalMaterialView,
-    LearnerDeclarationDetailView,
-    LearnerDeclarationListCreateView,
 )
 
 urlpatterns = [

@@ -1,25 +1,33 @@
 from django.urls import path
 
-from .views import (
+from .api.catalog import (
+    TheoryCatalogAttributionView,
+    TheoryCatalogBundleView,
+    TheoryCatalogManifestView,
+)
+from .api.categories import (
+    TheoryCategoryListView,
+    TheoryCategoryQuestionAnswerView,
+    TheoryCategoryQuestionListView,
+    TheoryLicenseCategoryListView,
+)
+from .api.exam_sessions import (
     ExamAttemptListView,
     ExamSessionAnswerView,
     ExamSessionCreateView,
     ExamSessionDetailView,
     ExamSessionFinishView,
+    OfflineExamSessionUploadView,
+)
+from .api.guest_exams import (
     GuestExamSessionAnswerView,
     GuestExamSessionClaimView,
     GuestExamSessionCreateView,
     GuestExamSessionDetailView,
     GuestExamSessionFinishView,
-    OfflineExamSessionUploadView,
+)
+from .api.practice import (
     QuestionListView,
-    TheoryCatalogAttributionView,
-    TheoryCatalogBundleView,
-    TheoryCatalogManifestView,
-    TheoryCategoryListView,
-    TheoryCategoryQuestionAnswerView,
-    TheoryCategoryQuestionListView,
-    TheoryLicenseCategoryListView,
     TheoryMistakeAnswerView,
     TheoryMistakeListView,
     TheoryQuickReviewAnswerView,

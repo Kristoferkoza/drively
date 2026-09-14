@@ -8,18 +8,10 @@ from pathlib import Path
 
 APPS_ROOT = Path(__file__).resolve().parents[1] / "apps"
 
-# The view layers already converted. A root joins this list when its app's
-# queries live in selectors and services, never before: an entry here is a
-# promise that nothing in it reads the database directly.
-VIEW_ROOTS = (
-    "schools/api",
-    "users/api",
-    "theory/views.py",
-    "driver_zone/views",
-    "common/support.py",
-    "payments/views",
-    "payments/admin_catalog_views",
-    "payments/admin_promotion_views",
+# One rule rather than a list: every app keeps its views in an `api/` package,
+# and nothing in one reads the database directly.
+VIEW_ROOTS = tuple(
+    sorted(path.relative_to(APPS_ROOT).as_posix() for path in APPS_ROOT.glob("*/api"))
 )
 
 # Both spellings of the same thing. `Model.objects` is the obvious one;
@@ -77,3 +69,15 @@ def test_no_view_reaches_the_orm_directly():
             if reads:
                 offenders[path.relative_to(APPS_ROOT).as_posix()] = sorted(reads)
     assert offenders == {}
+
+
+def test_every_view_module_lives_in_an_api_package():
+    """`views.py`, `views/` and `*_views/` are the shapes the one name replaced."""
+
+    assert len(VIEW_ROOTS) >= 6, VIEW_ROOTS
+    strays = sorted(
+        path.relative_to(APPS_ROOT).as_posix()
+        for path in APPS_ROOT.glob("*/*")
+        if path.name == "views.py" or path.name == "views" or path.name.endswith("_views")
+    )
+    assert strays == []

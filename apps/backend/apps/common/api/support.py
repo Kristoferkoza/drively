@@ -4,9 +4,9 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import SupportSurface
-from .support_reports import create_support_report
-from .throttling import AtomicScopedRateThrottle, SupportReportEmailRateThrottle
+from ..models import SupportSurface
+from ..support_reports import create_support_report
+from ..throttling import AtomicScopedRateThrottle, SupportReportEmailRateThrottle
 
 
 class SupportReportCreateSerializer(serializers.Serializer):

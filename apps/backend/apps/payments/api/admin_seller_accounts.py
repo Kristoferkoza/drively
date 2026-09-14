@@ -12,7 +12,7 @@ from apps.payments.choices import (
 from apps.payments.models import PaymentSellerAccount
 from apps.payments.selectors.catalog import get_all_seller_accounts
 
-from .base import (
+from .admin_base import (
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,
 )
