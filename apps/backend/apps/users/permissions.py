@@ -39,5 +39,6 @@ class HasAcceptedCurrentLegalDocuments(BasePermission):
                 "detail": PENDING_ACCEPTANCE_DETAIL,
                 "code": PENDING_ACCEPTANCE_CODE,
                 "pendingLegalDocuments": pending,
-            }
+            },
+            code=PENDING_ACCEPTANCE_CODE,
         )

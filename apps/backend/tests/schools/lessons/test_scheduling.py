@@ -81,7 +81,7 @@ def test_school_lesson_schedule_blocks_instructor_vacation():
     # client can offer the same "add availability and proceed" recovery the
     # calendar's drag-to-reschedule flow already has.
     assert response.status_code == 400
-    assert response.data["availability"][0] == "outside_instructor_availability"
+    assert response.data["codes"]["availability"] == ["outside_instructor_availability"]
 
 
 def test_school_lesson_can_be_scheduled_by_manager():

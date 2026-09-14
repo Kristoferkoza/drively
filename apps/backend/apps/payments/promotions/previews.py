@@ -96,7 +96,9 @@ def preview_standalone_promotion_code(
 ) -> PromotionPreview:
     promotion_code = get_promotion_code_or_none(raw_code)
     if promotion_code is None:
-        raise PaymentCheckoutError("Nie znamy takiego kodu. Sprawdź pisownię.")
+        raise PaymentCheckoutError(
+            "Nie znamy takiego kodu. Sprawdź pisownię.", code="promotion_code_unknown"
+        )
     if promotion_code.requires_purchase or not promotion_code.bonus_entitlement_code:
         raise PaymentCheckoutError("Kod promocyjny nie nadaje samodzielnego dostępu.")
 

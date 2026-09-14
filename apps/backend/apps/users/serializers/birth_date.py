@@ -25,9 +25,9 @@ def validate_birth_date(value: date | None) -> date | None:
     oldest_allowed = _subtract_years(today, MAX_BIRTH_AGE_YEARS)
 
     if value > today:
-        raise serializers.ValidationError(FUTURE_BIRTH_DATE_MESSAGE)
+        raise serializers.ValidationError(FUTURE_BIRTH_DATE_MESSAGE, code="birth_date_in_future")
 
     if value < oldest_allowed:
-        raise serializers.ValidationError(TOO_OLD_BIRTH_DATE_MESSAGE)
+        raise serializers.ValidationError(TOO_OLD_BIRTH_DATE_MESSAGE, code="birth_date_too_old")
 
     return value

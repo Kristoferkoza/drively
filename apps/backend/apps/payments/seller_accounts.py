@@ -120,7 +120,8 @@ def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:
                     "Ta szkoła nie może jeszcze przyjmować płatności, bo jej konto "
                     "rozliczeniowe czeka na weryfikację. Skontaktuj się ze szkołą."
                 )
-            }
+            },
+            code="seller_account_not_verified",
         )
     return seller_account
 

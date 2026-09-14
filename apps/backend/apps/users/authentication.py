@@ -16,10 +16,7 @@ class EmailVerifiedJWTAuthentication(JWTAuthentication):
             return user, validated_token
 
         raise AuthenticationFailed(
-            {
-                "detail": "Potwierdź adres e-mail, aby korzystać z aplikacji.",
-                "code": "email_not_verified",
-            },
+            "Potwierdź adres e-mail, aby korzystać z aplikacji.",
             code="email_not_verified",
         )
 

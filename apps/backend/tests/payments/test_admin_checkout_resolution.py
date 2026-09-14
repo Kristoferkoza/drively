@@ -149,7 +149,7 @@ def test_staff_cannot_resolve_terminal_checkout(user):
     )
 
     assert response.status_code == 400
-    assert response.data["detail"] == "Checkout ma już status końcowy."
+    assert response.data["codes"] == "checkout_already_final"
 
 
 def test_staff_can_resolve_late_confirmed_expired_checkout_to_succeeded(user):
@@ -306,7 +306,7 @@ def test_staff_cannot_resolve_expired_checkout_to_failed(user):
     )
 
     assert response.status_code == 400
-    assert response.data["detail"] == "Checkout ma już status końcowy."
+    assert response.data["codes"] == "checkout_already_final"
     checkout_session.refresh_from_db()
     assert checkout_session.status == CheckoutSessionStatus.EXPIRED
     assert checkout_session.access_granted is False

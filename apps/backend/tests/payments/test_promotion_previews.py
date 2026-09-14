@@ -142,9 +142,7 @@ def test_previewing_an_unknown_standalone_code_says_unknown_not_that_it_needs_a_
     )
 
     assert response.status_code == 400
-    assert response.data["nonFieldErrors"] == [
-        "Nie znamy takiego kodu. Sprawdź pisownię.",
-    ]
+    assert response.data["codes"] == ["promotion_code_unknown"]
 
 
 def test_previewing_a_code_that_requires_a_purchase_says_so_without_the_word_grant(

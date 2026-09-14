@@ -169,8 +169,7 @@ export default function LoginScreen() {
 
 /** The backend marks an unconfirmed account with its own code, not a status. */
 function isEmailNotVerified(error: unknown): boolean {
-    if (!(error instanceof ApiError)) return false;
-    const data = error.data;
-    if (!data || typeof data !== 'object') return false;
-    return (data as { code?: string }).code === 'email_not_verified';
+    return (
+        error instanceof ApiError && error.codes.includes('email_not_verified')
+    );
 }

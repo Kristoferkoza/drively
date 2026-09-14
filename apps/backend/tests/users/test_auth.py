@@ -22,7 +22,7 @@ def test_unverified_user_cannot_obtain_jwt_token():
     )
 
     assert response.status_code == 401
-    assert response.data["code"] == "email_not_verified"
+    assert response.data["codes"]["detail"] == "email_not_verified"
 
 
 def test_verified_user_can_obtain_jwt_token():
@@ -89,5 +89,5 @@ def test_token_refresh_blocked_for_unverified_user_does_not_leak_email():
     )
 
     assert response.status_code == 401
-    assert response.data["code"] == "email_not_verified"
+    assert response.data["codes"] == "email_not_verified"
     assert "email" not in response.data

@@ -152,6 +152,6 @@ def test_manual_refund_resolution_rejects_an_already_terminal_refund(user):
     )
 
     assert second.status_code == 400
-    assert second.data["detail"] == "Zwrot ma już status końcowy."
+    assert second.data["codes"] == "refund_already_final"
     refund.refresh_from_db()
     assert refund.status == PaymentRefundStatus.SUCCEEDED

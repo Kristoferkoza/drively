@@ -79,7 +79,7 @@ class DriverZonePostDetailView(APIView):
         post = get_published_driver_zone_post_by_uuid(post_uuid)
 
         if not post:
-            raise NotFound()
+            raise NotFound(code="post_not_found")
 
         increment_driver_zone_post_view(post)
 

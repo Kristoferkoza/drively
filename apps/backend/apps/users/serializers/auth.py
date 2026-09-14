@@ -68,17 +68,23 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def validate_confirmData(self, value: bool) -> bool:
         if value is not True:
-            raise serializers.ValidationError("Musisz potwierdzić poprawność danych.")
+            raise serializers.ValidationError(
+                "Musisz potwierdzić poprawność danych.", code="data_confirmation_required"
+            )
         return value
 
     def validate_acceptTerms(self, value: bool) -> bool:
         if value is not True:
-            raise serializers.ValidationError("Musisz zaakceptować regulamin.")
+            raise serializers.ValidationError(
+                "Musisz zaakceptować regulamin.", code="terms_acceptance_required"
+            )
         return value
 
     def validate_acceptPrivacy(self, value: bool) -> bool:
         if value is not True:
-            raise serializers.ValidationError("Musisz zaakceptować politykę prywatności.")
+            raise serializers.ValidationError(
+                "Musisz zaakceptować politykę prywatności.", code="privacy_acceptance_required"
+            )
         return value
 
     def create(self, validated_data):
@@ -110,7 +116,8 @@ class EmailVerificationRequestSerializer(serializers.Serializer):
 
         if not attrs.get("email"):
             raise serializers.ValidationError(
-                {"email": "Podaj adres e-mail, aby wysłać link weryfikacyjny."}
+                {"email": "Podaj adres e-mail, aby wysłać link weryfikacyjny."},
+                code="email_required",
             )
 
         return attrs
@@ -145,7 +152,6 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
             raise AuthenticationFailed(
                 {
                     "detail": "Potwierdź adres e-mail przed zalogowaniem.",
-                    "code": "email_not_verified",
                     "email": self.user.email,
                 },
                 code="email_not_verified",
@@ -181,10 +187,7 @@ class EmailVerifiedTokenRefreshSerializer(TokenRefreshSerializer):
 
         if not user.email_verified_at:
             raise AuthenticationFailed(
-                {
-                    "detail": "Potwierdź adres e-mail, aby odświeżyć sesję.",
-                    "code": "email_not_verified",
-                },
+                "Potwierdź adres e-mail, aby odświeżyć sesję.",
                 code="email_not_verified",
             )
 
@@ -199,12 +202,16 @@ class PasswordChangeSerializer(serializers.Serializer):
     def validate_currentPassword(self, value: str) -> str:
         user = self.context["request"].user
         if not user.check_password(value):
-            raise serializers.ValidationError("Obecne hasło jest nieprawidłowe.")
+            raise serializers.ValidationError(
+                "Obecne hasło jest nieprawidłowe.", code="current_password_invalid"
+            )
         return value
 
     def validate(self, attrs):
         if attrs["newPassword"] != attrs["confirmPassword"]:
-            raise serializers.ValidationError({"confirmPassword": "Nowe hasła nie są identyczne."})
+            raise serializers.ValidationError(
+                {"confirmPassword": "Nowe hasła nie są identyczne."}, code="password_mismatch"
+            )
 
         validate_password(attrs["newPassword"], self.context["request"].user)
         return attrs
@@ -226,19 +233,23 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         if attrs["newPassword"] != attrs["confirmPassword"]:
-            raise serializers.ValidationError({"confirmPassword": "Nowe hasła nie są identyczne."})
+            raise serializers.ValidationError(
+                {"confirmPassword": "Nowe hasła nie są identyczne."}, code="password_mismatch"
+            )
 
         try:
             user_id = force_str(urlsafe_base64_decode(attrs["uid"]))
             user = User.objects.get(pk=user_id, is_active=True)
         except (TypeError, ValueError, OverflowError, User.DoesNotExist):
             raise serializers.ValidationError(
-                {"token": "Link resetowania hasła jest nieprawidłowy albo wygasł."}
+                {"token": "Link resetowania hasła jest nieprawidłowy albo wygasł."},
+                code="invalid_token",
             ) from None
 
         if not default_token_generator.check_token(user, attrs["token"]):
             raise serializers.ValidationError(
-                {"token": "Link resetowania hasła jest nieprawidłowy albo wygasł."}
+                {"token": "Link resetowania hasła jest nieprawidłowy albo wygasł."},
+                code="invalid_token",
             )
 
         validate_password(attrs["newPassword"], user)
@@ -270,7 +281,8 @@ class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
         # plain reset link would otherwise verify an address on this endpoint.
         if user.email_verified_at or user.has_usable_password():
             raise serializers.ValidationError(
-                {"token": "Ten link nie służy do ustawienia hasła na tym koncie."}
+                {"token": "Ten link nie służy do ustawienia hasła na tym koncie."},
+                code="token_account_mismatch",
             )
         return attrs
 
@@ -292,12 +304,14 @@ class EmailVerificationConfirmSerializer(serializers.Serializer):
             user = User.objects.get(pk=user_id, is_active=True)
         except (TypeError, ValueError, OverflowError, User.DoesNotExist):
             raise serializers.ValidationError(
-                {"token": "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."}
+                {"token": "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."},
+                code="invalid_token",
             ) from None
 
         if not default_token_generator.check_token(user, attrs["token"]):
             raise serializers.ValidationError(
-                {"token": "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."}
+                {"token": "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."},
+                code="invalid_token",
             )
 
         attrs["user"] = user

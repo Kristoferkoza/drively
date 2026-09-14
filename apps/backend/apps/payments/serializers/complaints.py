@@ -105,15 +105,17 @@ class PaymentComplaintCreateSerializer(serializers.Serializer):
         requested_amount = attrs.get("requestedAmount")
         if len(attrs["subject"].strip()) < 5:
             raise serializers.ValidationError(
-                {"subject": ["Temat zgłoszenia musi mieć co najmniej 5 znaków."]}
+                {"subject": ["Temat zgłoszenia musi mieć co najmniej 5 znaków."]},
+                code="subject_too_short",
             )
         if len(attrs["message"].strip()) < 20:
             raise serializers.ValidationError(
-                {"message": ["Opisz sprawę w co najmniej 20 znakach."]}
+                {"message": ["Opisz sprawę w co najmniej 20 znakach."]}, code="message_too_short"
             )
         if requested_amount is not None and requested_amount > checkout_session.amount:
             raise serializers.ValidationError(
-                {"requestedAmount": ["Kwota zgłoszenia nie może przekraczać wartości płatności."]}
+                {"requestedAmount": ["Kwota zgłoszenia nie może przekraczać wartości płatności."]},
+                code="requested_amount_exceeds_payment",
             )
         return attrs
 
@@ -174,26 +176,37 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
             and len(note.strip()) < 5
         ):
             raise serializers.ValidationError(
-                {"resolutionNote": ["Dodaj krótką notatkę do decyzji supportu."]}
+                {"resolutionNote": ["Dodaj krótką notatkę do decyzji supportu."]},
+                code="resolution_note_required",
             )
         if create_refund:
             if not attrs.get("refundType"):
-                raise serializers.ValidationError({"refundType": ["Wybierz typ zwrotu."]})
+                raise serializers.ValidationError(
+                    {"refundType": ["Wybierz typ zwrotu."]}, code="refund_type_required"
+                )
             if target_status != PaymentComplaintStatus.RESOLVED:
                 raise serializers.ValidationError(
-                    {"createRefund": ["Zwrot można utworzyć tylko przy statusie rozwiązanym."]}
+                    {"createRefund": ["Zwrot można utworzyć tylko przy statusie rozwiązanym."]},
+                    code="refund_requires_resolved_status",
                 )
             if complaint.complaint_type != PaymentComplaintType.REFUND_REQUEST:
                 raise serializers.ValidationError(
-                    {"createRefund": ["Automatyczny zwrot jest dostępny tylko dla prośby o zwrot."]}
+                    {
+                        "createRefund": [
+                            "Automatyczny zwrot jest dostępny tylko dla prośby o zwrot."
+                        ]
+                    },
+                    code="refund_requires_refund_request",
                 )
             if complaint.refund_id is not None:
                 raise serializers.ValidationError(
-                    {"createRefund": ["To zgłoszenie ma już powiązany zwrot."]}
+                    {"createRefund": ["To zgłoszenie ma już powiązany zwrot."]},
+                    code="refund_already_linked",
                 )
             if complaint.checkout_session.status != CheckoutSessionStatus.SUCCEEDED:
                 raise serializers.ValidationError(
-                    {"createRefund": ["Zwrot można utworzyć tylko dla opłaconej płatności."]}
+                    {"createRefund": ["Zwrot można utworzyć tylko dla opłaconej płatności."]},
+                    code="refund_requires_paid_payment",
                 )
             refundable_amount = get_refundable_amount_for_session(complaint.checkout_session)
             requested_refund_amount = (
@@ -201,7 +214,8 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
             )
             if requested_refund_amount > refundable_amount:
                 raise serializers.ValidationError(
-                    {"refundAmount": ["Kwota zwrotu przekracza dostępną kwotę płatności."]}
+                    {"refundAmount": ["Kwota zwrotu przekracza dostępną kwotę płatności."]},
+                    code="refund_amount_exceeds_payment",
                 )
             attrs["refundAmount"] = requested_refund_amount
         return attrs

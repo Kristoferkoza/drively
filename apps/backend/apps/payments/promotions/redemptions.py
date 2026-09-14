@@ -209,7 +209,9 @@ def redeem_standalone_promotion_code(
 ) -> PaymentPromotionRedemption:
     promotion = get_promotion_code_or_none(raw_code)
     if promotion is None:
-        raise PaymentCheckoutError("Nie znamy takiego kodu. Sprawdź pisownię.")
+        raise PaymentCheckoutError(
+            "Nie znamy takiego kodu. Sprawdź pisownię.", code="promotion_code_unknown"
+        )
     if promotion.requires_purchase or not promotion.bonus_entitlement_code:
         raise PaymentCheckoutError("Kod promocyjny nie nadaje samodzielnego dostępu.")
 

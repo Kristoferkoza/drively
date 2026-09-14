@@ -173,8 +173,19 @@ these:
   the second as a bare list; `apps.common.exceptions.api_exception_handler`
   wraps that list and changes nothing else.
 
+Every refusal also carries `codes`, the machine-readable twin of the body in
+the same shape: a string beside `detail` (`{"detail": "...", "codes":
+"email_not_verified"}`), a list beside `nonFieldErrors`, a field map beside a
+field error (`{"availability": ["..."], "codes": {"availability":
+["outside_instructor_availability"]}}`). It is `exc.get_codes()`, so every
+`ValidationError`, `PermissionDenied` and `NotFound` is raised with
+`code="snake_case_english"`; a client branches on the code and shows the
+sentence. Web reads it through `collectApiErrorCodes` in `lib/api-errors.ts`,
+mobile through `ApiError.codes`.
+
 Raise the sentence, never build the dict: `tests/test_error_shape.py` refuses
-the literal key anywhere but the setting.
+the literal key anywhere but the setting, and refuses a refusal raised without
+a code outside the `apps/schools` files still on its ratchet.
 
 ### Provider webhooks
 

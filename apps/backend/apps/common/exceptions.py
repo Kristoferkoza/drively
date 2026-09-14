@@ -25,10 +25,21 @@ def api_exception_handler(exc, context):
     """
 
     response = exception_handler(exc, context)
-    if (
-        response is not None
-        and isinstance(exc, ValidationError)
-        and isinstance(response.data, list)
-    ):
+    if response is None:
+        return None
+    if isinstance(exc, ValidationError) and isinstance(response.data, list):
         response.data = {api_settings.NON_FIELD_ERRORS_KEY: response.data}
+    # The machine-readable twin of the body, in the same shape: a string for a
+    # `detail` refusal, a list or a field map for a validation one.
+    if isinstance(exc, APIException) and isinstance(response.data, dict):
+        response.data["codes"] = _codes(exc)
     return response
+
+
+def _codes(exc):
+    try:
+        return exc.get_codes()
+    except AttributeError:
+        # A body built by hand (a throttle carrying its limit) holds plain data
+        # the twin cannot mirror, so the class code stands for the whole of it.
+        return exc.default_code

@@ -27,7 +27,8 @@ class SupportReportCreateSerializer(serializers.Serializer):
         request = self.context["request"]
         if not request.user.is_authenticated and not attrs.get("contactEmail"):
             raise serializers.ValidationError(
-                {"contactEmail": ["Podaj adres e-mail, żebyśmy mogli odpowiedzieć."]}
+                {"contactEmail": ["Podaj adres e-mail, żebyśmy mogli odpowiedzieć."]},
+                code="contact_email_required",
             )
         return attrs
 

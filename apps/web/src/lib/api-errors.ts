@@ -8,6 +8,8 @@ export interface ParsedApiErrorResponse {
     status: number;
     message: string;
     messages: string[];
+    /** The machine-readable twin of the body, flattened: branch on it, show the message. */
+    codes: string[];
     raw: unknown;
 }
 
@@ -70,6 +72,10 @@ const collectConflictMessages = (conflicts: unknown): string[] => {
     });
 };
 
+// The codes twin is for branching, never for the sentence the user reads.
+const withoutCodes = (raw: Record<string, unknown>): Record<string, unknown> =>
+    Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'codes'));
+
 const getPrimaryErrorSource = (raw: unknown): unknown => {
     if (!isRecord(raw)) return raw;
 
@@ -79,9 +85,13 @@ const getPrimaryErrorSource = (raw: unknown): unknown => {
         raw.fields ??
         raw.nonFieldErrors ??
         raw.conflicts ??
-        raw
+        withoutCodes(raw)
     );
 };
+
+/** Every code a refusal carries under `codes`, whatever shape the body took. */
+export const collectApiErrorCodes = (raw: unknown): string[] =>
+    isRecord(raw) ? collectStringMessages(raw.codes) : [];
 
 /** Every sentence a refusal body carries, in the backend's three shapes (see docs/development/api.md). */
 export const collectApiErrorMessages = (raw: unknown): string[] => {
@@ -104,7 +114,13 @@ export const parseApiErrorResponse = async (
         const message = `Za dużo zapytań w krótkim czasie. ${describeWait(
             parseWaitSeconds(response.headers.get('retry-after') ?? undefined),
         )}`;
-        return { status: response.status, message, messages: [message], raw };
+        return {
+            status: response.status,
+            message,
+            messages: [message],
+            codes: [],
+            raw,
+        };
     }
 
     const messages = collectApiErrorMessages(raw);
@@ -113,6 +129,7 @@ export const parseApiErrorResponse = async (
         status: response.status,
         message: messages.length > 0 ? messages.join(' ') : fallback,
         messages,
+        codes: collectApiErrorCodes(raw),
         raw,
     };
 };

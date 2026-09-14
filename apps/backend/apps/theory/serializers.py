@@ -119,7 +119,8 @@ class UploadOfflineExamSessionSerializer(serializers.Serializer):
         # an upload cannot ask the server to write an unbounded number of rows.
         if len(value) > MAX_OFFLINE_EXAM_ANSWERS:
             raise serializers.ValidationError(
-                f"Egzamin nie może zawierać więcej niż {MAX_OFFLINE_EXAM_ANSWERS} odpowiedzi."
+                f"Egzamin nie może zawierać więcej niż {MAX_OFFLINE_EXAM_ANSWERS} odpowiedzi.",
+                code="too_many_answers",
             )
         return value
 

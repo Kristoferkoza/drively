@@ -37,5 +37,7 @@ class DriverZoneDraftRevisionSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         if not {key for key in attrs if key != "note"}:
-            raise serializers.ValidationError("Podaj co najmniej jedno pole do poprawienia.")
+            raise serializers.ValidationError(
+                "Podaj co najmniej jedno pole do poprawienia.", code="revision_fields_required"
+            )
         return attrs

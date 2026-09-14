@@ -240,7 +240,9 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
     def validate_code(self, value: str) -> str:
         normalized = value.strip().upper()
         if not normalized:
-            raise serializers.ValidationError("Kod promocji nie może być pusty.")
+            raise serializers.ValidationError(
+                "Kod promocji nie może być pusty.", code="promotion_code_blank"
+            )
         return normalized
 
     def validate(self, attrs):
@@ -248,7 +250,8 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
         if "ends_at" in attrs and "starts_at" in attrs:
             if attrs["ends_at"] is not None and attrs["ends_at"] <= attrs["starts_at"]:
                 raise serializers.ValidationError(
-                    {"endsAt": ["Data końca musi być późniejsza niż data startu."]}
+                    {"endsAt": ["Data końca musi być późniejsza niż data startu."]},
+                    code="ends_before_starts",
                 )
 
         product_code = str(self.initial_data.get("appliesToProductCode", "") or "").strip()
@@ -262,7 +265,8 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
             product = get_product_by_code(product_code)
             if product is None:
                 raise serializers.ValidationError(
-                    {"appliesToProductCode": ["Nie znaleziono produktu płatniczego."]}
+                    {"appliesToProductCode": ["Nie znaleziono produktu płatniczego."]},
+                    code="product_not_found",
                 )
             attrs["applies_to_product"] = product
         elif "appliesToProductCode" in self.initial_data:
@@ -272,7 +276,8 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
             price = get_price_by_code(price_code)
             if price is None:
                 raise serializers.ValidationError(
-                    {"appliesToPriceCode": ["Nie znaleziono ceny płatniczej."]}
+                    {"appliesToPriceCode": ["Nie znaleziono ceny płatniczej."]},
+                    code="price_not_found",
                 )
             attrs["applies_to_price"] = price
         elif "appliesToPriceCode" in self.initial_data:
@@ -282,7 +287,8 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
             bonus_product = get_product_by_code(bonus_product_code)
             if bonus_product is None:
                 raise serializers.ValidationError(
-                    {"bonusProductCode": ["Nie znaleziono produktu bonusowego."]}
+                    {"bonusProductCode": ["Nie znaleziono produktu bonusowego."]},
+                    code="bonus_product_not_found",
                 )
             attrs["bonus_product"] = bonus_product
         elif "bonusProductCode" in self.initial_data:

@@ -71,7 +71,7 @@ class PaymentDemoWebhookSerializer(serializers.Serializer):
                 payload=self.validated_data.get("payload", {}),
             )
         except PaymentCheckoutError as exc:
-            raise serializers.ValidationError(str(exc)) from exc
+            raise serializers.ValidationError(str(exc), code=exc.get_codes()) from exc
 
 
 class Przelewy24NotificationSerializer(serializers.Serializer):

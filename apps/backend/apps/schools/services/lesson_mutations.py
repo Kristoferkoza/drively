@@ -191,7 +191,10 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
             membership.school, lesson.instructor, new_starts_at, new_ends_at
         )
     ):
-        raise ValidationError({"availability": ["outside_instructor_availability"]})
+        raise ValidationError(
+            {"availability": ["Termin jest poza dostępnością instruktora."]},
+            code="outside_instructor_availability",
+        )
 
     payload = resolve_scheduled_lesson_payload(
         membership,

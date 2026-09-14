@@ -1,6 +1,7 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { collectApiErrorCodes } from '@/lib/api-errors';
 import {
     clearRememberedNextPath,
     rememberNextPath,
@@ -43,16 +44,8 @@ const readJson = async (
     }
 };
 
-const isEmailNotVerifiedResponse = (data: Record<string, unknown>): boolean => {
-    if (data.code === 'email_not_verified') return true;
-
-    const detail = data.detail;
-    if (typeof detail !== 'object' || detail === null || !('code' in detail)) {
-        return false;
-    }
-
-    return (detail as Record<string, unknown>).code === 'email_not_verified';
-};
+const isEmailNotVerifiedResponse = (data: Record<string, unknown>): boolean =>
+    collectApiErrorCodes(data).includes('email_not_verified');
 
 export const loginService = async (
     email: string,

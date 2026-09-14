@@ -99,7 +99,9 @@ class PaymentAdminPriceWriteSerializer(ImmutableCodeUpdateMixin, serializers.Mod
 
     def validate_productCode(self, value: str) -> str:
         if get_product_by_code(value) is None:
-            raise serializers.ValidationError("Nie znaleziono produktu o podanym kodzie.")
+            raise serializers.ValidationError(
+                "Nie znaleziono produktu o podanym kodzie.", code="product_not_found"
+            )
         return value
 
     def validate(self, attrs):

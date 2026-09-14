@@ -48,7 +48,9 @@ class PaymentDemoWebhookView(APIView):
                 level=logging.WARNING,
                 provider=PaymentProvider.DEMO,
             )
-            raise PermissionDenied("Nieprawidłowy podpis zdarzenia operatora.")
+            raise PermissionDenied(
+                "Nieprawidłowy podpis zdarzenia operatora.", code="invalid_provider_signature"
+            )
 
         serializer = PaymentDemoWebhookSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -81,7 +83,9 @@ class Przelewy24NotificationView(APIView):
                 level=logging.WARNING,
                 provider=PaymentProvider.PRZELEWY24,
             )
-            raise PermissionDenied("Nieprawidłowy podpis zdarzenia operatora.")
+            raise PermissionDenied(
+                "Nieprawidłowy podpis zdarzenia operatora.", code="invalid_provider_signature"
+            )
 
         # Shape is checked only after attribution: a message we cannot attribute
         # is not worth telling anybody why it was malformed.

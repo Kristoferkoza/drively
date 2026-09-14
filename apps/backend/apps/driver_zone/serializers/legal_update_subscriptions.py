@@ -62,7 +62,7 @@ class DriverZoneLegalUpdateSubscriptionSerializer(serializers.ModelSerializer):
     def validate_name(self, value: str) -> str:
         normalized = value.strip()
         if not normalized:
-            raise serializers.ValidationError("Podaj nazwę powiadomienia.")
+            raise serializers.ValidationError("Podaj nazwę powiadomienia.", code="name_required")
         return normalized
 
     def validate_city(self, value: str) -> str:
@@ -76,7 +76,8 @@ class DriverZoneLegalUpdateSubscriptionSerializer(serializers.ModelSerializer):
         has_filter = any(data.get(field) for field in LEGAL_UPDATE_SUBSCRIPTION_FILTER_FIELDS)
         if not has_filter:
             raise serializers.ValidationError(
-                "Wybierz co najmniej jeden warunek powiadomienia o zmianach prawnych."
+                "Wybierz co najmniej jeden warunek powiadomienia o zmianach prawnych.",
+                code="filter_required",
             )
 
         user = self.context["request"].user
@@ -89,7 +90,8 @@ class DriverZoneLegalUpdateSubscriptionSerializer(serializers.ModelSerializer):
             duplicate_subscription = duplicate_subscription.exclude(pk=self.instance.pk)
         if duplicate_subscription.exists():
             raise serializers.ValidationError(
-                {"name": ["Masz już powiadomienie o zmianach prawnych o takiej nazwie."]}
+                {"name": ["Masz już powiadomienie o zmianach prawnych o takiej nazwie."]},
+                code="name_taken",
             )
 
         return attrs

@@ -12,7 +12,8 @@ test('success maps to success', () => {
 test('availability error code maps to needs_availability', () => {
     assert.deepEqual(
         mapDragRescheduleResponse(false, {
-            availability: ['outside_instructor_availability'],
+            availability: ['Termin jest poza dostępnością instruktora.'],
+            codes: { availability: ['outside_instructor_availability'] },
         }),
         { status: 'needs_availability' },
     );

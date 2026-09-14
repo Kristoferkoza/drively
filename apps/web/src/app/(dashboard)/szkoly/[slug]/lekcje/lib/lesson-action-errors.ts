@@ -1,4 +1,8 @@
-import { parseApiErrorResponse, parseApiFieldErrors } from '@/lib/api-errors';
+import {
+    collectApiErrorCodes,
+    parseApiErrorResponse,
+    parseApiFieldErrors,
+} from '@/lib/api-errors';
 import type { FormState } from '@/types/form-state';
 
 export interface LessonFieldErrors {
@@ -92,22 +96,15 @@ export const lessonFieldErrorKeys = [
     'completionNote',
 ] as const satisfies readonly LessonFieldName[];
 
-const hasAvailabilityCode = (body: unknown): boolean => {
-    if (!body || typeof body !== 'object') return false;
-    const availability = (body as Record<string, unknown>).availability;
-    return (
-        Array.isArray(availability) &&
-        availability.includes('outside_instructor_availability')
-    );
-};
+const hasAvailabilityCode = (body: unknown): boolean =>
+    collectApiErrorCodes(body).includes('outside_instructor_availability');
 
 export const getLessonErrorState = async (
     response: Response,
     fallback: string,
 ): Promise<LessonFormState> => {
-    // Read a clone first: this shape needs its own message rather than the
-    // machine code ("outside_instructor_availability") parseApiErrorResponse
-    // would otherwise surface, and a Response body can only be read once.
+    // Read a clone first: this code drives a confirmation step rather than a
+    // message, and a Response body can only be read once.
     const body = await response
         .clone()
         .json()

@@ -185,7 +185,7 @@ def test_reschedule_outside_availability_raises_detectable_error(
         )
 
     assert "availability" in exc.value.detail
-    assert exc.value.detail["availability"][0] == "outside_instructor_availability"
+    assert exc.value.get_codes()["availability"] == ["outside_instructor_availability"]
 
 
 def test_reschedule_outside_availability_with_extend_flag_creates_slot(
@@ -260,7 +260,7 @@ def test_create_outside_availability_raises_detectable_error(
         )
 
     assert "availability" in exc.value.detail
-    assert exc.value.detail["availability"][0] == "outside_instructor_availability"
+    assert exc.value.get_codes()["availability"] == ["outside_instructor_availability"]
 
 
 def test_create_outside_availability_with_extend_flag_creates_slot(

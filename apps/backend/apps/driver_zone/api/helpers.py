@@ -82,6 +82,6 @@ def serialize_submission_moderation_result(post):
 def get_published_educational_material_or_404(post_uuid):
     post = get_published_driver_zone_post_by_uuid(post_uuid)
     if not post or post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
-        raise NotFound()
+        raise NotFound(code="post_not_found")
 
     return post

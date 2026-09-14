@@ -73,7 +73,7 @@ class DriverZoneReminderSerializer(serializers.ModelSerializer):
     def validate_title(self, value: str) -> str:
         normalized = value.strip()
         if not normalized:
-            raise serializers.ValidationError("Podaj nazwę przypomnienia.")
+            raise serializers.ValidationError("Podaj nazwę przypomnienia.", code="title_required")
         return normalized
 
     def validate_note(self, value: str) -> str:
@@ -87,7 +87,7 @@ class DriverZoneReminderSerializer(serializers.ModelSerializer):
             duplicate_reminder = duplicate_reminder.exclude(pk=self.instance.pk)
         if duplicate_reminder.exists():
             raise serializers.ValidationError(
-                {"title": ["Masz już przypomnienie o takiej nazwie."]}
+                {"title": ["Masz już przypomnienie o takiej nazwie."]}, code="title_taken"
             )
         return attrs
 

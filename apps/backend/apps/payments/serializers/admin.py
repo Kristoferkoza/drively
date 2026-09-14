@@ -98,7 +98,9 @@ class PaymentAdminCheckoutResolveSerializer(serializers.Serializer):
 
     def validate_reason(self, value):
         if len(value.strip()) < 5:
-            raise serializers.ValidationError("Podaj powód ręcznej zmiany statusu płatności.")
+            raise serializers.ValidationError(
+                "Podaj powód ręcznej zmiany statusu płatności.", code="reason_required"
+            )
         return value
 
     def save(self, **kwargs):
@@ -124,7 +126,9 @@ class PaymentAdminRefundCreateSerializer(serializers.Serializer):
 
     def validate_reason(self, value):
         if len(value.strip()) < 5:
-            raise serializers.ValidationError("Podaj powód ręcznego zwrotu płatności.")
+            raise serializers.ValidationError(
+                "Podaj powód ręcznego zwrotu płatności.", code="reason_required"
+            )
         return value
 
     def validate(self, attrs):
@@ -133,7 +137,8 @@ class PaymentAdminRefundCreateSerializer(serializers.Serializer):
         refundable_amount = get_refundable_amount_for_session(checkout_session)
         if requested_amount is not None and requested_amount > refundable_amount:
             raise serializers.ValidationError(
-                {"amount": ["Kwota zwrotu przekracza dostępną kwotę płatności."]}
+                {"amount": ["Kwota zwrotu przekracza dostępną kwotę płatności."]},
+                code="refund_amount_exceeds_payment",
             )
         return attrs
 
@@ -168,7 +173,9 @@ class PaymentAdminRefundResolveSerializer(serializers.Serializer):
 
     def validate_reason(self, value):
         if len(value.strip()) < 5:
-            raise serializers.ValidationError("Podaj powód ręcznego rozstrzygnięcia zwrotu.")
+            raise serializers.ValidationError(
+                "Podaj powód ręcznego rozstrzygnięcia zwrotu.", code="reason_required"
+            )
         return value
 
     def save(self, **kwargs):

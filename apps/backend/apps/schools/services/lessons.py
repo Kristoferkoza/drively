@@ -717,7 +717,10 @@ def resolve_scheduled_lesson_payload(
                 },
             )
         else:
-            raise ValidationError({"availability": ["outside_instructor_availability"]})
+            raise ValidationError(
+                {"availability": ["Termin jest poza dostępnością instruktora."]},
+                code="outside_instructor_availability",
+            )
 
     conflict_errors = get_lesson_conflict_errors(
         school=school,

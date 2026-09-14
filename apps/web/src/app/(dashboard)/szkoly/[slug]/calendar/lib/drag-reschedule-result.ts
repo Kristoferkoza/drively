@@ -1,4 +1,7 @@
-import { collectApiErrorMessages } from '@/lib/api-errors';
+import {
+    collectApiErrorCodes,
+    collectApiErrorMessages,
+} from '@/lib/api-errors';
 
 export type DragRescheduleResult =
     | { status: 'success' }
@@ -7,14 +10,8 @@ export type DragRescheduleResult =
 
 const DEFAULT_ERROR = 'Nie udało się zmienić terminu jazdy.';
 
-const hasAvailabilityCode = (body: unknown): boolean => {
-    if (!body || typeof body !== 'object') return false;
-    const availability = (body as Record<string, unknown>).availability;
-    return (
-        Array.isArray(availability) &&
-        availability.includes('outside_instructor_availability')
-    );
-};
+const hasAvailabilityCode = (body: unknown): boolean =>
+    collectApiErrorCodes(body).includes('outside_instructor_availability');
 
 /** Maps the PATCH reschedule response into the drag dialog's discriminated result. */
 export const mapDragRescheduleResponse = (

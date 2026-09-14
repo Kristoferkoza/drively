@@ -31,7 +31,7 @@ class PaymentPromotionCodeRedeemSerializer(serializers.Serializer):
                 raw_code=self.validated_data["code"],
             )
         except PaymentCheckoutError as exc:
-            raise serializers.ValidationError(str(exc)) from exc
+            raise serializers.ValidationError(str(exc), code=exc.get_codes()) from exc
 
 
 class PaymentPromotionCodeRestrictionsSerializer(serializers.Serializer):
@@ -123,17 +123,20 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                 if source_type == "course_enrollment":
                     if source_uuid is None:
                         raise serializers.ValidationError(
-                            {"sourceUuid": [self.error_messages["missing_source"]]}
+                            {"sourceUuid": [self.error_messages["missing_source"]]},
+                            code="missing_source",
                         )
                     amount = self.validated_data.get("amount")
                     if amount is None:
                         raise serializers.ValidationError(
-                            {"amount": [self.error_messages["missing_amount"]]}
+                            {"amount": [self.error_messages["missing_amount"]]},
+                            code="missing_amount",
                         )
                     course_offer = SchoolCourseOffer.objects.filter(uuid=source_uuid).first()
                     if course_offer is None:
                         raise serializers.ValidationError(
-                            {"sourceUuid": [self.error_messages["invalid_course"]]}
+                            {"sourceUuid": [self.error_messages["invalid_course"]]},
+                            code="invalid_course",
                         )
                     return preview_promotion_code_for_dynamic_checkout(
                         user=request.user,
@@ -150,7 +153,8 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                     service_items = self.validated_data.get("schoolServiceItems") or []
                     if source_uuid is None and not service_items:
                         raise serializers.ValidationError(
-                            {"sourceUuid": [self.error_messages["missing_source"]]}
+                            {"sourceUuid": [self.error_messages["missing_source"]]},
+                            code="missing_source",
                         )
                     if service_items:
                         details = resolve_school_service_checkout_bundle_details(
@@ -181,7 +185,8 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                     ).payload
 
                 raise serializers.ValidationError(
-                    {"sourceType": [self.error_messages["invalid_source_type"]]}
+                    {"sourceType": [self.error_messages["invalid_source_type"]]},
+                    code="invalid_source_type",
                 )
 
             return preview_standalone_promotion_code(
@@ -189,4 +194,4 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                 raw_code=raw_code,
             ).payload
         except PaymentCheckoutError as exc:
-            raise serializers.ValidationError(str(exc)) from exc
+            raise serializers.ValidationError(str(exc), code=exc.get_codes()) from exc

@@ -15,5 +15,5 @@ class MarketplaceOnlyMixin:
 
     def initial(self, request, *args, **kwargs):
         if not settings.FEATURE_MARKETPLACE:
-            raise NotFound()
+            raise NotFound(code="feature_disabled")
         super().initial(request, *args, **kwargs)

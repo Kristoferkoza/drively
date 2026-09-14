@@ -43,25 +43,31 @@ def normalize_bank_account(value: str) -> str:
 def validate_tax_id(value: str) -> str:
     number = normalize_tax_id(value)
     if len(number) != 10:
-        raise ValidationError("NIP ma dziesięć cyfr.")
+        raise ValidationError("NIP ma dziesięć cyfr.", code="nip_invalid_length")
 
     checksum = sum(
         weight * int(digit) for weight, digit in zip(TAX_ID_WEIGHTS, number, strict=False)
     )
     if checksum % 11 != int(number[9]):
-        raise ValidationError("Ten NIP nie istnieje. Sprawdź, czy nie ma w nim literówki.")
+        raise ValidationError(
+            "Ten NIP nie istnieje. Sprawdź, czy nie ma w nim literówki.", code="nip_unknown"
+        )
     return number
 
 
 def validate_registry_id(value: str) -> str:
     number = normalize_registry_id(value)
     if len(number) not in (9, 14):
-        raise ValidationError("REGON ma dziewięć albo czternaście cyfr.")
+        raise ValidationError(
+            "REGON ma dziewięć albo czternaście cyfr.", code="regon_invalid_length"
+        )
 
     weights = REGON_9_WEIGHTS if len(number) == 9 else REGON_14_WEIGHTS
     checksum = sum(weight * int(digit) for weight, digit in zip(weights, number, strict=False))
     if checksum % 11 % 10 != int(number[-1]):
-        raise ValidationError("Ten REGON nie istnieje. Sprawdź, czy nie ma w nim literówki.")
+        raise ValidationError(
+            "Ten REGON nie istnieje. Sprawdź, czy nie ma w nim literówki.", code="regon_unknown"
+        )
     return number
 
 
@@ -70,13 +76,14 @@ def validate_bank_account(value: str) -> str:
     number = account[len(IBAN_COUNTRY) :]
 
     if not number.isdigit() or len(number) != BANK_ACCOUNT_LENGTH:
-        raise ValidationError("Numer rachunku ma 26 cyfr.")
+        raise ValidationError("Numer rachunku ma 26 cyfr.", code="bank_account_invalid_length")
 
     # The first two digits are the IBAN check digits. ISO 13616 moves the four
     # leading characters (PL and those two) to the back before the modulo.
     rearranged = f"{number[2:]}{IBAN_COUNTRY_DIGITS}{number[:2]}"
     if int(rearranged) % 97 != 1:
         raise ValidationError(
-            "Ten numer rachunku jest niepoprawny. Sprawdź, czy nie ma w nim literówki."
+            "Ten numer rachunku jest niepoprawny. Sprawdź, czy nie ma w nim literówki.",
+            code="bank_account_invalid",
         )
     return account

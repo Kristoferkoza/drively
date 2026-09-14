@@ -63,9 +63,7 @@ def test_an_unknown_code_says_unknown_not_that_it_needs_a_purchase(user):
     )
 
     assert response.status_code == 400
-    assert response.data["nonFieldErrors"] == [
-        "Nie znamy takiego kodu. Sprawdź pisownię.",
-    ]
+    assert response.data["codes"] == ["promotion_code_unknown"]
 
 
 def test_a_code_that_requires_a_purchase_says_so_without_the_word_grant(user):

@@ -15,7 +15,9 @@ class LearnerDeclarationSerializer(serializers.ModelSerializer):
 
     def validate_kind(self, value: str) -> str:
         if value not in LearnerDeclarationKind.values:
-            raise serializers.ValidationError("Nieznany krok deklaracji.")
+            raise serializers.ValidationError(
+                "Nieznany krok deklaracji.", code="unknown_declaration_step"
+            )
 
         return value
 

@@ -30,12 +30,14 @@ class DriverZoneSubmissionModerationSerializer(serializers.Serializer):
 
         if action == DriverZoneSubmissionModerationAction.REJECT and not rejection_reason:
             raise serializers.ValidationError(
-                {"rejectionReason": ["Wybierz powód odrzucenia zgłoszenia."]}
+                {"rejectionReason": ["Wybierz powód odrzucenia zgłoszenia."]},
+                code="rejection_reason_required",
             )
 
         if action == DriverZoneSubmissionModerationAction.REQUEST_CHANGES and not note:
             raise serializers.ValidationError(
-                {"note": ["Napisz, co autor powinien poprawić przed ponowną publikacją."]}
+                {"note": ["Napisz, co autor powinien poprawić przed ponowną publikacją."]},
+                code="note_required",
             )
 
         if action in (

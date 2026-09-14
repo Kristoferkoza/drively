@@ -129,6 +129,39 @@ describe('api error helpers', () => {
         );
     });
 
+    it('flattens the codes twin whatever shape the body took', async () => {
+        const detail = await parseApiErrorResponse(
+            jsonResponse(
+                {
+                    detail: 'Potwierdź adres e-mail.',
+                    codes: 'email_not_verified',
+                },
+                401,
+            ),
+            'Błąd.',
+        );
+        assert.deepEqual(detail.codes, ['email_not_verified']);
+
+        const fields = await parseApiErrorResponse(
+            jsonResponse({
+                availability: ['Termin jest poza dostępnością instruktora.'],
+                codes: { availability: ['outside_instructor_availability'] },
+            }),
+            'Błąd.',
+        );
+        assert.deepEqual(fields.codes, ['outside_instructor_availability']);
+        assert.equal(
+            fields.message,
+            'Termin jest poza dostępnością instruktora.',
+        );
+
+        const bare = await parseApiErrorResponse(
+            jsonResponse({ detail: 'Brak.' }, 403),
+            'Błąd.',
+        );
+        assert.deepEqual(bare.codes, []);
+    });
+
     it('uses the fallback when the response body is not JSON', async () => {
         const message = await parseApiErrorMessage(
             new Response('not json', { status: 500 }),
@@ -167,6 +200,7 @@ describe('api error helpers', () => {
             status: 400,
             message: 'Pole jest wymagane.',
             messages: ['Pole jest wymagane.'],
+            codes: [],
             raw: { detail: 'Pole jest wymagane.' },
         });
 

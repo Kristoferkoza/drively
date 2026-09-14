@@ -28,7 +28,8 @@ class LegalAcceptanceSerializer(serializers.Serializer):
                         "Dokument zmienił się w trakcie. Odśwież stronę i przeczytaj "
                         "aktualną wersję przed akceptacją."
                     )
-                }
+                },
+                code="document_version_changed",
             )
         return attrs
 

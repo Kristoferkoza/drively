@@ -60,13 +60,14 @@ def validate_content_length(request, limit: int) -> None:
         return
     if content_length > limit:
         raise serializers.ValidationError(
-            {"image": f"Plik jest za duży. Maksymalny rozmiar to {format_bytes(limit)}."}
+            {"image": f"Plik jest za duży. Maksymalny rozmiar to {format_bytes(limit)}."},
+            code="image_too_large",
         )
 
 
 def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFile:
     if not uploaded_file:
-        raise serializers.ValidationError({"image": "Wybierz plik obrazu."})
+        raise serializers.ValidationError({"image": "Wybierz plik obrazu."}, code="image_required")
 
     if uploaded_file.size > spec.max_file_size:
         raise serializers.ValidationError(
@@ -75,12 +76,16 @@ def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFil
                     "Plik jest za duży. Maksymalny rozmiar po przycięciu "
                     f"to {format_bytes(spec.max_file_size)}."
                 )
-            }
+            },
+            code="image_too_large",
         )
 
     content_type = (getattr(uploaded_file, "content_type", "") or "").lower()
     if content_type not in ALLOWED_CONTENT_TYPES:
-        raise serializers.ValidationError({"image": "Dozwolone formaty zdjęć to JPG, PNG i WebP."})
+        raise serializers.ValidationError(
+            {"image": "Dozwolone formaty zdjęć to JPG, PNG i WebP."},
+            code="image_format_unsupported",
+        )
 
     try:
         try:
@@ -93,29 +98,33 @@ def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFil
             with Image.open(uploaded_file) as image:
                 if image.format not in ALLOWED_IMAGE_FORMATS:
                     raise serializers.ValidationError(
-                        {"image": "Dozwolone formaty zdjęć to JPG, PNG i WebP."}
+                        {"image": "Dozwolone formaty zdjęć to JPG, PNG i WebP."},
+                        code="image_format_unsupported",
                     )
                 if image.width * image.height > spec.max_source_pixels:
                     raise serializers.ValidationError(
-                        {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."}
+                        {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."},
+                        code="image_resolution_too_large",
                     )
                 image.load()
                 normalized = ImageOps.exif_transpose(image).convert("RGB")
     except Image.DecompressionBombWarning as exc:
         raise serializers.ValidationError(
-            {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."}
+            {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."},
+            code="image_resolution_too_large",
         ) from exc
     except Image.DecompressionBombError as exc:
         raise serializers.ValidationError(
-            {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."}
+            {"image": "Obraz ma zbyt dużą rozdzielczość źródłową."},
+            code="image_resolution_too_large",
         ) from exc
     except UnidentifiedImageError as exc:
         raise serializers.ValidationError(
-            {"image": "Nie udało się odczytać pliku obrazu."}
+            {"image": "Nie udało się odczytać pliku obrazu."}, code="image_unreadable"
         ) from exc
     except (OSError, ValueError) as exc:
         raise serializers.ValidationError(
-            {"image": "Plik obrazu jest uszkodzony albo nieobsługiwany."}
+            {"image": "Plik obrazu jest uszkodzony albo nieobsługiwany."}, code="image_corrupted"
         ) from exc
 
     normalized = ImageOps.fit(
@@ -129,7 +138,7 @@ def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFil
         normalized.save(output, format="WEBP", quality=DEFAULT_WEBP_QUALITY, method=6)
     except (OSError, ValueError) as exc:
         raise serializers.ValidationError(
-            {"image": "Nie udało się przygotować obrazu do zapisu."}
+            {"image": "Nie udało się przygotować obrazu do zapisu."}, code="image_prepare_failed"
         ) from exc
 
     output_bytes = output.getvalue()
@@ -140,7 +149,8 @@ def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFil
                     "Nie udało się zoptymalizować obrazu do wymaganego rozmiaru. "
                     "Wybierz prostszy albo mniejszy plik."
                 )
-            }
+            },
+            code="image_optimisation_failed",
         )
     return ContentFile(output_bytes)
 

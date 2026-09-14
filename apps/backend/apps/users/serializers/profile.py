@@ -165,7 +165,9 @@ class AccountDeactivationSerializer(serializers.Serializer):
 
     def validate_confirmation(self, value: str) -> str:
         if value != "USUŃ KONTO":
-            raise serializers.ValidationError("Wpisz 'USUŃ KONTO' aby potwierdzić.")
+            raise serializers.ValidationError(
+                "Wpisz 'USUŃ KONTO' aby potwierdzić.", code="confirmation_phrase_required"
+            )
         return value
 
     def validate(self, attrs):
@@ -177,10 +179,12 @@ class AccountDeactivationSerializer(serializers.Serializer):
             password = attrs.get("currentPassword") or ""
             if not password:
                 raise serializers.ValidationError(
-                    {"currentPassword": "Podaj obecne hasło, aby potwierdzić."}
+                    {"currentPassword": "Podaj obecne hasło, aby potwierdzić."},
+                    code="current_password_required",
                 )
             if not user.check_password(password):
                 raise serializers.ValidationError(
-                    {"currentPassword": "Obecne hasło jest nieprawidłowe."}
+                    {"currentPassword": "Obecne hasło jest nieprawidłowe."},
+                    code="current_password_invalid",
                 )
         return attrs

@@ -69,7 +69,7 @@ class DriverZoneModerationResolveSubmissionView(APIView):
     def post(self, request, post_uuid):
         post = get_pending_driver_zone_submission_for_moderation_by_uuid(post_uuid)
         if not post:
-            raise NotFound()
+            raise NotFound(code="submission_not_found")
 
         serializer = DriverZoneSubmissionModerationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -98,7 +98,7 @@ class DriverZoneModerationReviseSubmissionView(APIView):
     def patch(self, request, post_uuid):
         post = get_pending_driver_zone_submission_for_moderation_by_uuid(post_uuid)
         if not post or post.status not in EDITABLE_STATUSES:
-            raise NotFound()
+            raise NotFound(code="submission_not_found")
 
         serializer = DriverZoneDraftRevisionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

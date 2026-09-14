@@ -270,7 +270,9 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         if source_type == "school_service" and (source_uuid or school_service_items):
             return attrs
 
-        raise serializers.ValidationError(self.error_messages["missing_product"])
+        raise serializers.ValidationError(
+            self.error_messages["missing_product"], code="missing_product"
+        )
 
     def create(self, validated_data):
         request = self.context["request"]
@@ -306,9 +308,11 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                     accepted_consents=accepted_consents,
                 )
 
-            raise serializers.ValidationError(self.error_messages["missing_product"])
+            raise serializers.ValidationError(
+                self.error_messages["missing_product"], code="missing_product"
+            )
         except PaymentCheckoutError as exc:
-            raise serializers.ValidationError(str(exc)) from exc
+            raise serializers.ValidationError(str(exc), code=exc.get_codes()) from exc
 
     def create_school_service_checkout(
         self,
@@ -324,7 +328,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
     ):
         if not source_uuid and not service_items:
             raise serializers.ValidationError(
-                {"sourceUuid": [self.error_messages["missing_source"]]}
+                {"sourceUuid": [self.error_messages["missing_source"]]}, code="missing_source"
             )
 
         return create_school_service_checkout(

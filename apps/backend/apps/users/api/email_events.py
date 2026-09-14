@@ -42,7 +42,9 @@ class ResendEmailWebhookView(APIView):
                 level=logging.WARNING,
                 provider=EmailProvider.RESEND,
             )
-            raise PermissionDenied("Nieprawidłowy podpis zdarzenia dostawcy poczty.")
+            raise PermissionDenied(
+                "Nieprawidłowy podpis zdarzenia dostawcy poczty.", code="invalid_provider_signature"
+            )
 
         # Shape is checked only after attribution: a message we cannot
         # attribute is not worth telling anybody why it was malformed.

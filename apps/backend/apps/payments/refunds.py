@@ -371,7 +371,7 @@ def manually_resolve_refund(
 
     refund = PaymentRefund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
     if refund.status in (PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.FAILED):
-        raise PaymentCheckoutError("Zwrot ma już status końcowy.")
+        raise PaymentCheckoutError("Zwrot ma już status końcowy.", code="refund_already_final")
 
     return apply_refund_verdict(
         refund=refund,

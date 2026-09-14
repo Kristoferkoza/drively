@@ -59,7 +59,6 @@ class SocialAuthSessionSerializer(SocialAuthTokenInputSerializer):
             raise SocialAuthSessionFailed(
                 {
                     "detail": "Potwierdź adres e-mail przed zalogowaniem.",
-                    "code": "email_not_verified",
                     "email": token.user.email,
                 },
                 code="email_not_verified",
@@ -92,7 +91,9 @@ class SocialAuthOnboardingPreviewSerializer(SocialAuthTokenInputSerializer):
                 kind=SocialAuthTokenKind.ONBOARDING,
             )
         except SocialOAuthError as exc:
-            raise serializers.ValidationError({"token": str(exc)}) from exc
+            raise serializers.ValidationError(
+                {"token": str(exc)}, code="invalid_social_token"
+            ) from exc
         return attrs
 
     def to_representation(self, instance):
@@ -131,17 +132,23 @@ class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
 
     def validate_confirmData(self, value: bool) -> bool:
         if value is not True:
-            raise serializers.ValidationError("Musisz potwierdzić poprawność danych.")
+            raise serializers.ValidationError(
+                "Musisz potwierdzić poprawność danych.", code="data_confirmation_required"
+            )
         return value
 
     def validate_acceptTerms(self, value: bool) -> bool:
         if value is not True:
-            raise serializers.ValidationError("Musisz zaakceptować regulamin.")
+            raise serializers.ValidationError(
+                "Musisz zaakceptować regulamin.", code="terms_acceptance_required"
+            )
         return value
 
     def validate_acceptPrivacy(self, value: bool) -> bool:
         if value is not True:
-            raise serializers.ValidationError("Musisz zaakceptować politykę prywatności.")
+            raise serializers.ValidationError(
+                "Musisz zaakceptować politykę prywatności.", code="privacy_acceptance_required"
+            )
         return value
 
     def validate(self, attrs):
@@ -151,25 +158,33 @@ class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
                 kind=SocialAuthTokenKind.ONBOARDING,
             )
         except SocialOAuthError as exc:
-            raise serializers.ValidationError({"token": str(exc)}) from exc
+            raise serializers.ValidationError(
+                {"token": str(exc)}, code="invalid_social_token"
+            ) from exc
 
         first_name = token.first_name or attrs.get("first_name", "")
         last_name = token.last_name or attrs.get("last_name", "")
         if not first_name.strip():
-            raise serializers.ValidationError({"firstName": "Podaj imię."})
+            raise serializers.ValidationError(
+                {"firstName": "Podaj imię."}, code="first_name_required"
+            )
         if not last_name.strip():
-            raise serializers.ValidationError({"lastName": "Podaj nazwisko."})
+            raise serializers.ValidationError(
+                {"lastName": "Podaj nazwisko."}, code="last_name_required"
+            )
 
         if User.objects.filter(email__iexact=token.email).exists():
             raise serializers.ValidationError(
-                {"email": "Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem."}
+                {"email": "Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem."},
+                code="email_taken",
             )
         if SocialAccount.objects.filter(
             provider=token.provider,
             provider_user_id=token.provider_user_id,
         ).exists():
             raise serializers.ValidationError(
-                {"token": f"To konto społecznościowe jest już połączone z {BRAND_NAME}."}
+                {"token": f"To konto społecznościowe jest już połączone z {BRAND_NAME}."},
+                code="social_account_already_linked",
             )
 
         attrs["social_auth_token"] = token
@@ -185,7 +200,9 @@ class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
                 kind=SocialAuthTokenKind.ONBOARDING,
             )
         except SocialOAuthError as exc:
-            raise serializers.ValidationError({"token": str(exc)}) from exc
+            raise serializers.ValidationError(
+                {"token": str(exc)}, code="invalid_social_token"
+            ) from exc
 
         now = timezone.now()
         try:
@@ -206,7 +223,8 @@ class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
             )
         except IntegrityError as exc:
             raise serializers.ValidationError(
-                {"email": "Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem."}
+                {"email": "Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem."},
+                code="email_taken",
             ) from exc
 
         SocialAccount.objects.create(

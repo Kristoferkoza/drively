@@ -7,7 +7,8 @@ describe('getLessonErrorState', () => {
     it('recognizes the structured outside-availability rejection (QA-WEB-001)', async () => {
         const response = new Response(
             JSON.stringify({
-                availability: ['outside_instructor_availability'],
+                availability: ['Termin jest poza dostępnością instruktora.'],
+                codes: { availability: ['outside_instructor_availability'] },
             }),
             { status: 400 },
         );
@@ -15,7 +16,7 @@ describe('getLessonErrorState', () => {
         const state = await getLessonErrorState(response, 'Nie udało się.');
 
         assert.equal(state.needsAvailability, true);
-        // A human sentence, not the machine code the backend actually sent.
+        // The confirmation step's own sentence, not the field message.
         assert.equal(
             state.message,
             'Termin jest poza dostępnością instruktora.',

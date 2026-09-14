@@ -37,5 +37,6 @@ def ensure_theory_paid_access(request):
         {
             "code": "theory-subscription-required",
             "detail": "Ta funkcja wymaga aktywnej subskrypcji teorii.",
-        }
+        },
+        code="theory_subscription_required",
     )

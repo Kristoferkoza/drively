@@ -8,13 +8,29 @@ import { firstApiMessage } from './firstApiMessage';
 export class ApiError extends Error {
     status: number;
     data: unknown;
+    /** The machine-readable twin of the body (`codes`), flattened: branch on it, show the message. */
+    codes: string[];
 
     constructor(status: number, message: string, data?: unknown) {
         super(message);
         this.name = 'ApiError';
         this.status = status;
         this.data = data;
+        this.codes = apiErrorCodes(data);
     }
+}
+
+function apiErrorCodes(data: unknown): string[] {
+    if (!data || typeof data !== 'object') return [];
+    const flatten = (value: unknown): string[] => {
+        if (typeof value === 'string') return [value];
+        if (Array.isArray(value)) return value.flatMap(flatten);
+        if (value && typeof value === 'object') {
+            return Object.values(value).flatMap(flatten);
+        }
+        return [];
+    };
+    return flatten((data as { codes?: unknown }).codes);
 }
 
 /** Raised when auth cannot be recovered; callers use it to sign out. */
@@ -219,10 +235,7 @@ export async function login(email: string, password: string): Promise<void> {
     const data = await res.json().catch(() => null);
     if (!res.ok) {
         // Unverified accounts get a specific code + a Polish message worth keeping.
-        const isUnverified =
-            !!data &&
-            typeof data === 'object' &&
-            (data as { code?: string }).code === 'email_not_verified';
+        const isUnverified = apiErrorCodes(data).includes('email_not_verified');
         const fallback =
             res.status === 401
                 ? 'Nieprawidłowy e-mail lub hasło.'

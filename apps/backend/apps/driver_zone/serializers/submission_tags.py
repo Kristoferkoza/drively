@@ -16,6 +16,6 @@ class DriverZoneSubmissionTagMixin:
         )
         missing_slugs = [slug for slug in value if slug not in existing_slugs]
         if missing_slugs:
-            raise serializers.ValidationError("Wybierz istniejące tagi wpisu.")
+            raise serializers.ValidationError("Wybierz istniejące tagi wpisu.", code="unknown_tags")
 
         return value

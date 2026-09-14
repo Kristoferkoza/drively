@@ -111,7 +111,9 @@ class PaymentAdminPayoutWriteSerializer(serializers.ModelSerializer):
 
     def validate_sellerAccountUuid(self, value):
         if get_seller_account_by_uuid(value) is None:
-            raise serializers.ValidationError("Nie znaleziono konta sprzedającego.")
+            raise serializers.ValidationError(
+                "Nie znaleziono konta sprzedającego.", code="seller_account_not_found"
+            )
         return value
 
     def validate(self, attrs):
@@ -125,7 +127,8 @@ class PaymentAdminPayoutWriteSerializer(serializers.ModelSerializer):
             period_end = period_end or self.instance.period_end
         if period_start and period_end and period_end < period_start:
             raise serializers.ValidationError(
-                {"periodEnd": "Koniec okresu nie może być wcześniejszy niż początek."}
+                {"periodEnd": "Koniec okresu nie może być wcześniejszy niż początek."},
+                code="period_end_before_start",
             )
         return attrs
 
