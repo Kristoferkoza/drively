@@ -77,14 +77,6 @@ describe('buildBucketFilterOptions', () => {
         ]);
     });
 
-    it('never offers the legacy URGENT bucket, which no item is ever placed in', () => {
-        const options = buildBucketFilterOptions([
-            { bucket: 'URGENT', count: 5 },
-        ]);
-
-        expect(options.map((option) => option.key)).not.toContain('URGENT');
-    });
-
     it('counts a bucket at zero rather than omitting it', () => {
         const options = buildBucketFilterOptions([
             { bucket: 'OVERDUE', count: 340 },

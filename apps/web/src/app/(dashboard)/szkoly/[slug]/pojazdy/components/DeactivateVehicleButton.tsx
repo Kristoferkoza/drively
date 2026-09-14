@@ -25,8 +25,8 @@ import { formatCountPl } from '@/utils/pluralize-pl';
 import {
     deactivateSchoolVehicle,
     getVehicleUpcomingLessons,
-    type VehicleUpcomingLesson,
 } from '../lib/actions';
+import type { VehicleUpcomingLesson } from '../lib/types';
 
 interface DeactivateVehicleButtonProps {
     schoolSlug: string;

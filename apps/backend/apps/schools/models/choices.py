@@ -507,7 +507,6 @@ class OperationsInboxBucket(models.TextChoices):
     """
 
     OVERDUE = "OVERDUE", "Przeterminowane"
-    URGENT = "URGENT", "Pilne"
     TODAY = "TODAY", "Dziś"
     THIS_WEEK = "THIS_WEEK", "W tym tygodniu"
     LATER = "LATER", "Później"

@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 
 import { ApiError, apiUpload } from '@/lib/api/client';
-import { firstApiMessage } from '@/lib/api/errorMessage';
+import { firstApiMessage } from '@/lib/api/firstApiMessage';
 
 // The backend caps a document at 10 MB and accepts PDF, JPG, PNG and WEBP. The
 // picker only produces images, so the extension is never in question; the size

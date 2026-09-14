@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api/client';
-import { firstApiMessage } from '@/lib/api/errorMessage';
+import { firstApiMessage } from '@/lib/api/firstApiMessage';
 import { toISODate } from '@/lib/date';
 
 import { type BookableSlots } from './api';

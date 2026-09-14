@@ -36,6 +36,10 @@ import {
     signSchoolLessonDocumentationAsInstructor,
     updateSchoolLessonDocumentation,
 } from '../../lib/api';
+import type {
+    LessonDocumentationActionResult,
+    LessonDocumentationMutationResult,
+} from './types';
 
 const lessonAvailableSlotsActionSchema = z
     .object({
@@ -92,33 +96,6 @@ interface LessonAvailableSlotsActionFailure {
 type LessonAvailableSlotsActionResult =
     LessonAvailableSlotsActionSuccess | LessonAvailableSlotsActionFailure;
 
-interface LessonDocumentationActionSuccess {
-    success: true;
-    data: LessonDocumentation;
-}
-
-interface LessonDocumentationActionFailure {
-    success: false;
-    message: string;
-}
-
-export type LessonDocumentationActionResult =
-    LessonDocumentationActionSuccess | LessonDocumentationActionFailure;
-
-interface LessonDocumentationMutationSuccess {
-    success: true;
-    message: string;
-    data: LessonDocumentation;
-}
-
-interface LessonDocumentationMutationFailure {
-    success: false;
-    message: string;
-}
-
-export type LessonDocumentationMutationResult =
-    LessonDocumentationMutationSuccess | LessonDocumentationMutationFailure;
-
 interface LessonDocumentationAuditLogActionSuccess {
     success: true;
     data: LessonDocumentationAuditLogResponse;
@@ -129,7 +106,7 @@ interface LessonDocumentationAuditLogActionFailure {
     message: string;
 }
 
-export type LessonDocumentationAuditLogActionResult =
+type LessonDocumentationAuditLogActionResult =
     | LessonDocumentationAuditLogActionSuccess
     | LessonDocumentationAuditLogActionFailure;
 
@@ -143,7 +120,7 @@ interface LessonDocumentationExportActionFailure {
     message: string;
 }
 
-export type LessonDocumentationExportActionResult =
+type LessonDocumentationExportActionResult =
     | LessonDocumentationExportActionSuccess
     | LessonDocumentationExportActionFailure;
 
@@ -157,7 +134,7 @@ interface LessonEntryAmendmentListActionFailure {
     message: string;
 }
 
-export type LessonEntryAmendmentListActionResult =
+type LessonEntryAmendmentListActionResult =
     | LessonEntryAmendmentListActionSuccess
     | LessonEntryAmendmentListActionFailure;
 
@@ -172,7 +149,7 @@ interface LessonEntryAmendmentMutationFailure {
     message: string;
 }
 
-export type LessonEntryAmendmentMutationResult =
+type LessonEntryAmendmentMutationResult =
     LessonEntryAmendmentMutationSuccess | LessonEntryAmendmentMutationFailure;
 
 const lessonDocumentationActionSchema = z.object({

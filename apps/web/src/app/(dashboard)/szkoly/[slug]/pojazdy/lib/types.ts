@@ -30,3 +30,17 @@ export interface SchoolVehicleFieldErrors {
 export interface SchoolVehicleFormState extends FormState {
     fieldErrors?: SchoolVehicleFieldErrors;
 }
+
+// Only what the deactivation dialog renders. The lesson endpoint also carries the
+// student's email, phone and notes, none of which belong in a fleet dialog, so
+// the action projects them away rather than forwarding the full lesson.
+export interface VehicleUpcomingLesson {
+    uuid: string;
+    date: Date;
+    startTime: string;
+    endTime: string;
+    studentName: string;
+}
+
+export type VehicleUpcomingLessonsResult =
+    { success: true; lessons: VehicleUpcomingLesson[] } | { success: false };

@@ -39,9 +39,11 @@ import {
     requestLessonDocumentationAmendmentAction,
     signLessonDocumentationAsInstructorAction,
     updateLessonDocumentationAction,
-    type LessonDocumentationActionResult,
-    type LessonDocumentationMutationResult,
 } from '../../lib/actions';
+import type {
+    LessonDocumentationActionResult,
+    LessonDocumentationMutationResult,
+} from '../../lib/types';
 import {
     LessonDocumentationAmendmentsPanel,
     LessonDocumentationAuditLogPanel,

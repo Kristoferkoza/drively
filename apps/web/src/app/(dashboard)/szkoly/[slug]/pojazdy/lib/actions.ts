@@ -22,6 +22,7 @@ import {
 import type {
     SchoolVehicleFormState,
     SchoolVehicleMutationResult,
+    VehicleUpcomingLessonsResult,
 } from './types';
 import { getVehicleErrorState } from './vehicle-action-errors';
 
@@ -136,20 +137,6 @@ export const deactivateSchoolVehicle = async (
         logLabel: 'deactivateSchoolVehicle',
     });
 };
-
-// Only what the deactivation dialog renders. The lesson endpoint also carries the
-// student's email, phone and notes, none of which belong in a fleet dialog, so
-// this projects them away rather than forwarding the full lesson.
-export interface VehicleUpcomingLesson {
-    uuid: string;
-    date: Date;
-    startTime: string;
-    endTime: string;
-    studentName: string;
-}
-
-export type VehicleUpcomingLessonsResult =
-    { success: true; lessons: VehicleUpcomingLesson[] } | { success: false };
 
 // The deactivation dialog named no lesson it warned about, so
 // office staff had no list to work from. This asks for exactly the scheduled

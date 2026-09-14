@@ -1,9 +1,6 @@
 import { ApiError } from './client';
 import { firstApiMessage } from './firstApiMessage';
 
-// Re-exported so existing consumers keep importing it from here.
-export { firstApiMessage };
-
 // The backend's own message wins whenever there is one, because it is the only line
 // saying what actually happened. Everything else is the caller's to name: the
 // previous version told ten screens a lesson had failed to close.

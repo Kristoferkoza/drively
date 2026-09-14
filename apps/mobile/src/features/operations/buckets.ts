@@ -7,18 +7,12 @@ import { type InboxItem } from './api';
 // amounts of trouble, and sorting by date would bury the first under the second.
 const BUCKETS: { key: string; label: string }[] = [
     { key: 'OVERDUE', label: 'Przeterminowane' },
-    { key: 'URGENT', label: 'Pilne' },
     { key: 'TODAY', label: 'Dziś' },
     { key: 'THIS_WEEK', label: 'W tym tygodniu' },
     { key: 'LATER', label: 'Później' },
 ];
 
 export type BucketGroup = { key: string; label: string; items: InboxItem[] };
-
-// `URGENT` is a real member of the backend's enum but no provider assigns it to
-// an item, so a filter chip for it would always be empty. The web panel's own
-// bucket order leaves it out for the same reason.
-const FILTERABLE_BUCKETS = BUCKETS.filter((bucket) => bucket.key !== 'URGENT');
 
 export type BucketFilterOption = { key: string; label: string; count: number };
 
@@ -28,7 +22,7 @@ export type BucketFilterOption = { key: string; label: string; count: number };
 export function buildBucketFilterOptions(
     byBucket: readonly { bucket: string; count: number }[],
 ): BucketFilterOption[] {
-    return FILTERABLE_BUCKETS.map((bucket) => ({
+    return BUCKETS.map((bucket) => ({
         key: bucket.key,
         label: bucket.label,
         count:

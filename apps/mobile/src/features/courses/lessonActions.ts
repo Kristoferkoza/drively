@@ -1,5 +1,5 @@
 import { ApiError, apiFetch } from '@/lib/api/client';
-import { firstApiMessage } from '@/lib/api/errorMessage';
+import { firstApiMessage } from '@/lib/api/firstApiMessage';
 
 import { type CourseLesson } from './api';
 

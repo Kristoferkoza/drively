@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { ApiError } from './client';
-import { apiErrorMessage, firstApiMessage } from './errorMessage';
+import { apiErrorMessage } from './errorMessage';
+import { firstApiMessage } from './firstApiMessage';
 
 const FALLBACK = 'Nie udało się zapisać zmiany. Spróbuj ponownie.';
 

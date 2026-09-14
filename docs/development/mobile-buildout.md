@@ -137,7 +137,11 @@ npx expo export --platform android     # bundles with no unresolved modules
 `expo export` is the integration test `tsc` can't do, it catches Metro/pnpm module
 resolution gaps (the css-interop / metro-runtime class of bug). Run it every time.
 Where the PR has real runtime surface (a new screen/flow), also drive it via `/verify`
-or note a manual Expo Go check. Then `/code-review` the diff and address findings
+or note a manual Expo Go check. On the Android emulator that check is scripted by
+`scripts/claude/android-drive.mjs`, which dumps the screen through `uiautomator`,
+finds an element by its text, taps, types, screenshots and resizes; the usage lines
+at the top of the file list the commands, and Playwright has no reach into a native
+screen, so this is the only way a mobile task gets an assertion on what rendered. Then `/code-review` the diff and address findings
 before opening the PR.
 
 If a new dependency is a NativeWind/Expo peer that pnpm's isolated store hides from

@@ -10,7 +10,6 @@ export const driverZoneSubmissionRejectionReasonSchema = z.enum([
     'SPAM',
     'LOW_QUALITY',
     'WRONG_CATEGORY',
-    'UNCLEAR_OFFER',
     'RULES_VIOLATION',
     'MISSING_AUTHOR_DATA',
     'OTHER',

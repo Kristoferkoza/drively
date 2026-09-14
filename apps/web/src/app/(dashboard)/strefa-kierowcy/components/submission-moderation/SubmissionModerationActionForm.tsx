@@ -58,7 +58,6 @@ const REJECTION_REASON_OPTIONS: Array<{
     { value: 'SPAM', label: 'Spam' },
     { value: 'LOW_QUALITY', label: 'Niska jakość' },
     { value: 'WRONG_CATEGORY', label: 'Błędna kategoria' },
-    { value: 'UNCLEAR_OFFER', label: 'Niejasna oferta' },
     { value: 'RULES_VIOLATION', label: 'Naruszenie regulaminu' },
     { value: 'MISSING_AUTHOR_DATA', label: 'Brak danych autora' },
     { value: 'OTHER', label: 'Inny powód' },
