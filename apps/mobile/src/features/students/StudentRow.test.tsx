@@ -35,7 +35,7 @@ describe('StudentRow', () => {
         );
 
         // Label parity with web lib/status/students.ts.
-        expect(screen.getByText('Wstrzymany')).toBeTruthy();
+        expect(screen.getByText('Zawieszony')).toBeTruthy();
     });
 
     it('marks a finished learner as well', () => {
@@ -74,7 +74,7 @@ describe('StudentRow', () => {
             />,
         );
 
-        expect(screen.queryByText('Wstrzymany')).toBeNull();
+        expect(screen.queryByText('Zawieszony')).toBeNull();
     });
 
     it('opens the learner from anywhere on the row', () => {

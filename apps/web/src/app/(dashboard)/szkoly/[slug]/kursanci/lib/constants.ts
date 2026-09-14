@@ -9,18 +9,16 @@ import {
 import type { SelectOption } from '@/components/select';
 import type { TabOption } from '@/components/tab-nav';
 
+import { courseStatusSchema, getCourseStatusLabel } from '@/lib/status/courses';
 import {
     getPaymentStatusFilterLabel,
     paymentStatusValues,
 } from '@/lib/status/payments';
-import {
-    getStudentStatusLabel,
-    studentStatusValues,
-} from '@/lib/status/students';
 
-export const studentStatusOptions = studentStatusValues.map((value) => ({
+// A learner's status is the status of their course, read off the same wire values.
+export const studentStatusOptions = courseStatusSchema.options.map((value) => ({
     value,
-    label: getStudentStatusLabel(value),
+    label: getCourseStatusLabel(value),
 })) satisfies SelectOption[];
 
 export const studentInstructorOptions = [

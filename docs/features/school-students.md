@@ -79,7 +79,7 @@ Liste mozna filtrowac i sortowac:
 
 - **szukaj** - po imieniu, nazwisku lub e-mailu,
 - **kategoria** prawa jazdy,
-- **status** kursanta - aktywny, zawieszony albo nieaktywny,
+- **status** kursanta - „Aktywny”, „Zawieszony” albo „Zakończony”, tymi samymi słowami co plakietka w wierszu i w aplikacji mobilnej,
 - **instruktor**,
 - **platnosc** - oplacona, nieudana albo brakujaca,
 - **postep**,

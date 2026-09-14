@@ -25,7 +25,7 @@ check("backend change requires fast lane", "backendFast" in result.gates && resu
 // A pure read/aggregate selector, no select_for_update and no tenant-scope
 // import: an actually plain backend file, unlike `lessons.py` above (see the
 // QA-TESTS-002 block below for why that one is not a safe "plain" example).
-result = requiredChecksForFiles(["apps/backend/apps/schools/selectors/course_offers.py"]);
+result = requiredChecksForFiles(["apps/backend/apps/schools/selectors/review_quality.py"]);
 check("plain backend change does not force full postgres", !("backendFull" in result.gates), JSON.stringify(result.gates));
 
 // QA-TESTS-002: a filename word list cannot see row locking or the
@@ -83,6 +83,7 @@ result = requiredChecksForFiles(["apps/backend/apps/schools/services/lessons.py"
 check("an unrelated backend change does not require the dependency audit gate", !("dependencyAudit" in result.gates));
 result = requiredChecksForFiles(["scripts/claude/preflight.mjs"]);
 check("the automation gate still runs the dependency audit validator", result.gates.automation.some((c) => c.includes("validate-dependency-audit.mjs")));
+check("the automation gate runs the status label parity validator", result.gates.automation.some((c) => c.includes("validate-status-label-parity.mjs")));
 
 result = requiredChecksForFiles(["apps/web/src/app/page.tsx", "apps/backend/apps/schools/api/views.py", "scripts/claude/dev-env.mjs"]);
 check("cross-cutting change accumulates all areas", ["automation", "backend", "web"].every((a) => result.areas.includes(a)));

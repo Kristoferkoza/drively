@@ -31,11 +31,10 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 type StatusTab = 'ALL' | NonNullable<Filters['status']>;
 
 // The plural of each badge, from the same source as the badge itself (web
-// lib/status/students.ts, through STUDENT_STATUS). The old chips said
-// "Zawieszeni" above rows badged "Wstrzymany", which is two names for one state.
+// lib/status/courses.ts, through STUDENT_STATUS): one word for one state.
 const STATUS_LABELS: Record<NonNullable<Filters['status']>, string> = {
     ACTIVE: 'Aktywni',
-    SUSPENDED: 'Wstrzymani',
+    SUSPENDED: 'Zawieszeni',
     INACTIVE: 'Zakończeni',
 };
 
