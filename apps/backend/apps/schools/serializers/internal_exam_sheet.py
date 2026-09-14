@@ -1,6 +1,11 @@
 from rest_framework import serializers
 
 
+class InternalExamSheetSignSerializer(serializers.Serializer):
+    # The examiner signs unless the office records the learner's signature.
+    signature = serializers.ChoiceField(choices=("examiner", "student"), required=False)
+
+
 class InternalExamSheetSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     type = serializers.CharField()

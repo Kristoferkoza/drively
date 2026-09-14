@@ -143,7 +143,7 @@ class CourseExamWriteSerializer(serializers.Serializer):
     examKind = serializers.ChoiceField(choices=CourseExamKind.values)
     examType = serializers.ChoiceField(choices=CourseExamType.values)
     status = serializers.ChoiceField(
-        choices=CourseExamStatus.values, default=CourseExamStatus.SCHEDULED
+        choices=CourseExamStatus.choices, default=CourseExamStatus.SCHEDULED
     )
     scheduledAt = serializers.DateTimeField(required=False, allow_null=True)
     theoryPoints = serializers.IntegerField(
@@ -361,7 +361,7 @@ class CourseExamWriteSerializer(serializers.Serializer):
 class CourseExamUpdateSerializer(CourseExamWriteSerializer):
     examKind = serializers.ChoiceField(choices=CourseExamKind.values, required=False)
     examType = serializers.ChoiceField(choices=CourseExamType.values, required=False)
-    status = serializers.ChoiceField(choices=CourseExamStatus.values, required=False)
+    status = serializers.ChoiceField(choices=CourseExamStatus.choices, required=False)
     # The client's own copy of `updatedAt`, echoed back so the view can tell a
     # stale read from the current row. Optional, so a caller that does not send
     # it keeps writing unconditionally.

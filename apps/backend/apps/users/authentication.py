@@ -1,3 +1,4 @@
+from drf_spectacular.contrib.rest_framework_simplejwt import SimpleJWTScheme
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
@@ -21,3 +22,10 @@ class EmailVerifiedJWTAuthentication(JWTAuthentication):
             },
             code="email_not_verified",
         )
+
+
+class EmailVerifiedJWTScheme(SimpleJWTScheme):
+    # drf-spectacular matches an authenticator by its exact class, so the
+    # subclass needs its own entry to be described as the same bearer token.
+    target_class = "apps.users.authentication.EmailVerifiedJWTAuthentication"
+    name = "jwtAuth"

@@ -349,7 +349,10 @@ class SchoolDrivingLessonOptionsView(APIView):
 
 
 @extend_schema_view(
-    get=extend_schema(responses=SchoolDrivingLessonListResponseSerializer),
+    get=extend_schema(
+        operation_id="v1_schools_memberships_lessons_list",
+        responses=SchoolDrivingLessonListResponseSerializer,
+    ),
     post=extend_schema(
         request=DrivingLessonWriteSerializer, responses={201: DrivingLessonSerializer}
     ),

@@ -21,6 +21,7 @@ where it can see what it has to compare.
 """
 
 import pytest
+from drf_spectacular.drainage import GENERATOR_STATS
 from drf_spectacular.generators import SchemaGenerator
 
 from tests.api_schema_baseline import (
@@ -30,6 +31,12 @@ from tests.api_schema_baseline import (
 
 HTTP_METHODS = ("get", "post", "put", "patch", "delete")
 WRITE_METHODS = ("post", "put", "patch")
+
+# The one warning class the generator may still raise: a view method without a
+# return annotation, which the schema describes as a string. The number may
+# only fall; every other warning is a contract the clients cannot read.
+TYPE_HINT_WARNING = "unable to resolve type hint"
+TYPE_HINT_WARNINGS = 285
 
 
 @pytest.fixture(scope="module")
@@ -155,3 +162,21 @@ def test_the_rule_reads_the_way_it_is_stated():
     assert undescribed_requests([silent, described]) == {"POST /api/v1/invented/"}
     # A read never carries a request body, so it is never counted as missing one.
     assert undescribed_requests([("GET /api/v1/invented/", {})]) == set()
+
+
+def test_the_generator_raises_no_warning_outside_the_type_hint_ratchet():
+    GENERATOR_STATS.reset()
+    with GENERATOR_STATS.silence():
+        SchemaGenerator().get_schema(request=None, public=True)
+    warnings = sorted(GENERATOR_STATS._warn_cache)
+    errors = sorted(GENERATOR_STATS._error_cache)
+    GENERATOR_STATS.reset()
+
+    assert not errors, errors
+    others = [warning for warning in warnings if TYPE_HINT_WARNING not in warning]
+    assert not others, others
+    type_hints = len(warnings) - len(others)
+    assert type_hints == TYPE_HINT_WARNINGS, (
+        f"{type_hints} type hint warnings: set TYPE_HINT_WARNINGS to that number "
+        "when it fell, and add the missing annotation when it rose"
+    )

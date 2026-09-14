@@ -28,7 +28,7 @@ from ..services.candidate_profile import (
 from .memberships import get_school_document_management_membership
 
 
-@extend_schema_view(post=extend_schema(responses={200: CandidateProfileSerializer}))
+@extend_schema_view(post=extend_schema(request=None, responses={200: CandidateProfileSerializer}))
 class SchoolCandidateProfileActionView(APIView):
     """The school collects the profile from the starostwo, and returns it.
 

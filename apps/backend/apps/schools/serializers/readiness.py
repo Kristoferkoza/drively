@@ -10,7 +10,7 @@ class CourseReadinessItemSerializer(serializers.Serializer):
     key = serializers.CharField()
     label = serializers.CharField()
     description = serializers.CharField(allow_blank=True)
-    status = serializers.ChoiceField(choices=("COMPLETED", "MISSING", "NOT_REQUIRED"))
+    status = serializers.ChoiceField(choices=("COMPLETED", "MISSING", "NOT_REQUIRED", "NO_DATA"))
     required = serializers.BooleanField()
     automatic = serializers.BooleanField()
 

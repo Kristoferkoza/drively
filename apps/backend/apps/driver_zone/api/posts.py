@@ -1,4 +1,4 @@
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
@@ -18,7 +18,11 @@ from ..serializers.queries import DriverZonePostListQuerySerializer
 from .helpers import serialize_driver_zone_post, serialize_driver_zone_posts
 
 
-@extend_schema(responses=DriverZonePostListResponseSerializer)
+@extend_schema_view(
+    get=extend_schema(
+        operation_id="v1_driver_zone_posts_list", responses=DriverZonePostListResponseSerializer
+    )
+)
 class DriverZonePostListView(APIView):
     # Open to anonymous readers, the content being what brings people in, with
     # the personalisation behind the login: every per-user selector answers an

@@ -4,7 +4,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -86,7 +86,12 @@ def _staff_scope_sort_key(membership):
     )
 
 
-@extend_schema(responses=SchoolStaffListResponseSerializer)
+@extend_schema_view(
+    get=extend_schema(
+        operation_id="v1_schools_memberships_staff_list",
+        responses=SchoolStaffListResponseSerializer,
+    )
+)
 class SchoolStaffListView(APIView):
 
     def get(self, request, school_uuid):

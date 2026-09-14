@@ -1,13 +1,16 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..presenters.users import get_user_display_name
 from ..selectors.exams import get_exam_for_sheet
 from ..selectors.students import get_school_student_enrollments
-from ..serializers.internal_exam_sheet import InternalExamSheetSerializer
+from ..serializers.internal_exam_sheet import (
+    InternalExamSheetSerializer,
+    InternalExamSheetSignSerializer,
+)
 from ..services.internal_exam_sheet import (
     sign_exam_sheet_as_examiner,
     sign_exam_sheet_as_student,
@@ -52,7 +55,12 @@ def _sheet_payload(exam):
     }
 
 
-@extend_schema(responses=InternalExamSheetSerializer)
+@extend_schema_view(
+    get=extend_schema(responses=InternalExamSheetSerializer),
+    post=extend_schema(
+        request=InternalExamSheetSignSerializer, responses=InternalExamSheetSerializer
+    ),
+)
 class SchoolInternalExamSheetView(APIView):
     """The internal exam sheet of one exam.
 

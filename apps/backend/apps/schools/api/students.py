@@ -69,7 +69,12 @@ from ..services.student_instructors import (
 from .memberships import get_school_student_management_membership, get_school_student_membership
 
 
-@extend_schema(responses=SchoolStudentListResponseSerializer)
+@extend_schema_view(
+    get=extend_schema(
+        operation_id="v1_schools_memberships_students_list",
+        responses=SchoolStudentListResponseSerializer,
+    )
+)
 class SchoolStudentListView(APIView):
 
     def get(self, request, school_uuid):

@@ -40,7 +40,10 @@ def _may_manage(membership, session=None) -> bool:
 
 
 @extend_schema_view(
-    get=extend_schema(responses=TheorySessionListResponseSerializer),
+    get=extend_schema(
+        operation_id="v1_schools_memberships_theory_sessions_list",
+        responses=TheorySessionListResponseSerializer,
+    ),
     post=extend_schema(
         request=TheorySessionWriteSerializer, responses={201: TheorySessionSerializer}
     ),

@@ -39,7 +39,12 @@ class MyDrivingHourBalanceListView(APIView):
         return Response(serializer.data)
 
 
-@extend_schema(responses=MySchoolServiceOrderListResponseSerializer)
+@extend_schema_view(
+    get=extend_schema(
+        operation_id="v1_schools_my_service_orders_list",
+        responses=MySchoolServiceOrderListResponseSerializer,
+    )
+)
 class MySchoolServiceOrderListView(APIView):
 
     def get_queryset(self):
