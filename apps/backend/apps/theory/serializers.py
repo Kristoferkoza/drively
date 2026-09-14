@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .constants import (
@@ -38,15 +39,17 @@ class QuestionListSerializer(serializers.ModelSerializer):
     def _language(self):
         return self.context.get("language")
 
-    def get_text(self, obj):
+    def get_text(self, obj) -> str:
         return localized_question_text(obj, self._language)
 
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_options(self, obj):
         return [
             {"key": option.key, "label": localized_option_label(option, self._language)}
             for option in obj.options.all()
         ]
 
+    @extend_schema_field(serializers.DictField(allow_null=True))
     def get_media(self, obj):
         # The exam session builds the same payload from the same fields. One
         # copy, so a fix to the media contract cannot land in only one of the

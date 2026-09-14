@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 
 from ..models import (
@@ -45,7 +47,7 @@ class DrivingHourBalanceSerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
-    def get_category(self, balance):
+    def get_category(self, balance) -> str | None:
         if balance.category_id:
             return balance.category.code
         codes = list(
@@ -56,13 +58,13 @@ class DrivingHourBalanceSerializer(serializers.ModelSerializer):
         )
         return codes[0] if len(codes) == 1 else None
 
-    def get_status(self, balance):
+    def get_status(self, balance) -> str:
         return balance.status.lower()
 
-    def get_scheduledUnits(self, balance):
+    def get_scheduledUnits(self, balance) -> Decimal:
         return balance.available_units - get_bookable_driving_hour_units(balance)
 
-    def get_availableUnits(self, balance):
+    def get_availableUnits(self, balance) -> Decimal:
         return get_bookable_driving_hour_units(balance)
 
 
@@ -113,7 +115,7 @@ class MySchoolServiceOrderSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_drivingHourBalanceUuid(self, order):
+    def get_drivingHourBalanceUuid(self, order) -> str | None:
         try:
             return str(order.driving_hour_balance.uuid)
         except DrivingHourBalance.DoesNotExist:
@@ -171,10 +173,10 @@ class SchoolServiceOrderManagementSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_customerName(self, order):
+    def get_customerName(self, order) -> str:
         return order.user.get_full_name() or order.user.email
 
-    def get_drivingHourBalanceUuid(self, order):
+    def get_drivingHourBalanceUuid(self, order) -> str | None:
         try:
             return str(order.driving_hour_balance.uuid)
         except DrivingHourBalance.DoesNotExist:

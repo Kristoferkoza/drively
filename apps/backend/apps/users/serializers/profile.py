@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.common.throttling import get_throttle_status
@@ -70,9 +71,10 @@ class UserSerializer(serializers.ModelSerializer):
             "date_joined",
         )
 
-    def get_pendingLegalDocuments(self, user):
+    def get_pendingLegalDocuments(self, user) -> list[str]:
         return get_pending_legal_documents(user)
 
+    @extend_schema_field(serializers.DictField())
     def get_currentLegalVersions(self, user):
         """The version each document is at right now.
 
@@ -80,6 +82,7 @@ class UserSerializer(serializers.ModelSerializer):
         """
         return dict(CURRENT_VERSIONS)
 
+    @extend_schema_field(serializers.DictField())
     def get_mediaLimits(self, user):
         return {
             "avatar": get_throttle_status("profile_avatar_upload", user.pk),
@@ -119,7 +122,7 @@ class UserLoginEventSerializer(serializers.ModelSerializer):
             "current",
         )
 
-    def get_current(self, event):
+    def get_current(self, event) -> bool:
         # Matched against the session the token names, and an old token says
         # false everywhere: calling the newest login "yours" hid exactly the
         # foreign login this screen exists to show.
@@ -142,13 +145,13 @@ class AccountOverviewSerializer(serializers.Serializer):
         allow_null=True,
     )
 
-    def get_status(self, user):
+    def get_status(self, user) -> str:
         return "ACTIVE" if user.is_active else "INACTIVE"
 
-    def get_verificationStatus(self, user):
+    def get_verificationStatus(self, user) -> str:
         return "VERIFIED" if user.email_verified_at else "UNVERIFIED"
 
-    def get_twoFactorEnabled(self, user):
+    def get_twoFactorEnabled(self, user) -> bool:
         # Two-factor authentication is a separate future feature.
         return False
 

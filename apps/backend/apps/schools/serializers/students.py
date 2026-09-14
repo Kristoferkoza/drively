@@ -1,4 +1,8 @@
+from datetime import datetime
+from decimal import Decimal
+
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ..models import (
@@ -69,13 +73,13 @@ class CourseInstructorAssignmentHistorySerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
-    def get_previousInstructorName(self, history):
+    def get_previousInstructorName(self, history) -> str:
         return get_membership_display_name(history.previous_instructor)
 
-    def get_assignedInstructorName(self, history):
+    def get_assignedInstructorName(self, history) -> str:
         return get_membership_display_name(history.assigned_instructor)
 
-    def get_changedByName(self, history):
+    def get_changedByName(self, history) -> str:
         if history.changed_by is None:
             return ""
         return get_user_display_name(history.changed_by)
@@ -108,7 +112,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     payment = serializers.SerializerMethodField()
     lessons = serializers.SerializerMethodField()
 
-    def get_nextLessonAt(self, enrollment):
+    def get_nextLessonAt(self, enrollment) -> datetime | None:
         """The next lesson, or nothing once that date has gone by.
 
         `next_lesson_at` is written when a lesson is settled, so an unsettled one leaves the column pointing at a date already past, and a stale value answers empty.
@@ -150,12 +154,14 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
             "lessons",
         )
 
-    def get_fullName(self, enrollment):
+    def get_fullName(self, enrollment) -> str:
         return get_user_display_name(enrollment.user)
 
+    @extend_schema_field(serializers.DictField(allow_null=True))
     def get_instructor(self, enrollment):
         return get_enrollment_instructor_payload(enrollment)
 
+    @extend_schema_field(serializers.DictField())
     def get_progress(self, enrollment):
         # The register's hours win, and theory_done stands in only for a school
         # that keeps no register at all: it stopped being written when the
@@ -182,16 +188,17 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
             },
         }
 
-    def get_totalPrice(self, enrollment):
+    def get_totalPrice(self, enrollment) -> Decimal | None:
         return enrollment.total_price if self._can_read_money() else None
 
-    def get_prepaidBeforeImport(self, enrollment):
+    def get_prepaidBeforeImport(self, enrollment) -> Decimal | None:
         """What this learner paid their school before it moved in.
 
         The same gate as the course price, because it says what somebody owes, and it appears in no finance report.
         """
         return enrollment.prepaid_before_import if self._can_read_money() else None
 
+    @extend_schema_field(serializers.DictField())
     def get_payment(self, enrollment):
         """Payment state stays; the amount is what classification withholds.
 
@@ -217,6 +224,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
             "refundedAt": payment.refunded_at,
         }
 
+    @extend_schema_field(serializers.DictField())
     def get_lessons(self, enrollment):
         return {
             "scheduled": getattr(enrollment, "scheduled_lessons_count", 0),
@@ -262,24 +270,26 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
             "actionHint",
         )
 
-    def get_waitingDays(self, enrollment):
+    def get_waitingDays(self, enrollment) -> int:
         return get_enrollment_waiting_days(enrollment)
 
+    @extend_schema_field(SchoolStudentWaitEstimateSerializer)
     def get_waitEstimate(self, enrollment):
         estimate = build_school_student_wait_estimate(enrollment)
         return SchoolStudentWaitEstimateSerializer(estimate).data
 
-    def get_preferredInstructorName(self, enrollment):
+    def get_preferredInstructorName(self, enrollment) -> str:
         if enrollment.preferred_instructor_id:
             return get_membership_display_name(enrollment.preferred_instructor)
         return enrollment.preferred_instructor_name
 
-    def get_waitingForLabel(self, enrollment):
+    def get_waitingForLabel(self, enrollment) -> str:
         preferred_name = self.get_preferredInstructorName(enrollment)
         if preferred_name:
             return f"Oczekuje na {preferred_name}"
         return "Oczekuje na przypisanie dowolnego instruktora"
 
+    @extend_schema_field(serializers.DictField())
     def get_formalities(self, enrollment):
         required_types = get_required_course_document_types(enrollment)
         documents = getattr(enrollment, "prefetched_course_documents", None)
@@ -322,6 +332,7 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
             "requiredCount": len(required_types),
         }
 
+    @extend_schema_field(serializers.DictField(allow_null=True))
     def get_activeProposal(self, enrollment):
         proposals = getattr(
             enrollment,
@@ -345,7 +356,7 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
             "createdAt": proposal.created_at,
         }
 
-    def get_actionHint(self, enrollment):
+    def get_actionHint(self, enrollment) -> str:
         active_proposal = self.get_activeProposal(enrollment)
         if active_proposal:
             return "Poczekaj na decyzję kursanta albo anuluj propozycję."
@@ -368,10 +379,10 @@ class SchoolPreferredInstructorQueueInstructorSerializer(serializers.Serializer)
     categories = serializers.JSONField()
     isActive = serializers.SerializerMethodField()
 
-    def get_name(self, membership):
+    def get_name(self, membership) -> str:
         return get_membership_display_name(membership)
 
-    def get_isActive(self, membership):
+    def get_isActive(self, membership) -> bool:
         return membership.status == SchoolStaffMembershipStatus.ACTIVE
 
 
@@ -414,7 +425,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "accountActivated",
         )
 
-    def get_accountActivated(self, enrollment):
+    def get_accountActivated(self, enrollment) -> bool:
         """Whether this learner is using the account, rather than merely having one.
 
         The panel offers an invitation exactly while this is false, and once the account is somebody's their password is their business.
@@ -422,6 +433,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
         user = enrollment.user
         return bool(user.email_verified_at) or user.has_usable_password()
 
+    @extend_schema_field(CourseDocumentSerializer(many=True))
     def get_documents(self, enrollment):
         documents = getattr(enrollment, "prefetched_course_documents", None)
         if documents is None:
@@ -434,6 +446,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             context={"required_document_types": get_required_course_document_types(enrollment)},
         ).data
 
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_payments(self, enrollment):
         """The payment ledger is financial end to end, so it is withheld whole.
 
@@ -455,6 +468,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             }
         ]
 
+    @extend_schema_field(CourseExamSerializer(many=True))
     def get_exams(self, enrollment):
         exams = getattr(enrollment, "prefetched_course_exams", None)
         if exams is None:
@@ -465,13 +479,14 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             )
         return CourseExamSerializer(exams, many=True).data
 
-    def get_schoolNotes(self, enrollment):
+    def get_schoolNotes(self, enrollment) -> str:
         try:
             requirement_status = enrollment.requirement_status
         except CourseRequirementStatus.DoesNotExist:
             return ""
         return requirement_status.notes
 
+    @extend_schema_field(CourseInstructorAssignmentHistorySerializer(many=True))
     def get_instructorAssignmentHistory(self, enrollment):
         history = getattr(enrollment, "prefetched_instructor_assignment_history", None)
         if history is None:
@@ -485,6 +500,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
 
         return CourseInstructorAssignmentHistorySerializer(history, many=True).data
 
+    @extend_schema_field(InstructorAssignmentProposalSerializer(many=True))
     def get_instructorAssignmentProposals(self, enrollment):
         proposals = getattr(enrollment, "prefetched_instructor_assignment_proposals", None)
         if proposals is None:
@@ -499,22 +515,27 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
 
         return InstructorAssignmentProposalSerializer(proposals, many=True).data
 
+    @extend_schema_field(SchoolStudentRiskSerializer(many=True))
     def get_risks(self, enrollment):
         risks = build_school_student_risks(enrollment)
         return SchoolStudentRiskSerializer(risks, many=True).data
 
+    @extend_schema_field(SchoolStudentTimelineItemSerializer(many=True))
     def get_timeline(self, enrollment):
         timeline = build_school_student_timeline(enrollment)
         return SchoolStudentTimelineItemSerializer(timeline, many=True).data
 
+    @extend_schema_field(SchoolStudentWaitEstimateSerializer)
     def get_waitEstimate(self, enrollment):
         estimate = build_school_student_wait_estimate(enrollment)
         return SchoolStudentWaitEstimateSerializer(estimate).data
 
+    @extend_schema_field(SchoolStudentPracticeBalanceSerializer)
     def get_practiceBalance(self, enrollment):
         balance = build_school_student_practice_balance(enrollment)
         return SchoolStudentPracticeBalanceSerializer(balance).data
 
+    @extend_schema_field(DrivingLessonSerializer(many=True))
     def get_recentLessons(self, enrollment):
         lessons = getattr(enrollment, "prefetched_recent_lessons", None)
         if lessons is None:
@@ -541,7 +562,7 @@ class SchoolStudentInstructorOptionSerializer(serializers.Serializer):
     categories = serializers.JSONField()
     activeStudentsCount = serializers.IntegerField(source="active_students_count")
 
-    def get_fullName(self, membership):
+    def get_fullName(self, membership) -> str:
         return get_user_display_name(membership.user)
 
 

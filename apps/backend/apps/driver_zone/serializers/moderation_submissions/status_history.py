@@ -27,15 +27,15 @@ class DriverZonePostStatusHistorySerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
-    def get_oldStatusLabel(self, obj):
+    def get_oldStatusLabel(self, obj) -> str:
         return obj.get_old_status_display() if obj.old_status else ""
 
-    def get_actorName(self, obj):
+    def get_actorName(self, obj) -> str:
         if not obj.actor_id:
             return ""
 
         full_name = obj.actor.get_full_name()
         return full_name or obj.actor.email
 
-    def get_rejectionReasonLabel(self, obj):
+    def get_rejectionReasonLabel(self, obj) -> str:
         return obj.get_rejection_reason_display() if obj.rejection_reason else ""

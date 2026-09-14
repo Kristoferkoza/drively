@@ -13,7 +13,7 @@ class PaymentAdminPromotionRedemptionSerializer(PaymentPromotionRedemptionSerial
             "checkoutProviderReference",
         )
 
-    def get_checkoutProviderReference(self, redemption):
+    def get_checkoutProviderReference(self, redemption) -> str:
         if redemption.checkout_session_id is None:
             return ""
         return redemption.checkout_session.provider_reference

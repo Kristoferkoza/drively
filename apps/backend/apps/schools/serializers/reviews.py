@@ -33,7 +33,7 @@ class SchoolReviewSerializer(serializers.ModelSerializer):
             "statusLabel",
         )
 
-    def get_statusLabel(self, instance):
+    def get_statusLabel(self, instance) -> str:
         return instance.get_status_display()
 
     def to_representation(self, instance):

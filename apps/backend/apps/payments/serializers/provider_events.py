@@ -37,12 +37,12 @@ class PaymentProviderEventSerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
-    def get_checkoutStatus(self, event):
+    def get_checkoutStatus(self, event) -> str | None:
         if event.checkout_session_id is None:
             return None
         return event.checkout_session.status
 
-    def get_latestTransactionStatus(self, event):
+    def get_latestTransactionStatus(self, event) -> str | None:
         if event.checkout_session_id is None:
             return None
         transaction = get_latest_transaction_for_session(event.checkout_session)

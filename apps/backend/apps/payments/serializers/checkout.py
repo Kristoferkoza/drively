@@ -1,3 +1,7 @@
+from decimal import Decimal
+from uuid import UUID
+
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ..checkouts import (
@@ -131,9 +135,10 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
-    def get_originalAmount(self, session):
+    def get_originalAmount(self, session) -> Decimal:
         return (session.metadata or {}).get("originalAmount", session.amount)
 
+    @extend_schema_field(PaymentPromotionRedemptionSerializer(many=True))
     def get_promotionRedemptions(self, session):
         return PaymentPromotionRedemptionSerializer(
             session.promotion_redemptions.select_related(
@@ -149,43 +154,48 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
         except PaymentOrder.DoesNotExist:
             return None
 
-    def get_orderUuid(self, session):
+    def get_orderUuid(self, session) -> UUID | None:
         order = self.get_order(session)
         return order.uuid if order else None
 
-    def get_orderStatus(self, session):
+    def get_orderStatus(self, session) -> str | None:
         order = self.get_order(session)
         return order.status if order else None
 
+    @extend_schema_field(PaymentOrderLineSerializer(many=True))
     def get_orderLines(self, session):
         order = self.get_order(session)
         if order is None:
             return []
         return PaymentOrderLineSerializer(order.lines.all(), many=True).data
 
-    def get_refundedAmount(self, session):
+    def get_refundedAmount(self, session) -> Decimal:
         return get_refunded_amount_for_session(session)
 
+    @extend_schema_field(PaymentRefundSerializer(many=True))
     def get_refunds(self, session):
         return PaymentRefundSerializer(session.refunds.all(), many=True).data
 
+    @extend_schema_field(PaymentCheckoutConsentSerializer(many=True))
     def get_acceptedConsents(self, session):
         return PaymentCheckoutConsentSerializer(session.consents.all(), many=True).data
 
+    @extend_schema_field(PaymentBillingDocumentSerializer(many=True))
     def get_billingDocuments(self, session):
         return PaymentBillingDocumentSerializer(
             session.billing_documents.all(),
             many=True,
         ).data
 
+    @extend_schema_field(PaymentComplaintSerializer(many=True))
     def get_complaints(self, session):
         return PaymentComplaintSerializer(session.complaints.all(), many=True).data
 
-    def get_latestTransactionStatus(self, session):
+    def get_latestTransactionStatus(self, session) -> str | None:
         transaction = session.transactions.first()
         return transaction.status if transaction else None
 
-    def get_checkoutUrl(self, session):
+    def get_checkoutUrl(self, session) -> str:
         # An operator that hosts its own payment page wins, the payer having to
         # go there rather than to our summary, and the client already follows
         # wherever this points.

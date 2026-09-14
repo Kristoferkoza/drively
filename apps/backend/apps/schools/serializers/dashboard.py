@@ -1,4 +1,5 @@
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ..models import CourseEnrollment, InstructorAssignmentProposal
@@ -32,9 +33,10 @@ class InstructorDashboardStudentSerializer(serializers.ModelSerializer):
             "practice",
         )
 
-    def get_fullName(self, enrollment):
+    def get_fullName(self, enrollment) -> str:
         return get_user_display_name(enrollment.user)
 
+    @extend_schema_field(serializers.DictField())
     def get_practice(self, enrollment):
         return {
             "done": enrollment.practice_done,
@@ -72,13 +74,13 @@ class FirstLessonPlanningStudentSerializer(serializers.ModelSerializer):
             "daysSinceInstructorAssigned",
         )
 
-    def get_fullName(self, enrollment):
+    def get_fullName(self, enrollment) -> str:
         return get_user_display_name(enrollment.user)
 
-    def get_assignedInstructorName(self, enrollment):
+    def get_assignedInstructorName(self, enrollment) -> str:
         return get_user_display_name(enrollment.assigned_instructor.user)
 
-    def get_daysSinceInstructorAssigned(self, enrollment):
+    def get_daysSinceInstructorAssigned(self, enrollment) -> int:
         if not enrollment.assigned_instructor_at:
             return 0
 
@@ -124,28 +126,28 @@ class PendingInstructorProposalDashboardSerializer(serializers.ModelSerializer):
             "daysUntilExpires",
         )
 
-    def get_studentName(self, proposal):
+    def get_studentName(self, proposal) -> str:
         return get_user_display_name(proposal.enrollment.user)
 
-    def get_proposedInstructorName(self, proposal):
+    def get_proposedInstructorName(self, proposal) -> str:
         return get_user_display_name(proposal.proposed_instructor.user)
 
-    def get_previousPreferredInstructorName(self, proposal):
+    def get_previousPreferredInstructorName(self, proposal) -> str:
         if proposal.previous_preferred_instructor is None:
             return ""
         return get_user_display_name(proposal.previous_preferred_instructor.user)
 
-    def get_previousAssignedInstructorName(self, proposal):
+    def get_previousAssignedInstructorName(self, proposal) -> str:
         if proposal.previous_assigned_instructor is None:
             return ""
         return get_user_display_name(proposal.previous_assigned_instructor.user)
 
-    def get_createdByName(self, proposal):
+    def get_createdByName(self, proposal) -> str:
         if proposal.created_by is None:
             return ""
         return get_user_display_name(proposal.created_by)
 
-    def get_daysUntilExpires(self, proposal):
+    def get_daysUntilExpires(self, proposal) -> int:
         expires_at = timezone.localtime(proposal.expires_at).date()
         return max((expires_at - timezone.localdate()).days, 0)
 

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from rest_framework import serializers
 
 from ..models import CourseRequirementStatus
@@ -31,11 +33,11 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
         profile = read_candidate_profile_for(status)
         return profile.pkk_number if profile else ""
 
-    def get_pkkDownloadedAt(self, status):
+    def get_pkkDownloadedAt(self, status) -> datetime | None:
         profile = read_candidate_profile_for(status)
         return profile.blocked_at if profile else None
 
-    def get_pkkReturnedAt(self, status):
+    def get_pkkReturnedAt(self, status) -> datetime | None:
         profile = read_candidate_profile_for(status)
         return profile.released_at if profile else None
 

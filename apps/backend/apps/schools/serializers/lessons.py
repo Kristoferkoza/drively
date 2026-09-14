@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.utils import timezone
 from rest_framework import serializers
@@ -105,48 +105,48 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
             "canDeclineProposal",
         )
 
-    def get_studentEmail(self, lesson):
+    def get_studentEmail(self, lesson) -> str:
         student = lesson.get_student()
         return student.email if student is not None else ""
 
-    def get_studentPhone(self, lesson):
+    def get_studentPhone(self, lesson) -> str:
         student = lesson.get_student()
         return student.phone if student is not None else ""
 
-    def get_sourceType(self, lesson):
+    def get_sourceType(self, lesson) -> str:
         return lesson.source_type
 
-    def get_courseEnrollmentUuid(self, lesson):
+    def get_courseEnrollmentUuid(self, lesson) -> str | None:
         if not lesson.enrollment_id:
             return None
         return str(lesson.enrollment.uuid)
 
-    def get_drivingHourBalanceUuid(self, lesson):
+    def get_drivingHourBalanceUuid(self, lesson) -> str | None:
         if not lesson.driving_hour_balance_id:
             return None
         return str(lesson.driving_hour_balance.uuid)
 
-    def get_serviceName(self, lesson):
+    def get_serviceName(self, lesson) -> str:
         if not lesson.driving_hour_balance_id:
             return ""
         return lesson.driving_hour_balance.service.name
 
-    def get_completedByName(self, lesson):
+    def get_completedByName(self, lesson) -> str:
         if lesson.completed_by_id:
             return get_user_display_name(lesson.completed_by)
         return ""
 
-    def get_scheduledBackdatedByName(self, lesson):
+    def get_scheduledBackdatedByName(self, lesson) -> str:
         if lesson.scheduled_backdated_by_id:
             return get_user_display_name(lesson.scheduled_backdated_by)
         return ""
 
-    def get_noShowMarkedByName(self, lesson):
+    def get_noShowMarkedByName(self, lesson) -> str:
         if lesson.no_show_marked_by_id:
             return get_user_display_name(lesson.no_show_marked_by)
         return ""
 
-    def get_canComplete(self, lesson):
+    def get_canComplete(self, lesson) -> bool:
         if lesson.status != DrivingLessonStatus.SCHEDULED:
             return False
         # A lesson outcome cannot precede the lesson, and both clients render
@@ -158,7 +158,7 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
             return False
         return can_complete(lesson)
 
-    def get_canMarkNoShow(self, lesson):
+    def get_canMarkNoShow(self, lesson) -> bool:
         if lesson.status != DrivingLessonStatus.SCHEDULED:
             return False
         if lesson.starts_at > timezone.now():
@@ -168,7 +168,7 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
             return False
         return can_mark_no_show(lesson)
 
-    def get_canReschedule(self, lesson):
+    def get_canReschedule(self, lesson) -> bool:
         if lesson.status not in (
             DrivingLessonStatus.PROPOSED,
             DrivingLessonStatus.SCHEDULED,
@@ -177,7 +177,7 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
         can_manage = self.context.get("can_manage_lesson")
         return bool(can_manage and can_manage(lesson))
 
-    def get_canCancel(self, lesson):
+    def get_canCancel(self, lesson) -> bool:
         if lesson.status not in (
             DrivingLessonStatus.PROPOSED,
             DrivingLessonStatus.SCHEDULED,
@@ -186,10 +186,10 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
         can_manage = self.context.get("can_manage_lesson")
         return bool(can_manage and can_manage(lesson))
 
-    def get_requiresStudentConfirmation(self, lesson):
+    def get_requiresStudentConfirmation(self, lesson) -> bool:
         return lesson.status == DrivingLessonStatus.PROPOSED
 
-    def get_confirmationDeadlineAt(self, lesson):
+    def get_confirmationDeadlineAt(self, lesson) -> datetime | None:
         if lesson.status != DrivingLessonStatus.PROPOSED:
             return None
         return lesson.starts_at - timedelta(hours=24)
@@ -206,10 +206,10 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
         student = lesson.get_student()
         return bool(student and student.pk == user.pk)
 
-    def get_canAcceptProposal(self, lesson):
+    def get_canAcceptProposal(self, lesson) -> bool:
         return self._can_current_user_respond(lesson)
 
-    def get_canDeclineProposal(self, lesson):
+    def get_canDeclineProposal(self, lesson) -> bool:
         return self._can_current_user_respond(lesson)
 
 

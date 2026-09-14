@@ -7,13 +7,13 @@ class DriverZonePostUserStateMixin:
     Prefetched ids mean "this reader" and no ids mean the caller is not asking about one, which is what the moderation queues do.
     """
 
-    def get_isSaved(self, post):
+    def get_isSaved(self, post) -> bool:
         if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
             return False
 
         return post.pk in (self.context.get("saved_post_ids") or ())
 
-    def get_isCompleted(self, post):
+    def get_isCompleted(self, post) -> bool:
         if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
             return False
 

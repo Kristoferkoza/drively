@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ...models import (
@@ -86,21 +87,23 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             category__is_active=True,
         ).select_related("category")
 
-    def get_passRate(self, school):
+    def get_passRate(self, school) -> float | None:
         return get_public_pass_rate(school)
 
-    def get_address(self, school):
+    def get_address(self, school) -> str:
         return school.address or school.street
 
-    def get_categories(self, school):
+    def get_categories(self, school) -> list[str]:
         return [offer.category.code for offer in self._active_offers(school)]
 
+    @extend_schema_field(serializers.DictField(allow_null=True))
     def get_location(self, school):
         return build_public_school_location(school)
 
-    def get_citySlug(self, school):
+    def get_citySlug(self, school) -> str:
         return polish_slugify(school.city)
 
+    @extend_schema_field(PublicVehicleSerializer(many=True))
     def get_vehicles(self, school):
         vehicles = getattr(school, "prefetched_active_vehicles", None)
         if vehicles is None:
@@ -110,6 +113,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             ).select_related("license_category")
         return PublicVehicleSerializer(vehicles, many=True).data
 
+    @extend_schema_field(PublicReviewSerializer(many=True))
     def get_reviews(self, school):
         reviews = getattr(school, "prefetched_public_reviews", None)
         if reviews is None:
@@ -120,6 +124,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             )[:5]
         return PublicReviewSerializer(reviews, many=True).data
 
+    @extend_schema_field(PublicCourseOfferPreviewSerializer(many=True))
     def get_courses(self, school):
         return PublicCourseOfferPreviewSerializer(
             self._active_offers(school),
@@ -127,6 +132,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             context=self.context,
         ).data
 
+    @extend_schema_field(PublicSchoolServiceSerializer(many=True))
     def get_standaloneServices(self, school):
         services = getattr(school, "prefetched_public_standalone_services", None)
         if services is None:

@@ -1,3 +1,6 @@
+from uuid import UUID
+
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ..consents import get_required_checkout_consents
@@ -63,6 +66,7 @@ class PaymentProductSerializer(serializers.ModelSerializer):
             "prices",
         )
 
+    @extend_schema_field(PaymentCheckoutConsentDefinitionSerializer(many=True))
     def get_requiredConsents(self, product):
         return PaymentCheckoutConsentDefinitionSerializer(
             get_required_checkout_consents(product),
@@ -161,12 +165,12 @@ class PaymentPromotionRedemptionSerializer(serializers.ModelSerializer):
     redeemedAt = serializers.DateTimeField(source="redeemed_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
 
-    def get_checkoutSessionUuid(self, redemption):
+    def get_checkoutSessionUuid(self, redemption) -> UUID | None:
         if redemption.checkout_session_id is None:
             return None
         return redemption.checkout_session.uuid
 
-    def get_bonusEntitlementUuid(self, redemption):
+    def get_bonusEntitlementUuid(self, redemption) -> UUID | None:
         if redemption.bonus_entitlement_id is None:
             return None
         return redemption.bonus_entitlement.uuid

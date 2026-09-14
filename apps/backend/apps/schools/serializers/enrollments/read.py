@@ -1,5 +1,6 @@
 from django.db.models import Q
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ...models import CourseEnrollment, DrivingLesson, DrivingLessonStatus
@@ -92,6 +93,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "chatUnreadCount",
         )
 
+    @extend_schema_field(serializers.DictField())
     def get_school(self, enrollment):
         return {
             "uuid": str(enrollment.school.uuid),
@@ -136,6 +138,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         cache[enrollment.pk] = lesson
         return lesson
 
+    @extend_schema_field(DrivingLessonSerializer(allow_null=True))
     def get_nextLesson(self, enrollment):
         lesson = self._resolve_next_lesson(enrollment)
         if lesson is None:
@@ -143,7 +146,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
 
         return DrivingLessonSerializer(lesson, context=self.context).data
 
-    def get_nextLessonAwaitingSchoolConfirmation(self, enrollment):
+    def get_nextLessonAwaitingSchoolConfirmation(self, enrollment) -> bool:
         lesson = self._resolve_next_lesson(enrollment)
         if lesson is None:
             return False
@@ -151,9 +154,11 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         display_status, _label, _tone = _student_lesson_status(lesson)
         return display_status == STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS
 
+    @extend_schema_field(serializers.DictField(allow_null=True))
     def get_instructor(self, enrollment):
         return get_enrollment_instructor_payload(enrollment)
 
+    @extend_schema_field(InstructorAssignmentProposalSerializer(many=True))
     def get_instructorAssignmentProposals(self, enrollment):
         proposals = getattr(
             enrollment,
@@ -171,6 +176,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             ).order_by("-created_at", "-id")
         return InstructorAssignmentProposalSerializer(proposals, many=True).data
 
+    @extend_schema_field(serializers.DictField())
     def get_installments(self, enrollment):
         """What the school agreed with this learner, and what it has recorded.
 
@@ -188,6 +194,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             ],
         }
 
+    @extend_schema_field(serializers.DictField(allow_null=True))
     def get_payment(self, enrollment):
         payment = getattr(enrollment, "payment", None)
         if payment is None:
@@ -203,6 +210,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "refundedAt": payment.refunded_at,
         }
 
+    @extend_schema_field(CourseExamSerializer(many=True))
     def get_exams(self, enrollment):
         exams = getattr(enrollment, "prefetched_course_exams", None)
         if exams is None:
@@ -216,13 +224,14 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             )
         return CourseExamSerializer(exams, many=True).data
 
+    @extend_schema_field(SchoolReviewSerializer(allow_null=True))
     def get_review(self, enrollment):
         review = getattr(enrollment, "review", None)
         if review is None:
             return None
         return SchoolReviewSerializer(review, context=self.context).data
 
-    def get_chatUnreadCount(self, enrollment):
+    def get_chatUnreadCount(self, enrollment) -> int:
         request = self.context.get("request")
         user = getattr(request, "user", None)
         if user is None or not getattr(user, "is_authenticated", False):
@@ -232,6 +241,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             _unread_filter(enrollment, user, last_read_at)
         ).count()
 
+    @extend_schema_field(serializers.DictField())
     def get_progress(self, enrollment):
         # The register's hours win, as at the certificate gate and at closure,
         # and theory_done stands in only for a school that keeps no register.

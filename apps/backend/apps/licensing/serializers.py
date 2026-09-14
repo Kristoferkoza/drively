@@ -1,4 +1,5 @@
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import LicenseCategory
@@ -59,6 +60,7 @@ class LicenseCategorySerializer(serializers.ModelSerializer):
             "eligibility",
         )
 
+    @extend_schema_field(serializers.DictField())
     def get_eligibility(self, category):
         request = self.context.get("request")
         birth_date = self.context.get("birth_date")

@@ -148,19 +148,19 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_takenSeats(self, offer):
+    def get_takenSeats(self, offer) -> int:
         taken = getattr(offer, "taken_seats", None)
         return taken if taken is not None else count_taken_seats(offer)
 
-    def get_priceSourceLabel(self, offer):
+    def get_priceSourceLabel(self, offer) -> str:
         if not offer.price_source:
             return ""
         return CourseOfferPriceSource(offer.price_source).label
 
-    def get_isComparable(self, offer):
+    def get_isComparable(self, offer) -> bool:
         return is_offer_comparable(offer)
 
-    def get_verifiedByName(self, offer):
+    def get_verifiedByName(self, offer) -> str:
         if offer.verified_by_id is None:
             return ""
         return get_user_display_name(offer.verified_by)

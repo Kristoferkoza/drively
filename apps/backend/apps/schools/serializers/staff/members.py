@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ...models import (
@@ -53,7 +54,7 @@ class SchoolStaffMemberSerializer(
     def get_isActive(self, membership) -> bool:
         return membership.status == SchoolStaffMembershipStatus.ACTIVE
 
-    def get_joinDate(self, membership):
+    def get_joinDate(self, membership) -> str:
         return membership.created_at.date().isoformat()
 
 
@@ -106,7 +107,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             "membershipStatus",
         )
 
-    def get_branchUuids(self, membership):
+    def get_branchUuids(self, membership) -> list[str]:
         # No marker to reconcile against: the write path clears this list
         # whenever the scope stops being "these branches", so whatever is
         # stored is what the member is actually posted to.
@@ -129,6 +130,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             lessons = queryset.order_by("starts_at", "id")[:limit]
         return DrivingLessonSerializer(list(lessons)[:limit], many=True).data
 
+    @extend_schema_field(StaffStudentSummarySerializer(many=True))
     def get_activeStudents(self, membership):
         enrollments = getattr(membership, "prefetched_active_student_enrollments", None)
         if enrollments is None:
@@ -157,6 +159,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             many=True,
         ).data
 
+    @extend_schema_field(DrivingLessonSerializer(many=True))
     def get_upcomingLessons(self, membership):
         return self._lessons(
             membership,
@@ -165,6 +168,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             limit=8,
         )
 
+    @extend_schema_field(DrivingLessonSerializer(many=True))
     def get_lessonHistory(self, membership):
         lessons = getattr(membership, "prefetched_staff_lesson_history", None)
         if lessons is None:
@@ -185,12 +189,14 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             )
         return DrivingLessonSerializer(list(lessons)[:8], many=True).data
 
+    @extend_schema_field(serializers.DictField())
     def get_weeklyAvailability(self, membership):
         slots = getattr(membership, "prefetched_availability_slots", None)
         if slots is None:
             slots = membership.availability_slots.filter(date__isnull=True)
         return build_weekly_availability(slots)
 
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_dateExceptions(self, membership):
         slots = getattr(membership, "prefetched_availability_slots", None)
         if slots is None:

@@ -25,17 +25,25 @@ sees.
 """
 
 import json
+from datetime import datetime, time
 
 import jsonschema
 import pytest
 from django.test import override_settings
+from django.utils import timezone
 from drf_spectacular.generators import SchemaGenerator
 from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import DrivingSchool, SchoolCourseOffer
+from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_user
+from tests.helpers.schools import create_membership, create_user
+from tests.schools.lessons.test_student_calendar import (
+    _create_student_calendar_fixture,
+    create_driving_lesson,
+    get_next_available_lesson_start,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -196,5 +204,64 @@ def test_the_public_search_answers_the_shape_it_declares(document, catalogue):
         response,
         method="get",
         path="/api/v1/schools/search/",
+        status_code=200,
+    )
+
+
+def _panel_and_learner():
+    """A school with a manager, a learner and one scheduled lesson, for both sides of the panel."""
+
+    student, school, enrollment, instructor, vehicle, category, _slot = (
+        _create_student_calendar_fixture()
+    )
+    manager = create_user("schema-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    slot_date = get_next_available_lesson_start(days_ahead=2).date()
+    create_driving_lesson(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        starts_at=timezone.make_aware(datetime.combine(slot_date, time(12, 0))),
+        ends_at=timezone.make_aware(datetime.combine(slot_date, time(13, 0))),
+        practice_units=1,
+    )
+    return student, school, enrollment, manager, slot_date
+
+
+def test_the_panel_student_list_answers_the_shape_it_declares(document):
+    """The densest panel read: forty-six method fields used to be described as strings."""
+
+    _student, school, _enrollment, manager, _slot_date = _panel_and_learner()
+
+    response = authenticated_client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/"
+    )
+
+    assert_matches(
+        document,
+        response,
+        method="get",
+        path="/api/v1/schools/memberships/{school_uuid}/students/",
+        status_code=200,
+    )
+
+
+def test_the_learner_calendar_answers_the_shape_it_declares(document):
+    """The learner's calendar carries the lesson flags the clients branch on."""
+
+    student, _school, enrollment, _manager, slot_date = _panel_and_learner()
+
+    response = authenticated_client(student).get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/calendar/range/",
+        {"dateFrom": timezone.localdate().isoformat(), "dateTo": slot_date.isoformat()},
+    )
+
+    assert_matches(
+        document,
+        response,
+        method="get",
+        path="/api/v1/schools/my-courses/{course_uuid}/calendar/range/",
         status_code=200,
     )

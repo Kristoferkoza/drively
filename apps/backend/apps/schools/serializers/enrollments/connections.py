@@ -26,7 +26,7 @@ class InstructorAffiliationSerializer(serializers.ModelSerializer):
             "permissions",
         )
 
-    def get_permissions(self, membership):
+    def get_permissions(self, membership) -> list[str]:
         return [
             label
             for key, label in WORK_PERMISSION_LABELS.items()

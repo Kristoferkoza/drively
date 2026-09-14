@@ -90,32 +90,32 @@ class PaymentAdminPromotionCodeSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_appliesToProductCode(self, promotion_code):
+    def get_appliesToProductCode(self, promotion_code) -> str:
         if promotion_code.applies_to_product_id is None:
             return ""
         return promotion_code.applies_to_product.code
 
-    def get_appliesToProductName(self, promotion_code):
+    def get_appliesToProductName(self, promotion_code) -> str:
         if promotion_code.applies_to_product_id is None:
             return ""
         return promotion_code.applies_to_product.name
 
-    def get_appliesToPriceCode(self, promotion_code):
+    def get_appliesToPriceCode(self, promotion_code) -> str:
         if promotion_code.applies_to_price_id is None:
             return ""
         return promotion_code.applies_to_price.code
 
-    def get_appliesToPriceLabel(self, promotion_code):
+    def get_appliesToPriceLabel(self, promotion_code) -> str:
         if promotion_code.applies_to_price_id is None:
             return ""
         return promotion_code.applies_to_price.label
 
-    def get_bonusProductCode(self, promotion_code):
+    def get_bonusProductCode(self, promotion_code) -> str:
         if promotion_code.bonus_product_id is None:
             return ""
         return promotion_code.bonus_product.code
 
-    def get_bonusProductName(self, promotion_code):
+    def get_bonusProductName(self, promotion_code) -> str:
         if promotion_code.bonus_product_id is None:
             return ""
         return promotion_code.bonus_product.name

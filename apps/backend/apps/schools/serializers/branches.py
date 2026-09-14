@@ -25,7 +25,7 @@ class SchoolBranchSerializer(serializers.ModelSerializer):
             "staffCount",
         )
 
-    def get_staffCount(self, branch):
+    def get_staffCount(self, branch) -> int:
         """How many memberships are pinned to this branch.
 
         School-wide memberships reach every branch, so counting them would make each one look staffed by people never posted to it.

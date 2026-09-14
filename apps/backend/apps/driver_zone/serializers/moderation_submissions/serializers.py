@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.driver_zone.models import DriverZonePost
@@ -214,6 +215,7 @@ class DriverZoneModerationSubmissionSerializer(
         """
         return obj.author_id is None and obj.author_name == EDITORIAL_AGENT_AUTHOR_NAME
 
+    @extend_schema_field(DriverZonePostStatusHistorySerializer(many=True))
     def get_statusHistory(self, obj):
         status_history = sorted(
             obj.status_history.all(),

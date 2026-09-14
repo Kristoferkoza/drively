@@ -50,10 +50,10 @@ class SchoolVehicleSerializer(serializers.ModelSerializer):
             "completedLessonsCount",
         )
 
-    def get_scheduledLessonsCount(self, vehicle):
+    def get_scheduledLessonsCount(self, vehicle) -> int:
         return getattr(vehicle, "scheduled_lessons_count", 0)
 
-    def get_completedLessonsCount(self, vehicle):
+    def get_completedLessonsCount(self, vehicle) -> int:
         return getattr(vehicle, "completed_lessons_count", 0)
 
 

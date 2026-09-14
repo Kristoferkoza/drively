@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ..capabilities import resolve_capabilities
@@ -15,9 +16,11 @@ class ResolvedAuthorizationSerializerMixin(WorkPermissionsSerializerMixin):
     The declarations live on each concrete serializer, DRF collecting fields from the serializer's own namespace rather than a plain mixin's, and this carries the shared getters.
     """
 
+    @extend_schema_field(serializers.DictField())
     def get_capabilities(self, membership):
         return resolve_capabilities(membership.permissions)
 
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_modules(self, membership):
         return resolve_school_modules(membership.permissions)
 
@@ -179,28 +182,29 @@ class SchoolMembershipDetailSerializer(
             "branchChoices",
         )
 
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_branchChoices(self, membership):
         return [
             {"uuid": str(branch.uuid), "name": branch.name}
             for branch in get_creation_branch_choices(membership)
         ]
 
-    def get_passRate(self, membership):
+    def get_passRate(self, membership) -> float | None:
         return get_school_practical_exam_pass_rate(membership.school)
 
     # One school per response here, so the two numbers are counted rather than
     # annotated; `get_public_review_stats` caches them on the school instance so
     # both fields cost one query together.
-    def get_rating(self, membership):
+    def get_rating(self, membership) -> float | None:
         return get_public_review_stats(membership.school)[0]
 
-    def get_reviewCount(self, membership):
+    def get_reviewCount(self, membership) -> int:
         return get_public_review_stats(membership.school)[1]
 
-    def get_website(self, membership):
+    def get_website(self, membership) -> str | None:
         return membership.school.website or None
 
-    def get_categories(self, membership):
+    def get_categories(self, membership) -> list[str]:
         offers = membership.school.course_offers.filter(
             is_active=True,
             accepts_enrollments=True,
@@ -208,5 +212,6 @@ class SchoolMembershipDetailSerializer(
         ).select_related("category")
         return [offer.category.code for offer in offers]
 
+    @extend_schema_field(serializers.DictField(allow_null=True))
     def get_location(self, membership):
         return build_membership_school_location(membership.school)

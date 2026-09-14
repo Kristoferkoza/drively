@@ -32,11 +32,12 @@ from tests.api_schema_baseline import (
 HTTP_METHODS = ("get", "post", "put", "patch", "delete")
 WRITE_METHODS = ("post", "put", "patch")
 
-# The one warning class the generator may still raise: a view method without a
-# return annotation, which the schema describes as a string. The number may
-# only fall; every other warning is a contract the clients cannot read.
+# The generator raises no warning at all: a view method without a return
+# annotation used to be described as a string, and the count of those was a
+# ratchet down to zero. It stays at zero; every warning is a contract the
+# clients cannot read.
 TYPE_HINT_WARNING = "unable to resolve type hint"
-TYPE_HINT_WARNINGS = 283
+TYPE_HINT_WARNINGS = 0
 
 
 @pytest.fixture(scope="module")

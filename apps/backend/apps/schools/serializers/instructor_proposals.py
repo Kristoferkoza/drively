@@ -50,22 +50,22 @@ class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
             "isActive",
         )
 
-    def get_isActive(self, proposal):
+    def get_isActive(self, proposal) -> bool:
         return (
             proposal.status == InstructorAssignmentProposalStatus.PENDING
             and proposal.expires_at > timezone.now()
         )
 
-    def get_proposedInstructorName(self, proposal):
+    def get_proposedInstructorName(self, proposal) -> str:
         return get_membership_display_name(proposal.proposed_instructor)
 
-    def get_previousPreferredInstructorName(self, proposal):
+    def get_previousPreferredInstructorName(self, proposal) -> str:
         return get_membership_display_name(proposal.previous_preferred_instructor)
 
-    def get_previousAssignedInstructorName(self, proposal):
+    def get_previousAssignedInstructorName(self, proposal) -> str:
         return get_membership_display_name(proposal.previous_assigned_instructor)
 
-    def get_createdByName(self, proposal):
+    def get_createdByName(self, proposal) -> str:
         if proposal.created_by is None:
             return ""
         return get_user_display_name(proposal.created_by)

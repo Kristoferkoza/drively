@@ -13,10 +13,10 @@ class ContentReportSerializer(serializers.Serializer):
     statusLabel = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at")
 
-    def get_reasonLabel(self, instance):
+    def get_reasonLabel(self, instance) -> str:
         return instance.get_reason_display()
 
-    def get_statusLabel(self, instance):
+    def get_statusLabel(self, instance) -> str:
         return instance.get_status_display()
 
 
@@ -48,7 +48,7 @@ class ContentReportAdminSerializer(ContentReportSerializer):
     resolvedByName = serializers.SerializerMethodField()
     resolutionNote = serializers.CharField(source="resolution_note")
 
-    def get_reporterName(self, instance):
+    def get_reporterName(self, instance) -> str:
         reporter = instance.reporter
         if reporter is None:
             return "Konto usunięte"
@@ -60,22 +60,22 @@ class ContentReportAdminSerializer(ContentReportSerializer):
             cache[instance.pk] = describe_content_report_target(instance)
         return cache[instance.pk]
 
-    def get_targetType(self, instance):
+    def get_targetType(self, instance) -> str:
         return self._target(instance)["targetType"]
 
-    def get_targetTypeLabel(self, instance):
+    def get_targetTypeLabel(self, instance) -> str:
         return self._target(instance)["targetTypeLabel"]
 
-    def get_targetPreview(self, instance):
+    def get_targetPreview(self, instance) -> str:
         return self._target(instance)["targetPreview"]
 
-    def get_targetAuthorName(self, instance):
+    def get_targetAuthorName(self, instance) -> str:
         return self._target(instance)["targetAuthorName"]
 
-    def get_schoolName(self, instance):
+    def get_schoolName(self, instance) -> str:
         return self._target(instance)["schoolName"]
 
-    def get_resolvedByName(self, instance):
+    def get_resolvedByName(self, instance) -> str | None:
         resolver = instance.resolved_by
         if resolver is None:
             return None

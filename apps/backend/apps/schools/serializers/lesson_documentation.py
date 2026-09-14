@@ -107,13 +107,13 @@ class LessonOfficialEntrySerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_status(self, entry):
+    def get_status(self, entry) -> str:
         return entry.status.lower()
 
-    def get_scheduledBackdated(self, entry):
+    def get_scheduledBackdated(self, entry) -> bool:
         return entry.lesson.scheduled_backdated_at is not None
 
-    def get_lockedByName(self, entry):
+    def get_lockedByName(self, entry) -> str:
         if entry.locked_by_id:
             return get_user_display_name(entry.locked_by)
         return ""
@@ -159,15 +159,15 @@ class LessonTeachingNoteSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_visibility(self, note):
+    def get_visibility(self, note) -> str:
         return note.visibility.lower()
 
-    def get_createdByName(self, note):
+    def get_createdByName(self, note) -> str:
         if note.created_by_id:
             return get_user_display_name(note.created_by)
         return ""
 
-    def get_updatedByName(self, note):
+    def get_updatedByName(self, note) -> str:
         if note.updated_by_id:
             return get_user_display_name(note.updated_by)
         return ""
@@ -347,15 +347,15 @@ class LessonEntryAmendmentSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_status(self, amendment):
+    def get_status(self, amendment) -> str:
         return amendment.status.lower()
 
-    def get_requestedByName(self, amendment):
+    def get_requestedByName(self, amendment) -> str:
         if amendment.requested_by_id:
             return get_user_display_name(amendment.requested_by)
         return ""
 
-    def get_resolvedByName(self, amendment):
+    def get_resolvedByName(self, amendment) -> str:
         if amendment.resolved_by_id:
             return get_user_display_name(amendment.resolved_by)
         return ""
@@ -478,10 +478,10 @@ class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
-    def get_action(self, audit_log):
+    def get_action(self, audit_log) -> str:
         return audit_log.action.lower()
 
-    def get_actorName(self, audit_log):
+    def get_actorName(self, audit_log) -> str:
         if audit_log.actor_id:
             return get_user_display_name(audit_log.actor)
         return ""

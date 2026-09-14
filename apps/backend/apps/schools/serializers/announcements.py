@@ -25,12 +25,12 @@ class SchoolAnnouncementSerializer(serializers.ModelSerializer):
             "preview",
         )
 
-    def get_authorName(self, announcement):
+    def get_authorName(self, announcement) -> str:
         if announcement.author_id:
             return get_user_display_name(announcement.author)
         return "Nieznany autor"
 
-    def get_preview(self, announcement):
+    def get_preview(self, announcement) -> str:
         return announcement.content[:180]
 
 

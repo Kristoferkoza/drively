@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.licensing.services import get_first_aid_required_hours
@@ -54,15 +55,16 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             "schoolAcceptsPayments",
         )
 
-    def get_seatsLeft(self, offer):
+    def get_seatsLeft(self, offer) -> int | None:
         return get_seats_left(offer)
 
-    def get_firstAidHours(self, offer):
+    def get_firstAidHours(self, offer) -> int:
         return get_first_aid_required_hours(offer.category.code)
 
-    def get_schoolAcceptsPayments(self, offer):
+    def get_schoolAcceptsPayments(self, offer) -> bool:
         return school_can_accept_payments(offer.school)
 
+    @extend_schema_field(PublicSchoolServiceSerializer(many=True))
     def get_serviceAddons(self, offer):
         services = getattr(
             offer.school,
@@ -93,14 +95,17 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             },
         ).data
 
+    @extend_schema_field(PublicCourseVariantPreviewSerializer(many=True))
     def get_variants(self, offer):
         variants = offer.variants.filter(is_active=True, accepts_enrollments=True)
         return PublicCourseVariantPreviewSerializer(variants, many=True).data
 
+    @extend_schema_field(PublicCourseTheoryOptionSerializer(many=True))
     def get_theoryOptions(self, offer):
         options = offer.theory_options.filter(is_active=True)
         return PublicCourseTheoryOptionSerializer(options, many=True).data
 
+    @extend_schema_field(serializers.DictField())
     def get_requirements(self, offer):
         return build_public_offer_requirements(self, offer)
 

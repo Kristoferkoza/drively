@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ...models import SchoolService, SchoolServicePurchaseContext
@@ -44,16 +47,17 @@ class PublicSchoolServiceSerializer(serializers.ModelSerializer):
             "availableStandalone",
         )
 
-    def get_categories(self, service):
+    def get_categories(self, service) -> list[str]:
         return [category.code for category in service.categories.all()]
 
-    def get_price(self, service):
+    def get_price(self, service) -> Decimal | None:
         return service.get_base_price_for_context(self._purchase_context())
 
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_discountRules(self, service):
         return service.get_discount_rules_for_context(self._purchase_context())
 
-    def get_studentPrice(self, service):
+    def get_studentPrice(self, service) -> Decimal | None:
         if not self.get_usesStudentPricing(service):
             return None
         return service.get_base_price_for_context(
@@ -61,6 +65,7 @@ class PublicSchoolServiceSerializer(serializers.ModelSerializer):
             has_school_course=True,
         )
 
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_studentDiscountRules(self, service):
         if not self.get_usesStudentPricing(service):
             return []
@@ -69,7 +74,7 @@ class PublicSchoolServiceSerializer(serializers.ModelSerializer):
             has_school_course=True,
         )
 
-    def get_usesStudentPricing(self, service):
+    def get_usesStudentPricing(self, service) -> bool:
         return (
             self._purchase_context() == SchoolServicePurchaseContext.STANDALONE
             and self.context.get("has_school_course") is True

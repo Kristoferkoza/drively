@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -76,16 +78,16 @@ class CourseExamSerializer(serializers.ModelSerializer):
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
 
-    def get_studentName(self, exam):
+    def get_studentName(self, exam) -> str:
         return get_user_display_name(exam.enrollment.user)
 
-    def get_label(self, exam):
+    def get_label(self, exam) -> str:
         return get_exam_display_label(exam)
 
-    def get_examinerUuid(self, exam):
+    def get_examinerUuid(self, exam) -> UUID | None:
         return exam.examiner.user.uuid if exam.examiner_id else None
 
-    def get_examinerName(self, exam):
+    def get_examinerName(self, exam) -> str:
         return get_user_display_name(exam.examiner.user) if exam.examiner_id else ""
 
 

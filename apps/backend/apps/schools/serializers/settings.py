@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.common.throttling import get_throttle_status
@@ -35,6 +36,7 @@ class SchoolSettingsDataSerializer(serializers.ModelSerializer):
             "mediaLimits",
         )
 
+    @extend_schema_field(serializers.DictField())
     def get_mediaLimits(self, school):
         request = self.context.get("request")
         if not request or not request.user or not request.user.is_authenticated:
@@ -85,18 +87,18 @@ class SchoolSettingsOrganizationSerializer(serializers.ModelSerializer):
             "activeStudentsCount",
         )
 
-    def get_activeStaffCount(self, school):
+    def get_activeStaffCount(self, school) -> int:
         return school.staff_memberships.filter(
             status=SchoolStaffMembershipStatus.ACTIVE,
         ).count()
 
-    def get_activeVehiclesCount(self, school):
+    def get_activeVehiclesCount(self, school) -> int:
         return school.vehicles.filter(status="ACTIVE").count()
 
-    def get_activeCourseOffersCount(self, school):
+    def get_activeCourseOffersCount(self, school) -> int:
         return school.course_offers.filter(is_active=True).count()
 
-    def get_activeStudentsCount(self, school):
+    def get_activeStudentsCount(self, school) -> int:
         return school.course_enrollments.filter(status="ACTIVE").count()
 
 
@@ -114,15 +116,18 @@ class SchoolSettingsSerializer(serializers.Serializer):
     organization = serializers.SerializerMethodField()
     preferences = serializers.SerializerMethodField()
 
+    @extend_schema_field(SchoolSettingsDataSerializer)
     def get_data(self, school):
         return SchoolSettingsDataSerializer(
             school,
             context=self.context,
         ).data
 
+    @extend_schema_field(SchoolSettingsOrganizationSerializer)
     def get_organization(self, school):
         return SchoolSettingsOrganizationSerializer(school).data
 
+    @extend_schema_field(SchoolSettingsPreferencesSerializer)
     def get_preferences(self, school):
         return SchoolSettingsPreferencesSerializer(school).data
 

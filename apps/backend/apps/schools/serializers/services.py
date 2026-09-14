@@ -51,7 +51,7 @@ class SchoolServiceManagementSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_categories(self, service):
+    def get_categories(self, service) -> list[str]:
         return list(
             service.categories.order_by("display_order", "code").values_list("code", flat=True)
         )

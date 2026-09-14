@@ -1,3 +1,6 @@
+from datetime import date
+
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ...models import CourseDocument, CourseDocumentAttachment, CourseDocumentType
@@ -24,7 +27,7 @@ class CourseDocumentAttachmentSerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
-    def get_url(self, attachment):
+    def get_url(self, attachment) -> str:
         """The authorised address of this file, never the storage path.
 
         The endpoint that checks a permission before streaming, picked by who is asking, and relative so each client resolves it the way it resolves every other path.
@@ -50,7 +53,7 @@ class CourseDocumentAttachmentSerializer(serializers.ModelSerializer):
             )
         return path
 
-    def get_uploadedByName(self, attachment):
+    def get_uploadedByName(self, attachment) -> str:
         if attachment.uploaded_by_id is None:
             return ""
         return get_user_display_name(attachment.uploaded_by)
@@ -87,18 +90,18 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
             "validUntil",
         )
 
-    def get_typeLabel(self, document):
+    def get_typeLabel(self, document) -> str:
         return get_course_document_meta(document.type)["label"]
 
-    def get_typeDescription(self, document):
+    def get_typeDescription(self, document) -> str:
         return get_course_document_meta(document.type)["description"]
 
-    def get_verifiedByName(self, document):
+    def get_verifiedByName(self, document) -> str:
         if document.verified_by_id is None:
             return ""
         return get_user_display_name(document.verified_by)
 
-    def get_required(self, document):
+    def get_required(self, document) -> bool:
         required_types = self.context.get("required_document_types")
         if required_types is None:
             required_types_by_enrollment = self.context.get(
@@ -110,6 +113,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
             required_types = get_required_course_document_types(document.enrollment)
         return document.type in required_types
 
+    @extend_schema_field(CourseDocumentAttachmentSerializer(many=True))
     def get_attachments(self, document):
         attachments = getattr(document, "prefetched_attachments", None)
         if attachments is None:
@@ -120,7 +124,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
             context={**self.context, "document": document},
         ).data
 
-    def get_validUntil(self, document):
+    def get_validUntil(self, document) -> date | None:
         if document.type != CourseDocumentType.MEDICAL_CERTIFICATE:
             return None
         requirement_status = getattr(document.enrollment, "requirement_status", None)
@@ -128,6 +132,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
             return None
         return requirement_status.medical_certificate_valid_until
 
+    @extend_schema_field(CourseDocumentAttachmentSerializer(allow_null=True))
     def get_latestAttachment(self, document):
         attachments = getattr(document, "prefetched_attachments", None)
         if attachments is not None:
@@ -158,7 +163,7 @@ class SchoolCourseDocumentSerializer(CourseDocumentSerializer):
             "courseLabel",
         )
 
-    def get_studentName(self, document):
+    def get_studentName(self, document) -> str:
         return get_user_display_name(document.enrollment.user)
 
 

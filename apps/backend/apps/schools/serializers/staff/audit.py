@@ -51,13 +51,13 @@ class SchoolStaffMembershipAuditEntrySerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
-    def get_actorName(self, entry):
+    def get_actorName(self, entry) -> str:
         return get_user_display_name(entry.actor) if entry.actor_id else ""
 
-    def get_fromStatusLabel(self, entry):
+    def get_fromStatusLabel(self, entry) -> str:
         return _membership_status_label(entry.from_status)
 
-    def get_toStatusLabel(self, entry):
+    def get_toStatusLabel(self, entry) -> str:
         return _membership_status_label(entry.to_status)
 
 

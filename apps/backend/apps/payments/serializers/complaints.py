@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 
 from ..choices import (
@@ -61,10 +63,10 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_refundableAmount(self, complaint):
+    def get_refundableAmount(self, complaint) -> Decimal:
         return get_refundable_amount_for_session(complaint.checkout_session)
 
-    def get_canBeCancelledByUser(self, complaint):
+    def get_canBeCancelledByUser(self, complaint) -> bool:
         return can_cancel_payment_complaint(complaint)
 
 
@@ -79,7 +81,7 @@ class PaymentComplaintAdminSerializer(PaymentComplaintSerializer):
     class Meta(PaymentComplaintSerializer.Meta):
         fields = (*PaymentComplaintSerializer.Meta.fields, "handledByEmail")
 
-    def get_handledByEmail(self, complaint):
+    def get_handledByEmail(self, complaint) -> str | None:
         if complaint.handled_by_id is None:
             return None
         return complaint.handled_by.email
