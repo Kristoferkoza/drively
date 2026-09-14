@@ -190,4 +190,4 @@ def test_the_reports_refuse_a_member_whose_reach_is_narrower_than_the_school(sco
     response = authenticated_client(narrowed.user).get(url.format(uuid=school.uuid))
 
     assert response.status_code == 403
-    assert "całą szkołę" in response.data["detail"]
+    assert response.data["codes"] == "school_wide_scope_required"

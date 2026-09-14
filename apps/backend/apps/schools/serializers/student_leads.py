@@ -32,7 +32,9 @@ class StudentLeadCreateSerializer(serializers.Serializer):
 
     def validate_phone(self, value):
         if value and len(_DIGITS.findall(value)) < _MINIMUM_PHONE_DIGITS:
-            raise serializers.ValidationError("Podaj numer, na który szkoła może oddzwonić.")
+            raise serializers.ValidationError(
+                "Podaj numer, na który szkoła może oddzwonić.", code="phone_required"
+            )
         return value
 
     def validate(self, attrs):
@@ -40,10 +42,13 @@ class StudentLeadCreateSerializer(serializers.Serializer):
         # school gets exactly one way to answer and nothing beyond it.
         if not attrs.get("phone") and not attrs.get("email"):
             raise serializers.ValidationError(
-                {"phone": "Zostaw telefon albo e-mail, inaczej szkoła nie odpowie."}
+                {"phone": "Zostaw telefon albo e-mail, inaczej szkoła nie odpowie."},
+                code="contact_required",
             )
         if not attrs.get("category") and not attrs.get("courseOfferUuid"):
-            raise serializers.ValidationError({"category": "Wybierz kategorię prawa jazdy."})
+            raise serializers.ValidationError(
+                {"category": "Wybierz kategorię prawa jazdy."}, code="category_required"
+            )
         return attrs
 
 

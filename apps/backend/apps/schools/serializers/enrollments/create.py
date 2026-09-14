@@ -102,7 +102,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             or not attrs.get("acceptedPolicy")
             or not attrs.get("acceptedServiceStart")
         ):
-            raise serializers.ValidationError(self.error_messages["terms_required"])
+            raise serializers.ValidationError(
+                self.error_messages["terms_required"], code="terms_required"
+            )
 
         eligibility = build_eligibility(
             offer.category,
@@ -110,7 +112,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             today=timezone.localdate(),
         )
         if not eligibility["canStartCourse"]:
-            raise serializers.ValidationError(format_enrollment_eligibility_error(eligibility))
+            raise serializers.ValidationError(
+                format_enrollment_eligibility_error(eligibility), code="enrollment_not_eligible"
+            )
 
         selected_variant_uuid = attrs.get("selectedVariantUuid")
         variant = None
@@ -122,7 +126,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             ).first()
             if variant is None:
                 raise serializers.ValidationError(
-                    {"selectedVariantUuid": self.error_messages["invalid_variant"]}
+                    {"selectedVariantUuid": self.error_messages["invalid_variant"]},
+                    code="invalid_variant",
                 )
         else:
             variant = (
@@ -149,7 +154,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 )
             if not instructor or offer.category.code not in (instructor.categories or []):
                 raise serializers.ValidationError(
-                    {"selectedInstructorUuid": self.error_messages["invalid_instructor"]}
+                    {"selectedInstructorUuid": self.error_messages["invalid_instructor"]},
+                    code="invalid_instructor",
                 )
 
         selected_theory_option = self._resolve_selected_theory_option(
@@ -167,7 +173,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         course_base_price = base_price + selected_theory_option["priceDelta"]
         if course_base_price < 0:
             raise serializers.ValidationError(
-                {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]}
+                {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]},
+                code="invalid_theory_mode",
             )
 
         attrs["instructor"] = instructor
@@ -189,7 +196,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         if theory_hours <= 0:
             if selected_mode and selected_mode != CourseTheoryMode.NONE:
                 raise serializers.ValidationError(
-                    {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]}
+                    {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]},
+                    code="invalid_theory_mode",
                 )
             return {
                 "uuid": "",
@@ -201,7 +209,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
 
         if selected_mode == CourseTheoryMode.NONE:
             raise serializers.ValidationError(
-                {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]}
+                {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]},
+                code="invalid_theory_mode",
             )
 
         options = list(
@@ -220,7 +229,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             )
             if selected_option is None:
                 raise serializers.ValidationError(
-                    {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]}
+                    {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]},
+                    code="invalid_theory_mode",
                 )
         elif options:
             selected_option = options[0]
@@ -253,7 +263,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         selected_addon_ids = [str(item["uuid"]) for item in selected_addons_data]
         if len(selected_addon_ids) != len(set(selected_addon_ids)):
             raise serializers.ValidationError(
-                {"selectedServiceAddons": self.error_messages["invalid_service_addons"]}
+                {"selectedServiceAddons": self.error_messages["invalid_service_addons"]},
+                code="invalid_service_addons",
             )
 
         active_services = (
@@ -269,7 +280,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         services_by_uuid = {str(service.uuid): service for service in active_services}
         if set(services_by_uuid) != set(selected_addon_ids):
             raise serializers.ValidationError(
-                {"selectedServiceAddons": self.error_messages["invalid_service_addons"]}
+                {"selectedServiceAddons": self.error_messages["invalid_service_addons"]},
+                code="invalid_service_addons",
             )
 
         selected_addons = []
@@ -279,11 +291,17 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             service = services_by_uuid[uuid_text]
             if not self._service_matches_offer_category(service, offer):
                 raise serializers.ValidationError(
-                    {"selectedServiceAddons": self.error_messages["invalid_service_addons"]}
+                    {"selectedServiceAddons": self.error_messages["invalid_service_addons"]},
+                    code="invalid_service_addons",
                 )
             if not self._is_valid_quantity(service, quantity):
                 raise serializers.ValidationError(
-                    {"selectedServiceAddons": self.error_messages["invalid_service_addon_quantity"]}
+                    {
+                        "selectedServiceAddons": self.error_messages[
+                            "invalid_service_addon_quantity"
+                        ]
+                    },
+                    code="invalid_service_addon_quantity",
                 )
             unit_price = service.get_unit_price_for_quantity(
                 quantity,
@@ -331,7 +349,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                         "Masz już aktywny kurs w tej ofercie. "
                         "Sprawdź go w „Moje kursy”, nie pobraliśmy drugiej opłaty."
                     )
-                }
+                },
+                code="course_already_active",
             )
         instructor = validated_data.get("instructor")
         variant = validated_data.get("variant")
@@ -356,7 +375,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             if locked_offer is not None and locked_offer.seat_capacity is not None:
                 if count_taken_seats(locked_offer) >= locked_offer.seat_capacity:
                     raise serializers.ValidationError(
-                        {"detail": self.error_messages["no_seats_left"]}
+                        {"detail": self.error_messages["no_seats_left"]}, code="no_seats_left"
                     )
 
             try:
@@ -384,7 +403,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     require_consents=True,
                 ).session
             except PaymentCheckoutError as exc:
-                raise serializers.ValidationError(str(exc)) from exc
+                raise serializers.ValidationError(str(exc), code=exc.get_codes()) from exc
             payment = CoursePayment.objects.create(
                 user=request.user,
                 course_offer=offer,
@@ -441,7 +460,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 sync_required_course_documents(enrollment)
 
         if payment_failed:
-            raise serializers.ValidationError({"payment": self.error_messages["payment_failed"]})
+            raise serializers.ValidationError(
+                {"payment": self.error_messages["payment_failed"]}, code="payment_failed"
+            )
 
         return enrollment
 

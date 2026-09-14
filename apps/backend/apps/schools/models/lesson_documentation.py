@@ -152,9 +152,13 @@ class LessonOfficialEntry(UuidModel, TimeStampedModel):
     def clean(self):
         super().clean()
         if self.ended_at and self.started_at and self.ended_at <= self.started_at:
-            raise ValidationError({"ended_at": "Godzina zakończenia musi być późniejsza."})
+            raise ValidationError(
+                {"ended_at": "Godzina zakończenia musi być późniejsza."}, code="end_before_start"
+            )
         if self.locked_by_id and self.locked_at is None:
-            raise ValidationError({"locked_at": "Blokada wpisu wymaga znacznika czasu."})
+            raise ValidationError(
+                {"locked_at": "Blokada wpisu wymaga znacznika czasu."}, code="locked_at_required"
+            )
 
     def lock(self, *, locked_by=None):
         if self.is_locked:

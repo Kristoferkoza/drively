@@ -346,4 +346,4 @@ def test_the_register_refuses_a_member_whose_reach_is_narrower_than_the_school(s
     response = _client(narrowed).get(REGISTER_URL.format(uuid=school.uuid))
 
     assert response.status_code == 403
-    assert "całą szkołę" in response.data["detail"]
+    assert response.data["codes"] == "school_wide_scope_required"

@@ -166,7 +166,7 @@ def test_the_sheet_refuses_a_learner_of_another_branch():
     )
 
     assert response.status_code == 400
-    assert "liście obecności" in str(response.data["entries"])
+    assert response.data["codes"]["entries"] == "entries_not_on_roster"
     assert not TheoryAttendance.objects.filter(enrollment=outsider).exists()
 
 

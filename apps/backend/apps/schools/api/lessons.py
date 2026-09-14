@@ -143,7 +143,9 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
                 LessonDocumentationReminderLevel.MANAGER_ESCALATION,
             }
             if wanted not in allowed:
-                raise DRFValidationError({"due_level": "Nieprawidłowy poziom zaległości."})
+                raise DRFValidationError(
+                    {"due_level": "Nieprawidłowy poziom zaległości."}, code="invalid_due_level"
+                )
             filtered = [entry for entry in qs if entry_due_level(entry) == wanted]
             total_count = len(filtered)
             entries = filtered[offset : offset + limit]
@@ -491,7 +493,9 @@ class SchoolDrivingLessonDocumentationView(APIView):
             uuid=lesson_uuid,
         )
         if not can_view_lesson_documentation(membership, lesson):
-            raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+            raise PermissionDenied(
+                "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
+            )
 
         payload = build_lesson_documentation_payload(membership=membership, lesson=lesson)
         record_lesson_documentation_audit_event(

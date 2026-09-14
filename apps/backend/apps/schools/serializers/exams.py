@@ -185,11 +185,13 @@ class CourseExamWriteSerializer(serializers.Serializer):
         exam_type = attrs.get("examType")
         if exam_type == CourseExamType.PRACTICAL and attrs.get("theoryPoints") is not None:
             raise serializers.ValidationError(
-                {"theoryPoints": self.error_messages["theory_points_only"]}
+                {"theoryPoints": self.error_messages["theory_points_only"]},
+                code="theory_points_only",
             )
         if exam_type == CourseExamType.THEORY and attrs.get("practicePassed") is not None:
             raise serializers.ValidationError(
-                {"practicePassed": self.error_messages["practice_result_only"]}
+                {"practicePassed": self.error_messages["practice_result_only"]},
+                code="practice_result_only",
             )
 
         exam_kind = attrs.get("examKind")
@@ -227,11 +229,13 @@ class CourseExamWriteSerializer(serializers.Serializer):
         if exam_kind != CourseExamKind.INTERNAL:
             if attrs.get("examinerUuid") is not None:
                 raise serializers.ValidationError(
-                    {"examinerUuid": self.error_messages["examiner_internal_only"]}
+                    {"examinerUuid": self.error_messages["examiner_internal_only"]},
+                    code="examiner_internal_only",
                 )
             if attrs.get("courseScope"):
                 raise serializers.ValidationError(
-                    {"courseScope": self.error_messages["course_scope_internal_only"]}
+                    {"courseScope": self.error_messages["course_scope_internal_only"]},
+                    code="course_scope_internal_only",
                 )
 
         return attrs
@@ -425,5 +429,6 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
                         "Arkusz egzaminu jest podpisany, wyniku ani kursanta nie można "
                         "już zmienić. Powtórzony egzamin zapisz jako nowe podejście."
                     )
-                }
+                },
+                code="exam_sheet_signed",
             )

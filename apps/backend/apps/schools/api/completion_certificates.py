@@ -81,7 +81,7 @@ class SchoolStudentCompletionCertificateView(APIView):
         membership = get_school_student_management_membership(request.user, school_uuid)
         if not _may_issue(membership):
             raise PermissionDenied(
-                "Zaświadczenie o ukończeniu szkolenia wydaje kierownik szkoły.",
+                "Zaświadczenie o ukończeniu szkolenia wydaje kierownik szkoły.", code="manager_only"
             )
 
         enrollment = self._get_enrollment(membership, enrollment_uuid)

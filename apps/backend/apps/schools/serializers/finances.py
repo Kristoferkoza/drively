@@ -137,7 +137,7 @@ def run_field_validator(validator, value: str) -> str:
     try:
         return validator(value)
     except DjangoValidationError as error:
-        raise serializers.ValidationError(error.messages[0]) from error
+        raise serializers.ValidationError(error.messages[0], code="invalid_value") from error
 
 
 class SchoolSellerAccountSerializer(serializers.Serializer):

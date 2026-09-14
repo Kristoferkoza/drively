@@ -796,7 +796,7 @@ def test_amendment_cannot_be_requested_for_unfrozen_official_entry():
     )
 
     assert response.status_code == 400
-    assert "zwykłej edycji" in str(response.data)
+    assert "entry_not_locked" in str(response.data["codes"])
 
 
 def test_office_staff_without_correction_permission_cannot_request_amendment():
@@ -1042,7 +1042,7 @@ def test_approved_amendment_cannot_be_resolved_again():
     )
 
     assert response.status_code == 400
-    assert "już rozpatrzono" in str(response.data)
+    assert "amendment_already_resolved" in str(response.data["codes"])
 
 
 def test_amendment_approval_detects_stale_official_entry_value():
@@ -1084,6 +1084,6 @@ def test_amendment_approval_detects_stale_official_entry_value():
     )
 
     assert response.status_code == 400
-    assert "aktualna wartość pola zmieniła się" in str(response.data)
+    assert "value_changed_since_request" in str(response.data["codes"])
     amendment.refresh_from_db()
     assert amendment.status == LessonEntryAmendmentStatus.PENDING

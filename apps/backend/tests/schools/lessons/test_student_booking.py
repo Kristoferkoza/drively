@@ -203,7 +203,7 @@ def test_my_course_lesson_reservation_creates_lesson_and_notifies_people():
     )
 
     assert second_response.status_code == 400
-    assert "Ten termin nie jest już dostępny" in str(second_response.data)
+    assert "slot_no_longer_available" in str(second_response.data["codes"])
     assert DrivingLesson.objects.filter(enrollment=enrollment).count() == 1
     assert UserNotification.objects.filter(
         user=student,
@@ -254,7 +254,7 @@ def test_my_course_lesson_booking_requires_assigned_instructor():
     )
 
     assert response.status_code == 400
-    assert "przypisać instruktora" in str(response.data)
+    assert "instructor_not_assigned" in str(response.data["codes"])
 
 
 def test_my_course_available_slots_exclude_vehicle_past_inspection():
@@ -304,7 +304,7 @@ def test_my_course_lesson_reservation_rejects_when_only_vehicle_past_oc():
     )
 
     assert response.status_code == 400
-    assert "Brak wolnego pojazdu" in str(response.data)
+    assert "no_vehicle_available" in str(response.data["codes"])
 
 
 def test_my_course_lesson_reservation_respects_course_practice_capacity():

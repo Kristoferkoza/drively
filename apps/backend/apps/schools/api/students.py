@@ -481,7 +481,8 @@ class SchoolStudentInvitationView(APIView):
                         "Ten kursant korzysta już ze swojego konta. "
                         "Hasło może zmienić sam, przez „Nie pamiętam hasła”."
                     )
-                }
+                },
+                code="account_already_in_use",
             )
 
         try:
@@ -495,7 +496,8 @@ class SchoolStudentInvitationView(APIView):
                         "Nie możemy wysyłać wiadomości na ten adres. "
                         "Sprawdź go z kursantem i popraw w jego danych."
                     )
-                }
+                },
+                code="email_undeliverable",
             ) from None
         except EmailDeliveryError:
             raise EmailUnavailable(

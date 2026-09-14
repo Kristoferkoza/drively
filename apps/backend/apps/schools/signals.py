@@ -59,7 +59,7 @@ def reject_cross_school_membership_branches(sender, instance, action, reverse, p
         )
 
     if conflict:
-        raise ValidationError(_CROSS_SCHOOL_BRANCH_ERROR)
+        raise ValidationError(_CROSS_SCHOOL_BRANCH_ERROR, code="cross_school_branch")
 
 
 @receiver(post_delete, sender=CourseDocumentAttachment)

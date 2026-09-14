@@ -8,7 +8,7 @@ from ..slot_rules import SLOT_DURATION_CHOICES, SLOT_GENERATION_MAX_RANGE_DAYS
 
 def validate_slot_duration_choice(value, message):
     if value not in SLOT_DURATION_CHOICES:
-        raise serializers.ValidationError(message)
+        raise serializers.ValidationError(message, code="invalid_time")
     return value
 
 
@@ -22,11 +22,13 @@ class SchoolCalendarRangeQuerySerializer(serializers.Serializer):
         date_to = attrs["dateTo"]
         if date_to < date_from:
             raise serializers.ValidationError(
-                "Data końcowa nie może być wcześniejsza niż data początkowa."
+                "Data końcowa nie może być wcześniejsza niż data początkowa.",
+                code="date_to_before_date_from",
             )
         if date_to - date_from > timedelta(days=SLOT_GENERATION_MAX_RANGE_DAYS):
             raise serializers.ValidationError(
-                f"Wybierz zakres nie dłuższy niż {SLOT_GENERATION_MAX_RANGE_DAYS} dni."
+                f"Wybierz zakres nie dłuższy niż {SLOT_GENERATION_MAX_RANGE_DAYS} dni.",
+                code="date_range_too_long",
             )
         return attrs
 
@@ -115,10 +117,13 @@ class SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
         date_to = attrs["dateTo"]
         if date_to < date_from:
             raise serializers.ValidationError(
-                "Data końcowa nie może być wcześniejsza niż data początkowa."
+                "Data końcowa nie może być wcześniejsza niż data początkowa.",
+                code="date_to_before_date_from",
             )
         if (date_to - date_from).days + 1 > SLOT_GENERATION_MAX_RANGE_DAYS:
-            raise serializers.ValidationError("Wybierz zakres generowania nie dłuższy niż 31 dni.")
+            raise serializers.ValidationError(
+                "Wybierz zakres generowania nie dłuższy niż 31 dni.", code="date_range_too_long"
+            )
         return attrs
 
 
@@ -235,9 +240,13 @@ class SchoolCalendarBookableSlotGenerationCommitRequestSerializer(
 
     def validate_slots(self, value):
         if not value:
-            raise serializers.ValidationError("Wybierz co najmniej jeden slot do zapisania.")
+            raise serializers.ValidationError(
+                "Wybierz co najmniej jeden slot do zapisania.", code="slots_required"
+            )
         if len(value) > 120:
-            raise serializers.ValidationError("Jednorazowo możesz zapisać maksymalnie 120 slotów.")
+            raise serializers.ValidationError(
+                "Jednorazowo możesz zapisać maksymalnie 120 slotów.", code="too_many_slots"
+            )
         return value
 
 

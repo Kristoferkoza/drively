@@ -94,7 +94,9 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
         for raw_code in value:
             code = raw_code.strip().upper()
             if code in normalized_codes:
-                raise serializers.ValidationError("Kategorie usługi muszą być unikalne.")
+                raise serializers.ValidationError(
+                    "Kategorie usługi muszą być unikalne.", code="duplicate_categories"
+                )
             normalized_codes.append(code)
 
         categories = list(
@@ -107,7 +109,8 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
         missing_codes = sorted(set(normalized_codes) - found_codes)
         if missing_codes:
             raise serializers.ValidationError(
-                f"Nieprawidłowe kategorie prawa jazdy: {', '.join(missing_codes)}."
+                f"Nieprawidłowe kategorie prawa jazdy: {', '.join(missing_codes)}.",
+                code="invalid_categories",
             )
         return categories
 
@@ -123,7 +126,8 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
         )
         if max_quantity < min_quantity:
             raise serializers.ValidationError(
-                {"maxQuantity": "Maksymalna ilość nie może być mniejsza od minimalnej."}
+                {"maxQuantity": "Maksymalna ilość nie może być mniejsza od minimalnej."},
+                code="max_below_min_quantity",
             )
 
         available_as_course_addon = attrs.get(
@@ -136,7 +140,8 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
         )
         if not available_as_course_addon and not available_standalone:
             raise serializers.ValidationError(
-                "Usługa musi być dostępna jako dodatek do kursu albo jako osobny zakup."
+                "Usługa musi być dostępna jako dodatek do kursu albo jako osobny zakup.",
+                code="purchase_context_required",
             )
 
         course_addon_price = attrs.get(
@@ -155,7 +160,7 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
                 "Cena osobnego zakupu musi być dodatnia dla aktywnego kontekstu sprzedaży."
             )
         if price_errors:
-            raise serializers.ValidationError(price_errors)
+            raise serializers.ValidationError(price_errors, code="price_invalid")
 
         course_addon_discount_rules = attrs.get(
             "courseAddonDiscountRules",
@@ -195,7 +200,9 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
         if self.instance is not None:
             queryset = queryset.exclude(pk=self.instance.pk)
         if queryset.exists():
-            raise serializers.ValidationError({"name": "Usługa o tej nazwie już istnieje."})
+            raise serializers.ValidationError(
+                {"name": "Usługa o tej nazwie już istnieje."}, code="service_name_taken"
+            )
 
     @staticmethod
     def _validate_discount_rules(discount_rules, max_quantity, *, field_name: str):
@@ -204,7 +211,7 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
             max_quantity,
         )
         if error:
-            raise serializers.ValidationError({field_name: error})
+            raise serializers.ValidationError({field_name: error}, code="service_field_invalid")
         return normalized_rules
 
     def _apply_fields(self, service, validated_data):

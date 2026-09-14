@@ -216,7 +216,9 @@ class SchoolStaffPermissionsView(APIView):
         # Editing your own set is how an admin locks themselves out with one
         # click, and no second admin is guaranteed to undo it.
         if target.pk == membership.pk:
-            raise PermissionDenied("Nie możesz zmienić własnych uprawnień.")
+            raise PermissionDenied(
+                "Nie możesz zmienić własnych uprawnień.", code="own_permissions_locked"
+            )
 
         # Both halves are one decision, so the pair is judged before either is
         # written, whichever of the two this request happens to carry.
@@ -333,7 +335,9 @@ class SchoolStaffStatusView(APIView):
 
         target = _get_staff_target(membership, staff_uuid, for_update=True)
         if target.pk == membership.pk:
-            raise PermissionDenied("Nie możesz zmienić statusu własnego członkostwa.")
+            raise PermissionDenied(
+                "Nie możesz zmienić statusu własnego członkostwa.", code="own_status_locked"
+            )
 
         transition_membership_status(
             target,

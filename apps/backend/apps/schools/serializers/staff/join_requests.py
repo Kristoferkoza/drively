@@ -75,7 +75,9 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
     def validate_code(self, value):
         normalized_code = "".join(ch for ch in value.upper() if ch.isalnum())
         if len(normalized_code) != 10:
-            raise serializers.ValidationError(self.error_messages["invalid_code"])
+            raise serializers.ValidationError(
+                self.error_messages["invalid_code"], code="invalid_code"
+            )
 
         # A disabled code answers exactly like a wrong one: telling the caller
         # that the code is real but switched off is telling them the secret is
@@ -86,7 +88,9 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
             join_code_enabled=True,
         ).first()
         if school is None:
-            raise serializers.ValidationError(self.error_messages["invalid_code"])
+            raise serializers.ValidationError(
+                self.error_messages["invalid_code"], code="invalid_code"
+            )
 
         return school
 
@@ -106,9 +110,13 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
             )
 
         if own_status == SchoolStaffMembershipStatus.ACTIVE:
-            raise serializers.ValidationError(self.error_messages["already_member"])
+            raise serializers.ValidationError(
+                self.error_messages["already_member"], code="already_member"
+            )
         if own_status == SchoolStaffMembershipStatus.REVOKED:
-            raise serializers.ValidationError(self.error_messages["membership_revoked"])
+            raise serializers.ValidationError(
+                self.error_messages["membership_revoked"], code="membership_revoked"
+            )
 
         attrs["school"] = school
         attrs["existingRequest"] = SchoolStaffJoinRequest.objects.filter(

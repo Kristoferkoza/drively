@@ -112,7 +112,9 @@ class SchoolLead(UuidModel, TimeStampedModel):
         from django.core.exceptions import ValidationError
 
         if self.status == SchoolLeadStatus.DECLINED and not self.decline_reason:
-            raise ValidationError({"decline_reason": "Odmowa wymaga podania powodu."})
+            raise ValidationError(
+                {"decline_reason": "Odmowa wymaga podania powodu."}, code="decline_reason_required"
+            )
 
     @property
     def city_label(self) -> str:

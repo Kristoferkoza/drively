@@ -143,7 +143,7 @@ def require_any_capability(membership, capabilities, error_message) -> None:
     """Raise ``PermissionDenied`` unless ``membership`` holds one of the
     capabilities. Enforcement layer for the panel gates (migrate)."""
     if not has_any_capability(membership, capabilities):
-        raise PermissionDenied(error_message)
+        raise PermissionDenied(error_message, code="capability_missing")
 
 
 # The rule behind every instructor-assignment surface: seeing the roster is not

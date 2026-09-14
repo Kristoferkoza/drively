@@ -102,7 +102,8 @@ class SchoolVehicleDetailView(APIView):
                         "Edycja pojazdu nie przenosi go między oddziałami. "
                         "Oddział wybiera się przy dodawaniu pojazdu."
                     )
-                }
+                },
+                code="branch_change_forbidden",
             )
         serializer = SchoolVehicleWriteSerializer(
             data=request.data,

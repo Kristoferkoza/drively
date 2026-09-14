@@ -123,6 +123,7 @@ class SchoolBranchDetailView(APIView):
             raise ValidationError(
                 "Nie można wyłączyć oddziału głównego: to jedyny oddział, "
                 "który szkoła ma zawsze.",
+                code="main_branch_cannot_close",
             )
 
         branch.is_active = False

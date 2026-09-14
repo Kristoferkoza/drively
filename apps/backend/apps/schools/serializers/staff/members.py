@@ -242,7 +242,8 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
     def validate(self, attrs):
         if "preset" in attrs and "permissions" in attrs:
             raise serializers.ValidationError(
-                "Podaj albo zestaw uprawnień, albo preset roli, nie oba."
+                "Podaj albo zestaw uprawnień, albo preset roli, nie oba.",
+                code="permissions_or_preset_not_both",
             )
         if "preset" in attrs:
             attrs["permissions"] = normalize_work_permissions(
@@ -250,7 +251,8 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
             )
         elif "permissions" not in attrs and "data_scope" not in attrs:
             raise serializers.ValidationError(
-                "Podaj zestaw uprawnień, preset roli albo zakres danych."
+                "Podaj zestaw uprawnień, preset roli albo zakres danych.",
+                code="permissions_payload_required",
             )
         return attrs
 

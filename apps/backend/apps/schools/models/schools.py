@@ -106,5 +106,6 @@ class DrivingSchool(UuidModel, TimeStampedModel):
             raise ValidationError(
                 {
                     "documentation_escalation_hours": "Termin eskalacji musi być dłuższy niż termin przypomnienia."
-                }
+                },
+                code="escalation_before_reminder",
             )

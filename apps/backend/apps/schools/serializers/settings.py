@@ -155,14 +155,16 @@ class SchoolSettingsDataWriteSerializer(serializers.Serializer):
         longitude_present = "longitude" in attrs
         if latitude_present != longitude_present:
             raise serializers.ValidationError(
-                "Szerokość i długość geograficzna muszą być zapisane razem."
+                "Szerokość i długość geograficzna muszą być zapisane razem.",
+                code="coordinates_incomplete",
             )
         if latitude_present and longitude_present:
             latitude_is_empty = attrs["latitude"] is None
             longitude_is_empty = attrs["longitude"] is None
             if latitude_is_empty != longitude_is_empty:
                 raise serializers.ValidationError(
-                    "Szerokość i długość geograficzna muszą być zapisane razem."
+                    "Szerokość i długość geograficzna muszą być zapisane razem.",
+                    code="coordinates_incomplete",
                 )
         return attrs
 
@@ -199,7 +201,9 @@ class SchoolSettingsUpdateSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         if not attrs:
-            raise serializers.ValidationError("Brakuje danych ustawień szkoły do zapisu.")
+            raise serializers.ValidationError(
+                "Brakuje danych ustawień szkoły do zapisu.", code="settings_missing"
+            )
         return attrs
 
     def update(self, instance, validated_data):

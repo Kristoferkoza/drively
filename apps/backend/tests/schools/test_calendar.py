@@ -667,7 +667,7 @@ def test_bookable_slot_creation_rejects_window_with_leftover_time():
     )
 
     assert response.status_code == 400
-    assert "nie zostawiać pustej przerwy" in str(response.data)
+    assert "range_not_divisible_by_slot" in str(response.data["codes"])
 
 
 def test_bookable_slot_creation_rejects_range_overlapping_existing_slot():
@@ -689,7 +689,7 @@ def test_bookable_slot_creation_rejects_range_overlapping_existing_slot():
     )
 
     assert response.status_code == 400
-    assert "już wystawionym slotem rezerwacyjnym" in str(response.data)
+    assert "slot_conflicts_with_slot" in str(response.data["codes"])
     assert not InstructorBookableLessonSlot.objects.filter(
         school=school,
         instructor=instructor,
@@ -870,7 +870,7 @@ def test_reschedule_bookable_slot_rejects_overlap_with_lesson():
     )
 
     assert response.status_code == 400
-    assert "zaplanowaną jazdą" in str(response.data)
+    assert "slot_conflicts_with_lesson" in str(response.data["codes"])
 
 
 def test_reschedule_bookable_slot_rejects_range_outside_availability():
@@ -887,7 +887,7 @@ def test_reschedule_bookable_slot_rejects_range_outside_availability():
     )
 
     assert response.status_code == 400
-    assert "dostępności instruktora" in str(response.data)
+    assert "outside_instructor_availability" in str(response.data["codes"])
 
 
 def test_reschedule_bookable_slot_rejects_overlap_with_other_slot():
@@ -910,7 +910,7 @@ def test_reschedule_bookable_slot_rejects_overlap_with_other_slot():
     )
 
     assert response.status_code == 400
-    assert "już wystawionym slotem rezerwacyjnym" in str(response.data)
+    assert "slot_conflicts_with_slot" in str(response.data["codes"])
 
 
 def test_reschedule_bookable_slot_rejects_past_slot():
@@ -933,7 +933,7 @@ def test_reschedule_bookable_slot_rejects_past_slot():
     )
 
     assert response.status_code == 400
-    assert "przeszłości" in str(response.data)
+    assert "slot_in_past" in str(response.data["codes"])
 
 
 def test_reschedule_bookable_slot_rejects_hidden_slot():

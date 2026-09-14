@@ -47,7 +47,7 @@ class OperationsInboxQuerySerializer(PagedQuerySerializer):
             return None
         bucket = value.upper()
         if bucket not in OperationsInboxBucket.values:
-            raise serializers.ValidationError("Nieprawidłowy kubełek czasu.")
+            raise serializers.ValidationError("Nieprawidłowy kubełek czasu.", code="invalid_bucket")
         return bucket
 
     def validate_urgent(self, value):
@@ -58,7 +58,9 @@ class OperationsInboxQuerySerializer(PagedQuerySerializer):
             return True
         if normalized in {"false", "0", ""}:
             return False
-        raise serializers.ValidationError("Nieprawidłowa wartość filtra pilności.")
+        raise serializers.ValidationError(
+            "Nieprawidłowa wartość filtra pilności.", code="invalid_urgent_filter"
+        )
 
 
 class CourseExamListQuerySerializer(PagedQuerySerializer):

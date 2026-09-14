@@ -824,7 +824,7 @@ def test_bookable_slot_generation_commit_api_rejects_existing_slot_overlap():
     )
 
     assert response.status_code == 400
-    assert "już wystawionym" in str(response.data)
+    assert "slot_conflicts_with_slot" in str(response.data["codes"])
     existing_slot.refresh_from_db()
     assert existing_slot.is_active is True
     assert InstructorBookableLessonSlot.objects.filter(school=school).count() == 1

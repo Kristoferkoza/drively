@@ -171,6 +171,7 @@ def test_documentation_keys_contradict_own_scope_only_for_somebody_who_teaches_n
     )
 
     assert refused.status_code == 400
+    assert refused.data["codes"] == {"detail": "scope_contradicts_permissions"}
     assert "Podgląd dokumentacji lekcji" in str(refused.data["detail"])
     assert accepted.status_code == 200
 
@@ -246,6 +247,7 @@ def test_an_approver_scoped_to_own_rows_cannot_hand_out_an_office_preset():
     response, membership = _approve(school, approver, "OFFICE")
 
     assert response.status_code == 400
+    assert response.data["codes"] == {"detail": "scope_contradicts_permissions"}
     assert "Zarządzanie zajęciami" in str(response.data["detail"])
     assert membership is None
 

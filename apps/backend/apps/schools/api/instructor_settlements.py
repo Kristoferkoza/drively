@@ -50,7 +50,10 @@ class SchoolInstructorSettlementsView(APIView):
         """Agree an hourly rate. A rate is money, so it needs the finance gate."""
         membership = get_school_lesson_membership(request.user, school_uuid)
         if not has_capability(membership, "finances:manage"):
-            raise PermissionDenied("Stawki instruktorów ustala osoba z dostępem do finansów.")
+            raise PermissionDenied(
+                "Stawki instruktorów ustala osoba z dostępem do finansów.",
+                code="finance_access_required",
+            )
 
         serializer = InstructorHourlyRateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

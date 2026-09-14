@@ -71,7 +71,10 @@ class SchoolTheorySessionListView(APIView):
     def post(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         if not _may_manage(membership):
-            raise PermissionDenied("Nie masz uprawnień do planowania zajęć teoretycznych.")
+            raise PermissionDenied(
+                "Nie masz uprawnień do planowania zajęć teoretycznych.",
+                code="theory_planning_forbidden",
+            )
 
         payload = TheorySessionWriteSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
@@ -108,7 +111,10 @@ class SchoolTheorySessionInstructorOptionsView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         if not _may_manage(membership):
-            raise PermissionDenied("Nie masz uprawnień do planowania zajęć teoretycznych.")
+            raise PermissionDenied(
+                "Nie masz uprawnień do planowania zajęć teoretycznych.",
+                code="theory_planning_forbidden",
+            )
         options = get_theory_instructor_options(membership)
         return Response(TheorySessionInstructorSerializer(options, many=True).data)
 
@@ -146,7 +152,10 @@ class SchoolTheorySessionDetailView(APIView):
         membership = get_school_student_membership(request.user, school_uuid)
         session = self._get_session(membership, session_uuid)
         if not _may_manage(membership, session):
-            raise PermissionDenied("Nie masz uprawnień do zapisu obecności na tych zajęciach.")
+            raise PermissionDenied(
+                "Nie masz uprawnień do zapisu obecności na tych zajęciach.",
+                code="attendance_forbidden",
+            )
 
         payload = TheoryAttendanceWriteSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
@@ -168,7 +177,8 @@ class SchoolTheorySessionDetailView(APIView):
                         "Nie wszyscy wskazani kursanci są na liście obecności tych "
                         "zajęć. Odśwież listę i zapisz ponownie."
                     )
-                }
+                },
+                code="entries_not_on_roster",
             )
         entries = [
             (

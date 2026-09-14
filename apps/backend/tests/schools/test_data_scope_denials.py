@@ -173,7 +173,7 @@ def test_a_finance_viewer_of_narrower_reach_gets_no_settlement_figures():
     assert overview.status_code == 200
     assert overview.data["settlement"] is None
     assert detail.status_code == 403
-    assert "zakresu danych całej szkoły" in str(detail.data["detail"])
+    assert detail.data["codes"] == "school_wide_scope_required"
 
     bookkeeper.data_scope = SchoolStaffDataScope.SCHOOL
     bookkeeper.save(update_fields=["data_scope"])

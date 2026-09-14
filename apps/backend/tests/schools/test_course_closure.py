@@ -307,7 +307,7 @@ def test_a_closed_course_refuses_new_lessons():
     )
 
     assert response.status_code == 400
-    assert "zamknięty" in str(response.data).lower()
+    assert "course_closed" in str(response.data["codes"])
 
 
 def test_the_state_lists_the_available_reasons_for_the_panel():

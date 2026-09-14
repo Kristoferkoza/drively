@@ -34,9 +34,14 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
 
         instructor = get_school_instructor_or_404(membership.school, data["instructorUuid"])
         if not has_school_permission(instructor, "canTeachLessons"):
-            raise ValidationError({"instructorUuid": "Wybrany pracownik nie prowadzi lekcji."})
+            raise ValidationError(
+                {"instructorUuid": "Wybrany pracownik nie prowadzi lekcji."},
+                code="not_an_instructor",
+            )
         if not has_school_permission(membership, "canManageLessons") and instructor != membership:
-            raise PermissionDenied("Możesz przeglądać tylko własne wolne terminy lekcji.")
+            raise PermissionDenied(
+                "Możesz przeglądać tylko własne wolne terminy lekcji.", code="not_own_slots"
+            )
         # Managing lessons opens other instructors' weeks; the stored scope says
         # which ones. A branch office reaches its branch, not the whole school.
         if not instructor_within_branch_scope(membership, instructor):

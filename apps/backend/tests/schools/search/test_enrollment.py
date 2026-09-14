@@ -324,7 +324,7 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
     )
 
     assert response.status_code == 400
-    assert "najwcześniej" in str(response.data["nonFieldErrors"][0])
+    assert response.data["codes"] == {"nonFieldErrors": ["enrollment_not_eligible"]}
     assert CourseEnrollment.objects.filter(user=user).count() == 0
 
 

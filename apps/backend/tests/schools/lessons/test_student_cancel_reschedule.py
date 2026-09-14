@@ -151,7 +151,7 @@ def test_student_cannot_cancel_lesson_after_its_start():
     )
 
     assert response.status_code == 400
-    assert "rozpoczęła" in str(response.data)
+    assert "lesson_already_started" in str(response.data["codes"])
     lesson.refresh_from_db()
     assert lesson.status == DrivingLessonStatus.SCHEDULED
 
@@ -168,7 +168,7 @@ def test_student_cancel_requires_scheduled_status():
     second_response = client.post(cancel_url, {}, format="json")
 
     assert second_response.status_code == 400
-    assert "zaplanowaną" in str(second_response.data)
+    assert "lesson_not_scheduled" in str(second_response.data["codes"])
 
 
 def test_student_cannot_cancel_someone_elses_lesson():
@@ -320,7 +320,7 @@ def test_student_reschedule_fails_when_new_slot_is_taken_and_keeps_lesson():
     )
 
     assert response.status_code == 400
-    assert "nie jest już dostępny" in str(response.data)
+    assert "slot_no_longer_available" in str(response.data["codes"])
     lesson.refresh_from_db()
     assert lesson.status == DrivingLessonStatus.SCHEDULED
     bookable_slot.refresh_from_db()
@@ -344,7 +344,7 @@ def test_student_reschedule_rolls_back_cancel_when_no_vehicle_available():
     )
 
     assert response.status_code == 400
-    assert "Brak wolnego pojazdu" in str(response.data)
+    assert "no_vehicle_available" in str(response.data["codes"])
     lesson.refresh_from_db()
     assert lesson.status == DrivingLessonStatus.SCHEDULED
     bookable_slot.refresh_from_db()

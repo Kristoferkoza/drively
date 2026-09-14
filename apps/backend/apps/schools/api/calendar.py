@@ -71,17 +71,22 @@ def resolve_calendar_teaching_instructor(
             user__uuid=instructor_uuid,
         )
         if not instructor.permissions.get("canTeachLessons"):
-            raise ValidationError("Wybrany pracownik nie prowadzi jazd w tej szkole.")
+            raise ValidationError(
+                "Wybrany pracownik nie prowadzi jazd w tej szkole.", code="not_an_instructor"
+            )
         if instructor.id != membership.id and (
             not can_view_all or not instructor_within_branch_scope(membership, instructor)
         ):
-            raise PermissionDenied(permission_message)
+            raise PermissionDenied(permission_message, code="calendar_out_of_reach")
         return instructor
 
     if membership.permissions.get("canTeachLessons"):
         return membership
 
-    raise ValidationError({"instructorUuid": "Wybierz instruktora do wygenerowania slotów."})
+    raise ValidationError(
+        {"instructorUuid": "Wybierz instruktora do wygenerowania slotów."},
+        code="instructor_required",
+    )
 
 
 def _build_instructor_preferences_payload(instructor):
@@ -103,7 +108,9 @@ def resolve_calendar_instructor_preferences_target(
             user__uuid=instructor_uuid,
         )
         if not instructor.permissions.get("canTeachLessons"):
-            raise ValidationError("Wybrany pracownik nie prowadzi jazd w tej szkole.")
+            raise ValidationError(
+                "Wybrany pracownik nie prowadzi jazd w tej szkole.", code="not_an_instructor"
+            )
         if instructor.id == membership.id:
             return instructor
 
@@ -116,13 +123,19 @@ def resolve_calendar_instructor_preferences_target(
             membership, allowed_permission_keys
         ) or not instructor_within_branch_scope(membership, instructor):
             action = "zmieniać" if for_update else "przeglądać"
-            raise PermissionDenied(f"Możesz {action} tylko własne preferencje generatora slotów.")
+            raise PermissionDenied(
+                f"Możesz {action} tylko własne preferencje generatora slotów.",
+                code="not_own_preferences",
+            )
         return instructor
 
     if membership.permissions.get("canTeachLessons"):
         return membership
 
-    raise ValidationError({"instructorUuid": "Wybierz instruktora do ustawienia preferencji."})
+    raise ValidationError(
+        {"instructorUuid": "Wybierz instruktora do ustawienia preferencji."},
+        code="instructor_required",
+    )
 
 
 @extend_schema(responses=SchoolCalendarRangeResponseSerializer)
@@ -184,7 +197,9 @@ class SchoolCalendarRangeView(APIView):
         if membership.permissions.get("canTeachLessons"):
             return [membership], [membership]
 
-        raise PermissionDenied("Wybierz instruktora, którego kalendarz chcesz wyświetlić.")
+        raise PermissionDenied(
+            "Wybierz instruktora, którego kalendarz chcesz wyświetlić.", code="instructor_required"
+        )
 
 
 @extend_schema(

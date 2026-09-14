@@ -205,17 +205,22 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         try:
             return LicenseCategory.objects.get(code=category_code, is_active=True)
         except LicenseCategory.DoesNotExist as exc:
-            raise serializers.ValidationError("Nieprawidłowa kategoria prawa jazdy.") from exc
+            raise serializers.ValidationError(
+                "Nieprawidłowa kategoria prawa jazdy.", code="invalid_category"
+            ) from exc
 
     def validate_variants(self, value):
         default_count = sum(1 for variant in value if variant.get("is_default"))
         if default_count > 1:
             raise serializers.ValidationError(
-                "Tylko jeden wariant kursu może być oznaczony jako domyślny."
+                "Tylko jeden wariant kursu może być oznaczony jako domyślny.",
+                code="multiple_default_variants",
             )
         names = [variant["name"].strip().lower() for variant in value]
         if len(names) != len(set(names)):
-            raise serializers.ValidationError("Nazwy wariantów kursu muszą być unikalne.")
+            raise serializers.ValidationError(
+                "Nazwy wariantów kursu muszą być unikalne.", code="duplicate_variant_names"
+            )
         return value
 
     def validate(self, attrs):
@@ -227,7 +232,8 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
                 queryset = queryset.exclude(pk=self.instance.pk)
             if queryset.exists():
                 raise serializers.ValidationError(
-                    {"category": "Oferta dla tej kategorii już istnieje."}
+                    {"category": "Oferta dla tej kategorii już istnieje."},
+                    code="offer_already_exists",
                 )
         return attrs
 
@@ -246,7 +252,8 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
                 variant = offer.variants.filter(uuid=variant_uuid).first()
                 if variant is None:
                     raise serializers.ValidationError(
-                        {"variants": "Nie znaleziono wariantu kursu do edycji."}
+                        {"variants": "Nie znaleziono wariantu kursu do edycji."},
+                        code="variant_not_found",
                     )
                 for field, value in variant_data.items():
                     setattr(variant, field, value)

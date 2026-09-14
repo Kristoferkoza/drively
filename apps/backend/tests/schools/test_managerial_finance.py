@@ -417,7 +417,7 @@ def test_a_narrower_scope_is_refused_with_the_reason_named(school, scope):
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/managerial/")
 
     assert response.status_code == 403
-    assert "zakresu danych całej szkoły" in str(response.data["detail"])
+    assert response.data["codes"] == "school_wide_scope_required"
 
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):

@@ -60,7 +60,7 @@ class SchoolStudentCourseClosureView(APIView):
     def post(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         if not has_school_permission(membership, "canManageSchoolOperations"):
-            raise PermissionDenied("Kurs zamyka kierownik szkoły.")
+            raise PermissionDenied("Kurs zamyka kierownik szkoły.", code="manager_only")
 
         enrollment = get_object_or_404(
             get_school_student_enrollments(membership), uuid=enrollment_uuid

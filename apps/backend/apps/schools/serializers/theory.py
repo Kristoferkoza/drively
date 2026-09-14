@@ -51,7 +51,8 @@ class TheorySessionWriteSerializer(serializers.Serializer):
     def validate(self, attrs):
         if attrs["endsAt"] <= attrs["startsAt"]:
             raise serializers.ValidationError(
-                {"endsAt": "Koniec zajęć musi być późniejszy niż początek."}
+                {"endsAt": "Koniec zajęć musi być późniejszy niż początek."},
+                code="end_before_start",
             )
         return attrs
 

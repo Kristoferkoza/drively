@@ -71,14 +71,18 @@ class SchoolLeadCreateSerializer(serializers.ModelSerializer):
 
     def validate_phone(self, value):
         if len(_DIGITS.findall(value)) < _MINIMUM_PHONE_DIGITS:
-            raise serializers.ValidationError("Podaj numer telefonu, na który możemy zadzwonić.")
+            raise serializers.ValidationError(
+                "Podaj numer telefonu, na który możemy zadzwonić.", code="phone_required"
+            )
         return value
 
     def validate_contactConsent(self, value):
         # The lawful basis for calling this person. Without it there is no lead,
         # so this is a hard stop rather than a stored `False`.
         if not value:
-            raise serializers.ValidationError("Bez zgody na kontakt nie możemy oddzwonić.")
+            raise serializers.ValidationError(
+                "Bez zgody na kontakt nie możemy oddzwonić.", code="contact_consent_required"
+            )
         return value
 
     def validate_source(self, value):
@@ -87,7 +91,9 @@ class SchoolLeadCreateSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         if attrs.get("city") == SchoolLeadCity.OTHER and not attrs.get("city_other"):
-            raise serializers.ValidationError({"cityOther": "Napisz, w jakim mieście działacie."})
+            raise serializers.ValidationError(
+                {"cityOther": "Napisz, w jakim mieście działacie."}, code="city_other_required"
+            )
 
         if attrs.get("city") != SchoolLeadCity.OTHER:
             # A city typed in before switching the select back would otherwise

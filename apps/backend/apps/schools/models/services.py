@@ -122,7 +122,7 @@ class SchoolService(UuidModel, TimeStampedModel):
             self.standalone_discount_rules = standalone_rules
 
         if errors:
-            raise ValidationError(errors)
+            raise ValidationError(errors, code="service_invalid")
 
     def uses_student_standalone_pricing(self) -> bool:
         return self.available_as_course_addon and self.course_addon_price > 0
@@ -402,11 +402,16 @@ class DrivingHourBalance(UuidModel, TimeStampedModel):
 
     def consume_units(self, units) -> None:
         if units <= 0:
-            raise ValidationError("Liczba wykorzystywanych godzin musi być dodatnia.")
+            raise ValidationError(
+                "Liczba wykorzystywanych godzin musi być dodatnia.", code="units_not_positive"
+            )
         if self.status != DrivingHourBalanceStatus.ACTIVE:
-            raise ValidationError("Saldo godzin jazdy nie jest aktywne.")
+            raise ValidationError("Saldo godzin jazdy nie jest aktywne.", code="balance_inactive")
         if units > self.available_units:
-            raise ValidationError("Saldo godzin jazdy nie wystarcza na zakończenie lekcji.")
+            raise ValidationError(
+                "Saldo godzin jazdy nie wystarcza na zakończenie lekcji.",
+                code="balance_insufficient",
+            )
 
         self.used_units += units
         if self.used_units >= self.purchased_units:
@@ -419,10 +424,13 @@ class DrivingHourBalance(UuidModel, TimeStampedModel):
         A balance whose order is no longer `PAID` had its units clamped by the refund unwind, so lowering them here would hand back hours the school was already paid back for, and the order's status is the only reliable signal.
         """
         if units <= 0:
-            raise ValidationError("Liczba zwracanych godzin musi być dodatnia.")
+            raise ValidationError(
+                "Liczba zwracanych godzin musi być dodatnia.", code="units_not_positive"
+            )
         if self.service_order.status != SchoolServiceOrderStatus.PAID:
             raise ValidationError(
-                "Nie można zwrócić godzin: pakiet nie jest opłacony (zwrot lub anulowanie)."
+                "Nie można zwrócić godzin: pakiet nie jest opłacony (zwrot lub anulowanie).",
+                code="package_not_paid",
             )
 
         self.used_units = max(Decimal("0.00"), self.used_units - units)

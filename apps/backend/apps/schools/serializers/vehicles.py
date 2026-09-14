@@ -100,12 +100,14 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
 
     def validate_brand(self, value):
         if len(value.strip()) < 2:
-            raise serializers.ValidationError("Marka musi mieć co najmniej 2 znaki.")
+            raise serializers.ValidationError(
+                "Marka musi mieć co najmniej 2 znaki.", code="brand_too_short"
+            )
         return value.strip()
 
     def validate_model(self, value):
         if len(value.strip()) < 1:
-            raise serializers.ValidationError("Model jest wymagany.")
+            raise serializers.ValidationError("Model jest wymagany.", code="model_required")
         return value.strip()
 
     def validate_licenseCategory(self, value):
@@ -127,7 +129,8 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
                 )
             except LicenseCategory.DoesNotExist as exc:
                 raise serializers.ValidationError(
-                    {"licenseCategory": self.error_messages["invalid_category"]}
+                    {"licenseCategory": self.error_messages["invalid_category"]},
+                    code="invalid_category",
                 ) from exc
 
         registration_number = attrs.get("registrationNumber")
@@ -140,7 +143,8 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
                 existing = existing.exclude(pk=instance.pk)
             if existing.exists():
                 raise serializers.ValidationError(
-                    {"registrationNumber": self.error_messages["duplicate_registration"]}
+                    {"registrationNumber": self.error_messages["duplicate_registration"]},
+                    code="duplicate_registration",
                 )
 
         return attrs

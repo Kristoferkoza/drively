@@ -253,7 +253,8 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
         # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
         if starts_at and ends_at and to_real_utc(ends_at) <= to_real_utc(starts_at):
             raise serializers.ValidationError(
-                {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."}
+                {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."},
+                code="end_before_start",
             )
         if attrs.get("enrollmentUuid") and attrs.get("drivingHourBalanceUuid"):
             raise serializers.ValidationError(
@@ -262,7 +263,8 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
                         "Lekcja może korzystać z kursu albo salda godzin, "
                         "ale nie z obu źródeł jednocześnie."
                     )
-                }
+                },
+                code="lesson_source_ambiguous",
             )
         return attrs
 
@@ -312,7 +314,8 @@ class DrivingLessonBackdatedCreateSerializer(serializers.Serializer):
         # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
         if starts_at and ends_at and to_real_utc(ends_at) <= to_real_utc(starts_at):
             raise serializers.ValidationError(
-                {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."}
+                {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."},
+                code="end_before_start",
             )
         if attrs.get("enrollmentUuid") and attrs.get("drivingHourBalanceUuid"):
             raise serializers.ValidationError(
@@ -321,7 +324,8 @@ class DrivingLessonBackdatedCreateSerializer(serializers.Serializer):
                         "Lekcja może korzystać z kursu albo salda godzin, "
                         "ale nie z obu źródeł jednocześnie."
                     )
-                }
+                },
+                code="lesson_source_ambiguous",
             )
         return attrs
 
@@ -373,11 +377,13 @@ class MyCourseLessonSlotQuerySerializer(serializers.Serializer):
         date_to = attrs.get("dateTo") or date_from + timedelta(days=13)
         if date_to < date_from:
             raise serializers.ValidationError(
-                {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."}
+                {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."},
+                code="date_to_before_date_from",
             )
         if (date_to - date_from).days > 30:
             raise serializers.ValidationError(
-                {"dateTo": "Zakres wyszukiwania może obejmować maksymalnie 31 dni."}
+                {"dateTo": "Zakres wyszukiwania może obejmować maksymalnie 31 dni."},
+                code="date_range_too_long",
             )
         attrs["dateFrom"] = date_from
         attrs["dateTo"] = date_to
@@ -451,11 +457,13 @@ class MyCourseCalendarRangeQuerySerializer(serializers.Serializer):
         date_to = attrs.get("dateTo") or date_from + timedelta(days=13)
         if date_to < date_from:
             raise serializers.ValidationError(
-                {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."}
+                {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."},
+                code="date_to_before_date_from",
             )
         if (date_to - date_from).days > 30:
             raise serializers.ValidationError(
-                {"dateTo": "Zakres kalendarza może obejmować maksymalnie 31 dni."}
+                {"dateTo": "Zakres kalendarza może obejmować maksymalnie 31 dni."},
+                code="date_range_too_long",
             )
         attrs["dateFrom"] = date_from
         attrs["dateTo"] = date_to

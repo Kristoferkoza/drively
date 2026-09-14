@@ -194,7 +194,8 @@ class SchoolServiceOrderFulfillmentUpdateSerializer(serializers.Serializer):
     def validate(self, attrs):
         if self.instance.status != SchoolServiceOrderStatus.PAID:
             raise serializers.ValidationError(
-                "Można aktualizować wyłącznie realizację opłaconego zamówienia."
+                "Można aktualizować wyłącznie realizację opłaconego zamówienia.",
+                code="order_not_paid",
             )
         return attrs
 

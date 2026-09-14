@@ -174,7 +174,7 @@ def get_school_wide_finance_membership(user, school_uuid, reason=MANAGERIAL_REPO
     """
     membership = get_school_finance_membership(user, school_uuid)
     if membership.data_scope != SchoolStaffDataScope.SCHOOL:
-        raise PermissionDenied(reason)
+        raise PermissionDenied(reason, code="school_wide_scope_required")
     return membership
 
 
@@ -225,7 +225,7 @@ def get_school_funnel_membership(user, school_uuid):
     """
     membership = get_school_analytics_membership(user, school_uuid)
     if membership.data_scope != SchoolStaffDataScope.SCHOOL:
-        raise PermissionDenied(FUNNEL_SCOPE_REASON)
+        raise PermissionDenied(FUNNEL_SCOPE_REASON, code="school_wide_scope_required")
     return membership
 
 
@@ -247,7 +247,8 @@ def get_school_wide_student_management_membership(user, school_uuid):
     if membership.data_scope != SchoolStaffDataScope.SCHOOL:
         raise PermissionDenied(
             "Książka ewidencji i zgłoszenia do starosty obejmują całą szkołę, więc "
-            "wymagają zakresu danych całej szkoły. Twój zakres jest węższy."
+            "wymagają zakresu danych całej szkoły. Twój zakres jest węższy.",
+            code="school_wide_scope_required",
         )
     return membership
 

@@ -173,54 +173,11 @@ def test_the_key_is_spelled_only_in_the_setting():
     assert spelled == []
 
 
-# Every refusal carries a code the client can branch on. The three refusal
-# classes are raised with `code=`; `apps/schools` is still on a ratchet, one
-# count per file, and the count may only fall.
+# Every refusal carries a code the client can branch on: the three refusal
+# classes are raised with `code=`. The ratchet that let `apps/schools` catch up
+# is empty and stays so; a new refusal without a code fails here.
 REFUSALS = frozenset({"ValidationError", "DRFValidationError", "PermissionDenied", "NotFound"})
-REFUSALS_WITHOUT_CODE = {
-    "schools/api/branches.py": 1,
-    "schools/api/calendar.py": 7,
-    "schools/api/completion_certificates.py": 1,
-    "schools/api/course_closure.py": 1,
-    "schools/api/instructor_settlements.py": 1,
-    "schools/api/lesson_slots.py": 2,
-    "schools/api/lessons.py": 2,
-    "schools/api/memberships.py": 3,
-    "schools/api/staff.py": 2,
-    "schools/api/student_theory_access.py": 1,
-    "schools/api/students.py": 2,
-    "schools/api/theory.py": 4,
-    "schools/api/vehicles.py": 1,
-    "schools/capabilities.py": 1,
-    "schools/models/leads.py": 1,
-    "schools/models/lesson_documentation.py": 2,
-    "schools/models/lessons.py": 1,
-    "schools/models/schools.py": 1,
-    "schools/models/services.py": 6,
-    "schools/selectors/finances.py": 1,
-    "schools/serializers/availability.py": 16,
-    "schools/serializers/calendar.py": 7,
-    "schools/serializers/document_bulk_export.py": 1,
-    "schools/serializers/documents/write.py": 4,
-    "schools/serializers/enrollments/create.py": 16,
-    "schools/serializers/exams.py": 5,
-    "schools/serializers/finances.py": 1,
-    "schools/serializers/leads.py": 3,
-    "schools/serializers/lesson_documentation.py": 9,
-    "schools/serializers/lessons.py": 8,
-    "schools/serializers/pricing.py": 5,
-    "schools/serializers/queries.py": 2,
-    "schools/serializers/service_orders.py": 1,
-    "schools/serializers/services.py": 7,
-    "schools/serializers/settings.py": 3,
-    "schools/serializers/staff/join_requests.py": 4,
-    "schools/serializers/staff/members.py": 2,
-    "schools/serializers/student_leads.py": 3,
-    "schools/serializers/theory.py": 1,
-    "schools/serializers/user_calendar.py": 2,
-    "schools/serializers/vehicles.py": 4,
-    "schools/signals.py": 1,
-}
+REFUSALS_WITHOUT_CODE = {}
 SNAKE_CASE_CODE = re.compile(r"^[a-z]+(?:_[a-z0-9]+)*$")
 
 

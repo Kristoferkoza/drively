@@ -83,20 +83,28 @@ class CourseDocumentUploadSerializer(serializers.Serializer):
     def validate_file(self, uploaded_file):
         suffix = Path(uploaded_file.name).suffix.lower()
         if suffix not in ALLOWED_DOCUMENT_UPLOAD_EXTENSIONS:
-            raise serializers.ValidationError("Obsługiwane formaty plików to PDF, JPG, PNG i WEBP.")
+            raise serializers.ValidationError(
+                "Obsługiwane formaty plików to PDF, JPG, PNG i WEBP.",
+                code="file_format_unsupported",
+            )
 
         content_type = getattr(uploaded_file, "content_type", "") or ""
         if content_type not in ALLOWED_DOCUMENT_UPLOAD_CONTENT_TYPES:
-            raise serializers.ValidationError("Nieobsługiwany typ MIME przesłanego pliku.")
+            raise serializers.ValidationError(
+                "Nieobsługiwany typ MIME przesłanego pliku.", code="file_mime_unsupported"
+            )
 
         if uploaded_file.size > MAX_DOCUMENT_UPLOAD_SIZE:
-            raise serializers.ValidationError("Plik dokumentu może mieć maksymalnie 10 MB.")
+            raise serializers.ValidationError(
+                "Plik dokumentu może mieć maksymalnie 10 MB.", code="file_too_large"
+            )
 
         header = uploaded_file.read(12)
         uploaded_file.seek(0)
         if detect_document_content_type(header) is None:
             raise serializers.ValidationError(
-                "Zawartość pliku nie odpowiada obsługiwanemu formatowi (PDF, JPG, PNG, WEBP)."
+                "Zawartość pliku nie odpowiada obsługiwanemu formatowi (PDF, JPG, PNG, WEBP).",
+                code="file_content_mismatch",
             )
 
         return uploaded_file

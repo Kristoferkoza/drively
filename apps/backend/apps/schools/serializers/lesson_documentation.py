@@ -198,7 +198,9 @@ class LessonOfficialEntrySignatureSerializer(serializers.Serializer):
             return LessonSignatureMethod.SESSION_CONFIRMATION
         normalized = value.upper()
         if normalized not in LessonSignatureMethod.values:
-            raise serializers.ValidationError("Nieobsługiwana metoda podpisu.")
+            raise serializers.ValidationError(
+                "Nieobsługiwana metoda podpisu.", code="unsupported_signature_method"
+            )
         return normalized
 
     def validate(self, attrs):
@@ -280,7 +282,8 @@ class LessonOfficialEntryUpdateSerializer(serializers.Serializer):
         ended_at = attrs.get("endedAt") or getattr(instance, "ended_at", None)
         if started_at and ended_at and ended_at <= started_at:
             raise serializers.ValidationError(
-                {"endedAt": "Godzina zakończenia musi być późniejsza od rozpoczęcia."}
+                {"endedAt": "Godzina zakończenia musi być późniejsza od rozpoczęcia."},
+                code="end_before_start",
             )
         return attrs
 
@@ -305,7 +308,9 @@ class LessonTeachingNoteUpdateSerializer(serializers.Serializer):
         normalized = value.upper()
         allowed = {choice.value for choice in LessonTeachingNoteVisibility}
         if normalized not in allowed:
-            raise serializers.ValidationError("Nieprawidłowa widoczność notatki.")
+            raise serializers.ValidationError(
+                "Nieprawidłowa widoczność notatki.", code="invalid_note_visibility"
+            )
         return normalized
 
 
@@ -382,7 +387,9 @@ class LessonEntryAmendmentCreateSerializer(serializers.Serializer):
     def validate_fieldName(self, value):
         allowed_fields = self.context.get("allowed_fields") or {}
         if value not in allowed_fields:
-            raise serializers.ValidationError("Nieobsługiwane pole korekty.")
+            raise serializers.ValidationError(
+                "Nieobsługiwane pole korekty.", code="unsupported_amendment_field"
+            )
         return value
 
     def _get_value_validator(self, field_name):
@@ -422,14 +429,20 @@ class LessonEntryAmendmentCreateSerializer(serializers.Serializer):
         new_value = attrs.get("newValue", "").strip()
         reason = attrs.get("reason", "").strip()
         if not new_value:
-            raise serializers.ValidationError({"newValue": "Nowa wartość jest wymagana."})
+            raise serializers.ValidationError(
+                {"newValue": "Nowa wartość jest wymagana."}, code="new_value_required"
+            )
         if not reason:
-            raise serializers.ValidationError({"reason": "Powód korekty jest wymagany."})
+            raise serializers.ValidationError(
+                {"reason": "Powód korekty jest wymagany."}, code="reason_required"
+            )
         validator = self._get_value_validator(attrs["fieldName"])
         try:
             validator.run_validation(new_value)
         except serializers.ValidationError as exc:
-            raise serializers.ValidationError({"newValue": exc.detail}) from exc
+            raise serializers.ValidationError(
+                {"newValue": exc.detail}, code="invalid_new_value"
+            ) from exc
         attrs["newValue"] = new_value
         attrs["reason"] = reason
         return attrs
@@ -528,7 +541,9 @@ class LessonDocumentationExportQuerySerializer(serializers.Serializer):
             return "print_payload"
         normalized = value.strip().lower()
         if normalized not in {"print_payload", "json"}:
-            raise serializers.ValidationError("Nieobsługiwany format eksportu.")
+            raise serializers.ValidationError(
+                "Nieobsługiwany format eksportu.", code="unsupported_export_format"
+            )
         return "print_payload" if normalized == "json" else normalized
 
     def validate(self, attrs):
@@ -588,6 +603,7 @@ class LessonDocumentationUpdateSerializer(serializers.Serializer):
     def validate(self, attrs):
         if "officialEntry" not in attrs and "teachingNote" not in attrs:
             raise serializers.ValidationError(
-                "Przekaż officialEntry albo teachingNote do aktualizacji."
+                "Przekaż officialEntry albo teachingNote do aktualizacji.",
+                code="update_payload_required",
             )
         return attrs

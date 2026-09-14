@@ -32,7 +32,8 @@ class SchoolStudentTheoryAccessSerializer(serializers.Serializer):
         # one keystroke, and nothing downstream would ever question it.
         if value > timezone.now() + timedelta(days=366):
             raise serializers.ValidationError(
-                "Dostęp można otworzyć najwyżej na rok. Po roku otwórz go ponownie."
+                "Dostęp można otworzyć najwyżej na rok. Po roku otwórz go ponownie.",
+                code="access_too_long",
             )
         return value
 

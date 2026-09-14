@@ -44,7 +44,9 @@ def apply_school_finance_filters(queryset, params):
     payment_status = (params.get("status") or "").strip()
     if payment_status:
         if payment_status not in FINANCE_PAYMENT_STATUSES:
-            raise ValidationError({"status": "Nieprawidłowy status płatności."})
+            raise ValidationError(
+                {"status": "Nieprawidłowy status płatności."}, code="invalid_payment_status"
+            )
         if payment_status == FINANCE_PAYMENT_STATUS_MISSING:
             queryset = queryset.filter(payment__isnull=True)
         else:

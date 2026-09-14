@@ -16,7 +16,8 @@ class BulkExportQuerySerializer(serializers.Serializer):
         closed_to = attrs.get("closedTo")
         if closed_from and closed_to and closed_to < closed_from:
             raise serializers.ValidationError(
-                {"closedTo": "Koniec zakresu nie może być wcześniejszy niż początek."}
+                {"closedTo": "Koniec zakresu nie może być wcześniejszy niż początek."},
+                code="closed_to_before_closed_from",
             )
         return attrs
 
