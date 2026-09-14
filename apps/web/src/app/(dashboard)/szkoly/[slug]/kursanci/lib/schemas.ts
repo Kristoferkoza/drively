@@ -15,6 +15,9 @@ import {
     dateTimeSchema,
     schoolSlugSchema,
 } from '@/lib/schemas/transforms';
+import { courseStatusSchema } from '@/lib/status/courses';
+import { paymentStatusSchema } from '@/lib/status/payments';
+import { formalitiesStatusSchema } from '@/lib/status/readiness';
 
 const courseProgressSectionSchema = z.object({
     done: z.number().min(0),
@@ -30,13 +33,7 @@ const courseProgressSchema = z.object({
 // The amount is `null` for a subject without `finances:view`, the
 // payment status stays because it is operational. See docs/development/data-sensitivity.md
 const coursePaymentSchema = z.object({
-    status: z.enum([
-        'SUCCEEDED',
-        'PARTIALLY_REFUNDED',
-        'REFUNDED',
-        'FAILED',
-        'MISSING',
-    ]),
+    status: paymentStatusSchema,
     amount: z.number().int().min(0).nullable(),
     refundedAmount: z.number().int().min(0).nullable(),
     paidAt: dateTimeSchema.nullable(),
@@ -161,13 +158,7 @@ const studentTimelineItemSchema = z.object({
 
 const studentPaymentDetailSchema = z.object({
     uuid: z.uuid(),
-    status: z.enum([
-        'SUCCEEDED',
-        'PARTIALLY_REFUNDED',
-        'REFUNDED',
-        'FAILED',
-        'MISSING',
-    ]),
+    status: paymentStatusSchema,
     amount: z.number().int().min(0),
     refundedAmount: z.number().int().min(0),
     provider: z.string(),
@@ -221,7 +212,7 @@ const schoolStudentSchema = z.object({
     phoneNumber: z.string(),
     category: licenseCategoryCodeSchema,
     courseLabel: z.string(),
-    status: z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']),
+    status: courseStatusSchema,
     startedAt: dateSchema,
     lastLessonAt: dateTimeSchema.nullable(),
     nextLessonAt: dateTimeSchema.nullable(),
@@ -248,7 +239,7 @@ const schoolStudentsResponseSchema = z.object({
 });
 
 const waitingInstructorFormalitiesSchema = z.object({
-    status: z.enum(['READY', 'MISSING_DOCUMENTS', 'NEEDS_CORRECTION']),
+    status: formalitiesStatusSchema,
     label: z.string(),
     missingCount: z.number().int().min(0),
     acceptedCount: z.number().int().min(0),

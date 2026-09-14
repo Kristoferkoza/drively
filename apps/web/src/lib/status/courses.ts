@@ -1,10 +1,13 @@
+import { z } from 'zod';
+
 import type { BadgeVariant } from '@/components/ui/badge';
 
 import { safeGet } from '@/utils/safe-get';
 
 import type { StatusPresentation } from './presentation';
 
-export type CourseStatus = 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
+export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
+export type CourseStatus = z.infer<typeof courseStatusSchema>;
 
 const COURSE_STATUS: Record<CourseStatus, StatusPresentation> = {
     ACTIVE: { label: 'Aktywny', variant: 'success' },

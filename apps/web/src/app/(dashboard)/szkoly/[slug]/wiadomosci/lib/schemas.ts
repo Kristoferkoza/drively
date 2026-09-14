@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { chatSenderRoleSchema } from '@/lib/chat/schemas';
 import {
     createRawSchema,
     dateTimeSchema,
@@ -25,13 +26,11 @@ export const rawSchoolChatThreadsResponseSchema = createRawSchema(
     schoolChatThreadsResponseSchema,
 );
 
-const schoolChatSenderRoleSchema = z.enum(['student', 'staff']);
-
 const schoolChatMessageSchema = z.object({
     uuid: z.uuid(),
     body: z.string(),
     senderName: z.string(),
-    senderRole: schoolChatSenderRoleSchema,
+    senderRole: chatSenderRoleSchema,
     isOwn: z.boolean(),
     createdAt: dateTimeSchema,
 });

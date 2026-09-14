@@ -4,6 +4,7 @@ import {
     paymentCheckoutSessionSchema,
     schoolServiceItemRequestSchema,
 } from '@/lib/payments/schemas';
+import { paymentConsentTypeSchema } from '@/lib/payments/schemas/products';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
 import { jsonPostProxy } from '@/server/route-proxy';
 
@@ -17,16 +18,7 @@ const checkoutSessionRequestSchema = z.object({
     schoolServiceItems: z.array(schoolServiceItemRequestSchema).optional(),
     idempotencyKey: z.string().trim().min(1).max(120).optional(),
     promotionCode: z.string().trim().min(1).max(40).optional(),
-    acceptedConsents: z
-        .array(
-            z.enum([
-                'TERMS_AND_CONDITIONS',
-                'DIGITAL_CONTENT_ACCESS',
-                'REFUND_POLICY',
-                'SUBSCRIPTION_RENEWAL',
-            ]),
-        )
-        .optional(),
+    acceptedConsents: z.array(paymentConsentTypeSchema).optional(),
     paymentScenario: z
         .enum([
             'success',

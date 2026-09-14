@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { studentWaitEstimateSchema } from '@/lib/instructor-assignment/schemas';
 import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
+import { courseStatusSchema } from '@/lib/status/courses';
+import { formalitiesStatusSchema } from '@/lib/status/readiness';
 
 export const studentsCardStatsSchema = z.object({
     activeStudents: z.int(),
@@ -47,7 +49,7 @@ export type FirstLessonPlanningStudent = z.infer<
 >;
 
 const waitingInstructorFormalitiesSchema = z.object({
-    status: z.enum(['READY', 'MISSING_DOCUMENTS', 'NEEDS_CORRECTION']),
+    status: formalitiesStatusSchema,
     label: z.string(),
     missingCount: z.int().nonnegative(),
     acceptedCount: z.int().nonnegative(),
@@ -71,7 +73,7 @@ export const schoolWaitingInstructorStudentSchema = z.object({
     phoneNumber: z.string(),
     category: z.string(),
     courseLabel: z.string(),
-    status: z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']),
+    status: courseStatusSchema,
     startedAt: dateSchema,
     lastLessonAt: dateTimeSchema.nullable(),
     nextLessonAt: dateTimeSchema.nullable(),

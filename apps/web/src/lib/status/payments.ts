@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import type { BadgeVariant } from '@/components/ui/badge';
 
 import { safeGet } from '@/utils/safe-get';
@@ -6,16 +8,16 @@ import type { StatusPresentation } from './presentation';
 
 // Course payment domain (CoursePayment): checkout session statuses
 // (PENDING, EXPIRED, ...) have their own labels in lib/payments/labels.
-export type PaymentStatus =
-    'SUCCEEDED' | 'PARTIALLY_REFUNDED' | 'REFUNDED' | 'FAILED' | 'MISSING';
-
-export const paymentStatusValues = [
+export const paymentStatusSchema = z.enum([
     'SUCCEEDED',
     'PARTIALLY_REFUNDED',
     'REFUNDED',
     'FAILED',
     'MISSING',
-] as const satisfies PaymentStatus[];
+]);
+export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
+
+export const paymentStatusValues = paymentStatusSchema.options;
 
 interface PaymentPresentation extends StatusPresentation {
     /** Masculine form, for a subject like "kurs" rather than "płatność". */

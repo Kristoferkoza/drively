@@ -11,14 +11,16 @@ const paymentPriceSchema = z.object({
     platformCommissionRate: z.number().nonnegative(),
 });
 
+export const paymentConsentTypeSchema = z.enum([
+    'TERMS_AND_CONDITIONS',
+    'DIGITAL_CONTENT_ACCESS',
+    'REFUND_POLICY',
+    'SUBSCRIPTION_RENEWAL',
+]);
+
 export const paymentCheckoutConsentSchema = z.object({
     uuid: z.uuid().optional(),
-    consentType: z.enum([
-        'TERMS_AND_CONDITIONS',
-        'DIGITAL_CONTENT_ACCESS',
-        'REFUND_POLICY',
-        'SUBSCRIPTION_RENEWAL',
-    ]),
+    consentType: paymentConsentTypeSchema,
     version: z.string().min(1),
     label: z.string().min(1),
     statement: z.string().min(1),

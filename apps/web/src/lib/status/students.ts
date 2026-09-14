@@ -2,15 +2,13 @@ import type { BadgeVariant } from '@/components/ui/badge';
 
 import { safeGet } from '@/utils/safe-get';
 
+import { courseStatusSchema, type CourseStatus } from './courses';
 import type { StatusPresentation } from './presentation';
 
-export type StudentStatus = 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
+// A learner's status is the status of their course, read off the same wire values.
+export type StudentStatus = CourseStatus;
 
-export const studentStatusValues = [
-    'ACTIVE',
-    'SUSPENDED',
-    'INACTIVE',
-] as const satisfies StudentStatus[];
+export const studentStatusValues = courseStatusSchema.options;
 
 const STUDENT_STATUS: Record<StudentStatus, StatusPresentation> = {
     ACTIVE: { label: 'Aktywny', variant: 'success' },

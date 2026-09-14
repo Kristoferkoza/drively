@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import type { BadgeVariant } from '@/components/ui/badge';
 
 import type {
@@ -7,6 +9,13 @@ import type {
 import { safeGet } from '@/utils/safe-get';
 
 import type { StatusPresentation } from './presentation';
+
+// Whether a learner waiting for an instructor has their paperwork in order.
+export const formalitiesStatusSchema = z.enum([
+    'READY',
+    'MISSING_DOCUMENTS',
+    'NEEDS_CORRECTION',
+]);
 
 // The overall readiness status is rendered as a tone next to its own copy, so
 // it needs no label of its own.

@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { paymentComplaintSchema } from '@/lib/payments/schemas';
+import { paymentComplaintTypeSchema } from '@/lib/payments/schemas/complaints';
 import { api } from '@/server';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
 
@@ -15,12 +16,7 @@ const optionalContactEmailSchema = z.preprocess(
 );
 
 const paymentComplaintRequestSchema = z.object({
-    complaintType: z.enum([
-        'REFUND_REQUEST',
-        'ACCESS_PROBLEM',
-        'INVOICE_REQUEST',
-        'OTHER',
-    ]),
+    complaintType: paymentComplaintTypeSchema,
     subject: z.string().trim().min(5).max(160),
     message: z.string().trim().min(20).max(4000),
     contactEmail: optionalContactEmailSchema,

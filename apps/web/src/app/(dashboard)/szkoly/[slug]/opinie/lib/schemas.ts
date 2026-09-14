@@ -1,8 +1,7 @@
 import z from 'zod';
 
 import { dateSchema } from '@/lib/schemas/transforms';
-
-const schoolReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
+import { reviewStatusSchema } from '@/lib/status/reviews';
 
 export const schoolReviewSchema = z.object({
     uuid: z.uuid(),
@@ -13,7 +12,7 @@ export const schoolReviewSchema = z.object({
     rating: z.int().min(1).max(5),
     date: dateSchema,
     comment: z.string(),
-    status: schoolReviewStatusSchema,
+    status: reviewStatusSchema,
     statusLabel: z.string(),
 });
 

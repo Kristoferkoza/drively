@@ -5,15 +5,16 @@ import { z } from 'zod';
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessageOrUndefined } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
+import { theoryAnswerKeySchema } from '@/lib/theory/schemas';
 import { api } from '@/server';
 
 import type { SubmitPracticeAnswerState } from './practice-answer-types';
 
 const practiceAnswerResultSchema = z.object({
     sourceQuestionId: z.string().min(1),
-    selectedAnswer: z.enum(['YES', 'NO', 'A', 'B', 'C']),
+    selectedAnswer: theoryAnswerKeySchema,
     isCorrect: z.boolean(),
-    correctAnswer: z.enum(['YES', 'NO', 'A', 'B', 'C']),
+    correctAnswer: theoryAnswerKeySchema,
     explanation: z.string().nullable(),
     answeredAt: z.string().min(1),
     resolved: z.boolean(),

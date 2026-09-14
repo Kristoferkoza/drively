@@ -15,7 +15,7 @@ import {
 } from './scheduled-at-parts';
 
 const courseExamKindSchema = z.enum(['INTERNAL', 'STATE']);
-const courseExamTypeSchema = z.enum(['THEORY', 'PRACTICAL']);
+export const courseExamTypeSchema = z.enum(['THEORY', 'PRACTICAL']);
 const courseExamStatusSchema = z.enum([
     'SCHEDULED',
     'PASSED',

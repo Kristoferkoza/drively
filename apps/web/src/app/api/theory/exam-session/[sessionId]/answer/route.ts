@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { z } from 'zod';
 
+import { theoryAnswerKeySchema } from '@/lib/theory/schemas';
 import { api } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 const answerRequestSchema = z.object({
     questionId: z.string().min(1),
-    selectedAnswer: z.enum(['YES', 'NO', 'A', 'B', 'C']).nullable().optional(),
+    selectedAnswer: theoryAnswerKeySchema.nullable().optional(),
 });
 
 export async function POST(

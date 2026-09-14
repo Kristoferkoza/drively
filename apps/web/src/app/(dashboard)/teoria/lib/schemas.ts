@@ -1,18 +1,23 @@
 import { z } from 'zod';
 
+import {
+    theoryAnswerKeySchema,
+    theoryQuestionScopeSchema,
+} from '@/lib/theory/schemas';
+
 import { theoryQuestionMediaSchema } from './media';
 
 // Validated, not cast: the largest stateful payload in theory, so a shape that
 // quietly differs makes a running exam behave strangely. Point values are
 // statutory, so widening the literal unions would only hide a catalogue defect.
-const examAnswerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
-
 const examQuestionPublicSchema = z.object({
     id: z.string().min(1),
-    scope: z.enum(['basic', 'specialist']),
+    scope: theoryQuestionScopeSchema,
     points: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     text: z.string(),
-    options: z.array(z.object({ key: examAnswerKeySchema, label: z.string() })),
+    options: z.array(
+        z.object({ key: theoryAnswerKeySchema, label: z.string() }),
+    ),
     media: theoryQuestionMediaSchema.optional(),
 });
 
@@ -24,13 +29,13 @@ const examQuestionStateSchema = examQuestionPublicSchema.extend({
 });
 
 const examQuestionSchema = examQuestionPublicSchema.extend({
-    correctAnswer: examAnswerKeySchema,
+    correctAnswer: theoryAnswerKeySchema,
     explanation: z.string().optional(),
 });
 
 const examAnswerRecordSchema = z.object({
     questionId: z.string().min(1),
-    selectedAnswer: examAnswerKeySchema.nullable(),
+    selectedAnswer: theoryAnswerKeySchema.nullable(),
     isCorrect: z.boolean(),
     awardedPoints: z.number(),
     timedOut: z.boolean(),

@@ -5,8 +5,7 @@ import {
     dateSchema,
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
-
-const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
+import { courseStatusSchema } from '@/lib/status/courses';
 
 const progressPartSchema = z.object({
     done: z.number(),

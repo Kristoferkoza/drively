@@ -1,10 +1,13 @@
+import { z } from 'zod';
+
 import type { BadgeVariant } from '@/components/ui/badge';
 
 import { safeGet } from '@/utils/safe-get';
 
 import type { StatusPresentation } from './presentation';
 
-export type ReviewStatus = 'PENDING' | 'PUBLIC' | 'HIDDEN';
+export const reviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
+export type ReviewStatus = z.infer<typeof reviewStatusSchema>;
 export type ReviewStatusLabelContext = 'school' | 'course';
 
 interface ReviewPresentation extends StatusPresentation {

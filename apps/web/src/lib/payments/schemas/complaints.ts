@@ -2,15 +2,17 @@ import { z } from 'zod';
 
 import { paymentRefundSchema } from './refunds';
 
+export const paymentComplaintTypeSchema = z.enum([
+    'REFUND_REQUEST',
+    'ACCESS_PROBLEM',
+    'INVOICE_REQUEST',
+    'OTHER',
+]);
+
 export const paymentComplaintSchema = z.object({
     uuid: z.uuid(),
     checkoutSessionUuid: z.uuid(),
-    complaintType: z.enum([
-        'REFUND_REQUEST',
-        'ACCESS_PROBLEM',
-        'INVOICE_REQUEST',
-        'OTHER',
-    ]),
+    complaintType: paymentComplaintTypeSchema,
     status: z.enum(['NEW', 'IN_REVIEW', 'RESOLVED', 'REJECTED', 'CANCELLED']),
     subject: z.string().min(1),
     message: z.string().min(1),

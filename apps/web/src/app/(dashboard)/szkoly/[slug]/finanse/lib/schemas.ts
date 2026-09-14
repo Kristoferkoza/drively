@@ -6,16 +6,9 @@ import {
     dateSchema,
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
+import { paymentStatusSchema } from '@/lib/status/payments';
 
 import { monthlyIncomeSchema } from './monthly-income-schema';
-
-const financePaymentStatusSchema = z.enum([
-    'SUCCEEDED',
-    'PARTIALLY_REFUNDED',
-    'REFUNDED',
-    'FAILED',
-    'MISSING',
-]);
 
 export const financePaymentSchema = z.object({
     uuid: z.uuid(),
@@ -26,7 +19,7 @@ export const financePaymentSchema = z.object({
     courseLabel: z.string(),
     category: licenseCategoryCodeSchema,
     categoryName: z.string(),
-    status: financePaymentStatusSchema,
+    status: paymentStatusSchema,
     amount: z.number().int().min(0),
     refundedAmount: z.number().int().min(0),
     platformFeeAmount: z.number().int().min(0),

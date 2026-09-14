@@ -1,12 +1,16 @@
 import { z } from 'zod';
 
+import { chatSenderRoleSchema } from '@/lib/chat/schemas';
 import {
     addScheduledAtPartIssues,
     buildScheduledAt,
     optionalExamDateSchema,
     optionalExamTimeSchema,
 } from '@/lib/course-exams/scheduled-at-parts';
-import { courseExamSchema } from '@/lib/course-exams/schemas';
+import {
+    courseExamSchema,
+    courseExamTypeSchema,
+} from '@/lib/course-exams/schemas';
 import { instructorAssignmentProposalSchema } from '@/lib/instructor-assignment/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import {
@@ -14,21 +18,24 @@ import {
     dateSchema,
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
+import { courseStatusSchema } from '@/lib/status/courses';
+import { reviewStatusSchema } from '@/lib/status/reviews';
 
-const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
+// The consent checkbox travels as a string flag, the way FormData carries it.
+const acceptedFlagSchema = z.enum(['true', 'false']);
+
 const coursePaymentStatusSchema = z.enum([
     'SUCCEEDED',
     'PARTIALLY_REFUNDED',
     'REFUNDED',
     'FAILED',
 ]);
-const courseReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
 
 export const myCourseInstructorProposalResponseSchema = z
     .object({
         courseUuid: z.uuid(),
         proposalUuid: z.uuid(),
-        accepted: z.enum(['true', 'false']),
+        accepted: acceptedFlagSchema,
     })
     .transform(({ accepted, ...value }) => ({
         ...value,
@@ -87,7 +94,7 @@ export const myCourseLessonProposalResponseSchema = z
     .object({
         courseUuid: z.uuid(),
         lessonUuid: z.uuid(),
-        accepted: z.enum(['true', 'false']),
+        accepted: acceptedFlagSchema,
     })
     .transform(({ accepted, ...value }) => ({
         ...value,
@@ -116,7 +123,7 @@ const courseReviewSchema = z.object({
     rating: z.int().min(1).max(5),
     date: dateSchema,
     comment: z.string(),
-    status: courseReviewStatusSchema,
+    status: reviewStatusSchema,
     statusLabel: z.string(),
 });
 
@@ -166,7 +173,7 @@ const courseInstallmentsSchema = z.object({
 
 export const createMyCourseStateExamSchema = z
     .object({
-        examType: z.enum(['THEORY', 'PRACTICAL']),
+        examType: courseExamTypeSchema,
         scheduledDate: optionalExamDateSchema,
         scheduledTime: optionalExamTimeSchema,
         resultNote: z.string().trim().max(1000).default(''),
@@ -192,13 +199,11 @@ export const createMyCourseReviewSchema = z.object({
     comment: z.string().trim().max(2000).default(''),
 });
 
-const myCourseChatSenderRoleSchema = z.enum(['student', 'staff']);
-
 const myCourseChatMessageSchema = z.object({
     uuid: z.uuid(),
     body: z.string(),
     senderName: z.string(),
-    senderRole: myCourseChatSenderRoleSchema,
+    senderRole: chatSenderRoleSchema,
     isOwn: z.boolean(),
     createdAt: dateTimeSchema,
 });

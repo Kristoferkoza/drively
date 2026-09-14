@@ -2,25 +2,27 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import {
+    theoryAnswerKeySchema,
+    theoryQuestionScopeSchema,
+} from '@/lib/theory/schemas';
 import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryModuleIdSchema } from './categories';
 import { theoryQuestionMediaSchema } from './media';
 
-const answerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
-
 const categoryQuestionSchema = z.object({
     id: z.number(),
     sourceQuestionId: z.string().min(1),
-    scope: z.enum(['basic', 'specialist']),
+    scope: theoryQuestionScopeSchema,
     points: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     category: theoryModuleIdSchema,
     topic: z.string(),
     text: z.string().min(1),
     options: z.array(
         z.object({
-            key: answerKeySchema,
+            key: theoryAnswerKeySchema,
             label: z.string().min(1),
         }),
     ),
@@ -30,7 +32,7 @@ const categoryQuestionSchema = z.object({
 
 const categoryQuestionListSchema = z.array(categoryQuestionSchema);
 
-export type AnswerKey = z.infer<typeof answerKeySchema>;
+export type AnswerKey = z.infer<typeof theoryAnswerKeySchema>;
 export type TheoryCategoryQuestion = z.infer<typeof categoryQuestionSchema>;
 
 export interface TheoryCategoryQuestionsResult {
