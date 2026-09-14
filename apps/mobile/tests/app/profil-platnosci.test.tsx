@@ -133,7 +133,7 @@ describe('payments screen', () => {
 
         await open(/Kurs teorii/);
 
-        expect(screen.getByText('Reklamacja: Zgłoszona')).toBeTruthy();
+        expect(screen.getByText('Reklamacja: Nowa')).toBeTruthy();
         expect(
             screen.getByText(
                 'Reklamacja: Rozwiązana · Demo: reklamacja zaakceptowana i zwrot utworzony przez support.',

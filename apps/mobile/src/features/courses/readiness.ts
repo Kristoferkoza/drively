@@ -64,7 +64,10 @@ export function fetchCourseReadiness(uuid: string): Promise<CourseReadiness> {
 
 // `actionable` is the difference between "the school is looking at it" and "the
 // school is waiting for you". A screen that paints both the same colour turns
-// the list into homework the learner has already done.
+// the list into homework the learner has already done. Labels and tones follow
+// web lib/status/documents.ts (validate-status-label-parity.mjs pins them): a
+// rejected document reads "Do poprawy", because the learner is told what to
+// fix, not what the reviewer picked.
 export const DOCUMENT_STATUS: Record<
     CourseDocumentStatus,
     {
@@ -73,16 +76,16 @@ export const DOCUMENT_STATUS: Record<
         actionable: boolean;
     }
 > = {
-    MISSING: { label: 'Brak', variant: 'pending', actionable: true },
+    MISSING: { label: 'Brak', variant: 'warning', actionable: true },
     RECEIVED: { label: 'Otrzymany', variant: 'pending', actionable: false },
     PENDING: { label: 'Do weryfikacji', variant: 'pending', actionable: false },
     NEEDS_CORRECTION: {
         label: 'Do poprawy',
-        variant: 'warning',
+        variant: 'destructive',
         actionable: true,
     },
     ACCEPTED: { label: 'Zaakceptowany', variant: 'success', actionable: false },
-    REJECTED: { label: 'Odrzucony', variant: 'destructive', actionable: true },
+    REJECTED: { label: 'Do poprawy', variant: 'destructive', actionable: true },
 };
 
 // `verifiedAt` means the school reviewed the document, not that it approved it: it

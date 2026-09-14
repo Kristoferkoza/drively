@@ -62,18 +62,7 @@ export const PAIRS = [
 ];
 
 /** Drift the owner has queued: `pair:KEY` with the backlog row that closes it. */
-export const EXCEPTIONS = {
-  "document-status:MISSING": "DEBT-09: mobile takes the web tones for readiness",
-  "document-status:NEEDS_CORRECTION": "DEBT-09: mobile takes the web tones for readiness",
-  "document-status:REJECTED": "DEBT-09: mobile takes the web label for readiness",
-  "checkout-session-status:PENDING": "DEBT-09: mobile takes the web labels for payment sessions",
-  "checkout-session-status:REQUIRES_ACTION": "DEBT-09: mobile takes the web labels and tones for payment sessions",
-  "checkout-session-status:SUCCEEDED": "DEBT-09: mobile takes the web labels for payment sessions",
-  "checkout-session-status:FAILED": "DEBT-09: mobile takes the web labels for payment sessions",
-  "checkout-session-status:CANCELLED": "DEBT-09: mobile takes the web labels and tones for payment sessions",
-  "checkout-session-status:EXPIRED": "DEBT-09: mobile takes the web labels and tones for payment sessions",
-  "complaint-status:NEW": "DEBT-09: mobile takes the web label for complaints",
-};
+export const EXCEPTIONS = {};
 
 // A pattern that stops matching would turn this validator into a tautology that
 // passes forever, so every extractor must find something.

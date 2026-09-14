@@ -83,9 +83,15 @@ describe('formatPaymentAmount', () => {
 });
 
 describe('getPaymentStatus', () => {
-    it('separates a failure from a cancellation', () => {
-        expect(getPaymentStatus('FAILED').variant).toBe('destructive');
-        expect(getPaymentStatus('CANCELLED').variant).toBe('secondary');
+    it('tells a failure from a cancellation by its word, both in the destructive tone like web', () => {
+        expect(getPaymentStatus('FAILED')).toEqual({
+            label: 'Odrzucona',
+            variant: 'destructive',
+        });
+        expect(getPaymentStatus('CANCELLED')).toEqual({
+            label: 'Anulowana',
+            variant: 'destructive',
+        });
     });
 
     it('degrades a status it has never seen instead of crashing', () => {
@@ -168,7 +174,7 @@ describe('getSubscriptionDetail', () => {
 describe('getPaymentDetail', () => {
     it('says why a payment failed, not just that it did', () => {
         // The learner who tried and got nothing is certain they paid;
-        // "Nieudane" alone does not tell them what to change.
+        // "Odrzucona" alone does not tell them what to change.
         expect(
             getPaymentDetail(
                 payment({
@@ -180,7 +186,7 @@ describe('getPaymentDetail', () => {
     });
 
     it('names the refund state beside the amount, since the badge cannot', () => {
-        // The badge reports the session, which stays "Opłacone" through a
+        // The badge reports the session, which stays "Opłacona" through a
         // refund: CheckoutSessionStatus has no refunded value to move to.
         expect(
             getPaymentDetail(

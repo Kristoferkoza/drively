@@ -103,9 +103,9 @@ describe('checkout handoff screen', () => {
     // this test exists to catch; the second half is the glyph, which only
     // `Badge` may decide (DESIGN.md §5, "Kolor i status").
     it.each([
-        ['SUCCEEDED', 'Opłacone', 'Płatność zaksięgowana'],
-        ['CANCELLED', 'Anulowane', 'Płatność przerwana'],
-        ['EXPIRED', 'Wygasłe', 'Płatność przerwana'],
+        ['SUCCEEDED', 'Opłacona', 'Płatność zaksięgowana'],
+        ['CANCELLED', 'Anulowana', 'Płatność przerwana'],
+        ['EXPIRED', 'Wygasła', 'Płatność przerwana'],
     ])(
         'names %s with the shared label and its own sentence',
         async (status, label, sentence) => {
@@ -116,7 +116,7 @@ describe('checkout handoff screen', () => {
         },
     );
 
-    // The session stays "Opłacone" after money comes back, on web as well, so
+    // The session stays "Opłacona" after money comes back, on web as well, so
     // the refund can only be carried by words - and the feature already
     // distinguishes a partial refund from a full one.
     it('names a partial refund as partial', async () => {

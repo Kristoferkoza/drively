@@ -25,13 +25,16 @@ type PaymentPresentation = {
     variant: 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
 };
 
+// Parity with web lib/payments/labels/checkout-sessions.ts, word and tone,
+// pinned by validate-status-label-parity.mjs: a session is feminine there
+// ("sesja"), so the forms follow.
 const STATUS: Record<string, PaymentPresentation> = {
-    PENDING: { label: 'W trakcie', variant: 'pending' },
-    REQUIRES_ACTION: { label: 'Wymaga potwierdzenia', variant: 'warning' },
-    SUCCEEDED: { label: 'Opłacone', variant: 'success' },
-    FAILED: { label: 'Nieudane', variant: 'destructive' },
-    CANCELLED: { label: 'Anulowane', variant: 'secondary' },
-    EXPIRED: { label: 'Wygasłe', variant: 'secondary' },
+    PENDING: { label: 'Oczekuje', variant: 'pending' },
+    REQUIRES_ACTION: { label: 'Wymaga działania', variant: 'pending' },
+    SUCCEEDED: { label: 'Opłacona', variant: 'success' },
+    FAILED: { label: 'Odrzucona', variant: 'destructive' },
+    CANCELLED: { label: 'Anulowana', variant: 'destructive' },
+    EXPIRED: { label: 'Wygasła', variant: 'destructive' },
 };
 
 // PaymentOrder.status, not CheckoutSessionStatus. These two used to sit in the
@@ -46,8 +49,9 @@ export function getPaymentStatus(status: string): PaymentPresentation {
     return STATUS[status] ?? { label: status, variant: 'secondary' };
 }
 
+// Parity with web lib/payments/labels/complaints.ts.
 const COMPLAINT_STATUS: Record<string, string> = {
-    NEW: 'Zgłoszona',
+    NEW: 'Nowa',
     IN_REVIEW: 'W weryfikacji',
     RESOLVED: 'Rozwiązana',
     REJECTED: 'Odrzucona',
