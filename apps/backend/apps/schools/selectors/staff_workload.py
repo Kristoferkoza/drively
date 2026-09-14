@@ -25,11 +25,6 @@ from .staff_counts import with_active_students_count
 WEEK_LENGTH_DAYS = 7
 
 
-def week_start_for(value: date) -> date:
-    """Return the Monday on or before ``value``."""
-    return value - timedelta(days=value.weekday())
-
-
 def _week_datetime_bounds(week_start: date) -> tuple[datetime, datetime]:
     week_end = week_start + timedelta(days=WEEK_LENGTH_DAYS)
     return (

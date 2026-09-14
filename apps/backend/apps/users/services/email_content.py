@@ -5,9 +5,8 @@ The part the transport and the senders both need and neither may import from the
 
 from html import escape
 
-from django.conf import settings
-
 from apps.common.brand import BRAND_NAME
+from apps.common.frontend_urls import build_frontend_url
 
 APP_LINK_LABEL = f"Masz aplikację {BRAND_NAME}? Otwórz ten link w telefonie:"
 OPEN_IN_APP_LABEL = f"Otwórz w {BRAND_NAME}"
@@ -15,11 +14,6 @@ NOTIFICATION_FOOTER_NOTE = (
     "Ta wiadomość powstała, bo masz włączone powiadomienia e-mail. "
     "Zmienisz to w Profil > Preferencje:"
 )
-
-
-def build_frontend_url(path: str) -> str:
-    """An absolute address on the web app for a path stored without its host."""
-    return f"{settings.FRONTEND_APP_URL.rstrip('/')}/{path.lstrip('/')}"
 
 
 def build_app_link_block(app_url: str) -> str:

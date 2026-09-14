@@ -10,6 +10,7 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
+from apps.common.day_bounds import week_start_for
 from apps.schools.models import SchoolStaffMembershipStatus
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -18,7 +19,6 @@ from apps.schools.permissions import (
 )
 from apps.schools.services.weekly_analytics_report import (
     notify_school_weekly_reports,
-    week_start,
 )
 from apps.users.models.notifications import UserNotification, UserNotificationType
 from tests.helpers.schools import (
@@ -175,7 +175,9 @@ def test_the_report_counts_only_this_week():
     membership = _manager(school)
     _enroll(school, "report-recent@example.com")
     _enroll(
-        school, "report-old@example.com", started_at=week_start(timezone.now()) - timedelta(days=3)
+        school,
+        "report-old@example.com",
+        started_at=week_start_for(timezone.localdate()) - timedelta(days=3),
     )
 
     notify_school_weekly_reports()
@@ -189,7 +191,7 @@ def test_week_start_is_monday():
         timezone.get_current_timezone(),
     )
 
-    assert week_start(thursday) == date(2026, 8, 3)
+    assert week_start_for(timezone.localtime(thursday).date()) == date(2026, 8, 3)
 
 
 def test_the_command_runs_the_service():

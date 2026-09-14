@@ -1,5 +1,3 @@
-from urllib.parse import urlencode
-
 from django.conf import settings
 from django.core import signing
 from django.shortcuts import redirect
@@ -12,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.brand import BRAND_SLUG
+from apps.common.frontend_urls import build_frontend_url
 from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.models import SocialAuthTokenKind
@@ -55,14 +54,8 @@ class SocialOAuthMixin:
         )
         return get_provider_config(provider, fallback_uri).redirect_uri
 
-    def get_frontend_url(self, path: str, params: dict[str, str] | None = None) -> str:
-        url = f"{settings.FRONTEND_APP_URL.rstrip('/')}/{path.lstrip('/')}"
-        if params:
-            url = f"{url}?{urlencode(params)}"
-        return url
-
     def redirect_with_error(self, code: str):
-        return redirect(self.get_frontend_url("/logowanie", {"socialAuthError": code}))
+        return redirect(build_frontend_url("/logowanie", {"socialAuthError": code}))
 
 
 @extend_schema(responses={302: None})
@@ -167,9 +160,7 @@ class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
                 profile=profile,
                 user=social_account.user,
             )
-            return redirect(
-                self.get_frontend_url("/logowanie/social/callback", {"token": raw_token})
-            )
+            return redirect(build_frontend_url("/logowanie/social/callback", {"token": raw_token}))
 
         if get_user_by_email(profile.email) is not None:
             return self.redirect_with_error("email_exists")
@@ -179,7 +170,7 @@ class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
             profile=profile,
         )
         return redirect(
-            self.get_frontend_url("/rejestracja/social/uzupelnij/start", {"token": raw_token})
+            build_frontend_url("/rejestracja/social/uzupelnij/start", {"token": raw_token})
         )
 
 

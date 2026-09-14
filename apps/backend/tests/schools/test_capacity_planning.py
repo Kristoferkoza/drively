@@ -11,6 +11,7 @@ from decimal import Decimal
 import pytest
 from django.utils import timezone
 
+from apps.common.day_bounds import week_start_for
 from apps.schools.models import (
     Branch,
     CourseEnrollment,
@@ -26,7 +27,6 @@ from apps.schools.selectors.capacity_planning import (
     cancellation_rate,
     outstanding_hours_by_category,
 )
-from apps.schools.selectors.staff_workload import week_start_for
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,

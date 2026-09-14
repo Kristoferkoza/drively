@@ -7,6 +7,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from apps.common.day_bounds import week_start_for
 from apps.common.db_scope import global_scope
 from apps.common.panel_urls import school_analytics_url
 from apps.users.models.notifications import (
@@ -29,16 +30,6 @@ from ..permissions import has_school_permission
 
 REPORT_TITLE = "Tygodniowy raport szkoły"
 REPORT_ACTION_LABEL = "Otwórz analitykę"
-
-
-def week_start(now) -> object:
-    """Monday of the current week, in local time.
-
-    A calendar week rather than seven days back, so two recipients describe the same week.
-    """
-
-    today = timezone.localtime(now).date()
-    return today - timedelta(days=today.weekday())
 
 
 def build_weekly_report(*, school, since, until, show_money: bool) -> dict:
@@ -105,7 +96,7 @@ def notify_school_weekly_reports(*, now=None) -> int:
     """Send one report per school manager for the current week. Returns how many."""
 
     now = now or timezone.now()
-    since = week_start(now)
+    since = week_start_for(timezone.localtime(now).date())
     until = since + timedelta(days=7)
 
     # A revoked membership keeps its `permissions` map, so without this filter

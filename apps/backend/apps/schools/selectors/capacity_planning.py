@@ -9,6 +9,8 @@ from statistics import median
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 
+from apps.common.day_bounds import week_start_for
+
 from ..models import (
     CourseEnrollment,
     DrivingLesson,
@@ -17,7 +19,7 @@ from ..models import (
     SchoolVehicleStatus,
 )
 from .analytics_scope import visible_enrollments, visible_lessons
-from .staff_workload import build_instructor_workload_rows, week_start_for
+from .staff_workload import build_instructor_workload_rows
 
 DEFAULT_HORIZON_WEEKS = 4
 MIN_HORIZON_WEEKS = 2

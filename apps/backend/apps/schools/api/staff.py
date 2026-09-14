@@ -9,6 +9,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.day_bounds import week_start_for
 from apps.common.query_serializers import PagedQuerySerializer, read_query
 
 from ..models import (
@@ -39,7 +40,6 @@ from ..selectors.staff import (
 from ..selectors.staff_workload import (
     WEEK_LENGTH_DAYS,
     build_instructor_workload_rows,
-    week_start_for,
 )
 from ..serializers.queries import StaffListQuerySerializer, StaffWorkloadQuerySerializer
 from ..serializers.staff.audit import SchoolStaffMembershipAuditListSerializer

@@ -1,4 +1,4 @@
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.utils import timezone
 
@@ -11,3 +11,8 @@ def get_local_day_bounds(day):
     timezone_obj = timezone.get_current_timezone()
     start = timezone.make_aware(datetime.combine(day, time.min), timezone_obj)
     return start, start + timedelta(days=1)
+
+
+def week_start_for(value: date) -> date:
+    """The Monday on or before ``value``: a calendar week, so two readers describe the same one."""
+    return value - timedelta(days=value.weekday())

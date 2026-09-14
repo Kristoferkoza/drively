@@ -3,12 +3,13 @@
 The constants below carry the regulation's own numbers, and one hour is one practice unit of sixty minutes; theory has no cap.
 """
 
-from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.db.models import Q, Sum
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
+
+from apps.common.day_bounds import get_local_day_bounds
 
 from ..models import (
     DrivingLesson,
@@ -105,14 +106,6 @@ def resolve_training_hours_before_day(
     return hours_done + scheduled_before_day
 
 
-def get_local_day_bounds(starts_at):
-    """The calendar day of `starts_at` in the project time zone as an aware
-    [start, end) range: a range predicate on `starts_at` is served by the
-    (school, status, starts_at) index, which a `starts_at__date` cast is not."""
-    day_start = timezone.make_aware(datetime.combine(timezone.localdate(starts_at), time.min))
-    return day_start, day_start + timedelta(days=1)
-
-
 def validate_daily_practice_limit(
     *,
     school,
@@ -128,7 +121,9 @@ def validate_daily_practice_limit(
 
     This school only, because training done elsewhere is that school's record, and one aggregate because it runs while the instructor and vehicle rows are locked.
     """
-    day_start, day_end = get_local_day_bounds(starts_at)
+    # A range predicate on `starts_at` is served by the (school, status, starts_at)
+    # index, which a `starts_at__date` cast is not.
+    day_start, day_end = get_local_day_bounds(timezone.localdate(starts_at))
     lessons = DrivingLesson.objects.filter(
         school=school,
         category=category,
@@ -188,7 +183,7 @@ def describe_documented_daily_practice_excess(official_entry):
     else:  # pragma: no cover - `driving_lesson_single_source` rules this out
         return None
 
-    day_start, day_end = get_local_day_bounds(official_entry.started_at)
+    day_start, day_end = get_local_day_bounds(timezone.localdate(official_entry.started_at))
     entries = LessonOfficialEntry.objects.filter(
         school_id=official_entry.school_id,
         lesson__category_id=lesson.category_id,

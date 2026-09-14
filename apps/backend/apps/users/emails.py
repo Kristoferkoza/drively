@@ -4,11 +4,8 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 from apps.common.brand import BRAND_NAME
-from apps.users.services.email_content import (
-    build_frontend_url,
-    build_html_email,
-    build_text_email,
-)
+from apps.common.frontend_urls import build_frontend_url
+from apps.users.services.email_content import build_html_email, build_text_email
 from apps.users.services.email_delivery import send_account_email
 
 SUPPORT_NOTE = "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomość."

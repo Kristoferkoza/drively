@@ -3,12 +3,12 @@ from datetime import date, datetime, time, timedelta
 import pytest
 from django.utils import timezone
 
+from apps.common.day_bounds import week_start_for
 from apps.schools.models import (
     InstructorAvailabilitySlot,
     SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
-from apps.schools.selectors.staff_workload import week_start_for
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
