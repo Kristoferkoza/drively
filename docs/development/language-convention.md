@@ -110,7 +110,7 @@ const students = await getSchoolStudents(uuid, {
 ```
 
 This is already how the app works - `strefa-kierowcy` maps 24 params in
-`components/list-page/driver-zone-kind-page-params.ts`, and every panel list maps in
+`strefa-kierowcy/components/list-page/driver-zone-kind-page-params.ts`, and every panel list maps in
 its `page.tsx`. Do not send a Polish key to the backend, and do not teach the
 backend a Polish alias to accept one: `query_params.get("search") or
 query_params.get("szukaj")` is one name too many, and the dead half is not a

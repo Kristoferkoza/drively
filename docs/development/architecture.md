@@ -169,7 +169,7 @@ if (isSchoolAreaDenied(access)) {
 `getSchoolAccessOrForbidden()` is the helper to reach for whenever a permission
 is required. It reports the unmet requirement instead of throwing, and
 `SchoolAreaForbidden` turns that into a sentence naming the switch the owner sees
-on the staff screen: the copy lives in `shared/lib/area-denial.ts` and reads its
+on the staff screen: the copy lives in `szkoly/[slug]/shared/lib/area-denial.ts` and reads its
 labels from `PERMISSION_META`, so it cannot drift from the rule that produced it.
 A page must not write that wording itself.
 
@@ -183,7 +183,7 @@ capability) renders the same component with a named key, `denied="tab:..."`.
 Typical page flow:
 
 1. Resolve access with `getSchoolAccessOrForbidden()`.
-2. Load module data through `lib/api.ts`.
+2. Load module data through the route's `lib/api.ts`, which calls `src/server/api.ts`.
 3. Render module components.
 4. Mutate through server actions in `lib/actions.ts`.
 5. Revalidate or redirect after the mutation.

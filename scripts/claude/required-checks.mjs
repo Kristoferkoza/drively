@@ -43,6 +43,7 @@ const GATES = {
     "node scripts/claude/validate-notification-channel-parity.mjs",
     "node scripts/claude/validate-print-template-parity.mjs",
     "node scripts/claude/validate-status-label-parity.mjs",
+    "node scripts/claude/validate-doc-paths.mjs",
     "node scripts/claude/validate-no-em-dash.mjs",
     "node scripts/claude/validate-agent-file-language.mjs",
     "node scripts/claude/validate-commission-rate.mjs",

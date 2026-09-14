@@ -84,6 +84,7 @@ check("an unrelated backend change does not require the dependency audit gate", 
 result = requiredChecksForFiles(["scripts/claude/preflight.mjs"]);
 check("the automation gate still runs the dependency audit validator", result.gates.automation.some((c) => c.includes("validate-dependency-audit.mjs")));
 check("the automation gate runs the status label parity validator", result.gates.automation.some((c) => c.includes("validate-status-label-parity.mjs")));
+check("the automation gate runs the documentation path validator", result.gates.automation.some((c) => c.includes("validate-doc-paths.mjs")));
 
 result = requiredChecksForFiles(["apps/web/src/app/page.tsx", "apps/backend/apps/schools/api/views.py", "scripts/claude/dev-env.mjs"]);
 check("cross-cutting change accumulates all areas", ["automation", "backend", "web"].every((a) => result.areas.includes(a)));

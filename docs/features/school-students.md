@@ -77,11 +77,11 @@ wierszu, więc kafelek i wiersz, który podsumowuje, nie mogą się rozjechać.
 
 Liste mozna filtrowac i sortowac:
 
-- **szukaj** - po imieniu, nazwisku lub e-mailu,
+- **szukaj** - po imieniu, nazwisku, e-mailu lub numerze telefonu,
 - **kategoria** prawa jazdy,
 - **status** kursanta - „Aktywny”, „Zawieszony” albo „Zakończony”, tymi samymi słowami co plakietka w wierszu i w aplikacji mobilnej,
 - **instruktor**,
-- **platnosc** - oplacona, nieudana albo brakujaca,
+- **płatność** - „Opłacona”, „Częściowo zwrócona”, „Zwrócona”, „Odrzucona” albo „Brak płatności”, tymi samymi słowami co plakietka,
 - **postep**,
 - **sortowanie**.
 

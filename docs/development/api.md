@@ -155,9 +155,10 @@ environment variables (`docs/development/environment.md`):
   `X-Forwarded-For`. The default `0` ignores the header. Leaving it unset
   made DRF identify a client by the header the client writes, so rotating
   it reset every anonymous counter.
-- `DJANGO_CACHE_URL` decides where counters live. A per-process cache
-  multiplies each limit by the number of workers, so the default is a file
-  cache shared by the workers of a host; more than one host needs Redis.
+- `DJANGO_THROTTLE_REDIS_URL` decides where counters live: the `throttle`
+  cache alias, Redis in the compose stack. Empty, the alias falls back to the
+  default cache and a limit is only correct within one process, so more than
+  one worker needs the Redis URL (`docs/development/rate-limiting.md`).
 
 ### Error shape
 
@@ -382,7 +383,7 @@ public routes under `/api/v1/schools/public/{schoolUuid}/`; nested resource
 identifiers such as `courseUuid` stay UUIDs everywhere.
 
 Add repeated endpoints to the closest domain file; do not hand-compose
-`/api/v1/...` strings in route-level `lib/api.ts` or `lib/actions.ts`. A
+`/api/v1/...` strings in a route's `lib/api.ts` or `lib/actions.ts`. A
 one-off contract can stay local until a second caller appears.
 
 ### Mutations, errors and revalidation

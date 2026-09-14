@@ -39,7 +39,7 @@ build for SDK 54.
 `knip` mirrors the web target and is likewise outside `check` by design: a
 separate gate whose report is read, not trusted blindly, the same reasoning
 `apps/web/CLAUDE.md` states for web's `knip`. Not because of an open backlog:
-`L26-HYG-09` closed and a current run reports zero dead exports. Two entries
+`L26-HYG-09` closed and a current run reports zero dead exports. Three entries
 in `knip.json` need their reason recorded here, because JSON cannot hold a
 comment:
 

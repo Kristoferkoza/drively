@@ -307,7 +307,7 @@ if (isSchoolAreaDenied(access)) {
 `/analityka` does not report whichever one is listed first.
 
 The requirement travels to the screen; the page never writes the wording. One
-map, `shared/lib/area-denial.ts`, holds every denial and reads its permission
+map, `szkoly/[slug]/shared/lib/area-denial.ts`, holds every denial and reads its permission
 labels from `PERMISSION_META`. `apps/web/tests/schools/area-denial.test.ts` scans
 the panel for gates and fails when a requirement has no copy, or when copy has no
 gate. Before that map, the three hand-written denials all asked for a permission

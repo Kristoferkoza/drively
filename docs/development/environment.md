@@ -19,7 +19,9 @@ The `.env` file is ignored by Git and must contain only local or deployment-spec
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host list accepted by Django. |
 | `DJANGO_CORS_ALLOWED_ORIGINS` | `http://localhost:3001` | Comma-separated frontend origins allowed by CORS. |
 | `DJANGO_NUM_PROXIES` | `0` | How many proxies in front append a trusted address to `X-Forwarded-For`. `0` counts rate limits per socket address and ignores the header, which is the only safe default: with the header trusted by accident, rotating it makes every anonymous limit unreachable. Raise it to the real number of trusted hops, never higher. |
-| `DJANGO_CACHE_URL` | `filecache:///var/tmp/drively-cache` | Any django-environ cache URL. Rate-limit counters live here, so a per-process cache would multiply every limit by the number of workers. The default is shared by the workers of one host; more than one host needs `redis://…`. |
+| `DJANGO_CACHE_URL` | `filecache:///var/tmp/drively-cache` | Any django-environ cache URL for the default cache (page fragments, cached reads). Rate-limit counters do not live here unless `DJANGO_THROTTLE_REDIS_URL` is empty. |
+| `DJANGO_THROTTLE_REDIS_URL` | empty | Redis URL for the `throttle` cache alias, where the rate-limit counters live (`config/settings.py`, `docs/development/rate-limiting.md`). `docker-compose.yml` sets `redis://redis:6379/0`; empty falls back to the default cache and the atomicity guarantee drops to one process. |
+| `BACKEND_HOST_PATH` | `.` | Read by `docker-compose.yml`, not by Django: the checkout the `backend` and `scheduler` containers mount as `/app`. The worktree wrapper (`scripts/claude/backend-worktree-check.ps1`) points it at another checkout so the same compose file tests that tree. |
 | `DJANGO_THROTTLE_RATE_MULTIPLIER` | `1` | Multiplies the request count of every throttle rate, periods untouched (`config/throttle_scaling.py`). `docker-compose.yml` sets `100` for the local stack so a browser suite run several times a day never spends a production budget such as `guest_exam_create` 5/day (QA-16). Leave it at `1` everywhere else. |
 
 ## Database
@@ -242,7 +244,7 @@ separate switch.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `FEATURE_MARKETPLACE` | `False` | When on, the anonymous discovery API answers: `schools/search/`, `schools/public/sitemap/`, `schools/public/by-slug/<slug>/` and `schools/public/funnel-events/`. Off, those four answer 404 before authentication or throttling (`apps/common/feature_flags.py`). |
+| `FEATURE_MARKETPLACE` | `False` | When on, the anonymous discovery API answers: `/api/v1/schools/search/`, `/api/v1/schools/public/sitemap/`, `/api/v1/schools/public/by-slug/<slug>/` and `/api/v1/schools/public/funnel-events/`. Off, those four answer 404 before authentication or throttling (`apps/common/feature_flags.py`). |
 
 **Set it together with `NEXT_PUBLIC_FEATURE_MARKETPLACE`.** The two guard the
 same product surface from two sides, and only one of them being on is the state
@@ -258,7 +260,7 @@ the browser suite has a lane that rebuilds the web with the marketplace on
 (`scripts/claude/web-e2e.mjs --marketplace`) and needs a backend that still
 answers. Production defaults to off.
 
-The routes the pilot keeps anonymous are not behind it: `schools/public/school-leads/`
+The routes the pilot keeps anonymous are not behind it: `/api/v1/schools/public/school-leads/`
 feeds the page for schools, which is how the pilot sells.
 
 ## Environment file rules

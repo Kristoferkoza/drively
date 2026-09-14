@@ -26,9 +26,9 @@ backend, for `EMAIL_PROVIDER=smtp` with an empty `EMAIL_HOST`, for
 `EMAIL_PROVIDER=resend` without a key, and for a provider name that is neither.
 Every one of those used to look like a working deployment that sent nothing.
 
-The provider comparison behind the default, including deliverability to Polish
-mailboxes and GDPR residency, is in
-[`docs/backlog/komunikacja/kom-06-wybor-dostawcy-poczty.md`](../backlog/komunikacja/kom-06-wybor-dostawcy-poczty.md).
+The provider decision behind the default is recorded in
+`docs/backlog/decyzje-2026.md` (`L26-KOM-02`, Resend through the standard
+library; `L26-ONB-02`, the purchase of a transactional provider deferred).
 
 ## SMTP setup (`EMAIL_PROVIDER=smtp`)
 
