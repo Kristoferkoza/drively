@@ -25,7 +25,7 @@ plan = planStart({ webPort: true, backendPort: true, dbPort: true, webHttp: http
 check("running env starts nothing", !plan.startBackend && !plan.startWeb && !plan.blockers.length && !plan.warnings.length);
 
 plan = planStart({ webPort: false, backendPort: true, dbPort: false, webHttp: httpDown, backendHttp: httpOk, compose: composeEmpty });
-check("foreign backend on 8000 warns and is not adopted", !plan.startBackend && plan.warnings.some((w) => w.includes("obcy proces")));
+check("foreign backend on 8000 warns and is not adopted", !plan.startBackend && plan.warnings.some((w) => w.includes("foreign process")));
 
 plan = planStart({ webPort: false, backendPort: true, dbPort: false, webHttp: httpDown, backendHttp: httpDown, compose: composeEmpty });
 check("occupied backend port without HTTP is a blocker", plan.blockers.some((b) => b.includes("8000")));
@@ -45,7 +45,7 @@ check("missing podman blocks backend but not web", plan.blockers.some((b) => b.i
 plan = planStart({ webPort: true, backendPort: true, dbPort: true, webHttp: { reachable: true, status: 307, ok: true }, webIsDrively: false, backendHttp: httpOk, compose: composeUp });
 check(
   "foreign app answering on 3001 is a blocker, not a healthy web server",
-  !plan.startWeb && plan.blockers.some((b) => b.includes("obcy serwer")),
+  !plan.startWeb && plan.blockers.some((b) => b.includes("foreign server")),
   JSON.stringify(plan),
 );
 
@@ -54,7 +54,7 @@ check("our own web server on 3001 is not reported as foreign", !plan.startWeb &&
 
 // A closed port has no identity to check, so it must never read as foreign.
 plan = planStart({ webPort: false, backendPort: false, dbPort: false, webHttp: httpDown, webIsDrively: null, backendHttp: httpDown, compose: composeEmpty });
-check("closed web port still plans a start", plan.startWeb && !plan.blockers.some((b) => b.includes("obcy serwer")));
+check("closed web port still plans a start", plan.startWeb && !plan.blockers.some((b) => b.includes("foreign server")));
 
 // --backend-only: the QA session serves the production bundle on 3001 itself,
 // so the web branch is skipped whole rather than merely not started.
@@ -99,8 +99,8 @@ const openPort = server.address().port;
 check("checkPort detects open port", await checkPort(openPort));
 await new Promise((resolve) => server.close(resolve));
 check("checkPort detects closed port", !(await checkPort(openPort)));
-// Wymuszony TCP self-connect (localPort == port docelowy, brak listenera)
-// nawiązuje połączenie na Windows; checkPort ma go raportować jako zamknięty.
+// A forced TCP self-connect (localPort == target port, no listener) does connect
+// on Windows; checkPort has to report it as closed.
 check("checkPort rejects self-connect as closed", !(await checkPort(openPort, "127.0.0.1", 1500, { localPort: openPort, localAddress: "127.0.0.1" })));
 
 if (failed) {

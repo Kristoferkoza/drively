@@ -27,7 +27,7 @@ const SOURCES = {
   capabilities: "apps/backend/apps/schools/capabilities.py",
   modules: "apps/backend/apps/schools/modules.py",
   webCapabilities: "apps/web/src/lib/work-permissions/access.ts",
-  webModules: "apps/web/src/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaNavigationDefinitions.ts",
+  webModules: "apps/web/src/app/(dashboard)/szkoly/[slug]/shared/lib/school-area-navigation-definitions.ts",
   mobileCapabilities: "apps/mobile/src/lib/permissions/capabilities.ts",
   webPermissions: "apps/web/src/lib/work-permissions/schemas.ts",
   mobilePermissions: "apps/mobile/src/lib/permissions/workPermissions.ts",
@@ -107,10 +107,10 @@ const missing = (expected, actual) => expected.filter((item) => !actual.includes
 // reach it. The reverse is a control that writes a key no gate reads.
 export function backendPermissionKeys(text, file = SOURCES.permissions) {
   return requireMatches(
-    [...block(text, "WORK_PERMISSION_LABELS = {", file, "słownik uprawnień").matchAll(/^\s{4}"(can\w+)":/gm)].map(
+    [...block(text, "WORK_PERMISSION_LABELS = {", file, "permission dictionary").matchAll(/^\s{4}"(can\w+)":/gm)].map(
       (match) => match[1],
     ),
-    "kluczy uprawnień",
+    "permission keys",
     file,
   );
 }
@@ -118,7 +118,7 @@ export function backendPermissionKeys(text, file = SOURCES.permissions) {
 export function clientPermissionKeys(text, file) {
   return requireMatches(
     [...text.matchAll(/^\s{4}'?(can[A-Za-z]+)'?[,:]/gm)].map((match) => match[1]),
-    "kluczy uprawnień",
+    "permission keys",
     file,
   );
 }

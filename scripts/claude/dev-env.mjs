@@ -33,9 +33,9 @@ export function checkPort(port, host = "127.0.0.1", timeoutMs = 1500, connectOpt
   return new Promise((resolve) => {
     const socket = net.connect({ port, host, ...connectOptions });
     const done = (open) => { socket.destroy(); resolve(open); };
-    // TCP simultaneous open: przy sekwencyjnym przydziale portów efemerycznych
-    // Windows connect może nawiązać połączenie sam ze sobą na porcie bez
-    // listenera (local == remote). Taki port jest zamknięty, nie otwarty.
+    // TCP simultaneous open: with sequential ephemeral port allocation a Windows
+    // connect can connect to itself on a port with no listener (local == remote).
+    // Such a port is closed, not open.
     socket.on("connect", () => done(!(socket.localPort === socket.remotePort && socket.localAddress === socket.remoteAddress)));
     socket.on("error", () => done(false));
     socket.setTimeout(timeoutMs, () => done(false));
@@ -109,12 +109,12 @@ export function planStart(probe, { backendOnly = false } = {}) {
   const plan = { startBackend: false, startWeb: false, blockers: [], warnings: [] };
   if (probe.backendHttp.ok) {
     if (!probe.compose.containers.length) {
-      plan.warnings.push(`port ${BACKEND_PORT} odpowiada, ale compose 'drively-backend' nie ma kontenerów, prawdopodobnie obcy proces (np. stary kontener sprzed monorepo). Nie przejmuję go i nie zatrzymam.`);
+      plan.warnings.push(`port ${BACKEND_PORT} answers, but compose 'drively-backend' has no containers, probably a foreign process (e.g. an old container from before the monorepo). Not adopting it and not stopping it.`);
     }
   } else if (probe.backendPort && !(probe.compose.allContainers ?? []).length) {
-    plan.blockers.push(`port ${BACKEND_PORT} jest zajęty, ale backend nie odpowiada poprawnie pod ${BACKEND_URL}, konflikt portu do ręcznego wyjaśnienia (dev-env diagnose).`);
+    plan.blockers.push(`port ${BACKEND_PORT} is taken, but the backend does not answer correctly at ${BACKEND_URL}; a port conflict to resolve by hand (dev-env diagnose).`);
   } else if (!probe.compose.available) {
-    plan.blockers.push("podman compose jest niedostępny, backend nie może wystartować.");
+    plan.blockers.push("podman compose is unavailable, the backend cannot start.");
   } else {
     plan.startBackend = true;
   }
@@ -123,9 +123,9 @@ export function planStart(probe, { backendOnly = false } = {}) {
   // start silently skipped the web server. Identity has to decide, not liveness.
   if (backendOnly) return plan;
   if (probe.webIsDrively === false) {
-    plan.blockers.push(`port ${WEB_PORT} odpowiada, ale ${WEB_IDENTITY_URL} nie zwraca aplikacji "${WEB_IDENTITY_NAME}": port trzyma obcy serwer. Nie przejmuję go i nie zatrzymam.`);
+    plan.blockers.push(`port ${WEB_PORT} answers, but ${WEB_IDENTITY_URL} does not return the "${WEB_IDENTITY_NAME}" app: a foreign server holds the port. Not adopting it and not stopping it.`);
   } else if (!probe.webHttp.ok) {
-    if (probe.webPort) plan.blockers.push(`port ${WEB_PORT} jest zajęty przez proces, który nie odpowiada po HTTP: konflikt portu.`);
+    if (probe.webPort) plan.blockers.push(`port ${WEB_PORT} is taken by a process that does not answer over HTTP: port conflict.`);
     else plan.startWeb = true;
   }
   return plan;
@@ -144,22 +144,22 @@ async function waitFor(label, predicate, timeoutMs, log) {
     if (await predicate()) return true;
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
-  log(`TIMEOUT: ${label} nie osiągnął gotowości w ${timeoutMs} ms`);
+  log(`TIMEOUT: ${label} did not become ready within ${timeoutMs} ms`);
   return false;
 }
 
 async function startBackend(root, log) {
   if (!fs.existsSync(path.join(root, "apps", "backend", ".env"))) {
-    log("BLOCKER: apps/backend/.env nie istnieje (compose wymaga env_file); utwórz go na bazie apps/backend/.env.example. Skrypt nie czyta zawartości tego pliku.");
+    log("BLOCKER: apps/backend/.env does not exist (compose needs env_file); create it from apps/backend/.env.example. This script does not read the file's contents.");
     return false;
   }
   const backendLog = logPath("backend-compose", root);
-  log(`Startuję backend przez podman compose (log: ${backendLog})`);
+  log(`Starting the backend through podman compose (log: ${backendLog})`);
   const result = spawnSync("podman", [...COMPOSE_ARGS, "up", "-d"], { cwd: root, encoding: "utf8" });
   // Compose echoes the env it resolved; redact before anything lands on disk.
   fs.writeFileSync(backendLog, sanitizeText(`${result.stdout ?? ""}\n${result.stderr ?? ""}`));
   if (result.status !== 0) {
-    log(`BLOCKER: podman compose up zakończył się kodem ${result.status}; szczegóły w ${backendLog}`);
+    log(`BLOCKER: podman compose up exited with code ${result.status}; details in ${backendLog}`);
     return false;
   }
   return waitFor("backend", async () => (await checkHttp(BACKEND_URL)).ok, BACKEND_READY_TIMEOUT_MS, log);
@@ -167,10 +167,10 @@ async function startBackend(root, log) {
 
 async function startWeb(root, log) {
   const webLog = logPath("web-dev", root);
-  log(`Startuję web dev server (log: ${webLog})`);
-  // ponytail: dev server pisze wprost do deskryptora, więc jego log nie
-  // przechodzi przez sanitizeText jak log backendu. Next dev nie wypisuje
-  // sekretów, ale gdyby zaczął, trzeba tu wpiąć pipe + transform.
+  log(`Starting the web dev server (log: ${webLog})`);
+  // ponytail: the dev server writes straight to the descriptor, so its log does
+  // not pass through sanitizeText the way the backend log does. Next dev prints
+  // no secrets, but if it starts to, a pipe + transform goes here.
   const out = fs.openSync(webLog, "a");
   const child = spawn("pnpm", ["nx", "serve", "web"], {
     cwd: root,
@@ -187,16 +187,16 @@ async function startWeb(root, log) {
 export function stopOwnedWeb(root, log) {
   const state = readState(root);
   if (!state.ownedWebPid) {
-    log("Web: nie uruchamiałem dev servera, niczego nie zatrzymuję.");
+    log("Web: this run did not start the dev server, stopping nothing.");
     return true;
   }
-  // ponytail: PID-reuse okno między odczytem a killem; PID pochodzi z naszego
-  // state.json i procesy dev-servera żyją długo, więc ryzyko jest znikome.
-  log(`Zatrzymuję własny web dev server (PID ${state.ownedWebPid})`);
+  // ponytail: PID-reuse window between the read and the kill; the PID comes from
+  // our own state.json and dev-server processes live long, so the risk is negligible.
+  log(`Stopping our own web dev server (PID ${state.ownedWebPid})`);
   const result = process.platform === "win32"
     ? spawnSync("taskkill", ["/PID", String(state.ownedWebPid), "/T", "/F"], { encoding: "utf8" })
     : spawnSync("kill", ["--", String(-state.ownedWebPid)], { encoding: "utf8" });
-  if (result.status !== 0) log(`WARN: nie udało się zatrzymać PID ${state.ownedWebPid}: ${(result.stderr || result.stdout || "").trim()}`);
+  if (result.status !== 0) log(`WARN: could not stop PID ${state.ownedWebPid}: ${(result.stderr || result.stdout || "").trim()}`);
   writeState({ ...state, ownedWebPid: null, ownedWebLog: null }, root);
   return true;
 }
@@ -204,12 +204,12 @@ export function stopOwnedWeb(root, log) {
 function stopOwnedBackend(root, log) {
   const state = readState(root);
   if (!state.ownedBackendCompose) {
-    log("Backend: compose nie został uruchomiony przez dev-env, niczego nie zatrzymuję.");
+    log("Backend: compose was not started by dev-env, stopping nothing.");
     return true;
   }
-  log("Zatrzymuję kontenery compose uruchomione przez dev-env (podman compose stop, bez usuwania wolumenów).");
+  log("Stopping the compose containers started by dev-env (podman compose stop, volumes kept).");
   const result = spawnSync("podman", [...COMPOSE_ARGS, "stop"], { cwd: root, encoding: "utf8" });
-  if (result.status !== 0) log(`WARN: podman compose stop zakończył się kodem ${result.status}`);
+  if (result.status !== 0) log(`WARN: podman compose stop exited with code ${result.status}`);
   writeState({ ...state, ownedBackendCompose: false }, root);
   return true;
 }
@@ -232,10 +232,10 @@ export function cleanupOldLogs(root = process.cwd(), now = Date.now()) {
 
 function formatStatus(probe, state) {
   return [
-    `web:      port ${WEB_PORT} ${probe.webPort ? "OPEN" : "closed"}; HTTP ${probe.webHttp.status ?? "-"} ${probe.webHttp.ok ? "OK" : "not ready"}${probe.webIsDrively === false ? " (OBCA APLIKACJA, nie Drively)" : ""}${state.ownedWebPid ? ` (własny PID ${state.ownedWebPid})` : ""}`,
+    `web:      port ${WEB_PORT} ${probe.webPort ? "OPEN" : "closed"}; HTTP ${probe.webHttp.status ?? "-"} ${probe.webHttp.ok ? "OK" : "not ready"}${probe.webIsDrively === false ? " (FOREIGN APP, not Drively)" : ""}${state.ownedWebPid ? ` (own PID ${state.ownedWebPid})` : ""}`,
     `backend:  port ${BACKEND_PORT} ${probe.backendPort ? "OPEN" : "closed"}; HTTP ${probe.backendHttp.status ?? "-"} ${probe.backendHttp.ok ? "OK" : "not ready"}`,
     `postgres: port ${DB_PORT} ${probe.dbPort ? "OPEN" : "closed"}`,
-    `compose:  ${probe.compose.available ? `${probe.compose.containers.length} kontener(y)` : "podman niedostępny"}`,
+    `compose:  ${probe.compose.available ? `${probe.compose.containers.length} container(s)` : "podman unavailable"}`,
   ].join("\n");
 }
 
@@ -246,13 +246,13 @@ async function diagnose(root, log) {
   for (const warning of plan.warnings) log(`WARN: ${warning}`);
   for (const blocker of plan.blockers) log(`BLOCKER: ${blocker}`);
   if (probe.backendPort && !probe.compose.containers.length) {
-    log("HINT: sprawdź obcy proces na porcie 8000: PowerShell → Get-NetTCPConnection -LocalPort 8000 | Select-Object OwningProcess; podman ps --all (stare kontenery sprzed monorepo).");
+    log("HINT: check the foreign process on port 8000: PowerShell → Get-NetTCPConnection -LocalPort 8000 | Select-Object OwningProcess; podman ps --all (old containers from before the monorepo).");
   }
   if (probe.webIsDrively === false) {
-    log(`HINT: ustal, co trzyma port ${WEB_PORT}: PowerShell → Get-CimInstance Win32_Process -Filter "ProcessId = (Get-NetTCPConnection -LocalPort ${WEB_PORT} -State Listen).OwningProcess" | Select-Object ProcessId,CommandLine. Zwykle to serwer dev innego projektu; zatrzymaj go w jego własnym terminalu.`);
+    log(`HINT: find what holds port ${WEB_PORT}: PowerShell → Get-CimInstance Win32_Process -Filter "ProcessId = (Get-NetTCPConnection -LocalPort ${WEB_PORT} -State Listen).OwningProcess" | Select-Object ProcessId,CommandLine. Usually the dev server of another project; stop it in its own terminal.`);
   }
-  if (!fs.existsSync(path.join(root, "node_modules"))) log("BLOCKER: brak node_modules, uruchom pnpm install (wymaga zgody człowieka).");
-  if (!fs.existsSync(path.join(root, "apps", "backend", ".env"))) log("WARN: brak apps/backend/.env, backend nie wystartuje; utwórz go z .env.example (skrypt nie czyta zawartości).");
+  if (!fs.existsSync(path.join(root, "node_modules"))) log("BLOCKER: node_modules missing, run pnpm install (needs a human's approval).");
+  if (!fs.existsSync(path.join(root, "apps", "backend", ".env"))) log("WARN: apps/backend/.env missing, the backend will not start; create it from .env.example (this script does not read the contents).");
   return plan.blockers.length === 0;
 }
 
@@ -295,15 +295,15 @@ async function main() {
           const state = readState(root);
           writeState({ ...state, ownedBackendCompose: true }, root);
           ok = (await startBackend(root, log)) && ok;
-        } else log("Backend już działa, pomijam start.");
-        if (backendOnly) log(`Pomijam web (--backend-only): port ${WEB_PORT} zostaje wolny dla web-e2e.mjs --serve-only.`);
+        } else log("Backend already running, skipping start.");
+        if (backendOnly) log(`Skipping web (--backend-only): port ${WEB_PORT} stays free for web-e2e.mjs --serve-only.`);
         else if (plan.startWeb) ok = (await startWeb(root, log)) && ok;
-        else log("Web już działa, pomijam start.");
+        else log("Web already running, skipping start.");
       } finally {
         const probe = await probeAll(root);
         log(formatStatus(probe, readState(root)));
         if (!ok) {
-          log("Start nie powiódł się, zatrzymuję wyłącznie procesy uruchomione przez dev-env.");
+          log("Start failed, stopping only the processes dev-env started.");
           stopOwnedWeb(root, log);
           stopOwnedBackend(root, log);
           process.exitCode = 1;
@@ -320,7 +320,7 @@ async function main() {
     }
     case "cleanup": {
       const removed = cleanupOldLogs(root);
-      log(`Usunięto ${removed} starych logów z ${path.join(RUNTIME_DIR, "logs")}.`);
+      log(`Removed ${removed} old logs from ${path.join(RUNTIME_DIR, "logs")}.`);
       return;
     }
     default:

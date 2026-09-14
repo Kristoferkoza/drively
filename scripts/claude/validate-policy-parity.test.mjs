@@ -81,7 +81,7 @@ const run = (overrides = {}) => {
     "apps/backend/apps/schools/capabilities.py": sources.capabilities,
     "apps/backend/apps/schools/modules.py": sources.modules,
     "apps/web/src/lib/work-permissions/access.ts": sources.webCapabilities,
-    "apps/web/src/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaNavigationDefinitions.ts": sources.webModules,
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/shared/lib/school-area-navigation-definitions.ts": sources.webModules,
     "apps/web/src/lib/work-permissions/schemas.ts": sources.webPermissions,
     "apps/mobile/src/lib/permissions/capabilities.ts": sources.mobileCapabilities,
     "apps/mobile/src/lib/permissions/workPermissions.ts": sources.mobilePermissions,

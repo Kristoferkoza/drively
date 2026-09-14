@@ -66,7 +66,7 @@ check("web auth requires security review", "security" in result.gates);
 
 result = requiredChecksForFiles(["apps/mobile/app/index.tsx"]);
 check("mobile change requires mobile gate", "mobile" in result.gates);
-check("mobile note forbids playwright claim", result.notes.some((n) => n.includes("natywnego UI")));
+check("mobile note forbids playwright claim", result.notes.some((n) => n.includes("native mobile UI")));
 check("mobile change does not require playwright", !result.capabilities.includes("playwright"));
 
 result = requiredChecksForFiles(["docs/features/courses.md"]);

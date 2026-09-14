@@ -26,10 +26,10 @@ function runCmd(command, args) {
 function versionCheck({ id, level, capability, command, args, minimum, pattern = /(\d+\.\d+\.\d+)/ }) {
   const result = runCmd(command, args);
   if (result.status !== 0 || result.error) {
-    return { id, level, capability, ok: false, detail: `${command} niedostępny: ${result.stderr || result.error?.message || "brak"}` };
+    return { id, level, capability, ok: false, detail: `${command} unavailable: ${result.stderr || result.error?.message || "none"}` };
   }
   const found = result.stdout.match(pattern)?.[1];
-  if (!found) return { id, level, capability, ok: false, detail: `nie można sparsować wersji z: ${result.stdout.slice(0, 120)}` };
+  if (!found) return { id, level, capability, ok: false, detail: `cannot parse a version from: ${result.stdout.slice(0, 120)}` };
   const compare = (a, b) => {
     const pa = a.split(".").map(Number);
     const pb = b.split(".").map(Number);
@@ -39,27 +39,27 @@ function versionCheck({ id, level, capability, command, args, minimum, pattern =
     return 0;
   };
   const ok = compare(found, minimum) >= 0;
-  return { id, level, capability, ok, detail: ok ? `${found} (minimum ${minimum})` : `${found} < wymagane ${minimum}` };
+  return { id, level, capability, ok, detail: ok ? `${found} (minimum ${minimum})` : `${found} < required ${minimum}` };
 }
 
-// Sprawdzaj zdolność, nie deklarację. `gh auth status` potrafi zwrócić błąd
-// ("The token in keyring is invalid") przy w pełni działającym API, i blokował
-// globalnie całą sesję bez żadnego powodu, mimo że `gh pr list` i `gh pr view`
-// zwracały realne dane. Agent potrzebuje odczytu i tworzenia PR-ów, więc testem
-// jest realne zapytanie o PR-y, a nie opinia gh o swoim keyringu.
-// Rozbieżność nadal raportujemy, token bywa naprawdę bliski wygaśnięcia.
+// Check the capability, not the declaration. `gh auth status` can report an
+// error ("The token in keyring is invalid") while the API works fully, and it
+// blocked a whole session globally for no reason while `gh pr list` and
+// `gh pr view` returned real data. The agent needs to read and create PRs, so
+// the test is a real query for PRs, not gh's opinion of its own keyring.
+// The mismatch is still reported, a token can genuinely be close to expiry.
 export function classifyGithubAuth({ probe, status }) {
   if (probe.status !== 0) {
     const reason = (probe.stderr || "gh pr list != 0").slice(0, 200);
-    return { id: "github-auth", level: "global", ok: false, detail: `${reason}, napraw: gh auth refresh -h github.com` };
+    return { id: "github-auth", level: "global", ok: false, detail: `${reason}, fix: gh auth refresh -h github.com` };
   }
   return {
     id: "github-auth",
     level: "global",
     ok: true,
     detail: status.status === 0
-      ? "zalogowany"
-      : "API działa, ale gh auth status zgłasza nieważny wpis w keyringu; rozważ: gh auth refresh -h github.com",
+      ? "logged in"
+      : "API works, but gh auth status reports an invalid keyring entry; consider: gh auth refresh -h github.com",
   };
 }
 
@@ -92,7 +92,7 @@ export const checks = {
     id: "anthropic-api-key",
     level: "global",
     ok: !process.env.ANTHROPIC_API_KEY,
-    detail: process.env.ANTHROPIC_API_KEY ? "ANTHROPIC_API_KEY jest ustawiony, sesje mają używać subskrypcji" : "brak (subskrypcja)",
+    detail: process.env.ANTHROPIC_API_KEY ? "ANTHROPIC_API_KEY is set, sessions are meant to use the subscription" : "unset (subscription)",
   }),
   githubAuth: () => {
     const probe = runCmd("gh", ["pr", "list", "--limit", "1", "--json", "number"]);
@@ -111,7 +111,7 @@ export const checks = {
       fs.mkdirSync(path.dirname(probe), { recursive: true });
       fs.writeFileSync(probe, "ok");
       fs.rmSync(probe);
-      return { id: "runtime-writable", level: "global", ok: true, detail: ".claude/runtime zapisywalny" };
+      return { id: "runtime-writable", level: "global", ok: true, detail: ".claude/runtime writable" };
     } catch (error) {
       return { id: "runtime-writable", level: "global", ok: false, detail: error.message };
     }
@@ -120,14 +120,14 @@ export const checks = {
     try {
       const stats = fs.statfsSync(root);
       const freeGb = (stats.bavail * stats.bsize) / 1024 ** 3;
-      return { id: "disk-space", level: "warning", ok: freeGb > 2, detail: `${freeGb.toFixed(1)} GB wolnego` };
+      return { id: "disk-space", level: "warning", ok: freeGb > 2, detail: `${freeGb.toFixed(1)} GB free` };
     } catch {
-      return { id: "disk-space", level: "info", ok: true, detail: "nie można odczytać (statfs niedostępny)" };
+      return { id: "disk-space", level: "info", ok: true, detail: "cannot read (statfs unavailable)" };
     }
   },
   podman: () => {
     const result = runCmd("podman", ["info", "--format", "json"]);
-    return { id: "podman", level: "capability", capability: "podman", ok: result.status === 0, detail: result.status === 0 ? "działa" : (result.stderr || "podman info != 0").slice(0, 200) };
+    return { id: "podman", level: "capability", capability: "podman", ok: result.status === 0, detail: result.status === 0 ? "works" : (result.stderr || "podman info != 0").slice(0, 200) };
   },
   composeConfig: () => {
     const result = runCmd("podman", ["compose", "--project-directory", "apps/backend", "-f", "apps/backend/docker-compose.yml", "config", "--services"]);
@@ -140,9 +140,9 @@ export const checks = {
       const { chromium } = require("@playwright/test");
       const executable = chromium.executablePath();
       const ok = Boolean(executable) && fs.existsSync(executable);
-      return { id: "playwright-browser", level: "capability", capability: "playwright", ok, detail: ok ? `Chromium: ${executable}` : "Chromium nie jest zainstalowany, pnpm exec playwright install chromium" };
+      return { id: "playwright-browser", level: "capability", capability: "playwright", ok, detail: ok ? `Chromium: ${executable}` : "Chromium is not installed, pnpm exec playwright install chromium" };
     } catch (error) {
-      return { id: "playwright-browser", level: "capability", capability: "playwright", ok: false, detail: `@playwright/test niedostępny: ${error.message.slice(0, 160)}` };
+      return { id: "playwright-browser", level: "capability", capability: "playwright", ok: false, detail: `@playwright/test unavailable: ${error.message.slice(0, 160)}` };
     }
   },
   playwrightMcp: async (root = process.cwd()) => {
@@ -152,16 +152,16 @@ export const checks = {
       level: "capability",
       capability: "playwright",
       ok: result.status === "ok",
-      detail: result.status === "ok" ? `${result.tools.length} narzędzi` : `${result.status}: ${String(result.detail ?? result.stderr ?? "").slice(0, 200)}`,
+      detail: result.status === "ok" ? `${result.tools.length} tools` : `${result.status}: ${String(result.detail ?? result.stderr ?? "").slice(0, 200)}`,
     };
   },
   webPort: async () => {
     const open = await checkPort(3001);
-    return { id: "port-3001", level: "info", ok: true, detail: open ? "zajęty (web już działa albo konflikt, dev-env diagnose)" : "wolny" };
+    return { id: "port-3001", level: "info", ok: true, detail: open ? "taken (web already running or a conflict, dev-env diagnose)" : "free" };
   },
   backendPort: async () => {
     const open = await checkPort(8000);
-    return { id: "port-8000", level: "info", ok: true, detail: open ? "zajęty (backend, stary kontener albo martwy portproxy, dev-env diagnose)" : "wolny" };
+    return { id: "port-8000", level: "info", ok: true, detail: open ? "taken (backend, an old container or a dead portproxy, dev-env diagnose)" : "free" };
   },
 };
 
@@ -187,11 +187,11 @@ export function formatReport(summary) {
     lines.push(`${status.padEnd(24)} ${result.id}: ${result.detail}`);
   }
   lines.push("");
-  lines.push(summary.ok ? "PREFLIGHT: OK (brak globalnych blokerów)" : `PREFLIGHT: ZABLOKOWANY globalnie (${summary.globalBlockers.map((r) => r.id).join(", ")})`);
+  lines.push(summary.ok ? "PREFLIGHT: OK (no global blockers)" : `PREFLIGHT: BLOCKED globally (${summary.globalBlockers.map((r) => r.id).join(", ")})`);
   if (summary.blockedCapabilities.length) {
-    lines.push(`Niedostępne capability: ${summary.blockedCapabilities.join(", ")}, zadania ich wymagające będą pomijane.`);
+    lines.push(`Unavailable capabilities: ${summary.blockedCapabilities.join(", ")}, tasks needing them will be skipped.`);
   } else {
-    lines.push("Wszystkie capability dostępne.");
+    lines.push("All capabilities available.");
   }
   return lines.join("\n");
 }
@@ -203,7 +203,7 @@ export async function runPreflight({ root = process.cwd(), skipGithub = false, c
     try {
       results.push(await check(root));
     } catch (error) {
-      results.push({ id: name, level: "global", ok: false, detail: `check rzucił wyjątek: ${error.message}` });
+      results.push({ id: name, level: "global", ok: false, detail: `check threw: ${error.message}` });
     }
   }
   return summarize(results);

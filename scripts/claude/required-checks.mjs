@@ -52,17 +52,17 @@ const GATES = {
     "node scripts/claude/validate-brand.mjs",
   ],
   brand: ["node scripts/claude/validate-brand.mjs"],
-  backendFast: ["scripts/claude/backend-worktree-check.ps1 test-fast <dotknięte testy>", "scripts/claude/backend-worktree-check.ps1 check"],
-  backendFull: ["pnpm nx test backend (pełna linia PostgreSQL)"],
-  migrations: ["makemigrations --check --dry-run (w kontenerze przez wrapper)", "scripts/claude/backend-worktree-check.ps1 test-fast <testy dotkniętego obszaru>"],
+  backendFast: ["scripts/claude/backend-worktree-check.ps1 test-fast <touched tests>", "scripts/claude/backend-worktree-check.ps1 check"],
+  backendFull: ["pnpm nx test backend (full PostgreSQL lane)"],
+  migrations: ["makemigrations --check --dry-run (in the container through the wrapper)", "scripts/claude/backend-worktree-check.ps1 test-fast <tests of the touched area>"],
   seed: ["scripts/claude/backend-worktree-check.ps1 test-fast tests/ -k seed", "pnpm nx test backend (idempotencja i timezone na PostgreSQL)"],
   web: ["pnpm nx check web", "pnpm nx test web", "pnpm nx build web"],
   browserQa: ["node scripts/claude/dev-env.mjs start", "pnpm exec playwright test", "browser QA zmienionych tras (skill drively-browser-qa)"],
-  browserSmokeWide: ["browser QA na dodatkowych viewportach (360/768/1920) dla współdzielonego UI"],
+  browserSmokeWide: ["browser QA on the extra viewports (360/768/1920) for shared UI"],
   mobile: ["pnpm nx check mobile", "pnpm --dir apps/mobile test"],
   commission: ["node scripts/claude/validate-commission-rate.mjs"],
   dependencyAudit: ["node scripts/claude/validate-dependency-audit.mjs"],
-  security: ["Agent(drively-security-reviewer) przed publikacją PR-a"],
+  security: ["Agent(drively-security-reviewer) before the PR is published"],
 };
 
 // A nested `.claude/` belongs to the agent toolchain, not to the app whose
@@ -173,13 +173,13 @@ export function requiredChecksForFiles(files) {
 
   const notes = [];
   if (areas.has("mobile")) {
-    notes.push("Playwright nie weryfikuje natywnego UI mobile; dowodem są Jest i przegląd w Expo.");
+    notes.push("Playwright does not verify the native mobile UI; the evidence is Jest and a review in Expo.");
   }
   // A document can carry a gate without carrying an area: the commission rate is
   // stated in PRODUCT.md and charged in code, so editing the prose alone still
   // has something to check.
   if (!areas.size && !gates.size) {
-    notes.push("Zmiany wyłącznie w dokumentacji/innych plikach, brak obowiązkowych bramek poza spójnością PR-a.");
+    notes.push("Changes only in documentation/other files, no mandatory gates beyond PR consistency.");
   }
 
   return {
@@ -241,7 +241,7 @@ function main() {
     const capabilities = capabilitiesForTaskRow(taskId, row ?? "");
     const unknown = capabilities.filter((item) => !KNOWN_CAPABILITIES.includes(item));
     const output = { taskId, foundInBacklog: row !== null, capabilities, unknown };
-    console.log(json ? JSON.stringify(output, null, 2) : `TASK ${taskId} capabilities: ${capabilities.join(", ")}${row === null ? " (UWAGA: nie znaleziono wiersza w backlogu)" : ""}`);
+    console.log(json ? JSON.stringify(output, null, 2) : `TASK ${taskId} capabilities: ${capabilities.join(", ")}${row === null ? " (WARNING: no backlog row found)" : ""}`);
     // A typo in the ID used to resolve to `podman` and a green light, which is
     // the one answer that lets a run start on a task that does not exist.
     // A typo in a cap tag (`cap:pdoman`) used to pass just as quietly.
@@ -265,13 +265,13 @@ function main() {
     console.log(JSON.stringify({ files, ...result }, null, 2));
     return;
   }
-  console.log(`Obszary: ${result.areas.join(", ") || "brak"}`);
-  console.log(`Wymagane capability: ${result.capabilities.join(", ")}`);
+  console.log(`Areas: ${result.areas.join(", ") || "none"}`);
+  console.log(`Required capabilities: ${result.capabilities.join(", ")}`);
   for (const [gate, commands] of Object.entries(result.gates)) {
     console.log(`\n[${gate}]`);
     for (const command of commands) console.log(`  - ${command}`);
   }
-  for (const note of result.notes) console.log(`\nUWAGA: ${note}`);
+  for (const note of result.notes) console.log(`\nNOTE: ${note}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

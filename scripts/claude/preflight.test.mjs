@@ -26,21 +26,21 @@ check("warning never blocks", summary.ok && summary.warnings.length === 1);
 
 // report format
 const report = formatReport(summarize([fail("gh", "global"), fail("mcp", "capability", "playwright")]));
-check("report names global blocker", report.includes("ZABLOKOWANY globalnie (gh)"));
-check("report names blocked capability", report.includes("Niedostępne capability: playwright"));
+check("report names global blocker", report.includes("BLOCKED globally (gh)"));
+check("report names blocked capability", report.includes("Unavailable capabilities: playwright"));
 const okReport = formatReport(summarize([pass("gh", "global")]));
-check("ok report says preflight ok", okReport.includes("PREFLIGHT: OK") && okReport.includes("Wszystkie capability dostępne."));
+check("ok report says preflight ok", okReport.includes("PREFLIGHT: OK") && okReport.includes("All capabilities available."));
 
 // runPreflight with injected checks: exceptions become global blockers
 const injected = await runPreflight({
   checkSet: {
     fine: () => pass("fine", "global"),
-    boom: () => { throw new Error("awaria checku"); },
+    boom: () => { throw new Error("check failure"); },
     slow: async () => pass("slow", "capability", "playwright"),
   },
 });
 check("async checks are awaited", injected.results.some((r) => r.id === "slow" && r.ok));
-check("throwing check becomes a global blocker", injected.globalBlockers.some((r) => r.id === "boom" && r.detail.includes("awaria checku")));
+check("throwing check becomes a global blocker", injected.globalBlockers.some((r) => r.id === "boom" && r.detail.includes("check failure")));
 
 // skipGithub skips only githubAuth
 const skipped = await runPreflight({
@@ -52,25 +52,25 @@ const skipped = await runPreflight({
 });
 check("skipGithub omits the github check", skipped.ok && !skipped.results.some((r) => r.id === "github-auth"));
 
-// github-auth mierzy zdolność, nie deklarację: nieważny wpis w keyringu przy
-// działającym API blokował globalnie całą noc.
+// github-auth measures the capability, not the declaration: an invalid keyring
+// entry beside a working API blocked a whole night globally.
 {
-  const keyringKlamie = classifyGithubAuth({
+  const keyringLies = classifyGithubAuth({
     probe: { status: 0, stdout: "[]", stderr: "" },
     status: { status: 1, stderr: "The token in keyring is invalid." },
   });
-  check("działające API nie jest blokerem mimo błędu gh auth status", keyringKlamie.ok);
-  check("rozbieżność keyringu jest jednak raportowana", /keyring/.test(keyringKlamie.detail));
+  check("a working API is not a blocker despite a gh auth status error", keyringLies.ok);
+  check("the keyring mismatch is still reported", /keyring/.test(keyringLies.detail));
 
-  const wszystkoDziala = classifyGithubAuth({ probe: { status: 0 }, status: { status: 0 } });
-  check("pełna zgodność raportuje zalogowany", wszystkoDziala.ok && wszystkoDziala.detail === "zalogowany");
+  const everythingWorks = classifyGithubAuth({ probe: { status: 0 }, status: { status: 0 } });
+  check("full agreement reports logged in", everythingWorks.ok && everythingWorks.detail === "logged in");
 
-  const brakDostepu = classifyGithubAuth({
+  const noAccess = classifyGithubAuth({
     probe: { status: 1, stderr: "HTTP 401: Bad credentials" },
     status: { status: 1 },
   });
-  check("realny brak dostępu do API pozostaje globalnym blokerem", !brakDostepu.ok && brakDostepu.level === "global");
-  check("bloker podpowiada naprawę", /gh auth refresh/.test(brakDostepu.detail));
+  check("a real lack of API access stays a global blocker", !noAccess.ok && noAccess.level === "global");
+  check("the blocker suggests the fix", /gh auth refresh/.test(noAccess.detail));
 }
 
 if (failed) {
