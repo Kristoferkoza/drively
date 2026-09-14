@@ -113,7 +113,8 @@ def test_a_scheduled_lesson_reaches_only_the_branch_that_runs_it():
         office,
         _enrollment(school),
         instructor,
-        create_vehicle(school, get_category("B")),
+        # Filed in the office's branch: the fleet it books from is its own.
+        create_vehicle(school, get_category("B"), branch=default_branch),
     )
 
     assert lesson.branch_id == other_branch.id

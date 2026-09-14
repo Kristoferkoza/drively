@@ -36,15 +36,17 @@ def apply_branch_scope_or_own(queryset, membership, *, owner_field):
     return queryset.filter(Q(branch_id__in=branch_ids) | Q(**{owner_field: membership}))
 
 
-def apply_branch_scope_or_unfiled(queryset, membership):
+def apply_branch_scope_or_unfiled(queryset, membership, *, branch_field="branch"):
     """``apply_branch_scope`` for rows that may have no branch at all.
 
-    A row nobody could file (a public inquiry, a learner's own order) is the whole school's rather than guessed into the default branch, so the empty branch widens here where the neighbours close it.
+    A row nobody could file (a public inquiry, a learner's own order) is the whole school's rather than guessed into the default branch, so the empty branch widens here where the neighbours close it. ``branch_field`` reaches a branch held by a related row, such as the order a balance came from.
     """
     if membership.data_scope != SchoolStaffDataScope.BRANCHES:
         return queryset
     branch_ids = list(membership.branches.values_list("id", flat=True))
-    return queryset.filter(Q(branch_id__in=branch_ids) | Q(branch__isnull=True))
+    return queryset.filter(
+        Q(**{f"{branch_field}__in": branch_ids}) | Q(**{f"{branch_field}__isnull": True})
+    )
 
 
 def within_branch_scope(membership, record) -> bool:

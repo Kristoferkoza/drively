@@ -5,25 +5,23 @@ from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     CourseInstallment,
-    DrivingHourBalance,
-    DrivingHourBalanceStatus,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
-    SchoolVehicle,
-    SchoolVehicleStatus,
 )
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
 from ..selectors.object_scope import visible_to
+from ..selectors.service_orders import get_scoped_active_hour_balances
 from ..selectors.staff import apply_staff_scope
+from ..selectors.vehicles import get_scoped_bookable_vehicles
 from .lessons import get_bookable_driving_hour_units
 
 
 def build_school_driving_lesson_options(membership, category=None):
-    """What the new-lesson form may offer: students, instructors, vehicles.
+    """What the new-lesson form may offer: students, instructors, balances, vehicles.
 
-    All three are narrowed, because a picker offering another branch's colleague is the roster leaking through a dropdown.
+    All four are narrowed, because a picker offering another branch's colleague is the roster leaking through a dropdown.
     """
     enrollments = (
         visible_to(
@@ -60,11 +58,7 @@ def build_school_driving_lesson_options(membership, category=None):
     ]
 
     vehicles = (
-        SchoolVehicle.objects.filter(
-            school=membership.school,
-            is_active=True,
-            status=SchoolVehicleStatus.ACTIVE,
-        )
+        get_scoped_bookable_vehicles(membership)
         .select_related("license_category")
         .order_by("license_category__display_order", "brand", "model")
     )
@@ -72,10 +66,7 @@ def build_school_driving_lesson_options(membership, category=None):
         vehicles = vehicles.filter(license_category__code=category)
 
     balances = (
-        DrivingHourBalance.objects.filter(
-            school=membership.school,
-            status=DrivingHourBalanceStatus.ACTIVE,
-        )
+        get_scoped_active_hour_balances(membership)
         .select_related("user", "service", "category")
         .prefetch_related("service__categories")
         .order_by("user__last_name", "user__first_name", "user__email")

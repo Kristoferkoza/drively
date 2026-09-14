@@ -1,4 +1,5 @@
 from ..models import DrivingHourBalance, DrivingHourBalanceStatus, SchoolServiceOrder
+from .branch_scope import apply_branch_scope_or_unfiled
 
 
 def get_user_driving_hour_balances(user):
@@ -17,6 +18,19 @@ def get_active_school_hour_balances(school):
 
     return DrivingHourBalance.objects.select_related("user").filter(
         school=school, status=DrivingHourBalanceStatus.ACTIVE
+    )
+
+
+def get_scoped_active_hour_balances(membership):
+    """The packages ``membership`` may book a lesson against.
+
+    A balance reaches as far as the order it came from, and an order nobody filed (a learner's own purchase) is the whole school's.
+    """
+
+    return apply_branch_scope_or_unfiled(
+        get_active_school_hour_balances(membership.school),
+        membership,
+        branch_field="service_order__branch",
     )
 
 

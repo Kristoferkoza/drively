@@ -20,20 +20,21 @@ from apps.users.services.notifications import create_user_notification
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
-    DrivingHourBalance,
-    DrivingHourBalanceStatus,
     DrivingLesson,
     DrivingLessonStatus,
     DrivingLessonTopic,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
-    SchoolVehicle,
-    SchoolVehicleStatus,
 )
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from ..selectors.lessons import apply_instructor_lesson_scope
 from ..selectors.object_scope import instructor_within_branch_scope
+from ..selectors.service_orders import (
+    get_active_school_hour_balances,
+    get_scoped_active_hour_balances,
+)
+from ..selectors.vehicles import get_bookable_school_vehicles, get_scoped_bookable_vehicles
 from .availability import create_availability_date_exception, is_lesson_within_availability
 from .branches import resolve_membership_home_branch
 from .course_closure import assert_enrollment_open
@@ -458,13 +459,19 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
             raise ValidationError({"detail": "Kurs nie jest aktywny, nie można zaplanować jazdy."})
         return enrollment, None, enrollment.user
 
+    # The learner's stand-in has no reach to narrow by; staff reach as far as
+    # the order the balance came from.
+    staff_viewer = _staff_viewer(membership)
+    balances = (
+        get_active_school_hour_balances(school)
+        if staff_viewer is None
+        else get_scoped_active_hour_balances(staff_viewer)
+    )
     balance = get_object_or_404(
-        DrivingHourBalance.objects.select_for_update(of=("self",))
-        .select_related("user", "school", "service")
+        balances.select_for_update(of=("self",))
+        .select_related("school", "service")
         .prefetch_related("service__categories"),
-        school=school,
         uuid=driving_hour_balance_uuid,
-        status=DrivingHourBalanceStatus.ACTIVE,
     )
     if balance.available_units <= 0:
         raise ValidationError("Saldo godzin jazdy zostało już wykorzystane.")
@@ -650,12 +657,15 @@ def resolve_scheduled_lesson_payload(
             }
         )
 
+    staff_viewer = _staff_viewer(membership)
+    vehicles = (
+        get_bookable_school_vehicles(school)
+        if staff_viewer is None
+        else get_scoped_bookable_vehicles(staff_viewer)
+    )
     vehicle = get_object_or_404(
-        SchoolVehicle.objects.select_for_update(of=("self",)).select_related("license_category"),
-        school=school,
+        vehicles.select_for_update(of=("self",)).select_related("license_category"),
         uuid=vehicle_uuid,
-        is_active=True,
-        status=SchoolVehicleStatus.ACTIVE,
     )
     if vehicle.license_category_id != category.id:
         raise ValidationError(
@@ -689,7 +699,6 @@ def resolve_scheduled_lesson_payload(
         # belongs where it is driven. Adding hours to somebody's week is not
         # part of booking them, so only a reach that reaches the instructor
         # may extend their schedule.
-        staff_viewer = _staff_viewer(membership)
         may_extend = staff_viewer is None or instructor_within_branch_scope(
             staff_viewer, instructor
         )

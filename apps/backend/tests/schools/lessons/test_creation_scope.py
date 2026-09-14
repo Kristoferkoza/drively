@@ -24,7 +24,9 @@ from apps.schools.services.lesson_mutations import create_school_driving_lesson
 from tests.helpers.schools import (
     create_membership,
     create_user,
+    create_vehicle,
     create_weekly_availability,
+    get_category,
 )
 
 pytestmark = pytest.mark.django_db
@@ -55,7 +57,12 @@ def other_branch(school):
 
 
 @pytest.fixture()
-def branch_office(school):
+def own_branch(school):
+    return Branch.objects.create(school=school, name="Wola", is_default=False)
+
+
+@pytest.fixture()
+def branch_office(school, own_branch):
     """An office member posted to a branch the other instructor is not in."""
 
     membership = create_membership(
@@ -64,8 +71,15 @@ def branch_office(school):
         MANAGER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
-    membership.branches.add(Branch.objects.create(school=school, name="Wola", is_default=False))
+    membership.branches.add(own_branch)
     return membership
+
+
+@pytest.fixture()
+def vehicle(school, own_branch):
+    """A car of the office's own branch: the fleet it books from is its own."""
+
+    return create_vehicle(school, get_category("B"), branch=own_branch)
 
 
 @pytest.fixture()
@@ -121,9 +135,7 @@ def test_it_cannot_extend_the_week_of_an_instructor_it_does_not_reach(
     ).exists()
 
 
-def test_their_own_office_may_extend_it(
-    school, other_branch, other_branch_instructor, vehicle, enrollment
-):
+def test_their_own_office_may_extend_it(school, other_branch, other_branch_instructor, enrollment):
     """The rule is reach, not a ban: the branch that runs them still can."""
 
     their_office = create_membership(
@@ -139,7 +151,7 @@ def test_their_own_office_may_extend_it(
         membership=their_office,
         data=_payload(
             other_branch_instructor,
-            vehicle,
+            create_vehicle(school, get_category("B"), branch=other_branch),
             enrollment,
             starts_at,
             extendAvailability=True,

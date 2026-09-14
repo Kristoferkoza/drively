@@ -12,9 +12,9 @@ from ..models import (
 from ..permissions import has_school_permission
 from ..selectors.availability import get_school_instructor_or_404
 from ..selectors.object_scope import instructor_within_branch_scope
-from ..selectors.service_orders import get_active_school_hour_balances
+from ..selectors.service_orders import get_scoped_active_hour_balances
 from ..selectors.students import get_scoped_active_enrollments
-from ..selectors.vehicles import get_bookable_school_vehicles
+from ..selectors.vehicles import get_scoped_bookable_vehicles
 from ..serializers.availability import (
     InstructorLessonSlotQuerySerializer,
     InstructorLessonSlotResponseSerializer,
@@ -54,7 +54,7 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
             student_user = student_source.user
         elif data.get("drivingHourBalanceUuid"):
             student_source = get_object_or_404(
-                get_active_school_hour_balances(membership.school),
+                get_scoped_active_hour_balances(membership),
                 uuid=data["drivingHourBalanceUuid"],
             )
             student_user = student_source.user
@@ -62,7 +62,7 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
         vehicle = None
         if data.get("vehicleUuid"):
             vehicle = get_object_or_404(
-                get_bookable_school_vehicles(membership.school),
+                get_scoped_bookable_vehicles(membership),
                 uuid=data["vehicleUuid"],
             )
 

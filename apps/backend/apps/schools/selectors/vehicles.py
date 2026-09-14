@@ -82,3 +82,9 @@ def get_bookable_school_vehicles(school):
         status=SchoolVehicleStatus.ACTIVE,
         is_active=True,
     )
+
+
+def get_scoped_bookable_vehicles(membership):
+    """``get_bookable_school_vehicles`` narrowed the way the fleet list is."""
+
+    return apply_branch_scope(get_bookable_school_vehicles(membership.school), membership)
