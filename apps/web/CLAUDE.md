@@ -21,7 +21,11 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   The one exception is an action with no field of its own (a button that
   invites, hides, reserves, signs or assigns): `<form action>` with hidden
   inputs, `useActionState` and `useFormStateToast` for the failure, nothing
-  more.
+  more. `ChatComposer` is the one named exception with a field: a single
+  controlled textarea that has to survive a failed send, an inline `ErrorBox`
+  instead of a toast, and no validation beyond the non-empty check the
+  action answers, so the form helper would add a schema and a resolver for
+  nothing.
 - Use `nuqs` for shareable URL-backed filter and pagination state.
 - Use existing shared shadcn/Radix primitives, form fields, tables, empty states, metrics and entity components before creating new abstractions.
 
