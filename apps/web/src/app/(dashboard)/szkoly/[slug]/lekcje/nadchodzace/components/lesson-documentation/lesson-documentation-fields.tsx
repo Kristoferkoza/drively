@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from 'react';
 
+import { DetailItem } from '@/components/detail-list';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -30,12 +31,15 @@ export const DataField = ({
     label: string;
     children: ReactNode;
 }) => (
-    <div className="bg-card rounded-md border px-3 py-2">
-        <dt className="font-heading text-label text-muted-foreground uppercase">
-            {label}
-        </dt>
-        <dd className="mt-1 text-sm font-bold wrap-break-word">{children}</dd>
-    </div>
+    <DetailItem
+        label={label}
+        className="bg-card rounded-md border px-3 py-2"
+        labelClassName="font-heading text-label text-muted-foreground uppercase"
+        valueClassName="mt-1 text-sm font-bold wrap-break-word"
+        unstyled
+    >
+        {children}
+    </DetailItem>
 );
 
 export const Section = ({

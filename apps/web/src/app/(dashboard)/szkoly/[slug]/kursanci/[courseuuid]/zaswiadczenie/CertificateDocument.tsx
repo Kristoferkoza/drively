@@ -1,3 +1,4 @@
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
 
 import type { CompletionCertificateDocument } from './certificate-schemas';
@@ -9,10 +10,13 @@ const Field = ({
     label: string;
     children: React.ReactNode;
 }) => (
-    <div>
-        <dt className="text-muted-foreground">{label}</dt>
-        <dd className="font-bold">{children}</dd>
-    </div>
+    <DetailItem
+        label={label}
+        labelClassName="text-sm"
+        valueClassName="font-bold"
+    >
+        {children}
+    </DetailItem>
 );
 
 export const CertificateDocument = ({
@@ -39,7 +43,7 @@ export const CertificateDocument = ({
 
         <section className="space-y-2">
             <h3 className="text-sm font-bold">Ośrodek szkolenia kierowców</h3>
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <DetailList columns={2} className="gap-3">
                 <Field label="Nazwa">{certificate.school.name}</Field>
                 <Field label="Adres">
                     {[certificate.school.street, certificate.school.city]
@@ -49,12 +53,12 @@ export const CertificateDocument = ({
                 <Field label="Numer w rejestrze">
                     {certificate.school.registryNumber || '—'}
                 </Field>
-            </dl>
+            </DetailList>
         </section>
 
         <section className="space-y-2">
             <h3 className="text-sm font-bold">Osoba szkolona</h3>
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <DetailList columns={2} className="gap-3">
                 <Field label="Imię i nazwisko">
                     {certificate.student.fullName}
                 </Field>
@@ -68,12 +72,12 @@ export const CertificateDocument = ({
                         '—'
                     )}
                 </Field>
-            </dl>
+            </DetailList>
         </section>
 
         <section className="space-y-2">
             <h3 className="text-sm font-bold">Przebieg szkolenia</h3>
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <DetailList columns={2} className="gap-3">
                 <Field label="Zakres szkolenia">
                     kat. {certificate.training.category}
                     {certificate.training.courseLabel
@@ -107,7 +111,7 @@ export const CertificateDocument = ({
                 <Field label="Obecność na zajęciach teoretycznych">
                     {certificate.training.theoryAttendancePercent}%
                 </Field>
-            </dl>
+            </DetailList>
         </section>
 
         <section className="space-y-1 pt-8">

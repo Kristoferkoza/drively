@@ -8,6 +8,7 @@ import type { LucideIcon } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
 import {
     AlertDialog,
@@ -175,28 +176,20 @@ export const StudentInstallmentsCard = ({
                 />
             ) : (
                 <>
-                    <dl className="grid gap-2 text-sm tabular-nums sm:grid-cols-3">
-                        <div>
-                            <dt className="text-muted-foreground text-xs">
-                                Uzgodniono
-                            </dt>
-                            <dd className="font-bold">
-                                {formatMoney(summary.totalAmount)}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-muted-foreground text-xs">
-                                Wpłacono
-                            </dt>
-                            <dd>{formatMoney(summary.paidAmount)}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-muted-foreground text-xs">
-                                Pozostało
-                            </dt>
-                            <dd>{formatMoney(summary.outstandingAmount)}</dd>
-                        </div>
-                    </dl>
+                    <DetailList columns={3} className="tabular-nums">
+                        <DetailItem
+                            label="Uzgodniono"
+                            valueClassName="font-bold"
+                        >
+                            {formatMoney(summary.totalAmount)}
+                        </DetailItem>
+                        <DetailItem label="Wpłacono">
+                            {formatMoney(summary.paidAmount)}
+                        </DetailItem>
+                        <DetailItem label="Pozostało">
+                            {formatMoney(summary.outstandingAmount)}
+                        </DetailItem>
+                    </DetailList>
 
                     <ul className="space-y-2">
                         {summary.installments.map((installment) => (

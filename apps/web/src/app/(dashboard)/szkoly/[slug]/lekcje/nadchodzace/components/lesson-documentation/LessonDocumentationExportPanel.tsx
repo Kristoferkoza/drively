@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { Download, ExternalLink, FileText, Printer } from 'lucide-react';
 
+import { DetailList } from '@/components/detail-list';
 import { Button } from '@/components/ui/button';
 
 import { formatDateTime } from '@/lib/formatters/date';
@@ -31,7 +32,7 @@ const ExportPayloadPreview = ({
     payload: LessonDocumentationExportPayload;
 }) => (
     <div className="space-y-4">
-        <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <DetailList columns={2} className="lg:grid-cols-3">
             <DataField label="Wygenerowano">
                 {formatDateTime(payload.generatedAt)}
             </DataField>
@@ -48,11 +49,11 @@ const ExportPayloadPreview = ({
             <DataField label="Korekty">
                 {payload.auditMetadata.amendmentCount}
             </DataField>
-        </dl>
+        </DetailList>
 
         <div className="bg-muted/20 space-y-3 rounded-md border p-3">
             <h4 className="text-sm font-bold">Dane oficjalne</h4>
-            <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <DetailList columns={2} className="lg:grid-cols-3">
                 <DataField label="Szkoła">
                     {formatOptionalText(payload.school.name)}
                 </DataField>
@@ -95,12 +96,12 @@ const ExportPayloadPreview = ({
                 <DataField label="Temat oficjalny">
                     {formatOptionalText(payload.officialEntry.officialTopic)}
                 </DataField>
-            </dl>
+            </DetailList>
         </div>
 
         <div className="bg-muted/20 space-y-3 rounded-md border p-3">
             <h4 className="text-sm font-bold">Podpisy, kurs i korekty</h4>
-            <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <DetailList columns={2} className="lg:grid-cols-3">
                 <DataField label="Podpis instruktora">
                     {formatSignature(
                         payload.signatures.instructorSignedAt,
@@ -130,7 +131,7 @@ const ExportPayloadPreview = ({
                         payload.course.practiceRequired,
                     )}
                 </DataField>
-            </dl>
+            </DetailList>
         </div>
     </div>
 );

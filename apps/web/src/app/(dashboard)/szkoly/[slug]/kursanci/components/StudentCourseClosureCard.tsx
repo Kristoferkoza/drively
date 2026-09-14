@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CircleCheckBig, TriangleAlert } from 'lucide-react';
 
 import { Heading } from '@/components/Heading';
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { InputFormField } from '@/components/form-fields';
 import { DateTime } from '@/components/time/DateTime';
 import {
@@ -86,31 +87,18 @@ export const StudentCourseClosureCard = ({
                     </Heading>
                     <Badge variant="secondary">{reasonLabel}</Badge>
                 </div>
-                <dl className="grid gap-2 text-sm sm:grid-cols-3">
-                    <div>
-                        <dt className="text-muted-foreground text-xs">
-                            Data zamknięcia
-                        </dt>
-                        <dd>
-                            <DateTime date={state.closedAt} format="date" />
-                        </dd>
-                    </div>
-                    <div>
-                        <dt className="text-muted-foreground text-xs">
-                            Zrealizowane godziny
-                        </dt>
-                        <dd>
-                            teoria {state.closedTheoryHours ?? 0}, praktyka{' '}
-                            {state.closedPracticeHours ?? '0'}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt className="text-muted-foreground text-xs">
-                            Zamknął
-                        </dt>
-                        <dd>{state.closedByName || 'Kierownik szkoły'}</dd>
-                    </div>
-                </dl>
+                <DetailList columns={3}>
+                    <DetailItem label="Data zamknięcia">
+                        <DateTime date={state.closedAt} format="date" />
+                    </DetailItem>
+                    <DetailItem label="Zrealizowane godziny">
+                        teoria {state.closedTheoryHours ?? 0}, praktyka{' '}
+                        {state.closedPracticeHours ?? '0'}
+                    </DetailItem>
+                    <DetailItem label="Zamknął">
+                        {state.closedByName || 'Kierownik szkoły'}
+                    </DetailItem>
+                </DetailList>
                 {state.closureNote && (
                     <p className="text-muted-foreground text-xs">
                         {state.closureNote}

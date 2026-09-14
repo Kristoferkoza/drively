@@ -1,4 +1,5 @@
 import { Heading } from '@/components/Heading';
+import { DetailItem, DetailList } from '@/components/detail-list';
 
 import { formatMoney } from '@/lib/formatters/money';
 
@@ -40,35 +41,37 @@ export const PublicOfferPriceSummary = ({
                 Co składa się na cenę
             </Heading>
 
-            <dl className="space-y-2 text-sm">
-                <div className="flex items-baseline justify-between gap-3">
-                    <dt>
-                        Kurs
-                        {cheapestVariant ? ` · ${cheapestVariant.name}` : null}
-                    </dt>
-                    <dd className="font-bold tabular-nums">
-                        {formatMoney(basePrice)}
-                    </dd>
-                </div>
+            <DetailList unstyled className="space-y-2 text-sm">
+                <DetailItem
+                    label={`Kurs${cheapestVariant ? ` · ${cheapestVariant.name}` : ''}`}
+                    className="flex items-baseline justify-between gap-3"
+                    valueClassName="font-bold tabular-nums"
+                    unstyled
+                >
+                    {formatMoney(basePrice)}
+                </DetailItem>
 
                 {cheapestTheoryOption && (
-                    <div className="flex items-baseline justify-between gap-3">
-                        <dt>Teoria · {cheapestTheoryOption.name}</dt>
-                        <dd className="tabular-nums">
-                            {theoryDelta > 0
-                                ? formatMoney(theoryDelta)
-                                : 'w cenie'}
-                        </dd>
-                    </div>
+                    <DetailItem
+                        label={`Teoria · ${cheapestTheoryOption.name}`}
+                        className="flex items-baseline justify-between gap-3"
+                        valueClassName="tabular-nums"
+                        unstyled
+                    >
+                        {theoryDelta > 0 ? formatMoney(theoryDelta) : 'w cenie'}
+                    </DetailItem>
                 )}
 
-                <div className="border-border flex items-baseline justify-between gap-3 border-t pt-2">
-                    <dt className="font-bold">Razem od</dt>
-                    <dd className="text-primary-text font-heading text-xl font-bold tabular-nums">
-                        {formatMoney(total)}
-                    </dd>
-                </div>
-            </dl>
+                <DetailItem
+                    label="Razem od"
+                    className="border-border flex items-baseline justify-between gap-3 border-t pt-2"
+                    labelClassName="font-bold"
+                    valueClassName="text-primary-text font-heading text-xl font-bold tabular-nums"
+                    unstyled
+                >
+                    {formatMoney(total)}
+                </DetailItem>
+            </DetailList>
 
             {offer.serviceAddons.length > 0 && (
                 <p className="text-muted-foreground text-xs">

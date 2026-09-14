@@ -10,6 +10,7 @@ import { useState } from 'react';
 
 import { CalendarDays, Clock3, Info, UserRound } from 'lucide-react';
 
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { Badge } from '@/components/ui/badge';
 import {
     Sheet,
@@ -286,21 +287,20 @@ export const ScheduleCalendarEventDisclosure = ({
                         </div>
 
                         {details.length > 0 && (
-                            <dl className="bg-card grid gap-2 rounded-md border p-3 text-sm">
+                            <DetailList className="bg-card rounded-md border p-3">
                                 {details.map((detail) => (
-                                    <div
+                                    <DetailItem
                                         key={`${detail.label}-${detail.value}`}
+                                        label={detail.label}
                                         className="grid gap-0.5"
+                                        labelClassName="font-bold"
+                                        valueClassName="text-muted-foreground wrap-break-word"
+                                        unstyled
                                     >
-                                        <dt className="font-bold">
-                                            {detail.label}
-                                        </dt>
-                                        <dd className="text-muted-foreground wrap-break-word">
-                                            {detail.value}
-                                        </dd>
-                                    </div>
+                                        {detail.value}
+                                    </DetailItem>
                                 ))}
-                            </dl>
+                            </DetailList>
                         )}
 
                         {event.note && (

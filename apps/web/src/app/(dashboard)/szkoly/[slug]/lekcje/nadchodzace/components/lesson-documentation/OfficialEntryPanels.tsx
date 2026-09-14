@@ -2,6 +2,7 @@
 
 import { LockKeyhole } from 'lucide-react';
 
+import { DetailList } from '@/components/detail-list';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
@@ -76,7 +77,7 @@ export const OfficialEntryPanel = ({
                 )}
             </div>
 
-            <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <DetailList columns={2} className="lg:grid-cols-3">
                 <DataField label="Kursant">
                     {formatOptionalText(entry.studentNameSnapshot)}
                 </DataField>
@@ -113,9 +114,9 @@ export const OfficialEntryPanel = ({
                 <DataField label="Temat oficjalny">
                     {formatOptionalText(entry.officialTopic)}
                 </DataField>
-            </dl>
+            </DetailList>
 
-            <dl className="grid gap-2 sm:grid-cols-2">
+            <DetailList columns={2}>
                 <DataField label="Podpis instruktora">
                     {entry.instructorSignedAt
                         ? `${formatDateTime(entry.instructorSignedAt)}${
@@ -150,7 +151,7 @@ export const OfficialEntryPanel = ({
                 <DataField label="Ostatnia aktualizacja">
                     {formatDateTime(entry.updatedAt)}
                 </DataField>
-            </dl>
+            </DetailList>
         </Section>
     );
 };

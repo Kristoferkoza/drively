@@ -1,5 +1,4 @@
-import { Fragment } from 'react';
-
+import { DetailItem, DetailList } from '@/components/detail-list';
 import {
     Table,
     TableBody,
@@ -205,27 +204,32 @@ const StaticTableCards = <TData,>({
                         )}
 
                         {bodyColumns.length > 0 && (
-                            <dl className="border-border grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 border-t pt-3 text-sm">
+                            <DetailList
+                                unstyled
+                                className="border-border grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 border-t pt-3 text-sm"
+                            >
                                 {bodyColumns.map((col, colIdx) =>
                                     col.header ? (
-                                        <Fragment key={colIdx}>
-                                            <dt className="text-muted-foreground">
-                                                {col.header}
-                                            </dt>
-                                            <dd className="text-foreground min-w-0">
-                                                {getCellData(col, row)}
-                                            </dd>
-                                        </Fragment>
-                                    ) : (
-                                        <dd
+                                        <DetailItem
                                             key={colIdx}
-                                            className="col-span-2 min-w-0"
+                                            label={col.header}
+                                            labelClassName="text-sm"
+                                            valueClassName="text-foreground"
+                                            bare
                                         >
                                             {getCellData(col, row)}
-                                        </dd>
+                                        </DetailItem>
+                                    ) : (
+                                        <DetailItem
+                                            key={colIdx}
+                                            valueClassName="col-span-2"
+                                            bare
+                                        >
+                                            {getCellData(col, row)}
+                                        </DetailItem>
                                     ),
                                 )}
-                            </dl>
+                            </DetailList>
                         )}
 
                         {actionColumns.length > 0 && (

@@ -2,6 +2,7 @@
 
 import { History, ShieldCheck } from 'lucide-react';
 
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -100,21 +101,19 @@ const AuditMetadata = ({ metadata }: { metadata: Record<string, unknown> }) => {
     if (entries.length === 0) return null;
 
     return (
-        <dl className="grid gap-2 sm:grid-cols-2">
+        <DetailList columns={2}>
             {entries.map(([key, value]) => (
-                <div
+                <DetailItem
                     key={key}
+                    label={formatAuditMetadataKey(key)}
                     className="bg-muted/30 rounded-md border px-3 py-2"
+                    labelClassName="font-normal"
+                    valueClassName="mt-1 text-sm font-bold break-words"
                 >
-                    <dt className="text-muted-foreground text-xs font-normal">
-                        {formatAuditMetadataKey(key)}
-                    </dt>
-                    <dd className="mt-1 text-sm font-bold break-words">
-                        {formatAuditMetadataValue(key, value)}
-                    </dd>
-                </div>
+                    {formatAuditMetadataValue(key, value)}
+                </DetailItem>
             ))}
-        </dl>
+        </DetailList>
     );
 };
 

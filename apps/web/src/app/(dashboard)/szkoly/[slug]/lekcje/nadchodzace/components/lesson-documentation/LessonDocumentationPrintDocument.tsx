@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { DetailItem, DetailList } from '@/components/detail-list';
+
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import type { LessonDocumentationExportPayload } from '@/lib/lesson/schemas/documentation';
@@ -36,14 +38,18 @@ const PrintRows = ({
 }: {
     rows: Array<{ label: string; value: string | number }>;
 }) => (
-    <dl className="print-rows">
+    <DetailList unstyled className="print-rows">
         {rows.map((row) => (
-            <div key={row.label} className="print-row">
-                <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
-            </div>
+            <DetailItem
+                key={row.label}
+                label={row.label}
+                className="print-row"
+                unstyled
+            >
+                {row.value}
+            </DetailItem>
         ))}
-    </dl>
+    </DetailList>
 );
 
 export const LessonDocumentationPrintDocument = ({

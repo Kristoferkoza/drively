@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { Heading } from '@/components/Heading';
 import { PrintPageActions } from '@/components/PrintPageActions';
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
 
 import type { CourseExamStatus } from '@/lib/course-exams/schemas';
@@ -110,41 +111,29 @@ const SchoolInternalExamSheetPage = async ({
                     </p>
                 </header>
 
-                <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                    <div>
-                        <dt className="text-muted-foreground text-xs">
-                            Termin egzaminu
-                        </dt>
-                        <dd>
-                            {sheet.scheduledAt ? (
-                                <DateTime
-                                    date={sheet.scheduledAt}
-                                    format="datetime"
-                                />
-                            ) : (
-                                'nieustalony'
-                            )}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt className="text-muted-foreground text-xs">Wynik</dt>
-                        <dd className="font-bold">{statusLabel}</dd>
-                    </div>
+                <DetailList columns={2} className="gap-3">
+                    <DetailItem label="Termin egzaminu">
+                        {sheet.scheduledAt ? (
+                            <DateTime
+                                date={sheet.scheduledAt}
+                                format="datetime"
+                            />
+                        ) : (
+                            'nieustalony'
+                        )}
+                    </DetailItem>
+                    <DetailItem label="Wynik" valueClassName="font-bold">
+                        {statusLabel}
+                    </DetailItem>
                     {sheet.theoryPoints !== null && (
-                        <div>
-                            <dt className="text-muted-foreground text-xs">
-                                Punkty (część teoretyczna)
-                            </dt>
-                            <dd>{sheet.theoryPoints}</dd>
-                        </div>
+                        <DetailItem label="Punkty (część teoretyczna)">
+                            {sheet.theoryPoints}
+                        </DetailItem>
                     )}
-                    <div>
-                        <dt className="text-muted-foreground text-xs">
-                            Egzaminator
-                        </dt>
-                        <dd>{sheet.examinerName || 'nieprzypisany'}</dd>
-                    </div>
-                </dl>
+                    <DetailItem label="Egzaminator">
+                        {sheet.examinerName || 'nieprzypisany'}
+                    </DetailItem>
+                </DetailList>
 
                 <section className="space-y-1">
                     <h3 className="text-sm font-bold">Zakres egzaminu</h3>

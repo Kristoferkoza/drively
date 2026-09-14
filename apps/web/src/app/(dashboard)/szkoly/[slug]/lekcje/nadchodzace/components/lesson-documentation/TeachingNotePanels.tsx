@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailList } from '@/components/detail-list';
 import { Badge } from '@/components/ui/badge';
 
 import { formatDateTime } from '@/lib/formatters/date';
@@ -83,14 +84,14 @@ export const TeachingNotePanel = ({
                 />
             </div>
 
-            <dl className="grid gap-2 sm:grid-cols-2">
+            <DetailList columns={2}>
                 <DataField label="Utworzył">
                     {formatOptionalText(note.createdByName)}
                 </DataField>
                 <DataField label="Ostatnia aktualizacja">
                     {formatDateTime(note.updatedAt)}
                 </DataField>
-            </dl>
+            </DetailList>
         </Section>
     );
 };

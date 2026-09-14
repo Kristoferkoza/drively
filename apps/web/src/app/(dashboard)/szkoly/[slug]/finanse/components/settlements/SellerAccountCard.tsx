@@ -1,3 +1,4 @@
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -55,26 +56,17 @@ export const SellerAccountCard = ({
                         taxId={account.taxId}
                     />
                 ) : (
-                    <dl className="grid gap-2 text-sm sm:grid-cols-3">
-                        <div>
-                            <dt className="text-muted-foreground">NIP</dt>
-                            <dd className="font-bold">
-                                {account.taxId || 'brak'}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-muted-foreground">REGON</dt>
-                            <dd className="font-bold">
-                                {account.registryId || 'brak'}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-muted-foreground">Rachunek</dt>
-                            <dd className="font-bold">
-                                {account.bankAccount || 'brak'}
-                            </dd>
-                        </div>
-                    </dl>
+                    <DetailList columns={3}>
+                        <DetailItem label="NIP" valueClassName="font-bold">
+                            {account.taxId || 'brak'}
+                        </DetailItem>
+                        <DetailItem label="REGON" valueClassName="font-bold">
+                            {account.registryId || 'brak'}
+                        </DetailItem>
+                        <DetailItem label="Rachunek" valueClassName="font-bold">
+                            {account.bankAccount || 'brak'}
+                        </DetailItem>
+                    </DetailList>
                 )}
             </CardContent>
         </Card>

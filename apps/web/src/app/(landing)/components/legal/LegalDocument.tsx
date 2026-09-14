@@ -6,6 +6,7 @@ import { ChevronDown, Mail } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { SectionEyebrow } from '@/components/brand/SectionEyebrow';
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { PublicSiteShell } from '@/components/public-site';
 
 import { BRAND_EMAIL } from '@/lib/brand';
@@ -60,26 +61,35 @@ export const LegalDocument = ({
                         <div className="hidden sm:block">{iconSlot}</div>
                     </div>
 
-                    <dl className="text-muted-foreground mt-7 flex flex-wrap items-center gap-x-7 gap-y-2 text-xs font-bold tracking-[0.14em] uppercase">
-                        <div className="flex items-center gap-2">
-                            <dt>Wersja</dt>
-                            <dd className="text-foreground tabular-nums">
-                                {meta.version}
-                            </dd>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <dt>Aktualizacja</dt>
-                            <dd className="text-foreground">
-                                {formatLegalDate(meta.updatedAt)}
-                            </dd>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <dt>Sekcji</dt>
-                            <dd className="text-foreground tabular-nums">
-                                {sections.length}
-                            </dd>
-                        </div>
-                    </dl>
+                    <DetailList
+                        unstyled
+                        className="text-muted-foreground mt-7 flex flex-wrap items-center gap-x-7 gap-y-2 text-xs font-bold tracking-[0.14em] uppercase"
+                    >
+                        <DetailItem
+                            label="Wersja"
+                            className="flex items-center gap-2"
+                            valueClassName="text-foreground tabular-nums"
+                            unstyled
+                        >
+                            {meta.version}
+                        </DetailItem>
+                        <DetailItem
+                            label="Aktualizacja"
+                            className="flex items-center gap-2"
+                            valueClassName="text-foreground"
+                            unstyled
+                        >
+                            {formatLegalDate(meta.updatedAt)}
+                        </DetailItem>
+                        <DetailItem
+                            label="Sekcji"
+                            className="flex items-center gap-2"
+                            valueClassName="text-foreground tabular-nums"
+                            unstyled
+                        >
+                            {sections.length}
+                        </DetailItem>
+                    </DetailList>
                 </div>
 
                 {/* Dashed lane divider */}

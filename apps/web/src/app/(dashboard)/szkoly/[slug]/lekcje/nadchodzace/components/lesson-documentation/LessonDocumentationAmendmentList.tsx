@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { Badge } from '@/components/ui/badge';
 
 import { formatDateTime } from '@/lib/formatters/date';
@@ -60,24 +61,24 @@ export const LessonDocumentationAmendmentList = ({
                             {formatDateTime(item.createdAt)}
                         </time>
                     </div>
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                        <div className="bg-card rounded-md border px-3 py-2">
-                            <dt className="text-muted-foreground text-xs font-normal">
-                                Nowa wartość
-                            </dt>
-                            <dd className="mt-1 text-sm font-bold break-words">
-                                {item.newValue}
-                            </dd>
-                        </div>
-                        <div className="bg-card rounded-md border px-3 py-2">
-                            <dt className="text-muted-foreground text-xs font-normal">
-                                Hash starej wartości
-                            </dt>
-                            <dd className="mt-1 text-xs font-normal break-all">
-                                {item.oldValueHash}
-                            </dd>
-                        </div>
-                    </div>
+                    <DetailList columns={2} className="mt-3">
+                        <DetailItem
+                            label="Nowa wartość"
+                            className="bg-card rounded-md border px-3 py-2"
+                            labelClassName="font-normal"
+                            valueClassName="mt-1 text-sm font-bold break-words"
+                        >
+                            {item.newValue}
+                        </DetailItem>
+                        <DetailItem
+                            label="Hash starej wartości"
+                            className="bg-card rounded-md border px-3 py-2"
+                            labelClassName="font-normal"
+                            valueClassName="mt-1 text-xs font-normal break-all"
+                        >
+                            {item.oldValueHash}
+                        </DetailItem>
+                    </DetailList>
                     <p className="text-muted-foreground mt-3 text-sm break-words">
                         {item.reason}
                     </p>

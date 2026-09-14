@@ -8,6 +8,7 @@ import { BadgeCheck, Check, Printer, X } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -85,28 +86,16 @@ export const StudentCompletionCertificateCard = ({
             </div>
 
             {certificate ? (
-                <dl className="grid gap-2 text-sm sm:grid-cols-3">
-                    <div>
-                        <dt className="text-muted-foreground text-xs">Numer</dt>
-                        <dd className="font-bold">{certificate.number}</dd>
-                    </div>
-                    <div>
-                        <dt className="text-muted-foreground text-xs">
-                            Data wydania
-                        </dt>
-                        <dd>
-                            <DateTime
-                                date={certificate.issuedAt}
-                                format="date"
-                            />
-                        </dd>
-                    </div>
-                    <div>
-                        <dt className="text-muted-foreground text-xs">Wydał</dt>
-                        <dd>
-                            {certificate.issuedByName || 'Kierownik szkoły'}
-                        </dd>
-                    </div>
+                <DetailList columns={3}>
+                    <DetailItem label="Numer" valueClassName="font-bold">
+                        {certificate.number}
+                    </DetailItem>
+                    <DetailItem label="Data wydania">
+                        <DateTime date={certificate.issuedAt} format="date" />
+                    </DetailItem>
+                    <DetailItem label="Wydał">
+                        {certificate.issuedByName || 'Kierownik szkoły'}
+                    </DetailItem>
                     <div className="sm:col-span-3">
                         <Button
                             asChild
@@ -123,7 +112,7 @@ export const StudentCompletionCertificateCard = ({
                             </Link>
                         </Button>
                     </div>
-                </dl>
+                </DetailList>
             ) : (
                 <ul className="space-y-2 text-sm">
                     {requirements.map((requirement) => (

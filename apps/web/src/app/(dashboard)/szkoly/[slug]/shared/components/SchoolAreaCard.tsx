@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import type { LucideIcon } from 'lucide-react';
 
+import { DetailItem, DetailList } from '@/components/detail-list';
 import { type BadgeVariant } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -204,28 +205,28 @@ export const SchoolAreaCard = ({
                 into an empty box. */}
             <CardContent className="p-5 pt-4">
                 {metrics.length > 0 && (
-                    <dl className="flex flex-wrap gap-x-6 gap-y-3">
+                    <DetailList
+                        unstyled
+                        className="flex flex-wrap gap-x-6 gap-y-3"
+                    >
                         {metrics.map((metric) => (
-                            <div
+                            <DetailItem
                                 key={`${metric.label}-${metric.value}`}
+                                label={metric.label}
                                 className="min-w-0"
+                                labelClassName="mt-1 truncate"
+                                valueClassName={cn(
+                                    'font-heading text-xl leading-none font-bold tabular-nums',
+                                    metric.variant
+                                        ? metricValueClasses[metric.variant]
+                                        : undefined,
+                                )}
+                                valueFirst
                             >
-                                <dd
-                                    className={cn(
-                                        'font-heading text-xl leading-none font-bold tabular-nums',
-                                        metric.variant
-                                            ? metricValueClasses[metric.variant]
-                                            : undefined,
-                                    )}
-                                >
-                                    {metric.value}
-                                </dd>
-                                <dt className="text-muted-foreground mt-1 truncate text-xs">
-                                    {metric.label}
-                                </dt>
-                            </div>
+                                {metric.value}
+                            </DetailItem>
                         ))}
-                    </dl>
+                    </DetailList>
                 )}
 
                 {highlight?.kind === 'tasks' && (
