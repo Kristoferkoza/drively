@@ -47,6 +47,11 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
   `<h1>`/`<h2>` lives only in print documents (`*Document.tsx`).
 - Preserve keyboard, screen-reader and focus behavior for dialogs, sheets, menus, forms and dense school-panel views.
 - Every data surface needs loading, empty, error, forbidden and relevant destructive-confirmation states.
+- One way to show an error in content: `ErrorState` when a whole data
+  section failed and offers a retry, `ErrorBox` when the message stands
+  beside a form or an action. `NoticeBox` is `info` or `warning` only; both
+  error components carry `role="alert"`, and a form that moves focus to its
+  error does so on the `ErrorBox` ref.
 - Design responsive behavior intentionally; do not hide core actions at narrow widths.
 
 ## Design and motion routing

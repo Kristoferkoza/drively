@@ -12,7 +12,6 @@ const noticeBoxVariants = cva('rounded-lg border', {
         variant: {
             info: 'border-blue-600/40 bg-blue-600/10',
             warning: 'border-yellow-500/50 bg-yellow-500/12',
-            alert: 'border-red-600/40 bg-red-600/10',
         },
         size: {
             sm: 'p-3',
@@ -31,7 +30,6 @@ const noticeBoxIconVariants = cva('shrink-0', {
         variant: {
             info: 'text-info-text',
             warning: 'text-warning-text',
-            alert: 'text-danger-text',
         },
         size: {
             sm: 'size-5',
@@ -50,7 +48,6 @@ const noticeBoxTitleVariants = cva('font-bold', {
         variant: {
             info: 'text-info-text',
             warning: 'text-warning-text',
-            alert: 'text-danger-text',
         },
         size: {
             sm: 'text-sm',
@@ -71,7 +68,6 @@ const noticeBoxDescriptionVariants = cva('', {
         variant: {
             info: 'text-info-text',
             warning: 'text-warning-text',
-            alert: 'text-danger-text',
         },
         size: {
             sm: 'text-xs',
@@ -94,7 +90,6 @@ const noticeBoxActionVariants = cva(
             variant: {
                 info: 'text-info-text',
                 warning: 'text-warning-text',
-                alert: 'text-danger-text',
             },
             size: {
                 sm: 'text-xs',
@@ -174,9 +169,6 @@ export const NoticeBox = ({
 }: NoticeBoxProps) => {
     return (
         <div
-            // The alert variant says something went wrong, which a screen
-            // reader has to hear when it appears, exactly as `ErrorBox` does.
-            role={variant === 'alert' ? 'alert' : undefined}
             className={cn(noticeBoxVariants({ variant, size }), className)}
             {...props}
         >

@@ -1,7 +1,7 @@
 import type { UseFormReturn } from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
 
-import { NoticeBox } from '@/components/NoticeBox';
+import { ErrorBox } from '@/components/ErrorBox';
 import { SearchableSelectFormField } from '@/components/form-fields';
 
 import type { LicenseCategoryCode } from '@/lib/category';
@@ -133,13 +133,12 @@ export const LessonScheduleResourceFields = ({
             />
 
             {vehicleComplianceWarning && (
-                <NoticeBox
-                    variant="alert"
-                    size="sm"
-                    className="sm:col-span-2"
-                    title={vehicleComplianceWarning.title}
-                    description={vehicleComplianceWarning.description}
-                />
+                <ErrorBox className="sm:col-span-2">
+                    <span className="font-bold">
+                        {vehicleComplianceWarning.title}
+                    </span>{' '}
+                    {vehicleComplianceWarning.description}
+                </ErrorBox>
             )}
         </>
     );
