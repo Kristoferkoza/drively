@@ -143,7 +143,7 @@ describe('courseInstallmentCreateSchema amount', () => {
         assert.equal(parsed.data.amount, 1200);
     });
 
-    it('still parses a comma decimal-mark input as an integer złoty amount', () => {
+    it('still parses a comma decimal-mark input as an integer PLN amount', () => {
         const parsed = courseInstallmentCreateSchema.safeParse(
             buildCreateInput('1200'),
         );
@@ -210,7 +210,7 @@ describe('courseInstallmentUpdateFormSchema', () => {
 });
 
 describe('courseInstallmentUpdateSchema', () => {
-    it('parses the amount into a whole-złoty number, same as create', () => {
+    it('parses the amount into a whole PLN number, same as create', () => {
         const parsed = courseInstallmentUpdateSchema.safeParse({
             schoolSlug: 'auto-szkola',
             courseUuid: '11111111-1111-1111-1111-111111111111',

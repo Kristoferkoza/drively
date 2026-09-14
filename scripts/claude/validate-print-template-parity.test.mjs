@@ -51,7 +51,7 @@ test('reports a sentence that drifted by one word', () => {
         ts('układ roboczy v2 (2026-07) — oczekuje na potwierdzenie praktyków OSK'),
     );
     assert.equal(errors.length, 1);
-    assert.match(errors[0], /rozjechała się/);
+    assert.match(errors[0], /differs between the runtimes/);
 });
 
 test('reports a diacritic quietly lost on one side', () => {
@@ -63,10 +63,10 @@ test('reports a diacritic quietly lost on one side', () => {
 });
 
 test('reports a missing constant instead of passing silently', () => {
-    assert.match(checkParity('', ts())[0], /nie znalazłem WORKING_LAYOUT_NOTICE/);
+    assert.match(checkParity('', ts())[0], /did not find WORKING_LAYOUT_NOTICE/);
     assert.match(
         checkParity(py(), '')[0],
-        /nie znalazłem PRINT_WORKING_LAYOUT_NOTICE/,
+        /did not find PRINT_WORKING_LAYOUT_NOTICE/,
     );
 });
 
@@ -74,7 +74,7 @@ test('reports a missing constant instead of passing silently', () => {
 test('rejects calling a draft layout compliant', () => {
     const errors = checkParity(`${py()}LABEL = "oznaczony jako zgodny"\n`, ts());
     assert.equal(errors.length, 1);
-    assert.match(errors[0], /nazywa układ roboczy zgodnym/);
+    assert.match(errors[0], /calls the working layout confirmed/);
 });
 
 test('still accepts the contract wording, which negates it', () => {
@@ -86,7 +86,7 @@ test('still accepts the contract wording, which negates it', () => {
 });
 
 if (failures) {
-    console.error(`\n${failures} test(ów) nie przeszło`);
+    console.error(`\n${failures} test(s) failed`);
     process.exit(1);
 }
-console.log('\nWszystkie testy przeszły');
+console.log('\nAll tests passed');

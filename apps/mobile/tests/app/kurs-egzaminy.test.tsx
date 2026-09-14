@@ -138,7 +138,7 @@ describe('CourseExamsScreen', () => {
         expect(screen.queryByText(/Egzamin za/)).toBeNull();
     });
 
-    it('keeps the theory score and calls a cancelled exam odwołany', async () => {
+    it('keeps the theory score and calls a cancelled exam "odwołany"', async () => {
         mockedFetchCourseExams.mockResolvedValue([
             exam({
                 uuid: 'passed',

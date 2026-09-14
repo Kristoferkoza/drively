@@ -58,16 +58,16 @@ export const checkParity = (python, typescript) => {
         const fromTypescript = tsConstant(typescript, tsName);
 
         if (fromPython === null) {
-            errors.push(`nie znalazłem ${pyName} w ${PYTHON_SOURCE}`);
+            errors.push(`did not find ${pyName} in ${PYTHON_SOURCE}`);
             continue;
         }
         if (fromTypescript === null) {
-            errors.push(`nie znalazłem ${tsName} w ${TYPESCRIPT_SOURCE}`);
+            errors.push(`did not find ${tsName} in ${TYPESCRIPT_SOURCE}`);
             continue;
         }
         if (fromPython !== fromTypescript) {
             errors.push(
-                `adnotacja o układzie roboczym rozjechała się między runtime'ami:\n` +
+                `the working-layout notice differs between the runtimes:\n` +
                     `  ${PYTHON_SOURCE}\n    "${fromPython}"\n` +
                     `  ${TYPESCRIPT_SOURCE}\n    "${fromTypescript}"`,
             );
@@ -81,7 +81,7 @@ export const checkParity = (python, typescript) => {
         [TYPESCRIPT_SOURCE, typescript],
     ]) {
         if (/(?<!nie)oznaczony jako zgodny/.test(source)) {
-            errors.push(`${label} nazywa układ roboczy zgodnym`);
+            errors.push(`${label} calls the working layout confirmed`);
         }
     }
 
@@ -108,14 +108,14 @@ if (invokedDirectly) {
     ].filter(Boolean);
 
     const errors = missing.length
-        ? missing.map((file) => `nie mogę odczytać ${file}`)
+        ? missing.map((file) => `cannot read ${file}`)
         : checkParity(python, typescript);
 
     if (errors.length) {
-        console.error('Parytet adnotacji wydruków: BŁĄD');
+        console.error('PRINT_TEMPLATE_PARITY: FAIL');
         for (const error of errors) console.error(`  - ${error}`);
         process.exit(1);
     }
 
-    console.log("Parytet adnotacji wydruków: OK (1 zdanie, 2 runtime'y)");
+    console.log("PRINT_TEMPLATE_PARITY: OK (one sentence, two runtimes)");
 }

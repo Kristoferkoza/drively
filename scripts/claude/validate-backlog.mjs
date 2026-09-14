@@ -72,48 +72,48 @@ export function validateQueue(text, { specExists, file = "zadania.md" }) {
     .filter(({ cells }) => cells[0] === "ID");
   for (const header of headers) {
     if (JSON.stringify(header.cells) !== JSON.stringify(COLUMNS)) {
-      add(header.line, `nagłówek tabeli musi brzmieć: ${COLUMNS.join(" | ")}`);
+      add(header.line, `table header must read: ${COLUMNS.join(" | ")}`);
     }
   }
-  if (!headers.length) errors.push(`${file}: brak choćby jednej tabeli zadań`);
+  if (!headers.length) errors.push(`${file}: no task table at all`);
 
   const ids = new Set();
   for (const { line, cells } of rows) {
     if (cells.length !== COLUMNS.length) {
-      add(line, `wiersz ma ${cells.length} kolumn, oczekiwano ${COLUMNS.length}`);
+      add(line, `row has ${cells.length} columns, expected ${COLUMNS.length}`);
       continue;
     }
     const [id, status, outcome, dependsOn, spec, autonomy, gates] = cells;
 
-    if (!ID_PATTERN.test(id)) add(line, `ID "${id}" nie pasuje do wzorca <PREFIKS>-<NN>`);
-    if (ids.has(id)) add(line, `zduplikowane ID "${id}"`);
+    if (!ID_PATTERN.test(id)) add(line, `ID "${id}" does not match the <PREFIX>-<NN> pattern`);
+    if (ids.has(id)) add(line, `duplicate ID "${id}"`);
     ids.add(id);
 
-    if (!STATUSES.includes(status)) add(line, `stan "${status}" spoza ${STATUSES.join(" ")}`);
-    if (!outcome) add(line, "pusta kolumna zadania i kryterium ukończenia");
-    if (!AUTONOMY.includes(autonomy)) add(line, `"Bez człowieka" = "${autonomy}", spoza ${AUTONOMY.join("/")}`);
+    if (!STATUSES.includes(status)) add(line, `status "${status}" is outside ${STATUSES.join(" ")}`);
+    if (!outcome) add(line, "empty task and completion criterion column");
+    if (!AUTONOMY.includes(autonomy)) add(line, `"Bez człowieka" = "${autonomy}" is outside ${AUTONOMY.join("/")}`);
 
     // "Zależne od PANEL-02" as prose, `panel-02` in lower case, `QA-04/05` as
     // two ids in one token: none of these resolve, and none of them announce
     // that they do not.
     if (dependsOn !== "—") {
       for (const dependency of dependsOn.split(",").map((item) => item.trim()).filter(Boolean)) {
-        if (!ID_PATTERN.test(dependency)) add(line, `"Zależy od" = "${dependency}" musi być pełnym ID albo "—"`);
+        if (!ID_PATTERN.test(dependency)) add(line, `"Zależy od" = "${dependency}" must be a full ID or "—"`);
       }
     }
 
     if (spec !== "—") {
       const target = spec.split("#")[0];
-      if (!specExists(target)) add(line, `Spec "${target}" nie istnieje`);
+      if (!specExists(target)) add(line, `Spec "${target}" does not exist`);
     }
 
     // Explicit on every row on purpose. The previous list inferred the gate from
     // the ID prefix, so an unrecognised prefix silently resolved to `podman` and
     // a web task ran in an environment with no browser.
     if (gates !== "—") {
-      if (/,\s/.test(gates)) add(line, `Bramki "${gates}" nie mogą mieć spacji po przecinku, parser urwie listę`);
+      if (/,\s/.test(gates)) add(line, `Bramki "${gates}" must not have a space after the comma, the parser cuts the list short`);
       for (const item of gates.split(",").map((entry) => entry.trim()).filter(Boolean)) {
-        if (!GATES.includes(item)) add(line, `Bramka "${item}" spoza ${GATES.join("/")}`);
+        if (!GATES.includes(item)) add(line, `Bramka "${item}" is outside ${GATES.join("/")}`);
       }
     }
   }
@@ -130,7 +130,7 @@ export function validateQueue(text, { specExists, file = "zadania.md" }) {
     graph.set(id, dependencies);
     for (const dependency of dependencies) {
       if (ID_PATTERN.test(dependency) && !ids.has(dependency)) {
-        add(line, `"Zależy od" = "${dependency}" nie ma własnego wiersza; zadanie ukończone usuwa się razem z odwołaniami do niego`);
+        add(line, `"Zależy od" = "${dependency}" has no row of its own; a finished task is deleted together with the references to it`);
       }
     }
   }
@@ -140,7 +140,7 @@ export function validateQueue(text, { specExists, file = "zadania.md" }) {
   const walk = (id, trail) => {
     if (state.get(id) === "done") return;
     if (state.get(id) === "open") {
-      errors.push(`cykl zależności: ${[...trail, id].join(" → ")}`);
+      errors.push(`dependency cycle: ${[...trail, id].join(" → ")}`);
       return;
     }
     state.set(id, "open");
@@ -192,13 +192,13 @@ export function selectNext(text, { autonomiczne = false, dostepneBramki = null }
   // is the only thing that separates them.
   const skipped = candidates.length - runnable.length;
   if (skipped > 0) {
-    warnings.push(`pominięto ${skipped} wierszy wymagających środowiska, którego ta sesja nie ma`);
+    warnings.push(`skipped ${skipped} rows needing an environment this session does not have`);
   }
 
   const started = runnable.filter(({ cells }) => cells[1] === "🟡");
   const pool = started.length ? started : runnable;
   if (started.length > 1) {
-    warnings.push(`w toku jest ${started.length} zadań naraz: ${started.map(({ cells }) => cells[0]).join(", ")}`);
+    warnings.push(`${started.length} rows in progress at once: ${started.map(({ cells }) => cells[0]).join(", ")}`);
   }
 
   const next = pool.sort((a, b) => a.position - b.position)[0];
@@ -235,9 +235,9 @@ export function gatesFromArgs(args) {
   const none = args.includes("--bez-bramek");
   const declared = args[args.indexOf("--bramki") + 1];
 
-  if (asked && none) return { error: "--bramki i --bez-bramek wykluczają się" };
+  if (asked && none) return { error: "--bramki and --bez-bramek exclude each other" };
   if (asked && (declared === undefined || declared.startsWith("--"))) {
-    return { error: "--bramki wymaga listy, np. --bramki podman; sesja bez środowiska używa --bez-bramek" };
+    return { error: "--bramki needs a list, e.g. --bramki podman; a session without an environment uses --bez-bramek" };
   }
   if (none) return { dostepneBramki: [] };
   if (!asked) return { dostepneBramki: null };
@@ -259,7 +259,7 @@ function main(argv) {
   const json = args.includes("--json");
   const file = value("--file") ?? path.join(process.cwd(), "docs/backlog/zadania.md");
   if (!fs.existsSync(file)) {
-    console.error(`ERROR: nie ma pliku ${file}`);
+    console.error(`ERROR: no such file ${file}`);
     process.exitCode = 1;
     return;
   }
@@ -280,10 +280,10 @@ function main(argv) {
     if (json) {
       console.log(JSON.stringify({ next, warnings, candidateCount }, null, 2));
     } else if (!next) {
-      console.log("brak zadania spełniającego kryteria");
+      console.log("no row meets the criteria");
     } else {
       console.log(next.id);
-      for (const warning of warnings) console.error(`UWAGA: ${warning}`);
+      for (const warning of warnings) console.error(`WARNING: ${warning}`);
     }
     // 3, not 1: an unattended turn has to tell "the list is empty" (stop, report
     // the queue is dry) apart from "the list is broken" (stop, print the errors).
@@ -301,7 +301,7 @@ function main(argv) {
     console.log(JSON.stringify({ taskCount, errors }, null, 2));
   } else {
     for (const error of errors) console.error(error);
-    console.log(`Lista zadań: ${taskCount} pozycji, ${errors.length} błędów`);
+    console.log(`BACKLOG rows=${taskCount} errors=${errors.length}`);
   }
   if (errors.length) process.exitCode = 1;
 }

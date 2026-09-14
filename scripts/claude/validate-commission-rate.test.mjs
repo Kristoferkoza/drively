@@ -33,17 +33,17 @@ check("reads the rate from the document", run().rate === 5);
 
 // The exact drift this file exists for: the document said 5, the code said 1.50.
 const drifted = run({ constants: constants("1.50") });
-check("rejects a rate the document does not promise", hasError(drifted, "obiecuje 5%"), JSON.stringify(drifted.errors));
+check("rejects a rate the document does not promise", hasError(drifted, "promises 5%"), JSON.stringify(drifted.errors));
 check("names both charged constants", drifted.errors.length === 2, JSON.stringify(drifted.errors));
 
 const oneSided = run({ constants: constants("5.00", "1.50") });
 check("rejects a school service charged differently", hasError(oneSided, "SCHOOL_SERVICE_COMMISSION_RATE"));
 
 const missing = run({ constants: 'COURSE_ENROLLMENT_COMMISSION_RATE = "5.00"' });
-check("rejects a constant that no longer parses", hasError(missing, "w oczekiwanej postaci"));
+check("rejects a constant that no longer parses", hasError(missing, "expected Decimal"));
 
 const noSentence = run({ product: "## 2. Model biznesowy\n\nProwizja jest ustalana indywidualnie.\n" });
-check("refuses to guess when the document stops stating a rate", hasError(noSentence, "jedno źródło"));
+check("refuses to guess when the document stops stating a rate", hasError(noSentence, "single source"));
 check("reports no rate when the document has none", noSentence.rate === null);
 
 // A decision the code already acts on is accepted, or the code is premature.

@@ -83,7 +83,7 @@ async function resolveContext(page: Page): Promise<RouteContext> {
   return { schoolSlug, courseUuid };
 }
 
-test.describe("skan dostępności tras krytycznych", () => {
+test.describe("accessibility scan of the critical routes", () => {
   // Sixteen scans behind two logins is not a fast test, and pretending
   // otherwise only produces flakes. Deliberately NOT serial: one route failing
   // must not hide what the other seven look like, which is the whole point of

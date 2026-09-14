@@ -40,8 +40,8 @@ export function validateCommissionRate({ product, constants, adr }) {
 
   if (!documented) {
     errors.push(
-      `${SOURCES.product}: nie znaleziono zdania o prowizji ("prowizja N% pełnej ceny kursu"). ` +
-        "Stawka ma jedno źródło, jeśli zdanie się przeniosło, przenieś regułę razem z nim.",
+      `${SOURCES.product}: no commission sentence found ("prowizja N% pełnej ceny kursu"). ` +
+        "The rate has a single source; if the sentence moved, move the rule with it.",
     );
     return { errors, rate: null };
   }
@@ -50,18 +50,18 @@ export function validateCommissionRate({ product, constants, adr }) {
   for (const name of CHARGED_CONSTANTS) {
     const found = CONSTANT_RATE(name).exec(constants);
     if (!found) {
-      errors.push(`${SOURCES.constants}: brak stałej ${name} w oczekiwanej postaci Decimal("N.NN")`);
+      errors.push(`${SOURCES.constants}: constant ${name} missing in the expected Decimal("N.NN") form`);
     } else if (asNumber(found[1]) !== rate) {
       errors.push(
-        `${SOURCES.constants}: ${name} = ${found[1]}, a ${SOURCES.product} obiecuje ${rate}%`,
+        `${SOURCES.constants}: ${name} = ${found[1]} while ${SOURCES.product} promises ${rate}%`,
       );
     }
   }
 
   if (PROPOSED_ADR.test(adr)) {
     errors.push(
-      `${SOURCES.adr}: status wciąż „proponowane", a kod już nalicza tę stawkę. ` +
-        "Decyzja, na której stoi kod, jest przyjęta albo kodu tam nie ma.",
+      `${SOURCES.adr}: status still „proponowane" while the code already charges the rate. ` +
+        "A decision the code stands on is accepted, or the code is not there.",
     );
   }
 

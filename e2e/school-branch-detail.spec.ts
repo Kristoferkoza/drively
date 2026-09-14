@@ -13,7 +13,7 @@ async function signInAsOwner(page: import("@playwright/test").Page) {
   await signInAs(page, "owner");
 }
 
-test("z listy oddziałów wchodzi się w szczegóły z zespołem, flotą i lekcjami", async ({ page }) => {
+test("branch list opens a detail with the team, the fleet and the lessons", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
   await signInAsOwner(page);
   await page.goto(BRANCHES_PATH);
@@ -46,7 +46,7 @@ test("z listy oddziałów wchodzi się w szczegóły z zespołem, flotą i lekcj
   expect(errors, `Błędy konsoli:\n${errors.join("\n")}`).toEqual([]);
 });
 
-test("nieistniejący oddział pokazuje stan „nie znaleziono”, nie pustą stronę", async ({ page }) => {
+test("missing branch shows a not-found state, not an empty page", async ({ page }) => {
   await signInAsOwner(page);
   await page.goto(`${BRANCHES_PATH}/00000000-0000-4000-8000-000000000000`);
 

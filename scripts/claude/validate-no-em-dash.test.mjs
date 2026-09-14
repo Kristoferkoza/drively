@@ -123,7 +123,7 @@ test('the allowlist stays small enough to read', () => {
 });
 
 if (failures) {
-    console.error(`\n${failures} test(ów) nie przeszło`);
+    console.error(`\n${failures} test(s) failed`);
     process.exit(1);
 }
-console.log('\nWszystkie testy przeszły');
+console.log('\nAll tests passed');

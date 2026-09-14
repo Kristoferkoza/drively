@@ -19,7 +19,7 @@ async function expectNoColorContrastViolations(page: Page, label: string) {
 
 // `/logowanie` in both themes is scanned by `a11y-critical-routes.spec.ts` with a
 // wider tag set. Only the school dashboard stays here, it is not on that route list.
-test("dashboard szkoły właściciela bez naruszeń kontrastu w ciemnym motywie", async ({ page }) => {
+test("owner school dashboard has no contrast violations in the dark theme", async ({ page }) => {
   test.setTimeout(60000);
   await signInAs(page, "student");
   const schoolSlug = await firstSchoolSlug(page, "demo tego konta");

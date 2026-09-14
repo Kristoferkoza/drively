@@ -162,19 +162,19 @@ if (invokedDirectly) {
     }
 
     if (offenders.length) {
-        console.error(`Długi myślnik w tekście: ${offenders.length}`);
+        console.error(`Em dashes in text: ${offenders.length}`);
         const shown = process.argv.includes('--fix-list')
             ? offenders
             : offenders.slice(0, 30);
         for (const offender of shown) console.error(`  - ${offender}`);
         if (shown.length < offenders.length) {
-            console.error(`  ... i ${offenders.length - shown.length} więcej (--fix-list)`);
+            console.error(`  ... and ${offenders.length - shown.length} more (--fix-list)`);
         }
         console.error(
-            '\nZastąp przecinkiem, dwukropkiem, nawiasem albo kropką i nowym zdaniem.',
+            '\nReplace with a comma, a colon, parentheses, or a full stop and a new sentence.',
         );
         process.exit(1);
     }
 
-    console.log(`Długi myślnik: brak (${scanned} plików, ${ALLOWED.size} z wyjątkiem)`);
+    console.log(`EM_DASH: none (${scanned} files, ${ALLOWED.size} excepted)`);
 }

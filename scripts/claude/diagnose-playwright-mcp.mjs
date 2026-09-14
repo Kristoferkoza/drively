@@ -106,14 +106,14 @@ async function main() {
   console.log(JSON.stringify(summary, null, 2));
   if (result.status !== "ok") {
     const hints = {
-      "no-config": "Utwórz .mcp.json z serwerem playwright (zob. docs/decisions/2026-07-15-playwright-toolchain.md).",
-      "no-dependency": "Uruchom pnpm install, aby odtworzyć node_modules z lockfile.",
-      "no-browser": "Uruchom pnpm exec playwright install chromium oraz instalację dla rewizji alpha MCP.",
-      "stdio-error": "Sprawdź, czy node jest w PATH i czy antywirus nie blokuje procesu.",
-      "start-error": "Przeczytaj stderr powyżej; serwer nie odpowiedział na initialize.",
-      "no-tools": "Serwer wstał bez narzędzi; sprawdź wersję @playwright/mcp.",
+      "no-config": "Create .mcp.json with the playwright server (see docs/decisions/2026-07-15-playwright-toolchain.md).",
+      "no-dependency": "Run pnpm install to restore node_modules from the lockfile.",
+      "no-browser": "Run pnpm exec playwright install chromium and the install for the MCP alpha revision.",
+      "stdio-error": "Check that node is on PATH and that the antivirus is not blocking the process.",
+      "start-error": "Read the stderr above; the server did not answer initialize.",
+      "no-tools": "The server started with no tools; check the @playwright/mcp version.",
     };
-    console.error(`ERROR: ${hints[result.status] ?? "Nieznana klasa błędu."}`);
+    console.error(`ERROR: ${hints[result.status] ?? "Unknown failure class."}`);
     if (result.stderr) console.error(result.stderr.slice(0, 2000));
     process.exitCode = 1;
   }

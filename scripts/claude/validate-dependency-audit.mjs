@@ -131,13 +131,13 @@ function runNpmAudit() {
         shell: process.platform === 'win32',
     });
     if (result.error) {
-        throw new Error(`nie udało się uruchomić pnpm audit: ${result.error.message}`);
+        throw new Error(`could not run pnpm audit: ${result.error.message}`);
     }
     try {
         return JSON.parse(result.stdout);
     } catch {
         throw new Error(
-            `pnpm audit nie zwrócił poprawnego JSON-a (wymagana sieć). stderr: ${result.stderr.slice(0, 500)}`,
+            `pnpm audit did not return valid JSON (network required). stderr: ${result.stderr.slice(0, 500)}`,
         );
     }
 }
@@ -171,7 +171,7 @@ async function fetchPythonFindings() {
             body: JSON.stringify({ package: { name: pkg.name, ecosystem: 'PyPI' }, version: pkg.version }),
         });
         if (!detailResponse.ok) {
-            throw new Error(`OSV query HTTP ${detailResponse.status} dla ${pkg.name}`);
+            throw new Error(`OSV query HTTP ${detailResponse.status} for ${pkg.name}`);
         }
         const detail = await detailResponse.json();
         findings.push(...dedupePythonVulns(detail.vulns ?? [], { module: pkg.name, version: pkg.version }));
@@ -196,17 +196,17 @@ async function main(argv) {
     }
 
     console.log(
-        `DEPENDENCY_AUDIT próg=${THRESHOLD} znaleziska=${all.length} blokujące=${result.blocking.length} ` +
-            `zaakceptowane=${result.accepted.length} poniżej progu=${result.belowThreshold.length}`,
+        `DEPENDENCY_AUDIT threshold=${THRESHOLD} findings=${all.length} blocking=${result.blocking.length} ` +
+            `accepted=${result.accepted.length} belowThreshold=${result.belowThreshold.length}`,
     );
-    for (const finding of result.blocking) console.error(`BLOKUJE: ${formatFinding(finding)}`);
+    for (const finding of result.blocking) console.error(`BLOCKING: ${formatFinding(finding)}`);
     for (const finding of result.accepted) {
-        console.log(`zaakceptowane: ${formatFinding(finding)} - ${finding.reason}`);
+        console.log(`accepted: ${formatFinding(finding)} - ${finding.reason}`);
     }
     if (result.blocking.length) {
         console.error(
-            '\nKażde ma własną łatkę albo wpis w ACCEPTED_ADVISORIES z uzasadnieniem ' +
-                '(scripts/claude/validate-dependency-audit.mjs), zanim ta bramka zzieleni.',
+            '\nEach one needs its own patch or an ACCEPTED_ADVISORIES entry with a reason ' +
+                '(scripts/claude/validate-dependency-audit.mjs) before this gate turns green.',
         );
     }
     return result.blocking.length === 0 ? 0 : 1;

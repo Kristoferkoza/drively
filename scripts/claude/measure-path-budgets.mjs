@@ -74,16 +74,16 @@ export function summarize(durations) {
 }
 
 export function verdictFor({ p95, budget }) {
-    if (p95 === null || p95 === undefined) return { state: 'unmeasured', detail: 'brak próbek' };
+    if (p95 === null || p95 === undefined) return { state: 'unmeasured', detail: 'no samples' };
     const ceiling = Math.round(budget.p95Ms * budget.tolerance);
-    if (p95 <= budget.p95Ms) return { state: 'ok', detail: `${p95} ms w budżecie ${budget.p95Ms} ms` };
+    if (p95 <= budget.p95Ms) return { state: 'ok', detail: `${p95} ms within the ${budget.p95Ms} ms budget` };
     if (p95 <= ceiling) {
         return {
             state: 'drift',
-            detail: `${p95} ms ponad budżet ${budget.p95Ms} ms, poniżej tolerancji ${ceiling} ms`,
+            detail: `${p95} ms over the ${budget.p95Ms} ms budget, under the ${ceiling} ms tolerance`,
         };
     }
-    return { state: 'over', detail: `${p95} ms ponad tolerancję ${ceiling} ms` };
+    return { state: 'over', detail: `${p95} ms over the ${ceiling} ms tolerance` };
 }
 
 export function monthRange(today = new Date()) {
@@ -112,7 +112,7 @@ async function login(apiUrl, email) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password: DEMO_PASSWORD }),
     });
-    if (!response.ok) throw new Error(`logowanie ${email}: ${response.status}`);
+    if (!response.ok) throw new Error(`login ${email}: ${response.status}`);
     return (await response.json()).access;
 }
 
@@ -174,7 +174,7 @@ async function main() {
     if (json) {
         console.log(JSON.stringify({ apiUrl, samples, dateFrom, dateTo, results }, null, 2));
     } else {
-        console.log(`Budżety ścieżek, ${samples} próbek, ${apiUrl}\n`);
+        console.log(`Path budgets, ${samples} samples, ${apiUrl}\n`);
         for (const result of results) {
             console.log(
                 `  ${result.label.padEnd(28)} p50 ${String(result.p50).padStart(4)} ms  ` +
@@ -186,7 +186,7 @@ async function main() {
 
     const over = results.filter((result) => result.verdict.state === 'over');
     if (over.length) {
-        console.error(`\n${over.length} ścieżka poza tolerancją budżetu.`);
+        console.error(`\n${over.length} path(s) over the budget tolerance.`);
         process.exitCode = 1;
     }
 }

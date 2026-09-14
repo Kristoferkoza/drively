@@ -73,7 +73,7 @@ Read the exit code, not the prose:
 | 3 | nothing selectable | **end the loop** and report that the queue is dry |
 | 1 | the queue is broken, or a gate name is misspelled | **end the loop**, print the errors |
 
-When the environment was declared, a `pominięto N wierszy` warning says how many
+When the environment was declared, a `skipped N rows` warning says how many
 rows this session cannot start. Code 3 with that warning present means the
 queue holds work but none of it is this session's; say which, the number is the
 difference between a dry queue and a session pointed at the wrong task.

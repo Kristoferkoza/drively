@@ -13,7 +13,7 @@ async function signInAsOwner(page: import("@playwright/test").Page) {
 }
 
 test.describe("kalendarz jazd", () => {
-  test("legenda stoi nad siatką, a przełącznik widoku zmienia oś czasu", async ({ page }) => {
+  test("legend sits above the grid and the view switch changes the time axis", async ({ page }) => {
     const telemetry = trackPageTelemetry(page);
     await signInAsOwner(page);
     await page.goto(CALENDAR_PATH);
@@ -49,7 +49,7 @@ test.describe("kalendarz jazd", () => {
     expect(errors, `Błędy konsoli:\n${errors.join("\n")}`).toEqual([]);
   });
 
-  test("poniżej md kalendarz zostaje w widoku dnia i nie oferuje tygodnia", async ({ page }) => {
+  test("below md the calendar stays in the day view and offers no week", async ({ page }) => {
     await signInAsOwner(page);
     await page.setViewportSize({ width: 390, height: 780 });
     // Even an explicit week URL must not produce seven columns on a phone.

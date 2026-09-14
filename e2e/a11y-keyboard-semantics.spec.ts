@@ -11,7 +11,7 @@ import { entityLinks, firstSchoolSlug } from "./helpers";
 // `/kalendarz`. `a11y-critical-routes.spec.ts` runs that route in both themes with
 // a wider tag set, so the copy here was strictly weaker and is gone.
 
-test("skip link jest pierwszym fokusowalnym elementem i przenosi fokus do treści", async ({
+test("skip link is the first focusable element and moves focus to the content", async ({
   page,
 }) => {
   await page.goto("/");
@@ -23,7 +23,7 @@ test("skip link jest pierwszym fokusowalnym elementem i przenosi fokus do treśc
   await expect(page.locator("main#main-content")).toBeFocused();
 });
 
-test("edytor dostępności instruktora nie ustawia aria-invalid na przełącznikach bez błędu", async ({
+test("instructor availability editor does not set aria-invalid on switches without an error", async ({
   page,
 }) => {
   // Logowanie + pełny skan axe na dev serwerze bywa wolniejsze niż domyślne 30 s.
@@ -50,7 +50,7 @@ test("edytor dostępności instruktora nie ustawia aria-invalid na przełącznik
   ).toEqual([]);
 });
 
-test("poziomo przewijalna tabela płatności szkoły jest osiągalna klawiaturą", async ({
+test("horizontally scrollable school payments table is reachable by keyboard", async ({
   page,
 }) => {
   // Logowanie + pełny skan axe na dev serwerze bywa wolniejsze niż domyślne 30 s.
@@ -87,7 +87,7 @@ test("poziomo przewijalna tabela płatności szkoły jest osiągalna klawiaturą
 // `aria-label` wcześniej nie pokazywał albo pokazywał nieprawdę. Każdy test
 // niżej celuje w jedną naprawioną nazwę albo w jeden wymierny rozmiar.
 
-test("przycisk zamykania panelu bocznego ma polską nazwę i 44 px celu dotyku", async ({
+test("sidebar close button has a Polish name and a 44 px touch target", async ({
   page,
 }) => {
   // The shared Sheet primitive owns the close button, so any sheet proves it.
@@ -106,7 +106,7 @@ test("przycisk zamykania panelu bocznego ma polską nazwę i 44 px celu dotyku",
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 });
 
-test("licznik nieprzeczytanych jest częścią nazwy pozycji nawigacji, a nie tylko obrazkiem", async ({
+test("unread counter is part of the navigation item name, not only an image", async ({
   page,
 }) => {
   await signInAs(page, "student");
@@ -155,7 +155,7 @@ test("the main sidebar draws the same focus ring as the rest of the shell (QA-DE
   expect(style.boxShadow).not.toBe("none");
 });
 
-test("sekcje landingu wskazują aria-labelledby na istniejące nagłówki", async ({
+test("landing sections point aria-labelledby at existing headings", async ({
   page,
 }) => {
   await page.goto("/");
@@ -171,7 +171,7 @@ test("sekcje landingu wskazują aria-labelledby na istniejące nagłówki", asyn
   }
 });
 
-test("lista wiadomości jest osiągalna klawiaturą i ma nazwę", async ({
+test("message list is reachable by keyboard and has a name", async ({
   page,
 }) => {
   await signInAs(page, "student");

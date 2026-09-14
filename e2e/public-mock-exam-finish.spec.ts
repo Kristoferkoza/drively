@@ -10,7 +10,7 @@ import { expect, test } from "@playwright/test";
 //
 // It is the anonymous exam, so this needs no login and no seeded account, which
 // is also why it was the least likely route to be noticed by hand.
-test("darmowy egzamin próbny kończy się kształtem, który czyta przeglądarka", async ({
+test("free mock exam finishes with a shape the browser reads", async ({
   request,
 }) => {
   const created = await request.post("/api/public/theory/exam-session", {

@@ -7,7 +7,7 @@ import { hasHorizontalOverflow, trackPageTelemetry } from "./helpers";
 // gone in pilot-scope.spec.ts. Guards against white screens, console errors,
 // failed requests, horizontal overflow, and critical accessibility violations.
 
-test("strona główna renderuje się bez błędów konsoli i sieci", async ({ page }) => {
+test("home page renders without console or network errors", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
   const response = await page.goto("/");
   expect(response?.status()).toBeLessThan(400);
@@ -26,7 +26,7 @@ for (const viewport of [
   { name: "laptop-1024", width: 1024, height: 768 },
   { name: "desktop-1440", width: 1440, height: 900 },
 ]) {
-  test(`strona główna bez poziomego overflow @ ${viewport.name}`, async ({ page }) => {
+  test(`home page has no horizontal overflow @ ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
@@ -34,7 +34,7 @@ for (const viewport of [
   });
 }
 
-test("strona główna bez krytycznych naruszeń accessibility", async ({ page }) => {
+test("home page has no critical accessibility violations", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const results = await new AxeBuilder({ page }).analyze();

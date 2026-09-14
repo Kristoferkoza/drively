@@ -82,7 +82,7 @@ test.describe("audit tras", () => {
   // a spec that walks one.
   test.setTimeout(20 * 60 * 1000);
 
-  test("każda trasa z app/ ma rolę, która ją odwiedza", async () => {
+  test("every route under app/ has a role that visits it", async () => {
     const patterns = scanAppRoutes();
     expect(patterns.length, "app/ has no pages, so the scan is looking in the wrong place").
       toBeGreaterThan(50);
@@ -102,7 +102,7 @@ test.describe("audit tras", () => {
     expect(missing, `routes nobody visits: ${missing.join(", ")}`).toEqual([]);
   });
 
-  test("każda trasa odpowiada, ma jeden nagłówek i nie hałasuje", async ({ context }) => {
+  test("every route responds, has one heading and makes no noise", async ({ context }) => {
     let page = await context.newPage();
     const { ids, placeholders } = await resolveSeedIds(page);
     if (placeholders.length) {

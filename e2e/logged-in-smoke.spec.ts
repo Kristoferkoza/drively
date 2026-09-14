@@ -5,7 +5,7 @@ import { demoStudent, trackPageTelemetry } from "./helpers";
 // Requires a running backend with seeded demo users; run through
 // `node scripts/claude/dev-env.mjs start` first.
 
-test("kursant demo loguje się i widzi stronę główną", async ({ page }) => {
+test("demo learner logs in and sees the home page", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
   await page.goto("/logowanie");
   await page.getByRole("textbox", { name: "Adres e-mail" }).fill(demoStudent.email);
