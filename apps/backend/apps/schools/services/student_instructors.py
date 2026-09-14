@@ -54,12 +54,19 @@ def get_assignable_instructor_or_error(school, instructor_uuid, category: str):
         .first()
     )
     if instructor is None:
-        raise ValidationError({"instructorUuid": "Wybrany instruktor nie należy do tej szkoły."})
+        raise ValidationError(
+            {"instructorUuid": "Wybrany instruktor nie należy do tej szkoły."},
+            code="instructor_not_in_school",
+        )
     if not has_school_permission(instructor, "canTeachLessons"):
-        raise ValidationError({"instructorUuid": "Wybrany pracownik nie ma uprawnień instruktora."})
+        raise ValidationError(
+            {"instructorUuid": "Wybrany pracownik nie ma uprawnień instruktora."},
+            code="not_an_instructor",
+        )
     if category not in (instructor.categories or []):
         raise ValidationError(
-            {"instructorUuid": "Instruktor nie prowadzi lekcji dla kategorii kursu."}
+            {"instructorUuid": "Instruktor nie prowadzi lekcji dla kategorii kursu."},
+            code="instructor_category_mismatch",
         )
     return instructor
 

@@ -199,7 +199,7 @@ def test_the_last_full_access_member_cannot_be_suspended_or_revoked(to_status):
     response = client.patch(_url(school, owner_membership), {"status": to_status}, format="json")
 
     assert response.status_code == 403
-    assert "pełnym dostępem" in response.data["detail"]
+    assert response.data["codes"] == "last_full_access_status_change"
     owner_membership.refresh_from_db()
     assert owner_membership.status == SchoolStaffMembershipStatus.ACTIVE
 

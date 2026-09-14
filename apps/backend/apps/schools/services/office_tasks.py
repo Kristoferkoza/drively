@@ -65,7 +65,7 @@ def create_office_task(
     branch_uuid=None,
 ):
     if not title.strip():
-        raise DRFValidationError({"title": "Zadanie musi mieć tytuł."})
+        raise DRFValidationError({"title": "Zadanie musi mieć tytuł."}, code="title_required")
 
     assignee = None
     if assignee_uuid:
@@ -73,7 +73,10 @@ def create_office_task(
             school=membership.school, user__uuid=assignee_uuid
         ).first()
         if assignee is None:
-            raise DRFValidationError({"assigneeUuid": "Nie znaleziono pracownika w tej szkole."})
+            raise DRFValidationError(
+                {"assigneeUuid": "Nie znaleziono pracownika w tej szkole."},
+                code="staff_member_not_found",
+            )
 
     enrollment = None
     if course_uuid:
@@ -83,7 +86,9 @@ def create_office_task(
             school=membership.school, uuid=course_uuid
         ).first()
         if enrollment is None:
-            raise DRFValidationError({"courseUuid": "Nie znaleziono kursanta w tej szkole."})
+            raise DRFValidationError(
+                {"courseUuid": "Nie znaleziono kursanta w tej szkole."}, code="student_not_found"
+            )
 
     return OfficeTask.objects.create(
         school=membership.school,

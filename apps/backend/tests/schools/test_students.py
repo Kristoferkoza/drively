@@ -941,7 +941,7 @@ def test_school_rejects_second_pending_instructor_assignment_proposal():
     )
 
     assert response.status_code == 400
-    assert "aktywną propozycję" in str(response.data["nonFieldErrors"])
+    assert response.data["codes"] == ["proposal_already_pending"]
 
 
 def test_school_can_create_new_proposal_after_previous_one_expired():

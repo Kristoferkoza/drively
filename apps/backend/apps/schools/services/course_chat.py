@@ -56,14 +56,16 @@ def _notify_chat_recipient(*, user, enrollment, action_url, message):
 def send_course_chat_message(*, enrollment, sender, body):
     if enrollment.status != CourseEnrollmentStatus.ACTIVE:
         raise ValidationError(
-            "Ten kurs nie jest już aktywny - nie można wysyłać nowych wiadomości."
+            "Ten kurs nie jest już aktywny - nie można wysyłać nowych wiadomości.",
+            code="course_inactive",
         )
     body = (body or "").strip()
     if not body:
-        raise ValidationError("Wiadomość nie może być pusta.")
+        raise ValidationError("Wiadomość nie może być pusta.", code="message_empty")
     if len(body) > COURSE_CHAT_MESSAGE_MAX_LENGTH:
         raise ValidationError(
-            f"Wiadomość może mieć najwyżej {COURSE_CHAT_MESSAGE_MAX_LENGTH} znaków."
+            f"Wiadomość może mieć najwyżej {COURSE_CHAT_MESSAGE_MAX_LENGTH} znaków.",
+            code="message_too_long",
         )
     message = CourseChatMessage.objects.create(enrollment=enrollment, sender=sender, body=body)
     sender_is_student = sender is not None and sender.pk == enrollment.user_id

@@ -337,7 +337,7 @@ def test_my_course_lesson_reservation_respects_course_practice_capacity():
     assert slots_response.data["days"] == []
     assert response.status_code == 400
     assert "practiceUnits" in response.data
-    assert "Limit godzin praktyki" in str(response.data["practiceUnits"])
+    assert response.data["codes"]["practiceUnits"] == "practice_limit_exceeded"
 
 
 def test_course_practice_capacity_error_writes_hours_with_a_polish_comma():

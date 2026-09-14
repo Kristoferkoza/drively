@@ -141,7 +141,8 @@ def issue_training_completion_certificate(enrollment, *, issued_by):
 
     if existing is not None:
         raise DRFValidationError(
-            {"detail": f"Zaświadczenie dla tego kursu zostało już wydane (nr {existing.number})."}
+            {"detail": f"Zaświadczenie dla tego kursu zostało już wydane (nr {existing.number})."},
+            code="certificate_already_issued",
         )
 
     TrainingCompletionCertificateRefusal.objects.create(
@@ -155,5 +156,6 @@ def issue_training_completion_certificate(enrollment, *, issued_by):
         {
             "detail": "Nie można wydać zaświadczenia, kurs nie spełnia wymagań ustawowych.",
             "missing": [REQUIREMENT_LABELS[key] for key in evaluation["missing"]],
-        }
+        },
+        code="course_requirements_unmet",
     )

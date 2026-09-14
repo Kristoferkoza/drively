@@ -93,7 +93,7 @@ def test_resolve_scheduled_lesson_payload_rejects_past_by_default(
             _backdated_payload(enrollment, staff_membership, vehicle, starts_at, ends_at),
         )
 
-    assert "wyłącznie w przyszłości" in str(exc.value.detail)
+    assert exc.value.get_codes() == ["lesson_must_be_in_future"]
 
 
 def test_resolve_scheduled_lesson_payload_allows_past_when_opted_in(
@@ -126,7 +126,7 @@ def test_reschedule_still_rejects_past_date_without_opt_in(staff_membership, sch
             cancelled_by=staff_membership.user,
         )
 
-    assert "wyłącznie w przyszłości" in str(exc.value.detail)
+    assert exc.value.get_codes() == ["lesson_must_be_in_future"]
 
 
 # ---------------------------------------------------------------------------
@@ -191,7 +191,7 @@ def test_record_backdated_lesson_rejects_closed_course(
             recorded_by=office_membership.user,
         )
 
-    assert "zamknięty" in str(exc.value.detail)
+    assert exc.value.get_codes() == {"detail": "course_closed"}
 
 
 def test_record_backdated_lesson_rejects_capacity_exceeded(

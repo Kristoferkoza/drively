@@ -70,10 +70,14 @@ def resolve_creation_branch(membership, branch_uuid=None) -> Branch:
                 school=membership.school, is_active=True, uuid=branch_uuid
             ).first()
         if branch is None:
-            raise DRFValidationError({"branchUuid": "Ten oddział jest poza Twoim zasięgiem."})
+            raise DRFValidationError(
+                {"branchUuid": "Ten oddział jest poza Twoim zasięgiem."}, code="branch_out_of_reach"
+            )
         return branch
     if len(assigned) > 1:
-        raise DRFValidationError({"branchUuid": "Wybierz oddział, do którego trafi ten wpis."})
+        raise DRFValidationError(
+            {"branchUuid": "Wybierz oddział, do którego trafi ten wpis."}, code="branch_required"
+        )
     if len(assigned) == 1:
         return assigned[0]
     if membership.data_scope == SchoolStaffDataScope.BRANCHES:
@@ -83,7 +87,8 @@ def resolve_creation_branch(membership, branch_uuid=None) -> Branch:
                     "Nie masz przypisanego żadnego oddziału, więc nie ma gdzie "
                     "zapisać tego wpisu. Poproś szkołę o przypisanie oddziału."
                 )
-            }
+            },
+            code="no_branch_assigned",
         )
     return ensure_default_branch(membership.school)
 

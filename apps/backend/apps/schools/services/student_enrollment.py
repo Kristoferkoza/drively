@@ -46,7 +46,8 @@ def resolve_panel_learner_account(membership, *, email, first_name, last_name, p
                     "Tego adresu nie można dodać z panelu. Jeśli kursant ma już konto "
                     f"w {BRAND_NAME}, poproś go, żeby dołączył do szkoły kodem dostępu."
                 )
-            }
+            },
+            code="email_already_registered",
         )
     return existing
 
@@ -86,9 +87,14 @@ def create_school_student_enrollment(
         # Not a 404 by accident: the caller resolves the offer from the acting
         # school's own price list, so reaching here means the two were fetched
         # apart and one of them is wrong.
-        raise ValidationError({"offerUuid": "Ta oferta nie należy do tej szkoły."})
+        raise ValidationError(
+            {"offerUuid": "Ta oferta nie należy do tej szkoły."}, code="offer_not_in_school"
+        )
     if variant is not None and variant.course_offer_id != offer.id:
-        raise ValidationError({"variantUuid": "Ten wariant nie należy do wybranego kursu."})
+        raise ValidationError(
+            {"variantUuid": "Ten wariant nie należy do wybranego kursu."},
+            code="variant_not_in_offer",
+        )
 
     category_code = offer.category.code
     # The advertised theory total already contains first aid (26 h plus 4 h),

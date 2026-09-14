@@ -17,13 +17,16 @@ def _is_official_entry_frozen(entry) -> bool:
 def _require_official_entry_editable(entry):
     if _is_official_entry_frozen(entry):
         raise ValidationError(
-            "Podpisanego albo zablokowanego wpisu oficjalnego nie można edytować."
+            "Podpisanego albo zablokowanego wpisu oficjalnego nie można edytować.",
+            code="entry_locked",
         )
 
 
 def _require_official_entry_not_locked(entry):
     if entry.is_locked:
-        raise ValidationError("Zablokowanego wpisu oficjalnego nie można podpisywać.")
+        raise ValidationError(
+            "Zablokowanego wpisu oficjalnego nie można podpisywać.", code="entry_locked"
+        )
 
 
 def _build_signature_readiness_errors(entry):
@@ -51,7 +54,7 @@ def _build_signature_readiness_errors(entry):
 def _require_official_entry_ready_to_sign(entry):
     errors = _build_signature_readiness_errors(entry)
     if errors:
-        raise ValidationError({"officialEntry": errors})
+        raise ValidationError({"officialEntry": errors}, code="official_entry_invalid")
 
 
 def _update_entry_status_after_signature(entry, update_fields):
@@ -103,7 +106,7 @@ def _update_official_entry(entry, data, *, updated_by):
     try:
         entry.full_clean()
     except DjangoValidationError as exc:
-        raise ValidationError(exc.message_dict or exc.messages) from exc
+        raise ValidationError(exc.message_dict or exc.messages, code="model_validation") from exc
     entry.save(update_fields=[*update_fields, "updated_at"])
     return entry
 
@@ -131,6 +134,6 @@ def _update_teaching_note(note, data, *, updated_by):
     try:
         note.full_clean()
     except DjangoValidationError as exc:
-        raise ValidationError(exc.message_dict or exc.messages) from exc
+        raise ValidationError(exc.message_dict or exc.messages, code="model_validation") from exc
     note.save(update_fields=[*update_fields, "updated_at"])
     return note

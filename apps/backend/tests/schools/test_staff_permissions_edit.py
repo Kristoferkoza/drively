@@ -144,6 +144,7 @@ def test_nobody_grants_the_new_statutory_permissions_they_do_not_hold():
     )
 
     assert response.status_code == 403
+    assert response.data["codes"] == "permissions_beyond_own"
     assert "Zamykanie kursów i raport szkoły" in response.data["detail"]
     target.refresh_from_db()
     assert target.permissions == INSTRUCTOR_WORK_PERMISSIONS
@@ -212,6 +213,7 @@ def test_escalation_denial_names_the_permission_as_the_toggle_screen_does():
     )
 
     assert response.status_code == 403
+    assert response.data["codes"] == "permissions_beyond_own"
     assert "Zarządzanie dokumentacją lekcji" in response.data["detail"]
     target.refresh_from_db()
     assert target.permissions == INSTRUCTOR_WORK_PERMISSIONS
@@ -383,7 +385,7 @@ def test_the_last_full_access_member_cannot_be_stripped_to_nothing():
     )
 
     assert response.status_code == 403
-    assert "pełnego dostępu" in response.data["detail"]
+    assert response.data["codes"] == "last_full_access_removal"
     owner_membership.refresh_from_db()
     assert owner_membership.permissions == MANAGER_WORK_PERMISSIONS
 

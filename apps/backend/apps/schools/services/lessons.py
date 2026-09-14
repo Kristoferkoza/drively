@@ -55,7 +55,10 @@ def get_student_response_lesson_statuses():
 
 def validate_lesson_proposal_start(starts_at):
     if starts_at <= timezone.now() + LESSON_PROPOSAL_CONFIRMATION_WINDOW:
-        raise ValidationError("Propozycja jazdy musi zaczynać się później niż 24 godziny od teraz.")
+        raise ValidationError(
+            "Propozycja jazdy musi zaczynać się później niż 24 godziny od teraz.",
+            code="proposal_too_soon",
+        )
 
 
 def can_complete_driving_lesson(membership, lesson):
@@ -236,7 +239,8 @@ def validate_course_practice_capacity(
                     "Limit godzin praktyki w kursie nie wystarcza na zaplanowanie lekcji. "
                     f"Dostępne do zaplanowania: {format_hours_pl(bookable_units)}."
                 )
-            }
+            },
+            code="practice_limit_exceeded",
         )
 
 
@@ -443,7 +447,8 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
     school = membership.school
     if bool(enrollment_uuid) == bool(driving_hour_balance_uuid):
         raise ValidationError(
-            {"fields": "Wybierz dokładnie jeden typ źródła lekcji: kurs albo saldo godzin."}
+            {"fields": "Wybierz dokładnie jeden typ źródła lekcji: kurs albo saldo godzin."},
+            code="lesson_source_ambiguous",
         )
 
     if enrollment_uuid:
@@ -456,7 +461,10 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
         )
         assert_enrollment_open(enrollment)
         if enrollment.status != CourseEnrollmentStatus.ACTIVE:
-            raise ValidationError({"detail": "Kurs nie jest aktywny, nie można zaplanować jazdy."})
+            raise ValidationError(
+                {"detail": "Kurs nie jest aktywny, nie można zaplanować jazdy."},
+                code="course_inactive",
+            )
         return enrollment, None, enrollment.user
 
     # The learner's stand-in has no reach to narrow by; staff reach as far as
@@ -474,25 +482,33 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
         uuid=driving_hour_balance_uuid,
     )
     if balance.available_units <= 0:
-        raise ValidationError("Saldo godzin jazdy zostało już wykorzystane.")
+        raise ValidationError(
+            "Saldo godzin jazdy zostało już wykorzystane.", code="balance_used_up"
+        )
     return None, balance, balance.user
 
 
 def validate_lesson_category(*, category, enrollment, driving_hour_balance):
     if enrollment is not None and enrollment.category != category.code:
-        raise ValidationError("Kategoria lekcji musi być zgodna z kategorią kursu.")
+        raise ValidationError(
+            "Kategoria lekcji musi być zgodna z kategorią kursu.", code="category_mismatches_course"
+        )
 
     if driving_hour_balance is None:
         return
 
     if driving_hour_balance.category_id and driving_hour_balance.category_id != category.id:
-        raise ValidationError("Kategoria lekcji musi być zgodna z saldem godzin.")
+        raise ValidationError(
+            "Kategoria lekcji musi być zgodna z saldem godzin.", code="category_mismatches_balance"
+        )
 
     service_category_codes = set(
         driving_hour_balance.service.categories.values_list("code", flat=True)
     )
     if service_category_codes and category.code not in service_category_codes:
-        raise ValidationError("Usługa nie obejmuje wybranej kategorii prawa jazdy.")
+        raise ValidationError(
+            "Usługa nie obejmuje wybranej kategorii prawa jazdy.", code="category_not_in_service"
+        )
 
 
 def validate_driving_hour_balance_capacity(
@@ -515,7 +531,8 @@ def validate_driving_hour_balance_capacity(
                     "Saldo godzin jazdy nie wystarcza na zaplanowanie lekcji. "
                     f"Dostępne do zaplanowania: {format_hours_pl(bookable_units)}."
                 )
-            }
+            },
+            code="balance_insufficient",
         )
 
 
@@ -610,17 +627,23 @@ def resolve_scheduled_lesson_payload(
         if value in (None, "")
     ]
     if missing_fields:
-        raise ValidationError({"fields": f"Brak wymaganych pól: {', '.join(missing_fields)}."})
+        raise ValidationError(
+            {"fields": f"Brak wymaganych pól: {', '.join(missing_fields)}."}, code="fields_missing"
+        )
 
     # Compare on the real UTC instant, not the Europe/Warsaw wall clock:
     # both values share one tzinfo instance, so a naive `<=` here ignores
     # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
     if to_real_utc(ends_at) <= to_real_utc(starts_at):
-        raise ValidationError("Godzina zakończenia musi być późniejsza niż rozpoczęcia.")
+        raise ValidationError(
+            "Godzina zakończenia musi być późniejsza niż rozpoczęcia.", code="end_before_start"
+        )
     # `allow_backdated` is a caller opt-in, never a default, so the other three
     # callers refuse a past start by construction rather than by remembering to.
     if not allow_backdated and starts_at <= timezone.now():
-        raise ValidationError("Lekcję można zaplanować wyłącznie w przyszłości.")
+        raise ValidationError(
+            "Lekcję można zaplanować wyłącznie w przyszłości.", code="lesson_must_be_in_future"
+        )
 
     enrollment, driving_hour_balance, student_user = resolve_lesson_source(
         membership=membership,
@@ -644,7 +667,9 @@ def resolve_scheduled_lesson_payload(
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
     if not has_school_permission(instructor, "canTeachLessons"):
-        raise ValidationError("Wybrany pracownik nie ma uprawnień instruktora.")
+        raise ValidationError(
+            "Wybrany pracownik nie ma uprawnień instruktora.", code="not_an_instructor"
+        )
     if category.code not in instructor.categories:
         raise ValidationError(
             {
@@ -654,7 +679,8 @@ def resolve_scheduled_lesson_payload(
                         "Instruktor nie prowadzi lekcji dla wybranej kategorii.",
                     )
                 ]
-            }
+            },
+            code="instructor_category_mismatch",
         )
 
     staff_viewer = _staff_viewer(membership)
@@ -676,7 +702,8 @@ def resolve_scheduled_lesson_payload(
                         "Pojazd musi obsługiwać kategorię wybranej lekcji.",
                     )
                 ]
-            }
+            },
+            code="vehicle_category_mismatch",
         )
 
     practice_units = calculate_practice_units_from_time_range(starts_at, ends_at)
@@ -736,7 +763,7 @@ def resolve_scheduled_lesson_payload(
         viewer_membership=membership,
     )
     if conflict_errors:
-        raise ValidationError({"conflicts": conflict_errors})
+        raise ValidationError({"conflicts": conflict_errors}, code="lesson_conflict")
 
     # After the collision checks on purpose: a slot the learner, instructor or
     # vehicle already holds is the more specific refusal, and the daily cap only
@@ -774,11 +801,16 @@ def resolve_scheduled_lesson_payload(
 
 def respond_to_lesson_proposal(lesson, *, accepted, responded_by):
     if lesson.status != DrivingLessonStatus.PROPOSED:
-        raise ValidationError("Ta propozycja jazdy nie oczekuje już na decyzję.")
+        raise ValidationError(
+            "Ta propozycja jazdy nie oczekuje już na decyzję.", code="proposal_not_pending"
+        )
 
     now = timezone.now()
     if get_lesson_confirmation_deadline(lesson) <= now:
-        raise ValidationError("Ta propozycja jazdy wygasła, bo nie została potwierdzona na czas.")
+        raise ValidationError(
+            "Ta propozycja jazdy wygasła, bo nie została potwierdzona na czas.",
+            code="proposal_expired",
+        )
 
     if accepted:
         lesson.status = DrivingLessonStatus.SCHEDULED

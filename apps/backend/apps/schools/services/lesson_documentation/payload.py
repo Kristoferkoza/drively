@@ -39,11 +39,17 @@ def build_lesson_documentation_export_payload(*, membership, lesson_uuid, export
     )
 
     if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
+        )
     if not can_export_lesson_official_entry(membership, lesson):
-        raise PermissionDenied("Nie masz uprawnień do eksportu dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz uprawnień do eksportu dokumentacji tej lekcji.", code="export_forbidden"
+        )
     if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError("Eksportować można tylko dokumentację zakończonej lekcji.")
+        raise ValidationError(
+            "Eksportować można tylko dokumentację zakończonej lekcji.", code="lesson_not_completed"
+        )
 
     official_entry, _teaching_note = ensure_lesson_completion_documentation(
         lesson=lesson,

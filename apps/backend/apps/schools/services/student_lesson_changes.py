@@ -50,7 +50,9 @@ def _get_student_lesson_for_update(enrollment, lesson_uuid):
 
 def _ensure_lesson_is_scheduled(lesson):
     if lesson.status != DrivingLessonStatus.SCHEDULED:
-        raise ValidationError("Możesz zmienić tylko zaplanowaną jazdę.")
+        raise ValidationError(
+            "Możesz zmienić tylko zaplanowaną jazdę.", code="lesson_not_scheduled"
+        )
 
 
 def is_lesson_inside_policy_window(lesson, now=None):
@@ -81,7 +83,8 @@ def ensure_student_lesson_change_allowed(lesson):
         policy_hours = lesson.school.cancellation_policy_hours
         raise ValidationError(
             f"Zmiany terminu jazdy są możliwe najpóźniej {policy_hours} h "
-            "przed jej startem. Skontaktuj się ze szkołą."
+            "przed jej startem. Skontaktuj się ze szkołą.",
+            code="inside_policy_window",
         )
 
 
@@ -91,7 +94,8 @@ def ensure_student_lesson_cancel_allowed(lesson):
     _ensure_lesson_is_scheduled(lesson)
     if timezone.now() >= lesson.starts_at:
         raise ValidationError(
-            "Nie możesz odwołać jazdy, która już się rozpoczęła. Skontaktuj się ze szkołą."
+            "Nie możesz odwołać jazdy, która już się rozpoczęła. Skontaktuj się ze szkołą.",
+            code="lesson_already_started",
         )
 
 

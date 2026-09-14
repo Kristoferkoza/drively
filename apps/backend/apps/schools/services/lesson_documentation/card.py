@@ -25,7 +25,9 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
         uuid=enrollment_uuid,
     )
     if not can_view_enrollment_documentation(membership, enrollment):
-        raise PermissionDenied("Nie masz dostępu do dokumentacji tego kursanta.")
+        raise PermissionDenied(
+            "Nie masz dostępu do dokumentacji tego kursanta.", code="documentation_forbidden"
+        )
     entries = list(enrollment_official_entries(enrollment=enrollment))
 
     total_duration_minutes = sum(entry.duration_minutes for entry in entries)

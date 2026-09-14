@@ -119,7 +119,9 @@ def get_lesson_entry_amendments_queryset(*, membership, lesson_uuid):
         uuid=lesson_uuid,
     )
     if not can_correct_lesson_official_entry(membership, lesson):
-        raise PermissionDenied("Nie masz dostępu do korekt dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz dostępu do korekt dokumentacji tej lekcji.", code="amendments_forbidden"
+        )
 
     queryset = (
         LessonEntryAmendment.objects.select_related(
@@ -141,9 +143,14 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
+        )
     if not can_correct_lesson_official_entry(membership, lesson):
-        raise PermissionDenied("Nie masz uprawnień do zgłoszenia korekty tego wpisu.")
+        raise PermissionDenied(
+            "Nie masz uprawnień do zgłoszenia korekty tego wpisu.",
+            code="amendment_request_forbidden",
+        )
 
     if data["fieldName"] == "status":
         # `status` has no plain-edit path anywhere, frozen entry or not, so
@@ -156,7 +163,9 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         )
 
     if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError("Korektę można zgłosić tylko dla zakończonej lekcji.")
+        raise ValidationError(
+            "Korektę można zgłosić tylko dla zakończonej lekcji.", code="lesson_not_completed"
+        )
 
     official_entry, teaching_note = ensure_lesson_completion_documentation(
         lesson=lesson,
@@ -173,7 +182,8 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
     assert_enrollment_open(official_entry.enrollment)
     if not _is_official_entry_frozen(official_entry):
         raise ValidationError(
-            "Ten wpis nie jest jeszcze podpisany ani zablokowany. Użyj zwykłej edycji."
+            "Ten wpis nie jest jeszcze podpisany ani zablokowany. Użyj zwykłej edycji.",
+            code="entry_not_locked",
         )
 
     api_field = data["fieldName"]
@@ -183,7 +193,10 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         field_name=api_field,
         status=LessonEntryAmendmentStatus.PENDING,
     ).exists():
-        raise ValidationError({"fieldName": "Istnieje już oczekująca korekta tego pola."})
+        raise ValidationError(
+            {"fieldName": "Istnieje już oczekująca korekta tego pola."},
+            code="amendment_already_pending",
+        )
 
     current_value = getattr(official_entry, model_field)
     amendment = LessonEntryAmendment.objects.create(
@@ -218,18 +231,25 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
 def _request_lesson_status_amendment(*, lesson, data, requested_by, membership):
     options = get_lesson_status_amendment_options(lesson.status)
     if not options:
-        raise ValidationError("Status tej lekcji nie jest korygowalny.")
+        raise ValidationError(
+            "Status tej lekcji nie jest korygowalny.", code="status_not_amendable"
+        )
     assert_enrollment_open(lesson.enrollment)
 
     new_status = data["newValue"].strip()
     if new_status not in options:
-        raise ValidationError({"newValue": "Nieprawidłowy docelowy status lekcji."})
+        raise ValidationError(
+            {"newValue": "Nieprawidłowy docelowy status lekcji."}, code="invalid_target_status"
+        )
     if LessonEntryAmendment.objects.filter(
         lesson=lesson,
         field_name="status",
         status=LessonEntryAmendmentStatus.PENDING,
     ).exists():
-        raise ValidationError({"fieldName": "Istnieje już oczekująca korekta tego pola."})
+        raise ValidationError(
+            {"fieldName": "Istnieje już oczekująca korekta tego pola."},
+            code="amendment_already_pending",
+        )
 
     # The entry always exists for a COMPLETED lesson (`complete_school_driving_lesson`
     # creates it immediately), but calling this rather than assuming keeps the
@@ -272,12 +292,17 @@ def _parse_amendment_value(api_field, raw_value):
     if api_field == "lessonDate":
         parsed = parse_date(value)
         if parsed is None:
-            raise ValidationError({"newValue": "Podaj poprawną datę w formacie ISO."})
+            raise ValidationError(
+                {"newValue": "Podaj poprawną datę w formacie ISO."}, code="invalid_date"
+            )
         return parsed
     if api_field in {"startedAt", "endedAt"}:
         parsed = parse_datetime(value)
         if parsed is None:
-            raise ValidationError({"newValue": "Podaj poprawną datę i godzinę w formacie ISO."})
+            raise ValidationError(
+                {"newValue": "Podaj poprawną datę i godzinę w formacie ISO."},
+                code="invalid_datetime",
+            )
         if timezone.is_naive(parsed):
             parsed = timezone.make_aware(parsed, timezone.get_current_timezone())
         return parsed
@@ -285,24 +310,31 @@ def _parse_amendment_value(api_field, raw_value):
         try:
             parsed = int(value)
         except (TypeError, ValueError) as exc:
-            raise ValidationError({"newValue": "Podaj poprawną liczbę minut."}) from exc
+            raise ValidationError(
+                {"newValue": "Podaj poprawną liczbę minut."}, code="invalid_minutes"
+            ) from exc
         if parsed < 1 or parsed > 600:
             raise ValidationError(
-                {"newValue": "Czas trwania musi mieścić się w zakresie 1-600 minut."}
+                {"newValue": "Czas trwania musi mieścić się w zakresie 1-600 minut."},
+                code="duration_out_of_range",
             )
         return parsed
     if api_field in {"practiceUnits", "kilometers"}:
         try:
             parsed = Decimal(value.replace(",", "."))
         except (AttributeError, InvalidOperation) as exc:
-            raise ValidationError({"newValue": "Podaj poprawną wartość liczbową."}) from exc
+            raise ValidationError(
+                {"newValue": "Podaj poprawną wartość liczbową."}, code="invalid_number"
+            ) from exc
         if api_field == "practiceUnits" and (parsed < Decimal("0.25") or parsed > Decimal("10.00")):
             raise ValidationError(
-                {"newValue": ("Jednostki praktyczne muszą mieścić się w zakresie 0.25-10.00.")}
+                {"newValue": ("Jednostki praktyczne muszą mieścić się w zakresie 0.25-10.00.")},
+                code="practice_units_out_of_range",
             )
         if api_field == "kilometers" and (parsed < Decimal("0.0") or parsed > Decimal("1000.0")):
             raise ValidationError(
-                {"newValue": "Kilometry muszą mieścić się w zakresie 0.0-1000.0."}
+                {"newValue": "Kilometry muszą mieścić się w zakresie 0.0-1000.0."},
+                code="kilometers_out_of_range",
             )
         return parsed
     return value
@@ -312,9 +344,14 @@ def _get_lesson_entry_amendment_for_resolution(*, membership, lesson_uuid, amend
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
+        )
     if not can_correct_lesson_official_entry(membership, lesson):
-        raise PermissionDenied("Nie masz uprawnień do rozpatrzenia korekty tego wpisu.")
+        raise PermissionDenied(
+            "Nie masz uprawnień do rozpatrzenia korekty tego wpisu.",
+            code="amendment_resolution_forbidden",
+        )
 
     amendment = get_object_or_404(
         LessonEntryAmendment.objects.select_for_update(of=("self",))
@@ -331,7 +368,7 @@ def _get_lesson_entry_amendment_for_resolution(*, membership, lesson_uuid, amend
         uuid=amendment_uuid,
     )
     if amendment.status != LessonEntryAmendmentStatus.PENDING:
-        raise ValidationError("Tę korektę już rozpatrzono.")
+        raise ValidationError("Tę korektę już rozpatrzono.", code="amendment_already_resolved")
     return lesson, amendment
 
 
@@ -433,14 +470,15 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
     # a correction into a frozen register entry.
     assert_enrollment_open(official_entry.enrollment)
     if amendment.field_name not in LESSON_ENTRY_AMENDMENT_FIELDS:
-        raise ValidationError("Nieobsługiwane pole korekty.")
+        raise ValidationError("Nieobsługiwane pole korekty.", code="unsupported_amendment_field")
 
     model_field, _field_label = LESSON_ENTRY_AMENDMENT_FIELDS[amendment.field_name]
     current_value = getattr(official_entry, model_field)
     if _hash_old_value(current_value) != amendment.old_value_hash:
         raise ValidationError(
             "Nie można zatwierdzić korekty, bo aktualna wartość pola "
-            "zmieniła się po jej zgłoszeniu."
+            "zmieniła się po jej zgłoszeniu.",
+            code="value_changed_since_request",
         )
 
     parsed_value = _parse_amendment_value(amendment.field_name, amendment.new_value)
@@ -456,7 +494,7 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
     try:
         official_entry.full_clean()
     except DjangoValidationError as exc:
-        raise ValidationError(exc.message_dict or exc.messages) from exc
+        raise ValidationError(exc.message_dict or exc.messages, code="model_validation") from exc
 
     if amendment.field_name in {"startedAt", "endedAt"}:
         update_fields.add("duration_minutes")
@@ -523,24 +561,31 @@ def _approve_lesson_status_amendment(*, lesson, amendment, membership, data, res
     if _hash_old_value(lesson.status) != amendment.old_value_hash:
         raise ValidationError(
             "Nie można zatwierdzić korekty, bo aktualna wartość pola "
-            "zmieniła się po jej zgłoszeniu."
+            "zmieniła się po jej zgłoszeniu.",
+            code="value_changed_since_request",
         )
     new_status = amendment.new_value
     if new_status not in get_lesson_status_amendment_options(lesson.status):
-        raise ValidationError("Status tej lekcji nie jest już korygowalny do tej wartości.")
+        raise ValidationError(
+            "Status tej lekcji nie jest już korygowalny do tej wartości.",
+            code="status_no_longer_amendable",
+        )
     assert_enrollment_open(lesson.enrollment)
 
     if lesson.status != DrivingLessonStatus.COMPLETED:
         # PR2 adds the reverse direction (cancelled/no-show -> completed),
         # which needs an official entry to be created at approval time
         # rather than assumed to exist.
-        raise ValidationError("Ten kierunek korekty statusu nie jest jeszcze obsługiwany.")
+        raise ValidationError(
+            "Ten kierunek korekty statusu nie jest jeszcze obsługiwany.",
+            code="unsupported_status_transition",
+        )
 
     now = timezone.now()
     try:
         _release_lesson_completion_credit(lesson)
     except DjangoValidationError as exc:
-        raise ValidationError(exc.messages) from exc
+        raise ValidationError(exc.messages, code="model_validation") from exc
     lesson.completed_by = None
     lesson.completion_note = ""
     lesson.completed_at = None

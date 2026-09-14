@@ -104,7 +104,8 @@ def build_bulk_document_export(
                     f"najwyżej {MAX_COURSES_PER_EXPORT}. Zawęź zakres dat "
                     "albo wybierz instruktora."
                 )
-            }
+            },
+            code="too_many_courses",
         )
 
     courses = []

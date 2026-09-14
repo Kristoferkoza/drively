@@ -50,7 +50,9 @@ def build_installment_summary(enrollment, *, installments=None) -> dict:
 @transaction.atomic
 def add_installment(enrollment, *, amount, due_on, note="", created_by=None):
     if amount is None or amount <= 0:
-        raise DRFValidationError({"amount": "Kwota raty musi być większa od zera."})
+        raise DRFValidationError(
+            {"amount": "Kwota raty musi być większa od zera."}, code="amount_not_positive"
+        )
     # A closed course still has its history, but nothing new is agreed on it.
     assert_enrollment_open(enrollment)
 
@@ -103,12 +105,15 @@ def update_installment(installment, *, amount, due_on, note=""):
     Refused once paid, because the row then describes reconciled money that may already sit on a printout; no closure guard, since fixing a recording error stays allowed.
     """
     if amount is None or amount <= 0:
-        raise DRFValidationError({"amount": "Kwota raty musi być większa od zera."})
+        raise DRFValidationError(
+            {"amount": "Kwota raty musi być większa od zera."}, code="amount_not_positive"
+        )
 
     locked = _locked(installment)
     if locked.is_paid:
         raise DRFValidationError(
-            {"detail": "Rata jest już opłacona. Cofnij wpłatę, aby ją poprawić."}
+            {"detail": "Rata jest już opłacona. Cofnij wpłatę, aby ją poprawić."},
+            code="installment_already_paid",
         )
 
     locked.amount = amount
@@ -127,6 +132,7 @@ def delete_installment(installment):
     locked = _locked(installment)
     if locked.is_paid:
         raise DRFValidationError(
-            {"detail": "Nie można usunąć opłaconej raty. Cofnij wpłatę, aby ją usunąć."}
+            {"detail": "Nie można usunąć opłaconej raty. Cofnij wpłatę, aby ją usunąć."},
+            code="installment_already_paid",
         )
     locked.delete()

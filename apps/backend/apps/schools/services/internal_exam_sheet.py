@@ -12,16 +12,23 @@ from ..models import CourseExamKind, CourseExamStatus
 def _require_internal_exam(exam):
     if exam.kind != CourseExamKind.INTERNAL:
         raise DRFValidationError(
-            {"detail": "Arkusz przebiegu dotyczy wyłącznie egzaminu wewnętrznego."}
+            {"detail": "Arkusz przebiegu dotyczy wyłącznie egzaminu wewnętrznego."},
+            code="not_an_internal_exam",
         )
 
 
 def sign_exam_sheet_as_examiner(exam, *, signed_by):
     _require_internal_exam(exam)
     if exam.status not in (CourseExamStatus.PASSED, CourseExamStatus.FAILED):
-        raise DRFValidationError({"detail": "Arkusz podpisuje się po zapisaniu wyniku egzaminu."})
+        raise DRFValidationError(
+            {"detail": "Arkusz podpisuje się po zapisaniu wyniku egzaminu."},
+            code="exam_result_missing",
+        )
     if exam.examiner_signed_at is not None:
-        raise DRFValidationError({"detail": "Arkusz został już podpisany przez egzaminatora."})
+        raise DRFValidationError(
+            {"detail": "Arkusz został już podpisany przez egzaminatora."},
+            code="already_signed_by_examiner",
+        )
 
     exam.examiner_signed_at = timezone.now()
     exam.examiner_signed_by = signed_by
@@ -36,9 +43,15 @@ def sign_exam_sheet_as_student(exam):
     """
     _require_internal_exam(exam)
     if exam.examiner_signed_at is None:
-        raise DRFValidationError({"detail": "Kursant podpisuje arkusz po podpisie egzaminatora."})
+        raise DRFValidationError(
+            {"detail": "Kursant podpisuje arkusz po podpisie egzaminatora."},
+            code="examiner_signature_missing",
+        )
     if exam.student_signed_at is not None:
-        raise DRFValidationError({"detail": "Arkusz został już podpisany przez kursanta."})
+        raise DRFValidationError(
+            {"detail": "Arkusz został już podpisany przez kursanta."},
+            code="already_signed_by_student",
+        )
 
     exam.student_signed_at = timezone.now()
     exam.save(update_fields=["student_signed_at", "updated_at"])

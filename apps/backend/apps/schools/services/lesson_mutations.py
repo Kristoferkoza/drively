@@ -106,14 +106,20 @@ def record_backdated_school_driving_lesson(*, membership, data, recorded_by, com
     Created and completed in one transaction, so it never sits in the settlement queue, which is for lessons the school forgot to close rather than a second click.
     """
     if not has_school_permission(membership, "canManageLessons"):
-        raise PermissionDenied("Nie masz uprawnień do zapisania jazdy, która już się odbyła.")
+        raise PermissionDenied(
+            "Nie masz uprawnień do zapisania jazdy, która już się odbyła.",
+            code="backdated_lesson_forbidden",
+        )
 
     payload = resolve_scheduled_lesson_payload(membership, data, allow_backdated=True)
     # `allow_backdated` removes the future-only bound rather than inverting
     # it, so this is the only place left refusing a future start here: without
     # it the endpoint would complete a drive that has not happened.
     if payload["starts_at"] > timezone.now():
-        raise ValidationError({"startsAt": "Wpis wsteczny dotyczy jazdy, która już się odbyła."})
+        raise ValidationError(
+            {"startsAt": "Wpis wsteczny dotyczy jazdy, która już się odbyła."},
+            code="backdated_lesson_in_future",
+        )
     # a closed course's register entry is already written; a
     # backdated lesson added afterwards would make that entry wrong twice over.
     assert_enrollment_open(payload.get("enrollment"))
@@ -137,7 +143,7 @@ def record_backdated_school_driving_lesson(*, membership, data, recorded_by, com
             lesson=lesson, created_by=recorded_by
         )
     except DjangoValidationError as exc:
-        raise ValidationError(exc.messages) from exc
+        raise ValidationError(exc.messages, code="model_validation") from exc
 
     # A backdated entry still spends the learner's hours and still snapshots
     # the instructor into a document they will sign, so both are told.
@@ -164,7 +170,10 @@ def record_backdated_school_driving_lesson(*, membership, data, recorded_by, com
 def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled_by):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
     if lesson.status not in get_student_response_lesson_statuses():
-        raise ValidationError("Można przełożyć tylko zaplanowaną lekcję albo aktywną propozycję.")
+        raise ValidationError(
+            "Można przełożyć tylko zaplanowaną lekcję albo aktywną propozycję.",
+            code="lesson_not_reschedulable",
+        )
 
     extend_availability = data.get("extendAvailability", False)
     new_starts_at = data.get("startsAt")
@@ -269,7 +278,10 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
 def cancel_school_driving_lesson(*, membership, lesson_uuid, reason, cancelled_by):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
     if lesson.status not in get_student_response_lesson_statuses():
-        raise ValidationError("Można odwołać tylko zaplanowaną lekcję albo aktywną propozycję.")
+        raise ValidationError(
+            "Można odwołać tylko zaplanowaną lekcję albo aktywną propozycję.",
+            code="lesson_not_cancellable",
+        )
 
     lesson.status = DrivingLessonStatus.CANCELLED
     lesson.cancellation_reason = reason
@@ -308,18 +320,27 @@ def complete_school_driving_lesson(
 ):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
     if not can_complete_driving_lesson(membership, lesson):
-        raise PermissionDenied("Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej.")
+        raise PermissionDenied(
+            "Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej.",
+            code="completion_forbidden",
+        )
 
     if lesson.status == DrivingLessonStatus.NO_SHOW:
-        raise ValidationError("Nieobecności nie można oznaczyć jako zakończonej.")
+        raise ValidationError(
+            "Nieobecności nie można oznaczyć jako zakończonej.", code="absence_cannot_complete"
+        )
 
     if lesson.status != DrivingLessonStatus.SCHEDULED:
-        raise ValidationError("Można zakończyć tylko zaplanowaną lekcję.")
+        raise ValidationError(
+            "Można zakończyć tylko zaplanowaną lekcję.", code="lesson_not_scheduled"
+        )
 
     # An outcome cannot precede the lesson: scheduling already refuses a past
     # start, and without the same wall here tomorrow's lesson closes today.
     if lesson.starts_at > timezone.now():
-        raise ValidationError("Można zakończyć tylko lekcję, która się już zaczęła.")
+        raise ValidationError(
+            "Można zakończyć tylko lekcję, która się już zaczęła.", code="lesson_not_started"
+        )
 
     try:
         lesson.complete(
@@ -330,7 +351,7 @@ def complete_school_driving_lesson(
             lesson=lesson, created_by=completed_by
         )
     except DjangoValidationError as exc:
-        raise ValidationError(exc.messages) from exc
+        raise ValidationError(exc.messages, code="model_validation") from exc
 
     # Nudge is best-effort: a notification failure must never roll back the completed lesson.
     try:
@@ -356,14 +377,21 @@ def complete_school_driving_lesson(
 def mark_school_driving_lesson_no_show(*, membership, lesson_uuid, marked_by, note):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
     if not can_mark_driving_lesson_no_show(membership, lesson):
-        raise PermissionDenied("Nie masz uprawnień do oznaczenia nieobecności.")
+        raise PermissionDenied(
+            "Nie masz uprawnień do oznaczenia nieobecności.", code="no_show_forbidden"
+        )
 
     if lesson.status != DrivingLessonStatus.SCHEDULED:
-        raise ValidationError("Nieobecność można oznaczyć tylko dla zaplanowanej lekcji.")
+        raise ValidationError(
+            "Nieobecność można oznaczyć tylko dla zaplanowanej lekcji.", code="lesson_not_scheduled"
+        )
 
     # see the matching check in `complete_school_driving_lesson`.
     if lesson.starts_at > timezone.now():
-        raise ValidationError("Nieobecność można oznaczyć tylko dla lekcji, która się już zaczęła.")
+        raise ValidationError(
+            "Nieobecność można oznaczyć tylko dla lekcji, która się już zaczęła.",
+            code="lesson_not_started",
+        )
 
     lesson.mark_no_show(
         marked_by=marked_by,

@@ -60,7 +60,9 @@ def get_lesson_documentation_audit_log_queryset(*, membership, lesson_uuid):
         uuid=lesson_uuid,
     )
     if not can_view_lesson_documentation_audit_log(membership, lesson):
-        raise PermissionDenied("Nie masz dostępu do audytu dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz dostępu do audytu dokumentacji tej lekcji.", code="audit_forbidden"
+        )
 
     return (
         LessonDocumentationAuditLog.objects.select_related(

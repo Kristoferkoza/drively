@@ -20,12 +20,15 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     Everything the register prints is copied rather than referenced, and `assert_enrollment_open` then refuses the work that could move it again.
     """
     if reason not in CourseClosureReason.values:
-        raise DRFValidationError({"reason": "Nieprawidłowy powód zakończenia kursu."})
+        raise DRFValidationError(
+            {"reason": "Nieprawidłowy powód zakończenia kursu."}, code="invalid_closure_reason"
+        )
 
     locked = CourseEnrollment.objects.select_for_update(of=("self",)).get(pk=enrollment.pk)
     if locked.closed_at is not None:
         raise DRFValidationError(
-            {"detail": "Ten kurs został już zamknięty. Wznowienie szkolenia to nowy zapis."}
+            {"detail": "Ten kurs został już zamknięty. Wznowienie szkolenia to nowy zapis."},
+            code="course_already_closed",
         )
 
     locked.closed_at = timezone.now()
@@ -82,5 +85,6 @@ def assert_enrollment_open(enrollment):
     """
     if enrollment is not None and getattr(enrollment, "closed_at", None) is not None:
         raise DRFValidationError(
-            {"detail": "Kurs jest zamknięty, nie można planować jazd ani zmieniać przebiegu."}
+            {"detail": "Kurs jest zamknięty, nie można planować jazd ani zmieniać przebiegu."},
+            code="course_closed",
         )

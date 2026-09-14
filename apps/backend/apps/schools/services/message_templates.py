@@ -48,7 +48,8 @@ def validate_template_body(kind, body: str) -> None:
                     + ", ".join(f"{{{name}}}" for name in sorted(allowed))
                     + "."
                 )
-            }
+            },
+            code="unknown_template_variables",
         )
 
 
@@ -71,9 +72,11 @@ def get_template(school, kind):
 
 def upsert_template(school, *, kind, title, body):
     if kind not in dict(SchoolMessageTemplateKind.choices):
-        raise DRFValidationError({"kind": "Nieznany typ komunikatu."})
+        raise DRFValidationError({"kind": "Nieznany typ komunikatu."}, code="unknown_template_kind")
     if not title.strip() or not body.strip():
-        raise DRFValidationError({"body": "Szablon musi mieć tytuł i treść."})
+        raise DRFValidationError(
+            {"body": "Szablon musi mieć tytuł i treść."}, code="template_incomplete"
+        )
     validate_template_body(kind, body)
 
     template, _ = SchoolMessageTemplate.objects.update_or_create(

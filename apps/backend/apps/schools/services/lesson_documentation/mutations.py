@@ -38,10 +38,14 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
+        )
 
     if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError("Dokumentację można edytować tylko dla zakończonej lekcji.")
+        raise ValidationError(
+            "Dokumentację można edytować tylko dla zakończonej lekcji.", code="lesson_not_completed"
+        )
 
     official_entry, teaching_note = ensure_lesson_completion_documentation(
         lesson=lesson,
@@ -52,7 +56,10 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
 
     if "officialEntry" in data:
         if not can_edit_lesson_official_entry(membership, lesson):
-            raise PermissionDenied("Nie masz uprawnień do edycji oficjalnego wpisu lekcji.")
+            raise PermissionDenied(
+                "Nie masz uprawnień do edycji oficjalnego wpisu lekcji.",
+                code="official_entry_edit_forbidden",
+            )
         _update_official_entry(official_entry, data["officialEntry"], updated_by=updated_by)
         metadata = {"fields": sorted(data["officialEntry"].keys())}
         # The same trace a correction leaves: before signing, raising a drive
@@ -74,7 +81,10 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
 
     if "teachingNote" in data:
         if not can_edit_lesson_teaching_note(membership, lesson):
-            raise PermissionDenied("Nie masz uprawnień do edycji notatki instruktorskiej.")
+            raise PermissionDenied(
+                "Nie masz uprawnień do edycji notatki instruktorskiej.",
+                code="teaching_note_edit_forbidden",
+            )
         _update_teaching_note(teaching_note, data["teachingNote"], updated_by=updated_by)
         record_lesson_documentation_audit_event(
             action=LessonDocumentationAuditAction.TEACHING_NOTE_UPDATED,
@@ -96,11 +106,17 @@ def sign_lesson_official_entry_as_instructor(
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
+        )
     if not can_sign_lesson_official_entry(membership, lesson):
-        raise PermissionDenied("Nie masz uprawnień do podpisania tego wpisu.")
+        raise PermissionDenied(
+            "Nie masz uprawnień do podpisania tego wpisu.", code="signature_forbidden"
+        )
     if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError("Podpisać można tylko dokumentację zakończonej lekcji.")
+        raise ValidationError(
+            "Podpisać można tylko dokumentację zakończonej lekcji.", code="lesson_not_completed"
+        )
 
     official_entry, _teaching_note = ensure_lesson_completion_documentation(
         lesson=lesson,
@@ -144,19 +160,27 @@ def confirm_lesson_official_entry_student_signature(
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
+        )
     if not can_sign_lesson_official_entry(membership, lesson):
-        raise PermissionDenied("Nie masz uprawnień do potwierdzenia podpisu kursanta.")
+        raise PermissionDenied(
+            "Nie masz uprawnień do potwierdzenia podpisu kursanta.",
+            code="student_signature_confirmation_forbidden",
+        )
     # A staff session is not the learner's identifier and password, so this path
     # records a paper signature and nothing else. The in-system signature comes
     # from lesson_documentation.student_signature, where the actor is the learner.
     if signature_method != LessonSignatureMethod.PAPER:
         raise ValidationError(
             "Pracownik odnotowuje wyłącznie podpis papierowy kursanta. "
-            "Podpis w systemie kursant składa sam, zalogowany na swoje konto."
+            "Podpis w systemie kursant składa sam, zalogowany na swoje konto.",
+            code="paper_signature_only",
         )
     if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError("Potwierdzić można tylko dokumentację zakończonej lekcji.")
+        raise ValidationError(
+            "Potwierdzić można tylko dokumentację zakończonej lekcji.", code="lesson_not_completed"
+        )
 
     official_entry, _teaching_note = ensure_lesson_completion_documentation(
         lesson=lesson,
@@ -198,11 +222,17 @@ def lock_lesson_official_entry(*, membership, lesson_uuid, locked_by):
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
+        raise PermissionDenied(
+            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
+        )
     if not can_lock_lesson_official_entry(membership, lesson):
-        raise PermissionDenied("Nie masz uprawnień do zablokowania tego wpisu.")
+        raise PermissionDenied(
+            "Nie masz uprawnień do zablokowania tego wpisu.", code="lock_forbidden"
+        )
     if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError("Zablokować można tylko dokumentację zakończonej lekcji.")
+        raise ValidationError(
+            "Zablokować można tylko dokumentację zakończonej lekcji.", code="lesson_not_completed"
+        )
 
     official_entry, _teaching_note = ensure_lesson_completion_documentation(
         lesson=lesson,
@@ -212,7 +242,8 @@ def lock_lesson_official_entry(*, membership, lesson_uuid, locked_by):
     _require_official_entry_ready_to_sign(official_entry)
     if not official_entry.instructor_signed_at or not official_entry.student_signed_at:
         raise ValidationError(
-            "Wpis oficjalny można zablokować dopiero po podpisie instruktora i kursanta."
+            "Wpis oficjalny można zablokować dopiero po podpisie instruktora i kursanta.",
+            code="signatures_missing",
         )
     already_locked = official_entry.is_locked
     official_entry.lock(locked_by=locked_by)

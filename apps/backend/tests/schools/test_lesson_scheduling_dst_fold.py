@@ -100,4 +100,4 @@ def test_a_reversed_range_across_the_fold_is_still_rejected(
             },
         )
 
-    assert "późniejsza" in str(exc_info.value)
+    assert exc_info.value.get_codes() == ["end_before_start"]

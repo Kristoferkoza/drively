@@ -47,9 +47,14 @@ def build_student_course_lesson_slot_response(*, student_user, course_uuid, quer
     instructor = get_course_assigned_instructor(enrollment)
     category = get_course_category(enrollment)
     if not has_school_permission(instructor, "canTeachLessons"):
-        raise ValidationError("Przypisany pracownik nie ma uprawnień instruktora.")
+        raise ValidationError(
+            "Przypisany pracownik nie ma uprawnień instruktora.", code="not_an_instructor"
+        )
     if enrollment.category not in instructor.categories:
-        raise ValidationError("Przypisany instruktor nie prowadzi lekcji w kategorii tego kursu.")
+        raise ValidationError(
+            "Przypisany instruktor nie prowadzi lekcji w kategorii tego kursu.",
+            code="instructor_category_mismatch",
+        )
 
     duration_units = calculate_practice_units_from_time_range(
         timezone.now(),

@@ -170,7 +170,8 @@ def validate_daily_practice_limit(
                 same_day_units=same_day_units,
                 practice_units=practice_units,
             )
-        }
+        },
+        code="daily_practice_limit_exceeded",
     )
 
 

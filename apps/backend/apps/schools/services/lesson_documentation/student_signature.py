@@ -48,16 +48,20 @@ def sign_lesson_official_entry_as_student(*, student_user, course_uuid, lesson_u
         enrollment=enrollment,
     )
     if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError("Podpisać można tylko kartę zakończonej jazdy.")
+        raise ValidationError(
+            "Podpisać można tylko kartę zakończonej jazdy.", code="lesson_not_completed"
+        )
 
     official_entry = LessonOfficialEntry.objects.select_for_update().filter(lesson=lesson).first()
     if official_entry is None:
-        raise ValidationError("Karta tej jazdy nie została jeszcze wystawiona przez szkołę.")
+        raise ValidationError(
+            "Karta tej jazdy nie została jeszcze wystawiona przez szkołę.", code="card_not_issued"
+        )
 
     _require_official_entry_not_locked(official_entry)
     _require_official_entry_ready_to_sign(official_entry)
     if official_entry.student_signed_at is not None:
-        raise ValidationError("Ta karta jest już podpisana.")
+        raise ValidationError("Ta karta jest już podpisana.", code="card_already_signed")
 
     official_entry.student_signed_at = timezone.now()
     official_entry.student_signature_method = LessonSignatureMethod.SESSION_CONFIRMATION

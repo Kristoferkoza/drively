@@ -27,7 +27,8 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
     if is_lesson_documentation_destroyed(lesson):
         raise ValidationError(
             "Karta zajęć tej lekcji została zniszczona po okresie retencji "
-            "i nie może zostać odtworzona."
+            "i nie może zostać odtworzona.",
+            code="documentation_destroyed",
         )
 
     student_name = _get_student_snapshot(lesson)

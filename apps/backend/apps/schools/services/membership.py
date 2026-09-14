@@ -62,7 +62,8 @@ def transition_membership_status(
     allowed = _ALLOWED_TRANSITIONS.get(from_status, set())
     if to_status not in allowed:
         raise ValidationError(
-            f"Niedozwolone przejście statusu członkostwa: {from_status} -> {to_status}."
+            f"Niedozwolone przejście statusu członkostwa: {from_status} -> {to_status}.",
+            code="invalid_status_transition",
         )
 
     reject_last_full_access_status_change(membership, to_status)
@@ -133,7 +134,7 @@ def reject_permission_escalation(actor_membership, granted):
 
     names = ", ".join(WORK_PERMISSION_LABELS.get(key, key) for key in exceeded)
     raise PermissionDenied(
-        f"Nie możesz nadać uprawnień, których sam nie masz: {names}.",
+        f"Nie możesz nadać uprawnień, których sam nie masz: {names}.", code="permissions_beyond_own"
     )
 
 
@@ -155,7 +156,7 @@ def reject_data_scope_escalation(actor_membership, granted_scope, granted_branch
     actor_scope = getattr(actor_membership, "data_scope", SchoolStaffDataScope.OWN)
     if _SCOPE_RANK.get(granted_scope, 0) > _SCOPE_RANK.get(actor_scope, 0):
         raise PermissionDenied(
-            "Nie możesz nadać szerszego zakresu danych, niż masz sam.",
+            "Nie możesz nadać szerszego zakresu danych, niż masz sam.", code="scope_beyond_own"
         )
 
     if not granted_branch_ids or actor_scope == SchoolStaffDataScope.SCHOOL:
@@ -166,6 +167,7 @@ def reject_data_scope_escalation(actor_membership, granted_scope, granted_branch
     if outside:
         raise PermissionDenied(
             "Nie możesz przypisać oddziałów, do których sam nie masz dostępu.",
+            code="branches_beyond_own",
         )
 
 
@@ -199,7 +201,8 @@ def reject_scope_contradiction(permissions, data_scope):
                 f"całej szkoły: {names}. Nadaj zakres oddziałów albo całej szkoły, "
                 "albo odbierz te uprawnienia."
             )
-        }
+        },
+        code="scope_contradicts_permissions",
     )
 
 
@@ -239,6 +242,7 @@ def reject_last_full_access_removal(membership, new_permissions):
     raise PermissionDenied(
         "Nie możesz odebrać pełnego dostępu ostatniej osobie, która go ma. "
         "Najpierw nadaj pełny dostęp komuś innemu, a dopiero potem zmień te uprawnienia.",
+        code="last_full_access_removal",
     )
 
 
@@ -267,6 +271,7 @@ def reject_last_full_access_status_change(membership, to_status):
     raise PermissionDenied(
         "Nie możesz zawiesić ani zakończyć członkostwa ostatniej osoby z pełnym "
         "dostępem. Najpierw nadaj pełny dostęp komuś innemu.",
+        code="last_full_access_status_change",
     )
 
 

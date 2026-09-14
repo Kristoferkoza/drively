@@ -394,10 +394,14 @@ def _get_deletable_existing_slot_uuids(existing_slots, lesson_ranges_by_date, no
 def _validate_generation_date_range(date_from, date_to):
     if date_to < date_from:
         raise ValidationError(
-            {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."}
+            {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."},
+            code="date_to_before_date_from",
         )
     if (date_to - date_from).days + 1 > SLOT_GENERATION_MAX_RANGE_DAYS:
-        raise ValidationError({"dateTo": "Wybierz zakres generowania nie dłuższy niż 31 dni."})
+        raise ValidationError(
+            {"dateTo": "Wybierz zakres generowania nie dłuższy niż 31 dni."},
+            code="date_range_too_long",
+        )
 
 
 def generate_instructor_bookable_slot_preview(
@@ -416,7 +420,8 @@ def generate_instructor_bookable_slot_preview(
                 "preferredDurationMinutes": (
                     "Wybierz preferowaną długość slotu: 60, 90 albo 120 minut."
                 )
-            }
+            },
+            code="invalid_slot_duration",
         )
 
     _validate_generation_date_range(date_from, date_to)

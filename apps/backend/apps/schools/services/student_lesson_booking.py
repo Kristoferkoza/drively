@@ -65,7 +65,8 @@ def get_course_assigned_instructor(enrollment):
     instructor = get_course_assigned_instructor_or_none(enrollment)
     if instructor is None:
         raise ValidationError(
-            "Szkoła musi najpierw przypisać instruktora, zanim zarezerwujesz jazdę."
+            "Szkoła musi najpierw przypisać instruktora, zanim zarezerwujesz jazdę.",
+            code="instructor_not_assigned",
         )
     return instructor
 
@@ -110,7 +111,8 @@ def _get_student_booking_vehicle(
     raise ValidationError(
         {
             "vehicleUuid": "Brak wolnego pojazdu dla wybranego terminu.",
-        }
+        },
+        code="no_vehicle_available",
     )
 
 
@@ -129,7 +131,8 @@ def _get_student_booking_slot(*, school, instructor, slot_uuid):
         raise ValidationError(
             {
                 "bookableSlotUuid": ("Ten termin nie jest już dostępny. Wybierz inny slot."),
-            }
+            },
+            code="slot_no_longer_available",
         )
 
     starts_at = timezone.make_aware(datetime.combine(slot.date, slot.starts_at))
@@ -138,7 +141,8 @@ def _get_student_booking_slot(*, school, instructor, slot_uuid):
         raise ValidationError(
             {
                 "bookableSlotUuid": ("Ten termin już się rozpoczął. Wybierz inny slot."),
-            }
+            },
+            code="slot_already_started",
         )
     return slot, starts_at, ends_at
 

@@ -66,7 +66,10 @@ def validate_availability_slot_overlaps(slots):
         previous_slot = None
         for slot in ordered_slots:
             if previous_slot is not None and _slot_starts_at(slot) < _slot_ends_at(previous_slot):
-                raise ValidationError({field: [_format_availability_overlap_message(field)]})
+                raise ValidationError(
+                    {field: [_format_availability_overlap_message(field)]},
+                    code="availability_overlap",
+                )
             previous_slot = slot
 
 
@@ -657,7 +660,8 @@ def _raise_availability_conflict_error(conflicting_lessons, viewer_membership=No
                 "Zmiana dostępności koliduje z zaplanowanymi lekcjami: "
                 f"{', '.join(examples)}{suffix}. Najpierw przełóż albo odwołaj te lekcje."
             ]
-        }
+        },
+        code="availability_conflicts_with_lessons",
     )
 
 

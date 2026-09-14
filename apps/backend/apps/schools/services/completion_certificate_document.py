@@ -23,7 +23,10 @@ LEGAL_BASIS = (
 def build_completion_certificate_document(enrollment) -> dict:
     certificate = TrainingCompletionCertificate.objects.filter(enrollment=enrollment).first()
     if certificate is None:
-        raise NotFound("Zaświadczenie dla tego kursu nie zostało jeszcze wydane.")
+        raise NotFound(
+            "Zaświadczenie dla tego kursu nie zostało jeszcze wydane.",
+            code="certificate_not_issued",
+        )
 
     student = enrollment.user
     school = enrollment.school

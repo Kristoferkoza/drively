@@ -95,7 +95,10 @@ def set_instructor_hourly_rate(instructor_uuid, *, membership, hourly_rate):
     if instructor is None:
         # A uuid from another school, or a member removed since the form was
         # opened. Both are ordinary answers, not a server fault.
-        raise DRFValidationError({"instructorUuid": "Nie znaleziono pracownika w tej szkole."})
+        raise DRFValidationError(
+            {"instructorUuid": "Nie znaleziono pracownika w tej szkole."},
+            code="staff_member_not_found",
+        )
     instructor.hourly_rate = hourly_rate or None
     instructor.save(update_fields=["hourly_rate"])
     return instructor

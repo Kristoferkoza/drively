@@ -31,7 +31,9 @@ def create_student_lead(
     else:
         category = LicenseCategory.objects.filter(code__iexact=category_code).first()
         if category is None:
-            raise DRFValidationError({"category": "Nie znamy takiej kategorii prawa jazdy."})
+            raise DRFValidationError(
+                {"category": "Nie znamy takiej kategorii prawa jazdy."}, code="unknown_category"
+            )
 
     # Written from a public page, so the request has proved nothing but which
     # school it writes to. Declaring that school is what the row level security
@@ -111,13 +113,16 @@ def assert_offer_has_no_seats(offer):
                 "courseOfferUuid": (
                     "W tej ofercie są jeszcze wolne miejsca - możesz zapisać się od razu."
                 )
-            }
+            },
+            code="offer_has_free_places",
         )
 
 
 def set_student_lead_status(lead, *, status, actor):
     if status not in StudentLeadStatus.values:
-        raise DRFValidationError({"status": "Nieznany status zapytania."})
+        raise DRFValidationError(
+            {"status": "Nieznany status zapytania."}, code="unknown_lead_status"
+        )
 
     lead.status = status
     # Back to NEW means nobody handled it after all, so the stamp goes with it -

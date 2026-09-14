@@ -101,12 +101,18 @@ def validate_proposed_instructor(enrollment, instructor):
     expire_pending_instructor_assignment_proposals(enrollment=enrollment)
 
     if instructor is None:
-        raise ValidationError({"instructorUuid": "Wybierz instruktora do propozycji."})
+        raise ValidationError(
+            {"instructorUuid": "Wybierz instruktora do propozycji."}, code="instructor_required"
+        )
     if enrollment.assigned_instructor_id == instructor.id:
-        raise ValidationError({"instructorUuid": "Ten instruktor jest już przypisany do kursanta."})
+        raise ValidationError(
+            {"instructorUuid": "Ten instruktor jest już przypisany do kursanta."},
+            code="instructor_already_assigned",
+        )
     if get_pending_instructor_proposals(enrollment).exists():
         raise ValidationError(
-            "Kursant ma już aktywną propozycję instruktora. Najpierw anuluj obecną propozycję."
+            "Kursant ma już aktywną propozycję instruktora. Najpierw anuluj obecną propozycję.",
+            code="proposal_already_pending",
         )
 
 
@@ -124,7 +130,9 @@ def create_instructor_assignment_proposal(
     normalized_reason = reason or InstructorAssignmentProposalReason.LONG_WAIT
     expiration = expires_at or get_default_proposal_expiration()
     if expiration <= timezone.now():
-        raise ValidationError({"expiresAt": "Termin ważności musi być w przyszłości."})
+        raise ValidationError(
+            {"expiresAt": "Termin ważności musi być w przyszłości."}, code="expires_at_in_past"
+        )
 
     with transaction.atomic():
         proposal = InstructorAssignmentProposal.objects.create(
@@ -152,7 +160,9 @@ def create_instructor_assignment_proposal(
 
 def cancel_instructor_assignment_proposal(proposal, *, cancelled_by=None, note: str = ""):
     if proposal.status != InstructorAssignmentProposalStatus.PENDING:
-        raise ValidationError({"status": "Tę propozycję już zamknięto."})
+        raise ValidationError(
+            {"status": "Tę propozycję już zamknięto."}, code="proposal_already_closed"
+        )
 
     normalized_note = note.strip()
     with transaction.atomic():
@@ -179,10 +189,12 @@ def respond_to_instructor_assignment_proposal(
     responded_by=None,
 ):
     if proposal.status != InstructorAssignmentProposalStatus.PENDING:
-        raise ValidationError({"status": "Tę propozycję już zamknięto."})
+        raise ValidationError(
+            {"status": "Tę propozycję już zamknięto."}, code="proposal_already_closed"
+        )
     if proposal.expires_at <= timezone.now():
         expire_instructor_assignment_proposal(proposal)
-        raise ValidationError({"status": "Propozycja wygasła."})
+        raise ValidationError({"status": "Propozycja wygasła."}, code="proposal_expired")
 
     normalized_note = response_note.strip()
     with transaction.atomic():
