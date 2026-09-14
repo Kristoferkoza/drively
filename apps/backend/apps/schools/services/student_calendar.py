@@ -27,6 +27,7 @@ from .student_lesson_booking import (
     get_course_category,
     get_user_active_course_or_404,
 )
+from .student_lesson_changes import describe_student_lesson_changes
 
 # Lessons the learner should see on the calendar. Cancelled and expired lessons
 # released their slot, so they are intentionally hidden to keep the booking view
@@ -99,6 +100,7 @@ def _build_student_lesson_event(lesson):
         "category": lesson.category.code,
         "isOwnLesson": True,
         "proposalActionable": status == DrivingLessonStatus.PROPOSED,
+        **describe_student_lesson_changes(lesson),
     }
 
 

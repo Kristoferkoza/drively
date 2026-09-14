@@ -123,7 +123,13 @@ export const StudentCourseCalendar = ({
                 <StudentLessonActions
                     courseUuid={courseUuid}
                     lessonUuid={event.uuid}
-                    startsAt={event.startsAt}
+                    canReschedule={event.canReschedule ?? false}
+                    canCancel={event.canCancel ?? false}
+                    // A missing answer is read as the costly branch: warning
+                    // about a loss that does not happen is the smaller harm.
+                    cancellationCost={
+                        event.cancellationCost ?? 'hours_forfeited'
+                    }
                     policyHours={calendar.cancellationPolicyHours}
                     onReschedule={() =>
                         setRescheduleTarget({

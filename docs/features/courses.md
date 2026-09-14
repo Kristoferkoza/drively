@@ -269,9 +269,13 @@ Te dwie akcje rządzą się **różnymi regułami** i aplikacja to pokazuje:
   wcześniej trzeba było zdążyć i co zostaje.
 - **Odwołanie** działa aż do startu jazdy, ale **wewnątrz okna godziny praktyki
   przepadają**, liczone jak nieobecność. Potwierdzenie mówi to **przed**
-  kliknięciem, bo po kliknięciu nie ma czego cofać. Gdy godziny jazdy nie da
-  się odczytać, aplikacja zakłada wariant kosztowny: ostrzec o stracie, której
-  nie będzie, jest mniejszą szkodą niż przemilczeć tę, która będzie.
+  kliknięciem, bo po kliknięciu nie ma czego cofać.
+
+O oknie nie decyduje aplikacja licząca godziny po swojemu: zdarzenie jazdy
+niesie z backendu `canReschedule`, `canCancel` i `cancellationCost`, a
+`cancellationPolicyHours` służy tylko do napisania zasady. Gdy flagi brakuje,
+aplikacja zakłada wariant kosztowny: ostrzec o stracie, której nie będzie, jest
+mniejszą szkodą niż przemilczeć tę, która będzie.
 
 Przełożenie prowadzi na **ten sam ekran wolnych terminów**, co umawianie,
 ta sama lista, ta sama blokada wiersza po stronie serwera, inne tylko

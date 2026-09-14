@@ -12,6 +12,7 @@ import { formatPracticeHours } from '@/lib/formatters/number';
 import type {
     StudentCalendarEvent,
     StudentCalendarEventType,
+    StudentLessonCancellationCost,
 } from './student-calendar-schemas';
 
 /** Adds only what the reservation action needs, so the shared calendar stays domain-agnostic. */
@@ -21,6 +22,9 @@ export interface StudentScheduleCalendarEvent extends ScheduleCalendarEvent {
     durationMinutes?: number;
     vehicleName?: string;
     isOwnLesson?: boolean;
+    canReschedule?: boolean;
+    canCancel?: boolean;
+    cancellationCost?: StudentLessonCancellationCost;
 }
 
 const STUDENT_EVENT_KIND_LABELS: Record<StudentCalendarEventType, string> = {
@@ -53,6 +57,9 @@ export const toStudentScheduleCalendarEvents = (
             ),
         vehicleName: event.vehicleName,
         isOwnLesson: event.isOwnLesson,
+        canReschedule: event.canReschedule,
+        canCancel: event.canCancel,
+        cancellationCost: event.cancellationCost,
     }));
 
 /** Builds drawer detail rows highlighting vehicle, duration and category. */

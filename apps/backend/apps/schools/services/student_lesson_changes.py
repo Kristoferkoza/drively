@@ -53,9 +53,26 @@ def _ensure_lesson_is_scheduled(lesson):
         raise ValidationError("Możesz zmienić tylko zaplanowaną jazdę.")
 
 
-def is_lesson_inside_policy_window(lesson):
+def is_lesson_inside_policy_window(lesson, now=None):
     policy_hours = lesson.school.cancellation_policy_hours
-    return timezone.now() + timedelta(hours=policy_hours) > lesson.starts_at
+    return (now or timezone.now()) + timedelta(hours=policy_hours) > lesson.starts_at
+
+
+def describe_student_lesson_changes(lesson, now=None):
+    """What the learner may still do with this lesson, decided here and carried on the event.
+
+    Three clients counting hours on their own disagreed exactly on the boundary; the calendar
+    now carries this answer and the clients only read it.
+    """
+
+    now = now or timezone.now()
+    scheduled = lesson.status == DrivingLessonStatus.SCHEDULED
+    inside_window = is_lesson_inside_policy_window(lesson, now=now)
+    return {
+        "canReschedule": scheduled and not inside_window,
+        "canCancel": scheduled and now < lesson.starts_at,
+        "cancellationCost": "hours_forfeited" if inside_window else "free",
+    }
 
 
 def ensure_student_lesson_change_allowed(lesson):

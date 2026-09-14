@@ -482,9 +482,13 @@ class MyCourseCalendarEventSerializer(serializers.Serializer):
     instructorName = serializers.CharField()
     vehicleName = serializers.CharField(required=False)
     category = serializers.CharField(required=False)
-    # Lesson-only metadata.
+    # Lesson-only metadata. The window is the school's answer, so the client
+    # reads these three instead of counting hours to the start on its own.
     isOwnLesson = serializers.BooleanField(required=False)
     proposalActionable = serializers.BooleanField(required=False)
+    canReschedule = serializers.BooleanField(required=False)
+    canCancel = serializers.BooleanField(required=False)
+    cancellationCost = serializers.ChoiceField(choices=("free", "hours_forfeited"), required=False)
     # Bookable-slot-only metadata.
     bookableSlotUuid = serializers.UUIDField(required=False)
     vehicleUuid = serializers.UUIDField(required=False)

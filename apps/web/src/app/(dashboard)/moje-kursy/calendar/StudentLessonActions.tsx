@@ -18,29 +18,36 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
-import {
-    canStudentCancelLesson,
-    canStudentModifyLesson,
-    formatStudentLessonPolicyLine,
-} from './student-lesson-policy';
+import type { StudentLessonCancellationCost } from './student-calendar-schemas';
 
 interface StudentLessonActionsProps {
     courseUuid: string;
     lessonUuid: string;
-    startsAt: Date;
+    canReschedule: boolean;
+    canCancel: boolean;
+    cancellationCost: StudentLessonCancellationCost;
     policyHours: number;
     onReschedule: () => void;
     cancelFormAction: (formData: FormData) => void;
     cancelPending: boolean;
 }
 
-// Three states: inside the policy window (cancel and reschedule), past it but
-// before the start (cancel only, hours forfeited), after the start (nothing).
-// The cancel action state lives in the parent, which revalidation does not unmount.
+const formatPolicyLine = (policyHours: number): string =>
+    policyHours === 0
+        ? 'Możesz odwołać lub przełożyć jazdę do jej startu.'
+        : `Możesz odwołać lub przełożyć jazdę najpóźniej ${policyHours} godz. przed startem.`;
+
+// Three states, each decided by the backend and carried on the event: outside
+// the window (cancel and reschedule), inside it but before the start (cancel
+// only, hours forfeited), after the start (nothing). The policy hours only
+// word the rule. The cancel action state lives in the parent, which
+// revalidation does not unmount.
 export const StudentLessonActions = ({
     courseUuid,
     lessonUuid,
-    startsAt,
+    canReschedule,
+    canCancel,
+    cancellationCost,
     policyHours,
     onReschedule,
     cancelFormAction,
@@ -49,7 +56,7 @@ export const StudentLessonActions = ({
     const [cancelOpen, setCancelOpen] = useState(false);
     const reasonFieldId = useId();
 
-    if (!canStudentCancelLesson(startsAt)) {
+    if (!canCancel) {
         return (
             <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-md p-3 text-sm">
                 <Info
@@ -64,7 +71,7 @@ export const StudentLessonActions = ({
         );
     }
 
-    const isLateCancel = !canStudentModifyLesson(startsAt, policyHours);
+    const isLateCancel = cancellationCost === 'hours_forfeited';
 
     return (
         <div className="space-y-3">
@@ -83,11 +90,11 @@ export const StudentLessonActions = ({
                 </div>
             ) : (
                 <p className="text-muted-foreground text-sm">
-                    {formatStudentLessonPolicyLine(policyHours)}
+                    {formatPolicyLine(policyHours)}
                 </p>
             )}
             <div className="flex flex-col gap-2">
-                {!isLateCancel && (
+                {canReschedule && (
                     <Button
                         type="button"
                         icon={CalendarClock}

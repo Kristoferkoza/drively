@@ -127,6 +127,14 @@ zaproponowane jazdy pomniejszaja dostepna pule. Obowiązuje go też dobowy limit
 godzin z § 11, ten sam co w panelu szkoły. Jesli kurs nie ma aktywnego
 przypisanego instruktora, samodzielna rezerwacja jest niedostepna.
 
+O tym, czy jazdę można jeszcze przełożyć albo odwołać i czy odwołanie kosztuje
+godziny, decyduje backend: każde zdarzenie jazdy w kalendarzu kursanta niesie
+`canReschedule`, `canCancel` i `cancellationCost` (`free` albo
+`hours_forfeited`), liczone z tej samej reguły okna, którą sprawdza zapis.
+Web i aplikacja mobilna czytają te flagi zamiast liczyć godziny po swojemu;
+`cancellationPolicyHours` zostaje w odpowiedzi tylko po to, żeby napisać
+kursantowi treść zasady.
+
 ## Prowadzenie i dokumentowanie lekcji
 
 Po lekcji szkola dokumentuje jej przebieg:

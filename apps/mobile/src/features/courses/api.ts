@@ -207,6 +207,14 @@ const calendarEventSchema = z.object({
     // Set by the backend only while the proposal is still answerable, so the
     // client never re-derives "may I confirm this" from the status and a clock.
     proposalActionable: z.boolean().default(false),
+    // The change window, answered by the same rule the write checks. A missing
+    // cost reads as the costly branch: warning about a loss that does not
+    // happen is the smaller harm.
+    canReschedule: z.boolean().default(false),
+    canCancel: z.boolean().default(false),
+    cancellationCost: z
+        .enum(['free', 'hours_forfeited'])
+        .default('hours_forfeited'),
 });
 const calendarRangeSchema = z.object({
     // How many hours before the start the school stops allowing free changes.

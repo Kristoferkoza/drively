@@ -26,21 +26,6 @@ function lastSundayAtOneUtc(year: number, monthIndex: number): number {
     return Date.UTC(year, monthIndex, lastSunday, 1);
 }
 
-// The inverse of `warsawParts`. The backend sends lesson times as Warsaw wall-clock
-// parts, so a countdown has to anchor them there: on a phone in another zone
-// `new Date(y, m, d, h, min)` would be off by the whole offset.
-export function warsawWallClockToInstant(
-    year: number,
-    month: number,
-    day: number,
-    hours: number,
-    minutes: number,
-): number {
-    const utcGuess = Date.UTC(year, month - 1, day, hours, minutes);
-    // Warsaw = UTC + offset, so the instant is the guess pulled back by it.
-    return utcGuess - warsawOffsetMinutes(new Date(utcGuess)) * MINUTE_MS;
-}
-
 export function warsawParts(instant: Date) {
     const shifted = new Date(
         instant.getTime() + warsawOffsetMinutes(instant) * MINUTE_MS,

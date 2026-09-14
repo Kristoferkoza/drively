@@ -8,11 +8,11 @@ import { keys } from '@/lib/query/keys';
 
 import { type CourseLesson } from './api';
 import {
-    canRescheduleNow,
     cancelLesson,
-    cancellationCost,
     lessonActionErrorMessage,
+    lessonActionState,
     respondToProposal,
+    type CancellationCost,
 } from './lessonActions';
 
 // Whether the school still allows a free change is its own answer, not something
@@ -75,10 +75,9 @@ export function LessonActionRow({
         );
     }
 
-    if (lesson.status !== 'scheduled') return null;
-
-    const cost = cancellationCost(lesson, policyHours, new Date());
-    const canMove = canRescheduleNow(lesson, policyHours, new Date());
+    const state = lessonActionState(lesson);
+    if (!state) return null;
+    const { canMove, cost } = state;
 
     return (
         <View className="gap-2 pt-1">
@@ -131,13 +130,13 @@ function confirmDecline(onConfirm: () => void) {
 }
 
 function confirmCancel(
-    cost: 'free' | 'hours-forfeited',
+    cost: CancellationCost,
     policyHours: number,
     onConfirm: () => void,
 ) {
     Alert.alert(
         'Odwołać jazdę?',
-        cost === 'hours-forfeited'
+        cost === 'hours_forfeited'
             ? `Do jazdy zostało mniej niż ${policyHours} h, więc godziny praktyki przepadną zgodnie z polityką szkoły.`
             : 'Godziny wrócą do puli, a termin zwolni się dla innych kursantów.',
         [

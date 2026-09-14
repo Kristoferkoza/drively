@@ -6,14 +6,18 @@ import {
 } from '@/lib/calendar/event-schema';
 
 const studentCalendarEventTypeSchema = z.enum(['lesson', 'bookable_slot']);
+const studentLessonCancellationCostSchema = z.enum(['free', 'hours_forfeited']);
 
 const rawStudentCalendarEventSchema = z.object({
     ...scheduleCalendarEventBaseShape,
     type: studentCalendarEventTypeSchema,
     vehicleName: z.string().optional(),
     category: z.string().optional(),
-    // Lesson-only metadata.
+    // Lesson-only metadata. The window is the backend's answer, carried here.
     isOwnLesson: z.boolean().optional(),
+    canReschedule: z.boolean().optional(),
+    canCancel: z.boolean().optional(),
+    cancellationCost: studentLessonCancellationCostSchema.optional(),
     // Bookable-slot-only metadata.
     bookableSlotUuid: z.uuid().optional(),
     vehicleUuid: z.uuid().optional(),
@@ -49,4 +53,7 @@ export type StudentCalendarRange = z.infer<
 >;
 export type StudentCalendarEventType = z.infer<
     typeof studentCalendarEventTypeSchema
+>;
+export type StudentLessonCancellationCost = z.infer<
+    typeof studentLessonCancellationCostSchema
 >;
