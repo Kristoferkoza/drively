@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { isTimeHHmm, normalizeTimeHHmmInput } from '@/lib/time';
 import { timeHHmmSchema } from '@/lib/time/schemas';
 
 export const BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION = 90;
@@ -122,3 +123,24 @@ export const isGeneratedBookableSlotDuration = (
     value: unknown,
 ): value is GeneratedBookableSlotDuration =>
     generatedBookableSlotDurationSchema.safeParse(value).success;
+
+// The shared time schema preprocesses `unknown`; a form field starts from a string.
+const formTimeSchema = z
+    .string()
+    .transform(normalizeTimeHHmmInput)
+    .refine(isTimeHHmm, { message: 'Podaj godzinę w formacie HH:MM.' });
+
+export const bookableSlotsFormSchema = z
+    .object({
+        schoolSlug: z.string().min(1),
+        instructorUuid: z.string(),
+        date: z.string().min(1, 'Wybierz dzień.'),
+        startTime: formTimeSchema,
+        endTime: formTimeSchema,
+        durationMinutes: z.string().pipe(z.enum(['60', '90', '120'])),
+        note: z.string(),
+    })
+    .refine((values) => values.endTime > values.startTime, {
+        message: 'Koniec zakresu musi być późniejszy niż początek.',
+        path: ['endTime'],
+    });

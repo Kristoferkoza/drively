@@ -20,3 +20,10 @@ export const rawCourseClosureStateSchema = createRawSchema(
 );
 
 export type CourseClosureState = z.infer<typeof courseClosureStateSchema>;
+
+export const courseClosureFormSchema = z.object({
+    schoolSlug: z.string().min(1),
+    courseUuid: z.string().min(1),
+    reason: z.string().min(1, 'Wybierz powód zakończenia.'),
+    note: z.string(),
+});

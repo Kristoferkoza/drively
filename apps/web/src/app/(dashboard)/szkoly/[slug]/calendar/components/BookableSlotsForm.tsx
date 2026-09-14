@@ -1,17 +1,21 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { Info, PlusCircle } from 'lucide-react';
 
-import { DatePicker } from '@/components/date-picker';
-import { TimeInput } from '@/components/inputs/TimeInput';
-import { SearchableSelect, SingleSelect } from '@/components/select';
+import {
+    DatePickerFormField,
+    InputFormField,
+    SearchableSelectFormField,
+    SingleSelectFormField,
+    TimeRangeFormFields,
+} from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { cn } from '@/lib/cn';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 import { formatCountPl } from '@/utils/pluralize-pl';
@@ -21,6 +25,7 @@ import type {
     SchoolCalendarInstructor,
 } from '../../lib/schemas/calendar';
 import { createBookableSlotsAction } from '../lib/actions';
+import { bookableSlotsFormSchema } from '../lib/schemas';
 import {
     getBookableSlotAvailabilityStatus,
     type BookableSlotAvailabilityStatusKind,
@@ -30,8 +35,6 @@ import {
     getDefaultBookableSlotDuration,
 } from './bookable-slot-duration';
 import { getCalendarInstructorName } from './calendar-instructor-context';
-
-const initialState = { success: false };
 
 const availabilityStatusStyles: Record<
     BookableSlotAvailabilityStatusKind,
@@ -63,6 +66,7 @@ const getBookableSlotSummary = (
     }
 
     const total = end - start;
+
     if (total < duration) {
         return 'Zakres jest krótszy niż wybrana długość slotu.';
     }
@@ -110,19 +114,28 @@ export const BookableSlotsForm = ({
         instructors.find((instructor) => instructor.isCurrentUser)?.uuid ??
         instructors[0]?.uuid ??
         '';
-    const [date, setDate] = useState(selectedDate);
-    const [instructorUuid, setInstructorUuid] = useState(defaultInstructorUuid);
-    const [startTime, setStartTime] = useState(defaultStartTime);
-    const [endTime, setEndTime] = useState(defaultEndTime);
-    const [durationMinutes, setDurationMinutes] = useState(() =>
-        getDefaultBookableSlotDuration(defaultStartTime, defaultEndTime),
-    );
-    const [state, formAction, pending] = useActionState(
-        createBookableSlotsAction,
-        initialState,
-    );
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: createBookableSlotsAction,
+            schema: bookableSlotsFormSchema,
+            defaultFormValues: {
+                schoolSlug,
+                instructorUuid: defaultInstructorUuid,
+                date: selectedDate,
+                startTime: defaultStartTime,
+                endTime: defaultEndTime,
+                durationMinutes: getDefaultBookableSlotDuration(
+                    defaultStartTime,
+                    defaultEndTime,
+                ),
+                note: '',
+            },
+        });
 
     useFormStateToast(state, { onSuccess });
+
+    const { date, instructorUuid, startTime, endTime, durationMinutes } =
+        form.watch();
 
     const instructorOptions = useMemo(
         () =>
@@ -160,120 +173,103 @@ export const BookableSlotsForm = ({
     });
 
     return (
-        <form action={formAction} className="grid gap-4">
-            <input type="hidden" name="schoolSlug" value={schoolSlug} />
-            <input type="hidden" name="instructorUuid" value={instructorUuid} />
-            <input type="hidden" name="date" value={date} />
-            <input
-                type="hidden"
-                name="durationMinutes"
-                value={durationMinutes}
-            />
-
-            <div className="grid gap-2">
-                <Label htmlFor="bookable-slot-date">Dzień</Label>
-                <DatePicker
-                    id="bookable-slot-date"
-                    value={date}
-                    onValueChange={setDate}
+        <Form {...form}>
+            <form
+                method="post"
+                ref={formRef}
+                onSubmit={handleSubmit}
+                className="grid gap-4"
+                noValidate
+            >
+                <DatePickerFormField
+                    control={form.control}
+                    name="date"
+                    label="Dzień"
                     placeholder="Wybierz dzień"
                     triggerClassName="w-full"
                 />
-            </div>
 
-            {isInstructorLocked ? (
-                <div className="bg-muted/40 rounded-lg border px-4 py-3 text-sm">
-                    <div className="flex items-start gap-3">
-                        <Info
-                            className="text-muted-foreground mt-0.5 size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        <div className="min-w-0 space-y-1">
-                            <p className="font-bold">Instruktor</p>
-                            <p className="truncate">{selectedInstructorName}</p>
-                            <p className="text-muted-foreground">
-                                Slot zostanie dodany do grafiku instruktora
-                                aktualnie wybranego w kalendarzu. Zmień filtr
-                                nad kalendarzem, żeby pracować na innym
-                                instruktorze.
-                            </p>
+                {isInstructorLocked ? (
+                    <div className="bg-muted/40 rounded-lg border px-4 py-3 text-sm">
+                        <div className="flex items-start gap-3">
+                            <Info
+                                className="text-muted-foreground mt-0.5 size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <div className="min-w-0 space-y-1">
+                                <p className="font-bold">Instruktor</p>
+                                <p className="truncate">
+                                    {selectedInstructorName}
+                                </p>
+                                <p className="text-muted-foreground">
+                                    Slot zostanie dodany do grafiku instruktora
+                                    aktualnie wybranego w kalendarzu. Zmień
+                                    filtr nad kalendarzem, żeby pracować na
+                                    innym instruktorze.
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
-            ) : (
-                <SearchableSelect
-                    label="Instruktor"
-                    value={instructorUuid}
-                    onValueChange={setInstructorUuid}
-                    options={instructorOptions}
-                    searchPlaceholder="Szukaj instruktora"
-                    emptyText="Nie znaleźliśmy takiego instruktora."
-                    showClearOption={false}
-                    containerClassName="min-w-0"
-                    triggerClassName="min-w-0 overflow-hidden"
-                />
-            )}
-
-            <div className="grid gap-2">
-                <Label htmlFor="bookable-slot-start">Od</Label>
-                <TimeInput
-                    id="bookable-slot-start"
-                    name="startTime"
-                    value={startTime}
-                    onChange={(event) => setStartTime(event.target.value)}
-                    required
-                />
-            </div>
-
-            <div className="grid gap-2">
-                <Label htmlFor="bookable-slot-end">Do</Label>
-                <TimeInput
-                    id="bookable-slot-end"
-                    name="endTime"
-                    value={endTime}
-                    onChange={(event) => setEndTime(event.target.value)}
-                    required
-                />
-            </div>
-
-            <SingleSelect
-                label="Długość"
-                value={durationMinutes}
-                onValueChange={setDurationMinutes}
-                options={bookableSlotDurationOptions}
-                showClearOption={false}
-            />
-
-            <div
-                className={cn(
-                    'rounded-md border px-4 py-3 text-sm',
-                    availabilityStatusStyles[availabilityStatus.kind],
+                ) : (
+                    <SearchableSelectFormField
+                        control={form.control}
+                        name="instructorUuid"
+                        label="Instruktor"
+                        options={instructorOptions}
+                        searchPlaceholder="Szukaj instruktora"
+                        emptyText="Nie znaleźliśmy takiego instruktora."
+                        showClearOption={false}
+                        containerClassName="min-w-0"
+                        triggerClassName="min-w-0 overflow-hidden"
+                    />
                 )}
-            >
-                <p className="font-bold">{availabilityStatus.title}</p>
-                <p>{availabilityStatus.description}</p>
-            </div>
 
-            <div className="grid gap-2">
-                <Label htmlFor="bookable-slot-note">Notatka</Label>
-                <Input
-                    id="bookable-slot-note"
+                <TimeRangeFormFields
+                    control={form.control}
+                    fromName="startTime"
+                    toName="endTime"
+                    className="grid-cols-1"
+                />
+
+                <SingleSelectFormField
+                    control={form.control}
+                    name="durationMinutes"
+                    label="Długość"
+                    options={bookableSlotDurationOptions}
+                    showClearOption={false}
+                />
+
+                <div
+                    className={cn(
+                        'rounded-md border px-4 py-3 text-sm',
+                        availabilityStatusStyles[availabilityStatus.kind],
+                    )}
+                >
+                    <p className="font-bold">{availabilityStatus.title}</p>
+                    <p>{availabilityStatus.description}</p>
+                </div>
+
+                <InputFormField
+                    control={form.control}
                     name="note"
+                    label="Notatka"
                     placeholder="np. poranny blok"
                 />
-            </div>
 
-            <div className="space-y-2">
-                <p className="text-muted-foreground text-sm">{slotSummary}</p>
-                <Button
-                    type="submit"
-                    icon={PlusCircle}
-                    disabled={pending || !instructorUuid}
-                    className="w-full sm:w-auto"
-                >
-                    Dodaj slot
-                </Button>
-            </div>
-        </form>
+                <div className="space-y-2">
+                    <p className="text-muted-foreground text-sm">
+                        {slotSummary}
+                    </p>
+                    <Button
+                        type="submit"
+                        icon={PlusCircle}
+                        disabled={pending || !instructorUuid}
+                        className="w-full sm:w-auto"
+                    >
+                        Dodaj slot
+                    </Button>
+                </div>
+            </form>
+        </Form>
     );
 };

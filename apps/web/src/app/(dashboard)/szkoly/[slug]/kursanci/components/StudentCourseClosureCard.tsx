@@ -1,11 +1,11 @@
 'use client';
 
-import { useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { CircleCheckBig, TriangleAlert } from 'lucide-react';
 
 import { Heading } from '@/components/Heading';
+import { InputFormField } from '@/components/form-fields';
 import { DateTime } from '@/components/time/DateTime';
 import {
     AlertDialog,
@@ -20,17 +20,17 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import type { FormState } from '@/types/form-state';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
 import { closeStudentCourse } from '../lib/actions';
-import type { CourseClosureState } from '../lib/schemas/course-closure';
-
-const INITIAL_STATE: FormState = { success: false };
+import {
+    courseClosureFormSchema,
+    type CourseClosureState,
+} from '../lib/schemas/course-closure';
 
 // The confirm button lives in `AlertDialogContent`, which Radix portals outside
 // the form, so without an explicit form owner the click only closes the dialog.
@@ -51,12 +51,23 @@ export const StudentCourseClosureCard = ({
     canClose: boolean;
 }) => {
     const router = useRouter();
-    const [reason, setReason] = useState('COMPLETED');
-    const [note, setNote] = useState('');
-    const [formState, formAction, pending] = useActionState(
-        closeStudentCourse,
-        INITIAL_STATE,
-    );
+    const {
+        form,
+        formRef,
+        handleSubmit,
+        state: formState,
+        pending,
+    } = useHookFormActionState({
+        action: closeStudentCourse,
+        schema: courseClosureFormSchema,
+        defaultFormValues: {
+            schoolSlug,
+            courseUuid,
+            reason: 'COMPLETED',
+            note: '',
+        },
+    });
+    const reason = form.watch('reason');
 
     useFormStateToast(formState, { onSuccess: () => router.refresh() });
 
@@ -125,105 +136,107 @@ export const StudentCourseClosureCard = ({
             </p>
 
             {canClose ? (
-                <form
-                    id={CLOSURE_FORM_ID}
-                    action={formAction}
-                    className="space-y-3"
-                >
-                    <input type="hidden" name="schoolSlug" value={schoolSlug} />
-                    <input type="hidden" name="courseUuid" value={courseUuid} />
-                    <input type="hidden" name="reason" value={reason} />
-                    <input type="hidden" name="note" value={note} />
-
-                    <fieldset className="space-y-2">
-                        <legend className="text-xs font-bold">
-                            Powód zakończenia
-                        </legend>
-                        {/* radio without radiogroup is a radio nobody can
-                            arrow through: the group is what makes the set one
-                            control instead of several buttons. */}
-                        <div
-                            role="radiogroup"
-                            aria-label="Powód zakończenia"
-                            className="flex flex-wrap gap-2"
-                        >
-                            {state.reasons.map((option) => (
-                                <Button
-                                    key={option.value}
-                                    type="button"
-                                    size="sm"
-                                    variant={
-                                        reason === option.value
-                                            ? 'default'
-                                            : 'outline'
-                                    }
-                                    role="radio"
-                                    aria-checked={reason === option.value}
-                                    icon={
-                                        option.value === 'COMPLETED'
-                                            ? CircleCheckBig
-                                            : TriangleAlert
-                                    }
-                                    onClick={() => setReason(option.value)}
-                                >
-                                    {option.label}
-                                </Button>
-                            ))}
-                        </div>
-                    </fieldset>
-
-                    <div className="space-y-1">
-                        <Label htmlFor="closure-note" className="text-xs">
-                            Notatka (opcjonalnie)
-                        </Label>
-                        <Input
-                            id="closure-note"
-                            value={note}
-                            onChange={(event) => setNote(event.target.value)}
-                            placeholder="Np. kursant zrezygnował po 10 godzinach."
-                        />
-                        <p className="text-muted-foreground text-xs">
-                            Kursant zobaczy tę notatkę na swoim koncie, przy
-                            zamkniętym kursie.
-                        </p>
-                    </div>
-
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="destructive"
-                                size="sm"
-                                disabled={pending}
+                <Form {...form}>
+                    <form
+                        id={CLOSURE_FORM_ID}
+                        method="post"
+                        ref={formRef}
+                        onSubmit={handleSubmit}
+                        className="space-y-3"
+                        noValidate
+                    >
+                        <fieldset className="space-y-2">
+                            <legend className="text-xs font-bold">
+                                Powód zakończenia
+                            </legend>
+                            {/* radio without radiogroup is a radio nobody can
+                                arrow through: the group is what makes the set one
+                                control instead of several buttons. */}
+                            <div
+                                role="radiogroup"
+                                aria-label="Powód zakończenia"
+                                className="flex flex-wrap gap-2"
                             >
-                                {pending && <Spinner />}
-                                Zamknij kurs
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>
-                                    Zamknąć kurs bez możliwości cofnięcia?
-                                </AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Zapiszemy datę i zrealizowane godziny w
-                                    książce ewidencji, a kurs przestanie
-                                    przyjmować nowe jazdy. Wznowienie szkolenia
-                                    będzie wymagało nowego zapisu kursanta.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                                <AlertDialogAction
-                                    type="submit"
-                                    form={CLOSURE_FORM_ID}
+                                {state.reasons.map((option) => (
+                                    <Button
+                                        key={option.value}
+                                        type="button"
+                                        size="sm"
+                                        variant={
+                                            reason === option.value
+                                                ? 'default'
+                                                : 'outline'
+                                        }
+                                        role="radio"
+                                        aria-checked={reason === option.value}
+                                        icon={
+                                            option.value === 'COMPLETED'
+                                                ? CircleCheckBig
+                                                : TriangleAlert
+                                        }
+                                        onClick={() =>
+                                            form.setValue(
+                                                'reason',
+                                                option.value,
+                                                { shouldDirty: true },
+                                            )
+                                        }
+                                    >
+                                        {option.label}
+                                    </Button>
+                                ))}
+                            </div>
+                        </fieldset>
+
+                        <InputFormField
+                            control={form.control}
+                            name="note"
+                            label="Notatka (opcjonalnie)"
+                            labelClassName="text-xs"
+                            placeholder="Np. kursant zrezygnował po 10 godzinach."
+                            description="Kursant zobaczy tę notatkę na swoim koncie, przy zamkniętym kursie."
+                        />
+
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="sm"
+                                    disabled={pending}
                                 >
+                                    {pending && <Spinner />}
                                     Zamknij kurs
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                </form>
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                        Zamknąć kurs bez możliwości cofnięcia?
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        Zapiszemy datę i zrealizowane godziny w
+                                        książce ewidencji, a kurs przestanie
+                                        przyjmować nowe jazdy. Wznowienie
+                                        szkolenia będzie wymagało nowego zapisu
+                                        kursanta.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>
+                                        Anuluj
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                        type="submit"
+                                        form={CLOSURE_FORM_ID}
+                                    >
+                                        Zamknij kurs
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </form>
+                </Form>
             ) : (
                 <p className="text-muted-foreground text-xs">
                     Kurs zamyka kierownik szkoły.
