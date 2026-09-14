@@ -1,4 +1,5 @@
 import pytest
+from rest_framework.test import APIClient
 
 from apps.driver_zone.models import DriverZoneGlossaryTerm
 from tests.driver_zone.helpers import authenticated_client
@@ -54,8 +55,7 @@ def test_driver_zone_glossary_is_readable_without_an_account():
     # Reversed by the owner's ruling of 2026-08-01 (decision A3, L26-DZ-04):
     # this used to assert 401. A definition reads the same for everyone, and
     # the formalities guide that renders it is now a public page.
-    client = authenticated_client()
-    client.force_authenticate(user=None)
+    client = APIClient()
 
     response = client.get("/api/v1/driver-zone/glossary/")
 

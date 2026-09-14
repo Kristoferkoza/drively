@@ -18,6 +18,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { polishCalendarLabels } from '@/components/ui/calendar-labels';
 
 import { cn } from '@/lib/cn';
+import { formatIsoDate } from '@/lib/formatters/date';
 
 const Calendar = ({
     className,
@@ -184,7 +185,7 @@ const CalendarDayButton = ({
             ref={ref}
             variant="ghost"
             size="circle"
-            data-day={day.date.toLocaleDateString()}
+            data-day={formatIsoDate(day.date)}
             data-selected-single={
                 modifiers.selected &&
                 !modifiers.range_start &&

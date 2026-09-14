@@ -186,7 +186,7 @@ def test_student_cannot_review_course_without_progress_or_other_user_course():
 
     assert too_early_response.status_code == 400
 
-    client.force_authenticate(user=other_student)
+    client = authenticated_client(other_student)
     not_found_response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/review/",
         {"rating": 5, "comment": "Nie mój kurs."},

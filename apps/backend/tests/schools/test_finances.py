@@ -524,7 +524,7 @@ def test_school_finances_export_requires_finance_permission():
     forbidden_response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
     assert forbidden_response.status_code == 403
 
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
 
     assert response.status_code == 200

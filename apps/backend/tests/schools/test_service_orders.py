@@ -103,7 +103,7 @@ def test_school_service_order_fulfillment_can_be_updated_by_finance_manager():
     )
     assert forbidden_response.status_code == 403
 
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/service-orders/{order.uuid}/",
         {

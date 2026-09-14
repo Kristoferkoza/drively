@@ -197,6 +197,7 @@ def test_claim_guest_exam_session_assigns_attempt_to_authenticated_user(user, se
     session = ExamSession.objects.get(id=response.data["sessionId"])
     assert session.user is None
 
+    # The same client must keep its guest cookie, so it signs in in place.
     client.force_authenticate(user=user)
     response = client.post("/api/v1/theory/public/exam-sessions/claim/")
 
@@ -217,6 +218,7 @@ def test_claimed_guest_exam_still_uses_guest_daily_limit(user, seeded_questions)
     assert response.status_code == 201
     guest_cookie = client.cookies[settings.THEORY_GUEST_EXAM_COOKIE_NAME].value
 
+    # The same client must keep its guest cookie, so it signs in in place.
     client.force_authenticate(user=user)
     response = client.post("/api/v1/theory/public/exam-sessions/claim/")
     assert response.status_code == 200

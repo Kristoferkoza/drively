@@ -1,3 +1,4 @@
+import { formatIsoDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import type { WorkPermissions } from '@/lib/work-permissions/schemas';
 import { hasPermission } from '@/lib/work-permissions/utils';
@@ -22,12 +23,7 @@ export const getCurrentMonthRevenue = (
     finances: SchoolDashboardData['finances'],
     now: Date = new Date(),
 ): number => {
-    const monthNumber = Number(
-        new Intl.DateTimeFormat('en-US', {
-            timeZone: 'Europe/Warsaw',
-            month: 'numeric',
-        }).format(now),
-    );
+    const monthNumber = Number(formatIsoDate(now).slice(5, 7));
     return finances[monthNumber - 1]?.revenue ?? 0;
 };
 

@@ -788,7 +788,7 @@ def test_instructor_cannot_hide_another_instructors_bookable_slot():
     other_slot.refresh_from_db()
     assert other_slot.is_active is True
 
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     manager_response = client.delete(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{other_slot.uuid}/"
     )
@@ -992,7 +992,7 @@ def test_instructor_cannot_reschedule_another_instructors_slot_but_manager_can()
     other_slot.refresh_from_db()
     assert other_slot.starts_at == time(14, 0)
 
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     allowed = client.patch(
         _reschedule_url(school, other_slot),
         {"startTime": "09:00", "endTime": "10:00"},

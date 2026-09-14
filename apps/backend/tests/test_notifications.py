@@ -1,7 +1,6 @@
 import pytest
 from django.contrib.auth import get_user_model
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import (
@@ -14,6 +13,7 @@ from apps.users.models import (
     UserNotificationType,
 )
 from apps.users.services.notifications import create_user_notification
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -54,8 +54,7 @@ def test_user_can_list_platform_notifications_with_counts_and_channels():
         message="Nie powinno trafić do odpowiedzi.",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/auth/notifications/")
 
@@ -88,8 +87,7 @@ def test_notification_list_supports_status_filter_and_pagination():
         message="Treść powiadomienia.",
         read_at=timezone.now(),
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(
         "/api/v1/auth/notifications/",
@@ -115,8 +113,7 @@ def test_user_can_mark_single_notification_as_read():
         title="Drugie do przeczytania",
         message="Treść powiadomienia.",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(f"/api/v1/auth/notifications/{notification.uuid}/read/")
 
@@ -135,8 +132,7 @@ def test_user_cannot_mark_another_users_notification_as_read():
         title="Cudze powiadomienie",
         message="Treść powiadomienia.",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(f"/api/v1/auth/notifications/{notification.uuid}/read/")
 
@@ -159,8 +155,7 @@ def test_user_can_mark_all_notifications_as_read():
         message="Treść powiadomienia.",
         read_at=timezone.now(),
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post("/api/v1/auth/notifications/read-all/")
 

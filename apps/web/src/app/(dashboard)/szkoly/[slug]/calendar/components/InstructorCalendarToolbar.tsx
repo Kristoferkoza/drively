@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { parseAsString, useQueryState } from 'nuqs';
 
 import { SearchableSelect } from '@/components/select';
 
@@ -29,15 +29,11 @@ export const InstructorCalendarToolbar = ({
     calendarEvents,
     canManageBookableSlots,
 }: InstructorCalendarToolbarProps) => {
-    const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
-
-    const setInstructorParam = (instructorUuid: string) => {
-        const params = new URLSearchParams(searchParams.toString());
-        params.set('instruktor', instructorUuid);
-        router.push(`${pathname}?${params.toString()}`);
-    };
+    // The page loads the calendar on the server, so the change must reach it.
+    const [, setInstructorParam] = useQueryState(
+        'instruktor',
+        parseAsString.withOptions({ shallow: false, history: 'push' }),
+    );
 
     const defaultInstructorUuid =
         selectedInstructorUuid ??
@@ -57,7 +53,9 @@ export const InstructorCalendarToolbar = ({
                 <SearchableSelect
                     label="Instruktor"
                     value={defaultInstructorUuid}
-                    onValueChange={(value: string) => setInstructorParam(value)}
+                    onValueChange={(value: string) =>
+                        void setInstructorParam(value)
+                    }
                     options={instructorOptions}
                     searchPlaceholder="Szukaj instruktora"
                     emptyText="Nie znaleźliśmy takiego instruktora."

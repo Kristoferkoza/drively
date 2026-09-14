@@ -23,6 +23,7 @@ from apps.schools.models import (
     SchoolLeadSource,
     SchoolLeadStatus,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
 from tests.helpers.throttling import throttle_rate
 
@@ -165,8 +166,7 @@ def test_duplicate_interests_are_collapsed():
 def test_the_form_cannot_be_read_back_through_the_api():
     """Leads are data about the competition: no school may list them (§ 7)."""
     _post()
-    client = APIClient()
-    client.force_authenticate(user=create_user("school-owner@example.com"))
+    client = authenticated_client(create_user("school-owner@example.com"))
 
     assert client.get(URL).status_code == 405
 

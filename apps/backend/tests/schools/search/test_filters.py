@@ -162,7 +162,7 @@ def test_public_school_search_filters_courses_available_for_current_user(
         {"category": "B", "availableNow": "true"},
     )
 
-    client.force_authenticate(user=too_young_user)
+    client = authenticated_client(too_young_user)
     young_response = client.get(
         "/api/v1/schools/search/",
         {"category": "B", "availableNow": "true"},

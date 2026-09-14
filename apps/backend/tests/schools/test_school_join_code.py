@@ -9,7 +9,6 @@ old code, and the switch closes the door without changing the code behind it.
 from itertools import count
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     DrivingSchool,
@@ -50,8 +49,7 @@ _joiners = count()
 def _join(code):
     """A fresh candidate each time, the same person joining twice would hit the
     duplicate-request path and hide whether the code itself was accepted."""
-    client = APIClient()
-    client.force_authenticate(user=create_user(f"joiner-{next(_joiners)}@example.com"))
+    client = authenticated_client(create_user(f"joiner-{next(_joiners)}@example.com"))
     return client.post("/api/v1/schools/join-requests/", {"code": code}, format="json")
 
 
@@ -164,8 +162,7 @@ def test_an_active_member_cannot_submit_a_second_join_request():
         EMPTY_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
-    client = APIClient()
-    client.force_authenticate(user=active_staff)
+    client = authenticated_client(active_staff)
 
     response = client.post(
         "/api/v1/schools/join-requests/", {"code": school.join_code}, format="json"
@@ -191,8 +188,7 @@ def test_a_revoked_membership_is_refused_at_submission_not_left_hanging():
         EMPTY_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.REVOKED,
     )
-    client = APIClient()
-    client.force_authenticate(user=former_staff)
+    client = authenticated_client(former_staff)
 
     response = client.post(
         "/api/v1/schools/join-requests/", {"code": school.join_code}, format="json"
@@ -216,8 +212,7 @@ def test_a_suspended_membership_can_still_send_a_new_join_request():
         EMPTY_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
-    client = APIClient()
-    client.force_authenticate(user=suspended_staff)
+    client = authenticated_client(suspended_staff)
 
     response = client.post(
         "/api/v1/schools/join-requests/", {"code": school.join_code}, format="json"

@@ -2,7 +2,7 @@
 
 Mirrors the auth/membership setup used by test_lesson_documentation_api.py:
 - create_lesson_fixture() from tests.helpers.schools
-- APIClient.force_authenticate()
+- authenticated_client() from tests.helpers.api
 - SchoolStaffMembership with MANAGER_WORK_PERMISSIONS
 """
 

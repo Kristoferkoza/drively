@@ -744,7 +744,7 @@ def test_manager_can_request_amendment_for_locked_official_entry():
 
     manager = create_user("lesson-doc-api-amendment-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         _amendments_url(school, lesson),
         {
@@ -834,7 +834,7 @@ def test_office_staff_without_correction_permission_cannot_request_amendment():
         },
     )
 
-    client.force_authenticate(user=office_user)
+    client = authenticated_client(office_user)
     response = client.post(
         _amendments_url(school, lesson),
         {

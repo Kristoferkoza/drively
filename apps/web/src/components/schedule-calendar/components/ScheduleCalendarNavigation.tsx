@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { pl } from 'date-fns/locale';
 import {
@@ -10,6 +9,7 @@ import {
     ChevronRight,
     RotateCcw,
 } from 'lucide-react';
+import { parseAsString, useQueryState } from 'nuqs';
 
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -52,9 +52,10 @@ export const ScheduleCalendarNavigation = ({
     view,
     onSelectView,
 }: ScheduleCalendarNavigationProps) => {
-    const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
+    const [, setDateParam] = useQueryState(
+        dateParamName,
+        parseAsString.withOptions({ shallow: false, history: 'push' }),
+    );
     const [open, setOpen] = useState(false);
     const [isMobileTimeline, setIsMobileTimeline] = useState(false);
     const selectedDay = parseScheduleCalendarDate(selectedDate);
@@ -80,9 +81,7 @@ export const ScheduleCalendarNavigation = ({
     }, []);
 
     const updateSelectedDate = (date: Date) => {
-        const params = new URLSearchParams(searchParams.toString());
-        params.set(dateParamName, formatScheduleCalendarDateParam(date));
-        router.push(`${pathname}?${params.toString()}`);
+        void setDateParam(formatScheduleCalendarDateParam(date));
         setOpen(false);
     };
 

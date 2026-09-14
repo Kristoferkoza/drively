@@ -15,6 +15,7 @@ from apps.licensing.services import (
 from apps.schools.models import CourseEnrollment, SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.theory.constants import LICENSE_CATEGORY_CODES
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school
 from tests.helpers.users import create_user
 
@@ -152,8 +153,7 @@ def test_license_categories_endpoint_uses_authenticated_user_birth_date():
         birth_date=date(2009, 8, 1),
         email_verified_at=timezone.now(),
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/licensing/categories/")
 

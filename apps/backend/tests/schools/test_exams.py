@@ -568,7 +568,7 @@ def test_state_practical_exam_result_can_not_be_set_through_school_or_student_ap
         format="json",
     )
 
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     student_response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
         {

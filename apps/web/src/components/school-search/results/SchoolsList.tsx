@@ -1,9 +1,13 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useSearchParams } from 'next/navigation';
 
-import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
+import {
+    parseAsString,
+    parseAsStringLiteral,
+    useQueryState,
+    useQueryStates,
+} from 'nuqs';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
@@ -14,6 +18,7 @@ import type {
     DrivingSchool,
     SearchCity,
 } from '@/components/school-search/schemas';
+import { schoolSearchQueryParsers } from '@/components/school-search/searchParams';
 
 import { CATEGORY_VALUES, type LicenseCategory } from '@/lib/category';
 import {
@@ -36,6 +41,13 @@ interface SchoolListProps {
 }
 
 /** Below this a comparison bar is noise: two schools compare by looking. */
+const defaultQueryValues = new Map(
+    Object.entries(schoolSearchQueryParsers).map(([key, parser]) => [
+        key,
+        parser.defaultValue,
+    ]),
+);
+
 const MIN_SCHOOLS_TO_COMPARE = 3;
 
 export const SchoolsList = ({
@@ -99,11 +111,14 @@ export const SchoolsList = ({
     const isComparisonOffered =
         Boolean(categoryName) && schools.length >= MIN_SCHOOLS_TO_COMPARE;
 
-    // Read from the address rather than from every filter hook: the empty state
-    // only needs to know that the learner narrowed the search somehow.
-    const searchParams = useSearchParams();
-    const hasFiltersBeyondCategory = [...searchParams.keys()].some(
-        (key) => key !== 'kategoria' && key !== 'strona',
+    // The empty state only needs to know that the learner narrowed the search
+    // somehow, so any filter away from its default counts.
+    const [queryState] = useQueryStates(schoolSearchQueryParsers);
+    const hasFiltersBeyondCategory = Object.entries(queryState).some(
+        ([key, value]) =>
+            key !== 'kategoria' &&
+            key !== 'strona' &&
+            value !== defaultQueryValues.get(key),
     );
 
     return (

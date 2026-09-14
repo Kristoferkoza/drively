@@ -15,7 +15,7 @@ interface CityListViewProps {
 
 const normalizeSearch = (value: string) =>
     value
-        .toLocaleLowerCase('pl-PL')
+        .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
 

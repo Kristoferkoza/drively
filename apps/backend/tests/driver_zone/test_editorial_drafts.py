@@ -25,6 +25,7 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import DriverZonePost
 from apps.driver_zone.permissions import EDITORIAL_INGEST_HEADER
+from tests.helpers.api import authenticated_client
 
 from .helpers import create_post, create_user
 
@@ -104,8 +105,7 @@ def test_the_draft_is_invisible_until_a_human_accepts_it():
 def test_the_draft_waits_in_the_moderation_queue():
     filed = file_draft()
 
-    staff = APIClient()
-    staff.force_authenticate(user=create_user("redakcja@example.com", is_staff=True))
+    staff = authenticated_client(create_user("redakcja@example.com", is_staff=True))
     queue = staff.get(MODERATION_QUEUE_URL)
 
     assert queue.status_code == 200
@@ -117,8 +117,7 @@ def test_a_human_publishes_it_and_only_then_is_it_readable():
     filed = file_draft()
     post_uuid = filed.data["uuid"]
 
-    staff = APIClient()
-    staff.force_authenticate(user=create_user("redaktor@example.com", is_staff=True))
+    staff = authenticated_client(create_user("redaktor@example.com", is_staff=True))
     decision = staff.post(
         f"/api/v1/driver-zone/moderation/submissions/{post_uuid}/resolve/",
         {"action": DriverZoneSubmissionModerationAction.PUBLISH},
@@ -135,8 +134,7 @@ def test_a_human_publishes_it_and_only_then_is_it_readable():
 def test_a_rejected_draft_keeps_the_reason_it_was_rejected():
     filed = file_draft()
 
-    staff = APIClient()
-    staff.force_authenticate(user=create_user("redaktor2@example.com", is_staff=True))
+    staff = authenticated_client(create_user("redaktor2@example.com", is_staff=True))
     decision = staff.post(
         f"/api/v1/driver-zone/moderation/submissions/{filed.data['uuid']}/resolve/",
         {
@@ -165,8 +163,7 @@ def test_a_rejected_draft_keeps_the_reason_it_was_rejected():
 def test_a_rejection_without_a_reason_is_refused():
     filed = file_draft()
 
-    staff = APIClient()
-    staff.force_authenticate(user=create_user("redaktor3@example.com", is_staff=True))
+    staff = authenticated_client(create_user("redaktor3@example.com", is_staff=True))
     decision = staff.post(
         f"/api/v1/driver-zone/moderation/submissions/{filed.data['uuid']}/resolve/",
         {"action": DriverZoneSubmissionModerationAction.REJECT},
@@ -225,8 +222,7 @@ def test_a_moderator_corrects_a_draft_before_publishing_it():
     # correction a draft that needed one comma had to be rejected.
     filed = file_draft()
 
-    staff = APIClient()
-    staff.force_authenticate(user=create_user("redaktor4@example.com", is_staff=True))
+    staff = authenticated_client(create_user("redaktor4@example.com", is_staff=True))
     revision = staff.patch(
         f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/",
         {
@@ -249,9 +245,8 @@ def test_a_moderator_corrects_a_draft_before_publishing_it():
 def test_a_correction_is_recorded_and_not_applied_silently():
     filed = file_draft()
 
-    staff = APIClient()
     moderator = create_user("redaktor5@example.com", is_staff=True)
-    staff.force_authenticate(user=moderator)
+    staff = authenticated_client(moderator)
     staff.patch(
         f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/",
         {"content": "Treść po redakcji."},
@@ -271,8 +266,7 @@ def test_a_correction_that_changes_nothing_writes_no_history():
     post = DriverZonePost.objects.get(uuid=filed.data["uuid"])
     entries_before = post.status_history.count()
 
-    staff = APIClient()
-    staff.force_authenticate(user=create_user("redaktor6@example.com", is_staff=True))
+    staff = authenticated_client(create_user("redaktor6@example.com", is_staff=True))
     response = staff.patch(
         f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/",
         {"title": DRAFT["title"]},
@@ -287,8 +281,7 @@ def test_a_correction_that_changes_nothing_writes_no_history():
 def test_an_empty_correction_is_refused():
     filed = file_draft()
 
-    staff = APIClient()
-    staff.force_authenticate(user=create_user("redaktor7@example.com", is_staff=True))
+    staff = authenticated_client(create_user("redaktor7@example.com", is_staff=True))
     response = staff.patch(
         f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/",
         {"note": "Bez zmian."},
@@ -305,8 +298,7 @@ def test_only_a_moderator_may_correct_a_draft():
 
     anonymous = APIClient().patch(url, {"title": "Przejęte"}, format="json")
 
-    reader = APIClient()
-    reader.force_authenticate(user=create_user("kursant@example.com"))
+    reader = authenticated_client(create_user("kursant@example.com"))
     signed_in = reader.patch(url, {"title": "Przejęte"}, format="json")
 
     assert anonymous.status_code == 401
@@ -318,8 +310,7 @@ def test_only_a_moderator_may_correct_a_draft():
 def test_the_queue_says_which_entries_the_agent_filed():
     filed = file_draft()
 
-    staff = APIClient()
-    staff.force_authenticate(user=create_user("redaktor8@example.com", is_staff=True))
+    staff = authenticated_client(create_user("redaktor8@example.com", is_staff=True))
     item = next(
         entry
         for entry in staff.get(MODERATION_QUEUE_URL).data["items"]
@@ -337,8 +328,7 @@ def test_a_human_submission_is_not_marked_as_an_editorial_draft():
         status=DriverZonePostStatus.PENDING,
     )
 
-    staff = APIClient()
-    staff.force_authenticate(user=create_user("redaktor9@example.com", is_staff=True))
+    staff = authenticated_client(create_user("redaktor9@example.com", is_staff=True))
     item = next(
         entry
         for entry in staff.get(MODERATION_QUEUE_URL).data["items"]

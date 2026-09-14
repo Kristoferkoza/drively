@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { parseAsString, useQueryState } from 'nuqs';
 
 import { SingleSelect } from '@/components/select';
 
@@ -16,9 +16,10 @@ export const TheoryLicenseCategorySelect = ({
     licenseCategories,
     selectedLicenseCategoryCode,
 }: TheoryLicenseCategorySelectProps) => {
-    const pathname = usePathname();
-    const router = useRouter();
-    const searchParams = useSearchParams();
+    const [, setLicenseCategoryCode] = useQueryState(
+        THEORY_LICENSE_CATEGORY_SEARCH_PARAM,
+        parseAsString.withOptions({ shallow: false, history: 'push' }),
+    );
 
     if (licenseCategories.length === 0) return null;
 
@@ -28,9 +29,7 @@ export const TheoryLicenseCategorySelect = ({
     }));
 
     const handleChange = (nextValue: string) => {
-        const params = new URLSearchParams(searchParams.toString());
-        params.set(THEORY_LICENSE_CATEGORY_SEARCH_PARAM, nextValue);
-        router.push(`${pathname}?${params.toString()}`);
+        void setLicenseCategoryCode(nextValue);
     };
 
     return (

@@ -9,7 +9,6 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
@@ -531,8 +530,7 @@ def test_card_shows_whole_course_to_instructor_who_teaches_any_lesson():
     )
     _complete(second_lesson, manager, sign=True)  # taught by the OTHER instructor
 
-    client = APIClient()
-    client.force_authenticate(user=teaching_user)  # teaches only the first lesson
+    client = authenticated_client(teaching_user)  # teaches only the first lesson
     response = client.get(_card_url(school, enrollment))
 
     assert response.status_code == 200

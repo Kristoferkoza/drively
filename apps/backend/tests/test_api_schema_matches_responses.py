@@ -34,6 +34,7 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import DrivingSchool, SchoolCourseOffer
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
 
 pytestmark = pytest.mark.django_db
@@ -171,8 +172,7 @@ def test_the_funnel_beacon_answers_the_shape_it_declares(document, catalogue):
 def test_the_navigation_state_answers_the_shape_it_declares(document):
     """The audit's second example: four fields nobody had written down."""
 
-    client = APIClient()
-    client.force_authenticate(user=create_user("nav-contract@example.com"))
+    client = authenticated_client(create_user("nav-contract@example.com"))
 
     response = client.get("/api/v1/dashboard/nav/")
 

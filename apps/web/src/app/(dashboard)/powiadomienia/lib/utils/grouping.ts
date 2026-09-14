@@ -1,26 +1,18 @@
+import { formatIsoDate } from '@/lib/formatters/date';
+
 import type {
     Notification,
     NotificationSection,
     NotificationSectionId,
 } from '../schemas';
 
-const WARSAW_TIME_ZONE = 'Europe/Warsaw';
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-const warsawDayFormatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: WARSAW_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-});
 
 // Calendar days, not elapsed time: deriving yesterday by subtracting 24 hours
 // lands an hour off on the two days a year the clock moves, and a whole day of
 // notifications fell through to the seven-day section.
 const warsawDayNumber = (date: Date): number =>
-    Math.round(
-        Date.parse(`${warsawDayFormatter.format(date)}T00:00:00Z`) / DAY_MS,
-    );
+    Math.round(Date.parse(`${formatIsoDate(date)}T00:00:00Z`) / DAY_MS);
 
 const emptyNotificationSections = (): Record<
     NotificationSectionId,

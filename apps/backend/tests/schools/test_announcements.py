@@ -55,7 +55,7 @@ def test_school_announcement_crud_requires_manage_permission():
     )
     assert forbidden_response.status_code == 403
 
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     create_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/announcements/",
         {

@@ -1,7 +1,6 @@
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from rest_framework.test import APIClient
 
 from apps.common.demo_seed.background.constants import BACKGROUND_STUDENT_EMAIL_PREFIX
 from apps.common.demo_seed.constants import DEMO_EMAILS, PASSED_USER_EMAIL
@@ -14,6 +13,7 @@ from apps.schools.models import (
     SchoolReview,
     SchoolReviewStatus,
 )
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -164,8 +164,7 @@ def test_curated_persona_can_still_leave_own_review_after_synthetic_reviews(seed
     # The persona's review slot is free (no synthetic review occupies it).
     assert not SchoolReview.objects.filter(enrollment=enrollment).exists()
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/review/",
         {"rating": 5, "comment": "Świetny kurs, zdałem za pierwszym razem."},
@@ -232,8 +231,7 @@ def test_reset_demo_school_data_keeps_a_real_review_by_nulling_its_enrollment(se
     user = get_user_model().objects.get(email=PASSED_USER_EMAIL)
     enrollment = CourseEnrollment.objects.get(school=school, user=user)
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/review/",
         {"rating": 5, "comment": "Prawdziwa opinia dodana recznie."},

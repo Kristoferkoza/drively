@@ -13,6 +13,7 @@ from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
 from apps.schools.models import SchoolReview, SchoolReviewStatus
 from apps.users.models import SocialAccount, SocialAuthProvider
 from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, anonymize_user
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_school, get_category
 from tests.helpers.users import create_person
 from tests.users.test_social_auth import (
@@ -88,8 +89,7 @@ def test_deleting_the_account_through_the_api_keeps_the_name_on_the_register():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    client = APIClient()
-    client.force_authenticate(user=person)
+    client = authenticated_client(person)
 
     response = client.delete(
         "/api/v1/auth/account/",

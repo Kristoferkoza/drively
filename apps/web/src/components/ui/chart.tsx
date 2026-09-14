@@ -6,6 +6,7 @@ import * as RechartsPrimitive from 'recharts';
 import { type TooltipPayloadEntry } from 'recharts';
 
 import { cn } from '@/lib/cn';
+import { formatNumber } from '@/lib/formatters/number';
 import { safeGet } from '@/utils/safe-get';
 
 export type ChartConfig = {
@@ -163,7 +164,9 @@ const ChartTooltipContent = ({
                                     </span>
                                     {item.value && (
                                         <span className="text-foreground font-mono font-bold tabular-nums">
-                                            {item.value.toLocaleString()}
+                                            {typeof item.value === 'number'
+                                                ? formatNumber(item.value)
+                                                : item.value}
                                         </span>
                                     )}
                                 </div>

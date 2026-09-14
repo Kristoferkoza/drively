@@ -13,7 +13,7 @@ const STALE_PREVIEW_ERROR_MARKERS = [
 export const getBookableSlotGenerationCommitErrorDescription = (
     message?: string,
 ) => {
-    const normalizedMessage = message?.toLocaleLowerCase('pl') ?? '';
+    const normalizedMessage = message?.toLowerCase() ?? '';
     if (!normalizedMessage) return undefined;
 
     const requiresFreshPreview = STALE_PREVIEW_ERROR_MARKERS.some((marker) =>

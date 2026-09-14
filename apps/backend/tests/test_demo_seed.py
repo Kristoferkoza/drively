@@ -8,7 +8,6 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db.models import F
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.common.brand import DEMO_EMAIL_DOMAIN
 from apps.common.demo_seed.availability import (
@@ -146,6 +145,7 @@ from apps.users.models import (
     UserNotificationDelivery,
     UserNotificationType,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership
 
 pytestmark = pytest.mark.django_db
@@ -616,8 +616,7 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
         ends_at=time(9, 30),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=users["student"])
+    client = authenticated_client(users["student"])
 
     response = client.get(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
@@ -670,8 +669,7 @@ def test_guaranteed_booking_slot_survives_utc_evening_seed():
         ends_at=time(9, 30),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=users["student"])
+    client = authenticated_client(users["student"])
     response = client.get(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
         {
@@ -1778,8 +1776,7 @@ def test_full_seed_preserves_showcases_with_background_volume():
         starts_at=time(8, 0),
         ends_at=time(9, 30),
     )
-    client = APIClient()
-    client.force_authenticate(user=users["student"])
+    client = authenticated_client(users["student"])
     response = client.get(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
         {

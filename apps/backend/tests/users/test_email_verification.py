@@ -92,8 +92,8 @@ def test_user_can_confirm_email_with_token(settings):
     reset_path = request_response.data["debugEmailVerificationUrl"].split("/potwierdz-email/", 1)[1]
     uid, token = reset_path.split("/", 1)
 
-    client.force_authenticate(user=None)
-    confirm_response = client.post(
+    anonymous = APIClient()
+    confirm_response = anonymous.post(
         "/api/v1/auth/email/verification/confirm/",
         {"uid": uid, "token": token},
         format="json",

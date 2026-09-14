@@ -235,7 +235,7 @@ def test_my_course_detail_is_limited_to_current_user():
 
     assert forbidden_response.status_code == 404
 
-    client.force_authenticate(user=owner)
+    client = authenticated_client(owner)
     response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/")
 
     assert response.status_code == 200
