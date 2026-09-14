@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.feature_flags import MarketplaceOnlyMixin
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
 
 from ..selectors.common import get_findable_schools
@@ -28,6 +28,7 @@ from ..serializers.public_search.list import (
     PublicSitemapSerializer,
 )
 from ..serializers.public_search.reviews import PublicReviewListResponseSerializer
+from ..serializers.queries import PublicReviewListQuerySerializer, PublicSchoolSearchQuerySerializer
 
 
 class PublicDiscoveryThrottleMixin:
@@ -45,13 +46,12 @@ class PublicDrivingSchoolSearchView(MarketplaceOnlyMixin, PublicDiscoveryThrottl
     permission_classes = (AllowAny,)
 
     def get(self, request):
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        query = read_query(PublicSchoolSearchQuerySerializer, request)
         page = get_public_school_search_page(
-            query_params=request.query_params,
+            query_params=query,
             user=request.user,
-            offset=offset,
-            limit=limit,
+            offset=query["offset"],
+            limit=query["limit"],
         )
         serializer = DrivingSchoolSearchResponseSerializer(
             {
@@ -96,13 +96,12 @@ class PublicDrivingSchoolReviewListView(
 
     def get(self, request, school_uuid):
         school = get_object_or_404(get_findable_schools(), uuid=school_uuid)
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        query = read_query(PublicReviewListQuerySerializer, request)
         page = get_public_review_list_page(
             school=school,
-            query_params=request.query_params,
-            offset=offset,
-            limit=limit,
+            query_params=query,
+            offset=query["offset"],
+            limit=query["limit"],
         )
 
         serializer = PublicReviewListResponseSerializer(

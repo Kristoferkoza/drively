@@ -114,15 +114,6 @@ def parse_theory_mode(value):
     return normalized if normalized in valid_values else None
 
 
-def parse_iso_date(value):
-    if not value:
-        return None
-    try:
-        return date.fromisoformat(str(value).strip())
-    except ValueError:
-        return None
-
-
 def parse_course_variant_type(value):
     if not value:
         return None
@@ -164,7 +155,7 @@ def get_course_filters(query_params):
         available_now=parse_boolean(query_params.get("availableNow")),
         variant_type=parse_course_variant_type(query_params.get("courseMode")),
         theory_mode=parse_theory_mode(query_params.get("trybTeorii")),
-        starts_before=parse_iso_date(query_params.get("startDo")),
+        starts_before=query_params.get("startDo"),
     )
 
 

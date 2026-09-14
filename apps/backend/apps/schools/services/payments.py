@@ -4,7 +4,6 @@ from django.db.models import Max, Sum
 from django.http import HttpResponse
 from django.utils import timezone
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.payments.choices import PaymentRefundStatus, PaymentSellerAccountStatus
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
 from apps.payments.seller_accounts import ensure_school_seller_account
@@ -295,11 +294,11 @@ def build_finance_payment_rows(enrollments):
     ]
 
 
-def build_school_finance_rows(membership, request):
+def build_school_finance_rows(membership, params):
     enrollments = list(
         apply_school_finance_filters(
             get_school_finance_enrollments(membership),
-            request,
+            params,
         )
     )
     return build_finance_payment_rows(enrollments)
@@ -411,15 +410,14 @@ def build_finance_summary(rows):
     }
 
 
-def build_school_finance_overview_payload(membership, request):
+def build_school_finance_overview_payload(membership, params):
     """The finance overview: rows narrowed by scope, settlement only school-wide.
 
     The seller account knows the school and not its branches, so a narrower member gets no settlement block rather than one branch's revenue beside the whole school's payouts.
     """
-    rows = build_school_finance_rows(membership, request)
+    rows = build_school_finance_rows(membership, params)
     total_count = len(rows)
-    offset = get_offset_query_param(request)
-    limit = get_limit_query_param(request, default=10)
+    offset, limit = params["offset"], params["limit"]
     school_wide = membership.data_scope == SchoolStaffDataScope.SCHOOL
 
     return {
@@ -445,13 +443,13 @@ def finance_csv_status_label(status_value):
     return dict(CoursePaymentStatus.choices).get(status_value, "Brak płatności")
 
 
-def build_school_finance_csv_response(membership, request):
+def build_school_finance_csv_response(membership, params):
     """Finance export, with the personal columns held to their own ceiling.
 
     Granting the books is not granting the address book, so the name and e-mail are redacted rather than dropped, because a shifting column count breaks every spreadsheet reading the file.
     """
     can_export_personal = can_export_data(membership, DataSensitivity.PERSONAL, module="students")
-    rows = build_school_finance_rows(membership, request)
+    rows = build_school_finance_rows(membership, params)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{membership.school.uuid}-finanse.csv"'
     response.write("\ufeff")

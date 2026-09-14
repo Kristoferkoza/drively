@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
@@ -29,19 +27,8 @@ def get_school_finance_enrollments(membership):
     return visible_to(enrollments, membership, owner_field="assigned_instructor")
 
 
-def parse_finance_date_param(request, key):
-    value = (request.query_params.get(key) or "").strip()
-    if not value:
-        return None
-
-    try:
-        return datetime.fromisoformat(value).date()
-    except ValueError as exc:
-        raise ValidationError({key: "Data musi mieć format YYYY-MM-DD."}) from exc
-
-
-def apply_school_finance_filters(queryset, request):
-    search = (request.query_params.get("search") or "").strip()
+def apply_school_finance_filters(queryset, params):
+    search = (params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(
             Q(user__first_name__icontains=search)
@@ -50,11 +37,11 @@ def apply_school_finance_filters(queryset, request):
             | Q(course_label__icontains=search)
         )
 
-    category = (request.query_params.get("category") or "").strip()
+    category = (params.get("category") or "").strip()
     if category:
         queryset = queryset.filter(category=category)
 
-    payment_status = (request.query_params.get("status") or "").strip()
+    payment_status = (params.get("status") or "").strip()
     if payment_status:
         if payment_status not in FINANCE_PAYMENT_STATUSES:
             raise ValidationError({"status": "Nieprawidłowy status płatności."})
@@ -63,14 +50,14 @@ def apply_school_finance_filters(queryset, request):
         else:
             queryset = queryset.filter(payment__status=payment_status)
 
-    date_from = parse_finance_date_param(request, "dateFrom")
+    date_from = params.get("dateFrom")
     if date_from is not None:
         queryset = queryset.filter(
             Q(payment__paid_at__date__gte=date_from)
             | Q(payment__paid_at__isnull=True, started_at__gte=date_from)
         )
 
-    date_to = parse_finance_date_param(request, "dateTo")
+    date_to = params.get("dateTo")
     if date_to is not None:
         queryset = queryset.filter(
             Q(payment__paid_at__date__lte=date_to)

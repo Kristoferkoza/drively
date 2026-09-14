@@ -3,6 +3,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
 from apps.payments.seller_accounts import submit_school_company_data
 
 from ..selectors.managerial_finance import build_managerial_finance
@@ -13,6 +14,7 @@ from ..serializers.finances import (
     SchoolSellerAccountSubmissionSerializer,
 )
 from ..serializers.managerial_finance import ManagerialFinanceSerializer
+from ..serializers.queries import FinanceListQuerySerializer
 from ..services.payments import (
     build_school_finance_csv_response,
     build_school_finance_overview_payload,
@@ -33,7 +35,9 @@ class SchoolFinanceOverviewView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
         serializer = SchoolFinanceOverviewSerializer(
-            build_school_finance_overview_payload(membership, request)
+            build_school_finance_overview_payload(
+                membership, read_query(FinanceListQuerySerializer, request)
+            )
         )
         return Response(serializer.data)
 
@@ -43,7 +47,9 @@ class SchoolFinanceExportView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
-        return build_school_finance_csv_response(membership, request)
+        return build_school_finance_csv_response(
+            membership, read_query(FinanceListQuerySerializer, request)
+        )
 
 
 @extend_schema(responses=SchoolFinanceSettlementDetailSerializer)

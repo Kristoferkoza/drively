@@ -6,6 +6,7 @@ from apps.payments.choices import PaymentAccessMode, PaymentProductType
 from apps.payments.models import PaymentProduct
 from apps.payments.selectors.catalog import get_all_products
 
+from ..serializers.queries import ProductListQuerySerializer
 from .admin_base import (
     ImmutableCodeUpdateMixin,
     PaymentAdminListCreateAPIView,
@@ -73,24 +74,26 @@ class PaymentAdminProductListCreateView(PaymentAdminListCreateAPIView):
     read_serializer_class = PaymentAdminProductSerializer
     write_serializer_class = PaymentAdminProductWriteSerializer
 
+    query_serializer_class = ProductListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_products().order_by("product_type", "name")
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="productType",
             field="product_type",
         )
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="accessMode",
             field="access_mode",
         )
-        is_active = self.request.query_params.get("isActive")
+        is_active = self.query.get("isActive")
         if is_active in {"true", "false"}:
             queryset = queryset.filter(is_active=is_active == "true")
-        code = self.request.query_params.get("code")
+        code = self.query.get("code")
         if code:
             queryset = queryset.filter(code__icontains=code)
         return queryset

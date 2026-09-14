@@ -1,4 +1,3 @@
-from datetime import date
 from uuid import UUID
 
 from apps.common.db_scope import scope_bootstrap
@@ -89,16 +88,6 @@ def get_pending_join_requests(user):
         .select_related("school")
         .order_by("-requested_at")
     )
-
-
-def parse_date_query_param(request, name):
-    value = request.query_params.get(name)
-    if not value:
-        return None
-    try:
-        return date.fromisoformat(value)
-    except ValueError:
-        return None
 
 
 def has_learner_enrollments(user) -> bool:

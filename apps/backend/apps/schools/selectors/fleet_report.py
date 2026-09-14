@@ -4,12 +4,10 @@ Utilisation counts completed lessons over the last 90 days, service downtime is 
 """
 
 from datetime import date, timedelta
-from functools import partial
 
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 
-from ..date_windows import clamp_window_days
 from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
@@ -74,11 +72,6 @@ def _fleet(membership):
         ),
         membership,
     )
-
-
-resolve_window_days = partial(
-    clamp_window_days, default=DEFAULT_WINDOW_DAYS, maximum=MAX_WINDOW_DAYS
-)
 
 
 def _hours(seconds) -> float:

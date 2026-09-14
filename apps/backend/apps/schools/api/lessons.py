@@ -1,5 +1,3 @@
-import uuid
-
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
@@ -7,7 +5,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError as DRFVa
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import PagedQuerySerializer, read_query
 from apps.users.serializers.common import get_client_ip
 
 from ..models import LessonDocumentationAuditAction, LessonDocumentationReminderLevel
@@ -51,6 +49,12 @@ from ..serializers.lessons import (
     MyCourseLessonSlotQuerySerializer,
     MyCourseLessonSlotResponseSerializer,
     SchoolDrivingLessonListResponseSerializer,
+)
+from ..serializers.queries import (
+    LessonLimitQuerySerializer,
+    LessonOptionsQuerySerializer,
+    OutstandingDocumentationQuerySerializer,
+    SchoolLessonListQuerySerializer,
 )
 from ..serializers.schedule_responses import SchoolLessonOptionsSerializer
 from ..services.lesson_documentation import (
@@ -122,22 +126,16 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
         # A teach-only member sees only their own lessons' entries, not the
         # whole school's student PII, mirroring can_view_lesson_documentation.
         qs = apply_outstanding_documentation_scope(qs, membership)
-        instructor = request.query_params.get("instructor")
+        query = read_query(OutstandingDocumentationQuerySerializer, request)
+        instructor = query.get("instructor")
         if instructor:
-            try:
-                uuid.UUID(str(instructor))
-            except (ValueError, TypeError):
-                raise DRFValidationError(
-                    {"instructor": "Nieprawidłowy identyfikator instruktora."}
-                ) from None
             qs = qs.filter(lesson__instructor__user__uuid=instructor)
 
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        offset, limit = query["offset"], query["limit"]
 
         # The level is computed from the school's thresholds rather than stored,
         # so the filter runs on the list and pagination counts after it.
-        due_level = request.query_params.get("due_level")
+        due_level = query.get("due_level")
         if due_level:
             wanted = due_level.upper()
             allowed = {
@@ -187,7 +185,7 @@ class MyUpcomingDrivingLessonListView(generics.ListAPIView):
     def get_queryset(self):
         return get_student_upcoming_driving_lessons(
             student_user=self.request.user,
-            limit=get_limit_query_param(self.request),
+            limit=read_query(LessonLimitQuerySerializer, self.request)["limit"],
         )
 
 
@@ -342,11 +340,10 @@ class SchoolDrivingLessonOptionsView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
-        category = request.query_params.get("category")
         return Response(
             build_school_driving_lesson_options(
                 membership,
-                category=category,
+                category=read_query(LessonOptionsQuerySerializer, request).get("category"),
             )
         )
 
@@ -370,11 +367,11 @@ class SchoolDrivingLessonListView(APIView):
         # Scope to own lessons before search, so a teach-only member never
         # PII-searches students of lessons they do not teach.
         queryset = apply_instructor_lesson_scope(queryset, membership)
-        queryset = apply_school_lesson_filters(queryset, request)
+        query = read_query(SchoolLessonListQuerySerializer, request)
+        queryset = apply_school_lesson_filters(queryset, query)
 
         total_count = queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        offset, limit = query["offset"], query["limit"]
         lessons = list(queryset[offset : offset + limit])
 
         serializer = SchoolDrivingLessonListResponseSerializer(
@@ -549,8 +546,8 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
             lesson_uuid=lesson_uuid,
         )
         total_count = queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        query = read_query(PagedQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         amendments = list(queryset[offset : offset + limit])
         serializer = LessonEntryAmendmentListSerializer(
             {
@@ -654,8 +651,8 @@ class SchoolDrivingLessonDocumentationAuditLogView(APIView):
             lesson_uuid=lesson_uuid,
         )
         total_count = queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        query = read_query(PagedQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         audit_logs = list(queryset[offset : offset + limit])
         serializer = LessonDocumentationAuditLogListSerializer(
             {

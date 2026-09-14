@@ -8,7 +8,7 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import read_query
 from apps.common.throttling import UserScopedRateThrottle
 
 from ..selectors.documents import (
@@ -30,6 +30,7 @@ from ..serializers.documents.write import (
     CourseDocumentUpdateSerializer,
     CourseDocumentUploadSerializer,
 )
+from ..serializers.queries import CourseDocumentListQuerySerializer
 from ..services.documents import remove_course_document_attachment
 from ..services.readiness import get_required_course_document_types_for
 from ..throttling import SchoolUserScopedRateThrottle
@@ -44,11 +45,11 @@ class SchoolCourseDocumentListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_document_membership(request.user, school_uuid)
+        query = read_query(CourseDocumentListQuerySerializer, request)
         base_queryset = get_school_course_document_queryset(membership)
-        queryset = apply_school_document_filters(base_queryset, request)
+        queryset = apply_school_document_filters(base_queryset, query)
         counts = get_document_counts(queryset)
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request, default=20)
+        offset, limit = query["offset"], query["limit"]
         items = list(queryset[offset : offset + limit])
         required_types_by_enrollment = get_required_course_document_types_for(
             {document.enrollment_id: document.enrollment for document in items}.values()

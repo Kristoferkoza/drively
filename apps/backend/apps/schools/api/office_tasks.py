@@ -3,11 +3,14 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
+
 from ..serializers.office_tasks import (
     OfficeTaskCreateSerializer,
     OfficeTaskListSerializer,
     OfficeTaskUpdateSerializer,
 )
+from ..serializers.queries import OfficeTaskListQuerySerializer
 from ..services.office_tasks import (
     build_office_task_list,
     create_office_task,
@@ -31,7 +34,7 @@ class SchoolOfficeTaskListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        include_done = request.query_params.get("zrobione") == "1"
+        include_done = read_query(OfficeTaskListQuerySerializer, request)["zrobione"]
         payload = build_office_task_list(membership, include_done=include_done)
         return Response(OfficeTaskListSerializer(payload).data)
 

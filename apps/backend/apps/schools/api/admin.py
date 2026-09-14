@@ -10,13 +10,16 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
+
 from ..selectors.common import get_internal_schools
 from ..selectors.course_offers import get_offer_for_admin_review
-from ..selectors.funnel_report import build_school_funnel, resolve_window_days
+from ..selectors.funnel_report import build_school_funnel
 from ..selectors.leakage import build_leakage_report
 from ..serializers.admin import LeakageReportSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
 from ..serializers.pricing import SchoolCourseOfferManagementSerializer
+from ..serializers.queries import FunnelWindowQuerySerializer
 from ..services.offer_verification import clear_offer_verification, verify_offer
 
 
@@ -44,7 +47,7 @@ class SchoolFunnelReportView(APIView):
 
     def get(self, request, school_uuid):
         school = get_object_or_404(get_internal_schools(), uuid=school_uuid)
-        window_days = resolve_window_days(request.query_params.get("dni"))
+        window_days = read_query(FunnelWindowQuerySerializer, request)["dni"]
         payload = build_school_funnel(school, window_days=window_days)
         return Response(SchoolFunnelSerializer(payload).data)
 

@@ -19,7 +19,7 @@ from apps.schools.models import (
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
-from apps.schools.selectors.fleet_report import build_fleet_report, resolve_window_days
+from apps.schools.selectors.fleet_report import build_fleet_report
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -91,14 +91,6 @@ def reader(school):
     return create_membership(
         create_user("fleet-reader@example.com"), school, OWNER_WORK_PERMISSIONS
     )
-
-
-def test_the_window_is_clamped_rather_than_trusted():
-    assert resolve_window_days("30") == 30
-    assert resolve_window_days(None) == 90
-    assert resolve_window_days("nonsens") == 90
-    assert resolve_window_days("0") == 1
-    assert resolve_window_days("99999") == 365
 
 
 def test_hours_come_from_the_lesson_length_not_from_a_lesson_count(school, reader):

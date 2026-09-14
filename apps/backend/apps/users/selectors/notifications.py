@@ -7,20 +7,20 @@ def get_user_notifications(user):
     return UserNotification.objects.filter(user=user).prefetch_related("deliveries")
 
 
-def apply_notification_filters(queryset, request):
+def apply_notification_filters(queryset, params):
     """Narrow the inbox to what the request asked for, ignoring what it did not."""
 
-    status_filter = request.query_params.get("status", "all")
+    status_filter = params.get("status") or "all"
     if status_filter == "unread":
         queryset = queryset.filter(read_at__isnull=True)
     elif status_filter == "read":
         queryset = queryset.filter(read_at__isnull=False)
 
-    type_filter = request.query_params.get("type", "")
+    type_filter = params.get("type") or ""
     if type_filter:
         queryset = queryset.filter(type=type_filter)
 
-    priority_filter = request.query_params.get("priority", "")
+    priority_filter = params.get("priority") or ""
     if priority_filter:
         queryset = queryset.filter(priority=priority_filter)
 

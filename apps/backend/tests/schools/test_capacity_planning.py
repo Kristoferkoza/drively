@@ -24,7 +24,6 @@ from apps.schools.selectors.capacity_planning import (
     build_capacity_plan,
     cancellation_rate,
     outstanding_hours_by_category,
-    resolve_horizon_weeks,
 )
 from apps.schools.selectors.staff_workload import week_start_for
 from tests.helpers.api import authenticated_client
@@ -119,14 +118,6 @@ def _car(school, *, category="B", status=SchoolVehicleStatus.ACTIVE):
 @pytest.fixture()
 def school():
     return create_school("OSK Pojemność")
-
-
-def test_the_horizon_is_clamped_rather_than_trusted():
-    assert resolve_horizon_weeks("6") == 6
-    assert resolve_horizon_weeks(None) == 4
-    assert resolve_horizon_weeks("nonsens") == 4
-    assert resolve_horizon_weeks("1") == 2
-    assert resolve_horizon_weeks("99") == 8
 
 
 def test_outstanding_hours_count_only_what_is_still_owed(school):

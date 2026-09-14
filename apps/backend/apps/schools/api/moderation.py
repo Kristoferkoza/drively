@@ -9,8 +9,8 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param
 from apps.common.permissions import HasStaffPermission
+from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
 
 from ..selectors.moderation import get_content_reports
@@ -22,6 +22,7 @@ from ..serializers.moderation import (
     ContentReportResolveSerializer,
     ContentReportSerializer,
 )
+from ..serializers.queries import ContentReportAdminListQuerySerializer
 from ..services.course_chat import get_staff_chat_enrollments
 from ..services.moderation import resolve_content_report
 from .memberships import get_school_chat_membership
@@ -107,14 +108,11 @@ class ContentReportAdminListView(generics.ListAPIView):
 
     def get_queryset(self):
         queryset = get_content_reports()
-        status_filter = (self.request.query_params.get("status") or "").strip().upper()
+        query = read_query(ContentReportAdminListQuerySerializer, self.request)
+        status_filter = (query.get("status") or "").strip().upper()
         if status_filter:
             queryset = queryset.filter(status=status_filter)
-        # Unbounded otherwise: nothing stops an ordinary user from filing enough
-        # reports to make the moderator's only queue view slow to
-        # render (security review).
-        limit = get_limit_query_param(self.request, default=100, max_value=300)
-        return queryset[:limit]
+        return queryset[: query["limit"]]
 
 
 @extend_schema(

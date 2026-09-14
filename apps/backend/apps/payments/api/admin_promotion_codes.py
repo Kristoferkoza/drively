@@ -14,6 +14,7 @@ from ..serializers.admin_promotions import (
     PaymentAdminPromotionCodeSerializer,
     PaymentAdminPromotionCodeWriteSerializer,
 )
+from ..serializers.queries import PromotionCodeListQuerySerializer
 
 
 @extend_schema_view(
@@ -27,31 +28,33 @@ class PaymentAdminPromotionCodeListCreateView(PaymentAdminListMixin, generics.Li
             return PaymentAdminPromotionCodeWriteSerializer
         return PaymentAdminPromotionCodeSerializer
 
+    query_serializer_class = PromotionCodeListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_promotion_codes().order_by("code")
-        is_active = self.request.query_params.get("isActive")
+        is_active = self.query.get("isActive")
         if is_active == "true":
             queryset = queryset.filter(is_active=True)
         elif is_active == "false":
             queryset = queryset.filter(is_active=False)
-        code = self.request.query_params.get("code")
+        code = self.query.get("code")
         if code:
             queryset = queryset.filter(code__icontains=code.strip().upper())
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="discountType",
             field="discount_type",
         )
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="productType",
             field="applies_to_product_type",
         )
         return filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="sourceType",
             field="source_type",
         )

@@ -12,6 +12,7 @@ from apps.payments.choices import (
 from apps.payments.models import PaymentSellerAccount
 from apps.payments.selectors.catalog import get_all_seller_accounts
 
+from ..serializers.queries import SellerAccountListQuerySerializer
 from .admin_base import (
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,
@@ -115,39 +116,41 @@ class PaymentAdminSellerAccountListCreateView(PaymentAdminListCreateAPIView):
     read_serializer_class = PaymentAdminSellerAccountSerializer
     write_serializer_class = PaymentAdminSellerAccountWriteSerializer
 
+    query_serializer_class = SellerAccountListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_seller_accounts()
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="accountType",
             field="account_type",
         )
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="status",
             field="status",
         )
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="sourceType",
             field="source_type",
         )
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="onboardingStatus",
             field="onboarding_status",
         )
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="settlementModel",
             field="settlement_model",
         )
-        source_id = self.request.query_params.get("sourceId")
+        source_id = self.query.get("sourceId")
         if source_id:
             queryset = queryset.filter(source_id__icontains=source_id)
         return queryset.order_by("account_type", "display_name")

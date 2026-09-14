@@ -6,6 +6,7 @@ from apps.payments.choices import PaymentBillingPeriod
 from apps.payments.models import PaymentPrice
 from apps.payments.selectors.catalog import get_all_prices, get_product_by_code
 
+from ..serializers.queries import PriceListQuerySerializer
 from .admin_base import (
     ImmutableCodeUpdateMixin,
     PaymentAdminListCreateAPIView,
@@ -115,6 +116,8 @@ class PaymentAdminPriceListCreateView(PaymentAdminListCreateAPIView):
     read_serializer_class = PaymentAdminPriceSerializer
     write_serializer_class = PaymentAdminPriceWriteSerializer
 
+    query_serializer_class = PriceListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_prices().order_by(
             "product__product_type",
@@ -123,20 +126,20 @@ class PaymentAdminPriceListCreateView(PaymentAdminListCreateAPIView):
         )
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="productCode",
             field="product__code",
         )
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="billingPeriod",
             field="billing_period",
         )
-        is_active = self.request.query_params.get("isActive")
+        is_active = self.query.get("isActive")
         if is_active in {"true", "false"}:
             queryset = queryset.filter(is_active=is_active == "true")
-        code = self.request.query_params.get("code")
+        code = self.query.get("code")
         if code:
             queryset = queryset.filter(code__icontains=code)
         return queryset

@@ -32,6 +32,15 @@ from ..serializers import (
     PaymentSubscriptionSerializer,
     serialize_payment_operations_summary,
 )
+from ..serializers.queries import (
+    CheckoutSessionListQuerySerializer,
+    EntitlementListQuerySerializer,
+    OrderListQuerySerializer,
+    ProviderEventListQuerySerializer,
+    RefundListQuerySerializer,
+    SubscriptionListQuerySerializer,
+    TransactionListQuerySerializer,
+)
 
 
 @extend_schema(responses=paginated_list_response(PaymentCheckoutSessionSerializer))
@@ -39,22 +48,24 @@ class PaymentAdminCheckoutSessionListView(PaymentAdminListMixin, generics.ListAP
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentCheckoutSessionSerializer
 
+    query_serializer_class = CheckoutSessionListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_checkout_sessions().order_by("-created_at")
-        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(queryset, self.query, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="productCode",
             field="product__code",
         )
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="sourceType",
             field="source_type",
         )
-        user_email = self.request.query_params.get("userEmail")
+        user_email = self.query.get("userEmail")
         if user_email:
             queryset = queryset.filter(user__email__icontains=user_email)
         return queryset
@@ -65,16 +76,18 @@ class PaymentAdminOrderListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentAdminOrderSerializer
 
+    query_serializer_class = OrderListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_orders().order_by("-created_at")
-        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(queryset, self.query, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="sourceType",
             field="source_type",
         )
-        user_email = self.request.query_params.get("userEmail")
+        user_email = self.query.get("userEmail")
         if user_email:
             queryset = queryset.filter(user__email__icontains=user_email)
         return queryset
@@ -85,16 +98,18 @@ class PaymentAdminTransactionListView(PaymentAdminListMixin, generics.ListAPIVie
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentAdminTransactionSerializer
 
+    query_serializer_class = TransactionListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_transactions().order_by("-created_at")
-        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(queryset, self.query, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="provider",
             field="provider",
         )
-        user_email = self.request.query_params.get("userEmail")
+        user_email = self.query.get("userEmail")
         if user_email:
             queryset = queryset.filter(checkout_session__user__email__icontains=user_email)
         return queryset
@@ -105,16 +120,18 @@ class PaymentAdminSubscriptionListView(PaymentAdminListMixin, generics.ListAPIVi
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentSubscriptionSerializer
 
+    query_serializer_class = SubscriptionListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_subscriptions().order_by("-created_at")
-        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(queryset, self.query, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="productCode",
             field="product__code",
         )
-        user_email = self.request.query_params.get("userEmail")
+        user_email = self.query.get("userEmail")
         if user_email:
             queryset = queryset.filter(user__email__icontains=user_email)
         return queryset
@@ -125,11 +142,13 @@ class PaymentAdminEntitlementListView(PaymentAdminListMixin, generics.ListAPIVie
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentEntitlementSerializer
 
+    query_serializer_class = EntitlementListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_entitlements().order_by("-created_at")
-        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
-        queryset = filter_queryset_by_param(queryset, self.request, param="code", field="code")
-        user_email = self.request.query_params.get("userEmail")
+        queryset = filter_queryset_by_param(queryset, self.query, param="status", field="status")
+        queryset = filter_queryset_by_param(queryset, self.query, param="code", field="code")
+        user_email = self.query.get("userEmail")
         if user_email:
             queryset = queryset.filter(user__email__icontains=user_email)
         return queryset
@@ -140,12 +159,14 @@ class PaymentAdminRefundListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentRefundSerializer
 
+    query_serializer_class = RefundListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_refunds().order_by("-created_at")
-        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(queryset, self.query, param="status", field="status")
         return filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="provider",
             field="provider",
         )
@@ -156,18 +177,20 @@ class PaymentAdminProviderEventListView(PaymentAdminListMixin, generics.ListAPIV
     permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentProviderEventSerializer
 
+    query_serializer_class = ProviderEventListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_provider_events().order_by("-created_at")
-        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(queryset, self.query, param="status", field="status")
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="eventType",
             field="event_type",
         )
         return filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="provider",
             field="provider",
         )

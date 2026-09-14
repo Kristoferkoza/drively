@@ -1,14 +1,11 @@
 from datetime import timedelta
-from uuid import UUID
 
 from django.db.models import Q
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
 
 from apps.common.day_bounds import get_local_day_bounds
 
 from ..models import DrivingLesson, DrivingLessonStatus
-from .branch_scope import get_requested_branch_uuid
 from .object_scope import visible_to
 
 
@@ -37,8 +34,8 @@ def get_driving_lesson_queryset():
     )
 
 
-def get_lesson_status_filters(request):
-    raw_statuses = request.query_params.getlist("status")
+def get_lesson_status_filters(params):
+    raw_statuses = params.get("status") or []
     status_aliases = {
         "proposed": DrivingLessonStatus.PROPOSED,
         "scheduled": DrivingLessonStatus.SCHEDULED,
@@ -61,12 +58,12 @@ def get_lesson_status_filters(request):
     return [status for status in statuses if status in valid_statuses]
 
 
-def apply_school_lesson_filters(queryset, request):
-    statuses = get_lesson_status_filters(request)
+def apply_school_lesson_filters(queryset, params):
+    statuses = get_lesson_status_filters(params)
     if statuses:
         queryset = queryset.filter(status__in=statuses)
 
-    search = (request.query_params.get("search") or "").strip()
+    search = (params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(
             Q(enrollment__user__first_name__icontains=search)
@@ -77,39 +74,29 @@ def apply_school_lesson_filters(queryset, request):
             | Q(driving_hour_balance__user__email__icontains=search)
         )
 
-    category = request.query_params.get("category")
+    category = params.get("category")
     if category:
         queryset = queryset.filter(category__code=category)
 
     enrollment_uuid = (
-        request.query_params.get("enrollmentUuid")
-        or request.query_params.get("courseUuid")
-        or request.query_params.get("course")
+        params.get("enrollmentUuid") or params.get("courseUuid") or params.get("course")
     )
     if enrollment_uuid:
         queryset = queryset.filter(enrollment__uuid=enrollment_uuid)
 
     driving_hour_balance_uuid = (
-        request.query_params.get("drivingHourBalanceUuid")
-        or request.query_params.get("balanceUuid")
-        or request.query_params.get("balance")
+        params.get("drivingHourBalanceUuid") or params.get("balanceUuid") or params.get("balance")
     )
     if driving_hour_balance_uuid:
         queryset = queryset.filter(driving_hour_balance__uuid=driving_hour_balance_uuid)
 
     # Retiring a vehicle names the lessons still booked on it, and the value is
     # validated rather than passed through into an unhandled 500.
-    vehicle_uuid = request.query_params.get("vehicleUuid") or request.query_params.get("vehicle")
+    vehicle_uuid = params.get("vehicleUuid") or params.get("vehicle")
     if vehicle_uuid:
-        try:
-            UUID(vehicle_uuid)
-        except ValueError:
-            raise ValidationError(
-                {"vehicleUuid": "Podaj poprawny identyfikator pojazdu."},
-            ) from None
         queryset = queryset.filter(vehicle__uuid=vehicle_uuid)
 
-    term = request.query_params.get("term")
+    term = params.get("term")
     today = timezone.localdate()
     if term == "today":
         start, end = get_local_day_bounds(today)
@@ -122,7 +109,7 @@ def apply_school_lesson_filters(queryset, request):
         _, end = get_local_day_bounds(today + timedelta(days=7))
         queryset = queryset.filter(starts_at__gte=start, starts_at__lt=end)
 
-    scope = request.query_params.get("scope")
+    scope = params.get("scope")
     if scope == "upcoming":
         queryset = queryset.filter(ends_at__gte=timezone.now())
     elif scope == "past":
@@ -138,7 +125,7 @@ def apply_school_lesson_filters(queryset, request):
             )
         )
 
-    branch_uuid = get_requested_branch_uuid(request)
+    branch_uuid = params.get("branch")
     if branch_uuid is not None:
         queryset = queryset.filter(branch__uuid=branch_uuid)
 

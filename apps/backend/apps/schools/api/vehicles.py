@@ -6,12 +6,15 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
+
 from ..selectors.branch_scope import apply_branch_scope
 from ..selectors.vehicles import (
     apply_school_vehicle_filters,
     get_school_vehicle_queryset,
     lock_scoped_school_vehicle,
 )
+from ..serializers.queries import VehicleListQuerySerializer
 from ..serializers.vehicles import SchoolVehicleSerializer, SchoolVehicleWriteSerializer
 from ..services.branches import resolve_creation_branch
 from ..services.vehicles import deactivate_school_vehicle
@@ -33,7 +36,7 @@ class SchoolVehicleListCreateView(APIView):
                 get_school_vehicle_queryset(membership.school),
                 membership,
             ),
-            request,
+            read_query(VehicleListQuerySerializer, request),
         )
         serializer = SchoolVehicleSerializer(queryset, many=True)
         return Response(serializer.data)

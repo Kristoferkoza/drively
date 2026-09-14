@@ -2,7 +2,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from ..models import DrivingLessonStatus, SchoolVehicle, SchoolVehicleStatus
-from .branch_scope import apply_branch_scope, get_requested_branch_uuid
+from .branch_scope import apply_branch_scope
 
 
 def get_school_vehicle_queryset(school):
@@ -36,8 +36,8 @@ def exclude_vehicles_with_expired_documents(queryset):
     )
 
 
-def apply_school_vehicle_filters(queryset, request):
-    search = (request.query_params.get("search") or "").strip()
+def apply_school_vehicle_filters(queryset, params):
+    search = (params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(
             Q(brand__icontains=search)
@@ -45,15 +45,15 @@ def apply_school_vehicle_filters(queryset, request):
             | Q(registration_number__icontains=search)
         )
 
-    category = request.query_params.get("category")
+    category = params.get("category")
     if category:
         queryset = queryset.filter(license_category__code=category.strip().upper())
 
-    vehicle_status = (request.query_params.get("status") or "").strip().upper()
+    vehicle_status = (params.get("status") or "").strip().upper()
     if vehicle_status in SchoolVehicleStatus.values:
         queryset = queryset.filter(status=vehicle_status)
 
-    branch_uuid = get_requested_branch_uuid(request)
+    branch_uuid = params.get("branch")
     if branch_uuid is not None:
         queryset = queryset.filter(branch__uuid=branch_uuid)
 

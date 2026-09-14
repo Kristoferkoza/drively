@@ -29,7 +29,6 @@ from apps.schools.selectors.service_sla import (
     METRIC_CODES,
     build_school_sla,
     percentile_nearest_rank,
-    resolve_window_days,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -114,14 +113,6 @@ def test_the_nearest_rank_percentile_returns_an_observed_value():
     assert percentile_nearest_rank([1.0, 2.0], 0.9) == 2.0
     assert percentile_nearest_rank([float(n) for n in range(1, 11)], 0.9) == 9.0
     assert percentile_nearest_rank([5.0, 1.0, 3.0], 0.5) == 3.0
-
-
-def test_the_window_parameter_is_clamped_rather_than_trusted():
-    assert resolve_window_days("30") == 30
-    assert resolve_window_days(None) == 90
-    assert resolve_window_days("nonsens") == 90
-    assert resolve_window_days("-5") == 1
-    assert resolve_window_days("99999") == 365
 
 
 def test_every_metric_the_spec_names_is_present_in_the_payload(school):

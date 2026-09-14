@@ -39,8 +39,8 @@ def get_school_course_document_queryset(membership):
     )
 
 
-def apply_school_document_filters(queryset, request):
-    search = (request.query_params.get("search") or "").strip()
+def apply_school_document_filters(queryset, params):
+    search = (params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(
             Q(enrollment__user__first_name__icontains=search)
@@ -50,15 +50,15 @@ def apply_school_document_filters(queryset, request):
             | Q(document_number__icontains=search)
         )
 
-    category = request.query_params.get("category")
+    category = params.get("category")
     if category:
         queryset = queryset.filter(enrollment__category=category)
 
-    document_type = request.query_params.get("type")
+    document_type = params.get("type")
     if document_type:
         queryset = queryset.filter(type=document_type)
 
-    document_status = request.query_params.get("status")
+    document_status = params.get("status")
     if document_status:
         queryset = queryset.filter(status=document_status)
 

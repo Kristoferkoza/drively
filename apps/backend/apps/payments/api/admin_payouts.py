@@ -6,6 +6,7 @@ from apps.payments.choices import PaymentPayoutStatus
 from apps.payments.models import PaymentPayout
 from apps.payments.selectors.catalog import get_all_payouts, get_seller_account_by_uuid
 
+from ..serializers.queries import PayoutListQuerySerializer
 from .admin_base import (
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,
@@ -136,18 +137,20 @@ class PaymentAdminPayoutListCreateView(PaymentAdminListCreateAPIView):
     read_serializer_class = PaymentAdminPayoutSerializer
     write_serializer_class = PaymentAdminPayoutWriteSerializer
 
+    query_serializer_class = PayoutListQuerySerializer
+
     def get_queryset(self):
         queryset = get_all_payouts()
         queryset = filter_queryset_by_param(
             queryset,
-            self.request,
+            self.query,
             param="status",
             field="status",
         )
-        seller_account_uuid = self.request.query_params.get("sellerAccountUuid")
+        seller_account_uuid = self.query.get("sellerAccountUuid")
         if seller_account_uuid:
             queryset = queryset.filter(seller_account__uuid=seller_account_uuid)
-        source_type = self.request.query_params.get("sourceType")
+        source_type = self.query.get("sourceType")
         if source_type:
             queryset = queryset.filter(seller_account__source_type=source_type)
         return queryset.order_by("-period_end", "-created_at")

@@ -7,10 +7,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.db_scope import set_current_user
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import read_query
 
 from ..models import SchoolReviewStatus
 from ..selectors.reviews import get_school_reviews, lock_own_enrollment_for_review
+from ..serializers.queries import ReviewListQuerySerializer
 from ..serializers.reviews import (
     CourseReviewCreateSerializer,
     SchoolReviewListResponseSerializer,
@@ -85,28 +86,28 @@ def build_review_summary(queryset):
     }
 
 
-def apply_review_filters(queryset, request):
-    search = (request.query_params.get("search") or "").strip()
+def apply_review_filters(queryset, params):
+    search = (params.get("search") or "").strip()
     if search:
         queryset = queryset.filter(Q(author_name__icontains=search) | Q(comment__icontains=search))
 
-    status_filter = get_review_status_filter(request.query_params.get("status") or "")
+    status_filter = get_review_status_filter(params.get("status") or "")
     if status_filter is not None:
         queryset = queryset.filter(status=status_filter)
 
-    rating_filter = parse_rating_filter(request.query_params.get("rating"))
+    rating_filter = parse_rating_filter(params.get("rating"))
     if rating_filter is not None:
         queryset = queryset.filter(rating=rating_filter)
 
-    category = (request.query_params.get("category") or "").strip()
+    category = (params.get("category") or "").strip()
     if category:
         queryset = queryset.filter(category__code__iexact=category)
 
     return queryset
 
 
-def apply_review_sorting(queryset, request):
-    sort_by = request.query_params.get("sortBy")
+def apply_review_sorting(queryset, params):
+    sort_by = params.get("sortBy")
     if sort_by == "date-asc":
         return queryset.order_by("date", "id")
     if sort_by == "rating-desc":
@@ -121,12 +122,12 @@ class SchoolReviewListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_review_membership(request.user, school_uuid)
+        query = read_query(ReviewListQuerySerializer, request)
         base_queryset = get_school_review_queryset(membership.school)
-        filtered_queryset = apply_review_filters(base_queryset, request)
-        sorted_queryset = apply_review_sorting(filtered_queryset, request)
+        filtered_queryset = apply_review_filters(base_queryset, query)
+        sorted_queryset = apply_review_sorting(filtered_queryset, query)
         total_count = sorted_queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        offset, limit = query["offset"], query["limit"]
         items = list(sorted_queryset[offset : offset + limit])
 
         serializer = SchoolReviewListResponseSerializer(

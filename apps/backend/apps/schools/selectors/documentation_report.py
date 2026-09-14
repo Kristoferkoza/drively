@@ -4,12 +4,10 @@ The per-instructor breakdown never leaves this school-scoped endpoint and counts
 """
 
 from datetime import timedelta
-from functools import partial
 
 from django.db.models import Count, F, Q
 from django.utils import timezone
 
-from ..date_windows import clamp_window_days
 from ..models import (
     CourseEnrollment,
     DrivingLesson,
@@ -39,11 +37,6 @@ UNMEASURABLE = (
             "revocation state first."
         ),
     },
-)
-
-
-resolve_window_days = partial(
-    clamp_window_days, default=DEFAULT_WINDOW_DAYS, maximum=MAX_WINDOW_DAYS
 )
 
 

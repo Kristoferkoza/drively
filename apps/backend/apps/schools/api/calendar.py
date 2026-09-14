@@ -5,6 +5,8 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
+
 from ..permissions import has_any_school_permission
 from ..selectors.object_scope import instructor_within_branch_scope
 from ..selectors.staff import get_active_school_memberships
@@ -22,6 +24,7 @@ from ..serializers.calendar import (
     SchoolCalendarRangeQuerySerializer,
     SchoolCalendarRangeResponseSerializer,
 )
+from ..serializers.queries import CalendarInstructorPreferencesQuerySerializer
 from ..services.bookable_slot_generation import (
     generate_instructor_bookable_slot_preview,
 )
@@ -284,7 +287,7 @@ class SchoolCalendarInstructorPreferencesView(APIView):
         membership = get_school_calendar_membership(request.user, school_uuid)
         instructor = resolve_calendar_instructor_preferences_target(
             membership,
-            request.query_params.get("instructorUuid"),
+            read_query(CalendarInstructorPreferencesQuerySerializer, request).get("instructorUuid"),
         )
         response_serializer = SchoolCalendarInstructorPreferencesResponseSerializer(
             _build_instructor_preferences_payload(instructor),

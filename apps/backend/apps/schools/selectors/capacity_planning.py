@@ -38,14 +38,6 @@ WASTED_LESSON_STATUSES = (
 RELIEF_RATIO = 1.5
 
 
-def resolve_horizon_weeks(raw_value) -> int:
-    try:
-        weeks = int(raw_value)
-    except (TypeError, ValueError):
-        return DEFAULT_HORIZON_WEEKS
-    return max(MIN_HORIZON_WEEKS, min(weeks, MAX_HORIZON_WEEKS))
-
-
 def cancellation_rate(membership, *, today: date) -> float:
     """The share of finished-or-abandoned lessons that nobody drove.
 

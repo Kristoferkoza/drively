@@ -6,11 +6,14 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
+
 from ..selectors.service_orders import (
     get_user_driving_hour_balances,
     get_user_service_order_details,
     get_user_service_orders,
 )
+from ..serializers.queries import ServiceOrderListQuerySerializer
 from ..serializers.service_orders import (
     DrivingHourBalanceSerializer,
     MySchoolServiceOrderListResponseSerializer,
@@ -40,24 +43,25 @@ class MyDrivingHourBalanceListView(APIView):
 class MySchoolServiceOrderListView(APIView):
 
     def get_queryset(self):
+        self.query = read_query(ServiceOrderListQuerySerializer, self.request)
         queryset = get_user_service_orders(self.request.user)
-        status_filter = self.request.query_params.get("status")
+        status_filter = self.query.get("status")
         if status_filter:
             queryset = queryset.filter(status=status_filter.upper())
 
-        fulfillment_status = self.request.query_params.get("fulfillmentStatus")
+        fulfillment_status = self.query.get("fulfillmentStatus")
         if fulfillment_status:
             queryset = queryset.filter(fulfillment_status=fulfillment_status.upper())
 
-        service_type = self.request.query_params.get("serviceType")
+        service_type = self.query.get("serviceType")
         if service_type:
             queryset = queryset.filter(service_type=service_type.upper())
 
-        fulfillment_type = self.request.query_params.get("fulfillmentType")
+        fulfillment_type = self.query.get("fulfillmentType")
         if fulfillment_type:
             queryset = queryset.filter(fulfillment_type=fulfillment_type.upper())
 
-        search_query = (self.request.query_params.get("q") or "").strip()
+        search_query = (self.query.get("q") or "").strip()
         if search_query:
             queryset = queryset.filter(
                 Q(school__name__icontains=search_query)
@@ -69,8 +73,7 @@ class MySchoolServiceOrderListView(APIView):
     def get(self, request):
         queryset = self.get_queryset()
         total_count = queryset.count()
-        limit = max(min(int(request.query_params.get("limit", 50)), 100), 1)
-        offset = max(int(request.query_params.get("offset", 0)), 0)
+        offset, limit = self.query["offset"], self.query["limit"]
         serializer = MySchoolServiceOrderSerializer(
             queryset[offset : offset + limit],
             many=True,
@@ -98,28 +101,29 @@ class MySchoolServiceOrderDetailView(APIView):
 class SchoolServiceOrderListView(APIView):
 
     def get_queryset(self, membership):
+        self.query = read_query(ServiceOrderListQuerySerializer, self.request)
         queryset = (
             get_school_service_orders(membership)
             .select_related("user", "school", "service", "driving_hour_balance")
             .order_by("-paid_at", "-created_at")
         )
-        status_filter = self.request.query_params.get("status")
+        status_filter = self.query.get("status")
         if status_filter:
             queryset = queryset.filter(status=status_filter.upper())
 
-        fulfillment_status = self.request.query_params.get("fulfillmentStatus")
+        fulfillment_status = self.query.get("fulfillmentStatus")
         if fulfillment_status:
             queryset = queryset.filter(fulfillment_status=fulfillment_status.upper())
 
-        service_type = self.request.query_params.get("serviceType")
+        service_type = self.query.get("serviceType")
         if service_type:
             queryset = queryset.filter(service_type=service_type.upper())
 
-        fulfillment_type = self.request.query_params.get("fulfillmentType")
+        fulfillment_type = self.query.get("fulfillmentType")
         if fulfillment_type:
             queryset = queryset.filter(fulfillment_type=fulfillment_type.upper())
 
-        search_query = (self.request.query_params.get("q") or "").strip()
+        search_query = (self.query.get("q") or "").strip()
         if search_query:
             queryset = queryset.filter(
                 Q(user__email__icontains=search_query)
@@ -134,8 +138,7 @@ class SchoolServiceOrderListView(APIView):
         membership = get_school_finance_membership(request.user, school_uuid)
         queryset = self.get_queryset(membership)
         total_count = queryset.count()
-        limit = max(min(int(request.query_params.get("limit", 50)), 100), 1)
-        offset = max(int(request.query_params.get("offset", 0)), 0)
+        offset, limit = self.query["offset"], self.query["limit"]
         serializer = SchoolServiceOrderManagementSerializer(
             queryset[offset : offset + limit],
             many=True,

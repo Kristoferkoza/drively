@@ -3,7 +3,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import read_query
 from apps.driver_zone.selectors.posts import (
     get_completed_educational_material_page,
     get_saved_educational_material_page,
@@ -18,6 +18,7 @@ from apps.driver_zone.services.saved_materials import (
 )
 
 from ..serializers import DriverZonePostListResponseSerializer, DriverZonePostSerializer
+from ..serializers.queries import DriverZonePagedQuerySerializer
 from .helpers import (
     get_published_educational_material_or_404,
     serialize_driver_zone_post,
@@ -29,8 +30,8 @@ from .helpers import (
 class DriverZoneSavedEducationalMaterialListView(APIView):
 
     def get(self, request):
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request, default=12)
+        query = read_query(DriverZonePagedQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         page = get_saved_educational_material_page(
             user=request.user,
             offset=offset,
@@ -61,8 +62,8 @@ class DriverZoneSavedEducationalMaterialView(APIView):
 class DriverZoneCompletedEducationalMaterialListView(APIView):
 
     def get(self, request):
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request, default=12)
+        query = read_query(DriverZonePagedQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         page = get_completed_educational_material_page(
             user=request.user,
             offset=offset,

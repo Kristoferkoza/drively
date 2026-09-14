@@ -3,10 +3,13 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
+
 from ..serializers.authority_report import (
     AuthorityAnnualReportSerializer,
     AuthorityParticipantsReportSerializer,
 )
+from ..serializers.queries import YearQuerySerializer
 from ..services.authority_report import (
     build_annual_report,
     build_participants_report,
@@ -34,7 +37,6 @@ class SchoolAuthorityAnnualReportView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_wide_student_management_membership(request.user, school_uuid)
-        raw_year = request.query_params.get("rok")
-        year = int(raw_year) if raw_year and raw_year.isdigit() else timezone.now().year - 1
+        year = read_query(YearQuerySerializer, request)["rok"] or timezone.now().year - 1
         payload = build_annual_report(membership, year=year)
         return Response(AuthorityAnnualReportSerializer(payload).data)

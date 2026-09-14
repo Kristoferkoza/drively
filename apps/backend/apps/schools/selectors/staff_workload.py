@@ -30,19 +30,6 @@ def week_start_for(value: date) -> date:
     return value - timedelta(days=value.weekday())
 
 
-def resolve_week_start(raw_value: str | None) -> date:
-    """Parse an optional ISO date query param into a Monday week start.
-
-    Falls back to the current week when the value is missing or invalid.
-    """
-    if raw_value:
-        try:
-            return week_start_for(date.fromisoformat(raw_value))
-        except ValueError:
-            pass
-    return week_start_for(timezone.localdate())
-
-
 def _week_datetime_bounds(week_start: date) -> tuple[datetime, datetime]:
     week_end = week_start + timedelta(days=WEEK_LENGTH_DAYS)
     return (

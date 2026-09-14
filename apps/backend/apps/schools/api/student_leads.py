@@ -11,10 +11,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.feature_flags import MarketplaceOnlyMixin
+from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
 
 from ..selectors.common import get_findable_schools
 from ..selectors.course_offers import get_school_offer_for_inquiry
+from ..serializers.queries import StudentLeadListQuerySerializer
 from ..serializers.student_leads import (
     StudentLeadCreateSerializer,
     StudentLeadListSerializer,
@@ -86,7 +88,7 @@ class SchoolStudentLeadListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        include_closed = request.query_params.get("zamkniete") == "1"
+        include_closed = read_query(StudentLeadListQuerySerializer, request)["zamkniete"]
         payload = build_student_lead_list(membership, include_closed=include_closed)
         return Response(StudentLeadListSerializer(payload).data)
 
@@ -108,7 +110,7 @@ class SchoolStudentLeadDetailView(APIView):
             actor=request.user,
         )
 
-        include_closed = request.query_params.get("zamkniete") == "1"
+        include_closed = read_query(StudentLeadListQuerySerializer, request)["zamkniete"]
         payload = build_student_lead_list(membership, include_closed=include_closed)
         return Response(StudentLeadListSerializer(payload).data)
 

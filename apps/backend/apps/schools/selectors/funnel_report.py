@@ -4,12 +4,10 @@ No benchmark, because with a dozen schools in a city an average is reversible to
 """
 
 from datetime import timedelta
-from functools import partial
 
 from django.db.models import Count
 from django.utils import timezone
 
-from ..date_windows import clamp_window_days
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentSource,
@@ -27,11 +25,6 @@ FUNNEL_STEPS = (
     (FunnelEventType.OFFER_OPENED, "Otwarcie oferty"),
 )
 PAID_STEP_LABEL = "Opłacony zapis"
-
-
-resolve_window_days = partial(
-    clamp_window_days, default=DEFAULT_WINDOW_DAYS, maximum=MAX_WINDOW_DAYS
-)
 
 
 def _count_paid(school, since):

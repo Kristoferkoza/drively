@@ -7,7 +7,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import PagedQuerySerializer, read_query
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.emails import send_school_invitation_message
 from apps.users.exceptions import EmailUnavailable
@@ -33,6 +33,7 @@ from ..selectors.students import (
 )
 from ..selectors.theory import get_theory_attendance_summaries
 from ..serializers.enrollments.instructors import get_enrollment_instructor_payload
+from ..serializers.queries import StudentListQuerySerializer
 from ..serializers.readiness import (
     CourseReadinessSerializer,
     CourseReadinessUpdateSerializer,
@@ -73,16 +74,13 @@ class SchoolStudentListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
+        query = read_query(StudentListQuerySerializer, request)
         queryset = get_school_student_enrollments(membership)
-        queryset = apply_school_student_filters(queryset, request)
-        queryset = order_school_student_enrollments(
-            queryset,
-            request.query_params.get("sortBy") or "name-asc",
-        )
+        queryset = apply_school_student_filters(queryset, query)
+        queryset = order_school_student_enrollments(queryset, query.get("sortBy") or "name-asc")
 
         total_count = queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        offset, limit = query["offset"], query["limit"]
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolStudentListResponseSerializer(
@@ -108,8 +106,8 @@ class SchoolStudentWaitingInstructorListView(APIView):
         queryset = get_school_waiting_instructor_enrollments(membership)
 
         total_count = queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        query = read_query(PagedQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolStudentWaitingInstructorResponseSerializer(
@@ -142,8 +140,8 @@ class SchoolPreferredInstructorQueueView(APIView):
         )
 
         total_count = queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        query = read_query(PagedQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolPreferredInstructorQueueResponseSerializer(

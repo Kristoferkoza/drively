@@ -64,6 +64,11 @@ imports from `serializers/`.
   dependencies stay visible and there is no barrel to form import cycles.
 - URL modules import view classes directly from concrete
   `api/<domain>.py` modules.
+- A view reads the query string through one query serializer
+  (`serializers/queries.py` in each app, on the fields in
+  `apps/common/query_serializers.py`) and hands the validated mapping down;
+  selectors never see the request. `tests/test_views_read_query_through_serializers.py`
+  rejects a `query_params.get` in any `api/` package.
 
 Every other app follows the same per-domain layer split, and the view layer
 has one name everywhere: `<app>/api/`, which `tests/test_views_no_orm.py`

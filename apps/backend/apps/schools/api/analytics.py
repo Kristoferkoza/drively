@@ -2,36 +2,31 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
+
 from ..selectors.analytics import build_school_analytics
-from ..selectors.capacity_planning import (
-    build_capacity_plan,
-    resolve_horizon_weeks,
-)
-from ..selectors.documentation_report import (
-    build_documentation_report,
-    resolve_window_days as resolve_documentation_window_days,
-)
-from ..selectors.fleet_report import (
-    build_fleet_report,
-    resolve_window_days as resolve_fleet_window_days,
-)
-from ..selectors.funnel_report import build_school_funnel, resolve_window_days
+from ..selectors.capacity_planning import build_capacity_plan
+from ..selectors.documentation_report import build_documentation_report
+from ..selectors.fleet_report import build_fleet_report
+from ..selectors.funnel_report import build_school_funnel
 from ..selectors.receivables_aging import build_receivables_aging
 from ..selectors.review_quality import build_review_quality
-from ..selectors.service_sla import (
-    build_school_sla,
-    resolve_window_days as resolve_sla_window_days,
-)
+from ..selectors.service_sla import build_school_sla
 from ..selectors.student_pipeline import build_student_pipeline
-from ..selectors.training_funnel import (
-    build_training_funnel,
-    resolve_window_days as resolve_training_window_days,
-)
+from ..selectors.training_funnel import build_training_funnel
 from ..serializers.analytics import SchoolAnalyticsSerializer
 from ..serializers.capacity_planning import CapacityPlanSerializer
 from ..serializers.documentation_report import DocumentationReportSerializer
 from ..serializers.fleet_report import FleetReportSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
+from ..serializers.queries import (
+    CapacityHorizonQuerySerializer,
+    DocumentationWindowQuerySerializer,
+    FleetWindowQuerySerializer,
+    FunnelWindowQuerySerializer,
+    SlaWindowQuerySerializer,
+    TrainingFunnelWindowQuerySerializer,
+)
 from ..serializers.receivables_aging import ReceivablesAgingSerializer
 from ..serializers.review_quality import ReviewQualitySerializer
 from ..serializers.service_sla import SchoolSlaSerializer
@@ -72,7 +67,7 @@ class SchoolFunnelView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_funnel_membership(request.user, school_uuid)
-        window_days = resolve_window_days(request.query_params.get("dni"))
+        window_days = read_query(FunnelWindowQuerySerializer, request)["dni"]
         payload = build_school_funnel(membership.school, window_days=window_days)
         return Response(SchoolFunnelSerializer(payload).data)
 
@@ -86,7 +81,7 @@ class SchoolTrainingFunnelView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_analytics_membership(request.user, school_uuid)
-        window_days = resolve_training_window_days(request.query_params.get("dni"))
+        window_days = read_query(TrainingFunnelWindowQuerySerializer, request)["dni"]
         payload = build_training_funnel(membership, window_days=window_days)
         return Response(TrainingFunnelSerializer(payload).data)
 
@@ -113,7 +108,7 @@ class SchoolServiceSlaView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_analytics_membership(request.user, school_uuid)
-        window_days = resolve_sla_window_days(request.query_params.get("dni"))
+        window_days = read_query(SlaWindowQuerySerializer, request)["dni"]
         payload = build_school_sla(membership, window_days=window_days)
         return Response(SchoolSlaSerializer(payload).data)
 
@@ -140,7 +135,7 @@ class SchoolCapacityPlanView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_analytics_membership(request.user, school_uuid)
-        weeks = resolve_horizon_weeks(request.query_params.get("tygodnie"))
+        weeks = read_query(CapacityHorizonQuerySerializer, request)["tygodnie"]
         payload = build_capacity_plan(membership, weeks=weeks)
         return Response(CapacityPlanSerializer(payload).data)
 
@@ -167,7 +162,7 @@ class SchoolFleetReportView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_vehicle_membership(request.user, school_uuid)
-        window_days = resolve_fleet_window_days(request.query_params.get("dni"))
+        window_days = read_query(FleetWindowQuerySerializer, request)["dni"]
         payload = build_fleet_report(membership, window_days=window_days)
         return Response(FleetReportSerializer(payload).data)
 
@@ -181,6 +176,6 @@ class SchoolDocumentationReportView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_document_membership(request.user, school_uuid)
-        window_days = resolve_documentation_window_days(request.query_params.get("dni"))
+        window_days = read_query(DocumentationWindowQuerySerializer, request)["dni"]
         payload = build_documentation_report(membership, window_days=window_days)
         return Response(DocumentationReportSerializer(payload).data)

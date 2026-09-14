@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.brand import BRAND_SLUG
+from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.models import SocialAuthTokenKind
 from apps.users.selectors.accounts import get_social_account, get_user_by_email
@@ -36,6 +37,8 @@ from apps.users.services.social_auth import (
     get_supported_provider,
     update_social_account_login,
 )
+
+from ..serializers.queries import SocialOAuthCallbackQuerySerializer
 
 SOCIAL_OAUTH_STATE_SALT = f"{BRAND_SLUG}.social-oauth-state"
 
@@ -101,15 +104,15 @@ class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
         except SocialOAuthConfigurationError:
             return self.redirect_with_error("invalid_provider")
 
-        provider_error = request.query_params.get("error")
-        if provider_error:
+        query = read_query(SocialOAuthCallbackQuerySerializer, request)
+        if query.get("error"):
             return self.redirect_with_error("provider_cancelled")
 
-        state_payload = self.get_state_payload(request, provider)
+        state_payload = self.get_state_payload(request, provider, query.get("state"))
         if not state_payload:
             return self.redirect_with_error("invalid_state")
 
-        code = request.query_params.get("code")
+        code = query.get("code")
         if not code:
             return self.redirect_with_error("missing_code")
 
@@ -128,9 +131,8 @@ class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
         response.delete_cookie(settings.OAUTH_STATE_COOKIE_NAME, path="/api/v1/auth/oauth/")
         return response
 
-    def get_state_payload(self, request, provider: str) -> dict | None:
+    def get_state_payload(self, request, provider: str, query_state: str | None) -> dict | None:
         cookie_value = request.COOKIES.get(settings.OAUTH_STATE_COOKIE_NAME)
-        query_state = request.query_params.get("state")
         if not cookie_value or not query_state:
             return None
 

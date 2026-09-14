@@ -3,6 +3,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.driver_zone.constants import PUBLIC_CONTENT_THROTTLE_SCOPE
 from apps.driver_zone.selectors.exam_mistakes import (
@@ -17,6 +18,7 @@ from apps.driver_zone.serializers import (
     DriverZonePostKindListSerializer,
     get_driver_zone_kind_payload,
 )
+from apps.driver_zone.serializers.queries import DriverZoneFilterOptionsQuerySerializer
 
 
 @extend_schema(responses=DriverZoneExamMistakeListSerializer)
@@ -67,6 +69,8 @@ class DriverZonePostFilterOptionsView(APIView):
 
     def get(self, request):
         serializer = DriverZonePostFilterOptionsSerializer(
-            get_driver_zone_filter_options(kind=request.query_params.get("kind"))
+            get_driver_zone_filter_options(
+                kind=read_query(DriverZoneFilterOptionsQuerySerializer, request).get("kind")
+            )
         )
         return Response(serializer.data)

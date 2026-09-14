@@ -4,7 +4,7 @@ from rest_framework import generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import read_query
 from apps.users.models import UserNotificationDeliveryChannel
 from apps.users.selectors.notifications import (
     apply_notification_filters,
@@ -26,7 +26,7 @@ from apps.users.services.notifications import (
     mark_notification_read,
 )
 
-NOTIFICATION_LIST_DEFAULT_LIMIT = 20
+from ..serializers.queries import NotificationListQuerySerializer
 
 
 @extend_schema(responses=UserNotificationListResponseSerializer)
@@ -37,18 +37,12 @@ class NotificationInboxView(APIView):
     """
 
     def get(self, request):
-        queryset = apply_notification_filters(
-            get_user_notifications(request.user),
-            request,
-        )
+        query = read_query(NotificationListQuerySerializer, request)
+        queryset = apply_notification_filters(get_user_notifications(request.user), query)
 
         total_count = queryset.count()
         unread_count = count_unread_notifications(request.user)
-        limit = get_limit_query_param(
-            request,
-            default=NOTIFICATION_LIST_DEFAULT_LIMIT,
-        )
-        offset = get_offset_query_param(request)
+        offset, limit = query["offset"], query["limit"]
         items = list(queryset[offset : offset + limit])
 
         serializer = UserNotificationListResponseSerializer(

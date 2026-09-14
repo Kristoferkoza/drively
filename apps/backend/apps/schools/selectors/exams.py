@@ -9,7 +9,6 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..permissions import EXAM_MANAGE_PERMISSION_KEYS, has_any_school_permission
-from .common import parse_date_query_param
 
 
 def get_course_exam_queryset():
@@ -58,8 +57,8 @@ def get_school_course_exam_queryset(membership):
     )
 
 
-def apply_school_exam_filters(queryset, request):
-    query = (request.query_params.get("search") or "").strip()
+def apply_school_exam_filters(queryset, params):
+    query = (params.get("search") or "").strip()
     if query:
         queryset = queryset.filter(
             Q(enrollment__user__first_name__icontains=query)
@@ -68,27 +67,27 @@ def apply_school_exam_filters(queryset, request):
             | Q(enrollment__course_label__icontains=query)
         )
 
-    category = (request.query_params.get("category") or "").strip()
+    category = (params.get("category") or "").strip()
     if category:
         queryset = queryset.filter(enrollment__category__iexact=category)
 
-    kind = (request.query_params.get("examKind") or "").strip().upper()
+    kind = (params.get("examKind") or "").strip().upper()
     if kind in CourseExamKind.values:
         queryset = queryset.filter(kind=kind)
 
-    status_value = (request.query_params.get("status") or "").strip().upper()
+    status_value = (params.get("status") or "").strip().upper()
     if status_value in CourseExamStatus.values:
         queryset = queryset.filter(status=status_value)
 
-    exam_type = (request.query_params.get("examType") or "").strip().upper()
+    exam_type = (params.get("examType") or "").strip().upper()
     if exam_type in {"THEORY", "PRACTICAL"}:
         queryset = queryset.filter(type=exam_type)
 
-    scheduled_from = parse_date_query_param(request, "scheduledFrom")
+    scheduled_from = params.get("scheduledFrom")
     if scheduled_from is not None:
         queryset = queryset.filter(scheduled_at__date__gte=scheduled_from)
 
-    scheduled_to = parse_date_query_param(request, "scheduledTo")
+    scheduled_to = params.get("scheduledTo")
     if scheduled_to is not None:
         queryset = queryset.filter(scheduled_at__date__lte=scheduled_to)
 

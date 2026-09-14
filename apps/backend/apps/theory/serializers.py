@@ -122,3 +122,12 @@ class UploadOfflineExamSessionSerializer(serializers.Serializer):
                 f"Egzamin nie może zawierać więcej niż {MAX_OFFLINE_EXAM_ANSWERS} odpowiedzi."
             )
         return value
+
+
+class TheoryQuerySerializer(serializers.Serializer):
+    """The two switches every theory read accepts, each under the name the web and the app send."""
+
+    license_category = serializers.CharField(required=False, allow_blank=True)
+    licenseCategory = serializers.CharField(required=False, allow_blank=True)
+    lang = serializers.CharField(required=False, allow_blank=True)
+    language = serializers.CharField(required=False, allow_blank=True)

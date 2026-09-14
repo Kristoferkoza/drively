@@ -4,7 +4,7 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import read_query
 from apps.driver_zone.selectors.posts import (
     get_pending_driver_zone_submission_for_moderation_by_uuid,
     get_pending_driver_zone_submission_page_for_moderation,
@@ -26,6 +26,7 @@ from ..serializers import (
     DriverZoneModerationSubmissionQueueResponseSerializer,
     DriverZoneSubmissionModerationResponseSerializer,
 )
+from ..serializers.queries import DriverZonePagedQuerySerializer
 from .helpers import (
     serialize_driver_zone_submission_moderation_queue,
     serialize_submission_moderation_result,
@@ -46,8 +47,8 @@ class DriverZoneModerationSubmissionQueueView(APIView):
     permission_classes = (IsAdminUser,)
 
     def get(self, request):
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request, default=12)
+        query = read_query(DriverZonePagedQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         page = get_pending_driver_zone_submission_page_for_moderation(
             offset=offset,
             limit=limit,

@@ -3,10 +3,7 @@
 The branch primitive the object-scope engine beside it builds on, and it sits *inside* tenant scope: callers filter by school first.
 """
 
-from uuid import UUID
-
 from django.db.models import Q
-from rest_framework.exceptions import ValidationError
 
 from ..models.choices import SchoolStaffDataScope
 
@@ -62,19 +59,3 @@ def within_branch_scope(membership, record) -> bool:
     # and prefetch `branches` to pay for them once, and `values_list` issues its
     # own query every time, quietly walking past that prefetch.
     return any(branch.id == record.branch_id for branch in membership.branches.all())
-
-
-def get_requested_branch_uuid(request):
-    """Read ``?branch=<uuid>`` from a list request, or ``None`` when absent.
-
-    A narrowing filter only, applied on top of an already scoped queryset, and a malformed value is rejected rather than ignored: an unfiltered list is the one outcome a scoping filter must never produce.
-    """
-    raw = (request.query_params.get("branch") or "").strip()
-    if not raw:
-        return None
-    try:
-        return UUID(raw)
-    except ValueError:
-        raise ValidationError(
-            {"branch": "Podaj poprawny identyfikator oddziału."},
-        ) from None

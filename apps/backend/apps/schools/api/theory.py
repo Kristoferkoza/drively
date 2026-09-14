@@ -4,7 +4,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import PagedQuerySerializer, read_query
 
 from ..capabilities import has_capability
 from ..selectors.theory import (
@@ -53,8 +53,8 @@ class SchoolTheorySessionListView(APIView):
         queryset = with_attendance_counts(get_school_theory_sessions(membership))
 
         total_count = queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        query = read_query(PagedQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         scoped_to_own_sessions = is_theory_session_scope_narrowed_to_instructor(membership)
         serializer = TheorySessionListResponseSerializer(
             {

@@ -3,7 +3,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.driver_zone.constants import PUBLIC_CONTENT_THROTTLE_SCOPE
 from apps.driver_zone.selectors.posts import (
@@ -14,6 +14,7 @@ from apps.driver_zone.selectors.posts import (
 from apps.driver_zone.services.analytics import increment_driver_zone_post_view
 
 from ..serializers import DriverZonePostListResponseSerializer, DriverZonePostSerializer
+from ..serializers.queries import DriverZonePostListQuerySerializer
 from .helpers import serialize_driver_zone_post, serialize_driver_zone_posts
 
 
@@ -30,51 +31,32 @@ class DriverZonePostListView(APIView):
     throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request):
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request, default=12)
+        query = read_query(DriverZonePostListQuerySerializer, request)
         page = get_driver_zone_post_page(
             filters=DriverZonePostFilters(
-                kind=request.query_params.get("kind"),
-                search=request.query_params.get("search", ""),
-                license_category=request.query_params.get("licenseCategory", ""),
-                content_freshness_status=request.query_params.get(
-                    "contentFreshnessStatus",
-                    "",
-                ),
-                tag=request.query_params.get("tag", ""),
-                city=request.query_params.get("city", ""),
-                material_type=request.query_params.get("materialType", ""),
-                learning_category=request.query_params.get("learningCategory", ""),
-                course_stage=request.query_params.get("courseStage", ""),
-                material_difficulty_level=request.query_params.get(
-                    "materialDifficultyLevel",
-                    "",
-                ),
-                material_duration_range=request.query_params.get(
-                    "materialDurationRange",
-                    "",
-                ),
-                author_verification_status=request.query_params.get(
-                    "authorVerificationStatus",
-                    "",
-                ),
-                published_at_range=request.query_params.get("publishedAtRange", ""),
-                effective_from_range=request.query_params.get(
-                    "effectiveFromRange",
-                    "",
-                ),
-                last_verified_at_range=request.query_params.get(
-                    "lastVerifiedAtRange",
-                    "",
-                ),
-                legal_scope=request.query_params.get("legalScope", ""),
-                legal_impact_level=request.query_params.get("legalImpactLevel", ""),
-                legal_alert_only=request.query_params.get("legalAlertOnly") == "true",
-                sort=request.query_params.get("sort", ""),
-                featured_only=request.query_params.get("featuredOnly") == "true",
+                kind=query.get("kind"),
+                search=query.get("search") or "",
+                license_category=query.get("licenseCategory") or "",
+                content_freshness_status=query.get("contentFreshnessStatus") or "",
+                tag=query.get("tag") or "",
+                city=query.get("city") or "",
+                material_type=query.get("materialType") or "",
+                learning_category=query.get("learningCategory") or "",
+                course_stage=query.get("courseStage") or "",
+                material_difficulty_level=query.get("materialDifficultyLevel") or "",
+                material_duration_range=query.get("materialDurationRange") or "",
+                author_verification_status=query.get("authorVerificationStatus") or "",
+                published_at_range=query.get("publishedAtRange") or "",
+                effective_from_range=query.get("effectiveFromRange") or "",
+                last_verified_at_range=query.get("lastVerifiedAtRange") or "",
+                legal_scope=query.get("legalScope") or "",
+                legal_impact_level=query.get("legalImpactLevel") or "",
+                legal_alert_only=query["legalAlertOnly"],
+                sort=query.get("sort") or "",
+                featured_only=query["featuredOnly"],
             ),
-            offset=offset,
-            limit=limit,
+            offset=query["offset"],
+            limit=query["limit"],
         )
         return serialize_driver_zone_posts(
             request=request,

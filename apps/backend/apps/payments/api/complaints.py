@@ -4,6 +4,8 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.query_serializers import read_query
+
 from ..complaints import cancel_payment_complaint_for_user
 from ..permissions import IsPaymentAdmin
 from ..selectors.complaints import get_all_complaints, get_user_complaints
@@ -14,6 +16,7 @@ from ..serializers import (
     PaymentComplaintSerializer,
     PaymentComplaintStatusUpdateSerializer,
 )
+from ..serializers.queries import ComplaintAdminListQuerySerializer
 
 
 @extend_schema_view(
@@ -78,7 +81,7 @@ class PaymentComplaintAdminListView(generics.ListAPIView):
 
     def get_queryset(self):
         queryset = get_all_complaints()
-        status_filter = self.request.query_params.get("status")
+        status_filter = read_query(ComplaintAdminListQuerySerializer, self.request).get("status")
         if status_filter:
             queryset = queryset.filter(status=status_filter)
         return queryset

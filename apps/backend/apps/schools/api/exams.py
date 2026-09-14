@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.exceptions import StaleWrite
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import read_query
 
 from ..models import CourseExamKind
 from ..presenters.exams import describe_exam_update_conflict
@@ -32,6 +32,10 @@ from ..serializers.exams import (
     CourseExamUpdateSerializer,
     CourseExamWriteSerializer,
     PracticalExamAttemptListResponseSerializer,
+)
+from ..serializers.queries import (
+    CourseExamListQuerySerializer,
+    PracticalExamAttemptListQuerySerializer,
 )
 from ..services.exams import create_exam_notification, create_exam_reassignment_notifications
 from ..services.readiness import sync_readiness_from_exams
@@ -80,8 +84,8 @@ class SchoolPracticalExamAttemptListView(APIView):
             enrollment__in=get_scoped_enrollment_ids(membership)
         )
         total_count = listed_queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request, default=20)
+        query = read_query(PracticalExamAttemptListQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         items = list(listed_queryset[offset : offset + limit])
 
         serializer = PracticalExamAttemptListResponseSerializer(
@@ -103,16 +107,16 @@ class SchoolCourseExamListCreateView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_exam_membership(request.user, school_uuid)
+        query = read_query(CourseExamListQuerySerializer, request)
         base_queryset = get_school_course_exam_queryset(membership)
-        queryset = apply_school_exam_filters(base_queryset, request)
+        queryset = apply_school_exam_filters(base_queryset, query)
         scheduled_count, passed_count, failed_count, upcoming_count = get_course_exam_counts(
             queryset
         )
-        queryset = order_course_exams(queryset, request.query_params.get("sortBy"))
+        queryset = order_course_exams(queryset, query.get("sortBy"))
 
         total_count = queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request, default=20)
+        offset, limit = query["offset"], query["limit"]
         items = list(queryset[offset : offset + limit])
 
         serializer = CourseExamListResponseSerializer(

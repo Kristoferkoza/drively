@@ -26,7 +26,6 @@ from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.documentation_report import (
     build_documentation_report,
-    resolve_window_days,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -133,14 +132,6 @@ def reader(school):
         OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
-
-
-def test_the_window_is_clamped_rather_than_trusted():
-    assert resolve_window_days("30") == 30
-    assert resolve_window_days(None) == 90
-    assert resolve_window_days("nonsens") == 90
-    assert resolve_window_days("0") == 1
-    assert resolve_window_days("99999") == 365
 
 
 def test_a_driven_lesson_nobody_wrote_about_is_found(school, reader):

@@ -9,7 +9,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.query_serializers import PagedQuerySerializer, read_query
 
 from ..models import (
     SchoolStaffMembershipStatus,
@@ -25,7 +25,6 @@ from ..permissions import (
     has_any_work_permission,
     normalize_work_permissions,
 )
-from ..selectors.branch_scope import get_requested_branch_uuid
 from ..selectors.branches import get_active_branch_options, get_school_branches_by_uuid
 from ..selectors.staff import (
     STAFF_SCOPE_VALUES,
@@ -40,8 +39,9 @@ from ..selectors.staff import (
 from ..selectors.staff_workload import (
     WEEK_LENGTH_DAYS,
     build_instructor_workload_rows,
-    resolve_week_start,
+    week_start_for,
 )
+from ..serializers.queries import StaffListQuerySerializer, StaffWorkloadQuerySerializer
 from ..serializers.staff.audit import SchoolStaffMembershipAuditListSerializer
 from ..serializers.staff.members import (
     SchoolPermissionCatalogSerializer,
@@ -96,14 +96,15 @@ class SchoolStaffListView(APIView):
         # Who was assigned to the branch, not who can reach it: a school-wide
         # membership reaches every branch and would staff them all. Same
         # reading as `SchoolBranchSerializer.staffCount`.
-        branch_uuid = get_requested_branch_uuid(request)
+        query = read_query(StaffListQuerySerializer, request)
+        branch_uuid = query.get("branch")
         if branch_uuid is not None:
             staff_memberships = staff_memberships.filter(
                 data_scope=SchoolStaffDataScope.BRANCHES,
                 branches__uuid=branch_uuid,
             )
 
-        search = (request.query_params.get("search") or "").strip()
+        search = (query.get("search") or "").strip()
         if search:
             staff_memberships = staff_memberships.filter(
                 Q(user__first_name__icontains=search)
@@ -113,17 +114,18 @@ class SchoolStaffListView(APIView):
 
         # A stored column, so the database answers it. The role filter this
         # replaced had to be resolved in Python from the JSON permission map.
-        scope = request.query_params.get("scope")
+        scope = query.get("scope")
         if scope in STAFF_SCOPE_VALUES:
             staff_memberships = staff_memberships.filter(data_scope=scope)
 
-        staff_status = get_staff_member_status(request.query_params.get("status") or "")
+        staff_status = get_staff_member_status(query.get("status") or "")
         if staff_status is not None:
             staff_memberships = staff_memberships.filter(status__in=staff_status)
 
-        access = request.query_params.get("access")
+        access = query.get("access")
         access_filter_active = access in {"full", "limited"}
-        sort_by = request.query_params.get("sortBy")
+        sort_by = query.get("sortBy")
+        offset, limit = query["offset"], query["limit"]
 
         # What still cannot be done in SQL: the access filter reads the JSON map,
         # and the scope sort order is widest-first rather than alphabetical.
@@ -143,8 +145,6 @@ class SchoolStaffListView(APIView):
             elif sort_by == "scope":
                 memberships.sort(key=_staff_scope_sort_key)
 
-            offset = get_offset_query_param(request)
-            limit = get_limit_query_param(request)
             items = memberships[offset : offset + limit]
         else:
             if sort_by == "name-desc":
@@ -157,8 +157,6 @@ class SchoolStaffListView(APIView):
                 staff_memberships = staff_memberships.order_by("-created_at")
 
             total_count = staff_memberships.count()
-            offset = get_offset_query_param(request)
-            limit = get_limit_query_param(request)
             items = list(staff_memberships[offset : offset + limit])
 
         permissions = membership.permissions or {}
@@ -353,8 +351,8 @@ class SchoolStaffMembershipAuditView(APIView):
         target = _get_staff_target(membership, staff_uuid)
         entries = get_membership_audit_entries(target)
         total_count = entries.count()
-        offset = get_offset_query_param(request)
-        limit = get_limit_query_param(request)
+        query = read_query(PagedQuerySerializer, request)
+        offset, limit = query["offset"], query["limit"]
         serializer = SchoolStaffMembershipAuditListSerializer(
             {
                 "items": list(entries[offset : offset + limit]),
@@ -373,7 +371,10 @@ class SchoolStaffWorkloadView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_staff_list_membership(request.user, school_uuid)
-        week_start = resolve_week_start(request.query_params.get("weekStart"))
+        week_start = week_start_for(
+            read_query(StaffWorkloadQuerySerializer, request).get("weekStart")
+            or timezone.localdate()
+        )
         rows = build_instructor_workload_rows(membership=membership, week_start=week_start)
         serializer = SchoolStaffWorkloadResponseSerializer(
             {

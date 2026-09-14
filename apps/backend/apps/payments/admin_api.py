@@ -1,27 +1,13 @@
+from functools import cached_property
+
 from rest_framework import serializers
 from rest_framework.response import Response
 
-from apps.common.pagination import get_limit_query_param, get_offset_query_param
-
-PAYMENT_ADMIN_DEFAULT_LIST_LIMIT = 50
-PAYMENT_ADMIN_MAX_LIST_LIMIT = 200
+from apps.common.query_serializers import read_query
 
 
-def get_payment_admin_list_limit(request) -> int:
-    """How many rows one page of an internal list holds.
-
-    The shared reader with this panel's own bounds, so an internal list reads ``limit`` exactly like every other list in the product.
-    """
-
-    return get_limit_query_param(
-        request,
-        default=PAYMENT_ADMIN_DEFAULT_LIST_LIMIT,
-        max_value=PAYMENT_ADMIN_MAX_LIST_LIMIT,
-    )
-
-
-def filter_queryset_by_param(queryset, request, *, param: str, field: str):
-    value = request.query_params.get(param)
+def filter_queryset_by_param(queryset, params, *, param: str, field: str):
+    value = params.get(param)
     if value:
         return queryset.filter(**{field: value})
     return queryset
@@ -50,10 +36,17 @@ class PaymentAdminListMixin:
     A bare capped list told nobody how much it left out, so a screen built on it could not say whether page one was the whole story.
     """
 
+    query_serializer_class = None
+
+    @cached_property
+    def query(self):
+        """The validated query string, read once for the filters and the page alike."""
+
+        return read_query(self.query_serializer_class, self.request)
+
     def list(self, request, *args, **kwargs):
         queryset = self.get_queryset()
         total_count = queryset.count()
-        offset = get_offset_query_param(request)
-        limit = get_payment_admin_list_limit(request)
+        offset, limit = self.query["offset"], self.query["limit"]
         serializer = self.get_serializer(queryset[offset : offset + limit], many=True)
         return Response({"items": serializer.data, "totalCount": total_count})

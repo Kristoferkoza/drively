@@ -4,12 +4,10 @@ Stages come from the statuses the product already keeps and churn from the closu
 """
 
 from datetime import timedelta
-from functools import partial
 
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 
-from ..date_windows import clamp_window_days
 from ..models import (
     CourseClosureReason,
     CourseEnrollment,
@@ -29,11 +27,6 @@ from .branch_scope import apply_branch_scope_or_unfiled
 # calendar, not the school.
 DEFAULT_WINDOW_DAYS = 365
 MAX_WINDOW_DAYS = 1095
-
-
-resolve_window_days = partial(
-    clamp_window_days, default=DEFAULT_WINDOW_DAYS, maximum=MAX_WINDOW_DAYS
-)
 
 
 def _cohort(membership, since):
