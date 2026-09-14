@@ -16,6 +16,8 @@ from ..models import (
     SchoolVehicle,
     SchoolVehicleStatus,
 )
+from .branch_scope import apply_branch_scope
+from .lessons import apply_instructor_lesson_scope
 
 DEFAULT_WINDOW_DAYS = 90
 MAX_WINDOW_DAYS = 365
@@ -60,13 +62,18 @@ UNMEASURABLE = (
 )
 
 
-def _fleet(school):
-    """The cars the school still has, i.e. everything not retired.
+def _fleet(membership):
+    """The cars ``membership`` reaches that the school still has, i.e. everything not retired.
 
-    Not filtered on `is_active`, which `SchoolVehicle.save()` overwrites with `status == ACTIVE`, so filtering on it would hide the car in the garage with a lapsed inspection.
+    Narrowed the way the fleet list is. Not filtered on `is_active`, which `SchoolVehicle.save()` overwrites with `status == ACTIVE`, so filtering on it would hide the car in the garage with a lapsed inspection.
     """
 
-    return SchoolVehicle.objects.filter(school=school).exclude(status=SchoolVehicleStatus.RETIRED)
+    return apply_branch_scope(
+        SchoolVehicle.objects.filter(school=membership.school).exclude(
+            status=SchoolVehicleStatus.RETIRED
+        ),
+        membership,
+    )
 
 
 resolve_window_days = partial(
@@ -78,14 +85,14 @@ def _hours(seconds) -> float:
     return round((seconds or 0) / 3600, 1)
 
 
-def _expiring_documents(school, *, today: date) -> list[dict]:
+def _expiring_documents(membership, *, today: date) -> list[dict]:
     """Papers already expired or expiring within the horizon, soonest first.
 
     Expired ones stay in, because a lapsed inspection is a bigger problem than one expiring next week.
     """
 
     limit = today + timedelta(days=EXPIRY_HORIZON_DAYS)
-    vehicles = _fleet(school)
+    vehicles = _fleet(membership)
 
     rows = []
     for vehicle in vehicles.select_related("license_category"):
@@ -107,15 +114,20 @@ def _expiring_documents(school, *, today: date) -> list[dict]:
     return sorted(rows, key=lambda row: row["daysLeft"])
 
 
-def build_fleet_report(school, *, window_days=DEFAULT_WINDOW_DAYS, today=None) -> dict:
+def build_fleet_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, today=None) -> dict:
+    """The report as ``membership`` reads it: the cars and the lessons within their reach."""
+
     today = today or timezone.localdate()
     since = today - timedelta(days=window_days)
 
-    driven = DrivingLesson.objects.filter(
-        school=school,
-        status=DrivingLessonStatus.COMPLETED,
-        starts_at__date__gte=since,
-        vehicle__isnull=False,
+    driven = apply_instructor_lesson_scope(
+        DrivingLesson.objects.filter(
+            school=membership.school,
+            status=DrivingLessonStatus.COMPLETED,
+            starts_at__date__gte=since,
+            vehicle__isnull=False,
+        ),
+        membership,
     )
 
     by_vehicle = (
@@ -156,7 +168,7 @@ def build_fleet_report(school, *, window_days=DEFAULT_WINDOW_DAYS, today=None) -
         bucket["lessonCount"] += vehicle["lessonCount"]
         bucket["hours"] = round(bucket["hours"] + vehicle["hours"], 1)
 
-    fleet = _fleet(school)
+    fleet = _fleet(membership)
     counts = fleet.aggregate(
         total=Count("id"),
         active=Count("id", filter=Q(status=SchoolVehicleStatus.ACTIVE)),
@@ -192,6 +204,6 @@ def build_fleet_report(school, *, window_days=DEFAULT_WINDOW_DAYS, today=None) -
         "vehicles": vehicles,
         "byCategory": sorted(by_category.values(), key=lambda row: -row["hours"]),
         "idleVehicles": idle,
-        "expiringDocuments": _expiring_documents(school, today=today),
+        "expiringDocuments": _expiring_documents(membership, today=today),
         "unmeasurable": [dict(item) for item in UNMEASURABLE],
     }

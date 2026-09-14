@@ -168,7 +168,7 @@ class SchoolFleetReportView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_vehicle_membership(request.user, school_uuid)
         window_days = resolve_fleet_window_days(request.query_params.get("dni"))
-        payload = build_fleet_report(membership.school, window_days=window_days)
+        payload = build_fleet_report(membership, window_days=window_days)
         return Response(FleetReportSerializer(payload).data)
 
 

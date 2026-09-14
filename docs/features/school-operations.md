@@ -280,7 +280,9 @@ własne, wąskie pytanie:
   przybywa, ile ma komentarz i jak wypadają poszczególne kategorie względem
   siebie,
 - **flota** - co faktycznie zrobił każdy pojazd, które stoją bezczynnie i
-  którym kończą się dokumenty,
+  którym kończą się dokumenty; raport liczy w zasięgu czytającego, więc
+  pracownik z zasięgiem oddziałów widzi auta i jazdy swoich oddziałów, tak jak
+  na liście pojazdów, a z zasięgiem własnym swoje jazdy,
 - **raport dokumentacji** - które odbyte jazdy nie mają wpisu, które wpisy są
   bez podpisu, które kursy są gotowe do eksportu i gdzie są luki,
 - **należności według wieku** (tylko dla dostępu do finansów) - ile szkoła

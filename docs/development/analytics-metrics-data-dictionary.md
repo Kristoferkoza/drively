@@ -547,7 +547,7 @@ So `vehicleCount = activeCount + inServiceCount` by construction.
 
 - **Filters:** none besides the window.
 - **Timezone:** the window compares `starts_at__date` against a `localdate()`, Warsaw local like the rest of this document. The document dates are plain `DateField`s.
-- **School scoping and permission:** every queryset is filtered by `school`; the endpoint uses `get_school_vehicle_membership` (`vehicles:view`), the gate the fleet module itself carries, rather than the student gate the rest of the analytics module uses.
+- **School scoping and permission:** every queryset is filtered by `school` and then narrowed to the reader: cars through `apply_branch_scope`, the way the fleet list is, and lessons through `apply_instructor_lesson_scope`, so a `BRANCHES` reader counts their branches' cars and lessons and an `OWN` reader counts their own lessons against the whole fleet. The endpoint uses `get_school_vehicle_membership` (`vehicles:view`), the gate the fleet module itself carries, rather than the student gate the rest of the analytics module uses.
 - **Zero vs no data:** empty lists and zero counts for a school with no cars; the payload never omits a key.
 - **Reference test:** `apps/backend/tests/schools/test_fleet_report.py` (including one that pins the `is_active` trap)
 
