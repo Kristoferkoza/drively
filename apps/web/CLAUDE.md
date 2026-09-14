@@ -18,6 +18,10 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 - Validate backend responses with feature-level Zod schemas.
 - Use `createMutationAction()` for standard mutation orchestration and cache revalidation.
 - Use `useHookFormActionState()` and shared form-field adapters for forms.
+  The one exception is an action with no field of its own (a button that
+  invites, hides, reserves, signs or assigns): `<form action>` with hidden
+  inputs, `useActionState` and `useFormStateToast` for the failure, nothing
+  more.
 - Use `nuqs` for shareable URL-backed filter and pagination state.
 - Use existing shared shadcn/Radix primitives, form fields, tables, empty states, metrics and entity components before creating new abstractions.
 
