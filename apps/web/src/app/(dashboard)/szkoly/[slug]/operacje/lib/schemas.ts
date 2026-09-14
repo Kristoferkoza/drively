@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { paginatedSchema } from '@/lib/pagination';
 import { schoolRoutes } from '@/lib/routes';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { safeGet } from '@/utils/safe-get';
@@ -43,8 +44,9 @@ export const operationsInboxItemSchema = z.object({
     vehicle: operationsInboxVehicleSchema.nullable(),
 });
 
-const operationsInboxResponseSchema = z.object({
-    items: z.array(operationsInboxItemSchema),
+const operationsInboxResponseSchema = paginatedSchema(
+    operationsInboxItemSchema,
+).extend({
     // Counts are computed before the filters, `totalCount` after them. A list and
     // not a dictionary: the client camel-cases every key, so `OVERDUE` would
     // arrive as `overdue` and every lookup by enum value would read zero.
@@ -54,7 +56,6 @@ const operationsInboxResponseSchema = z.object({
         urgent: z.number(),
         total: z.number(),
     }),
-    totalCount: z.number(),
 });
 
 export const rawOperationsInboxResponseSchema = createRawSchema(

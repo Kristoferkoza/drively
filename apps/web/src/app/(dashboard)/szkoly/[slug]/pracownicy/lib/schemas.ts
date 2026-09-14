@@ -2,6 +2,7 @@ import z from 'zod';
 
 import { availabilityDateExceptionSchema } from '@/lib/availability/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
+import { paginatedSchema } from '@/lib/pagination';
 import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
 import { dataScopeSchema, workPermissionsSchema } from '@/lib/work-permissions';
@@ -69,9 +70,7 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
     })
     .transform(appendFullName);
 
-export const staffSchema = z.object({
-    items: z.array(staffMemberSchema),
-    totalCount: z.int(),
+export const staffSchema = paginatedSchema(staffMemberSchema).extend({
     pendingRequestsCount: z.int(),
 });
 
@@ -116,10 +115,9 @@ const staffMembershipAuditEntrySchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-export const staffMembershipAuditHistorySchema = z.object({
-    items: z.array(staffMembershipAuditEntrySchema),
-    totalCount: z.int(),
-});
+export const staffMembershipAuditHistorySchema = paginatedSchema(
+    staffMembershipAuditEntrySchema,
+);
 
 export type StaffMember = z.infer<typeof staffMemberSchema>;
 export type StaffMemberDetails = z.infer<typeof staffMemberDetailsSchema>;

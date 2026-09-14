@@ -9,6 +9,7 @@ import {
     studentWaitEstimateSchema,
 } from '@/lib/instructor-assignment/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
+import { paginatedSchema } from '@/lib/pagination';
 import {
     createRawSchema,
     dateSchema,
@@ -227,9 +228,9 @@ const schoolStudentSchema = z.object({
     lessons: studentLessonStatsSchema,
 });
 
-const schoolStudentsResponseSchema = z.object({
-    items: z.array(schoolStudentSchema),
-    totalCount: z.number().int().min(0),
+const schoolStudentsResponseSchema = paginatedSchema(
+    schoolStudentSchema,
+).extend({
     // Counted by the backend over the whole filtered set. They used to be
     // counted here from the page on screen, so a roster of ninety read the
     // ten rows it happened to show.
@@ -274,18 +275,18 @@ const schoolPreferredInstructorQueueInstructorSchema = z.object({
     isActive: z.boolean(),
 });
 
-const schoolWaitingInstructorStudentsResponseSchema = z.object({
-    items: z.array(schoolWaitingInstructorStudentSchema),
-    totalCount: z.number().int().min(0),
+const schoolWaitingInstructorStudentsResponseSchema = paginatedSchema(
+    schoolWaitingInstructorStudentSchema,
+).extend({
     withPreferenceCount: z.number().int().min(0),
     withActiveProposalCount: z.number().int().min(0),
     longWaitCount: z.number().int().min(0),
 });
 
-const schoolPreferredInstructorQueueResponseSchema = z.object({
+const schoolPreferredInstructorQueueResponseSchema = paginatedSchema(
+    schoolWaitingInstructorStudentSchema,
+).extend({
     instructor: schoolPreferredInstructorQueueInstructorSchema,
-    items: z.array(schoolWaitingInstructorStudentSchema),
-    totalCount: z.number().int().min(0),
     withPreferenceCount: z.number().int().min(0),
     withActiveProposalCount: z.number().int().min(0),
     longWaitCount: z.number().int().min(0),

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { paginatedSchema } from '@/lib/pagination';
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
 import { driverZoneContentFieldsSchema } from './content-fields';
@@ -14,10 +15,8 @@ export const driverZonePostSchema = driverZoneContentFieldsSchema.extend({
     publishedAt: dateTimeSchema.nullable(),
 });
 
-export const driverZonePostsResponseSchema = z.object({
-    items: z.array(driverZonePostSchema),
-    totalCount: z.number().int().min(0),
-});
+export const driverZonePostsResponseSchema =
+    paginatedSchema(driverZonePostSchema);
 
 export const driverZonePostFilterOptionsSchema = z.object({
     licenseCategories: z.array(driverZoneFilterOptionSchema),

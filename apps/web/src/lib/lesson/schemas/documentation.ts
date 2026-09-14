@@ -1,5 +1,6 @@
 import z from 'zod';
 
+import { paginatedSchema } from '@/lib/pagination';
 import {
     createRawSchema,
     dateSchema,
@@ -193,10 +194,9 @@ const lessonDocumentationAuditLogItemSchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-const lessonDocumentationAuditLogResponseSchema = z.object({
-    items: z.array(lessonDocumentationAuditLogItemSchema),
-    totalCount: z.number().int().min(0),
-});
+const lessonDocumentationAuditLogResponseSchema = paginatedSchema(
+    lessonDocumentationAuditLogItemSchema,
+);
 
 export const rawLessonDocumentationAuditLogResponseSchema = createRawSchema(
     lessonDocumentationAuditLogResponseSchema,
@@ -230,9 +230,9 @@ const lessonEntryAmendmentSchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-const lessonEntryAmendmentListResponseSchema = z.object({
-    items: z.array(lessonEntryAmendmentSchema),
-    totalCount: z.number().int().min(0),
+const lessonEntryAmendmentListResponseSchema = paginatedSchema(
+    lessonEntryAmendmentSchema,
+).extend({
     // The correctable fields, the same map the POST validates against. The schema
     // used to drop it and the form kept a hardcoded copy, so the panel could offer
     // a field the write would refuse.

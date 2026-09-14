@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { paginatedSchema } from '@/lib/pagination';
 import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 const notificationTypeSchema = z
@@ -77,9 +78,9 @@ const notificationSchema = z.object({
 export type Notification = z.infer<typeof notificationSchema>;
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 
-export const notificationsResponseSchema = z.object({
-    items: z.array(notificationSchema),
-    totalCount: z.number().int().min(0),
+export const notificationsResponseSchema = paginatedSchema(
+    notificationSchema,
+).extend({
     unreadCount: z.number().int().min(0),
     channels: z.array(notificationDeliveryChannelSchema),
 });

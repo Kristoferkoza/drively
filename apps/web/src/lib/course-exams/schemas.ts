@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { paginatedSchema } from '@/lib/pagination';
 import {
     createRawSchema,
     dateSchema,
@@ -65,9 +66,7 @@ const courseExamExaminerOptionSchema = z.object({
     name: z.string(),
 });
 
-const courseExamListResponseSchema = z.object({
-    items: z.array(courseExamSchema),
-    totalCount: z.number().int().min(0),
+const courseExamListResponseSchema = paginatedSchema(courseExamSchema).extend({
     scheduledCount: z.number().int().min(0),
     passedCount: z.number().int().min(0),
     failedCount: z.number().int().min(0),

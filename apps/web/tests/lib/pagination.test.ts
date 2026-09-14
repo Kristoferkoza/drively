@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { z } from 'zod';
+
 import {
     DEFAULT_PAGE_SIZE,
     PAGE_SIZE_OPTIONS,
     isValidPageSize,
+    paginatedSchema,
     resolvePageSize,
 } from '@/lib/pagination';
 
@@ -42,5 +45,38 @@ describe('resolvePageSize', () => {
 
     it('the default value is a valid pagination option', () => {
         assert.ok(isValidPageSize(DEFAULT_PAGE_SIZE));
+    });
+});
+
+describe('paginatedSchema', () => {
+    const page = paginatedSchema(z.object({ uuid: z.string() }));
+
+    it('accepts a page of rows with its total', () => {
+        const parsed = page.parse({
+            items: [{ uuid: 'a' }],
+            totalCount: 7,
+            extra: 'ignored',
+        });
+        assert.deepEqual(parsed, { items: [{ uuid: 'a' }], totalCount: 7 });
+    });
+
+    it('rejects a negative or fractional total', () => {
+        assert.equal(
+            page.safeParse({ items: [], totalCount: -1 }).success,
+            false,
+        );
+        assert.equal(
+            page.safeParse({ items: [], totalCount: 1.5 }).success,
+            false,
+        );
+    });
+
+    it('extends with the counts a list answers beside its page', () => {
+        const withCounts = page.extend({ unreadCount: z.number() });
+        assert.equal(
+            withCounts.safeParse({ items: [], totalCount: 0, unreadCount: 2 })
+                .success,
+            true,
+        );
     });
 });

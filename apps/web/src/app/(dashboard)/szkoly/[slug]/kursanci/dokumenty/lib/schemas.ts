@@ -5,6 +5,7 @@ import {
     courseDocumentSchema,
     courseDocumentStatusSchema,
 } from '@/lib/course-readiness/schemas';
+import { paginatedSchema } from '@/lib/pagination';
 import { createRawSchema, schoolSlugSchema } from '@/lib/schemas/transforms';
 
 const schoolCourseDocumentSchema = courseDocumentSchema.extend({
@@ -15,9 +16,9 @@ const schoolCourseDocumentSchema = courseDocumentSchema.extend({
     courseLabel: z.string(),
 });
 
-const schoolCourseDocumentListResponseSchema = z.object({
-    items: z.array(schoolCourseDocumentSchema),
-    totalCount: z.number().int().min(0),
+const schoolCourseDocumentListResponseSchema = paginatedSchema(
+    schoolCourseDocumentSchema,
+).extend({
     missingCount: z.number().int().min(0),
     needsCorrectionCount: z.number().int().min(0),
     acceptedCount: z.number().int().min(0),

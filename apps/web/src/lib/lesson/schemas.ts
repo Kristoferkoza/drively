@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
+import { paginatedSchema } from '@/lib/pagination';
 import {
     createRawSchema,
     dateSchema,
@@ -91,10 +92,7 @@ export const drivingLessonSchema = z.object({
 
 export const drivingLessonsSchema = z.array(drivingLessonSchema);
 
-const drivingLessonListResponseSchema = z.object({
-    items: drivingLessonsSchema,
-    totalCount: z.number().int().min(0),
-});
+const drivingLessonListResponseSchema = paginatedSchema(drivingLessonSchema);
 
 export const rawDrivingLessonSchema = createRawSchema(drivingLessonSchema);
 export const rawDrivingLessonListResponseSchema = createRawSchema(

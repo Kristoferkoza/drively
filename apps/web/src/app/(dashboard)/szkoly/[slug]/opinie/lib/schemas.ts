@@ -1,5 +1,6 @@
 import z from 'zod';
 
+import { paginatedSchema } from '@/lib/pagination';
 import { dateSchema } from '@/lib/schemas/transforms';
 import { reviewStatusSchema } from '@/lib/status/reviews';
 
@@ -37,9 +38,9 @@ const schoolReviewsSummarySchema = z.object({
     categoryCounts: z.array(reviewCategoryCountSchema),
 });
 
-export const schoolReviewsResponseSchema = z.object({
-    items: z.array(schoolReviewSchema),
-    totalCount: z.int(),
+export const schoolReviewsResponseSchema = paginatedSchema(
+    schoolReviewSchema,
+).extend({
     summary: schoolReviewsSummarySchema,
 });
 

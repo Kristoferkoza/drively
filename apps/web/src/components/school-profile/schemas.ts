@@ -5,6 +5,7 @@ import {
     licenseEligibilitySchema,
 } from '@/lib/category';
 import { courseVariantSchema } from '@/lib/course-variants';
+import { paginatedSchema } from '@/lib/pagination';
 import {
     createRawSchema,
     dateSchema,
@@ -74,11 +75,11 @@ const publicReviewsSummarySchema = z.object({
     categoryCounts: z.array(publicReviewCategoryCountSchema),
 });
 
-export const publicReviewsResponseSchema = z.object({
-    items: z.array(reviewSchema),
-    totalCount: z.number().int(),
-    summary: publicReviewsSummarySchema,
-});
+export const publicReviewsResponseSchema = paginatedSchema(reviewSchema).extend(
+    {
+        summary: publicReviewsSummarySchema,
+    },
+);
 
 export const drivingSchoolDetailsSchema = z.object({
     uuid: z.uuid(),

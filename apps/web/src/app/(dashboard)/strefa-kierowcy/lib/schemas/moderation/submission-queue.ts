@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { paginatedSchema } from '@/lib/pagination';
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
 import { driverZoneContentFieldsSchema } from '../content-fields';
@@ -31,10 +32,8 @@ export const driverZoneModerationSubmissionSchema =
         createdAt: dateTimeSchema,
     });
 
-export const driverZoneModerationSubmissionQueueResponseSchema = z.object({
-    items: z.array(driverZoneModerationSubmissionSchema),
-    totalCount: z.number().int().min(0),
-});
+export const driverZoneModerationSubmissionQueueResponseSchema =
+    paginatedSchema(driverZoneModerationSubmissionSchema);
 
 export const driverZoneSubmissionModerationResponseSchema = z.object({
     uuid: z.uuid(),

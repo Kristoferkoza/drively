@@ -2,6 +2,7 @@ import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
+import { paginatedSchema } from '@/lib/pagination';
 import { createRawSchema } from '@/lib/schemas/transforms';
 
 const courseVariantSchema = z.object({
@@ -103,9 +104,7 @@ export const schoolSchema = z.object({
         .default(null),
 });
 
-const schoolsSchema = z.object({
-    items: z.array(schoolSchema),
-    totalCount: z.coerce.number().int(),
+const schoolsSchema = paginatedSchema(schoolSchema).extend({
     // Set when the requested radius matched nothing and the backend ignored it
     // rather than claim the area has no schools. Defaulted so an older backend
     // response still parses.

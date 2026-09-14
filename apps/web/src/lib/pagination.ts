@@ -1,6 +1,7 @@
 import type { ParserMap, inferParserType } from 'nuqs';
 import type { SearchParams } from 'nuqs/server';
 import { createLoader, parseAsIndex, parseAsInteger } from 'nuqs/server';
+import { z } from 'zod';
 
 export const PAGE_SIZE_OPTIONS = [10, 20, 30] as const;
 export const DEFAULT_PAGE_SIZE = PAGE_SIZE_OPTIONS[0];
@@ -50,3 +51,10 @@ export const createPaginationLoader = <Parsers extends ParserMap>(
 
 /** Loader for parsing basic pagination params */
 export const loadPaginationParams = createPaginationLoader();
+
+/** The page every list endpoint answers with: the rows and how many there are in all. */
+export const paginatedSchema = <Item extends z.ZodType>(itemSchema: Item) =>
+    z.object({
+        items: z.array(itemSchema),
+        totalCount: z.number().int().min(0),
+    });

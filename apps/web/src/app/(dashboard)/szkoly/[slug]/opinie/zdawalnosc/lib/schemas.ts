@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import { courseExamSchema } from '@/lib/course-exams/schemas';
+import { paginatedSchema } from '@/lib/pagination';
 
 const practicalExamAttemptSummarySchema = z.object({
     passRate: z.int().min(0).max(100),
@@ -35,9 +36,9 @@ const passRateBreakdownSchema = z.object({
     ),
 });
 
-export const practicalExamAttemptListResponseSchema = z.object({
-    items: z.array(courseExamSchema),
-    totalCount: z.int().nonnegative(),
+export const practicalExamAttemptListResponseSchema = paginatedSchema(
+    courseExamSchema,
+).extend({
     summary: practicalExamAttemptSummarySchema,
     breakdown: passRateBreakdownSchema,
 });

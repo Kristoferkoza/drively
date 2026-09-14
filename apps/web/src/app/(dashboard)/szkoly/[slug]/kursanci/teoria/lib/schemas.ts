@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { paginatedSchema } from '@/lib/pagination';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 // Group theory classes and their attendance sheet. The class
@@ -18,9 +19,9 @@ const theorySessionSchema = z.object({
     markedCount: z.number(),
 });
 
-const theorySessionListResponseSchema = z.object({
-    items: z.array(theorySessionSchema),
-    totalCount: z.number(),
+const theorySessionListResponseSchema = paginatedSchema(
+    theorySessionSchema,
+).extend({
     scopedToOwnSessions: z.boolean(),
 });
 

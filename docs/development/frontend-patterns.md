@@ -179,7 +179,10 @@ per route.
 - URL state: filters live in search params; search inputs debounce; paginated
   lists reset the page through the shared helpers.
 - Pagination: `createPaginationLoader()` in route-local `lib/searchParams.ts`,
-  pass `limit`/`offset` to the fetcher, render the shared `Pagination`.
+  pass `limit`/`offset` to the fetcher, render the shared `Pagination`. The
+  response is validated with `paginatedSchema(itemSchema)` from
+  `src/lib/pagination.ts`, extended with whatever counts the list answers
+  beside its page; no schema writes `items` plus `totalCount` by hand.
 - Layout: area roots render an overview (counters/shortcuts), not an instant
   redirect. Keep `DashboardHeader` + route-backed tabs in an area shell
   (`StudentsAreaShell`, ...) using `SchoolAreaTabs`. Area cards, tabs and

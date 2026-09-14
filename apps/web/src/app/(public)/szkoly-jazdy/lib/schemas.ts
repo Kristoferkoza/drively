@@ -4,6 +4,7 @@ import { drivingSchoolDetailsSchema } from '@/components/school-profile/schemas'
 import { schoolSchema } from '@/components/school-search/schemas';
 
 import { rawSchoolCourseSchema } from '@/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib/schemas';
+import { paginatedSchema } from '@/lib/pagination';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 const slugSchema = z.string().min(1);
@@ -13,10 +14,7 @@ const publicSchoolListItemSchema = schoolSchema.extend({
     citySlug: slugSchema,
 });
 
-const publicSchoolsSchema = z.object({
-    items: z.array(publicSchoolListItemSchema),
-    totalCount: z.coerce.number().int(),
-});
+const publicSchoolsSchema = paginatedSchema(publicSchoolListItemSchema);
 
 export const rawPublicSchoolsSchema = createRawSchema(publicSchoolsSchema);
 
