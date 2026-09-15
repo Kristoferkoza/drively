@@ -181,6 +181,28 @@ def test_somebody_the_school_already_teaches_is_enrolled_on_a_second_course():
     assert get_user_model().objects.filter(email__iexact="wraca@example.com").count() == 1
 
 
+def test_a_second_enrolment_on_the_same_offer_answers_with_a_sentence():
+    school = create_school("OSK Drugi klik")
+    offer = _offer(school)
+    client = authenticated_client(_office(school).user)
+
+    first = client.post(_url(school), _payload(offer), format="json")
+    second = client.post(_url(school), _payload(offer), format="json")
+
+    assert first.status_code == 201
+    assert second.status_code == 400
+    assert "course_already_active" in str(second.data["codes"])
+    assert "aktywny kurs w tej ofercie" in str(second.data)
+    assert (
+        CourseEnrollment.objects.filter(
+            user__email="nowa.kursantka@example.com",
+            course_offer=offer,
+            status=CourseEnrollmentStatus.ACTIVE,
+        ).count()
+        == 1
+    )
+
+
 def test_the_enrolment_records_who_created_it():
     school = create_school("OSK Ślad")
     offer = _offer(school)

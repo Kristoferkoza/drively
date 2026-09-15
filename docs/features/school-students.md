@@ -42,7 +42,9 @@ często poza zasięgiem osoby, która go założyła, i nowy kursant znikał z j
 listy tuż po zapisaniu (decyzja właściciela z 2026-09-05; odmowa zapisu bez
 oddziału została odrzucona, bo dawałaby błąd zamiast pola do wypełnienia).
 Oddział spoza zasięgu wpisującego jest odrzucany, żeby pole nie stało się
-obejściem zakresu danych.
+obejściem zakresu danych. Drugi zapis tej samej osoby na ofertę, w której ma już
+aktywny kurs, kończy się zdaniem „Ta osoba ma już aktywny kurs w tej ofercie.
+Znajdziesz go na liście kursantów.”; zakończony kurs nie blokuje ponownego zapisu.
 
 Trzy widoki działają w drugą stronę: **książka ewidencji osób szkolonych i oba
 zgłoszenia do starosty wymagają zasięgu całej szkoły**. Pracownik z zakresem

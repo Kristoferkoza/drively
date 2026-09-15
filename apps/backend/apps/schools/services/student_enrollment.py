@@ -96,6 +96,20 @@ def create_school_student_enrollment(
             code="variant_not_in_offer",
         )
 
+    # The unique constraint would answer the office's second click with a 500 inside the view's transaction.
+    if CourseEnrollment.objects.filter(
+        user=user, course_offer=offer, status=CourseEnrollmentStatus.ACTIVE
+    ).exists():
+        raise ValidationError(
+            {
+                "offerUuid": (
+                    "Ta osoba ma już aktywny kurs w tej ofercie. "
+                    "Znajdziesz go na liście kursantów."
+                )
+            },
+            code="course_already_active",
+        )
+
     category_code = offer.category.code
     # The advertised theory total already contains first aid (26 h plus 4 h),
     # so the two are carved out of one number rather than added up.
