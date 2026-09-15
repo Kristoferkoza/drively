@@ -5,6 +5,9 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
+from apps.payments.entitlements import get_school_granted_expiry
+
 from ..models import (
     CourseDocumentStatus,
     CourseEnrollment,
@@ -408,6 +411,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     waitEstimate = serializers.SerializerMethodField()
     practiceBalance = serializers.SerializerMethodField()
     accountActivated = serializers.SerializerMethodField()
+    theoryAccessUntil = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
         fields = SchoolStudentListItemSerializer.Meta.fields + (
@@ -423,6 +427,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "waitEstimate",
             "practiceBalance",
             "accountActivated",
+            "theoryAccessUntil",
         )
 
     def get_accountActivated(self, enrollment) -> bool:
@@ -432,6 +437,14 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
         """
         user = enrollment.user
         return bool(user.email_verified_at) or user.has_usable_password()
+
+    @extend_schema_field(serializers.DateTimeField(allow_null=True))
+    def get_theoryAccessUntil(self, enrollment) -> str | None:
+        """The end of the theory access this school opened, so the card offers a new date rather than a second grant."""
+        expires_at = get_school_granted_expiry(
+            enrollment.user, THEORY_ACCESS_ENTITLEMENT, enrollment.school.uuid
+        )
+        return serializers.DateTimeField().to_representation(expires_at) if expires_at else None
 
     @extend_schema_field(CourseDocumentSerializer(many=True))
     def get_documents(self, enrollment):

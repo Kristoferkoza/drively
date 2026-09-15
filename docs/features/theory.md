@@ -59,8 +59,13 @@ Najdalsza data, jaką biuro może wskazać, to **rok od dziś**. Jedno naciśni�
 klawisza robi z 2027 roku 2207, a stu lat darmowej teorii nic dalej by nie
 podważyło. Kurs dłuższy niż rok wymaga otwarcia dostępu po raz drugi.
 
-Nadanie nie skraca ani nie kasuje dostępu, który kursant już ma: liczy się
-najdalsza data spośród wszystkich jego uprawnień.
+Nadanie nie skraca ani nie kasuje dostępu z innych źródeł: liczy się
+najdalsza data spośród wszystkich uprawnień kursanta.
+
+Szkoła ma dla kursanta **jedno nadanie naraz**. Karta kursanta pokazuje, do
+kiedy trwa dostęp otwarty przez szkołę, a przycisk nazywa się wtedy „Zmień
+termin dostępu do teorii": kolejne nadanie ustawia nową datę końca tego samego
+wpisu, zamiast dokładać drugi.
 
 **Szkoła cofa to, co sama otworzyła.** Z tej samej karty kursanta, przyciskiem
 „Cofnij dostęp do teorii" i po potwierdzeniu. Cofnięcie dotyczy wyłącznie nadań

@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.utils import timezone
 
 from apps.payments.choices import (
@@ -73,6 +74,60 @@ def grant_manual_entitlement(
         },
     )
     return entitlement
+
+
+@transaction.atomic
+def grant_school_entitlement(
+    *,
+    user,
+    code: str,
+    label: str,
+    school_uuid,
+    expires_at,
+    granted_by,
+    reason: str,
+    metadata: dict,
+) -> PaymentEntitlement:
+    """Open one school's access, or move the end of the one it already opened.
+
+    One row per school per learner: a second click that stacked another active row made the grant audit count the same access twice.
+    """
+    current = (
+        PaymentEntitlement.objects.select_for_update()
+        .filter(
+            user=user,
+            code=code,
+            status=PaymentEntitlementStatus.ACTIVE,
+            grant_source=PaymentEntitlementGrantSource.SCHOOL,
+            metadata__sourceId=str(school_uuid),
+        )
+        .order_by("-expires_at")
+        .first()
+    )
+    if current is None:
+        return grant_manual_entitlement(
+            user=user,
+            code=code,
+            label=label,
+            expires_at=expires_at,
+            granted_by=granted_by,
+            reason=reason,
+            grant_source=PaymentEntitlementGrantSource.SCHOOL,
+            # The school itself, not only the person who clicked: `granted_by`
+            # stops answering the day that account is deactivated.
+            metadata={"sourceType": "school", "sourceId": str(school_uuid), **metadata},
+        )
+
+    if expires_at <= timezone.now():
+        raise PaymentCheckoutError(
+            "Data wygaśnięcia dostępu musi być późniejsza niż początek dostępu."
+        )
+    current.expires_at = expires_at
+    current.label = label
+    current.granted_by = granted_by
+    current.grant_reason = reason.strip()[:255]
+    current.save(update_fields=("expires_at", "label", "granted_by", "grant_reason", "updated_at"))
+    return current
 
 
 def revoke_school_granted_entitlements(*, user, code: str, school_uuid, revoked_by=None) -> int:

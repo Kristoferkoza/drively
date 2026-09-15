@@ -9,7 +9,7 @@ a subscription nobody agreed to pay for, and one with no reason is a row a
 colleague finds a year later with nothing to go on.
 """
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from django.urls import reverse
@@ -108,6 +108,51 @@ def test_access_ends_on_the_day_the_office_chose():
     entitlement = PaymentEntitlement.objects.get(user=learner)
     assert entitlement.expires_at is not None
     assert abs((entitlement.expires_at - ends).total_seconds()) < 2
+
+
+def test_a_second_grant_moves_the_end_instead_of_adding_a_row():
+    school = create_school("OSK Drugie Nadanie")
+    learner, enrollment = _learner(school)
+    office = _office(school)
+    later = timezone.now() + timedelta(days=60)
+
+    first = _grant(office, school, enrollment)
+    second = _grant(
+        office, school, enrollment, expiresAt=later.isoformat(), reason="Dopłata za drugi miesiąc"
+    )
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    # `get` is the assertion: a second active row raises instead of passing.
+    active = PaymentEntitlement.objects.get(
+        user=learner,
+        code=THEORY_ACCESS_ENTITLEMENT,
+        status=PaymentEntitlementStatus.ACTIVE,
+        grant_source=PaymentEntitlementGrantSource.SCHOOL,
+        metadata__sourceId=str(school.uuid),
+    )
+    assert abs((active.expires_at - later).total_seconds()) < 2
+    assert active.grant_reason == "Dopłata za drugi miesiąc"
+
+
+def test_the_learner_card_says_until_when_the_school_opened_theory():
+    school = create_school("OSK Karta Teorii")
+    _learner_user, enrollment = _learner(school)
+    office = _office(school)
+    ends = timezone.now() + timedelta(days=14)
+    detail_url = reverse("school-student-detail", args=[school.uuid, enrollment.uuid])
+    client = authenticated_client(office.user)
+
+    before = client.get(detail_url)
+    _grant(office, school, enrollment, expiresAt=ends.isoformat())
+    during = client.get(detail_url)
+    _revoke(office, school, enrollment)
+    after = client.get(detail_url)
+
+    assert before.data["theoryAccessUntil"] is None
+    until = datetime.fromisoformat(during.data["theoryAccessUntil"])
+    assert abs((until - ends).total_seconds()) < 2
+    assert after.data["theoryAccessUntil"] is None
 
 
 def test_a_grant_without_an_end_or_a_reason_is_refused():

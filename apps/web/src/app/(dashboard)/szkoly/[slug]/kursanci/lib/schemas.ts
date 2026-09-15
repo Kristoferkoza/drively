@@ -309,6 +309,8 @@ const schoolStudentDetailSchema = schoolStudentSchema.extend({
     // false while the account exists but nobody has used it. The
     // school may send an invitation exactly then, and not afterwards.
     accountActivated: z.boolean(),
+    // the end of the theory access this school opened, null when none runs.
+    theoryAccessUntil: z.string().nullable(),
 });
 
 export const rawSchoolStudentsResponseSchema = createRawSchema(

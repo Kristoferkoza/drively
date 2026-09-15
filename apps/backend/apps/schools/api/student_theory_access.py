@@ -1,6 +1,6 @@
 """A school opening theory for its own learner, for a while.
 
-The same service the promotion path uses, so the grant carries a reason and who gave it.
+One grant per school per learner, carrying a reason and who gave it; a second grant moves its end.
 """
 
 from datetime import timedelta
@@ -12,10 +12,9 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.payments.choices import PaymentEntitlementGrantSource
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.entitlements import (
-    grant_manual_entitlement,
+    grant_school_entitlement,
     revoke_school_granted_entitlements,
 )
 
@@ -64,21 +63,15 @@ class SchoolStudentTheoryAccessView(APIView):
         serializer = SchoolStudentTheoryAccessSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        entitlement = grant_manual_entitlement(
+        entitlement = grant_school_entitlement(
             user=enrollment.user,
             code=THEORY_ACCESS_ENTITLEMENT,
             label=f"Dostęp do teorii od {enrollment.school.name}",
+            school_uuid=enrollment.school.uuid,
             expires_at=serializer.validated_data["expiresAt"],
             granted_by=request.user,
             reason=serializer.validated_data["reason"],
-            grant_source=PaymentEntitlementGrantSource.SCHOOL,
-            # The school itself, not only the person who clicked: `granted_by`
-            # stops answering the day that account is deactivated.
-            metadata={
-                "sourceType": "school",
-                "sourceId": str(enrollment.school.uuid),
-                "enrollmentId": str(enrollment.uuid),
-            },
+            metadata={"enrollmentId": str(enrollment.uuid)},
         )
         return Response({"expiresAt": entitlement.expires_at}, status=201)
 

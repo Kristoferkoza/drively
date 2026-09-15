@@ -1,7 +1,7 @@
 from django.db import models
 from django.utils import timezone
 
-from apps.payments.choices import PaymentEntitlementStatus
+from apps.payments.choices import PaymentEntitlementGrantSource, PaymentEntitlementStatus
 from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT, THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import PaymentEntitlement
 
@@ -64,6 +64,23 @@ def get_furthest_entitlement_expiry(user, *codes: str):
         return None
 
     return rows.order_by("-expires_at").values_list("expires_at", flat=True).first()
+
+
+def get_school_granted_expiry(user, code: str, school_uuid):
+    """When the access one school opened for this learner ends, or None when none of it still runs."""
+    return (
+        PaymentEntitlement.objects.filter(
+            user=user,
+            code=code,
+            status=PaymentEntitlementStatus.ACTIVE,
+            grant_source=PaymentEntitlementGrantSource.SCHOOL,
+            metadata__sourceId=str(school_uuid),
+            expires_at__gt=timezone.now(),
+        )
+        .order_by("-expires_at")
+        .values_list("expires_at", flat=True)
+        .first()
+    )
 
 
 def user_has_theory_access(user) -> bool:

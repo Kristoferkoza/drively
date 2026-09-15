@@ -1,6 +1,7 @@
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+import { formatDate } from '@/lib/formatters/date';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation';
 import { schoolRoutes } from '@/lib/routes';
@@ -119,12 +120,21 @@ export const StudentCourseDetails = ({
                     <StudentTheoryAccessDialog
                         schoolSlug={schoolSlug}
                         courseUuid={courseUuid}
+                        activeUntil={student.theoryAccessUntil}
                     />
-                    <StudentTheoryAccessRevokeButton
-                        schoolSlug={schoolSlug}
-                        courseUuid={courseUuid}
-                    />
+                    {student.theoryAccessUntil && (
+                        <StudentTheoryAccessRevokeButton
+                            schoolSlug={schoolSlug}
+                            courseUuid={courseUuid}
+                        />
+                    )}
                 </>
+            )}
+            {student.theoryAccessUntil && (
+                <span className="text-muted-foreground text-sm">
+                    Teoria otwarta przez szkołę do{' '}
+                    {formatDate(student.theoryAccessUntil)}
+                </span>
             )}
         </div>
 
