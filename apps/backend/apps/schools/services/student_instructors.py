@@ -11,7 +11,7 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission
-from ..selectors.staff_counts import with_active_students_count
+from ..selectors.object_scope import instructor_within_branch_scope
 from .course_closure import assert_enrollment_open
 from .instructor_notifications import (
     get_instructor_display_name,
@@ -19,44 +19,27 @@ from .instructor_notifications import (
 )
 
 
-def get_assignable_instructors(school, category: str | None = None):
-    """Return active staff members who can teach lessons for the category."""
-
-    instructors = (
-        with_active_students_count(
-            SchoolStaffMembership.objects.filter(
-                school=school,
-                status=SchoolStaffMembershipStatus.ACTIVE,
-            )
-        )
-        .select_related("user")
-        .order_by("user__last_name", "user__first_name", "user__email")
-    )
-    return [
-        instructor
-        for instructor in instructors
-        if has_school_permission(instructor, "canTeachLessons")
-        and (not category or category in (instructor.categories or []))
-    ]
-
-
-def get_assignable_instructor_or_error(school, instructor_uuid, category: str):
+def get_assignable_instructor_or_error(membership, instructor_uuid, category: str, *, current=None):
     if not instructor_uuid:
         return None
 
     instructor = (
         SchoolStaffMembership.objects.select_related("user")
         .filter(
-            school=school,
+            school=membership.school,
             user__uuid=instructor_uuid,
             status=SchoolStaffMembershipStatus.ACTIVE,
         )
         .first()
     )
-    if instructor is None:
+    # Outside the reach answers like a uuid from nowhere, so the refusal never confirms a colleague exists;
+    # the instructor already on the course passes, because keeping them assigns nobody new.
+    if instructor is None or (
+        instructor != current and not instructor_within_branch_scope(membership, instructor)
+    ):
         raise ValidationError(
-            {"instructorUuid": "Wybrany instruktor nie należy do tej szkoły."},
-            code="instructor_not_in_school",
+            {"instructorUuid": "Wybrany instruktor jest poza Twoim zakresem."},
+            code="instructor_out_of_reach",
         )
     if not has_school_permission(instructor, "canTeachLessons"):
         raise ValidationError(

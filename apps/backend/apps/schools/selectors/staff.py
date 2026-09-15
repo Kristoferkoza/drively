@@ -11,8 +11,10 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..models.choices import SchoolStaffDataScope
-from ..permissions import normalize_work_permissions
+from ..permissions import has_school_permission, normalize_work_permissions
 from .lessons import get_driving_lesson_queryset
+from .object_scope import instructor_within_branch_scope
+from .staff_counts import with_active_students_count
 
 # What the roster's access filter accepts: the stored scope is the only short,
 # true answer the roster has about a person, and an unrecognised value means
@@ -172,6 +174,29 @@ def get_school_teaching_instructors(school):
         school=school,
         permissions__canTeachLessons=True,
     ).select_related("user")
+
+
+def get_assignable_instructors(membership, category: str | None = None):
+    """Active staff who can teach the category, within the caller's branch reach."""
+
+    instructors = (
+        with_active_students_count(
+            SchoolStaffMembership.objects.filter(
+                school=membership.school,
+                status=SchoolStaffMembershipStatus.ACTIVE,
+            )
+        )
+        .select_related("user")
+        .order_by("user__last_name", "user__first_name", "user__email")
+    )
+    # ponytail: two branch lookups per instructor for a branch-scoped caller, a queryset twin of the ladder if rosters grow large.
+    return [
+        instructor
+        for instructor in instructors
+        if has_school_permission(instructor, "canTeachLessons")
+        and (not category or category in (instructor.categories or []))
+        and instructor_within_branch_scope(membership, instructor)
+    ]
 
 
 def get_pending_school_join_requests(school):

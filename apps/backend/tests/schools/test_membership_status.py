@@ -1,9 +1,10 @@
 import pytest
 
 from apps.schools.models import SchoolStaffMembershipStatus
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.common import get_active_staff_memberships
-from apps.schools.services.student_instructors import get_assignable_instructors
+from apps.schools.selectors.staff import get_assignable_instructors
 from tests.helpers.schools import (
     create_membership,
     create_school,
@@ -63,6 +64,13 @@ def test_get_assignable_instructors_excludes_suspended_membership():
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
 
-    assignable = get_assignable_instructors(school)
+    office = create_membership(
+        create_user("assignable-office@example.com"),
+        school,
+        {},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+
+    assignable = get_assignable_instructors(office)
 
     assert assignable == [active_instructor]

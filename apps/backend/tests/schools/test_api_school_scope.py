@@ -230,10 +230,6 @@ SCHOOL_WIDE_BY_DESIGN = {
     "services/student_enrollment.py": {
         "resolve_panel_learner_account": "a known address is usable only for somebody already tied to this school, which is the check itself",
     },
-    "services/student_instructors.py": {
-        "get_assignable_instructor_or_error": "school-wide so a branch can borrow an instructor, and the contact details handed out with each option are a queued defect",
-        "get_assignable_instructors": "school-wide so a branch can borrow an instructor, and the contact details handed out with each option are a queued defect",
-    },
     "services/student_lesson_booking.py": {
         "_get_student_booking_slot": "keyed to the learner's own booking, not to a staff reach",
         "_get_student_booking_vehicle": "keyed to the learner's own booking, not to a staff reach",

@@ -145,6 +145,18 @@ staff-card routes, the instructor availability routes, the hourly rate and the
 documentation gates behind `lessons:manage` resolving by school alone, which
 made a uuid sufficient to reach across branches.
 
+The instructor picker on a learner's card follows the calendar, not the roster:
+`get_assignable_instructors` offers, and `get_assignable_instructor_or_error`
+accepts for the assignment and for a proposal alike, only the instructors
+`instructor_within_branch_scope` reaches. A branch office gets its branches'
+instructors and the ones filed in no branch, which it can already book in the
+calendar; assigning across branches stays with the whole school's reach, and
+resending the instructor already on the course, as a note-only edit does, is not
+a new assignment and passes. An
+instructor outside the reach is refused as `instructor_out_of_reach`, the same
+answer a uuid from another school gets, and
+`tests/schools/test_instructor_assignment_scope.py` pins both sides.
+
 ### Three views require the reach of the whole school (QA-29)
 
 The training register and the two reports for the authority resolve their

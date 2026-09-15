@@ -17,7 +17,7 @@ from ..selectors.course_offers import get_active_offer_variants, get_school_enro
 from ..selectors.documents import get_student_card_documents
 from ..selectors.exams import get_course_exam_queryset
 from ..selectors.lessons import get_driving_lesson_queryset
-from ..selectors.staff import get_school_teaching_instructors
+from ..selectors.staff import get_assignable_instructors, get_school_teaching_instructors
 from ..selectors.students import (
     apply_school_student_filters,
     get_enrollment_instructor_history,
@@ -64,7 +64,6 @@ from ..services.student_enrollment import (
 from ..services.student_instructors import (
     assign_course_instructor,
     get_assignable_instructor_or_error,
-    get_assignable_instructors,
 )
 from .memberships import get_school_student_management_membership, get_school_student_membership
 
@@ -243,7 +242,7 @@ class SchoolStudentInstructorAssignmentView(APIView):
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         enrollment = self._get_enrollment(membership, enrollment_uuid)
-        instructors = get_assignable_instructors(membership.school, enrollment.category)
+        instructors = get_assignable_instructors(membership, enrollment.category)
         serializer = SchoolStudentInstructorOptionsResponseSerializer(
             {
                 "current": get_enrollment_instructor_payload(enrollment),
@@ -260,9 +259,10 @@ class SchoolStudentInstructorAssignmentView(APIView):
         serializer.is_valid(raise_exception=True)
 
         instructor = get_assignable_instructor_or_error(
-            membership.school,
+            membership,
             serializer.validated_data.get("instructorUuid"),
             enrollment.category,
+            current=enrollment.assigned_instructor,
         )
         assign_course_instructor(
             enrollment,
@@ -295,7 +295,7 @@ class SchoolStudentInstructorProposalView(APIView):
         serializer = SchoolStudentInstructorProposalSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         proposed_instructor = get_assignable_instructor_or_error(
-            membership.school,
+            membership,
             serializer.validated_data["instructorUuid"],
             enrollment.category,
         )
