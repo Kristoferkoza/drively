@@ -13,7 +13,13 @@ class MarketplaceOnlyMixin:
     404 rather than 403, the address not being part of this product, raised before `initial` runs authentication so a disabled route spends nobody's rate limit; mix it in ahead of the view class or `initial` is reached too late.
     """
 
+    # None closes every method; a view whose reads outlive the marketplace names only its writes.
+    marketplace_only_methods = None
+
     def initial(self, request, *args, **kwargs):
-        if not settings.FEATURE_MARKETPLACE:
+        closed = (
+            self.marketplace_only_methods is None or request.method in self.marketplace_only_methods
+        )
+        if closed and not settings.FEATURE_MARKETPLACE:
             raise NotFound(code="feature_disabled")
         super().initial(request, *args, **kwargs)

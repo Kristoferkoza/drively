@@ -3,6 +3,8 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.feature_flags import MarketplaceOnlyMixin
+
 from ..selectors.orders import get_user_checkout_sessions
 from ..serializers import (
     PaymentCheckoutSessionCreateSerializer,
@@ -17,7 +19,9 @@ from ..serializers import (
         responses={201: PaymentCheckoutSessionSerializer},
     ),
 )
-class PaymentCheckoutSessionListCreateView(APIView):
+class PaymentCheckoutSessionListCreateView(MarketplaceOnlyMixin, APIView):
+    # What was already bought stays readable, only a new purchase needs the marketplace.
+    marketplace_only_methods = ("POST",)
 
     def get_queryset(self):
         return get_user_checkout_sessions(self.request.user)

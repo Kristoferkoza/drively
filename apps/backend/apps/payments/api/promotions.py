@@ -3,6 +3,8 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.feature_flags import MarketplaceOnlyMixin
+
 from ..selectors.promotions import get_user_promotion_redemptions
 from ..serializers import (
     PaymentPromotionCodePreviewResponseSerializer,
@@ -23,7 +25,7 @@ class PaymentPromotionRedemptionListView(generics.ListAPIView):
     request=PaymentPromotionCodeRedeemSerializer,
     responses={201: PaymentPromotionRedemptionSerializer},
 )
-class PaymentPromotionCodeRedeemView(APIView):
+class PaymentPromotionCodeRedeemView(MarketplaceOnlyMixin, APIView):
 
     def post(self, request):
         serializer = PaymentPromotionCodeRedeemSerializer(
@@ -40,7 +42,7 @@ class PaymentPromotionCodeRedeemView(APIView):
     request=PaymentPromotionCodePreviewSerializer,
     responses=PaymentPromotionCodePreviewResponseSerializer,
 )
-class PaymentPromotionCodePreviewView(APIView):
+class PaymentPromotionCodePreviewView(MarketplaceOnlyMixin, APIView):
 
     def post(self, request):
         serializer = PaymentPromotionCodePreviewSerializer(

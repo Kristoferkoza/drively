@@ -244,7 +244,7 @@ separate switch.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `FEATURE_MARKETPLACE` | `False` | When on, the anonymous discovery API answers: `/api/v1/schools/search/`, `/api/v1/schools/public/sitemap/`, `/api/v1/schools/public/by-slug/<slug>/` and `/api/v1/schools/public/funnel-events/`. Off, those four answer 404 before authentication or throttling (`apps/common/feature_flags.py`). |
+| `FEATURE_MARKETPLACE` | `False` | When on, the anonymous discovery API answers (`/api/v1/schools/search/`, `/api/v1/schools/public/…` apart from `school-leads/`, the course offer and its `enroll/`) and a purchase can start: `POST /api/v1/payments/checkout-sessions/`, `/api/v1/payments/promotion-codes/preview/` and `/api/v1/payments/promotion-codes/redeem/`. Off, those answer 404 with the code `feature_disabled` before authentication or throttling (`apps/common/feature_flags.py`). What was already bought stays readable: the checkout list and detail, complaints, promotion redemptions and the payment admin panels. |
 
 **Set it together with `NEXT_PUBLIC_FEATURE_MARKETPLACE`.** The two guard the
 same product surface from two sides, and only one of them being on is the state
