@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import hashlib
 import hmac
 import json
@@ -13,6 +14,7 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.db import transaction
 from django.utils import timezone
+from google.auth import exceptions as google_exceptions
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 
@@ -180,12 +182,17 @@ def exchange_code_for_social_profile(
 
 
 def verify_google_id_token(token: str, client_id: str) -> dict:
+    # The library fetches Google's signing certificates with a 120-second default
+    # and no way to pass a timeout through `verify_oauth2_token`, hence the partial.
+    request = functools.partial(
+        google_requests.Request(), timeout=settings.OAUTH_HTTP_TIMEOUT_SECONDS
+    )
     try:
-        claims = google_id_token.verify_oauth2_token(
-            token,
-            google_requests.Request(),
-            client_id,
-        )
+        claims = google_id_token.verify_oauth2_token(token, request, client_id)
+    except google_exceptions.TransportError as exc:
+        raise SocialOAuthError(
+            "Nie udało się połączyć z Google. Spróbuj zalogować się ponownie."
+        ) from exc
     except ValueError as exc:
         raise SocialOAuthError("Token identyfikacyjny Google jest nieprawidłowy.") from exc
 

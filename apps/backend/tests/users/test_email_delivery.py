@@ -7,6 +7,7 @@ an unconfigured school is *skipped with a reason* rather than failed.
 
 from datetime import timedelta
 from smtplib import SMTPRecipientsRefused, SMTPSenderRefused
+from urllib.error import URLError
 
 import pytest
 from django.core.exceptions import ImproperlyConfigured
@@ -443,6 +444,46 @@ def test_a_refused_address_ends_after_one_try_not_a_connection_retry(monkeypatch
     assert outcome.retryable is False
     assert "połączyć" not in outcome.error
     assert "odrzucił" in outcome.error
+
+
+@pytest.mark.parametrize(
+    ("provider", "failure", "message"),
+    [
+        ("resend", URLError("Connection refused"), "Nie udało się połączyć z dostawcą poczty."),
+        ("resend", TimeoutError("timed out"), "Nie udało się połączyć z dostawcą poczty."),
+        ("smtp", OSError("Network is unreachable"), "Nie udało się połączyć z serwerem poczty."),
+    ],
+    ids=["resend-url-error", "resend-timeout", "smtp-os-error"],
+)
+def test_a_transport_failure_waits_for_another_try_instead_of_failing(
+    monkeypatch, provider, failure, message
+):
+    """The commonest production mail failure is the network, not a refusal, and mail is the only road for invitations and password resets."""
+
+    def _fail(*args, **kwargs):
+        raise failure
+
+    if provider == "resend":
+        monkeypatch.setattr("apps.users.services.email_delivery.urllib.request.urlopen", _fail)
+        adapter = ResendEmailAdapter("re_test_key", "no-reply@drively.pl")
+    else:
+        monkeypatch.setattr(EmailMultiAlternatives, "send", _fail)
+        adapter = SmtpEmailAdapter("no-reply@drively.pl")
+
+    outcome = adapter.send(to="student@example.com", subject="Zaproszenie", body="tresc")
+    delivery = _pending_delivery("network@example.com")
+    counts = process_pending_email_deliveries(adapter=adapter)
+
+    delivery.refresh_from_db()
+    assert outcome.delivered is False
+    assert outcome.retryable is True
+    assert outcome.rate_limited is False
+    assert outcome.error == message
+    assert counts["retrying"] == 1
+    assert counts["failed"] == 0
+    assert delivery.status == UserNotificationDeliveryStatus.PENDING
+    assert delivery.scheduled_at > timezone.now()
+    assert message in delivery.error_message
 
 
 # --- QA-MAIL-011: the suppression list is checked before every send --------

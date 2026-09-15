@@ -5,6 +5,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.utils import timezone
+from google.auth.exceptions import TransportError
 from rest_framework.test import APIClient
 
 from apps.users.models import (
@@ -157,6 +158,55 @@ def test_google_exchange_rejects_inconsistent_email(settings, monkeypatch):
             ),
             "provider-code",
         )
+
+
+def test_google_certificates_are_fetched_with_the_oauth_timeout_and_a_failure_is_a_provider_error(
+    settings, monkeypatch
+):
+    settings.OAUTH_HTTP_TIMEOUT_SECONDS = 5
+    seen = {}
+
+    def unreachable(self, url, method="GET", body=None, headers=None, timeout=120, **kwargs):
+        seen["timeout"] = timeout
+        raise TransportError("certificates unreachable")
+
+    def verify_oauth2_token(token, request, audience):
+        # What the library does first: fetch the signing certificates.
+        return request("https://www.googleapis.com/oauth2/v1/certs", method="GET")
+
+    monkeypatch.setattr(social_auth_service.google_requests.Request, "__call__", unreachable)
+    monkeypatch.setattr(
+        social_auth_service.google_id_token, "verify_oauth2_token", verify_oauth2_token
+    )
+
+    with pytest.raises(SocialOAuthError, match="połączyć z Google"):
+        social_auth_service.verify_google_id_token("id-token", "google-client-id")
+
+    assert seen["timeout"] == 5
+
+
+def test_an_unreachable_google_ends_the_callback_in_a_provider_error_redirect(
+    settings, monkeypatch
+):
+    configure_social_auth(settings)
+    monkeypatch.setattr(
+        social_auth_service,
+        "request_json",
+        lambda url, **kwargs: {"access_token": "access-token", "id_token": "id-token"},
+    )
+
+    def unreachable(*args, **kwargs):
+        raise TransportError("certificates unreachable")
+
+    monkeypatch.setattr(social_auth_service.google_id_token, "verify_oauth2_token", unreachable)
+    client = APIClient()
+    state = start_google_flow(client)
+
+    response = finish_google_callback(client, state)
+
+    assert response.status_code == 302
+    assert "provider_error" in response["Location"]
+    assert not SocialAccount.objects.exists()
 
 
 def test_social_oauth_start_redirects_to_google_with_state_cookie(settings):
