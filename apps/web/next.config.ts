@@ -93,7 +93,9 @@ const nextConfig: NextConfig = {
     rewrites: getMediaRewrites,
     experimental: {
         serverActions: {
-            bodySizeLimit: '5mb',
+            // A 10 MB scan, which the form promises and the backend accepts,
+            // plus the multipart overhead the action adds around it.
+            bodySizeLimit: '11mb',
         },
         // `optimizeCss` (Critters/Beasties) only runs under the Webpack
         // compiler; this project's production build uses Turbopack (Next 16

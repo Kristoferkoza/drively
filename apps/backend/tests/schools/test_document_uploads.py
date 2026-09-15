@@ -12,6 +12,7 @@ from apps.schools.models import (
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
+from apps.schools.serializers.documents.write import MAX_DOCUMENT_UPLOAD_SIZE
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -139,6 +140,30 @@ def test_document_upload_rejects_file_with_missing_content_type(settings, tmp_pa
     )
 
     assert response.status_code == 400
+    assert CourseDocumentAttachment.objects.filter(document=document).count() == 0
+
+
+@pytest.mark.parametrize("panel", ["student", "office"])
+def test_a_scan_above_the_limit_is_refused_before_the_body_is_stored(settings, tmp_path, panel):
+    """The ceiling is the same in the form, the action, the view and the serializer."""
+    settings.MEDIA_ROOT = tmp_path
+    student, manager, school, enrollment, document = create_document_fixture()
+    oversized = SimpleUploadedFile(
+        "orzeczenie.pdf",
+        b"%PDF-1.4 " + b"x" * (MAX_DOCUMENT_UPLOAD_SIZE + 1),
+        content_type="application/pdf",
+    )
+    if panel == "student":
+        client = authenticated_client(student)
+        url = f"/api/v1/schools/my-courses/{enrollment.uuid}/documents/{document.uuid}/upload/"
+    else:
+        client = authenticated_client(manager)
+        url = f"/api/v1/schools/memberships/{school.uuid}/documents/{document.uuid}/upload/"
+
+    response = client.post(url, {"file": oversized}, format="multipart")
+
+    assert response.status_code == 400
+    assert "file_too_large" in str(response.data["codes"])
     assert CourseDocumentAttachment.objects.filter(document=document).count() == 0
 
 

@@ -8,6 +8,7 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.image_uploads import validate_content_length
 from apps.common.query_serializers import read_query
 from apps.common.throttling import UserScopedRateThrottle
 
@@ -27,6 +28,7 @@ from ..serializers.documents.read import (
     SchoolCourseDocumentSerializer,
 )
 from ..serializers.documents.write import (
+    MAX_DOCUMENT_UPLOAD_SIZE,
     CourseDocumentUpdateSerializer,
     CourseDocumentUploadSerializer,
 )
@@ -106,6 +108,10 @@ class SchoolCourseDocumentUploadView(APIView):
 
     @transaction.atomic
     def post(self, request, school_uuid, document_uuid):
+        # From the header, before the multipart body is parsed into a temporary file.
+        validate_content_length(
+            request, MAX_DOCUMENT_UPLOAD_SIZE, field="file", code="file_too_large"
+        )
         membership = get_school_document_management_membership(request.user, school_uuid)
         document = get_object_or_404(
             lock_scoped_course_document(membership),
@@ -134,6 +140,9 @@ class MyCourseDocumentUploadView(APIView):
 
     @transaction.atomic
     def post(self, request, course_uuid, document_uuid):
+        validate_content_length(
+            request, MAX_DOCUMENT_UPLOAD_SIZE, field="file", code="file_too_large"
+        )
         enrollment = get_object_or_404(
             get_user_course_enrollments(request.user),
             uuid=course_uuid,

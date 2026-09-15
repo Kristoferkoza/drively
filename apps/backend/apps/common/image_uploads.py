@@ -50,7 +50,14 @@ SCHOOL_COVER_UPLOAD = ImageUploadSpec(
 )
 
 
-def validate_content_length(request, limit: int) -> None:
+def validate_content_length(
+    request, limit: int, *, field: str = "image", code: str = "image_too_large"
+) -> None:
+    """Refuse an oversized upload from the header, before the body is parsed to a temporary file.
+
+    The field and the code are the caller's, because the same guard now answers for a document scan and for an image.
+    """
+
     raw_length = request.META.get("CONTENT_LENGTH")
     if not raw_length:
         return
@@ -60,8 +67,8 @@ def validate_content_length(request, limit: int) -> None:
         return
     if content_length > limit:
         raise serializers.ValidationError(
-            {"image": f"Plik jest za duży. Maksymalny rozmiar to {format_bytes(limit)}."},
-            code="image_too_large",
+            {field: f"Plik jest za duży. Maksymalny rozmiar to {format_bytes(limit)}."},
+            code=code,
         )
 
 

@@ -59,10 +59,17 @@ const courseDocumentAttachmentSchema = z.object({
     createdAt: dateTimeSchema,
 });
 
-const uploadedCourseDocumentFileSchema = z.custom<File>(
-    (value) => value instanceof File && value.size > 0,
-    { error: 'Wybierz plik dokumentu.' },
-);
+// The same ceiling the backend enforces and the form promises, checked here so a
+// scan too big for the server action is refused with a sentence rather than a 413.
+export const MAX_COURSE_DOCUMENT_BYTES = 10 * 1024 * 1024;
+
+const uploadedCourseDocumentFileSchema = z
+    .custom<File>((value) => value instanceof File && value.size > 0, {
+        error: 'Wybierz plik dokumentu.',
+    })
+    .refine((file) => file.size <= MAX_COURSE_DOCUMENT_BYTES, {
+        error: 'Plik jest za duży. Maksymalny rozmiar to 10 MB.',
+    });
 
 export const courseDocumentUploadSchema = z.object({
     documentUuid: z.uuid(),
