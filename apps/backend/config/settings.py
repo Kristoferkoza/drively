@@ -450,6 +450,9 @@ LOGGING = {
         "correlation_id": {
             "()": "apps.common.observability.CorrelationIdFilter",
         },
+        "request_path": {
+            "()": "apps.common.observability.RequestPathFilter",
+        },
     },
     "formatters": {
         # One line of JSON per record (L26-OBS-02). A log a machine can read is
@@ -470,11 +473,12 @@ LOGGING = {
         "level": env("DJANGO_LOG_LEVEL"),
     },
     "loggers": {
-        # Django's request logger already reports 4xx and 5xx; it only needed a
-        # format and an id. Left at WARNING so a 404 does not drown the events
-        # that matter.
+        # Django's request logger already reports 4xx and 5xx; it needed a format,
+        # an id and the route in place of the typed path, which can carry a PESEL.
+        # Left at WARNING so a 404 does not drown the events that matter.
         "django.request": {
             "handlers": ["console"],
+            "filters": ["request_path"],
             "level": "WARNING",
             "propagate": False,
         },

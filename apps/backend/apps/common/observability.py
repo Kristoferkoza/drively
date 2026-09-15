@@ -100,6 +100,24 @@ def request_route(request) -> str:
     return getattr(match, "route", None) or UNRESOLVED_ROUTE
 
 
+class RequestPathFilter(logging.Filter):
+    """Puts the matched route where Django's request logger writes the typed path.
+
+    `log_response` formats "Not Found: /the/path" for every 4xx and 5xx, and a path carries whatever the caller put in it, an e-mail or a PESEL included.
+    """
+
+    def filter(self, record):
+        request = getattr(record, "request", None)
+        if request is None or not isinstance(record.args, tuple):
+            return True
+        typed = {request.path, request.path.encode("unicode_escape").decode("ascii")}
+        route = request_route(request)
+        record.args = tuple(
+            route if isinstance(arg, str) and arg in typed else arg for arg in record.args
+        )
+        return True
+
+
 class JsonFormatter(logging.Formatter):
     """One line of JSON per record, with a fixed set of keys.
 
@@ -120,6 +138,8 @@ class JsonFormatter(logging.Formatter):
                 payload[field] = value
         if record.exc_info:
             payload["exc_type"] = record.exc_info[0].__name__
+            # With DEBUG off this is the only place a 500 says where in the code it failed.
+            payload["exc_text"] = self.formatException(record.exc_info)
         return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
 

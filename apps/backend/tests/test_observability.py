@@ -13,11 +13,13 @@ from contextlib import contextmanager
 
 import pytest
 from django.test import Client
+from django.urls import path
 
 from apps.common.brand import REQUEST_LOGGER
 from apps.common.observability import (
     MAX_REQUEST_ID_LENGTH,
     REQUEST_ID_HEADER,
+    REQUEST_LOG_FIELDS,
     UNRESOLVED_ROUTE,
     CorrelationIdFilter,
     ForbiddenLogField,
@@ -123,10 +125,10 @@ def test_an_event_with_no_fields_still_writes_its_name(caplog):
 
 
 @contextmanager
-def captured_request_lines():
+def captured_request_lines(logger_name=REQUEST_LOGGER):
     """Capture what the configured pipeline would actually write.
 
-    `drively.request` does not propagate, so pytest's `caplog` never sees it.
+    `drively.request` and `django.request` do not propagate, so pytest's `caplog` never sees them.
     Attaching here also means the assertions run against the real formatter and
     the real filter rather than a hand-rolled copy of them, which is the only
     way this test fails if the settings stop wiring them together.
@@ -136,7 +138,7 @@ def captured_request_lines():
     handler = logging.StreamHandler(stream)
     handler.setFormatter(JsonFormatter())
     handler.addFilter(CorrelationIdFilter())
-    logger = logging.getLogger(REQUEST_LOGGER)
+    logger = logging.getLogger(logger_name)
     logger.addHandler(handler)
     lines = []
     try:
@@ -194,3 +196,58 @@ def test_the_formatter_drops_anything_outside_the_whitelist():
 
     (line,) = lines
     assert "student_email" not in json.dumps(line)
+
+
+# --- Django's own request logger: the traceback in, the typed path out ------
+
+ALLOWED_LINE_KEYS = {
+    "ts",
+    "level",
+    "logger",
+    "correlation_id",
+    "message",
+    "exc_type",
+    "exc_text",
+    *REQUEST_LOG_FIELDS,
+}
+
+
+def _fail(_request, **_kwargs):
+    raise RuntimeError("forced failure for the log test")
+
+
+urlpatterns = [path("boom/<str:who>/", _fail)]
+
+
+@pytest.mark.urls(__name__)
+def test_an_unhandled_exception_logs_its_traceback_under_the_route():
+    email = "jan.kowalski@example.com"
+
+    with captured_request_lines("django.request") as lines:
+        response = Client(raise_request_exception=False).get(f"/boom/{email}/")
+
+    assert response.status_code == 500
+    (line,) = lines
+    assert line["level"] == "ERROR"
+    assert line["message"] == "Internal Server Error: boom/<str:who>/"
+    assert line["exc_type"] == "RuntimeError"
+    assert "Traceback (most recent call last)" in line["exc_text"]
+    assert "_fail" in line["exc_text"]
+    assert email not in json.dumps(line, ensure_ascii=False)
+    assert set(line) <= ALLOWED_LINE_KEYS
+
+
+def test_a_not_found_path_carrying_personal_data_is_logged_as_unresolved():
+    email, phone, pesel = "jan.kowalski@example.com", "601234567", "90010112345"
+
+    with captured_request_lines("django.request") as lines:
+        response = Client().get(f"/api/v1/schools/{email}/{phone}/{pesel}/")
+
+    assert response.status_code == 404
+    (line,) = lines
+    rendered = json.dumps(line, ensure_ascii=False)
+    assert line["message"] == f"Not Found: {UNRESOLVED_ROUTE}"
+    assert email not in rendered
+    assert phone not in rendered
+    assert pesel not in rendered
+    assert set(line) <= ALLOWED_LINE_KEYS
