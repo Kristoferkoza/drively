@@ -86,6 +86,12 @@ test("toggling the learning section back keeps the reader where they were", asyn
     // It was invisible until the QA-33 workaround came out of the suite, because
     // that helper fetched the action's response and handed it over whole, which
     // is not how the response arrives for a reader.
+    //
+    // Accepted as it stands, by the owner's ruling: measurement cleared our code
+    // (no scrollTop, scrollIntoView or focus call, no resize, no anchoring, no
+    // router.refresh), the jump is a single 120 px scroll under an artificial
+    // load, and the remaining lead points at the framework. The fixme is the
+    // record; it comes out when a reader reports the jump or the framework moves.
     test.fixme();
 
     const { toggle, before } = await readerAtTheToggle(page);
