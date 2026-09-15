@@ -3,7 +3,7 @@ import 'server-only';
 import { refreshAuthTokens } from './auth/client';
 import { clientAddressHeader } from './client-address';
 import { REQUEST_ID_HEADER, getCorrelationId } from './correlation';
-import { getInternalApiUrl } from './env';
+import { getBackendTimeoutMs, getInternalApiUrl } from './env';
 import { createRequestHeaders, getRequestHeaders } from './headers';
 import { buildBackendUrl, type QueryParams } from './url';
 
@@ -46,7 +46,10 @@ const fetchApi = async (
         next,
     };
 
-    const response = await fetch(url, request);
+    const response = await fetch(url, {
+        ...request,
+        signal: AbortSignal.timeout(getBackendTimeoutMs()),
+    });
     if (response.status !== 401) return response;
 
     // Shared per request: several fetches landing here at once, each starting its
@@ -57,6 +60,8 @@ const fetchApi = async (
 
     return fetch(url, {
         ...request,
+        // A fresh bound: the first attempt and the refresh already spent part of the old one.
+        signal: AbortSignal.timeout(getBackendTimeoutMs()),
         headers: {
             ...createRequestHeaders(refreshedAccess, { json }),
             [REQUEST_ID_HEADER]: correlationId,

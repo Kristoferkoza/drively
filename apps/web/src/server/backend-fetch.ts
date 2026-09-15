@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { clientAddressHeader } from './client-address';
-import { backendUrl } from './env';
+import { backendUrl, getBackendTimeoutMs } from './env';
 
 /**
  * One way out of this server to the backend, for the calls that build their own
@@ -21,5 +21,6 @@ export const backendFetch = async (
     return fetch(backendUrl(path), {
         ...init,
         headers: { ...init?.headers, ...forwarded },
+        signal: AbortSignal.timeout(getBackendTimeoutMs()),
     });
 };

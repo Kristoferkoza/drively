@@ -185,6 +185,7 @@ read from the backend `.env`.
 | Variable | Used by | Purpose |
 | --- | --- | --- |
 | `INTERNAL_API_URL` | server code (`src/server/env.ts`, `src/server/api.ts`, `src/proxy.ts`) | Base URL the Next.js server uses for backend calls (SSR, server actions, token refresh). |
+| `BACKEND_TIMEOUT_MS` | server code (`src/server/env.ts`, read by `api`, `backendFetch` and `publicQuery`) | How long the Next.js server waits for a backend request, headers and body, before aborting it; a positive number of milliseconds, `30000` when unset or invalid. An aborted read reaches the route error boundary and an aborted mutation returns the generic form error. Keep it below gunicorn `--timeout 60` so the web answers first. The document download proxy streams through `api`, so a scan slower than this is cut off. |
 | `PUBLIC_API_URL` | server code (social login URLs, proxy fallback) | Public backend base URL embedded into browser-facing redirects (OAuth). Social login buttons are disabled when unset. |
 | `NEXT_PUBLIC_API_URL` | client bundle (`src/lib/media-url.ts`, `next.config.ts` image `remotePatterns`) | Public backend base URL used to resolve `/media/...` upload URLs (avatars, school covers) and to allow-list the host for `next/image`. |
 | `NEXT_PUBLIC_PUBLIC_API_URL` | client bundle | Fallback for `NEXT_PUBLIC_API_URL`. |
@@ -328,7 +329,7 @@ at build time.
 | Variable | When it is read |
 | --- | --- |
 | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PUBLIC_API_URL` | Build time, as `--build-arg`: they are compiled into the browser bundle |
-| `INTERNAL_API_URL`, `PUBLIC_API_URL` | Run time, as environment variables |
+| `INTERNAL_API_URL`, `PUBLIC_API_URL`, `BACKEND_TIMEOUT_MS` | Run time, as environment variables |
 | `PORT`, `HOSTNAME` | Run time; the image defaults to `3000` on `0.0.0.0` |
 
 The build arguments default to empty on purpose. An image built without them

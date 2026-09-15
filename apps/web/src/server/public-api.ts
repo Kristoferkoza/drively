@@ -4,7 +4,7 @@ import type { z } from 'zod';
 
 import { HttpError } from '@/lib/errors';
 
-import { getInternalApiUrl } from './env';
+import { getBackendTimeoutMs, getInternalApiUrl } from './env';
 import { buildBackendUrl, type QueryParams } from './url';
 
 const DEFAULT_REVALIDATE_SECONDS = 3600;
@@ -40,6 +40,7 @@ export const publicQuery = async <S extends z.ZodTypeAny>(
 
     const response = await fetch(buildBackendUrl(baseUrl, path, params), {
         next: { revalidate },
+        signal: AbortSignal.timeout(getBackendTimeoutMs()),
     });
 
     if (nullableStatuses.includes(response.status)) return null;
