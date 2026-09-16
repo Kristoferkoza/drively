@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Prefetch
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.exceptions import ValidationError as DRFValidationError
@@ -17,6 +18,7 @@ from ..selectors.course_offers import get_active_offer_variants, get_school_enro
 from ..selectors.documents import get_student_card_documents
 from ..selectors.exams import get_course_exam_queryset
 from ..selectors.lessons import get_driving_lesson_queryset
+from ..selectors.object_scope import instructor_within_branch_scope
 from ..selectors.staff import get_assignable_instructors, get_school_teaching_instructors
 from ..selectors.students import (
     apply_school_student_filters,
@@ -144,6 +146,12 @@ class SchoolPreferredInstructorQueueView(APIView):
             get_school_teaching_instructors(membership.school),
             user__uuid=instructor_uuid,
         )
+        # The rows below are narrowed already, but the header names the
+        # instructor, and resolving them across the whole school let a uuid
+        # alone confirm that another branch's instructor exists. Out of reach
+        # answers the same as absent, the way the assignment picker does.
+        if not instructor_within_branch_scope(membership, instructor):
+            raise Http404
         queryset = get_school_preferred_instructor_queue_enrollments(
             membership,
             instructor,
