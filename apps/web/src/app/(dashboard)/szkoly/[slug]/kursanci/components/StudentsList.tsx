@@ -2,6 +2,9 @@
 
 import { useMemo, useTransition } from 'react';
 
+import { Users } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 import { StaticTable } from '@/components/static-table';
 
@@ -16,6 +19,8 @@ interface StudentsListProps {
     students: SchoolStudent[];
     totalCount: number;
     categories: LicenseCategory[];
+    /** Whether a filter narrowed this list, so the empty state blames the right thing. */
+    filtered: boolean;
 }
 
 export const StudentsList = ({
@@ -23,6 +28,7 @@ export const StudentsList = ({
     students,
     totalCount,
     categories,
+    filtered,
 }: StudentsListProps) => {
     const [pending, startTransition] = useTransition();
     const columns = useMemo(() => getStudentColumns(schoolSlug), [schoolSlug]);
@@ -34,18 +40,36 @@ export const StudentsList = ({
                 categories={categories}
             />
 
-            <StaticTable
-                data={students}
-                columns={columns}
-                getRowKey={(row) => row.uuid}
-                disabled={pending}
-            />
+            {students.length === 0 ? (
+                <EmptyState
+                    icon={Users}
+                    title={
+                        filtered
+                            ? 'Brak kursantów dla wybranych filtrów'
+                            : 'Brak kursantów w tej szkole'
+                    }
+                    description={
+                        filtered
+                            ? 'Zmień wyszukiwanie albo zawężenie listy, aby zobaczyć pozostałych kursantów.'
+                            : 'Gdy zapiszesz pierwszego kursanta, pojawi się na tej liście.'
+                    }
+                />
+            ) : (
+                <>
+                    <StaticTable
+                        data={students}
+                        columns={columns}
+                        getRowKey={(row) => row.uuid}
+                        disabled={pending}
+                    />
 
-            <Pagination
-                totalItems={totalCount}
-                pending={pending}
-                startTransition={startTransition}
-            />
+                    <Pagination
+                        totalItems={totalCount}
+                        pending={pending}
+                        startTransition={startTransition}
+                    />
+                </>
+            )}
         </div>
     );
 };

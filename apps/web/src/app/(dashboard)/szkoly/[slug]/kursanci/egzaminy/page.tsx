@@ -101,6 +101,17 @@ const SchoolExamsPage = async ({
                 examinerOptions={examinerOptions}
                 categories={categories}
                 canManageExams={canManageExams}
+                // Sorting is not on this list: it reorders rows, it never
+                // removes one, so an empty list can never be its fault.
+                filtered={Boolean(
+                    szukaj ||
+                    kategoria ||
+                    rodzaj ||
+                    typ ||
+                    status ||
+                    od ||
+                    scheduledTo,
+                )}
             />
         </StudentsAreaShell>
     );

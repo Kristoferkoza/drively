@@ -1,7 +1,10 @@
+import { CalendarOff, Users } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
 
+import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import {
@@ -53,6 +56,12 @@ const StaffWorkloadPage = async ({
         workload.weekStart,
         workload.weekEnd,
     );
+    // No rows never means "a quiet week": the backend builds one row per
+    // instructor, so an empty table is a school without instructors. A quiet
+    // week comes back as rows of zeros, which is a different thing to say.
+    const hasAnyHours = workload.items.some(
+        (row) => row.availableHours > 0 || row.scheduledHours > 0,
+    );
 
     return (
         <StaffAreaShell schoolDetails={schoolDetails}>
@@ -72,11 +81,50 @@ const StaffWorkloadPage = async ({
                     />
                 </div>
 
-                <StaticTable
-                    data={workload.items}
-                    columns={staffWorkloadColumns}
-                    getRowKey={(row) => row.uuid}
-                />
+                {workload.items.length === 0 ? (
+                    <EmptyState
+                        icon={Users}
+                        title="Brak instruktorów do pokazania"
+                        description="Obciążenie liczy pracowników z uprawnieniem do prowadzenia jazd. Dodaj instruktora albo nadaj to uprawnienie komuś z zespołu, a tydzień wypełni się sam."
+                        action={
+                            <EmptyStateAction
+                                href={schoolRoutes.staff.format({
+                                    schoolSlug: slug,
+                                })}
+                            >
+                                Przejdź do pracowników
+                            </EmptyStateAction>
+                        }
+                    />
+                ) : (
+                    <>
+                        {!hasAnyHours && (
+                            <EmptyState
+                                variant="compact"
+                                titleAs="h3"
+                                icon={CalendarOff}
+                                title="Brak godzin w tym tygodniu"
+                                description="Instruktorzy są, ale w tym tygodniu nikt nie ma ani dostępności, ani zaplanowanych jazd. Zajrzyj do innego tygodnia albo uzupełnij grafiki."
+                                action={
+                                    <EmptyStateAction
+                                        variant="outline"
+                                        href={schoolRoutes.staffWorkload.format(
+                                            { schoolSlug: slug },
+                                        )}
+                                    >
+                                        Pokaż bieżący tydzień
+                                    </EmptyStateAction>
+                                }
+                            />
+                        )}
+
+                        <StaticTable
+                            data={workload.items}
+                            columns={staffWorkloadColumns}
+                            getRowKey={(row) => row.uuid}
+                        />
+                    </>
+                )}
             </div>
         </StaffAreaShell>
     );

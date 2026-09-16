@@ -22,6 +22,8 @@ interface ExamsSectionProps {
     examinerOptions: CourseExamExaminerOption[];
     categories: LicenseCategory[];
     canManageExams: boolean;
+    /** Whether a filter narrowed this list, so the empty state blames the right thing. */
+    filtered: boolean;
 }
 
 export const ExamsSection = ({
@@ -31,6 +33,7 @@ export const ExamsSection = ({
     examinerOptions,
     categories,
     canManageExams,
+    filtered,
 }: ExamsSectionProps) => {
     const [pending, startTransition] = useTransition();
 
@@ -48,6 +51,7 @@ export const ExamsSection = ({
                     students={students}
                     examinerOptions={examinerOptions}
                     canManageExams={canManageExams}
+                    filtered={filtered}
                 />
                 <Pagination
                     totalItems={exams.totalCount}

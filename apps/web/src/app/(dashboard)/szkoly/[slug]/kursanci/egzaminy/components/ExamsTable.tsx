@@ -17,6 +17,8 @@ interface ExamsTableProps {
     students: CourseExamStudentOption[];
     examinerOptions: CourseExamExaminerOption[];
     canManageExams: boolean;
+    /** Whether a filter narrowed this list, so the empty state blames the right thing. */
+    filtered: boolean;
 }
 
 export const ExamsTable = ({
@@ -25,14 +27,23 @@ export const ExamsTable = ({
     students,
     examinerOptions,
     canManageExams,
+    filtered,
 }: ExamsTableProps) => {
     if (exams.length === 0) {
         return (
             <EmptyState
                 variant="card"
                 icon={ClipboardCheck}
-                title="Brak egzaminów"
-                description="Po dodaniu egzaminu wewnętrznego pojawi się tutaj. Terminy WORD będą widoczne, gdy zostaną zapisane poza panelem szkoły."
+                title={
+                    filtered
+                        ? 'Brak egzaminów dla wybranych filtrów'
+                        : 'Brak egzaminów'
+                }
+                description={
+                    filtered
+                        ? 'Zmień wyszukiwanie, zakres dat albo pozostałe zawężenia, aby zobaczyć inne egzaminy.'
+                        : 'Po dodaniu egzaminu wewnętrznego pojawi się tutaj. Terminy WORD będą widoczne, gdy zostaną zapisane poza panelem szkoły.'
+                }
             />
         );
     }

@@ -81,6 +81,9 @@ const StaffPage = async ({
                     staff={staff.items}
                     totalCount={staff.totalCount}
                     schoolSlug={slug}
+                    // Sorting is not on this list: it reorders rows, it never
+                    // removes one, so an empty list can never be its fault.
+                    filtered={Boolean(szukaj || zakres || status || dostep)}
                 />
             </div>
         </StaffAreaShell>

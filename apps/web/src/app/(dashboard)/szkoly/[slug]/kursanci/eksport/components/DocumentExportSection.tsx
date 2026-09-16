@@ -110,8 +110,12 @@ export const DocumentExportSection = ({
                     {exportData.courseCount === 0 ? (
                         <EmptyState
                             icon={FileStack}
-                            title="Nic do wyeksportowania w tym zakresie"
-                            description="Zmień zakres dat albo wyłącz filtr gotowych kursów."
+                            // "Brak ..." rather than "Nic ...", and a date range
+                            // rather than a filter: on a bare URL nobody set a
+                            // filter, so blaming one sends a fresh school
+                            // looking for something it never touched.
+                            title="Brak kursów do wyeksportowania w tym zakresie"
+                            description="Zmień zakres dat albo obejmij zestawieniem także kursy jeszcze nieukończone."
                         />
                     ) : (
                         <Card>
