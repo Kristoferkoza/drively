@@ -17,14 +17,14 @@ import {
 import type {
     CourseExam,
     CourseExamExaminerOption,
+    CourseExamStudentOption,
 } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../lib/schemas';
 import { ExamForm } from './ExamForm';
 
 interface ExamDialogProps {
     schoolSlug: string;
-    students: SchoolStudent[];
+    students: CourseExamStudentOption[];
     examinerOptions: CourseExamExaminerOption[];
     exam?: CourseExam;
 }

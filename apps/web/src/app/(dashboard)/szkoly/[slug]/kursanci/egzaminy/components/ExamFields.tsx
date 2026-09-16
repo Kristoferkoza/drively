@@ -19,10 +19,10 @@ import {
 import type {
     CourseExam,
     CourseExamExaminerOption,
+    CourseExamStudentOption,
     courseExamWriteSchema,
 } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../lib/schemas';
 import {
     getExamExaminerOptions,
     getExamStudentOptions,
@@ -38,7 +38,7 @@ type CourseExamForm = UseFormReturn<
 
 interface ExamFieldsProps {
     form: CourseExamForm;
-    students: SchoolStudent[];
+    students: CourseExamStudentOption[];
     examinerOptions: CourseExamExaminerOption[];
     exam?: CourseExam;
     isTheoryExam: boolean;

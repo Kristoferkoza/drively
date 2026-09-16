@@ -9,12 +9,12 @@ import {
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
-import { getSchoolStudents } from '../lib/api';
 import { ExamDialog } from './components/ExamDialog';
 import { ExamsSection } from './components/ExamsSection';
 import { ExamsSummaryCards } from './components/ExamsSummaryCards';
 import {
     getSchoolCourseExamExaminerOptions,
+    getSchoolCourseExamStudentOptions,
     getSchoolCourseExams,
 } from './lib/api';
 import { loadSchoolExamsSearchParams } from './lib/searchParams';
@@ -71,19 +71,9 @@ const SchoolExamsPage = async ({
             limit,
             offset,
         }),
-        getSchoolStudents(slug, {
-            search: '',
-            category: '',
-            status: 'ACTIVE',
-            instructor: '',
-            paymentStatus: '',
-            progress: '',
-            stage: '',
-            receivables: '',
-            sortBy: 'name-asc',
-            limit: 200,
-            offset: 0,
-        }),
+        // The picker's own endpoint: every active learner in the member's
+        // reach, because a page of the roster hid everyone past its size.
+        canManageExams ? getSchoolCourseExamStudentOptions(slug) : [],
         getLicenseCategories(),
         // The picker's own endpoint requires `exams:manage`, so a viewer who
         // can only see the list would 403 on an unconditional call.
@@ -97,7 +87,7 @@ const SchoolExamsPage = async ({
                 canManageExams ? (
                     <ExamDialog
                         schoolSlug={slug}
-                        students={students.items}
+                        students={students}
                         examinerOptions={examinerOptions}
                     />
                 ) : null
@@ -107,7 +97,7 @@ const SchoolExamsPage = async ({
             <ExamsSection
                 schoolSlug={slug}
                 exams={exams}
-                students={students.items}
+                students={students}
                 examinerOptions={examinerOptions}
                 categories={categories}
                 canManageExams={canManageExams}

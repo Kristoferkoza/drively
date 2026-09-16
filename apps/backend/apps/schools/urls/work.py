@@ -32,6 +32,7 @@ from ..api.exams import (
     SchoolCourseExamDetailView,
     SchoolCourseExamExaminerOptionsView,
     SchoolCourseExamListCreateView,
+    SchoolCourseExamStudentOptionsView,
     SchoolPracticalExamAttemptListView,
 )
 from ..api.internal_exam_sheet import SchoolInternalExamSheetView
@@ -146,6 +147,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/exams/examiner-options/",
         SchoolCourseExamExaminerOptionsView.as_view(),
         name="school-course-exam-examiner-options",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/exams/student-options/",
+        SchoolCourseExamStudentOptionsView.as_view(),
+        name="school-course-exam-student-options",
     ),
     path(
         "memberships/<slug:school_uuid>/exams/<uuid:exam_uuid>/",

@@ -2,10 +2,9 @@ import { splitScheduledAtParts } from '@/lib/course-exams/scheduled-at-parts';
 import type {
     CourseExam,
     CourseExamExaminerOption,
+    CourseExamStudentOption,
 } from '@/lib/course-exams/schemas';
 import { formatDate } from '@/lib/formatters/date';
-
-import type { SchoolStudent } from '../../lib/schemas';
 
 const formatPracticePassed = (practicePassed: boolean | null): string => {
     if (practicePassed === true) return 'true';
@@ -19,7 +18,7 @@ interface ExamSelectOption {
 }
 
 type ExamStudentOptionSource = Pick<
-    SchoolStudent,
+    CourseExamStudentOption,
     'uuid' | 'fullName' | 'category' | 'startedAt'
 >;
 type ExamOptionSource = Pick<
@@ -95,7 +94,7 @@ export const getExamExaminerOptions = (
 
 export const getExamDefaultFormValues = (
     schoolSlug: string,
-    students: SchoolStudent[],
+    students: CourseExamStudentOption[],
     exam?: CourseExam,
 ) => {
     const { scheduledDate, scheduledTime } = splitScheduledAtParts(

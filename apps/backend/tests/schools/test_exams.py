@@ -4,6 +4,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    CourseEnrollmentStatus,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -1146,6 +1147,56 @@ def test_examiner_options_lists_only_staff_who_can_manage_exams():
     names = [option["name"] for option in response.data]
     assert "Ala Uprawniona" in names
     assert "Piotr Prosty" not in names
+
+
+def test_student_options_list_every_active_learner_not_just_the_first_page():
+    """QA-91: the dialog offers a closed list, and the roster endpoint clamps a
+    page to 100 without saying so, so a school with 101 active learners could
+    not name the hundred and first on an exam at all."""
+    manager = create_user("student-options-manager@example.com")
+    school = create_school("OSK Setka Kursantow")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    for index in range(101):
+        create_enrollment(
+            user=create_user(f"student-options-{index}@example.com"),
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status=CourseEnrollmentStatus.ACTIVE,
+            started_at=date(2026, 1, 10),
+        )
+    closed = create_enrollment(
+        user=create_user("student-options-closed@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status=CourseEnrollmentStatus.INACTIVE,
+        started_at=date(2026, 1, 10),
+    )
+
+    response = authenticated_client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/student-options/"
+    )
+
+    assert response.status_code == 200
+    uuids = [option["uuid"] for option in response.data]
+    assert len(uuids) == 101
+    assert str(closed.uuid) not in uuids
+    assert set(response.data[0]) == {"uuid", "fullName", "category", "startedAt"}
+
+
+def test_student_options_are_refused_to_a_member_who_may_not_record_exams():
+    """The picker is gated like the write it feeds, so it offers nothing the
+    exam endpoint would refuse to save."""
+    instructor = create_user("student-options-instructor@example.com")
+    school = create_school("OSK Opcje Bez Uprawnien")
+    create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
+
+    response = authenticated_client(instructor).get(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/student-options/"
+    )
+
+    assert response.status_code == 403
 
 
 def test_editing_an_unrelated_field_keeps_a_now_ineligible_recorded_examiner():

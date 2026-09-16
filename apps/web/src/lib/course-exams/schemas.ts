@@ -127,12 +127,24 @@ export const courseExamWriteSchema = z
         scheduledAt: buildScheduledAt(scheduledDate, scheduledTime),
     }));
 
+// The exam dialog's own picker: every active learner of the school, with just
+// what the label needs. A page of the roster would hide everyone past its size.
+const courseExamStudentOptionSchema = z.object({
+    uuid: z.uuid(),
+    fullName: z.string(),
+    category: z.string(),
+    startedAt: dateSchema,
+});
+
 export const rawCourseExamSchema = createRawSchema(courseExamSchema);
 export const rawCourseExamListResponseSchema = createRawSchema(
     courseExamListResponseSchema,
 );
 export const rawCourseExamExaminerOptionsResponseSchema = createRawSchema(
     z.array(courseExamExaminerOptionSchema),
+);
+export const rawCourseExamStudentOptionsResponseSchema = createRawSchema(
+    z.array(courseExamStudentOptionSchema),
 );
 
 export type CourseExam = z.output<typeof courseExamSchema>;
@@ -141,6 +153,9 @@ export type CourseExamType = z.output<typeof courseExamTypeSchema>;
 export type CourseExamStatus = z.output<typeof courseExamStatusSchema>;
 export type CourseExamExaminerOption = z.output<
     typeof courseExamExaminerOptionSchema
+>;
+export type CourseExamStudentOption = z.output<
+    typeof courseExamStudentOptionSchema
 >;
 export type CourseExamListResponse = z.output<
     typeof courseExamListResponseSchema

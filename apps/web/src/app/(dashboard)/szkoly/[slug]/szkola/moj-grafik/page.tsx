@@ -66,7 +66,9 @@ const MySchedulePage = async ({
         getSchoolLessons(slug, {
             status: 'SCHEDULED',
             scope: 'upcoming',
-            limit: 200,
+            // The server caps a page at 100 and says nothing when it does, so
+            // asking for more only looked like a bigger answer.
+            limit: 100,
         }),
         // Advisory only: a missing read permission or a transient failure leaves
         // the notice off and never blocks the instructor's own schedule.

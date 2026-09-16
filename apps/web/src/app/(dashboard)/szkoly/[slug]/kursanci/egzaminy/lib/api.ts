@@ -8,9 +8,11 @@ import {
     rawCourseExamExaminerOptionsResponseSchema,
     rawCourseExamListResponseSchema,
     rawCourseExamSchema,
+    rawCourseExamStudentOptionsResponseSchema,
     type CourseExam,
     type CourseExamExaminerOption,
     type CourseExamListResponse,
+    type CourseExamStudentOption,
     type CourseExamWriteInput,
 } from '@/lib/course-exams/schemas';
 import { api, queryRequired } from '@/server';
@@ -35,6 +37,15 @@ export const getSchoolCourseExamExaminerOptions = async (
     return queryRequired(
         schoolsApiPaths.membershipExamExaminerOptions.format({ schoolSlug }),
         rawCourseExamExaminerOptionsResponseSchema,
+    );
+};
+
+export const getSchoolCourseExamStudentOptions = async (
+    schoolSlug: string,
+): Promise<CourseExamStudentOption[]> => {
+    return queryRequired(
+        schoolsApiPaths.membershipExamStudentOptions.format({ schoolSlug }),
+        rawCourseExamStudentOptionsResponseSchema,
     );
 };
 

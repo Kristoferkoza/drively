@@ -16,6 +16,7 @@ from ..selectors.exams import (
     get_course_exam_counts,
     get_course_exam_queryset,
     get_exam_examiner_options,
+    get_exam_student_options,
     get_school_course_exam_queryset,
     order_course_exams,
 )
@@ -29,6 +30,7 @@ from ..serializers.exams import (
     CourseExamExaminerOptionSerializer,
     CourseExamListResponseSerializer,
     CourseExamSerializer,
+    CourseExamStudentOptionSerializer,
     CourseExamUpdateSerializer,
     CourseExamWriteSerializer,
     PracticalExamAttemptListResponseSerializer,
@@ -157,6 +159,19 @@ class SchoolCourseExamExaminerOptionsView(APIView):
         membership = get_school_exam_management_membership(request.user, school_uuid)
         options = get_exam_examiner_options(membership.school)
         return Response(CourseExamExaminerOptionSerializer(options, many=True).data)
+
+
+@extend_schema(responses=CourseExamStudentOptionSerializer(many=True))
+class SchoolCourseExamStudentOptionsView(APIView):
+    """Learners the office may name on an exam.
+
+    Gated like recording one, and unpaginated: the dialog offers a closed list, so a page size would hide the learners past it.
+    """
+
+    def get(self, request, school_uuid):
+        membership = get_school_exam_management_membership(request.user, school_uuid)
+        options = get_exam_student_options(membership)
+        return Response(CourseExamStudentOptionSerializer(options, many=True).data)
 
 
 @extend_schema(request=CourseExamUpdateSerializer, responses=CourseExamSerializer)

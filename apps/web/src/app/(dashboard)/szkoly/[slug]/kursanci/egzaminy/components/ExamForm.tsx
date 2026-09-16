@@ -16,16 +16,16 @@ import {
     courseExamWriteSchema,
     type CourseExam,
     type CourseExamExaminerOption,
+    type CourseExamStudentOption,
 } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../lib/schemas';
 import { createSchoolCourseExam, updateSchoolCourseExam } from '../lib/actions';
 import { ExamFields } from './ExamFields';
 import { getExamDefaultFormValues } from './exam-form-defaults';
 
 interface ExamFormProps {
     schoolSlug: string;
-    students: SchoolStudent[];
+    students: CourseExamStudentOption[];
     examinerOptions: CourseExamExaminerOption[];
     exam?: CourseExam;
     onSuccess?: () => void;

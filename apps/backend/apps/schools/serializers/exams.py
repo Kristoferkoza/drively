@@ -18,6 +18,18 @@ from ..selectors.students import get_scoped_enrollment_ids
 from ..services.readiness import get_exam_display_label, sync_readiness_from_exam
 
 
+class CourseExamStudentOptionSerializer(serializers.Serializer):
+    """One learner the exam dialog may name, with what its label needs and nothing else."""
+
+    uuid = serializers.UUIDField()
+    fullName = serializers.SerializerMethodField()
+    category = serializers.CharField()
+    startedAt = serializers.DateField(source="started_at")
+
+    def get_fullName(self, enrollment) -> str:
+        return get_user_display_name(enrollment.user)
+
+
 class CourseExamExaminerOptionSerializer(serializers.Serializer):
     uuid = serializers.UUIDField(source="user.uuid")
     name = serializers.SerializerMethodField()

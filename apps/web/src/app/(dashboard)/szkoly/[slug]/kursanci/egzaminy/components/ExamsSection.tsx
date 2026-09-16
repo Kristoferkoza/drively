@@ -9,16 +9,16 @@ import type { LicenseCategory } from '@/lib/category';
 import type {
     CourseExamExaminerOption,
     CourseExamListResponse,
+    CourseExamStudentOption,
 } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../lib/schemas';
 import { ExamFilters } from './ExamFilters';
 import { ExamsTable } from './ExamsTable';
 
 interface ExamsSectionProps {
     schoolSlug: string;
     exams: CourseExamListResponse;
-    students: SchoolStudent[];
+    students: CourseExamStudentOption[];
     examinerOptions: CourseExamExaminerOption[];
     categories: LicenseCategory[];
     canManageExams: boolean;

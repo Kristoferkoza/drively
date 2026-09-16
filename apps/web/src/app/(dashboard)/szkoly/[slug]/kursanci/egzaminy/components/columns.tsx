@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import type {
     CourseExam,
     CourseExamExaminerOption,
+    CourseExamStudentOption,
 } from '@/lib/course-exams/schemas';
 import { schoolRoutes } from '@/lib/routes';
 import {
@@ -17,12 +18,11 @@ import {
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
 
-import type { SchoolStudent } from '../../lib/schemas';
 import { ExamDialog } from './ExamDialog';
 
 interface ExamColumnsParams {
     schoolSlug: string;
-    students: SchoolStudent[];
+    students: CourseExamStudentOption[];
     examinerOptions: CourseExamExaminerOption[];
     canManageExams: boolean;
 }

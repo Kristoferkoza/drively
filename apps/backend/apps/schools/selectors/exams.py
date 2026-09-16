@@ -2,6 +2,7 @@ from django.db.models import F, Q
 from django.utils import timezone
 
 from ..models import (
+    CourseEnrollmentStatus,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
@@ -41,6 +42,22 @@ def get_exam_examiner_options(school):
         for membership in memberships
         if has_any_school_permission(membership, EXAM_MANAGE_PERMISSION_KEYS)
     ]
+
+
+def get_exam_student_options(membership):
+    """The active enrolments this member may name on an exam, all of them.
+
+    The dialog offers a closed list, so a page size here would silently hide everyone past it.
+    """
+    # Imported here: the student selectors already import this module, and a
+    # second edge at module level closes the circle.
+    from .students import get_school_student_enrollments
+
+    return (
+        get_school_student_enrollments(membership)
+        .filter(status=CourseEnrollmentStatus.ACTIVE)
+        .order_by("user__last_name", "user__first_name", "started_at")
+    )
 
 
 def get_school_course_exam_queryset(membership):

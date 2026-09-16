@@ -6,15 +6,15 @@ import { StaticTable } from '@/components/static-table';
 import type {
     CourseExam,
     CourseExamExaminerOption,
+    CourseExamStudentOption,
 } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../lib/schemas';
 import { getExamColumns } from './columns';
 
 interface ExamsTableProps {
     schoolSlug: string;
     exams: CourseExam[];
-    students: SchoolStudent[];
+    students: CourseExamStudentOption[];
     examinerOptions: CourseExamExaminerOption[];
     canManageExams: boolean;
 }

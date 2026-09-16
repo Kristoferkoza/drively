@@ -120,11 +120,16 @@ Paginated list endpoints return an object, not a bare array:
 { "items": [ ... ], "totalCount": 42 }
 ```
 
-`totalCount` is counted after filters and before pagination. `limit` and
-`offset` must be non-negative. Use the shared helpers in
-`apps.common.pagination`: `get_limit_query_param()` caps page size at 100
-by default, and `get_offset_query_param()` normalizes invalid or negative
-offsets to `0`.
+`totalCount` is counted after filters and before pagination. A list view reads
+`limit` and `offset` through `read_query(PagedQuerySerializer, request)`
+(`apps/backend/apps/common/query_serializers.py`), which corrects rather than
+refuses: a value that is not a number, is negative, or is above the cap becomes
+the nearest allowed one, and **the cap of 100 applies silently**, with no field
+error and nothing in the response to say the page was trimmed. A caller asking
+for 200 therefore gets 100 and no warning, so a screen that needs the whole set
+takes an endpoint of its own (`exams/student-options/` is one) rather than a
+large `limit`. A list with its own page size overrides `limit` in its query
+serializer.
 
 ### Throttling
 
