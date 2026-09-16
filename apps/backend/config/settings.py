@@ -595,6 +595,12 @@ REST_FRAMEWORK = {
         # compromised or scripted account should not be able to sweep through
         # every attachment of every student faster than a person would notice.
         "document_delete": "60/hour",
+        # QA-97: the bulk export builds the whole result in one request and
+        # measured at p50 763 ms over a full roster, five times the student list
+        # on the same data. Under the global 300/min one account could order
+        # about five minutes of server work per minute of clock; the office runs
+        # this a few times a day. See docs/development/rate-limiting.md.
+        "document_bulk_export": "30/hour",
         # Auth endpoints use dedicated scopes so one of them cannot exhaust the
         # budget of the others, plus per-account (e-mail) limits on the actions
         # that are brute-forced or abused against a specific account.

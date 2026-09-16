@@ -9,12 +9,12 @@ in a comment next to it; this file holds only what does not fit there.
 
 A rate limit is not one safeguard. It is four, and they want different shapes:
 
-| Job | Shape | Where it lives here |
-|---|---|---|
-| Stop credential stuffing and brute force | very tight, per action **and** per account | `login`, `login_email`, `password_reset*`, `email_verify*`, `oauth` |
-| Stop the catalogue being scraped | generous per source address, sized for a whole site | `public_discovery`, `funnel_beacon` |
-| Stop a resource being exhausted | per user, per expensive operation | `document_upload`, `*_avatar_*`, `*_cover_*`, `*_logo_*`, `guest_exam_*` |
-| Stop a runaway client | per minute, high enough that a person never sees it | `user` |
+| Job                                      | Shape                                               | Where it lives here                                                      |
+| ---------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
+| Stop credential stuffing and brute force | very tight, per action **and** per account          | `login`, `login_email`, `password_reset*`, `email_verify*`, `oauth`      |
+| Stop the catalogue being scraped         | generous per source address, sized for a whole site | `public_discovery`, `funnel_beacon`                                      |
+| Stop a resource being exhausted          | per user, per expensive operation                   | `document_upload`, `*_avatar_*`, `*_cover_*`, `*_logo_*`, `guest_exam_*` |
+| Stop a runaway client                    | per minute, high enough that a person never sees it | `user`                                                                   |
 
 Mixing the last two up is what produced the defect of 2026-08-07: the global
 authenticated rate was `1000/day`, a quota shaped for the second job, applied to
@@ -112,11 +112,11 @@ appended an address. It decides two things at once, and they have to agree,
 because the sign-in journal reads it too (`get_client_ip` in
 `apps/users/serializers/common.py`).
 
-| Deployment | Value | What it does with the header |
-|---|---|---|
-| shipped default, and production until PROD-03 | `0` | ignores it, counts the socket |
-| local compose | `1` | trusts the last entry, which the web appended |
-| pytest | `0`, pinned in `settings.py` | so the regression tests measure an untrusted deployment |
+| Deployment                                    | Value                        | What it does with the header                            |
+| --------------------------------------------- | ---------------------------- | ------------------------------------------------------- |
+| shipped default, and production until PROD-03 | `0`                          | ignores it, counts the socket                           |
+| local compose                                 | `1`                          | trusts the last entry, which the web appended           |
+| pytest                                        | `0`, pinned in `settings.py` | so the regression tests measure an untrusted deployment |
 
 The local `1` buys a local trust boundary and nothing more. Podman gives every
 request from the host the same source address, so the mobile client looks exactly
@@ -161,7 +161,7 @@ Cheapest defence first:
 
 1. **Edge** (CDN, WAF). Volume and bots, before the traffic reaches this code.
 2. **Reverse proxy.** Shared state, cheap, knows nothing about roles.
-3. **Application.** The only layer that knows *who* is asking and *what for*.
+3. **Application.** The only layer that knows _who_ is asking and _what for_.
 
 Put in the application only the limits that need that knowledge: a login attempt,
 an upload, an invitation, an export. Anything that is pure request counting is
@@ -183,12 +183,12 @@ The web reads it in two places and both must stay:
   the status is gone.
 - `apps/web/src/lib/api-errors.ts` turns a throttled **write** into a Polish
   sentence, because DRF's own text is `"Żądanie zostało zdławione. Expected
-  available in 83109 seconds."` - half English, and counted in seconds.
+available in 83109 seconds."` - half English, and counted in seconds.
 
 There is a standard for going further:
 [`draft-ietf-httpapi-ratelimit-headers`](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers)
 defines `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and
-`RateLimit-Policy`, so a client can slow down *before* being refused instead of
+`RateLimit-Policy`, so a client can slow down _before_ being refused instead of
 discovering the wall by hitting it. Not implemented here; worth it when a public
 API gets external consumers.
 
@@ -200,6 +200,42 @@ their own budget and did not need one: `analytics/` 88 ms, `training-funnel/`
 74 ms, `receivables-aging/` 54 ms, against `students/` 236 ms and `lessons/`
 180 ms on the same data. The reports were **faster** than the ordinary lists, so a
 separate rate would have been configuration without a reason.
+
+### The exports and print payloads, measured 2026-09-16
+
+The four endpoints that build a whole result in one request, 25 samples each
+against `seed_demo_data` (107 courses, 2 of them closed), with the two ordinary
+lists measured in the same run so the comparison is not across two machines:
+
+| Endpoint                                  | p50        | p95        | Response |
+| ----------------------------------------- | ---------- | ---------- | -------- |
+| `students/` (yardstick)                   | 148 ms     | 202 ms     | 10 kB    |
+| `lessons/` (yardstick)                    | 164 ms     | 202 ms     | 13 kB    |
+| `finances/export/`                        | 109 ms     | 149 ms     | 12 kB    |
+| `lessons/<uuid>/documentation/export/`    | 123 ms     | 179 ms     | 2 kB     |
+| `authority-reports/participants/`         | 70 ms      | 82 ms      | 13 kB    |
+| `authority-reports/annual/?year=2026`     | 61 ms      | 73 ms      | 0.5 kB   |
+| `documents/bulk-export/?onlyClosed=false` | **763 ms** | **970 ms** | 56 kB    |
+
+Three of the four are **faster** than the lists they sit next to, so they keep
+the global ceiling and nothing else, for the same reason the analytics endpoints
+did in August. The CSV of a whole ledger costs less than a page of students
+because it selects narrow rows and never paginates; the authority reports
+aggregate, so a year of courses collapses into half a kilobyte.
+
+**The bulk document export is the exception and now carries
+`document_bulk_export` (30/hour).** At roughly a second per call, the global
+300/min would let one account order about five minutes of server work per minute
+of clock, and the office runs this a few times a day, not a few hundred.
+
+**A warning worth more than the numbers.** Measured with its defaults, that same
+export looked like 111 ms. Its default is `onlyClosed=true` and the seeded school
+has two closed courses out of 107, so the first pass measured 2 rows and would
+have concluded that no budget was needed. The honest figure came from asking for
+what the endpoint is actually for. **Measure the heaviest case an ordinary user
+can ask for, not the default query**, and check the response size: a fast
+endpoint returning half a kilobyte on a full year of data is aggregating, while a
+fast one returning almost nothing is probably answering about nothing.
 
 Mechanics, once a measurement justifies it:
 
