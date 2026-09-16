@@ -26,6 +26,7 @@ def get_driving_lesson_queryset():
         "driving_hour_balance__user",
         "driving_hour_balance__service",
         "completed_by",
+        "scheduled_backdated_by",
         "no_show_marked_by",
         "instructor",
         "instructor__user",

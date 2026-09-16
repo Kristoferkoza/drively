@@ -38,6 +38,7 @@ from ..serializers.readiness import (
     CourseReadinessSerializer,
     CourseReadinessUpdateSerializer,
 )
+from ..serializers.student_wait_estimates import build_school_student_wait_estimates
 from ..serializers.students import (
     SchoolPreferredInstructorQueueResponseSerializer,
     SchoolStudentDetailSerializer,
@@ -56,7 +57,10 @@ from ..services.instructor_proposals import (
     create_instructor_assignment_proposal,
     expire_school_instructor_assignment_proposals,
 )
-from ..services.readiness import build_readiness_payload
+from ..services.readiness import (
+    build_readiness_payload,
+    get_required_course_document_types_for,
+)
 from ..services.student_enrollment import (
     create_school_student_enrollment,
     resolve_panel_learner_account,
@@ -123,6 +127,8 @@ class SchoolStudentWaitingInstructorListView(APIView):
             context={
                 "membership": membership,
                 "theory_attendance_summaries": get_theory_attendance_summaries(items),
+                "wait_estimates": build_school_student_wait_estimates(items),
+                "required_types_by_enrollment": get_required_course_document_types_for(items),
             },
         )
         return Response(serializer.data)
@@ -158,6 +164,8 @@ class SchoolPreferredInstructorQueueView(APIView):
             context={
                 "membership": membership,
                 "theory_attendance_summaries": get_theory_attendance_summaries(items),
+                "wait_estimates": build_school_student_wait_estimates(items),
+                "required_types_by_enrollment": get_required_course_document_types_for(items),
             },
         )
         return Response(serializer.data)

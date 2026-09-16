@@ -278,7 +278,10 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
 
     @extend_schema_field(SchoolStudentWaitEstimateSerializer)
     def get_waitEstimate(self, enrollment):
-        estimate = build_school_student_wait_estimate(enrollment)
+        estimates = self.context.get("wait_estimates")
+        estimate = estimates.get(enrollment.id) if estimates is not None else None
+        if estimate is None:
+            estimate = build_school_student_wait_estimate(enrollment)
         return SchoolStudentWaitEstimateSerializer(estimate).data
 
     def get_preferredInstructorName(self, enrollment) -> str:
@@ -294,7 +297,9 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
 
     @extend_schema_field(serializers.DictField())
     def get_formalities(self, enrollment):
-        required_types = get_required_course_document_types(enrollment)
+        required_types = self.context.get("required_types_by_enrollment", {}).get(enrollment.pk)
+        if required_types is None:
+            required_types = get_required_course_document_types(enrollment)
         documents = getattr(enrollment, "prefetched_course_documents", None)
         if documents is None:
             documents = enrollment.documents.all()

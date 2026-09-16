@@ -19,7 +19,7 @@ from ..models import (
 from ..serializers.student_wait_estimates import (
     LONG_WAIT_LEVELS,
     classify_wait_estimate_level,
-    get_instructor_active_students_count,
+    get_instructor_active_students_counts,
 )
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset
@@ -366,14 +366,17 @@ def get_school_waiting_queue_summary_counts(queryset) -> dict[str, int]:
             by_instructor.setdefault(row["preferred_instructor_id"], []).append(row)
 
     long_wait = 0
+    # Both the memberships and their workloads are read for the whole queue at
+    # once: per instructor, this was two queries the tile paid for every row.
+    active_counts = get_instructor_active_students_counts(
+        SchoolStaffMembership.objects.filter(id__in=by_instructor).select_related("user")
+    )
     for instructor_id, queue in by_instructor.items():
-        instructor = (
-            SchoolStaffMembership.objects.filter(id=instructor_id).select_related("user").first()
-        )
-        if instructor is None:
+        active_students = active_counts.get(instructor_id)
+        # A preference pointing at a membership that is gone counts nobody.
+        if active_students is None:
             continue
 
-        active_students = get_instructor_active_students_count(instructor.school, instructor)
         # One ordering for the whole queue, so a position is read once instead of
         # asked per row.
         queue.sort(key=lambda entry: (entry["started_at"], entry["created_at"], entry["id"]))
@@ -403,7 +406,14 @@ def get_school_register_enrollments(school):
 
     return (
         CourseEnrollment.objects.filter(school=school)
-        .select_related("user", "assigned_instructor__user", "requirement_status")
+        .select_related(
+            "user",
+            "assigned_instructor__user",
+            "requirement_status",
+            # The PKK column reads the profile behind the requirements, which
+            # without this join is a second query for every entry in the book.
+            "requirement_status__candidate_profile",
+        )
         .order_by("started_at", "created_at", "id")
     )
 

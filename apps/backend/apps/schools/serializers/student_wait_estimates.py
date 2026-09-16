@@ -81,6 +81,47 @@ def get_instructor_active_students_count(school, preferred_instructor) -> int:
     )
 
 
+def get_instructor_active_students_counts(instructors) -> dict[int, int]:
+    """Batched `get_instructor_active_students_count`, one query for many instructors.
+
+    Keyed by membership id. The name branch stays a string comparison because a course may carry a typed instructor name instead of pointing at the membership.
+    """
+    instructors = list(instructors)
+    names = {instructor.id: get_user_display_name(instructor.user) for instructor in instructors}
+    if not names:
+        return {}
+
+    rows = list(
+        CourseEnrollment.objects.filter(
+            school_id__in={instructor.school_id for instructor in instructors},
+            status=CourseEnrollmentStatus.ACTIVE,
+        )
+        .filter(
+            Q(instructor_name__in=[name for name in names.values() if name])
+            | Q(preferred_instructor_id__in=names, assigned_instructor__isnull=False)
+        )
+        .values_list(
+            "school_id",
+            "instructor_name",
+            "preferred_instructor_id",
+            "assigned_instructor_id",
+        )
+    )
+
+    return {
+        instructor.id: sum(
+            1
+            for school_id, instructor_name, preferred_id, assigned_id in rows
+            if school_id == instructor.school_id
+            and (
+                (names[instructor.id] and instructor_name == names[instructor.id])
+                or (preferred_id == instructor.id and assigned_id is not None)
+            )
+        )
+        for instructor in instructors
+    }
+
+
 def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
     preferred_instructor = getattr(enrollment, "preferred_instructor", None)
     waiting_days = get_enrollment_waiting_days(enrollment)
@@ -146,3 +187,83 @@ def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
         waitingStudentsCount=waiting_students_count,
         instructorActiveStudentsCount=instructor_active_students_count,
     )
+
+
+def _waiting_queues(enrollments) -> dict[tuple[int, int], list[tuple]]:
+    """Every queue the given courses sit in, one query, keyed by school and preferred instructor."""
+    keys = {
+        (enrollment.school_id, enrollment.preferred_instructor_id) for enrollment in enrollments
+    }
+    rows = CourseEnrollment.objects.filter(
+        school_id__in={school_id for school_id, _ in keys},
+        preferred_instructor_id__in={instructor_id for _, instructor_id in keys},
+        status=CourseEnrollmentStatus.ACTIVE,
+        assigned_instructor__isnull=True,
+        instructor_name="",
+    ).values_list("school_id", "preferred_instructor_id", "started_at", "created_at", "id")
+
+    queues: dict[tuple[int, int], list[tuple]] = {key: [] for key in keys}
+    for school_id, instructor_id, started_at, created_at, enrollment_id in rows:
+        queue = queues.get((school_id, instructor_id))
+        if queue is not None:
+            queue.append((started_at, created_at, enrollment_id))
+    for queue in queues.values():
+        queue.sort()
+    return queues
+
+
+def build_school_student_wait_estimates(enrollments) -> dict[int, SchoolStudentWaitEstimate]:
+    """Batched `build_school_student_wait_estimate`, a fixed number of queries for a page.
+
+    A position counts within the school's whole queue rather than within the page, so the queues are read once per preferred instructor instead of once per learner.
+    """
+    enrollments = list(enrollments)
+    queued = [
+        enrollment
+        for enrollment in enrollments
+        if enrollment.preferred_instructor_id
+        and not (enrollment.assigned_instructor_id or enrollment.instructor_name)
+    ]
+    queued_ids = {enrollment.id for enrollment in queued}
+    # Everything else answers from the course alone, so the single builder costs
+    # no query for those rows.
+    estimates = {
+        enrollment.id: build_school_student_wait_estimate(enrollment)
+        for enrollment in enrollments
+        if enrollment.id not in queued_ids
+    }
+    if not queued:
+        return estimates
+
+    active_counts = get_instructor_active_students_counts(
+        {
+            enrollment.preferred_instructor_id: enrollment.preferred_instructor
+            for enrollment in queued
+        }.values()
+    )
+    queues = _waiting_queues(queued)
+
+    for enrollment in queued:
+        queue = queues[(enrollment.school_id, enrollment.preferred_instructor_id)]
+        # The same order the single estimate counts "older" by: start date, then
+        # creation, then id.
+        own_key = (enrollment.started_at, enrollment.created_at, enrollment.id)
+        queue_position = sum(1 for key in queue if key < own_key) + 1
+        instructor_active_students_count = active_counts.get(enrollment.preferred_instructor_id, 0)
+
+        level = classify_wait_estimate_level(
+            waiting_days=get_enrollment_waiting_days(enrollment),
+            queue_position=queue_position,
+            instructor_active_students_count=instructor_active_students_count,
+        )
+        label, description = _LEVEL_COPY[level]
+        estimates[enrollment.id] = SchoolStudentWaitEstimate(
+            level=level,
+            label=label,
+            description=description,
+            queuePosition=queue_position,
+            waitingStudentsCount=len(queue),
+            instructorActiveStudentsCount=instructor_active_students_count,
+        )
+
+    return estimates

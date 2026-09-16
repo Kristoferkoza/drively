@@ -43,6 +43,13 @@ A query count is a property of the code and belongs in a gate that runs
 everywhere, that is `tests/schools/test_panel_list_query_counts.py`, which
 fails when a list starts querying per row.
 
+**A new panel list is added to that guard in the same change that ships it.**
+The file is the list of what is protected, so a list missing from it is
+unguarded rather than safe, and the N+1 gets found by a school with a full
+register instead of by the suite. Grow the dimension the list actually serves:
+rows for most of them, but entries per instructor for the queue tiles and
+offers per school for a profile.
+
 A duration is a property of the machine. A timing assertion in the ordinary test
 lane fails for reasons unrelated to the change under review, and a gate that
 cries wolf gets switched off. That is how a performance budget usually dies, so

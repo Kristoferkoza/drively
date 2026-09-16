@@ -26,10 +26,17 @@ from rest_framework.test import APIClient
 from apps.payments.choices import CheckoutSessionStatus, PaymentProvider
 from apps.payments.models import PaymentCheckoutSession, PaymentProduct
 from apps.schools.models import (
+    CandidateProfile,
+    CandidateProfileStatus,
     CourseEnrollment,
+    CourseRequirementStatus,
+    DrivingLessonStatus,
     SchoolCourseOffer,
     SchoolStaffMembership,
     SchoolVehicle,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+    TheorySession,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.documents import ensure_school_course_documents
@@ -351,4 +358,138 @@ def test_public_school_profile_does_not_query_per_offer():
         f"/api/v1/schools/public/by-slug/{school.slug}/",
         lambda: _add_offers(school, BASE_ROWS, offset=BASE_ROWS),
         "profil szkoły",
+    )
+
+
+def _add_waiting_students(school, count, offset=0):
+    """Learners queuing for an instructor of their own, on a course with no offer.
+
+    Both dimensions grow together on purpose. The row's estimate reads its
+    instructor's whole queue and workload, and the queue tiles read the same per
+    instructor, so a per-instructor query shows up here as well as a per-row one.
+    A course without an offer is the one that still costs a catalog lookup.
+    """
+    for index in range(offset, offset + count):
+        instructor = create_membership(
+            create_user(f"preferred-{index}@example.com", first_name=f"Preferowany{index}"),
+            school,
+            INSTRUCTOR_WORK_PERMISSIONS,
+            categories=["B"],
+        )
+        create_enrollment(
+            user=create_user(f"waiting-{index}@example.com", first_name=f"Czeka{index}"),
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            started_at=date(2026, 1, 10),
+            preferred_instructor=instructor,
+        )
+
+
+def test_waiting_instructor_queue_does_not_query_per_learner(panel):
+    """QA-92. Three queries per waiting learner (the queue, the older half of it
+    and the instructor's workload), plus the catalog lookup a course without an
+    offer pays for its document requirements."""
+    school = panel["school"]
+    _add_waiting_students(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/students/waiting-instructor/",
+        lambda: _add_waiting_students(school, BASE_ROWS, offset=BASE_ROWS),
+        "kolejka do instruktora",
+    )
+
+
+def _add_register_entries(school, count, offset=0):
+    """Register rows carrying the two things the book reads for every entry: the
+    candidate profile behind the PKK column and the attendance behind the hours."""
+    starts_at = timezone.now()
+    session = TheorySession.objects.create(
+        school=school,
+        topic="Znaki drogowe",
+        location="Sala 1",
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=2),
+    )
+    for index in range(offset, offset + count):
+        enrollment = create_enrollment(
+            user=create_user(f"register-{index}@example.com", first_name=f"Ewidencja{index}"),
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            started_at=date(2026, 3, 1),
+        )
+        profile = CandidateProfile.objects.create(
+            user=enrollment.user,
+            category=enrollment.category,
+            pkk_number=f"PKK-{index}",
+            status=CandidateProfileStatus.AVAILABLE,
+        )
+        CourseRequirementStatus.objects.create(enrollment=enrollment, candidate_profile=profile)
+        TheoryAttendance.objects.create(
+            session=session,
+            enrollment=enrollment,
+            status=TheoryAttendanceStatus.PRESENT,
+        )
+
+
+def test_training_register_does_not_query_per_entry(panel):
+    """QA-92. The register is the whole book rather than a page, so a query per
+    entry is paid for every course the school has ever run."""
+    school = panel["school"]
+    _add_register_entries(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.uuid}/training-register/",
+        lambda: _add_register_entries(school, BASE_ROWS, offset=BASE_ROWS),
+        "książka ewidencji",
+    )
+
+
+def _add_backdated_lessons(school, recorded_by, count, offset=0):
+    """Past lessons entered after the fact, each naming who recorded it.
+
+    The name is what the serializer dereferences, so lessons without one would
+    leave the missing join invisible.
+    """
+    category = get_category("B")
+    instructor = SchoolStaffMembership.objects.filter(school=school).first()
+    vehicle = SchoolVehicle.objects.filter(school=school).first() or create_vehicle(
+        school,
+        category,
+    )
+    enrollment = CourseEnrollment.objects.filter(school=school).first()
+    start = timezone.now() - timedelta(days=30)
+    for index in range(offset, offset + count):
+        create_driving_lesson(
+            school=school,
+            enrollment=enrollment,
+            instructor=instructor,
+            vehicle=vehicle,
+            category=category,
+            starts_at=start + timedelta(hours=index * 2),
+            ends_at=start + timedelta(hours=index * 2 + 1),
+            status=DrivingLessonStatus.COMPLETED,
+            scheduled_backdated_at=timezone.now(),
+            scheduled_backdated_by=recorded_by,
+        )
+
+
+def test_past_lessons_list_does_not_query_per_backdated_lesson(panel):
+    """QA-92. `scheduledBackdatedByName` reads a user the list never joined, so
+    a school that enters lessons after the fact pays one query per row."""
+    school = panel["school"]
+    _add_students(school, 1)
+    _add_staff(school, 1)
+    _add_backdated_lessons(school, panel["owner"], BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/lessons/?scope=past",
+        lambda: _add_backdated_lessons(school, panel["owner"], BASE_ROWS, offset=BASE_ROWS),
+        "lista lekcji, zakończone",
     )

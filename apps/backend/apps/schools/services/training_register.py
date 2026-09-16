@@ -5,7 +5,7 @@ Derived rather than stored, because a parallel table would be a second copy free
 
 from ..models import CourseClosureReason, CourseEnrollment
 from ..presenters.users import get_user_display_name
-from ..selectors.theory import get_theory_attendance_summary
+from ..selectors.theory import get_theory_attendance_summaries
 from .candidate_profile import read_for as read_candidate_profile
 from .print_templates import working_layout_label
 
@@ -30,8 +30,8 @@ def _pkk_number(enrollment) -> str:
     return profile.pkk_number if profile else ""
 
 
-def _open_theory_hours(enrollment) -> int:
-    _, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
+def _open_theory_hours(enrollment, theory_summaries) -> int:
+    _, theory_total, theory_hours = theory_summaries.get(enrollment.id, (0, 0, 0))
     return theory_hours if theory_total else enrollment.theory_done
 
 
@@ -53,7 +53,7 @@ def current_ordinal(enrollment) -> int:
     return siblings.index(enrollment.id) + 1
 
 
-def _entry(enrollment, ordinal, entry_year):
+def _entry(enrollment, ordinal, entry_year, theory_summaries):
     user = enrollment.user
     instructor = enrollment.assigned_instructor
     closed = enrollment.closed_at is not None
@@ -94,7 +94,9 @@ def _entry(enrollment, ordinal, entry_year):
         # say so. The register's hours win over `theory_done`, which stopped
         # being written and now stands in only for a school keeping no register.
         "theoryHours": (
-            enrollment.closed_theory_hours if closed else _open_theory_hours(enrollment)
+            enrollment.closed_theory_hours
+            if closed
+            else _open_theory_hours(enrollment, theory_summaries)
         ),
         "practiceHours": (enrollment.closed_practice_hours if closed else enrollment.practice_done),
         "closedAt": enrollment.closed_at,
@@ -112,6 +114,10 @@ def build_training_register(school, *, enrollments, year=None) -> dict:
         reverse=True,
     )
 
+    # The attendance register for the whole book at once: read per entry, this
+    # was one query for every course the school ever ran.
+    theory_summaries = get_theory_attendance_summaries(ordered)
+
     entries = []
     ordinals = {}
     for enrollment in ordered:
@@ -119,7 +125,7 @@ def build_training_register(school, *, enrollments, year=None) -> dict:
         ordinals[entry_year] = ordinals.get(entry_year, 0) + 1
         if year is not None and entry_year != year:
             continue
-        entries.append(_entry(enrollment, ordinals[entry_year], entry_year))
+        entries.append(_entry(enrollment, ordinals[entry_year], entry_year, theory_summaries))
 
     closed_count = sum(1 for entry in entries if entry["isClosed"])
 
