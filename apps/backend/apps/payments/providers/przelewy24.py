@@ -112,7 +112,12 @@ def _request_json(url: str, *, payload: dict, config: Przelewy24Config, method: 
         # The operator's own error text is developer-facing and may quote the
         # request, so it is logged upward as a cause and never shown to a payer.
         raise PaymentCheckoutError("Operator płatności odrzucił żądanie.") from exc
-    except URLError as exc:
+    except (URLError, TimeoutError) as exc:
+        # `urlopen` reports a connection that never formed as a URLError, but a
+        # read that stalls once the connection is up raises TimeoutError straight
+        # from the socket, and that one is an OSError rather than a URLError. It
+        # used to leave this function unhandled, so a slow operator answered the
+        # payer with a 500 instead of the sentence below.
         raise PaymentCheckoutError("Operator płatności jest nieosiągalny.") from exc
 
     try:

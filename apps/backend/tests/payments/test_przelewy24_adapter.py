@@ -35,6 +35,8 @@ from apps.payments.providers.przelewy24 import (
     Przelewy24Adapter,
     build_sign,
 )
+from tests.helpers.api import authenticated_client
+from tests.payments.helpers import subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db
 
@@ -410,3 +412,29 @@ def test_the_endpoint_accepts_a_genuine_notification_and_answers_without_a_body(
     assert response.status_code == 204
     session.refresh_from_db()
     assert session.status == CheckoutSessionStatus.SUCCEEDED
+
+
+@override_settings(**CREDENTIALS, FEATURE_MARKETPLACE=True)
+def test_an_operator_that_stops_answering_reaches_the_payer_as_a_message(user):
+    """The stub sits on the connection, not on `_request_json`.
+
+    Every other test here replaces that function whole, which is how its own
+    exception handling went unexercised: a read that stalls once the connection
+    is up raises TimeoutError rather than URLError, and that one used to travel
+    all the way out as a 500.
+    """
+
+    sync_payment_catalog()
+
+    with patch(
+        "apps.payments.providers.przelewy24.urlopen",
+        side_effect=TimeoutError("timed out"),
+    ):
+        response = authenticated_client(user).post(
+            "/api/v1/payments/checkout-sessions/",
+            subscription_checkout_payload(THEORY_PRICE_CODE),
+            format="json",
+        )
+
+    assert response.status_code == 400
+    assert response.data["nonFieldErrors"] == ["Operator płatności jest nieosiągalny."]
