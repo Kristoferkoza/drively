@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { cache } from 'react';
+
 import { z } from 'zod';
 
 import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
@@ -41,7 +43,12 @@ export type CurrentUser = z.infer<typeof currentUserSchema>;
 // `null` means exactly one thing: the backend said the caller is not
 // authenticated. Collapsing every other failure into it told the dashboard layout
 // logged out, so one backend outage signed everybody out.
-export const getCurrentUser = async (): Promise<CurrentUser | null> => {
+//
+// Cached per request: the layout, the page and several sections all ask who is
+// signed in, and `fetch` memoization cannot collapse those calls here because
+// every outgoing request carries a freshly minted correlation id, which makes
+// each one a different cache key (`server/correlation.ts`).
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     const response = await api.get(authApiPaths.me.format());
     if (response.status === 401 || response.status === 403) return null;
     // Checked here as well as in `query`, because the layout calls this before any
@@ -56,7 +63,7 @@ export const getCurrentUser = async (): Promise<CurrentUser | null> => {
 
     const raw = await response.json();
     return currentUserSchema.parse(raw);
-};
+});
 
 // For surfaces that only personalise themselves. A page anonymous visitors read
 // must not go down with the backend, so every failure means treat them as a guest.

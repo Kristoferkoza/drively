@@ -48,7 +48,7 @@ pytestmark = pytest.mark.django_db
 def test_dashboard_nav_state_reflects_user_school_and_course_data():
     user = create_user()
     school = create_school()
-    create_membership(user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
+    membership = create_membership(user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
     create_enrollment(
         user=user,
         school=school,
@@ -81,7 +81,14 @@ def test_dashboard_nav_state_reflects_user_school_and_course_data():
     assert response.data["hasEnrollments"] is True
     assert response.data["unreadNotificationsCount"] == 1
     assert response.data["schools"] == [
-        {"uuid": str(school.uuid), "slug": school.slug, "name": "OSK AutoStart"}
+        {
+            "uuid": str(school.uuid),
+            "slug": school.slug,
+            "name": "OSK AutoStart",
+            # The switcher labels each entry with this reach, and reads it from
+            # here rather than fetching the whole membership list for one field.
+            "dataScope": membership.data_scope,
+        }
     ]
 
 

@@ -1,11 +1,16 @@
 import { z } from 'zod';
 
 import { createRawSchema } from '@/lib/schemas/transforms';
+import { dataScopeSchema } from '@/lib/work-permissions/schemas';
 
 const dashboardNavSchoolSchema = z.object({
     uuid: z.uuid(),
     slug: z.string(),
     name: z.string(),
+    // The school switcher labels every entry with that membership's reach.
+    // Carried here so a panel route reads the list once: before this, the
+    // switcher fetched the full membership list for this one field.
+    dataScope: dataScopeSchema,
 });
 
 const dashboardNavStateSchema = z.object({

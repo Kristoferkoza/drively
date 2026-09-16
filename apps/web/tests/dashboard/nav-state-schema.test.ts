@@ -29,4 +29,24 @@ describe('dashboard nav state', () => {
 
         assert.throws(() => rawDashboardNavStateSchema.parse(raw));
     });
+
+    it('carries the reach each membership has at its school', () => {
+        // The school switcher labels every entry with it. Without it here the
+        // switcher had to fetch the full membership list for this one field, so
+        // a panel route asked two endpoints for the same schools.
+        const parsed = rawDashboardNavStateSchema.parse(
+            rawNavState({
+                schools: [
+                    {
+                        uuid: 'f34a0f41-75ea-44d1-af86-227830bcb5d6',
+                        slug: 'osk-demo',
+                        name: 'OSK Demo',
+                        dataScope: 'branches',
+                    },
+                ],
+            }),
+        );
+
+        assert.equal(parsed.schools[0]?.dataScope, 'branches');
+    });
 });

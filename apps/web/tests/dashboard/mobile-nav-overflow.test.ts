@@ -63,6 +63,7 @@ describe('mobile dashboard navigation with every module on', () => {
                     uuid: 'f34a0f41-75ea-44d1-af86-227830bcb5d6',
                     slug: 'osk-demo',
                     name: 'OSK Demo',
+                    dataScope: 'school',
                 },
             ],
         });

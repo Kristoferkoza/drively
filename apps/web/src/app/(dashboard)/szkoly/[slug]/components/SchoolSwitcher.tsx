@@ -15,10 +15,14 @@ import {
 import { schoolRoutes } from '@/lib/routes';
 import { DATA_SCOPE_LABELS } from '@/lib/work-permissions';
 
-import type { SchoolMemberships } from '../../lib/schemas';
+import type { DashboardNavState } from '../../../lib/schemas';
 
 interface SchoolSwitcherProps {
-    memberships: SchoolMemberships;
+    // The nav state's own list, not the fuller membership one: this control
+    // needs a name, a slug and the reach label, and the nav state is already
+    // fetched for the layout above. Asking for the membership list here meant a
+    // panel route pulled the same schools from two endpoints.
+    memberships: DashboardNavState['schools'];
     activeSchoolSlug: string;
 }
 
@@ -45,7 +49,7 @@ export const SchoolSwitcher = ({
                     className="w-full justify-between sm:w-auto"
                 >
                     <span className="truncate">
-                        {active?.schoolName ?? 'Wybierz szkołę'}
+                        {active?.name ?? 'Wybierz szkołę'}
                     </span>
                 </Button>
             </DropdownMenuTrigger>
@@ -74,7 +78,7 @@ export const SchoolSwitcher = ({
                                     aria-hidden="true"
                                 />
                                 <span className="flex-1 truncate">
-                                    {membership.schoolName}
+                                    {membership.name}
                                 </span>
                                 <span className="text-muted-foreground text-xs">
                                     {DATA_SCOPE_LABELS[membership.dataScope]}

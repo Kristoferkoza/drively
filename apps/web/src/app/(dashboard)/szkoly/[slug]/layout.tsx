@@ -7,7 +7,7 @@ import { ForbiddenState } from '@/components/ForbiddenState';
 
 import { dashboardRoutes, schoolRoutes } from '@/lib/routes';
 
-import { getSchoolMemberships } from '../lib/api';
+import { getDashboardNavState } from '../../lib/api';
 import { SchoolSwitcher } from './components/SchoolSwitcher';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from './lib/access';
 import { describeAreaDenial } from './shared/lib/area-denial';
@@ -23,9 +23,12 @@ const SchoolAreaLayout = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    const [access, memberships] = await Promise.all([
+    // The nav state, not the membership list: the dashboard layout above has
+    // already asked for it, so `cache` hands this one the same promise instead
+    // of spending a second request for the same schools.
+    const [access, navState] = await Promise.all([
         getSchoolAccessOrForbidden(slug),
-        getSchoolMemberships(),
+        getDashboardNavState(),
     ]);
 
     if (isSchoolAreaDenied(access)) {
@@ -69,7 +72,7 @@ const SchoolAreaLayout = async ({
                 </Link>
 
                 <SchoolSwitcher
-                    memberships={memberships}
+                    memberships={navState.schools}
                     activeSchoolSlug={slug}
                 />
             </div>
