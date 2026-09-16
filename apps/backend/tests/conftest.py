@@ -3,6 +3,7 @@ import tempfile
 import pytest
 from django.conf import settings
 from django.core.cache import caches
+from django.core.management import call_command
 from django.db import connections
 
 from apps.common.db_scope import global_scope
@@ -57,16 +58,23 @@ def pytest_configure():
 def pytest_runtest_teardown(item):
     """Put the migration rows back after a transactional test has flushed them.
 
-    A `transaction=True` test ends with a flush of every table, the rows the
-    data migrations wrote included, and Django restores those only at the
-    start of the *next* such test, on the assumption that they all run last.
-    pytest-django keeps that order within one process; `pytest -n --dist
-    worksteal` does not: an idle worker takes the transactional tests from the
-    end of a busy worker's queue and ordinary tests after them, which then
-    found no licence categories and no payment catalog (38 failures, all on
-    one worker, 2026-09-06). Django serialized the freshly migrated database
-    when it created it, which is what `serialized_rollback` reads, so load
-    that back right after the flush, for whichever test comes next.
+    Two things restore that snapshot and they cover different tests. Django
+    restores it in `_fixture_setup`, but only for a test that asks for
+    `serialized_rollback`, so it never helps the test that merely runs *after*
+    a transactional one. This hook covers exactly that gap: a `transaction=True`
+    test ends with a flush of every table, the rows the data migrations wrote
+    included, and under `pytest -n --dist worksteal` an idle worker takes the
+    transactional tests from the end of a busy worker's queue and ordinary tests
+    after them, which then found no licence categories and no payment catalog
+    (38 failures, all on one worker, 2026-09-06).
+
+    The tables are emptied once more here before the load, and that is the whole
+    subtlety. The snapshot carries primary keys, so it lands cleanly only on an
+    empty table: rows that survive the earlier flush hold ids of their own, and
+    loading on top of them then collides on a unique column instead of matching
+    by primary key (`django_content_type` first, then whatever a data migration
+    wrote). Sequences are left alone, exactly as Django leaves them, so the
+    snapshot is the only thing that decides the ids.
     """
     yield
     marker = item.get_closest_marker("django_db")
@@ -79,8 +87,20 @@ def pytest_runtest_teardown(item):
     with blocker.unblock():
         for connection in connections.all():
             contents = getattr(connection, "_test_serialized_contents", None)
-            if contents:
-                connection.creation.deserialize_db_from_string(contents)
+            if not contents:
+                continue
+            # Cascade, because the tables reference each other and PostgreSQL
+            # refuses to truncate one that a foreign key still points at.
+            call_command(
+                "flush",
+                verbosity=0,
+                interactive=False,
+                database=connection.alias,
+                reset_sequences=False,
+                allow_cascade=True,
+                inhibit_post_migrate=True,
+            )
+            connection.creation.deserialize_db_from_string(contents)
 
 
 @pytest.fixture(autouse=True)
