@@ -25,7 +25,13 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   controlled textarea that has to survive a failed send, an inline `ErrorBox`
   instead of a toast, and no validation beyond the non-empty check the
   action answers, so the form helper would add a schema and a resolver for
-  nothing.
+  nothing. The second allowed shape is an editor that previews before it
+  commits: `VacationLeaveEditor` and `ExtraAvailabilityEditor` call a preview
+  action and gate the submit behind a confirmation dialog,
+  `BookableSlotGenerationDialog` runs a second `useActionState` over a draft
+  the user edits first, and `TheoryAttendanceSheet` names its fields
+  `status:<uuid>` and `note:<uuid>` per row; the helper carries exactly one
+  action and one static schema, so none of the four fits it.
 - Use `nuqs` for shareable URL-backed filter and pagination state.
 - Use existing shared shadcn/Radix primitives, form fields, tables, empty states, metrics and entity components before creating new abstractions.
 
