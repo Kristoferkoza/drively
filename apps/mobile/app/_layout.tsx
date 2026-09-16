@@ -12,12 +12,29 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ApiError } from '@/lib/api/client';
 import { SessionProvider } from '@/lib/auth/session';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
 const queryClient = new QueryClient({
     defaultOptions: {
-        queries: { retry: 1, staleTime: 30_000 },
+        queries: {
+            // A 4xx is the server's answer, not a hiccup: repeating a 403 or a
+            // 404 cannot change it and only doubles the wait before the screen
+            // says what happened. A network failure (status 0) and a 5xx still
+            // get their one retry, because those can pass.
+            retry: (failureCount, error) => {
+                if (
+                    error instanceof ApiError &&
+                    error.status >= 400 &&
+                    error.status < 500
+                ) {
+                    return false;
+                }
+                return failureCount < 1;
+            },
+            staleTime: 30_000,
+        },
     },
 });
 

@@ -45,21 +45,63 @@ export class AuthError extends ApiError {
 // TypeError there, which is not an ApiError, so every screen collapsed it into its
 // generic fallback. Status 0 deliberately matches none of the code checks.
 export class NetworkError extends ApiError {
-    constructor() {
-        super(
-            0,
-            'Nie udało się połączyć z serwerem. Sprawdź połączenie z siecią i spróbuj ponownie.',
-        );
+    constructor(
+        message = 'Nie udało się połączyć z serwerem. Sprawdź połączenie z siecią i spróbuj ponownie.',
+    ) {
+        super(0, message);
         this.name = 'NetworkError';
     }
 }
 
+// A phone on a weak cell connection does not get a refused connection, it gets
+// silence, and `fetch` waits for the operating system's own limit, which is
+// minutes. The screen spins the whole time with nothing to show. Fifteen seconds
+// is long enough for a slow uplink to finish a normal request and short enough
+// that somebody waiting learns the request is not coming.
+export const REQUEST_TIMEOUT_MS = 15_000;
+
+export const TIMEOUT_MESSAGE =
+    'Serwer nie odpowiedział na czas. Sprawdź połączenie i spróbuj ponownie.';
+
+/** The id this request travels under, so a support report can quote it.
+ *
+ * Plain randomness, like the funnel's session key: this correlates one request
+ * with one log line, it is not a secret and must not become a device
+ * identifier, so it is minted per request and never stored.
+ */
+function correlationId(): string {
+    return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+}
+
 /** `fetch` that reports an unreachable server as an ApiError like any other. */
 async function request(url: string, init: RequestInit): Promise<Response> {
+    // `AbortController` rather than `AbortSignal.timeout`: the latter is newer
+    // than the engine this app is pinned to, and a missing global here would
+    // surface as a crash on a device rather than a red test.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
     try {
-        return await fetch(url, init);
+        return await fetch(url, {
+            ...init,
+            signal: controller.signal,
+            headers: {
+                ...(init.headers as Record<string, string> | undefined),
+                // The backend echoes this header back and puts it on every log
+                // record it writes (`apps/common/observability.py`), so a learner
+                // reporting a problem from a phone has something to quote.
+                'X-Request-Id': correlationId(),
+            },
+        });
     } catch {
-        throw new NetworkError();
+        // Both arrive as a rejected `fetch`, and they mean different things to
+        // whoever is holding the phone: one says the network is gone, the other
+        // says the server is taking too long.
+        throw controller.signal.aborted
+            ? new NetworkError(TIMEOUT_MESSAGE)
+            : new NetworkError();
+    } finally {
+        clearTimeout(timer);
     }
 }
 

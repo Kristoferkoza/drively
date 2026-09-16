@@ -7,6 +7,8 @@ import {
     ApiError,
     AuthError,
     NetworkError,
+    REQUEST_TIMEOUT_MS,
+    TIMEOUT_MESSAGE,
     apiFetch,
     apiUpload,
     fetchValidated,
@@ -34,6 +36,59 @@ describe('apiFetch', () => {
             name: 'NetworkError',
             status: 0,
         });
+    });
+
+    // A weak cell connection does not refuse the request, it swallows it, and
+    // `fetch` then waits for the operating system's own limit. The screen spun
+    // for minutes with nothing to show, because no error ever arrived.
+    it('gives up on a request that never answers, and says why', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        // Silence until the client gives up, then a rejection: that is what a
+        // real `fetch` does with an aborted signal, and the whole point of the
+        // change is that the client is the one deciding when to stop waiting.
+        // An atrapa that ignored the signal would hang the test instead of the
+        // phone, which is exactly how the first version of this test failed.
+        globalThis.fetch = jest.fn(
+            (_url: unknown, init?: RequestInit) =>
+                new Promise((_resolve, reject) => {
+                    init?.signal?.addEventListener('abort', () => {
+                        reject(new Error('Aborted'));
+                    });
+                }),
+        ) as unknown as typeof fetch;
+
+        jest.useFakeTimers();
+        try {
+            const pending = apiFetch('/api/v1/courses/');
+            // Attached before the clock moves, or the rejection would be
+            // unhandled for a tick and Node would complain about it.
+            const settled = expect(pending).rejects.toMatchObject({
+                name: 'NetworkError',
+                status: 0,
+                message: TIMEOUT_MESSAGE,
+            });
+
+            await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+            await settled;
+        } finally {
+            jest.useRealTimers();
+        }
+    });
+
+    it('sends a correlation id the backend echoes back into its log', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson({ ok: true });
+
+        await apiFetch('/api/v1/courses/');
+
+        const headers = fetchMock.mock.calls[0][1]?.headers as Record<
+            string,
+            string
+        >;
+        // The value itself is meaningless on its own; what matters is that one
+        // travels, so a learner reporting a problem has something to quote.
+        expect(headers['X-Request-Id']).toEqual(expect.any(String));
+        expect(headers['X-Request-Id'].length).toBeGreaterThan(0);
     });
 
     it('returns parsed JSON and attaches the Bearer token', async () => {
