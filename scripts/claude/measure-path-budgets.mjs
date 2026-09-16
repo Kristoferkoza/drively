@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * L26-RUN-05 slice 2/2: measure the three paths the row names, against budgets.
+ * Measure the panel paths the pilot actually serves, against budgets.
  *
  * **Why a script and not a pytest.** A query count is a property of the code and
  * belongs in a gate that runs everywhere. A duration is a property of the
@@ -13,6 +13,13 @@
  * one command, and the comparison is deliberate: it exits non-zero only when a
  * path is far outside its budget, not when it is a little slower than last week.
  *
+ * **Every path here is one the pilot serves.** The public search and the
+ * checkout were measured until the product turned into a single-school CRM, and
+ * both then described surfaces nobody reaches: the search answers 404 whenever
+ * FEATURE_MARKETPLACE is off, which is the default, and the checkout sells a
+ * subscription the pilot does not offer. A budget for a route that is switched
+ * off measures nothing while looking measured, which is worse than no budget.
+ *
  * Usage:
  *   node scripts/claude/measure-path-budgets.mjs
  *   node scripts/claude/measure-path-budgets.mjs --samples 40
@@ -21,38 +28,36 @@
  * Expects a backend at DRIVELY_API_URL (default http://127.0.0.1:8000) seeded
  * with `seed_demo_data --with-synthetic-school-data`.
  *
- * The checkout path **writes**: every sample creates a checkout session. That is
- * fine on a development database and is the reason this never points anywhere
- * else.
+ * Every path reads; none of them writes. That is a property worth keeping, so
+ * a path that needs a POST belongs behind its own flag rather than in this list.
  */
 
 const DEFAULT_API_URL = 'http://127.0.0.1:8000';
 const DEFAULT_SAMPLES = 25;
 const DEMO_PASSWORD = 'StrongPass123!';
 const DEMO_OWNER = 'owner@drively.com';
-const DEMO_STUDENT = 'student@drively.com';
 const DEMO_SCHOOL_SLUG = 'warszawa-autowera';
 
-const SUBSCRIPTION_CONSENTS = [
-    'TERMS_AND_CONDITIONS',
-    'REFUND_POLICY',
-    'DIGITAL_CONTENT_ACCESS',
-    'SUBSCRIPTION_RENEWAL',
-];
-
 /**
- * Recorded 2026-08-04 on Windows 11 with podman (WSL2), the backend in a
- * container, against the demo seed. A baseline to notice movement against, not
- * a promise about production hardware.
+ * The four screens the office keeps open all day, so one budget covers them: they
+ * are the same kind of page, a scoped list the panel renders on every visit.
  *
  * `tolerance` is what turns "slower" into "wrong": a path may drift by that
  * factor before this complains, because a laptop that is also transcoding video
- * is not a regression.
+ * is not a regression. The budget is a target rather than a record of the day it
+ * was measured; writing down whatever a path happened to do would turn a defect
+ * into a specification.
  */
 export const PATH_BUDGETS = [
-    { id: 'public-search', label: 'wyszukiwarka publiczna', p95Ms: 400, tolerance: 2.5 },
     { id: 'school-calendar-month', label: 'kalendarz szkoły na miesiąc', p95Ms: 600, tolerance: 2.5 },
-    { id: 'checkout-create', label: 'utworzenie checkoutu', p95Ms: 900, tolerance: 2.5 },
+    { id: 'school-students-list', label: 'lista kursantów', p95Ms: 600, tolerance: 2.5 },
+    { id: 'school-operations-inbox', label: 'skrzynka operacyjna', p95Ms: 600, tolerance: 2.5 },
+    {
+        id: 'school-outstanding-documentation',
+        label: 'zaległa dokumentacja',
+        p95Ms: 600,
+        tolerance: 2.5,
+    },
 ];
 
 export function percentile(values, fraction) {
@@ -73,8 +78,15 @@ export function summarize(durations) {
     };
 }
 
-export function verdictFor({ p95, budget }) {
-    if (p95 === null || p95 === undefined) return { state: 'unmeasured', detail: 'no samples' };
+export function verdictFor({ p95, budget, status }) {
+    if (p95 === null || p95 === undefined) {
+        // Name the refusal: "no samples" sent a reader looking for a broken
+        // script when the real answer was a 404 from a switched-off route.
+        return {
+            state: 'unmeasured',
+            detail: status ? `no usable sample, last response ${status}` : 'no samples',
+        };
+    }
     const ceiling = Math.round(budget.p95Ms * budget.tolerance);
     if (p95 <= budget.p95Ms) return { state: 'ok', detail: `${p95} ms within the ${budget.p95Ms} ms budget` };
     if (p95 <= ceiling) {
@@ -140,35 +152,29 @@ async function main() {
     const schoolSlug = process.env.DRIVELY_SCHOOL_SLUG ?? DEMO_SCHOOL_SLUG;
 
     const ownerToken = await login(apiUrl, DEMO_OWNER);
-    const studentToken = await login(apiUrl, DEMO_STUDENT);
     const { dateFrom, dateTo } = monthRange();
 
+    const panel = (path) =>
+        timeRequest(`${apiUrl}/api/v1/schools/memberships/${schoolSlug}/${path}`, {
+            headers: { Authorization: `Bearer ${ownerToken}` },
+        });
+
     const calls = {
-        'public-search': () => timeRequest(`${apiUrl}/api/v1/schools/search/`),
         'school-calendar-month': () =>
-            timeRequest(
-                `${apiUrl}/api/v1/schools/memberships/${schoolSlug}/calendar/range/` +
-                    `?dateFrom=${dateFrom}&dateTo=${dateTo}`,
-                { headers: { Authorization: `Bearer ${ownerToken}` } },
-            ),
-        'checkout-create': () =>
-            timeRequest(`${apiUrl}/api/v1/payments/checkout-sessions/`, {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${studentToken}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    priceCode: 'theory-monthly',
-                    acceptedConsents: SUBSCRIPTION_CONSENTS,
-                }),
-            }),
+            panel(`calendar/range/?dateFrom=${dateFrom}&dateTo=${dateTo}`),
+        'school-students-list': () => panel('students/'),
+        'school-operations-inbox': () => panel('operations/inbox/'),
+        'school-outstanding-documentation': () => panel('lessons/documentation/outstanding/'),
     };
 
     const results = [];
     for (const budget of PATH_BUDGETS) {
         const measured = await measure(samples, calls[budget.id]);
-        results.push({ ...budget, ...measured, verdict: verdictFor({ p95: measured.p95, budget }) });
+        results.push({
+            ...budget,
+            ...measured,
+            verdict: verdictFor({ p95: measured.p95, budget, status: measured.status }),
+        });
     }
 
     if (json) {
@@ -185,8 +191,20 @@ async function main() {
     }
 
     const over = results.filter((result) => result.verdict.state === 'over');
+    // A path that produced no usable sample used to exit 0, so a route answering
+    // 404 read as a clean run: the one outcome that must never look like a pass,
+    // because it is the absence of a measurement rather than a good one.
+    const unmeasured = results.filter((result) => result.verdict.state === 'unmeasured');
+    if (unmeasured.length) {
+        const named = unmeasured
+            .map((result) => `${result.id} (${result.verdict.detail})`)
+            .join(', ');
+        console.error(`\n${unmeasured.length} path(s) produced no usable sample: ${named}.`);
+    }
     if (over.length) {
         console.error(`\n${over.length} path(s) over the budget tolerance.`);
+    }
+    if (over.length || unmeasured.length) {
         process.exitCode = 1;
     }
 }

@@ -37,6 +37,13 @@ check('over budget but inside tolerance is drift', verdictFor({ p95: 776, budget
 check('exactly at tolerance is still drift', verdictFor({ p95: 1000, budget }).state === 'drift');
 check('past tolerance is over', verdictFor({ p95: 1001, budget }).state === 'over');
 check('no samples is unmeasured', verdictFor({ p95: null, budget }).state === 'unmeasured');
+// The refusing status is what makes `unmeasured` actionable: without it, a 404
+// from a switched-off route reads as a broken script rather than a missing one.
+check(
+    'unmeasured names the status that refused',
+    verdictFor({ p95: null, budget, status: 404 }).detail.includes('404'),
+    verdictFor({ p95: null, budget, status: 404 }).detail,
+);
 
 // A drift verdict must name both numbers, or the report is not actionable.
 const drift = verdictFor({ p95: 776, budget });
@@ -56,7 +63,22 @@ check('a leap february ends on the 29th', leapFebruary.dateTo === '2028-02-29', 
 check('every budget has an id, a label and a ceiling', PATH_BUDGETS.every(
     (entry) => entry.id && entry.label && entry.p95Ms > 0 && entry.tolerance > 1,
 ));
-check('the three named paths are all present', PATH_BUDGETS.length === 3);
+// By id rather than by count: the list is the pilot's four panel screens, and a
+// count says nothing about *which* paths are in it. A marketplace route or a
+// checkout here would measure a surface the pilot never serves, which is how the
+// public search sat in this list answering 404 while the run reported success.
+const PILOT_PATH_IDS = [
+    'school-calendar-month',
+    'school-students-list',
+    'school-operations-inbox',
+    'school-outstanding-documentation',
+];
+const measuredIds = PATH_BUDGETS.map((entry) => entry.id);
+check(
+    'the budgets are exactly the pilot paths',
+    JSON.stringify(measuredIds) === JSON.stringify(PILOT_PATH_IDS),
+    measuredIds.join(', '),
+);
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);
