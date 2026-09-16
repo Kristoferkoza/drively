@@ -33,6 +33,7 @@ const read = (path: string): string =>
 
 const user = read('src/server/auth/user.ts');
 const schools = read('src/app/(dashboard)/szkoly/lib/api.ts');
+const workSchool = read('src/app/(dashboard)/szkoly/[slug]/lib/api.ts');
 
 describe('getCurrentUser', () => {
     it('is memoized per request', () => {
@@ -58,6 +59,31 @@ describe('getSchoolMemberships', () => {
     it('keeps one request behind it', () => {
         const calls = schools.match(
             /schoolsApiPaths\.memberships\.format\(\)/g,
+        );
+        assert.equal(calls?.length, 1);
+    });
+});
+
+/**
+ * The school detail behind a panel route, read once per render.
+ *
+ * The school layout and the page inside it both need it, through
+ * `getSchoolAccessOrForbidden` and `getSchoolAccessOrNotFound`. A single server
+ * render was measured at one request, not three: an earlier three-request
+ * reading had counted the router prefetching sibling areas while the browser
+ * settled, and a prefetched route is its own render with its own cache scope,
+ * so nothing was there to collapse. Keep the memoization and the single call
+ * site, or that reading becomes true.
+ */
+describe('getWorkSchoolDetails', () => {
+    it('is memoized per request', () => {
+        assert.match(workSchool, /export const getWorkSchoolDetails = cache\(/);
+        assert.match(workSchool, /import \{ cache \} from 'react'/);
+    });
+
+    it('keeps one request behind it', () => {
+        const calls = workSchool.match(
+            /schoolsApiPaths\.membership\.format\(/g,
         );
         assert.equal(calls?.length, 1);
     });
