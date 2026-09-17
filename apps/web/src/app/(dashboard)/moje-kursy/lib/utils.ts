@@ -62,6 +62,21 @@ export const buildAskSchoolHref = (
 ): string =>
     `${myCourseRoutes.detailsMessages.format({ courseUuid })}?wiadomosc=${encodeURIComponent(message)}`;
 
+// What a graduate hands to a friend: the school and how to reach it, never
+// anything about the learner, and no tracking code.
+export const buildSchoolRecommendation = (
+    course: Pick<MyCourse, 'school'>,
+): string => {
+    const sentences = [
+        `Polecam szkołę jazdy ${course.school.name} (${course.school.city}).`,
+    ];
+    if (course.school.phone) sentences.push(`Telefon: ${course.school.phone}.`);
+    if (course.school.website)
+        sentences.push(`Strona: ${course.school.website}.`);
+
+    return sentences.join(' ');
+};
+
 export const describeIssuedCertificate = (course: MyCourse): string | null =>
     course.completionCertificateIssuedAt
         ? `Zaświadczenie o ukończeniu szkolenia wydane ${formatDate(course.completionCertificateIssuedAt)}. Dokument otrzymujesz w szkole.`

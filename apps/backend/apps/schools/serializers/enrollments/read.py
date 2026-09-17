@@ -145,6 +145,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "city": enrollment.school.city,
             "phone": enrollment.school.phone,
             "email": enrollment.school.email,
+            "website": enrollment.school.website,
         }
 
     def _resolve_next_lesson(self, enrollment):

@@ -260,6 +260,7 @@ const myCourseSchema = z.object({
         city: z.string().min(1),
         phone: z.string().optional(),
         email: z.string().optional(),
+        website: z.string().optional(),
     }),
 
     instructor: z.object({

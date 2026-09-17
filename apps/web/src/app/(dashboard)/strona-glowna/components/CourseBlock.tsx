@@ -8,9 +8,11 @@ import { Progress } from '@/components/ui/progress';
 
 import { CourseClosureNote } from '@/app/(dashboard)/moje-kursy/components/CourseClosureNote';
 import { CourseReviewForm } from '@/app/(dashboard)/moje-kursy/components/CourseReviewForm';
+import { ShareSchoolButton } from '@/app/(dashboard)/moje-kursy/components/ShareSchoolButton';
 import { createMyCourseReviewAction } from '@/app/(dashboard)/moje-kursy/lib/actions';
 import {
     buildAskSchoolHref,
+    buildSchoolRecommendation,
     formatCourseTitle,
     formatLessonLabel,
     getSchoolQuestions,
@@ -124,6 +126,12 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                                 ))}
                             </ul>
                         </div>
+                    )}
+                    {schoolQuestions.length > 0 && (
+                        <ShareSchoolButton
+                            schoolName={course.school.name}
+                            text={buildSchoolRecommendation(course)}
+                        />
                     )}
                 </div>
             </HomeBlockCard>

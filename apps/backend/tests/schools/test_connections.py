@@ -85,6 +85,8 @@ def test_user_connections_include_courses_and_staff_affiliations():
 def test_my_courses_include_payment_status_and_next_lesson():
     user = create_user("my-courses@example.com")
     school = create_school("OSK Moje Kursy")
+    school.website = "https://osk-moje-kursy.example.com"
+    school.save(update_fields=["website"])
     category = get_category("B")
     enrollment = create_enrollment(
         user=user,
@@ -130,6 +132,7 @@ def test_my_courses_include_payment_status_and_next_lesson():
         "city": "Kraków",
         "phone": "+48 12 345 67 89",
         "email": "kontakt@example.com",
+        "website": "https://osk-moje-kursy.example.com",
     }
     assert item["payment"]["status"] == "SUCCEEDED"
     assert item["nextLesson"]["uuid"] == str(lesson.uuid)

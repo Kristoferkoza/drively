@@ -341,7 +341,11 @@ doszkalające i kategorie, które szkoła prowadzi, bez kategorii właśnie uko�
 Przy każdej pozycji przycisk „Zapytaj szkołę” otwiera czat tego kursu z gotową
 wiadomością, którą kursant sam wysyła. Nie ma tu cen, zamówień ani płatności.
 Kategorie szkoły backend ustala z kursu kursanta, nie z parametru zapytania. Kurs
-przerwany tej części nie ma. Czat kursu ukończonego zostaje otwarty dla kursanta i
+przerwany tej części nie ma. Pod nią stoi przycisk **„Poleć szkołę”**: na
+telefonie otwiera systemowe udostępnianie z krótkim tekstem (nazwa szkoły,
+miasto oraz telefon i strona, jeśli szkoła je podała), a w przeglądarce bez
+udostępniania kopiuje ten tekst do schowka i mówi o tym komunikatem. Tekst nie
+zawiera danych kursanta, nie ma w nim kodu polecającego ani nagrody. Czat kursu ukończonego zostaje otwarty dla kursanta i
 szkoły; czat kursu przerwanego albo zawieszonego jest tylko do odczytu.
 
 Jeśli szkoła wydała zaświadczenie o ukończeniu szkolenia, w tym samym miejscu
