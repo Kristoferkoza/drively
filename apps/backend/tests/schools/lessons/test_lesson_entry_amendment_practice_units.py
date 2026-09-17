@@ -245,7 +245,7 @@ def test_a_closed_course_refuses_a_practice_units_amendment_request():
     be accepted for it either."""
     _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_and_sign(lesson, instructor_user)
-    close_course_enrollment(enrollment, reason="COMPLETED", closed_by=instructor_user)
+    close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=instructor_user)
 
     manager = create_user("practice-units-closed-request-manager@example.com")
     manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -281,7 +281,7 @@ def test_a_closed_course_refuses_a_practice_units_amendment_approval_after_closi
         requested_by=manager,
     )
 
-    close_course_enrollment(enrollment, reason="COMPLETED", closed_by=instructor_user)
+    close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=instructor_user)
 
     with pytest.raises(ValidationError, match="Kurs jest zamknięty"):
         approve_lesson_entry_amendment(

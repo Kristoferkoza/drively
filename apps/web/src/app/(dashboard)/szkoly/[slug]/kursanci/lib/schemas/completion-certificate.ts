@@ -43,3 +43,12 @@ export const rawCompletionCertificateStateSchema = createRawSchema(
 export type CompletionCertificateState = z.infer<
     typeof completionCertificateStateSchema
 >;
+
+// The same conditions gate closing a course as completed, which the backend
+// refuses while any of them is unmet.
+export const getUnmetRequirementLabels = (
+    requirements: CompletionCertificateState['requirements'],
+): string[] =>
+    requirements
+        .filter((requirement) => !requirement.met)
+        .map((requirement) => requirement.label);

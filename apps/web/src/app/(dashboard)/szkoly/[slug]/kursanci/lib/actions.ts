@@ -577,7 +577,7 @@ export const closeStudentCourse = async (
             success: false,
             message: result.message ?? 'Nie udało się zamknąć kursu.',
         }),
-        invalidMessage: 'Wybierz powód zakończenia kursu.',
+        invalidMessage: 'Nieprawidłowe dane zamknięcia kursu.',
         errorMessage: 'Nie udało się zamknąć kursu.',
         logLabel: 'closeStudentCourse',
     });

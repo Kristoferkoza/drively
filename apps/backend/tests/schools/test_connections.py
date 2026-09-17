@@ -11,6 +11,7 @@ from apps.schools.models import (
     CourseExamType,
     CourseInstructorAssignmentHistory,
     CoursePayment,
+    CourseRequirementStatus,
     InstructorAssignmentProposal,
     SchoolCourseOffer,
 )
@@ -173,6 +174,13 @@ def test_my_courses_expose_the_closure_reason_the_school_recorded():
         category="B",
         status="ACTIVE",
         started_at=date(2026, 1, 5),
+        theory_done=30,
+        practice_done="30.00",
+    )
+    CourseRequirementStatus.objects.create(
+        enrollment=completed,
+        internal_theory_exam_passed=True,
+        internal_practical_exam_passed=True,
     )
     interrupted = create_enrollment(
         user=student,

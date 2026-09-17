@@ -1,5 +1,6 @@
 'use client';
 
+import type { ComponentProps } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { CircleCheckBig, TriangleAlert } from 'lucide-react';
@@ -29,6 +30,10 @@ import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
 import { closeStudentCourse } from '../lib/actions';
 import {
+    getUnmetRequirementLabels,
+    type CompletionCertificateState,
+} from '../lib/schemas/completion-certificate';
+import {
     courseClosureFormSchema,
     type CourseClosureState,
 } from '../lib/schemas/course-closure';
@@ -36,20 +41,80 @@ import {
 // The confirm button lives in `AlertDialogContent`, which Radix portals outside
 // the form, so without an explicit form owner the click only closes the dialog.
 const CLOSURE_FORM_ID = 'close-course-form';
+const COMPLETION_BLOCKERS_ID = 'course-completion-blockers';
 
-// The confirmation names the consequence: closing writes the training-register
-// entry and starts the 14-day reporting clock, with no way back, since a course
-// that resumes is a new enrollment.
+const CLOSURE_CONSEQUENCES =
+    'Zapiszemy datę i zrealizowane godziny w książce ewidencji, zacznie biec 14-dniowy termin zgłoszenia danych staroście, a kurs przestanie przyjmować nowe jazdy. Wznowienie szkolenia będzie wymagało nowego zapisu kursanta.';
+
+const ClosureConfirmation = ({
+    label,
+    title,
+    outcome,
+    icon,
+    variant,
+    disabled,
+    describedBy,
+    onOpen,
+}: {
+    label: string;
+    title: string;
+    outcome: string;
+    icon: ComponentProps<typeof Button>['icon'];
+    variant: 'default' | 'destructive';
+    disabled: boolean;
+    describedBy?: string;
+    onOpen: () => void;
+}) => (
+    <AlertDialog>
+        <AlertDialogTrigger asChild>
+            <Button
+                type="button"
+                size="sm"
+                variant={
+                    variant === 'destructive'
+                        ? 'destructive-outline'
+                        : 'default'
+                }
+                icon={icon}
+                disabled={disabled}
+                aria-describedby={describedBy}
+                onClick={onOpen}
+            >
+                {label}
+            </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent variant={variant}>
+            <AlertDialogHeader>
+                <AlertDialogTitle>{title}</AlertDialogTitle>
+                <AlertDialogDescription>
+                    {outcome} {CLOSURE_CONSEQUENCES}
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                <AlertDialogAction type="submit" form={CLOSURE_FORM_ID}>
+                    {label}
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+);
+
+// Completing waits for the statutory conditions, interrupting never does. The
+// unmet ones are listed in the open, since a disabled button's tooltip opens
+// neither from the keyboard nor by touch.
 export const StudentCourseClosureCard = ({
     state,
     schoolSlug,
     courseUuid,
     canClose,
+    completionRequirements,
 }: {
     state: CourseClosureState | null;
     schoolSlug: string;
     courseUuid: string;
     canClose: boolean;
+    completionRequirements: CompletionCertificateState['requirements'];
 }) => {
     const router = useRouter();
     const {
@@ -61,14 +126,8 @@ export const StudentCourseClosureCard = ({
     } = useHookFormActionState({
         action: closeStudentCourse,
         schema: courseClosureFormSchema,
-        defaultFormValues: {
-            schoolSlug,
-            courseUuid,
-            reason: 'COMPLETED',
-            note: '',
-        },
+        defaultFormValues: { schoolSlug, courseUuid, note: '' },
     });
-    const reason = form.watch('reason');
 
     useFormStateToast(formState, { onSuccess: () => router.refresh() });
 
@@ -112,6 +171,11 @@ export const StudentCourseClosureCard = ({
         );
     }
 
+    const completionBlockers = getUnmetRequirementLabels(
+        completionRequirements,
+    );
+    const completionBlocked = completionBlockers.length > 0;
+
     return (
         <div className="bg-card space-y-3 rounded-lg border p-4">
             <Heading level={2} size="sm">
@@ -133,49 +197,6 @@ export const StudentCourseClosureCard = ({
                         className="space-y-3"
                         noValidate
                     >
-                        <fieldset className="space-y-2">
-                            <legend className="text-xs font-bold">
-                                Powód zakończenia
-                            </legend>
-                            {/* radio without radiogroup is a radio nobody can
-                                arrow through: the group is what makes the set one
-                                control instead of several buttons. */}
-                            <div
-                                role="radiogroup"
-                                aria-label="Powód zakończenia"
-                                className="flex flex-wrap gap-2"
-                            >
-                                {state.reasons.map((option) => (
-                                    <Button
-                                        key={option.value}
-                                        type="button"
-                                        size="sm"
-                                        variant={
-                                            reason === option.value
-                                                ? 'default'
-                                                : 'outline'
-                                        }
-                                        role="radio"
-                                        aria-checked={reason === option.value}
-                                        icon={
-                                            option.value === 'COMPLETED'
-                                                ? CircleCheckBig
-                                                : TriangleAlert
-                                        }
-                                        onClick={() =>
-                                            form.setValue(
-                                                'reason',
-                                                option.value,
-                                                { shouldDirty: true },
-                                            )
-                                        }
-                                    >
-                                        {option.label}
-                                    </Button>
-                                ))}
-                            </div>
-                        </fieldset>
-
                         <InputFormField
                             control={form.control}
                             name="note"
@@ -185,44 +206,52 @@ export const StudentCourseClosureCard = ({
                             description="Kursant zobaczy tę notatkę na swoim koncie, przy zamkniętym kursie."
                         />
 
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="sm"
-                                    disabled={pending}
-                                >
-                                    {pending && <Spinner />}
-                                    Zamknij kurs
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>
-                                        Zamknąć kurs bez możliwości cofnięcia?
-                                    </AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        Zapiszemy datę i zrealizowane godziny w
-                                        książce ewidencji, a kurs przestanie
-                                        przyjmować nowe jazdy. Wznowienie
-                                        szkolenia będzie wymagało nowego zapisu
-                                        kursanta.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>
-                                        Anuluj
-                                    </AlertDialogCancel>
-                                    <AlertDialogAction
-                                        type="submit"
-                                        form={CLOSURE_FORM_ID}
-                                    >
-                                        Zamknij kurs
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <ClosureConfirmation
+                                label="Zakończ szkolenie"
+                                title="Zakończyć szkolenie?"
+                                outcome="Szkolenie zostanie wpisane jako ukończone."
+                                icon={CircleCheckBig}
+                                variant="default"
+                                disabled={pending || completionBlocked}
+                                describedBy={
+                                    completionBlocked
+                                        ? COMPLETION_BLOCKERS_ID
+                                        : undefined
+                                }
+                                onOpen={() =>
+                                    form.setValue('reason', 'COMPLETED')
+                                }
+                            />
+                            <ClosureConfirmation
+                                label="Przerwij szkolenie"
+                                title="Przerwać szkolenie?"
+                                outcome="Szkolenie zostanie wpisane jako przerwane."
+                                icon={TriangleAlert}
+                                variant="destructive"
+                                disabled={pending}
+                                onOpen={() =>
+                                    form.setValue('reason', 'INTERRUPTED')
+                                }
+                            />
+                            {pending && <Spinner />}
+                        </div>
+
+                        {completionBlocked && (
+                            <div
+                                id={COMPLETION_BLOCKERS_ID}
+                                className="space-y-1 text-xs"
+                            >
+                                <p className="font-bold">
+                                    Zakończenie szkolenia wymaga jeszcze:
+                                </p>
+                                <ul className="text-muted-foreground list-disc space-y-1 pl-4">
+                                    {completionBlockers.map((label) => (
+                                        <li key={label}>{label}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
                     </form>
                 </Form>
             ) : (

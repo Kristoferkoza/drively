@@ -174,7 +174,7 @@ def test_closing_freezes_the_ordinal_name_and_instructor_the_register_prints():
     enrollment = _enrollment(school, "frozen", started_at=date(2026, 3, 1), instructor=instructor)
 
     close_course_enrollment(
-        enrollment, reason=CourseClosureReason.COMPLETED, closed_by=manager.user
+        enrollment, reason=CourseClosureReason.INTERRUPTED, closed_by=manager.user
     )
 
     entry = _client(manager).get(REGISTER_URL.format(uuid=school.uuid)).data["entries"][0]
@@ -206,7 +206,7 @@ def test_a_closed_courses_ordinal_does_not_move_when_an_earlier_course_is_added_
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
     closed = _enrollment(school, "closed-first", started_at=date(2026, 8, 17))
 
-    close_course_enrollment(closed, reason=CourseClosureReason.COMPLETED, closed_by=manager.user)
+    close_course_enrollment(closed, reason=CourseClosureReason.INTERRUPTED, closed_by=manager.user)
     first_read = _client(manager).get(REGISTER_URL.format(uuid=school.uuid)).data["entries"]
     assert [e["ordinal"] for e in first_read] == [1]
 

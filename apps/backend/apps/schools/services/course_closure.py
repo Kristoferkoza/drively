@@ -10,6 +10,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from ..models import CourseClosureReason, CourseEnrollment, CourseEnrollmentStatus
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import get_theory_attendance_summary
+from .completion_certificates import REQUIREMENT_LABELS, evaluate_completion_eligibility
 from .training_register import current_ordinal
 
 
@@ -30,6 +31,19 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
             {"detail": "Ten kurs został już zamknięty. Wznowienie szkolenia to nowy zapis."},
             code="course_already_closed",
         )
+
+    # The register entry reads "ukończone" for good, so it carries the same
+    # statutory conditions the certificate does.
+    if reason == CourseClosureReason.COMPLETED:
+        evaluation = evaluate_completion_eligibility(locked)
+        if not evaluation["eligible"]:
+            raise DRFValidationError(
+                {
+                    "detail": "Nie można zakończyć szkolenia, kurs nie spełnia wymagań ustawowych.",
+                    "missing": [REQUIREMENT_LABELS[key] for key in evaluation["missing"]],
+                },
+                code="course_requirements_unmet",
+            )
 
     locked.closed_at = timezone.now()
     locked.closure_reason = reason

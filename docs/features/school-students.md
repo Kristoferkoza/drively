@@ -256,9 +256,21 @@ zobaczy, ile kursant zaplacil.
 
 ## Zakonczenie kursu
 
-Na zakladce **Formalnosci** kierownik szkoly zamyka kurs, wybierajac powod:
-**szkolenie ukonczone** albo **szkolenie przerwane**. Zamkniecie zapisuje date,
-liczbe zrealizowanych godzin teorii i praktyki oraz osobe, ktora go dokonala.
+Na zakładce **Formalności** kierownik szkoły zamyka kurs jednym z dwóch
+przycisków. Nie ma pola z powodem do wybrania, więc nie ma też powodu
+zaznaczonego z góry.
+
+- **Zakończ szkolenie** to akcja główna. Jest aktywna tylko wtedy, gdy kurs
+  spełnia te same przesłanki, które sprawdza wydanie zaświadczenia (80% teorii,
+  cała praktyka, zdany egzamin wewnętrzny). Dopóki czegoś brakuje, przycisk jest
+  nieaktywny, a pod nim widać listę braków, czytelną także z klawiatury i na
+  ekranie dotykowym. Backend sprawdza to samo i odrzuca zakończenie z listą
+  braków, nawet gdy żądanie ominie panel.
+- **Przerwij szkolenie** to akcja destrukcyjna o mniejszej wadze wizualnej.
+  Jest aktywna zawsze, bo przerwanie nie ma przesłanek.
+
+Zamknięcie zapisuje datę, liczbę zrealizowanych godzin teorii i praktyki oraz
+osobę, która go dokonała.
 
 Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 
@@ -272,8 +284,10 @@ Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 Godziny zapisane przy zamknieciu to **stan na ten dzien**. Pozniejsze korekty
 licznikow nie zmieniaja wpisu, ktory szkola juz wykazala.
 
-Potwierdzenie przed zamknieciem nazywa skutek, a nie pyta „czy na pewno" -
-kierownik widzi, co dokladnie sie stanie, zanim kliknie.
+Każdy przycisk otwiera własne potwierdzenie, którego tytuł i przycisk nazywają
+skutek („Zakończyć szkolenie?”, „Przerwać szkolenie?”), a treść wymienia wpis do
+książki ewidencji, 14-dniowy termin zgłoszenia staroście i koniec przyjmowania
+jazd.
 
 ## Zaswiadczenie o ukonczeniu szkolenia
 

@@ -240,6 +240,9 @@ export const StudentCourseDetails = ({
                         schoolSlug={schoolSlug}
                         courseUuid={courseUuid}
                         canClose={canCloseCourse}
+                        completionRequirements={
+                            completionCertificate?.requirements ?? []
+                        }
                     />
                 </div>
             )}

@@ -10,15 +10,18 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
+from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
     CourseEnrollmentStatus,
+    CourseRequirementStatus,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
 )
+from apps.schools.services.course_closure import close_course_enrollment
 from apps.users.services.anonymization import anonymize_user
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -51,8 +54,8 @@ def _client(membership):
     return authenticated_client(membership.user)
 
 
-def _enrollment(school, slug="a", *, instructor=None):
-    return create_enrollment(
+def _enrollment(school, slug="a", *, instructor=None, internal_exam_passed=True):
+    enrollment = create_enrollment(
         user=create_user(f"closure-student-{slug}@example.com", last_name="Kursant"),
         school=school,
         category="B",
@@ -65,6 +68,12 @@ def _enrollment(school, slug="a", *, instructor=None):
         practice_required=Decimal("30.00"),
         assigned_instructor=instructor,
     )
+    CourseRequirementStatus.objects.create(
+        enrollment=enrollment,
+        internal_theory_exam_passed=internal_exam_passed,
+        internal_practical_exam_passed=internal_exam_passed,
+    )
+    return enrollment
 
 
 def test_the_manager_closes_a_finished_course_and_the_hours_are_snapshotted():
@@ -159,6 +168,11 @@ def test_closing_leaves_an_already_anonymised_identity_untouched():
         practice_done=Decimal("30.00"),
         practice_required=Decimal("30.00"),
     )
+    CourseRequirementStatus.objects.create(
+        enrollment=enrollment,
+        internal_theory_exam_passed=True,
+        internal_practical_exam_passed=True,
+    )
 
     anonymize_user(student)
     enrollment.refresh_from_db()
@@ -193,6 +207,60 @@ def test_an_interrupted_course_is_closed_the_same_way():
     enrollment.refresh_from_db()
     assert enrollment.closure_reason == "INTERRUPTED"
     assert enrollment.closed_at is not None
+
+
+def test_completing_refuses_a_course_with_unmet_conditions_and_names_them():
+    """The register entry would read "ukończone" for good, so it waits for the same conditions as the certificate."""
+    school = create_school("OSK Zamkniecie Braki")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, internal_exam_passed=False)
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "COMPLETED"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "course_requirements_unmet" in str(response.data["codes"])
+    assert "Zdany egzamin wewnętrzny (teoria i praktyka)" in str(response.data)
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is None
+
+
+def test_interrupting_is_allowed_whatever_the_conditions():
+    school = create_school("OSK Przerwanie Braki")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, internal_exam_passed=False)
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "INTERRUPTED"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment.refresh_from_db()
+    assert enrollment.closure_reason == "INTERRUPTED"
+
+
+def test_the_service_refuses_completion_with_the_missing_conditions():
+    school = create_school("OSK Zamkniecie Serwis")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, internal_exam_passed=False)
+    enrollment.practice_done = Decimal("12.00")
+    enrollment.save(update_fields=["practice_done"])
+
+    with pytest.raises(ValidationError) as refused:
+        close_course_enrollment(enrollment, reason="COMPLETED", closed_by=manager.user)
+
+    assert refused.value.get_codes()["detail"] == "course_requirements_unmet"
+    assert [str(label) for label in refused.value.detail["missing"]] == [
+        "Odbyte w całości zajęcia praktyczne",
+        "Zdany egzamin wewnętrzny (teoria i praktyka)",
+    ]
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is None
 
 
 def test_a_course_is_closed_only_once():

@@ -376,7 +376,7 @@ def test_a_closed_course_refuses_a_status_amendment_request():
     change to the same live counters."""
     _student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
-    close_course_enrollment(enrollment, reason="COMPLETED", closed_by=instructor_user)
+    close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=instructor_user)
 
     manager = create_user("status-amend-closed-manager@example.com")
     manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
