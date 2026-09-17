@@ -21,27 +21,33 @@ interface BookableSlotGenerationDayAccordionProps {
 }
 
 const getItemToneClassName = (tone: BookableSlotGenerationDayAccordionTone) => {
-    if (tone === 'danger') {
-        return 'border-destructive/40 bg-destructive/5';
+    switch (tone) {
+        case 'danger':
+            return 'border-destructive/40 bg-destructive/5';
+        case 'warning':
+            return 'border-yellow-500/40 bg-yellow-500/8';
+        case 'default':
+            return 'border-border bg-card';
+        default: {
+            const _exhaustive: never = tone;
+            return _exhaustive;
+        }
     }
-
-    if (tone === 'warning') {
-        return 'border-yellow-500/40 bg-yellow-500/8';
-    }
-
-    return 'border-border bg-card';
 };
 
 const getPillToneClassName = (tone: BookableSlotGenerationDayAccordionTone) => {
-    if (tone === 'danger') {
-        return 'border-destructive/30 bg-destructive/10 text-danger-text';
+    switch (tone) {
+        case 'danger':
+            return 'border-destructive/30 bg-destructive/10 text-danger-text';
+        case 'warning':
+            return 'border-yellow-500/30 bg-yellow-500/15 text-warning-text';
+        case 'default':
+            return 'border-border bg-background text-muted-foreground';
+        default: {
+            const _exhaustive: never = tone;
+            return _exhaustive;
+        }
     }
-
-    if (tone === 'warning') {
-        return 'border-yellow-500/30 bg-yellow-500/15 text-warning-text';
-    }
-
-    return 'border-border bg-background text-muted-foreground';
 };
 
 export const BookableSlotGenerationDayAccordion = ({

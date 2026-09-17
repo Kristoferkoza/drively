@@ -3,6 +3,8 @@ import { z } from 'zod';
 import type { SelectOption } from '@/components/select';
 import type { BadgeVariant } from '@/components/ui/badge';
 
+import { safeGet } from '@/utils/safe-get';
+
 import {
     SCHOOL_SERVICE_FULFILLMENT_OPTIONS,
     SCHOOL_SERVICE_TYPE_OPTIONS,
@@ -67,19 +69,27 @@ export const getServiceOrderServiceTypeLabel = (type: string): string =>
 export const getServiceOrderFulfillmentTypeLabel = (type: string): string =>
     getOptionLabel(serviceOrderFulfillmentTypeOptions, type);
 
+const SERVICE_ORDER_STATUS_VARIANT: Record<ServiceOrderStatus, BadgeVariant> = {
+    PAID: 'success',
+    CANCELLED: 'destructive',
+    REFUNDED: 'warning',
+};
+
+const SERVICE_ORDER_FULFILLMENT_STATUS_VARIANT: Record<
+    ServiceOrderFulfillmentStatus,
+    BadgeVariant
+> = {
+    PENDING: 'pending',
+    IN_PROGRESS: 'warning',
+    COMPLETED: 'success',
+    CANCELLED: 'destructive',
+};
+
 export const getServiceOrderStatusVariant = (
     status: ServiceOrderStatus,
-): BadgeVariant => {
-    if (status === 'PAID') return 'success';
-    if (status === 'REFUNDED') return 'warning';
-    return 'destructive';
-};
+): BadgeVariant => safeGet(SERVICE_ORDER_STATUS_VARIANT, status) ?? 'secondary';
 
 export const getServiceOrderFulfillmentStatusVariant = (
     status: ServiceOrderFulfillmentStatus,
-): BadgeVariant => {
-    if (status === 'COMPLETED') return 'success';
-    if (status === 'IN_PROGRESS') return 'warning';
-    if (status === 'CANCELLED') return 'destructive';
-    return 'pending';
-};
+): BadgeVariant =>
+    safeGet(SERVICE_ORDER_FULFILLMENT_STATUS_VARIANT, status) ?? 'secondary';

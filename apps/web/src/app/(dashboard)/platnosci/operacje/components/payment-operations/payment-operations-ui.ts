@@ -33,6 +33,15 @@ export const getPaymentOperationsSeverityVariant = (
 export const getPaymentOperationsSectionIcon = (
     severity: PaymentOperationsSection['severity'],
 ) => {
-    if (severity === 'success') return CheckCircle2;
-    return AlertTriangle;
+    switch (severity) {
+        case 'success':
+            return CheckCircle2;
+        case 'warning':
+        case 'critical':
+            return AlertTriangle;
+        default: {
+            const _exhaustive: never = severity;
+            return _exhaustive;
+        }
+    }
 };

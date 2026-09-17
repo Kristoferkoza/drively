@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { schoolRoutes } from '@/lib/routes';
+import { safeGet } from '@/utils/safe-get';
 
 import type {
     SchoolStudentDetail,
@@ -21,14 +22,23 @@ import { StudentInstructorHistoryList } from './StudentInstructorHistoryList';
 import { StudentInstructorProposalForm } from './StudentInstructorProposalForm';
 import { StudentInstructorProposalList } from './StudentInstructorProposalList';
 
+// On the learner's own card an assigned instructor is the good outcome, unlike the
+// waiting queue, where the shared map in `lib/status` reads it as neutral.
+const WAIT_ESTIMATE_VARIANT: Record<
+    StudentWaitEstimate['level'],
+    BadgeVariant
+> = {
+    ASSIGNED: 'success',
+    UNKNOWN: 'secondary',
+    SHORT: 'success',
+    MEDIUM: 'warning',
+    LONG: 'warning',
+    VERY_LONG: 'destructive',
+};
+
 const getWaitEstimateBadgeVariant = (
     level: StudentWaitEstimate['level'],
-): BadgeVariant => {
-    if (level === 'VERY_LONG') return 'destructive';
-    if (level === 'LONG' || level === 'MEDIUM') return 'warning';
-    if (level === 'SHORT' || level === 'ASSIGNED') return 'success';
-    return 'secondary';
-};
+): BadgeVariant => safeGet(WAIT_ESTIMATE_VARIANT, level) ?? 'secondary';
 
 // Scoped to students waiting for the same preferred instructor, a different
 // measure from the school-wide queue tile. The backend never counts it once an

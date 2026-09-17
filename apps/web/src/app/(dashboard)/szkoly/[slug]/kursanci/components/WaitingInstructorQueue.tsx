@@ -12,7 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { schoolRoutes } from '@/lib/routes';
+import { getWaitEstimateVariant } from '@/lib/status/instructor-assignment';
 import { formatDaysPl } from '@/utils/pluralize-pl';
+import { safeGet } from '@/utils/safe-get';
 
 import type { SchoolWaitingInstructorStudent } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
@@ -33,22 +35,17 @@ interface WaitingInstructorQueueProps {
     backLinkLabel?: string;
 }
 
-const getFormalitiesBadgeVariant = (
-    status: SchoolWaitingInstructorStudent['formalities']['status'],
-): BadgeVariant => {
-    if (status === 'READY') return 'success';
-    if (status === 'NEEDS_CORRECTION') return 'destructive';
-    return 'warning';
+type FormalitiesStatus =
+    SchoolWaitingInstructorStudent['formalities']['status'];
+
+const FORMALITIES_VARIANT: Record<FormalitiesStatus, BadgeVariant> = {
+    READY: 'success',
+    MISSING_DOCUMENTS: 'warning',
+    NEEDS_CORRECTION: 'destructive',
 };
 
-const getWaitEstimateBadgeVariant = (
-    level: SchoolWaitingInstructorStudent['waitEstimate']['level'],
-): BadgeVariant => {
-    if (level === 'VERY_LONG') return 'destructive';
-    if (level === 'LONG' || level === 'MEDIUM') return 'warning';
-    if (level === 'SHORT') return 'success';
-    return 'secondary';
-};
+const getFormalitiesBadgeVariant = (status: FormalitiesStatus): BadgeVariant =>
+    safeGet(FORMALITIES_VARIANT, status) ?? 'secondary';
 
 const getWaitingInstructorColumns = (schoolSlug: string) => [
     createColumn<SchoolWaitingInstructorStudent>({
@@ -87,11 +84,7 @@ const getWaitingInstructorColumns = (schoolSlug: string) => [
                 <div className="text-muted-foreground text-xs">
                     od <DateTime date={row.waitingSince} />
                 </div>
-                <Badge
-                    variant={getWaitEstimateBadgeVariant(
-                        row.waitEstimate.level,
-                    )}
-                >
+                <Badge variant={getWaitEstimateVariant(row.waitEstimate.level)}>
                     {row.waitEstimate.label}
                 </Badge>
                 {row.waitEstimate.queuePosition && (

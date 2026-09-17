@@ -103,11 +103,13 @@ describe('ReadinessStatusIcon renders a distinct glyph for NO_DATA', () => {
 
     it('has a dedicated NO_DATA branch, not a fallthrough to NOT_REQUIRED or MISSING', () => {
         const match = iconSource.match(
-            /if \(status === 'NO_DATA'\) \{([\s\S]*?)\n {4}\}/,
+            /case 'NO_DATA':([\s\S]*?)(?=\n\s*(?:case |default:))/,
         );
 
-        assert.ok(match, "expected an `if (status === 'NO_DATA')` branch");
+        assert.ok(match, "expected a `case 'NO_DATA'` branch");
         const [, branchBody] = match;
+        // In a switch a fallthrough is a case with no return of its own.
+        assert.match(branchBody, /return/);
         // The dashed-circle glyph belongs to NOT_REQUIRED and the X-circle to
         // MISSING; NO_DATA must render neither, that is the whole point of a
         // third state.

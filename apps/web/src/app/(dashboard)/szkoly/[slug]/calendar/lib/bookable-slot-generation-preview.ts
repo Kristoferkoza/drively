@@ -73,11 +73,18 @@ const countWarningsByCode = (
 const getWarningBadgeTone = (
     code: BookableSlotGenerationWarningCode,
 ): GeneratedBookableSlotPreviewDayBadgeTone => {
-    if (code === 'too_short_remaining_range') {
-        return 'warning';
+    switch (code) {
+        case 'too_short_remaining_range':
+            return 'warning';
+        case 'no_availability':
+        case 'fully_blocked':
+        case 'past_day':
+            return 'danger';
+        default: {
+            const _exhaustive: never = code;
+            return _exhaustive;
+        }
     }
-
-    return 'danger';
 };
 
 const addWarningBadge = (
@@ -106,11 +113,18 @@ const countBlockedRangesBySource = (
 const getBlockedRangeBadgeType = (
     source: BookableSlotGenerationBlockedRangeSource,
 ): GeneratedBookableSlotPreviewDayBadgeType => {
-    if (source === 'scheduled_lesson') return 'blocked_scheduled_lesson';
-    if (source === 'instructor_unavailability') {
-        return 'blocked_instructor_unavailability';
+    switch (source) {
+        case 'scheduled_lesson':
+            return 'blocked_scheduled_lesson';
+        case 'instructor_unavailability':
+            return 'blocked_instructor_unavailability';
+        case 'existing_bookable_slot':
+            return 'blocked_existing_bookable_slot';
+        default: {
+            const _exhaustive: never = source;
+            return _exhaustive;
+        }
     }
-    return 'blocked_existing_bookable_slot';
 };
 
 const addBlockedRangeBadge = (

@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { Clock, PhoneCall, UserRoundPlus } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
+import { getWaitEstimateVariant } from '@/lib/status/instructor-assignment';
 import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { SchoolWaitingInstructorStudent } from '../../(students)/lib/schemas';
@@ -20,15 +21,6 @@ const getStudentInstructorHref = (schoolSlug: string, courseUuid: string) =>
         courseUuid,
         tab: 'instruktor',
     });
-
-const getWaitEstimateBadgeVariant = (
-    level: SchoolWaitingInstructorStudent['waitEstimate']['level'],
-): BadgeVariant => {
-    if (level === 'VERY_LONG') return 'destructive';
-    if (level === 'LONG' || level === 'MEDIUM') return 'warning';
-    if (level === 'SHORT') return 'success';
-    return 'secondary';
-};
 
 export const WaitingInstructorDashboardCard = ({
     schoolSlug,
@@ -114,7 +106,7 @@ export const WaitingInstructorDashboardCard = ({
 
                 <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
                     <Badge
-                        variant={getWaitEstimateBadgeVariant(
+                        variant={getWaitEstimateVariant(
                             student.waitEstimate.level,
                         )}
                         className="w-fit"

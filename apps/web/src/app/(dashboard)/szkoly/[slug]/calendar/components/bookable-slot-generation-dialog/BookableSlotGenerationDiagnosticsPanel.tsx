@@ -83,23 +83,35 @@ const formatBlockedRangeGroupCount = (
     source: BookableSlotGenerationBlockedRange['source'],
     count: number,
 ) => {
-    if (source === 'scheduled_lesson') {
-        return formatScheduledLessonBlockCount(count);
+    switch (source) {
+        case 'scheduled_lesson':
+            return formatScheduledLessonBlockCount(count);
+        case 'instructor_unavailability':
+            return formatInstructorUnavailabilityBlockCount(count);
+        case 'existing_bookable_slot':
+            return formatExistingBookableSlotBlockCount(count);
+        default: {
+            const _exhaustive: never = source;
+            return _exhaustive;
+        }
     }
-
-    if (source === 'instructor_unavailability') {
-        return formatInstructorUnavailabilityBlockCount(count);
-    }
-
-    return formatExistingBookableSlotBlockCount(count);
 };
 
 const getBlockedRangeGroupTitle = (
     source: BookableSlotGenerationBlockedRange['source'],
 ) => {
-    if (source === 'scheduled_lesson') return 'Lekcje';
-    if (source === 'instructor_unavailability') return 'Niedostępności';
-    return 'Istniejące sloty';
+    switch (source) {
+        case 'scheduled_lesson':
+            return 'Lekcje';
+        case 'instructor_unavailability':
+            return 'Niedostępności';
+        case 'existing_bookable_slot':
+            return 'Istniejące sloty';
+        default: {
+            const _exhaustive: never = source;
+            return _exhaustive;
+        }
+    }
 };
 
 const formatAttentionDayCount = (count: number) =>
@@ -182,29 +194,30 @@ const formatReplacementSlotCount = (count: number) =>
 const formatDiagnosticsBadgeLabel = (
     badge: ReturnType<typeof getGeneratedBookableSlotPreviewDayBadges>[number],
 ) => {
-    if (badge.type === 'no_slots') return 'brak slotów';
-    if (badge.type === 'no_availability') {
-        return formatNoAvailabilityWarningCount(badge.count);
+    switch (badge.type) {
+        case 'no_slots':
+            return 'brak slotów';
+        case 'no_availability':
+            return formatNoAvailabilityWarningCount(badge.count);
+        case 'fully_blocked':
+            return formatFullyBlockedWarningCount(badge.count);
+        case 'past_day':
+            return formatPastDayWarningCount(badge.count);
+        case 'too_short_remaining_range':
+            return formatTooShortRemainingRangeWarningCount(badge.count);
+        case 'blocked_scheduled_lesson':
+            return formatScheduledLessonBlockCount(badge.count);
+        case 'blocked_instructor_unavailability':
+            return formatInstructorUnavailabilityBlockCount(badge.count);
+        case 'blocked_existing_bookable_slot':
+            return formatExistingBookableSlotBlockCount(badge.count);
+        case 'replacement':
+            return formatReplacementSlotCount(badge.count);
+        default: {
+            const _exhaustive: never = badge.type;
+            return _exhaustive;
+        }
     }
-    if (badge.type === 'fully_blocked') {
-        return formatFullyBlockedWarningCount(badge.count);
-    }
-    if (badge.type === 'past_day') {
-        return formatPastDayWarningCount(badge.count);
-    }
-    if (badge.type === 'too_short_remaining_range') {
-        return formatTooShortRemainingRangeWarningCount(badge.count);
-    }
-    if (badge.type === 'blocked_scheduled_lesson') {
-        return formatScheduledLessonBlockCount(badge.count);
-    }
-    if (badge.type === 'blocked_instructor_unavailability') {
-        return formatInstructorUnavailabilityBlockCount(badge.count);
-    }
-    if (badge.type === 'blocked_existing_bookable_slot') {
-        return formatExistingBookableSlotBlockCount(badge.count);
-    }
-    return formatReplacementSlotCount(badge.count);
 };
 
 const attentionFilters: {
@@ -375,15 +388,18 @@ interface DiagnosticsSummaryCardProps {
 const getDiagnosticsSummaryCardToneClassName = (
     tone: DiagnosticsSummaryTone,
 ) => {
-    if (tone === 'success') {
-        return 'border-green-600/25 bg-green-600/10 text-success-text';
+    switch (tone) {
+        case 'success':
+            return 'border-green-600/25 bg-green-600/10 text-success-text';
+        case 'warning':
+            return 'border-yellow-500/30 bg-yellow-500/12 text-warning-text';
+        case 'default':
+            return 'border-border bg-muted/30';
+        default: {
+            const _exhaustive: never = tone;
+            return _exhaustive;
+        }
     }
-
-    if (tone === 'warning') {
-        return 'border-yellow-500/30 bg-yellow-500/12 text-warning-text';
-    }
-
-    return 'border-border bg-muted/30';
 };
 
 const DiagnosticsSummaryCard = ({

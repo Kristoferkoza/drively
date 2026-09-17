@@ -32,38 +32,36 @@ const getHistoryTitle = ({
     previousInstructorName,
     assignedInstructorName,
 }: StudentInstructorAssignmentHistory): string => {
-    if (action === 'ASSIGNED') {
-        return `Przypisano: ${getInstructorName(assignedInstructorName)}`;
+    switch (action) {
+        case 'ASSIGNED':
+            return `Przypisano: ${getInstructorName(assignedInstructorName)}`;
+        case 'CHANGED':
+            return `${getInstructorName(previousInstructorName)} → ${getInstructorName(
+                assignedInstructorName,
+            )}`;
+        case 'PREFERENCE_OVERRIDE':
+            return `Wbrew wyborowi kursanta: ${getInstructorName(
+                assignedInstructorName,
+            )}`;
+        case 'UNASSIGNED':
+            return `Usunięto: ${getInstructorName(previousInstructorName)}`;
+        case 'NOTE_UPDATED':
+            return 'Zaktualizowano notatkę przypisania';
+        case 'PROPOSAL_SENT':
+            return `Zaproponowano: ${getInstructorName(assignedInstructorName)}`;
+        case 'PROPOSAL_CANCELLED':
+            return `Anulowano propozycję: ${getInstructorName(assignedInstructorName)}`;
+        case 'PROPOSAL_ACCEPTED':
+            return `Zaakceptowano propozycję: ${getInstructorName(assignedInstructorName)}`;
+        case 'PROPOSAL_DECLINED':
+            return `Odrzucono propozycję: ${getInstructorName(assignedInstructorName)}`;
+        case 'PROPOSAL_EXPIRED':
+            return `Wygasła propozycja: ${getInstructorName(assignedInstructorName)}`;
+        default: {
+            const _exhaustive: never = action;
+            return _exhaustive;
+        }
     }
-    if (action === 'CHANGED') {
-        return `${getInstructorName(previousInstructorName)} → ${getInstructorName(
-            assignedInstructorName,
-        )}`;
-    }
-    if (action === 'PREFERENCE_OVERRIDE') {
-        return `Wbrew wyborowi kursanta: ${getInstructorName(
-            assignedInstructorName,
-        )}`;
-    }
-    if (action === 'UNASSIGNED') {
-        return `Usunięto: ${getInstructorName(previousInstructorName)}`;
-    }
-    if (action === 'PROPOSAL_SENT') {
-        return `Zaproponowano: ${getInstructorName(assignedInstructorName)}`;
-    }
-    if (action === 'PROPOSAL_CANCELLED') {
-        return `Anulowano propozycję: ${getInstructorName(assignedInstructorName)}`;
-    }
-    if (action === 'PROPOSAL_ACCEPTED') {
-        return `Zaakceptowano propozycję: ${getInstructorName(assignedInstructorName)}`;
-    }
-    if (action === 'PROPOSAL_DECLINED') {
-        return `Odrzucono propozycję: ${getInstructorName(assignedInstructorName)}`;
-    }
-    if (action === 'PROPOSAL_EXPIRED') {
-        return `Wygasła propozycja: ${getInstructorName(assignedInstructorName)}`;
-    }
-    return 'Zaktualizowano notatkę przypisania';
 };
 
 export const StudentInstructorHistoryList = ({
