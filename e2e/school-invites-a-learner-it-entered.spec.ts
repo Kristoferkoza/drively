@@ -70,6 +70,14 @@ test("a learner the school just entered is offered a way into their account", as
   await expect(invite).toBeVisible();
 
   await invite.click();
+  // Sending a real message to a real person is confirmed now, so the click
+  // opens the dialog and the send lives behind it. Scoped to the dialog because
+  // the trigger's name contains the confirm button's name.
+  const confirmation = page.getByRole("alertdialog");
+  await expect(confirmation).toBeVisible();
+  await confirmation
+    .getByRole("button", { name: "Wyślij zaproszenie", exact: true })
+    .click();
   // Same round trip as the theory dialog, same budget: the toast arrives when
   // the action answers, and under three workers that is well past the default.
   await expect(page.getByText("Zaproszenie zostało wysłane.")).toBeVisible({

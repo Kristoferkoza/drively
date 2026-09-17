@@ -8,6 +8,7 @@ import type { StudentInstructorAssignmentHistory } from '../lib/schemas';
 const instructorAssignmentHistoryActionLabels = {
     ASSIGNED: 'Przypisano',
     CHANGED: 'Zmieniono',
+    PREFERENCE_OVERRIDE: 'Wbrew wyborowi',
     UNASSIGNED: 'Usunięto',
     NOTE_UPDATED: 'Notatka',
     PROPOSAL_SENT: 'Propozycja',
@@ -36,6 +37,11 @@ const getHistoryTitle = ({
     }
     if (action === 'CHANGED') {
         return `${getInstructorName(previousInstructorName)} → ${getInstructorName(
+            assignedInstructorName,
+        )}`;
+    }
+    if (action === 'PREFERENCE_OVERRIDE') {
+        return `Wbrew wyborowi kursanta: ${getInstructorName(
             assignedInstructorName,
         )}`;
     }

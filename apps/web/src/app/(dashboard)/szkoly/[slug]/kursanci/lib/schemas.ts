@@ -60,6 +60,7 @@ const studentInstructorSchema = z.object({
 const instructorAssignmentHistoryActionSchema = z.enum([
     'ASSIGNED',
     'CHANGED',
+    'PREFERENCE_OVERRIDE',
     'UNASSIGNED',
     'NOTE_UPDATED',
     'PROPOSAL_SENT',
@@ -100,6 +101,9 @@ export const studentInstructorAssignmentSchema = z.object({
     courseUuid: z.uuid(),
     instructorUuid: z.uuid().or(z.literal('')).nullable(),
     note: z.string().max(255).optional(),
+    // Only carries a value when the school seats somebody other than the
+    // instructor the learner picked; the backend refuses that without it.
+    overrideReason: z.string().max(255).optional(),
 });
 
 export const studentInstructorProposalSchema = z.object({

@@ -14,6 +14,11 @@ import { cn } from '@/lib/cn';
 // Sentence case at 12px: uppercase stays with the text-label role, which is for
 // section labels, not status chips. Colour is never the only carrier, status
 // tones get a default glyph from BADGE_VARIANT_ICON.
+//
+// A status tone is a tint plus its own text colour, never a filled block: the
+// filled ones are the brand tones above it. `warning` used to be filled amber
+// with forced near-black text, the only variant in here carrying dark text, and
+// it shouted over every status it stood next to.
 const badgeVariants = cva(
     'font-heading inline-flex items-center justify-center rounded-md px-2 has-[svg]:pl-1 py-0.5 text-xs w-fit whitespace-nowrap shrink-0 [&>svg]:size-3.5 gap-1 overflow-hidden',
     {
@@ -23,7 +28,8 @@ const badgeVariants = cva(
                 primary: 'bg-primary !text-white hover:bg-primary/90',
                 secondary: 'bg-secondary !text-white hover:bg-secondary/90',
                 success: 'bg-green-600 !text-white hover:bg-green-600/90',
-                warning: 'bg-yellow-700 !text-gray-950 hover:bg-yellow-700/90',
+                warning:
+                    'bg-yellow-500/12 text-warning-text hover:bg-yellow-500/20',
                 destructive:
                     'bg-red-600/10 text-danger-text hover:bg-red-600/15',
                 pending: 'bg-blue-600/10 text-info-text hover:bg-blue-600/15',

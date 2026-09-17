@@ -4,6 +4,17 @@ import { useActionState } from 'react';
 
 import { Send } from 'lucide-react';
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
@@ -26,19 +37,47 @@ export const StudentInvitationButton = ({
 
     useFormStateToast(state);
 
+    // Per course, because a page may carry more than one of these and a shared
+    // id would point every confirm button at the first form on the page. The
+    // form stays outside the dialog so `useActionState` survives the close.
+    const formId = `send-student-invitation-${courseUuid}`;
+
     return (
-        <form action={action}>
-            <input type="hidden" name="schoolSlug" value={schoolSlug} />
-            <input type="hidden" name="courseUuid" value={courseUuid} />
-            <Button
-                type="submit"
-                variant="outline"
-                size="sm"
-                icon={Send}
-                loading={pending}
-            >
-                Wyślij zaproszenie do konta
-            </Button>
-        </form>
+        <>
+            <form id={formId} action={action}>
+                <input type="hidden" name="schoolSlug" value={schoolSlug} />
+                <input type="hidden" name="courseUuid" value={courseUuid} />
+            </form>
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        icon={Send}
+                        loading={pending}
+                    >
+                        Wyślij zaproszenie do konta
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Wysłać zaproszenie do konta?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Kursant dostanie wiadomość z linkiem do ustawienia
+                            hasła. Wysłanej wiadomości nie da się cofnąć.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                        <AlertDialogAction type="submit" form={formId}>
+                            Wyślij zaproszenie
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </>
     );
 };

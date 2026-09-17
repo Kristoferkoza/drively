@@ -136,6 +136,9 @@ const getInstructorAssignmentInput = (
         courseUuid: getField('courseUuid'),
         instructorUuid: getField('instructorUuid') ?? '',
         note: getField('note') ?? '',
+        // Read here or the panel would collect a reason the backend never sees,
+        // and the refusal would claim none was given.
+        overrideReason: getField('overrideReason') ?? '',
     });
 
     if (!parsed.success) return { success: false };

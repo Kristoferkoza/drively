@@ -306,6 +306,9 @@ def _get_instructor_history_title(history):
     action_to_title = {
         CourseInstructorAssignmentHistoryAction.ASSIGNED: "Instruktor przypisany",
         CourseInstructorAssignmentHistoryAction.CHANGED: "Instruktor zmieniony",
+        CourseInstructorAssignmentHistoryAction.PREFERENCE_OVERRIDE: (
+            "Instruktor przypisany wbrew wyborowi kursanta"
+        ),
         CourseInstructorAssignmentHistoryAction.UNASSIGNED: "Przypisanie instruktora usunięte",
         CourseInstructorAssignmentHistoryAction.NOTE_UPDATED: "Notatka przypisania zaktualizowana",
         CourseInstructorAssignmentHistoryAction.PROPOSAL_SENT: "Propozycja instruktora wysłana",

@@ -60,13 +60,17 @@ def get_instructor_phone(instructor):
     return instructor.user.phone or ""
 
 
-def get_assignment_history_action(*, previous_instructor, instructor, note_changed: bool):
+def get_assignment_history_action(
+    *, previous_instructor, instructor, note_changed: bool, overrides_preference: bool = False
+):
     if previous_instructor == instructor:
         if note_changed:
             return CourseInstructorAssignmentHistoryAction.NOTE_UPDATED
         return None
     if instructor is None:
         return CourseInstructorAssignmentHistoryAction.UNASSIGNED
+    if overrides_preference:
+        return CourseInstructorAssignmentHistoryAction.PREFERENCE_OVERRIDE
     if previous_instructor is None:
         return CourseInstructorAssignmentHistoryAction.ASSIGNED
     return CourseInstructorAssignmentHistoryAction.CHANGED
@@ -96,20 +100,53 @@ def create_assignment_history_entry(
 
 
 @transaction.atomic
-def assign_course_instructor(enrollment, *, instructor, note: str = "", changed_by=None):
+def assign_course_instructor(
+    enrollment,
+    *,
+    instructor,
+    note: str = "",
+    changed_by=None,
+    override_reason: str = "",
+    learner_consented: bool = False,
+):
     """Persist actual instructor assignment chosen by the school.
 
     Refused once the course is closed, because its register entry already snapshots the instructor and reassigning changed what an ended course printed.
+
+    A learner who named an instructor is not overruled in silence: putting somebody else on the course needs `override_reason`, and the normal way to seat a different instructor is a proposal the learner accepts. The demand is narrow on purpose, only when the instructor actually changes to somebody other than the one picked. Clearing the assignment seats nobody, and editing the note of an assignment that already disagrees with the pick is not a fresh decision, so neither asks for a reason.
     """
     assert_enrollment_open(enrollment)
 
     previous_instructor = enrollment.assigned_instructor
     previous_note = enrollment.instructor_assignment_note
     normalized_note = note.strip()
+    preferred_instructor = enrollment.preferred_instructor
+    # `learner_consented` is how an accepted proposal gets through. Without it
+    # this guard would refuse the one path it exists to protect: the learner
+    # said yes, and seating that instructor is the whole point of asking.
+    overrides_preference = (
+        not learner_consented
+        and instructor is not None
+        and preferred_instructor is not None
+        and instructor != preferred_instructor
+        and instructor != previous_instructor
+    )
+    normalized_override_reason = override_reason.strip()
+    if overrides_preference and not normalized_override_reason:
+        raise ValidationError(
+            {
+                "overrideReason": (
+                    "Kursant wybrał innego instruktora. Wyślij propozycję zmiany "
+                    "albo podaj powód przypisania wbrew jego wyborowi."
+                )
+            },
+            code="preference_override_requires_reason",
+        )
     action = get_assignment_history_action(
         previous_instructor=previous_instructor,
         instructor=instructor,
         note_changed=previous_note != normalized_note,
+        overrides_preference=overrides_preference,
     )
 
     assignment_started_at = None

@@ -45,5 +45,17 @@ describe('badge speaks in sentence case, not in caps', () => {
     it('keeps the background and text pairs of status variants', () => {
         assert.match(badgeVariants({ variant: 'destructive' }), /danger-text/);
         assert.match(badgeVariants({ variant: 'pending' }), /info-text/);
+        assert.match(badgeVariants({ variant: 'warning' }), /warning-text/);
+    });
+
+    it('tints the status tones instead of filling them', () => {
+        // `warning` was the odd one out: filled amber with forced near-black
+        // text, the only dark-text variant here. A tone that shouts over the
+        // tones beside it stops reading as one of them.
+        for (const variant of ['destructive', 'pending', 'warning'] as const) {
+            const classes = badgeVariants({ variant });
+            assert.match(classes, /bg-\w+-\d+\/\d+/);
+            assert.doesNotMatch(classes, /!text-/);
+        }
     });
 });

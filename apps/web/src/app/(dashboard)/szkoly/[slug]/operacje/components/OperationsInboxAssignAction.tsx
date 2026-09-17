@@ -6,6 +6,17 @@ import { useRouter } from 'next/navigation';
 
 import { CalendarPlus, UserRoundPlus } from 'lucide-react';
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
@@ -68,9 +79,15 @@ export const OperationsInboxAssignAction = ({
         );
     }
 
+    // One of these renders per inbox row, so the id carries the course: a shared
+    // name would point every confirm button at the first form on the list and
+    // seat an instructor on somebody else's course. The form stays outside the
+    // dialog so `useActionState` survives the close.
+    const formId = `inbox-assign-instructor-${item.subjectUuid}`;
+
     return (
         <div className="flex flex-wrap gap-2">
-            <form action={formAction}>
+            <form id={formId} action={formAction}>
                 <input type="hidden" name="schoolSlug" value={schoolSlug} />
                 <input
                     type="hidden"
@@ -82,15 +99,37 @@ export const OperationsInboxAssignAction = ({
                     name="instructorUuid"
                     value={item.instructor.uuid}
                 />
-                <Button
-                    type="submit"
-                    size="sm"
-                    icon={UserRoundPlus}
-                    loading={pending}
-                >
-                    Przypisz {item.instructor.name}
-                </Button>
             </form>
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button
+                        type="button"
+                        size="sm"
+                        icon={UserRoundPlus}
+                        loading={pending}
+                    >
+                        Przypisz {item.instructor.name}
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Przypisać {item.instructor.name}?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            To instruktor wskazany przez kursanta. Kursant
+                            zobaczy przypisanie i dostanie powiadomienie, a
+                            pozycja zniknie ze skrzynki.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                        <AlertDialogAction type="submit" form={formId}>
+                            Przypisz instruktora
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
             <Button asChild variant="outline" size="sm">
                 <Link href={cardHref}>Wybierz innego</Link>
             </Button>

@@ -230,5 +230,9 @@ def respond_to_instructor_assignment_proposal(
                 instructor=proposal.proposed_instructor,
                 note="Kursant zaakceptował propozycję alternatywnego instruktora.",
                 changed_by=responded_by,
+                # The proposal exists precisely because this instructor differs
+                # from the learner's pick, and they have just agreed to it, so
+                # the assignment guard must not ask the school for a reason.
+                learner_consented=True,
             )
     return proposal

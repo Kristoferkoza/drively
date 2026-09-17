@@ -1262,3 +1262,146 @@ def test_school_students_require_student_view_permission():
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")
 
     assert response.status_code == 403
+
+
+def test_assigning_against_the_learner_pick_needs_a_reason():
+    manager = create_user("override-manager@example.com")
+    student = create_user("override-student@example.com")
+    school = create_school("OSK Wybor Kursanta")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    picked = create_membership(
+        create_user("override-picked@example.com", first_name="Marta", last_name="Wybrana"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    other = create_membership(
+        create_user("override-other@example.com", first_name="Adam", last_name="Inny"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        preferred_instructor=picked,
+        started_at=date(2026, 1, 5),
+    )
+    client = authenticated_client(manager)
+    url = f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/"
+
+    refused = client.patch(url, {"instructorUuid": str(other.user.uuid)}, format="json")
+
+    assert refused.status_code == 400
+    assert "preference_override_requires_reason" in str(refused.data["codes"])
+    enrollment.refresh_from_db()
+    assert enrollment.assigned_instructor is None
+
+    # The instructor the learner asked for needs nothing extra, which is the
+    # half of this rule that must not turn into a wall on the normal path.
+    allowed = client.patch(url, {"instructorUuid": str(picked.user.uuid)}, format="json")
+
+    assert allowed.status_code == 200
+    enrollment.refresh_from_db()
+    assert enrollment.assigned_instructor == picked
+
+
+def test_an_override_with_a_reason_is_recorded_as_its_own_history_event():
+    manager = create_user("override2-manager@example.com")
+    student = create_user("override2-student@example.com")
+    school = create_school("OSK Odstepstwo")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    picked = create_membership(
+        create_user("override2-picked@example.com", first_name="Marta", last_name="Wybrana"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    other = create_membership(
+        create_user("override2-other@example.com", first_name="Adam", last_name="Inny"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        preferred_instructor=picked,
+        started_at=date(2026, 1, 5),
+    )
+    client = authenticated_client(manager)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/",
+        {
+            "instructorUuid": str(other.user.uuid),
+            "overrideReason": "Preferowany instruktor jest na dlugim zwolnieniu.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    enrollment.refresh_from_db()
+    assert enrollment.assigned_instructor == other
+    # Its own action, so the register shows the departure from the pick without
+    # anyone opening the notes of every ordinary change.
+    history = CourseInstructorAssignmentHistory.objects.filter(enrollment=enrollment).latest(
+        "created_at"
+    )
+    assert history.action == "PREFERENCE_OVERRIDE"
+
+
+def test_a_learner_accepting_a_proposal_is_seated_without_a_reason():
+    manager = create_user("consent-manager@example.com")
+    student = create_user("consent-student@example.com")
+    school = create_school("OSK Zgoda Kursanta")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    picked = create_membership(
+        create_user("consent-picked@example.com", first_name="Marta", last_name="Wybrana"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    proposed = create_membership(
+        create_user("consent-proposed@example.com", first_name="Adam", last_name="Proponowany"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        preferred_instructor=picked,
+        started_at=date(2026, 1, 5),
+    )
+
+    sent = authenticated_client(manager).post(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor-proposals/",
+        {"instructorUuid": str(proposed.user.uuid), "reason": "VACATION"},
+        format="json",
+    )
+    assert sent.status_code == 200
+    proposal = InstructorAssignmentProposal.objects.get(enrollment=enrollment)
+
+    # The guard must not stand in the way of the path it exists to protect:
+    # the learner said yes, so no reason is owed by anybody.
+    answered = authenticated_client(student).patch(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/instructor-proposals/{proposal.uuid}/response/",
+        {"accepted": True},
+        format="json",
+    )
+
+    assert answered.status_code == 200
+    proposal.refresh_from_db()
+    assert proposal.status == InstructorAssignmentProposalStatus.ACCEPTED
+    enrollment.refresh_from_db()
+    assert enrollment.assigned_instructor == proposed

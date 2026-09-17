@@ -10,6 +10,17 @@ import { EmptyState } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -172,26 +183,63 @@ export const StudentCompletionCertificateCard = ({
 
             {!certificate &&
                 (canIssue ? (
-                    <form action={formAction}>
-                        <input
-                            type="hidden"
-                            name="schoolSlug"
-                            value={schoolSlug}
-                        />
-                        <input
-                            type="hidden"
-                            name="courseUuid"
-                            value={courseUuid}
-                        />
-                        <Button
-                            type="submit"
-                            size="sm"
-                            icon={BadgeCheck}
-                            loading={pending}
+                    <>
+                        {/* The form stays outside the dialog so `useActionState`
+                            survives the close, and the id carries the course
+                            because a shared name would point the confirm button
+                            at the first form on the page. */}
+                        <form
+                            id={`issue-completion-certificate-${courseUuid}`}
+                            action={formAction}
                         >
-                            Wydaj zaświadczenie
-                        </Button>
-                    </form>
+                            <input
+                                type="hidden"
+                                name="schoolSlug"
+                                value={schoolSlug}
+                            />
+                            <input
+                                type="hidden"
+                                name="courseUuid"
+                                value={courseUuid}
+                            />
+                        </form>
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    icon={BadgeCheck}
+                                    loading={pending}
+                                >
+                                    Wydaj zaświadczenie
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                        Wydać zaświadczenie o ukończeniu?
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        Zaświadczenie dostanie numer i datę
+                                        wydania, a kurs zostanie nim
+                                        udokumentowany. Wydanego zaświadczenia
+                                        nie da się cofnąć w panelu.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>
+                                        Anuluj
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                        type="submit"
+                                        form={`issue-completion-certificate-${courseUuid}`}
+                                    >
+                                        Wydaj zaświadczenie
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </>
                 ) : (
                     <p className="text-muted-foreground text-xs">
                         Zaświadczenie wydaje kierownik szkoły.

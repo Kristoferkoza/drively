@@ -285,6 +285,7 @@ class SchoolStudentInstructorAssignmentView(APIView):
             instructor=instructor,
             note=serializer.validated_data.get("note", ""),
             changed_by=request.user,
+            override_reason=serializer.validated_data.get("overrideReason", ""),
         )
 
         refreshed = self._get_enrollment(membership, enrollment_uuid)

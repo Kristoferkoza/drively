@@ -440,6 +440,7 @@ export const updateSchoolStudentInstructor = async (
         {
             instructorUuid: input.instructorUuid || null,
             note: input.note ?? '',
+            overrideReason: input.overrideReason ?? '',
         },
     );
 

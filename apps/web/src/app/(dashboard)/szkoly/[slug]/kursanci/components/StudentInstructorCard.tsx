@@ -176,33 +176,20 @@ export const StudentInstructorCard = ({
 
                 <StudentInstructorHistoryList history={assignmentHistory} />
 
-                {canManageInstructor && (
-                    <div className="space-y-4 border-t pt-4">
-                        <div className="space-y-1">
-                            <p className="text-sm font-bold">
-                                Przypisanie instruktora
-                            </p>
-                            <p className="text-muted-foreground text-sm">
-                                Ręcznie przypisz instruktora albo wyczyść obecne
-                                przypisanie.
-                            </p>
-                        </div>
-                        <StudentInstructorAssignmentForm
-                            schoolSlug={schoolSlug}
-                            courseUuid={courseUuid}
-                            instructor={instructor}
-                            options={instructorOptions}
-                        />
-
-                        <div className="space-y-3 border-t pt-4">
+                {canManageInstructor &&
+                    (instructor.preferred.selected ? (
+                        // The learner named somebody, so asking comes first and
+                        // assigning second: the two used to sit side by side as
+                        // equals, which read as two ways to do one thing.
+                        <div className="space-y-4 border-t pt-4">
                             <div className="space-y-1">
                                 <p className="text-sm font-bold">
-                                    Propozycja alternatywnego instruktora
+                                    Kursant wybrał: {instructor.preferred.name}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
-                                    Wyślij kursantowi propozycję innego
-                                    instruktora bez natychmiastowej zmiany
-                                    przypisania.
+                                    Żeby posadzić kogoś innego, wyślij
+                                    propozycję. Kursant ją akceptuje i wtedy
+                                    przypisanie dzieje się samo.
                                 </p>
                             </div>
                             <StudentInstructorProposalForm
@@ -212,9 +199,48 @@ export const StudentInstructorCard = ({
                                 options={instructorOptions}
                                 hasPendingProposal={hasPendingProposal}
                             />
+
+                            <div className="space-y-3 border-t pt-4">
+                                <div className="space-y-1">
+                                    <p className="text-sm font-bold">
+                                        Przypisanie ręczne
+                                    </p>
+                                    <p className="text-muted-foreground text-sm">
+                                        Posadzenie wybranego instruktora albo
+                                        wyczyszczenie przypisania. Ktokolwiek
+                                        inny wymaga powodu, który zostaje w
+                                        historii kursu.
+                                    </p>
+                                </div>
+                                <StudentInstructorAssignmentForm
+                                    schoolSlug={schoolSlug}
+                                    courseUuid={courseUuid}
+                                    instructor={instructor}
+                                    options={instructorOptions}
+                                />
+                            </div>
                         </div>
-                    </div>
-                )}
+                    ) : (
+                        // Nobody was picked, so there is nothing to propose an
+                        // alternative to: the school simply assigns.
+                        <div className="space-y-4 border-t pt-4">
+                            <div className="space-y-1">
+                                <p className="text-sm font-bold">
+                                    Przypisanie instruktora
+                                </p>
+                                <p className="text-muted-foreground text-sm">
+                                    Kursant nie wskazał instruktora i zostawił
+                                    ten wybór szkole.
+                                </p>
+                            </div>
+                            <StudentInstructorAssignmentForm
+                                schoolSlug={schoolSlug}
+                                courseUuid={courseUuid}
+                                instructor={instructor}
+                                options={instructorOptions}
+                            />
+                        </div>
+                    ))}
             </CardContent>
         </Card>
     );

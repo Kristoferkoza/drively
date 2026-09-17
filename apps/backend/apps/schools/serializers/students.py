@@ -608,6 +608,9 @@ class SchoolStudentInstructorOptionsResponseSerializer(serializers.Serializer):
 class SchoolStudentInstructorAssignmentSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField(required=False, allow_null=True)
     note = serializers.CharField(max_length=255, required=False, allow_blank=True)
+    # Only read when the assignment goes against the learner's pick; the service
+    # refuses without it rather than letting the panel decide whether to ask.
+    overrideReason = serializers.CharField(max_length=255, required=False, allow_blank=True)
 
 
 class SchoolStudentInstructorProposalSerializer(serializers.Serializer):

@@ -50,6 +50,10 @@ COURSE_PAYMENT_PAID_STATUSES = (
 class CourseInstructorAssignmentHistoryAction(models.TextChoices):
     ASSIGNED = "ASSIGNED", "Przypisano instruktora"
     CHANGED = "CHANGED", "Zmieniono instruktora"
+    # Its own entry, not a CHANGED with a note: the register has to show at a
+    # glance that the school went against the learner's pick, and a reader
+    # scanning actions should not have to open every note to find it.
+    PREFERENCE_OVERRIDE = "PREFERENCE_OVERRIDE", "Przypisano wbrew wyborowi kursanta"
     UNASSIGNED = "UNASSIGNED", "Usunięto przypisanie instruktora"
     NOTE_UPDATED = "NOTE_UPDATED", "Zaktualizowano notatkę przypisania"
     PROPOSAL_SENT = "PROPOSAL_SENT", "Wysłano propozycję instruktora"
