@@ -23,6 +23,24 @@ describe('firstApiMessage', () => {
         );
     });
 
+    it('reads the sentence of a booking conflict, not the field it is about', () => {
+        // QA-37: `field` sits before `message` in the conflict entry, so the
+        // learner used to be told "enrollmentUuid".
+        expect(
+            firstApiMessage({
+                conflicts: [
+                    {
+                        field: 'enrollmentUuid',
+                        message:
+                            'Kursant ma już zaplanowaną jazdę 20.09, 10:00-11:30 z instruktorem Jan Kowalski.',
+                    },
+                ],
+            }),
+        ).toBe(
+            'Kursant ma już zaplanowaną jazdę 20.09, 10:00-11:30 z instruktorem Jan Kowalski.',
+        );
+    });
+
     it('has nothing to say about an empty body', () => {
         expect(firstApiMessage({})).toBeNull();
         expect(firstApiMessage(null)).toBeNull();
