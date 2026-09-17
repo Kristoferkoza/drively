@@ -449,7 +449,8 @@ def test_demo_school_data_assigns_student_to_one_real_school():
             enrollment__school=school,
             **demo_enrollment_filter,
         ).count()
-        == 21
+        # Adults carry no guardian-consent row: the course never required one.
+        == 19
     )
     assert (
         CourseExam.objects.filter(
@@ -801,8 +802,6 @@ def test_demo_school_data_covers_course_lifecycle_personas():
 
     paperwork = enrollments_by_email[PAPERWORK_USER_EMAIL]
     assert paperwork.course_variant.name == "Kurs B automat"
-    assert paperwork.requirement_status.pkk_completed is False
-    assert paperwork.requirement_status.medical_certificate_completed is False
     assert paperwork.next_lesson_at is None
     # QA-34: the inbox spec expects the "Kurs bez pierwszej jazdy" row, and this
     # persona is that row: an instructor assigned, one cancelled lesson and

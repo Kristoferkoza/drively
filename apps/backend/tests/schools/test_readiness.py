@@ -16,6 +16,7 @@ from apps.schools.models import (
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.documents import ensure_school_course_documents
+from apps.schools.services.readiness import sync_required_course_documents
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -87,17 +88,20 @@ def test_guardian_consent_stays_required_after_the_student_turns_18_mid_course()
         started_at=date(2016, 6, 1),
     )
 
+    sync_required_course_documents(enrollment)
     client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/")
 
     assert response.status_code == 200
     assert response.data["guardianConsentRequired"] is True
-    guardian_item = next(
-        item for item in response.data["items"] if item["key"] == "guardian_consent"
+    consent = next(
+        document
+        for document in response.data["documents"]
+        if document["type"] == CourseDocumentType.GUARDIAN_CONSENT
     )
-    assert guardian_item["required"] is True
-    assert guardian_item["status"] == "MISSING"
+    assert consent["required"] is True
+    assert consent["state"] == "MISSING"
 
 
 def test_guardian_consent_required_survives_a_started_at_dated_in_the_future():
@@ -194,7 +198,13 @@ def test_the_hours_read_as_polish_not_as_a_decimal_dump():
     assert practice["description"] == "Zrealizowano 12,5 z 30 wymaganych godzin."
 
 
-def test_staff_can_update_course_readiness_and_documents():
+def _deliver(enrollment, document_type, status=CourseDocumentStatus.ACCEPTED, number=""):
+    return CourseDocument.objects.create(
+        enrollment=enrollment, type=document_type, status=status, document_number=number
+    )
+
+
+def test_staff_can_update_course_readiness():
     manager = create_user("readiness-manager@example.com")
     student = create_user("readiness-managed-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Readiness Staff")
@@ -216,15 +226,13 @@ def test_staff_can_update_course_readiness_and_documents():
         practice_required=30,
     )
 
+    _deliver(enrollment, CourseDocumentType.PKK, number="93612512320007600001")
+    _deliver(enrollment, CourseDocumentType.MEDICAL_CERTIFICATE)
     client = authenticated_client(manager)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/",
         {
-            "pkkNumber": "PKK-123456",
-            "pkkCompleted": True,
-            "medicalCertificateCompleted": True,
-            "guardianConsentCompleted": False,
             "theoryCompleted": True,
             "firstAidCompleted": True,
             "internalTheoryExamPassed": True,
@@ -237,17 +245,9 @@ def test_staff_can_update_course_readiness_and_documents():
     assert response.status_code == 200
     assert response.data["status"] == "READY_FOR_PRACTICAL_EXAM"
     assert response.data["practicalExamReady"] is True
-    assert response.data["pkkNumber"] == "PKK-123456"
+    assert response.data["pkkNumber"] == "93612512320007600001"
     requirement_status = CourseRequirementStatus.objects.get(enrollment=enrollment)
     assert requirement_status.updated_by == manager
-    assert requirement_status.pkk_completed is True
-    assert (
-        CourseDocument.objects.get(
-            enrollment=enrollment,
-            type=CourseDocumentType.PKK,
-        ).status
-        == CourseDocumentStatus.ACCEPTED
-    )
 
 
 def test_my_course_readiness_hides_the_staff_only_checklist_note():
@@ -309,15 +309,14 @@ def test_art23a_exemption_makes_the_practical_exam_ready_without_an_internal_the
         practice_done=30,
         practice_required=30,
     )
+    _deliver(enrollment, CourseDocumentType.PKK)
+    _deliver(enrollment, CourseDocumentType.MEDICAL_CERTIFICATE)
     client = authenticated_client(manager)
     url = f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/"
 
     client.patch(
         url,
         {
-            "pkkCompleted": True,
-            "medicalCertificateCompleted": True,
-            "guardianConsentCompleted": False,
             "theoryCompleted": True,
             "firstAidCompleted": True,
             "internalTheoryExamPassed": False,
@@ -364,7 +363,7 @@ def test_staff_readiness_update_requires_student_management_permission():
     )
     patch_response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/",
-        {"pkkCompleted": True},
+        {"notes": "Bez uprawnien."},
         format="json",
     )
 
@@ -432,7 +431,7 @@ def test_the_date_the_profile_came_back_is_not_rewritten():
     client.patch(url, {"pkkReturned": True}, format="json")
     recorded = _returned_at(enrollment)
 
-    client.patch(url, {"pkkReturned": True, "pkkCompleted": True}, format="json")
+    client.patch(url, {"pkkReturned": True, "notes": "Ponownie zapisany."}, format="json")
 
     assert _returned_at(enrollment) == recorded
 
@@ -460,124 +459,124 @@ def test_a_form_that_says_nothing_about_the_profile_leaves_it_alone():
     assert _returned_at(enrollment) == recorded
 
 
-@pytest.mark.parametrize(
-    "status",
-    [
-        CourseDocumentStatus.PENDING,
-        CourseDocumentStatus.RECEIVED,
-        CourseDocumentStatus.NEEDS_CORRECTION,
-        CourseDocumentStatus.REJECTED,
-    ],
-)
-def test_saving_the_checklist_does_not_collapse_a_document_under_review(status):
-    """QA-WEB-027: an unchecked box means "the office made no decision here",
-    not "the candidate's submission is gone". Only an explicit ACCEPTED ->
-    unticked transition may fall back to MISSING."""
-
-    client, url, enrollment = _managed_enrollment(f"doc-keep-{status.lower()}")
-    reviewer = create_user(f"doc-keep-{status.lower()}-reviewer@example.com")
-    reviewed_at = timezone.now() - timedelta(days=1)
-    document = CourseDocument.objects.create(
-        enrollment=enrollment,
-        type=CourseDocumentType.MEDICAL_CERTIFICATE,
-        status=status,
-        verified_by=reviewer,
-        verified_at=reviewed_at,
+def test_the_checklist_no_longer_writes_documents_or_the_pkk_number():
+    """The office records both on the document, the one place their state is read from."""
+    client, url, enrollment = _managed_enrollment("doc-not-checklist")
+    document = _deliver(
+        enrollment, CourseDocumentType.MEDICAL_CERTIFICATE, CourseDocumentStatus.RECEIVED
     )
-
-    response = client.patch(
-        url,
-        {"medicalCertificateCompleted": False, "notes": "Kursant dosłał notatkę."},
-        format="json",
-    )
-
-    assert response.status_code == 200
-    document.refresh_from_db()
-    assert document.status == status
-    assert document.verified_by == reviewer
-    assert document.verified_at == reviewed_at
-
-
-def test_saving_the_checklist_still_lets_the_office_revoke_an_acceptance():
-    """The one legitimate meaning of unticking: undoing a prior acceptance."""
-
-    client, url, enrollment = _managed_enrollment("doc-revoke")
-    document = CourseDocument.objects.create(
-        enrollment=enrollment,
-        type=CourseDocumentType.MEDICAL_CERTIFICATE,
-        status=CourseDocumentStatus.ACCEPTED,
-    )
-
-    response = client.patch(url, {"medicalCertificateCompleted": False}, format="json")
-
-    assert response.status_code == 200
-    document.refresh_from_db()
-    assert document.status == CourseDocumentStatus.MISSING
-    assert document.verified_by is None
-    assert document.verified_at is None
-
-
-def test_saving_the_checklist_does_not_fabricate_a_document_the_course_never_required():
-    """QA-WEB-028: the form always submits every checkbox key, including ones
-    it never rendered a control for (an adult category B course has no
-    guardian-consent or psychological-certificate checkbox in the DOM).
-    Saving the checklist must not create rows for document types the
-    enrollment does not actually require."""
-    client, url, enrollment = _managed_enrollment("doc-scope-adult")
 
     response = client.patch(
         url,
         {
-            "guardianConsentCompleted": False,
-            "psychologicalCertificateCompleted": False,
-            "notes": "Kursantka prosi o kontakt.",
+            "pkkNumber": "93612512320007600009",
+            "pkkCompleted": True,
+            "medicalCertificateCompleted": True,
+            "guardianConsentCompleted": True,
         },
         format="json",
     )
 
     assert response.status_code == 200
-    created_types = set(
-        CourseDocument.objects.filter(enrollment=enrollment).values_list("type", flat=True)
-    )
-    assert CourseDocumentType.GUARDIAN_CONSENT not in created_types
-    assert CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE not in created_types
-
-
-def test_saving_the_checklist_still_creates_documents_the_course_does_require():
-    """The requiredness guard must not swallow the types the enrollment
-    genuinely needs: PKK and the medical certificate apply to every course."""
-    client, url, enrollment = _managed_enrollment("doc-scope-required")
-
-    response = client.patch(
-        url,
-        {"pkkCompleted": True, "medicalCertificateCompleted": True},
-        format="json",
-    )
-
-    assert response.status_code == 200
-    created_types = set(
-        CourseDocument.objects.filter(enrollment=enrollment).values_list("type", flat=True)
-    )
-    assert CourseDocumentType.PKK in created_types
-    assert CourseDocumentType.MEDICAL_CERTIFICATE in created_types
-
-
-def test_a_preexisting_document_stays_editable_once_its_requirement_drops():
-    """A row that already exists represents something real even if the
-    requirement that first created it no longer applies (e.g. a minor who
-    turned 18 mid-course); only fabricating a brand-new row is the bug."""
-    client, url, enrollment = _managed_enrollment("doc-scope-preexisting")
-    document = CourseDocument.objects.create(
-        enrollment=enrollment,
-        type=CourseDocumentType.GUARDIAN_CONSENT,
-        status=CourseDocumentStatus.MISSING,
-    )
-
-    response = client.patch(url, {"guardianConsentCompleted": True}, format="json")
-
-    assert response.status_code == 200
     document.refresh_from_db()
-    assert document.status == CourseDocumentStatus.ACCEPTED
+    assert document.status == CourseDocumentStatus.RECEIVED
+    pkk = CourseDocument.objects.get(enrollment=enrollment, type=CourseDocumentType.PKK)
+    assert pkk.status == CourseDocumentStatus.MISSING
+    assert pkk.document_number == ""
+    assert not CourseDocument.objects.filter(
+        enrollment=enrollment, type=CourseDocumentType.GUARDIAN_CONSENT
+    ).exists()
+    assert response.data["pkkNumber"] == ""
+
+
+def test_a_delivered_pkk_is_listed_once_and_holds_the_exam_gate():
+    """One document requirement, one row, one state, and the gate reads the same row."""
+    client, url, enrollment = _managed_enrollment("doc-one-row")
+    ensure_school_course_documents(enrollment.school)
+    CourseDocument.objects.filter(enrollment=enrollment).update(
+        status=CourseDocumentStatus.ACCEPTED
+    )
+    pkk = CourseDocument.objects.get(enrollment=enrollment, type=CourseDocumentType.PKK)
+    pkk.status = CourseDocumentStatus.RECEIVED
+    pkk.save(update_fields=["status"])
+
+    delivered = client.get(url)
+
+    delivered_types = [document["type"] for document in delivered.data["documents"]]
+    assert delivered_types.count(CourseDocumentType.PKK) == 1
+    assert {item["key"] for item in delivered.data["items"]}.isdisjoint(
+        {"pkk", "medical_certificate", "guardian_consent", "psychological_certificate"}
+    )
+    pkk_row = next(
+        document
+        for document in delivered.data["documents"]
+        if document["type"] == CourseDocumentType.PKK
+    )
+    assert pkk_row["state"] == "DELIVERED"
+    assert delivered.data["theoryExamReady"] is False
+
+    pkk.status = CourseDocumentStatus.ACCEPTED
+    pkk.save(update_fields=["status"])
+    accepted = client.get(url)
+
+    pkk_row = next(
+        document
+        for document in accepted.data["documents"]
+        if document["type"] == CourseDocumentType.PKK
+    )
+    assert pkk_row["state"] == "ACCEPTED"
+    assert accepted.data["theoryExamReady"] is True
+
+
+@pytest.mark.parametrize(
+    ("status", "state"),
+    [
+        (CourseDocumentStatus.MISSING, "MISSING"),
+        (CourseDocumentStatus.RECEIVED, "DELIVERED"),
+        (CourseDocumentStatus.PENDING, "DELIVERED"),
+        (CourseDocumentStatus.NEEDS_CORRECTION, "NEEDS_CORRECTION"),
+        (CourseDocumentStatus.REJECTED, "NEEDS_CORRECTION"),
+        (CourseDocumentStatus.ACCEPTED, "ACCEPTED"),
+    ],
+)
+def test_every_document_status_reads_as_one_of_four_states(status, state):
+    client, url, enrollment = _managed_enrollment(f"doc-state-{status.lower()}")
+    _deliver(enrollment, CourseDocumentType.MEDICAL_CERTIFICATE, status)
+
+    response = client.get(url)
+
+    assert [document["state"] for document in response.data["documents"]] == [state]
+
+
+@pytest.mark.parametrize(
+    ("minor", "status", "listed"),
+    [
+        (False, CourseDocumentStatus.MISSING, False),
+        (False, CourseDocumentStatus.RECEIVED, True),
+        (True, CourseDocumentStatus.MISSING, True),
+    ],
+)
+def test_guardian_consent_is_listed_when_required_or_already_delivered(minor, status, listed):
+    today = timezone.localdate()
+    birth_date = date(today.year - 17, 1, 15) if minor else date(1998, 1, 1)
+    student = create_user(f"consent-{minor}-{status.lower()}@example.com", birth_date=birth_date)
+    enrollment = create_enrollment(
+        user=student,
+        school=create_school(f"OSK Zgoda {minor} {status}"),
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=today,
+    )
+    _deliver(enrollment, CourseDocumentType.GUARDIAN_CONSENT, status)
+
+    response = authenticated_client(student).get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/"
+    )
+
+    assert response.status_code == 200
+    types = [document["type"] for document in response.data["documents"]]
+    assert (CourseDocumentType.GUARDIAN_CONSENT in types) is listed
 
 
 def test_the_office_can_record_the_medical_certificate_expiry_date():
@@ -668,14 +667,7 @@ def test_the_medical_certificate_document_row_carries_the_recorded_expiry_date()
     # asserts on is one nothing else in the test writes.
     ensure_school_course_documents(enrollment.school)
     valid_until = timezone.localdate() + timedelta(days=100)
-    client.patch(
-        url,
-        {
-            "medicalCertificateCompleted": True,
-            "medicalCertificateValidUntil": valid_until.isoformat(),
-        },
-        format="json",
-    )
+    client.patch(url, {"medicalCertificateValidUntil": valid_until.isoformat()}, format="json")
 
     response = client.get(url)
 

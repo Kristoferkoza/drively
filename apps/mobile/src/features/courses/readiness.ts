@@ -6,23 +6,22 @@ import { formatDate } from '@/lib/date';
 // The payload also carries `manual`, the flags a school employee ticks, which the
 // learner screen has no business showing: what matters is what is still on them,
 // not which checkbox the office used.
-const documentStatusSchema = z.enum([
+// The four states the learner reads. The office's six statuses stay on its side.
+const documentStateSchema = z.enum([
     'MISSING',
-    'RECEIVED',
-    'PENDING',
+    'DELIVERED',
     'NEEDS_CORRECTION',
     'ACCEPTED',
-    'REJECTED',
 ]);
 
-export type CourseDocumentStatus = z.infer<typeof documentStatusSchema>;
+type CourseDocumentState = z.infer<typeof documentStateSchema>;
 
 const courseDocumentSchema = z.object({
     uuid: z.string(),
     type: z.string(),
     typeLabel: z.string(),
     typeDescription: z.string().default(''),
-    status: documentStatusSchema,
+    state: documentStateSchema,
     required: z.boolean(),
     documentNumber: z.string().default(''),
     note: z.string().default(''),
@@ -65,27 +64,27 @@ export function fetchCourseReadiness(uuid: string): Promise<CourseReadiness> {
 // `actionable` is the difference between "the school is looking at it" and "the
 // school is waiting for you". A screen that paints both the same colour turns
 // the list into homework the learner has already done. Labels and tones follow
-// web lib/status/documents.ts (validate-status-label-parity.mjs pins them): a
-// rejected document reads "Do poprawy", because the learner is told what to
-// fix, not what the reviewer picked.
-export const DOCUMENT_STATUS: Record<
-    CourseDocumentStatus,
+// web lib/status/documents.ts (validate-status-label-parity.mjs pins them).
+export const DOCUMENT_STATE: Record<
+    CourseDocumentState,
     {
         label: string;
         variant: 'success' | 'warning' | 'destructive' | 'pending';
         actionable: boolean;
     }
 > = {
-    MISSING: { label: 'Brak', variant: 'warning', actionable: true },
-    RECEIVED: { label: 'Otrzymany', variant: 'pending', actionable: false },
-    PENDING: { label: 'Do weryfikacji', variant: 'pending', actionable: false },
+    MISSING: { label: 'Brakuje', variant: 'warning', actionable: true },
+    DELIVERED: {
+        label: 'Dostarczony, szkoła sprawdza',
+        variant: 'pending',
+        actionable: false,
+    },
     NEEDS_CORRECTION: {
         label: 'Do poprawy',
         variant: 'destructive',
         actionable: true,
     },
-    ACCEPTED: { label: 'Zaakceptowany', variant: 'success', actionable: false },
-    REJECTED: { label: 'Do poprawy', variant: 'destructive', actionable: true },
+    ACCEPTED: { label: 'Przyjęty', variant: 'success', actionable: false },
 };
 
 // `verifiedAt` means the school reviewed the document, not that it approved it: it
@@ -102,7 +101,7 @@ export function outstandingDocuments(
 ): CourseDocument[] {
     return documents.filter(
         (document) =>
-            document.required && DOCUMENT_STATUS[document.status].actionable,
+            document.required && DOCUMENT_STATE[document.state].actionable,
     );
 }
 

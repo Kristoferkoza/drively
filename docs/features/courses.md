@@ -130,8 +130,10 @@ Kurs przechodzi przez kolejne etapy - od wyboru oferty do egzaminu panstwowego:
 7. **Egzaminy WORD** - kursant wpisuje terminy i wyniki panstwowych egzaminow
    WORD; na razie nie ma automatycznej integracji z WORD.
 
-Zaliczenie kolejnych elementow - zaakceptowane dokumenty, zdane egzaminy
-wewnetrzne, zdana teoria - odhacza pozycje na **liscie gotowosci** kursanta.
+Zdane egzaminy wewnetrzne, zdana teoria i zrealizowane jazdy odhaczaja pozycje
+na **liscie gotowosci** kursanta. Dokumenty stoja obok niej, kazdy dokladnie raz,
+w jednym z czterech stanow: brakuje, dostarczony (szkola sprawdza), do poprawy,
+przyjety. Gotowosc do egzaminu liczy sie z tych samych dokumentow.
 
 ## Postęp kursu
 
@@ -171,8 +173,8 @@ jak szybko tracą ważność:
 3. **płatność**, osobno „kurs czeka na opłatę" i „płatność nie doszła do
    skutku", bo kursant, któremu przelew się nie powiódł, jest przekonany, że
    zapłacił;
-4. **formalności**, dokumenty, na które szkoła czeka: brak, do poprawy albo
-   odrzucony. To ruch kursanta i blokuje egzamin, więc stoi wyżej niż rzeczy,
+4. **formalności**, dokumenty, na które szkoła czeka: brakuje albo do
+   poprawy. To ruch kursanta i blokuje egzamin, więc stoi wyżej niż rzeczy,
    z którymi i tak nic nie zrobi;
 5. **brak przydzielonego instruktora**, bez niego nie da się umówić jazdy;
 6. **teoria**, część, którą kursant rusza sam, kiedy chce.
@@ -180,8 +182,8 @@ jak szybko tracą ważność:
 Przy jednym brakującym dokumencie tytuł mówi, o który chodzi, a wiersz pod
 nim cytuje **powód odrzucenia albo poprawy**: to jedyne zdanie, które mówi,
 co naprawić. Przy kilku tytuł podaje liczbę, a wiersz wylicza nazwy.
-Dokumenty, które szkoła właśnie ogląda (otrzymany, do weryfikacji,
-zaakceptowany), na liście spraw nie występują: kursant już swoje zrobił.
+Dokumenty, które szkoła właśnie ogląda albo już przyjęła, na liście spraw nie
+występują: kursant już swoje zrobił.
 
 Zaliczona teoria i skompletowane formalności zostają na liście jako wpisy
 wyciszone („nic tu nie musisz robić"), żeby widać było też to, co już z

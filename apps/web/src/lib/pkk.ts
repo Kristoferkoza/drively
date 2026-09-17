@@ -1,20 +1,10 @@
 // A PKK number is 20 digits, no letters and no prefix: the field used to suggest a
 // prefixed example, which taught the office a format that does not exist.
-export const PKK_DIGITS = 20;
+const PKK_DIGITS = 20;
 
 // Five-digit groups follow the worked example above. Grouping is a reading aid
 // on our side, not part of the number: only digits are stored and sent.
 const GROUP_SIZE = 5;
-
-// Slot indexes per group, the shape the form field renders: four boxes of five.
-export const PKK_GROUPS = Array.from(
-    { length: PKK_DIGITS / GROUP_SIZE },
-    (_, groupIndex) =>
-        Array.from(
-            { length: GROUP_SIZE },
-            (_, slotIndex) => groupIndex * GROUP_SIZE + slotIndex,
-        ),
-);
 
 /** Digits only, capped at the real length, so a paste cannot overflow it. */
 export const toPkkDigits = (value: string): string =>
@@ -39,9 +29,3 @@ export const displayPkkNumber = (value: string): string =>
     toPkkDigits(value).length === PKK_DIGITS
         ? formatPkkNumber(value)
         : value.trim();
-
-/** Empty is allowed: the number often arrives after the student is already enrolled. */
-export const isPkkNumberComplete = (value: string): boolean => {
-    const digits = toPkkDigits(value);
-    return digits.length === 0 || digits.length === PKK_DIGITS;
-};

@@ -81,6 +81,7 @@ export const getDocumentColumns = ({
                 <DocumentActionsDialog
                     schoolSlug={schoolSlug}
                     document={document}
+                    description={`${document.studentName}, ${document.courseLabel}`}
                 />
             ) : (
                 <span className="text-muted-foreground text-sm">

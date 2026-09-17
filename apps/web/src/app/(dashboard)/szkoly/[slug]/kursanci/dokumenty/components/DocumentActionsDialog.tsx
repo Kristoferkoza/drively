@@ -14,12 +14,14 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 
-import type { SchoolCourseDocument } from '../lib/schemas';
+import type { CourseDocument } from '@/lib/course-readiness/schemas';
+
 import { DocumentUpdateForm } from './DocumentUpdateForm';
 
 interface DocumentActionsDialogProps {
     schoolSlug: string;
-    document: SchoolCourseDocument;
+    document: CourseDocument;
+    description: string;
 }
 
 // The form used to live inside the handling cell, so every row of a 201-row
@@ -28,6 +30,7 @@ interface DocumentActionsDialogProps {
 export const DocumentActionsDialog = ({
     schoolSlug,
     document,
+    description,
 }: DocumentActionsDialogProps) => {
     const [open, setOpen] = useState(false);
 
@@ -41,9 +44,7 @@ export const DocumentActionsDialog = ({
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{document.typeLabel}</DialogTitle>
-                    <DialogDescription>
-                        {document.studentName}, {document.courseLabel}
-                    </DialogDescription>
+                    <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
 
                 <DocumentUpdateForm

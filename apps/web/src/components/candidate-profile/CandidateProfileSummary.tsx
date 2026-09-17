@@ -1,8 +1,5 @@
-import Link from 'next/link';
-
 import { IdCardIcon } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -14,10 +11,9 @@ import {
 import type { CandidateProfile } from '@/lib/candidate-profile/schemas';
 import { describeCandidateProfileStatus } from '@/lib/candidate-profile/status';
 import { displayPkkNumber } from '@/lib/pkk';
-import { dashboardRoutes } from '@/lib/routes';
 
-// Answers "where is my PKK profile", which formalities never did. Read-only:
-// editing lives in the profile, so one place writes and one explains.
+// Answers "where is my PKK profile", which formalities never did. Read-only: the
+// school records the number once it receives the PKK document.
 export const CandidateProfileSummary = ({
     profiles,
 }: {
@@ -28,7 +24,7 @@ export const CandidateProfileSummary = ({
             <CardTitle>Profil kandydata na kierowcę</CardTitle>
             <CardDescription>
                 {profiles.length === 0
-                    ? 'Numer PKK dostaniesz w starostwie. Zapisz go u siebie, żeby szkoła nie musiała o niego pytać.'
+                    ? 'Numer PKK dostaniesz w starostwie. Przekaż go szkole, a szkoła wpisze go przy dokumencie.'
                     : 'Szkoła pobiera profil na czas szkolenia i zwalnia go po egzaminie.'}
             </CardDescription>
         </CardHeader>
@@ -63,14 +59,6 @@ export const CandidateProfileSummary = ({
                     ))}
                 </ul>
             )}
-
-            <Button asChild variant="outline" size="sm">
-                <Link href={dashboardRoutes.profileData.format()}>
-                    {profiles.length === 0
-                        ? 'Dodaj numer PKK'
-                        : 'Zarządzaj profilami'}
-                </Link>
-            </Button>
         </CardContent>
     </Card>
 );

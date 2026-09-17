@@ -5,7 +5,6 @@ export { DatePickerFormField } from './DatePickerFormField';
 export { InputFormField } from './InputFormField';
 export { MultiSelectFormField } from './MultiSelectFormField';
 export { PhoneFormField } from './PhoneFormField';
-export { PkkNumberFormField } from './PkkNumberFormField';
 export { SearchableSelectFormField } from './SearchableSelectFormField';
 export { SingleSelectFormField } from './SingleSelectFormField';
 export { TextareaFormField } from './TextareaFormField';

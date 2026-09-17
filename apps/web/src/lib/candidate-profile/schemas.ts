@@ -1,6 +1,5 @@
 import z from 'zod';
 
-import { PKK_DIGITS, toPkkDigits } from '@/lib/pkk';
 import { createRawSchema } from '@/lib/schemas/transforms';
 
 /** One profile per person per category, so B and later C means two. The number is not the person. */
@@ -28,27 +27,7 @@ export const rawCandidateProfilesSchema = createRawSchema(
     z.array(candidateProfileSchema),
 );
 
-export const rawCandidateProfileSchema = createRawSchema(
-    candidateProfileSchema,
-);
-
-/** Twenty digits exactly, unlike the school's readiness form: a row without a number saves nothing. */
-export const candidateProfileFormSchema = z.object({
-    category: z.string().min(1, { error: 'Wybierz kategorię' }),
-    pkkNumber: z
-        .string()
-        .transform(toPkkDigits)
-        .pipe(
-            z.string().length(PKK_DIGITS, {
-                error: `Numer PKK ma ${PKK_DIGITS} cyfr`,
-            }),
-        ),
-});
-
 export type CandidateProfile = z.infer<typeof candidateProfileSchema>;
 export type CandidateProfileStatus = z.infer<
     typeof candidateProfileStatusSchema
->;
-export type CandidateProfileFormInput = z.infer<
-    typeof candidateProfileFormSchema
 >;

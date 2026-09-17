@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from apps.schools.models import CourseDocumentType
+from apps.schools.models import CourseDocumentStatus, CourseDocumentType
 from apps.schools.selectors.theory import get_theory_attendance_summary
 
 from .documents import (
@@ -65,17 +65,6 @@ def build_requirement_item(
     }
 
 
-def build_document_requirement_item(document_type, document, *, required=True):
-    meta = get_course_document_meta(document_type)
-    return build_requirement_item(
-        document_type.lower(),
-        meta["label"],
-        is_document_accepted(document),
-        required=required,
-        description=meta["description"],
-    )
-
-
 # Art. 27 ust. 4 needs 80% attendance, but the gate lives with the certificate
 # and this only reports the register. An empty one is a missing observation, so
 # it says NO_DATA rather than borrowing NOT_REQUIRED for a different claim.
@@ -109,7 +98,7 @@ def build_theory_attendance_item(*, present, total):
 def build_readiness_payload(enrollment, *, include_staff_notes=False):
     """The readiness checklist, read only.
 
-    The required set comes from the catalog, so a requirement with no placeholder row yet still reads as missing, which is the truth.
+    Each document requirement is listed once, and the exam gates read the same rows.
     """
     requirement_status = get_requirement_status(enrollment)
     required_document_types = get_required_course_document_types(enrollment)
@@ -160,91 +149,86 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
         and internal_practical_ready
     )
 
+    # An adult is shown the consent only once somebody delivered one anyway.
+    visible_documents = [
+        document
+        for document in documents
+        if guardian_required
+        or document.type != CourseDocumentType.GUARDIAN_CONSENT
+        or document.status != CourseDocumentStatus.MISSING
+    ]
+    # A requirement the catalog added after the placeholders were written has no
+    # row yet, so it is read here instead, still once.
     items = [
-        build_document_requirement_item(
-            CourseDocumentType.PKK,
-            documents_by_type.get(CourseDocumentType.PKK),
+        build_requirement_item(
+            document_type.lower(),
+            get_course_document_meta(document_type)["label"],
+            False,
+            description=get_course_document_meta(document_type)["description"],
+        )
+        for document_type in required_document_types
+        if document_type not in documents_by_type
+    ]
+    items += [
+        build_requirement_item(
+            "theory",
+            "Teoria ukończona lub zdana w WORD",
+            theory_completed,
+            automatic=(
+                theory_measured_done >= enrollment.theory_required
+                or requirement_status.theory_passed_in_word
+            ),
+            description=(
+                "Spełnione po ukończeniu teorii w aplikacji albo po "
+                "oznaczeniu zdanej teorii w WORD."
+            ),
         ),
-        build_document_requirement_item(
-            CourseDocumentType.MEDICAL_CERTIFICATE,
-            documents_by_type.get(CourseDocumentType.MEDICAL_CERTIFICATE),
+        build_theory_attendance_item(present=theory_present, total=theory_total),
+        build_requirement_item(
+            "firstAid",
+            "Pierwsza pomoc",
+            first_aid_completed,
+            automatic=enrollment.first_aid_done >= enrollment.first_aid_required,
         ),
-        build_document_requirement_item(
-            CourseDocumentType.GUARDIAN_CONSENT,
-            documents_by_type.get(CourseDocumentType.GUARDIAN_CONSENT),
-            required=guardian_required,
+        build_requirement_item(
+            "practice",
+            "Wymagane godziny praktyki",
+            practice_completed,
+            automatic=True,
+            description=(
+                f"Zrealizowano {format_hours_pl(enrollment.practice_done)} z "
+                f"{format_hours_pl(enrollment.practice_required)} wymaganych godzin."
+            ),
+        ),
+        build_requirement_item(
+            "internalTheoryExam",
+            "Egzamin wewnętrzny teoretyczny",
+            requirement_status.internal_theory_exam_passed,
+            required=requirement_status.internal_exam_required,
+        ),
+        build_requirement_item(
+            "internalPracticalExam",
+            "Egzamin wewnętrzny praktyczny",
+            requirement_status.internal_practical_exam_passed,
+            required=requirement_status.internal_exam_required,
+        ),
+        build_requirement_item(
+            "theoryExamReady",
+            "Gotowość do egzaminu teoretycznego",
+            theory_exam_ready,
+            automatic=True,
+            description="Wymaga kompletu dokumentów formalnych.",
+        ),
+        build_requirement_item(
+            "practicalExamReady",
+            "Gotowość do egzaminu praktycznego",
+            practical_exam_ready,
+            automatic=True,
+            description=(
+                "Wymaga dokumentów, teorii, pierwszej pomocy, jazd i egzaminów wewnętrznych."
+            ),
         ),
     ]
-    if psychological_certificate_required:
-        items.append(
-            build_document_requirement_item(
-                CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE,
-                documents_by_type.get(CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE),
-            )
-        )
-
-    items.extend(
-        [
-            build_requirement_item(
-                "theory",
-                "Teoria ukończona lub zdana w WORD",
-                theory_completed,
-                automatic=(
-                    theory_measured_done >= enrollment.theory_required
-                    or requirement_status.theory_passed_in_word
-                ),
-                description=(
-                    "Spełnione po ukończeniu teorii w aplikacji albo po "
-                    "oznaczeniu zdanej teorii w WORD."
-                ),
-            ),
-            build_theory_attendance_item(present=theory_present, total=theory_total),
-            build_requirement_item(
-                "firstAid",
-                "Pierwsza pomoc",
-                first_aid_completed,
-                automatic=enrollment.first_aid_done >= enrollment.first_aid_required,
-            ),
-            build_requirement_item(
-                "practice",
-                "Wymagane godziny praktyki",
-                practice_completed,
-                automatic=True,
-                description=(
-                    f"Zrealizowano {format_hours_pl(enrollment.practice_done)} z "
-                    f"{format_hours_pl(enrollment.practice_required)} wymaganych godzin."
-                ),
-            ),
-            build_requirement_item(
-                "internalTheoryExam",
-                "Egzamin wewnętrzny teoretyczny",
-                requirement_status.internal_theory_exam_passed,
-                required=requirement_status.internal_exam_required,
-            ),
-            build_requirement_item(
-                "internalPracticalExam",
-                "Egzamin wewnętrzny praktyczny",
-                requirement_status.internal_practical_exam_passed,
-                required=requirement_status.internal_exam_required,
-            ),
-            build_requirement_item(
-                "theoryExamReady",
-                "Gotowość do egzaminu teoretycznego",
-                theory_exam_ready,
-                automatic=True,
-                description="Wymaga kompletu dokumentów formalnych.",
-            ),
-            build_requirement_item(
-                "practicalExamReady",
-                "Gotowość do egzaminu praktycznego",
-                practical_exam_ready,
-                automatic=True,
-                description=(
-                    "Wymaga dokumentów, teorii, pierwszej pomocy, jazd i egzaminów wewnętrznych."
-                ),
-            ),
-        ]
-    )
 
     if practical_exam_ready:
         summary_status = "READY_FOR_PRACTICAL_EXAM"
@@ -281,6 +265,6 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
         "notes": requirement_status.notes if include_staff_notes else "",
         "updatedAt": requirement_status.updated_at,
         "items": items,
-        "documents": documents,
+        "documents": visible_documents,
         "manual": requirement_status,
     }

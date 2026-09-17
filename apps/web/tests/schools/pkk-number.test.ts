@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-    displayPkkNumber,
-    formatPkkNumber,
-    isPkkNumberComplete,
-    toPkkDigits,
-} from '@/lib/pkk';
+import { displayPkkNumber, formatPkkNumber, toPkkDigits } from '@/lib/pkk';
 
 describe('toPkkDigits', () => {
     it('keeps digits and drops whatever the office pasted around them', () => {
@@ -34,22 +29,6 @@ describe('formatPkkNumber', () => {
         assert.equal(formatPkkNumber('93612'), '93612');
         assert.equal(formatPkkNumber('936125'), '93612 5');
         assert.equal(formatPkkNumber(''), '');
-    });
-});
-
-describe('isPkkNumberComplete', () => {
-    it('accepts an empty field, because the number often arrives later', () => {
-        assert.equal(isPkkNumberComplete(''), true);
-        assert.equal(isPkkNumberComplete('   '), true);
-    });
-
-    it('accepts exactly twenty digits, however they were spaced', () => {
-        assert.equal(isPkkNumberComplete('93612 51232 00076 00056'), true);
-        assert.equal(isPkkNumberComplete('93612512320007600056'), true);
-    });
-
-    it('rejects a number that is too short', () => {
-        assert.equal(isPkkNumberComplete('93612 51232'), false);
     });
 });
 

@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { PKK_DIGITS, isPkkNumberComplete } from '@/lib/pkk';
 import {
     createRawSchema,
     dateSchema,
@@ -40,6 +39,15 @@ export const courseDocumentStatusSchema = z.enum([
     'REJECTED',
 ]);
 
+// The four states a learner and the office read; `status` keeps the six the
+// office handles documents with.
+const courseDocumentStateSchema = z.enum([
+    'MISSING',
+    'DELIVERED',
+    'NEEDS_CORRECTION',
+    'ACCEPTED',
+]);
+
 const courseReadinessItemSchema = z.object({
     key: z.string(),
     label: z.string(),
@@ -55,6 +63,7 @@ export const courseDocumentSchema = z.object({
     typeLabel: z.string(),
     typeDescription: z.string(),
     status: courseDocumentStatusSchema,
+    state: courseDocumentStateSchema,
     required: z.boolean(),
     documentNumber: z.string(),
     note: z.string(),
@@ -70,17 +79,13 @@ export const courseDocumentSchema = z.object({
 
 const courseReadinessManualSchema = z.object({
     pkkNumber: z.string(),
-    pkkCompleted: z.boolean(),
     // Read as dates, sent as ticks: the office needs to see when the profile went
     // back, and the server decides the moment.
     pkkDownloadedAt: dateTimeSchema.nullable(),
     pkkReturnedAt: dateTimeSchema.nullable(),
-    medicalCertificateCompleted: z.boolean(),
     // Read as a date, sent as a date string: the office types this one directly, so
     // the write side keeps the wire string the date-picker adapter produces.
     medicalCertificateValidUntil: dateSchema.nullable(),
-    guardianConsentCompleted: z.boolean(),
-    psychologicalCertificateCompleted: z.boolean(),
     theoryCompleted: z.boolean(),
     theoryPassedInWord: z.boolean(),
     firstAidCompleted: z.boolean(),
@@ -93,7 +98,9 @@ export const courseReadinessUpdateSchema = courseReadinessManualSchema
     // The form ticks a box; the server writes the date. A client that sent the
     // timestamp could backdate the record the starostwo cares about, so the two
     // read-only dates leave the payload and two ticks take their place.
+    // The PKK number is recorded on the document, not on this checklist.
     .omit({
+        pkkNumber: true,
         pkkDownloadedAt: true,
         pkkReturnedAt: true,
         medicalCertificateValidUntil: true,
@@ -101,15 +108,6 @@ export const courseReadinessUpdateSchema = courseReadinessManualSchema
     .extend({
         pkkDownloaded: z.boolean(),
         pkkReturned: z.boolean(),
-        // Empty stays valid: the profile number often arrives after enrolment, and
-        // refusing the form until then would stop the office recording the rest. A
-        // half-typed number would find nothing in the register, so it is refused.
-        pkkNumber: z
-            .string()
-            .trim()
-            .refine(isPkkNumberComplete, {
-                message: `Numer PKK ma ${PKK_DIGITS} cyfr. Zostaw pole puste, jeśli kursant jeszcze go nie ma.`,
-            }),
         notes: z.string().trim(),
         // The date-picker adapter's wire format ("yyyy-MM-dd") or empty when
         // cleared; the empty case becomes null only once it reaches the API
@@ -146,4 +144,5 @@ export type CourseReadinessStatus = z.infer<typeof courseReadinessStatusSchema>;
 
 export type CourseDocument = z.infer<typeof courseDocumentSchema>;
 export type CourseDocumentStatus = z.infer<typeof courseDocumentStatusSchema>;
+export type CourseDocumentState = z.infer<typeof courseDocumentStateSchema>;
 export type CourseDocumentType = z.infer<typeof courseDocumentTypeSchema>;

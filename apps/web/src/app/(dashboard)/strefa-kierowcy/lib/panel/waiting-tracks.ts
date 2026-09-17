@@ -107,10 +107,13 @@ export const getDriverZoneWaitingTracks = ({
             );
         }
 
-        // No number yet, but the learner already declared the application: the
-        // case sits in the office. Without a declaration there is nothing to
-        // wait for, so the track does not appear at all.
-        if (!manual.pkkNumber && manual.pkkCompleted) {
+        // No number yet, but the school already accepted the PKK document: the
+        // case sits in the office. Without it there is nothing to wait for.
+        const pkkAccepted = (readiness?.documents ?? []).some(
+            (document) =>
+                document.type === 'PKK' && document.state === 'ACCEPTED',
+        );
+        if (!manual.pkkNumber && pkkAccepted) {
             tracks.push(
                 buildTrack(
                     'pkk:office',

@@ -1,5 +1,5 @@
 import {
-    DOCUMENT_STATUS,
+    DOCUMENT_STATE,
     documentReviewedLabel,
     outstandingDocuments,
     readinessBadgeLabel,
@@ -15,7 +15,7 @@ const document = (overrides: Partial<CourseDocument>): CourseDocument =>
         type: 'PKK',
         typeLabel: 'Profil kandydata na kierowcę',
         typeDescription: '',
-        status: 'MISSING',
+        state: 'MISSING',
         required: true,
         documentNumber: '',
         note: '',
@@ -52,26 +52,17 @@ describe('document statuses', () => {
     it('separates "we are looking at it" from "we are waiting for you"', () => {
         // Painting both the same way turns the list into homework the learner
         // has already done.
-        expect(DOCUMENT_STATUS.PENDING.actionable).toBe(false);
-        expect(DOCUMENT_STATUS.RECEIVED.actionable).toBe(false);
-        expect(DOCUMENT_STATUS.ACCEPTED.actionable).toBe(false);
+        expect(DOCUMENT_STATE.DELIVERED.actionable).toBe(false);
+        expect(DOCUMENT_STATE.ACCEPTED.actionable).toBe(false);
 
-        expect(DOCUMENT_STATUS.MISSING.actionable).toBe(true);
-        expect(DOCUMENT_STATUS.NEEDS_CORRECTION.actionable).toBe(true);
-        expect(DOCUMENT_STATUS.REJECTED.actionable).toBe(true);
+        expect(DOCUMENT_STATE.MISSING.actionable).toBe(true);
+        expect(DOCUMENT_STATE.NEEDS_CORRECTION.actionable).toBe(true);
     });
 
-    it('covers every status the backend can send', () => {
-        // A missing entry would crash the row that reads DOCUMENT_STATUS[status].
-        expect(Object.keys(DOCUMENT_STATUS).sort()).toEqual(
-            [
-                'ACCEPTED',
-                'MISSING',
-                'NEEDS_CORRECTION',
-                'PENDING',
-                'RECEIVED',
-                'REJECTED',
-            ].sort(),
+    it('covers every state the backend can send', () => {
+        // A missing entry would crash the row that reads DOCUMENT_STATE[state].
+        expect(Object.keys(DOCUMENT_STATE).sort()).toEqual(
+            ['ACCEPTED', 'DELIVERED', 'MISSING', 'NEEDS_CORRECTION'].sort(),
         );
     });
 });
@@ -83,14 +74,14 @@ describe('documentReviewedLabel', () => {
         ).toBeNull();
     });
 
-    it.each(['NEEDS_CORRECTION', 'REJECTED', 'ACCEPTED', 'PENDING'] as const)(
-        'reads as a neutral check, not an approval, for status %s',
-        (status) => {
+    it.each(['NEEDS_CORRECTION', 'ACCEPTED', 'DELIVERED'] as const)(
+        'reads as a neutral check, not an approval, for state %s',
+        (state) => {
             // `verified_at` is set identically for accepted, corrected and rejected
             // documents, so a word that reads as confirmation under a rejection
             // reason tells the learner the opposite of what happened.
             const label = documentReviewedLabel(
-                document({ status, verifiedAt: '2026-08-17T10:00:00Z' }),
+                document({ state, verifiedAt: '2026-08-17T10:00:00Z' }),
             );
 
             expect(label).toBe('Sprawdzony: 17.08.2026');
@@ -101,10 +92,10 @@ describe('documentReviewedLabel', () => {
 describe('outstandingDocuments', () => {
     it('lists only what the learner still has to deliver', () => {
         const outstanding = outstandingDocuments([
-            document({ uuid: 'missing', status: 'MISSING' }),
-            document({ uuid: 'pending', status: 'PENDING' }),
-            document({ uuid: 'correction', status: 'NEEDS_CORRECTION' }),
-            document({ uuid: 'accepted', status: 'ACCEPTED' }),
+            document({ uuid: 'missing', state: 'MISSING' }),
+            document({ uuid: 'pending', state: 'DELIVERED' }),
+            document({ uuid: 'correction', state: 'NEEDS_CORRECTION' }),
+            document({ uuid: 'accepted', state: 'ACCEPTED' }),
         ]);
 
         expect(outstanding.map((item) => item.uuid)).toEqual([
@@ -115,7 +106,7 @@ describe('outstandingDocuments', () => {
 
     it('ignores documents the course does not require', () => {
         const outstanding = outstandingDocuments([
-            document({ uuid: 'optional', status: 'MISSING', required: false }),
+            document({ uuid: 'optional', state: 'MISSING', required: false }),
         ]);
 
         expect(outstanding).toEqual([]);
@@ -131,8 +122,8 @@ describe('readinessBadgeLabel', () => {
                 status: 'MISSING_DOCUMENTS',
                 badgeLabel: 'Brakuje dokumentów',
                 documents: [
-                    document({ uuid: 'pkk', status: 'PENDING' }),
-                    document({ uuid: 'medical', status: 'PENDING' }),
+                    document({ uuid: 'pkk', state: 'DELIVERED' }),
+                    document({ uuid: 'medical', state: 'DELIVERED' }),
                 ],
             }),
         );
@@ -146,8 +137,8 @@ describe('readinessBadgeLabel', () => {
                 status: 'MISSING_DOCUMENTS',
                 badgeLabel: 'Brakuje dokumentów',
                 documents: [
-                    document({ uuid: 'pkk', status: 'MISSING' }),
-                    document({ uuid: 'medical', status: 'PENDING' }),
+                    document({ uuid: 'pkk', state: 'MISSING' }),
+                    document({ uuid: 'medical', state: 'DELIVERED' }),
                 ],
             }),
         );
@@ -161,7 +152,7 @@ describe('readinessBadgeLabel', () => {
                 readiness({
                     status: 'READY_FOR_PRACTICAL_EXAM',
                     badgeLabel: 'Gotowy do egzaminu',
-                    documents: [document({ uuid: 'pkk', status: 'ACCEPTED' })],
+                    documents: [document({ uuid: 'pkk', state: 'ACCEPTED' })],
                 }),
             ),
         ).toBe('Gotowy do egzaminu');
@@ -171,7 +162,7 @@ describe('readinessBadgeLabel', () => {
                 readiness({
                     status: 'MISSING_LESSONS',
                     badgeLabel: 'Brakuje jazd',
-                    documents: [document({ uuid: 'pkk', status: 'ACCEPTED' })],
+                    documents: [document({ uuid: 'pkk', state: 'ACCEPTED' })],
                 }),
             ),
         ).toBe('Brakuje jazd');
@@ -191,9 +182,12 @@ describe('visibleReadinessItems', () => {
         ]);
     });
 
-    it('hides a genuinely not-required item (e.g. guardian consent for an adult)', () => {
+    it('hides a genuinely not-required item (e.g. an internal exam the school does not hold)', () => {
         const visible = visibleReadinessItems([
-            readinessItem({ key: 'guardian_consent', status: 'NOT_REQUIRED' }),
+            readinessItem({
+                key: 'internalTheoryExam',
+                status: 'NOT_REQUIRED',
+            }),
         ]);
 
         expect(visible).toEqual([]);

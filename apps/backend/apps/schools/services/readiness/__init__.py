@@ -1,4 +1,5 @@
 from .documents import (
+    DOCUMENT_STATE_BY_STATUS,
     get_course_document_meta,
     sync_documents_after_birth_date_change,
     sync_readiness_from_document,
@@ -13,6 +14,7 @@ from .requirements import (
 )
 
 __all__ = (
+    "DOCUMENT_STATE_BY_STATUS",
     "build_readiness_payload",
     "get_course_document_meta",
     "get_exam_display_label",

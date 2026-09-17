@@ -243,7 +243,7 @@ enrolled inside a window, this counts everyone whose course is open today.
 | `AFTER_FAILED_EXAM` | a `STATE` exam with `FAILED` and none with `PASSED` | that exam's `scheduled_at` |
 | `NEW` | no `CoursePayment` row at all | `created_at` |
 | `PAYMENT` | `payment.paid_at IS NULL` | `created_at` |
-| `FORMALITIES` | no `CourseRequirementStatus`, or `pkk_completed=False`, or `medical_certificate_completed=False` | `payment.paid_at` |
+| `FORMALITIES` | no `ACCEPTED` PKK `CourseDocument`, or no `ACCEPTED` medical certificate `CourseDocument` | `payment.paid_at` |
 | `AWAITING_INSTRUCTOR` | `assigned_instructor IS NULL` and `instructor_name=""` | `payment.paid_at` |
 | `AWAITING_FIRST_LESSON` | `practice_done <= 0` | `assigned_instructor_at` |
 | `EXAM_READY` | `practice_done >= practice_required` | `last_lesson_at` |

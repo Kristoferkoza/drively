@@ -16,6 +16,7 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument => ({
     typeLabel: 'Orzeczenie lekarskie',
     typeDescription: '',
     status: 'MISSING',
+    state: 'MISSING',
     required: true,
     documentNumber: '',
     note: '',

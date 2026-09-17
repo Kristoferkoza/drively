@@ -40,9 +40,9 @@ export const PAIRS = [
     mobile: { file: "apps/mobile/src/features/vehicles/status.ts", map: "VEHICLE_STATUS" },
   },
   {
-    name: "document-status",
-    web: { file: "apps/web/src/lib/status/documents.ts", map: "DOCUMENT_STATUS" },
-    mobile: { file: "apps/mobile/src/features/courses/readiness.ts", map: "DOCUMENT_STATUS" },
+    name: "document-state",
+    web: { file: "apps/web/src/lib/status/documents.ts", map: "DOCUMENT_STATE" },
+    mobile: { file: "apps/mobile/src/features/courses/readiness.ts", map: "DOCUMENT_STATE" },
   },
   {
     name: "checkout-session-status",

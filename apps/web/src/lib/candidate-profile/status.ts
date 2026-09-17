@@ -15,11 +15,3 @@ export const describeCandidateProfileStatus = (
 
     return descriptions[profile.status];
 };
-
-/** Categories already taken, so the picker cannot offer them a second time. */
-export const getTakenCategories = (
-    profiles: readonly Pick<CandidateProfile, 'category' | 'status'>[],
-): readonly string[] =>
-    profiles
-        .filter((profile) => profile.status !== 'ARCHIVED')
-        .map((profile) => profile.category);

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { ClipboardCheck } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
@@ -18,6 +20,9 @@ interface CourseReadinessCardProps {
     editable?: boolean;
     viewerIsLearner?: boolean;
     formAction?: (_prev: FormState, formData: FormData) => Promise<FormState>;
+    documentAction?: (
+        document: CourseReadiness['documents'][number],
+    ) => ReactNode;
 }
 
 export const CourseReadinessCard = ({
@@ -25,6 +30,7 @@ export const CourseReadinessCard = ({
     editable = false,
     viewerIsLearner = true,
     formAction,
+    documentAction,
 }: CourseReadinessCardProps) => (
     <Card>
         <CardHeader className="space-y-3">
@@ -57,7 +63,10 @@ export const CourseReadinessCard = ({
         <CardContent className="space-y-5">
             <CourseReadinessItems items={readiness.items} />
 
-            <CourseReadinessDocuments documents={readiness.documents} />
+            <CourseReadinessDocuments
+                documents={readiness.documents}
+                documentAction={documentAction}
+            />
 
             <CourseReadinessNotes notes={readiness.notes} />
 

@@ -39,13 +39,9 @@ const buildReadinessPayload = (theoryAttendanceStatus: string) => ({
     documents: [],
     manual: {
         pkkNumber: '',
-        pkkCompleted: false,
         pkkDownloadedAt: null,
         pkkReturnedAt: null,
-        medicalCertificateCompleted: false,
         medicalCertificateValidUntil: null,
-        guardianConsentCompleted: false,
-        psychologicalCertificateCompleted: false,
         theoryCompleted: false,
         theoryPassedInWord: false,
         firstAidCompleted: false,

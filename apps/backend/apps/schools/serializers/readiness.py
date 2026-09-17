@@ -22,7 +22,6 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
     # owns them (§ 8). Method fields rather than dotted sources, the profile
     # being null until the office issues one.
     pkkNumber = serializers.SerializerMethodField()
-    pkkCompleted = serializers.BooleanField(source="pkk_completed")
     # Read as timestamps, written as ticks (see CourseReadinessUpdateSerializer):
     # the office needs to see *when* the profile went back, and the front desk
     # asks "where is this PKK now".
@@ -41,16 +40,11 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
         profile = read_candidate_profile_for(status)
         return profile.released_at if profile else None
 
-    medicalCertificateCompleted = serializers.BooleanField(source="medical_certificate_completed")
     # The expiry signal the school already tracks for an instructor's medical
     # exam and a vehicle's inspection, applied to the candidate's certificate.
     # Nullable, so an untracked date gets no alert rather than a false one.
     medicalCertificateValidUntil = serializers.DateField(
         source="medical_certificate_valid_until", allow_null=True, required=False
-    )
-    guardianConsentCompleted = serializers.BooleanField(source="guardian_consent_completed")
-    psychologicalCertificateCompleted = serializers.BooleanField(
-        source="psychological_certificate_completed"
     )
     theoryCompleted = serializers.BooleanField(source="theory_completed")
     theoryPassedInWord = serializers.BooleanField(source="theory_passed_in_word")
@@ -63,13 +57,9 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
         model = CourseRequirementStatus
         fields = (
             "pkkNumber",
-            "pkkCompleted",
             "pkkDownloadedAt",
             "pkkReturnedAt",
-            "medicalCertificateCompleted",
             "medicalCertificateValidUntil",
-            "guardianConsentCompleted",
-            "psychologicalCertificateCompleted",
             "theoryCompleted",
             "theoryPassedInWord",
             "firstAidCompleted",
@@ -95,17 +85,12 @@ class CourseReadinessSerializer(serializers.Serializer):
 
 
 class CourseReadinessUpdateSerializer(serializers.Serializer):
-    pkkNumber = serializers.CharField(required=False, allow_blank=True, max_length=32)
-    pkkCompleted = serializers.BooleanField(required=False)
     # Ticks, not timestamps. The client must not decide when something happened -
     # a clock that is off, or a form reopened tomorrow, would backdate the record
     # the starostwo cares about. Same shape as document verification above.
     pkkDownloaded = serializers.BooleanField(required=False)
     pkkReturned = serializers.BooleanField(required=False)
-    medicalCertificateCompleted = serializers.BooleanField(required=False)
     medicalCertificateValidUntil = serializers.DateField(required=False, allow_null=True)
-    guardianConsentCompleted = serializers.BooleanField(required=False)
-    psychologicalCertificateCompleted = serializers.BooleanField(required=False)
     theoryCompleted = serializers.BooleanField(required=False)
     theoryPassedInWord = serializers.BooleanField(required=False)
     firstAidCompleted = serializers.BooleanField(required=False)

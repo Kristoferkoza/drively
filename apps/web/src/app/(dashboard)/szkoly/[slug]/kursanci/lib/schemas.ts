@@ -2,7 +2,6 @@ import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { courseExamSchema } from '@/lib/course-exams/schemas';
-import { courseDocumentSchema } from '@/lib/course-readiness/schemas';
 import {
     instructorAssignmentProposalReasonSchema,
     instructorAssignmentProposalSchema,
@@ -297,7 +296,6 @@ const schoolPreferredInstructorQueueResponseSchema = paginatedSchema(
 });
 
 const schoolStudentDetailSchema = schoolStudentSchema.extend({
-    documents: z.array(courseDocumentSchema),
     payments: z.array(studentPaymentDetailSchema),
     recentLessons: z.array(drivingLessonSchema),
     exams: z.array(courseExamSchema),

@@ -1,6 +1,6 @@
-"""The candidate's own view of their PKK profiles.
+"""The candidate's own view of their PKK profiles, read only.
 
-No course required, because § 5 ust. 2 has the office issue a profile on the candidate's own application, often before they pick a school.
+No course required, because § 5 ust. 2 has the office issue a profile on the candidate's own application, often before they pick a school. The number is recorded by the school, on the PKK document it received.
 """
 
 from django.shortcuts import get_object_or_404
@@ -10,21 +10,12 @@ from rest_framework.views import APIView
 
 from apps.common.db_scope import set_current_school
 
-from ..models import CandidateProfile
 from ..selectors.candidate_profiles import (
     get_school_candidate_profile,
     get_user_candidate_profiles,
 )
-from ..serializers.candidate_profiles import (
-    CandidateProfileSerializer,
-    CandidateProfileWriteSerializer,
-)
-from ..services.candidate_profile import (
-    assign_number,
-    block_for_school,
-    get_or_create_for_candidate,
-    release,
-)
+from ..serializers.candidate_profiles import CandidateProfileSerializer
+from ..services.candidate_profile import block_for_school, release
 from .memberships import get_school_document_management_membership
 
 
@@ -58,29 +49,3 @@ class MyCandidateProfileListView(APIView):
     def get(self, request):
         profiles = get_user_candidate_profiles(request.user)
         return Response(CandidateProfileSerializer(profiles, many=True).data)
-
-
-@extend_schema_view(
-    put=extend_schema(
-        request=CandidateProfileWriteSerializer,
-        responses={200: CandidateProfileSerializer},
-    )
-)
-class MyCandidateProfileDetailView(APIView):
-
-    def put(self, request, category: str):
-        payload = CandidateProfileWriteSerializer(data=request.data)
-        payload.is_valid(raise_exception=True)
-
-        profile = self._live_profile(request.user, category.upper())
-
-        assign_number(
-            profile,
-            number=payload.validated_data["pkkNumber"],
-            issued_at=payload.validated_data.get("issuedAt", profile.issued_at),
-        )
-        return Response(CandidateProfileSerializer(profile).data)
-
-    @staticmethod
-    def _live_profile(user, category: str) -> CandidateProfile:
-        return get_or_create_for_candidate(user, category)

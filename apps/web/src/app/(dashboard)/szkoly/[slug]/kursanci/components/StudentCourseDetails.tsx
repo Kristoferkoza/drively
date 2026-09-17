@@ -8,6 +8,7 @@ import { schoolRoutes } from '@/lib/routes';
 import type { Forbidden } from '@/server';
 import type { FormState } from '@/types/form-state';
 
+import { DocumentActionsDialog } from '../dokumenty/components/DocumentActionsDialog';
 import type { StudentDetailTabValue } from '../lib/constants';
 import type {
     SchoolStudentDetail,
@@ -21,7 +22,6 @@ import type { TheoryPracticeSignal } from '../lib/schemas/theory-practice';
 import { StudentCompletionCertificateCard } from './StudentCompletionCertificateCard';
 import { StudentCompletionPackageCard } from './StudentCompletionPackageCard';
 import { StudentCourseClosureCard } from './StudentCourseClosureCard';
-import { StudentCourseDocumentsCard } from './StudentCourseDocumentsCard';
 import { StudentCourseExamsCard } from './StudentCourseExamsCard';
 import { StudentCourseOverviewTiles } from './StudentCourseOverviewTiles';
 import { StudentCoursePaymentsCard } from './StudentCoursePaymentsCard';
@@ -49,6 +49,7 @@ interface StudentCourseDetailsProps {
     student: SchoolStudentDetail;
     readiness: CourseReadiness;
     canManageReadiness: boolean;
+    canManageDocuments: boolean;
     canManageInstructor?: boolean;
     canManageLessons?: boolean;
     openSchedulingOnMount?: boolean;
@@ -75,6 +76,7 @@ export const StudentCourseDetails = ({
     student,
     readiness,
     canManageReadiness,
+    canManageDocuments,
     canManageInstructor = false,
     canManageLessons = false,
     openSchedulingOnMount = false,
@@ -203,20 +205,19 @@ export const StudentCourseDetails = ({
                                 ? updateReadinessAction
                                 : undefined
                         }
+                        documentAction={
+                            canManageDocuments
+                                ? (document) => (
+                                      <DocumentActionsDialog
+                                          schoolSlug={schoolSlug}
+                                          document={document}
+                                          description={student.fullName}
+                                      />
+                                  )
+                                : undefined
+                        }
                     />
-                    <div className="grid gap-4 xl:grid-cols-2">
-                        <StudentCourseDocumentsCard
-                            documents={student.documents}
-                            formalitiesHref={schoolRoutes.studentTab.format({
-                                schoolSlug,
-                                courseUuid,
-                                tab: 'formalnosci',
-                            })}
-                        />
-                        <StudentCoursePaymentsCard
-                            payments={student.payments}
-                        />
-                    </div>
+                    <StudentCoursePaymentsCard payments={student.payments} />
                     <StudentCourseExamsCard exams={student.exams} />
                     <StudentCompletionCertificateCard
                         state={completionCertificate}

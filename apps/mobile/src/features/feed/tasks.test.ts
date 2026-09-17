@@ -46,7 +46,7 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument => ({
     type: 'PKK',
     typeLabel: 'PKK',
     typeDescription: '',
-    status: 'MISSING',
+    state: 'MISSING',
     required: true,
     documentNumber: '',
     note: '',
@@ -191,7 +191,7 @@ describe('buildFeedTasks', () => {
             readiness: readiness([
                 document({
                     typeLabel: 'Orzeczenie lekarskie',
-                    status: 'NEEDS_CORRECTION',
+                    state: 'NEEDS_CORRECTION',
                     note: 'Skan jest nieczytelny.',
                 }),
             ]),
@@ -209,8 +209,11 @@ describe('buildFeedTasks', () => {
         const tasks = build({
             course: course(),
             readiness: readiness([
-                document({ typeLabel: 'PKK', status: 'MISSING' }),
-                document({ typeLabel: 'Orzeczenie', status: 'REJECTED' }),
+                document({ typeLabel: 'PKK', state: 'MISSING' }),
+                document({
+                    typeLabel: 'Orzeczenie',
+                    state: 'NEEDS_CORRECTION',
+                }),
             ]),
         });
         const documents = tasks.find(
@@ -240,8 +243,8 @@ describe('buildFeedTasks', () => {
         const tasks = build({
             course: course(),
             readiness: readiness([
-                document({ status: 'PENDING' }),
-                document({ status: 'ACCEPTED' }),
+                document({ state: 'DELIVERED' }),
+                document({ state: 'ACCEPTED' }),
             ]),
         });
 
@@ -253,7 +256,7 @@ describe('buildFeedTasks', () => {
         const tasks = build({
             course: course(),
             readiness: readiness([
-                document({ status: 'MISSING', required: false }),
+                document({ state: 'MISSING', required: false }),
             ]),
         });
 
@@ -266,7 +269,7 @@ describe('buildFeedTasks', () => {
                 payment: null,
                 instructor: { name: '', assigned: false },
             }),
-            readiness: readiness([document({ status: 'MISSING' })]),
+            readiness: readiness([document({ state: 'MISSING' })]),
         });
 
         expect(ids(tasks)).toEqual([

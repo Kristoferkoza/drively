@@ -109,6 +109,7 @@ export const StudentDetailsPageContent = async ({
                 student={student}
                 readiness={readiness}
                 canManageReadiness={access.canManageStudents}
+                canManageDocuments={access.canManageDocuments}
                 canManageInstructor={Boolean(instructorOptions)}
                 canManageLessons={access.canManageLessons}
                 openSchedulingOnMount={openSchedulingOnMount}

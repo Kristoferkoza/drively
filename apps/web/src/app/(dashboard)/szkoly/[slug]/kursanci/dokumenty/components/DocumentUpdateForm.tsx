@@ -14,17 +14,15 @@ import { Form } from '@/components/ui/form';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import type { CourseDocument } from '@/lib/course-readiness/schemas';
 
 import { updateSchoolCourseDocument } from '../lib/actions';
 import { documentStatusOptions } from '../lib/constants';
-import {
-    schoolCourseDocumentUpdateSchema,
-    type SchoolCourseDocument,
-} from '../lib/schemas';
+import { schoolCourseDocumentUpdateSchema } from '../lib/schemas';
 
 interface DocumentUpdateFormProps {
     schoolSlug: string;
-    document: SchoolCourseDocument;
+    document: CourseDocument;
 }
 
 export const DocumentUpdateForm = ({

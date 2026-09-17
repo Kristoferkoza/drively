@@ -2,7 +2,6 @@ from collections import defaultdict
 
 from ..models import CourseDocument, CourseEnrollment, CourseRequirementStatus
 from .readiness import get_required_course_document_types_for
-from .readiness.documents import get_initial_document_defaults
 
 
 def _existing_requirement_status(enrollment):
@@ -25,9 +24,6 @@ def ensure_school_course_documents(school):
             "course_offer",
             "course_offer__category",
             "requirement_status",
-            # The PKK placeholder of a course whose PKK is already recorded
-            # copies the number off the profile.
-            "requirement_status__candidate_profile",
         )
     )
     # Only the pairs matter here, not the document rows themselves.
@@ -37,18 +33,14 @@ def ensure_school_course_documents(school):
     ).values_list("enrollment_id", "type"):
         existing_types[enrollment_id].add(document_type)
 
-    statuses = {}
-    new_statuses = []
-    for enrollment in enrollments:
-        status = _existing_requirement_status(enrollment)
-        if status is None:
-            status = CourseRequirementStatus(enrollment=enrollment)
-            new_statuses.append(status)
-        statuses[enrollment.pk] = status
+    new_statuses = [
+        CourseRequirementStatus(enrollment=enrollment)
+        for enrollment in enrollments
+        if _existing_requirement_status(enrollment) is None
+    ]
     if new_statuses:
         # Two requests backfilling the same school at once race on the unique
-        # constraints; the loser's rows already exist, and the placeholder's
-        # initial status reads only the defaults a fresh row carries anyway.
+        # constraints, and the loser's rows already exist.
         CourseRequirementStatus.objects.bulk_create(new_statuses, ignore_conflicts=True)
 
     missing = []
@@ -57,12 +49,6 @@ def ensure_school_course_documents(school):
         for document_type in required_types[enrollment.pk]:
             if document_type in existing_types[enrollment.pk]:
                 continue
-            missing.append(
-                CourseDocument(
-                    enrollment=enrollment,
-                    type=document_type,
-                    **get_initial_document_defaults(document_type, statuses[enrollment.pk]),
-                )
-            )
+            missing.append(CourseDocument(enrollment=enrollment, type=document_type))
     if missing:
         CourseDocument.objects.bulk_create(missing, ignore_conflicts=True)

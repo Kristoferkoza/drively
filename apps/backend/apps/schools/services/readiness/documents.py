@@ -9,7 +9,6 @@ from apps.schools.models import (
 from apps.schools.services.candidate_profile import (
     assign_number,
     get_or_create_for_enrollment,
-    read_for as read_profile_for,
 )
 
 from .requirements import (
@@ -55,41 +54,22 @@ def is_document_accepted(document):
     return document is not None and document.status == CourseDocumentStatus.ACCEPTED
 
 
-def get_initial_document_defaults(document_type, requirement_status):
-    status = CourseDocumentStatus.MISSING
-    document_number = ""
-
-    if document_type == CourseDocumentType.PKK and requirement_status.pkk_completed:
-        status = CourseDocumentStatus.ACCEPTED
-        profile = read_profile_for(requirement_status)
-        document_number = profile.pkk_number if profile else ""
-    elif (
-        document_type == CourseDocumentType.MEDICAL_CERTIFICATE
-        and requirement_status.medical_certificate_completed
-    ):
-        status = CourseDocumentStatus.ACCEPTED
-    elif (
-        document_type == CourseDocumentType.GUARDIAN_CONSENT
-        and requirement_status.guardian_consent_completed
-    ):
-        status = CourseDocumentStatus.ACCEPTED
-    elif (
-        document_type == CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE
-        and requirement_status.psychological_certificate_completed
-    ):
-        status = CourseDocumentStatus.ACCEPTED
-
-    return {"status": status, "document_number": document_number}
+# The four states a learner and the office read. The six statuses stay for the
+# office's own handling, where "received" and "under review" are different jobs.
+DOCUMENT_STATE_BY_STATUS = {
+    CourseDocumentStatus.MISSING: "MISSING",
+    CourseDocumentStatus.RECEIVED: "DELIVERED",
+    CourseDocumentStatus.PENDING: "DELIVERED",
+    CourseDocumentStatus.NEEDS_CORRECTION: "NEEDS_CORRECTION",
+    CourseDocumentStatus.REJECTED: "NEEDS_CORRECTION",
+    CourseDocumentStatus.ACCEPTED: "ACCEPTED",
+}
 
 
 def sync_required_course_documents(enrollment):
-    requirement_status = get_or_create_requirement_status(enrollment)
+    get_or_create_requirement_status(enrollment)
     for document_type in get_required_course_document_types(enrollment):
-        CourseDocument.objects.get_or_create(
-            enrollment=enrollment,
-            type=document_type,
-            defaults=get_initial_document_defaults(document_type, requirement_status),
-        )
+        CourseDocument.objects.get_or_create(enrollment=enrollment, type=document_type)
 
     return get_course_documents_for_enrollment(enrollment)
 
@@ -135,21 +115,9 @@ def get_course_documents_for_enrollment(enrollment):
 
 def sync_readiness_from_documents(enrollment, *, updated_by):
     requirement_status = get_or_create_requirement_status(enrollment)
-    documents_by_type = {
-        document.type: document for document in CourseDocument.objects.filter(enrollment=enrollment)
-    }
-    pkk_document = documents_by_type.get(CourseDocumentType.PKK)
-
-    requirement_status.pkk_completed = is_document_accepted(pkk_document)
-    requirement_status.medical_certificate_completed = is_document_accepted(
-        documents_by_type.get(CourseDocumentType.MEDICAL_CERTIFICATE)
-    )
-    requirement_status.guardian_consent_completed = is_document_accepted(
-        documents_by_type.get(CourseDocumentType.GUARDIAN_CONSENT)
-    )
-    requirement_status.psychological_certificate_completed = is_document_accepted(
-        documents_by_type.get(CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE)
-    )
+    pkk_document = CourseDocument.objects.filter(
+        enrollment=enrollment, type=CourseDocumentType.PKK
+    ).first()
     if pkk_document is not None and pkk_document.document_number:
         # The number read off the document belongs to the person's profile, so
         # it is recorded there and this course only keeps the link.
@@ -161,17 +129,7 @@ def sync_readiness_from_documents(enrollment, *, updated_by):
         )
         requirement_status.candidate_profile = profile
     requirement_status.updated_by = updated_by
-    requirement_status.save(
-        update_fields=[
-            "pkk_completed",
-            "medical_certificate_completed",
-            "guardian_consent_completed",
-            "psychological_certificate_completed",
-            "candidate_profile",
-            "updated_by",
-            "updated_at",
-        ]
-    )
+    requirement_status.save(update_fields=["candidate_profile", "updated_by", "updated_at"])
     return requirement_status
 
 

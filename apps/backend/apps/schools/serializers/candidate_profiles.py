@@ -17,13 +17,3 @@ class CandidateProfileSerializer(serializers.ModelSerializer):
         model = CandidateProfile
         fields = ("uuid", "category", "pkkNumber", "status", "issuedAt", "blockedBySchool")
         read_only_fields = fields
-
-
-class CandidateProfileWriteSerializer(serializers.Serializer):
-    """What the candidate may say about their own profile.
-
-    The number and the issue date only, because whether a school holds the profile is answered by the school taking it.
-    """
-
-    pkkNumber = serializers.CharField(max_length=32)
-    issuedAt = serializers.DateField(required=False, allow_null=True)

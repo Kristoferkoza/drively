@@ -61,25 +61,11 @@ const getReadinessInput = (
 ): ValidationResult<CourseReadinessUpdateInput> => {
     const getField = createFieldGetter(formData);
     const parsed = courseReadinessUpdateSchema.safeParse({
-        pkkNumber: getField('pkkNumber') ?? '',
         notes: getField('notes') ?? '',
-        pkkCompleted: getBooleanValue(formData, 'pkkCompleted'),
         pkkDownloaded: getBooleanValue(formData, 'pkkDownloaded'),
         pkkReturned: getBooleanValue(formData, 'pkkReturned'),
-        medicalCertificateCompleted: getBooleanValue(
-            formData,
-            'medicalCertificateCompleted',
-        ),
         medicalCertificateValidUntil:
             getField('medicalCertificateValidUntil') ?? '',
-        guardianConsentCompleted: getBooleanValue(
-            formData,
-            'guardianConsentCompleted',
-        ),
-        psychologicalCertificateCompleted: getBooleanValue(
-            formData,
-            'psychologicalCertificateCompleted',
-        ),
         theoryCompleted: getBooleanValue(formData, 'theoryCompleted'),
         theoryPassedInWord: getBooleanValue(formData, 'theoryPassedInWord'),
         firstAidCompleted: getBooleanValue(formData, 'firstAidCompleted'),

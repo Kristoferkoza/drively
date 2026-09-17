@@ -4,12 +4,17 @@ from rest_framework import serializers
 
 from ...models import CourseDocument, CourseDocumentType
 from ...presenters.users import get_user_display_name
-from ...services.readiness import get_course_document_meta, get_required_course_document_types
+from ...services.readiness import (
+    DOCUMENT_STATE_BY_STATUS,
+    get_course_document_meta,
+    get_required_course_document_types,
+)
 
 
 class CourseDocumentSerializer(serializers.ModelSerializer):
     typeLabel = serializers.SerializerMethodField()
     typeDescription = serializers.SerializerMethodField()
+    state = serializers.SerializerMethodField()
     documentNumber = serializers.CharField(source="document_number", allow_blank=True)
     verifiedAt = serializers.DateTimeField(source="verified_at", allow_null=True)
     verifiedByName = serializers.SerializerMethodField()
@@ -30,6 +35,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
             "typeLabel",
             "typeDescription",
             "status",
+            "state",
             "required",
             "documentNumber",
             "note",
@@ -44,6 +50,9 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
 
     def get_typeDescription(self, document) -> str:
         return get_course_document_meta(document.type)["description"]
+
+    def get_state(self, document) -> str:
+        return DOCUMENT_STATE_BY_STATUS[document.status]
 
     def get_verifiedByName(self, document) -> str:
         if document.verified_by_id is None:

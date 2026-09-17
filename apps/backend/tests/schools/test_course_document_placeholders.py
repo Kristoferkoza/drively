@@ -98,22 +98,6 @@ def test_the_bulk_helper_creates_the_required_placeholders_of_a_bare_course():
     }
 
 
-def test_a_placeholder_starts_accepted_when_the_requirement_is_already_met():
-    school, _, _client = _school_with_manager("OSK Placeholder Zaliczone")
-    enrollment = _bare_enrollment(school, "met")
-    CourseRequirementStatus.objects.create(
-        enrollment=enrollment,
-        medical_certificate_completed=True,
-    )
-
-    ensure_school_course_documents(school)
-
-    assert _rows(enrollment) == {
-        CourseDocumentType.PKK: CourseDocumentStatus.MISSING,
-        CourseDocumentType.MEDICAL_CERTIFICATE: CourseDocumentStatus.ACCEPTED,
-    }
-
-
 def test_a_minor_gets_the_guardian_consent_placeholder_too():
     school, _, _client = _school_with_manager("OSK Placeholder Zgoda")
     enrollment = _bare_enrollment(school, "minor", birth_date=date(2009, 6, 1))

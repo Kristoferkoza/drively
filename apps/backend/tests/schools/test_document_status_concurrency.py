@@ -5,12 +5,8 @@ it, one rejecting it. The document row is locked for the write
 (``lock_scoped_course_document``), and the comment on that lock promises the
 second write waits instead of recording a stale status.
 
-The stake is not the status field alone. Every document write recomputes the
-course's readiness from the documents it reads back, so without the lock the two
-requests interleave as: A writes ACCEPTED, B writes REJECTED, A recomputes
-readiness from its own stale snapshot. The row then says REJECTED while the
-readiness flag says the paperwork is complete, and the office sees a learner
-cleared for an exam on a document somebody refused.
+Readiness is read from the document row itself, so one coherent row, status
+and reviewer together, is the whole invariant.
 
 Unlike the exam result (`test_exam_result_concurrency.py`), this endpoint takes
 no `expectedUpdatedAt`, so neither writer is told it lost: both answer 200 and
@@ -33,7 +29,6 @@ from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
-    CourseRequirementStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
@@ -109,10 +104,3 @@ def test_two_concurrent_document_reviews_leave_one_coherent_state():
     # A reviewed document names its reviewer, whichever of the two landed.
     assert document.verified_by is not None
     assert document.verified_at is not None
-
-    # The invariant the lock buys: readiness was recomputed from the status that
-    # actually survived, so the two never disagree about the same document.
-    requirement_status = CourseRequirementStatus.objects.get(enrollment=enrollment)
-    assert requirement_status.medical_certificate_completed == (
-        document.status == CourseDocumentStatus.ACCEPTED
-    )

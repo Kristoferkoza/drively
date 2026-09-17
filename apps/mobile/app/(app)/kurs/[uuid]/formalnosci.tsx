@@ -14,7 +14,7 @@ import {
     Text,
 } from '@/components/ui';
 import {
-    DOCUMENT_STATUS,
+    DOCUMENT_STATE,
     documentReviewedLabel,
     fetchCourseReadiness,
     outstandingDocuments,
@@ -231,7 +231,7 @@ function DocumentRow({
     document: CourseDocument;
     last?: boolean;
 }) {
-    const status = DOCUMENT_STATUS[document.status];
+    const status = DOCUMENT_STATE[document.state];
     const reviewedLabel = documentReviewedLabel(document);
     const fact =
         documentNumberLabel(document) ||
@@ -287,7 +287,7 @@ function ChecklistRow({
     return (
         <View
             className={cn(
-                'min-h-[44px] flex-row items-start gap-3 px-5 py-3',
+                'min-h-[44px] flex-row items-center gap-3 px-5 py-3',
                 !last && 'border-b border-border',
             )}
         >

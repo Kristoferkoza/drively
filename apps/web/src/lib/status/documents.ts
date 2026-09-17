@@ -1,6 +1,9 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
-import type { CourseDocumentStatus } from '@/lib/course-readiness/schemas';
+import type {
+    CourseDocumentState,
+    CourseDocumentStatus,
+} from '@/lib/course-readiness/schemas';
 import { safeGet } from '@/utils/safe-get';
 
 import type { StatusPresentation } from './presentation';
@@ -22,6 +25,22 @@ const DOCUMENT_STATUS: Record<CourseDocumentStatus, DocumentPresentation> = {
     },
     ACCEPTED: { label: 'Zaakceptowany', variant: 'success' },
 };
+
+// Formalities read four states, so a document the school holds is never "missing"
+// on one row and "received" on another. Mobile pins the same labels.
+const DOCUMENT_STATE: Record<CourseDocumentState, StatusPresentation> = {
+    MISSING: { label: 'Brakuje', variant: 'warning' },
+    DELIVERED: { label: 'Dostarczony, szkoła sprawdza', variant: 'pending' },
+    NEEDS_CORRECTION: { label: 'Do poprawy', variant: 'destructive' },
+    ACCEPTED: { label: 'Przyjęty', variant: 'success' },
+};
+
+export const getDocumentStateLabel = (state: CourseDocumentState): string =>
+    safeGet(DOCUMENT_STATE, state)?.label ?? state;
+
+export const getDocumentStateVariant = (
+    state: CourseDocumentState,
+): BadgeVariant => safeGet(DOCUMENT_STATE, state)?.variant ?? 'secondary';
 
 export const getDocumentStatusLabel = (status: CourseDocumentStatus): string =>
     safeGet(DOCUMENT_STATUS, status)?.label ?? status;

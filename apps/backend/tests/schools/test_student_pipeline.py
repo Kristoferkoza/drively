@@ -22,6 +22,9 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseClosureReason,
+    CourseDocument,
+    CourseDocumentStatus,
+    CourseDocumentType,
     CourseEnrollment,
     CourseExam,
     CourseExamKind,
@@ -29,7 +32,6 @@ from apps.schools.models import (
     CourseExamType,
     CoursePayment,
     CoursePaymentStatus,
-    CourseRequirementStatus,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
@@ -113,12 +115,15 @@ def _enroll(school, **overrides):
             paid_at=timezone.now() - timedelta(days=20),
         )
     if requirements_done:
-        CourseRequirementStatus.objects.create(
-            enrollment=enrollment,
-            pkk_completed=True,
-            medical_certificate_completed=True,
-        )
+        _accept(enrollment, CourseDocumentType.PKK)
+        _accept(enrollment, CourseDocumentType.MEDICAL_CERTIFICATE)
     return enrollment
+
+
+def _accept(enrollment, document_type):
+    CourseDocument.objects.create(
+        enrollment=enrollment, type=document_type, status=CourseDocumentStatus.ACCEPTED
+    )
 
 
 @pytest.fixture()
@@ -160,17 +165,18 @@ def test_a_started_but_unpaid_payment_is_the_payment_stage(school):
 
 def test_a_missing_medical_certificate_holds_the_course_in_formalities(school):
     enrollment = _enroll(school, requirements_done=False)
-    CourseRequirementStatus.objects.create(
+    _accept(enrollment, CourseDocumentType.PKK)
+    CourseDocument.objects.create(
         enrollment=enrollment,
-        pkk_completed=True,
-        medical_certificate_completed=False,
+        type=CourseDocumentType.MEDICAL_CERTIFICATE,
+        status=CourseDocumentStatus.RECEIVED,
     )
 
     assert _stage_of(enrollment) == "FORMALITIES"
 
 
-def test_a_course_with_no_requirement_row_is_also_in_formalities(school):
-    """The row is created on demand, so its absence means nothing was ticked."""
+def test_a_course_with_no_document_rows_is_also_in_formalities(school):
+    """A placeholder can be missing, and nothing accepted is not a finished formality."""
     enrollment = _enroll(school, requirements_done=False)
 
     assert _stage_of(enrollment) == "FORMALITIES"

@@ -16,13 +16,8 @@ import { courseReadinessUpdateSchema } from '@/lib/course-readiness/schemas';
  */
 
 const payload = (overrides: Record<string, unknown> = {}) => ({
-    pkkNumber: '',
-    pkkCompleted: false,
     pkkDownloaded: false,
     pkkReturned: false,
-    medicalCertificateCompleted: false,
-    guardianConsentCompleted: false,
-    psychologicalCertificateCompleted: false,
     theoryCompleted: false,
     theoryPassedInWord: false,
     firstAidCompleted: false,

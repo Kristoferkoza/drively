@@ -22,7 +22,7 @@ export const CourseReadinessItems = ({
                 // not for here (DESIGN.md §5).
                 className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between"
             >
-                <div className="flex gap-3">
+                <div className="flex items-center gap-3">
                     <ReadinessStatusIcon status={item.status} />
                     <div className="space-y-1">
                         <div className="text-sm font-bold">{item.label}</div>

@@ -2,8 +2,15 @@
 
 Kazdy kurs ma liste wymaganych dokumentow, ktore kursant musi dostarczyc, zanim
 bedzie w pelni gotowy do nauki i egzaminu. Kursant dostarcza dokumenty szkole
-poza systemem, a szkola odnotowuje je w zakladce Kursanci > Dokumenty. Kursant
-widzi stan kazdej pozycji w szczegolach swojego kursu (Moje kursy).
+poza systemem, a szkola odnotowuje je przy samym dokumencie: na karcie kursanta
+albo w zakladce Kursanci > Dokumenty. Kursant widzi stan kazdej pozycji w
+szczegolach swojego kursu (Moje kursy).
+
+Zakładka Formalności kursanta, ta sama zakładka na karcie kursanta w panelu
+szkoły i ekran formalności w aplikacji mobilnej pokazują **każdy wymóg
+dokumentowy dokładnie raz**, na liście dokumentów, z jednym stanem liczonym z
+wiersza dokumentu. Z tego samego wiersza liczy się gotowość do egzaminu, więc
+lista i bramka egzaminu nie mogą się rozjechać.
 
 ## Jakie dokumenty sa wymagane
 
@@ -26,12 +33,16 @@ dopiero wtedy wiadomo, czy zgoda jest potrzebna, więc to zapis daty zakłada
 brakujący wiersz w jego trwających kursach.
 
 Wymagany zestaw bierze się z katalogu kategorii, więc może się zmienić już po
-utworzeniu kursu. Karta gotowości pokazuje wtedy nowy wymóg jako niespełniony,
-choć wiersza dokumentu jeszcze nie ma: karta czyta katalog, nie listę wierszy, i
-sama niczego nie dopisuje. Wiersz powstaje przy pierwszym zapisie checklisty na
-tym kursie, tak samo jak dla każdego innego wymaganego typu. Do tego czasu
-zakładka Dokumenty i lista kursanta go nie pokazują, więc to biuro widzi zmianę
-pierwsze, na karcie, i ono ją domyka.
+utworzeniu kursu. Karta gotowości pokazuje wtedy nowy wymóg jako niespełnioną
+pozycję listy, choć wiersza dokumentu jeszcze nie ma: karta czyta katalog i sama
+niczego nie dopisuje. Wiersz powstaje przy pierwszym zapisie checklisty na tym
+kursie, a od tej chwili wymóg stoi już tylko na liście dokumentów. Do tego czasu
+zakładka Dokumenty go nie pokazuje, więc to biuro widzi zmianę pierwsze, na
+karcie, i ono ją domyka.
+
+Zgoda rodzica lub opiekuna jest widoczna tylko wtedy, gdy jest wymagana, albo
+gdy ktoś ją już dostarczył. Pełnoletni kursant bez dostarczonej zgody nie widzi
+tej pozycji wcale.
 
 Lista dokumentow zalezy od kategorii prawa jazdy i wieku kursanta - osoby niepelnoletnie
 dostaja zgode opiekuna, a kategorie zawodowe dodatkowo orzeczenie psychologiczne. Wiek
@@ -50,6 +61,10 @@ Biuro zaznacza pole, a date zapisuje serwer i pokazuje ja pod polem. Ponowne
 zaznaczenie nie przesuwa daty (profil wrocil wtedy, kiedy wrocil), a odznaczenie
 kasuje zapis, bo pomylke trzeba dac sie cofnac. Pozycja **Zwrot profilu PKK do
 starostwa** w pakiecie ukonczenia odhacza sie dokladnie tym polem.
+
+**Numer PKK wpisuje szkoła**, przy dokumencie PKK, gdy dostanie profil od
+kursanta. Numer trafia do profilu kandydata tej osoby. Kursant widzi numer w
+swoim profilu i w formalnościach kursu, ale sam go nie wpisuje ani nie poprawia.
 
 ## Dostarczanie dokumentow
 
@@ -77,32 +92,29 @@ Kazdy dokument ma jeden ze statusow:
 Samo dostarczenie dokumentu nie oznacza jeszcze spelnienia wymogu - musi on
 zostac sprawdzony i zaakceptowany przez szkole.
 
-## Checklista formalności a status dokumentu
+Formalności czytają te statusy jako **cztery stany**, te same dla kursanta i
+dla szkoły:
 
-Karta kursanta ma też formularz "Zapisz checklistę" z polami typu "Orzeczenie
-lekarskie dostarczone". To skrót do akceptacji: zaznaczenie pola akceptuje
-dokument, tak samo jakby ktoś zrobił to z listy Dokumenty.
+- **Brakuje** - status Brak,
+- **Dostarczony, szkoła sprawdza** - Otrzymany albo Oczekuje,
+- **Do poprawy** - Do poprawy albo Odrzucony,
+- **Przyjęty** - Zaakceptowany.
 
-Odznaczenie pola nie kasuje tego, co kursant przysłał. Cofa akceptację tylko
-wtedy, gdy dokument był faktycznie zaakceptowany - dla dokumentu, który czeka
-na weryfikację, został odrzucony albo wymaga poprawy, checklista nic nie
-zmienia, nawet jeśli formularz zapisuje się z polem odznaczonym, bo pole nigdy
-nie było zaznaczone. Zapis samej notatki, bez dotykania pól wyboru, nigdy nie
-zmienia żadnego statusu dokumentu.
+## Checklista formalności a dokumenty
 
-Formularz wysyła wszystkie pola checklisty naraz, także te, których nie
-pokazał (np. pole orzeczenia psychologicznego nie renderuje się dla kategorii,
-która go nie wymaga). Zapis checklisty tworzy nowy wiersz dokumentu wyłącznie
-dla typu, który ten kurs faktycznie wymaga wedle kategorii i wieku - inaczej
-dorosła osoba na kategorii B dostawałaby do dostarczenia zgodę opiekuna i
-orzeczenie psychologiczne, których nikt od niej nie wymaga. Wiersz, który już
-istnieje (bo powstał, gdy dany typ jeszcze był wymagany), checklista nadal
-może zaktualizować.
+Formularz „Zapisz checklistę" na karcie kursanta nie ma pól dokumentów ani
+numeru PKK. Dokument obsługuje się przy nim samym: na liście dokumentów na karcie
+kursanta osoba z uprawnieniem do dokumentów ma przycisk **Obsłuż**, który
+otwiera to samo okno co zakładka Dokumenty (status, numer dokumentu, notatka dla
+kursanta). Dzięki temu stan dokumentu ma jedno źródło i jedno miejsce zapisu.
+
+Zapis checklisty zakłada tylko brakujące wiersze dla typów, które kurs wymaga
+(zob. wyżej), i nie zmienia statusu żadnego dokumentu.
 
 ## Ważność orzeczenia lekarskiego
 
-Checklista formalności ma przy pozycji „Orzeczenie lekarskie dostarczone" drugie
-pole: **datę ważności orzeczenia**. To ten sam mechanizm, który szkoła ma już
+Checklista formalności ma pole **Orzeczenie lekarskie ważne do**: **datę
+ważności orzeczenia**. To ten sam mechanizm, który szkoła ma już
 dla badań instruktora i przeglądu/OC/AC pojazdu - pole jest opcjonalne, a puste
 oznacza „termin nieprowadzony", nigdy „wygasło".
 
@@ -120,9 +132,9 @@ Pracownik szkoly oglada dostarczony dokument i moze go zaakceptowac, odrzucic al
 o poprawe. Przy okazji szkola moze zapisac numer dokumentu i dodac notatke (np. co
 poprawic) - notatke widzi kursant.
 
-Dopiero zaakceptowany dokument odhacza pozycje na liscie gotowosci kursanta. Kiedy
-wszystkie wymagane dokumenty sa zaakceptowane, kursant ma z glowy formalnosci potrzebne
-do dalszych krokow kursu i egzaminu.
+Dopiero przyjęty dokument spełnia wymóg. Kiedy wszystkie wymagane dokumenty są
+przyjęte, kursant ma z głowy formalności potrzebne do dalszych kroków kursu i
+egzaminu.
 
 ## Czego produkt nie przechowuje
 
@@ -172,13 +184,14 @@ Kursant widzi swoje formalności na ekranie kursu, pod pozycją **Formalności**
 Ekran pokazuje to samo, co panel, ale poukładane według tego, **czyj jest
 ruch**:
 
-- **Do dostarczenia**, dokumenty, przy których czeka się na kursanta: brak,
-  do poprawy albo odrzucony. Przy dokumencie do poprawy stoi powód, bo tylko on
-  mówi, co naprawić.
+- **Do dostarczenia**, dokumenty, przy których czeka się na kursanta: brakuje
+  albo do poprawy. Przy dokumencie do poprawy stoi powód, bo tylko on mówi, co
+  naprawić.
 - **Pozostałe dokumenty**, to, co szkoła już ma albo właśnie ogląda:
-  otrzymany, do weryfikacji, zaakceptowany. Kursant nie musi tu nic robić.
-- **Lista gotowości**, pozycje wymagane przez kurs, z zaznaczeniem, które są
-  odhaczone.
+  dostarczony (szkoła sprawdza) albo przyjęty. Kursant nie musi tu nic robić.
+- **Lista gotowości**, pozostałe wymagania kursu (teoria, pierwsza pomoc,
+  jazdy, egzaminy wewnętrzne), z zaznaczeniem, które są odhaczone. Dokumentów
+  na niej nie ma, bo stoją już wyżej.
 
 Rozróżnienie „szkoła to ogląda" od „szkoła czeka na Ciebie" jest celowe: gdyby
 oba stany wyglądały tak samo, lista czytałaby się jak praca domowa, którą

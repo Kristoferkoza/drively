@@ -24,6 +24,9 @@ from django.utils import timezone
 from ..date_windows import month_window_start
 from ..models import (
     CourseClosureReason,
+    CourseDocument,
+    CourseDocumentStatus,
+    CourseDocumentType,
     CourseEnrollment,
     CourseEnrollmentStatus,
     CourseExam,
@@ -105,9 +108,7 @@ STAGES: tuple[PipelineStage, ...] = (
         label="Formalności",
         # The two the law actually blocks driving on: the PKK profile and the
         # medical certificate. The rest of the checklist can run in parallel.
-        condition=Q(requirement_status__isnull=True)
-        | Q(requirement_status__pkk_completed=False)
-        | Q(requirement_status__medical_certificate_completed=False),
+        condition=Q(has_accepted_pkk=False) | Q(has_accepted_medical_certificate=False),
         entry_field="paid_at",
         overdue_days=14,
     ),
@@ -193,8 +194,16 @@ def annotate_pipeline_stage(queryset):
         enrollment=OuterRef("pk"),
         kind=CourseExamKind.STATE,
     )
+    accepted_document = CourseDocument.objects.filter(
+        enrollment=OuterRef("pk"),
+        status=CourseDocumentStatus.ACCEPTED,
+    )
 
     queryset = queryset.annotate(
+        has_accepted_pkk=Exists(accepted_document.filter(type=CourseDocumentType.PKK)),
+        has_accepted_medical_certificate=Exists(
+            accepted_document.filter(type=CourseDocumentType.MEDICAL_CERTIFICATE)
+        ),
         has_failed_state_exam=Exists(state_exam.filter(status=CourseExamStatus.FAILED)),
         has_passed_state_exam=Exists(state_exam.filter(status=CourseExamStatus.PASSED)),
         failed_exam_at=Subquery(

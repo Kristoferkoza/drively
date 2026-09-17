@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
+    CourseRequirementStatus,
     SchoolStaffMembershipStatus,
     TheoryAttendance,
     TheoryAttendanceStatus,
@@ -596,11 +597,11 @@ def test_a_course_without_recorded_classes_reports_no_data_not_not_required():
     """QA-DESIGN-042: no recorded classes is a missing observation, a different
     claim from "attendance does not apply here", so it gets its own status
     instead of the NOT_REQUIRED a genuinely inapplicable item still uses
-    (guardian consent for this same, birth-date-less, adult-by-default
-    student)."""
+    (the internal exam, for a school that does not hold one)."""
     school = create_school("OSK Teoria Bez Zajec")
     manager = _staff(school, "empty-manager", MANAGER_WORK_PERMISSIONS)
     student = _enrollment(school, "empty")
+    CourseRequirementStatus.objects.create(enrollment=student, internal_exam_required=False)
 
     response = _client(manager).get(
         f"/api/v1/schools/memberships/{school.uuid}/students/{student.uuid}/readiness/"
@@ -612,10 +613,10 @@ def test_a_course_without_recorded_classes_reports_no_data_not_not_required():
     assert theory_attendance["status"] == "NO_DATA"
     assert theory_attendance["required"] is False
 
-    guardian_consent = next(
-        entry for entry in response.data["items"] if entry["key"] == "guardian_consent"
+    internal_theory_exam = next(
+        entry for entry in response.data["items"] if entry["key"] == "internalTheoryExam"
     )
-    assert guardian_consent["status"] == "NOT_REQUIRED"
+    assert internal_theory_exam["status"] == "NOT_REQUIRED"
 
 
 def test_the_attendance_sheet_lists_every_active_student_to_an_own_scoped_lecturer():

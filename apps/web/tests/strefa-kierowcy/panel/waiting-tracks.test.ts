@@ -24,7 +24,7 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument =>
 const readiness = (overrides: Partial<CourseReadiness> = {}): CourseReadiness =>
     ({
         documents: [],
-        manual: { pkkNumber: '', pkkCompleted: false },
+        manual: { pkkNumber: '' },
         ...overrides,
     }) as unknown as CourseReadiness;
 
@@ -33,7 +33,6 @@ const manual = (
 ): CourseReadiness['manual'] =>
     ({
         pkkNumber: '',
-        pkkCompleted: false,
         pkkDownloadedAt: null,
         pkkReturnedAt: null,
         ...fields,
@@ -133,16 +132,25 @@ describe('getDriverZoneWaitingTracks', () => {
         assert.deepEqual(tracks, []);
     });
 
-    it('waits on the office only when the learner said they applied', () => {
-        const withoutDeclaration = getDriverZoneWaitingTracks({
-            readiness: readiness({ manual: manual({ pkkCompleted: false }) }),
+    it('waits on the office only once the school accepted the PKK document', () => {
+        const withoutDocument = getDriverZoneWaitingTracks({
+            readiness: readiness({ manual: manual({}) }),
             course: null,
             now: NOW,
         });
-        assert.deepEqual(withoutDeclaration, []);
+        assert.deepEqual(withoutDocument, []);
 
         const [track] = getDriverZoneWaitingTracks({
-            readiness: readiness({ manual: manual({ pkkCompleted: true }) }),
+            readiness: readiness({
+                manual: manual({}),
+                documents: [
+                    document({
+                        type: 'PKK',
+                        status: 'ACCEPTED',
+                        state: 'ACCEPTED',
+                    }),
+                ],
+            }),
             course: null,
             now: NOW,
         });

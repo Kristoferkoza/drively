@@ -1,14 +1,19 @@
+import type { ReactNode } from 'react';
+
 import { Badge } from '@/components/ui/badge';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { formatDate } from '@/lib/formatters/date';
 import {
-    getDocumentStatusLabel,
-    getDocumentStatusVariant,
+    getDocumentStateLabel,
+    getDocumentStateVariant,
 } from '@/lib/status/documents';
 
 interface CourseReadinessDocumentsProps {
     documents: CourseReadiness['documents'];
+    documentAction?: (
+        document: CourseReadiness['documents'][number],
+    ) => ReactNode;
 }
 
 // Shared with the risks card that links here, so a rename in one place cannot
@@ -17,6 +22,7 @@ export const COURSE_READINESS_DOCUMENTS_ANCHOR = 'dokumenty-do-dostarczenia';
 
 export const CourseReadinessDocuments = ({
     documents,
+    documentAction,
 }: CourseReadinessDocumentsProps) => {
     if (documents.length === 0) return null;
 
@@ -53,15 +59,16 @@ export const CourseReadinessDocuments = ({
                                 </p>
                             )}
                         </div>
-                        <div className="space-y-2 sm:min-w-56">
+                        <div className="flex flex-wrap items-center gap-2 sm:min-w-56 sm:justify-end">
                             <Badge
-                                variant={getDocumentStatusVariant(
-                                    document.status,
+                                variant={getDocumentStateVariant(
+                                    document.state,
                                 )}
                                 className="w-fit"
                             >
-                                {getDocumentStatusLabel(document.status)}
+                                {getDocumentStateLabel(document.state)}
                             </Badge>
+                            {documentAction?.(document)}
                         </div>
                     </div>
                 ))}

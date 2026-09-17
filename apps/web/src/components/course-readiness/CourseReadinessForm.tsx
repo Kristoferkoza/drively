@@ -7,7 +7,6 @@ import { Save } from 'lucide-react';
 import {
     CheckboxFormField,
     DatePickerFormField,
-    PkkNumberFormField,
     TextareaFormField,
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
@@ -20,7 +19,6 @@ import {
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
 import { formatDate } from '@/lib/formatters/date';
-import { PKK_DIGITS, toPkkDigits } from '@/lib/pkk';
 import type { FormState } from '@/types/form-state';
 
 interface CourseReadinessFormProps {
@@ -49,22 +47,11 @@ export const CourseReadinessForm = ({
             action,
             schema: courseReadinessUpdateSchema,
             defaultFormValues: {
-                // Digits only in the form value: the slots do the grouping, and
-                // a number saved earlier with spaces would otherwise land one
-                // character per box and overflow the field.
-                pkkNumber: toPkkDigits(readiness.manual.pkkNumber),
-                pkkCompleted: readiness.manual.pkkCompleted,
                 pkkDownloaded: readiness.manual.pkkDownloadedAt !== null,
                 pkkReturned: readiness.manual.pkkReturnedAt !== null,
-                medicalCertificateCompleted:
-                    readiness.manual.medicalCertificateCompleted,
                 medicalCertificateValidUntil: toDateInputValue(
                     readiness.manual.medicalCertificateValidUntil,
                 ),
-                guardianConsentCompleted:
-                    readiness.manual.guardianConsentCompleted,
-                psychologicalCertificateCompleted:
-                    readiness.manual.psychologicalCertificateCompleted,
                 theoryCompleted: readiness.manual.theoryCompleted,
                 theoryPassedInWord: readiness.manual.theoryPassedInWord,
                 firstAidCompleted: readiness.manual.firstAidCompleted,
@@ -92,18 +79,7 @@ export const CourseReadinessForm = ({
                 className="space-y-4 rounded-md border p-4"
                 noValidate
             >
-                <PkkNumberFormField
-                    control={form.control}
-                    name="pkkNumber"
-                    description={`Numer z profilu kandydata na kierowcę: ${PKK_DIGITS} cyfr. Zostaw puste, jeśli kursant jeszcze go nie ma.`}
-                />
-
                 <div className="grid gap-3 md:grid-cols-2">
-                    <CheckboxFormField
-                        control={form.control}
-                        name="pkkCompleted"
-                        label="PKK uzupełnione"
-                    />
                     <CheckboxFormField
                         control={form.control}
                         name="pkkDownloaded"
@@ -121,34 +97,12 @@ export const CourseReadinessForm = ({
                             'Pakiet ukończenia czeka na tę pozycję.'
                         }
                     />
-                    <CheckboxFormField
-                        control={form.control}
-                        name="medicalCertificateCompleted"
-                        label="Orzeczenie lekarskie dostarczone"
-                    />
                     <DatePickerFormField
                         control={form.control}
                         name="medicalCertificateValidUntil"
                         label="Orzeczenie lekarskie ważne do"
                         placeholder="Bez terminu"
                     />
-                    <CheckboxFormField
-                        control={form.control}
-                        name="guardianConsentCompleted"
-                        label="Zgoda rodzica/opiekuna dostarczona"
-                        description={
-                            readiness.guardianConsentRequired
-                                ? 'Ten kursant jest niepełnoletni.'
-                                : 'Pole opcjonalne dla pełnoletniego kursanta.'
-                        }
-                    />
-                    {readiness.psychologicalCertificateRequired && (
-                        <CheckboxFormField
-                            control={form.control}
-                            name="psychologicalCertificateCompleted"
-                            label="Orzeczenie psychologiczne dostarczone"
-                        />
-                    )}
                     <CheckboxFormField
                         control={form.control}
                         name="theoryCompleted"

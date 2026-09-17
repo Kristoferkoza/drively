@@ -11,14 +11,9 @@ import {
 // ("yyyy-MM-dd") or an empty string when cleared, and only the API layer
 // turns the empty string into null before it reaches the backend's DateField.
 const buildManualInput = (medicalCertificateValidUntil: string) => ({
-    pkkNumber: '',
-    pkkCompleted: false,
     pkkDownloaded: false,
     pkkReturned: false,
-    medicalCertificateCompleted: false,
     medicalCertificateValidUntil,
-    guardianConsentCompleted: false,
-    psychologicalCertificateCompleted: false,
     theoryCompleted: false,
     theoryPassedInWord: false,
     firstAidCompleted: false,
@@ -57,6 +52,7 @@ describe('courseDocumentSchema validUntil', () => {
         typeLabel: 'Orzeczenie lekarskie',
         typeDescription: 'Opis',
         status: 'ACCEPTED',
+        state: 'ACCEPTED',
         required: true,
         documentNumber: '',
         note: '',
