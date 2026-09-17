@@ -317,6 +317,15 @@ odnośnikiem do szczegółów kursu, zamiast znikać tak, jakby konto nigdy nie
 miało kursu. Karta teorii nazywa się „Przygotowanie do egzaminu” tylko przy
 trwającym kursie; w pozostałych przypadkach „Przepisy ruchu drogowego”.
 
+W tym samym bloku zamknięty kurs bez opinii prosi o **ocenę kursu**: gwiazdki od
+1 do 5 i opcjonalny komentarz. Prośba trafia do każdego zamkniętego kursu, bez
+względu na wynik egzaminu i powód zamknięcia, bo pytanie tylko zadowolonych
+zniekształcałoby opinie. Tekst przy formularzu mówi, że opinię widzi dziś szkoła
+w swoim panelu, a po uruchomieniu wyszukiwarki szkół każdy, i że podpisujemy ją
+imieniem i pierwszą literą nazwiska. Szkoła na opinie nie odpowiada. Kursant,
+który nie dodał opinii, dostaje jedno przypomnienie (powiadomienie, a e-mailem,
+jeśli ma włączony ten kanał) od 3 do 14 dni po zamknięciu kursu i nigdy więcej.
+
 Jeśli szkoła wydała zaświadczenie o ukończeniu szkolenia, w tym samym miejscu
 kursant widzi zdanie „Zaświadczenie o ukończeniu szkolenia wydane 12.09.2026.
 Dokument otrzymujesz w szkole.”. Dostaje wyłącznie datę wydania: numer

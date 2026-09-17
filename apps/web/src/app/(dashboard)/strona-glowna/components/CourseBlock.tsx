@@ -7,10 +7,13 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 
 import { CourseClosureNote } from '@/app/(dashboard)/moje-kursy/components/CourseClosureNote';
+import { CourseReviewForm } from '@/app/(dashboard)/moje-kursy/components/CourseReviewForm';
+import { createMyCourseReviewAction } from '@/app/(dashboard)/moje-kursy/lib/actions';
 import {
     formatCourseTitle,
     formatLessonLabel,
     isClosedCourse,
+    shouldAskForReview,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { getDriverZonePanelData } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/active-course';
 import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
@@ -81,6 +84,17 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                         </IconText>
                     )}
                     <CourseClosureNote course={course} />
+                    {shouldAskForReview(course) && (
+                        <div className="space-y-2">
+                            <p className="font-bold">Jak oceniasz kurs?</p>
+                            <CourseReviewForm
+                                createReviewAction={createMyCourseReviewAction.bind(
+                                    null,
+                                    course.uuid,
+                                )}
+                            />
+                        </div>
+                    )}
                 </div>
             </HomeBlockCard>
         );

@@ -12,6 +12,12 @@ export const isClosedCourse = (
     course: Pick<MyCourse, 'status' | 'closureReason'>,
 ): boolean => course.status === 'INACTIVE' && Boolean(course.closureReason);
 
+// Every closed course is asked, whatever the exam result or the closure reason:
+// asking only the satisfied would skew the reviews.
+export const shouldAskForReview = (
+    course: Pick<MyCourse, 'status' | 'closureReason' | 'review'>,
+): boolean => isClosedCourse(course) && !course.review;
+
 export const describeIssuedCertificate = (course: MyCourse): string | null =>
     course.completionCertificateIssuedAt
         ? `Zaświadczenie o ukończeniu szkolenia wydane ${formatDate(course.completionCertificateIssuedAt)}. Dokument otrzymujesz w szkole.`

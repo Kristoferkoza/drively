@@ -28,6 +28,8 @@ const REVIEW_STATUS: Record<ReviewStatus, ReviewPresentation> = {
     PUBLIC: {
         label: 'Publiczna',
         pluralLabel: 'Publiczne',
+        // Not public to the learner yet: the school search is off in the pilot.
+        courseLabel: 'Dodana',
         variant: 'success',
     },
 };

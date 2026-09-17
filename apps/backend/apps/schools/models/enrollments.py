@@ -174,6 +174,8 @@ class CourseEnrollment(UuidModel, TimeStampedModel):
         null=True,
         blank=True,
     )
+    # The one review reminder a closed course may send; set before it goes out.
+    review_reminder_sent_at = models.DateTimeField(null=True, blank=True)
     closed_theory_hours = models.PositiveSmallIntegerField(null=True, blank=True)
     closed_practice_hours = models.DecimalField(
         max_digits=6, decimal_places=2, null=True, blank=True

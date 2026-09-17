@@ -61,6 +61,7 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     # is idempotent by a watermark, a constraint or a period guard.
     ScheduledTask("notify_driver_zone_reminders", 24 * 60 * 60),
     ScheduledTask("notify_lesson_documentation_reminders", 24 * 60 * 60),
+    ScheduledTask("notify_course_review_reminders", 24 * 60 * 60),
     ScheduledTask("notify_payment_subscriptions", 24 * 60 * 60),
     ScheduledTask("notify_driver_zone_legal_updates", 24 * 60 * 60),
     # A weekly report on a daily pass, kept weekly by its own period guard
