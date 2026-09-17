@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
+import type { CourseExam } from '@/lib/course-exams/schemas';
 import type {
     CourseDocument,
     CourseReadiness,
@@ -46,6 +47,7 @@ const course = (overrides: Partial<MyCourse> = {}): MyCourse =>
         status: 'ACTIVE',
         instructorAssignmentProposals: [],
         nextLesson: null,
+        exams: [],
         ...overrides,
     }) as MyCourse;
 
@@ -233,5 +235,128 @@ describe('getDriverZoneMoves', () => {
         });
 
         assert.deepEqual(moves, []);
+    });
+
+    describe('exams', () => {
+        const exam = (fields: Partial<CourseExam> = {}): CourseExam =>
+            ({
+                uuid: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                examKind: 'STATE',
+                examType: 'PRACTICAL',
+                status: 'SCHEDULED',
+                scheduledAt: new Date('2026-08-18T09:00:00Z'),
+                createdAt: new Date('2026-08-01T09:00:00Z'),
+                ...fields,
+            }) as CourseExam;
+
+        it('names the nearest scheduled exam with its date', () => {
+            const [move] = getDriverZoneMoves({
+                readiness: null,
+                course: course({
+                    exams: [
+                        exam({
+                            uuid: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+                            examKind: 'INTERNAL',
+                            examType: 'THEORY',
+                            scheduledAt: new Date('2026-08-16T09:00:00Z'),
+                        }),
+                        exam(),
+                    ],
+                }),
+                now: NOW,
+            });
+
+            assert.equal(move?.title, 'Egzamin wewnętrzny z teorii');
+            assert.deepEqual(move?.dueAt, new Date('2026-08-16T09:00:00Z'));
+            assert.match(
+                move?.reason ?? '',
+                /Szczegóły masz na zakładce Egzaminy/,
+            );
+            assert.equal(move?.urgency, 'soon');
+            assert.equal(
+                move?.href,
+                '/moje-kursy/22222222-2222-4222-8222-222222222222/egzaminy',
+            );
+        });
+
+        it('after a failed internal exam offers extra lessons without blame and no official link', () => {
+            const [move] = getDriverZoneMoves({
+                readiness: null,
+                course: course({
+                    exams: [
+                        exam({
+                            examKind: 'INTERNAL',
+                            status: 'FAILED',
+                            scheduledAt: new Date('2026-08-10T09:00:00Z'),
+                        }),
+                    ],
+                }),
+                now: NOW,
+            });
+
+            assert.equal(
+                move?.title,
+                'Kolejne podejście do egzaminu wewnętrznego',
+            );
+            assert.match(move?.reason ?? '', /dodatkowe jazdy/);
+            assert.doesNotMatch(move?.reason ?? '', /nie zdał|Twoja wina|błąd/);
+            assert.equal(move?.actionLabel, 'Napisz do szkoły');
+            assert.equal(move?.officialLink, undefined);
+        });
+
+        it('after a failed state exam also links the official booking site', () => {
+            const [move] = getDriverZoneMoves({
+                readiness: null,
+                course: course({
+                    exams: [
+                        exam({
+                            status: 'FAILED',
+                            scheduledAt: new Date('2026-08-10T09:00:00Z'),
+                        }),
+                    ],
+                }),
+                now: NOW,
+            });
+
+            assert.equal(move?.title, 'Kolejne podejście do egzaminu w WORD');
+            assert.equal(
+                move?.href,
+                '/moje-kursy/22222222-2222-4222-8222-222222222222/wiadomosci',
+            );
+            assert.equal(move?.officialLink?.href, 'https://info-kierowca.pl/');
+        });
+
+        it('forgets a failure once a later attempt is scheduled or passed', () => {
+            const failed = exam({
+                uuid: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+                status: 'FAILED',
+                scheduledAt: new Date('2026-08-01T09:00:00Z'),
+            });
+
+            const passed = getDriverZoneMoves({
+                readiness: null,
+                course: course({
+                    exams: [
+                        failed,
+                        exam({
+                            status: 'PASSED',
+                            scheduledAt: new Date('2026-08-12T09:00:00Z'),
+                        }),
+                    ],
+                }),
+                now: NOW,
+            });
+            const rescheduled = getDriverZoneMoves({
+                readiness: null,
+                course: course({ exams: [failed, exam()] }),
+                now: NOW,
+            });
+
+            assert.deepEqual(passed, []);
+            assert.deepEqual(
+                rescheduled.map((move) => move.key),
+                ['exam:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'],
+            );
+        });
     });
 });

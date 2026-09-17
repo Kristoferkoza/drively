@@ -41,6 +41,16 @@ export const DriverZoneNowSection = ({ moves }: DriverZoneNowSectionProps) => {
                             <p className="text-muted-foreground text-sm">
                                 {move.reason}
                             </p>
+                            {move.officialLink && (
+                                <a
+                                    href={move.officialLink.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-sm font-bold underline"
+                                >
+                                    {move.officialLink.label}
+                                </a>
+                            )}
                             {move.dueAt && (
                                 <p
                                     className={cn(

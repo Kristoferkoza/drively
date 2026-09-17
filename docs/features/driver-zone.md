@@ -76,7 +76,9 @@ Strona główna strefy odpowiada na jedno pytanie i układa się w jedną kolumn
 - **Nagłówek stanu** mówi, czyj jest następny ruch, oraz podaje kategorię,
   szkołę i status PKK czytany z danych kursu, nie zgadywany z etapu.
 - **Teraz** to maksymalnie trzy rzeczy, które możesz domknąć sam: brakujący albo
-  odesłany dokument, propozycja instruktora, termin jazdy do potwierdzenia.
+  odesłany dokument, propozycja instruktora, termin jazdy do potwierdzenia,
+  najbliższy egzamin i kolejne podejście po niezdanym egzaminie (opis w
+  `docs/features/courses.md`).
   Każda ma jeden przycisk wykonujący ruch. Panel wybiera jeden kurs do pokazania
   nawet wtedy, gdy żaden nie jest aktywny (żeby nagłówek miał o czym mówić), ale
   kurs zamknięty (zakończony albo przerwany szkoleniowo) nigdy nie generuje

@@ -1,14 +1,17 @@
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
+import type { CourseExam } from '@/lib/course-exams/schemas';
 import type {
     CourseDocument,
     CourseReadiness,
 } from '@/lib/course-readiness/schemas';
+import { formatDateTime } from '@/lib/formatters/date';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
-// A move is something the learner alone can finish today. Anything held by the
-// school, the office or the WORD belongs to the waiting track: telling somebody
-// to act on a case they do not hold is worse than saying nothing.
+// A move is something the learner alone can finish today, or an exam they have to
+// be ready for. Anything held by the school, the office or the WORD belongs to the
+// waiting track: telling somebody to act on a case they do not hold is worse than
+// saying nothing.
 export interface DriverZoneMove {
     key: string;
     /** What to do, phrased as the action itself. */
@@ -19,6 +22,8 @@ export interface DriverZoneMove {
     actionLabel: string;
     dueAt: Date | null;
     urgency: 'overdue' | 'soon' | 'normal';
+    /** An official site the next step happens on; linked, never integrated. */
+    officialLink?: { href: string; label: string };
 }
 
 /** Three is the point at which a list stops being a decision and becomes a backlog. */
@@ -54,6 +59,92 @@ const getDocumentReason = (document: CourseDocument): string => {
     }
 
     return 'Bez niego szkoła nie zapisze Cię do WORD.';
+};
+
+const EXAM_TITLE: Record<
+    CourseExam['examKind'],
+    Record<CourseExam['examType'], string>
+> = {
+    INTERNAL: {
+        THEORY: 'Egzamin wewnętrzny z teorii',
+        PRACTICAL: 'Egzamin wewnętrzny z jazdy',
+    },
+    STATE: {
+        THEORY: 'Egzamin teoretyczny w WORD',
+        PRACTICAL: 'Egzamin praktyczny w WORD',
+    },
+};
+
+// The official site WORD exams are booked on.
+const WORD_BOOKING_LINK = {
+    href: 'https://info-kierowca.pl/',
+    label: 'Zapisz się na nowy termin na info-kierowca.pl',
+};
+
+const attemptTime = (exam: CourseExam): number =>
+    (exam.scheduledAt ?? exam.createdAt).getTime();
+
+const getExamMoves = (course: MyCourse, now: Date): DriverZoneMove[] => {
+    const moves: DriverZoneMove[] = [];
+    const exams = course.exams.filter((exam) => exam.status !== 'CANCELLED');
+    const examsHref = myCourseRoutes.detailsExams.format({
+        courseUuid: course.uuid,
+    });
+
+    const upcoming = exams
+        .filter(
+            (exam) =>
+                exam.status === 'SCHEDULED' &&
+                exam.scheduledAt !== null &&
+                exam.scheduledAt.getTime() >= now.getTime(),
+        )
+        .sort((first, second) => attemptTime(first) - attemptTime(second))[0];
+    if (upcoming?.scheduledAt) {
+        moves.push({
+            key: `exam:${upcoming.uuid}`,
+            title: EXAM_TITLE[upcoming.examKind][upcoming.examType],
+            reason: `${formatDateTime(upcoming.scheduledAt)}. Szczegóły masz na zakładce Egzaminy.`,
+            href: examsHref,
+            actionLabel: 'Zobacz egzamin',
+            dueAt: upcoming.scheduledAt,
+            urgency: getUrgency(upcoming.scheduledAt, now),
+        });
+    }
+
+    // Only the latest attempt of each exam speaks: a failure followed by a new
+    // date or a pass is already behind the learner.
+    const latestAttempts = new Map<string, CourseExam>();
+    for (const exam of exams) {
+        const key = `${exam.examKind}:${exam.examType}`;
+        const current = latestAttempts.get(key);
+        if (!current || attemptTime(exam) > attemptTime(current)) {
+            latestAttempts.set(key, exam);
+        }
+    }
+
+    for (const exam of latestAttempts.values()) {
+        if (exam.status !== 'FAILED') continue;
+
+        const isState = exam.examKind === 'STATE';
+        moves.push({
+            key: `exam-retry:${exam.uuid}`,
+            title: isState
+                ? 'Kolejne podejście do egzaminu w WORD'
+                : 'Kolejne podejście do egzaminu wewnętrznego',
+            reason: isState
+                ? 'Tym razem się nie udało, a wiele osób zdaje za kolejnym podejściem. Szkoła umówi z Tobą dodatkowe jazdy, a nowy termin egzaminu rezerwujesz sam.'
+                : 'Tym razem się nie udało, to częsty etap kursu. Szkoła umówi z Tobą dodatkowe jazdy przed kolejnym podejściem.',
+            href: myCourseRoutes.detailsMessages.format({
+                courseUuid: course.uuid,
+            }),
+            actionLabel: 'Napisz do szkoły',
+            dueAt: null,
+            urgency: 'normal',
+            ...(isState ? { officialLink: WORD_BOOKING_LINK } : {}),
+        });
+    }
+
+    return moves;
 };
 
 const URGENCY_ORDER: Record<DriverZoneMove['urgency'], number> = {
@@ -134,6 +225,8 @@ export const getDriverZoneMoves = ({
             urgency: getUrgency(dueAt, now),
         });
     }
+
+    moves.push(...getExamMoves(course, now));
 
     return moves
         .sort((first, second) => {

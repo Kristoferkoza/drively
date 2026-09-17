@@ -151,6 +151,16 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                         <p className="text-muted-foreground text-sm wrap-break-word">
                             {move.reason}
                         </p>
+                        {move.officialLink && (
+                            <a
+                                href={move.officialLink.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-sm font-bold underline"
+                            >
+                                {move.officialLink.label}
+                            </a>
+                        )}
                     </div>
                 )}
 

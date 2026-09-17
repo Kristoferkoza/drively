@@ -7,4 +7,6 @@ export const myCourseRoutes = {
     details: routePath('/moje-kursy/{courseUuid}'),
     detailsBooking: routePath('/moje-kursy/{courseUuid}/jazdy'),
     detailsFormalities: routePath('/moje-kursy/{courseUuid}/formalnosci'),
+    detailsExams: routePath('/moje-kursy/{courseUuid}/egzaminy'),
+    detailsMessages: routePath('/moje-kursy/{courseUuid}/wiadomosci'),
 } as const;

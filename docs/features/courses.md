@@ -311,6 +311,16 @@ Oba powody kończą kurs tym samym statusem, więc kursant widzi na liście
 które zapisała szkoła, zamiast musieć zgadywać po samym słowie „Zakończony",
 czy ukończył szkolenie, czy został z niego wypisany.
 
+**„Co teraz?” zna egzaminy** trwającego kursu. Pokazuje najbliższy zaplanowany
+egzamin, wewnętrzny albo państwowy, z datą i odnośnikiem do zakładki Egzaminy.
+Gdy ostatnie podejście do danego egzaminu jest niezdane, pokazuje spokojny
+komunikat bez obwiniania („Tym razem się nie udało”) i kolejny krok: napisać do
+szkoły, żeby umówić dodatkowe jazdy. Przy egzaminie w WORD dochodzi link do
+zapisu na nowy termin na info-kierowca.pl, bo tam rezerwuje się egzaminy; produkt
+tylko linkuje, niczego tam nie sprawdza. Nowy termin albo zdane podejście tego
+samego egzaminu zdejmuje komunikat. Wynik egzaminu wewnętrznego wpisuje szkoła,
+a wynik egzaminu w WORD administrator (opis w `docs/features/exams.md`).
+
 Zamknięty kurs zostaje też na **stronie głównej**: blok kursu pokazuje ten sam
 powód i datę zamknięcia (oraz notatkę szkoły i informację o zaświadczeniu) z
 odnośnikiem do szczegółów kursu, zamiast znikać tak, jakby konto nigdy nie
