@@ -34,13 +34,6 @@ const config: ExpoConfig = {
         'expo-secure-store',
         'expo-web-browser',
         '@react-native-community/datetimepicker',
-        [
-            'expo-image-picker',
-            {
-                photosPermission: `${BRAND_NAME} prosi o dostęp do zdjęć, żebyś mógł wysłać skan dokumentu kursu.`,
-                cameraPermission: `${BRAND_NAME} prosi o dostęp do aparatu, żebyś mógł sfotografować dokument kursu.`,
-            },
-        ],
         'expo-video',
     ],
 };
