@@ -56,6 +56,9 @@ school is AUTOWERA unless stated.
 - `admin` exists only with `--with-admin` and is Django admin, not the web app.
 - The PROPOSED lesson a learner confirms is in the future for about two days
   after seeding. Older seeds show a stale proposal: reseed, do not report it.
+- `instructor` gets "Akcje" (outcome, no-show) on an upcoming lesson only once
+  it has started, so a walk before the persona's first lesson of the day cannot
+  open `LessonOutcomeDialog`. Read the first lesson's time and walk after it.
 - Seed names come from a small pool, so the same name in two rows is often two
   people.
 - Synthetic records get new uuids after `--reset-demo-school-data`. Reproduction

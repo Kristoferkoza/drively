@@ -95,7 +95,11 @@ this machine's memory. For each unchecked chunk in `progress.md`, in order:
 7. Every surviving `P0` and `P1` gets a replay: a fresh auditor dispatch whose
    task is only the finding's Polish `Jak zobaczyć samemu` steps and the
    question whether the result matches `Co widać`. A failed replay turns the
-   finding into `DROP` (steps incomplete) or fixes its steps.
+   finding into `DROP` (steps incomplete) or fixes its steps. The auditor walks
+   packets only, so write `packets/replay.<chunk>-<nn>.md` first: persona,
+   viewport, T0 only, the steps, `Co widać`, and a reply of
+   `REPLAY: match | mismatch | steps-incomplete`. The skeptic has no browser, so
+   it may run beside an auditor; replays may not.
 8. After eight to ten chunks, stop the session with a short handover in
    `progress.md`; the next session resumes with `wznów <run>`.
 
@@ -129,6 +133,12 @@ Only now build the report, following the report format:
    and the request to mark each ID as `trafne`, `fałszywe` or `gust`.
 
 ## After the owner's verdicts
+
+The owner answers finding by finding, often with a chosen variant instead of a
+verdict word. Each answered finding leaves the report in the same session: a
+decision to act becomes a row in `docs/backlog/zadania.md`, and the report's
+summary, top list, patterns and open questions stop naming its ID. Rows from
+one run's verdicts share one backlog PR.
 
 Each `fałszywe` or `gust` becomes one generalised line in
 `known-false-alarms.md` (a small PR). A planner change that the run exposed,
