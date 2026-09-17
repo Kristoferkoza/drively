@@ -45,6 +45,11 @@ gates are authoritative.
    `Backlog-status: complete`, `Verification: passed`, `Next-slice: none`.
    Commit and push this update to the same branch (a second commit is fine, the
    squash-merge collapses it).
+   When the row's criterion still waits on a gate the session cannot run yet
+   (an emulator pass pending approval), the PR still has to touch the file or
+   `check-pr-content` rejects it: set the row to `🟡` with `Backlog-status:
+   in-progress` and the pending step as `Next-slice`. Once the gate passes,
+   delete the row in a new commit and flip the metadata to `complete`.
 7. **Validate**: `node scripts/claude/validate-backlog.mjs` (0 errors) and
    `node scripts/claude/check-pr-content.mjs --base main --body-file <path>`.
 8. **Merge only when authorized.** Merging needs a human instruction in the
@@ -52,6 +57,10 @@ gates are authoritative.
    `gh pr merge <N> --squash` (never `--delete-branch`). There is no CI to wait
    on, report the local gate results instead. If not authorized, stop at the
    open PR and hand it to the human.
+   Several open slice PRs from the same `main` collide in `zadania.md` when
+   their rows sit next to each other. Merge them one at a time and, before the
+   next, `git merge origin/main` into its branch (never rebase), keep both
+   deletions, re-run that branch's gates, then push.
 9. **Clean up** after the merge: `git checkout main`, `git pull --ff-only origin
    main`, `git branch -D claude/<slug>`, `git push origin --delete claude/<slug>`.
 

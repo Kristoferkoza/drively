@@ -14,8 +14,17 @@ paths:
   (`docs/development/api.md`). Forms and mutations go through server actions,
   following `docs/development/frontend-patterns.md`.
 - UI text is Polish, with its diacritics. Code identifiers are English.
+- A branch over a closed union (a Zod enum, a status or action literal) names
+  every member: a `Record<Union, T>` read through `safeGet` (`@/utils/safe-get`),
+  or a `switch` whose `default` assigns the value to `never`. An if-chain or
+  ternary ending in a catch-all still compiles when the backend adds a member,
+  and the new status silently takes the fallback's badge, icon or copy.
 - Unit tests: `node:test` under `apps/web/tests/**`, run by `pnpm nx test web`.
   Lint runs with `--max-warnings=0` inside `pnpm nx check web`.
+- Deleting a route leaves `.next/dev/types/validator.ts` (written by `next dev`
+  under `apps/web`) importing it, and `check` fails on `TS2307: Cannot find
+  module '../../../src/app/.../route.js'`, which `next typegen` does not clear.
+  Delete that `.next/dev/types` folder; it is a stale artifact, not a code error.
 - A user-visible change is not verified by check, test and build alone. It needs
   the working page looked at in a browser: the states, the responsive
   behaviour, and a console with no errors.

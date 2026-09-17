@@ -27,6 +27,16 @@ paths:
 - Web: `node:test`, one directory per domain under `apps/web/tests/**`, no
   rendered-component tests, pure logic only (URL builders, formatting, parsing,
   state transitions).
+- A refactor that keeps behaviour still breaks tests that pin shape, so grep the
+  tests for the file before restructuring it. Several dozen web tests read
+  source text with a regex (one matching `if (status === 'NO_DATA')` failed once
+  the branch became a `switch`), and a count literal such as
+  `len(METRIC_CODES) == 7` goes stale when a member leaves. Rewrite the regex
+  for the new shape without proving less, and recount from the list itself,
+  not from the diff.
+- A web fixture fed to a schema built by `createRawSchema` is the wire payload:
+  datetimes are ISO strings, which `dateTimeSchema` turns into `Date`. Passing a
+  `Date` there fails parsing; only a fixture typed as the parsed type holds one.
 - Backend: pytest per area in `apps/backend/tests/<area>/`, helpers in
   `tests/helpers/`. The fast SQLite lane is `test-fast`; the full PostgreSQL
   lane is `test` and runs before merging a change that touches queries or

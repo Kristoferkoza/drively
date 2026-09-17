@@ -1,6 +1,6 @@
 ---
 name: drively-scout
-description: Fast read-only repository exploration for one precise Drively question.
+description: Fast read-only repository exploration for one precise Drively question. Not for an inventory across an app (every call site of a pattern), which outlasts its 8 turns; use a general-purpose Sonnet agent for that.
 model: sonnet
 effort: low
 background: false

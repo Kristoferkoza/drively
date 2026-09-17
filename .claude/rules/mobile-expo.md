@@ -19,8 +19,15 @@ paths:
   (the offline-theory sync to disk, and the exam auto-submit when time runs
   out). Do not silence a rule to make the gate green.
 - Playwright does not test the native mobile interface. Mobile UI is verified
-  with Jest plus testing-library and by running the app in Expo by hand. Never
+  with Jest plus testing-library and on the Android emulator, driven by
+  `scripts/claude/android-drive.mjs` (commands at the top of the file). Never
   report browser QA as evidence for a native screen.
+- `node_modules` is shared by every branch of the checkout. After `pnpm remove`
+  of a package named in `app.config.ts` `plugins`, a branch that still lists
+  the plugin fails `expo start` and `knip` with `Failed to resolve plugin for
+  module "<name>"`, and knip then reports unrelated dependencies as unused.
+  That is drift, not the branch's change: merge the removal first and
+  `git merge origin/main` into the other branches before judging their gates.
 - Parity with web means the same outcome for the user on frequent tasks, not a
   copy of the desktop UI (skill `drively-mobile-parity`).
 - Animation and gestures go through Reanimated, following the
