@@ -6,9 +6,11 @@ import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 
+import { CourseClosureNote } from '@/app/(dashboard)/moje-kursy/components/CourseClosureNote';
 import {
     formatCourseTitle,
     formatLessonLabel,
+    isClosedCourse,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { getDriverZonePanelData } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/active-course';
 import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
@@ -53,6 +55,37 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
     if (!panel.course) return null;
 
     const course = panel.course;
+
+    // A graduate keeps the course, told how it ended; nothing is left to do in it.
+    if (isClosedCourse(course)) {
+        return (
+            <HomeBlockCard
+                icon={Car}
+                eyebrow="Twój kurs"
+                title={formatCourseTitle(course)}
+                actionLabel="Otwórz kurs"
+                actionHref={myCourseRoutes.details.format({
+                    courseUuid: course.uuid,
+                })}
+                marker={marker}
+            >
+                <div className="mt-5 space-y-4">
+                    {course.school?.name && (
+                        <IconText
+                            icon={Building2}
+                            size="sm"
+                            textClassName="text-muted-foreground wrap-break-word"
+                            childrenAsText
+                        >
+                            {course.school.name}
+                        </IconText>
+                    )}
+                    <CourseClosureNote course={course} />
+                </div>
+            </HomeBlockCard>
+        );
+    }
+
     const { move, remaining } = pickHomeMove(
         getDriverZoneMoves({
             readiness: panel.readiness,

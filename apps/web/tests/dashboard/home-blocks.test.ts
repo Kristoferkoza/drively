@@ -22,6 +22,14 @@ describe('which home blocks a person is owed', () => {
         assert.deepEqual(resolveHomeBlocks(state()), ['start']);
     });
 
+    it('keeps the course block for a graduate with no theory history', () => {
+        // The backend counts a closed course, so the graduate is not handed the
+        // starting block meant for a new account.
+        assert.deepEqual(resolveHomeBlocks(state({ hasEnrollments: true })), [
+            'course',
+        ]);
+    });
+
     it('never puts the starting block next to a real one', () => {
         const keys = resolveHomeBlocks(state({ hasEnrollments: true }));
 

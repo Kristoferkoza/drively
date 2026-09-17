@@ -1,6 +1,7 @@
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { isActiveCourseStatus } from '@/lib/status/courses';
 import { getCurrentUser } from '@/server';
 
 import { getDashboardNavState } from '../lib/api';
@@ -109,6 +110,10 @@ const DashboardPage = async () => {
                         <TheoryBlock
                             key={block}
                             courseCategoryCode={courseCategoryCode}
+                            forExam={Boolean(
+                                panel?.course &&
+                                isActiveCourseStatus(panel.course.status),
+                            )}
                             marker={marker}
                         />
                     );

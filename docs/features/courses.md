@@ -311,6 +311,12 @@ Oba powody kończą kurs tym samym statusem, więc kursant widzi na liście
 które zapisała szkoła, zamiast musieć zgadywać po samym słowie „Zakończony",
 czy ukończył szkolenie, czy został z niego wypisany.
 
+Zamknięty kurs zostaje też na **stronie głównej**: blok kursu pokazuje ten sam
+powód i datę zamknięcia (oraz notatkę szkoły i informację o zaświadczeniu) z
+odnośnikiem do szczegółów kursu, zamiast znikać tak, jakby konto nigdy nie
+miało kursu. Karta teorii nazywa się „Przygotowanie do egzaminu” tylko przy
+trwającym kursie; w pozostałych przypadkach „Przepisy ruchu drogowego”.
+
 Jeśli szkoła wydała zaświadczenie o ukończeniu szkolenia, w tym samym miejscu
 kursant widzi zdanie „Zaświadczenie o ukończeniu szkolenia wydane 12.09.2026.
 Dokument otrzymujesz w szkole.”. Dostaje wyłącznie datę wydania: numer

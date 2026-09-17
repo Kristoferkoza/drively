@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from django.db.models import Q
+
 from apps.common.db_scope import scope_bootstrap
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.users.models import UserNotificationPreferences
@@ -91,14 +93,15 @@ def get_pending_join_requests(user):
 
 
 def has_learner_enrollments(user) -> bool:
-    """Whether this person is learning anywhere right now.
+    """Whether this person is, or was, a learner anywhere.
 
-    A suspended course still counts: the home screen asks whether to show the learner side at all, and somebody mid-break has not stopped being a learner.
+    The home screen asks whether to show the learner side at all: somebody mid-break has not stopped being a learner, and a graduate must not read like a new account.
     """
 
     return CourseEnrollment.objects.filter(
+        Q(status__in=[CourseEnrollmentStatus.ACTIVE, CourseEnrollmentStatus.SUSPENDED])
+        | Q(closed_at__isnull=False),
         user=user,
-        status__in=[CourseEnrollmentStatus.ACTIVE, CourseEnrollmentStatus.SUSPENDED],
     ).exists()
 
 

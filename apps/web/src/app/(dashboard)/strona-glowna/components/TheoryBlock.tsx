@@ -22,9 +22,12 @@ import { HomeBlockCard } from './HomeBlockCard';
 // course is not measured against B.
 export const TheoryBlock = async ({
     courseCategoryCode,
+    forExam,
     marker = false,
 }: {
     courseCategoryCode?: string;
+    /** Only a running course is preparing for an exam; a graduate is not. */
+    forExam: boolean;
     marker?: boolean;
 }) => {
     const licenseCategories = await getTheoryLicenseCategories();
@@ -41,7 +44,11 @@ export const TheoryBlock = async ({
     return (
         <HomeBlockCard
             icon={BookOpen}
-            eyebrow="Przygotowanie do egzaminu"
+            eyebrow={
+                forExam
+                    ? 'Przygotowanie do egzaminu'
+                    : 'Przepisy ruchu drogowego'
+            }
             title="Teoria"
             actionLabel="Ucz się teorii"
             actionHref={theoryRoutes.dashboard.format()}

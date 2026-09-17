@@ -6,6 +6,12 @@ import { isActiveCourseStatus } from '@/lib/status/courses';
 import { COURSE_STATUS_ORDER } from './constants';
 import type { MyCourse, PracticeProgress, ProgressPart } from './schemas';
 
+// A closed course is INACTIVE with the reason the school recorded; an inactive
+// course without one was never closed.
+export const isClosedCourse = (
+    course: Pick<MyCourse, 'status' | 'closureReason'>,
+): boolean => course.status === 'INACTIVE' && Boolean(course.closureReason);
+
 export const describeIssuedCertificate = (course: MyCourse): string | null =>
     course.completionCertificateIssuedAt
         ? `Zaświadczenie o ukończeniu szkolenia wydane ${formatDate(course.completionCertificateIssuedAt)}. Dokument otrzymujesz w szkole.`

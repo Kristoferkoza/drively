@@ -1179,3 +1179,26 @@ def test_dashboard_nav_state_counts_a_started_exam_as_theory_activity():
     response = client.get("/api/v1/dashboard/nav/")
 
     assert response.data["hasTheoryActivity"] is True
+
+
+def test_dashboard_nav_state_keeps_a_closed_course_for_the_home_screen():
+    graduate = create_user("nav-graduate@example.com")
+    lapsed = create_user("nav-lapsed@example.com")
+    school = create_school()
+    for user, closed_at in ((graduate, timezone.now()), (lapsed, None)):
+        create_enrollment(
+            user=user,
+            school=school,
+            category="B",
+            status="INACTIVE",
+            started_at=date(2026, 1, 10),
+            closed_at=closed_at,
+            closure_reason="COMPLETED" if closed_at else "",
+        )
+
+    graduate_state = authenticated_client(graduate).get("/api/v1/dashboard/nav/")
+    lapsed_state = authenticated_client(lapsed).get("/api/v1/dashboard/nav/")
+
+    assert graduate_state.data["hasEnrollments"] is True
+    # An inactive course nobody closed is not a finished training.
+    assert lapsed_state.data["hasEnrollments"] is False
