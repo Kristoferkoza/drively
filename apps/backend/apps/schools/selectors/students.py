@@ -58,6 +58,7 @@ def get_user_course_enrollments(user):
             "assigned_instructor__user",
             "review",
             "review__category",
+            "completion_certificate",
         )
         .prefetch_related(
             Prefetch(

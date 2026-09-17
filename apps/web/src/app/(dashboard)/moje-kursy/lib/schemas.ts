@@ -247,6 +247,8 @@ const myCourseSchema = z.object({
     closureReason: z.string(),
     closureReasonLabel: z.string(),
     closureNote: z.string(),
+    // The learner is told only that and when; the paper copy is collected at the school.
+    completionCertificateIssuedAt: dateTimeSchema.nullable(),
 
     school: z.object({
         uuid: z.uuid(),

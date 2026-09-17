@@ -1,10 +1,15 @@
-import { formatDateTime } from '@/lib/formatters/date';
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { calculatePercent, clampPercent } from '@/lib/formatters/number';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
 import { COURSE_STATUS_ORDER } from './constants';
 import type { MyCourse, PracticeProgress, ProgressPart } from './schemas';
+
+export const describeIssuedCertificate = (course: MyCourse): string | null =>
+    course.completionCertificateIssuedAt
+        ? `Zaświadczenie o ukończeniu szkolenia wydane ${formatDate(course.completionCertificateIssuedAt)}. Dokument otrzymujesz w szkole.`
+        : null;
 
 export const sortMyCourses = (courses: MyCourse[]): MyCourse[] =>
     [...courses].sort((a, b) => {

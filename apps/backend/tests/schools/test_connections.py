@@ -14,6 +14,7 @@ from apps.schools.models import (
     CourseRequirementStatus,
     InstructorAssignmentProposal,
     SchoolCourseOffer,
+    TrainingCompletionCertificate,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.course_closure import close_course_enrollment
@@ -156,6 +157,7 @@ def test_my_courses_have_blank_closure_fields_while_active():
     assert item["closureReason"] == ""
     assert item["closureReasonLabel"] == ""
     assert item["closureNote"] == ""
+    assert item["completionCertificateIssuedAt"] is None
 
 
 def test_my_courses_expose_the_closure_reason_the_school_recorded():
@@ -209,6 +211,7 @@ def test_my_courses_expose_the_closure_reason_the_school_recorded():
     assert completed_item["closureReasonLabel"] == "Szkolenie ukończone"
     assert completed_item["closedAt"] is not None
     assert completed_item["closureNote"] == ""
+    assert completed_item["completionCertificateIssuedAt"] is None
 
     assert interrupted_item["closureReason"] == "INTERRUPTED"
     assert interrupted_item["closureReasonLabel"] == "Szkolenie przerwane"
@@ -222,6 +225,30 @@ def test_my_courses_expose_the_closure_reason_the_school_recorded():
     assert detail_response.status_code == 200
     assert detail_response.data["closureReasonLabel"] == "Szkolenie przerwane"
     assert detail_response.data["closureNote"] == "Kursant przestał przychodzić."
+
+
+def test_my_courses_show_the_learner_when_the_certificate_was_issued_and_nothing_else():
+    student = create_user("certificate-course-student@example.com")
+    school = create_school("OSK Zaswiadczenie Kursanta")
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        status="INACTIVE",
+        started_at=date(2026, 1, 5),
+    )
+    issued_at = timezone.now() - timedelta(days=5)
+    TrainingCompletionCertificate.objects.create(
+        enrollment=enrollment, school=school, number="7/2026", issued_at=issued_at
+    )
+    client = authenticated_client(student)
+
+    list_item = client.get("/api/v1/schools/my-courses/").data[0]
+    detail = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/").data
+
+    assert list_item["completionCertificateIssuedAt"] == issued_at
+    assert detail["completionCertificateIssuedAt"] == issued_at
+    assert "7/2026" not in str(detail)
 
 
 def test_my_course_detail_is_limited_to_current_user():

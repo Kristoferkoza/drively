@@ -310,3 +310,9 @@ Oba powody kończą kurs tym samym statusem, więc kursant widzi na liście
 **Moje kursy** i w szczegółach kursu ten sam powód i tę samą datę zamknięcia,
 które zapisała szkoła, zamiast musieć zgadywać po samym słowie „Zakończony",
 czy ukończył szkolenie, czy został z niego wypisany.
+
+Jeśli szkoła wydała zaświadczenie o ukończeniu szkolenia, w tym samym miejscu
+kursant widzi zdanie „Zaświadczenie o ukończeniu szkolenia wydane 12.09.2026.
+Dokument otrzymujesz w szkole.”. Dostaje wyłącznie datę wydania: numer
+zaświadczenia i osoba, która je wydała, zostają w szkole, a papierowy dokument
+kursant odbiera w biurze.

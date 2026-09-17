@@ -1,9 +1,16 @@
+from datetime import datetime
+
 from django.db.models import Q
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from ...models import CourseEnrollment, DrivingLesson, DrivingLessonStatus
+from ...models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    TrainingCompletionCertificate,
+)
 from ...selectors.theory import get_theory_attendance_summary
 from ...services.course_chat import _get_last_read_at, _unread_filter
 from ...services.installments import build_installment_summary
@@ -44,6 +51,8 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     closureReason = serializers.CharField(source="closure_reason", allow_blank=True)
     closureReasonLabel = serializers.CharField(source="get_closure_reason_display")
     closureNote = serializers.CharField(source="closure_note", allow_blank=True)
+    # Only the date reaches the learner: the number and the signatory stay with the school.
+    completionCertificateIssuedAt = serializers.SerializerMethodField()
     nextLesson = serializers.SerializerMethodField()
     # A sibling flag rather than a new `status` value: the enum is shared with
     # every other consumer of the lesson serializer, so a lesson whose end has
@@ -72,6 +81,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "closureReason",
             "closureReasonLabel",
             "closureNote",
+            "completionCertificateIssuedAt",
             "school",
             "instructor",
             "startedAt",
@@ -92,6 +102,12 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "instructorAssignmentProposals",
             "chatUnreadCount",
         )
+
+    def get_completionCertificateIssuedAt(self, enrollment) -> datetime | None:
+        try:
+            return enrollment.completion_certificate.issued_at
+        except TrainingCompletionCertificate.DoesNotExist:
+            return None
 
     @extend_schema_field(serializers.DictField())
     def get_school(self, enrollment):
