@@ -19,6 +19,7 @@ import { cn } from '@/lib/cn';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 
 /** Guarded on `students:manage`, not `students:view`: this is the queue somebody acts on. */
 export default function SchoolWaitingStudentsScreen() {
@@ -101,7 +102,9 @@ export default function SchoolWaitingStudentsScreen() {
                                     last={index === items.length - 1}
                                     onPress={() =>
                                         router.push(
-                                            `/szkola/kursant/${item.uuid}`,
+                                            schoolRoutes.student.format({
+                                                uuid: item.uuid,
+                                            }),
                                         )
                                     }
                                 />

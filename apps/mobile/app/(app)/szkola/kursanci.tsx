@@ -26,6 +26,7 @@ import {
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 
 /** The strip narrows to one status; 'ALL' is the absence of that filter. */
 type StatusTab = 'ALL' | NonNullable<Filters['status']>;
@@ -149,7 +150,9 @@ export default function SchoolStudentsScreen() {
                             label="Kolejka do instruktora"
                             description="Kursanci bez przypisanego instruktora"
                             onPress={() =>
-                                router.push('/szkola/kursanci-oczekujacy')
+                                router.push(
+                                    schoolRoutes.waitingStudents.format(),
+                                )
                             }
                             last
                         />
@@ -207,7 +210,9 @@ export default function SchoolStudentsScreen() {
                                     markStatus={!status}
                                     onPress={() =>
                                         router.push(
-                                            `/szkola/kursant/${item.uuid}`,
+                                            schoolRoutes.student.format({
+                                                uuid: item.uuid,
+                                            }),
                                         )
                                     }
                                 />

@@ -43,6 +43,7 @@ import { formatDayHeader } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { courseRoutes } from '@/lib/routes';
 
 // Clock times, dates and counters are scanned down a column rather than read
 // (DESIGN.md §5 point 4).
@@ -179,7 +180,7 @@ export default function CourseBookingScreen() {
         <Button
             variant="outline"
             size="sm"
-            onPress={() => router.push(`/kurs/${uuid}/wiadomosci`)}
+            onPress={() => router.push(courseRoutes.messages.format({ uuid }))}
         >
             Napisz do szkoły
         </Button>

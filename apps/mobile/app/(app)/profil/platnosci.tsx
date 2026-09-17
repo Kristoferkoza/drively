@@ -42,6 +42,7 @@ import { formatDate, formatDateTime, toWarsawISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { paymentRoutes, profileRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // Amounts and dates are scanned down a column rather than read (DESIGN.md §5
@@ -351,7 +352,11 @@ function UnsettledPayment({
 
             <Button
                 className="mt-1"
-                onPress={() => router.push(`/platnosc/${payment.uuid}`)}
+                onPress={() =>
+                    router.push(
+                        paymentRoutes.detail.format({ uuid: payment.uuid }),
+                    )
+                }
             >
                 Sprawdź stan płatności
             </Button>
@@ -534,7 +539,11 @@ function PaymentDetails({ payment }: { payment: Payment }) {
                     size="sm"
                     className="self-start"
                     onPress={() =>
-                        router.push(`/profil/reklamacja/${payment.uuid}`)
+                        router.push(
+                            profileRoutes.complaint.format({
+                                uuid: payment.uuid,
+                            }),
+                        )
                     }
                 >
                     Zgłoś reklamację

@@ -23,6 +23,7 @@ import {
     passwordResetConfirmSchema,
     type PasswordResetConfirmValues,
 } from '@/lib/auth/schemas';
+import { authRoutes } from '@/lib/routes';
 
 /** A caption, not a second gate: the schema does not export the number, so the rule moves in both. */
 const MIN_PASSWORD_LENGTH = 10;
@@ -136,7 +137,7 @@ export default function PasswordResetConfirmScreen() {
                         Zaloguj się nowym hasłem. Stare już nie działa.
                     </Text>
 
-                    <Link href="/login" asChild>
+                    <Link href={authRoutes.login.format()} asChild>
                         <Button>Zaloguj się</Button>
                     </Link>
                 </View>
@@ -182,7 +183,7 @@ export default function PasswordResetConfirmScreen() {
                         </View>
                     </View>
 
-                    <Link href="/reset-hasla" asChild>
+                    <Link href={authRoutes.passwordReset.format()} asChild>
                         <Button>Poproś o nowy link</Button>
                     </Link>
                 </View>
@@ -257,7 +258,7 @@ export default function PasswordResetConfirmScreen() {
                             auth stack draws no header, so without this the
                             person who remembered their password halfway
                             through has to kill the app. */}
-                        <Link href="/login" asChild>
+                        <Link href={authRoutes.login.format()} asChild>
                             <Button variant="ghost">Wróć do logowania</Button>
                         </Link>
                     </View>

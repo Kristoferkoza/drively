@@ -38,6 +38,7 @@ import { formatDate, formatDateTime } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { courseRoutes, tabRoutes } from '@/lib/routes';
 
 /** The group is titled with a feminine noun, so the feminine column is the one that agrees. */
 const PAYMENT: Record<
@@ -113,7 +114,8 @@ export default function CourseDetailScreen() {
                     // is gone, retry can never succeed and only leaving works.
                     secondaryAction={{
                         label: 'Wróć do kursów',
-                        onPress: () => router.replace('/kursy'),
+                        onPress: () =>
+                            router.replace(tabRoutes.courses.format()),
                     }}
                 >
                     {course ? (
@@ -126,7 +128,11 @@ export default function CourseDetailScreen() {
                             action={
                                 <Button
                                     variant="outline"
-                                    onPress={() => router.replace('/kursy')}
+                                    onPress={() =>
+                                        router.replace(
+                                            tabRoutes.courses.format(),
+                                        )
+                                    }
                                 >
                                     Wróć do kursów
                                 </Button>
@@ -198,7 +204,11 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                     {canBook ? (
                         <Button
                             onPress={() =>
-                                router.push(`/kurs/${course.uuid}/umow`)
+                                router.push(
+                                    courseRoutes.book.format({
+                                        uuid: course.uuid,
+                                    }),
+                                )
                             }
                         >
                             Umów kolejną jazdę
@@ -220,7 +230,11 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                             ? formatDateTime(course.nextLessonAt)
                             : 'Brak zaplanowanej jazdy'
                     }
-                    onPress={() => router.push(`/kurs/${course.uuid}/jazdy`)}
+                    onPress={() =>
+                        router.push(
+                            courseRoutes.lessons.format({ uuid: course.uuid }),
+                        )
+                    }
                 />
                 <NavRow
                     icon={MessageCircle}
@@ -236,20 +250,30 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                         ) : undefined
                     }
                     onPress={() =>
-                        router.push(`/kurs/${course.uuid}/wiadomosci`)
+                        router.push(
+                            courseRoutes.messages.format({ uuid: course.uuid }),
+                        )
                     }
                 />
                 <NavRow
                     icon={FileCheck}
                     label="Formalności"
                     onPress={() =>
-                        router.push(`/kurs/${course.uuid}/formalnosci`)
+                        router.push(
+                            courseRoutes.formalities.format({
+                                uuid: course.uuid,
+                            }),
+                        )
                     }
                 />
                 <NavRow
                     icon={GraduationCap}
                     label="Egzaminy"
-                    onPress={() => router.push(`/kurs/${course.uuid}/egzaminy`)}
+                    onPress={() =>
+                        router.push(
+                            courseRoutes.exams.format({ uuid: course.uuid }),
+                        )
+                    }
                     last
                 />
             </Group>

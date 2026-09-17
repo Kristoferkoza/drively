@@ -28,6 +28,7 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { formatDayHeader } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 
 /** The backend narrows further, because this payload carries student PII: a colleague's lesson 404s. */
 export default function SchoolLessonDetailScreen() {
@@ -77,7 +78,8 @@ export default function SchoolLessonDetailScreen() {
                     errorText="Nie udało się wczytać tej jazdy."
                     secondaryAction={{
                         label: 'Wróć do listy jazd',
-                        onPress: () => router.replace('/szkola/jazdy'),
+                        onPress: () =>
+                            router.replace(schoolRoutes.lessons.format()),
                     }}
                 >
                     {data && (
@@ -136,7 +138,9 @@ export default function SchoolLessonDetailScreen() {
                                         description="Wpis do dokumentacji, podpisy stron i wnioski o korektę."
                                         onPress={() =>
                                             router.push(
-                                                `/szkola/dokumentacja/${data.uuid}`,
+                                                schoolRoutes.documentation.format(
+                                                    { uuid: data.uuid },
+                                                ),
                                             )
                                         }
                                         last

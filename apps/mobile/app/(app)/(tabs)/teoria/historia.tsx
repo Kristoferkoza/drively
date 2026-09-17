@@ -22,6 +22,7 @@ import { cn } from '@/lib/cn';
 import { formatDateTime, formatDuration } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { theoryRoutes } from '@/lib/routes';
 
 // Scores, thresholds and dates are scanned down a column rather than read
 // (DESIGN.md section 5 point 4). `Row` gives this to its value on its own;
@@ -131,7 +132,8 @@ export default function ExamHistoryScreen() {
                                     <Button
                                         onPress={() =>
                                             router.push({
-                                                pathname: '/teoria/egzamin',
+                                                pathname:
+                                                    theoryRoutes.exam.format(),
                                                 params: {
                                                     licenseCategory: code,
                                                 },

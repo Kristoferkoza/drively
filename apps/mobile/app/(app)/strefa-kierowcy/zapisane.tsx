@@ -15,6 +15,7 @@ import { PostColumnHeader, PostRow } from '@/features/driverZone/PostEntry';
 import { fetchSavedMaterials } from '@/features/driverZone/api';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { driverZoneRoutes } from '@/lib/routes';
 
 /** Materials only, because only a material can be saved. The mark is off: every row here is saved. */
 export default function SavedMaterialsScreen() {
@@ -72,7 +73,9 @@ export default function SavedMaterialsScreen() {
                                     last={index === items.length - 1}
                                     onPress={() =>
                                         router.push(
-                                            `/strefa-kierowcy/${item.uuid}`,
+                                            driverZoneRoutes.post.format({
+                                                uuid: item.uuid,
+                                            }),
                                         )
                                     }
                                 />

@@ -44,6 +44,7 @@ import {
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // Times and counters are scanned down a column, so the digits must not shift.
@@ -409,7 +410,9 @@ function AgendaRow({
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={spoken}
-            onPress={() => router.push(`/szkola/jazda/${lessonUuid}`)}
+            onPress={() =>
+                router.push(schoolRoutes.lesson.format({ uuid: lessonUuid }))
+            }
             className="active:bg-muted"
         >
             {row}
@@ -426,7 +429,7 @@ function RelatedLinks() {
                 icon={ClipboardList}
                 label="Lista jazd i rozliczenia"
                 description="Jazdy do zamknięcia i rozliczenia"
-                onPress={() => router.push('/szkola/jazdy')}
+                onPress={() => router.push(schoolRoutes.lessons.format())}
             />
             {/* The standing plan is set in the panel; a single moved Tuesday is
                 entered here. */}
@@ -434,7 +437,7 @@ function RelatedLinks() {
                 icon={CalendarClock}
                 label="Moja dostępność"
                 description="Wyjątki od stałego grafiku"
-                onPress={() => router.push('/szkola/dostepnosc')}
+                onPress={() => router.push(schoolRoutes.availability.format())}
                 last
             />
         </Group>

@@ -72,6 +72,9 @@ Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration 
   query key comes from the factory in `src/lib/query/keys.ts` (`keys.<domain>.all`,
   `keys.<domain>.<read>(...)`), for reads, invalidations and `setQueryData`
   alike; a literal `queryKey: [...]` is a regression.
+- Every navigation target comes from `src/lib/routes.ts` (`courseRoutes.lessons.format({ uuid })`),
+  and `routes.test.ts` checks each template against a file in `app/`; a literal
+  path in `router.push`, `href` or `pathname` is a regression.
 - Validate every backend response at the feature boundary.
 - NativeWind class mapping is reliable for core React Native components; use `style` or a documented adapter for third-party components.
 

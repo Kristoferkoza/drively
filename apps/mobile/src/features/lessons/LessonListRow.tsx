@@ -6,6 +6,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
+import { schoolRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import { type SchoolLessonRow } from './listApi';
@@ -40,7 +41,9 @@ export function LessonListRow({
             accessibilityLabel={`Jazda ${formatDate(lesson.date)}, ${
                 lesson.studentName
             }. ${badge.label}`}
-            onPress={() => router.push(`/szkola/jazda/${lesson.uuid}`)}
+            onPress={() =>
+                router.push(schoolRoutes.lesson.format({ uuid: lesson.uuid }))
+            }
             className={cn(
                 'flex-row items-center gap-3 px-5 py-3 active:bg-muted',
                 !last && 'border-b border-border',

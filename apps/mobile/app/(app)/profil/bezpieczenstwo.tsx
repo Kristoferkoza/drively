@@ -34,6 +34,7 @@ import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { profileRoutes } from '@/lib/routes';
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
@@ -276,7 +277,9 @@ export default function SecurityScreen() {
                     icon={Trash2}
                     label="Usuń konto"
                     description="Nieodwracalne. Wymaga potwierdzenia hasłem."
-                    onPress={() => router.push('/profil/usun-konto')}
+                    onPress={() =>
+                        router.push(profileRoutes.deleteAccount.format())
+                    }
                     last
                 />
             </Group>

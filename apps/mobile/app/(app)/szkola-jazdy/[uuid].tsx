@@ -28,6 +28,7 @@ import { formatPlnAmount } from '@/lib/money';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { tabRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // The reader has no account, so the screen ends at the offer and the button hands
@@ -99,7 +100,8 @@ export default function PublicSchoolScreen() {
                     errorText="Nie udało się wczytać szkoły."
                     secondaryAction={{
                         label: 'Wróć do wyszukiwarki',
-                        onPress: () => router.replace('/wyszukiwarka'),
+                        onPress: () =>
+                            router.replace(tabRoutes.search.format()),
                     }}
                 >
                     {data && (

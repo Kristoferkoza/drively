@@ -17,6 +17,7 @@ import { fetchSchoolVehicles } from '@/features/vehicles/api';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 
 /** Adding a car stays computer-only, named at the end rather than a silently missing button. */
 export default function SchoolVehiclesScreen() {
@@ -97,7 +98,9 @@ export default function SchoolVehiclesScreen() {
                                     last={index === items.length - 1}
                                     onPress={() =>
                                         router.push(
-                                            `/szkola/pojazdy/${item.uuid}`,
+                                            schoolRoutes.vehicle.format({
+                                                uuid: item.uuid,
+                                            }),
                                         )
                                     }
                                 />

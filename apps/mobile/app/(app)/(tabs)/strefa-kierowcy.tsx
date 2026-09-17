@@ -20,6 +20,7 @@ import {
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { driverZoneRoutes } from '@/lib/routes';
 
 // A material is evergreen, a rule starts applying on a date and can expire on a
 // reader who never opened it, so the newest legal update is the one card and the
@@ -68,7 +69,11 @@ export default function DriverZoneHubScreen() {
                         <PostLead
                             post={newest}
                             onPress={() =>
-                                router.push(`/strefa-kierowcy/${newest.uuid}`)
+                                router.push(
+                                    driverZoneRoutes.post.format({
+                                        uuid: newest.uuid,
+                                    }),
+                                )
                             }
                         />
                     ) : (
@@ -85,19 +90,21 @@ export default function DriverZoneHubScreen() {
                     icon={BookOpen}
                     label="Materiały"
                     description="Poradniki i checklisty na każdy etap kursu"
-                    onPress={() => router.push('/strefa-kierowcy/materialy')}
+                    onPress={() =>
+                        router.push(driverZoneRoutes.materials.format())
+                    }
                 />
                 <NavRow
                     icon={Scale}
                     label="Aktualności prawne"
                     description="Co się zmienia i od kiedy obowiązuje"
-                    onPress={() => router.push('/strefa-kierowcy/aktualnosci')}
+                    onPress={() => router.push(driverZoneRoutes.news.format())}
                 />
                 <NavRow
                     icon={Bookmark}
                     label="Zapisane"
                     description={describeSavedList(savedCount)}
-                    onPress={() => router.push('/strefa-kierowcy/zapisane')}
+                    onPress={() => router.push(driverZoneRoutes.saved.format())}
                     last
                 />
             </Group>

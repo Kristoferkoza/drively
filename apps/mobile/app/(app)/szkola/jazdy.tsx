@@ -25,6 +25,7 @@ import { fetchSchoolLessons } from '@/features/lessons/listApi';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 
 /** The week agenda answers what my Thursday is; this answers what still needs me. */
 export default function SchoolLessonListScreen() {
@@ -123,7 +124,9 @@ export default function SchoolLessonListScreen() {
                         label="Do uzupełnienia"
                         description="Dokumentacja jazd czekająca na podpis"
                         onPress={() =>
-                            router.push('/szkola/dokumentacja-zalegla')
+                            router.push(
+                                schoolRoutes.overdueDocumentation.format(),
+                            )
                         }
                         last
                     />

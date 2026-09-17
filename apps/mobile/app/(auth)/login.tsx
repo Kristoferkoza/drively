@@ -19,6 +19,7 @@ import { requestEmailVerification } from '@/lib/auth/api';
 import { loginSchema, type LoginValues } from '@/lib/auth/schemas';
 import { useSession } from '@/lib/auth/session';
 import { BRAND_NAME } from '@/lib/brand';
+import { authRoutes } from '@/lib/routes';
 
 export default function LoginScreen() {
     const { signIn } = useSession();
@@ -148,13 +149,16 @@ export default function LoginScreen() {
                             the app from the store is a dead end for anybody who
                             does not already have an account. */}
                         <View className="flex-row justify-center gap-2">
-                            <Link href="/rejestracja" asChild>
+                            <Link href={authRoutes.register.format()} asChild>
                                 <Button variant="ghost" size="sm">
                                     Załóż konto
                                 </Button>
                             </Link>
 
-                            <Link href="/reset-hasla" asChild>
+                            <Link
+                                href={authRoutes.passwordReset.format()}
+                                asChild
+                            >
                                 <Button variant="ghost" size="sm">
                                     Nie pamiętam hasła
                                 </Button>

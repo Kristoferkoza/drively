@@ -22,6 +22,7 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 
 const FILTERS: { value: OutstandingDueLevel; label: string }[] = [
     { value: null, label: 'Wszystkie' },
@@ -118,7 +119,9 @@ export default function OutstandingDocumentationScreen() {
                                     last={index === items.length - 1}
                                     onPress={() =>
                                         router.push(
-                                            `/szkola/dokumentacja/${item.lesson_uuid}`,
+                                            schoolRoutes.documentation.format({
+                                                uuid: item.lesson_uuid,
+                                            }),
                                         )
                                     }
                                 />

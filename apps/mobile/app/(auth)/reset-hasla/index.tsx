@@ -24,6 +24,7 @@ import {
 } from '@/lib/auth/schemas';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
+import { authRoutes } from '@/lib/routes';
 
 /** One step of the itinerary, numbered because the order is the point. */
 function Step({
@@ -117,7 +118,7 @@ function ResetLinkSent({
                         Popraw adres
                     </Button>
 
-                    <Link href="/login" asChild>
+                    <Link href={authRoutes.login.format()} asChild>
                         <Button variant="ghost" size="sm">
                             Wróć do logowania
                         </Button>
@@ -221,7 +222,7 @@ export default function PasswordResetRequestScreen() {
                         </Button>
 
                         <View className="flex-row justify-center">
-                            <Link href="/login" asChild>
+                            <Link href={authRoutes.login.format()} asChild>
                                 <Button variant="ghost" size="sm">
                                     Wróć do logowania
                                 </Button>

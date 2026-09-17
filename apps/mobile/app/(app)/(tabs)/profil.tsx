@@ -28,6 +28,7 @@ import { useSession } from '@/lib/auth/session';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { profileRoutes } from '@/lib/routes';
 import { useThemePreference } from '@/theme/ThemeProvider';
 import { type ThemePreference } from '@/theme/themePreference';
 import { useThemeColors } from '@/theme/useThemeColors';
@@ -95,19 +96,21 @@ export default function ProfileScreen() {
                     icon={UserRound}
                     label="Dane"
                     description="Imię, nazwisko, telefon i data urodzenia"
-                    onPress={() => router.push('/profil/dane')}
+                    onPress={() => router.push(profileRoutes.data.format())}
                 />
                 <NavRow
                     icon={Bell}
                     label="Powiadomienia"
                     description="Kanały i tematy, o których informujemy"
-                    onPress={() => router.push('/profil/preferencje')}
+                    onPress={() =>
+                        router.push(profileRoutes.preferences.format())
+                    }
                 />
                 <NavRow
                     icon={ShieldCheck}
                     label="Bezpieczeństwo"
                     description="Hasło, historia logowań i usunięcie konta"
-                    onPress={() => router.push('/profil/bezpieczenstwo')}
+                    onPress={() => router.push(profileRoutes.security.format())}
                     last
                 />
             </Group>
@@ -117,13 +120,13 @@ export default function ProfileScreen() {
                     icon={PackageOpen}
                     label="Usługi i godziny"
                     description="Wykupione pakiety godzin i usługi dodatkowe"
-                    onPress={() => router.push('/profil/uslugi')}
+                    onPress={() => router.push(profileRoutes.services.format())}
                 />
                 <NavRow
                     icon={Receipt}
                     label="Płatności"
                     description="Historia, dokumenty sprzedaży i subskrypcje"
-                    onPress={() => router.push('/profil/platnosci')}
+                    onPress={() => router.push(profileRoutes.payments.format())}
                     last
                 />
             </Group>
@@ -146,7 +149,9 @@ export default function ProfileScreen() {
                     icon={LifeBuoy}
                     label="Zgłoś problem"
                     description="Opisz, co się nie udało, odezwiemy się"
-                    onPress={() => router.push('/profil/zglos-problem')}
+                    onPress={() =>
+                        router.push(profileRoutes.reportProblem.format())
+                    }
                     last
                 />
             </Group>

@@ -1,4 +1,5 @@
 import { plural } from '@/lib/plural';
+import { schoolRoutes } from '@/lib/routes';
 
 import { type InboxItem } from './api';
 
@@ -57,13 +58,13 @@ export function groupByBucket(items: readonly InboxItem[]): BucketGroup[] {
 // an unknown subject type stays unlinked rather than guessing a route.
 export function getItemHref(item: InboxItem): string | null {
     if (item.subjectType === 'enrollment' && item.subjectUuid) {
-        return `/szkola/kursant/${item.subjectUuid}`;
+        return schoolRoutes.student.format({ uuid: item.subjectUuid });
     }
     if (item.subjectType === 'lesson' && item.subjectUuid) {
-        return `/szkola/jazda/${item.subjectUuid}`;
+        return schoolRoutes.lesson.format({ uuid: item.subjectUuid });
     }
     if (item.subjectType === 'vehicle' && item.subjectUuid) {
-        return `/szkola/pojazdy/${item.subjectUuid}`;
+        return schoolRoutes.vehicle.format({ uuid: item.subjectUuid });
     }
     return null;
 }

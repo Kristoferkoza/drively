@@ -42,6 +42,7 @@ import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { courseRoutes, tabRoutes } from '@/lib/routes';
 
 /** The course is the object of this screen, so it goes on the plate: a feed looks subjectless. */
 export default function HomeScreen() {
@@ -151,7 +152,11 @@ export default function HomeScreen() {
                                                 variant="outline"
                                                 onPress={() =>
                                                     router.push(
-                                                        `/kurs/${course.uuid}`,
+                                                        courseRoutes.detail.format(
+                                                            {
+                                                                uuid: course.uuid,
+                                                            },
+                                                        ),
                                                     )
                                                 }
                                             >
@@ -168,7 +173,9 @@ export default function HomeScreen() {
                                             <Button
                                                 variant="outline"
                                                 onPress={() =>
-                                                    router.push('/teoria')
+                                                    router.push(
+                                                        tabRoutes.theory.format(),
+                                                    )
                                                 }
                                             >
                                                 Ucz się teorii
@@ -237,7 +244,11 @@ function CourseFacts({
                             'nieprzeczytanych',
                         )}`}
                         onPress={() =>
-                            router.push(`/kurs/${course.uuid}/wiadomosci`)
+                            router.push(
+                                courseRoutes.messages.format({
+                                    uuid: course.uuid,
+                                }),
+                            )
                         }
                     />
                 )}
@@ -245,7 +256,11 @@ function CourseFacts({
                     icon={GraduationCap}
                     label="Otwórz kurs"
                     description="Jazdy, formalności, egzaminy i płatności"
-                    onPress={() => router.push(`/kurs/${course.uuid}`)}
+                    onPress={() =>
+                        router.push(
+                            courseRoutes.detail.format({ uuid: course.uuid }),
+                        )
+                    }
                     last
                 />
             </Group>
@@ -318,7 +333,7 @@ function WorkSignpost({
                     icon={Briefcase}
                     label={school.schoolName}
                     description="Otwórz panel pracy"
-                    onPress={() => router.push('/praca')}
+                    onPress={() => router.push(tabRoutes.work.format())}
                     last={index === memberships.length - 1}
                 />
             ))}

@@ -40,6 +40,7 @@ import { formatDate, formatDayHeader, toISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 const EMPTY_DRAFT: ExceptionDraft = {
@@ -297,7 +298,9 @@ export default function MyAvailabilityScreen() {
                             icon={CalendarPlus}
                             label="Wystaw wolne terminy"
                             description="Okienka, które kursant może sam zarezerwować"
-                            onPress={() => router.push('/szkola/sloty')}
+                            onPress={() =>
+                                router.push(schoolRoutes.slots.format())
+                            }
                             last
                         />
                     </Group>

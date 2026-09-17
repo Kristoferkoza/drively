@@ -23,6 +23,7 @@ import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 
 /** Sorted purely by time, one unanswered question sinks under ten finished conversations. */
 export default function SchoolThreadsScreen() {
@@ -138,7 +139,9 @@ function ThreadRow({ thread, last }: { thread: ChatThread; last: boolean }) {
             accessibilityRole="button"
             accessibilityLabel={`Rozmowa z ${thread.studentName}`}
             onPress={() =>
-                router.push(`/szkola/wiadomosci/${thread.enrollmentUuid}`)
+                router.push(
+                    schoolRoutes.thread.format({ uuid: thread.enrollmentUuid }),
+                )
             }
             className={cn(
                 'gap-0.5 px-5 py-3 active:bg-muted',

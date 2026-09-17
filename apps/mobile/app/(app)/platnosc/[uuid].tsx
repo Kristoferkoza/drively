@@ -33,6 +33,7 @@ import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { profileRoutes } from '@/lib/routes';
 
 /** An empty value is a label pointing at nothing, which on a money screen reads as a fact lost. */
 function paymentFacts(payment: Payment): { label: string; value: string }[] {
@@ -190,7 +191,8 @@ export default function CheckoutHandoffScreen() {
                     // and the only way out left is leaving the app.
                     secondaryAction={{
                         label: 'Wróć do płatności',
-                        onPress: () => router.replace('/profil/platnosci'),
+                        onPress: () =>
+                            router.replace(profileRoutes.payments.format()),
                     }}
                 >
                     {data && view && (
@@ -235,7 +237,9 @@ export default function CheckoutHandoffScreen() {
                                 <Button
                                     variant="outline"
                                     onPress={() =>
-                                        router.replace('/profil/platnosci')
+                                        router.replace(
+                                            profileRoutes.payments.format(),
+                                        )
                                     }
                                 >
                                     Wróć do płatności

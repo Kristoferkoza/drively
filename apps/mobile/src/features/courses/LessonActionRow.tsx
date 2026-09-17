@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button, Text } from '@/components/ui';
 import { keys } from '@/lib/query/keys';
+import { courseRoutes } from '@/lib/routes';
 
 import { type CourseLesson } from './api';
 import {
@@ -90,7 +91,7 @@ export function LessonActionRow({
                         disabled={busy}
                         onPress={() =>
                             router.push(
-                                `/kurs/${courseUuid}/umow?przeloz=${lesson.uuid}`,
+                                `${courseRoutes.book.format({ uuid: courseUuid })}?przeloz=${lesson.uuid}`,
                             )
                         }
                     >

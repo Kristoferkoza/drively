@@ -21,6 +21,7 @@ import { BRAND_NAME } from '@/lib/brand';
 import { formatPlnAmount } from '@/lib/money';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 
 /** The month is the news, so it gets the one card and the one marker; the total is context. */
 export default function SchoolFinancesScreen() {
@@ -181,7 +182,9 @@ export default function SchoolFinancesScreen() {
                                         label="Oferta"
                                         description="Ceny kursów i to, czy dają się porównać w wyszukiwarce."
                                         onPress={() =>
-                                            router.push('/szkola/oferta')
+                                            router.push(
+                                                schoolRoutes.offer.format(),
+                                            )
                                         }
                                         last
                                     />

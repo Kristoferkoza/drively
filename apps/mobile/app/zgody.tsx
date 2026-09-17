@@ -24,6 +24,7 @@ import { ApiError } from '@/lib/api/client';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
+import { tabRoutes } from '@/lib/routes';
 
 // `legal.ts` stores the titles in lower case, for the middle of a sentence.
 // Every name this screen shows opens a phrase of its own after a colon, so it
@@ -58,7 +59,7 @@ export default function LegalConsentScreen() {
             ),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: keys.me.all });
-            router.replace('/');
+            router.replace(tabRoutes.home.format());
         },
         onError: (error) =>
             setFormError(
@@ -83,7 +84,7 @@ export default function LegalConsentScreen() {
     // bouncing back whenever this build cannot describe a document would loop
     // between the two with no exit but reinstalling.
     if (pendingKeys.length === 0) {
-        return <Redirect href="/" />;
+        return <Redirect href={tabRoutes.home.format()} />;
     }
 
     // The backend owes a document this build cannot open (a new document type, or

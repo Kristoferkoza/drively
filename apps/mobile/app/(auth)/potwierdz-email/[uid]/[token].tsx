@@ -14,6 +14,7 @@ import {
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { confirmEmailVerification } from '@/lib/auth/api';
 import { BRAND_NAME } from '@/lib/brand';
+import { authRoutes } from '@/lib/routes';
 
 type Outcome = 'pending' | 'confirmed' | 'rejected' | 'unreachable';
 
@@ -88,7 +89,7 @@ function Confirmed() {
                     </Text>
                 </View>
 
-                <Link href="/login" asChild>
+                <Link href={authRoutes.login.format()} asChild>
                     <Button size="lg">Zaloguj się</Button>
                 </Link>
             </View>
@@ -122,7 +123,7 @@ function Rejected({ reason }: { reason: string | null }) {
                 // Still the login: an unconfirmed account is offered a fresh link
                 // there. Registration would be the wrong door, the address is
                 // already taken by this person's own account.
-                <Link href="/login" asChild>
+                <Link href={authRoutes.login.format()} asChild>
                     <Button size="lg">Zaloguj się po nowy link</Button>
                 </Link>
             }
@@ -169,7 +170,7 @@ function Unreachable({
                     {/* A deep link can be the entire navigation stack, so this
                         screen has no back arrow: without a second way out, a
                         retry that keeps failing traps the reader here. */}
-                    <Link href="/login" asChild>
+                    <Link href={authRoutes.login.format()} asChild>
                         <Button variant="ghost">Przejdź do logowania</Button>
                     </Link>
                 </View>

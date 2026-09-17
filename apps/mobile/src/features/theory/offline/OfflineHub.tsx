@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { CloudOff, GraduationCap, Zap } from 'lucide-react-native';
 
 import { Button, Text } from '@/components/ui';
+import { theoryRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import { TheoryEntryCard } from '../TheoryEntryCard';
@@ -64,7 +65,7 @@ export function OfflineHub({
                     disabledHint="Niedostępne, dopóki telefon nie połączy się z serwerem"
                     onPress={() =>
                         router.push({
-                            pathname: '/teoria/egzamin',
+                            pathname: theoryRoutes.exam.format(),
                             params: { licenseCategory },
                         })
                     }
@@ -77,7 +78,7 @@ export function OfflineHub({
                     disabledHint="Niedostępne, dopóki telefon nie połączy się z serwerem"
                     onPress={() =>
                         router.push({
-                            pathname: '/teoria/powtorka',
+                            pathname: theoryRoutes.review.format(),
                             params: { licenseCategory },
                         })
                     }

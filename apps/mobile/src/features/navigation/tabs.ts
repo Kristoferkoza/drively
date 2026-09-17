@@ -11,6 +11,8 @@ import {
     type LucideIcon,
 } from 'lucide-react-native';
 
+import { tabRoutes } from '@/lib/routes';
+
 // Which tabs the bottom bar shows, mirroring the web BottomNav: nine destinations,
 // five thumb-sized slots, and a set that depends on who is looking. Four direct tabs
 // plus an overflow entry, so a school employee gets a work tab.
@@ -22,7 +24,8 @@ export type MobileNavState = {
 };
 
 export type MobileNavItem = {
-    key: string;
+    /** Also the tab's entry in the route registry, so a tab cannot lack an address. */
+    key: keyof typeof tabRoutes;
     /** The route file under `app/(app)/(tabs)/`, which is also the screen name. */
     name: string;
     /** Full name, always the accessible name. */
@@ -131,7 +134,7 @@ export const ALL_TABS: MobileNavItem[] = [...NAV_ITEMS].sort(byPriority);
 
 /** Where a menu entry goes. */
 export function tabHref(item: MobileNavItem): string {
-    return item.name === 'index' ? '/' : `/${item.name}`;
+    return tabRoutes[item.key].format();
 }
 
 // The one destination that must be reachable in a single tap for each kind of

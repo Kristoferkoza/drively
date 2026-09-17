@@ -21,6 +21,7 @@ import { register, requestEmailVerification } from '@/lib/auth/api';
 import { registerSchema, type RegisterValues } from '@/lib/auth/schemas';
 import { BRAND_NAME } from '@/lib/brand';
 import { WEB_URL } from '@/lib/env';
+import { authRoutes } from '@/lib/routes';
 
 const EMPTY_FORM: RegisterValues = {
     firstName: '',
@@ -194,7 +195,7 @@ function VerificationPending({
                         Popraw adres
                     </Button>
 
-                    <Link href="/login" asChild>
+                    <Link href={authRoutes.login.format()} asChild>
                         <Button variant="ghost" size="sm">
                             Wróć do logowania
                         </Button>
@@ -457,7 +458,7 @@ export default function RegisterScreen() {
                             Załóż konto
                         </Button>
 
-                        <Link href="/login" asChild>
+                        <Link href={authRoutes.login.format()} asChild>
                             <Button variant="ghost">
                                 Mam już konto, zaloguj mnie
                             </Button>

@@ -6,6 +6,7 @@ import {
 import { type TheorySummary } from '@/features/theory/api';
 import { formatDate } from '@/lib/date';
 import { plural } from '@/lib/plural';
+import { courseRoutes, tabRoutes } from '@/lib/routes';
 
 // The same four tones the design system uses elsewhere, so a row here means the
 // same thing as a badge on a course screen.
@@ -60,7 +61,6 @@ export function buildFeedTasks({
     if (!course) return [];
 
     const tasks: FeedTask[] = [];
-    const courseHref = `/kurs/${course.uuid}`;
     const lesson = course.nextLesson;
 
     // 1. A proposal blocks the instructor, the vehicle and the learner's hours,
@@ -79,7 +79,7 @@ export function buildFeedTasks({
                 .join(' · '),
             action: {
                 label: 'Odpowiedz na propozycję',
-                href: `${courseHref}/jazdy`,
+                href: courseRoutes.lessons.format({ uuid: course.uuid }),
             },
         });
     }
@@ -93,7 +93,10 @@ export function buildFeedTasks({
             meta: [lesson.instructorName, lesson.startLocation]
                 .filter(Boolean)
                 .join(' · '),
-            action: { label: 'Szczegóły jazdy', href: `${courseHref}/jazdy` },
+            action: {
+                label: 'Szczegóły jazdy',
+                href: courseRoutes.lessons.format({ uuid: course.uuid }),
+            },
         });
     }
 
@@ -105,7 +108,10 @@ export function buildFeedTasks({
             tone: 'warning',
             title: 'Płatność za kurs nie doszła do skutku',
             meta: 'Spróbuj ponownie albo skontaktuj się ze szkołą.',
-            action: { label: 'Zobacz kurs', href: courseHref },
+            action: {
+                label: 'Zobacz kurs',
+                href: courseRoutes.detail.format({ uuid: course.uuid }),
+            },
         });
     } else if (!course.payment) {
         tasks.push({
@@ -113,7 +119,10 @@ export function buildFeedTasks({
             tone: 'warning',
             title: 'Kurs czeka na opłatę',
             meta: 'Do czasu opłacenia szkoła może wstrzymać zapisy na jazdy.',
-            action: { label: 'Zobacz kurs', href: courseHref },
+            action: {
+                label: 'Zobacz kurs',
+                href: courseRoutes.detail.format({ uuid: course.uuid }),
+            },
         });
     }
 
@@ -151,7 +160,7 @@ export function buildFeedTasks({
                           .join(' · '),
             action: {
                 label: 'Otwórz formalności',
-                href: `${courseHref}/formalnosci`,
+                href: courseRoutes.formalities.format({ uuid: course.uuid }),
             },
         });
     } else if (readiness && readiness.documents.some((doc) => doc.required)) {
@@ -173,7 +182,7 @@ export function buildFeedTasks({
             meta: 'Bez instruktora nie umówisz jazdy. Szkoła robi to po swojej stronie.',
             action: {
                 label: 'Napisz do szkoły',
-                href: `${courseHref}/wiadomosci`,
+                href: courseRoutes.messages.format({ uuid: course.uuid }),
             },
         });
     }
@@ -188,7 +197,10 @@ export function buildFeedTasks({
             meta: theory
                 ? `${theoryProgress.done} z ${theoryProgress.required} godzin · skuteczność testów ${theory.accuracy}%`
                 : `${theoryProgress.done} z ${theoryProgress.required} godzin`,
-            action: { label: 'Ucz się teorii', href: '/teoria' },
+            action: {
+                label: 'Ucz się teorii',
+                href: tabRoutes.theory.format(),
+            },
         });
     } else if (theoryProgress && theoryProgress.required > 0) {
         tasks.push({

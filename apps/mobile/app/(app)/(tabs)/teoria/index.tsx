@@ -48,6 +48,7 @@ import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { theoryRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 const HISTORY_PREVIEW = 3;
@@ -256,7 +257,8 @@ export default function TheoryHubScreen() {
                                     }
                                     onPress={() =>
                                         router.push({
-                                            pathname: '/teoria/egzamin',
+                                            pathname:
+                                                theoryRoutes.exam.format(),
                                             params: { licenseCategory: code },
                                         })
                                     }
@@ -273,7 +275,8 @@ export default function TheoryHubScreen() {
                                     lockedHint={SUBSCRIPTION_HINT}
                                     onPress={() =>
                                         router.push({
-                                            pathname: '/teoria/powtorka',
+                                            pathname:
+                                                theoryRoutes.review.format(),
                                             params: { licenseCategory: code },
                                         })
                                     }
@@ -295,7 +298,8 @@ export default function TheoryHubScreen() {
                                     }
                                     onPress={() =>
                                         router.push({
-                                            pathname: '/teoria/bledy',
+                                            pathname:
+                                                theoryRoutes.mistakes.format(),
                                             params: { licenseCategory: code },
                                         })
                                     }
@@ -308,7 +312,8 @@ export default function TheoryHubScreen() {
                                     lockedHint={SUBSCRIPTION_HINT}
                                     onPress={() =>
                                         router.push({
-                                            pathname: '/teoria/offline',
+                                            pathname:
+                                                theoryRoutes.offline.format(),
                                             params: { licenseCategory: code },
                                         })
                                     }
@@ -321,7 +326,8 @@ export default function TheoryHubScreen() {
                                     lockedHint={SUBSCRIPTION_HINT}
                                     onPress={() =>
                                         router.push({
-                                            pathname: '/teoria/kategorie',
+                                            pathname:
+                                                theoryRoutes.categories.format(),
                                             params: { licenseCategory: code },
                                         })
                                     }
@@ -364,7 +370,7 @@ export default function TheoryHubScreen() {
                                             onPress={() =>
                                                 router.push({
                                                     pathname:
-                                                        '/teoria/historia',
+                                                        theoryRoutes.history.format(),
                                                     params: {
                                                         licenseCategory: code,
                                                     },

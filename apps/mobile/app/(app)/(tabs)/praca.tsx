@@ -40,6 +40,7 @@ import { type Capabilities } from '@/lib/permissions/workPermissions';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // Rows ordered by what expires first. The revoked-access notice sits outside the
@@ -244,7 +245,7 @@ export default function SchoolWorkHubScreen() {
                                                         label="Wszystkie jazdy i rozliczenia"
                                                         onPress={() =>
                                                             router.push(
-                                                                '/szkola/jazdy',
+                                                                schoolRoutes.lessons.format(),
                                                             )
                                                         }
                                                         last
@@ -296,7 +297,11 @@ export default function SchoolWorkHubScreen() {
                                             : undefined
                                     }
                                     onPress={() =>
-                                        router.push(`/szkola/${section.slug}`)
+                                        router.push(
+                                            schoolRoutes.section.format({
+                                                section: section.slug,
+                                            }),
+                                        )
                                     }
                                     last
                                 />
@@ -468,7 +473,9 @@ function LessonRow({
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Jazda ${start}, ${lesson.studentName}`}
-            onPress={() => router.push(`/szkola/jazda/${lesson.uuid}`)}
+            onPress={() =>
+                router.push(schoolRoutes.lesson.format({ uuid: lesson.uuid }))
+            }
             className={cn(
                 'min-h-[44px] flex-row items-center gap-3 px-5 py-3 active:bg-muted',
                 !last && 'border-b border-border',
@@ -519,7 +526,9 @@ function AttentionRow({ item, last }: { item: AttentionItem; last: boolean }) {
             accessibilityRole="button"
             accessibilityLabel={item.title}
             accessibilityHint={item.meta}
-            onPress={() => router.push(`/szkola/${item.slug}`)}
+            onPress={() =>
+                router.push(schoolRoutes.section.format({ section: item.slug }))
+            }
             className={cn(
                 'min-h-[44px] flex-row items-center gap-3 px-5 py-3 active:bg-muted',
                 !last && 'border-b border-border',

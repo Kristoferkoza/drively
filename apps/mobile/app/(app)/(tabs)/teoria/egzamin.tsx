@@ -35,6 +35,7 @@ import { NetworkError } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { theoryRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // The exam the state sets (`apps/theory/constants.py`). These stand in until a
@@ -337,7 +338,7 @@ export default function ExamScreen() {
                                 variant="ghost"
                                 onPress={() =>
                                     router.push({
-                                        pathname: '/teoria/offline',
+                                        pathname: theoryRoutes.offline.format(),
                                         params: { licenseCategory: code },
                                     })
                                 }

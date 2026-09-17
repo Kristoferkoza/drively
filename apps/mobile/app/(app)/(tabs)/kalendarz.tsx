@@ -37,6 +37,7 @@ import { groupByDay } from '@/lib/groupByDay';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { courseRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // Clock times and counters are scanned down a column rather than read
@@ -383,7 +384,9 @@ function AgendaRow({
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={spoken}
-            onPress={() => router.push(`/kurs/${courseUuid}`)}
+            onPress={() =>
+                router.push(courseRoutes.detail.format({ uuid: courseUuid }))
+            }
             className="active:bg-muted"
         >
             {row}

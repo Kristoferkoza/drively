@@ -6,6 +6,7 @@ import { Button, EmptyState, Screen } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import { SchoolGate } from '@/features/memberships/SchoolGate';
 import { getAccessibleSchoolWorkSections } from '@/features/schoolWork/sections';
+import { tabRoutes } from '@/lib/routes';
 
 // A catch-all for school-work slugs with no screen yet. Concrete routes take
 // precedence, and today every slug the registry knows has one, so what this
@@ -38,8 +39,8 @@ export default function SchoolWorkSectionPlaceholder() {
     // back arrow over a refusal no retry can lift. `dismissTo` pops back to the tab
     // entry underneath, where `replace` would leave it focused on a dead tab.
     const wayOut = activeSchool
-        ? { label: 'Wróć do panelu szkoły', href: '/praca' }
-        : { label: 'Wróć na start', href: '/' };
+        ? { label: 'Wróć do panelu szkoły', href: tabRoutes.work.format() }
+        : { label: 'Wróć na start', href: tabRoutes.home.format() };
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">

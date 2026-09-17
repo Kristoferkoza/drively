@@ -27,6 +27,7 @@ import {
 import { BRAND_NAME } from '@/lib/brand';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { theoryRoutes } from '@/lib/routes';
 import { useMotion } from '@/theme/motion';
 
 // How far the header shrinks by the time the scroll has moved this many
@@ -168,9 +169,10 @@ export default function CategoriesScreen() {
                                     onPress={() =>
                                         router.push({
                                             pathname:
-                                                '/teoria/kategorie/[categoryId]',
+                                                theoryRoutes.category.format({
+                                                    categoryId: category.id,
+                                                }),
                                             params: {
-                                                categoryId: category.id,
                                                 licenseCategory: code,
                                                 name: category.name,
                                             },

@@ -29,6 +29,7 @@ import { formatPlnAmount } from '@/lib/money';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { searchRoutes } from '@/lib/routes';
 
 const DEFAULT_CATEGORY: SearchCategory = 'B';
 
@@ -284,7 +285,7 @@ function SchoolRow({
             accessibilityLabel={label}
             onPress={() => {
                 trackFunnelEvent('SCHOOL_OPENED', { schoolUuid: school.uuid });
-                router.push(`/szkola-jazdy/${school.uuid}`);
+                router.push(searchRoutes.school.format({ uuid: school.uuid }));
             }}
             className="active:opacity-70"
         >

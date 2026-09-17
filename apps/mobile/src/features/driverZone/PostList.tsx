@@ -14,6 +14,7 @@ import {
 } from '@/components/ui';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { driverZoneRoutes } from '@/lib/routes';
 
 import { PostColumnHeader, PostLead, PostRow } from './PostEntry';
 import { fetchDriverZonePosts, type DriverZonePostKind } from './api';
@@ -92,7 +93,11 @@ export function PostList({
                             <PostLead
                                 post={lead}
                                 onPress={() =>
-                                    router.push(`/strefa-kierowcy/${lead.uuid}`)
+                                    router.push(
+                                        driverZoneRoutes.post.format({
+                                            uuid: lead.uuid,
+                                        }),
+                                    )
                                 }
                             />
                         </View>
@@ -123,7 +128,11 @@ export function PostList({
                                 post={item}
                                 last={index === rows.length - 1}
                                 onPress={() =>
-                                    router.push(`/strefa-kierowcy/${item.uuid}`)
+                                    router.push(
+                                        driverZoneRoutes.post.format({
+                                            uuid: item.uuid,
+                                        }),
+                                    )
                                 }
                             />
                         )}

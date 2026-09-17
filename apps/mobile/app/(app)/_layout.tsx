@@ -7,6 +7,7 @@ import { fetchMe } from '@/features/account/api';
 import { ActiveSchoolProvider } from '@/features/memberships/ActiveSchoolProvider';
 import { useSession } from '@/lib/auth/session';
 import { keys } from '@/lib/query/keys';
+import { authRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 export default function AppLayout() {
@@ -21,13 +22,14 @@ export default function AppLayout() {
     const colors = useThemeColors();
 
     if (status === 'loading') return <SessionLoading />;
-    if (status === 'guest') return <Redirect href="/login" />;
+    if (status === 'guest')
+        return <Redirect href={authRoutes.login.format()} />;
 
     // A changed legal document has to be accepted again before the app is usable.
     // The query is not awaited with a spinner: the app stays usable while the
     // answer travels, and the redirect happens when it arrives.
     if ((meQuery.data?.pendingLegalDocuments?.length ?? 0) > 0) {
-        return <Redirect href="/zgody" />;
+        return <Redirect href={authRoutes.consents.format()} />;
     }
 
     // Behind the auth gate, so the active-school context reaches every

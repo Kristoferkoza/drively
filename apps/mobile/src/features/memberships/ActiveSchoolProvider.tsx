@@ -15,6 +15,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api/client';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { tabRoutes } from '@/lib/routes';
 
 import {
     getActiveSchoolUuid,
@@ -123,7 +124,7 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
             predicate: (query) => query.queryKey.includes(previous.uuid),
         });
         setRevokedSchool({ uuid: previous.uuid, name: previous.schoolName });
-        router.dismissTo('/praca');
+        router.dismissTo(tabRoutes.work.format());
     }, [activeSchool, memberships, queryClient]);
 
     // The state is adjusted during render and only the write to storage stays in

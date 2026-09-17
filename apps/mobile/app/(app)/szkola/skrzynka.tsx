@@ -44,6 +44,7 @@ import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // The buckets and the urgency are the backend's answer, not a sort applied here.
@@ -157,7 +158,9 @@ export default function SchoolInboxScreen() {
                             icon={ClipboardList}
                             label="Zadania biura"
                             description="Lista spisana ręcznie, poza kubełkami"
-                            onPress={() => router.push('/szkola/zadania')}
+                            onPress={() =>
+                                router.push(schoolRoutes.tasks.format())
+                            }
                         />
                         {/*
                          * The only queue about somebody the school does not
@@ -168,7 +171,9 @@ export default function SchoolInboxScreen() {
                             icon={MessageSquare}
                             label="Zapytania"
                             description="Osoby, które pytały o kurs"
-                            onPress={() => router.push('/szkola/zapytania')}
+                            onPress={() =>
+                                router.push(schoolRoutes.inquiries.format())
+                            }
                             last
                         />
                     </Group>

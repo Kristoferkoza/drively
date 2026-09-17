@@ -22,6 +22,7 @@ import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { courseRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 /** Rows, not cards: they make a second course comparable, which is why this screen exists. */
@@ -113,7 +114,9 @@ function CourseRow({ course, last }: { course: MyCourse; last: boolean }) {
                     ? `Otwórz kurs ${title}, nieprzeczytane wiadomości: ${unread}`
                     : `Otwórz kurs ${title}`
             }
-            onPress={() => router.push(`/kurs/${course.uuid}`)}
+            onPress={() =>
+                router.push(courseRoutes.detail.format({ uuid: course.uuid }))
+            }
             className={cn(
                 'flex-row items-center gap-3 px-5 py-4 active:bg-muted',
                 !last && 'border-b border-border',
