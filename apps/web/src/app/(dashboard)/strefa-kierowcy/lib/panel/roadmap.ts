@@ -59,9 +59,12 @@ const getFormalitiesStatus = (
         return { status: 'DONE', reason: '' };
     }
 
+    // The office records the paperwork as received or awaiting a check; there is
+    // no stored file left to infer that from.
     const waitsForSchool = required.some(
         (document) =>
-            document.latestAttachment !== null && document.verifiedAt === null,
+            (document.status === 'RECEIVED' || document.status === 'PENDING') &&
+            document.verifiedAt === null,
     );
 
     return {

@@ -4,7 +4,6 @@ import { useState } from 'react';
 
 import { FilePen } from 'lucide-react';
 
-import { CourseDocumentUploadForm } from '@/components/course-readiness/CourseDocumentUploadForm';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -15,9 +14,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 
-import { uploadSchoolCourseDocument } from '../lib/actions';
 import type { SchoolCourseDocument } from '../lib/schemas';
-import { DocumentAttachmentsList } from './DocumentAttachmentsList';
 import { DocumentUpdateForm } from './DocumentUpdateForm';
 
 interface DocumentActionsDialogProps {
@@ -25,9 +22,9 @@ interface DocumentActionsDialogProps {
     document: SchoolCourseDocument;
 }
 
-// The forms used to live inside the handling cell, so every row of a 201-row
-// table carried a file picker, a select, two inputs and two buttons, and the
-// column ran 448px wide. The row now states the document; handling has a dialog.
+// The form used to live inside the handling cell, so every row of a 201-row
+// table carried a select, two inputs and two buttons, and the column ran 448px
+// wide. The row now states the document; handling has a dialog.
 export const DocumentActionsDialog = ({
     schoolSlug,
     document,
@@ -49,36 +46,10 @@ export const DocumentActionsDialog = ({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="space-y-6">
-                    <section className="space-y-2">
-                        <h3 className="text-sm font-bold">Przesłane pliki</h3>
-                        <DocumentAttachmentsList
-                            schoolSlug={schoolSlug}
-                            document={document}
-                        />
-                    </section>
-
-                    <section className="space-y-2">
-                        <h3 className="text-sm font-bold">Plik dokumentu</h3>
-                        <CourseDocumentUploadForm
-                            documentUuid={document.uuid}
-                            uploadAction={uploadSchoolCourseDocument.bind(
-                                null,
-                                schoolSlug,
-                            )}
-                        />
-                    </section>
-
-                    <section className="space-y-2">
-                        <h3 className="text-sm font-bold">
-                            Status i dane dokumentu
-                        </h3>
-                        <DocumentUpdateForm
-                            schoolSlug={schoolSlug}
-                            document={document}
-                        />
-                    </section>
-                </div>
+                <DocumentUpdateForm
+                    schoolSlug={schoolSlug}
+                    document={document}
+                />
             </DialogContent>
         </Dialog>
     );

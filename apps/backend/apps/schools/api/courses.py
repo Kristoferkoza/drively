@@ -91,9 +91,7 @@ class MyCourseReadinessView(APIView):
 
     def get(self, request, course_uuid):
         enrollment = get_object_or_404(
-            get_user_course_enrollments(request.user).prefetch_related(
-                "documents__attachments__uploaded_by"
-            ),
+            get_user_course_enrollments(request.user),
             uuid=course_uuid,
         )
         # the student reads their own readiness through this view,

@@ -13,8 +13,6 @@ from django.utils import timezone
 
 from ..models import (
     CourseChatMessage,
-    CourseDocument,
-    CourseDocumentAttachment,
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
@@ -72,17 +70,6 @@ METRICS: tuple[SlaMetric, ...] = (
         reason=(
             "Two weeks covers an instructor's normal booking horizon. Past that "
             "the assignment exists on paper and the student is still waiting."
-        ),
-    ),
-    SlaMetric(
-        code="DOCUMENT_DECISION",
-        label="Przesłanie dokumentu do decyzji szkoły",
-        start_label="pierwszy załącznik",
-        end_label="decyzja szkoły",
-        target_hours=72,
-        reason=(
-            "A document sits between the student and their course, so the "
-            "decision belongs in the same working week as the upload."
         ),
     ),
     SlaMetric(
@@ -285,25 +272,6 @@ def _first_lesson_after_assignment(membership, since) -> list[tuple]:
     )
 
 
-def _document_decision(membership, since) -> list[tuple]:
-    """Upload to decision, where the upload is the first attachment.
-
-    `CourseDocument.created_at` is when the checklist row appeared, so measuring from it would report the student's own delay as the school's.
-    """
-
-    first_attachment = (
-        CourseDocumentAttachment.objects.filter(document=OuterRef("pk"))
-        .order_by("created_at")
-        .values("created_at")[:1]
-    )
-    return list(
-        CourseDocument.objects.filter(enrollment__in=enrollment_reach(membership))
-        .annotate(uploaded_at=Subquery(first_attachment))
-        .filter(uploaded_at__gte=since)
-        .values_list("uploaded_at", "verified_at")
-    )
-
-
 def _lesson_documentation(membership, since) -> list[tuple]:
     return list(
         visible_to(
@@ -325,7 +293,6 @@ def build_school_sla(membership, *, window_days=DEFAULT_WINDOW_DAYS, now=None) -
         "OFFICE_FIRST_RESPONSE": _office_first_response(membership, since, first_school_message),
         "INSTRUCTOR_ASSIGNMENT": _instructor_assignment(membership, since),
         "FIRST_LESSON_AFTER_ASSIGNMENT": _first_lesson_after_assignment(membership, since),
-        "DOCUMENT_DECISION": _document_decision(membership, since),
         "CHAT_REPLY": replies,
         "LESSON_DOCUMENTATION": _lesson_documentation(membership, since),
     }

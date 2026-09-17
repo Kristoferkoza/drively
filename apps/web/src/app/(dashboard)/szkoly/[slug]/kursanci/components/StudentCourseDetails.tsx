@@ -66,10 +66,6 @@ interface StudentCourseDetailsProps {
         prev: FormState,
         formData: FormData,
     ) => Promise<FormState>;
-    uploadDocumentAction?: (
-        prev: FormState,
-        formData: FormData,
-    ) => Promise<FormState>;
 }
 
 export const StudentCourseDetails = ({
@@ -93,7 +89,6 @@ export const StudentCourseDetails = ({
     courseClosure,
     canCloseCourse = false,
     updateReadinessAction,
-    uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
     <div className="space-y-4">
         <StudentDetailsSummaryCard
@@ -208,7 +203,6 @@ export const StudentCourseDetails = ({
                                 ? updateReadinessAction
                                 : undefined
                         }
-                        uploadDocumentAction={uploadDocumentAction}
                     />
                     <div className="grid gap-4 xl:grid-cols-2">
                         <StudentCourseDocumentsCard

@@ -45,7 +45,6 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("deliver_notification_emails", 5 * 60),
     # Retention and destruction: legally bounded, not time-critical to the
     # minute, and heavier than the expiry passes.
-    ScheduledTask("purge_expired_document_attachments", 24 * 60 * 60),
     ScheduledTask("destroy_expired_lesson_cards", 24 * 60 * 60),
     # The funnel log has no privacy clock - it cannot name anybody - but it grew
     # with every search and nothing deleted it.

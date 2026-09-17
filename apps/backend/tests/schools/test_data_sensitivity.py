@@ -11,7 +11,6 @@ import pytest
 
 from apps.schools.models import (
     CourseDocument,
-    CourseDocumentAttachment,
     CoursePayment,
     DataSensitivity,
     SchoolStaffMembership,
@@ -129,7 +128,6 @@ def test_policy_fails_closed_on_a_missing_subject_or_unknown_level():
 def test_sensitive_entities_carry_their_tag():
     assert get_model_sensitivity(CoursePayment) == DataSensitivity.FINANCIAL
     assert get_model_sensitivity(CourseDocument) == DataSensitivity.PERSONAL
-    assert get_model_sensitivity(CourseDocumentAttachment) == DataSensitivity.PERSONAL
 
 
 def test_an_untagged_entity_reads_as_operational():

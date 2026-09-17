@@ -64,7 +64,6 @@ TABLES_UNDER_ROW_LEVEL_SECURITY = frozenset(
         "schools_candidateprofile",
         "schools_coursechatmessage",
         "schools_coursedocument",
-        "schools_coursedocumentattachment",
         "schools_courseenrollment",
         "schools_courseinstallment",
         "schools_generateddocumentsnapshot",

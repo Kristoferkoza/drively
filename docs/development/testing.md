@@ -175,9 +175,9 @@ podman compose exec backend black --check .
 - When adding a new school module, create or extend a focused domain test file
   or nested workflow package.
 - Tests that write files (profile avatar, school media) get a fresh
-  `MEDIA_ROOT` and `PRIVATE_MEDIA_ROOT` per pytest process from
-  `tests/conftest.py`, so generated WebP files neither leak into the real
-  media directory nor collide between parallel workers.
+  `MEDIA_ROOT` per pytest process from `tests/conftest.py`, so generated WebP
+  files neither leak into the real media directory nor collide between parallel
+  workers.
 - A rate-limit test lowers its scope through
   `tests.helpers.throttling.throttle_rate`, which also stops the throttle
   clock for the test. Patching `THROTTLE_RATES` by hand reintroduces the race

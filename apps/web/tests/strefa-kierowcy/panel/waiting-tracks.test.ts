@@ -10,12 +10,6 @@ import type {
 
 const NOW = new Date('2026-08-14T10:00:00Z');
 
-const attachment = (createdAt: Date) =>
-    ({
-        uuid: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-        createdAt,
-    }) as unknown as NonNullable<CourseDocument['latestAttachment']>;
-
 const document = (overrides: Partial<CourseDocument> = {}): CourseDocument =>
     ({
         uuid: '11111111-1111-4111-8111-111111111111',
@@ -23,7 +17,7 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument =>
         status: 'RECEIVED',
         required: true,
         verifiedAt: null,
-        latestAttachment: null,
+        updatedAt: new Date('2026-08-13T10:00:00Z'),
         ...overrides,
     }) as CourseDocument;
 
@@ -62,9 +56,7 @@ describe('getDriverZoneWaitingTracks', () => {
             readiness: readiness({
                 documents: [
                     document({
-                        latestAttachment: attachment(
-                            new Date('2026-08-13T10:00:00Z'),
-                        ),
+                        updatedAt: new Date('2026-08-13T10:00:00Z'),
                     }),
                 ],
             }),
@@ -82,9 +74,7 @@ describe('getDriverZoneWaitingTracks', () => {
             readiness: readiness({
                 documents: [
                     document({
-                        latestAttachment: attachment(
-                            new Date('2026-08-01T10:00:00Z'),
-                        ),
+                        updatedAt: new Date('2026-08-01T10:00:00Z'),
                     }),
                 ],
             }),
@@ -103,9 +93,6 @@ describe('getDriverZoneWaitingTracks', () => {
                     document({
                         status: 'ACCEPTED',
                         verifiedAt: new Date('2026-08-12T10:00:00Z'),
-                        latestAttachment: attachment(
-                            new Date('2026-08-10T10:00:00Z'),
-                        ),
                     }),
                 ],
             }),

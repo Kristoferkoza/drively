@@ -68,7 +68,7 @@ from .choices import (
     VehicleTransmission,
 )
 from .document_snapshots import GeneratedDocumentSnapshot
-from .documents import CourseDocument, CourseDocumentAttachment
+from .documents import CourseDocument
 from .enrollments import (
     CourseEnrollment,
     CourseInstructorAssignmentHistory,
@@ -128,7 +128,6 @@ __all__ = [
     "CourseChatReadState",
     "CourseClosureReason",
     "CourseDocument",
-    "CourseDocumentAttachment",
     "CourseDocumentStatus",
     "CourseDocumentType",
     "CourseEnrollment",

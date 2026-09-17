@@ -1,43 +1,26 @@
 import uuid
 from pathlib import Path
 
-from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.utils.text import slugify
 
 SCHOOL_JOIN_CODE_LENGTH = 10
 
 
-class PrivateFileSystemStorage(FileSystemStorage):
-    """A store with no public address at all.
-
-    Refusing ``url()`` is the point: ``base_url=None`` falls back to ``MEDIA_URL`` and keeps handing out a path anybody can download, so reaching for it here raises instead.
-    """
-
-    def url(self, name):
-        raise ValueError(
-            "Skan dokumentu kursanta nie ma publicznego adresu. Użyj widoku "
-            "pobierania, który sprawdza uprawnienie "
-            "(SchoolCourseDocumentAttachmentDetailView)."
-        )
-
-
+# Nothing stores a file through these any more: the learner's document scans they
+# served are gone. Migrations 0015 and 0098 still name them on a historical
+# FileField, and Django calls a storage callable while rebuilding that field, so
+# they stay importable until the migration history is squashed.
 def private_document_storage():
-    """Storage for files that may only leave through a permission check.
+    return FileSystemStorage()
 
-    Outside ``MEDIA_ROOT`` so no static handler can serve them by path, and a callable so migrations record the reference rather than a storage bound to one path.
-    """
 
-    return PrivateFileSystemStorage(location=settings.PRIVATE_MEDIA_ROOT)
+def course_document_attachment_upload_path(instance, filename):
+    return f"course-documents/{uuid.uuid4().hex}{Path(filename).suffix.lower()}"
 
 
 def generate_school_join_code():
     return uuid.uuid4().hex[:SCHOOL_JOIN_CODE_LENGTH].upper()
-
-
-def course_document_attachment_upload_path(instance, filename):
-    suffix = Path(filename).suffix.lower()
-    return f"course-documents/{instance.document.uuid}/{uuid.uuid4().hex}{suffix}"
 
 
 # Keep migration serialization paths stable after splitting ``apps.schools.models``

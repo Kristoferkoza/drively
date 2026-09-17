@@ -5,7 +5,6 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
-import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
 import { myCourseRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -20,7 +19,6 @@ import {
     respondToMyCourseLessonProposal,
     sendMyCourseChatMessage,
     signMyCourseLessonCard,
-    uploadMyCourseDocumentFile,
 } from './api';
 import {
     cancelMyCourseLessonSchema,
@@ -342,55 +340,6 @@ export const respondToMyCourseInstructorProposalAction = async (
         errorMessage:
             'Nie udało się zapisać odpowiedzi na propozycję instruktora.',
         logLabel: 'respondToMyCourseInstructorProposalAction',
-    });
-
-    return mutation(_prev, formData);
-};
-
-const DOCUMENT_UPLOAD_ERROR_MESSAGE = 'Nie udało się przesłać dokumentu.';
-
-interface DocumentUploadInput {
-    documentUuid: string;
-    payload: FormData;
-}
-
-const getDocumentUploadInput = (
-    formData: FormData,
-): ValidationResult<DocumentUploadInput> => {
-    const parsed = courseDocumentUploadSchema.safeParse({
-        documentUuid: formData.get('documentUuid'),
-        file: formData.get('file'),
-    });
-
-    if (!parsed.success) return { success: false };
-
-    const payload = new FormData();
-    payload.set('file', parsed.data.file);
-
-    return {
-        success: true,
-        data: { documentUuid: parsed.data.documentUuid, payload },
-    };
-};
-
-export const uploadMyCourseDocumentAction = async (
-    courseUuid: string,
-    _prev: FormState,
-    formData: FormData,
-): Promise<FormState> => {
-    const mutation = createMutationAction({
-        parse: getDocumentUploadInput,
-        mutate: ({ documentUuid, payload }) =>
-            uploadMyCourseDocumentFile(courseUuid, documentUuid, payload),
-        isSuccess: Boolean,
-        revalidate: () => COURSE_PATHS(courseUuid),
-        success: () => ({
-            success: true,
-            message: 'Dokument został przesłany do weryfikacji.',
-        }),
-        invalidMessage: 'Wybierz plik dokumentu.',
-        errorMessage: DOCUMENT_UPLOAD_ERROR_MESSAGE,
-        logLabel: 'uploadMyCourseDocumentAction',
     });
 
     return mutation(_prev, formData);

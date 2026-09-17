@@ -11,6 +11,15 @@ paths:
   on what the migration does, not on the comment above it: a header or a
   docstring carries no state, so rewording one changes nothing a database has
   already recorded.
+- Deleting a model does not free the callables its `FileField` named. The
+  historical migrations import the storage callable and the `upload_to`
+  function by dotted path, and Django calls the storage callable while it
+  rebuilds that historical field, so removing either breaks every database
+  built from zero, every pytest run included. Keep them importable as minimal
+  shims whose comment says only migration history uses them, until the history
+  is squashed; `private_document_storage` and
+  `course_document_attachment_upload_path` in `apps/schools/models/utils.py`
+  are the precedent.
 - After every model change, check that the state still agrees:
   `python manage.py makemigrations --check --dry-run` (in the container, through
   the backend wrapper). Drift between models and migrations blocks the PR.

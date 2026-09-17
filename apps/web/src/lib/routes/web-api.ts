@@ -9,7 +9,6 @@ export const webApiRoutes = {
     root: routePath('/api'),
     funnelEvents: routePath('/api/funnel'),
     geocoding: routePath('/api/geokodowanie'),
-    documentAttachments: routePath('/api/dokumenty'),
     checkoutSessions: routePath('/api/payments/checkout-sessions'),
     sessionComplaints: routePath(
         '/api/payments/checkout-sessions/{sessionUuid}/complaints',

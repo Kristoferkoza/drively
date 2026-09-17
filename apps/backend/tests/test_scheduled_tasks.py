@@ -1,7 +1,7 @@
 """RT-01, the recurring commands finally have a clock.
 
 Fifteen management commands existed and nothing called them: a checkout sat
-``PENDING`` forever despite its 30-minute TTL, and attachments outlived their
+``PENDING`` forever despite its 30-minute TTL, and lesson cards outlived their
 retention window. These tests pin the two properties that make the ticker worth
 having, every task really is dispatched, and one broken task does not stop the
 clock for the rest.
@@ -115,7 +115,7 @@ def test_the_expiry_passes_run_more_often_than_the_retention_passes():
     intervals = {task.command: task.every_seconds for task in SCHEDULED_TASKS}
 
     assert intervals["expire_payment_checkouts"] <= 5 * 60
-    assert intervals["expire_lesson_proposals"] < intervals["purge_expired_document_attachments"]
+    assert intervals["expire_lesson_proposals"] < intervals["destroy_expired_lesson_cards"]
 
 
 def test_every_scheduled_command_exists():

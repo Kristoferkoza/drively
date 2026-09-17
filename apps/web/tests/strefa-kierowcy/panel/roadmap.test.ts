@@ -15,7 +15,6 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument =>
         status: 'MISSING',
         required: true,
         verifiedAt: null,
-        latestAttachment: null,
         ...overrides,
     }) as CourseDocument;
 
@@ -80,13 +79,7 @@ describe('getDriverZoneRoadmap', () => {
     it('says the school has the case while a document waits for a verdict', () => {
         const rows = getDriverZoneRoadmap({
             readiness: readiness({
-                documents: [
-                    document({
-                        status: 'RECEIVED',
-                        latestAttachment:
-                            {} as CourseDocument['latestAttachment'],
-                    }),
-                ],
+                documents: [document({ status: 'RECEIVED' })],
             }),
             course: course(),
         });

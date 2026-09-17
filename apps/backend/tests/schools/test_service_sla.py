@@ -16,9 +16,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseChatMessage,
-    CourseDocument,
-    CourseDocumentAttachment,
-    CourseDocumentStatus,
     CourseEnrollment,
     DrivingLessonStatus,
     LessonOfficialEntry,
@@ -120,7 +117,7 @@ def test_every_metric_the_spec_names_is_present_in_the_payload(school):
     payload = build_school_sla(_school_wide(school), now=NOW)
 
     assert [item["metric"] for item in payload["metrics"]] == list(METRIC_CODES)
-    assert len(METRIC_CODES) == 7
+    assert len(METRIC_CODES) == 6
 
 
 def test_the_wait_the_product_cannot_record_says_so_instead_of_guessing(school):
@@ -301,95 +298,20 @@ def test_a_lesson_driven_before_the_assignment_does_not_count_as_the_wait(school
 
 
 def test_no_metric_can_report_a_negative_wait(school):
-    """A decision stamped before the upload it decided on is a zero wait, not -3 h."""
-    enrollment = _enroll(school, created_at=NOW - timedelta(days=60))
-    document = CourseDocument.objects.create(
-        enrollment=enrollment,
-        type="PKK",
-        status=CourseDocumentStatus.ACCEPTED,
-        verified_at=NOW - timedelta(days=11),
-    )
-    attachment = CourseDocumentAttachment.objects.create(
-        document=document,
-        original_filename="pkk.pdf",
-        file="documents/pkk.pdf",
-    )
-    CourseDocumentAttachment.objects.filter(pk=attachment.pk).update(
-        created_at=NOW - timedelta(days=10)
+    """An end stamped before its start is a zero wait, not a school faster than instant.
+
+    Reassignment is how this shows up on real data: the enrolment keeps its own
+    date while `assigned_instructor_at` moves to the new instructor.
+    """
+    enrollment = _enroll(school, created_at=NOW - timedelta(days=30))
+    CourseEnrollment.objects.filter(pk=enrollment.pk).update(
+        assigned_instructor_at=NOW - timedelta(days=31)
     )
 
-    metric = _metric(school, "DOCUMENT_DECISION")
+    metric = _metric(school, "OFFICE_FIRST_RESPONSE")
 
     assert metric["closedCount"] == 1
     assert metric["medianHours"] == 0.0
-    assert metric["p90Hours"] == 0.0
-
-
-def test_a_document_decision_is_measured_from_the_upload_not_the_checklist_row(school):
-    """The checklist row appears when the course starts and nobody uploaded yet.
-
-    Measuring from there would report the student's own delay as the school's
-    response time.
-    """
-
-    enrollment = _enroll(school, created_at=NOW - timedelta(days=60))
-    document = CourseDocument.objects.create(
-        enrollment=enrollment,
-        type="PKK",
-        status=CourseDocumentStatus.ACCEPTED,
-        verified_at=NOW - timedelta(days=9),
-    )
-    CourseDocument.objects.filter(pk=document.pk).update(created_at=NOW - timedelta(days=60))
-    attachment = CourseDocumentAttachment.objects.create(
-        document=document,
-        original_filename="pkk.pdf",
-        file="documents/pkk.pdf",
-    )
-    CourseDocumentAttachment.objects.filter(pk=attachment.pk).update(
-        created_at=NOW - timedelta(days=10)
-    )
-
-    metric = _metric(school, "DOCUMENT_DECISION")
-
-    assert metric["closedCount"] == 1
-    assert metric["medianHours"] == 24.0
-
-
-def test_an_uploaded_document_nobody_decided_on_is_open(school):
-    enrollment = _enroll(school, created_at=NOW - timedelta(days=60))
-    document = CourseDocument.objects.create(
-        enrollment=enrollment,
-        type="PKK",
-        status=CourseDocumentStatus.PENDING,
-    )
-    attachment = CourseDocumentAttachment.objects.create(
-        document=document,
-        original_filename="pkk.pdf",
-        file="documents/pkk.pdf",
-    )
-    CourseDocumentAttachment.objects.filter(pk=attachment.pk).update(
-        created_at=NOW - timedelta(days=10)
-    )
-
-    metric = _metric(school, "DOCUMENT_DECISION")
-
-    assert metric["openCount"] == 1
-    assert metric["openOverdueCount"] == 1
-
-
-def test_a_document_with_no_attachment_is_not_a_wait_at_all(school):
-    """A checklist row nobody uploaded to is the student's turn, not the school's."""
-    enrollment = _enroll(school, created_at=NOW - timedelta(days=60))
-    CourseDocument.objects.create(
-        enrollment=enrollment,
-        type="PKK",
-        status=CourseDocumentStatus.MISSING,
-    )
-
-    metric = _metric(school, "DOCUMENT_DECISION")
-
-    assert metric["closedCount"] == 0
-    assert metric["openCount"] == 0
 
 
 def test_lesson_documentation_is_measured_from_the_end_of_the_lesson(school):
@@ -469,7 +391,7 @@ def test_the_endpoint_answers_for_a_member_of_the_school(school):
     assert response.status_code == 200
     body = response.json()
     assert body["windowDays"] == DEFAULT_WINDOW_DAYS
-    assert len(body["metrics"]) == 7
+    assert len(body["metrics"]) == 6
 
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):

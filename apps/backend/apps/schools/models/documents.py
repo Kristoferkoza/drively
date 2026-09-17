@@ -5,7 +5,6 @@ from apps.common.db_scope import TenantScopedManager
 from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import CourseDocumentStatus, CourseDocumentType, DataSensitivity
-from .utils import course_document_attachment_upload_path, private_document_storage
 
 
 class CourseDocument(UuidModel, TimeStampedModel):
@@ -56,39 +55,3 @@ class CourseDocument(UuidModel, TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.enrollment} - {self.type} ({self.status})"
-
-
-class CourseDocumentAttachment(UuidModel):
-    data_sensitivity = DataSensitivity.PERSONAL
-
-    objects = TenantScopedManager()
-
-    document = models.ForeignKey(
-        "schools.CourseDocument",
-        related_name="attachments",
-        on_delete=models.CASCADE,
-    )
-    uploaded_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        related_name="uploaded_course_document_attachments",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-    )
-    file = models.FileField(
-        upload_to=course_document_attachment_upload_path,
-        storage=private_document_storage,
-    )
-    original_filename = models.CharField(max_length=255)
-    content_type = models.CharField(max_length=120, blank=True)
-    size = models.PositiveIntegerField(default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ("-created_at", "-id")
-        indexes = [
-            models.Index(fields=("document", "-created_at"), name="course_doc_attach_doc_idx"),
-        ]
-
-    def __str__(self) -> str:
-        return f"{self.original_filename} ({self.document})"

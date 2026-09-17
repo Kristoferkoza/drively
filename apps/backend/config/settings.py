@@ -244,14 +244,6 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
-# Files nobody may read without a permission check, kept outside MEDIA_ROOT so
-# that no static handler and no misconfigured web server can serve them by path.
-# Student document scans live here: the audit of 2026-08-07 downloaded a named
-# student's medical certificate with no Authorization header and no session
-# cookie, because the only thing serving files was Django's DEBUG static handler
-# and the API handed out the path itself. Reachable now only through
-# CourseDocumentAttachmentDownloadView, which resolves the membership first.
-PRIVATE_MEDIA_ROOT = BASE_DIR / "private-media"
 THEORY_MEDIA_BASE_URL = env("THEORY_MEDIA_BASE_URL")
 THEORY_MEDIA_STORAGE_PREFIX = env("THEORY_MEDIA_STORAGE_PREFIX").strip("/")
 THEORY_GUEST_EXAM_COOKIE_NAME = env("THEORY_GUEST_EXAM_COOKIE_NAME")
@@ -589,12 +581,6 @@ REST_FRAMEWORK = {
         # that reports a handful of legal changes a day, tight enough that a
         # loop cannot fill the moderation queue faster than a human empties it.
         "editorial_ingest": "60/hour",
-        # SEC-02: per-user document upload cap (abuse / storage-exhaustion guard).
-        "document_upload": "60/hour",
-        # SEC-02: the same guard for the destructive counterpart (QA-WEB-030) - a
-        # compromised or scripted account should not be able to sweep through
-        # every attachment of every student faster than a person would notice.
-        "document_delete": "60/hour",
         # QA-97: the bulk export builds the whole result in one request and
         # measured at p50 763 ms over a full roster, five times the student list
         # on the same data. Under the global 300/min one account could order

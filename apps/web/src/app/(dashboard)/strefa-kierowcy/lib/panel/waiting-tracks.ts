@@ -72,9 +72,8 @@ export const getDriverZoneWaitingTracks = ({
     for (const document of readiness?.documents ?? []) {
         // Delivered and not yet judged: the learner has nothing left to do here.
         const isWaitingForSchool =
-            document.latestAttachment !== null &&
-            document.verifiedAt === null &&
-            document.status !== 'ACCEPTED';
+            (document.status === 'RECEIVED' || document.status === 'PENDING') &&
+            document.verifiedAt === null;
 
         if (!isWaitingForSchool) continue;
 
@@ -83,7 +82,9 @@ export const getDriverZoneWaitingTracks = ({
                 `document:${document.uuid}`,
                 'SCHOOL',
                 `Sprawdzenie dokumentu: ${document.typeLabel}`,
-                document.latestAttachment?.createdAt ?? null,
+                // The office recorded the paperwork when it arrived, so the row's
+                // own timestamp is when this wait started.
+                document.updatedAt,
                 WAITING_WINDOWS.documentVerification,
                 now,
             ),

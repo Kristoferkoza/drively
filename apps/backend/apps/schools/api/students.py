@@ -380,9 +380,7 @@ class SchoolStudentReadinessView(APIView):
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         enrollment = get_object_or_404(
-            get_school_student_enrollments(membership).prefetch_related(
-                "documents__attachments__uploaded_by"
-            ),
+            get_school_student_enrollments(membership),
             uuid=enrollment_uuid,
         )
         # staff wrote the checklist note, staff reads it back.
@@ -394,9 +392,7 @@ class SchoolStudentReadinessView(APIView):
     def patch(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         enrollment = get_object_or_404(
-            get_school_student_enrollments(membership).prefetch_related(
-                "documents__attachments__uploaded_by"
-            ),
+            get_school_student_enrollments(membership),
             uuid=enrollment_uuid,
         )
         serializer = CourseReadinessUpdateSerializer(data=request.data)
@@ -404,9 +400,7 @@ class SchoolStudentReadinessView(APIView):
         serializer.save(enrollment=enrollment, updated_by=request.user)
 
         refreshed = get_object_or_404(
-            get_school_student_enrollments(membership).prefetch_related(
-                "documents__attachments__uploaded_by"
-            ),
+            get_school_student_enrollments(membership),
             uuid=enrollment_uuid,
         )
         response_serializer = CourseReadinessSerializer(

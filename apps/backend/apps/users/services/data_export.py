@@ -215,7 +215,7 @@ def _section_rows(section: ExportSection, user: User) -> list[dict]:
 
 def build_user_data_export(user: User) -> dict:
     """Everything the product holds about this person, as one document."""
-    # Documents, chat messages and attachments sit behind policies a learner
+    # Documents and chat messages sit behind policies a learner
     # passes on `app.current_user` alone, so without this the export is empty on
     # PostgreSQL and full on SQLite, which leaves the tests green.
     set_current_user(user.pk)

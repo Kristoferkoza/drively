@@ -4,7 +4,6 @@ import { CourseReadinessCard } from '@/components/course-readiness/CourseReadine
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { uploadMyCourseDocumentAction } from '../../lib/actions';
 import { getMyCourseReadiness } from '../../lib/api';
 
 export const metadata = privatePageMetadata(
@@ -20,12 +19,7 @@ const MyCourseFormalitiesPage = async ({
     const readiness = await getMyCourseReadiness(uuid);
     if (!readiness) notFound();
 
-    return (
-        <CourseReadinessCard
-            readiness={readiness}
-            uploadDocumentAction={uploadMyCourseDocumentAction.bind(null, uuid)}
-        />
-    );
+    return <CourseReadinessCard readiness={readiness} />;
 };
 
 export default MyCourseFormalitiesPage;

@@ -1,22 +1,14 @@
 import { Badge } from '@/components/ui/badge';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
-import { attachmentHref } from '@/lib/documents/attachment-href';
 import { formatDate } from '@/lib/formatters/date';
 import {
     getDocumentStatusLabel,
     getDocumentStatusVariant,
 } from '@/lib/status/documents';
-import type { FormState } from '@/types/form-state';
-
-import { CourseDocumentUploadForm } from '../CourseDocumentUploadForm';
 
 interface CourseReadinessDocumentsProps {
     documents: CourseReadiness['documents'];
-    uploadDocumentAction?: (
-        prev: FormState,
-        formData: FormData,
-    ) => Promise<FormState>;
 }
 
 // Shared with the risks card that links here, so a rename in one place cannot
@@ -25,7 +17,6 @@ export const COURSE_READINESS_DOCUMENTS_ANCHOR = 'dokumenty-do-dostarczenia';
 
 export const CourseReadinessDocuments = ({
     documents,
-    uploadDocumentAction,
 }: CourseReadinessDocumentsProps) => {
     if (documents.length === 0) return null;
 
@@ -56,26 +47,6 @@ export const CourseReadinessDocuments = ({
                                     Ważne do {formatDate(document.validUntil)}.
                                 </p>
                             )}
-                            {document.latestAttachment && (
-                                <p className="text-muted-foreground text-xs">
-                                    Ostatni plik:{' '}
-                                    <a
-                                        href={
-                                            attachmentHref(
-                                                document.latestAttachment.url,
-                                            ) ?? undefined
-                                        }
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="font-bold underline-offset-4 hover:underline"
-                                    >
-                                        {
-                                            document.latestAttachment
-                                                .originalFilename
-                                        }
-                                    </a>
-                                </p>
-                            )}
                             {document.note && (
                                 <p className="text-xs">
                                     Notatka: {document.note}
@@ -91,14 +62,6 @@ export const CourseReadinessDocuments = ({
                             >
                                 {getDocumentStatusLabel(document.status)}
                             </Badge>
-                            {uploadDocumentAction &&
-                                document.status !== 'ACCEPTED' && (
-                                    <CourseDocumentUploadForm
-                                        documentUuid={document.uuid}
-                                        uploadAction={uploadDocumentAction}
-                                        compact
-                                    />
-                                )}
                         </div>
                     </div>
                 ))}

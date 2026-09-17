@@ -83,8 +83,6 @@ const RAW_DETAIL = {
             note: 'Orzeczenie nadal ważne.',
             verifiedAt: '2026-07-27T00:01:38.212297+02:00',
             verifiedByName: 'Marta Manager',
-            attachments: [],
-            latestAttachment: null,
         },
     ],
     payment: {

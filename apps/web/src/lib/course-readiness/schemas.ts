@@ -49,33 +49,6 @@ const courseReadinessItemSchema = z.object({
     automatic: z.boolean(),
 });
 
-const courseDocumentAttachmentSchema = z.object({
-    uuid: z.uuid(),
-    url: z.string(),
-    originalFilename: z.string(),
-    contentType: z.string(),
-    size: z.number().int().min(0),
-    uploadedByName: z.string(),
-    createdAt: dateTimeSchema,
-});
-
-// The same ceiling the backend enforces and the form promises, checked here so a
-// scan too big for the server action is refused with a sentence rather than a 413.
-export const MAX_COURSE_DOCUMENT_BYTES = 10 * 1024 * 1024;
-
-const uploadedCourseDocumentFileSchema = z
-    .custom<File>((value) => value instanceof File && value.size > 0, {
-        error: 'Wybierz plik dokumentu.',
-    })
-    .refine((file) => file.size <= MAX_COURSE_DOCUMENT_BYTES, {
-        error: 'Plik jest za duży. Maksymalny rozmiar to 10 MB.',
-    });
-
-export const courseDocumentUploadSchema = z.object({
-    documentUuid: z.uuid(),
-    file: uploadedCourseDocumentFileSchema,
-});
-
 export const courseDocumentSchema = z.object({
     uuid: z.uuid(),
     type: courseDocumentTypeSchema,
@@ -87,8 +60,9 @@ export const courseDocumentSchema = z.object({
     note: z.string(),
     verifiedAt: dateTimeSchema.nullable(),
     verifiedByName: z.string(),
-    attachments: z.array(courseDocumentAttachmentSchema).default([]),
-    latestAttachment: courseDocumentAttachmentSchema.nullable().default(null),
+    // When the school last moved this row. For paperwork it has recorded but not
+    // judged, that is when it arrived, which is what the waiting view counts from.
+    updatedAt: dateTimeSchema,
     // Populated only for MEDICAL_CERTIFICATE today; every other
     // type reads null rather than a fabricated date.
     validUntil: dateSchema.nullable(),

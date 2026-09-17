@@ -1,8 +1,9 @@
 # Dokumenty kursanta
 
 Kazdy kurs ma liste wymaganych dokumentow, ktore kursant musi dostarczyc, zanim
-bedzie w pelni gotowy do nauki i egzaminu. Kursant wgrywa dokumenty w szczegolach
-swojego kursu (Moje kursy), a szkola sprawdza je w zakladce Kursanci > Dokumenty.
+bedzie w pelni gotowy do nauki i egzaminu. Kursant dostarcza dokumenty szkole
+poza systemem, a szkola odnotowuje je w zakladce Kursanci > Dokumenty. Kursant
+widzi stan kazdej pozycji w szczegolach swojego kursu (Moje kursy).
 
 ## Jakie dokumenty sa wymagane
 
@@ -50,29 +51,17 @@ zaznaczenie nie przesuwa daty (profil wrocil wtedy, kiedy wrocil), a odznaczenie
 kasuje zapis, bo pomylke trzeba dac sie cofnac. Pozycja **Zwrot profilu PKK do
 starostwa** w pakiecie ukonczenia odhacza sie dokladnie tym polem.
 
-## Wgrywanie dokumentow
+## Dostarczanie dokumentow
 
-Kursant wgrywa plik dla kazdego wymaganego dokumentu z poziomu szczegolow kursu.
-Szkola moze wgrac plik za kursanta, jesli dostala dokument poza systemem (np. papierowo).
+Kursant dostarcza dokument szkole poza systemem: przynosi go do biura albo
+pokazuje przed jazda. Szkola odnotowuje ten fakt, zmieniajac status pozycji i
+wpisujac numer dokumentu, jesli dokument go ma.
 
-Obslugiwane formaty: PDF, JPG/JPEG, PNG oraz WEBP. Maksymalny rozmiar pliku to 10 MB.
-
-Dokument mozna wgrywac wielokrotnie - jako aktualny pokazywany jest zawsze najnowszy
-plik, a poprzednie wersje pozostaja zapisane w historii.
-
-## Usuwanie załącznika
-
-Dwoje kursantów o tym samym nazwisku to codzienność biura, więc plik trafia
-czasem na dokument niewłaściwej osoby. Taki załącznik da się usunąć z tego
-samego okna „Obsłuż", w którym trafił na dokument - potrzebne jest to samo
-uprawnienie do zarządzania dokumentami, co przy wgrywaniu. Usunięcie kasuje
-zarówno wpis, jak i sam plik na dysku, i jest nieodwracalne.
-
-Usunięcie załącznika nie zmienia statusu dokumentu: status to osobna decyzja
-szkoły, niezależna od tego, jakie pliki są akurat podpięte (np. „Otrzymany"
-może oznaczać papier przyniesiony osobiście, bez żadnego wgranego pliku), więc
-skasowanie skanu jej nie przesądza. Jeśli status miał się zmienić, szkoła robi
-to osobno, tym samym formularzem, którym akceptuje albo odrzuca dokument.
+**Produkt nie przechowuje skanow ani zdjec dokumentow.** Trzyma wylacznie
+rekord: rodzaj dokumentu, status, numer, notatke oraz to, kto i kiedy go
+zweryfikowal. Skan orzeczenia lekarskiego to dana o zdrowiu, a jej
+przechowywanie pociaga za soba obowiazki, ktorych sam rekord nie generuje, wiec
+szkola oglada papier u siebie i zapisuje wylacznie wynik.
 
 ## Statusy dokumentu
 
@@ -80,13 +69,13 @@ Kazdy dokument ma jeden ze statusow:
 
 - **Brak** - dokument nie zostal jeszcze dostarczony,
 - **Otrzymany** - szkola dostala dokument poza systemem, ale jeszcze go nie zaakceptowala,
-- **Oczekuje** - plik zostal przeslany i czeka na weryfikacje szkoly,
+- **Oczekuje** - dokument czeka na decyzje szkoly,
 - **Do poprawy** - dokument wymaga poprawy,
 - **Zaakceptowany** - szkola zaakceptowala dokument,
 - **Odrzucony** - szkola odrzucila dokument.
 
-Wgranie pliku zawsze ustawia status na "Oczekuje". Samo wgranie nie oznacza jeszcze
-spelnienia wymogu - dokument musi zostac sprawdzony i zaakceptowany przez szkole.
+Samo dostarczenie dokumentu nie oznacza jeszcze spelnienia wymogu - musi on
+zostac sprawdzony i zaakceptowany przez szkole.
 
 ## Checklista formalności a status dokumentu
 
@@ -127,7 +116,7 @@ zamiast szukać po kartach poszczególnych kursantów.
 
 ## Akceptacja i gotowosc do kursu
 
-Pracownik szkoly sprawdza najnowszy plik i moze go zaakceptowac, odrzucic albo poprosic
+Pracownik szkoly oglada dostarczony dokument i moze go zaakceptowac, odrzucic albo poprosic
 o poprawe. Przy okazji szkola moze zapisac numer dokumentu i dodac notatke (np. co
 poprawic) - notatke widzi kursant.
 
@@ -135,38 +124,21 @@ Dopiero zaakceptowany dokument odhacza pozycje na liscie gotowosci kursanta. Kie
 wszystkie wymagane dokumenty sa zaakceptowane, kursant ma z glowy formalnosci potrzebne
 do dalszych krokow kursu i egzaminu.
 
-## Jak dlugo zyja przeslane pliki
+## Czego produkt nie przechowuje
 
-Przeslany plik to skan wlasnych papierow kursanta - PKK, orzeczenia lekarskiego,
-zgody opiekuna - wiec jest to najwrazliwsza rzecz, jaka system przechowuje.
-Dlatego plik **znika razem ze swoim wpisem**: usuniecie zalacznika, kursu,
-kursanta czy calej szkoly kasuje takze sam plik z dysku. Wczesniej wpis znikal,
-a plik zostawal - skan lezal dalej na serwerze, a w bazie nie bylo juz niczego,
-co by na niego wskazywalo.
+Skanow i zdjec dokumentow kursanta nie ma w systemie i nigdy nie trafiaja na
+dysk serwera. Zostaje sam rekord, ktory znika razem z kursem i kursantem.
 
-Niezaleznie od tego pliki **wygasaja z czasem**. Zalacznik jest kasowany po
-**24 miesiacach od przeslania**, ale tylko wtedy, gdy kurs nie jest juz
-aktywny. Trwajacy kurs trzyma swoje dokumenty przy zyciu niezaleznie od tego,
-jak dlugo trwa - kursowi, ktory przeciagnal sie ponad dwa lata, papiery nie
-znikna w trakcie.
-
-Okres 24 miesięcy to **decyzja produktowa przez analogię do § 18
-rozporządzenia, nie wymóg prawny**: żaden przepis nie mówi o tych skanach, więc
-przyjęto ten sam okres, który obowiązuje kartę przeprowadzonych zajęć, zamiast
-wymyślać drugi. Dziesięcioletni zegar książki ewidencji odrzucono, bo trzymałby
-dane osobowe pięć razy dłużej, niż cokolwiek tego wymaga, a RODO każe taki okres
-uzasadnić (decyzja właściciela, 2026-09-05).
-
-Kasowanie uruchamia komenda `purge_expired_document_attachments` (z `--dry-run`
-do podgladu, ile zalacznikow jest wymagalnych). Komenda jest idempotentna i
-biegnie raz na dobę z harmonogramu `run_scheduled_tasks`, tak jak niszczenie
-kart zajęć; można ją też uruchomić ręcznie.
+Dlatego nie ma tu ani okresu retencji plikow, ani zadania czyszczacego, ani
+kopii skanu w archiwum kopii zapasowych: nie ma czego kasowac. Wczesniej
+zalaczniki wygasaly po 24 miesiacach i kasowala je osobna komenda, ale caly ten
+mechanizm zniknal razem z przechowywaniem plikow.
 
 
-## Kto moze wgrywac i weryfikowac dokumenty
+## Kto moze odnotowywac i weryfikowac dokumenty
 
 Modul Dokumenty ma **jedno uprawnienie**, niezaleznie od tego, skad wchodzisz.
-Wgranie dokumentu z karty kursanta i wgranie go z listy dokumentow to ta sama
+Zmiana statusu z karty kursanta i zmiana go z listy dokumentow to ta sama
 czynnosc, wiec pyta o to samo: uprawnienie do zarzadzania dokumentami.
 
 Wczesniej karta kursanta pytala o zarzadzanie kursantami, a lista dokumentow o
@@ -211,24 +183,6 @@ ruch**:
 Rozróżnienie „szkoła to ogląda" od „szkoła czeka na Ciebie" jest celowe: gdyby
 oba stany wyglądały tak samo, lista czytałaby się jak praca domowa, którą
 kursant już oddał.
-
-### Wysyłanie dokumentu z telefonu
-
-Przy dokumencie, który czeka na kursanta, są dwa przyciski: **Zrób zdjęcie** i
-**Wybierz z galerii**. Aparat jest pierwszy, bo o to w robieniu tego na
-telefonie chodzi, orzeczenie leży na stole, a nie w folderze.
-
-Aplikacja przyjmuje JPG, PNG i WEBP do 10 MB. Zdjęcie z aparatu jest
-zapisywane w jakości wystarczającej, żeby tekst dokumentu był czytelny, ale
-niższej niż pełna: pełna jakość regularnie przekracza limit, a kursant
-dowiadywałby się o tym dopiero po odrzuceniu. Rozmiar sprawdzamy jeszcze przed
-wysłaniem, bo liczba prób wysłania w ciągu doby jest ograniczona.
-
-Po wysłaniu dokument dostaje status **Do weryfikacji**, decyzję podejmuje
-szkoła. Jeśli aplikacja nie dostanie dostępu do aparatu albo do zdjęć, mówi o
-tym wprost i odsyła do ustawień telefonu.
-
-Plików PDF nie wyślesz jeszcze z aplikacji, tę drogę obsługuje panel.
 
 ## Masowy eksport dokumentów końcowych
 

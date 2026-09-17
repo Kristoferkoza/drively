@@ -9,7 +9,7 @@ The rate is lowered to 1/min through ``tests.helpers.throttling.throttle_rate``,
 so the limit is reachable in two requests on a throttle clock that stands still
 for the test. Patching ``THROTTLE_RATES`` is the route because DRF resolves that
 class attribute at import time, so ``@override_settings`` does not reliably
-reach it (same reason as ``test_document_upload_rate_limit``).
+reach it.
 """
 
 import pytest

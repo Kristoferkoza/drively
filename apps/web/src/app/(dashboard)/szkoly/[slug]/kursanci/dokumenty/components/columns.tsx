@@ -2,7 +2,6 @@ import { createColumn } from '@/components/static-table';
 import { DocumentStatusBadge } from '@/components/status';
 import { Badge } from '@/components/ui/badge';
 
-import { attachmentHref } from '@/lib/documents/attachment-href';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { SchoolCourseDocument } from '../lib/schemas';
@@ -69,26 +68,6 @@ export const getDocumentColumns = ({
         header: 'Status',
         cell: (document) => <DocumentStatusBadge status={document.status} />,
         width: 'fit',
-    }),
-    createColumn<SchoolCourseDocument>({
-        header: 'Plik',
-        cell: (document) =>
-            document.latestAttachment ? (
-                <a
-                    href={
-                        attachmentHref(document.latestAttachment.url) ??
-                        undefined
-                    }
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-bold underline-offset-4 hover:underline"
-                >
-                    {document.latestAttachment.originalFilename}
-                </a>
-            ) : (
-                <span className="text-muted-foreground">Brak pliku</span>
-            ),
-        cellClassName: 'text-sm',
     }),
     createColumn<SchoolCourseDocument>({
         header: 'Weryfikacja',

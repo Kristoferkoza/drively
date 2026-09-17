@@ -8,9 +8,7 @@ import {
     type CourseExamStatus,
 } from '@/lib/course-exams/schemas';
 import {
-    rawCourseDocumentSchema,
     rawCourseReadinessSchema,
-    type CourseDocument,
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
 import {
@@ -325,34 +323,6 @@ export const createMyCourseStateExam = async (
         fallbackMessage: STATE_EXAM_CREATE_ERROR_MESSAGE,
         failureCode: 'MY_COURSE_EXAM_CREATE_FAILED',
     });
-};
-
-export const uploadMyCourseDocumentFile = async (
-    courseUuid: string,
-    documentUuid: string,
-    formData: FormData,
-): Promise<CourseDocument | null> => {
-    const response = await api.postForm(
-        myCoursesApiPaths.documentUpload.format({
-            courseUuid,
-            documentUuid,
-        }),
-        formData,
-    );
-
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return null;
-    }
-    if (!response.ok) {
-        throw new Error('MY_COURSE_DOCUMENT_UPLOAD_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawCourseDocumentSchema.parse(raw);
 };
 
 export interface CourseReviewCreateInput {

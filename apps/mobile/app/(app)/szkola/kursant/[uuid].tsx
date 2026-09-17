@@ -316,7 +316,7 @@ function HoursGroup({ student }: { student: Student }) {
     );
 }
 
-// The count covers required documents only, so an absent optional attachment does
+// The count covers required documents only, so an absent optional document does
 // not read as an incomplete file. A row turns red exactly when it belongs to that
 // count, so the header cannot report something outstanding that no row shows.
 function FormalitiesGroup({ documents }: { documents: Document[] }) {

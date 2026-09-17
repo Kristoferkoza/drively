@@ -9,14 +9,12 @@ The fast lane is SQLite, which has no policies at all. These only run against
 PostgreSQL.
 """
 
-from datetime import date, timedelta
+from datetime import date
 
 import pytest
 from django.conf import settings
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import ProgrammingError, connection, transaction
 from django.http import HttpResponse
-from django.utils import timezone
 
 from apps.common.db_scope import (
     RESTRICTED_ROLE,
@@ -30,14 +28,11 @@ from apps.common.db_scope import (
 from apps.schools.models import (
     CourseChatMessage,
     CourseDocument,
-    CourseDocumentAttachment,
     CourseDocumentStatus,
     CourseDocumentType,
-    CourseEnrollment,
     StudentLead,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
-from apps.schools.services.document_retention import purge_expired_document_attachments
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -71,7 +66,6 @@ class World:
         self.enrollment_b = self._enrollment(self.school_b)
         self.document_a = self._document(self.enrollment_a)
         self.document_b = self._document(self.enrollment_b)
-        self.attachment_a = self._attachment(self.document_a)
         self.message_a = CourseChatMessage.objects.create(
             enrollment=self.enrollment_a,
             sender=self.student,
@@ -112,16 +106,6 @@ class World:
             enrollment=enrollment,
             type=CourseDocumentType.PKK,
             status=CourseDocumentStatus.RECEIVED,
-        )
-
-    @staticmethod
-    def _attachment(document):
-        return CourseDocumentAttachment.objects.create(
-            document=document,
-            file=SimpleUploadedFile("pkk.pdf", b"%PDF-1.4 skan", "application/pdf"),
-            original_filename="pkk.pdf",
-            content_type="application/pdf",
-            size=13,
         )
 
     def manager_client(self, school, email):
@@ -188,7 +172,6 @@ def test_the_middleware_is_installed():
 def test_without_a_scope_nothing_is_readable(world, restricted):
     """Unscoped means empty, not everything. This is the whole inversion."""
     assert CourseDocument.objects.count() == 0
-    assert CourseDocumentAttachment.objects.count() == 0
     assert CourseChatMessage.objects.count() == 0
 
 
@@ -198,9 +181,6 @@ def test_a_forgotten_school_filter_cannot_leak_another_school(world, restricted)
 
     assert list(CourseDocument.objects.values_list("id", flat=True)) == [world.document_a.id]
     assert list(CourseChatMessage.objects.values_list("id", flat=True)) == [world.message_a.id]
-    assert list(CourseDocumentAttachment.objects.values_list("id", flat=True)) == [
-        world.attachment_a.id
-    ]
 
 
 def test_raw_sql_cannot_step_around_the_floor(world, restricted):
@@ -217,13 +197,6 @@ def test_raw_sql_cannot_step_around_the_floor(world, restricted):
         visible = cursor.fetchone()[0]
 
     assert visible == 1
-
-
-def test_an_attachment_follows_the_scope_of_its_document(world, restricted):
-    """Attachments carry no enrollment of their own, the scan is two hops out."""
-    set_current_school(world.school_b.id)
-
-    assert CourseDocumentAttachment.objects.count() == 0
 
 
 def test_a_write_outside_the_scope_is_refused(world, restricted):
@@ -316,24 +289,6 @@ def test_the_staff_chat_inbox_still_lists_its_threads(world):
     assert response.status_code == 200
     threads = response.json()["threads"]
     assert [thread["enrollmentUuid"] for thread in threads] == [str(world.enrollment_a.uuid)]
-
-
-def test_retention_still_purges_across_every_school(world, settings, tmp_path):
-    """The audit's loudest silent failure: a purge that quietly deletes nothing.
-
-    Retention runs as a management command, which never enters the restricted
-    role, so it still reads every school, and the scans still expire.
-    """
-    settings.MEDIA_ROOT = tmp_path
-    attachment_b = World._attachment(world.document_b)
-    expired = timezone.now() - timedelta(days=31 * 30)
-    CourseDocumentAttachment.objects.update(created_at=expired)
-    CourseEnrollment.objects.update(status="COMPLETED")
-
-    assert purge_expired_document_attachments() == 2
-    assert not CourseDocumentAttachment.objects.filter(
-        pk__in=[world.attachment_a.pk, attachment_b.pk]
-    ).exists()
 
 
 # --- L26-SEC-09 slice 2/3: learner inquiries ------------------------------

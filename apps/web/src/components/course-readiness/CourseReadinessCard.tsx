@@ -18,10 +18,6 @@ interface CourseReadinessCardProps {
     editable?: boolean;
     viewerIsLearner?: boolean;
     formAction?: (_prev: FormState, formData: FormData) => Promise<FormState>;
-    uploadDocumentAction?: (
-        prev: FormState,
-        formData: FormData,
-    ) => Promise<FormState>;
 }
 
 export const CourseReadinessCard = ({
@@ -29,7 +25,6 @@ export const CourseReadinessCard = ({
     editable = false,
     viewerIsLearner = true,
     formAction,
-    uploadDocumentAction,
 }: CourseReadinessCardProps) => (
     <Card>
         <CardHeader className="space-y-3">
@@ -62,10 +57,7 @@ export const CourseReadinessCard = ({
         <CardContent className="space-y-5">
             <CourseReadinessItems items={readiness.items} />
 
-            <CourseReadinessDocuments
-                documents={readiness.documents}
-                uploadDocumentAction={uploadDocumentAction}
-            />
+            <CourseReadinessDocuments documents={readiness.documents} />
 
             <CourseReadinessNotes notes={readiness.notes} />
 

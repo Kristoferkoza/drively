@@ -14,7 +14,6 @@ import {
 } from '../../lib/api';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
-import { uploadSchoolCourseDocument } from '../dokumenty/lib/actions';
 import { updateStudentReadiness } from '../lib/actions';
 import {
     getSchoolStudent,
@@ -124,14 +123,6 @@ export const StudentDetailsPageContent = async ({
                 theoryPractice={theoryPractice}
                 canCloseCourse={completionCertificate?.canIssue ?? false}
                 updateReadinessAction={updateReadinessAction}
-                uploadDocumentAction={
-                    // Uploading a document is a Documents permission, as on the
-                    // backend. Gating on managing students hid the button from
-                    // someone the backend allows to use it.
-                    access.canManageDocuments
-                        ? uploadSchoolCourseDocument.bind(null, slug)
-                        : undefined
-                }
             />
         </div>
     );

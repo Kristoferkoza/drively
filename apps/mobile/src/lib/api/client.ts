@@ -161,7 +161,7 @@ type ApiOptions = {
 
 // Everything a request does apart from building itself: attach the token, refresh
 // once on 401, map a failure to an error the screens understand, decode the body.
-// `apiFetch` and `apiUpload` each carried a copy, so the refresh rule had two homes.
+// Each entry point used to carry a copy, so the refresh rule had more than one home.
 async function sendWithAuth<T>(
     build: (accessToken: string | null) => Promise<Response>,
     { auth, errorMessage }: { auth: boolean; errorMessage: string },
@@ -212,29 +212,6 @@ export async function apiFetch<T = unknown>(
                 body: body !== undefined ? JSON.stringify(body) : undefined,
             }),
         { auth, errorMessage: 'Błąd żądania.' },
-    );
-}
-
-// The content type is deliberately unset, so React Native fills in
-// `multipart/form-data` with its own boundary: naming the type by hand drops the
-// boundary and the server sees an empty form. A retry is safe, an upload is additive.
-export async function apiUpload<T = unknown>(
-    path: string,
-    form: FormData,
-): Promise<T> {
-    return sendWithAuth<T>(
-        (accessToken) =>
-            request(`${API_URL}${path}`, {
-                method: 'POST',
-                headers: {
-                    Accept: 'application/json',
-                    ...(accessToken
-                        ? { Authorization: `Bearer ${accessToken}` }
-                        : {}),
-                },
-                body: form,
-            }),
-        { auth: true, errorMessage: 'Nie udało się wysłać pliku.' },
     );
 }
 

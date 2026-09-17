@@ -51,7 +51,6 @@ def pytest_configure():
     }
     settings.CACHES["throttle"] = settings.CACHES["default"]
     settings.MEDIA_ROOT = tempfile.mkdtemp(prefix="drively-test-media-")
-    settings.PRIVATE_MEDIA_ROOT = tempfile.mkdtemp(prefix="drively-test-private-media-")
 
 
 @pytest.hookimpl(hookwrapper=True)

@@ -62,8 +62,7 @@ describe('courseDocumentSchema validUntil', () => {
         note: '',
         verifiedAt: null,
         verifiedByName: '',
-        attachments: [],
-        latestAttachment: null,
+        updatedAt: '2026-08-13T10:00:00Z',
         validUntil,
     });
 

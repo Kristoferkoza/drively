@@ -13,7 +13,7 @@ A rate limit is not one safeguard. It is four, and they want different shapes:
 | ---------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
 | Stop credential stuffing and brute force | very tight, per action **and** per account          | `login`, `login_email`, `password_reset*`, `email_verify*`, `oauth`      |
 | Stop the catalogue being scraped         | generous per source address, sized for a whole site | `public_discovery`, `funnel_beacon`                                      |
-| Stop a resource being exhausted          | per user, per expensive operation                   | `document_upload`, `*_avatar_*`, `*_cover_*`, `*_logo_*`, `guest_exam_*` |
+| Stop a resource being exhausted          | per user, per expensive operation                   | `*_avatar_*`, `*_cover_*`, `*_logo_*`, `guest_exam_*`                   |
 | Stop a runaway client                    | per minute, high enough that a person never sees it | `user`                                                                   |
 
 Mixing the last two up is what produced the defect of 2026-08-07: the global
@@ -247,5 +247,4 @@ Mechanics, once a measurement justifies it:
    the global class too if the burst ceiling should still apply.
 4. Add a test that patches `SimpleRateThrottle.THROTTLE_RATES` down to `1/min`.
    `@override_settings` does not reliably reach it: DRF resolves that class
-   attribute at import time. See `tests/schools/test_document_upload_rate_limit.py`
-   and `tests/common/test_user_burst_rate_limit.py`.
+   attribute at import time. See `tests/common/test_user_burst_rate_limit.py`.

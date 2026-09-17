@@ -388,11 +388,10 @@ The `schools` app has 46 tables (105 across all apps).
   `schools_schoolstaffmembership`, `schools_officetask`,
   `schools_studentlead`, `schools_candidateprofile`,
   `schools_trainingcompletioncertificate` and
-  `schools_trainingcompletioncertificaterefusal`. Six reach the scope through
+  `schools_trainingcompletioncertificaterefusal`. Five reach the scope through
   the enrollment they hang off: `schools_coursedocument`,
-  `schools_coursedocumentattachment`, `schools_coursechatmessage`,
-  `schools_courseinstallment`, `schools_generateddocumentsnapshot` and
-  `schools_theoryattendance`. For these a request outside the proved scope
+  `schools_coursechatmessage`, `schools_courseinstallment`,
+  `schools_generateddocumentsnapshot` and `schools_theoryattendance`. For these a request outside the proved scope
   reads nothing, whatever the view forgets.
 - **22 tables carry a direct key to a school and no floor.** They are named in
   `TABLES_WITHOUT_A_TENANT_FLOOR` and include the driving lessons, the official
@@ -476,7 +475,7 @@ Requests declare it automatically (the middleware wraps the whole request, admin
 included, there, the question is not *which* school but whether anything is
 accountable for the query at all). Everything else says it in the open. Retention
 and the demo seed do, because sweeping the whole database is exactly their job:
-scoping `purge_expired_document_attachments` to a tenant would quietly stop it
+scoping `destroy_expired_lesson_cards` to a tenant would quietly stop it
 deleting anything.
 
 Forgetting still fails, it just fails at the first query with a message naming

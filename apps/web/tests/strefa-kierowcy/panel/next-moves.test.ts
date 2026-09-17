@@ -21,8 +21,7 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument => ({
     note: '',
     verifiedAt: null,
     verifiedByName: '',
-    attachments: [],
-    latestAttachment: null,
+    updatedAt: new Date('2026-08-13T10:00:00Z'),
     validUntil: null,
     ...overrides,
 });

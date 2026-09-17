@@ -40,8 +40,5 @@ export const myCoursesApiPaths = {
     chatMessageReport: routePath(
         '/api/v1/schools/my-courses/{courseUuid}/chat/messages/{messageUuid}/report/',
     ),
-    documentUpload: routePath(
-        '/api/v1/schools/my-courses/{courseUuid}/documents/{documentUuid}/upload/',
-    ),
     review: routePath('/api/v1/schools/my-courses/{courseUuid}/review/'),
 } as const;
