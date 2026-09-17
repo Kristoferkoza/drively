@@ -44,10 +44,15 @@ const REPORT_MESSAGE_DESCRIPTION = [
 interface CourseChatPanelProps {
     courseUuid: string;
     chat: MyCourseChatPayload;
+    initialMessage: string;
 }
 
 /** Marks messages read when the tab opens and every time polling brings new unread ones. */
-export const CourseChatPanel = ({ courseUuid, chat }: CourseChatPanelProps) => {
+export const CourseChatPanel = ({
+    courseUuid,
+    chat,
+    initialMessage,
+}: CourseChatPanelProps) => {
     useChatPolling();
 
     const [sendState, sendFormAction, sendPending] = useActionState(
@@ -120,6 +125,9 @@ export const CourseChatPanel = ({ courseUuid, chat }: CourseChatPanelProps) => {
                     pending={sendPending}
                     disabled={!chat.canSend}
                     disabledNote={DISABLED_CHAT_NOTE}
+                    // The prepared question fills the first composer only, so a
+                    // sent message does not come back after the remount.
+                    initialBody={composerKey === 0 ? initialMessage : ''}
                     errorMessage={
                         !sendState.success ? sendState.message : undefined
                     }

@@ -1,6 +1,7 @@
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { calculatePercent, clampPercent } from '@/lib/formatters/number';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
+import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
 import { COURSE_STATUS_ORDER } from './constants';
@@ -17,6 +18,49 @@ export const isClosedCourse = (
 export const shouldAskForReview = (
     course: Pick<MyCourse, 'status' | 'closureReason' | 'review'>,
 ): boolean => isClosedCourse(course) && !course.review;
+
+export interface SchoolQuestion {
+    key: string;
+    label: string;
+    message: string;
+}
+
+// A graduate is offered what else the school does, asked in the course chat:
+// no prices and no ordering. An interrupted course is not asked.
+export const getSchoolQuestions = (
+    course: Pick<
+        MyCourse,
+        'status' | 'closureReason' | 'category' | 'schoolOfferCategories'
+    >,
+): SchoolQuestion[] => {
+    if (!isClosedCourse(course) || course.closureReason !== 'COMPLETED') {
+        return [];
+    }
+
+    return [
+        {
+            key: 'extra-lessons',
+            label: 'Jazdy doszkalające',
+            message: 'Dzień dobry, chcę zapytać o jazdy doszkalające.',
+        },
+        ...course.schoolOfferCategories
+            .filter((category) => category.code !== course.category)
+            .map((category) => ({
+                key: `category:${category.code}`,
+                label:
+                    category.name && category.name !== category.code
+                        ? `Kategoria ${category.code}: ${category.name}`
+                        : `Kategoria ${category.code}`,
+                message: `Dzień dobry, chcę zapytać o kurs na kategorię ${category.code}.`,
+            })),
+    ];
+};
+
+export const buildAskSchoolHref = (
+    courseUuid: string,
+    message: string,
+): string =>
+    `${myCourseRoutes.detailsMessages.format({ courseUuid })}?wiadomosc=${encodeURIComponent(message)}`;
 
 export const describeIssuedCertificate = (course: MyCourse): string | null =>
     course.completionCertificateIssuedAt

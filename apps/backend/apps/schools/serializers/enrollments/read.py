@@ -5,7 +5,10 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.licensing.models import LicenseCategory
+
 from ...models import (
+    CourseClosureReason,
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
@@ -27,6 +30,11 @@ from ..instructor_proposals import InstructorAssignmentProposalSerializer
 from ..lessons import DrivingLessonSerializer
 from ..reviews import SchoolReviewSerializer
 from .instructors import get_enrollment_instructor_payload
+
+
+class SchoolOfferCategorySerializer(serializers.Serializer):
+    code = serializers.CharField()
+    name = serializers.CharField()
 
 
 class CourseEnrollmentSerializer(serializers.ModelSerializer):
@@ -53,6 +61,8 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     closureNote = serializers.CharField(source="closure_note", allow_blank=True)
     # Only the date reaches the learner: the number and the signatory stay with the school.
     completionCertificateIssuedAt = serializers.SerializerMethodField()
+    # What else this course's school teaches, asked only of a graduate.
+    schoolOfferCategories = serializers.SerializerMethodField()
     nextLesson = serializers.SerializerMethodField()
     # A sibling flag rather than a new `status` value: the enum is shared with
     # every other consumer of the lesson serializer, so a lesson whose end has
@@ -82,6 +92,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "closureReasonLabel",
             "closureNote",
             "completionCertificateIssuedAt",
+            "schoolOfferCategories",
             "school",
             "instructor",
             "startedAt",
@@ -108,6 +119,23 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             return enrollment.completion_certificate.issued_at
         except TrainingCompletionCertificate.DoesNotExist:
             return None
+
+    @extend_schema_field(SchoolOfferCategorySerializer(many=True))
+    def get_schoolOfferCategories(self, enrollment):
+        # The school comes from the course, never from the request.
+        if enrollment.closure_reason != CourseClosureReason.COMPLETED:
+            return []
+        categories = (
+            LicenseCategory.objects.filter(
+                is_active=True,
+                school_course_offers__school_id=enrollment.school_id,
+                school_course_offers__is_active=True,
+            )
+            .exclude(code=enrollment.category)
+            .distinct()
+            .order_by("code")
+        )
+        return [{"code": category.code, "name": category.name} for category in categories]
 
     @extend_schema_field(serializers.DictField())
     def get_school(self, enrollment):

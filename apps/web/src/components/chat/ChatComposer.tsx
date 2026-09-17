@@ -14,6 +14,8 @@ interface ChatComposerProps {
     disabled?: boolean;
     disabledNote?: string;
     errorMessage?: string;
+    /** A message prepared for the reader to send, never sent on its own. */
+    initialBody?: string;
     children?: ReactNode;
 }
 
@@ -26,9 +28,10 @@ export const ChatComposer = ({
     disabled = false,
     disabledNote,
     errorMessage,
+    initialBody = '',
     children,
 }: ChatComposerProps) => {
-    const [body, setBody] = useState('');
+    const [body, setBody] = useState(initialBody);
 
     return (
         <form action={formAction} className="space-y-3">

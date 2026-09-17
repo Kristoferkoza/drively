@@ -249,6 +249,10 @@ const myCourseSchema = z.object({
     closureNote: z.string(),
     // The learner is told only that and when; the paper copy is collected at the school.
     completionCertificateIssuedAt: dateTimeSchema.nullable(),
+    // What else the school teaches; the backend fills it only for a graduate.
+    schoolOfferCategories: z
+        .array(z.object({ code: z.string(), name: z.string() }))
+        .default([]),
 
     school: z.object({
         uuid: z.uuid(),

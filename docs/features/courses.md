@@ -336,6 +336,14 @@ imieniem i pierwszą literą nazwiska. Szkoła na opinie nie odpowiada. Kursant,
 który nie dodał opinii, dostaje jedno przypomnienie (powiadomienie, a e-mailem,
 jeśli ma włączony ten kanał) od 3 do 14 dni po zamknięciu kursu i nigdy więcej.
 
+Blok kursu **ukończonego** ma też część **„Co dalej w tej szkole”**: jazdy
+doszkalające i kategorie, które szkoła prowadzi, bez kategorii właśnie ukończonej.
+Przy każdej pozycji przycisk „Zapytaj szkołę” otwiera czat tego kursu z gotową
+wiadomością, którą kursant sam wysyła. Nie ma tu cen, zamówień ani płatności.
+Kategorie szkoły backend ustala z kursu kursanta, nie z parametru zapytania. Kurs
+przerwany tej części nie ma. Czat kursu ukończonego zostaje otwarty dla kursanta i
+szkoły; czat kursu przerwanego albo zawieszonego jest tylko do odczytu.
+
 Jeśli szkoła wydała zaświadczenie o ukończeniu szkolenia, w tym samym miejscu
 kursant widzi zdanie „Zaświadczenie o ukończeniu szkolenia wydane 12.09.2026.
 Dokument otrzymujesz w szkole.”. Dostaje wyłącznie datę wydania: numer

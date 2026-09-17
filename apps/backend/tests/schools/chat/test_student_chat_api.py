@@ -1,6 +1,7 @@
 import pytest
+from django.utils import timezone
 
-from apps.schools.models import CourseChatMessage, CourseEnrollmentStatus
+from apps.schools.models import CourseChatMessage, CourseClosureReason, CourseEnrollmentStatus
 from apps.schools.services.course_chat import send_course_chat_message
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
@@ -101,6 +102,39 @@ def test_inactive_course_blocks_send_but_allows_read():
     assert post_response.status_code == 400
     assert get_response.status_code == 200
     assert get_response.data["canSend"] is False
+
+
+def test_a_course_closed_as_completed_keeps_the_thread_open_for_both_sides():
+    student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
+    enrollment.status = CourseEnrollmentStatus.INACTIVE
+    enrollment.closure_reason = CourseClosureReason.COMPLETED
+    enrollment.closed_at = timezone.now()
+    enrollment.save(update_fields=["status", "closure_reason", "closed_at"])
+    client = authenticated_client(student)
+
+    post_response = client.post(
+        _messages_url(enrollment), {"body": "Pytanie o kategorię A"}, format="json"
+    )
+    get_response = client.get(_chat_url(enrollment))
+    send_course_chat_message(enrollment=enrollment, sender=instructor.user, body="Zapraszamy")
+
+    assert post_response.status_code == 201
+    assert get_response.data["canSend"] is True
+    assert CourseChatMessage.objects.filter(enrollment=enrollment).count() == 2
+
+
+def test_a_course_closed_as_interrupted_stays_read_only():
+    student, _school, enrollment, *_ = _create_student_booking_fixture()
+    enrollment.status = CourseEnrollmentStatus.INACTIVE
+    enrollment.closure_reason = CourseClosureReason.INTERRUPTED
+    enrollment.closed_at = timezone.now()
+    enrollment.save(update_fields=["status", "closure_reason", "closed_at"])
+
+    post_response = authenticated_client(student).post(
+        _messages_url(enrollment), {"body": "Halo"}, format="json"
+    )
+
+    assert post_response.status_code == 400
 
 
 def test_chat_unread_count_in_course_detail_rises_after_staff_message_and_resets_on_read():

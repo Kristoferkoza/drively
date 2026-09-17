@@ -9,13 +9,24 @@ export const metadata = privatePageMetadata(
 );
 const MyCourseChatPage = async ({
     params,
+    searchParams,
 }: {
     params: Promise<{ uuid: string }>;
+    searchParams: Promise<{ wiadomosc?: string | string[] }>;
 }) => {
     const { uuid } = await params;
+    const { wiadomosc } = await searchParams;
     const chat = await getMyCourseChat(uuid);
 
-    return <CourseChatPanel courseUuid={uuid} chat={chat} />;
+    return (
+        <CourseChatPanel
+            courseUuid={uuid}
+            chat={chat}
+            initialMessage={
+                typeof wiadomosc === 'string' ? wiadomosc.slice(0, 2000) : ''
+            }
+        />
+    );
 };
 
 export default MyCourseChatPage;

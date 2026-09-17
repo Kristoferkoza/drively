@@ -10,8 +10,10 @@ import { CourseClosureNote } from '@/app/(dashboard)/moje-kursy/components/Cours
 import { CourseReviewForm } from '@/app/(dashboard)/moje-kursy/components/CourseReviewForm';
 import { createMyCourseReviewAction } from '@/app/(dashboard)/moje-kursy/lib/actions';
 import {
+    buildAskSchoolHref,
     formatCourseTitle,
     formatLessonLabel,
+    getSchoolQuestions,
     isClosedCourse,
     shouldAskForReview,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
@@ -61,6 +63,8 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
 
     // A graduate keeps the course, told how it ended; nothing is left to do in it.
     if (isClosedCourse(course)) {
+        const schoolQuestions = getSchoolQuestions(course);
+
         return (
             <HomeBlockCard
                 icon={Car}
@@ -93,6 +97,32 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                                     course.uuid,
                                 )}
                             />
+                        </div>
+                    )}
+                    {schoolQuestions.length > 0 && (
+                        <div className="space-y-2">
+                            <p className="font-bold">Co dalej w tej szkole</p>
+                            <ul className="divide-border divide-y rounded-md border">
+                                {schoolQuestions.map((question) => (
+                                    <li
+                                        key={question.key}
+                                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+                                    >
+                                        <span className="text-sm wrap-break-word">
+                                            {question.label}
+                                        </span>
+                                        <Link
+                                            href={buildAskSchoolHref(
+                                                course.uuid,
+                                                question.message,
+                                            )}
+                                            className="focus-visible:focus-ring text-primary-text rounded-md text-sm font-bold underline"
+                                        >
+                                            Zapytaj szkołę
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
                     )}
                 </div>

@@ -13,6 +13,7 @@ from apps.users.services.notifications import create_user_notification
 from ..models import (
     CourseChatMessage,
     CourseChatReadState,
+    CourseClosureReason,
     CourseEnrollment,
     CourseEnrollmentStatus,
     DrivingLesson,
@@ -22,6 +23,19 @@ from ..presenters.users import get_user_display_name
 from ..selectors.object_scope import visible_to
 
 COURSE_CHAT_MESSAGE_MAX_LENGTH = 2000
+
+
+def can_write_course_chat(enrollment) -> bool:
+    """A running course, or one the school closed as completed.
+
+    A graduate asks the school about what comes next in the same thread; any other ended course stays read only.
+    """
+    return (
+        enrollment.status == CourseEnrollmentStatus.ACTIVE
+        or enrollment.closure_reason == CourseClosureReason.COMPLETED
+    )
+
+
 COURSE_CHAT_HISTORY_LIMIT = 200
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
@@ -54,7 +68,7 @@ def _notify_chat_recipient(*, user, enrollment, action_url, message):
 
 
 def send_course_chat_message(*, enrollment, sender, body):
-    if enrollment.status != CourseEnrollmentStatus.ACTIVE:
+    if not can_write_course_chat(enrollment):
         raise ValidationError(
             "Ten kurs nie jest już aktywny - nie można wysyłać nowych wiadomości.",
             code="course_inactive",
@@ -139,7 +153,7 @@ def get_course_chat_payload(*, enrollment, user):
     return {
         "messages": [_message_payload(m, enrollment, user) for m in recent],
         "unreadCount": unread_count,
-        "canSend": enrollment.status == CourseEnrollmentStatus.ACTIVE,
+        "canSend": can_write_course_chat(enrollment),
         "courseLabel": enrollment.course_label,
         "category": enrollment.category,
         "schoolName": enrollment.school.name,
