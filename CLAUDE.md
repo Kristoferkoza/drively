@@ -111,6 +111,26 @@ not keep.
 - **Un-exporting is the cheap half of the job.** Once a symbol is local, ESLint
   reports it if nothing uses it at all, that is the list worth deleting.
 
+## One rule, one place
+
+Every defect the first UX audit found on a priority surface came from a rule
+living in more than one layer. Closing a course did not call the eligibility
+check that the certificate already used, a formal requirement had one row from
+the checklist and another from the document, and "which course is the learner's
+now" is decided separately in the backend, in the web panel and in the app, so a
+closed course fell out of two of them at once.
+
+- **A rule the backend decides is read, never recomputed.** A lesson carries
+  `canCancel` from the server for exactly this reason: three clients used to
+  disagree on the boundary.
+- **A rule the interface enforces is enforced by the service too.** A disabled
+  button is a convenience; the endpoint is the guarantee, and a statutory or
+  financial action that trusts the button has no guarantee at all.
+- **When a predicate genuinely has to exist twice** (web and mobile cannot share
+  a module), it gets one named home per app and a `scripts/claude/validate-*-parity.mjs`
+  that fails when the two drift. That family already pins status labels, tokens,
+  notifications and print templates; a rule is no different.
+
 ## A comment says why, in one line
 
 A comment earns its place by holding what the code cannot: a platform trap, an
