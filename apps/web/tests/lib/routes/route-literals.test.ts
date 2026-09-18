@@ -45,7 +45,9 @@ const withoutComments = (source: string): string =>
         .filter((line) => !/^\s*(\/\/|\/?\*)/.test(line))
         .join(' ');
 
-const TEMPLATE = /routePath\('(\/[^']*)'\)/g;
+// Both factories register an address: `routePath` for the app's own routes,
+// `apiPath` for the backend's.
+const TEMPLATE = /(?:routePath|apiPath)\('(\/[^']*)'\)/g;
 
 const registeredPrefixes = (): Set<string> => {
     const prefixes = new Set<string>();

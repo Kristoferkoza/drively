@@ -1,6 +1,6 @@
-import { routePath } from '@/lib/routes/path';
+import { apiPath } from '@/lib/routes/path';
 
 export const dashboardApiPaths = {
-    nav: routePath('/api/v1/dashboard/nav/'),
-    workDay: routePath('/api/v1/dashboard/praca/'),
+    nav: apiPath('/api/v1/dashboard/nav/'),
+    workDay: apiPath('/api/v1/dashboard/praca/'),
 } as const;

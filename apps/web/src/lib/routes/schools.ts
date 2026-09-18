@@ -52,9 +52,6 @@ export const schoolRoutes = {
     ),
     student: routePath('/szkoly/{schoolSlug}/kursanci/{courseUuid}'),
     studentTab: routePath('/szkoly/{schoolSlug}/kursanci/{courseUuid}/{tab}'),
-    studentDocumentationPrint: routePath(
-        '/szkoly/{schoolSlug}/kursanci/{courseUuid}/dokumentacja/wydruk',
-    ),
     staff: routePath('/szkoly/{schoolSlug}/pracownicy'),
     staffMember: routePath('/szkoly/{schoolSlug}/pracownicy/{staffUuid}'),
     staffRequests: routePath('/szkoly/{schoolSlug}/pracownicy/oczekujacy'),

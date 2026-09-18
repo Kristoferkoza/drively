@@ -1,44 +1,44 @@
-import { routePath } from '@/lib/routes/path';
+import { apiPath } from '@/lib/routes/path';
 
 export const myCoursesApiPaths = {
-    list: routePath('/api/v1/schools/my-courses/'),
-    drivingHourBalances: routePath('/api/v1/schools/my-driving-hour-balances/'),
-    serviceOrders: routePath('/api/v1/schools/my-service-orders/'),
-    serviceOrder: routePath('/api/v1/schools/my-service-orders/{orderUuid}/'),
-    detail: routePath('/api/v1/schools/my-courses/{courseUuid}/'),
-    readiness: routePath('/api/v1/schools/my-courses/{courseUuid}/readiness/'),
-    calendarRange: routePath(
+    list: apiPath('/api/v1/schools/my-courses/'),
+    drivingHourBalances: apiPath('/api/v1/schools/my-driving-hour-balances/'),
+    serviceOrders: apiPath('/api/v1/schools/my-service-orders/'),
+    serviceOrder: apiPath('/api/v1/schools/my-service-orders/{orderUuid}/'),
+    detail: apiPath('/api/v1/schools/my-courses/{courseUuid}/'),
+    readiness: apiPath('/api/v1/schools/my-courses/{courseUuid}/readiness/'),
+    calendarRange: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/calendar/range/',
     ),
-    lessonReservations: routePath(
+    lessonReservations: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/',
     ),
-    lessonCards: routePath(
+    lessonCards: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/lesson-cards/',
     ),
-    lessonSignature: routePath(
+    lessonSignature: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/signature/',
     ),
-    lessonProposalResponse: routePath(
+    lessonProposalResponse: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/response/',
     ),
-    lessonCancel: routePath(
+    lessonCancel: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/cancel/',
     ),
-    lessonReschedule: routePath(
+    lessonReschedule: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/{lessonUuid}/reschedule/',
     ),
-    instructorProposalResponse: routePath(
+    instructorProposalResponse: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/instructor-proposals/{proposalUuid}/response/',
     ),
-    exams: routePath('/api/v1/schools/my-courses/{courseUuid}/exams/'),
-    chat: routePath('/api/v1/schools/my-courses/{courseUuid}/chat/'),
-    chatMessages: routePath(
+    exams: apiPath('/api/v1/schools/my-courses/{courseUuid}/exams/'),
+    chat: apiPath('/api/v1/schools/my-courses/{courseUuid}/chat/'),
+    chatMessages: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/chat/messages/',
     ),
-    chatRead: routePath('/api/v1/schools/my-courses/{courseUuid}/chat/read/'),
-    chatMessageReport: routePath(
+    chatRead: apiPath('/api/v1/schools/my-courses/{courseUuid}/chat/read/'),
+    chatMessageReport: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/chat/messages/{messageUuid}/report/',
     ),
-    review: routePath('/api/v1/schools/my-courses/{courseUuid}/review/'),
+    review: apiPath('/api/v1/schools/my-courses/{courseUuid}/review/'),
 } as const;

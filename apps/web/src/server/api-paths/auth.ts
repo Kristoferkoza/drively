@@ -1,42 +1,40 @@
-import { routePath } from '@/lib/routes/path';
+import { apiPath } from '@/lib/routes/path';
 
 export const authApiPaths = {
-    token: routePath('/api/v1/auth/token/'),
-    tokenRefresh: routePath('/api/v1/auth/token/refresh/'),
-    googleLogin: routePath('/api/v1/auth/oauth/google/login/'),
-    facebookLogin: routePath('/api/v1/auth/oauth/facebook/login/'),
-    socialSession: routePath('/api/v1/auth/oauth/session/'),
-    socialOnboardingPreview: routePath(
-        '/api/v1/auth/oauth/onboarding/preview/',
-    ),
-    socialOnboardingComplete: routePath(
+    token: apiPath('/api/v1/auth/token/'),
+    tokenRefresh: apiPath('/api/v1/auth/token/refresh/'),
+    googleLogin: apiPath('/api/v1/auth/oauth/google/login/'),
+    facebookLogin: apiPath('/api/v1/auth/oauth/facebook/login/'),
+    socialSession: apiPath('/api/v1/auth/oauth/session/'),
+    socialOnboardingPreview: apiPath('/api/v1/auth/oauth/onboarding/preview/'),
+    socialOnboardingComplete: apiPath(
         '/api/v1/auth/oauth/onboarding/complete/',
     ),
-    logout: routePath('/api/v1/auth/logout/'),
-    register: routePath('/api/v1/auth/register/'),
-    me: routePath('/api/v1/auth/me/'),
-    avatar: routePath('/api/v1/auth/me/avatar/'),
-    account: routePath('/api/v1/auth/account/'),
-    accountDataExport: routePath('/api/v1/auth/account/export/'),
-    legalAccept: routePath('/api/v1/auth/legal/accept/'),
-    passwordChange: routePath('/api/v1/auth/password/change/'),
-    passwordResetRequest: routePath('/api/v1/auth/password/reset/request/'),
-    passwordResetConfirm: routePath('/api/v1/auth/password/reset/confirm/'),
+    logout: apiPath('/api/v1/auth/logout/'),
+    register: apiPath('/api/v1/auth/register/'),
+    me: apiPath('/api/v1/auth/me/'),
+    avatar: apiPath('/api/v1/auth/me/avatar/'),
+    account: apiPath('/api/v1/auth/account/'),
+    accountDataExport: apiPath('/api/v1/auth/account/export/'),
+    legalAccept: apiPath('/api/v1/auth/legal/accept/'),
+    passwordChange: apiPath('/api/v1/auth/password/change/'),
+    passwordResetRequest: apiPath('/api/v1/auth/password/reset/request/'),
+    passwordResetConfirm: apiPath('/api/v1/auth/password/reset/confirm/'),
     // The same token, one lock more. Accepting a school's invitation
     // sets the password and verifies the address, because sign-in refuses on
     // the second and a plain reset never touches it.
-    invitationAccept: routePath('/api/v1/auth/invitation/accept/'),
-    emailVerificationRequest: routePath(
+    invitationAccept: apiPath('/api/v1/auth/invitation/accept/'),
+    emailVerificationRequest: apiPath(
         '/api/v1/auth/email/verification/request/',
     ),
-    emailVerificationConfirm: routePath(
+    emailVerificationConfirm: apiPath(
         '/api/v1/auth/email/verification/confirm/',
     ),
-    profileSecurity: routePath('/api/v1/auth/profile/security/'),
-    preferences: routePath('/api/v1/auth/preferences/'),
-    notifications: routePath('/api/v1/auth/notifications/'),
-    notificationRead: routePath(
+    profileSecurity: apiPath('/api/v1/auth/profile/security/'),
+    preferences: apiPath('/api/v1/auth/preferences/'),
+    notifications: apiPath('/api/v1/auth/notifications/'),
+    notificationRead: apiPath(
         '/api/v1/auth/notifications/{notificationUuid}/read/',
     ),
-    notificationsReadAll: routePath('/api/v1/auth/notifications/read-all/'),
+    notificationsReadAll: apiPath('/api/v1/auth/notifications/read-all/'),
 } as const;

@@ -129,7 +129,10 @@ export const EmptyState = ({
             </TitleTag>
 
             {description && (
-                <p className="text-muted-foreground max-w-prose text-sm text-balance">
+                // `mx-auto` because `max-w-prose` makes this box narrower than
+                // the title, and a narrower box without it hugs the left edge
+                // of the column while its text centres inside that offset box.
+                <p className="text-muted-foreground mx-auto max-w-prose text-sm text-balance">
                     {description}
                 </p>
             )}

@@ -1,39 +1,39 @@
-import { routePath } from '@/lib/routes/path';
+import { apiPath } from '@/lib/routes/path';
 
 export const driverZoneApiPaths = {
-    posts: routePath('/api/v1/driver-zone/posts/'),
-    postDetail: routePath('/api/v1/driver-zone/posts/{postUuid}/'),
-    postFilters: routePath('/api/v1/driver-zone/post-filters/'),
-    glossary: routePath('/api/v1/driver-zone/glossary/'),
-    examMistakes: routePath('/api/v1/driver-zone/exam-mistakes/'),
-    savedMaterials: routePath('/api/v1/driver-zone/saved-materials/'),
-    savedMaterial: routePath(
+    posts: apiPath('/api/v1/driver-zone/posts/'),
+    postDetail: apiPath('/api/v1/driver-zone/posts/{postUuid}/'),
+    postFilters: apiPath('/api/v1/driver-zone/post-filters/'),
+    glossary: apiPath('/api/v1/driver-zone/glossary/'),
+    examMistakes: apiPath('/api/v1/driver-zone/exam-mistakes/'),
+    savedMaterials: apiPath('/api/v1/driver-zone/saved-materials/'),
+    savedMaterial: apiPath(
         '/api/v1/driver-zone/posts/{postUuid}/saved-material/',
     ),
-    completedMaterials: routePath('/api/v1/driver-zone/completed-materials/'),
-    completedMaterial: routePath(
+    completedMaterials: apiPath('/api/v1/driver-zone/completed-materials/'),
+    completedMaterial: apiPath(
         '/api/v1/driver-zone/posts/{postUuid}/completed-material/',
     ),
-    moderationStats: routePath('/api/v1/driver-zone/moderation/stats/'),
-    moderationSubmissions: routePath(
+    moderationStats: apiPath('/api/v1/driver-zone/moderation/stats/'),
+    moderationSubmissions: apiPath(
         '/api/v1/driver-zone/moderation/submissions/',
     ),
-    moderationReviseSubmission: routePath(
+    moderationReviseSubmission: apiPath(
         '/api/v1/driver-zone/moderation/submissions/{postUuid}/revise/',
     ),
-    moderationResolveSubmission: routePath(
+    moderationResolveSubmission: apiPath(
         '/api/v1/driver-zone/moderation/submissions/{postUuid}/resolve/',
     ),
-    legalUpdateSubscriptions: routePath(
+    legalUpdateSubscriptions: apiPath(
         '/api/v1/driver-zone/legal-update-subscriptions/',
     ),
-    legalUpdateSubscriptionDetail: routePath(
+    legalUpdateSubscriptionDetail: apiPath(
         '/api/v1/driver-zone/legal-update-subscriptions/{subscriptionUuid}/',
     ),
-    declarations: routePath('/api/v1/driver-zone/declarations/'),
-    declarationDetail: routePath(
+    declarations: apiPath('/api/v1/driver-zone/declarations/'),
+    declarationDetail: apiPath(
         '/api/v1/driver-zone/declarations/{declarationUuid}/',
     ),
-    reminders: routePath('/api/v1/driver-zone/reminders/'),
-    reminderDetail: routePath('/api/v1/driver-zone/reminders/{reminderUuid}/'),
+    reminders: apiPath('/api/v1/driver-zone/reminders/'),
+    reminderDetail: apiPath('/api/v1/driver-zone/reminders/{reminderUuid}/'),
 } as const;

@@ -1,403 +1,397 @@
-import { routePath } from '@/lib/routes/path';
+import { apiPath } from '@/lib/routes/path';
 
 export const schoolsApiPaths = {
-    memberships: routePath('/api/v1/schools/memberships/'),
-    membership: routePath('/api/v1/schools/memberships/{schoolSlug}/'),
-    membershipDashboard: routePath(
+    memberships: apiPath('/api/v1/schools/memberships/'),
+    membership: apiPath('/api/v1/schools/memberships/{schoolSlug}/'),
+    membershipDashboard: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/dashboard/',
     ),
-    membershipOperationsInbox: routePath(
+    membershipOperationsInbox: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/operations/inbox/',
     ),
-    membershipCalendarRange: routePath(
+    membershipCalendarRange: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/calendar/range/',
     ),
-    membershipCalendarBookableSlots: routePath(
+    membershipCalendarBookableSlots: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/calendar/bookable-slots/',
     ),
-    membershipCalendarBookableSlotsGeneratePreview: routePath(
+    membershipCalendarBookableSlotsGeneratePreview: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/calendar/bookable-slots/generate-preview/',
     ),
-    membershipCalendarBookableSlotsGenerateCommit: routePath(
+    membershipCalendarBookableSlotsGenerateCommit: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/calendar/bookable-slots/generate-commit/',
     ),
-    membershipCalendarBookableSlot: routePath(
+    membershipCalendarBookableSlot: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/calendar/bookable-slots/{slotUuid}/',
     ),
-    membershipCalendarInstructorPreferences: routePath(
+    membershipCalendarInstructorPreferences: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/calendar/instructor-preferences/',
     ),
-    membershipLessons: routePath(
+    membershipLessons: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/',
     ),
-    membershipLessonOptions: routePath(
+    membershipLessonOptions: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/options/',
     ),
-    membershipLessonBackdated: routePath(
+    membershipLessonBackdated: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/backdated/',
     ),
-    membershipLessonAvailableSlots: routePath(
+    membershipLessonAvailableSlots: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/available-slots/',
     ),
-    membershipLesson: routePath(
+    membershipLesson: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/',
     ),
-    membershipLessonCancel: routePath(
+    membershipLessonCancel: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/cancel/',
     ),
-    membershipLessonComplete: routePath(
+    membershipLessonComplete: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/complete/',
     ),
-    membershipLessonDocumentation: routePath(
+    membershipLessonDocumentation: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/',
     ),
-    membershipLessonDocumentationSignInstructor: routePath(
+    membershipLessonDocumentationSignInstructor: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/sign/instructor/',
     ),
-    membershipLessonDocumentationSignStudent: routePath(
+    membershipLessonDocumentationSignStudent: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/sign/student/',
     ),
-    membershipLessonDocumentationLock: routePath(
+    membershipLessonDocumentationLock: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/lock/',
     ),
-    membershipLessonDocumentationAuditLog: routePath(
+    membershipLessonDocumentationAuditLog: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/audit-log/',
     ),
-    membershipLessonDocumentationOutstanding: routePath(
+    membershipLessonDocumentationOutstanding: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/documentation/outstanding/',
     ),
-    membershipLessonDocumentationExport: routePath(
+    membershipLessonDocumentationExport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/export/',
     ),
-    membershipLessonDocumentationAmendments: routePath(
+    membershipLessonDocumentationAmendments: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/amendments/',
     ),
-    membershipLessonDocumentationAmendmentApprove: routePath(
+    membershipLessonDocumentationAmendmentApprove: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/approve/',
     ),
-    membershipLessonDocumentationAmendmentReject: routePath(
+    membershipLessonDocumentationAmendmentReject: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/documentation/amendments/{amendmentUuid}/reject/',
     ),
-    membershipLessonNoShow: routePath(
+    membershipLessonNoShow: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/{lessonUuid}/no-show/',
     ),
-    membershipAvailability: routePath(
+    membershipAvailability: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/',
     ),
-    membershipOwnAvailability: routePath(
+    membershipOwnAvailability: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/me/',
     ),
-    membershipOwnAvailabilityPreview: routePath(
+    membershipOwnAvailabilityPreview: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/me/preview/',
     ),
-    membershipOwnAvailabilityDateExceptions: routePath(
+    membershipOwnAvailabilityDateExceptions: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/me/date-exceptions/',
     ),
-    membershipOwnAvailabilityDateException: routePath(
+    membershipOwnAvailabilityDateException: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/me/date-exceptions/{exceptionUuid}/',
     ),
-    membershipInstructorAvailabilityPreview: routePath(
+    membershipInstructorAvailabilityPreview: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/instructors/{instructorUuid}/preview/',
     ),
-    membershipInstructorAvailabilityDateExceptions: routePath(
+    membershipInstructorAvailabilityDateExceptions: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/instructors/{instructorUuid}/date-exceptions/',
     ),
-    membershipInstructorAvailabilityDateException: routePath(
+    membershipInstructorAvailabilityDateException: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/instructors/{instructorUuid}/date-exceptions/{exceptionUuid}/',
     ),
-    membershipCourseOffers: routePath(
+    membershipCourseOffers: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/course-offers/',
     ),
-    membershipCourseOffer: routePath(
+    membershipCourseOffer: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/course-offers/{offerUuid}/',
     ),
-    membershipCourseOfferDeactivate: routePath(
+    membershipCourseOfferDeactivate: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/course-offers/{offerUuid}/deactivate/',
     ),
-    membershipServices: routePath(
+    membershipServices: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/services/',
     ),
-    membershipService: routePath(
+    membershipService: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/services/{serviceUuid}/',
     ),
-    membershipServiceDeactivate: routePath(
+    membershipServiceDeactivate: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/services/{serviceUuid}/deactivate/',
     ),
-    membershipServiceOrders: routePath(
+    membershipServiceOrders: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/service-orders/',
     ),
-    membershipServiceOrder: routePath(
+    membershipServiceOrder: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/service-orders/{orderUuid}/',
     ),
-    membershipDocuments: routePath(
+    membershipDocuments: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/documents/',
     ),
-    membershipDocument: routePath(
+    membershipDocument: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/documents/{documentUuid}/',
     ),
-    membershipExams: routePath(
-        '/api/v1/schools/memberships/{schoolSlug}/exams/',
-    ),
-    membershipExamExaminerOptions: routePath(
+    membershipExams: apiPath('/api/v1/schools/memberships/{schoolSlug}/exams/'),
+    membershipExamExaminerOptions: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/exams/examiner-options/',
     ),
-    membershipExamStudentOptions: routePath(
+    membershipExamStudentOptions: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/exams/student-options/',
     ),
-    membershipExam: routePath(
+    membershipExam: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/exams/{examUuid}/',
     ),
-    membershipFinances: routePath(
+    membershipFinances: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/finances/',
     ),
-    membershipFinancesManagerial: routePath(
+    membershipFinancesManagerial: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/finances/managerial/',
     ),
-    membershipFinancesExport: routePath(
+    membershipFinancesExport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/finances/export/',
     ),
-    membershipFinanceSettlement: routePath(
+    membershipFinanceSettlement: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/finances/settlement/',
     ),
-    membershipSellerAccount: routePath(
+    membershipSellerAccount: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/finances/seller-account/',
     ),
-    membershipStudents: routePath(
+    membershipStudents: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/',
     ),
-    membershipStudentTheoryAccess: routePath(
+    membershipStudentTheoryAccess: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/theory-access/',
     ),
-    membershipStudentInvitation: routePath(
+    membershipStudentInvitation: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/invitation/',
     ),
-    membershipStudentEnrollments: routePath(
+    membershipStudentEnrollments: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/enrollments/',
     ),
-    membershipStudentsWaitingInstructor: routePath(
+    membershipStudentsWaitingInstructor: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/waiting-instructor/',
     ),
-    membershipStudentsPreferredInstructorQueue: routePath(
+    membershipStudentsPreferredInstructorQueue: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/preferred-instructors/{instructorUuid}/queue/',
     ),
-    membershipStudent: routePath(
+    membershipStudent: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/',
     ),
-    membershipStudentInstructor: routePath(
+    membershipStudentInstructor: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/instructor/',
     ),
-    membershipStudentInstructorProposals: routePath(
+    membershipStudentInstructorProposals: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/instructor-proposals/',
     ),
-    membershipStudentInstructorProposalCancel: routePath(
+    membershipStudentInstructorProposalCancel: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/instructor-proposals/{proposalUuid}/cancel/',
     ),
-    membershipStudentReadiness: routePath(
+    membershipStudentReadiness: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/readiness/',
     ),
-    membershipInternalExamSheet: routePath(
+    membershipInternalExamSheet: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/exams/{examUuid}/sheet/',
     ),
-    membershipStudentTheorySchedule: routePath(
+    membershipStudentTheorySchedule: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/theory-schedule/',
     ),
-    membershipAuthorityParticipantsReport: routePath(
+    membershipAuthorityParticipantsReport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/authority-reports/participants/',
     ),
-    membershipAuthorityAnnualReport: routePath(
+    membershipAuthorityAnnualReport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/authority-reports/annual/',
     ),
-    membershipStudentContract: routePath(
+    membershipStudentContract: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/contract/',
     ),
-    membershipStudentTheoryPractice: routePath(
+    membershipStudentTheoryPractice: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/theory-practice/',
     ),
-    membershipStudentCompletionPackage: routePath(
+    membershipStudentCompletionPackage: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/completion-package/',
     ),
-    membershipStudentInstallments: routePath(
+    membershipStudentInstallments: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/installments/',
     ),
-    membershipStudentInstallment: routePath(
+    membershipStudentInstallment: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/installments/{installmentUuid}/',
     ),
-    membershipStudentInstallmentPayment: routePath(
+    membershipStudentInstallmentPayment: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/installments/{installmentUuid}/payment/',
     ),
-    membershipAnalytics: routePath(
+    membershipAnalytics: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/',
     ),
-    membershipAnalyticsFunnel: routePath(
+    membershipAnalyticsFunnel: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/funnel/',
     ),
-    membershipTrainingFunnel: routePath(
+    membershipTrainingFunnel: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/training-funnel/',
     ),
-    membershipStudentPipeline: routePath(
+    membershipStudentPipeline: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/student-pipeline/',
     ),
-    membershipServiceSla: routePath(
+    membershipServiceSla: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/service-sla/',
     ),
-    membershipDocumentationReport: routePath(
+    membershipDocumentationReport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/documentation/',
     ),
-    membershipFleetReport: routePath(
+    membershipFleetReport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/fleet/',
     ),
-    membershipReviewQuality: routePath(
+    membershipReviewQuality: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/review-quality/',
     ),
-    membershipCapacityPlan: routePath(
+    membershipCapacityPlan: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/capacity-plan/',
     ),
-    membershipReceivablesAging: routePath(
+    membershipReceivablesAging: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/receivables-aging/',
     ),
-    membershipOfficeTasks: routePath(
+    membershipOfficeTasks: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/office-tasks/',
     ),
-    membershipOfficeTask: routePath(
+    membershipOfficeTask: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/office-tasks/{taskUuid}/',
     ),
-    membershipStudentLeads: routePath(
+    membershipStudentLeads: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/student-leads/',
     ),
-    membershipStudentLead: routePath(
+    membershipStudentLead: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/student-leads/{leadUuid}/',
     ),
-    membershipInstructorSettlements: routePath(
+    membershipInstructorSettlements: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/instructor-settlements/',
     ),
-    membershipTrainingRegister: routePath(
+    membershipTrainingRegister: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/training-register/',
     ),
-    membershipDocumentBulkExport: routePath(
+    membershipDocumentBulkExport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/documents/bulk-export/',
     ),
-    membershipTheorySessions: routePath(
+    membershipTheorySessions: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/',
     ),
-    membershipTheorySession: routePath(
+    membershipTheorySession: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/{sessionUuid}/',
     ),
-    membershipTheorySessionInstructors: routePath(
+    membershipTheorySessionInstructors: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/instructors/',
     ),
-    membershipStudentCourseClosure: routePath(
+    membershipStudentCourseClosure: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/closure/',
     ),
-    membershipStudentCompletionCertificateDocument: routePath(
+    membershipStudentCompletionCertificateDocument: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/completion-certificate/document/',
     ),
-    membershipStudentCompletionCertificate: routePath(
+    membershipStudentCompletionCertificate: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/completion-certificate/',
     ),
-    membershipStudentDocumentationCard: routePath(
+    membershipStudentDocumentationCard: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/documentation-card/',
     ),
-    membershipAnnouncements: routePath(
+    membershipAnnouncements: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/announcements/',
     ),
-    membershipAnnouncement: routePath(
+    membershipAnnouncement: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/announcements/{announcementUuid}/',
     ),
-    membershipReviews: routePath(
+    membershipReviews: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/reviews/',
     ),
-    chatThreads: routePath(
+    chatThreads: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/chat/threads/',
     ),
-    studentChat: routePath(
+    studentChat: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/chat/',
     ),
-    studentChatMessages: routePath(
+    studentChatMessages: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/chat/messages/',
     ),
-    studentChatRead: routePath(
+    studentChatRead: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/chat/read/',
     ),
-    studentChatMessageReport: routePath(
+    studentChatMessageReport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/chat/messages/{messageUuid}/report/',
     ),
-    membershipVehicles: routePath(
+    membershipVehicles: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/vehicles/',
     ),
-    membershipVehicle: routePath(
+    membershipVehicle: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/vehicles/{vehicleUuid}/',
     ),
-    membershipVehicleDeactivate: routePath(
+    membershipVehicleDeactivate: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/vehicles/{vehicleUuid}/deactivate/',
     ),
-    membershipStaff: routePath(
-        '/api/v1/schools/memberships/{schoolSlug}/staff/',
-    ),
-    membershipStaffMember: routePath(
+    membershipStaff: apiPath('/api/v1/schools/memberships/{schoolSlug}/staff/'),
+    membershipStaffMember: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/',
     ),
-    membershipStaffWorkload: routePath(
+    membershipStaffWorkload: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/workload/',
     ),
-    membershipJoinRequests: routePath(
+    membershipJoinRequests: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/join-requests/',
     ),
-    membershipJoinRequestAction: routePath(
+    membershipJoinRequestAction: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/join-requests/{requestUuid}/{action}/',
     ),
-    membershipBranches: routePath(
+    membershipBranches: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/branches/',
     ),
-    membershipBranchDetail: routePath(
+    membershipBranchDetail: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/branches/{branchUuid}/',
     ),
-    membershipPermissionCatalog: routePath(
+    membershipPermissionCatalog: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/permission-catalog/',
     ),
-    membershipStaffPermissions: routePath(
+    membershipStaffPermissions: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/permissions/',
     ),
-    membershipStaffStatus: routePath(
+    membershipStaffStatus: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/status/',
     ),
-    membershipStaffCertificates: routePath(
+    membershipStaffCertificates: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/certificates/',
     ),
-    membershipStaffMembershipAudit: routePath(
+    membershipStaffMembershipAudit: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/membership-audit/',
     ),
-    membershipSettings: routePath(
+    membershipSettings: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/settings/',
     ),
-    membershipSettingsJoinCodeRotate: routePath(
+    membershipSettingsJoinCodeRotate: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/settings/join-code/rotate/',
     ),
-    membershipSettingsCoverImage: routePath(
+    membershipSettingsCoverImage: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/settings/cover-image/',
     ),
-    membershipSettingsLogo: routePath(
+    membershipSettingsLogo: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/settings/logo/',
     ),
-    membershipPracticalExamAttempts: routePath(
+    membershipPracticalExamAttempts: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/practical-exam-attempts/',
     ),
-    connections: routePath('/api/v1/schools/connections/'),
-    joinRequests: routePath('/api/v1/schools/join-requests/'),
-    search: routePath('/api/v1/schools/search/'),
-    publicSchool: routePath('/api/v1/schools/public/{schoolUuid}/'),
-    publicSchoolReviews: routePath(
+    connections: apiPath('/api/v1/schools/connections/'),
+    joinRequests: apiPath('/api/v1/schools/join-requests/'),
+    search: apiPath('/api/v1/schools/search/'),
+    publicSchool: apiPath('/api/v1/schools/public/{schoolUuid}/'),
+    publicSchoolReviews: apiPath(
         '/api/v1/schools/public/{schoolUuid}/reviews/',
     ),
-    publicSchoolBySlug: routePath(
-        '/api/v1/schools/public/by-slug/{schoolSlug}/',
-    ),
-    publicCities: routePath('/api/v1/schools/public/cities/'),
-    publicSchoolLeads: routePath('/api/v1/schools/public/school-leads/'),
-    publicFunnelEvents: routePath('/api/v1/schools/public/funnel-events/'),
-    publicStudentLeads: routePath('/api/v1/schools/public/{schoolUuid}/leads/'),
-    publicSitemap: routePath('/api/v1/schools/public/sitemap/'),
-    courseOffer: routePath('/api/v1/schools/course-offers/{courseUuid}/'),
-    courseOfferEnrollment: routePath(
+    publicSchoolBySlug: apiPath('/api/v1/schools/public/by-slug/{schoolSlug}/'),
+    publicCities: apiPath('/api/v1/schools/public/cities/'),
+    publicSchoolLeads: apiPath('/api/v1/schools/public/school-leads/'),
+    publicFunnelEvents: apiPath('/api/v1/schools/public/funnel-events/'),
+    publicStudentLeads: apiPath('/api/v1/schools/public/{schoolUuid}/leads/'),
+    publicSitemap: apiPath('/api/v1/schools/public/sitemap/'),
+    courseOffer: apiPath('/api/v1/schools/course-offers/{courseUuid}/'),
+    courseOfferEnrollment: apiPath(
         '/api/v1/schools/course-offers/{courseUuid}/enroll/',
     ),
 } as const;

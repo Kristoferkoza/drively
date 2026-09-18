@@ -55,7 +55,7 @@ export const DocumentUpdateForm = ({
                 method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
-                className="grid gap-2 xl:grid-cols-[10rem_10rem_1fr_auto]"
+                className="grid gap-4"
                 noValidate
             >
                 <input
@@ -72,7 +72,6 @@ export const DocumentUpdateForm = ({
                     control={form.control}
                     name="status"
                     label="Status dokumentu"
-                    showLabel={false}
                     options={documentStatusOptions}
                     showClearOption={false}
                 />
@@ -80,20 +79,20 @@ export const DocumentUpdateForm = ({
                     control={form.control}
                     name="documentNumber"
                     label="Numer dokumentu"
-                    showLabel={false}
                     placeholder="Numer dokumentu"
                 />
                 <TextareaFormField
                     control={form.control}
                     name="note"
                     label="Notatka dla kursanta"
-                    showLabel={false}
-                    placeholder="Notatka dla kursanta (np. co poprawić)"
-                    textareaClassName="min-h-10 resize-y xl:min-h-10"
+                    placeholder="Na przykład co poprawić"
+                    textareaClassName="min-h-24 resize-y"
                 />
-                <Button type="submit" size="sm" icon={Save} loading={pending}>
-                    Zapisz
-                </Button>
+                <div className="flex justify-end">
+                    <Button type="submit" icon={Save} loading={pending}>
+                        Zapisz
+                    </Button>
+                </div>
             </form>
         </Form>
     );

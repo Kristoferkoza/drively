@@ -93,11 +93,16 @@ export const StudentCompletionPackageCard = ({
                                 icon={FileText}
                             >
                                 <Link
-                                    href={schoolRoutes.studentTab.format({
+                                    // Appended rather than passed as a route
+                                    // param: `format` percent-encodes each
+                                    // value, and the backend sends two routes
+                                    // that are two segments long
+                                    // (`dokumentacja/wydruk`, `egzamin/<uuid>`),
+                                    // whose slash then stopped matching any route.
+                                    href={`${schoolRoutes.student.format({
                                         schoolSlug,
                                         courseUuid,
-                                        tab: document.route,
-                                    })}
+                                    })}/${document.route}`}
                                 >
                                     Otwórz
                                 </Link>

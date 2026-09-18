@@ -18,7 +18,10 @@ class RoutePath<
     TPath extends string,
     TParams extends Record<string, string> = RouteParams<TPath>,
 > {
-    constructor(private readonly template: TPath) {}
+    constructor(
+        private readonly template: TPath,
+        private readonly allowSlashInParams = false,
+    ) {}
 
     /** The arity is enforced at compile time, so the throw only fires on an empty param. */
     format(
@@ -35,6 +38,16 @@ class RoutePath<
 
             if (!value) throw new Error('Missing value for route param');
 
+            // A token is one path segment. Percent-encoding a slash inside it
+            // used to produce an address matching no route at all, which the
+            // completion package shipped as two dead links until an audit
+            // found one of them.
+            if (!this.allowSlashInParams && value.includes('/')) {
+                throw new Error(
+                    `Route param "${rawKey}" must be a single segment, got "${value}"`,
+                );
+            }
+
             return encodeURIComponent(value);
         });
     }
@@ -44,6 +57,13 @@ class RoutePath<
 export const routePath = <TPath extends string>(
     template: TPath,
 ): RoutePath<TPath> => new RoutePath(template);
+
+// Backend paths, where a param is an opaque identifier the API chose: a slash
+// inside one stays encoded so it remains a single segment, instead of silently
+// becoming an extra level of the path.
+export const apiPath = <TPath extends string>(
+    template: TPath,
+): RoutePath<TPath> => new RoutePath(template, true);
 
 export const appendQueryString = (
     pathname: string,

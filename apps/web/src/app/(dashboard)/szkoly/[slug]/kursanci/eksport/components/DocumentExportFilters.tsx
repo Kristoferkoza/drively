@@ -5,11 +5,19 @@ import { useTransition } from 'react';
 import { useQueryStates } from 'nuqs';
 
 import { DatePicker } from '@/components/date-picker';
+import { SingleSelect, type SelectOption } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 
 import { documentExportParsers } from '../lib/searchParams';
+
+// A select rather than a switch: this is a filter, and every other filter bar
+// in the panel is a labelled select. It also names the off state, which the
+// switch left the reader to guess.
+const scopeOptions: SelectOption[] = [
+    { label: 'Wszystkie zamknięte kursy', value: 'wszystkie' },
+    { label: 'Tylko z wydanym zaświadczeniem', value: 'zaswiadczenie' },
+];
 
 export const DocumentExportFilters = () => {
     const [pending, startTransition] = useTransition();
@@ -43,31 +51,29 @@ export const DocumentExportFilters = () => {
                 />
             </div>
 
-            <div className="flex items-center gap-3">
-                <Switch
-                    id="document-export-ready-only"
-                    checked={filters.tylkoGotowe === '1'}
-                    onCheckedChange={(checked) => {
-                        void setFilters({
-                            tylkoGotowe: checked ? '1' : null,
-                            pelny: null,
-                        });
-                    }}
-                />
-                {/* Hand-assembled rather than through SwitchFormField, so it
-                    does not inherit that component's touch height and needs it
-                    spelled out: the switch is 32x18 and the label is what a
-                    thumb actually lands on. */}
-                <Label
-                    htmlFor="document-export-ready-only"
-                    className="max-sm:min-h-11"
-                >
-                    Tylko z wydanym zaświadczeniem
-                </Label>
-            </div>
+            <SingleSelect
+                id="document-export-scope"
+                label="Zakres zestawienia"
+                placeholder="Wybierz zakres"
+                options={scopeOptions}
+                showClearOption={false}
+                value={
+                    filters.tylkoGotowe === '1' ? 'zaswiadczenie' : 'wszystkie'
+                }
+                onValueChange={(value) => {
+                    void setFilters({
+                        tylkoGotowe: value === 'zaswiadczenie' ? '1' : null,
+                        pelny: null,
+                    });
+                }}
+                // Wide enough for the longer option; at w-72 it truncated to
+                // "Tylko z wydanym zaswiadcze...".
+                containerClassName="md:w-80"
+            />
 
             <Button
                 type="button"
+                className="whitespace-nowrap"
                 disabled={pending || filters.pelny === '1'}
                 onClick={() => {
                     void setFilters({ pelny: '1' });
