@@ -61,7 +61,7 @@ def background_week_index(now, day: date) -> int:
     return (day - background_window_start_date(now)).days // 7
 
 
-def _create_background_user(*, email: str, index: int):
+def _create_background_user(*, email: str, index: int, email_verified: bool = True):
     first_name, last_name = background_person_name(index)
     now = timezone.now()
     user, _created = get_user_model().objects.update_or_create(
@@ -76,7 +76,7 @@ def _create_background_user(*, email: str, index: int):
             "privacy_accepted_at": now,
             "terms_accepted_version": CURRENT_TERMS_VERSION,
             "privacy_accepted_version": CURRENT_PRIVACY_VERSION,
-            "email_verified_at": now,
+            "email_verified_at": now if email_verified else None,
             "is_active": True,
         },
     )
@@ -191,9 +191,13 @@ def create_background_people(
         # Student user emails/names use an offset so they never collide with the
         # 8 instructor indices in the shared name pools.
         person_index = instructor_count + student_index
+        # One learner stays unverified and without a usable password, because
+        # the school's invitation button renders only for an account nobody has
+        # activated yet, and a roster where everyone is activated hides it.
         user = _create_background_user(
             email=background_student_email(student_index),
             index=person_index,
+            email_verified=student_index != 0,
         )
         week_plan = week_plans[student_index]
         enrollment, unassigned = _create_student_enrollment(

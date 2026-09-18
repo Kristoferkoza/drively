@@ -142,6 +142,28 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
             refund_type=PaymentRefundType.WITHDRAWAL,
         )
 
+    # Left in review on purpose and never given a refund: the admin dialog that
+    # creates one only renders for a REFUND_REQUEST that still has none, so
+    # without this row the whole refund-from-complaint path is unreachable.
+    open_refund_complaint = get_or_create_demo_complaint(
+        user=users["passed"],
+        checkout_session=premium_session,
+        complaint_type=PaymentComplaintType.REFUND_REQUEST,
+        subject="Prośba o zwrot za niewykorzystany dostęp Premium",
+        message=(
+            "Demo reklamacji czekającej na decyzję: zwrot nie został jeszcze "
+            "utworzony, więc support widzi akcję jego wystawienia."
+        ),
+        requested_amount=premium_session.amount,
+    )
+    if open_refund_complaint.status != PaymentComplaintStatus.IN_REVIEW:
+        update_payment_complaint_status(
+            complaint=open_refund_complaint,
+            status=PaymentComplaintStatus.IN_REVIEW,
+            actor=support,
+            resolution_note="Demo: sprawa czeka na decyzję o zwrocie.",
+        )
+
     rejected_complaint = get_or_create_demo_complaint(
         user=users["enrolled"],
         checkout_session=failed_session,
@@ -459,4 +481,19 @@ def create_demo_payment_showcase(*, users, now):
         reason="Demo grant do prezentacji ręcznie nadanego dostępu.",
         reference="DEMO-MANUAL-THEORY-7D",
         metadata={"demoSeed": True, "campaign": "manual-access-demo"},
+    )
+
+    # The persona named for studying theory at volume had no access at all, so
+    # practice, mistakes and the category pages were a paywall for the one
+    # account meant to show them full.
+    grant_manual_entitlement(
+        user=users["theory_heavy"],
+        code=THEORY_ACCESS_ENTITLEMENT,
+        label="Dostęp do teorii dla intensywnej nauki",
+        starts_at=now - timedelta(days=30),
+        expires_at=now + timedelta(days=60),
+        granted_by=users["payments_staff"],
+        reason="Demo: konto pokazujące naukę teorii w pełnym zakresie.",
+        reference="DEMO-MANUAL-THEORY-HEAVY",
+        metadata={"demoSeed": True, "campaign": "theory-heavy-demo"},
     )

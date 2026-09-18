@@ -127,8 +127,36 @@ owner's call, the audit brings the evidence.
 - `P2`: confuses or slows, with an obvious workaround.
 - `P3`: polish. Goes only into the one-line table at the end of the report.
 
+`P0` is judged on consequence alone and is available on every surface; the other
+three are not interchangeable with it. Outside items 1 to 5 there is no `P1`, so
+a serious problem there is either `P0` on its consequence or `P2`. Say which of
+the two you chose and why, because the rubric leaves no label for a bad problem
+with no workaround on a surface nobody visits often, and two judgments in one
+programme have already been bent in opposite directions to fill that gap.
+
+`P1` follows the surface the consequence lands on, not the area being walked,
+and only when a feature doc independently places that destination on one of
+items 1 to 5. A finding that merely feels important to the persona does not get
+the stretch. Two consequences of reading it this way, both already tested: the
+same empty-state copy on one route is `P1` for an instructor and `P2` for a
+school owner, because only the first anchors to item 1; and "this screen decides
+whether the pilot succeeds" is an argument about business consequence, which the
+rule deliberately refuses, so severity does not rise with how dramatic a screen
+sounds.
+
+The skeptic's severity wins over the auditor's, but not over this rubric. "No
+data loss, no wrong authorization, there is a workaround" argues a finding down
+to `P2` by the `P0` test, which says nothing about `P1`: `P1` is decided by the
+surface, and a skeptic reaching `P2` without naming which item of `DESIGN.md`
+§12 the surface fails to match has not answered the question. Keep the severity
+and write the disagreement into the finding, where the owner reads it, rather
+than into `dropped.md`, where a kept finding's reasoning goes missing.
+
 Low confidence is never reported: a candidate you could not see twice, or
-whose cause you can only guess, stays out.
+whose cause you can only guess, stays out. A cause you cannot establish is not
+the same as low confidence: an observation seen twice, quoted from the tool that
+produced it, is reportable with its mechanism named as unknown, and saying so is
+worth more than a guess the reader would have to disprove.
 
 ## Not a finding
 

@@ -4,7 +4,7 @@ description: Walks one chunk of a drively-ux-audit run in the local web app thro
 model: sonnet
 effort: medium
 background: false
-tools: Read, Glob, Grep, mcp__playwright__browser_navigate, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_resize, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_press_key, mcp__playwright__browser_select_option, mcp__playwright__browser_wait_for, mcp__playwright__browser_navigate_back, mcp__playwright__browser_handle_dialog, mcp__playwright__browser_tabs, mcp__playwright__browser_find, mcp__playwright__browser_close
+tools: Read, Glob, Grep, mcp__playwright__browser_navigate, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_resize, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_press_key, mcp__playwright__browser_select_option, mcp__playwright__browser_wait_for, mcp__playwright__browser_navigate_back, mcp__playwright__browser_handle_dialog, mcp__playwright__browser_tabs, mcp__playwright__browser_find, mcp__playwright__browser_file_upload, mcp__playwright__browser_close
 mcpServers: playwright
 permissionMode: dontAsk
 maxTurns: 120
@@ -53,12 +53,20 @@ never edit files, never run shell commands and never touch Git.
    read the copy, submit it empty and with one invalid value, press Escape, and
    check where focus goes. Confirm it only within the tiers the packet allows,
    then look at the page, the toast and the list the action should change.
-6. Note any overlay you opened that the packet did not list.
+6. Note any overlay you opened that the packet did not list. An overlay that
+   only opens after a file is chosen needs `browser_file_upload` on the hidden
+   input; pick any small local image, because the audit is about the dialog it
+   opens, not about the file. Uploading writes a record, so it obeys the
+   packet's tiers like any other save.
 7. Read console messages and network requests once; an error or a 4xx/5xx on
    this view is evidence, not a finding by itself.
 
-Finish the current view before starting the next. Past about 90 turns, stop and
-return `STATUS: partial` with the views you did not start.
+Finish the current view before starting the next. You cannot see how many turns
+you have left, and running out returns nothing at all, so keep the report
+writable at every moment: after each view, know what you would put under
+`CANDIDATES`, `COVERAGE` and `MUTATIONS` if you had to answer right now. When
+the orchestrator asks for a partial, answer from that draft and open nothing
+else.
 
 ## What counts as a candidate
 

@@ -31,6 +31,12 @@ The argument is one of:
 Run from the main checkout: ports, the database and the browser belong to it,
 and a worktree has no environment.
 
+Ordering areas by how much the product cares about them is reasonable; skipping
+one on that basis is not. The area a full sweep left for last, because the pilot
+had switched its module off, held the most serious finding of that sweep: the
+legal documents, which nobody opens until a dispute. Low product value predicts
+how often a screen is used, not how much is wrong with it.
+
 ## Phase 0: read and preflight
 
 1. Read `PRODUCT.md` §3, §4, §9 and `DESIGN.md` §2, §6, §9, §11, §12, and the
@@ -59,6 +65,15 @@ Reset and reseed the local database, two commands in order:
 then the same with `--with-synthetic-school-data --with-synthetic-reviews`.
 Record the seed time and `git rev-parse --short HEAD` in `progress.md`.
 
+Check each command's exit code on its own, `cmd > log 2>&1; echo $?`, and never
+through a pipe: `cmd | tail && next` reports the exit status of `tail`, so a
+failed seed reads as success and the next chunk walks a half-reset database.
+A seed can fail on data an earlier chunk created, not only on the environment.
+The known case is the support dialog: a report submitted while signed in has no
+contact address, the reset hard-deletes its author, and the row then violates
+the check constraint `support_report_anonymous_has_contact`. Delete the
+contactless report and reseed.
+
 ## Phase 2: plan
 
 Pick a run id, `<RRRR-MM-DD>-<scope>`, then:
@@ -80,7 +95,12 @@ this machine's memory. For each unchecked chunk in `progress.md`, in order:
 2. Dispatch `Agent(drively-ux-auditor)` with only this: the packet path, the
    run id, and the preflight line if there is one.
 3. Write its reply, unchanged, to `raw/<chunk>.md` with the Write tool. Do not
-   summarise it into your context.
+   summarise it into your context. An auditor that hits its turn limit returns
+   **nothing at all**, not a partial: it cannot count its own turns, so the
+   instruction to stop at ninety does not save it. One `SendMessage` asking it
+   to stop walking and return `STATUS: partial` recovers the entire walk, so
+   never rerun the chunk before asking. Size a packet at three or four blocks;
+   five reaches the limit reliably.
 4. Append one line to `progress.md` and tick the box:
    `<chunk> | <STATUS> | candidates <n> | views <a>/<b> | overlays <c>/<d> | MUTATED <yes/no>`.
 5. `partial`: add a chunk `<chunk>-b` to `progress.md` with the `REMAINING`
@@ -108,7 +128,9 @@ this machine's memory. For each unchecked chunk in `progress.md`, in order:
 Only now build the report, following the report format:
 1. Collect `KEEP` and `OWNER` candidates from `raw/`, apply `MERGE` verdicts,
    and merge the rest by key; personas become a list on the finding.
-2. Use the skeptic's severity where it differs, and say so in `dropped.md`.
+2. Use the skeptic's severity where it differs, and say so in `dropped.md`,
+   except where the rubric decides it instead; see the severity section of
+   [aspects](references/aspects.md).
 3. Cross-cutting patterns: three or more findings with one cause become one
    pattern with one proposed change.
 4. Glossary: compare the chunks' `GLOSSARY` terms; one concept with several
@@ -116,7 +138,10 @@ Only now build the report, following the report format:
 5. Coverage table from `progress.md`, with every unreached view or overlay and
    its reason. Unreachable is a limitation, not a finding.
 6. Compare with the previous `*-audyt-ux-*.md` report by key: new, still
-   present, gone.
+   present, gone. A candidate matching an open finding of an earlier report is
+   not a new one: it goes under "still present" with that report's ID and keeps
+   its original severity. Two identifiers for one defect cost the owner twice
+   and tell them nothing the first one did not.
 7. Reseed once more and refresh the direct links of `P0` and `P1` findings,
    stating the seed time in the header.
 

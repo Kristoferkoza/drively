@@ -245,6 +245,12 @@ def create_demo_school_data(
     # through the statutory gate rather than around it: a demo student who
     # stopped meeting the conditions stops getting one, which is worth noticing.
     _issue_demo_completion_certificate(enrollments.get("passed_b"), manager)
+    _grant_demo_school_theory_access(
+        enrollment=enrollments["student_b"],
+        school=school,
+        granted_by=manager,
+        now=now,
+    )
     create_demo_availability(
         school=school,
         memberships=memberships,
@@ -571,3 +577,26 @@ def _issue_demo_completion_certificate(enrollment, manager):
     except DRFValidationError:
         # The gate refused; the refusal record is itself demo-worthy.
         pass
+
+
+def _grant_demo_school_theory_access(*, enrollment, school, granted_by, now):
+    """Open theory for one learner the way a school does, not the way support does.
+
+    The revoke button on the student card reads an entitlement whose grant source is the school and whose metadata carries its uuid, and nothing in the seed produced that shape, so the button had no state to appear in.
+    """
+    from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
+    from apps.payments.entitlements import grant_school_entitlement
+
+    if enrollment is None:
+        return
+
+    grant_school_entitlement(
+        user=enrollment.user,
+        code=THEORY_ACCESS_ENTITLEMENT,
+        label="Dostęp do teorii otwarty przez szkołę",
+        school_uuid=school.uuid,
+        expires_at=now + timedelta(days=45),
+        granted_by=granted_by,
+        reason="Demo: szkoła otwiera kursantowi naukę teorii na czas kursu.",
+        metadata={"demoSeed": True},
+    )
