@@ -61,7 +61,13 @@ export const DashboardHeader = ({
                     )}
                 </div>
 
-                {children && <div className="w-full sm:w-auto">{children}</div>}
+                {/* Several routes pass more than one action, and without a row
+                    of its own they touched each other and overflowed the card. */}
+                {children && (
+                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+                        {children}
+                    </div>
+                )}
             </div>
         </div>
     );
