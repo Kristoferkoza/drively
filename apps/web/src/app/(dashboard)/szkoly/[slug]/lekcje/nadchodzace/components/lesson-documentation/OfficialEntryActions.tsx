@@ -21,8 +21,6 @@ import {
     type LessonOfficialEntry,
 } from '@/lib/lesson/schemas/documentation';
 
-import { Section } from './lesson-documentation-fields';
-
 const ActionConfirmButton = ({
     title,
     description,
@@ -101,14 +99,13 @@ export const OfficialEntryActions = ({
     }
 
     return (
-        <Section
-            title="Akcje wpisu oficjalnego"
-            description={[
-                'Podpisy i blokada dotyczą formalnej dokumentacji lekcji.',
-                'Po blokadzie zwykła edycja wpisu nie będzie możliwa.',
-            ].join(' ')}
+        // Three buttons and the badges that say why they are offered: a heading
+        // over them would be a label for something already labelled.
+        <div
+            className="bg-card rounded-md border p-3"
+            aria-label="Podpisy i blokada"
         >
-            <div className="bg-card rounded-md border p-3">
+            <div>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-2 text-sm">
                         <div className="flex flex-wrap gap-2">
@@ -173,6 +170,6 @@ export const OfficialEntryActions = ({
                     </div>
                 </div>
             </div>
-        </Section>
+        </div>
     );
 };

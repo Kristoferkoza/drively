@@ -13,13 +13,9 @@ import {
     lessonEntryAmendmentResolutionPayloadSchema,
     lessonOfficialEntrySignaturePayloadSchema,
     type LessonDocumentation,
-    type LessonDocumentationAuditLogResponse,
-    type LessonDocumentationExportPayload,
     type LessonEntryAmendment,
-    type LessonEntryAmendmentListResponse,
 } from '@/lib/lesson/schemas/documentation';
 import { schoolSlugSchema } from '@/lib/schemas/transforms';
-import { isForbidden } from '@/server';
 
 import {
     approveSchoolLessonDocumentationAmendment,
@@ -27,9 +23,6 @@ import {
     getSchoolAvailability,
     getSchoolLessonAvailableSlots,
     getSchoolLessonDocumentation,
-    getSchoolLessonDocumentationAmendments,
-    getSchoolLessonDocumentationAuditLog,
-    getSchoolLessonDocumentationExportPayload,
     lockSchoolLessonDocumentation,
     rejectSchoolLessonDocumentationAmendment,
     requestSchoolLessonDocumentationAmendment,
@@ -95,48 +88,6 @@ interface LessonAvailableSlotsActionFailure {
 
 type LessonAvailableSlotsActionResult =
     LessonAvailableSlotsActionSuccess | LessonAvailableSlotsActionFailure;
-
-interface LessonDocumentationAuditLogActionSuccess {
-    success: true;
-    data: LessonDocumentationAuditLogResponse;
-}
-
-interface LessonDocumentationAuditLogActionFailure {
-    success: false;
-    message: string;
-}
-
-type LessonDocumentationAuditLogActionResult =
-    | LessonDocumentationAuditLogActionSuccess
-    | LessonDocumentationAuditLogActionFailure;
-
-interface LessonDocumentationExportActionSuccess {
-    success: true;
-    data: LessonDocumentationExportPayload;
-}
-
-interface LessonDocumentationExportActionFailure {
-    success: false;
-    message: string;
-}
-
-type LessonDocumentationExportActionResult =
-    | LessonDocumentationExportActionSuccess
-    | LessonDocumentationExportActionFailure;
-
-interface LessonEntryAmendmentListActionSuccess {
-    success: true;
-    data: LessonEntryAmendmentListResponse;
-}
-
-interface LessonEntryAmendmentListActionFailure {
-    success: false;
-    message: string;
-}
-
-type LessonEntryAmendmentListActionResult =
-    | LessonEntryAmendmentListActionSuccess
-    | LessonEntryAmendmentListActionFailure;
 
 interface LessonEntryAmendmentMutationSuccess {
     success: true;
@@ -290,144 +241,6 @@ export async function getLessonDocumentationAction(
         return {
             success: false,
             message: 'Nie udało się pobrać dokumentacji lekcji.',
-        };
-    }
-}
-
-export async function getLessonDocumentationAuditLogAction(
-    input: unknown,
-): Promise<LessonDocumentationAuditLogActionResult> {
-    const parsed = lessonDocumentationActionSchema.safeParse(input);
-    if (!parsed.success) {
-        return {
-            success: false,
-            message: 'Nieprawidłowy identyfikator lekcji.',
-        };
-    }
-
-    try {
-        const auditLog = await getSchoolLessonDocumentationAuditLog(
-            parsed.data.schoolSlug,
-            parsed.data.lessonUuid,
-        );
-
-        // Separate messages: a missing permission is not a missing record.
-        if (isForbidden(auditLog)) {
-            return {
-                success: false,
-                message:
-                    'Nie masz uprawnień do przeglądania historii zmian tej dokumentacji. Poproś właściciela lub biuro o dostęp.',
-            };
-        }
-
-        if (!auditLog) {
-            return {
-                success: false,
-                message: 'Historia zmian dla tej dokumentacji nie istnieje.',
-            };
-        }
-
-        return { success: true, data: auditLog };
-    } catch (error) {
-        console.error('getLessonDocumentationAuditLogAction failed', error);
-
-        return {
-            success: false,
-            message: 'Nie udało się pobrać historii zmian dokumentacji.',
-        };
-    }
-}
-
-export async function getLessonDocumentationExportPayloadAction(
-    input: unknown,
-): Promise<LessonDocumentationExportActionResult> {
-    const parsed = lessonDocumentationActionSchema.safeParse(input);
-    if (!parsed.success) {
-        return {
-            success: false,
-            message: 'Nieprawidłowy identyfikator lekcji.',
-        };
-    }
-
-    try {
-        const exportPayload = await getSchoolLessonDocumentationExportPayload(
-            parsed.data.schoolSlug,
-            parsed.data.lessonUuid,
-        );
-
-        // Separate messages: a missing permission is not a missing record.
-        if (isForbidden(exportPayload)) {
-            return {
-                success: false,
-                message:
-                    'Nie masz uprawnień do eksportu tej dokumentacji. Poproś właściciela lub biuro o dostęp.',
-            };
-        }
-
-        if (!exportPayload) {
-            return {
-                success: false,
-                message: 'Wpis dokumentacji dla tej lekcji nie istnieje.',
-            };
-        }
-
-        return { success: true, data: exportPayload };
-    } catch (error) {
-        console.error(
-            'getLessonDocumentationExportPayloadAction failed',
-            error,
-        );
-
-        return {
-            success: false,
-            message: await parseApiErrorMessageFromUnknown(
-                error,
-                'Nie udało się przygotować eksportu dokumentacji.',
-            ),
-        };
-    }
-}
-
-export async function getLessonDocumentationAmendmentsAction(
-    input: unknown,
-): Promise<LessonEntryAmendmentListActionResult> {
-    const parsed = lessonDocumentationActionSchema.safeParse(input);
-    if (!parsed.success) {
-        return {
-            success: false,
-            message: 'Nieprawidłowy identyfikator lekcji.',
-        };
-    }
-
-    try {
-        const amendments = await getSchoolLessonDocumentationAmendments(
-            parsed.data.schoolSlug,
-            parsed.data.lessonUuid,
-        );
-
-        // Separate messages: a missing permission is not a missing record.
-        if (isForbidden(amendments)) {
-            return {
-                success: false,
-                message:
-                    'Nie masz uprawnień do przeglądania korekt tej dokumentacji. Poproś właściciela lub biuro o dostęp.',
-            };
-        }
-
-        if (!amendments) {
-            return {
-                success: false,
-                message: 'Lista korekt dla tej dokumentacji nie istnieje.',
-            };
-        }
-
-        return { success: true, data: amendments };
-    } catch (error) {
-        console.error('getLessonDocumentationAmendmentsAction failed', error);
-
-        return {
-            success: false,
-            message: 'Nie udało się pobrać korekt dokumentacji.',
         };
     }
 }

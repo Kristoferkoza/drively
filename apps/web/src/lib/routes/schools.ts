@@ -24,6 +24,9 @@ export const schoolRoutes = {
     ),
     lessons: routePath('/szkoly/{schoolSlug}/lekcje'),
     lessonTab: routePath('/szkoly/{schoolSlug}/lekcje/{tab}'),
+    lessonDocumentation: routePath(
+        '/szkoly/{schoolSlug}/lekcje/{lessonUuid}/dokumentacja',
+    ),
     lessonDocumentationPrint: routePath(
         '/szkoly/{schoolSlug}/lekcje/{lessonUuid}/dokumentacja/wydruk',
     ),

@@ -61,13 +61,7 @@ export const OfficialEntryPanel = ({
     }
 
     return (
-        <Section
-            title="Wpis oficjalny"
-            description={[
-                'Dane do karty przeprowadzonych zajęć.',
-                'Ten widok nie zawiera danych kontaktowych kursanta.',
-            ].join(' ')}
-        >
+        <Section title="Wpis oficjalny">
             <div className="flex flex-wrap items-center gap-2">
                 <OfficialEntryStatusBadge entry={entry} />
                 {entry.lockedAt && (
@@ -77,7 +71,7 @@ export const OfficialEntryPanel = ({
                 )}
             </div>
 
-            <DetailList columns={2} className="lg:grid-cols-3">
+            <DetailList columns={2} className="lg:grid-cols-4">
                 <DataField label="Kursant">
                     {formatOptionalText(entry.studentNameSnapshot)}
                 </DataField>

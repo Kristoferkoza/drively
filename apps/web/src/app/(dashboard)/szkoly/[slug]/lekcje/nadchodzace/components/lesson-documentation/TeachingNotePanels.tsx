@@ -42,13 +42,7 @@ export const TeachingNotePanel = ({
     }
 
     return (
-        <Section
-            title="Notatka instruktorska"
-            description={[
-                'Wewnętrzna dokumentacja dydaktyczna.',
-                'Domyślnie nie jest publicznym podsumowaniem dla kursanta.',
-            ].join(' ')}
-        >
+        <Section title="Notatka instruktorska">
             <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{note.visibilityLabel}</Badge>
                 {note.progressRating ? (

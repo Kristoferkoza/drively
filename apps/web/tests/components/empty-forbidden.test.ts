@@ -140,13 +140,11 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
     });
 });
 
-describe('the lesson documentation dialog does not blend a missing permission into "nothing here" (QA-WEB-015)', () => {
-    // Server actions, not components: the guard's own branches carry
-    // distinct messages instead of a `<ForbiddenState>` element.
-    const NEXT_ACTION_STATEMENT = /\n {8}(?:if|const|return)\b/;
-
-    const actionsSource = readFileSync(
-        'src/app/(dashboard)/szkoly/[slug]/lekcje/lib/actions.ts',
+describe('the lesson documentation page does not blend a missing permission into "nothing here" (QA-WEB-015)', () => {
+    // The history and the corrections left the window for a page of their own,
+    // so the guard that keeps 403 apart from 404 moved with them.
+    const pageSource = readFileSync(
+        'src/app/(dashboard)/szkoly/[slug]/lekcje/[lessonUuid]/dokumentacja/page.tsx',
         'utf8',
     );
     const schoolApiSource = readFileSync(
@@ -169,50 +167,31 @@ describe('the lesson documentation dialog does not blend a missing permission in
         );
     });
 
-    it('the audit log action has a forbidden branch and a separate missing-record branch', () => {
-        // QA-TESTS-004: sliced to each guard's own branch, so swapping the
-        // two message bodies breaks this instead of leaving both green.
-        const forbiddenBranch = guardBranch(
-            actionsSource,
-            /if\s*\(\s*isForbidden\(auditLog\)/,
-            NEXT_ACTION_STATEMENT,
+    it('each section answers a missing permission with ForbiddenState, not an empty list', () => {
+        // QA-TESTS-004: the condition and its truthy arm in one regex, so
+        // swapping the two arms breaks this instead of leaving it green.
+        assert.match(
+            pageSource,
+            /isForbidden\(auditLog\)\s*\?\s*\(\s*<ForbiddenState/,
         );
         assert.match(
-            forbiddenBranch,
-            /Nie masz uprawnień do przeglądania historii zmian/,
+            pageSource,
+            /isForbidden\(amendments\)\s*\?\s*\(\s*<ForbiddenState/,
         );
-
-        const missingRecordBranch = guardBranch(
-            actionsSource,
-            /if\s*\(!auditLog\)/,
-            NEXT_ACTION_STATEMENT,
-        );
-        assert.match(missingRecordBranch, /nie istnieje/);
-        assert.doesNotMatch(missingRecordBranch, /Nie masz uprawnień/);
     });
 
-    it('the amendments action has a forbidden branch and a separate missing-record branch', () => {
-        const forbiddenBranch = guardBranch(
-            actionsSource,
-            /if\s*\(\s*isForbidden\(amendments\)/,
-            NEXT_ACTION_STATEMENT,
-        );
-        assert.match(
-            forbiddenBranch,
-            /Nie masz uprawnień do przeglądania korekt/,
-        );
-
+    it('a lesson without documentation is a separate answer from a missing permission', () => {
         const missingRecordBranch = guardBranch(
-            actionsSource,
-            /if\s*\(!amendments\)/,
-            NEXT_ACTION_STATEMENT,
+            pageSource,
+            /if\s*\(!documentation\)/,
+            NEXT_TOP_LEVEL_STATEMENT,
         );
-        assert.match(missingRecordBranch, /nie istnieje/);
-        assert.doesNotMatch(missingRecordBranch, /Nie masz uprawnień/);
+        assert.match(missingRecordBranch, /Nie ma takiej dokumentacji/);
+        assert.doesNotMatch(missingRecordBranch, /ForbiddenState/);
     });
 
-    it('neither action still speaks the old blended "no access or does not exist" sentence', () => {
-        assert.doesNotMatch(actionsSource, /Nie masz dostępu[\s\S]{0,40}albo/);
+    it('the page does not speak the old blended "no access or does not exist" sentence', () => {
+        assert.doesNotMatch(pageSource, /Nie masz dostępu[\s\S]{0,40}albo/);
     });
 
     it('the amendments panel only claims the list is empty once it was actually fetched without error', () => {

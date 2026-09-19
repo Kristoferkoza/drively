@@ -1,8 +1,16 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import Link from 'next/link';
 
-import { AlertCircle, FileText, Pencil, Save, X } from 'lucide-react';
+import {
+    AlertCircle,
+    FileText,
+    FolderOpen,
+    Pencil,
+    Save,
+    X,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -20,23 +28,13 @@ import { formatDate } from '@/lib/formatters/date';
 import {
     lessonDocumentationUpdatePayloadSchema,
     type LessonDocumentation,
-    type LessonDocumentationAuditLogResponse,
-    type LessonDocumentationExportPayload,
-    type LessonEntryAmendmentCreatePayload,
-    type LessonEntryAmendmentListResponse,
-    type LessonEntryAmendmentResolutionPayload,
 } from '@/lib/lesson/schemas/documentation';
+import { schoolRoutes } from '@/lib/routes';
 
 import {
-    approveLessonDocumentationAmendmentAction,
     confirmLessonDocumentationStudentSignatureAction,
     getLessonDocumentationAction,
-    getLessonDocumentationAmendmentsAction,
-    getLessonDocumentationAuditLogAction,
-    getLessonDocumentationExportPayloadAction,
     lockLessonDocumentationAction,
-    rejectLessonDocumentationAmendmentAction,
-    requestLessonDocumentationAmendmentAction,
     signLessonDocumentationAsInstructorAction,
     updateLessonDocumentationAction,
 } from '../../lib/actions';
@@ -45,13 +43,9 @@ import type {
     LessonDocumentationMutationResult,
 } from '../../lib/types';
 import {
-    LessonDocumentationAmendmentsPanel,
-    LessonDocumentationAuditLogPanel,
-    LessonDocumentationExportPanel,
     OfficialEntryActions,
     OfficialEntryEditPanel,
     OfficialEntryPanel,
-    PermissionSummary,
     TeachingNoteEditPanel,
     TeachingNotePanel,
 } from './lesson-documentation';
@@ -84,21 +78,12 @@ export const LessonDocumentationDialog = ({
     const [actionPending, startActionTransition] = useTransition();
     const [documentation, setDocumentation] =
         useState<LessonDocumentation | null>(null);
-    const [auditLog, setAuditLog] =
-        useState<LessonDocumentationAuditLogResponse | null>(null);
-    const [amendments, setAmendments] =
-        useState<LessonEntryAmendmentListResponse | null>(null);
-    const [exportPayload, setExportPayload] =
-        useState<LessonDocumentationExportPayload | null>(null);
     const [draft, setDraft] = useState<LessonDocumentationDraft | null>(null);
     const [editMode, setEditMode] = useState(false);
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>(
         () => new Map(),
     );
     const [errorMessage, setErrorMessage] = useState('');
-    const [auditErrorMessage, setAuditErrorMessage] = useState('');
-    const [amendmentErrorMessage, setAmendmentErrorMessage] = useState('');
-    const [exportErrorMessage, setExportErrorMessage] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
 
     const officialEntryEditable = Boolean(
@@ -116,66 +101,9 @@ export const LessonDocumentationDialog = ({
             documentation.permissions.canEditTeachingNote),
     );
 
-    const loadAuditLog = async () => {
-        setAuditErrorMessage('');
-        const result = await getLessonDocumentationAuditLogAction({
-            schoolSlug,
-            lessonUuid,
-        });
-
-        if (result.success) {
-            setAuditLog(result.data);
-            return;
-        }
-
-        setAuditLog(null);
-        setAuditErrorMessage(result.message);
-    };
-
-    const loadAmendments = async () => {
-        setAmendmentErrorMessage('');
-        const result = await getLessonDocumentationAmendmentsAction({
-            schoolSlug,
-            lessonUuid,
-        });
-
-        if (result.success) {
-            setAmendments(result.data);
-            return;
-        }
-
-        setAmendments(null);
-        setAmendmentErrorMessage(result.message);
-    };
-
-    const prepareExportPayload = () => {
-        setExportErrorMessage('');
-        setSuccessMessage('');
-        startActionTransition(async () => {
-            const result = await getLessonDocumentationExportPayloadAction({
-                schoolSlug,
-                lessonUuid,
-            });
-
-            if (result.success) {
-                setExportPayload(result.data);
-                setSuccessMessage('Zestawienie do wydruku jest gotowe.');
-                await loadAuditLog();
-                return;
-            }
-
-            setExportPayload(null);
-            setExportErrorMessage(result.message);
-        });
-    };
-
     const loadDocumentation = () => {
         setErrorMessage('');
         setSuccessMessage('');
-        setAuditErrorMessage('');
-        setAmendmentErrorMessage('');
-        setExportErrorMessage('');
-        setExportPayload(null);
         startTransition(async () => {
             const result: LessonDocumentationActionResult =
                 await getLessonDocumentationAction({ schoolSlug, lessonUuid });
@@ -185,15 +113,10 @@ export const LessonDocumentationDialog = ({
                 setDraft(createDraft(result.data));
                 setEditMode(false);
                 setFieldErrors(new Map());
-                await loadAuditLog();
-                await loadAmendments();
                 return;
             }
 
             setDocumentation(null);
-            setAuditLog(null);
-            setAmendments(null);
-            setExportPayload(null);
             setDraft(null);
             setEditMode(false);
             setErrorMessage(result.message);
@@ -202,9 +125,17 @@ export const LessonDocumentationDialog = ({
 
     const handleOpenChange = (nextOpen: boolean) => {
         setOpen(nextOpen);
-        if (nextOpen && !documentation) {
-            loadDocumentation();
+
+        if (!nextOpen) {
+            setDraft(documentation ? createDraft(documentation) : null);
+            setEditMode(false);
+            setFieldErrors(new Map());
+            setErrorMessage('');
+            setSuccessMessage('');
+            return;
         }
+
+        loadDocumentation();
     };
 
     const startEditing = () => {
@@ -287,9 +218,6 @@ export const LessonDocumentationDialog = ({
                 setDraft(createDraft(result.data));
                 setEditMode(false);
                 setSuccessMessage(result.message);
-                setExportPayload(null);
-                await loadAuditLog();
-                await loadAmendments();
                 return;
             }
 
@@ -311,102 +239,11 @@ export const LessonDocumentationDialog = ({
                 setDraft(createDraft(result.data));
                 setEditMode(false);
                 setSuccessMessage(result.message);
-                setExportPayload(null);
-                await loadAuditLog();
-                await loadAmendments();
                 return;
             }
 
             setErrorMessage(result.message);
         });
-    };
-
-    const requestAmendment = (payload: LessonEntryAmendmentCreatePayload) => {
-        setErrorMessage('');
-        setSuccessMessage('');
-        setFieldErrors(new Map());
-        startActionTransition(async () => {
-            const result = await requestLessonDocumentationAmendmentAction({
-                schoolSlug,
-                lessonUuid,
-                payload,
-            });
-
-            if (result.success) {
-                setSuccessMessage(result.message);
-                setExportPayload(null);
-                await loadAmendments();
-                await loadAuditLog();
-                return;
-            }
-
-            setErrorMessage(result.message);
-        });
-    };
-
-    const refreshDocumentationSnapshot = async () => {
-        const result: LessonDocumentationActionResult =
-            await getLessonDocumentationAction({ schoolSlug, lessonUuid });
-
-        if (result.success) {
-            setDocumentation(result.data);
-            setDraft(createDraft(result.data));
-            setFieldErrors(new Map());
-            setExportPayload(null);
-            return;
-        }
-
-        setErrorMessage(result.message);
-    };
-
-    const resolveAmendment = (
-        amendmentUuid: string,
-        payload: LessonEntryAmendmentResolutionPayload,
-        resolver: typeof approveLessonDocumentationAmendmentAction,
-    ) => {
-        setErrorMessage('');
-        setSuccessMessage('');
-        setFieldErrors(new Map());
-        startActionTransition(async () => {
-            const result = await resolver({
-                schoolSlug,
-                lessonUuid,
-                amendmentUuid,
-                payload,
-            });
-
-            if (result.success) {
-                setSuccessMessage(result.message);
-                await refreshDocumentationSnapshot();
-                await loadAmendments();
-                await loadAuditLog();
-                return;
-            }
-
-            setErrorMessage(result.message);
-        });
-    };
-
-    const approveAmendment = (
-        amendmentUuid: string,
-        payload: LessonEntryAmendmentResolutionPayload,
-    ) => {
-        resolveAmendment(
-            amendmentUuid,
-            payload,
-            approveLessonDocumentationAmendmentAction,
-        );
-    };
-
-    const rejectAmendment = (
-        amendmentUuid: string,
-        payload: LessonEntryAmendmentResolutionPayload,
-    ) => {
-        resolveAmendment(
-            amendmentUuid,
-            payload,
-            rejectLessonDocumentationAmendmentAction,
-        );
     };
 
     const signAsInstructor = () => {
@@ -448,16 +285,19 @@ export const LessonDocumentationDialog = ({
                     Dokumentacja
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[min(90vh,900px)] overflow-y-auto sm:max-w-3xl">
+            <DialogContent className="max-h-[min(90vh,900px)] gap-3 overflow-y-auto p-4 sm:max-w-6xl">
                 <DialogHeader>
                     <DialogTitle>Dokumentacja lekcji</DialogTitle>
                     <DialogDescription>
-                        Podgląd i robocza edycja oficjalnego wpisu oraz notatki
-                        instruktorskiej, jeśli Twoja rola ma do nich dostęp.
+                        {documentation
+                            ? `${documentation.lesson.studentName} · ${formatDate(
+                                  documentation.lesson.date,
+                              )} · ${documentation.lesson.startTime}-${documentation.lesson.endTime} · Kat. ${documentation.lesson.category}`
+                            : 'Podgląd, podpis i edycja wpisu tej lekcji.'}
                     </DialogDescription>
                 </DialogHeader>
 
-                <div aria-live="polite" className="space-y-5">
+                <div aria-live="polite" className="space-y-4">
                     {pending && (
                         <div className="bg-muted/40 flex items-center gap-2 rounded-md border p-4 text-sm">
                             <Spinner />
@@ -491,18 +331,6 @@ export const LessonDocumentationDialog = ({
 
                     {documentation && (
                         <>
-                            <div className="bg-card rounded-md border p-3">
-                                <p className="text-sm font-bold">
-                                    {documentation.lesson.studentName}
-                                </p>
-                                <p className="text-muted-foreground mt-1 text-xs">
-                                    {formatDate(documentation.lesson.date)} ·{' '}
-                                    {documentation.lesson.startTime}-
-                                    {documentation.lesson.endTime} · Kat.{' '}
-                                    {documentation.lesson.category}
-                                </p>
-                            </div>
-                            <PermissionSummary documentation={documentation} />
                             {!editMode && (
                                 <OfficialEntryActions
                                     entry={documentation.officialEntry}
@@ -548,55 +376,6 @@ export const LessonDocumentationDialog = ({
                                     <TeachingNotePanel
                                         note={documentation.teachingNote}
                                     />
-                                    <LessonDocumentationExportPanel
-                                        schoolSlug={schoolSlug}
-                                        lessonUuid={lessonUuid}
-                                        exportPayload={exportPayload}
-                                        canExport={
-                                            documentation.permissions
-                                                .canExportOfficialEntry
-                                        }
-                                        pending={
-                                            pending || actionPending || saving
-                                        }
-                                        errorMessage={exportErrorMessage}
-                                        onPrepare={prepareExportPayload}
-                                    />
-                                    <LessonDocumentationAuditLogPanel
-                                        auditLog={auditLog}
-                                        pending={
-                                            pending || actionPending || saving
-                                        }
-                                        errorMessage={auditErrorMessage}
-                                        onRefresh={() => {
-                                            startActionTransition(async () => {
-                                                await loadAuditLog();
-                                            });
-                                        }}
-                                    />
-                                    <LessonDocumentationAmendmentsPanel
-                                        amendments={amendments}
-                                        officialEntry={
-                                            documentation.officialEntry
-                                        }
-                                        canRequest={
-                                            documentation.permissions
-                                                .canCorrectOfficialEntry
-                                        }
-                                        pending={
-                                            pending || actionPending || saving
-                                        }
-                                        submitting={actionPending}
-                                        errorMessage={amendmentErrorMessage}
-                                        onRefresh={() => {
-                                            startActionTransition(async () => {
-                                                await loadAmendments();
-                                            });
-                                        }}
-                                        onSubmit={requestAmendment}
-                                        onApprove={approveAmendment}
-                                        onReject={rejectAmendment}
-                                    />
                                 </>
                             )}
                         </>
@@ -627,6 +406,21 @@ export const LessonDocumentationDialog = ({
                         </>
                     ) : (
                         <>
+                            {documentation && (
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    icon={FolderOpen}
+                                >
+                                    <Link
+                                        href={schoolRoutes.lessonDocumentation.format(
+                                            { schoolSlug, lessonUuid },
+                                        )}
+                                    >
+                                        Historia, korekty i wydruk
+                                    </Link>
+                                </Button>
+                            )}
                             {(documentation || errorMessage) && (
                                 <Button
                                     type="button"

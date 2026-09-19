@@ -1,6 +1,5 @@
-export { LessonDocumentationAmendmentsPanel } from './LessonDocumentationAmendmentsPanel';
+export { LessonDocumentationAmendmentsSection } from './LessonDocumentationAmendmentsSection';
 export { LessonDocumentationAuditLogPanel } from './LessonDocumentationAuditLogPanel';
-export { LessonDocumentationExportPanel } from './LessonDocumentationExportPanel';
 export { OfficialEntryActions } from './OfficialEntryActions';
 export {
     OfficialEntryEditPanel,

@@ -1,6 +1,9 @@
+import Link from 'next/link';
+
 import {
     BookOpen,
     Car,
+    FolderOpen,
     MapPin,
     MoreHorizontal,
     PackageCheck,
@@ -22,6 +25,7 @@ import type {
     DrivingLesson as Lesson,
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
+import { schoolRoutes } from '@/lib/routes';
 
 import { CancelLessonDialog } from './CancelLessonDialog';
 import { CompleteLessonButton } from './CompleteLessonButton';
@@ -104,11 +108,29 @@ const LessonActionsPopover = ({
                     />
                 )}
                 {canViewDocumentation && (
-                    <LessonDocumentationDialog
-                        schoolSlug={schoolSlug}
-                        lessonUuid={lesson.uuid}
-                        triggerClassName={actionTriggerClassName}
-                    />
+                    <>
+                        <LessonDocumentationDialog
+                            schoolSlug={schoolSlug}
+                            lessonUuid={lesson.uuid}
+                            triggerClassName={actionTriggerClassName}
+                        />
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="xs"
+                            icon={FolderOpen}
+                            className={actionTriggerClassName}
+                        >
+                            <Link
+                                href={schoolRoutes.lessonDocumentation.format({
+                                    schoolSlug,
+                                    lessonUuid: lesson.uuid,
+                                })}
+                            >
+                                Historia i korekty
+                            </Link>
+                        </Button>
+                    </>
                 )}
             </PopoverContent>
         </Popover>

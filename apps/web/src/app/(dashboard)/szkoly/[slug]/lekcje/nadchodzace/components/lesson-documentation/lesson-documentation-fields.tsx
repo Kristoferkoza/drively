@@ -33,9 +33,12 @@ export const DataField = ({
 }) => (
     <DetailItem
         label={label}
-        className="bg-card rounded-md border px-3 py-2"
+        // Sixteen of these make up the official entry, and the window they sit
+        // in has to close where it opened, so the record reads as a list rather
+        // than as sixteen bordered cards.
+        className="min-w-0"
         labelClassName="font-heading text-label text-muted-foreground uppercase"
-        valueClassName="mt-1 text-sm font-bold wrap-break-word"
+        valueClassName="text-sm font-bold wrap-break-word"
         unstyled
     >
         {children}

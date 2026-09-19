@@ -89,6 +89,17 @@ export const getOutstandingDocsColumns = ({
                     schoolSlug={schoolSlug}
                     lessonUuid={item.lessonUuid}
                 />
+                <Button asChild variant="outline" size="xs">
+                    <Link
+                        href={schoolRoutes.lessonDocumentation.format({
+                            schoolSlug,
+                            lessonUuid: item.lessonUuid,
+                        })}
+                        aria-label={`Historia i korekty dokumentacji: ${item.studentName}`}
+                    >
+                        Historia
+                    </Link>
+                </Button>
             </div>
         ),
         width: 'fit',

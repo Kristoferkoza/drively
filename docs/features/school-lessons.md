@@ -152,6 +152,27 @@ całej szkoły albo jej oddziałów. Jazda z innego oddziału jest niedostępna 
 wtedy, gdy ktoś zna jej identyfikator, tak samo jak nie ma jej na liście jazd.
 Instruktor niezależnie od zasięgu dokumentuje jazdy, które sam prowadził.
 
+### Gdzie się co robi z dokumentacją
+
+Dokumentacja lekcji mieszka w dwóch miejscach, podzielona według tego, jak
+często się do niej wraca.
+
+**Okno „Dokumentacja lekcji"**, otwierane z listy jazd, trzyma pracę codzienną:
+podgląd wpisu oficjalnego i notatki instruktorskiej, podpisy (instruktora,
+potwierdzenie podpisu kursanta, zamknięcie wpisu) oraz edycję wpisu, dopóki
+jest edytowalny. Operator otwiera je z listy i wraca do listy, więc okno mieści
+się na ekranie bez przewijania. Każde zamknięcie okna porzuca niezapisaną
+edycję, a ponowne otwarcie czyta dokumentację od nowa: to, co widać, jest
+zawsze stanem serwera.
+
+**Strona `/szkoly/<szkoła>/lekcje/<jazda>/dokumentacja`** trzyma to, co robi się
+rzadko i co potrzebuje własnego adresu: zakres uprawnień w tym widoku, historię
+zmian, korekty wpisu oficjalnego wraz z ich zatwierdzaniem i odrzucaniem oraz
+przejście do widoku wydruku. Strona jest osiągalna z okna i z wiersza jazdy na
+liście. Wydruk ma jedno wejście, stronę
+`/szkoly/<szkoła>/lekcje/<jazda>/dokumentacja/wydruk`, która sama pobiera
+zestawienie i sama odnotowuje ten dostęp w historii.
+
 ## Retencja dokumentacji szkoleniowej
 
 Dokumentacja jest przechowywana, bo wymaga tego prawo, a nie dlatego, ze ktos

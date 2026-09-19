@@ -1,8 +1,7 @@
 'use client';
 
-import { FilePenLine, RefreshCcw } from 'lucide-react';
+import { FilePenLine } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import type {
@@ -25,7 +24,6 @@ export const LessonDocumentationAmendmentsPanel = ({
     pending,
     submitting,
     errorMessage,
-    onRefresh,
     onSubmit,
     onApprove,
     onReject,
@@ -36,7 +34,6 @@ export const LessonDocumentationAmendmentsPanel = ({
     pending: boolean;
     submitting: boolean;
     errorMessage: string;
-    onRefresh: () => void;
     onSubmit: (payload: LessonEntryAmendmentCreatePayload) => void;
     onApprove: (
         amendmentUuid: string,
@@ -75,17 +72,6 @@ export const LessonDocumentationAmendmentsPanel = ({
                               })} w dokumentacji`
                             : 'Korekty dokumentacji'}
                     </div>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        icon={RefreshCcw}
-                        loading={pending}
-                        disabled={submitting}
-                        onClick={onRefresh}
-                    >
-                        Odśwież korekty
-                    </Button>
                 </div>
 
                 {errorMessage && (

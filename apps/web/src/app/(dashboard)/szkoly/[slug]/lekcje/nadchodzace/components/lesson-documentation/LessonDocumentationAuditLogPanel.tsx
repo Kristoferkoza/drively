@@ -4,7 +4,6 @@ import { History, ShieldCheck } from 'lucide-react';
 
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import { formatDateTime } from '@/lib/formatters/date';
@@ -121,12 +120,10 @@ export const LessonDocumentationAuditLogPanel = ({
     auditLog,
     pending,
     errorMessage,
-    onRefresh,
 }: {
     auditLog: LessonDocumentationAuditLogResponse | null;
     pending: boolean;
     errorMessage: string;
-    onRefresh: () => void;
 }) => {
     const items = auditLog?.items ?? [];
 
@@ -150,15 +147,6 @@ export const LessonDocumentationAuditLogPanel = ({
                               })} w historii`
                             : 'Historia zmian'}
                     </div>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        loading={pending}
-                        onClick={onRefresh}
-                    >
-                        Odśwież historię
-                    </Button>
                 </div>
 
                 {pending && (
