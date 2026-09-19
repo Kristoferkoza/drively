@@ -14,6 +14,7 @@ import {
 import { cn } from '@/lib/cn';
 
 import { SelectOptionRow } from '../option-row';
+import { selectTriggerClassName, selectTriggerIconClassName } from '../trigger';
 import type { SelectOption } from '../types';
 import { normalizeOptions } from '../utils';
 import { CheckIndicator } from './CheckIndicator';
@@ -120,13 +121,9 @@ export const MultiSelect = ({
                     aria-haspopup="listbox"
                     data-placeholder={!value.length || undefined}
                     disabled={disabled}
-                    className={cn(
-                        'group bg-background border-input flex w-full items-center justify-between gap-2 rounded-md border px-4 py-3',
-                        'focus:border-ring focus:outline-none',
-                        'disabled:data-placeholder:text-muted-foreground disabled:border-muted-foreground disabled:cursor-not-allowed',
-                        'aria-invalid:border-destructive',
-                        'data-placeholder:text-gray-500',
-                        triggerClassName,
+                    className={selectTriggerClassName(
+                        'default',
+                        cn('group w-full', triggerClassName),
                     )}
                     {...getTriggerProps()}
                     {...props}
@@ -141,7 +138,10 @@ export const MultiSelect = ({
                     </span>
 
                     <ChevronDownIcon
-                        className="group-disabled:text-muted-foreground size-6 shrink-0 text-gray-500 group-data-[state=open]:rotate-180"
+                        className={cn(
+                            selectTriggerIconClassName('default'),
+                            'group-data-[state=open]:rotate-180',
+                        )}
                         aria-hidden="true"
                     />
                 </PopoverTrigger>

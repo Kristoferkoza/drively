@@ -72,7 +72,7 @@ export const SearchableOptionList = <T extends SearchableOption>({
 
     return (
         <>
-            <div className="border-input flex items-center gap-2 border-b px-3">
+            <div className="border-input flex items-center gap-2 border-b px-4">
                 <SearchIcon
                     aria-hidden="true"
                     className="text-muted-foreground size-4 shrink-0"

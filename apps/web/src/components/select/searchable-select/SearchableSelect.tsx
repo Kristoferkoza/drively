@@ -13,6 +13,7 @@ import {
 
 import { cn } from '@/lib/cn';
 
+import { selectTriggerClassName, selectTriggerIconClassName } from '../trigger';
 import { normalizeOptions } from '../utils';
 import { SearchableOptionList } from './SearchableOptionList';
 import type { SearchableOption } from './types';
@@ -89,14 +90,9 @@ export const SearchableSelect = ({
                     aria-haspopup="listbox"
                     disabled={disabled}
                     data-placeholder={!selected || undefined}
-                    className={cn(
-                        'border-input dark:bg-input/30 flex h-12 w-full items-center justify-between gap-2 rounded-md border bg-white px-4 text-base',
-                        'transition-[color,box-shadow] outline-none',
-                        'focus-visible:border-ring focus-visible:focus-ring',
-                        'data-placeholder:text-muted-foreground',
-                        'aria-invalid:ring-destructive/20 aria-invalid:border-destructive',
-                        'disabled:cursor-not-allowed disabled:opacity-50',
-                        triggerClassName,
+                    className={selectTriggerClassName(
+                        'default',
+                        cn('w-full', triggerClassName),
                     )}
                     {...ariaProps}
                 >
@@ -105,7 +101,7 @@ export const SearchableSelect = ({
                     </span>
                     <ChevronDownIcon
                         aria-hidden="true"
-                        className="text-muted-foreground size-4 shrink-0"
+                        className={selectTriggerIconClassName('default')}
                     />
                 </PopoverTrigger>
 

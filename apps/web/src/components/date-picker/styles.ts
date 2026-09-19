@@ -1,11 +1,10 @@
-import { cn } from '@/lib/cn';
+import { selectTriggerClassName } from '@/components/select/trigger';
 
-export const datePickerTriggerClassName = cn(
-    'border-input placeholder:text-muted-foreground flex w-full min-w-0 items-center justify-between gap-3',
-    'dark:bg-input/30 rounded-md border bg-white px-4 py-3 text-left transition-[color,box-shadow] outline-none',
-    'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
-    'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
-    'data-[invalid=true]:ring-destructive/20 dark:data-[invalid=true]:ring-destructive/40 data-[invalid=true]:border-destructive',
+// A date field is a control that opens a list, so it wears the same closed state
+// as the selects next to it on the form.
+export const datePickerTriggerClassName = selectTriggerClassName(
+    'default',
+    'w-full min-w-0 text-left placeholder:text-muted-foreground disabled:pointer-events-none data-[invalid=true]:ring-destructive/20 dark:data-[invalid=true]:ring-destructive/40 data-[invalid=true]:border-destructive',
 );
 
 export const datePickerPopoverClassName =
