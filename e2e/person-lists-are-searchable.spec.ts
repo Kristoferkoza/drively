@@ -49,6 +49,32 @@ test("the lesson window finds a learner by name and by address", async ({
   expect(await options.count()).toBeGreaterThan(20);
 });
 
+// FORM-13. The sweep after the pickers: every select in the panel was read and
+// this filter was the last one over a collection a school grows.
+test("the outstanding documentation filter finds an instructor", async ({
+  page,
+}) => {
+  await signInAs(page, "owner");
+  const slug = await firstSchoolSlug(page, "owner");
+
+  await page.goto(`/szkoly/${slug}/lekcje/do-uzupelnienia`);
+  // The label is visually hidden on this toolbar, so the control is named by it
+  // rather than by the „Wszyscy instruktorzy" text it shows.
+  await page.getByRole("combobox", { name: "Instruktor", exact: true }).click();
+
+  const search = page.getByPlaceholder("Szukaj instruktora");
+  await expect(search).toBeVisible();
+
+  const options = page.getByRole("option");
+  const before = await options.count();
+  expect(before).toBeGreaterThan(1);
+
+  const name = (await options.first().innerText()).split(" ")[0];
+  await search.fill(name);
+  await expect(options.first()).toContainText(name);
+  expect(await options.count()).toBeLessThanOrEqual(before);
+});
+
 test("the theory attendance sheet narrows to the learner looked for", async ({
   page,
 }) => {

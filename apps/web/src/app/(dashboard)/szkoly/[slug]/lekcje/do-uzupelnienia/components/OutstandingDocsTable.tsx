@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { EntityListContent } from '@/components/entity';
 import { createNullableFilterSetter } from '@/components/entity/filters';
 import { Pagination } from '@/components/pagination';
-import { SingleSelect } from '@/components/select';
+import { SearchableSelect, SingleSelect } from '@/components/select';
 import { StaticTable } from '@/components/static-table';
 
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
@@ -66,11 +66,13 @@ export const OutstandingDocsTable = ({
     return (
         <div className="space-y-4" aria-busy={pending}>
             <div className="flex flex-col gap-3 sm:flex-row">
-                <SingleSelect
+                <SearchableSelect
                     label="Instruktor"
                     showLabel={false}
                     placeholder="Wszyscy instruktorzy"
                     options={instructorOptions}
+                    searchPlaceholder="Szukaj instruktora"
+                    emptyText="Nie znaleźliśmy takiego instruktora."
                     value={instruktor ?? ''}
                     onValueChange={setInstructor}
                     containerClassName="w-full sm:w-64"
