@@ -13,6 +13,7 @@ import {
 
 import { cn } from '@/lib/cn';
 
+import { SelectOptionRow } from '../option-row';
 import type { SelectOption } from '../types';
 import { normalizeOptions } from '../utils';
 import { CheckIndicator } from './CheckIndicator';
@@ -162,28 +163,24 @@ export const MultiSelect = ({
                         const optionId = `${uniqueId}-${option.value}`;
 
                         return (
-                            <button
-                                key={optionId}
-                                role="option"
-                                className={cn(
-                                    'text-foreground flex items-center gap-2 rounded-md px-4 py-3 select-none',
-                                    'focus:bg-accent hover:bg-accent focus:outline-none',
-                                    'data-disabled:text-muted-foreground data-disabled:pointer-events-none',
-                                )}
-                                data-disabled={option.disabled || undefined}
-                                aria-selected={checked}
-                                onClick={() => toggleOption(option)}
-                                {...getItemProps(index)}
-                            >
-                                <CheckIndicator
-                                    checked={checked}
-                                    disabled={option.disabled}
-                                />
+                            <SelectOptionRow key={optionId}>
+                                <button
+                                    role="option"
+                                    data-disabled={option.disabled || undefined}
+                                    aria-selected={checked}
+                                    onClick={() => toggleOption(option)}
+                                    {...getItemProps(index)}
+                                >
+                                    <CheckIndicator
+                                        checked={checked}
+                                        disabled={option.disabled}
+                                    />
 
-                                <span className="text-left">
-                                    {option.label}
-                                </span>
-                            </button>
+                                    <span className="text-left">
+                                        {option.label}
+                                    </span>
+                                </button>
+                            </SelectOptionRow>
                         );
                     })}
                 </PopoverContent>

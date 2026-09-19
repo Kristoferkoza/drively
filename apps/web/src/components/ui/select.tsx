@@ -5,9 +5,14 @@ import * as React from 'react';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { Select as SelectPrimitive } from 'radix-ui';
 
+import {
+    SelectOptionRow,
+    type SelectOptionRowSize,
+} from '@/components/select/option-row';
+
 import { cn } from '@/lib/cn';
 
-type SelectSize = 'sm' | 'default';
+type SelectSize = SelectOptionRowSize;
 
 const SelectSizeContext = React.createContext<SelectSize>('default');
 
@@ -118,37 +123,40 @@ const SelectItem = ({
     const size = useSelectSize();
 
     return (
-        <SelectPrimitive.Item
-            data-slot="select-item"
-            data-size={size}
+        <SelectOptionRow
+            size={size}
             className={cn(
-                "focus:bg-accent focus:text-accent-foreground focus:ring-ring [&_svg:not([class*='text-'])]:text-muted-foreground relative flex w-full cursor-default items-center rounded-md outline-hidden select-none focus:ring-2 focus:ring-inset data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 *:[span]:last:flex *:[span]:last:items-center",
-                size === 'default' &&
-                    'gap-2 px-4 py-3 text-base [&_svg:not([class*="size-"])]:size-4 *:[span]:last:gap-2',
-                size === 'sm' &&
-                    'gap-1.5 px-3 py-2 text-sm [&_svg:not([class*="size-"])]:size-3.5 *:[span]:last:gap-1.5',
+                "[&_svg:not([class*='text-'])]:text-muted-foreground *:[span]:last:flex *:[span]:last:items-center",
+                size === 'default'
+                    ? '*:[span]:last:gap-2'
+                    : '*:[span]:last:gap-1.5',
                 className,
             )}
-            {...props}
         >
-            <span
-                data-slot="select-item-indicator"
-                className={cn(
-                    'absolute right-2 flex items-center justify-center',
-                    size === 'sm' ? 'size-3.5' : 'size-4',
-                )}
+            <SelectPrimitive.Item
+                data-slot="select-item"
+                data-size={size}
+                {...props}
             >
-                <SelectPrimitive.ItemIndicator>
-                    <CheckIcon
-                        className={cn(
-                            'shrink-0',
-                            size === 'sm' ? 'size-4' : 'size-5',
-                        )}
-                    />
-                </SelectPrimitive.ItemIndicator>
-            </span>
-            <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-        </SelectPrimitive.Item>
+                <span
+                    data-slot="select-item-indicator"
+                    className={cn(
+                        'absolute right-2 flex items-center justify-center',
+                        size === 'sm' ? 'size-3.5' : 'size-4',
+                    )}
+                >
+                    <SelectPrimitive.ItemIndicator>
+                        <CheckIcon
+                            className={cn(
+                                'shrink-0',
+                                size === 'sm' ? 'size-4' : 'size-5',
+                            )}
+                        />
+                    </SelectPrimitive.ItemIndicator>
+                </span>
+                <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+            </SelectPrimitive.Item>
+        </SelectOptionRow>
     );
 };
 

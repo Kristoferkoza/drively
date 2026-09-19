@@ -6,6 +6,7 @@ import { SearchIcon } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
+import { SelectOptionRow } from '../option-row';
 import { filterSearchableOptions } from './filter';
 import type { SearchableOption } from './types';
 
@@ -111,36 +112,36 @@ export const SearchableOptionList = <T extends SearchableOption>({
                     id={listId}
                     role="listbox"
                     aria-label={listLabel}
-                    className="max-h-64 overflow-y-auto overscroll-contain py-1"
+                    className="max-h-64 overflow-y-auto overscroll-contain p-1"
                 >
                     {matches.map((option, index) => (
-                        <li
+                        <SelectOptionRow
                             key={option.value}
-                            id={optionId(index)}
-                            role="option"
-                            aria-selected={option.value === selectedValue}
-                            aria-disabled={option.disabled}
-                            data-active={index === activeIndex}
-                            onMouseEnter={() => setActiveIndex(index)}
-                            onClick={() => !option.disabled && onSelect(option)}
                             className={cn(
-                                'mx-1 flex cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-2 text-sm',
-                                // In dark mode the accent fill sits within half a
-                                // Lab lightness step of the popover, so the ring is
-                                // what shows the keyboard cursor at all.
-                                'data-[active=true]:bg-accent data-[active=true]:text-accent-foreground data-[active=true]:ring-ring data-[active=true]:ring-2 data-[active=true]:ring-inset',
+                                'cursor-pointer justify-between',
                                 option.value === selectedValue && 'font-bold',
-                                option.disabled &&
-                                    'text-muted-foreground pointer-events-none',
                             )}
                         >
-                            <span className="truncate">{option.label}</span>
-                            {option.hint && (
-                                <span className="text-muted-foreground shrink-0">
-                                    {option.hint}
-                                </span>
-                            )}
-                        </li>
+                            <li
+                                id={optionId(index)}
+                                role="option"
+                                aria-selected={option.value === selectedValue}
+                                aria-disabled={option.disabled}
+                                data-active={index === activeIndex}
+                                data-disabled={option.disabled || undefined}
+                                onMouseEnter={() => setActiveIndex(index)}
+                                onClick={() =>
+                                    !option.disabled && onSelect(option)
+                                }
+                            >
+                                <span className="truncate">{option.label}</span>
+                                {option.hint && (
+                                    <span className="text-muted-foreground shrink-0">
+                                        {option.hint}
+                                    </span>
+                                )}
+                            </li>
+                        </SelectOptionRow>
                     ))}
                 </ul>
             )}
