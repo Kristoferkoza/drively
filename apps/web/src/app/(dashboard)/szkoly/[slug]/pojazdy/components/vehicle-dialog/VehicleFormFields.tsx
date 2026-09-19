@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import {
     DatePickerFormField,
     InputFormField,
+    SearchableSelectFormField,
     SingleSelectFormField,
     TextareaFormField,
 } from '@/components/form-fields';
@@ -72,7 +73,7 @@ export const VehicleFormFields = ({
             />
 
             {branchChoices.length > 0 && (
-                <SingleSelectFormField
+                <SearchableSelectFormField
                     control={control}
                     name="branchUuid"
                     label="Oddział"
@@ -82,6 +83,8 @@ export const VehicleFormFields = ({
                         label: branch.name,
                     }))}
                     placeholder="Wybierz oddział"
+                    searchPlaceholder="Szukaj oddziału"
+                    emptyText="Nie znaleźliśmy takiego oddziału."
                     showClearOption={false}
                 />
             )}

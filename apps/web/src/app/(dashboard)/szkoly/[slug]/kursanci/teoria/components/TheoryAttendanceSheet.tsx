@@ -1,17 +1,19 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Users } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { filterSearchableOptions } from '@/components/select/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { cn } from '@/lib/cn';
 import type { FormState } from '@/types/form-state';
 import { safeGet } from '@/utils/safe-get';
 
@@ -71,6 +73,8 @@ export const TheoryAttendanceSheet = ({
     const [notes, setNotes] = useState<AttendanceState>(() =>
         buildInitialNotes(detail),
     );
+    const [query, setQuery] = useState('');
+    const searchId = useId();
     const [state, formAction, pending] = useActionState(
         saveTheoryAttendance,
         INITIAL_STATE,
@@ -111,6 +115,18 @@ export const TheoryAttendanceSheet = ({
             ),
         );
 
+    // The same matching every select in the panel uses, so one surname behaves
+    // the same here as in the scheduling window.
+    const visibleUuids = new Set(
+        filterSearchableOptions(
+            detail.candidates.map((candidate) => ({
+                value: candidate.enrollmentUuid,
+                label: candidate.fullName,
+            })),
+            query,
+        ).map((option) => option.value),
+    );
+
     return (
         <form action={formAction} className="space-y-4">
             <input type="hidden" name="schoolSlug" value={schoolSlug} />
@@ -141,11 +157,35 @@ export const TheoryAttendanceSheet = ({
                 </div>
             )}
 
+            <div className="max-w-sm">
+                <Label htmlFor={searchId}>Szukaj kursanta</Label>
+                <Input
+                    id={searchId}
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Nazwisko kursanta"
+                />
+            </div>
+
+            {visibleUuids.size === 0 && (
+                <p className="text-muted-foreground text-sm">
+                    Nikt na liście nie pasuje do tego wyszukiwania.
+                </p>
+            )}
+
             <ul className="space-y-2">
                 {detail.candidates.map((candidate) => (
                     <li
                         key={candidate.enrollmentUuid}
-                        className="bg-card rounded-lg border p-3"
+                        // Hidden, never unmounted: every row carries its own
+                        // status and note as hidden inputs, and a row taken out
+                        // of the DOM would take its mark out of the submission.
+                        className={cn(
+                            'bg-card rounded-lg border p-3',
+                            !visibleUuids.has(candidate.enrollmentUuid) &&
+                                'hidden',
+                        )}
                     >
                         <input
                             type="hidden"

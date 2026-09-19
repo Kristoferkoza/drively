@@ -43,6 +43,9 @@ export const getLessonSourceSelectOptions = (
     ...options.students.map((student) => ({
         value: buildCourseEnrollmentLessonSourceKey(student.uuid),
         label: getStudentLessonSourceLabel(student),
+        // The office knows the address of the learner it cannot spell, and two
+        // namesakes on one course differ by nothing else on the row.
+        searchText: student.email,
     })),
     ...options.drivingHourBalances.map((balance) => ({
         value: buildDrivingHourBalanceLessonSourceKey(balance.uuid),

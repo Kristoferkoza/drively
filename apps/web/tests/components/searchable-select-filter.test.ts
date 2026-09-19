@@ -71,4 +71,27 @@ describe('filterSearchableOptions', () => {
         assert.deepEqual(codes(filterSearchableOptions(plain, 'alf')), ['a']);
         assert.deepEqual(filterSearchableOptions(plain, '7'), []);
     });
+
+    it('matches the hidden search text anywhere, the way a label matches', () => {
+        const learners = [
+            {
+                value: 'first',
+                label: 'Kurs · Anna Nowak · kat. B',
+                searchText: 'anna.nowak@example.com',
+            },
+            {
+                value: 'second',
+                label: 'Kurs · Anna Nowak · kat. C',
+                searchText: 'a.nowak2@example.com',
+            },
+        ];
+
+        assert.deepEqual(codes(filterSearchableOptions(learners, 'nowak2')), [
+            'second',
+        ]);
+        assert.deepEqual(
+            codes(filterSearchableOptions(learners, 'example.com')),
+            ['first', 'second'],
+        );
+    });
 });

@@ -11,7 +11,7 @@ import { Heading } from '@/components/Heading';
 import {
     DatePickerFormField,
     InputFormField,
-    SingleSelectFormField,
+    SearchableSelectFormField,
 } from '@/components/form-fields';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
@@ -178,7 +178,7 @@ export const OfficeTasksBoard = ({
                         placeholder="Bez terminu"
                     />
                     {branchChoices.length > 0 && (
-                        <SingleSelectFormField
+                        <SearchableSelectFormField
                             control={form.control}
                             name="branchUuid"
                             label="Oddział"
@@ -188,6 +188,8 @@ export const OfficeTasksBoard = ({
                                 label: branch.name,
                             }))}
                             placeholder="Wybierz oddział"
+                            searchPlaceholder="Szukaj oddziału"
+                            emptyText="Nie znaleźliśmy takiego oddziału."
                             showClearOption={false}
                         />
                     )}

@@ -8,7 +8,6 @@ import {
     DateFieldFormField,
     InputFormField,
     SearchableSelectFormField,
-    SingleSelectFormField,
     TextareaFormField,
     TimeRangeFormFields,
 } from '@/components/form-fields';
@@ -160,7 +159,7 @@ export const TheorySessionForm = ({
                             options={instructorSelectOptions}
                         />
                         {branchChoices.length > 0 && (
-                            <SingleSelectFormField
+                            <SearchableSelectFormField
                                 control={form.control}
                                 name="branchUuid"
                                 label="Oddział"
@@ -170,6 +169,8 @@ export const TheorySessionForm = ({
                                     label: branch.name,
                                 }))}
                                 placeholder="Wybierz oddział"
+                                searchPlaceholder="Szukaj oddziału"
+                                emptyText="Nie znaleźliśmy takiego oddziału."
                                 showClearOption={false}
                             />
                         )}

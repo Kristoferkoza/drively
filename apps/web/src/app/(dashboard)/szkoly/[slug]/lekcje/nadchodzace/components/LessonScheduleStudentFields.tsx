@@ -1,6 +1,6 @@
 import type { UseFormReturn } from 'react-hook-form';
 
-import { SingleSelectFormField } from '@/components/form-fields';
+import { SearchableSelectFormField } from '@/components/form-fields';
 
 import type {
     DrivingLesson,
@@ -54,12 +54,14 @@ export const LessonScheduleStudentFields = ({
                 />
             </>
         ) : (
-            <SingleSelectFormField
+            <SearchableSelectFormField
                 control={form.control}
                 name="lessonSourceKey"
                 label="Kursant lub saldo godzin"
                 description="Wybierz aktywny kurs albo kupione saldo jazd doszkalających."
                 options={getLessonSourceSelectOptions(options)}
+                searchPlaceholder="Szukaj po nazwisku lub adresie"
+                emptyText="Nie znaleźliśmy takiego kursanta."
                 showClearOption={false}
             />
         )}

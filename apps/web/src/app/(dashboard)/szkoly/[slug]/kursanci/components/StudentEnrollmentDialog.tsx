@@ -7,7 +7,7 @@ import {
     DateFieldFormField,
     InputFormField,
     PhoneFormField,
-    SingleSelectFormField,
+    SearchableSelectFormField,
 } from '@/components/form-fields';
 
 import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
@@ -133,7 +133,7 @@ export const StudentEnrollmentDialog = ({
                 label="Telefon (opcjonalnie)"
             />
             {branchChoices.length > 0 && (
-                <SingleSelectFormField
+                <SearchableSelectFormField
                     control={form.control}
                     name="branchUuid"
                     label="Oddział"
@@ -143,14 +143,18 @@ export const StudentEnrollmentDialog = ({
                         label: branch.name,
                     }))}
                     placeholder="Wybierz oddział"
+                    searchPlaceholder="Szukaj oddziału"
+                    emptyText="Nie znaleźliśmy takiego oddziału."
                     showClearOption={false}
                 />
             )}
-            <SingleSelectFormField
+            <SearchableSelectFormField
                 control={form.control}
                 name="offerUuid"
                 label="Kurs z cennika"
                 options={offerOptions}
+                searchPlaceholder="Szukaj kursu"
+                emptyText="Nie znaleźliśmy takiego kursu."
                 showClearOption={false}
             />
             <InputFormField
