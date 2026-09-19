@@ -30,7 +30,9 @@ export const PaginationNavigation = ({
 
     return (
         <Toolbar.Root
-            className="flex items-center"
+            // Four round buttons, and without this they touch on every
+            // paginated list in the panel.
+            className="flex items-center gap-1"
             aria-label="Nawigacja tabelki"
             loop={false}
         >

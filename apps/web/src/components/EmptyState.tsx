@@ -138,6 +138,10 @@ export const EmptyState = ({
             )}
         </div>
 
-        {action && <div>{action}</div>}
+        {action && (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+                {action}
+            </div>
+        )}
     </div>
 );

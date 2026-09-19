@@ -43,7 +43,9 @@ export const DashboardCardWrapper = ({
                     </div>
                 </div>
 
-                <div className="shrink-0">{headerRight}</div>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {headerRight}
+                </div>
             </div>
         </CardHeader>
 
