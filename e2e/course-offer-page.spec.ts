@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+
+import { signInAs } from "./auth-state";
+import { firstSchoolSlug } from "./helpers";
+
+test.use({ viewport: { width: 1440, height: 900 } });
+
+test("the new offer dialog fits the screen without scrolling", async ({
+  page,
+}) => {
+  await signInAs(page, "owner");
+  const slug = await firstSchoolSlug(page, "owner");
+  await page.goto(`/szkoly/${slug}/finanse/cennik`);
+
+  await page.getByRole("button", { name: "Nowa oferta" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Nazwa oferty")).toBeVisible();
+
+  const { scrollHeight, clientHeight } = await dialog.evaluate((element) => ({
+    scrollHeight: element.scrollHeight,
+    clientHeight: element.clientHeight,
+  }));
+  expect(scrollHeight).toBeLessThanOrEqual(clientHeight);
+  // Variants, verification and sales flags are the offer page's, not the dialog's.
+  await expect(dialog.getByText("Warianty kursu")).toHaveCount(0);
+  await expect(dialog.getByText("Skąd pochodzi cena")).toHaveCount(0);
+});
+
+test("each part of an offer saves on its own page", async ({ page }) => {
+  await signInAs(page, "owner");
+  const slug = await firstSchoolSlug(page, "owner");
+  await page.goto(`/szkoly/${slug}/finanse/cennik`);
+
+  await page.getByRole("table").getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/finanse\/cennik\/[0-9a-f-]{36}$/);
+
+  for (const [button, message] of [
+    ["Zapisz ustawienia", "Zapisano ustawienia sprzedaży."],
+    ["Zapisz warianty", "Zapisano warianty kursu."],
+    ["Zapisz weryfikację", "Zapisano weryfikację ceny."],
+  ]) {
+    await page.getByRole("button", { name: button }).click();
+    await expect(page.getByText(message)).toBeVisible();
+  }
+});

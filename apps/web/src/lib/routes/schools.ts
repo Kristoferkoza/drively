@@ -31,6 +31,7 @@ export const schoolRoutes = {
         '/szkoly/{schoolSlug}/lekcje/{lessonUuid}/dokumentacja/wydruk',
     ),
     pricing: routePath('/szkoly/{schoolSlug}/finanse/cennik'),
+    pricingOffer: routePath('/szkoly/{schoolSlug}/finanse/cennik/{offerUuid}'),
     services: routePath('/szkoly/{schoolSlug}/finanse/uslugi'),
     serviceOrders: routePath('/szkoly/{schoolSlug}/finanse/zamowienia'),
     students: routePath('/szkoly/{schoolSlug}/kursanci'),

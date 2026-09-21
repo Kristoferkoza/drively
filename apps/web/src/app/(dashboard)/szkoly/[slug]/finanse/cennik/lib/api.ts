@@ -7,7 +7,10 @@ import {
     courseOfferSchema,
     courseOffersSchema,
     type CourseOffer,
+    type CourseOfferFlagsFormData,
     type CourseOfferFormData,
+    type CourseOfferVariantsFormData,
+    type CourseOfferVerificationFormData,
 } from './schemas';
 import type { CourseOfferMutationResult } from './types';
 
@@ -17,23 +20,48 @@ const toPayload = (input: CourseOfferFormData) => ({
     basePrice: input.basePrice,
     theoryHours: input.theoryHours,
     practiceHours: input.practiceHours,
-    installmentsAvailable: input.installmentsAvailable,
-    isActive: input.isActive,
-    acceptsEnrollments: input.acceptsEnrollments,
-    variants: input.variants,
+    // An empty field means the school states no capacity, which is null, never
+    // a zero, which would close the offer.
+    seatCapacity: input.seatCapacity ? Number(input.seatCapacity) : null,
+});
+
+const toVerificationPayload = (input: CourseOfferVerificationFormData) => ({
     priceSource: input.priceSource,
     // An empty date field means "not stated", which is null on the wire - an
     // empty string would be a validation error on a DateField.
     nextCourseStart: input.nextCourseStart || null,
-    // Same rule for the seat limit: an empty field means the school states no
-    // capacity, which is null - never a zero, which would close the offer.
-    seatCapacity: input.seatCapacity ? Number(input.seatCapacity) : null,
     // Unanswered questions are not sent at all: the backend keeps no row for
     // them, which is the only way "nobody said" stays distinct from "no".
     scopeItems: input.scopeItems
         .filter((scope) => scope.answered)
         .map(({ item, isIncluded, note }) => ({ item, isIncluded, note })),
 });
+
+const toMutationResult = async (
+    response: Response,
+): Promise<CourseOfferMutationResult> => ({
+    success: response.ok,
+    status: response.status,
+    offer: response.ok
+        ? courseOfferSchema.parse(await response.json())
+        : undefined,
+});
+
+// PATCH is partial on the backend: a part this call leaves out stays as it was.
+const patchCourseOffer = async (
+    schoolSlug: string,
+    offerUuid: string,
+    payload: object,
+) =>
+    toMutationResult(
+        await api.patch(
+            schoolsApiPaths.membershipCourseOffer.format({
+                schoolSlug,
+                offerUuid,
+            }),
+            payload,
+        ),
+    );
 
 export const getSchoolCourseOffers = async (
     schoolSlug: string,
@@ -48,52 +76,85 @@ export const getSchoolCourseOffers = async (
     );
 };
 
+export const getSchoolCourseOffer = async (
+    schoolSlug: string,
+    offerUuid: string,
+): Promise<CourseOffer | null> =>
+    query(
+        schoolsApiPaths.membershipCourseOffer.format({ schoolSlug, offerUuid }),
+        courseOfferSchema,
+        { nullableStatuses: [403, 404] },
+    );
+
+// A new offer starts with one standard variant priced like the offer itself,
+// as the dialog used to fill in; the offer page edits it from there.
 export const createCourseOfferService = async (
     input: CourseOfferFormData,
-): Promise<CourseOfferMutationResult> => {
-    const response = await api.post(
-        schoolsApiPaths.membershipCourseOffers.format({
-            schoolSlug: input.schoolSlug,
-        }),
-        toPayload(input),
+): Promise<CourseOfferMutationResult> =>
+    toMutationResult(
+        await api.post(
+            schoolsApiPaths.membershipCourseOffers.format({
+                schoolSlug: input.schoolSlug,
+            }),
+            {
+                ...toPayload(input),
+                variants: [
+                    {
+                        variantType: 'STANDARD',
+                        name: 'Kurs standardowy',
+                        description: '',
+                        price: input.basePrice,
+                        theoryHours: input.theoryHours,
+                        practiceHours: input.practiceHours,
+                        sortOrder: 0,
+                        isDefault: true,
+                        isActive: true,
+                        acceptsEnrollments: true,
+                    },
+                ],
+            },
+        ),
     );
-    const offer = response.ok
-        ? courseOfferSchema.parse(await response.json())
-        : undefined;
-
-    return { success: response.ok, status: response.status, offer };
-};
 
 export const updateCourseOfferService = async (
     input: CourseOfferFormData & { offerUuid: string },
-): Promise<CourseOfferMutationResult> => {
-    const response = await api.patch(
-        schoolsApiPaths.membershipCourseOffer.format({
-            schoolSlug: input.schoolSlug,
-            offerUuid: input.offerUuid,
-        }),
-        toPayload(input),
-    );
-    const offer = response.ok
-        ? courseOfferSchema.parse(await response.json())
-        : undefined;
+) => patchCourseOffer(input.schoolSlug, input.offerUuid, toPayload(input));
 
-    return { success: response.ok, status: response.status, offer };
-};
+export const updateCourseOfferFlagsService = async (
+    input: CourseOfferFlagsFormData,
+) =>
+    patchCourseOffer(input.schoolSlug, input.offerUuid, {
+        installmentsAvailable: input.installmentsAvailable,
+        isActive: input.isActive,
+        acceptsEnrollments: input.acceptsEnrollments,
+    });
+
+export const updateCourseOfferVariantsService = async (
+    input: CourseOfferVariantsFormData,
+) =>
+    patchCourseOffer(input.schoolSlug, input.offerUuid, {
+        variants: input.variants,
+    });
+
+export const updateCourseOfferVerificationService = async (
+    input: CourseOfferVerificationFormData,
+) =>
+    patchCourseOffer(
+        input.schoolSlug,
+        input.offerUuid,
+        toVerificationPayload(input),
+    );
 
 export const deactivateCourseOfferService = async (
     schoolSlug: string,
     offerUuid: string,
 ): Promise<CourseOfferMutationResult> => {
-    const response = await api.post(
-        schoolsApiPaths.membershipCourseOfferDeactivate.format({
-            schoolSlug,
-            offerUuid,
-        }),
+    return toMutationResult(
+        await api.post(
+            schoolsApiPaths.membershipCourseOfferDeactivate.format({
+                schoolSlug,
+                offerUuid,
+            }),
+        ),
     );
-    const offer = response.ok
-        ? courseOfferSchema.parse(await response.json())
-        : undefined;
-
-    return { success: response.ok, status: response.status, offer };
 };

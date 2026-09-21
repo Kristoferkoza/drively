@@ -101,43 +101,42 @@ const courseOfferScopeFormSchema = z.object({
     note: z.string().trim().max(255).default(''),
 });
 
-export const courseOfferFormSchema = z
+// What the dialog asks when an offer is set up. The rest of an offer has its own
+// form on the offer page, and each one sends only its own fields.
+export const courseOfferFormSchema = z.object({
+    schoolSlug: schoolSlugSchema,
+    offerUuid: z.uuid().optional(),
+    category: licenseCategoryCodeSchema,
+    name: z.string().trim().max(255).default(''),
+    basePrice: nonnegativeIntegerFormValueSchema,
+    theoryHours: nonnegativeIntegerFormValueSchema,
+    practiceHours: nonnegativeIntegerFormValueSchema,
+    // Empty means "no limit", which is the state every existing offer is in.
+    seatCapacity: z.string().trim().default(''),
+});
+
+const offerPageFormFields = {
+    schoolSlug: schoolSlugSchema,
+    offerUuid: z.uuid(),
+};
+
+export const courseOfferFlagsFormSchema = z.object({
+    ...offerPageFormFields,
+    installmentsAvailable: booleanFormValueSchema,
+    isActive: booleanFormValueSchema,
+    acceptsEnrollments: booleanFormValueSchema,
+});
+
+export const courseOfferVariantsFormSchema = z
     .object({
-        schoolSlug: schoolSlugSchema,
-        offerUuid: z.uuid().optional(),
-        category: licenseCategoryCodeSchema,
-        name: z.string().trim().max(255).default(''),
-        basePrice: nonnegativeIntegerFormValueSchema,
-        theoryHours: nonnegativeIntegerFormValueSchema,
-        practiceHours: nonnegativeIntegerFormValueSchema,
-        installmentsAvailable: booleanFormValueSchema,
-        isActive: booleanFormValueSchema,
-        acceptsEnrollments: booleanFormValueSchema,
+        ...offerPageFormFields,
         variants: z.array(courseOfferFormVariantSchema).default([]),
-        priceSource: z
-            .string()
-            .trim()
-            .refine(
-                (value) =>
-                    value === '' ||
-                    (COURSE_OFFER_PRICE_SOURCES as readonly string[]).includes(
-                        value,
-                    ),
-                { message: 'Wybierz źródło ceny z listy.' },
-            )
-            .default(''),
-        nextCourseStart: z.string().trim().default(''),
-        // Empty means "no limit", which is the state every existing offer is in.
-        seatCapacity: z.string().trim().default(''),
-        scopeItems: z.array(courseOfferScopeFormSchema).default([]),
     })
     .superRefine((data, ctx) => {
         const defaultVariantsCount = data.variants.filter(
             (variant) => variant.isDefault,
         ).length;
-
         if (defaultVariantsCount <= 1) return;
-
         ctx.addIssue({
             code: 'custom',
             path: ['variants'],
@@ -145,9 +144,45 @@ export const courseOfferFormSchema = z
         });
     });
 
+export const courseOfferVerificationFormSchema = z.object({
+    ...offerPageFormFields,
+    priceSource: z
+        .string()
+        .trim()
+        .refine(
+            (value) =>
+                value === '' ||
+                (COURSE_OFFER_PRICE_SOURCES as readonly string[]).includes(
+                    value,
+                ),
+            { message: 'Wybierz źródło ceny z listy.' },
+        )
+        .default(''),
+    nextCourseStart: z.string().trim().default(''),
+    scopeItems: z.array(courseOfferScopeFormSchema).default([]),
+});
+
 export type CourseOffer = z.infer<typeof courseOfferSchema>;
 export type CourseOfferFormVariant = z.output<
     typeof courseOfferFormVariantSchema
 >;
 export type CourseOfferFormInput = z.input<typeof courseOfferFormSchema>;
 export type CourseOfferFormData = z.output<typeof courseOfferFormSchema>;
+export type CourseOfferFlagsFormInput = z.input<
+    typeof courseOfferFlagsFormSchema
+>;
+export type CourseOfferFlagsFormData = z.output<
+    typeof courseOfferFlagsFormSchema
+>;
+export type CourseOfferVariantsFormInput = z.input<
+    typeof courseOfferVariantsFormSchema
+>;
+export type CourseOfferVariantsFormData = z.output<
+    typeof courseOfferVariantsFormSchema
+>;
+export type CourseOfferVerificationFormInput = z.input<
+    typeof courseOfferVerificationFormSchema
+>;
+export type CourseOfferVerificationFormData = z.output<
+    typeof courseOfferVerificationFormSchema
+>;

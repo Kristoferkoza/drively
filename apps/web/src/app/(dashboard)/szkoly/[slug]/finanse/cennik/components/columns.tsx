@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { DeactivateEntityButton } from '@/components/entity';
 import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
@@ -5,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import type { LicenseCategory } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
+import { schoolRoutes } from '@/lib/routes';
 
 import { deactivateCourseOffer } from '../lib/actions';
 import { formatOfferHoursLabel } from '../lib/offer-hours-label';
@@ -31,9 +34,16 @@ export const getCourseOfferColumns = ({
         header: 'Nazwa',
         cell: (offer) => (
             <div>
-                <div className="font-bold">
+                {/* Variants, price verification and sales settings live on the offer's page. */}
+                <Link
+                    href={schoolRoutes.pricingOffer.format({
+                        schoolSlug,
+                        offerUuid: offer.uuid,
+                    })}
+                    className="font-bold underline-offset-4 hover:underline"
+                >
                     {offer.name || `Kurs kategorii ${offer.category}`}
-                </div>
+                </Link>
                 <div className="text-muted-foreground text-xs">
                     {offer.installmentsAvailable
                         ? 'Raty dostępne'

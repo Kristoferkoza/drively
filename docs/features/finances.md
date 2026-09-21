@@ -97,6 +97,17 @@ Trzy zakładki finansów stoją obok siebie, tak samo jak płatności czy wypła
 Nie ma nad nimi wspólnej zakładki „Oferta". Zakładki w zakładkach kosztowały
 dwa kliknięcia i dwie decyzje nawigacyjne, żeby otworzyć jeden cennik.
 
+Okno **Nowa oferta** pyta tylko o to, czego potrzeba do założenia oferty:
+kategorię, nazwę, cenę bazową, godziny teorii i praktyki oraz liczbę miejsc.
+Nowa oferta dostaje od razu jeden wariant standardowy z tą samą ceną i
+godzinami. Resztę zmienia się na **stronie oferty**, na którą prowadzi jej nazwa
+w cenniku: ustawienia sprzedaży (oferta aktywna, przyjmuje zapisy, raty),
+warianty kursu oraz weryfikację ceny (źródło ceny, najbliższy start kursu i to,
+co zawiera cena). Każda z tych trzech części ma własny przycisk zapisu i zapisuje
+tylko swoje pola, więc zapis wariantów nie zmienia ustawień sprzedaży. Kto
+widzi cennik, ale nie może nim zarządzać, widzi stronę oferty bez przycisków
+zapisu.
+
 ## Kto ma dostep
 
 Przychody, platnosci, rozliczenia i zamowienia uslug widza pracownicy z

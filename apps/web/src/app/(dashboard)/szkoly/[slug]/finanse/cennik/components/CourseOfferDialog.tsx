@@ -13,9 +13,6 @@ import type { LicenseCategory } from '@/lib/category';
 import { createCourseOffer, updateCourseOffer } from '../lib/actions';
 import { courseOfferFormSchema, type CourseOffer } from '../lib/schemas';
 import { CourseOfferBaseFields } from './CourseOfferBaseFields';
-import { CourseOfferFlagsFields } from './CourseOfferFlagsFields';
-import { CourseOfferVariantsFields } from './CourseOfferVariantsFields';
-import { CourseOfferVerificationFields } from './CourseOfferVerificationFields';
 import { getCourseOfferDefaultFormValues } from './course-offer-defaults';
 
 interface CourseOfferDialogProps {
@@ -59,7 +56,7 @@ export const CourseOfferDialog = ({
             triggerLabel={triggerLabel}
             createTriggerLabel="Nowa oferta"
             title={offer ? 'Edytuj ofertę kursu' : 'Dodaj ofertę kursu'}
-            description="Uzupełnij kategorię, cenę bazową, liczbę godzin oraz warianty widoczne w publicznej wyszukiwarce. Dodatki do kursu skonfigurujesz w katalogu usług szkoły."
+            description="Kategoria, cena bazowa, liczba godzin i miejsc. Warianty, weryfikację ceny i ustawienia sprzedaży zmienisz na stronie oferty, a dodatki w katalogu usług szkoły."
             submitLabel={offer ? 'Zapisz zmiany' : 'Dodaj ofertę'}
             open={open}
             setOpen={setOpen}
@@ -74,9 +71,6 @@ export const CourseOfferDialog = ({
                 isEditing={Boolean(offer)}
                 takenSeats={offer?.takenSeats}
             />
-            <CourseOfferFlagsFields form={form} />
-            <CourseOfferVerificationFields form={form} />
-            <CourseOfferVariantsFields form={form} />
         </EntityFormDialog>
     );
 };

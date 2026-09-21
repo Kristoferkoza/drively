@@ -90,3 +90,66 @@ def test_school_course_offer_crud_requires_management_permission():
     assert deactivate_response.status_code == 200
     assert deactivate_response.data["isActive"] is False
     assert deactivate_response.data["acceptsEnrollments"] is False
+
+
+def test_each_part_of_an_offer_saves_without_touching_the_others():
+    """The offer page saves sales flags, variants and price scope as separate forms."""
+    manager = create_user("pricing-parts@example.com")
+    school = create_school("OSK Czesci Oferty")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    client = authenticated_client(manager)
+    created = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/course-offers/",
+        {
+            "category": "B",
+            "name": "Kurs podstawowy",
+            "basePrice": 3300,
+            "theoryHours": 30,
+            "practiceHours": 30,
+            "variants": [
+                {
+                    "variantType": "STANDARD",
+                    "name": "Kurs standardowy",
+                    "price": 3300,
+                    "theoryHours": 30,
+                    "practiceHours": 30,
+                    "isDefault": True,
+                    "isActive": True,
+                    "acceptsEnrollments": True,
+                }
+            ],
+            "scopeItems": [{"item": "INTERNAL_EXAM", "isIncluded": True, "note": ""}],
+        },
+        format="json",
+    )
+    assert created.status_code == 201
+    url = f"/api/v1/schools/memberships/{school.uuid}/course-offers/{created.data['uuid']}/"
+
+    flags = client.patch(url, {"installmentsAvailable": False}, format="json")
+    assert flags.status_code == 200
+    assert [variant["name"] for variant in flags.data["variants"]] == ["Kurs standardowy"]
+    assert [scope["item"] for scope in flags.data["scopeItems"]] == ["INTERNAL_EXAM"]
+
+    variants = client.patch(
+        url,
+        {
+            "variants": [
+                {
+                    "uuid": flags.data["variants"][0]["uuid"],
+                    "variantType": "STANDARD",
+                    "name": "Kurs standardowy",
+                    "price": 3400,
+                    "theoryHours": 30,
+                    "practiceHours": 30,
+                    "isDefault": True,
+                    "isActive": True,
+                    "acceptsEnrollments": True,
+                }
+            ]
+        },
+        format="json",
+    )
+    assert variants.status_code == 200
+    assert variants.data["installmentsAvailable"] is False
+    assert variants.data["variants"][0]["price"] == 3400
+    assert [scope["item"] for scope in variants.data["scopeItems"]] == ["INTERNAL_EXAM"]
