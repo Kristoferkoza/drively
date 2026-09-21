@@ -44,6 +44,7 @@ import {
     type MyCourseInstructorProposalResponse,
     type MyCourseLessonCard,
     type MyCourseLessonProposalResponse,
+    type RecordMyCourseTheoryResult,
     type RescheduleMyCourseLesson,
     type ReserveMyCourseLesson,
     type SendMyCourseChatMessage,
@@ -304,8 +305,8 @@ export const createMyCourseStateExam = async (
     uuid: string,
     input: MyCourseStateExamWriteInput,
 ): Promise<{ exam: CourseExam | null; errorMessage?: string }> => {
-    // The student sets only the term: a WORD result is never theirs to submit, so
-    // those keys are omitted rather than sent as null (docs/features/exams.md).
+    // The student sets only the term here; a theory result goes through
+    // recordMyCourseTheoryResult, so those keys are omitted rather than sent as null.
     const payload: Record<string, unknown> = {
         examKind: input.examKind,
         examType: input.examType,
@@ -322,6 +323,28 @@ export const createMyCourseStateExam = async (
         parse: (raw) => rawCourseExamSchema.parse(raw),
         fallbackMessage: STATE_EXAM_CREATE_ERROR_MESSAGE,
         failureCode: 'MY_COURSE_EXAM_CREATE_FAILED',
+    });
+};
+
+// The learner may enter a WORD theory result; the practical one counts towards
+// the school's pass rate, so the backend takes it from the administrator only.
+export const recordMyCourseTheoryResult = async (
+    courseUuid: string,
+    input: RecordMyCourseTheoryResult,
+): Promise<{ exam: CourseExam | null; errorMessage?: string }> => {
+    const response = await api.patch(
+        myCoursesApiPaths.exam.format({ courseUuid, examUuid: input.examUuid }),
+        {
+            examType: 'THEORY',
+            status: input.result,
+            expectedUpdatedAt: input.expectedUpdatedAt,
+        },
+    );
+    return readMutation(response, {
+        key: 'exam',
+        parse: (raw) => rawCourseExamSchema.parse(raw),
+        fallbackMessage: 'Nie udało się zapisać wyniku egzaminu.',
+        failureCode: 'MY_COURSE_EXAM_RESULT_FAILED',
     });
 };
 

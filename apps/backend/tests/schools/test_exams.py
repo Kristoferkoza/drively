@@ -1673,3 +1673,41 @@ def test_a_student_rescheduling_a_word_exam_from_a_stale_copy_gets_a_conflict():
     assert second_response.status_code == 409
     exam.refresh_from_db()
     assert exam.scheduled_at == datetime(2026, 7, 15, 9, 0, tzinfo=UTC)
+
+
+def test_student_records_and_corrects_their_own_state_theory_result():
+    """KURS-09: the WORD theory result is the learner's to enter; the practical is not."""
+    student = create_user("word-theory-result-student@example.com")
+    school = create_school("OSK WORD Teoria Wynik")
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    client = authenticated_client(student)
+    created = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
+        {"examType": "THEORY", "status": "SCHEDULED", "scheduledAt": "2026-06-01T09:00:00Z"},
+        format="json",
+    )
+    assert created.status_code == 201
+    url = f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/{created.data['uuid']}/"
+
+    failed = client.patch(
+        url,
+        {
+            "examType": "THEORY",
+            "status": "FAILED",
+            "expectedUpdatedAt": created.data["updatedAt"],
+        },
+        format="json",
+    )
+    assert failed.status_code == 200
+    assert failed.data["status"] == CourseExamStatus.FAILED
+
+    corrected = client.patch(url, {"examType": "THEORY", "status": "PASSED"}, format="json")
+    assert corrected.status_code == 200
+    assert CourseExam.objects.get(uuid=created.data["uuid"]).status == CourseExamStatus.PASSED

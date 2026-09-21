@@ -36,6 +36,8 @@ import {
 import type { FormState } from '@/types/form-state';
 
 import { createMyCourseStateExamSchema } from '../lib/schemas';
+import { canRecordTheoryResult } from '../lib/utils';
+import { StateTheoryResultForm } from './StateTheoryResultForm';
 
 interface CourseExamsCardProps {
     exams: CourseExam[];
@@ -43,13 +45,22 @@ interface CourseExamsCardProps {
         prev: FormState,
         formData: FormData,
     ) => Promise<FormState>;
+    recordTheoryResultAction: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
+    /** The backend takes a result only on a course still running. */
+    isCourseActive: boolean;
 }
 
 export const CourseExamsCard = ({
     exams,
     createStateExamAction,
+    recordTheoryResultAction,
+    isCourseActive,
 }: CourseExamsCardProps) => {
     const router = useRouter();
+    const now = new Date();
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: createStateExamAction,
@@ -112,6 +123,24 @@ export const CourseExamsCard = ({
                                             {exam.resultNote}
                                         </div>
                                     )}
+                                    {isCourseActive &&
+                                        canRecordTheoryResult(exam, now) && (
+                                            <StateTheoryResultForm
+                                                exam={exam}
+                                                recordResultAction={
+                                                    recordTheoryResultAction
+                                                }
+                                            />
+                                        )}
+                                    {exam.examKind === 'STATE' &&
+                                        exam.examType === 'PRACTICAL' &&
+                                        exam.status === 'SCHEDULED' && (
+                                            <div className="text-muted-foreground text-xs">
+                                                Wynik egzaminu praktycznego
+                                                wpisuje szkoła, gdy dostanie go
+                                                z WORD.
+                                            </div>
+                                        )}
                                 </div>
                                 <ExamStatusBadge status={exam.status} />
                             </div>

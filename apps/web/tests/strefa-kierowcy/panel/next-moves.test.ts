@@ -326,6 +326,45 @@ describe('getDriverZoneMoves', () => {
             assert.equal(move?.officialLink?.href, 'https://info-kierowca.pl/');
         });
 
+        it('reacts to a WORD theory result the learner entered as failed', () => {
+            const [move] = getDriverZoneMoves({
+                readiness: null,
+                course: course({
+                    exams: [
+                        exam({
+                            examType: 'THEORY',
+                            status: 'FAILED',
+                            scheduledAt: new Date('2026-08-10T09:00:00Z'),
+                        }),
+                    ],
+                }),
+                now: NOW,
+            });
+
+            assert.equal(move?.title, 'Kolejne podejście do egzaminu w WORD');
+            assert.equal(move?.officialLink?.href, 'https://info-kierowca.pl/');
+        });
+
+        it('says nothing about a WORD practical until the school enters its result', () => {
+            const moves = getDriverZoneMoves({
+                readiness: null,
+                course: course({
+                    exams: [
+                        exam({
+                            status: 'SCHEDULED',
+                            scheduledAt: new Date('2026-08-10T09:00:00Z'),
+                        }),
+                    ],
+                }),
+                now: NOW,
+            });
+
+            assert.equal(
+                moves.some((move) => move.key.startsWith('exam-retry:')),
+                false,
+            );
+        });
+
         it('forgets a failure once a later attempt is scheduled or passed', () => {
             const failed = exam({
                 uuid: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',

@@ -32,6 +32,7 @@ export const myCoursesApiPaths = {
         '/api/v1/schools/my-courses/{courseUuid}/instructor-proposals/{proposalUuid}/response/',
     ),
     exams: apiPath('/api/v1/schools/my-courses/{courseUuid}/exams/'),
+    exam: apiPath('/api/v1/schools/my-courses/{courseUuid}/exams/{examUuid}/'),
     chat: apiPath('/api/v1/schools/my-courses/{courseUuid}/chat/'),
     chatMessages: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/chat/messages/',

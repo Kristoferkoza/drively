@@ -13,6 +13,7 @@ import {
     createMyCourseReview,
     createMyCourseStateExam,
     markMyCourseChatRead,
+    recordMyCourseTheoryResult,
     rescheduleMyCourseLesson,
     reserveMyCourseLesson,
     respondToMyCourseInstructorProposal,
@@ -26,6 +27,7 @@ import {
     createMyCourseStateExamSchema,
     myCourseInstructorProposalResponseSchema,
     myCourseLessonProposalResponseSchema,
+    recordMyCourseTheoryResultSchema,
     rescheduleMyCourseLessonSchema,
     reserveMyCourseLessonSchema,
     sendMyCourseChatMessageSchema,
@@ -35,6 +37,7 @@ import {
     type CreateMyCourseStateExam,
     type MyCourseInstructorProposalResponse,
     type MyCourseLessonProposalResponse,
+    type RecordMyCourseTheoryResult,
     type RescheduleMyCourseLesson,
     type ReserveMyCourseLesson,
     type SendMyCourseChatMessage,
@@ -63,6 +66,51 @@ const getStateExamInput = (
     if (!parsed.success) return { success: false };
 
     return { success: true, data: parsed.data };
+};
+
+const RESULT_ERROR_MESSAGE = 'Nie udało się zapisać wyniku egzaminu.';
+
+const getTheoryResultInput = (
+    formData: FormData,
+): ValidationResult<RecordMyCourseTheoryResult> => {
+    const parsed = recordMyCourseTheoryResultSchema.safeParse({
+        examUuid: String(formData.get('examUuid') ?? ''),
+        result: String(formData.get('result') ?? ''),
+        expectedUpdatedAt: String(formData.get('expectedUpdatedAt') ?? ''),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const recordMyCourseTheoryResultAction = async (
+    courseUuid: string,
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getTheoryResultInput,
+        mutate: (input) => recordMyCourseTheoryResult(courseUuid, input),
+        isSuccess: (result) => Boolean(result.exam),
+        revalidate: () => COURSE_PATHS(courseUuid),
+        success: ({ input }) => ({
+            success: true,
+            message:
+                input.result === 'PASSED'
+                    ? 'Zapisano: egzamin teoretyczny zdany.'
+                    : 'Zapisano: egzamin teoretyczny niezdany.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? RESULT_ERROR_MESSAGE,
+        }),
+        invalidMessage: INVALID_DATA_MESSAGE,
+        errorMessage: RESULT_ERROR_MESSAGE,
+        logLabel: 'recordMyCourseTheoryResultAction',
+    });
+
+    return mutation(_prev, formData);
 };
 
 export const createMyCourseStateExamAction = async (

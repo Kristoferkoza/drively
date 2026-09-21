@@ -22,8 +22,18 @@ Kazdy egzamin ma rodzaj i typ:
 ## Kto co moze zrobic
 
 - **Kursant** - dodaje i aktualizuje wlasne terminy egzaminow WORD dla swoich
-  kursow; wyniku panstwowego egzaminu nie wpisuje. Nie zaklada sobie egzaminow
-  wewnetrznych.
+  kursow. Nie zaklada sobie egzaminow wewnetrznych.
+  - **Wynik teorii w WORD wpisuje sam kursant**, w webie na zakładce Egzaminy
+    trwającego kursu: przy terminie, który już minął (albo nie ma daty), wybiera
+    „Zdany” albo „Niezdany”, a potem może wynik poprawić przyciskiem „Zmień na
+    zdany” lub „Zmień na niezdany”. „Co teraz?” reaguje na niezdaną teorię tak
+    samo jak na każde niezdane podejście.
+  - **Wyniku praktyki w WORD kursant nie wpisuje.** Ten wynik liczy się do
+    zdawalności szkoły, którą szkoła pokazuje na zewnątrz, i archiwizuje profil
+    PKK, więc nie może opierać się na deklaracji kursanta: backend przyjmuje go
+    tylko po stronie administratora. Przy takim egzaminie kursant widzi zamiast
+    pola zdanie, że wynik wpisuje szkoła, gdy dostanie go z WORD, a „Co teraz?”
+    reaguje dopiero na ten wpis.
 - **Szkola** - pracownicy z uprawnieniami do egzaminow prowadza egzaminy
   wewnetrzne: ustawiaja termin, status i wynik. Egzaminy WORD sa w panelu szkoly
   widoczne, ale tylko do podgladu - szkola ich nie edytuje.
@@ -172,9 +182,10 @@ Godzina jest wymagana razem z datą, a nie domyślana na północ. Slot w WORD m
 zawsze godzinę, a ciche 00:00 ustawiłoby przypomnienie w środku nocy przed
 egzaminem w południe.
 
-**Wyniku egzaminu państwowego kursant nie wpisuje.** Praktyczny wynik WORD
-uzupełnia się tylko po stronie administratora, a egzamin wewnętrzny to ocena
-szkoły. Formularz mówi to wprost i nigdy nie wysyła tych pól.
+**Na telefonie wyniku egzaminu państwowego kursant nie wpisuje** (wynik teorii
+wpisuje w webie, opis wyżej). Praktyczny wynik WORD uzupełnia się tylko po
+stronie administratora, a egzamin wewnętrzny to ocena szkoły. Formularz mówi to
+wprost i nigdy nie wysyła tych pól.
 
 **Zmienić można tylko termin zaplanowany.** Egzamin zakończony ma wynik
 przypisany do daty, w której się odbył, a wewnętrznego kursant nie rusza, więc

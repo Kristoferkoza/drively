@@ -171,6 +171,16 @@ const courseInstallmentsSchema = z.object({
     overdueAmount: z.number(),
 });
 
+export const recordMyCourseTheoryResultSchema = z.object({
+    examUuid: z.uuid(),
+    result: z.enum(['PASSED', 'FAILED']),
+    expectedUpdatedAt: z.string().min(1),
+});
+
+export type RecordMyCourseTheoryResult = z.infer<
+    typeof recordMyCourseTheoryResultSchema
+>;
+
 export const createMyCourseStateExamSchema = z
     .object({
         examType: courseExamTypeSchema,

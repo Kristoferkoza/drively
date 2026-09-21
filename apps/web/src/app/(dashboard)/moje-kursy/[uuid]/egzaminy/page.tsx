@@ -1,12 +1,14 @@
 import { notFound } from 'next/navigation';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { isActiveCourseStatus } from '@/lib/status/courses';
 
 import { CourseExamsCard } from '../../components/CourseExamsCard';
 import { CourseReviewCard } from '../../components/CourseReviewCard';
 import {
     createMyCourseReviewAction,
     createMyCourseStateExamAction,
+    recordMyCourseTheoryResultAction,
 } from '../../lib/actions';
 import { getMyCourse } from '../../lib/api';
 
@@ -31,6 +33,11 @@ const MyCourseExamsPage = async ({
                     null,
                     uuid,
                 )}
+                recordTheoryResultAction={recordMyCourseTheoryResultAction.bind(
+                    null,
+                    uuid,
+                )}
+                isCourseActive={isActiveCourseStatus(course.status)}
             />
             <CourseReviewCard
                 course={course}

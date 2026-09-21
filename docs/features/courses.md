@@ -319,7 +319,8 @@ szkoły, żeby umówić dodatkowe jazdy. Przy egzaminie w WORD dochodzi link do
 zapisu na nowy termin na info-kierowca.pl, bo tam rezerwuje się egzaminy; produkt
 tylko linkuje, niczego tam nie sprawdza. Nowy termin albo zdane podejście tego
 samego egzaminu zdejmuje komunikat. Wynik egzaminu wewnętrznego wpisuje szkoła,
-a wynik egzaminu w WORD administrator (opis w `docs/features/exams.md`).
+wynik teorii w WORD sam kursant, a wynik praktyki w WORD administrator (opis w
+`docs/features/exams.md`).
 
 Zamknięty kurs zostaje też na **stronie głównej**: blok kursu pokazuje ten sam
 powód i datę zamknięcia (oraz notatkę szkoły i informację o zaświadczeniu) z
