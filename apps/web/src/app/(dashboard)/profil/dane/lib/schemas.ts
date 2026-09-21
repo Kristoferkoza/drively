@@ -68,8 +68,14 @@ const appendFullName = <T extends { firstName: string; lastName: string }>(
     fullName: `${profile.firstName} ${profile.lastName}`.trim(),
 });
 
-export const userProfileSchema =
-    userProfileFieldsSchema.transform(appendFullName);
+// What an account holds rather than what the form demands: a learner enrolled
+// by the school has no birth date or phone yet, and this page is where they add them.
+export const userProfileSchema = userProfileFieldsSchema
+    .extend({
+        birthDate: z.string().trim(),
+        phone: z.string().trim(),
+    })
+    .transform(appendFullName);
 
 export const userProfileSaveSchema = userProfileInputSchema;
 
