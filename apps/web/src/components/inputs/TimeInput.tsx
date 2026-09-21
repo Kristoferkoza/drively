@@ -133,7 +133,8 @@ export const TimeInput = ({
                 onOpenAutoFocus={(event) => event.preventDefault()}
                 className={cn('w-fit px-3 py-4 shadow-lg', popoverClassName)}
             >
-                <div className="flex items-center justify-center gap-2">
+                {/* The ring marks the value as a whole, as the date field's does. */}
+                <div className="has-[input:focus]:focus-ring flex items-center justify-center gap-2 rounded-md">
                     <TimeSegmentControl
                         label="Godzina"
                         value={hourValue}

@@ -1,6 +1,7 @@
 import { cn } from '@/lib/cn';
 
 import { TimeSegmentButton } from './TimeSegmentButton';
+import { segmentFocusClassName } from './segment-focus';
 import type { TimeSegmentStepDirection } from './use-time-segment-control';
 import { useTimeSegmentControl } from './use-time-segment-control';
 
@@ -68,8 +69,9 @@ export const TimeSegmentControl = ({
                 onKeyDown={handleKeyDown}
                 onBlur={handleBlur}
                 className={cn(
-                    'my-0.5 h-8 w-10 rounded-md bg-transparent px-0 text-center tabular-nums outline-none',
-                    'focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50',
+                    'my-0.5 h-8 w-10 rounded-md bg-transparent px-0 text-center tabular-nums transition-colors outline-none',
+                    segmentFocusClassName,
+                    'disabled:pointer-events-none disabled:opacity-50',
                 )}
             />
 
