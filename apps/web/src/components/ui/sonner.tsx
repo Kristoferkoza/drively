@@ -21,7 +21,7 @@ export const Toaster = ({ ...props }: ToasterProps) => (
                 toast: cn(
                     'relative pointer-events-auto',
                     'flex items-start gap-3',
-                    'rounded-lg border shadow-lg',
+                    'overlay-surface',
                     'px-4 py-3 pr-12',
                     'w-[min(20rem,calc(100vw-1.5rem))]',
                     'bg-card text-foreground border-border',

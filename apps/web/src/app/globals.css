@@ -523,6 +523,13 @@
     @apply ring-ring ring-offset-background ring-2 ring-offset-2 outline-none;
 }
 
+/* Every layer that floats over the page: dialogs, popovers, menus, lists and
+   toasts. DESIGN.md gives a surface the `lg` radius and a floating layer the
+   one shadow, so a window and the list it opens share one corner. */
+@utility overlay-surface {
+    @apply rounded-lg border shadow-lg;
+}
+
 /* ======= Język ruchu (L26-DS-05) =======
    Role ruchu: wejście (fade/slide przy montowaniu warstw), zmiana stanu
    (transition-colors na interakcjach), potwierdzenie (toast), błąd (kolor i

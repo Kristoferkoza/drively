@@ -164,7 +164,7 @@ export const ScheduleCalendarNavigation = ({
                     <PopoverContent
                         align="end"
                         sideOffset={8}
-                        className="w-auto overflow-hidden rounded-md p-0 shadow-lg"
+                        className="w-auto overflow-hidden p-0"
                     >
                         <Calendar
                             mode="single"

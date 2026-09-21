@@ -25,6 +25,10 @@ paths:
   under `apps/web`) importing it, and `check` fails on `TS2307: Cannot find
   module '../../../src/app/.../route.js'`, which `next typegen` does not clear.
   Delete that `.next/dev/types` folder; it is a stale artifact, not a code error.
+- A new `@utility` in `globals.css` can be missing from an incremental
+  `next build`: Turbopack reused its cached Tailwind output, the class never
+  reached the CSS and the element rendered with no radius at all. Delete
+  `apps/web/.next` before building to verify one; the image builds clean.
 - A user-visible change is not verified by check, test and build alone. It needs
   the working page looked at in a browser: the states, the responsive
   behaviour, and a console with no errors.
