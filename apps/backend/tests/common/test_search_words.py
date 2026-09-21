@@ -118,3 +118,32 @@ def test_the_staff_list_finds_a_full_name_as_it_finds_the_surname():
         return [item["email"] for item in response.data["items"]]
 
     assert emails("Jan Lis") == emails("Lis") == ["search-staff-a@example.com"]
+
+
+def test_a_vehicle_is_found_by_make_and_model_together():
+    from apps.schools.models import SchoolVehicle
+    from apps.schools.selectors.vehicles import apply_school_vehicle_filters
+    from tests.helpers.schools import create_vehicle, get_category
+
+    school = create_school("OSK Szukanie Flota")
+    category = get_category("B")
+    yaris = create_vehicle(school, category, brand="Toyota", model="Yaris")
+    create_vehicle(school, category, brand="Toyota", model="Corolla")
+    create_vehicle(school, category, brand="Skoda", model="Fabia")
+    fleet = SchoolVehicle.objects.filter(school=school)
+
+    def found(query):
+        return list(apply_school_vehicle_filters(fleet, {"search": query}))
+
+    assert found("Toyota Yaris") == found("Yaris") == [yaris]
+
+
+def test_two_words_may_match_two_different_related_rows():
+    from django.contrib.auth.models import Group
+
+    user = create_user("search-groups@example.com")
+    user.groups.add(Group.objects.create(name="Alfa"), Group.objects.create(name="Beta"))
+
+    found = filter_by_words(User.objects.all(), "Alfa Beta", ("groups__name",)).distinct()
+
+    assert list(found) == [user]

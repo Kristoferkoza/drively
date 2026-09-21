@@ -1,7 +1,8 @@
 from uuid import UUID
 
-from django.db.models import Q, QuerySet
+from django.db.models import QuerySet
 
+from apps.common.search import filter_by_words
 from apps.driver_zone.choices import (
     DriverZoneAuthorVerificationStatus,
     DriverZoneContentFreshnessStatus,
@@ -39,41 +40,46 @@ def filter_driver_zone_posts(
     if filters.kind in DriverZonePostKind.values:
         queryset = queryset.filter(kind=filters.kind)
 
+    # Tags are many-valued, so a row can match through several of them.
     search = filters.search.strip()
     if search:
-        queryset = queryset.filter(
-            Q(title__icontains=search)
-            | Q(excerpt__icontains=search)
-            | Q(content__icontains=search)
-            | Q(author_name__icontains=search)
-            | Q(organization_name__icontains=search)
-            | Q(content_freshness_status__icontains=search)
-            | Q(content_freshness_note__icontains=search)
-            | Q(city__icontains=search)
-            | Q(material_type__icontains=search)
-            | Q(learning_category__icontains=search)
-            | Q(course_stage__icontains=search)
-            | Q(material_difficulty_level__icontains=search)
-            | Q(learning_goal__icontains=search)
-            | Q(practice_tasks__icontains=search)
-            | Q(recommended_after_problem__icontains=search)
-            | Q(legal_scope__icontains=search)
-            | Q(legal_impact_level__icontains=search)
-            | Q(legal_alert_title__icontains=search)
-            | Q(legal_alert_summary__icontains=search)
-            | Q(summary_for_learners__icontains=search)
-            | Q(summary_for_schools__icontains=search)
-            | Q(summary_for_instructors__icontains=search)
-            | Q(summary_for_professional_drivers__icontains=search)
-            | Q(checked_by_name__icontains=search)
-            | Q(checked_by_role__icontains=search)
-            | Q(author_role__icontains=search)
-            | Q(author_city__icontains=search)
-            | Q(author_school_name__icontains=search)
-            | Q(author_bio__icontains=search)
-            | Q(author_verification_status__icontains=search)
-            | Q(tags__label__icontains=search)
-            | Q(tags__slug__icontains=search)
+        queryset = filter_by_words(
+            queryset,
+            search,
+            (
+                "title",
+                "excerpt",
+                "content",
+                "author_name",
+                "organization_name",
+                "content_freshness_status",
+                "content_freshness_note",
+                "city",
+                "material_type",
+                "learning_category",
+                "course_stage",
+                "material_difficulty_level",
+                "learning_goal",
+                "practice_tasks",
+                "recommended_after_problem",
+                "legal_scope",
+                "legal_impact_level",
+                "legal_alert_title",
+                "legal_alert_summary",
+                "summary_for_learners",
+                "summary_for_schools",
+                "summary_for_instructors",
+                "summary_for_professional_drivers",
+                "checked_by_name",
+                "checked_by_role",
+                "author_role",
+                "author_city",
+                "author_school_name",
+                "author_bio",
+                "author_verification_status",
+                "tags__label",
+                "tags__slug",
+            ),
         ).distinct()
 
     if filters.license_category:

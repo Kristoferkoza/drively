@@ -1,6 +1,8 @@
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from apps.common.search import filter_by_words
+
 from ..models import DrivingLessonStatus, SchoolVehicle, SchoolVehicleStatus
 from .branch_scope import apply_branch_scope
 
@@ -37,13 +39,9 @@ def exclude_vehicles_with_expired_documents(queryset):
 
 
 def apply_school_vehicle_filters(queryset, params):
-    search = (params.get("search") or "").strip()
-    if search:
-        queryset = queryset.filter(
-            Q(brand__icontains=search)
-            | Q(model__icontains=search)
-            | Q(registration_number__icontains=search)
-        )
+    queryset = filter_by_words(
+        queryset, params.get("search"), ("brand", "model", "registration_number")
+    )
 
     category = params.get("category")
     if category:

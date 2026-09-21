@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from apps.common.db_scope import set_current_user
 from apps.common.query_serializers import read_query
+from apps.common.search import filter_by_words
 
 from ..models import SchoolReviewStatus
 from ..selectors.reviews import get_school_reviews, lock_own_enrollment_for_review
@@ -87,9 +88,7 @@ def build_review_summary(queryset):
 
 
 def apply_review_filters(queryset, params):
-    search = (params.get("search") or "").strip()
-    if search:
-        queryset = queryset.filter(Q(author_name__icontains=search) | Q(comment__icontains=search))
+    queryset = filter_by_words(queryset, params.get("search"), ("author_name", "comment"))
 
     status_filter = get_review_status_filter(params.get("status") or "")
     if status_filter is not None:

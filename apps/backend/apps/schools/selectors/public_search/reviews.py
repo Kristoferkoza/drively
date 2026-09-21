@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count
+
+from apps.common.search import filter_by_words
 
 from ...models import SchoolReviewStatus
 
@@ -57,9 +59,7 @@ def get_public_review_queryset(school):
 
 
 def apply_public_review_filters(queryset, query_params):
-    search = (query_params.get("search") or "").strip()
-    if search:
-        queryset = queryset.filter(Q(author_name__icontains=search) | Q(comment__icontains=search))
+    queryset = filter_by_words(queryset, query_params.get("search"), ("author_name", "comment"))
 
     rating_filter = parse_public_review_rating_filter(query_params.get("rating"))
     if rating_filter is not None:

@@ -1,5 +1,4 @@
 from django.db import transaction
-from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
@@ -67,14 +66,9 @@ class MySchoolServiceOrderListView(APIView):
         if fulfillment_type:
             queryset = queryset.filter(fulfillment_type=fulfillment_type.upper())
 
-        search_query = (self.query.get("q") or "").strip()
-        if search_query:
-            queryset = queryset.filter(
-                Q(school__name__icontains=search_query)
-                | Q(service__name__icontains=search_query)
-                | Q(source_label__icontains=search_query)
-            )
-        return queryset
+        return filter_by_words(
+            queryset, self.query.get("q"), ("school__name", "service__name", "source_label")
+        )
 
     def get(self, request):
         queryset = self.get_queryset()

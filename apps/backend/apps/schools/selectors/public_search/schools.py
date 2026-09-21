@@ -1,8 +1,9 @@
 from dataclasses import dataclass
 
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch
 from django.utils import timezone
 
+from apps.common.search import filter_by_words
 from apps.licensing.services import build_eligibility
 
 from ...models import (
@@ -229,13 +230,7 @@ def get_public_school_search_page(*, query_params, user, offset, limit):
     )
     schools = apply_school_filters(schools, filters.school)
 
-    if filters.query:
-        schools = schools.filter(
-            Q(name__icontains=filters.query)
-            | Q(description__icontains=filters.query)
-            | Q(city__icontains=filters.query)
-            | Q(street__icontains=filters.query)
-        )
+    schools = filter_by_words(schools, filters.query, ("name", "description", "city", "street"))
 
     if filters.city_slug:
         schools = schools.filter(city__in=_city_names_for_slug(filters.city_slug))
