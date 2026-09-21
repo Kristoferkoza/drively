@@ -2,32 +2,47 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { ApiError } from './client';
+import {
+    apiErrorCodes,
+    apiErrorMessages,
+    describeWait,
+    refusalText,
+    tooManyRequestsMessage,
+} from './errorBody';
 import { apiErrorMessage } from './errorMessage';
-import { firstApiMessage } from './firstApiMessage';
 
 const FALLBACK = 'Nie udało się zapisać zmiany. Spróbuj ponownie.';
 
-describe('firstApiMessage', () => {
+describe('apiErrorMessages', () => {
     it('reads the bare list DRF sends from a raised ValidationError', () => {
         expect(
-            firstApiMessage(['Można zakończyć tylko zaplanowaną lekcję.']),
-        ).toBe('Można zakończyć tylko zaplanowaną lekcję.');
+            apiErrorMessages(['Można zakończyć tylko zaplanowaną lekcję.']),
+        ).toEqual(['Można zakończyć tylko zaplanowaną lekcję.']);
     });
 
-    it('reads a detail object and a field error alike', () => {
-        expect(firstApiMessage({ detail: 'Brak dostępu.' })).toBe(
+    it('reads detail first, then fields, then nonFieldErrors, as the web does', () => {
+        expect(apiErrorMessages({ detail: 'Brak dostępu.' })).toEqual([
             'Brak dostępu.',
-        );
-        expect(firstApiMessage({ name: ['To pole jest wymagane.'] })).toBe(
+        ]);
+        expect(
+            apiErrorMessages({
+                fields: { name: ['To pole jest wymagane.'] },
+                nonFieldErrors: ['Nie teraz.'],
+            }),
+        ).toEqual(['To pole jest wymagane.']);
+        expect(apiErrorMessages({ nonFieldErrors: ['Nie teraz.'] })).toEqual([
+            'Nie teraz.',
+        ]);
+        expect(apiErrorMessages({ name: ['To pole jest wymagane.'] })).toEqual([
             'To pole jest wymagane.',
-        );
+        ]);
     });
 
     it('reads the sentence of a booking conflict, not the field it is about', () => {
         // QA-37: `field` sits before `message` in the conflict entry, so the
         // learner used to be told "enrollmentUuid".
         expect(
-            firstApiMessage({
+            apiErrorMessages({
                 conflicts: [
                     {
                         field: 'enrollmentUuid',
@@ -36,14 +51,72 @@ describe('firstApiMessage', () => {
                     },
                 ],
             }),
-        ).toBe(
+        ).toEqual([
             'Kursant ma już zaplanowaną jazdę 20.09, 10:00-11:30 z instruktorem Jan Kowalski.',
-        );
+        ]);
+    });
+
+    it('never shows a code, even when the body starts with it', () => {
+        const body = {
+            codes: { startsAt: ['outside_instructor_availability'] },
+            startsAt: ['Instruktor nie pracuje w tych godzinach.'],
+        };
+
+        expect(apiErrorMessages(body)).toEqual([
+            'Instruktor nie pracuje w tych godzinach.',
+        ]);
+        expect(apiErrorCodes(body)).toEqual([
+            'outside_instructor_availability',
+        ]);
+    });
+
+    it('keeps every sentence of a field map, so they can be joined', () => {
+        expect(
+            refusalText({
+                status: 400,
+                message: 'Błąd żądania.',
+                data: {
+                    startsAt: ['Termin minął.'],
+                    endsAt: ['Koniec przed początkiem.'],
+                },
+            }),
+        ).toBe('Termin minął. Koniec przed początkiem.');
     });
 
     it('has nothing to say about an empty body', () => {
-        expect(firstApiMessage({})).toBeNull();
-        expect(firstApiMessage(null)).toBeNull();
+        expect(apiErrorMessages({})).toEqual([]);
+        expect(apiErrorMessages(null)).toEqual([]);
+        expect(
+            refusalText({ status: 400, message: 'Błąd.', data: {} }),
+        ).toBeNull();
+    });
+});
+
+describe('rate limit', () => {
+    it('says in Polish how long to wait, rounded up', () => {
+        expect(tooManyRequestsMessage('45')).toBe(
+            'Za dużo zapytań w krótkim czasie. Spróbuj ponownie za 45 sekund.',
+        );
+        expect(tooManyRequestsMessage('61')).toBe(
+            'Za dużo zapytań w krótkim czasie. Spróbuj ponownie za 2 minuty.',
+        );
+        expect(tooManyRequestsMessage(null)).toBe(
+            'Za dużo zapytań w krótkim czasie. Spróbuj ponownie za chwilę.',
+        );
+        expect(describeWait(3600)).toBe('Spróbuj ponownie za 1 godzinę.');
+    });
+
+    it("shows the limit's own sentence instead of DRF's throttle text", () => {
+        const error = new ApiError(429, tooManyRequestsMessage('120'), {
+            detail: 'Request was throttled. Expected available in 120 seconds.',
+        });
+
+        expect(refusalText(error)).toBe(
+            'Za dużo zapytań w krótkim czasie. Spróbuj ponownie za 2 minuty.',
+        );
+        expect(apiErrorMessage(error, { fallback: FALLBACK })).toBe(
+            'Za dużo zapytań w krótkim czasie. Spróbuj ponownie za 2 minuty.',
+        );
     });
 });
 

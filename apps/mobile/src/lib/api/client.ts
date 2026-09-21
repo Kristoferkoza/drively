@@ -3,7 +3,12 @@ import { type ZodType } from 'zod';
 import { clearTokens, getTokens, saveTokens } from '@/lib/auth/storage';
 import { API_URL } from '@/lib/env';
 
-import { firstApiMessage } from './firstApiMessage';
+import {
+    TOO_MANY_REQUESTS_STATUS,
+    apiErrorCodes,
+    apiErrorMessages,
+    tooManyRequestsMessage,
+} from './errorBody';
 
 export class ApiError extends Error {
     status: number;
@@ -18,19 +23,6 @@ export class ApiError extends Error {
         this.data = data;
         this.codes = apiErrorCodes(data);
     }
-}
-
-function apiErrorCodes(data: unknown): string[] {
-    if (!data || typeof data !== 'object') return [];
-    const flatten = (value: unknown): string[] => {
-        if (typeof value === 'string') return [value];
-        if (Array.isArray(value)) return value.flatMap(flatten);
-        if (value && typeof value === 'object') {
-            return Object.values(value).flatMap(flatten);
-        }
-        return [];
-    };
-    return flatten((data as { codes?: unknown }).codes);
 }
 
 /** Raised when auth cannot be recovered; callers use it to sign out. */
@@ -106,10 +98,7 @@ async function request(url: string, init: RequestInit): Promise<Response> {
 }
 
 function messageFromBody(data: unknown, fallback: string): string {
-    // Read any DRF error shape, not just `{"detail": "..."}`: a serializer
-    // error such as `{"password": ["hasło zbyt proste"]}` carries the only
-    // sentence that says what to fix, and reading only `detail` dropped it.
-    return firstApiMessage(data) ?? fallback;
+    return apiErrorMessages(data).join(' ') || fallback;
 }
 
 // ponytail: single-flight refresh - dedupe concurrent 401s into one refresh call.
@@ -180,7 +169,9 @@ async function sendWithAuth<T>(
         const data = await res.json().catch(() => null);
         throw new ApiError(
             res.status,
-            messageFromBody(data, res.statusText || errorMessage),
+            res.status === TOO_MANY_REQUESTS_STATUS
+                ? tooManyRequestsMessage(res.headers.get('Retry-After'))
+                : messageFromBody(data, res.statusText || errorMessage),
             data,
         );
     }

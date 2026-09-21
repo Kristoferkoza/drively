@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api/client';
-import { firstApiMessage } from '@/lib/api/firstApiMessage';
+import { refusalText } from '@/lib/api/errorBody';
 import { toISODate } from '@/lib/date';
 
 import { type BookableSlots } from './api';
@@ -80,7 +80,7 @@ export function bookingErrorMessage(cause: unknown): string {
     const fallback = 'Nie udało się zarezerwować jazdy. Spróbuj ponownie.';
     if (!(cause instanceof ApiError)) return fallback;
 
-    const message = firstApiMessage(cause.data);
+    const message = refusalText(cause);
     if (message) return message;
 
     if (cause.status === 409 || cause.status === 400) {

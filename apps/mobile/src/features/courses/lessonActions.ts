@@ -1,5 +1,5 @@
 import { ApiError, apiFetch } from '@/lib/api/client';
-import { firstApiMessage } from '@/lib/api/firstApiMessage';
+import { refusalText } from '@/lib/api/errorBody';
 
 import { type CourseLesson } from './api';
 
@@ -59,5 +59,5 @@ export function lessonActionState(
 export function lessonActionErrorMessage(cause: unknown): string {
     const fallback = 'Nie udało się zmienić tej jazdy. Spróbuj ponownie.';
     if (!(cause instanceof ApiError)) return fallback;
-    return firstApiMessage(cause.data) ?? cause.message ?? fallback;
+    return refusalText(cause) ?? cause.message ?? fallback;
 }

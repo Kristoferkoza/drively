@@ -1,5 +1,5 @@
 import { ApiError } from './client';
-import { firstApiMessage } from './firstApiMessage';
+import { refusalText } from './errorBody';
 
 // The backend's own message wins whenever there is one, because it is the only line
 // saying what actually happened. Everything else is the caller's to name: the
@@ -13,8 +13,8 @@ export function apiErrorMessage(
 ): string {
     if (!(cause instanceof ApiError)) return fallback;
 
-    const firstSentence = firstApiMessage(cause.data);
-    if (firstSentence) return firstSentence;
+    const sentence = refusalText(cause);
+    if (sentence) return sentence;
 
     // A refusal will not pass on a retry, so "spróbuj ponownie" is the wrong
     // advice and the caller gets to say what to do instead.

@@ -411,6 +411,11 @@ Parse errors with `src/lib/api-errors.ts` instead of route-local schemas:
 A route may still pick a custom message for a known status, but response-body
 parsing stays centralized.
 
+The mobile app reads a refusal the same way in `apps/mobile/src/lib/api/errorBody.ts`:
+the same keys in the same order, `codes` never shown, all sentences joined, and a
+429 turned into the same Polish sentence with the wait from `Retry-After`.
+`scripts/claude/validate-api-error-parity.mjs` fails when the two drift.
+
 ### URL state for filters and pagination
 
 Prefer URL state for filters, sorting and pagination so pages stay shareable

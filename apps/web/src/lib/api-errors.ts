@@ -76,17 +76,28 @@ const collectConflictMessages = (conflicts: unknown): string[] => {
 const withoutCodes = (raw: Record<string, unknown>): Record<string, unknown> =>
     Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'codes'));
 
+// The keys a refusal carries its sentence under, first present wins. The mobile
+// app reads the same keys in the same order (validate-api-error-parity.mjs).
+const ERROR_BODY_KEYS = [
+    'detail',
+    'message',
+    'fields',
+    'nonFieldErrors',
+    'conflicts',
+] as const;
+
+const TOO_MANY_REQUESTS_MESSAGE = 'Za dużo zapytań w krótkim czasie.';
+
 const getPrimaryErrorSource = (raw: unknown): unknown => {
     if (!isRecord(raw)) return raw;
 
-    return (
-        raw.detail ??
-        raw.message ??
-        raw.fields ??
-        raw.nonFieldErrors ??
-        raw.conflicts ??
-        withoutCodes(raw)
-    );
+    const entries = new Map(Object.entries(raw));
+    for (const key of ERROR_BODY_KEYS) {
+        const value = entries.get(key);
+        if (value !== null && value !== undefined) return value;
+    }
+
+    return withoutCodes(raw);
 };
 
 /** Every code a refusal carries under `codes`, whatever shape the body took. */
@@ -111,7 +122,7 @@ export const parseApiErrorResponse = async (
     // user: DRF answers half in Polish, half in English, counted in seconds nobody
     // wants to divide by 3600. The wait comes from `Retry-After`.
     if (response.status === TOO_MANY_REQUESTS_STATUS) {
-        const message = `Za dużo zapytań w krótkim czasie. ${describeWait(
+        const message = `${TOO_MANY_REQUESTS_MESSAGE} ${describeWait(
             parseWaitSeconds(response.headers.get('retry-after') ?? undefined),
         )}`;
         return {
