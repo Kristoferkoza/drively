@@ -27,9 +27,15 @@ export function getBackendTimeoutMs(): number {
 export const backendUrl = (path: string): string =>
     buildBackendUrl(getInternalApiUrl(), path);
 
-/** Where the server reaches its own pages; the request's origin when unset. */
+/**
+ * Where the server reaches its own pages with the reader's cookies. Never the
+ * request's origin: that comes from the Host header, which the caller writes.
+ */
 export function getInternalWebUrl(): string {
-    return process.env.INTERNAL_WEB_URL || '';
+    return (
+        process.env.INTERNAL_WEB_URL ||
+        `http://localhost:${process.env.PORT || '3001'}`
+    );
 }
 
 /** The system Chromium the image ships; unset uses the browser Playwright installed. */

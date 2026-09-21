@@ -95,7 +95,7 @@ export const renderCourseDocuments = async (
         })),
     );
     const rendered = await renderPrintPages({
-        origin: getInternalWebUrl() || request.nextUrl.origin,
+        origin: getInternalWebUrl(),
         cookies: request.cookies.getAll(),
         paths: pages.map(({ path }) => path),
     });

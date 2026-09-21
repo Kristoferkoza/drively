@@ -189,7 +189,7 @@ read from the backend `.env`.
 | `PUBLIC_API_URL` | server code (social login URLs, proxy fallback) | Public backend base URL embedded into browser-facing redirects (OAuth). Social login buttons are disabled when unset. |
 | `NEXT_PUBLIC_API_URL` | client bundle (`src/lib/media-url.ts`, `next.config.ts` image `remotePatterns`) | Public backend base URL used to resolve `/media/...` upload URLs (avatars, school covers) and to allow-list the host for `next/image`. |
 | `NEXT_PUBLIC_PUBLIC_API_URL` | client bundle | Fallback for `NEXT_PUBLIC_API_URL`. |
-| `INTERNAL_WEB_URL` | server code (`src/server/env.ts`, the course package route) | Where the server reaches its own print pages when it renders a course's documents to PDF. Unset uses the request's origin, which behind a proxy is the public host; the image sets `http://127.0.0.1:3000`, so a changed `PORT` needs it changed too. |
+| `INTERNAL_WEB_URL` | server code (`src/server/env.ts`, the course package route) | Where the server reaches its own print pages, with the reader's cookies, when it renders documents to PDF. Unset means `http://localhost:$PORT` (3001 without `PORT`), never the request's origin, because that comes from a `Host` header the caller writes. The image sets `http://127.0.0.1:3000`, so a changed `PORT` needs it changed too. |
 | `CHROMIUM_EXECUTABLE_PATH` | server code (`src/server/env.ts`, the course package route) | The Chromium binary `playwright-core` launches to print those pages. Unset uses the browser Playwright installed, which is what a development machine has; the image sets its system Chromium. |
 
 Consequences of a missing `NEXT_PUBLIC_API_URL` in development: media URLs

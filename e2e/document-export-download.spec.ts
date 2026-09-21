@@ -26,6 +26,9 @@ test("the export screen downloads the selection it shows as one archive", async 
   ).toBeVisible();
 
   const downloading = page.waitForEvent("download", { timeout: 90_000 });
+  const answered = page.waitForResponse((response) =>
+    response.url().includes("/kursanci/eksport/pobierz"),
+  );
   await page.getByRole("button", { name: "Pobierz komplet (ZIP)" }).click();
   await expect(
     page.getByRole("button", {
@@ -33,6 +36,8 @@ test("the export screen downloads the selection it shows as one archive", async 
     }),
   ).toBeVisible();
   const download = await downloading;
+  // Personal data in one file: no cache on the way may keep a copy.
+  expect((await answered).headers()["cache-control"]).toBe("no-store");
 
   // The name the screen announces, with no learner's name in it.
   expect(download.suggestedFilename()).toMatch(/^dokumenty-[a-z0-9-]+\.zip$/);
