@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_view
@@ -11,6 +10,7 @@ from rest_framework.views import APIView
 
 from apps.common.day_bounds import week_start_for
 from apps.common.query_serializers import PagedQuerySerializer, read_query
+from apps.common.search import filter_by_words
 
 from ..models import (
     SchoolStaffMembershipStatus,
@@ -109,13 +109,11 @@ class SchoolStaffListView(APIView):
                 branches__uuid=branch_uuid,
             )
 
-        search = (query.get("search") or "").strip()
-        if search:
-            staff_memberships = staff_memberships.filter(
-                Q(user__first_name__icontains=search)
-                | Q(user__last_name__icontains=search)
-                | Q(user__email__icontains=search)
-            )
+        staff_memberships = filter_by_words(
+            staff_memberships,
+            query.get("search"),
+            ("user__first_name", "user__last_name", "user__email"),
+        )
 
         # A stored column, so the database answers it. The role filter this
         # replaced had to be resolved in Python from the JSON permission map.

@@ -1,6 +1,8 @@
 from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
+from apps.common.search import filter_by_words
+
 from ..models import CourseEnrollment, CoursePaymentStatus
 from .object_scope import visible_to
 
@@ -28,14 +30,11 @@ def get_school_finance_enrollments(membership):
 
 
 def apply_school_finance_filters(queryset, params):
-    search = (params.get("search") or "").strip()
-    if search:
-        queryset = queryset.filter(
-            Q(user__first_name__icontains=search)
-            | Q(user__last_name__icontains=search)
-            | Q(user__email__icontains=search)
-            | Q(course_label__icontains=search)
-        )
+    queryset = filter_by_words(
+        queryset,
+        params.get("search"),
+        ("user__first_name", "user__last_name", "user__email", "course_label"),
+    )
 
     category = (params.get("category") or "").strip()
     if category:

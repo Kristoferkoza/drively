@@ -2,6 +2,7 @@ from django.db.models import Count, F, Prefetch, Q
 from django.utils import timezone
 
 from apps.common.db_scope import set_current_user
+from apps.common.search import filter_by_words
 
 from ..models import (
     CourseDocument,
@@ -231,14 +232,11 @@ def get_student_course_status_filter(value):
 
 
 def apply_school_student_filters(queryset, params):
-    search = (params.get("search") or "").strip()
-    if search:
-        queryset = queryset.filter(
-            Q(user__first_name__icontains=search)
-            | Q(user__last_name__icontains=search)
-            | Q(user__email__icontains=search)
-            | Q(user__phone__icontains=search)
-        )
+    queryset = filter_by_words(
+        queryset,
+        params.get("search"),
+        ("user__first_name", "user__last_name", "user__email", "user__phone"),
+    )
 
     category = params.get("category")
     if category:

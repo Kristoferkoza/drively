@@ -1,5 +1,7 @@
 from django.db.models import Count, Q
 
+from apps.common.search import filter_by_words
+
 from ..models import CourseDocument, CourseDocumentStatus, TrainingCompletionCertificate
 from .students import get_scoped_enrollment_ids
 
@@ -28,15 +30,17 @@ def get_school_course_document_queryset(membership):
 
 
 def apply_school_document_filters(queryset, params):
-    search = (params.get("search") or "").strip()
-    if search:
-        queryset = queryset.filter(
-            Q(enrollment__user__first_name__icontains=search)
-            | Q(enrollment__user__last_name__icontains=search)
-            | Q(enrollment__user__email__icontains=search)
-            | Q(enrollment__course_label__icontains=search)
-            | Q(document_number__icontains=search)
-        )
+    queryset = filter_by_words(
+        queryset,
+        params.get("search"),
+        (
+            "enrollment__user__first_name",
+            "enrollment__user__last_name",
+            "enrollment__user__email",
+            "enrollment__course_label",
+            "document_number",
+        ),
+    )
 
     category = params.get("category")
     if category:

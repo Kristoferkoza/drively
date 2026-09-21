@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.query_serializers import read_query
+from apps.common.search import filter_by_words
 
 from ..selectors.service_orders import (
     get_user_driving_hour_balances,
@@ -128,16 +129,17 @@ class SchoolServiceOrderListView(APIView):
         if fulfillment_type:
             queryset = queryset.filter(fulfillment_type=fulfillment_type.upper())
 
-        search_query = (self.query.get("q") or "").strip()
-        if search_query:
-            queryset = queryset.filter(
-                Q(user__email__icontains=search_query)
-                | Q(user__first_name__icontains=search_query)
-                | Q(user__last_name__icontains=search_query)
-                | Q(service__name__icontains=search_query)
-                | Q(source_label__icontains=search_query)
-            )
-        return queryset
+        return filter_by_words(
+            queryset,
+            self.query.get("q"),
+            (
+                "user__email",
+                "user__first_name",
+                "user__last_name",
+                "service__name",
+                "source_label",
+            ),
+        )
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)

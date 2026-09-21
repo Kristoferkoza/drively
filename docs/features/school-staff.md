@@ -27,7 +27,7 @@ znaczenie, ktore uprawnienie „Kadra" mialo od poczatku.
 Lista wszystkich pracownikow szkoly. Nad lista widac, ilu jest pracownikow i ile
 zgloszen czeka na rozpatrzenie. Wyniki mozna zawezac i uporzadkowac:
 
-- **wyszukiwanie** po imieniu, nazwisku lub adresie e-mail,
+- **wyszukiwanie** po imieniu, nazwisku lub adresie e-mail; kilka wpisanych słów musi trafić każde w któreś z tych pól, więc imię i nazwisko razem znajdują tę samą osobę co samo nazwisko,
 - **rola** - np. instruktor albo inna rola w szkole,
 - **status** pracownika (np. aktywny),
 - **poziom dostepu** - filtr po zakresie przyznanych uprawnien,

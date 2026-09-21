@@ -94,7 +94,7 @@ jak w oknie planowania jazdy.
 ### Lista kursantów w aplikacji mobilnej
 
 Telefon dostaje dwa z tych filtrów, wybrane pod czynność wykonywaną w ruchu:
-**wyszukiwanie** (imię, nazwisko, e-mail albo telefon) oraz **status kursanta**
+**wyszukiwanie** (imię, nazwisko, e-mail albo telefon; imię i nazwisko można wpisać razem, bo każde słowo szuka się osobno) oraz **status kursanta**
 jako cztery przełączniki: wszyscy, aktywni, zawieszeni, nieaktywni.
 
 Oba pytają backend, a nie przeglądają wczytanej strony. Lista jest cięta na stu

@@ -1,5 +1,7 @@
-from django.db.models import F, Q
+from django.db.models import F
 from django.utils import timezone
+
+from apps.common.search import filter_by_words
 
 from ..models import (
     CourseEnrollmentStatus,
@@ -75,14 +77,16 @@ def get_school_course_exam_queryset(membership):
 
 
 def apply_school_exam_filters(queryset, params):
-    query = (params.get("search") or "").strip()
-    if query:
-        queryset = queryset.filter(
-            Q(enrollment__user__first_name__icontains=query)
-            | Q(enrollment__user__last_name__icontains=query)
-            | Q(enrollment__user__email__icontains=query)
-            | Q(enrollment__course_label__icontains=query)
-        )
+    queryset = filter_by_words(
+        queryset,
+        params.get("search"),
+        (
+            "enrollment__user__first_name",
+            "enrollment__user__last_name",
+            "enrollment__user__email",
+            "enrollment__course_label",
+        ),
+    )
 
     category = (params.get("category") or "").strip()
     if category:

@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.common.day_bounds import get_local_day_bounds
+from apps.common.search import filter_by_words
 
 from ..models import DrivingLesson, DrivingLessonStatus
 from .object_scope import visible_to
@@ -64,16 +65,18 @@ def apply_school_lesson_filters(queryset, params):
     if statuses:
         queryset = queryset.filter(status__in=statuses)
 
-    search = (params.get("search") or "").strip()
-    if search:
-        queryset = queryset.filter(
-            Q(enrollment__user__first_name__icontains=search)
-            | Q(enrollment__user__last_name__icontains=search)
-            | Q(enrollment__user__email__icontains=search)
-            | Q(driving_hour_balance__user__first_name__icontains=search)
-            | Q(driving_hour_balance__user__last_name__icontains=search)
-            | Q(driving_hour_balance__user__email__icontains=search)
-        )
+    queryset = filter_by_words(
+        queryset,
+        params.get("search"),
+        (
+            "enrollment__user__first_name",
+            "enrollment__user__last_name",
+            "enrollment__user__email",
+            "driving_hour_balance__user__first_name",
+            "driving_hour_balance__user__last_name",
+            "driving_hour_balance__user__email",
+        ),
+    )
 
     category = params.get("category")
     if category:
