@@ -39,34 +39,40 @@ interface ServiceFormFieldsProps {
     isEditing: boolean;
 }
 
-interface ServiceDiscountRulesFieldsProps {
+interface ServiceSalesContextFieldsProps {
     form: SchoolServiceForm;
-    fieldName: DiscountRulesFieldName;
-    title: string;
-    description: string;
+    availableName: 'availableAsCourseAddon' | 'availableStandalone';
+    availableLabel: string;
+    priceName: 'courseAddonPrice' | 'standalonePrice';
+    priceLabel: string;
+    rulesName: DiscountRulesFieldName;
 }
 
-const ServiceDiscountRulesFields = ({
+// One way of selling the service: its switch, its price and its quantity tiers.
+const ServiceSalesContextFields = ({
     form,
-    fieldName,
-    title,
-    description,
-}: ServiceDiscountRulesFieldsProps) => {
+    availableName,
+    availableLabel,
+    priceName,
+    priceLabel,
+    rulesName,
+}: ServiceSalesContextFieldsProps) => {
     const { fields, append, remove } = useFieldArray({
         control: form.control,
-        name: fieldName,
+        name: rulesName,
     });
 
     return (
-        <div className="bg-muted/30 space-y-2 rounded-lg p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <p className="text-sm font-bold">{title}</p>
-                    <p className="text-muted-foreground text-xs">
-                        {description}
-                    </p>
-                </div>
-
+        <div className="bg-muted/30 space-y-3 rounded-lg p-3">
+            <div className="flex items-center justify-between gap-2">
+                <CheckboxFormField
+                    control={form.control}
+                    name={availableName}
+                    label={availableLabel}
+                    labelClassName="font-bold"
+                    checkboxClassName="mt-0"
+                    contentClassName="space-y-0"
+                />
                 <Button
                     type="button"
                     variant="outline"
@@ -77,53 +83,69 @@ const ServiceDiscountRulesFields = ({
                     Próg
                 </Button>
             </div>
-
+            <InputFormField
+                control={form.control}
+                name={priceName}
+                label={priceLabel}
+                type="number"
+                min={0}
+                step={1}
+            />
             {fields.length === 0 ? (
                 <p className="text-muted-foreground text-xs">
-                    Brak progów cenowych w tym kontekście.
+                    Brak progów ilościowych: każda sztuka kosztuje tyle samo.
                 </p>
             ) : (
                 <div className="space-y-2">
-                    {fields.map((field, index) => (
-                        <div
-                            key={field.id}
-                            className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
-                        >
-                            <InputFormField
-                                control={form.control}
-                                name={
-                                    `${fieldName}.${index}.minQuantity` as const
-                                }
-                                label="Od ilości"
-                                showLabel={false}
-                                type="number"
-                                min={1}
-                                max={100}
-                                step={1}
-                                placeholder="Od ilości"
-                            />
-                            <InputFormField
-                                control={form.control}
-                                name={
-                                    `${fieldName}.${index}.unitPrice` as const
-                                }
-                                label="Cena jednostkowa"
-                                showLabel={false}
-                                type="number"
-                                min={0}
-                                step={1}
-                                placeholder="Cena jednostkowa"
-                            />
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="xs"
-                                icon={Trash2}
-                                aria-label="Usuń próg cenowy"
-                                onClick={() => remove(index)}
-                            ></Button>
-                        </div>
-                    ))}
+                    <p className="text-muted-foreground grid grid-cols-[1fr_1fr_2rem] gap-2 text-xs">
+                        <span>Od ilości</span>
+                        <span>Cena za sztukę</span>
+                    </p>
+                    {/* Two tiers show and the rest scroll; `relative` keeps the rows' hidden labels from stretching the dialog. */}
+                    <div className="relative -mx-1 max-h-24 space-y-2 overflow-y-auto p-1">
+                        {fields.map((field, index) => (
+                            <div
+                                key={field.id}
+                                className="grid grid-cols-[1fr_1fr_auto] gap-2"
+                            >
+                                <InputFormField
+                                    control={form.control}
+                                    name={
+                                        `${rulesName}.${index}.minQuantity` as const
+                                    }
+                                    label="Od ilości"
+                                    showLabel={false}
+                                    type="number"
+                                    min={1}
+                                    max={100}
+                                    step={1}
+                                    placeholder="Od ilości"
+                                    inputClassName="h-10 max-sm:h-12"
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name={
+                                        `${rulesName}.${index}.unitPrice` as const
+                                    }
+                                    label="Cena jednostkowa"
+                                    showLabel={false}
+                                    type="number"
+                                    min={0}
+                                    step={1}
+                                    placeholder="Cena jednostkowa"
+                                    inputClassName="h-10 max-sm:h-12"
+                                />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    icon={Trash2}
+                                    aria-label="Usuń próg cenowy"
+                                    onClick={() => remove(index)}
+                                ></Button>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             )}
         </div>
@@ -139,11 +161,8 @@ export const ServiceFormFields = ({
         <input type="hidden" {...form.register('schoolSlug')} />
         {isEditing && <input type="hidden" {...form.register('serviceUuid')} />}
 
-        <FormSection
-            title="Podstawowe informacje"
-            description="Określ, czym jest usługa i dla których kategorii prawa jazdy ma być dostępna. Brak kategorii oznacza usługę ogólną."
-        >
-            <div className="grid gap-4 sm:grid-cols-2">
+        <FormSection title="Podstawowe informacje">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <InputFormField
                     control={form.control}
                     name="name"
@@ -174,119 +193,83 @@ export const ServiceFormFields = ({
                 />
             </div>
 
-            <MultiSelectFormField
-                control={form.control}
-                name="categories"
-                label="Kategorie prawa jazdy"
-                placeholder="Wszystkie kategorie"
-                options={categories.map((category) => ({
-                    value: category.code,
-                    label: `${category.code} · ${category.description}`,
-                }))}
-                maxItemsDisplayed={2}
-            />
+            <div className="grid gap-4 sm:grid-cols-2">
+                <MultiSelectFormField
+                    control={form.control}
+                    name="categories"
+                    label="Kategorie prawa jazdy"
+                    placeholder="Wszystkie kategorie"
+                    description="Bez kategorii usługa jest ogólna."
+                    options={categories.map((category) => ({
+                        value: category.code,
+                        label: `${category.code} · ${category.description}`,
+                    }))}
+                    maxItemsDisplayed={2}
+                />
 
-            <TextareaFormField
-                control={form.control}
-                name="description"
-                label="Opis"
-                rows={3}
-                placeholder="Krótki opis widoczny w panelu i później w publicznej ofercie."
-            />
-        </FormSection>
-
-        <FormSection
-            title="Dostępność i ceny"
-            description="Ustaw osobne ceny dla dodatku kupowanego z kursem oraz usługi kupowanej samodzielnie."
-        >
-            <div className="grid gap-3 sm:grid-cols-3">
-                <CheckboxFormField
+                <TextareaFormField
                     control={form.control}
-                    name="availableAsCourseAddon"
-                    label="Dodatek do kursu"
-                    className="items-center p-3"
-                    checkboxClassName="mt-0"
-                    contentClassName="space-y-0"
-                />
-                <CheckboxFormField
-                    control={form.control}
-                    name="availableStandalone"
-                    label="Sprzedaż osobna"
-                    className="items-center p-3"
-                    checkboxClassName="mt-0"
-                    contentClassName="space-y-0"
-                />
-                <CheckboxFormField
-                    control={form.control}
-                    name="isActive"
-                    label="Usługa aktywna"
-                    className="items-center p-3"
-                    checkboxClassName="mt-0"
-                    contentClassName="space-y-0"
-                />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <InputFormField
-                    control={form.control}
-                    name="courseAddonPrice"
-                    label="Cena z kursem"
-                    type="number"
-                    min={0}
-                    step={1}
-                />
-                <InputFormField
-                    control={form.control}
-                    name="standalonePrice"
-                    label="Cena osobno"
-                    type="number"
-                    min={0}
-                    step={1}
-                />
-                <InputFormField
-                    control={form.control}
-                    name="unitLabel"
-                    label="Jednostka"
-                    placeholder="godz."
-                />
-                <InputFormField
-                    control={form.control}
-                    name="minQuantity"
-                    label="Min. ilość"
-                    type="number"
-                    min={1}
-                    max={100}
-                    step={1}
-                />
-                <InputFormField
-                    control={form.control}
-                    name="maxQuantity"
-                    label="Maks. ilość"
-                    type="number"
-                    min={1}
-                    max={100}
-                    step={1}
+                    name="description"
+                    label="Opis"
+                    rows={2}
+                    placeholder="Krótki opis widoczny w panelu i później w publicznej ofercie."
                 />
             </div>
         </FormSection>
 
-        <FormSection
-            title="Progi cenowe"
-            description="Dodaj rabaty ilościowe osobno dla zakupu z kursem i osobno dla samodzielnej sprzedaży."
-        >
-            <div className="grid gap-4 lg:grid-cols-2">
-                <ServiceDiscountRulesFields
+        <FormSection title="Sprzedaż i ceny">
+            <div className="grid gap-4 lg:grid-cols-3">
+                <ServiceSalesContextFields
                     form={form}
-                    fieldName="courseAddonDiscountRules"
-                    title="Zakup z kursem"
-                    description="Niższa cena jednostkowa przy wyborze większej ilości podczas zakupu kursu."
+                    availableName="availableAsCourseAddon"
+                    availableLabel="Dodatek do kursu"
+                    priceName="courseAddonPrice"
+                    priceLabel="Cena z kursem"
+                    rulesName="courseAddonDiscountRules"
                 />
-                <ServiceDiscountRulesFields
+                <ServiceSalesContextFields
                     form={form}
-                    fieldName="standaloneDiscountRules"
-                    title="Sprzedaż osobna"
-                    description="Niższa cena jednostkowa przy samodzielnym zakupie usługi."
+                    availableName="availableStandalone"
+                    availableLabel="Sprzedaż osobna"
+                    priceName="standalonePrice"
+                    priceLabel="Cena osobno"
+                    rulesName="standaloneDiscountRules"
                 />
+                {/* What both ways of selling share, beside them rather than below. */}
+                <div className="grid content-start gap-4 sm:grid-cols-2">
+                    <InputFormField
+                        control={form.control}
+                        name="unitLabel"
+                        label="Jednostka"
+                        placeholder="godz."
+                    />
+                    <InputFormField
+                        control={form.control}
+                        name="minQuantity"
+                        label="Min. ilość"
+                        type="number"
+                        min={1}
+                        max={100}
+                        step={1}
+                    />
+                    <InputFormField
+                        control={form.control}
+                        name="maxQuantity"
+                        label="Maks. ilość"
+                        type="number"
+                        min={1}
+                        max={100}
+                        step={1}
+                    />
+                    <CheckboxFormField
+                        control={form.control}
+                        name="isActive"
+                        label="Usługa aktywna"
+                        className="items-center p-3"
+                        checkboxClassName="mt-0"
+                        contentClassName="space-y-0"
+                    />
+                </div>
             </div>
         </FormSection>
     </>
