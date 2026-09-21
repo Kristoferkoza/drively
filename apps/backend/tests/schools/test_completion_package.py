@@ -167,3 +167,17 @@ def test_a_pkk_out_of_the_readers_rls_scope_reads_as_not_yet_returned():
         requirement_status = OutOfScopeRequirements()
 
     assert _pkk_returned_at(Enrollment()) is None
+
+
+def test_a_course_of_another_school_has_no_package():
+    """The archive download reads this first, so a foreign course has to end here."""
+    school = create_school("OSK Pakiet Własna")
+    other = create_school("OSK Pakiet Obca")
+    foreign = _enrollment(other, "foreign")
+    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+
+    through_own_school = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=foreign.uuid))
+    through_its_school = client.get(PACKAGE_URL.format(uuid=other.uuid, enrollment=foreign.uuid))
+
+    assert through_own_school.status_code in (403, 404)
+    assert through_its_school.status_code in (403, 404)

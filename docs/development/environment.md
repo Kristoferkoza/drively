@@ -189,6 +189,8 @@ read from the backend `.env`.
 | `PUBLIC_API_URL` | server code (social login URLs, proxy fallback) | Public backend base URL embedded into browser-facing redirects (OAuth). Social login buttons are disabled when unset. |
 | `NEXT_PUBLIC_API_URL` | client bundle (`src/lib/media-url.ts`, `next.config.ts` image `remotePatterns`) | Public backend base URL used to resolve `/media/...` upload URLs (avatars, school covers) and to allow-list the host for `next/image`. |
 | `NEXT_PUBLIC_PUBLIC_API_URL` | client bundle | Fallback for `NEXT_PUBLIC_API_URL`. |
+| `INTERNAL_WEB_URL` | server code (`src/server/env.ts`, the course package route) | Where the server reaches its own print pages when it renders a course's documents to PDF. Unset uses the request's origin, which behind a proxy is the public host; the image sets `http://127.0.0.1:3000`, so a changed `PORT` needs it changed too. |
+| `CHROMIUM_EXECUTABLE_PATH` | server code (`src/server/env.ts`, the course package route) | The Chromium binary `playwright-core` launches to print those pages. Unset uses the browser Playwright installed, which is what a development machine has; the image sets its system Chromium. |
 
 Consequences of a missing `NEXT_PUBLIC_API_URL` in development: media URLs
 stay relative (`/media/...`), the Next dev server has no route for them, and
@@ -329,12 +331,27 @@ at build time.
 | Variable | When it is read |
 | --- | --- |
 | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PUBLIC_API_URL` | Build time, as `--build-arg`: they are compiled into the browser bundle |
-| `INTERNAL_API_URL`, `PUBLIC_API_URL`, `BACKEND_TIMEOUT_MS` | Run time, as environment variables |
+| `INTERNAL_API_URL`, `PUBLIC_API_URL`, `BACKEND_TIMEOUT_MS`, `INTERNAL_WEB_URL`, `CHROMIUM_EXECUTABLE_PATH` | Run time, as environment variables; the image sets the last two |
 | `PORT`, `HOSTNAME` | Run time; the image defaults to `3000` on `0.0.0.0` |
 
 The build arguments default to empty on purpose. An image built without them
 serves media from relative paths, which is wrong but visible; an image built
 with somebody's staging host baked in is wrong and invisible.
+
+### The browser in the image
+
+The course package download prints the panel's own pages to PDF, so the runtime
+stage installs Alpine's `chromium` and `font-dejavu` and points
+`CHROMIUM_EXECUTABLE_PATH` at it. Measured on 2026-09-21: the image is
+**1.35 GB**, and the browser layer is **804 MB** of it. Chromium itself is 305 MB;
+the rest is what it pulls in, chiefly `llvm22-libs` (182 MB, through `mesa`),
+`mesa`, `icu-data-full` and the video codecs. Without that layer the image
+would be about 550 MB, most of it the server bundle.
+
+The tracer does not see the `browsers.json` that `playwright-core` loads
+through a computed path, so `next.config.ts` includes it for the download route
+explicitly. An image that skips it builds and serves pages normally, then fails
+the first download.
 
 ### What an image built without a backend prerenders
 

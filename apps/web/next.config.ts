@@ -89,6 +89,13 @@ const nextConfig: NextConfig = {
     // standalone bundle comes out missing the hoisted node_modules, which fails
     // at the first request rather than at build time.
     outputFileTracingRoot: path.join(__dirname, '..', '..'),
+    // playwright-core reads this file through a computed path the tracer cannot
+    // follow; without it the course package route fails on its first launch.
+    outputFileTracingIncludes: {
+        '/szkoly/*/kursanci/*/komplet': [
+            '../../node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/browsers.json',
+        ],
+    },
     poweredByHeader: false,
     rewrites: getMediaRewrites,
     experimental: {

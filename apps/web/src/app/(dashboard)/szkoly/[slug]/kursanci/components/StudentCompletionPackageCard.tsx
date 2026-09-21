@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 
+import { printableDocuments } from '../lib/course-package-archive';
 import type { CompletionPackage } from '../lib/schemas/completion-package';
+import { CoursePackageDownloadButton } from './CoursePackageDownloadButton';
 
 // One place the office looks the moment a course ends; every document already
 // exists elsewhere. A document that cannot be issued yet says why, because
@@ -24,6 +26,8 @@ export const StudentCompletionPackageCard = ({
     courseUuid: string;
 }) => {
     if (!packageState) return null;
+
+    const courseHref = schoolRoutes.student.format({ schoolSlug, courseUuid });
 
     return (
         <div className="bg-card space-y-3 rounded-lg border p-4">
@@ -47,15 +51,23 @@ export const StudentCompletionPackageCard = ({
                         )}
                     </p>
                 </div>
-                <Badge
-                    variant={
-                        packageState.readyCount === packageState.totalCount
-                            ? 'success'
-                            : 'secondary'
-                    }
-                >
-                    Gotowe: {packageState.readyCount}/{packageState.totalCount}
-                </Badge>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Badge
+                        variant={
+                            packageState.readyCount === packageState.totalCount
+                                ? 'success'
+                                : 'secondary'
+                        }
+                    >
+                        Gotowe: {packageState.readyCount}/
+                        {packageState.totalCount}
+                    </Badge>
+                    {printableDocuments(packageState).length > 0 && (
+                        <CoursePackageDownloadButton
+                            href={`${courseHref}/komplet`}
+                        />
+                    )}
+                </div>
             </div>
 
             <ul className="space-y-2">
@@ -99,10 +111,7 @@ export const StudentCompletionPackageCard = ({
                                     // that are two segments long
                                     // (`dokumentacja/wydruk`, `egzamin/<uuid>`),
                                     // whose slash then stopped matching any route.
-                                    href={`${schoolRoutes.student.format({
-                                        schoolSlug,
-                                        courseUuid,
-                                    })}/${document.route}`}
+                                    href={`${courseHref}/${document.route}`}
                                 >
                                     Otwórz
                                 </Link>

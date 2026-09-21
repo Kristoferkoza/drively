@@ -26,3 +26,13 @@ export function getBackendTimeoutMs(): number {
 /** For the fetches that bypass `api()`, because they must not send or refresh a token. */
 export const backendUrl = (path: string): string =>
     buildBackendUrl(getInternalApiUrl(), path);
+
+/** Where the server reaches its own pages; the request's origin when unset. */
+export function getInternalWebUrl(): string {
+    return process.env.INTERNAL_WEB_URL || '';
+}
+
+/** The system Chromium the image ships; unset uses the browser Playwright installed. */
+export function getChromiumExecutablePath(): string | undefined {
+    return process.env.CHROMIUM_EXECUTABLE_PATH || undefined;
+}

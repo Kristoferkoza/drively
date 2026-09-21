@@ -74,6 +74,13 @@ WORKDIR /app
 # nothing it writes to, because a standalone server writes nothing.
 RUN addgroup -g 1001 -S nodejs && adduser -u 1001 -S nextjs -G nodejs
 
+# Chromium renders the course document archive from the panel's own print
+# pages; the font covers the Polish letters a page falls back to.
+RUN apk add --no-cache chromium font-dejavu
+ENV CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium-browser
+# The server prints its own pages, so it asks itself rather than the public host.
+ENV INTERNAL_WEB_URL=http://127.0.0.1:3000
+
 # `outputFileTracingRoot` is the repository root, so the traced bundle keeps the
 # workspace shape: the server lands at apps/web/server.js next to a hoisted
 # node_modules. Static assets and public files are not traced (nothing imports

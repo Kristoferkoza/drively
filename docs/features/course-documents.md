@@ -197,6 +197,37 @@ Rozróżnienie „szkoła to ogląda" od „szkoła czeka na Ciebie" jest celowe
 oba stany wyglądały tak samo, lista czytałaby się jak praca domowa, którą
 kursant już oddał.
 
+## Pobranie kompletu jednego kursu
+
+Karta pakietu zakończenia kursu (zakładka **Formalności** kursanta) ma przycisk **Pobierz komplet (ZIP)**. Zamiast
+otwierać każdy dokument osobno i drukować go z przeglądarki, biuro dostaje jedno
+archiwum z plikami PDF.
+
+Każdy PDF powstaje z tej samej strony wydruku, którą otwiera przycisk
+**Otwórz** przy dokumencie. Nie ma drugiego szablonu do utrzymywania: dokument w
+archiwum i dokument na ekranie to jedna strona, wyrenderowana z uprawnieniami
+osoby, która pobiera.
+
+Do archiwum trafiają tylko dokumenty gotowe i mające własną stronę wydruku:
+zaświadczenie, harmonogram teorii, umowa, karta przeprowadzonych zajęć i arkusz
+egzaminu wewnętrznego. W środku leży też plik **spis.txt**, który wymienia, co
+jest w archiwum, a co pominięto i dlaczego. Pominięty dokument ma **ten sam
+powód**, który pakiet pokazuje na karcie. Zwrot profilu PKK i rozliczenie są
+pozycjami kompletu, nie dokumentami do druku, więc spis je odnotowuje, ale PDF-a
+z nich nie ma. Dokument, którego nie udało się przygotować, też jest pominięty z
+powodem, a reszta archiwum powstaje normalnie. Gdy nie udał się żaden, pobranie
+kończy się komunikatem o błędzie zamiast pustym archiwum.
+
+Nazwy plików nie niosą nazwiska: folder to data zamknięcia kursu i pierwsze
+osiem znaków jego identyfikatora (`2026-06-30-01d7c091`), pliki w nim są
+ponumerowane w kolejności kompletu (`01-zaswiadczenie.pdf`). Kurs jeszcze
+trwający dostaje w miejsce daty słowo `w-toku`.
+
+Przygotowanie trwa kilka sekund, bo każdy dokument jest renderowany na nowo.
+Przycisk w tym czasie mówi **Przygotowujemy komplet…** i nie przyjmuje drugiego
+kliknięcia. Uprawnienia są te same co przy podglądzie pakietu: kurs innej
+szkoły, albo kurs, którego osoba nie widzi, nie daje żadnego archiwum.
+
 ## Masowy eksport dokumentów końcowych
 
 Biuro rzadko potrzebuje jednego kursu. Potrzebuje wszystkiego, co zamknęło się
