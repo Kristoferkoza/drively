@@ -90,9 +90,9 @@ const nextConfig: NextConfig = {
     // at the first request rather than at build time.
     outputFileTracingRoot: path.join(__dirname, '..', '..'),
     // playwright-core reads this file through a computed path the tracer cannot
-    // follow; without it the course package route fails on its first launch.
+    // follow; without it the document archive routes fail on their first launch.
     outputFileTracingIncludes: {
-        '/szkoly/*/kursanci/*/komplet': [
+        '/szkoly/*/kursanci/{*/komplet,eksport/pobierz}': [
             '../../node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/browsers.json',
         ],
     },

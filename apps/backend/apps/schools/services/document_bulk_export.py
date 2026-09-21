@@ -16,6 +16,10 @@ from .completion_package import build_completion_package
 # to narrow the filter, never a truncated export that looks complete.
 MAX_COURSES_PER_EXPORT = 200
 
+# The download prints every document inside one request, about 4.2 s a course
+# with four renderers (docs/backlog/eksport-dokumentow.md), so ten is what fits.
+MAX_COURSES_PER_DOWNLOAD = 10
+
 NOTHING_READY_REASON = "Kurs nie ma ani jednego gotowego dokumentu."
 
 # The document that makes a package a handover rather than a progress report.
@@ -82,6 +86,7 @@ def build_bulk_document_export(
     only_closed=True,
     ready_only=False,
     preview=False,
+    download=False,
 ) -> dict:
     """Everything the selection hands over, plus what it could not.
 
@@ -96,6 +101,17 @@ def build_bulk_document_export(
     )
 
     found = enrollments.count()
+    if download and found > MAX_COURSES_PER_DOWNLOAD:
+        raise ValidationError(
+            {
+                "detail": (
+                    f"Jedno pobranie obejmuje najwyżej {MAX_COURSES_PER_DOWNLOAD} "
+                    f"kursów, a ten zakres ma ich {found}. Zawęź zakres dat, "
+                    "żeby pobrać komplet."
+                )
+            },
+            code="too_many_courses_to_download",
+        )
     if found > MAX_COURSES_PER_EXPORT:
         raise ValidationError(
             {
@@ -132,7 +148,10 @@ def build_bulk_document_export(
             "closedAt": enrollment.closed_at,
             "documentCount": package["readyCount"],
         }
-        if not preview:
+        if download:
+            # The archive's manifest repeats why a document is missing.
+            course["documents"] = package["documents"]
+        elif not preview:
             course["documents"] = [
                 document for document in package["documents"] if document["available"]
             ]
@@ -146,6 +165,7 @@ def build_bulk_document_export(
         "documentCount": document_count,
         "skippedCount": len(skipped),
         "maxCourses": MAX_COURSES_PER_EXPORT,
+        "maxDownloadCourses": MAX_COURSES_PER_DOWNLOAD,
         "courses": courses,
         "skipped": skipped,
     }

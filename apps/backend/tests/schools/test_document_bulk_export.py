@@ -17,6 +17,7 @@ from apps.schools.permissions import (
     MANAGER_WORK_PERMISSIONS,
 )
 from apps.schools.services.document_bulk_export import (
+    MAX_COURSES_PER_DOWNLOAD,
     MAX_COURSES_PER_EXPORT,
     build_export_file_name,
 )
@@ -31,6 +32,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 EXPORT_URL = "/api/v1/schools/memberships/{uuid}/documents/bulk-export/"
+DOWNLOAD_URL = "/api/v1/schools/memberships/{uuid}/documents/bulk-export/download/"
 
 
 def _membership(school, slug, permissions):
@@ -226,3 +228,98 @@ def test_the_file_name_carries_no_student_data_and_is_filesystem_safe():
     assert "2026-06-01" in name and "2026-06-30" in name
     assert all(character.isalnum() or character == "-" for character in name)
     assert name.isascii()
+
+
+def _closed_enrollments(school, count):
+    CourseEnrollment.objects.bulk_create(
+        CourseEnrollment(
+            user=create_user(f"bulk-download-{index}-{school.pk}@example.com"),
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            started_at=date(2026, 1, 10),
+            closed_at=timezone.now(),
+        )
+        for index in range(count)
+    )
+
+
+def test_the_download_hands_over_the_documents_the_preview_counted():
+    school = create_school("OSK Pobranie Komplet")
+    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    _closed_enrollment(school, "one")
+    _closed_enrollment(school, "two")
+
+    preview = _client(manager).get(EXPORT_URL.format(uuid=school.uuid), {"preview": "true"})
+    download = _client(manager).get(DOWNLOAD_URL.format(uuid=school.uuid))
+
+    assert download.status_code == 200
+    assert download.data["courseCount"] == preview.data["courseCount"] == 2
+    assert download.data["documentCount"] == preview.data["documentCount"]
+    assert all(course["documents"] for course in download.data["courses"])
+    assert download.data["fileName"] == preview.data["fileName"]
+    # Unavailable documents travel too, so the archive can say why each is missing.
+    certificate = next(
+        document
+        for document in download.data["courses"][0]["documents"]
+        if document["key"] == "completionCertificate"
+    )
+    assert certificate["available"] is False
+    assert "nie zostało jeszcze wydane" in certificate["reason"]
+
+
+def test_the_preview_names_the_download_ceiling_before_anyone_asks():
+    school = create_school("OSK Pobranie Sufit Znany")
+    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+
+    response = _client(manager).get(EXPORT_URL.format(uuid=school.uuid), {"preview": "true"})
+
+    assert response.data["maxDownloadCourses"] == MAX_COURSES_PER_DOWNLOAD
+
+
+def test_above_the_download_ceiling_the_answer_says_to_narrow_the_dates():
+    school = create_school("OSK Pobranie Sufit")
+    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    _closed_enrollments(school, MAX_COURSES_PER_DOWNLOAD + 1)
+
+    preview = _client(manager).get(EXPORT_URL.format(uuid=school.uuid), {"preview": "true"})
+    download = _client(manager).get(DOWNLOAD_URL.format(uuid=school.uuid))
+
+    # The preview still counts them all; only the download is capped.
+    assert preview.status_code == 200
+    assert download.status_code == 400
+    detail = str(download.data["detail"])
+    assert f"najwyżej {MAX_COURSES_PER_DOWNLOAD} kursów" in detail
+    assert f"ma ich {MAX_COURSES_PER_DOWNLOAD + 1}" in detail
+    assert "Zawęź zakres dat" in detail
+
+
+def test_an_instructor_downloads_their_own_courses_and_nobody_elses():
+    school = create_school("OSK Pobranie Zakres")
+    instructor = _membership(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+    other = _membership(school, "other", INSTRUCTOR_WORK_PERMISSIONS)
+    mine = _closed_enrollment(school, "mine", instructor=instructor)
+    _closed_enrollment(school, "theirs", instructor=other)
+
+    response = _client(instructor).get(DOWNLOAD_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    selected = [course["enrollmentUuid"] for course in response.data["courses"]] + [
+        item["enrollmentUuid"] for item in response.data["skipped"]
+    ]
+    assert [str(uuid) for uuid in selected] == [str(mine.uuid)]
+
+
+def test_a_member_of_another_school_downloads_nothing_from_this_one():
+    school = create_school("OSK Pobranie Swoja")
+    stranger_school = create_school("OSK Pobranie Obca")
+    stranger = _membership(stranger_school, "stranger", MANAGER_WORK_PERMISSIONS)
+    _closed_enrollment(school, "private")
+
+    response = _client(stranger).get(DOWNLOAD_URL.format(uuid=school.uuid))
+    own = _client(stranger).get(DOWNLOAD_URL.format(uuid=stranger_school.uuid))
+
+    assert response.status_code in (403, 404)
+    assert own.status_code == 200
+    assert own.data["courseCount"] + own.data["skippedCount"] == 0

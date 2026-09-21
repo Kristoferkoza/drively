@@ -10,6 +10,7 @@ const documentBulkExportSchema = z.object({
     documentCount: z.number(),
     skippedCount: z.number(),
     maxCourses: z.number(),
+    maxDownloadCourses: z.number(),
     courses: z.array(
         z.object({
             enrollmentUuid: z.string(),

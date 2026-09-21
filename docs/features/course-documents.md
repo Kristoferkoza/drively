@@ -257,6 +257,37 @@ tnie wyniku po cichu, tylko oddaje liczbę znalezionych kursów i prosi o
 zawężenie zakresu. Nazwa pliku powstaje ze slugu szkoły i zakresu dat; nie ma w
 niej żadnego nazwiska.
 
+### Pobranie kompletu z eksportu
+
+Pod liczbą dokumentów jest przycisk **Pobierz komplet (ZIP)**. Archiwum powstaje
+z tych samych filtrów, które widać na ekranie, więc zawiera dokładnie kursy z
+listy. Każdy dokument jest drukowany do PDF z tej samej strony wydruku co
+pojedynczy komplet kursu, z uprawnieniami osoby, która pobiera.
+
+**Jedno pobranie obejmuje najwyżej 10 kursów**, a ekran mówi to przed
+kliknięciem. Powód jest czasowy: każdy kurs to kilka sekund drukowania, a całe
+pobranie mieści się w jednym żądaniu. Gdy zakres ma więcej kursów, zamiast
+przycisku jest podpowiedź „Zawęź zakres dat, żeby pobrać komplet” z liczbą
+kursów w zakresie. To nie jest błąd, tylko wskazówka, co zrobić; podgląd liczy
+nadal do 200 kursów.
+
+W archiwum każdy kurs ma własny folder nazwany datą zamknięcia i początkiem
+identyfikatora kursu, bez nazwiska. Plik **spis.txt** w katalogu głównym mówi,
+czyj jest który folder, co jest w każdym, co pominięto i dlaczego, oraz które
+kursy z zakresu w ogóle nie trafiły do eksportu. Archiwum nazywa się tak, jak
+zapowiada ekran (`dokumenty-<szkoła>-<od>-<do>.zip`).
+
+Przygotowanie trwa do minuty. Przycisk mówi w tym czasie **Przygotowujemy
+archiwum, to może potrwać do minuty** i nie przyjmuje drugiego kliknięcia. Po
+pobraniu ekran podaje, ile dokumentów pobrano i ile pominięto. Dokument, którego
+nie udało się wydrukować, jest pominięty z powodem, a reszta archiwum powstaje
+normalnie; gdy nie udał się żaden, pobranie kończy się komunikatem zamiast
+pustym plikiem.
+
+Pobranie ma własny limit tempa, osobny od podglądu: 12 pobrań na godzinę na
+osobę. Po jego wyczerpaniu komunikat mówi, za ile spróbować ponownie, a podgląd
+działa dalej.
+
 ## Wersja wzoru dokumentu
 
 Każdy drukowany dokument mówi, z którego wzoru powstał: linia na dole niesie

@@ -9,6 +9,7 @@ const base = {
     documentCount: 2,
     skippedCount: 1,
     maxCourses: 200,
+    maxDownloadCourses: 10,
     courses: [
         {
             enrollmentUuid: '11111111-1111-1111-1111-111111111111',

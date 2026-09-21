@@ -43,7 +43,7 @@ from ..api.dashboard import (
     SchoolMembershipDetailView,
     SchoolMembershipListView,
 )
-from ..api.document_bulk_export import SchoolDocumentBulkExportView
+from ..api.document_bulk_export import SchoolDocumentBulkDownloadView, SchoolDocumentBulkExportView
 from ..api.document_snapshots import SchoolStudentDocumentHistoryView
 from ..api.finances import (
     SchoolFinanceExportView,
@@ -443,6 +443,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/documents/bulk-export/",
         SchoolDocumentBulkExportView.as_view(),
         name="school-document-bulk-export",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/documents/bulk-export/download/",
+        SchoolDocumentBulkDownloadView.as_view(),
+        name="school-document-bulk-download",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/installments/",

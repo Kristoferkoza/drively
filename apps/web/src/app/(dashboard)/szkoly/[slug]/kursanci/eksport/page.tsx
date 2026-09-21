@@ -1,5 +1,6 @@
 import type { SearchParams } from 'nuqs/server';
 
+import { appendQueryString, schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import {
@@ -54,11 +55,22 @@ const DocumentExportPage = async ({
         preview: !isFullExport,
     });
 
+    // The same filters the preview was built from, so the archive is the list on screen.
+    const downloadHref = appendQueryString(
+        `${schoolRoutes.documentExport.format({ schoolSlug: slug })}/pobierz`,
+        new URLSearchParams({
+            ...(od && { od }),
+            ...(doDate && { do: doDate }),
+            ...(tylkoGotowe === '1' && { tylkoGotowe }),
+        }),
+    );
+
     return (
         <StudentsAreaShell schoolDetails={access.schoolDetails}>
             <DocumentExportSection
                 exportData={exportData}
                 isFullExport={isFullExport}
+                downloadHref={downloadHref}
             />
         </StudentsAreaShell>
     );

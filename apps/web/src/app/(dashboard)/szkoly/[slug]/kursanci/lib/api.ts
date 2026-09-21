@@ -256,6 +256,20 @@ export const getSchoolDocumentBulkExport = async (
     );
 };
 
+/** The raw answer: a refusal carries the sentence the office reads, a 429 its wait. */
+export const getSchoolDocumentBulkDownload = async (
+    schoolSlug: string,
+    { closedFrom, closedTo, readyOnly }: SchoolDocumentBulkExportParams,
+): Promise<Response> =>
+    api.get(
+        schoolsApiPaths.membershipDocumentBulkDownload.format({ schoolSlug }),
+        {
+            closedFrom,
+            closedTo,
+            readyOnly: readyOnly ? 'true' : undefined,
+        },
+    );
+
 export const getSchoolStudentInstallments = async (
     schoolSlug: string,
     courseUuid: string,

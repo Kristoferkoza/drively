@@ -587,6 +587,9 @@ REST_FRAMEWORK = {
         # about five minutes of server work per minute of clock; the office runs
         # this a few times a day. See docs/development/rate-limiting.md.
         "document_bulk_export": "30/hour",
+        # The download behind it prints up to ten courses in the web process,
+        # about 45 s a request. Twelve an hour still hands over a hundred courses.
+        "document_bulk_download": "12/hour",
         # Auth endpoints use dedicated scopes so one of them cannot exhaust the
         # budget of the others, plus per-account (e-mail) limits on the actions
         # that are brute-forced or abused against a specific account.

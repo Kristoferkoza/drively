@@ -79,3 +79,27 @@ def test_bulk_document_export_keeps_the_global_burst_ceiling():
 
     assert UserScopedRateThrottle in SchoolDocumentBulkExportView.throttle_classes
     assert AtomicUserRateThrottle in SchoolDocumentBulkExportView.throttle_classes
+
+
+@throttle_rate("document_bulk_download")
+def test_the_download_has_a_budget_of_its_own():
+    """Spending the download budget leaves the preview answering, and back."""
+    cache.clear()
+    school = create_school("OSK Pobranie Limit")
+    client = authenticated_client(_office(school, "bulk-download-office@example.com").user)
+    download = f"{_url(school)}download/"
+
+    assert client.get(download).status_code == 200
+    second = client.get(download)
+    assert second.status_code == 429
+    assert "Retry-After" in second.headers
+    assert client.get(_url(school)).status_code == 200
+
+
+def test_the_download_keeps_the_global_burst_ceiling():
+    from apps.common.throttling import AtomicUserRateThrottle, UserScopedRateThrottle
+    from apps.schools.api.document_bulk_export import SchoolDocumentBulkDownloadView
+
+    assert UserScopedRateThrottle in SchoolDocumentBulkDownloadView.throttle_classes
+    assert AtomicUserRateThrottle in SchoolDocumentBulkDownloadView.throttle_classes
+    assert SchoolDocumentBulkDownloadView.throttle_scope == "document_bulk_download"

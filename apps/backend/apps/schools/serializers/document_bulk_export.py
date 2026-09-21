@@ -43,5 +43,6 @@ class BulkExportSerializer(serializers.Serializer):
     documentCount = serializers.IntegerField()
     skippedCount = serializers.IntegerField()
     maxCourses = serializers.IntegerField()
+    maxDownloadCourses = serializers.IntegerField()
     courses = BulkExportCourseSerializer(many=True)
     skipped = BulkExportSkippedSerializer(many=True)

@@ -11,7 +11,7 @@ import { schoolRoutes } from '@/lib/routes';
 
 import { printableDocuments } from '../lib/course-package-archive';
 import type { CompletionPackage } from '../lib/schemas/completion-package';
-import { CoursePackageDownloadButton } from './CoursePackageDownloadButton';
+import { ArchiveDownloadButton } from './ArchiveDownloadButton';
 
 // One place the office looks the moment a course ends; every document already
 // exists elsewhere. A document that cannot be issued yet says why, because
@@ -62,9 +62,11 @@ export const StudentCompletionPackageCard = ({
                         Gotowe: {packageState.readyCount}/
                         {packageState.totalCount}
                     </Badge>
-                    {printableDocuments(packageState).length > 0 && (
-                        <CoursePackageDownloadButton
+                    {printableDocuments(packageState.documents).length > 0 && (
+                        <ArchiveDownloadButton
                             href={`${courseHref}/komplet`}
+                            label="Pobierz komplet (ZIP)"
+                            pendingLabel="Przygotowujemy komplet…"
                         />
                     )}
                 </div>

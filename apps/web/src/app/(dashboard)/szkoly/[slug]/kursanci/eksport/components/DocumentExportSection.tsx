@@ -4,18 +4,21 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { ForbiddenState } from '@/components/ForbiddenState';
 import { Heading } from '@/components/Heading';
+import { NoticeBox } from '@/components/NoticeBox';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
 import { isForbidden, type Forbidden } from '@/server';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
+import { ArchiveDownloadButton } from '../../components/ArchiveDownloadButton';
 import type { DocumentBulkExport } from '../../lib/schemas/document-bulk-export';
 import { DocumentExportFilters } from './DocumentExportFilters';
 
 interface DocumentExportSectionProps {
     exportData: DocumentBulkExport | Forbidden | null;
     isFullExport: boolean;
+    downloadHref: string;
 }
 
 const formatCourses = (count: number) =>
@@ -40,6 +43,7 @@ const formatDocuments = (count: number) =>
 export const DocumentExportSection = ({
     exportData,
     isFullExport,
+    downloadHref,
 }: DocumentExportSectionProps) => {
     // A missing permission is a real answer, not an empty result.
     if (isForbidden(exportData)) {
@@ -67,16 +71,32 @@ export const DocumentExportSection = ({
             ) : (
                 <>
                     <Card>
-                        <CardContent className="space-y-2 p-6">
+                        <CardContent className="space-y-3 p-6">
                             <p className="text-foreground text-lg font-bold">
                                 {formatDocuments(exportData.documentCount)} w{' '}
                                 {formatCoursesLocative(exportData.courseCount)}
                             </p>
                             <p className="text-muted-foreground text-sm">
-                                Jeden eksport obejmuje najwyżej{' '}
-                                {formatCourses(exportData.maxCourses)}. Nazwa
-                                pliku: {exportData.fileName}
+                                Jedno pobranie obejmuje najwyżej{' '}
+                                {formatCourses(exportData.maxDownloadCourses)}.
+                                Nazwa pliku: {exportData.fileName}.zip
                             </p>
+                            {exportData.courseCount >
+                            exportData.maxDownloadCourses ? (
+                                <NoticeBox
+                                    variant="info"
+                                    title="Zawęź zakres dat, żeby pobrać komplet"
+                                    description={`Ten zakres ma ${formatCourses(exportData.courseCount)}, a jedno pobranie obejmuje najwyżej ${formatCourses(exportData.maxDownloadCourses)}.`}
+                                />
+                            ) : (
+                                exportData.courseCount > 0 && (
+                                    <ArchiveDownloadButton
+                                        href={downloadHref}
+                                        label="Pobierz komplet (ZIP)"
+                                        pendingLabel="Przygotowujemy archiwum, to może potrwać do minuty"
+                                    />
+                                )
+                            )}
                         </CardContent>
                     </Card>
 

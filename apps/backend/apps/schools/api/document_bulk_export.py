@@ -39,3 +39,31 @@ class SchoolDocumentBulkExportView(APIView):
             preview=query.validated_data["preview"],
         )
         return Response(BulkExportSerializer(payload).data)
+
+
+@extend_schema(responses=BulkExportSerializer)
+class SchoolDocumentBulkDownloadView(APIView):
+    """The same selection with its documents, for the web to print and pack.
+
+    Printing costs seconds a course where the preview costs a second in total,
+    so the download has a smaller ceiling and a budget of its own.
+    """
+
+    throttle_classes = (UserScopedRateThrottle, AtomicUserRateThrottle)
+    throttle_scope = "document_bulk_download"
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        query = BulkExportQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+
+        payload = build_bulk_document_export(
+            membership,
+            closed_from=query.validated_data.get("closedFrom"),
+            closed_to=query.validated_data.get("closedTo"),
+            instructor_uuid=query.validated_data.get("instructorUuid"),
+            only_closed=query.validated_data["onlyClosed"],
+            ready_only=query.validated_data["readyOnly"],
+            download=True,
+        )
+        return Response(BulkExportSerializer(payload).data)

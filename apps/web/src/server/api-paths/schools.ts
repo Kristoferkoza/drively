@@ -274,6 +274,9 @@ export const schoolsApiPaths = {
     membershipDocumentBulkExport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/documents/bulk-export/',
     ),
+    membershipDocumentBulkDownload: apiPath(
+        '/api/v1/schools/memberships/{schoolSlug}/documents/bulk-export/download/',
+    ),
     membershipTheorySessions: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/',
     ),

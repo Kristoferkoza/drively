@@ -228,6 +228,13 @@ aggregate, so a year of courses collapses into half a kilobyte.
 300/min would let one account order about five minutes of server work per minute
 of clock, and the office runs this a few times a day, not a few hundred.
 
+**The download behind it carries `document_bulk_download` (12/hour).** It
+answers the same selection with its documents, capped at 10 courses
+(`MAX_COURSES_PER_DOWNLOAD`), and the web prints every one of them in headless
+Chromium, about 45 s a request. Its own bucket means an office that spent the
+download budget can still preview, and the other way round; twelve an hour still
+hands over a hundred courses.
+
 **A warning worth more than the numbers.** Measured with its defaults, that same
 export looked like 111 ms. Its default is `onlyClosed=true` and the seeded school
 has two closed courses out of 107, so the first pass measured 2 rows and would
