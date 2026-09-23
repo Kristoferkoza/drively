@@ -14,6 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/lib/api/client';
 import { SessionProvider } from '@/lib/auth/session';
+import { useAppStateFocus } from '@/lib/query/useAppStateFocus';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
 const queryClient = new QueryClient({
@@ -39,6 +40,10 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
+    // Tells React Query when the app comes back from the background, so every
+    // screen refetches what went stale instead of showing what it read before.
+    useAppStateFocus();
+
     // Only weights 400/700 (the design system bans the rest); the RN font
     // families are named per weight, so the Text primitives pick them explicitly.
     const [fontsLoaded, fontError] = useFonts({

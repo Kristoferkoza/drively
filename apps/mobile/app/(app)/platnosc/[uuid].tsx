@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -79,6 +79,10 @@ export default function CheckoutHandoffScreen() {
         queryKey: keys.payments.detail(uuid),
         queryFn: () => fetchPayment(uuid),
         enabled: Boolean(uuid),
+        // The return from the provider's browser is a focus change, and this one
+        // re-reads even inside the default stale window: a payment settled while
+        // the app was away, and a 30 second old answer would show the old status.
+        refetchOnWindowFocus: 'always',
     });
     useAuthErrorSignOut(payment.error);
 
@@ -87,8 +91,6 @@ export default function CheckoutHandoffScreen() {
     const refetch = payment.refetch;
     const keepChecking = view?.keepChecking ?? false;
 
-    // Returning from the browser is an app-state change, not a navigation, so
-    // that is what has to trigger the re-read.
     const refetchRef = useRef(refetch);
     // Written in an effect, not during render: React only guarantees a ref write
     // once the commit is done, so assigning in the body makes the value depend on
@@ -96,13 +98,6 @@ export default function CheckoutHandoffScreen() {
     useEffect(() => {
         refetchRef.current = refetch;
     }, [refetch]);
-
-    useEffect(() => {
-        const subscription = AppState.addEventListener('change', (state) => {
-            if (state === 'active') void refetchRef.current();
-        });
-        return () => subscription.remove();
-    }, []);
 
     useEffect(() => {
         if (!keepChecking) return;
