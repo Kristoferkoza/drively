@@ -82,6 +82,25 @@ describe('getAccessibleSchoolWorkSections', () => {
         expect(slugs).not.toContain('kadra');
     });
 
+    it('sends a member who may only price the offer to the price list', () => {
+        // The registry shows the finance row for either capability, and the
+        // takings screen refuses without 'finances:view', so the row used to be
+        // a dead end for the person who prices the offer.
+        const section = getAccessibleSchoolWorkSections(instructor).find(
+            (item) => item.key === 'finances',
+        );
+
+        expect(section?.slug).toBe('oferta');
+    });
+
+    it('keeps the takings screen for a member who may read the money', () => {
+        const section = getAccessibleSchoolWorkSections(manager).find(
+            (item) => item.key === 'finances',
+        );
+
+        expect(section?.slug).toBe('finanse');
+    });
+
     it('renders the modules the backend sent, in the order it sent them', () => {
         expect(
             getAccessibleSchoolWorkSections(manager).map((s) => s.key),

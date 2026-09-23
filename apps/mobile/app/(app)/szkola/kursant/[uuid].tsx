@@ -1,8 +1,8 @@
 import { Linking, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { Mail, Phone } from 'lucide-react-native';
+import { Mail, MessageCircle, Phone } from 'lucide-react-native';
 
 import {
     Badge,
@@ -33,8 +33,10 @@ import { STUDENT_STATUS } from '@/features/students/status';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
+import { hasCapability } from '@/lib/permissions/capabilities';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { schoolRoutes } from '@/lib/routes';
 
 type Risk = Student['risks'][number];
 type Document = Student['documents'][number];
@@ -94,7 +96,17 @@ export default function SchoolStudentDetailScreen() {
                         <View>
                             <StudentHeader student={data} />
                             <RiskCard risks={data.risks} />
-                            <ContactGroup student={data} />
+                            <ContactGroup
+                                student={data}
+                                enrollmentUuid={uuid}
+                                canChat={
+                                    !!access.activeSchool &&
+                                    hasCapability(
+                                        access.activeSchool.capabilities,
+                                        'chat:view',
+                                    )
+                                }
+                            />
                             <CourseGroup student={data} />
                             <HoursGroup student={data} />
                             <FormalitiesGroup documents={data.documents} />
@@ -186,8 +198,16 @@ function RiskItem({ risk, first }: { risk: Risk; first: boolean }) {
 
 // The number is the label rather than the description, so it is what a screen
 // reader announces first, as in `szkola/jazda/[uuid].tsx`.
-function ContactGroup({ student }: { student: Student }) {
-    const hasContact = !!student.phoneNumber || !!student.email;
+function ContactGroup({
+    student,
+    enrollmentUuid,
+    canChat,
+}: {
+    student: Student;
+    enrollmentUuid: string;
+    canChat: boolean;
+}) {
+    const hasContact = !!student.phoneNumber || !!student.email || canChat;
 
     return (
         <Group title="Kontakt">
@@ -209,9 +229,28 @@ function ContactGroup({ student }: { student: Student }) {
                 <NavRow
                     icon={Mail}
                     label={student.email}
-                    description="Napisz do kursanta"
+                    description="Napisz mailem"
                     onPress={() =>
                         void Linking.openURL(`mailto:${student.email}`)
+                    }
+                    className={canChat ? 'border-b border-border' : ''}
+                    last={!canChat}
+                />
+            )}
+
+            {/* The thread the learner actually reads. Mail leaves the app and
+                lands outside the school's history of the conversation. */}
+            {canChat && (
+                <NavRow
+                    icon={MessageCircle}
+                    label="Wiadomości"
+                    description="Napisz w aplikacji"
+                    onPress={() =>
+                        router.push(
+                            schoolRoutes.thread.format({
+                                uuid: enrollmentUuid,
+                            }),
+                        )
                     }
                     last
                 />

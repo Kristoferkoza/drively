@@ -11,7 +11,10 @@ import {
     type LucideIcon,
 } from 'lucide-react-native';
 
-import { type SchoolPolicy } from '@/lib/permissions/capabilities';
+import {
+    hasCapability,
+    type SchoolPolicy,
+} from '@/lib/permissions/capabilities';
 import { type SchoolModule } from '@/lib/permissions/workPermissions';
 
 // Which modules exist, in what order and who reaches them is the backend registry's
@@ -40,7 +43,20 @@ export type SchoolWorkSection = SchoolWorkPresentation & {
     description: string;
 };
 
-const toSection = (module: SchoolModule): SchoolWorkSection | null => {
+// Finance is one row in front of two doors. The registry hands it to anybody with
+// `finances:view` or `pricing:view`, the takings screen asks for the first and the
+// price list for the second, so a member who may only price the offer used to tap
+// the row and get a refusal, with no other way in.
+const slugFor = (module: SchoolModule, policy: SchoolPolicy, slug: string) =>
+    module.key === 'finances' &&
+    !hasCapability(policy.capabilities, 'finances:view')
+        ? 'oferta'
+        : slug;
+
+const toSection = (
+    module: SchoolModule,
+    policy: SchoolPolicy,
+): SchoolWorkSection | null => {
     const presentation = SCHOOL_WORK_PRESENTATION[module.key];
     // A module this build has no screen for is skipped rather than routed
     // nowhere; the parity test is what makes the gap loud.
@@ -51,6 +67,7 @@ const toSection = (module: SchoolModule): SchoolWorkSection | null => {
         label: module.label,
         description: module.description,
         ...presentation,
+        slug: slugFor(module, policy, presentation.slug),
     };
 };
 
@@ -59,6 +76,6 @@ export function getAccessibleSchoolWorkSections(
 ): SchoolWorkSection[] {
     return policy.modules
         .filter((module) => module.platforms.includes('mobile'))
-        .map(toSection)
+        .map((module) => toSection(module, policy))
         .filter((section): section is SchoolWorkSection => section !== null);
 }
