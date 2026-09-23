@@ -10,6 +10,7 @@ import {
 
 import { useQueryClient } from '@tanstack/react-query';
 
+import { clearActiveSchoolUuid } from '@/features/memberships/activeSchoolStorage';
 import { login as apiLogin, logout as apiLogout } from '@/lib/api/client';
 import { getTokens } from '@/lib/auth/storage';
 
@@ -71,6 +72,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
                     // this the next person could see the previous account's data.
                     // In `finally`, so a keystore failure cannot skip it.
                     queryClient.clear();
+                    // The school the last person worked in outlives the cache:
+                    // it sits in SecureStore, so the next account would start
+                    // pointed at somebody else's school.
+                    await clearActiveSchoolUuid().catch(() => {});
                     setStatus('guest');
                 }
             },

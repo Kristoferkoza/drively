@@ -3,6 +3,10 @@ import * as SecureStore from 'expo-secure-store';
 
 import { QueryClient } from '@tanstack/react-query';
 
+import {
+    getActiveSchoolUuid,
+    setActiveSchoolUuid,
+} from '@/features/memberships/activeSchoolStorage';
 import { useSession } from '@/lib/auth/session';
 import { saveTokens } from '@/lib/auth/storage';
 import { fireEvent, mockFetchJson, renderWithProviders, screen } from '@/test';
@@ -69,6 +73,25 @@ describe('SessionProvider signOut', () => {
         await screen.findByText('guest');
 
         expect(client.getQueryData(STALE_QUERY_KEY)).toBeUndefined();
+    });
+
+    it('forgets which school the previous person worked in', async () => {
+        // The cache is cleared on sign-out, but the active school lives in
+        // SecureStore, so without this the next account starts pointed at a
+        // school it may not even belong to.
+        await saveTokens('access-1', 'refresh-1');
+        await setActiveSchoolUuid('school-of-the-previous-account');
+        mockFetchJson({}, 200);
+
+        renderWithProviders(<SignOutProbe />, {
+            client: createPersistentQueryClient(),
+        });
+        await screen.findByText('authenticated');
+
+        fireEvent.press(screen.getByText('wyloguj'));
+        await screen.findByText('guest');
+
+        expect(await getActiveSchoolUuid()).toBeNull();
     });
 
     it('still clears the cache and drops to guest when apiLogout itself rejects', async () => {

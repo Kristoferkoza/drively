@@ -125,6 +125,20 @@ describe('ActiveSchoolProvider', () => {
         expect(await screen.findByText('active:school-2')).toBeTruthy();
     });
 
+    it('tells the next account on this device nothing about the previous one', async () => {
+        // DEBT-02: sign out and sign in as somebody else on one phone. The
+        // second account must not see the first account's school, and must not
+        // be told it lost access to a school it never had.
+        await setActiveSchoolUuid('school-1');
+        mockFetchJson([SCHOOL_2]);
+        renderProvider();
+
+        expect(await screen.findByText('status:ready')).toBeTruthy();
+        expect(screen.getByText('active:school-2')).toBeTruthy();
+        expect(screen.getByText('revoked:-')).toBeTruthy();
+        expect(router.dismissTo).not.toHaveBeenCalled();
+    });
+
     it('recovers to the first school when the persisted one was removed', async () => {
         await setActiveSchoolUuid('school-gone');
         mockFetchJson([SCHOOL_1, SCHOOL_2]);
