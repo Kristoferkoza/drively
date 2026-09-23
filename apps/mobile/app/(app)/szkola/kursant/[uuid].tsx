@@ -1,15 +1,13 @@
-import { Linking, View } from 'react-native';
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
+import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { Mail, MessageCircle, Phone } from 'lucide-react-native';
 
 import {
     Badge,
     Card,
     Group,
     Label,
-    NavRow,
     QueryState,
     Row,
     Screen,
@@ -17,6 +15,7 @@ import {
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { ContactGroup } from '@/features/students/ContactGroup';
 import {
     fetchSchoolStudent,
     type StudentDetail as Student,
@@ -36,7 +35,6 @@ import { formatPlnAmount } from '@/lib/money';
 import { hasCapability } from '@/lib/permissions/capabilities';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
-import { schoolRoutes } from '@/lib/routes';
 
 type Risk = Student['risks'][number];
 type Document = Student['documents'][number];
@@ -193,77 +191,6 @@ function RiskItem({ risk, first }: { risk: Risk; first: boolean }) {
                 </Text>
             )}
         </View>
-    );
-}
-
-// The number is the label rather than the description, so it is what a screen
-// reader announces first, as in `szkola/jazda/[uuid].tsx`.
-function ContactGroup({
-    student,
-    enrollmentUuid,
-    canChat,
-}: {
-    student: Student;
-    enrollmentUuid: string;
-    canChat: boolean;
-}) {
-    const hasContact = !!student.phoneNumber || !!student.email || canChat;
-
-    return (
-        <Group title="Kontakt">
-            {!!student.phoneNumber && (
-                <NavRow
-                    icon={Phone}
-                    label={student.phoneNumber}
-                    description="Zadzwoń do kursanta"
-                    className={student.email ? 'border-b border-border' : ''}
-                    onPress={() =>
-                        void Linking.openURL(
-                            `tel:${student.phoneNumber.replace(/\s/g, '')}`,
-                        )
-                    }
-                />
-            )}
-
-            {!!student.email && (
-                <NavRow
-                    icon={Mail}
-                    label={student.email}
-                    description="Napisz mailem"
-                    onPress={() =>
-                        void Linking.openURL(`mailto:${student.email}`)
-                    }
-                    className={canChat ? 'border-b border-border' : ''}
-                    last={!canChat}
-                />
-            )}
-
-            {/* The thread the learner actually reads. Mail leaves the app and
-                lands outside the school's history of the conversation. */}
-            {canChat && (
-                <NavRow
-                    icon={MessageCircle}
-                    label="Wiadomości"
-                    description="Napisz w aplikacji"
-                    onPress={() =>
-                        router.push(
-                            schoolRoutes.thread.format({
-                                uuid: enrollmentUuid,
-                            }),
-                        )
-                    }
-                    last
-                />
-            )}
-
-            {!hasContact && (
-                <View className="px-5 py-3">
-                    <Text className="text-dense text-muted-foreground">
-                        Kursant nie ma zapisanych danych kontaktowych.
-                    </Text>
-                </View>
-            )}
-        </Group>
     );
 }
 
