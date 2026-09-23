@@ -86,7 +86,14 @@ export function NavRow({
             <View className="flex-1 gap-0.5">
                 {badge ? (
                     <View className="flex-row items-center gap-2">
-                        <Text weight="bold" className="shrink">
+                        {/* One line: a shrinking Text that wraps keeps the
+                            wrapped layout on Android and paints the first line
+                            only, so a two-word name lost its second word. */}
+                        <Text
+                            weight="bold"
+                            className="shrink"
+                            numberOfLines={1}
+                        >
                             {label}
                         </Text>
                         {badge}

@@ -54,4 +54,26 @@ describe('NavRow', () => {
         expect(screen.getByText('Nieaktywny')).toBeTruthy();
         expect(screen.getByText('anna@example.com')).toBeTruthy();
     });
+
+    it('holds a label beside a badge to one line', () => {
+        // A shrinking Text that wraps keeps the wrapped layout on Android and
+        // paints the first line only, which silently ate a surname.
+        render(
+            <NavRow
+                label="Justyna Nowak"
+                badge={<Text>86 dni</Text>}
+                onPress={noop}
+            />,
+        );
+
+        expect(screen.getByText('Justyna Nowak').props.numberOfLines).toBe(1);
+    });
+
+    it('lets a label with no badge wrap, because nothing shrinks it', () => {
+        render(<NavRow label="Strefa kierowcy" onPress={noop} />);
+
+        expect(
+            screen.getByText('Strefa kierowcy').props.numberOfLines,
+        ).toBeUndefined();
+    });
 });
