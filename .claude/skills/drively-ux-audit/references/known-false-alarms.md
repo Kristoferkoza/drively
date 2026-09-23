@@ -51,3 +51,6 @@ becomes one line here, generalised to the pattern, with the run it came from.
 ## Owner verdicts
 
 One line per verdict: `<key or pattern>: <why it is not a finding> (run <id>, <fałszywe | gust>)`.
+
+- `page:/szkoly/[slug]|states|reviews-tile-disappears`: a module guarded by a single permission hides its hub tile when that permission is missing; only analytics stays, because it aggregates three modules (`apps/backend/apps/schools/modules.py`) (run 2026-09-18, `fałszywe`)
+- `page:/profil/konto|usefulness|missing-password-changed-date`: the last password change is shown under the two-factor block in `AccountSecurityTile.tsx`; read the whole tile before reporting (run 2026-09-18, `fałszywe`)
