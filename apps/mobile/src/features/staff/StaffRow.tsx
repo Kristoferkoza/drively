@@ -2,6 +2,7 @@ import { Badge, NavRow, Text } from '@/components/ui';
 import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
 
 import { type StaffMember } from './api';
+import { STAFF_STATUS } from './status';
 
 // Only a member who is not active is marked: nearly every member of a working school
 // is active, so a badge on each one marked the rule and turned the roster into a
@@ -26,11 +27,11 @@ export function StaffRow({
     return (
         <NavRow
             label={displayName}
-            // Parity with web lib/status/staff.ts: inactive reads as the
-            // secondary tone.
             badge={
                 !member.isActive && (
-                    <Badge variant="secondary">Nieaktywny</Badge>
+                    <Badge variant={STAFF_STATUS.INACTIVE.variant}>
+                        {STAFF_STATUS.INACTIVE.label}
+                    </Badge>
                 )
             }
             description={DATA_SCOPE_LABELS[member.dataScope]}

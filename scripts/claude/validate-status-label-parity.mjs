@@ -55,6 +55,16 @@ export const PAIRS = [
     mobile: { file: "apps/mobile/src/features/payments/presentation.ts", map: "COMPLAINT_STATUS" },
   },
   {
+    name: "staff-status",
+    web: { file: "apps/web/src/lib/status/staff.ts", map: "STAFF_STATUS" },
+    mobile: { file: "apps/mobile/src/features/staff/status.ts", map: "STAFF_STATUS" },
+  },
+  {
+    name: "course-exam-status",
+    web: { file: "apps/web/src/lib/status/exams.ts", map: "EXAM_STATUS" },
+    mobile: { file: "apps/mobile/src/features/courses/status.ts", map: "EXAM_STATUS" },
+  },
+  {
     name: "subscription-status",
     web: { file: "apps/web/src/lib/payments/labels/subscriptions.ts", map: "paymentSubscriptionStatusLabels" },
     mobile: { file: "apps/mobile/src/features/payments/presentation.ts", map: "SUBSCRIPTION_STATUS" },

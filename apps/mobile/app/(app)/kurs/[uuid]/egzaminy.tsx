@@ -28,7 +28,6 @@ import {
     fetchMyCourse,
     updateStateExam,
     type CourseExam,
-    type CourseExamStatus,
 } from '@/features/courses/api';
 import {
     EMPTY_STATE_EXAM_DRAFT,
@@ -38,6 +37,7 @@ import {
     type DraftError,
     type StateExamDraft,
 } from '@/features/courses/stateExamDraft';
+import { EXAM_STATUS } from '@/features/courses/status';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import {
@@ -54,15 +54,6 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
 const DAY_MS = 86_400_000;
-
-// The same words the web panel prints, see `apps/web/src/lib/status/exams.ts`.
-// A second copy in this app had already drifted to "Anulowany".
-const STATUS_LABEL: Record<CourseExamStatus, string> = {
-    SCHEDULED: 'Zaplanowany',
-    PASSED: 'Zdany',
-    FAILED: 'Niezdany',
-    CANCELLED: 'Odwołany',
-};
 
 const TYPE_OPTIONS = [
     { value: 'THEORY', label: 'Teoria' },
@@ -443,7 +434,7 @@ function FinishedExamRow({ exam, last }: { exam: CourseExam; last: boolean }) {
         : 'Termin nieustalony';
     const note = exam.resultNote.trim();
     const outcome = [
-        STATUS_LABEL[exam.status],
+        EXAM_STATUS[exam.status],
         exam.examType === 'THEORY' && exam.theoryPoints !== null
             ? `Wynik: ${exam.theoryPoints}/74`
             : '',
