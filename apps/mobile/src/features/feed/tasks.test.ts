@@ -6,7 +6,7 @@ import {
 
 import {
     buildFeedTasks,
-    primaryCourse,
+    pickCurrentCourse,
     showsCourseFeed,
     type FeedInput,
 } from './tasks';
@@ -16,6 +16,7 @@ const course = (overrides: Partial<MyCourse> = {}): MyCourse =>
         uuid: 'course-1',
         category: 'B',
         status: 'ACTIVE',
+        startedAt: '2026-06-27',
         school: { name: 'OSK Start', city: 'Warszawa' },
         instructor: { name: 'Marek Zając', assigned: true },
         nextLessonAt: null,
@@ -281,27 +282,73 @@ describe('buildFeedTasks', () => {
     });
 });
 
-describe('primaryCourse', () => {
-    it('prefers the active course whose lesson comes first', () => {
-        const chosen = primaryCourse([
-            course({ uuid: 'later', nextLessonAt: '2026-08-01T10:00:00Z' }),
-            course({ uuid: 'sooner', nextLessonAt: '2026-07-30T10:00:00Z' }),
+// The same six situations are checked in the web panel
+// (apps/web/tests/strefa-kierowcy/panel/current-course.test.ts), with the same
+// data and the same expected course: one rule, two apps.
+describe('pickCurrentCourse', () => {
+    it('takes the only course the learner has', () => {
+        const chosen = pickCurrentCourse([
+            course({ uuid: 'only', startedAt: '2026-06-27' }),
         ]);
 
-        expect(chosen?.uuid).toBe('sooner');
+        expect(chosen?.uuid).toBe('only');
     });
 
-    it('falls back to an active course with no lesson booked', () => {
-        const chosen = primaryCourse([
-            course({ uuid: 'inactive', status: 'INACTIVE' }),
-            course({ uuid: 'active' }),
+    it('ignores a suspended and a finished course while one is active', () => {
+        const chosen = pickCurrentCourse([
+            course({
+                uuid: 'suspended',
+                status: 'SUSPENDED',
+                startedAt: '2025-01-10',
+            }),
+            course({
+                uuid: 'finished',
+                status: 'INACTIVE',
+                startedAt: '2024-03-01',
+            }),
+            course({ uuid: 'active', startedAt: '2026-06-27' }),
         ]);
 
         expect(chosen?.uuid).toBe('active');
     });
 
-    it('returns null for a learner with no courses at all', () => {
-        expect(primaryCourse([])).toBeNull();
+    it('falls back to the earliest course when none is active', () => {
+        const chosen = pickCurrentCourse([
+            course({
+                uuid: 'later',
+                status: 'SUSPENDED',
+                startedAt: '2026-01-10',
+            }),
+            course({
+                uuid: 'earlier',
+                status: 'INACTIVE',
+                startedAt: '2025-03-01',
+            }),
+        ]);
+
+        expect(chosen?.uuid).toBe('earlier');
+    });
+
+    it('has nothing to show for a learner without courses', () => {
+        expect(pickCurrentCourse([])).toBeNull();
+    });
+
+    it('takes the earlier start when two courses are active', () => {
+        const chosen = pickCurrentCourse([
+            course({ uuid: 'newer', startedAt: '2026-08-12' }),
+            course({ uuid: 'older', startedAt: '2026-06-27' }),
+        ]);
+
+        expect(chosen?.uuid).toBe('older');
+    });
+
+    it('breaks a same-day tie by uuid, not by the order the API sent', () => {
+        const chosen = pickCurrentCourse([
+            course({ uuid: 'b-course', startedAt: '2026-06-27' }),
+            course({ uuid: 'a-course', startedAt: '2026-06-27' }),
+        ]);
+
+        expect(chosen?.uuid).toBe('a-course');
     });
 });
 

@@ -10,6 +10,7 @@ const COURSE = {
     category: 'B',
     courseLabel: 'Kurs B Autowera',
     status: 'ACTIVE',
+    startedAt: '2026-06-27',
     school: { name: 'OSK Autowera', city: 'Warszawa' },
     instructor: { name: 'Tomasz Baran', assigned: true },
     nextLessonAt: null,

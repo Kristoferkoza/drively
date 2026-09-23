@@ -29,6 +29,9 @@ const myCourseSchema = z.object({
     category: z.string().min(1),
     courseLabel: z.string().optional(),
     status: courseStatusSchema,
+    // Which course is the learner's now is decided by the start date, so the
+    // list carries it even though no list row prints it.
+    startedAt: z.string(),
     school: z.object({
         name: z.string().min(1),
         city: z.string().min(1),

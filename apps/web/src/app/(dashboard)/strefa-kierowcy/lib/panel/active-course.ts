@@ -7,7 +7,7 @@ import {
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 
-import { pickPanelCourse } from './panel-course';
+import { activeCourses, pickCurrentCourse } from './panel-course';
 
 export interface DriverZonePanelData {
     course: MyCourse | null;
@@ -23,10 +23,8 @@ export const getDriverZonePanelData = cache(
     async (): Promise<DriverZonePanelData> => {
         try {
             const courses = await getMyCourses();
-            const activeCourses = courses.filter(
-                (course) => course.status === 'ACTIVE',
-            );
-            const course = pickPanelCourse(courses);
+            const active = activeCourses(courses);
+            const course = pickCurrentCourse(courses);
 
             if (!course) {
                 return {
@@ -40,7 +38,7 @@ export const getDriverZonePanelData = cache(
             return {
                 course,
                 readiness: await getMyCourseReadiness(course.uuid),
-                activeCourseCount: activeCourses.length,
+                activeCourseCount: active.length,
                 failed: false,
             };
         } catch (error) {

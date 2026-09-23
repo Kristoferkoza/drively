@@ -228,18 +228,27 @@ export function showsCourseFeed({
     return hasCourse || !isStaff;
 }
 
-// A learner can hold more than one enrollment and the feed is a single answer,
-// so it picks the active course with the nearest lesson, then any active
-// course, then whatever exists.
-export function primaryCourse(courses: MyCourse[]): MyCourse | null {
-    const active = courses.filter((course) => course.status === 'ACTIVE');
-    const soonest = [...active]
-        .filter((course) => course.nextLessonAt)
-        .sort(
-            (a, b) =>
-                new Date(a.nextLessonAt as string).getTime() -
-                new Date(b.nextLessonAt as string).getTime(),
-        );
+/** On now, as opposed to finished, cancelled or on hold. */
+const activeCourses = (courses: MyCourse[]): MyCourse[] =>
+    courses.filter((course) => course.status === 'ACTIVE');
 
-    return soonest[0] ?? active[0] ?? courses[0] ?? null;
+// One course, not a switcher: every block answers what to do now, and two
+// answers at once is not an answer. The web panel keeps the same rule in
+// strefa-kierowcy/lib/panel/panel-course.ts, pinned by
+// validate-current-course-parity.mjs.
+export function pickCurrentCourse(courses: MyCourse[]): MyCourse | null {
+    const active = activeCourses(courses);
+    const pool = active.length > 0 ? active : courses;
+
+    // The earliest start is the course closest to its exam; a tie goes to the
+    // lower uuid so web and mobile land on the same one, not on API order.
+    return (
+        [...pool]
+            .sort((a, b) => {
+                if (a.startedAt < b.startedAt) return -1;
+                if (b.startedAt < a.startedAt) return 1;
+                return a.uuid.localeCompare(b.uuid);
+            })
+            .at(0) ?? null
+    );
 }

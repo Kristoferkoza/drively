@@ -2,6 +2,7 @@ import 'server-only';
 
 import { getMyCourses } from '@/app/(dashboard)/moje-kursy/lib/api';
 
+import { pickCurrentCourse } from '../../lib/panel/panel-course';
 import type { LearnerJourneyCourseFacts } from './learner-journey-profile';
 
 // The panel hub and the public plan page ask for the same reduction. A learner
@@ -10,8 +11,7 @@ import type { LearnerJourneyCourseFacts } from './learner-journey-profile';
 export const getLearnerJourneyCourseFacts =
     async (): Promise<LearnerJourneyCourseFacts | null> => {
         const courses = await getMyCourses();
-        const course =
-            courses.find((item) => item.status === 'ACTIVE') ?? courses[0];
+        const course = pickCurrentCourse(courses);
 
         if (!course) return null;
 

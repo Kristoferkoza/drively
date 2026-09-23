@@ -28,7 +28,7 @@ import { fetchCourseReadiness } from '@/features/courses/readiness';
 import { FeedTaskRow } from '@/features/feed/FeedTaskRow';
 import {
     buildFeedTasks,
-    primaryCourse,
+    pickCurrentCourse,
     showsCourseFeed,
 } from '@/features/feed/tasks';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
@@ -72,7 +72,9 @@ export default function HomeScreen() {
     const { status, memberships } = useActiveSchool();
     const isStaff = status === 'ready' && memberships.length > 0;
 
-    const course = coursesQuery.data ? primaryCourse(coursesQuery.data) : null;
+    const course = coursesQuery.data
+        ? pickCurrentCourse(coursesQuery.data)
+        : null;
     // Readiness needs a course uuid, so it can only start once the course list
     // has landed. Like the theory summary, it enriches the feed rather than
     // gating it: paperwork appears when its answer arrives.
@@ -198,7 +200,7 @@ export default function HomeScreen() {
 function CourseFacts({
     course,
 }: {
-    course: NonNullable<ReturnType<typeof primaryCourse>>;
+    course: NonNullable<ReturnType<typeof pickCurrentCourse>>;
 }) {
     const instructor = course.instructor;
 
@@ -272,7 +274,7 @@ function CourseFacts({
 function PracticeProgress({
     course,
 }: {
-    course: NonNullable<ReturnType<typeof primaryCourse>>;
+    course: NonNullable<ReturnType<typeof pickCurrentCourse>>;
 }) {
     const { done, required } = course.progress.practice;
     const ratio = required > 0 ? Math.min(done / required, 1) : 0;

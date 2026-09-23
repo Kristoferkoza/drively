@@ -44,6 +44,7 @@ const GATES = {
     "node scripts/claude/validate-print-template-parity.mjs",
     "node scripts/claude/validate-status-label-parity.mjs",
     "node scripts/claude/validate-api-error-parity.mjs",
+    "node scripts/claude/validate-current-course-parity.mjs",
     "node scripts/claude/validate-doc-paths.mjs",
     "node scripts/claude/validate-test-title-language.mjs",
     "node scripts/claude/validate-no-em-dash.mjs",
