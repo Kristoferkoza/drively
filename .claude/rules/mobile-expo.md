@@ -18,6 +18,12 @@ paths:
   debt. Two rule exceptions remain, each with its reason on the line above it
   (the offline-theory sync to disk, and the exam auto-submit when time runs
   out). Do not silence a rule to make the gate green.
+- A `Text` that shrinks (`className="shrink"`) beside a badge or a counter in a
+  row needs `numberOfLines`. Android keeps the wrapped layout it measured and
+  paints the first line only, so a two-word name loses its second word with no
+  ellipsis, while the layout box and the accessibility label both still carry
+  the whole string. Neither a screenshot diff of the box nor a Jest test catches
+  it; only reading the pixels does.
 - Playwright does not test the native mobile interface. Mobile UI is verified
   with Jest plus testing-library and on the Android emulator, driven by
   `scripts/claude/android-drive.mjs` (commands at the top of the file). Never
