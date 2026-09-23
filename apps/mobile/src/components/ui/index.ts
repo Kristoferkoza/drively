@@ -6,7 +6,7 @@ export { DateTimeField } from './DateTimeField';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
 export { FormField } from './FormField';
-export { Group, Row } from './Group';
+export { Group, listHairlines, Row } from './Group';
 export { Input } from './Input';
 export { KeyboardAvoiding } from './KeyboardAvoiding';
 export { ListTruncationNotice } from './ListTruncationNotice';

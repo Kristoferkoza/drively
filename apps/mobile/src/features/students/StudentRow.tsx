@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 
-import { Badge, Text } from '@/components/ui';
+import { Badge, Text, listHairlines } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 
@@ -58,8 +58,8 @@ export function StudentRow({
         >
             <View
                 className={cn(
-                    'gap-0.5 border-b border-border bg-card px-5 py-3',
-                    first && 'border-t',
+                    'gap-0.5 bg-card px-5 py-3',
+                    listHairlines({ first }),
                 )}
             >
                 <View className="flex-row items-center gap-3">

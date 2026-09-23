@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Badge, Text } from '@/components/ui';
+import { Badge, Text, listHairlines } from '@/components/ui';
 import { ReportButton } from '@/features/moderation/ReportButton';
 import { reportSchoolReview } from '@/features/moderation/api';
 import { cn } from '@/lib/cn';
@@ -33,9 +33,8 @@ export function ReviewRow({
     return (
         <View
             className={cn(
-                'gap-2 border-b border-border bg-card px-5 py-4',
-                first && 'border-t',
-                last && 'border-b-0',
+                'gap-2 bg-card px-5 py-4',
+                listHairlines({ first, last }),
             )}
         >
             <View className="flex-row items-start gap-2">

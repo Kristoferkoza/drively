@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react-native';
 import { GraduationCap } from 'lucide-react-native';
 
 import { NavRow } from './NavRow';
+import { Text } from './Text';
 
 const noop = () => {};
 
@@ -30,5 +31,27 @@ describe('NavRow', () => {
         const row = String(screen.getByRole('button').props.className ?? '');
         expect(row).toContain('items-start');
         expect(row).not.toContain('items-center');
+    });
+
+    it('carries a list row: its own name, a badge beside the label, extra lines', () => {
+        // A list has no Group around it, so its first row draws the top rule,
+        // and the roster rows name their kind for the screen reader.
+        render(
+            <NavRow
+                label="Anna Nowak"
+                badge={<Text>Nieaktywny</Text>}
+                description="Tylko własne"
+                accessibilityLabel="Pracownik Anna Nowak"
+                onPress={noop}
+                first
+            >
+                <Text>anna@example.com</Text>
+            </NavRow>,
+        );
+
+        const row = screen.getByLabelText('Pracownik Anna Nowak');
+        expect(String(row.props.className ?? '')).toContain('border-t');
+        expect(screen.getByText('Nieaktywny')).toBeTruthy();
+        expect(screen.getByText('anna@example.com')).toBeTruthy();
     });
 });

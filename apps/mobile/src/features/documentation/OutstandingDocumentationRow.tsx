@@ -1,11 +1,5 @@
-import { Pressable, View } from 'react-native';
-
-import { ChevronRight } from 'lucide-react-native';
-
-import { Badge, Text } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { Badge, NavRow } from '@/components/ui';
 import { formatDate } from '@/lib/date';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 import type { OutstandingDocumentation } from './api';
 
@@ -29,33 +23,20 @@ export function OutstandingDocumentationRow({
     first?: boolean;
     last?: boolean;
 }) {
-    const colors = useThemeColors();
     const due = entry.due_level ? DUE_BADGE[entry.due_level] : null;
+    const lessonDate = formatDate(entry.lesson_date);
 
     return (
-        <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Dokumentacja: ${entry.student_name}, ${formatDate(
-                entry.lesson_date,
-            )}`}
+        <NavRow
+            label={entry.student_name}
+            description={`${lessonDate} · ${entry.instructor_name}`}
+            accessibilityLabel={`Dokumentacja: ${entry.student_name}, ${lessonDate}`}
             onPress={onPress}
-            className={cn(
-                'flex-row items-center gap-3 border-b border-border bg-card px-5 py-3 active:bg-muted',
-                first && 'border-t',
-                last && 'border-b-0',
-            )}
+            first={first}
+            last={last}
+            className="bg-card"
         >
-            <>
-                <View className="flex-1 gap-1">
-                    <Text weight="bold">{entry.student_name}</Text>
-                    <Text className="text-dense text-muted-foreground">
-                        {`${formatDate(entry.lesson_date)} · ${entry.instructor_name}`}
-                    </Text>
-                    {due && <Badge variant={due.variant}>{due.label}</Badge>}
-                </View>
-
-                <ChevronRight size={20} color={colors['muted-foreground']} />
-            </>
-        </Pressable>
+            {due && <Badge variant={due.variant}>{due.label}</Badge>}
+        </NavRow>
     );
 }

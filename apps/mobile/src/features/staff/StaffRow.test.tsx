@@ -3,6 +3,8 @@ import { renderWithProviders, screen } from '@/test';
 
 import { StaffRow } from './StaffRow';
 
+const noop = () => {};
+
 const member = (overrides: Record<string, unknown>) =>
     staffMemberSchema.parse({
         uuid: 'u-1',
@@ -20,7 +22,7 @@ const member = (overrides: Record<string, unknown>) =>
 
 describe('StaffRow', () => {
     it('shows the full name and the data scope', () => {
-        renderWithProviders(<StaffRow member={member({})} />);
+        renderWithProviders(<StaffRow member={member({})} onPress={noop} />);
 
         expect(screen.getByText('Anna Nowak')).toBeTruthy();
         expect(screen.getByText('Tylko własne')).toBeTruthy();
@@ -28,21 +30,26 @@ describe('StaffRow', () => {
 
     it('leaves an active member unmarked, because nearly all of them are', () => {
         // A badge on every row marks the rule and says nothing (DESIGN.md §5).
-        renderWithProviders(<StaffRow member={member({})} />);
+        renderWithProviders(<StaffRow member={member({})} onPress={noop} />);
 
         expect(screen.queryByText('Aktywny')).toBeNull();
     });
 
     it('falls back to the email when the name is blank', () => {
         renderWithProviders(
-            <StaffRow member={member({ firstName: '', lastName: '' })} />,
+            <StaffRow
+                member={member({ firstName: '', lastName: '' })}
+                onPress={noop}
+            />,
         );
 
         expect(screen.getByText('anna@example.com')).toBeTruthy();
     });
 
     it('marks an inactive member', () => {
-        renderWithProviders(<StaffRow member={member({ isActive: false })} />);
+        renderWithProviders(
+            <StaffRow member={member({ isActive: false })} onPress={noop} />,
+        );
 
         expect(screen.getByText('Nieaktywny')).toBeTruthy();
     });

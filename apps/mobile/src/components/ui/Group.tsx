@@ -25,6 +25,22 @@ export function Group({
     );
 }
 
+// A list has no Group around it, so its rows paint the hairlines a Group
+// would: the top one only above the first, the bottom one on every row but the
+// last. One home for the rule, so a row is not the place it gets re-invented.
+export function listHairlines({
+    first = false,
+    last = false,
+}: {
+    first?: boolean;
+    last?: boolean;
+}) {
+    return cn(
+        first && 'border-t border-border',
+        !last && 'border-b border-border',
+    );
+}
+
 export function Row({
     label,
     value,

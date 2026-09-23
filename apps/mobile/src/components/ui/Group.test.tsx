@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 
-import { Group, Row } from './Group';
+import { Group, Row, listHairlines } from './Group';
 
 describe('Group', () => {
     it('renders its title and rows', () => {
@@ -44,5 +44,15 @@ describe('Group', () => {
         expect(String(screen.getByTestId('row').props.className)).toContain(
             'border-b',
         );
+    });
+});
+
+describe('listHairlines', () => {
+    it('opens a list with a top hairline and closes it without a bottom one', () => {
+        // A list has no Group to draw the frame, so the first and the last row
+        // carry it themselves.
+        expect(listHairlines({ first: true })).toContain('border-t');
+        expect(listHairlines({ last: true })).not.toContain('border-b');
+        expect(listHairlines({})).toBe('border-b border-border');
     });
 });

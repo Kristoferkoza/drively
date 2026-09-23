@@ -1,10 +1,5 @@
-import { Pressable, View } from 'react-native';
-
-import { ChevronRight } from 'lucide-react-native';
-
-import { Badge, Text } from '@/components/ui';
+import { Badge, NavRow, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 import { type Vehicle } from './api';
 import { VEHICLE_STATUS, VEHICLE_TRANSMISSION } from './status';
@@ -20,12 +15,11 @@ export function VehicleRow({
     last = false,
 }: {
     vehicle: Vehicle;
-    onPress?: () => void;
+    onPress: () => void;
     /** The row paints its own surface and rules: no Group wraps a list. */
     first?: boolean;
     last?: boolean;
 }) {
-    const colors = useThemeColors();
     const status = VEHICLE_STATUS[vehicle.status];
     const validity = describeValidity(
         [
@@ -51,72 +45,40 @@ export function VehicleRow({
         new Date(),
     );
 
-    const body = (
-        <>
-            <View className="flex-1 gap-0.5">
-                <View className="flex-row items-center gap-2">
-                    <Text weight="bold" className="shrink">
-                        {`${vehicle.brand} ${vehicle.model}`}
-                        {vehicle.year ? ` · ${vehicle.year}` : ''}
-                    </Text>
-                    {vehicle.status !== 'ACTIVE' && (
-                        <Badge variant={status.variant}>{status.label}</Badge>
-                    )}
-                </View>
-
-                <Text className="text-dense text-muted-foreground">
-                    {[
-                        vehicle.registrationNumber,
-                        `kat. ${vehicle.licenseCategory}`,
-                        VEHICLE_TRANSMISSION[vehicle.transmission],
-                    ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                </Text>
-
-                {validity && (
-                    <Text
-                        className={cn(
-                            'text-caption',
-                            validity.alarming
-                                ? 'text-destructive'
-                                : 'text-muted-foreground',
-                        )}
-                        style={{ fontVariant: ['tabular-nums'] }}
-                    >
-                        {validity.text}
-                    </Text>
-                )}
-            </View>
-
-            {onPress && (
-                <ChevronRight size={20} color={colors['muted-foreground']} />
-            )}
-        </>
-    );
-
-    const className = cn(
-        'flex-row items-center gap-3 border-b border-border bg-card px-5 py-3',
-        first && 'border-t',
-        last && 'border-b-0',
-    );
-
-    if (!onPress) {
-        return (
-            <View className={className} accessible>
-                {body}
-            </View>
-        );
-    }
-
     return (
-        <Pressable
-            onPress={onPress}
-            accessibilityRole="button"
+        <NavRow
+            label={`${vehicle.brand} ${vehicle.model}${vehicle.year ? ` · ${vehicle.year}` : ''}`}
+            badge={
+                vehicle.status !== 'ACTIVE' && (
+                    <Badge variant={status.variant}>{status.label}</Badge>
+                )
+            }
+            description={[
+                vehicle.registrationNumber,
+                `kat. ${vehicle.licenseCategory}`,
+                VEHICLE_TRANSMISSION[vehicle.transmission],
+            ]
+                .filter(Boolean)
+                .join(' · ')}
             accessibilityLabel={`${vehicle.brand} ${vehicle.model}, ${status.label}`}
-            className={cn(className, 'active:bg-muted')}
+            onPress={onPress}
+            first={first}
+            last={last}
+            className="bg-card"
         >
-            {body}
-        </Pressable>
+            {validity && (
+                <Text
+                    className={cn(
+                        'text-caption',
+                        validity.alarming
+                            ? 'text-destructive'
+                            : 'text-muted-foreground',
+                    )}
+                    style={{ fontVariant: ['tabular-nums'] }}
+                >
+                    {validity.text}
+                </Text>
+            )}
+        </NavRow>
     );
 }

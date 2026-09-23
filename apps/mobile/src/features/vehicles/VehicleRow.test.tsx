@@ -8,6 +8,8 @@ import {
     nearestValidity,
 } from './validity';
 
+const noop = () => {};
+
 const makeVehicle = (overrides: Record<string, unknown>) =>
     vehicleSchema.parse({
         uuid: 'v-1',
@@ -204,7 +206,9 @@ describe('describeValidity', () => {
 
 describe('VehicleRow', () => {
     it('shows the vehicle, plate, category and transmission', () => {
-        renderWithProviders(<VehicleRow vehicle={makeVehicle({})} />);
+        renderWithProviders(
+            <VehicleRow vehicle={makeVehicle({})} onPress={noop} />,
+        );
 
         expect(screen.getByText('Toyota Yaris · 2022')).toBeTruthy();
         expect(screen.getByText('WA 12345 · kat. B · Manualna')).toBeTruthy();
@@ -212,7 +216,9 @@ describe('VehicleRow', () => {
 
     it('leaves an available car unmarked, because most of them are', () => {
         // A badge on every row marks the rule and says nothing (DESIGN.md §5).
-        renderWithProviders(<VehicleRow vehicle={makeVehicle({})} />);
+        renderWithProviders(
+            <VehicleRow vehicle={makeVehicle({})} onPress={noop} />,
+        );
 
         expect(screen.queryByText('Aktywny')).toBeNull();
     });
@@ -221,6 +227,7 @@ describe('VehicleRow', () => {
         renderWithProviders(
             <VehicleRow
                 vehicle={makeVehicle({ inspectionValidUntil: '2000-01-01' })}
+                onPress={noop}
             />,
         );
 
@@ -236,6 +243,7 @@ describe('VehicleRow', () => {
                     inspectionValidUntil: '2099-12-31',
                     insuranceValidUntil: '2098-06-30',
                 })}
+                onPress={noop}
             />,
         );
 
@@ -244,7 +252,10 @@ describe('VehicleRow', () => {
 
     it('marks a vehicle in service with the shared status label', () => {
         renderWithProviders(
-            <VehicleRow vehicle={makeVehicle({ status: 'SERVICE' })} />,
+            <VehicleRow
+                vehicle={makeVehicle({ status: 'SERVICE' })}
+                onPress={noop}
+            />,
         );
 
         // Label parity with web lib/status/vehicles.ts.
