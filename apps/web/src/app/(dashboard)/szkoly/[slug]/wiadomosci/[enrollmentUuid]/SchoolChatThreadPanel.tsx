@@ -1,32 +1,24 @@
 'use client';
 
-import { useActionState, useEffect, useState, useTransition } from 'react';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 import {
     ChatComposer,
     ChatMessageList,
-    useChatPolling,
+    DISABLED_CHAT_NOTE,
+    useChatThreadPanel,
 } from '@/components/chat';
 import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
 import { Card, CardContent } from '@/components/ui/card';
 
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { BRAND_NAME } from '@/lib/brand';
+import type { ChatThread } from '@/lib/chat/schemas';
 import { reportSchoolChatMessageAction } from '@/lib/moderation/actions';
 import { schoolRoutes } from '@/lib/routes';
-import type { FormState } from '@/types/form-state';
 
 import {
     markSchoolChatReadAction,
     sendSchoolChatMessageAction,
 } from '../lib/actions';
-import type { SchoolStudentChatPayload } from '../lib/schemas';
-
-const initialSendState: FormState = { success: false };
-
-const DISABLED_CHAT_NOTE =
-    'Kurs nie jest już aktywny - wątek tylko do odczytu.';
 
 const REPORT_MESSAGE_DESCRIPTION = [
     'Opisz, dlaczego ta wiadomość narusza zasady.',
@@ -36,7 +28,7 @@ const REPORT_MESSAGE_DESCRIPTION = [
 interface SchoolChatThreadPanelProps {
     schoolSlug: string;
     enrollmentUuid: string;
-    chat: SchoolStudentChatPayload;
+    chat: ChatThread;
 }
 
 /** Marks messages read on entry and whenever polling brings new unread ones from the student. */
@@ -45,32 +37,13 @@ export const SchoolChatThreadPanel = ({
     enrollmentUuid,
     chat,
 }: SchoolChatThreadPanelProps) => {
-    useChatPolling();
-
-    const [sendState, sendFormAction, sendPending] = useActionState(
-        sendSchoolChatMessageAction,
-        initialSendState,
-    );
-    // After a successful send we change the composer key to remount it and
-    // clear the controlled body field (an error leaves the body untouched).
-    const [composerKey, setComposerKey] = useState(0);
-
-    // No toasts: a sent message shows up in the list right away, and an
-    // error is surfaced by the inline ErrorBox in the composer.
-    useFormStateToast(sendState, {
-        onSuccess: () => setComposerKey((key) => key + 1),
-        showSuccessToast: false,
-        showErrorToast: false,
-    });
-
-    const [, startTransition] = useTransition();
-
-    useEffect(() => {
-        if (chat.unreadCount === 0) return;
-        startTransition(() => {
-            void markSchoolChatReadAction(schoolSlug, enrollmentUuid);
+    const { sendFormAction, sendPending, composerKey, sendError } =
+        useChatThreadPanel({
+            sendAction: sendSchoolChatMessageAction,
+            unreadCount: chat.unreadCount,
+            markRead: () =>
+                markSchoolChatReadAction(schoolSlug, enrollmentUuid),
         });
-    }, [schoolSlug, enrollmentUuid, chat.unreadCount, startTransition]);
 
     return (
         <div className="space-y-6">
@@ -109,9 +82,7 @@ export const SchoolChatThreadPanel = ({
                         pending={sendPending}
                         disabled={!chat.canSend}
                         disabledNote={DISABLED_CHAT_NOTE}
-                        errorMessage={
-                            !sendState.success ? sendState.message : undefined
-                        }
+                        errorMessage={sendError}
                     >
                         <input
                             type="hidden"

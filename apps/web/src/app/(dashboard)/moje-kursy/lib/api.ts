@@ -3,6 +3,12 @@ import 'server-only';
 import { cache } from 'react';
 
 import {
+    rawChatMessageSchema,
+    rawChatThreadSchema,
+    type ChatMessage,
+    type ChatThread,
+} from '@/lib/chat/schemas';
+import {
     rawCourseExamSchema,
     type CourseExam,
     type CourseExamStatus,
@@ -29,8 +35,6 @@ import {
 } from '../calendar/student-calendar-schemas';
 import {
     rawCourseReviewSchema,
-    rawMyCourseChatMessageSchema,
-    rawMyCourseChatPayloadSchema,
     rawMyCourseLessonCardSchema,
     rawMyCourseLessonCardsSchema,
     rawMyCourseSchema,
@@ -39,8 +43,6 @@ import {
     type CourseReview,
     type CreateMyCourseStateExam,
     type MyCourse,
-    type MyCourseChatMessage,
-    type MyCourseChatPayload,
     type MyCourseInstructorProposalResponse,
     type MyCourseLessonCard,
     type MyCourseLessonProposalResponse,
@@ -384,15 +386,15 @@ export const createMyCourseReview = async (
 
 export const getMyCourseChat = async (
     courseUuid: string,
-): Promise<MyCourseChatPayload> => {
+): Promise<ChatThread> => {
     return queryRequired(
         myCoursesApiPaths.chat.format({ courseUuid }),
-        rawMyCourseChatPayloadSchema,
+        rawChatThreadSchema,
     );
 };
 
 export interface MyCourseChatMessageMutationResult {
-    message: MyCourseChatMessage | null;
+    message: ChatMessage | null;
     errorMessage?: string;
 }
 
@@ -408,7 +410,7 @@ export const sendMyCourseChatMessage = async (
 
     return readMutation(response, {
         key: 'message',
-        parse: (raw) => rawMyCourseChatMessageSchema.parse(raw),
+        parse: (raw) => rawChatMessageSchema.parse(raw),
         fallbackMessage: CHAT_MESSAGE_SEND_ERROR_MESSAGE,
         failureCode: 'MY_COURSE_CHAT_MESSAGE_SEND_FAILED',
     });

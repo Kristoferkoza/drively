@@ -50,6 +50,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   control, and gets its reset on open, its toast and its close after success
   from `useDialogForm` (`src/hooks/use-dialog-form.ts`); never a hand-built
   Dialog, Form and footer, nor the three dialog hooks wired by hand.
+- A chat thread panel takes its polling, send, composer reset and mark-read
+  from `useChatThreadPanel` (`src/components/chat`) and its message and thread
+  schema from `src/lib/chat/schemas.ts`; only the header differs per audience.
 - Use `nuqs` for shareable URL-backed filter and pagination state.
 - Use existing shared shadcn/Radix primitives, form fields, tables, empty states, metrics and entity components before creating new abstractions.
 

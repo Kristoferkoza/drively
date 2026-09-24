@@ -1,11 +1,6 @@
 import { z } from 'zod';
 
-import { chatSenderRoleSchema } from '@/lib/chat/schemas';
-import {
-    createRawSchema,
-    dateTimeSchema,
-    schoolSlugSchema,
-} from '@/lib/schemas/transforms';
+import { createRawSchema, schoolSlugSchema } from '@/lib/schemas/transforms';
 
 const schoolChatThreadSchema = z.object({
     enrollmentUuid: z.uuid(),
@@ -26,32 +21,6 @@ export const rawSchoolChatThreadsResponseSchema = createRawSchema(
     schoolChatThreadsResponseSchema,
 );
 
-const schoolChatMessageSchema = z.object({
-    uuid: z.uuid(),
-    body: z.string(),
-    senderName: z.string(),
-    senderRole: chatSenderRoleSchema,
-    isOwn: z.boolean(),
-    createdAt: dateTimeSchema,
-});
-
-const schoolStudentChatPayloadSchema = z.object({
-    messages: z.array(schoolChatMessageSchema),
-    unreadCount: z.number().int().min(0),
-    canSend: z.boolean(),
-    courseLabel: z.string(),
-    category: z.string(),
-    schoolName: z.string(),
-    studentName: z.string(),
-});
-
-export const rawSchoolChatMessageSchema = createRawSchema(
-    schoolChatMessageSchema,
-);
-export const rawSchoolStudentChatPayloadSchema = createRawSchema(
-    schoolStudentChatPayloadSchema,
-);
-
 export const sendSchoolChatMessageSchema = z.object({
     schoolSlug: schoolSlugSchema,
     enrollmentUuid: z.uuid(),
@@ -63,10 +32,6 @@ export const sendSchoolChatMessageSchema = z.object({
 });
 
 export type SchoolChatThread = z.output<typeof schoolChatThreadSchema>;
-export type SchoolChatMessage = z.output<typeof schoolChatMessageSchema>;
-export type SchoolStudentChatPayload = z.output<
-    typeof schoolStudentChatPayloadSchema
->;
 export type SendSchoolChatMessage = z.output<
     typeof sendSchoolChatMessageSchema
 >;

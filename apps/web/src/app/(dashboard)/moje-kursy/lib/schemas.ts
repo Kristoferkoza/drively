@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { chatSenderRoleSchema } from '@/lib/chat/schemas';
 import {
     addScheduledAtPartIssues,
     buildScheduledAt,
@@ -209,32 +208,6 @@ export const createMyCourseReviewSchema = z.object({
     comment: z.string().trim().max(2000).default(''),
 });
 
-const myCourseChatMessageSchema = z.object({
-    uuid: z.uuid(),
-    body: z.string(),
-    senderName: z.string(),
-    senderRole: chatSenderRoleSchema,
-    isOwn: z.boolean(),
-    createdAt: dateTimeSchema,
-});
-
-const myCourseChatPayloadSchema = z.object({
-    messages: z.array(myCourseChatMessageSchema),
-    unreadCount: z.number().int().min(0),
-    canSend: z.boolean(),
-    courseLabel: z.string(),
-    category: z.string(),
-    schoolName: z.string(),
-    studentName: z.string(),
-});
-
-export const rawMyCourseChatMessageSchema = createRawSchema(
-    myCourseChatMessageSchema,
-);
-export const rawMyCourseChatPayloadSchema = createRawSchema(
-    myCourseChatPayloadSchema,
-);
-
 export const sendMyCourseChatMessageSchema = z.object({
     courseUuid: z.uuid(),
     body: z
@@ -352,8 +325,6 @@ export type CourseReview = z.output<typeof courseReviewSchema>;
 export type MyCourse = z.output<typeof myCourseSchema>;
 export type ProgressPart = z.output<typeof progressPartSchema>;
 export type PracticeProgress = z.output<typeof practiceProgressSchema>;
-export type MyCourseChatMessage = z.output<typeof myCourseChatMessageSchema>;
-export type MyCourseChatPayload = z.output<typeof myCourseChatPayloadSchema>;
 export type SendMyCourseChatMessage = z.output<
     typeof sendMyCourseChatMessageSchema
 >;

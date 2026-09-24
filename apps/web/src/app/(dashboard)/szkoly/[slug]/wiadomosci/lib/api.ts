@@ -1,16 +1,18 @@
 import 'server-only';
 
+import {
+    rawChatMessageSchema,
+    rawChatThreadSchema,
+    type ChatMessage,
+    type ChatThread,
+} from '@/lib/chat/schemas';
 import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
-    rawSchoolChatMessageSchema,
     rawSchoolChatThreadsResponseSchema,
-    rawSchoolStudentChatPayloadSchema,
-    type SchoolChatMessage,
     type SchoolChatThread,
-    type SchoolStudentChatPayload,
     type SendSchoolChatMessage,
 } from './schemas';
 
@@ -27,16 +29,16 @@ export const getSchoolChatThreads = async (
 export const getSchoolStudentChat = async (
     schoolSlug: string,
     enrollmentUuid: string,
-): Promise<SchoolStudentChatPayload | null> => {
+): Promise<ChatThread | null> => {
     return query(
         schoolsApiPaths.studentChat.format({ schoolSlug, enrollmentUuid }),
-        rawSchoolStudentChatPayloadSchema,
+        rawChatThreadSchema,
         { nullableStatuses: [404] },
     );
 };
 
 export interface SchoolChatMessageMutationResult {
-    message: SchoolChatMessage | null;
+    message: ChatMessage | null;
     errorMessage?: string;
 }
 
@@ -55,7 +57,7 @@ export const sendSchoolChatMessage = async (
 
     return readMutation(response, {
         key: 'message',
-        parse: (raw) => rawSchoolChatMessageSchema.parse(raw),
+        parse: (raw) => rawChatMessageSchema.parse(raw),
         fallbackMessage: CHAT_MESSAGE_SEND_ERROR_MESSAGE,
         failureCode: 'SCHOOL_CHAT_MESSAGE_SEND_FAILED',
     });
