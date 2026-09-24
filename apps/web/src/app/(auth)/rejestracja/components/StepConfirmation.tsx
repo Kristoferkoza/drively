@@ -1,6 +1,7 @@
 import { useFormContext } from 'react-hook-form';
 
 import { formatDate } from '@/lib/formatters/date';
+import { formatFullName } from '@/lib/formatters/name';
 
 import { LegalConsentFields } from '../../components/LegalConsentFields';
 import type { RegisterFormValues } from '../lib/schemas';
@@ -27,7 +28,7 @@ export const StepConfirmation = () => {
             <div className="bg-muted/30 space-y-3 rounded-lg p-5">
                 <DataSummary
                     label="Imię i nazwisko"
-                    value={`${v.firstName} ${v.lastName}`}
+                    value={formatFullName(v)}
                 />
                 <DataSummary
                     label="Data urodzenia"

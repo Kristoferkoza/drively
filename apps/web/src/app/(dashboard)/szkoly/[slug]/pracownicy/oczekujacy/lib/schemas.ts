@@ -1,5 +1,6 @@
 import z from 'zod';
 
+import { formatFullName } from '@/lib/formatters/name';
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 
 const pendingStaffMemberSchema = z
@@ -14,8 +15,7 @@ const pendingStaffMemberSchema = z
     })
     .transform((member) => ({
         ...member,
-        fullName:
-            `${member.firstName} ${member.lastName}`.trim() || member.email,
+        fullName: formatFullName(member, member.email),
     }));
 
 export const pendingStaffSchema = z.array(pendingStaffMemberSchema);

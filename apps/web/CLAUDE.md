@@ -22,6 +22,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 - A count of minutes becomes text („1 godz. 30 min") only through
   `formatMinutesDuration` in `src/lib/formatters/number.ts`; never a
   `Math.floor(minutes / 60)` at the call site.
+- A person's display name comes from `formatFullName` in
+  `src/lib/formatters/name.ts`, with the e-mail as the fallback where one exists;
+  never `firstName` and `lastName` glued at the call site.
 - A field rule the backend decides (a phone number's pattern and length) has
   one validator in `src/lib/` that every form imports, such as
   `phoneNumberSchema` in `src/lib/phone.ts`; never a second regex per form.

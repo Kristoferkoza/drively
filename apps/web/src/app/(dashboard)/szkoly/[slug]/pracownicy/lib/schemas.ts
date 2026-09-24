@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import { availabilityDateExceptionSchema } from '@/lib/availability/schemas';
+import { formatFullName } from '@/lib/formatters/name';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import { paginatedSchema } from '@/lib/pagination';
 import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
@@ -27,8 +28,7 @@ const appendFullName = <
     member: T,
 ) => ({
     ...member,
-    fullName:
-        `${member.firstName} ${member.lastName}`.trim() || member.email || '',
+    fullName: formatFullName(member, member.email),
 });
 
 const staffMemberSchema = staffMemberBaseSchema.transform(appendFullName);

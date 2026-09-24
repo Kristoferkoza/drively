@@ -12,6 +12,7 @@ import { Form } from '@/components/ui/form';
 import { useFormStateErrorToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { BRAND_NAME } from '@/lib/brand';
+import { formatFullName } from '@/lib/formatters/name';
 
 import { LegalConsentFields } from '../../../../components/LegalConsentFields';
 import { PersonalDetailsFields } from '../../../../components/PersonalDetailsFields';
@@ -63,8 +64,7 @@ export const SocialOnboardingForm = ({
 
     const allValues = useWatch({ control: form.control });
     const payload = JSON.stringify(allValues ?? defaultValues);
-    const fullName =
-        `${preview.firstName} ${preview.lastName}`.trim() || preview.email;
+    const fullName = formatFullName(preview, preview.email);
 
     return (
         <Form {...form}>

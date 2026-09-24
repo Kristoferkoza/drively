@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import { getBirthDateValidationError } from '@/lib/birth-date';
+import { formatFullName } from '@/lib/formatters/name';
 import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
 import { phoneNumberSchema } from '@/lib/phone';
 import type { FormState } from '@/types/form-state';
@@ -60,7 +61,7 @@ const appendFullName = <T extends { firstName: string; lastName: string }>(
     profile: T,
 ) => ({
     ...profile,
-    fullName: `${profile.firstName} ${profile.lastName}`.trim(),
+    fullName: formatFullName(profile),
 });
 
 // What an account holds rather than what the form demands: a learner enrolled
