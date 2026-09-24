@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
-import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
+import {
+    COURSE_VARIANT_TYPES,
+    courseVariantIdentitySchema,
+} from '@/lib/course-variants';
 import { schoolSlugSchema } from '@/lib/schemas/transforms';
 
 const booleanFormValueSchema = z.preprocess(
@@ -10,11 +13,7 @@ const booleanFormValueSchema = z.preprocess(
 );
 
 const nonnegativeIntegerFormValueSchema = z.coerce.number().int().nonnegative();
-const courseOfferVariantSchema = z.object({
-    uuid: z.uuid(),
-    variantType: z.enum(COURSE_VARIANT_TYPES),
-    name: z.string(),
-    description: z.string().optional().default(''),
+const courseOfferVariantSchema = courseVariantIdentitySchema.extend({
     price: z.number().int().nonnegative(),
     theoryHours: z.number().int().nonnegative(),
     practiceHours: z.number().int().nonnegative(),

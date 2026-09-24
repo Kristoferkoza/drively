@@ -10,6 +10,10 @@ import {
     courseExamSchema,
     courseExamTypeSchema,
 } from '@/lib/course-exams/schemas';
+import {
+    courseInstallmentSchema,
+    createCourseInstallmentSummarySchema,
+} from '@/lib/course-installments';
 import { instructorAssignmentProposalSchema } from '@/lib/instructor-assignment/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import {
@@ -152,23 +156,9 @@ const coursePaymentSchema = z.object({
 // What the school agreed with this learner and has recorded as received.
 // `payment` above is a Drively checkout and is null for anybody a school entered
 // itself. No note here: that column is the office writing to itself.
-const courseInstallmentsSchema = z.object({
-    installments: z.array(
-        z.object({
-            uuid: z.string(),
-            amount: z.number(),
-            dueOn: dateSchema,
-            paidAt: dateTimeSchema.nullable(),
-            isPaid: z.boolean(),
-            isOverdue: z.boolean(),
-        }),
-    ),
-    totalAmount: z.number(),
-    paidAmount: z.number(),
-    outstandingAmount: z.number(),
-    overdueCount: z.number(),
-    overdueAmount: z.number(),
-});
+const courseInstallmentsSchema = createCourseInstallmentSummarySchema(
+    courseInstallmentSchema,
+);
 
 export const recordMyCourseTheoryResultSchema = z.object({
     examUuid: z.uuid(),

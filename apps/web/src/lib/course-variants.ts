@@ -52,11 +52,15 @@ export const COURSE_VARIANT_TYPE_OPTIONS: SelectOption[] =
         label: getCourseVariantTypeLabel(value),
     }));
 
-export const courseVariantSchema = z.object({
+/** What names a variant everywhere it is read; each reader adds its own numbers. */
+export const courseVariantIdentitySchema = z.object({
     uuid: z.uuid(),
     variantType: z.enum(COURSE_VARIANT_TYPES),
     name: z.string(),
     description: z.string().optional().default(''),
+});
+
+export const courseVariantSchema = courseVariantIdentitySchema.extend({
     price: z.number().int().nonnegative(),
     theoryHours: z.number().int().nonnegative(),
     practiceHours: z.number().int().nonnegative(),

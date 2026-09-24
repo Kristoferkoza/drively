@@ -15,7 +15,10 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 
 - Route features live under `src/app` with colocated `components/` and `lib/`.
 - Authenticated server HTTP goes through `src/server/api.ts` and paths in `src/server/api-paths/`.
-- Validate backend responses with feature-level Zod schemas.
+- Validate backend responses with feature-level Zod schemas. A field group two
+  schemas both read is one named base in `src/lib/` that each `.extend()`s
+  (`courseVariantIdentitySchema`, `serviceOrderBaseSchema`,
+  `createCourseInstallmentSummarySchema`); never a second copy under a new name.
 - A field rule the backend decides (a phone number's pattern and length) has
   one validator in `src/lib/` that every form imports, such as
   `phoneNumberSchema` in `src/lib/phone.ts`; never a second regex per form.

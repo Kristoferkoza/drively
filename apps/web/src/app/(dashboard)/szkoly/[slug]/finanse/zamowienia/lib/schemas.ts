@@ -1,43 +1,15 @@
 import { z } from 'zod';
 
+import { createRawSchema, schoolSlugSchema } from '@/lib/schemas/transforms';
 import {
-    createRawSchema,
-    dateTimeSchema,
-    schoolSlugSchema,
-} from '@/lib/schemas/transforms';
-import {
-    schoolServiceFulfillmentTypeSchema,
-    schoolServiceTypeSchema,
-} from '@/lib/school-services';
-import {
+    serviceOrderBaseSchema,
     serviceOrderFulfillmentStatusSchema,
-    serviceOrderStatusSchema,
 } from '@/lib/school-services/service-orders';
 
-const schoolServiceOrderSchema = z.object({
-    uuid: z.uuid(),
+const schoolServiceOrderSchema = serviceOrderBaseSchema.extend({
     userUuid: z.uuid(),
     customerName: z.string(),
     customerEmail: z.email(),
-    schoolUuid: z.uuid(),
-    serviceUuid: z.uuid(),
-    serviceName: z.string(),
-    status: serviceOrderStatusSchema,
-    serviceType: schoolServiceTypeSchema,
-    fulfillmentType: schoolServiceFulfillmentTypeSchema,
-    fulfillmentStatus: serviceOrderFulfillmentStatusSchema,
-    quantity: z.number().int().positive(),
-    unitLabel: z.string(),
-    unitPrice: z.number().int().nonnegative(),
-    totalAmount: z.number().int().nonnegative(),
-    sourceLabel: z.string(),
-    paidAt: dateTimeSchema.nullable(),
-    fulfilledAt: dateTimeSchema.nullable(),
-    fulfillmentNote: z.string(),
-    drivingHourBalanceUuid: z.uuid().nullable(),
-    metadata: z.record(z.string(), z.unknown()).default({}),
-    createdAt: dateTimeSchema,
-    updatedAt: dateTimeSchema,
 });
 
 const schoolServiceOrdersResponseSchema = z.object({

@@ -1,31 +1,17 @@
 import { z } from 'zod';
 
 import {
-    createRawSchema,
-    dateSchema,
-    dateTimeSchema,
-} from '@/lib/schemas/transforms';
+    courseInstallmentSchema,
+    createCourseInstallmentSummarySchema,
+} from '@/lib/course-installments';
+import { createRawSchema } from '@/lib/schemas/transforms';
 
 // The instalment schedule the school agreed with the student.
 // Money that arrives by transfer or in cash is recorded by the office, this is
 // not a payment gateway, it is what was agreed and what is still owed.
-const courseInstallmentSummarySchema = z.object({
-    installments: z.array(
-        z.object({
-            uuid: z.string(),
-            amount: z.number(),
-            dueOn: dateSchema,
-            paidAt: dateTimeSchema.nullable(),
-            note: z.string(),
-            isPaid: z.boolean(),
-            isOverdue: z.boolean(),
-        }),
-    ),
-    totalAmount: z.number(),
-    paidAmount: z.number(),
-    outstandingAmount: z.number(),
-    overdueCount: z.number(),
-    overdueAmount: z.number(),
+const courseInstallmentSummarySchema = createCourseInstallmentSummarySchema(
+    courseInstallmentSchema.extend({ note: z.string() }),
+).extend({
     // Always false: an overdue instalment warns, it never refuses the lesson.
     blocksScheduling: z.boolean(),
 });

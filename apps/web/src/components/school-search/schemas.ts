@@ -1,15 +1,11 @@
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
-import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
+import { courseVariantIdentitySchema } from '@/lib/course-variants';
 import { paginatedSchema } from '@/lib/pagination';
 import { createRawSchema } from '@/lib/schemas/transforms';
 
-const courseVariantSchema = z.object({
-    uuid: z.uuid(),
-    variantType: z.enum(COURSE_VARIANT_TYPES),
-    name: z.string(),
-    description: z.string().optional().default(''),
+const courseVariantSchema = courseVariantIdentitySchema.extend({
     price: z.coerce.number().nonnegative(),
     theoryHours: z.coerce.number().int().optional(),
     practiceHours: z.coerce.number().int().optional(),

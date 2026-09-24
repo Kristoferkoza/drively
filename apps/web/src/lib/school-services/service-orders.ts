@@ -3,18 +3,19 @@ import { z } from 'zod';
 import type { SelectOption } from '@/components/select';
 import type { BadgeVariant } from '@/components/ui/badge';
 
+import { dateTimeSchema } from '@/lib/schemas/transforms';
 import { safeGet } from '@/utils/safe-get';
 
 import {
     SCHOOL_SERVICE_FULFILLMENT_OPTIONS,
     SCHOOL_SERVICE_TYPE_OPTIONS,
 } from './labels';
+import {
+    schoolServiceFulfillmentTypeSchema,
+    schoolServiceTypeSchema,
+} from './schemas';
 
-export const serviceOrderStatusSchema = z.enum([
-    'PAID',
-    'CANCELLED',
-    'REFUNDED',
-]);
+const serviceOrderStatusSchema = z.enum(['PAID', 'CANCELLED', 'REFUNDED']);
 
 export const serviceOrderFulfillmentStatusSchema = z.enum([
     'PENDING',
@@ -22,6 +23,30 @@ export const serviceOrderFulfillmentStatusSchema = z.enum([
     'COMPLETED',
     'CANCELLED',
 ]);
+
+/** The order as both the learner and the school read it; each side adds who it concerns. */
+export const serviceOrderBaseSchema = z.object({
+    uuid: z.uuid(),
+    schoolUuid: z.uuid(),
+    serviceUuid: z.uuid(),
+    serviceName: z.string(),
+    status: serviceOrderStatusSchema,
+    serviceType: schoolServiceTypeSchema,
+    fulfillmentType: schoolServiceFulfillmentTypeSchema,
+    fulfillmentStatus: serviceOrderFulfillmentStatusSchema,
+    quantity: z.number().int().positive(),
+    unitLabel: z.string(),
+    unitPrice: z.number().int().nonnegative(),
+    totalAmount: z.number().int().nonnegative(),
+    sourceLabel: z.string(),
+    paidAt: dateTimeSchema.nullable(),
+    fulfilledAt: dateTimeSchema.nullable(),
+    fulfillmentNote: z.string(),
+    drivingHourBalanceUuid: z.uuid().nullable(),
+    metadata: z.record(z.string(), z.unknown()).default({}),
+    createdAt: dateTimeSchema,
+    updatedAt: dateTimeSchema,
+});
 
 export type ServiceOrderStatus = z.infer<typeof serviceOrderStatusSchema>;
 export type ServiceOrderFulfillmentStatus = z.infer<
