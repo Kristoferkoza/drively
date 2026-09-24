@@ -1,3 +1,5 @@
+import type { MutationResult } from '@/server/read-mutation';
+
 export interface SchoolServiceOrderParams {
     search?: string;
     status?: string;
@@ -8,7 +10,4 @@ export interface SchoolServiceOrderParams {
     offset?: number;
 }
 
-export interface SchoolServiceOrderMutationResult {
-    success: boolean;
-    status: number;
-}
+export type SchoolServiceOrderMutationResult = MutationResult<'saved'>;

@@ -109,7 +109,14 @@ const getServicePaths = (schoolSlug: string) => [
 ];
 
 const schoolServiceMutationSucceeded = (result: SchoolServiceMutationResult) =>
-    result.success;
+    Boolean(result.service);
+
+const schoolServiceRefused = (
+    result: SchoolServiceMutationResult,
+): FormState => ({
+    success: false,
+    message: result.errorMessage ?? UNEXPECTED_SERVER_ERROR,
+});
 
 export const createSchoolService = createMutationAction<
     SchoolServiceFormData,
@@ -119,6 +126,7 @@ export const createSchoolService = createMutationAction<
     parse: getServiceFormInput,
     mutate: createSchoolServiceService,
     isSuccess: schoolServiceMutationSucceeded,
+    failure: ({ result }) => schoolServiceRefused(result),
     revalidate: ({ input }) => getServicePaths(input.schoolSlug),
     success: () => ({ success: true, message: 'Usługa została dodana.' }),
     invalidMessage: INVALID_DATA_MESSAGE,
@@ -134,6 +142,7 @@ export const updateSchoolService = createMutationAction<
     parse: getServiceUpdateInput,
     mutate: updateSchoolServiceService,
     isSuccess: schoolServiceMutationSucceeded,
+    failure: ({ result }) => schoolServiceRefused(result),
     revalidate: ({ input }) => getServicePaths(input.schoolSlug),
     success: () => ({
         success: true,
@@ -151,6 +160,7 @@ export const deactivateSchoolService = async (
     return runMutationAction({
         mutate: () => deactivateSchoolServiceService(schoolSlug, serviceUuid),
         isSuccess: schoolServiceMutationSucceeded,
+        failure: schoolServiceRefused,
         revalidate: () => getServicePaths(schoolSlug),
         success: () => ({
             success: true,

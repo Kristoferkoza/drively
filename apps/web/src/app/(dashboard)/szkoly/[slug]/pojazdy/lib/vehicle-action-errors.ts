@@ -1,7 +1,4 @@
-import {
-    parseApiFieldErrors,
-    type ParsedApiErrorResponse,
-} from '@/lib/api-errors';
+import { parseApiFieldErrors } from '@/lib/api-errors';
 
 import type { SchoolVehicleFieldErrors, SchoolVehicleFormState } from './types';
 
@@ -33,16 +30,17 @@ const VEHICLE_FIELD_MAP: Record<string, VehicleFieldName> = {
 };
 
 export const getVehicleErrorState = (
-    error: ParsedApiErrorResponse | undefined,
+    result: { errorMessage?: string; errorBody?: unknown },
     fallback: string,
 ): SchoolVehicleFormState => {
-    const fieldErrors = error
-        ? parseApiFieldErrors<VehicleFieldName>(error.raw, VEHICLE_FIELD_MAP)
-        : {};
+    const fieldErrors = parseApiFieldErrors<VehicleFieldName>(
+        result.errorBody,
+        VEHICLE_FIELD_MAP,
+    );
 
     return {
         success: false,
-        message: error?.message ?? fallback,
+        message: result.errorMessage ?? fallback,
         ...(Object.keys(fieldErrors).length > 0 ? { fieldErrors } : {}),
     };
 };

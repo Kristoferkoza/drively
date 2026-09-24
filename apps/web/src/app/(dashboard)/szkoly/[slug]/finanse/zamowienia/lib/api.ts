@@ -2,6 +2,7 @@ import 'server-only';
 
 import { api, queryRequired, type QueryParams } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation } from '@/server/read-mutation';
 
 import {
     rawSchoolServiceOrdersResponseSchema,
@@ -56,5 +57,9 @@ export const updateSchoolServiceOrderFulfillmentService = async (
         },
     );
 
-    return { success: response.ok, status: response.status };
+    return readMutation(response, {
+        key: 'saved',
+        fallbackMessage: 'Nie udało się zaktualizować realizacji.',
+        failureCode: 'SCHOOL_SERVICE_ORDER_FULFILLMENT_FAILED',
+    });
 };

@@ -124,7 +124,12 @@ const getPricingPaths = (schoolSlug: string, offerUuid?: string) => [
 ];
 
 const courseOfferMutationSucceeded = (result: CourseOfferMutationResult) =>
-    result.success;
+    Boolean(result.offer);
+
+const courseOfferRefused = (result: CourseOfferMutationResult): FormState => ({
+    success: false,
+    message: result.errorMessage ?? UNEXPECTED_SERVER_ERROR,
+});
 
 export const createCourseOffer = createMutationAction<
     CourseOfferFormData,
@@ -134,6 +139,7 @@ export const createCourseOffer = createMutationAction<
     parse: getCourseOfferFormInput,
     mutate: createCourseOfferService,
     isSuccess: courseOfferMutationSucceeded,
+    failure: ({ result }) => courseOfferRefused(result),
     revalidate: ({ input }) => getPricingPaths(input.schoolSlug),
     success: () => ({
         success: true,
@@ -153,6 +159,7 @@ export const updateCourseOffer = createMutationAction<
     parse: getCourseOfferUpdateInput,
     mutate: updateCourseOfferService,
     isSuccess: courseOfferMutationSucceeded,
+    failure: ({ result }) => courseOfferRefused(result),
     revalidate: ({ input }) =>
         getPricingPaths(input.schoolSlug, input.offerUuid),
     success: () => ({
@@ -186,6 +193,7 @@ export const updateCourseOfferFlags = createMutationAction<
         ),
     mutate: updateCourseOfferFlagsService,
     isSuccess: courseOfferMutationSucceeded,
+    failure: ({ result }) => courseOfferRefused(result),
     revalidate: ({ input }) =>
         getPricingPaths(input.schoolSlug, input.offerUuid),
     success: () => ({
@@ -211,6 +219,7 @@ export const updateCourseOfferVariants = createMutationAction<
         ),
     mutate: updateCourseOfferVariantsService,
     isSuccess: courseOfferMutationSucceeded,
+    failure: ({ result }) => courseOfferRefused(result),
     revalidate: ({ input }) =>
         getPricingPaths(input.schoolSlug, input.offerUuid),
     success: () => ({ success: true, message: 'Zapisano warianty kursu.' }),
@@ -235,6 +244,7 @@ export const updateCourseOfferVerification = createMutationAction<
         ),
     mutate: updateCourseOfferVerificationService,
     isSuccess: courseOfferMutationSucceeded,
+    failure: ({ result }) => courseOfferRefused(result),
     revalidate: ({ input }) =>
         getPricingPaths(input.schoolSlug, input.offerUuid),
     success: () => ({ success: true, message: 'Zapisano weryfikację ceny.' }),
@@ -250,6 +260,7 @@ export const deactivateCourseOffer = async (
     return runMutationAction({
         mutate: () => deactivateCourseOfferService(schoolSlug, offerUuid),
         isSuccess: courseOfferMutationSucceeded,
+        failure: courseOfferRefused,
         revalidate: () => getPricingPaths(schoolSlug, offerUuid),
         success: () => ({
             success: true,

@@ -1,8 +1,8 @@
 import 'server-only';
 
-import { parseApiErrorResponse } from '@/lib/api-errors';
 import { api, query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation } from '@/server/read-mutation';
 
 import {
     announcementSchema,
@@ -10,7 +10,10 @@ import {
     type Announcement,
     type UpdateAnnouncementInput,
 } from './schemas';
-import type { AnnouncementMutationResult } from './types';
+import type {
+    AnnouncementDeleteResult,
+    AnnouncementMutationResult,
+} from './types';
 
 export const getSchoolAnnouncements = async (
     schoolSlug: string,
@@ -25,24 +28,16 @@ export const getSchoolAnnouncements = async (
     );
 };
 
-const parseAnnouncementMutationResponse = async (
+const parseAnnouncementMutationResponse = (
     response: Response,
-    fallback: string,
-): Promise<AnnouncementMutationResult> => {
-    if (!response.ok) {
-        return {
-            success: false,
-            status: response.status,
-            error: await parseApiErrorResponse(response, fallback),
-        };
-    }
-
-    return {
-        success: true,
-        status: response.status,
-        announcement: announcementSchema.parse(await response.json()),
-    };
-};
+    fallbackMessage: string,
+): Promise<AnnouncementMutationResult> =>
+    readMutation(response, {
+        key: 'announcement',
+        parse: (raw) => announcementSchema.parse(raw),
+        fallbackMessage,
+        failureCode: 'ANNOUNCEMENT_SAVE_FAILED',
+    });
 
 export const createAnnouncementService = async (
     schoolSlug: string,
@@ -86,7 +81,7 @@ export const updateAnnouncementService = async (
 export const deleteAnnouncementService = async (
     schoolSlug: string,
     announcementUuid: string,
-): Promise<AnnouncementMutationResult> => {
+): Promise<AnnouncementDeleteResult> => {
     const response = await api.del(
         schoolsApiPaths.membershipAnnouncement.format({
             schoolSlug,
@@ -94,16 +89,9 @@ export const deleteAnnouncementService = async (
         }),
     );
 
-    if (!response.ok) {
-        return {
-            success: false,
-            status: response.status,
-            error: await parseApiErrorResponse(
-                response,
-                'Nie udało się usunąć ogłoszenia.',
-            ),
-        };
-    }
-
-    return { success: true, status: response.status };
+    return readMutation(response, {
+        key: 'deleted',
+        fallbackMessage: 'Nie udało się usunąć ogłoszenia.',
+        failureCode: 'ANNOUNCEMENT_DELETE_FAILED',
+    });
 };

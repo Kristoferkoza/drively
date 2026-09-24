@@ -1,7 +1,8 @@
+import type { MutationResult } from '@/server/read-mutation';
+
 import type { SchoolService } from './schemas';
 
-export interface SchoolServiceMutationResult {
-    success: boolean;
-    status: number;
-    service?: SchoolService;
-}
+export type SchoolServiceMutationResult = MutationResult<
+    'service',
+    SchoolService
+>;

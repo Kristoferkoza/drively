@@ -15,7 +15,7 @@ const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zaktualizować realizacji.';
 
 const orderFulfillmentMutationSucceeded = (
     result: SchoolServiceOrderMutationResult,
-) => result.success;
+) => Boolean(result.saved);
 
 export const updateSchoolServiceOrderFulfillment = async (
     input: SchoolServiceOrderFulfillmentFormData,
@@ -45,6 +45,10 @@ export const updateSchoolServiceOrderFulfillment = async (
         success: () => ({
             success: true,
             message: 'Status realizacji został zaktualizowany.',
+        }),
+        failure: (result) => ({
+            success: false,
+            message: result.errorMessage ?? UNEXPECTED_ERROR_MESSAGE,
         }),
         errorMessage: UNEXPECTED_ERROR_MESSAGE,
         logLabel: 'updateSchoolServiceOrderFulfillment',

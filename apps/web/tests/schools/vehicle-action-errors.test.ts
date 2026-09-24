@@ -2,17 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { getVehicleErrorState } from '@/app/(dashboard)/szkoly/[slug]/pojazdy/lib/vehicle-action-errors';
-import type { ParsedApiErrorResponse } from '@/lib/api-errors';
 
 const makeError = (
-    raw: unknown,
-    message = 'Błąd zapisu pojazdu.',
-): ParsedApiErrorResponse => ({
-    status: 400,
-    message,
-    messages: [message],
-    codes: [],
-    raw,
+    errorBody: unknown,
+    errorMessage = 'Błąd zapisu pojazdu.',
+) => ({
+    errorMessage,
+    errorBody,
 });
 
 describe('getVehicleErrorState', () => {
@@ -73,7 +69,7 @@ describe('getVehicleErrorState', () => {
     });
 
     it('falls back to the message and omits fieldErrors when there are none', () => {
-        const state = getVehicleErrorState(undefined, 'Coś poszło nie tak.');
+        const state = getVehicleErrorState({}, 'Coś poszło nie tak.');
 
         assert.equal(state.message, 'Coś poszło nie tak.');
         assert.equal(state.fieldErrors, undefined);

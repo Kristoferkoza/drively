@@ -1,14 +1,12 @@
-import type { ParsedApiErrorResponse } from '@/lib/api-errors';
+import type { MutationResult } from '@/server/read-mutation';
 import type { FormState } from '@/types/form-state';
 
 import type { SchoolVehicle } from './schemas';
 
-export interface SchoolVehicleMutationResult {
-    success: boolean;
-    status: number;
-    vehicle?: SchoolVehicle;
-    error?: ParsedApiErrorResponse;
-}
+export type SchoolVehicleMutationResult = MutationResult<
+    'vehicle',
+    SchoolVehicle
+>;
 
 export interface SchoolVehicleFieldErrors {
     brand?: string;

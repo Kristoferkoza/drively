@@ -2,6 +2,7 @@ import 'server-only';
 
 import { api, query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation } from '@/server/read-mutation';
 
 import {
     courseOfferSchema,
@@ -37,15 +38,15 @@ const toVerificationPayload = (input: CourseOfferVerificationFormData) => ({
         .map(({ item, isIncluded, note }) => ({ item, isIncluded, note })),
 });
 
-const toMutationResult = async (
+const toMutationResult = (
     response: Response,
-): Promise<CourseOfferMutationResult> => ({
-    success: response.ok,
-    status: response.status,
-    offer: response.ok
-        ? courseOfferSchema.parse(await response.json())
-        : undefined,
-});
+): Promise<CourseOfferMutationResult> =>
+    readMutation(response, {
+        key: 'offer',
+        parse: (raw) => courseOfferSchema.parse(raw),
+        fallbackMessage: 'Nie udało się zapisać oferty kursu.',
+        failureCode: 'COURSE_OFFER_SAVE_FAILED',
+    });
 
 // PATCH is partial on the backend: a part this call leaves out stays as it was.
 const patchCourseOffer = async (

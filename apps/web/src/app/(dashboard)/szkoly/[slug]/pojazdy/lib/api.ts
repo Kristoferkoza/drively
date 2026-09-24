@@ -1,8 +1,8 @@
 import 'server-only';
 
-import { parseApiErrorResponse } from '@/lib/api-errors';
 import { api, query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation } from '@/server/read-mutation';
 
 import {
     schoolVehicleSchema,
@@ -13,25 +13,15 @@ import {
 import type { SchoolVehicleMutationResult } from './types';
 import { buildVehiclePayload } from './vehicle-payload';
 
-const SAVE_ERROR_FALLBACK = 'Nie udało się zapisać pojazdu.';
-
-const toVehicleMutationResult = async (
+const toVehicleMutationResult = (
     response: Response,
-): Promise<SchoolVehicleMutationResult> => {
-    if (!response.ok) {
-        return {
-            success: false,
-            status: response.status,
-            error: await parseApiErrorResponse(response, SAVE_ERROR_FALLBACK),
-        };
-    }
-
-    return {
-        success: true,
-        status: response.status,
-        vehicle: schoolVehicleSchema.parse(await response.json()),
-    };
-};
+): Promise<SchoolVehicleMutationResult> =>
+    readMutation(response, {
+        key: 'vehicle',
+        parse: (raw) => schoolVehicleSchema.parse(raw),
+        fallbackMessage: 'Nie udało się zapisać pojazdu.',
+        failureCode: 'SCHOOL_VEHICLE_SAVE_FAILED',
+    });
 
 export const getSchoolVehicles = async (
     schoolSlug: string,

@@ -28,6 +28,24 @@ describe('readMutation', () => {
         assert.equal(result.status, 201);
     });
 
+    it('marks a write without a body as done without reading one', async () => {
+        const result = await readMutation(new Response(null, { status: 204 }), {
+            key: 'deleted' as const,
+            fallbackMessage: 'Nie udało się usunąć.',
+            failureCode: 'DELETE_FAILED',
+        });
+
+        assert.equal(result.deleted, true);
+        assert.equal(result.status, 204);
+    });
+
+    it('hands back the refusal body for field errors', async () => {
+        const body = { fields: { registrationNumber: ['Zajęty.'] } };
+        const result = await readMutation(jsonResponse(400, body), options);
+
+        assert.deepEqual(result.errorBody, body);
+    });
+
     it('throws a conflict by default', async () => {
         await assert.rejects(
             () => readMutation(jsonResponse(409, {}), options),

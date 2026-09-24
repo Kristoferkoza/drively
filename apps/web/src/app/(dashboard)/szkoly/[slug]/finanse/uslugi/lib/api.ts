@@ -2,6 +2,7 @@ import 'server-only';
 
 import { api, query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation } from '@/server/read-mutation';
 
 import {
     schoolServiceSchema,
@@ -30,6 +31,16 @@ const toPayload = (input: SchoolServiceFormData) => ({
     sortOrder: input.sortOrder,
 });
 
+const toServiceMutationResult = (
+    response: Response,
+): Promise<SchoolServiceMutationResult> =>
+    readMutation(response, {
+        key: 'service',
+        parse: (raw) => schoolServiceSchema.parse(raw),
+        fallbackMessage: 'Nie udało się zapisać usługi.',
+        failureCode: 'SCHOOL_SERVICE_SAVE_FAILED',
+    });
+
 export const getSchoolServices = async (
     schoolSlug: string,
 ): Promise<SchoolService[]> => {
@@ -52,11 +63,7 @@ export const createSchoolServiceService = async (
         }),
         toPayload(input),
     );
-    const service = response.ok
-        ? schoolServiceSchema.parse(await response.json())
-        : undefined;
-
-    return { success: response.ok, status: response.status, service };
+    return toServiceMutationResult(response);
 };
 
 export const updateSchoolServiceService = async (
@@ -69,11 +76,7 @@ export const updateSchoolServiceService = async (
         }),
         toPayload(input),
     );
-    const service = response.ok
-        ? schoolServiceSchema.parse(await response.json())
-        : undefined;
-
-    return { success: response.ok, status: response.status, service };
+    return toServiceMutationResult(response);
 };
 
 export const deactivateSchoolServiceService = async (
@@ -86,9 +89,5 @@ export const deactivateSchoolServiceService = async (
             serviceUuid,
         }),
     );
-    const service = response.ok
-        ? schoolServiceSchema.parse(await response.json())
-        : undefined;
-
-    return { success: response.ok, status: response.status, service };
+    return toServiceMutationResult(response);
 };

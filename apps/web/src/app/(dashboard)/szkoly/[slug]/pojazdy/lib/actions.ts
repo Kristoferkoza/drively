@@ -82,7 +82,7 @@ const getVehiclePaths = (schoolSlug: string) => [
 ];
 
 const vehicleMutationSucceeded = (result: SchoolVehicleMutationResult) =>
-    result.success;
+    Boolean(result.vehicle);
 
 export const createSchoolVehicle = createMutationAction<
     SchoolVehicleFormInput,
@@ -94,8 +94,7 @@ export const createSchoolVehicle = createMutationAction<
     isSuccess: vehicleMutationSucceeded,
     revalidate: ({ input }) => getVehiclePaths(input.schoolSlug),
     success: () => ({ success: true, message: 'Pojazd został dodany.' }),
-    failure: ({ result }) =>
-        getVehicleErrorState(result.error, INVALID_DATA_MESSAGE),
+    failure: ({ result }) => getVehicleErrorState(result, INVALID_DATA_MESSAGE),
     invalidMessage: INVALID_DATA_MESSAGE,
     errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'createSchoolVehicle',
@@ -114,8 +113,7 @@ export const updateSchoolVehicle = createMutationAction<
         success: true,
         message: 'Pojazd został zaktualizowany.',
     }),
-    failure: ({ result }) =>
-        getVehicleErrorState(result.error, INVALID_DATA_MESSAGE),
+    failure: ({ result }) => getVehicleErrorState(result, INVALID_DATA_MESSAGE),
     invalidMessage: INVALID_DATA_MESSAGE,
     errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateSchoolVehicle',

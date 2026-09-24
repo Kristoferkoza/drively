@@ -15,10 +15,7 @@ import {
     parseCreateAnnouncementInput,
     toPublishedAt,
 } from './announcement-actions/payload';
-import {
-    announcementMutationSucceeded,
-    getAnnouncementMutationErrorMessage,
-} from './announcement-actions/results';
+import { getAnnouncementMutationErrorMessage } from './announcement-actions/results';
 import { getAnnouncementPaths } from './announcement-actions/revalidation';
 import type {
     AnnouncementActionResult,
@@ -45,7 +42,7 @@ const createAnnouncementMutation = createMutationAction<
             pinned,
             publishedAt: toPublishedAt(deadline),
         }),
-    isSuccess: announcementMutationSucceeded,
+    isSuccess: (result) => Boolean(result.announcement),
     revalidate: ({ input }) => getAnnouncementPaths(input.schoolSlug),
     failure: ({ result }) => ({
         success: false,
@@ -95,7 +92,7 @@ export async function updateAnnouncement(
                 validation.data.announcementUuid,
                 validation.data.payload,
             ),
-        isSuccess: (result) => result.success && Boolean(result.announcement),
+        isSuccess: (result) => Boolean(result.announcement),
         revalidate: () => getAnnouncementPaths(validation.data.schoolSlug),
         failure: (result) => ({
             success: false,
@@ -117,7 +114,7 @@ export async function deleteAnnouncement(
 ): Promise<FormState> {
     return runMutationAction({
         mutate: () => deleteAnnouncementService(schoolSlug, announcementUuid),
-        isSuccess: announcementMutationSucceeded,
+        isSuccess: (result) => Boolean(result.deleted),
         revalidate: () => getAnnouncementPaths(schoolSlug),
         failure: (result) => ({
             success: false,
