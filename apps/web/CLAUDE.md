@@ -97,6 +97,9 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
 
 - Only `font-normal` and `font-bold`.
 - Do not use native select/date/time/datetime-local inputs; use shared adapters.
+  A labelled single choice outside a form adapter is a `SingleSelect`
+  (`src/components/select`), with its clear option for an optional value; never
+  a hand-built `Label`, `Select` and `SelectItem.map`.
 - Barrel files use explicit named exports, never `export *`.
 - Headings render through `Heading` (`src/components/Heading.tsx`): `level`
   picks the tag, `size` the step of the scale in `DESIGN.md`; a literal

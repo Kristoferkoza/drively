@@ -1,14 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react';
 
+import { SingleSelect } from '@/components/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 
 import { formatMoney } from '@/lib/formatters/money';
 
@@ -35,27 +29,18 @@ export const PaymentComplaintTypeFields = ({
     clearError,
 }: PaymentComplaintTypeFieldsProps) => (
     <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-2">
-            <Label htmlFor="payment-complaint-type">Typ zgłoszenia</Label>
-            <Select
-                value={complaintType}
-                onValueChange={(value) => {
-                    setComplaintType(value as PaymentComplaintType);
-                    clearError();
-                }}
-            >
-                <SelectTrigger id="payment-complaint-type" className="w-full">
-                    <SelectValue placeholder="Wybierz typ" />
-                </SelectTrigger>
-                <SelectContent>
-                    {complaintTypeOptions.map((type) => (
-                        <SelectItem key={type.value} value={type.value}>
-                            {type.label}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-        </div>
+        <SingleSelect
+            id="payment-complaint-type"
+            label="Typ zgłoszenia"
+            placeholder="Wybierz typ"
+            options={complaintTypeOptions}
+            showClearOption={false}
+            value={complaintType}
+            onValueChange={(value) => {
+                setComplaintType(value as PaymentComplaintType);
+                clearError();
+            }}
+        />
         <div className="space-y-2">
             <Label htmlFor="payment-complaint-amount">
                 Kwota zwrotu (opcjonalnie)

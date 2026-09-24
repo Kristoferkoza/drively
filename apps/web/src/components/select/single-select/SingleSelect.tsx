@@ -31,6 +31,7 @@ export const SingleSelect = ({
     clearOptionText = '-',
     showClearOption = true,
     containerClassName,
+    labelClassName,
     triggerClassName,
     ref,
     ...props
@@ -70,7 +71,11 @@ export const SingleSelect = ({
         <div className={cn('grid w-full gap-2', containerClassName)}>
             <Label
                 htmlFor={selectId}
-                className={cn('whitespace-nowrap', !showLabel && 'sr-only')}
+                className={cn(
+                    'whitespace-nowrap',
+                    !showLabel && 'sr-only',
+                    labelClassName,
+                )}
                 aria-invalid={props['aria-invalid']}
             >
                 {label}

@@ -2,15 +2,9 @@
 
 import { useId, useState } from 'react';
 
+import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 
 import {
@@ -49,6 +43,10 @@ const LessonDocumentationAmendmentFormFields = ({
     onSubmit,
 }: LessonDocumentationAmendmentFormProps) => {
     const fieldEntries = Object.entries(fields);
+    const fieldOptions = fieldEntries.map(([value, label]) => ({
+        value,
+        label,
+    }));
     const [chosenField, setFieldName] =
         useState<LessonEntryAmendmentFieldName>('');
     // Derived rather than synchronised: the list arrives after the first render,
@@ -62,7 +60,6 @@ const LessonDocumentationAmendmentFormFields = ({
     const [newValue, setNewValue] = useState('');
     const [reason, setReason] = useState('');
     const [formError, setFormError] = useState('');
-    const fieldLabelId = useId();
     const valueId = useId();
     const reasonId = useId();
     const formErrorId = useId();
@@ -94,76 +91,59 @@ const LessonDocumentationAmendmentFormFields = ({
 
     return (
         <div className="bg-muted/20 space-y-3 rounded-md border p-3">
-            <div className="space-y-2">
-                <Label id={fieldLabelId} className="text-sm">
-                    Pole do korekty
-                </Label>
-                <Select
-                    value={fieldName}
-                    onValueChange={selectFieldName}
-                    disabled={fieldEntries.length === 0}
-                >
-                    <SelectTrigger
-                        className="w-full"
-                        aria-labelledby={fieldLabelId}
-                    >
-                        {/* The list arrives with the corrections, so until it
-                            does there is nothing honest to preselect. Saying so
-                            beats an empty dropdown that looks broken. */}
-                        <SelectValue
-                            placeholder={
-                                pending
-                                    ? 'Wczytuję pola do korekty…'
-                                    : 'Brak pól do korekty'
-                            }
-                        />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {fieldEntries.map(([value, label]) => (
-                            <SelectItem key={value} value={value}>
-                                {label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
+            {/* The list arrives with the corrections, so until it does there is
+                nothing honest to preselect; the placeholder says so. */}
+            <SingleSelect
+                label="Pole do korekty"
+                labelClassName="text-sm"
+                placeholder={
+                    pending
+                        ? 'Wczytuję pola do korekty…'
+                        : 'Brak pól do korekty'
+                }
+                options={fieldOptions}
+                showClearOption={false}
+                value={fieldName}
+                onValueChange={selectFieldName}
+                disabled={fieldEntries.length === 0}
+            />
 
             <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                    <Label htmlFor={valueId} className="text-sm">
-                        Nowa wartość
-                    </Label>
                     {isStatusField ? (
-                        <Select
+                        <SingleSelect
+                            id={valueId}
+                            label="Nowa wartość"
+                            labelClassName="text-sm"
+                            placeholder="Wybierz docelowy status"
+                            options={statusOptions.map(({ status, label }) => ({
+                                value: status,
+                                label,
+                            }))}
+                            showClearOption={false}
                             value={newValue}
                             onValueChange={setNewValue}
                             disabled={statusOptions.length === 0}
-                        >
-                            <SelectTrigger id={valueId} className="w-full">
-                                <SelectValue placeholder="Wybierz docelowy status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {statusOptions.map(({ status, label }) => (
-                                    <SelectItem key={status} value={status}>
-                                        {label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    ) : (
-                        <Textarea
-                            id={valueId}
-                            value={newValue}
-                            rows={3}
-                            placeholder={selectedField.placeholder}
-                            onChange={(event) =>
-                                setNewValue(event.target.value)
-                            }
-                            aria-describedby={
-                                formError ? formErrorId : undefined
-                            }
-                            aria-invalid={Boolean(formError)}
                         />
+                    ) : (
+                        <>
+                            <Label htmlFor={valueId} className="text-sm">
+                                Nowa wartość
+                            </Label>
+                            <Textarea
+                                id={valueId}
+                                value={newValue}
+                                rows={3}
+                                placeholder={selectedField.placeholder}
+                                onChange={(event) =>
+                                    setNewValue(event.target.value)
+                                }
+                                aria-describedby={
+                                    formError ? formErrorId : undefined
+                                }
+                                aria-invalid={Boolean(formError)}
+                            />
+                        </>
                     )}
                     <p className="text-muted-foreground text-xs">
                         {selectedField.helper}

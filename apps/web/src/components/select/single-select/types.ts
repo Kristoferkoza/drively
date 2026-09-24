@@ -19,6 +19,7 @@ export interface SingleSelectBaseProps extends SelectProps {
     /** Show a clear/reset option (defaults to true) */
     showClearOption?: boolean;
     containerClassName?: string;
+    labelClassName?: string;
     triggerClassName?: string;
     /** ARIA invalid attribute */
     'aria-invalid'?: boolean;

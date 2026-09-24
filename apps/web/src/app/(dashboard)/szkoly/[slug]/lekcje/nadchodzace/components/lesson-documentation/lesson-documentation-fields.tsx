@@ -3,18 +3,10 @@
 import { useId, type ReactNode } from 'react';
 
 import { DetailItem } from '@/components/detail-list';
+import { SingleSelect } from '@/components/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-
-import { PROGRESS_EMPTY_VALUE } from './lesson-documentation-formatters';
 
 type TextInputType = 'text' | 'number';
 
@@ -23,6 +15,11 @@ const visibilityOptions = [
     { value: 'visible_to_student', label: 'Widoczna dla kursanta' },
     { value: 'manager_only', label: 'Tylko managerowie' },
 ] as const;
+
+const progressRatingOptions = [1, 2, 3, 4, 5].map((rating) => ({
+    value: String(rating),
+    label: `${rating}/5`,
+}));
 
 export const DataField = ({
     label,
@@ -190,31 +187,21 @@ export const VisibilitySelectField = ({
     error?: string;
 }) => {
     const id = useId();
-    const labelId = `${id}-label`;
     const errorId = `${id}-error`;
 
     return (
         <div className="space-y-2">
-            <Label id={labelId} className="text-sm">
-                Widoczność notatki
-            </Label>
-            <Select value={value} onValueChange={onChange}>
-                <SelectTrigger
-                    className="w-full"
-                    aria-labelledby={labelId}
-                    aria-describedby={error ? errorId : undefined}
-                    aria-invalid={Boolean(error)}
-                >
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    {visibilityOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
+            <SingleSelect
+                id={id}
+                label="Widoczność notatki"
+                labelClassName="text-sm"
+                options={visibilityOptions}
+                showClearOption={false}
+                value={value}
+                onValueChange={onChange}
+                aria-describedby={error ? errorId : undefined}
+                aria-invalid={Boolean(error)}
+            />
             <FieldError id={errorId} message={error} />
         </div>
     );
@@ -230,41 +217,22 @@ export const ProgressRatingSelectField = ({
     error?: string;
 }) => {
     const id = useId();
-    const labelId = `${id}-label`;
     const errorId = `${id}-error`;
 
     return (
         <div className="space-y-2">
-            <Label id={labelId} className="text-sm">
-                Ocena postępu
-            </Label>
-            <Select
-                value={value || PROGRESS_EMPTY_VALUE}
-                onValueChange={(nextValue) =>
-                    onChange(
-                        nextValue === PROGRESS_EMPTY_VALUE ? '' : nextValue,
-                    )
-                }
-            >
-                <SelectTrigger
-                    className="w-full"
-                    aria-labelledby={labelId}
-                    aria-describedby={error ? errorId : undefined}
-                    aria-invalid={Boolean(error)}
-                >
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value={PROGRESS_EMPTY_VALUE}>
-                        Bez oceny
-                    </SelectItem>
-                    {[1, 2, 3, 4, 5].map((rating) => (
-                        <SelectItem key={rating} value={String(rating)}>
-                            {rating}/5
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
+            <SingleSelect
+                id={id}
+                label="Ocena postępu"
+                labelClassName="text-sm"
+                placeholder="Bez oceny"
+                clearOptionText="Bez oceny"
+                options={progressRatingOptions}
+                value={value}
+                onValueChange={onChange}
+                aria-describedby={error ? errorId : undefined}
+                aria-invalid={Boolean(error)}
+            />
             <FieldError id={errorId} message={error} />
         </div>
     );

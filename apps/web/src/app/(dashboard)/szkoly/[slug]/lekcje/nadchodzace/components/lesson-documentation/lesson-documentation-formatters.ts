@@ -3,7 +3,6 @@ import { formatNumber, formatPracticeHours } from '@/lib/formatters/number';
 import { EMPTY_VALUE, formatOptionalText } from '@/lib/print/text';
 
 export { EMPTY_VALUE, formatOptionalText };
-export const PROGRESS_EMPTY_VALUE = 'none';
 
 export const formatOptionalNumber = (value?: number | null): string =>
     value == null ? EMPTY_VALUE : formatNumber(value);

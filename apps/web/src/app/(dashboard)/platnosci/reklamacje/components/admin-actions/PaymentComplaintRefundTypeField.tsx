@@ -1,13 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 
-import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { SingleSelect } from '@/components/select';
 
 import type { PaymentRefund } from '@/lib/payments/schemas';
 
@@ -28,30 +21,17 @@ export const PaymentComplaintRefundTypeField = ({
     setRefundType,
     clearError,
 }: PaymentComplaintRefundTypeFieldProps) => (
-    <div className="space-y-2">
-        <Label htmlFor={`payment-complaint-refund-type-${complaintUuid}`}>
-            Typ zwrotu
-        </Label>
-        <Select
-            value={refundType}
-            disabled={disabled}
-            onValueChange={(value) => {
-                setRefundType(value as PaymentRefund['refundType']);
-                clearError();
-            }}
-        >
-            <SelectTrigger
-                id={`payment-complaint-refund-type-${complaintUuid}`}
-            >
-                <SelectValue placeholder="Wybierz typ zwrotu" />
-            </SelectTrigger>
-            <SelectContent>
-                {paymentComplaintRefundTypeOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
-    </div>
+    <SingleSelect
+        id={`payment-complaint-refund-type-${complaintUuid}`}
+        label="Typ zwrotu"
+        placeholder="Wybierz typ zwrotu"
+        options={paymentComplaintRefundTypeOptions}
+        showClearOption={false}
+        value={refundType}
+        disabled={disabled}
+        onValueChange={(value) => {
+            setRefundType(value as PaymentRefund['refundType']);
+            clearError();
+        }}
+    />
 );
