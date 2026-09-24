@@ -1,6 +1,5 @@
 import 'server-only';
 
-import { parseApiErrorMessageOrUndefined } from '@/lib/api-errors';
 import {
     rawCourseReadinessSchema,
     type CourseReadiness,
@@ -14,6 +13,7 @@ import {
     type Forbidden,
 } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
     rawSchoolPreferredInstructorQueueResponseSchema,
@@ -152,13 +152,14 @@ export const updateSchoolStudentReadiness = async (
         },
     );
 
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('SCHOOL_STUDENT_READINESS_UPDATE_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawCourseReadinessSchema.parse(raw);
+    const result = await readMutation(response, {
+        key: 'readiness',
+        parse: (raw) => rawCourseReadinessSchema.parse(raw),
+        fallbackMessage: '',
+        failureCode: 'SCHOOL_STUDENT_READINESS_UPDATE_FAILED',
+        refusalStatuses: [403, 404],
+    });
+    return result.readiness;
 };
 
 export const getSchoolStudentCourseClosure = async (
@@ -179,7 +180,7 @@ export const closeSchoolStudentCourse = async (
     schoolSlug: string,
     courseUuid: string,
     input: { reason: string; note?: string },
-): Promise<{ ok: boolean; message?: string }> => {
+): Promise<MutationResult<'closed'>> => {
     const response = await api.post(
         schoolsApiPaths.membershipStudentCourseClosure.format({
             schoolSlug,
@@ -188,12 +189,11 @@ export const closeSchoolStudentCourse = async (
         input,
     );
 
-    if (response.ok) return { ok: true };
-
-    return {
-        ok: false,
-        message: await parseApiErrorMessageOrUndefined(response),
-    };
+    return readMutation(response, {
+        key: 'closed',
+        fallbackMessage: 'Nie udało się zamknąć kursu.',
+        failureCode: 'SCHOOL_STUDENT_COURSE_CLOSE_FAILED',
+    });
 };
 
 export const getSchoolStudentTheoryPractice = async (
@@ -288,7 +288,7 @@ export const addSchoolStudentInstallment = async (
     schoolSlug: string,
     courseUuid: string,
     input: { amount: number; dueOn: string; note?: string },
-): Promise<{ ok: boolean; message?: string }> => {
+): Promise<MutationResult<'saved'>> => {
     const response = await api.post(
         schoolsApiPaths.membershipStudentInstallments.format({
             schoolSlug,
@@ -297,12 +297,11 @@ export const addSchoolStudentInstallment = async (
         input,
     );
 
-    if (response.ok) return { ok: true };
-
-    return {
-        ok: false,
-        message: await parseApiErrorMessageOrUndefined(response),
-    };
+    return readMutation(response, {
+        key: 'saved',
+        fallbackMessage: 'Nie udało się zapisać raty.',
+        failureCode: 'SCHOOL_STUDENT_INSTALLMENT_ADD_FAILED',
+    });
 };
 
 export const updateSchoolStudentInstallment = async (
@@ -310,7 +309,7 @@ export const updateSchoolStudentInstallment = async (
     courseUuid: string,
     installmentUuid: string,
     input: { amount: number; dueOn: string; note?: string },
-): Promise<{ ok: boolean; message?: string }> => {
+): Promise<MutationResult<'saved'>> => {
     const response = await api.patch(
         schoolsApiPaths.membershipStudentInstallment.format({
             schoolSlug,
@@ -320,19 +319,18 @@ export const updateSchoolStudentInstallment = async (
         input,
     );
 
-    if (response.ok) return { ok: true };
-
-    return {
-        ok: false,
-        message: await parseApiErrorMessageOrUndefined(response),
-    };
+    return readMutation(response, {
+        key: 'saved',
+        fallbackMessage: 'Nie udało się poprawić raty.',
+        failureCode: 'SCHOOL_STUDENT_INSTALLMENT_UPDATE_FAILED',
+    });
 };
 
 export const deleteSchoolStudentInstallment = async (
     schoolSlug: string,
     courseUuid: string,
     installmentUuid: string,
-): Promise<{ ok: boolean; message?: string }> => {
+): Promise<MutationResult<'deleted'>> => {
     const response = await api.del(
         schoolsApiPaths.membershipStudentInstallment.format({
             schoolSlug,
@@ -341,19 +339,18 @@ export const deleteSchoolStudentInstallment = async (
         }),
     );
 
-    if (response.ok) return { ok: true };
-
-    return {
-        ok: false,
-        message: await parseApiErrorMessageOrUndefined(response),
-    };
+    return readMutation(response, {
+        key: 'deleted',
+        fallbackMessage: 'Nie udało się usunąć raty.',
+        failureCode: 'SCHOOL_STUDENT_INSTALLMENT_DELETE_FAILED',
+    });
 };
 
 export const markSchoolStudentInstallmentPaid = async (
     schoolSlug: string,
     courseUuid: string,
     installmentUuid: string,
-): Promise<boolean> => {
+): Promise<MutationResult<'paid'>> => {
     const response = await api.post(
         schoolsApiPaths.membershipStudentInstallmentPayment.format({
             schoolSlug,
@@ -363,14 +360,18 @@ export const markSchoolStudentInstallmentPaid = async (
         {},
     );
 
-    return response.ok;
+    return readMutation(response, {
+        key: 'paid',
+        fallbackMessage: '',
+        failureCode: 'SCHOOL_STUDENT_INSTALLMENT_MARK_PAID_FAILED',
+    });
 };
 
 export const unmarkSchoolStudentInstallmentPaid = async (
     schoolSlug: string,
     courseUuid: string,
     installmentUuid: string,
-): Promise<boolean> => {
+): Promise<MutationResult<'unpaid'>> => {
     const response = await api.del(
         schoolsApiPaths.membershipStudentInstallmentPayment.format({
             schoolSlug,
@@ -379,7 +380,11 @@ export const unmarkSchoolStudentInstallmentPaid = async (
         }),
     );
 
-    return response.ok;
+    return readMutation(response, {
+        key: 'unpaid',
+        fallbackMessage: '',
+        failureCode: 'SCHOOL_STUDENT_INSTALLMENT_UNMARK_PAID_FAILED',
+    });
 };
 
 export const getSchoolStudentCompletionCertificate = async (
@@ -400,7 +405,7 @@ export const getSchoolStudentCompletionCertificate = async (
 export const issueSchoolStudentCompletionCertificate = async (
     schoolSlug: string,
     courseUuid: string,
-): Promise<{ ok: boolean; message?: string }> => {
+): Promise<MutationResult<'issued'>> => {
     const response = await api.post(
         schoolsApiPaths.membershipStudentCompletionCertificate.format({
             schoolSlug,
@@ -409,24 +414,26 @@ export const issueSchoolStudentCompletionCertificate = async (
         {},
     );
 
-    if (response.ok) return { ok: true };
+    const result = await readMutation(response, {
+        key: 'issued',
+        fallbackMessage:
+            'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
+        failureCode: 'SCHOOL_STUDENT_CERTIFICATE_ISSUE_FAILED',
+    });
+    if (result.issued) return result;
 
     // The refusal payload is crafted: `detail` says the certificate cannot be
     // issued and `missing` names which statutory conditions are unmet, so both
     // halves are read here rather than through the generic message path.
-    const body = await response.json().catch(() => null);
-    const detail =
-        body && typeof body.detail === 'string' ? body.detail : undefined;
-    const missing =
-        body && Array.isArray(body.missing)
-            ? (body.missing as string[]).join(', ')
-            : undefined;
+    const body = result.errorBody as
+        { detail?: unknown; missing?: unknown } | null | undefined;
+    const detail = typeof body?.detail === 'string' ? body.detail : undefined;
+    const missing = Array.isArray(body?.missing)
+        ? (body.missing as string[]).join(', ')
+        : undefined;
+    const message = [detail, missing].filter(Boolean).join(' Brakuje: ');
 
-    return {
-        ok: false,
-        message:
-            [detail, missing].filter(Boolean).join(' Brakuje: ') || undefined,
-    };
+    return message ? { ...result, errorMessage: message } : result;
 };
 
 export const getSchoolStudentInstructorOptions = async (
@@ -458,13 +465,14 @@ export const updateSchoolStudentInstructor = async (
         },
     );
 
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('SCHOOL_STUDENT_INSTRUCTOR_UPDATE_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolStudentDetailSchema.parse(raw);
+    const result = await readMutation(response, {
+        key: 'student',
+        parse: (raw) => rawSchoolStudentDetailSchema.parse(raw),
+        fallbackMessage: '',
+        failureCode: 'SCHOOL_STUDENT_INSTRUCTOR_UPDATE_FAILED',
+        refusalStatuses: [403, 404],
+    });
+    return result.student;
 };
 
 export const createSchoolStudentInstructorProposal = async (
@@ -482,13 +490,14 @@ export const createSchoolStudentInstructorProposal = async (
         },
     );
 
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('SCHOOL_STUDENT_INSTRUCTOR_PROPOSAL_CREATE_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolStudentDetailSchema.parse(raw);
+    const result = await readMutation(response, {
+        key: 'student',
+        parse: (raw) => rawSchoolStudentDetailSchema.parse(raw),
+        fallbackMessage: '',
+        failureCode: 'SCHOOL_STUDENT_INSTRUCTOR_PROPOSAL_CREATE_FAILED',
+        refusalStatuses: [403, 404],
+    });
+    return result.student;
 };
 
 export const cancelSchoolStudentInstructorProposal = async (
@@ -503,18 +512,19 @@ export const cancelSchoolStudentInstructorProposal = async (
         { note: input.note ?? '' },
     );
 
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('SCHOOL_STUDENT_INSTRUCTOR_PROPOSAL_CANCEL_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolStudentDetailSchema.parse(raw);
+    const result = await readMutation(response, {
+        key: 'student',
+        parse: (raw) => rawSchoolStudentDetailSchema.parse(raw),
+        fallbackMessage: '',
+        failureCode: 'SCHOOL_STUDENT_INSTRUCTOR_PROPOSAL_CANCEL_FAILED',
+        refusalStatuses: [403, 404],
+    });
+    return result.student;
 };
 
 export const createSchoolStudentEnrollment = async (
     input: StudentEnrollmentCreateInput,
-): Promise<{ ok: boolean; courseUuid?: string; message?: string }> => {
+): Promise<MutationResult<'enrolled'>> => {
     const response = await api.post(
         schoolsApiPaths.membershipStudentEnrollments.format({
             schoolSlug: input.schoolSlug,
@@ -533,21 +543,17 @@ export const createSchoolStudentEnrollment = async (
         },
     );
 
-    if (response.ok) {
-        const raw = (await response.json()) as { uuid?: string };
-        return { ok: true, courseUuid: raw.uuid };
-    }
-
-    return {
-        ok: false,
-        message: await parseApiErrorMessageOrUndefined(response),
-    };
+    return readMutation(response, {
+        key: 'enrolled',
+        fallbackMessage: 'Nie udało się zapisać kursanta.',
+        failureCode: 'SCHOOL_STUDENT_ENROLLMENT_FAILED',
+    });
 };
 
 export const sendSchoolStudentInvitation = async (
     schoolSlug: string,
     courseUuid: string,
-): Promise<{ ok: boolean; message?: string }> => {
+): Promise<MutationResult<'sent'>> => {
     const response = await api.post(
         schoolsApiPaths.membershipStudentInvitation.format({
             schoolSlug,
@@ -556,17 +562,16 @@ export const sendSchoolStudentInvitation = async (
         {},
     );
 
-    if (response.ok) return { ok: true };
-
-    return {
-        ok: false,
-        message: await parseApiErrorMessageOrUndefined(response),
-    };
+    return readMutation(response, {
+        key: 'sent',
+        fallbackMessage: 'Nie udało się wysłać zaproszenia.',
+        failureCode: 'SCHOOL_STUDENT_INVITATION_FAILED',
+    });
 };
 
 export const grantSchoolStudentTheoryAccess = async (
     input: StudentTheoryAccessInput,
-): Promise<{ ok: boolean; message?: string }> => {
+): Promise<MutationResult<'granted'>> => {
     const response = await api.post(
         schoolsApiPaths.membershipStudentTheoryAccess.format({
             schoolSlug: input.schoolSlug,
@@ -581,18 +586,17 @@ export const grantSchoolStudentTheoryAccess = async (
         },
     );
 
-    if (response.ok) return { ok: true };
-
-    return {
-        ok: false,
-        message: await parseApiErrorMessageOrUndefined(response),
-    };
+    return readMutation(response, {
+        key: 'granted',
+        fallbackMessage: 'Nie udało się otworzyć dostępu.',
+        failureCode: 'SCHOOL_STUDENT_THEORY_ACCESS_GRANT_FAILED',
+    });
 };
 
 export const revokeSchoolStudentTheoryAccess = async (input: {
     schoolSlug: string;
     courseUuid: string;
-}): Promise<{ ok: boolean; revokedCount?: number; message?: string }> => {
+}): Promise<MutationResult<'revokedCount', number>> => {
     const response = await api.del(
         schoolsApiPaths.membershipStudentTheoryAccess.format({
             schoolSlug: input.schoolSlug,
@@ -600,23 +604,20 @@ export const revokeSchoolStudentTheoryAccess = async (input: {
         }),
     );
 
-    if (!response.ok) {
-        return {
-            ok: false,
-            message: await parseApiErrorMessageOrUndefined(response),
-        };
-    }
-
     // The count decides which sentence the panel shows: taking nothing back is
     // a different answer from taking something back, and both are successes.
-    const body: unknown = await response.json();
-    const revokedCount =
-        typeof body === 'object' && body !== null && 'revokedCount' in body
-            ? Number(body.revokedCount)
-            : 0;
-
-    return {
-        ok: true,
-        revokedCount: Number.isFinite(revokedCount) ? revokedCount : 0,
-    };
+    return readMutation(response, {
+        key: 'revokedCount',
+        parse: (body) => {
+            const count =
+                typeof body === 'object' &&
+                body !== null &&
+                'revokedCount' in body
+                    ? Number(body.revokedCount)
+                    : 0;
+            return Number.isFinite(count) ? count : 0;
+        },
+        fallbackMessage: 'Nie udało się cofnąć dostępu.',
+        failureCode: 'SCHOOL_STUDENT_THEORY_ACCESS_REVOKE_FAILED',
+    });
 };

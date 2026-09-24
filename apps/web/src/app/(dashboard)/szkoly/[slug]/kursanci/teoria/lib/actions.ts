@@ -61,7 +61,7 @@ export const createTheorySession = async (
                 instructorUuid: input.instructorUuid || null,
                 branchUuid: input.branchUuid || null,
             }),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.scheduled),
         revalidate: ({ input }) => [
             schoolRoutes.studentTheory.format({ schoolSlug: input.schoolSlug }),
         ],
@@ -72,7 +72,7 @@ export const createTheorySession = async (
         failure: ({ result }) => ({
             success: false,
             message:
-                result.message ??
+                result.errorMessage ??
                 'Nie udało się zaplanować zajęć teoretycznych.',
         }),
         invalidMessage: 'Uzupełnij dane zajęć.',
@@ -122,7 +122,7 @@ export const saveTheoryAttendance = async (
             saveSchoolTheoryAttendance(input.schoolSlug, input.sessionUuid, {
                 entries: input.entries,
             }),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.saved),
         revalidate: ({ input }) => [
             schoolRoutes.studentTheory.format({ schoolSlug: input.schoolSlug }),
             schoolRoutes.studentTheorySession.format({
@@ -136,7 +136,7 @@ export const saveTheoryAttendance = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.message ?? 'Nie udało się zapisać obecności.',
+            message: result.errorMessage ?? 'Nie udało się zapisać obecności.',
         }),
         invalidMessage: 'Nieprawidłowe dane obecności.',
         errorMessage: 'Nie udało się zapisać obecności.',

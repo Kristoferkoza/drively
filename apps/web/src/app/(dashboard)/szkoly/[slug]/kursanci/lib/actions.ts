@@ -273,7 +273,7 @@ export const issueStudentCompletionCertificate = async (
         },
         mutate: ({ schoolSlug, courseUuid }) =>
             issueSchoolStudentCompletionCertificate(schoolSlug, courseUuid),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.issued),
         revalidate: ({ input }) => [
             schoolRoutes.student.format({
                 schoolSlug: input.schoolSlug,
@@ -287,7 +287,7 @@ export const issueStudentCompletionCertificate = async (
         failure: ({ result }) => ({
             success: false,
             message:
-                result.message ??
+                result.errorMessage ??
                 'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
         }),
         invalidMessage: 'Nieprawidłowe dane wydania zaświadczenia.',
@@ -325,7 +325,7 @@ export const addStudentInstallment = async (
                 dueOn,
                 note,
             }),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.saved),
         revalidate: ({ input }) => [
             schoolRoutes.student.format({
                 schoolSlug: input.schoolSlug,
@@ -335,7 +335,7 @@ export const addStudentInstallment = async (
         success: () => ({ success: true, message: 'Rata została zapisana.' }),
         failure: ({ result }) => ({
             success: false,
-            message: result.message ?? 'Nie udało się zapisać raty.',
+            message: result.errorMessage ?? 'Nie udało się zapisać raty.',
         }),
         invalidMessage: 'Podaj kwotę raty i termin płatności.',
         errorMessage: 'Nie udało się zapisać raty.',
@@ -371,7 +371,7 @@ export const markStudentInstallmentPaid = async (
                 courseUuid,
                 installmentUuid,
             ),
-        isSuccess: Boolean,
+        isSuccess: (result) => Boolean(result.paid),
         revalidate: ({ input }) => [
             schoolRoutes.student.format({
                 schoolSlug: input.schoolSlug,
@@ -403,7 +403,7 @@ export const unmarkStudentInstallmentPaid = async (
                 courseUuid,
                 installmentUuid,
             ),
-        isSuccess: Boolean,
+        isSuccess: (result) => Boolean(result.unpaid),
         revalidate: ({ input }) => [
             schoolRoutes.student.format({
                 schoolSlug: input.schoolSlug,
@@ -461,7 +461,7 @@ export const updateStudentInstallment = async (
                     note,
                 },
             ),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.saved),
         revalidate: ({ input }) => [
             schoolRoutes.student.format({
                 schoolSlug: input.schoolSlug,
@@ -471,7 +471,7 @@ export const updateStudentInstallment = async (
         success: () => ({ success: true, message: 'Rata została poprawiona.' }),
         failure: ({ result }) => ({
             success: false,
-            message: result.message ?? 'Nie udało się poprawić raty.',
+            message: result.errorMessage ?? 'Nie udało się poprawić raty.',
         }),
         invalidMessage: 'Podaj kwotę raty i termin płatności.',
         errorMessage: 'Nie udało się poprawić raty.',
@@ -494,7 +494,7 @@ export const deleteStudentInstallment = async (
                 courseUuid,
                 installmentUuid,
             ),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.deleted),
         revalidate: ({ input }) => [
             schoolRoutes.student.format({
                 schoolSlug: input.schoolSlug,
@@ -504,7 +504,7 @@ export const deleteStudentInstallment = async (
         success: () => ({ success: true, message: 'Rata została usunięta.' }),
         failure: ({ result }) => ({
             success: false,
-            message: result.message ?? 'Nie udało się usunąć raty.',
+            message: result.errorMessage ?? 'Nie udało się usunąć raty.',
         }),
         invalidMessage: 'Nieprawidłowe dane raty.',
         errorMessage: 'Nie udało się usunąć raty.',
@@ -547,7 +547,7 @@ export const closeStudentCourse = async (
         },
         mutate: ({ schoolSlug, courseUuid, reason, note }) =>
             closeSchoolStudentCourse(schoolSlug, courseUuid, { reason, note }),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.closed),
         revalidate: ({ input }) => [
             schoolRoutes.students.format({ schoolSlug: input.schoolSlug }),
             schoolRoutes.student.format({
@@ -561,7 +561,7 @@ export const closeStudentCourse = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.message ?? 'Nie udało się zamknąć kursu.',
+            message: result.errorMessage ?? 'Nie udało się zamknąć kursu.',
         }),
         invalidMessage: 'Nieprawidłowe dane zamknięcia kursu.',
         errorMessage: 'Nie udało się zamknąć kursu.',
@@ -595,7 +595,7 @@ export const createStudentEnrollment = async (
             return { success: true, data: parsed.data };
         },
         mutate: (input) => createSchoolStudentEnrollment(input),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.enrolled),
         // The roster changed, so the list is refetched. This stops at creating
         // the enrolment: the schedule stays with the card that can already edit one.
         revalidate: ({ input }) => [
@@ -608,7 +608,7 @@ export const createStudentEnrollment = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.message ?? 'Nie udało się zapisać kursanta.',
+            message: result.errorMessage ?? 'Nie udało się zapisać kursanta.',
         }),
         invalidMessage:
             'Wskaż kursanta albo podaj dane nowej osoby, wybierz kurs i podaj cenę.',
@@ -635,7 +635,7 @@ export const sendStudentInvitation = async (
         },
         mutate: ({ schoolSlug, courseUuid }) =>
             sendSchoolStudentInvitation(schoolSlug, courseUuid),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.sent),
         // The card stops offering the invitation once the learner uses the
         // account, and that state is read on this page.
         revalidate: ({ input }) => [
@@ -651,7 +651,7 @@ export const sendStudentInvitation = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.message ?? 'Nie udało się wysłać zaproszenia.',
+            message: result.errorMessage ?? 'Nie udało się wysłać zaproszenia.',
         }),
         invalidMessage: 'Nie udało się wysłać zaproszenia.',
         errorMessage: 'Nie udało się wysłać zaproszenia.',
@@ -678,7 +678,7 @@ export const grantStudentTheoryAccess = async (
             return { success: true, data: parsed.data };
         },
         mutate: (input) => grantSchoolStudentTheoryAccess(input),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => Boolean(result.granted),
         revalidate: ({ input }) => [
             schoolRoutes.student.format({
                 schoolSlug: input.schoolSlug,
@@ -692,7 +692,7 @@ export const grantStudentTheoryAccess = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.message ?? 'Nie udało się otworzyć dostępu.',
+            message: result.errorMessage ?? 'Nie udało się otworzyć dostępu.',
         }),
         invalidMessage: 'Podaj datę końca i powód otwarcia dostępu.',
         errorMessage: 'Nie udało się otworzyć dostępu.',
@@ -716,10 +716,10 @@ export const revokeStudentTheoryAccess = async (
         logLabel: 'revokeStudentTheoryAccess',
         mutate: () =>
             revokeSchoolStudentTheoryAccess({ schoolSlug, courseUuid }),
-        isSuccess: (result) => result.ok,
+        isSuccess: (result) => result.revokedCount !== null,
         failure: (result) => ({
             success: false,
-            message: result.message ?? 'Nie udało się cofnąć dostępu.',
+            message: result.errorMessage ?? 'Nie udało się cofnąć dostępu.',
         }),
         revalidate: () => [
             schoolRoutes.student.format({ schoolSlug, courseUuid }),

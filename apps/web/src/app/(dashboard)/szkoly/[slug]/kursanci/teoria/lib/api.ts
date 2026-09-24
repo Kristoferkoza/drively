@@ -1,8 +1,8 @@
 import 'server-only';
 
-import { parseApiErrorMessageOrUndefined } from '@/lib/api-errors';
 import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
     rawTheoryInstructorOptionsResponseSchema,
@@ -63,18 +63,17 @@ export interface TheorySessionCreateInput {
 export const createSchoolTheorySession = async (
     schoolSlug: string,
     input: TheorySessionCreateInput,
-): Promise<{ ok: boolean; message?: string }> => {
+): Promise<MutationResult<'scheduled'>> => {
     const response = await api.post(
         schoolsApiPaths.membershipTheorySessions.format({ schoolSlug }),
         input,
     );
 
-    if (response.ok) return { ok: true };
-
-    return {
-        ok: false,
-        message: await parseApiErrorMessageOrUndefined(response),
-    };
+    return readMutation(response, {
+        key: 'scheduled',
+        fallbackMessage: 'Nie udało się zaplanować zajęć teoretycznych.',
+        failureCode: 'SCHOOL_THEORY_SESSION_CREATE_FAILED',
+    });
 };
 
 export interface TheoryAttendanceInput {
@@ -85,7 +84,7 @@ export const saveSchoolTheoryAttendance = async (
     schoolSlug: string,
     sessionUuid: string,
     input: TheoryAttendanceInput,
-): Promise<{ ok: boolean; message?: string }> => {
+): Promise<MutationResult<'saved'>> => {
     const response = await api.put(
         schoolsApiPaths.membershipTheorySession.format({
             schoolSlug,
@@ -94,10 +93,9 @@ export const saveSchoolTheoryAttendance = async (
         input,
     );
 
-    if (response.ok) return { ok: true };
-
-    return {
-        ok: false,
-        message: await parseApiErrorMessageOrUndefined(response),
-    };
+    return readMutation(response, {
+        key: 'saved',
+        fallbackMessage: 'Nie udało się zapisać obecności.',
+        failureCode: 'SCHOOL_THEORY_ATTENDANCE_SAVE_FAILED',
+    });
 };
