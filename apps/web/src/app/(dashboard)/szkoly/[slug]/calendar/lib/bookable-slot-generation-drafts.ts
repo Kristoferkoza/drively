@@ -80,12 +80,6 @@ interface CopyBookableSlotDraftOptions {
     id: string;
 }
 
-interface NextDraftSlotCandidate {
-    date: string;
-    startMinutes: number;
-    endMinutes: number;
-}
-
 const dateSchema = z.iso.date();
 
 const getGeneratedBookableSlotDuration = (
@@ -162,26 +156,35 @@ export const groupBookableSlotDraftsByDate = (
     return groups;
 };
 
+interface NormalizedTimeRange {
+    date: string;
+    startMinutes: number;
+    endMinutes: number;
+}
+
+// A range with an invalid date, an unparseable time or no length is dropped.
+export const normalizeTimeRange = (range: {
+    date: string;
+    startTime: string;
+    endTime: string;
+}): NormalizedTimeRange | null => {
+    const startTime = normalizeTimeHHmmInput(range.startTime);
+    const endTime = normalizeTimeHHmmInput(range.endTime);
+
+    if (!dateSchema.safeParse(range.date).success) return null;
+    if (!isTimeHHmm(startTime) || !isTimeHHmm(endTime)) return null;
+
+    const startMinutes = timeToMinutes(startTime);
+    const endMinutes = timeToMinutes(endTime);
+    if (endMinutes <= startMinutes) return null;
+
+    return { date: range.date, startMinutes, endMinutes };
+};
+
 const getLastValidDraftSlot = (slots: readonly BookableSlotDraft[]) => {
     const normalizedSlots = slots
-        .map((slot) => {
-            const startTime = normalizeTimeHHmmInput(slot.startTime);
-            const endTime = normalizeTimeHHmmInput(slot.endTime);
-
-            if (!dateSchema.safeParse(slot.date).success) return null;
-            if (!isTimeHHmm(startTime) || !isTimeHHmm(endTime)) return null;
-
-            const startMinutes = timeToMinutes(startTime);
-            const endMinutes = timeToMinutes(endTime);
-            if (endMinutes <= startMinutes) return null;
-
-            return {
-                date: slot.date,
-                startMinutes,
-                endMinutes,
-            };
-        })
-        .filter((slot): slot is NextDraftSlotCandidate => Boolean(slot))
+        .map(normalizeTimeRange)
+        .filter((slot): slot is NormalizedTimeRange => Boolean(slot))
         .sort((a, b) => {
             if (a.date !== b.date) return a.date.localeCompare(b.date);
             return a.startMinutes - b.startMinutes;
@@ -287,28 +290,6 @@ const getDraftSlotLabel = (slot: BookableSlotDraft) =>
 
 const getNormalizedTime = (value: string) => normalizeTimeHHmmInput(value);
 
-interface NormalizedAvailabilityRange {
-    date: string;
-    startMinutes: number;
-    endMinutes: number;
-}
-
-const normalizeAvailabilityRange = (
-    range: BookableSlotDraftAvailabilityRange,
-): NormalizedAvailabilityRange | null => {
-    const startTime = getNormalizedTime(range.startTime);
-    const endTime = getNormalizedTime(range.endTime);
-
-    if (!dateSchema.safeParse(range.date).success) return null;
-    if (!isTimeHHmm(startTime) || !isTimeHHmm(endTime)) return null;
-
-    const startMinutes = timeToMinutes(startTime);
-    const endMinutes = timeToMinutes(endTime);
-    if (endMinutes <= startMinutes) return null;
-
-    return { date: range.date, startMinutes, endMinutes };
-};
-
 export const getBookableSlotDraftAvailabilityRangesFromEvents = (
     events: readonly BookableSlotDraftAvailabilityEvent[],
     instructorUuid?: string,
@@ -411,13 +392,10 @@ export const getBookableSlotDraftGapWarnings = (
         if (normalizedSlot) normalizedSlots.push(normalizedSlot);
     });
 
-    const availabilityRangesByDate = new Map<
-        string,
-        NormalizedAvailabilityRange[]
-    >();
+    const availabilityRangesByDate = new Map<string, NormalizedTimeRange[]>();
 
     availabilityRanges.forEach((range) => {
-        const normalizedRange = normalizeAvailabilityRange(range);
+        const normalizedRange = normalizeTimeRange(range);
         if (!normalizedRange) return;
 
         availabilityRangesByDate.set(normalizedRange.date, [

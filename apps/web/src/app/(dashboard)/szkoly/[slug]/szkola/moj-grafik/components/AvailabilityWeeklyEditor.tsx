@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { ChevronDown, Copy, Plus, Save, Trash2 } from 'lucide-react';
+import { Copy, Plus, Save, Trash2 } from 'lucide-react';
 import type { FieldPath, UseFormReturn } from 'react-hook-form';
 
 import {
@@ -32,6 +32,7 @@ import {
     type AvailabilityWeeklyFormData,
     type AvailabilityWeeklyFormInput,
 } from '../../../lib/schemas/availability';
+import { RowExpandToggle } from './RowExpandToggle';
 
 type AvailabilityAction = (
     state: FormState,
@@ -204,22 +205,12 @@ const AvailabilityDayRow = ({
                     })}
                 </p>
 
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    icon={ChevronDown}
-                    iconPosition="end"
-                    iconClassName={cn(
-                        'transition-transform',
-                        isOpen && 'rotate-180',
-                    )}
-                    onClick={onToggleOpen}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                >
-                    {isOpen ? 'Zwiń' : 'Zmień godziny'}
-                </Button>
+                <RowExpandToggle
+                    isOpen={isOpen}
+                    onToggle={onToggleOpen}
+                    panelId={panelId}
+                    closedLabel="Zmień godziny"
+                />
             </div>
 
             <div

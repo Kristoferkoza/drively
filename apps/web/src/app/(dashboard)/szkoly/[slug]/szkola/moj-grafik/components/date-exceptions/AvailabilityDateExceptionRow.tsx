@@ -1,4 +1,4 @@
-import { ChevronDown, Clock3, Trash2 } from 'lucide-react';
+import { Clock3, Trash2 } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 
 import {
@@ -14,6 +14,7 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/schemas/availability';
+import { RowExpandToggle } from '../RowExpandToggle';
 
 export interface AvailabilityDateExceptionRowLabels {
     date: string;
@@ -85,22 +86,12 @@ export const AvailabilityDateExceptionRow = ({
                     {from && to ? ` · ${from} - ${to}` : ''}
                 </span>
 
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    icon={ChevronDown}
-                    iconPosition="end"
-                    iconClassName={cn(
-                        'transition-transform',
-                        isOpen && 'rotate-180',
-                    )}
-                    onClick={onToggleOpen}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                >
-                    {isOpen ? 'Zwiń' : 'Zmień'}
-                </Button>
+                <RowExpandToggle
+                    isOpen={isOpen}
+                    onToggle={onToggleOpen}
+                    panelId={panelId}
+                    closedLabel="Zmień"
+                />
 
                 <Button
                     type="button"
