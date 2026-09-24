@@ -78,6 +78,9 @@ describe('number formatters', () => {
     it('calculates and clamps percentages', () => {
         assert.equal(calculatePercent(3, 4), 75);
         assert.equal(calculatePercent(1, 0), 0);
+        // A chart whose every point is zero divides zero by zero; the bar stays empty, never NaN.
+        assert.equal(calculatePercent(0, 0), 0);
+        assert.equal(calculatePercent(5, 4), 100);
         assert.equal(clampPercent(-10), 0);
         assert.equal(clampPercent(120), 100);
         assert.equal(formatPercent(120), '100%');

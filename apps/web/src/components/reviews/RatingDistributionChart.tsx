@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { calculatePercent } from '@/lib/formatters/number';
 
 interface RatingDistributionItem {
     rating: number;
@@ -48,7 +49,7 @@ export const RatingDistributionChart = ({
             <CardContent className="space-y-3">
                 {ratingCounts.map(({ rating, count }) => {
                     const isActive = activeRating === String(rating);
-                    const percent = Math.round((count / maxCount) * 100);
+                    const percent = calculatePercent(count, maxCount);
 
                     return (
                         <Button

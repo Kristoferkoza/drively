@@ -22,6 +22,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 - A count of minutes becomes text („1 godz. 30 min") only through
   `formatMinutesDuration` in `src/lib/formatters/number.ts`; never a
   `Math.floor(minutes / 60)` at the call site.
+- A share of a total (a bar's width or height, a percentage) comes from
+  `calculatePercent` in `src/lib/formatters/number.ts`, which clamps to 0-100
+  and answers 0 for an empty total; never `(value / max) * 100` inline.
 - A person's display name comes from `formatFullName` in
   `src/lib/formatters/name.ts`, with the e-mail as the fallback where one exists;
   never `firstName` and `lastName` glued at the call site.

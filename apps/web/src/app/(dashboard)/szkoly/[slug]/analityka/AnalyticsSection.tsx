@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { calculatePercent } from '@/lib/formatters/number';
 
 interface AnalyticsSectionProps {
     /** ReactNode, not string: several reports interpolate a number into their heading. */
@@ -50,7 +51,7 @@ export const ProportionBar = ({
         <div
             className={cn('bg-primary rounded-full', className)}
             style={{
-                width: `${Math.round((value / Math.max(max, 1)) * 100)}%`,
+                width: `${calculatePercent(value, max)}%`,
             }}
         />
     </div>

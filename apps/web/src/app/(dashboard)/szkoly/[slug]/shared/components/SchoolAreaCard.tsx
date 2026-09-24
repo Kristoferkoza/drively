@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
+import { calculatePercent } from '@/lib/formatters/number';
 
 import type { SchoolAreaHighlight } from '../lib/school-area-highlights';
 
@@ -112,7 +113,7 @@ const AreaTrend = ({
                                 key={point.fullLabel}
                                 className="bg-primary/70 hover:bg-primary min-h-[2px] flex-1 rounded-t-md transition-colors"
                                 style={{
-                                    height: `${(point.value / max) * 100}%`,
+                                    height: `${calculatePercent(point.value, max)}%`,
                                 }}
                                 title={`${point.fullLabel}: ${formatMoney(point.value)}`}
                             />
