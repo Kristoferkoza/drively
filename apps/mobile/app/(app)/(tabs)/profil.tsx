@@ -26,6 +26,7 @@ import { fetchMe } from '@/features/account/api';
 import { LEGAL_DOCUMENT_LINKS } from '@/features/account/legal';
 import { useSession } from '@/lib/auth/session';
 import { cn } from '@/lib/cn';
+import { fullName } from '@/lib/fullName';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { profileRoutes } from '@/lib/routes';
@@ -46,9 +47,7 @@ export default function ProfileScreen() {
 
     useAuthErrorSignOut(error);
 
-    const fullName = user
-        ? [user.firstName, user.lastName].filter(Boolean).join(' ')
-        : '';
+    const displayName = fullName(user);
 
     return (
         <Screen scroll edges={['top']} className="pb-10" onRefresh={refetch}>
@@ -60,12 +59,12 @@ export default function ProfileScreen() {
                 // The person is the object of this screen, so the name is the
                 // title. An account that never set one puts the address here
                 // instead of in the stat below, so no string is printed twice.
-                title={fullName || user?.email || 'Twoje konto'}
+                title={displayName || user?.email || 'Twoje konto'}
                 // One stat, and only when it is not already the title. Verification
                 // cannot vary here: sign-in is refused while an address is
                 // unconfirmed and the address is read-only afterwards.
                 stats={
-                    user && fullName
+                    user && displayName
                         ? [{ label: 'E-mail', value: user.email }]
                         : []
                 }

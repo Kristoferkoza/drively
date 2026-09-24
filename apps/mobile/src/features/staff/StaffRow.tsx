@@ -1,4 +1,5 @@
 import { Badge, NavRow, Text } from '@/components/ui';
+import { fullName } from '@/lib/fullName';
 import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
 
 import { type StaffMember } from './api';
@@ -19,10 +20,9 @@ export function StaffRow({
     first?: boolean;
     last?: boolean;
 }) {
-    const fullName = [member.firstName, member.lastName]
-        .filter(Boolean)
-        .join(' ');
-    const displayName = fullName || member.email;
+    const displayName = fullName(member, member.email);
+    // The e-mail goes under the name only when there is a name above it.
+    const hasName = fullName(member) !== '';
 
     return (
         <NavRow
@@ -41,7 +41,7 @@ export function StaffRow({
             last={last}
             className="bg-card"
         >
-            {fullName ? (
+            {hasName ? (
                 <Text className="text-caption text-muted-foreground">
                     {member.email}
                 </Text>

@@ -26,6 +26,7 @@ import {
 import { ApiError } from '@/lib/api/client';
 import { BRAND_EMAIL } from '@/lib/brand';
 import { cn } from '@/lib/cn';
+import { fullName } from '@/lib/fullName';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
@@ -114,9 +115,7 @@ export default function PersonalDataScreen() {
     // The saved name, never the draft: the header states what the school can see
     // today, and the fields below are what it will see once the save goes
     // through.
-    const fullName = [user?.firstName, user?.lastName]
-        .filter(Boolean)
-        .join(' ');
+    const displayName = fullName(user);
 
     return (
         <Screen
@@ -131,7 +130,7 @@ export default function PersonalDataScreen() {
                 // No plate: an account has no short fact to put on one, and an
                 // initial cut out of a name is decoration.
                 eyebrow={user?.email}
-                title={fullName || 'Twoje dane'}
+                title={displayName || 'Twoje dane'}
             />
 
             {/* The gutter is for the two states that have no container of their

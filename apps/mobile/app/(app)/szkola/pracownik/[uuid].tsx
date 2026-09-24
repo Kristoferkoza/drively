@@ -10,6 +10,7 @@ import { StaffAccessPanel } from '@/features/staff/StaffAccessPanel';
 import { fetchStaffMember } from '@/features/staff/api';
 import { isValidityExpired } from '@/features/vehicles/validity';
 import { formatDate } from '@/lib/date';
+import { fullName } from '@/lib/fullName';
 import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
@@ -38,9 +39,7 @@ export default function StaffMemberScreen() {
     const me = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
 
     const data = member.data;
-    const fullName = data
-        ? [data.firstName, data.lastName].filter(Boolean).join(' ')
-        : '';
+    const displayName = fullName(data);
     const today = new Date();
 
     return (
@@ -50,7 +49,7 @@ export default function StaffMemberScreen() {
             className="pb-6"
             onRefresh={member.refetch}
         >
-            <Stack.Screen options={{ title: fullName || 'Pracownik' }} />
+            <Stack.Screen options={{ title: displayName || 'Pracownik' }} />
 
             <SchoolGate
                 access={access}
@@ -68,7 +67,7 @@ export default function StaffMemberScreen() {
                         <View>
                             <ScreenHeader
                                 eyebrow={`Kadra · ${DATA_SCOPE_LABELS[data.dataScope]}`}
-                                title={fullName || data.email}
+                                title={displayName || data.email}
                                 stats={[
                                     {
                                         label: 'Status',
