@@ -1,65 +1,47 @@
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
+import { useWatch } from 'react-hook-form';
 
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { authRoutes } from '@/lib/routes';
 
 import { deleteAccountAction } from '../../lib/actions';
-import {
-    deleteAccountSchema,
-    type DeleteAccountFormInput,
-    type DeleteAccountPayload,
-} from '../../lib/schemas';
+import { deleteAccountSchema } from '../../lib/schemas';
+
+const EMPTY_VALUES = { confirmation: '', currentPassword: '' };
 
 export const useDeleteAccountForm = (onDeleted: () => void) => {
     const router = useRouter();
 
-    const [pending, setPending] = useState(false);
-
-    const form = useForm<DeleteAccountFormInput, unknown, DeleteAccountPayload>(
-        {
-            resolver: zodResolver(deleteAccountSchema),
-            defaultValues: { confirmation: '', currentPassword: '' },
-        },
-    );
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: deleteAccountAction,
+            schema: deleteAccountSchema,
+            defaultFormValues: EMPTY_VALUES,
+        });
 
     const confirmation = useWatch({
         control: form.control,
         name: 'confirmation',
     });
 
-    const reset = () => form.reset({ confirmation: '', currentPassword: '' });
+    const reset = () => form.reset(EMPTY_VALUES);
 
-    const handleDeleteAccount = form.handleSubmit(async (payload) => {
-        try {
-            setPending(true);
-
-            await deleteAccountAction(payload);
-
-            toast.success('Konto zostało usunięte');
+    useFormStateToast(state, {
+        onSuccess: () => {
             onDeleted();
             reset();
-
             router.replace(authRoutes.login.format());
             router.refresh();
-        } catch (error) {
-            if (error instanceof Error) {
-                toast.error(error.message);
-            } else {
-                toast.error('Nie udało się usunąć konta');
-            }
-        } finally {
-            setPending(false);
-        }
+        },
     });
 
     return {
         confirmation,
         form,
-        handleDeleteAccount,
+        formRef,
+        handleDeleteAccount: handleSubmit,
         pending,
         reset,
     };

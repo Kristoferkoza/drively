@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { FormState } from '@/types/form-state';
+
 export const notificationPreferencesSchema = z.object({
     email: z.boolean(),
     push: z.boolean(),
@@ -16,3 +18,7 @@ export const notificationPreferencesSchema = z.object({
 export type NotificationPreferences = z.infer<
     typeof notificationPreferencesSchema
 >;
+
+export interface NotificationPreferencesSaveState extends FormState {
+    preferences?: NotificationPreferences;
+}

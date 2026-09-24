@@ -2,10 +2,7 @@
 
 import { useState } from 'react';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock } from 'lucide-react';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { InputFormField } from '@/components/form-fields';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
@@ -19,6 +16,9 @@ import {
 } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+
 import { changePasswordAction } from '../lib/actions';
 import { changePasswordSchema, type ChangePassword } from '../lib/schemas';
 
@@ -31,31 +31,20 @@ const defaultFormValues: ChangePassword = {
 export const ChangePasswordCard = () => {
     const [open, setOpen] = useState(false);
 
-    const form = useForm<ChangePassword>({
-        resolver: zodResolver(changePasswordSchema),
-        defaultValues: defaultFormValues,
-    });
-
-    const pending = form.formState.isSubmitting;
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: changePasswordAction,
+            schema: changePasswordSchema,
+            defaultFormValues,
+        });
 
     const closeForm = () => {
         setOpen(false);
         form.reset(defaultFormValues);
     };
 
-    const submit = form.handleSubmit(async (values) => {
-        try {
-            await changePasswordAction(values);
-            toast.success('Hasło zostało zmienione');
-            closeForm();
-        } catch (error) {
-            if (error instanceof Error) {
-                toast.error(error.message);
-            } else {
-                toast.error('Nie udało się zmienić hasła');
-            }
-        }
-    });
+    // A refusal keeps the form open on its message; only a change closes it.
+    useFormStateToast(state, { onSuccess: closeForm });
 
     return (
         <Card className="border-border">
@@ -78,8 +67,9 @@ export const ChangePasswordCard = () => {
                 ) : (
                     <Form {...form}>
                         <form
+                            ref={formRef}
                             method="post"
-                            onSubmit={submit}
+                            onSubmit={handleSubmit}
                             className="space-y-4"
                             aria-label="Formularz zmiany hasła"
                             noValidate

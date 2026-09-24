@@ -1,20 +1,19 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
-
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { useId, useState } from 'react';
 
 import { CheckboxFormField } from '@/components/form-fields';
 import { Card, CardContent } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
+import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+
+import { saveUserProfileAction } from '../lib/actions';
 import {
     userProfileFormSchema,
     type UserProfile,
     type UserProfileFormInput,
-    type UserProfileInput,
 } from '../lib/schemas';
 import { ProfileEditableFields } from './ProfileEditableFields';
 import { ProfilePersonalHeader } from './ProfilePersonalHeader';
@@ -22,7 +21,6 @@ import { ProfileReadOnlyFields } from './ProfileReadOnlyFields';
 
 interface ProfilePersonalTabProps {
     initialProfile: UserProfile;
-    onSave: (next: UserProfileInput) => Promise<UserProfile>;
 }
 
 const toFormValues = (profile: UserProfile): UserProfileFormInput => ({
@@ -37,22 +35,22 @@ const toFormValues = (profile: UserProfile): UserProfileFormInput => ({
 
 export const ProfilePersonalTab = ({
     initialProfile,
-    onSave,
 }: ProfilePersonalTabProps) => {
     const id = useId();
 
     const [isEditing, setIsEditing] = useState(false);
-    const [isPending, startTransition] = useTransition();
     const [profile, setProfile] = useState<UserProfile>(initialProfile);
 
-    const form = useForm<UserProfileFormInput, unknown, UserProfileInput>({
-        resolver: zodResolver(userProfileFormSchema),
-        defaultValues: toFormValues(initialProfile),
-    });
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: saveUserProfileAction,
+            schema: userProfileFormSchema,
+            defaultFormValues: toFormValues(initialProfile),
+        });
 
     const titleId = `${id}-profile-personal-title`;
     const formId = `${id}-profile-form`;
-    const disabled = isPending;
+    const disabled = pending;
 
     const beginEdit = () => {
         form.reset(toFormValues(profile));
@@ -64,17 +62,14 @@ export const ProfilePersonalTab = ({
         setIsEditing(false);
     };
 
-    const handleSubmit = form.handleSubmit((values) => {
-        startTransition(() => {
-            onSave({ ...values, uuid: profile.uuid })
-                .then((saved) => {
-                    setProfile(saved);
-                    form.reset(toFormValues(saved));
-                    setIsEditing(false);
-                    toast.success('Dane zostały zapisane');
-                })
-                .catch(() => toast.error('Nie udało się zapisać danych'));
-        });
+    useFormStateToast(state, {
+        onSuccess: ({ profile: saved }) => {
+            if (saved) {
+                setProfile(saved);
+                form.reset(toFormValues(saved));
+            }
+            setIsEditing(false);
+        },
     });
 
     return (
@@ -91,6 +86,7 @@ export const ProfilePersonalTab = ({
             <CardContent>
                 <Form {...form}>
                     <form
+                        ref={formRef}
                         method="post"
                         id={formId}
                         onSubmit={handleSubmit}

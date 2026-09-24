@@ -46,8 +46,17 @@ export const ProfilePreferencesTab = ({
             }));
         }
 
-        try {
-            const saved = await updateNotificationPreferencesAction(next);
+        // A dropped request never reaches the action, so it answers here.
+        const state = await updateNotificationPreferencesAction(next).catch(
+            () => ({
+                success: false,
+                message: 'Nie udało się zapisać preferencji',
+                preferences: undefined,
+            }),
+        );
+        const saved = state.success ? state.preferences : undefined;
+
+        if (saved) {
             setPrefs(saved);
 
             if (isLearningSectionToggle) {
@@ -58,8 +67,8 @@ export const ProfilePreferencesTab = ({
                 router.refresh();
             }
 
-            toast.success('Preferencje zostały zapisane');
-        } catch {
+            toast.success(state.message);
+        } else {
             setPrefs(previousPrefs);
 
             if (isLearningSectionToggle) {
@@ -69,10 +78,10 @@ export const ProfilePreferencesTab = ({
                 }));
             }
 
-            toast.error('Nie udało się zapisać preferencji');
-        } finally {
-            setPendingKey(null);
+            toast.error(state.message);
         }
+
+        setPendingKey(null);
     };
 
     return (

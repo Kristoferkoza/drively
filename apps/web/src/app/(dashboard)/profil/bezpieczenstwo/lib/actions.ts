@@ -1,34 +1,52 @@
 'use server';
 
-import { parseApiErrorMessage } from '@/lib/api-errors';
+import { createMutationAction } from '@/lib/actions';
 import { api } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
+import { readMutation } from '@/server/read-mutation';
+import type { FormState } from '@/types/form-state';
 
 import { changePasswordSchema, type ChangePassword } from './schemas';
 
-// Outside the mutation helper, which answers with a `FormState`: this throws
-// so the dialog that called it can keep the form open on the message.
-export const changePasswordAction = async (
-    payload: ChangePassword,
-): Promise<void> => {
-    const parsed = changePasswordSchema.parse(payload);
-
-    const response = await api.post(authApiPaths.passwordChange.format(), {
-        currentPassword: parsed.currentPassword,
-        newPassword: parsed.newPassword,
-        confirmPassword: parsed.confirmPassword,
-    });
-
-    if (response.status === 204) return;
-
-    if (response.status === 400) {
-        throw new Error(
-            await parseApiErrorMessage(
-                response,
+const changePassword = async (input: ChangePassword) =>
+    readMutation(
+        await api.post(authApiPaths.passwordChange.format(), {
+            currentPassword: input.currentPassword,
+            newPassword: input.newPassword,
+            confirmPassword: input.confirmPassword,
+        }),
+        {
+            key: 'changed',
+            fallbackMessage:
                 'Nie udało się zmienić hasła. Sprawdź dane i spróbuj ponownie.',
-            ),
-        );
-    }
+            failureCode: 'PASSWORD_CHANGE_FAILED',
+        },
+    );
 
-    throw new Error('Nie udało się zmienić hasła. Spróbuj ponownie później.');
-};
+export const changePasswordAction = createMutationAction<
+    ChangePassword,
+    Awaited<ReturnType<typeof changePassword>>,
+    FormState
+>({
+    parse: (formData) => {
+        const parsed = changePasswordSchema.safeParse({
+            currentPassword: formData.get('currentPassword'),
+            newPassword: formData.get('newPassword'),
+            confirmPassword: formData.get('confirmPassword'),
+        });
+        return parsed.success
+            ? { success: true, data: parsed.data }
+            : { success: false };
+    },
+    mutate: changePassword,
+    isSuccess: (result) => Boolean(result.changed),
+    success: () => ({ success: true, message: 'Hasło zostało zmienione' }),
+    failure: ({ result }) => ({
+        success: false,
+        message:
+            result.errorMessage ??
+            'Nie udało się zmienić hasła. Spróbuj ponownie później.',
+    }),
+    errorMessage: 'Nie udało się zmienić hasła. Spróbuj ponownie później.',
+    logLabel: 'changePasswordAction',
+});

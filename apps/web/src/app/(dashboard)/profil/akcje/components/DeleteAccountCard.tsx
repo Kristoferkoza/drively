@@ -17,7 +17,7 @@ import { useDeleteAccountForm } from './delete-account-card/use-delete-account-f
 
 export const DeleteAccountCard = () => {
     const [open, setOpen] = useState(false);
-    const { confirmation, form, handleDeleteAccount, pending, reset } =
+    const { confirmation, form, formRef, handleDeleteAccount, pending, reset } =
         useDeleteAccountForm(() => setOpen(false));
 
     const handleOpenChange = (nextOpen: boolean) => {
@@ -41,6 +41,7 @@ export const DeleteAccountCard = () => {
                 <DeleteAccountDialog
                     confirmation={confirmation}
                     form={form}
+                    formRef={formRef}
                     onOpenChange={handleOpenChange}
                     onSubmit={handleDeleteAccount}
                     open={open}

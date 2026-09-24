@@ -2,6 +2,7 @@ import z from 'zod';
 
 import { getBirthDateValidationError } from '@/lib/birth-date';
 import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
+import type { FormState } from '@/types/form-state';
 
 const phoneRegex = /^\+?[0-9][0-9\s-]{6,31}$/;
 
@@ -90,3 +91,7 @@ export const userProfileFormSchema = userProfileInputSchema
 export type UserProfileInput = z.output<typeof userProfileSaveSchema>;
 export type UserProfileFormInput = z.input<typeof userProfileFormSchema>;
 export type UserProfile = z.output<typeof userProfileSchema>;
+
+export interface UserProfileSaveState extends FormState {
+    profile?: UserProfile;
+}

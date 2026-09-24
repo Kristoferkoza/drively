@@ -1,4 +1,4 @@
-import type { FormEventHandler } from 'react';
+import type { FormEventHandler, RefObject } from 'react';
 
 import { Trash2 } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
@@ -25,6 +25,7 @@ import { DeleteAccountWarning } from './DeleteAccountWarning';
 interface DeleteAccountDialogProps {
     confirmation: string;
     form: UseFormReturn<DeleteAccountFormInput, unknown, DeleteAccountPayload>;
+    formRef: RefObject<HTMLFormElement | null>;
     onOpenChange: (open: boolean) => void;
     onSubmit: FormEventHandler<HTMLFormElement>;
     open: boolean;
@@ -34,6 +35,7 @@ interface DeleteAccountDialogProps {
 export const DeleteAccountDialog = ({
     confirmation,
     form,
+    formRef,
     onOpenChange,
     onSubmit,
     open,
@@ -55,6 +57,7 @@ export const DeleteAccountDialog = ({
 
             <Form {...form}>
                 <form
+                    ref={formRef}
                     method="post"
                     onSubmit={onSubmit}
                     className="space-y-4 py-4"

@@ -21,6 +21,11 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   (`src/server/read-mutation.ts`), never a local `toXMutationResult` or a
   `response.ok` branch. Driver Zone's `ensureDriverZoneMutationResponse` and the
   social onboarding completion, which ends in a redirect, are the two exceptions.
+- A server action answers with a `FormState`, or a subtype carrying the saved
+  record (`profile`, `preferences`); it does not throw to keep a dialog open,
+  because `useHookFormActionState` already keeps it open on a refusal and a
+  production build hides a thrown message. The media upload actions (avatar,
+  school media) are the remaining exception.
 - Use `useHookFormActionState()` and shared form-field adapters for forms.
   The one exception is an action with no field of its own (a button that
   invites, hides, reserves, signs or assigns): `<form action>` with hidden

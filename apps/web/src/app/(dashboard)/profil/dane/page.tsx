@@ -7,7 +7,7 @@ import { authRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { ProfilePersonalTab } from './components/ProfilePersonalTab';
-import { getUserProfileAction, saveUserProfileAction } from './lib/actions';
+import { getUserProfileAction } from './lib/actions';
 
 export const metadata = privatePageMetadata(
     'Dane osobowe',
@@ -23,10 +23,7 @@ const ProfilePersonalPage = async () => {
 
     return (
         <div className="space-y-6">
-            <ProfilePersonalTab
-                initialProfile={profile}
-                onSave={saveUserProfileAction}
-            />
+            <ProfilePersonalTab initialProfile={profile} />
 
             <CandidateProfileSummary profiles={candidateProfiles} />
         </div>
