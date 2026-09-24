@@ -27,8 +27,8 @@ import {
 } from '@/features/calendar/events';
 import { cn } from '@/lib/cn';
 import {
-    formatDate,
-    formatDayHeader,
+    dayHeading,
+    shortDate,
     toISODate,
     toWarsawClockTime,
     toWarsawISODate,
@@ -451,14 +451,6 @@ function metaLine(event: CalendarEvent): string {
     return parts.join(' · ');
 }
 
-// Today and tomorrow get their own word, so the reader does not have to work
-// out whether "poniedziałek, 01.09.2026" is today.
-function dayHeading(iso: string, today: string, tomorrow: string): string {
-    if (iso === today) return `Dziś, ${formatDate(iso)}`;
-    if (iso === tomorrow) return `Jutro, ${formatDate(iso)}`;
-    return formatDayHeader(iso);
-}
-
 /** "Dziś, 14:00" inside the next two days, "03.09, 08:00" after them. */
 function whenLabel(
     event: CalendarEvent,
@@ -468,12 +460,6 @@ function whenLabel(
     if (event.date === today) return `Dziś, ${event.startTime}`;
     if (event.date === tomorrow) return `Jutro, ${event.startTime}`;
     return `${shortDate(event.date)}, ${event.startTime}`;
-}
-
-/** "29.08": the year is noise inside a window two weeks long. */
-function shortDate(iso: string): string {
-    const [, month, day] = iso.split('-');
-    return `${day}.${month}`;
 }
 
 /** The day after an ISO date, by calendar fields, so no offset can shift it. */

@@ -35,8 +35,8 @@ import {
 } from '@/features/schoolWork/calendarApi';
 import { cn } from '@/lib/cn';
 import {
-    formatDate,
-    formatDayHeader,
+    dayHeading,
+    shortDate,
     toISODate,
     toWarsawClockTime,
     warsawParts,
@@ -543,14 +543,6 @@ function weekEyebrow(offset: number): string {
     return weeks === 1 ? 'Tydzień temu' : `${weeks} ${noun} temu`;
 }
 
-// Today and tomorrow get their own word, so the reader does not have to work
-// out whether "wtorek, 01.09.2026" is today.
-function dayHeading(iso: string, today: string, tomorrow: string): string {
-    if (iso === today) return `Dziś, ${formatDate(iso)}`;
-    if (iso === tomorrow) return `Jutro, ${formatDate(iso)}`;
-    return formatDayHeader(iso);
-}
-
 /** "Teraz, do 15:30", "Dziś, 14:00", "Jutro, 08:00", "07.09, 08:00". */
 function whenLabel(
     event: CalendarEvent,
@@ -562,10 +554,4 @@ function whenLabel(
     if (event.date === today) return `Dziś, ${event.startTime}`;
     if (event.date === tomorrow) return `Jutro, ${event.startTime}`;
     return `${shortDate(event.date)}, ${event.startTime}`;
-}
-
-/** "07.09": the year is noise inside a window one week long. */
-function shortDate(iso: string): string {
-    const [, month, day] = iso.split('-');
-    return `${day}.${month}`;
 }

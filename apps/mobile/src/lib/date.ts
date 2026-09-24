@@ -113,3 +113,21 @@ export function formatDayHeader(iso: string): string {
     if (Number.isNaN(date.getTime())) return formatDate(iso);
     return `${WEEKDAYS_PL[warsawParts(date).weekday]}, ${formatDate(iso)}`;
 }
+
+// Today and tomorrow get their own word, so the reader does not have to work
+// out whether "poniedziałek, 01.09.2026" is today.
+export function dayHeading(
+    iso: string,
+    today: string,
+    tomorrow: string,
+): string {
+    if (iso === today) return `Dziś, ${formatDate(iso)}`;
+    if (iso === tomorrow) return `Jutro, ${formatDate(iso)}`;
+    return formatDayHeader(iso);
+}
+
+/** "29.08": the year is noise inside a window of a week or two. */
+export function shortDate(iso: string): string {
+    const [, month, day] = iso.split('-');
+    return `${day}.${month}`;
+}

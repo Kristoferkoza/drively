@@ -1,10 +1,12 @@
 // Smoke test that proves the jest-expo runner and the `@/` path alias work.
 // Covers the pure date/duration formatters used across Teoria and the agenda.
 import {
+    dayHeading,
     formatDate,
     formatDateTime,
     formatDayHeader,
     formatDuration,
+    shortDate,
 } from '@/lib/date';
 
 describe('formatDuration', () => {
@@ -39,5 +41,25 @@ describe('formatDayHeader', () => {
     it('prefixes the Polish weekday', () => {
         // 2026-01-15 is a Thursday.
         expect(formatDayHeader('2026-01-15')).toBe('czwartek, 15.01.2026');
+    });
+});
+
+describe('dayHeading', () => {
+    it('names today and tomorrow, and the weekday after them', () => {
+        expect(dayHeading('2026-09-07', '2026-09-07', '2026-09-08')).toBe(
+            'Dziś, 07.09.2026',
+        );
+        expect(dayHeading('2026-09-08', '2026-09-07', '2026-09-08')).toBe(
+            'Jutro, 08.09.2026',
+        );
+        expect(dayHeading('2026-09-09', '2026-09-07', '2026-09-08')).toBe(
+            'środa, 09.09.2026',
+        );
+    });
+});
+
+describe('shortDate', () => {
+    it('drops the year', () => {
+        expect(shortDate('2026-08-29')).toBe('29.08');
     });
 });
