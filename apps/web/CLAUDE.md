@@ -40,6 +40,10 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   (`src/server/read-mutation.ts`), never a local `toXMutationResult` or a
   `response.ok` branch. Driver Zone's `ensureDriverZoneMutationResponse` and the
   social onboarding completion, which ends in a redirect, are the two exceptions.
+- An action that ends in a `redirect()` (sign-in, sign-up, social onboarding)
+  runs its call through `runRedirectingAction` in `src/app/(auth)/lib/actions.ts`,
+  which lets the redirect through before mapping any other error; never a local
+  `isRedirectError` from `next/dist`.
 - A server action answers with a `FormState`, or a subtype carrying the saved
   record (`profile`, `preferences`); it does not throw to keep a dialog open,
   because `useHookFormActionState` already keeps it open on a refusal and a
