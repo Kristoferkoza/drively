@@ -17,6 +17,7 @@ import { applyFieldErrors } from '@/lib/forms/apply-field-errors';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import { createLessonAction } from '../../lekcje/lib/actions/lesson';
+import { LESSON_SCHEDULE_FORM_FIELDS } from '../../lekcje/lib/lesson-action-errors';
 import { lessonScheduleSchema } from '../../lekcje/lib/schemas';
 import { LessonScheduleFields } from '../../lekcje/nadchodzace/components/LessonScheduleFields';
 import { getDefaultLessonScheduleValues } from '../../lekcje/nadchodzace/components/lesson-schedule-defaults';
@@ -68,26 +69,7 @@ export const CalendarLessonProposalForm = ({
         });
 
     useEffect(() => {
-        applyFieldErrors(form, state.fieldErrors, {
-            schoolSlug: 'schoolSlug',
-            lessonUuid: 'lessonUuid',
-            lessonSourceKey: 'lessonSourceKey',
-            enrollmentUuid: 'lessonSourceKey',
-            drivingHourBalanceUuid: 'lessonSourceKey',
-            instructorUuid: 'instructorUuid',
-            vehicleUuid: 'vehicleUuid',
-            category: 'category',
-            lessonDate: 'lessonDate',
-            startTime: 'startTime',
-            startsAt: 'lessonDate',
-            durationMinutes: 'durationMinutes',
-            endsAt: 'durationMinutes',
-            practiceUnits: 'durationMinutes',
-            topic: 'topic',
-            startLocation: 'startLocation',
-            startLocationNote: 'startLocationNote',
-            requiresStudentConfirmation: 'requiresStudentConfirmation',
-        });
+        applyFieldErrors(form, state.fieldErrors, LESSON_SCHEDULE_FORM_FIELDS);
     }, [form, state.fieldErrors]);
 
     useFormStateToast(state, { onSuccess });

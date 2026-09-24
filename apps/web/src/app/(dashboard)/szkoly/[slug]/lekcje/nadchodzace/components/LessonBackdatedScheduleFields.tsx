@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import type { UseFormReturn } from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
@@ -31,6 +31,7 @@ import {
     getMatchingLessonVehicles,
     getVehicleComplianceWarning,
 } from './lesson-schedule-options';
+import { useLessonResourceDefaults } from './use-lesson-resource-defaults';
 
 type BackdatedLessonScheduleForm = UseFormReturn<
     BackdatedLessonScheduleFormInput,
@@ -86,31 +87,12 @@ export const LessonBackdatedScheduleFields = ({
         instructorOptions.length > 0 &&
         vehicleOptions.length > 0;
 
-    useEffect(() => {
-        form.setValue('category', selectedCategory);
-
-        const currentInstructorUuid = form.getValues('instructorUuid');
-        if (
-            !instructorOptions.some(
-                (instructor) => instructor.uuid === currentInstructorUuid,
-            )
-        ) {
-            form.setValue('instructorUuid', instructorOptions[0]?.uuid ?? '', {
-                shouldValidate: true,
-            });
-        }
-
-        const currentVehicleUuid = form.getValues('vehicleUuid');
-        if (
-            !vehicleOptions.some(
-                (vehicle) => vehicle.uuid === currentVehicleUuid,
-            )
-        ) {
-            form.setValue('vehicleUuid', vehicleOptions[0]?.uuid ?? '', {
-                shouldValidate: true,
-            });
-        }
-    }, [form, instructorOptions, selectedCategory, vehicleOptions]);
+    useLessonResourceDefaults({
+        form,
+        category: selectedCategory,
+        instructorOptions,
+        vehicleOptions,
+    });
 
     return (
         <>

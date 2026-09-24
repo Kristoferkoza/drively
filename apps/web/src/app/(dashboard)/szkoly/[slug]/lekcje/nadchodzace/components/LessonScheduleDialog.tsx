@@ -29,6 +29,7 @@ import {
     createLessonAction,
     rescheduleLessonAction,
 } from '../../lib/actions/lesson';
+import { LESSON_SCHEDULE_FORM_FIELDS } from '../../lib/lesson-action-errors';
 import { lessonScheduleSchema } from '../../lib/schemas';
 import { LessonScheduleFields } from './LessonScheduleFields';
 import { getDefaultLessonScheduleValues } from './lesson-schedule-defaults';
@@ -74,26 +75,7 @@ export const LessonScheduleDialog = ({
     const TriggerIcon = lesson ? Edit : CalendarPlus;
 
     useEffect(() => {
-        applyFieldErrors(form, state.fieldErrors, {
-            schoolSlug: 'schoolSlug',
-            lessonUuid: 'lessonUuid',
-            lessonSourceKey: 'lessonSourceKey',
-            enrollmentUuid: 'lessonSourceKey',
-            drivingHourBalanceUuid: 'lessonSourceKey',
-            instructorUuid: 'instructorUuid',
-            vehicleUuid: 'vehicleUuid',
-            category: 'category',
-            lessonDate: 'lessonDate',
-            startTime: 'startTime',
-            startsAt: 'lessonDate',
-            durationMinutes: 'durationMinutes',
-            endsAt: 'durationMinutes',
-            practiceUnits: 'durationMinutes',
-            topic: 'topic',
-            startLocation: 'startLocation',
-            startLocationNote: 'startLocationNote',
-            requiresStudentConfirmation: 'requiresStudentConfirmation',
-        });
+        applyFieldErrors(form, state.fieldErrors, LESSON_SCHEDULE_FORM_FIELDS);
     }, [form, state.fieldErrors]);
 
     const requiresStudentConfirmation =

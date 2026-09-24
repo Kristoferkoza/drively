@@ -39,6 +39,7 @@ import {
     getMatchingLessonInstructors,
     getMatchingLessonVehicles,
 } from './lesson-schedule-options';
+import { useLessonResourceDefaults } from './use-lesson-resource-defaults';
 
 type LessonScheduleForm = UseFormReturn<
     LessonScheduleFormInput,
@@ -149,49 +150,19 @@ export const LessonScheduleFields = ({
         hasInstructor &&
         vehicleOptions.length > 0;
 
-    useEffect(() => {
-        form.setValue('category', selectedCategory);
+    useLessonResourceDefaults({
+        form,
+        category: selectedCategory,
+        instructorOptions,
+        vehicleOptions,
+        keepInstructor: Boolean(lesson) || lockInstructor,
+    });
 
+    useEffect(() => {
         if (forceStudentConfirmation) {
             form.setValue('requiresStudentConfirmation', true);
         }
-
-        if (!lesson && !lockInstructor) {
-            const currentInstructorUuid = form.getValues('instructorUuid');
-            if (
-                !instructorOptions.some(
-                    (instructor) => instructor.uuid === currentInstructorUuid,
-                )
-            ) {
-                form.setValue(
-                    'instructorUuid',
-                    instructorOptions[0]?.uuid ?? '',
-                    {
-                        shouldValidate: true,
-                    },
-                );
-            }
-        }
-
-        const currentVehicleUuid = form.getValues('vehicleUuid');
-        if (
-            !vehicleOptions.some(
-                (vehicle) => vehicle.uuid === currentVehicleUuid,
-            )
-        ) {
-            form.setValue('vehicleUuid', vehicleOptions[0]?.uuid ?? '', {
-                shouldValidate: true,
-            });
-        }
-    }, [
-        forceStudentConfirmation,
-        form,
-        instructorOptions,
-        lesson,
-        lockInstructor,
-        selectedCategory,
-        vehicleOptions,
-    ]);
+    }, [forceStudentConfirmation, form]);
 
     return (
         <>

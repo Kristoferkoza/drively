@@ -74,6 +74,38 @@ const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
     completion_note: 'completionNote',
 };
 
+// Where a field error lands in the scheduling form: the backend's time and
+// source names collapse onto the field the person actually edits.
+const SCHEDULE_FORM_FIELDS = {
+    schoolSlug: 'schoolSlug',
+    lessonSourceKey: 'lessonSourceKey',
+    enrollmentUuid: 'lessonSourceKey',
+    drivingHourBalanceUuid: 'lessonSourceKey',
+    instructorUuid: 'instructorUuid',
+    vehicleUuid: 'vehicleUuid',
+    category: 'category',
+    lessonDate: 'lessonDate',
+    startTime: 'startTime',
+    startsAt: 'lessonDate',
+    durationMinutes: 'durationMinutes',
+    endsAt: 'durationMinutes',
+    practiceUnits: 'durationMinutes',
+    topic: 'topic',
+    startLocation: 'startLocation',
+    startLocationNote: 'startLocationNote',
+} as const;
+
+export const LESSON_SCHEDULE_FORM_FIELDS = {
+    ...SCHEDULE_FORM_FIELDS,
+    lessonUuid: 'lessonUuid',
+    requiresStudentConfirmation: 'requiresStudentConfirmation',
+} as const;
+
+export const BACKDATED_LESSON_FORM_FIELDS = {
+    ...SCHEDULE_FORM_FIELDS,
+    completionNote: 'completionNote',
+} as const;
+
 export const lessonFieldErrorKeys = [
     'schoolSlug',
     'lessonUuid',

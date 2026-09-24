@@ -96,104 +96,72 @@ export const buildLessonDateTimeRange = ({
     };
 };
 
-export const lessonScheduleSchema = z
-    .object({
-        schoolSlug: schoolSlugSchema,
-        lessonUuid: z.uuid().optional(),
-        lessonSourceKey: z
-            .string()
-            .trim()
-            .min(1, { error: 'Wybierz kursanta albo saldo godzin.' }),
-        instructorUuid: z.uuid({ error: 'Wybierz instruktora.' }),
-        vehicleUuid: z.uuid({ error: 'Wybierz pojazd.' }),
-        category: licenseCategoryCodeSchema,
-        lessonDate: lessonDateSchema,
-        startTime: timeInputSchema,
-        durationMinutes: durationMinutesSchema,
-        topic: drivingLessonTopicSchema,
-        startLocation: z
-            .string()
-            .trim()
-            .max(255, {
-                error: 'Lokalizacja startu może mieć maksymalnie 255 znaków.',
-            })
-            .default(''),
-        startLocationNote: z
-            .string()
-            .trim()
-            .max(1200, {
-                error: 'Notatka lokalizacji może mieć maksymalnie 1200 znaków.',
-            })
-            .default(''),
-        requiresStudentConfirmation: booleanFormSchema,
-        // Set once the office confirms the "add a one-off
-        // availability and proceed anyway" recovery the calendar's
-        // drag-to-reschedule flow already offers.
-        extendAvailability: booleanFormSchema,
-    })
-    .superRefine((value, ctx) => {
-        if (buildLessonDateTimeRange(value)) return;
+// What a regular and a backdated lesson both carry.
+const lessonScheduleBaseSchema = z.object({
+    schoolSlug: schoolSlugSchema,
+    lessonSourceKey: z
+        .string()
+        .trim()
+        .min(1, { error: 'Wybierz kursanta albo saldo godzin.' }),
+    instructorUuid: z.uuid({ error: 'Wybierz instruktora.' }),
+    vehicleUuid: z.uuid({ error: 'Wybierz pojazd.' }),
+    category: licenseCategoryCodeSchema,
+    lessonDate: lessonDateSchema,
+    startTime: timeInputSchema,
+    durationMinutes: durationMinutesSchema,
+    topic: drivingLessonTopicSchema,
+    startLocation: z
+        .string()
+        .trim()
+        .max(255, {
+            error: 'Lokalizacja startu może mieć maksymalnie 255 znaków.',
+        })
+        .default(''),
+    startLocationNote: z
+        .string()
+        .trim()
+        .max(1200, {
+            error: 'Notatka lokalizacji może mieć maksymalnie 1200 znaków.',
+        })
+        .default(''),
+    // Set once the office confirms the "add a one-off availability and proceed
+    // anyway" recovery the calendar's drag-to-reschedule flow already offers.
+    extendAvailability: booleanFormSchema,
+});
 
-        ctx.addIssue({
-            code: 'custom',
-            path: ['durationMinutes'],
-            message: 'Lekcja musi zakończyć się tego samego dnia.',
-        });
+const endsOnTheSameDay = (value: LessonDateTimeInput, ctx: z.RefinementCtx) => {
+    if (buildLessonDateTimeRange(value)) return;
+
+    ctx.addIssue({
+        code: 'custom',
+        path: ['durationMinutes'],
+        message: 'Lekcja musi zakończyć się tego samego dnia.',
     });
+};
+
+export const lessonScheduleSchema = lessonScheduleBaseSchema
+    .extend({
+        lessonUuid: z.uuid().optional(),
+        requiresStudentConfirmation: booleanFormSchema,
+    })
+    .superRefine(endsOnTheSameDay);
 
 export type CancelLessonInput = z.output<typeof cancelLessonSchema>;
 export type LessonScheduleFormInput = z.input<typeof lessonScheduleSchema>;
 export type LessonScheduleFormData = z.output<typeof lessonScheduleSchema>;
 
-// Recording a lesson that already happened, so a separate schema: no
-// `requiresStudentConfirmation`, no `lessonUuid`, and a `completionNote`, because
-// the backend creates and completes the lesson in one request.
-export const backdatedLessonScheduleSchema = z
-    .object({
-        schoolSlug: schoolSlugSchema,
-        lessonSourceKey: z
-            .string()
-            .trim()
-            .min(1, { error: 'Wybierz kursanta albo saldo godzin.' }),
-        instructorUuid: z.uuid({ error: 'Wybierz instruktora.' }),
-        vehicleUuid: z.uuid({ error: 'Wybierz pojazd.' }),
-        category: licenseCategoryCodeSchema,
-        lessonDate: lessonDateSchema,
-        startTime: timeInputSchema,
-        durationMinutes: durationMinutesSchema,
-        topic: drivingLessonTopicSchema,
-        startLocation: z
-            .string()
-            .trim()
-            .max(255, {
-                error: 'Lokalizacja startu może mieć maksymalnie 255 znaków.',
-            })
-            .default(''),
-        startLocationNote: z
-            .string()
-            .trim()
-            .max(1200, {
-                error: 'Notatka lokalizacji może mieć maksymalnie 1200 znaków.',
-            })
-            .default(''),
+// Recording a lesson that already happened: no `requiresStudentConfirmation`,
+// no `lessonUuid`, and a `completionNote`, because the backend creates and
+// completes the lesson in one request.
+export const backdatedLessonScheduleSchema = lessonScheduleBaseSchema
+    .extend({
         completionNote: z
             .string()
             .trim()
             .max(1200, { error: 'Notatka może mieć maksymalnie 1200 znaków.' })
             .default(''),
-        // The same recovery for a slot outside the instructor's
-        // declared availability, reused unchanged for a backdated entry.
-        extendAvailability: booleanFormSchema,
     })
-    .superRefine((value, ctx) => {
-        if (buildLessonDateTimeRange(value)) return;
-
-        ctx.addIssue({
-            code: 'custom',
-            path: ['durationMinutes'],
-            message: 'Lekcja musi zakończyć się tego samego dnia.',
-        });
-    });
+    .superRefine(endsOnTheSameDay);
 
 export type BackdatedLessonScheduleFormInput = z.input<
     typeof backdatedLessonScheduleSchema

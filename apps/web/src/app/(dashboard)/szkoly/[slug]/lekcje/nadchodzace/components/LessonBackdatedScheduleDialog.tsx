@@ -23,6 +23,7 @@ import { applyFieldErrors } from '@/lib/forms/apply-field-errors';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import { recordBackdatedLessonAction } from '../../lib/actions/lesson';
+import { BACKDATED_LESSON_FORM_FIELDS } from '../../lib/lesson-action-errors';
 import { backdatedLessonScheduleSchema } from '../../lib/schemas';
 import { LessonBackdatedScheduleFields } from './LessonBackdatedScheduleFields';
 import { getDefaultLessonScheduleValues } from './lesson-schedule-defaults';
@@ -62,25 +63,7 @@ export const LessonBackdatedScheduleDialog = ({
     });
 
     useEffect(() => {
-        applyFieldErrors(form, state.fieldErrors, {
-            schoolSlug: 'schoolSlug',
-            lessonSourceKey: 'lessonSourceKey',
-            enrollmentUuid: 'lessonSourceKey',
-            drivingHourBalanceUuid: 'lessonSourceKey',
-            instructorUuid: 'instructorUuid',
-            vehicleUuid: 'vehicleUuid',
-            category: 'category',
-            lessonDate: 'lessonDate',
-            startTime: 'startTime',
-            startsAt: 'lessonDate',
-            durationMinutes: 'durationMinutes',
-            endsAt: 'durationMinutes',
-            practiceUnits: 'durationMinutes',
-            topic: 'topic',
-            startLocation: 'startLocation',
-            startLocationNote: 'startLocationNote',
-            completionNote: 'completionNote',
-        });
+        applyFieldErrors(form, state.fieldErrors, BACKDATED_LESSON_FORM_FIELDS);
     }, [form, state.fieldErrors]);
 
     const needsAvailability = state.needsAvailability === true;

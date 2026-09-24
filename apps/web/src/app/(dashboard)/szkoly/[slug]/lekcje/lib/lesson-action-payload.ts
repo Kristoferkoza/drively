@@ -77,33 +77,24 @@ export interface LessonRescheduleInput extends LessonMutationInput {
     lessonUuid: string;
 }
 
-const getLessonScheduleFormInput = (formData: FormData) => {
-    const lessonUuid = getStringValue(formData, 'lessonUuid');
+const getBaseScheduleFormInput = (formData: FormData) => ({
+    schoolSlug: getStringValue(formData, 'schoolSlug'),
+    lessonSourceKey: getStringValue(formData, 'lessonSourceKey'),
+    instructorUuid: getStringValue(formData, 'instructorUuid'),
+    vehicleUuid: getStringValue(formData, 'vehicleUuid'),
+    category: getStringValue(formData, 'category'),
+    lessonDate: getStringValue(formData, 'lessonDate'),
+    startTime: getStringValue(formData, 'startTime'),
+    durationMinutes: getStringValue(formData, 'durationMinutes'),
+    topic: getStringValue(formData, 'topic'),
+    startLocation: getStringValue(formData, 'startLocation'),
+    startLocationNote: getStringValue(formData, 'startLocationNote'),
+    extendAvailability: getStringValue(formData, 'extendAvailability'),
+});
 
-    return {
-        schoolSlug: getStringValue(formData, 'schoolSlug'),
-        ...(lessonUuid ? { lessonUuid } : {}),
-        lessonSourceKey: getStringValue(formData, 'lessonSourceKey'),
-        instructorUuid: getStringValue(formData, 'instructorUuid'),
-        vehicleUuid: getStringValue(formData, 'vehicleUuid'),
-        category: getStringValue(formData, 'category'),
-        lessonDate: getStringValue(formData, 'lessonDate'),
-        startTime: getStringValue(formData, 'startTime'),
-        durationMinutes: getStringValue(formData, 'durationMinutes'),
-        topic: getStringValue(formData, 'topic'),
-        startLocation: getStringValue(formData, 'startLocation'),
-        startLocationNote: getStringValue(formData, 'startLocationNote'),
-        requiresStudentConfirmation: getStringValue(
-            formData,
-            'requiresStudentConfirmation',
-        ),
-        extendAvailability: getStringValue(formData, 'extendAvailability'),
-    };
-};
-
-const buildLessonPayload = (
-    input: LessonScheduleFormData,
-): LessonPayload | null => {
+const buildBasePayload = (
+    input: LessonScheduleFormData | BackdatedLessonScheduleFormData,
+) => {
     const dateTimes = buildLessonDateTimeRange(input);
     if (!dateTimes) return null;
 
@@ -122,9 +113,33 @@ const buildLessonPayload = (
         topic: input.topic,
         startLocation: input.startLocation,
         startLocationNote: input.startLocationNote,
-        requiresStudentConfirmation: input.requiresStudentConfirmation,
         extendAvailability: input.extendAvailability,
     };
+};
+
+const getLessonScheduleFormInput = (formData: FormData) => {
+    const lessonUuid = getStringValue(formData, 'lessonUuid');
+
+    return {
+        ...getBaseScheduleFormInput(formData),
+        ...(lessonUuid ? { lessonUuid } : {}),
+        requiresStudentConfirmation: getStringValue(
+            formData,
+            'requiresStudentConfirmation',
+        ),
+    };
+};
+
+const buildLessonPayload = (
+    input: LessonScheduleFormData,
+): LessonPayload | null => {
+    const base = buildBasePayload(input);
+    return base
+        ? {
+              ...base,
+              requiresStudentConfirmation: input.requiresStudentConfirmation,
+          }
+        : null;
 };
 
 export const getCreateLessonInput = (
@@ -202,46 +217,17 @@ export interface BackdatedLessonMutationInput {
     payload: BackdatedLessonPayload;
 }
 
+// A backdated lesson carries a completion note and never a confirmation request.
 const getBackdatedLessonScheduleFormInput = (formData: FormData) => ({
-    schoolSlug: getStringValue(formData, 'schoolSlug'),
-    lessonSourceKey: getStringValue(formData, 'lessonSourceKey'),
-    instructorUuid: getStringValue(formData, 'instructorUuid'),
-    vehicleUuid: getStringValue(formData, 'vehicleUuid'),
-    category: getStringValue(formData, 'category'),
-    lessonDate: getStringValue(formData, 'lessonDate'),
-    startTime: getStringValue(formData, 'startTime'),
-    durationMinutes: getStringValue(formData, 'durationMinutes'),
-    topic: getStringValue(formData, 'topic'),
-    startLocation: getStringValue(formData, 'startLocation'),
-    startLocationNote: getStringValue(formData, 'startLocationNote'),
+    ...getBaseScheduleFormInput(formData),
     completionNote: getStringValue(formData, 'completionNote'),
-    extendAvailability: getStringValue(formData, 'extendAvailability'),
 });
 
 const buildBackdatedLessonPayload = (
     input: BackdatedLessonScheduleFormData,
 ): BackdatedLessonPayload | null => {
-    const dateTimes = buildLessonDateTimeRange(input);
-    if (!dateTimes) return null;
-
-    const source = parseLessonSourceKey(input.lessonSourceKey);
-    if (!source) return null;
-
-    return {
-        ...(source.type === 'course'
-            ? { enrollmentUuid: source.uuid }
-            : { drivingHourBalanceUuid: source.uuid }),
-        instructorUuid: input.instructorUuid,
-        vehicleUuid: input.vehicleUuid,
-        category: input.category,
-        startsAt: dateTimes.startsAt,
-        endsAt: dateTimes.endsAt,
-        topic: input.topic,
-        startLocation: input.startLocation,
-        startLocationNote: input.startLocationNote,
-        completionNote: input.completionNote,
-        extendAvailability: input.extendAvailability,
-    };
+    const base = buildBasePayload(input);
+    return base ? { ...base, completionNote: input.completionNote } : null;
 };
 
 export const getCreateBackdatedLessonInput = (
