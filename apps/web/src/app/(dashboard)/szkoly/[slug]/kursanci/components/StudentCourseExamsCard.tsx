@@ -5,6 +5,7 @@ import {
     DetailSectionTitle,
 } from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
+import { RecordRow } from '@/components/RecordRow';
 import { ExamStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 
@@ -28,10 +29,7 @@ export const StudentCourseExamsCard = ({
         {exams.length > 0 ? (
             <div className="space-y-2">
                 {exams.map((exam) => (
-                    <div
-                        key={exam.uuid}
-                        className="bg-muted flex flex-col gap-2 rounded-none p-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
+                    <RecordRow key={exam.uuid}>
                         <div className="space-y-1 text-sm">
                             <div className="font-bold">
                                 {getCourseExamKindLabel(exam.examKind)} ·{' '}
@@ -57,7 +55,7 @@ export const StudentCourseExamsCard = ({
                             )}
                         </div>
                         <ExamStatusBadge status={exam.status} />
-                    </div>
+                    </RecordRow>
                 ))}
             </div>
         ) : (

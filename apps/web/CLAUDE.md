@@ -64,6 +64,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 - A subsection of a detail page is a `Card`, rendered through
   `DetailSectionCard` and `DetailSectionTitle` (`src/components/DetailSectionCard.tsx`),
   never a hand-built `bg-card rounded-lg border p-4` div with a bare `Heading`.
+  A record inside such a card (its lines on the left, its status or actions on
+  the right) is a `RecordRow` (`src/components/RecordRow.tsx`), never a
+  hand-built `bg-muted` flex row.
 
 ## File names
 

@@ -5,6 +5,7 @@ import {
     DetailSectionTitle,
 } from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
+import { RecordRow } from '@/components/RecordRow';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
@@ -50,9 +51,9 @@ export const StudentTheoryPracticeCard = ({
             ) : (
                 <ul className="space-y-2">
                     {signal.attempts.map((attempt, index) => (
-                        <li
+                        <RecordRow
+                            as="li"
                             key={`${attempt.finishedAt?.toISOString() ?? 'brak'}-${index}`}
-                            className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-none px-3 py-2 text-sm"
                         >
                             <span>
                                 {attempt.finishedAt ? (
@@ -75,7 +76,7 @@ export const StudentTheoryPracticeCard = ({
                                     {attempt.passed ? 'Zdany' : 'Niezdany'}
                                 </Badge>
                             </span>
-                        </li>
+                        </RecordRow>
                     ))}
                 </ul>
             )}

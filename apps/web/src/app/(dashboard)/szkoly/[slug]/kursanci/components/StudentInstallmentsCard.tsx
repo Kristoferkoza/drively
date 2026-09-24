@@ -11,6 +11,7 @@ import {
     DetailSectionTitle,
 } from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
+import { RecordRow } from '@/components/RecordRow';
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
 import {
@@ -197,10 +198,7 @@ export const StudentInstallmentsCard = ({
 
                     <ul className="space-y-2">
                         {summary.installments.map((installment) => (
-                            <li
-                                key={installment.uuid}
-                                className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-none px-3 py-2 text-sm"
-                            >
+                            <RecordRow as="li" key={installment.uuid}>
                                 <div>
                                     <p className="font-bold tabular-nums">
                                         {formatMoney(installment.amount)}
@@ -305,7 +303,7 @@ export const StudentInstallmentsCard = ({
                                         )}
                                     </div>
                                 )}
-                            </li>
+                            </RecordRow>
                         ))}
                     </ul>
                 </>

@@ -5,6 +5,7 @@ import {
     DetailSectionTitle,
 } from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
+import { RecordRow } from '@/components/RecordRow';
 import { DateTime } from '@/components/time/DateTime';
 
 import { formatMoney } from '@/lib/formatters/money';
@@ -25,10 +26,7 @@ export const StudentCoursePaymentsCard = ({
         {payments.length > 0 ? (
             <div className="space-y-2">
                 {payments.map((payment) => (
-                    <div
-                        key={payment.uuid}
-                        className="bg-muted flex items-center justify-between rounded-none p-3 text-sm"
-                    >
+                    <RecordRow key={payment.uuid}>
                         <div>
                             <div className="font-bold tabular-nums">
                                 {formatMoney(payment.amount)}
@@ -60,7 +58,7 @@ export const StudentCoursePaymentsCard = ({
                             )}
                         </div>
                         <PaymentStatusBadge status={payment.status} />
-                    </div>
+                    </RecordRow>
                 ))}
             </div>
         ) : (

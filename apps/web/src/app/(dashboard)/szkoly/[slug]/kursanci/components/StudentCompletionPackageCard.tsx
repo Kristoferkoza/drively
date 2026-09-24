@@ -6,6 +6,7 @@ import {
     DetailSectionCard,
     DetailSectionTitle,
 } from '@/components/DetailSectionCard';
+import { RecordRow } from '@/components/RecordRow';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -81,10 +82,7 @@ export const StudentCompletionPackageCard = ({
         >
             <ul className="space-y-2">
                 {packageState.documents.map((document) => (
-                    <li
-                        key={document.key}
-                        className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-sm"
-                    >
+                    <RecordRow as="li" key={document.key}>
                         <div className="flex min-w-0 items-start gap-2">
                             {document.available ? (
                                 <Check
@@ -126,7 +124,7 @@ export const StudentCompletionPackageCard = ({
                                 </Link>
                             </Button>
                         )}
-                    </li>
+                    </RecordRow>
                 ))}
             </ul>
         </DetailSectionCard>

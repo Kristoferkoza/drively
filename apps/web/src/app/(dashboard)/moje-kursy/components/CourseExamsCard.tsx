@@ -6,6 +6,7 @@ import { CalendarCheck, Save } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { IconText } from '@/components/IconText';
+import { RecordRow } from '@/components/RecordRow';
 import {
     DatePickerFormField,
     InputFormField,
@@ -95,10 +96,7 @@ export const CourseExamsCard = ({
                 {exams.length > 0 ? (
                     <div className="space-y-2">
                         {exams.map((exam) => (
-                            <div
-                                key={exam.uuid}
-                                className="bg-muted flex flex-col gap-2 rounded-md p-3 sm:flex-row sm:items-center sm:justify-between"
-                            >
+                            <RecordRow key={exam.uuid}>
                                 <div className="space-y-1 text-sm">
                                     <div className="font-bold">
                                         {getCourseExamKindLabel(exam.examKind)}{' '}
@@ -143,7 +141,7 @@ export const CourseExamsCard = ({
                                         )}
                                 </div>
                                 <ExamStatusBadge status={exam.status} />
-                            </div>
+                            </RecordRow>
                         ))}
                     </div>
                 ) : (

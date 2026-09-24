@@ -6,6 +6,7 @@ import {
 } from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
 import { IconText } from '@/components/IconText';
+import { RecordRow } from '@/components/RecordRow';
 import { LessonStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 
@@ -100,10 +101,7 @@ export const StudentCourseRecentLessonsCard = ({
             {student.recentLessons.length > 0 ? (
                 <div className="space-y-2">
                     {student.recentLessons.map((lesson) => (
-                        <div
-                            key={lesson.uuid}
-                            className="bg-muted flex flex-col gap-2 rounded-none p-3 sm:flex-row sm:items-center sm:justify-between"
-                        >
+                        <RecordRow key={lesson.uuid}>
                             <div className="space-y-1 text-sm">
                                 <div className="font-bold">
                                     <DateTime date={lesson.date} /> ·{' '}
@@ -142,7 +140,7 @@ export const StudentCourseRecentLessonsCard = ({
                                     )}
                             </div>
                             <LessonStatusBadge status={lesson.status} />
-                        </div>
+                        </RecordRow>
                     ))}
                 </div>
             ) : (
