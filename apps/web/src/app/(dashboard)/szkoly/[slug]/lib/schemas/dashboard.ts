@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { reviewSchema } from '@/components/reviews/schemas';
+
 import { drivingLessonsSchema } from '@/lib/lesson/schemas';
 import { createRawSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
@@ -14,7 +16,6 @@ import {
 } from '../../(students)/lib/schemas';
 import { vehiclesPreviewStatsSchema } from '../../(vehicles)/lib/schemas';
 import { monthlyIncomeSchema } from '../../finanse/lib/monthly-income-schema';
-import { schoolReviewSchema } from '../../opinie/lib/schemas';
 import { announcementsPreviewSchema } from '../../szkola/ogloszenia/lib/schemas/preview';
 
 const reviewsStatsSchema = z.object({
@@ -24,7 +25,7 @@ const reviewsStatsSchema = z.object({
     publicCount: z.int().nonnegative(),
     pendingCount: z.int().nonnegative(),
     hiddenCount: z.int().nonnegative(),
-    latestReviews: z.array(schoolReviewSchema),
+    latestReviews: z.array(reviewSchema),
 });
 
 const pricingStatsSchema = z.object({

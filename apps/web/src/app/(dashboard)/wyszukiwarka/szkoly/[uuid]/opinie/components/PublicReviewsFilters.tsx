@@ -2,14 +2,9 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
-
-import {
-    EntitySearchFilters,
-    createFilterValueSetter,
-    createNullableFilterSetter,
-} from '@/components/entity/filters';
+import { EntitySearchFilters } from '@/components/entity/filters';
 import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
+import { useReviewFilters } from '@/components/reviews/use-review-filters';
 import type { PublicReviewsSummary } from '@/components/school-profile/schemas';
 import { SingleSelect, type SelectOption } from '@/components/select';
 
@@ -24,21 +19,13 @@ export const PublicReviewsFilters = ({
     summary,
     startTransition,
 }: PublicReviewsFiltersProps) => {
-    const [{ szukaj, ocena, kategoria, sortowanie }, setFilters] =
-        useQueryStates(
-            {
-                szukaj: parseAsString.withDefault(''),
-                ocena: parseAsString.withDefault(''),
-                kategoria: parseAsString.withDefault(''),
-                sortowanie: parseAsString.withDefault('date-desc'),
-                strona: parseAsIndex.withDefault(0),
-            },
-            {
-                shallow: false,
-                limitUrlUpdates: debounce(200),
-                startTransition,
-            },
-        );
+    const {
+        filters: { szukaj, ocena, kategoria, sortowanie },
+        setSearch,
+        setRating,
+        setCategory,
+        setSortBy,
+    } = useReviewFilters(startTransition);
 
     const categoryOptions: SelectOption[] = summary.categoryCounts.map(
         (category) => ({
@@ -46,13 +33,6 @@ export const PublicReviewsFilters = ({
             label: `${category.code} (${category.count})`,
         }),
     );
-
-    const setSearch = createNullableFilterSetter(setFilters, 'szukaj');
-    const setRating = createNullableFilterSetter(setFilters, 'ocena');
-    const setCategory = createNullableFilterSetter(setFilters, 'kategoria');
-    const setSortBy = createFilterValueSetter(setFilters, 'sortowanie', {
-        emptyValue: 'date-desc',
-    });
 
     return (
         <EntitySearchFilters

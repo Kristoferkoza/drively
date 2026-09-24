@@ -2,15 +2,15 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+import { parseAsString } from 'nuqs';
 
 import {
     EntitySearchFilters,
     createClearFiltersHandler,
-    createFilterValueSetter,
     createNullableFilterSetter,
 } from '@/components/entity/filters';
 import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
+import { useReviewFilters } from '@/components/reviews/use-review-filters';
 import { SingleSelect, type SelectOption } from '@/components/select';
 
 import { reviewSortOptions, reviewStatusOptions } from '../lib/constants';
@@ -25,22 +25,16 @@ export const ReviewsFilters = ({
     summary,
     startTransition,
 }: ReviewsFiltersProps) => {
-    const [{ szukaj, status, ocena, kategoria, sortowanie }, setFilters] =
-        useQueryStates(
-            {
-                szukaj: parseAsString.withDefault(''),
-                status: parseAsString.withDefault(''),
-                ocena: parseAsString.withDefault(''),
-                kategoria: parseAsString.withDefault(''),
-                sortowanie: parseAsString.withDefault('date-desc'),
-                strona: parseAsIndex.withDefault(0),
-            },
-            {
-                shallow: false,
-                limitUrlUpdates: debounce(200),
-                startTransition,
-            },
-        );
+    const {
+        filters: { szukaj, status, ocena, kategoria, sortowanie },
+        setFilters,
+        setSearch,
+        setRating,
+        setCategory,
+        setSortBy,
+    } = useReviewFilters(startTransition, {
+        status: parseAsString.withDefault(''),
+    });
 
     const categoryOptions: SelectOption[] = summary.categoryCounts.map(
         (category) => ({
@@ -49,13 +43,7 @@ export const ReviewsFilters = ({
         }),
     );
 
-    const setSearch = createNullableFilterSetter(setFilters, 'szukaj');
     const setStatus = createNullableFilterSetter(setFilters, 'status');
-    const setRating = createNullableFilterSetter(setFilters, 'ocena');
-    const setCategory = createNullableFilterSetter(setFilters, 'kategoria');
-    const setSortBy = createFilterValueSetter(setFilters, 'sortowanie', {
-        emptyValue: 'date-desc',
-    });
 
     const activeFiltersCount = [status, kategoria].filter(Boolean).length;
 

@@ -1,21 +1,8 @@
 import z from 'zod';
 
-import { paginatedSchema } from '@/lib/pagination';
-import { dateSchema } from '@/lib/schemas/transforms';
-import { reviewStatusSchema } from '@/lib/status/reviews';
+import { reviewSchema } from '@/components/reviews/schemas';
 
-export const schoolReviewSchema = z.object({
-    uuid: z.uuid(),
-    authorName: z.string(),
-    authorAvatarUrl: z.string().nullable(),
-    category: z.string(),
-    categoryName: z.string(),
-    rating: z.int().min(1).max(5),
-    date: dateSchema,
-    comment: z.string(),
-    status: reviewStatusSchema,
-    statusLabel: z.string(),
-});
+import { paginatedSchema } from '@/lib/pagination';
 
 const reviewRatingCountSchema = z.object({
     rating: z.int().min(1).max(5),
@@ -38,12 +25,12 @@ const schoolReviewsSummarySchema = z.object({
     categoryCounts: z.array(reviewCategoryCountSchema),
 });
 
-export const schoolReviewsResponseSchema = paginatedSchema(
-    schoolReviewSchema,
-).extend({
-    summary: schoolReviewsSummarySchema,
-});
+export const schoolReviewsResponseSchema = paginatedSchema(reviewSchema).extend(
+    {
+        summary: schoolReviewsSummarySchema,
+    },
+);
 
-export type SchoolReview = z.infer<typeof schoolReviewSchema>;
+export type SchoolReview = z.infer<typeof reviewSchema>;
 export type SchoolReviewsSummary = z.infer<typeof schoolReviewsSummarySchema>;
 export type SchoolReviewsResponse = z.infer<typeof schoolReviewsResponseSchema>;

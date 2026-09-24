@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { reviewSchema } from '@/components/reviews/schemas';
+
 import {
     addScheduledAtPartIssues,
     buildScheduledAt,
@@ -22,7 +24,6 @@ import {
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
 import { courseStatusSchema } from '@/lib/status/courses';
-import { reviewStatusSchema } from '@/lib/status/reviews';
 
 // The consent checkbox travels as a string flag, the way FormData carries it.
 const acceptedFlagSchema = z.enum(['true', 'false']);
@@ -115,19 +116,6 @@ const selectedCourseServiceAddonSchema = z.object({
     unitPrice: z.number().int().nonnegative(),
     totalPrice: z.number().int().nonnegative(),
     purchaseContext: z.string().min(1).optional(),
-});
-
-const courseReviewSchema = z.object({
-    uuid: z.uuid(),
-    authorName: z.string(),
-    authorAvatarUrl: z.string().nullable(),
-    category: z.string(),
-    categoryName: z.string(),
-    rating: z.int().min(1).max(5),
-    date: dateSchema,
-    comment: z.string(),
-    status: reviewStatusSchema,
-    statusLabel: z.string(),
 });
 
 const progressPartSchema = z.object({
@@ -274,7 +262,7 @@ const myCourseSchema = z.object({
     payment: coursePaymentSchema.nullable(),
     installments: courseInstallmentsSchema,
     exams: z.array(courseExamSchema).default([]),
-    review: courseReviewSchema.nullable(),
+    review: reviewSchema.nullable(),
     instructorAssignmentProposals: z
         .array(instructorAssignmentProposalSchema)
         .default([]),
@@ -284,7 +272,7 @@ const myCourseSchema = z.object({
 const myCoursesSchema = z.array(myCourseSchema);
 export const rawMyCoursesSchema = createRawSchema(myCoursesSchema);
 export const rawMyCourseSchema = createRawSchema(myCourseSchema);
-export const rawCourseReviewSchema = createRawSchema(courseReviewSchema);
+export const rawCourseReviewSchema = createRawSchema(reviewSchema);
 
 export type CreateMyCourseStateExam = z.output<
     typeof createMyCourseStateExamSchema
@@ -311,7 +299,7 @@ export type InstructorAssignmentProposal = z.output<
 export type MyCourseInstructorProposalResponse = z.output<
     typeof myCourseInstructorProposalResponseSchema
 >;
-export type CourseReview = z.output<typeof courseReviewSchema>;
+export type CourseReview = z.output<typeof reviewSchema>;
 export type MyCourse = z.output<typeof myCourseSchema>;
 export type ProgressPart = z.output<typeof progressPartSchema>;
 export type PracticeProgress = z.output<typeof practiceProgressSchema>;
