@@ -1,6 +1,9 @@
 'use server';
 
-import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import {
+    createReportMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import type { FormState } from '@/types/form-state';
 
@@ -26,23 +29,15 @@ const getReportInput = (
     return toValidationResult(parsed, REPORT_INVALID_MESSAGE);
 };
 
-// A report never changes what the reporter themselves sees (the target keeps
-// showing, only a moderator's queue changes later), so none of these actions
-// revalidate a path.
 export const reportSchoolReviewAction = async (
     reviewUuid: string,
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const mutation = createMutationAction({
+    const mutation = createReportMutationAction({
         parse: getReportInput,
         mutate: (input) => reportSchoolReview(reviewUuid, input),
-        isSuccess: (result) => Boolean(result.report),
-        failure: ({ result }) => ({
-            success: false,
-            message: result.errorMessage ?? REPORT_ERROR_MESSAGE,
-        }),
-        success: () => ({ success: true, message: REPORT_SUCCESS_MESSAGE }),
+        successMessage: REPORT_SUCCESS_MESSAGE,
         invalidMessage: REPORT_INVALID_MESSAGE,
         errorMessage: REPORT_ERROR_MESSAGE,
         logLabel: 'reportSchoolReviewAction',
@@ -57,16 +52,11 @@ export const reportMyCourseChatMessageAction = async (
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const mutation = createMutationAction({
+    const mutation = createReportMutationAction({
         parse: getReportInput,
         mutate: (input) =>
             reportMyCourseChatMessage(courseUuid, messageUuid, input),
-        isSuccess: (result) => Boolean(result.report),
-        failure: ({ result }) => ({
-            success: false,
-            message: result.errorMessage ?? REPORT_ERROR_MESSAGE,
-        }),
-        success: () => ({ success: true, message: REPORT_SUCCESS_MESSAGE }),
+        successMessage: REPORT_SUCCESS_MESSAGE,
         invalidMessage: REPORT_INVALID_MESSAGE,
         errorMessage: REPORT_ERROR_MESSAGE,
         logLabel: 'reportMyCourseChatMessageAction',
@@ -82,7 +72,7 @@ export const reportSchoolChatMessageAction = async (
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const mutation = createMutationAction({
+    const mutation = createReportMutationAction({
         parse: getReportInput,
         mutate: (input) =>
             reportSchoolChatMessage(
@@ -91,12 +81,7 @@ export const reportSchoolChatMessageAction = async (
                 messageUuid,
                 input,
             ),
-        isSuccess: (result) => Boolean(result.report),
-        failure: ({ result }) => ({
-            success: false,
-            message: result.errorMessage ?? REPORT_ERROR_MESSAGE,
-        }),
-        success: () => ({ success: true, message: REPORT_SUCCESS_MESSAGE }),
+        successMessage: REPORT_SUCCESS_MESSAGE,
         invalidMessage: REPORT_INVALID_MESSAGE,
         errorMessage: REPORT_ERROR_MESSAGE,
         logLabel: 'reportSchoolChatMessageAction',

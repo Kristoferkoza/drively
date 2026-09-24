@@ -135,6 +135,41 @@ export const createMutationAction = <
     };
 };
 
+interface ReportMutationActionConfig<TInput> {
+    parse: (formData: FormData) => ValidationResult<TInput>;
+    mutate: (
+        input: TInput,
+    ) => Promise<{ report: unknown; errorMessage?: string }>;
+    successMessage: string;
+    invalidMessage: string;
+    errorMessage: string;
+    logLabel: string;
+}
+
+// A report never changes what the reporter sees (only a moderator's or the
+// support queue does), so it never revalidates a path.
+export const createReportMutationAction = <TInput>({
+    parse,
+    mutate,
+    successMessage,
+    invalidMessage,
+    errorMessage,
+    logLabel,
+}: ReportMutationActionConfig<TInput>) =>
+    createMutationAction({
+        parse,
+        mutate,
+        isSuccess: (result) => Boolean(result.report),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? errorMessage,
+        }),
+        success: () => ({ success: true, message: successMessage }),
+        invalidMessage,
+        errorMessage,
+        logLabel,
+    });
+
 export const runMutationAction = async <
     TResult,
     TState extends FormState = FormState,

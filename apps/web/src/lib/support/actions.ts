@@ -1,6 +1,9 @@
 'use server';
 
-import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import {
+    createReportMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import type { FormState } from '@/types/form-state';
 
@@ -36,23 +39,16 @@ const getSupportReportInput = (
     return toValidationResult(parsed, REPORT_INVALID_MESSAGE);
 };
 
-// A report never changes what the reporter themselves sees, so this never
-// revalidates a path, matching the moderation report actions it mirrors.
 export const submitSupportReportAction = async (
     surface: SupportSurface,
     route: string,
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const mutation = createMutationAction({
+    const mutation = createReportMutationAction({
         parse: (data) => getSupportReportInput(surface, data),
         mutate: (input) => postSupportReport({ ...input, surface, route }),
-        isSuccess: (result) => Boolean(result.report),
-        failure: ({ result }) => ({
-            success: false,
-            message: result.errorMessage ?? REPORT_ERROR_MESSAGE,
-        }),
-        success: () => ({ success: true, message: REPORT_SUCCESS_MESSAGE }),
+        successMessage: REPORT_SUCCESS_MESSAGE,
         invalidMessage: REPORT_INVALID_MESSAGE,
         errorMessage: REPORT_ERROR_MESSAGE,
         logLabel: 'submitSupportReportAction',
