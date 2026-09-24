@@ -20,6 +20,7 @@ import {
     getWeeklyAvailabilityInput,
 } from './availability-payload';
 import { getAvailabilityPaths } from './availability-revalidation';
+import { sendUntilFailure } from './send-until-failure';
 
 type AvailabilityPreviewState =
     | { success: true; preview: AvailabilityChangePreview }
@@ -136,23 +137,15 @@ export const updateInstructorPreferredLessonDurationAction =
 
 export const createMyAvailabilityDateExceptionsAction = createMutationAction({
     parse: getCreateDateExceptionsInput,
-    mutate: async ({ schoolSlug, exceptions }) => {
-        let lastResponse: Response | null = null;
-
-        for (const exception of exceptions) {
-            const response = await api.post(
+    mutate: ({ schoolSlug, exceptions }) =>
+        sendUntilFailure(exceptions, (exception) =>
+            api.post(
                 schoolsApiPaths.membershipOwnAvailabilityDateExceptions.format({
                     schoolSlug,
                 }),
                 exception,
-            );
-
-            lastResponse = response;
-            if (!response.ok) return response;
-        }
-
-        return lastResponse ?? new Response(null, { status: 204 });
-    },
+            ),
+        ),
     isSuccess: responseSucceeded,
     failure: async ({ result }) => ({
         success: false,
@@ -175,23 +168,15 @@ export const createMyAvailabilityDateExceptionsAction = createMutationAction({
 
 export const deleteMyAvailabilityDateExceptionAction = createMutationAction({
     parse: getDeleteDateExceptionInput,
-    mutate: async ({ schoolSlug, exceptionUuids }) => {
-        let lastResponse: Response | null = null;
-
-        for (const exceptionUuid of exceptionUuids) {
-            const response = await api.del(
+    mutate: ({ schoolSlug, exceptionUuids }) =>
+        sendUntilFailure(exceptionUuids, (exceptionUuid) =>
+            api.del(
                 schoolsApiPaths.membershipOwnAvailabilityDateException.format({
                     schoolSlug,
                     exceptionUuid,
                 }),
-            );
-
-            lastResponse = response;
-            if (!response.ok) return response;
-        }
-
-        return lastResponse ?? new Response(null, { status: 204 });
-    },
+            ),
+        ),
     isSuccess: responseSucceeded,
     failure: async ({ result }) => ({
         success: false,
@@ -222,23 +207,15 @@ export const createInstructorAvailabilityDateExceptionsAction = async (
 ): Promise<FormState> =>
     createMutationAction({
         parse: getCreateDateExceptionsInput,
-        mutate: async ({ schoolSlug, exceptions }) => {
-            let lastResponse: Response | null = null;
-
-            for (const exception of exceptions) {
-                const response = await api.post(
+        mutate: ({ schoolSlug, exceptions }) =>
+            sendUntilFailure(exceptions, (exception) =>
+                api.post(
                     schoolsApiPaths.membershipInstructorAvailabilityDateExceptions.format(
                         { schoolSlug, instructorUuid },
                     ),
                     exception,
-                );
-
-                lastResponse = response;
-                if (!response.ok) return response;
-            }
-
-            return lastResponse ?? new Response(null, { status: 204 });
-        },
+                ),
+            ),
         isSuccess: responseSucceeded,
         failure: async ({ result }) => ({
             success: false,
@@ -267,22 +244,14 @@ export const deleteInstructorAvailabilityDateExceptionAction = async (
 ): Promise<FormState> =>
     createMutationAction({
         parse: getDeleteDateExceptionInput,
-        mutate: async ({ schoolSlug, exceptionUuids }) => {
-            let lastResponse: Response | null = null;
-
-            for (const exceptionUuid of exceptionUuids) {
-                const response = await api.del(
+        mutate: ({ schoolSlug, exceptionUuids }) =>
+            sendUntilFailure(exceptionUuids, (exceptionUuid) =>
+                api.del(
                     schoolsApiPaths.membershipInstructorAvailabilityDateException.format(
                         { schoolSlug, instructorUuid, exceptionUuid },
                     ),
-                );
-
-                lastResponse = response;
-                if (!response.ok) return response;
-            }
-
-            return lastResponse ?? new Response(null, { status: 204 });
-        },
+                ),
+            ),
         isSuccess: responseSucceeded,
         failure: async ({ result }) => ({
             success: false,
@@ -304,9 +273,10 @@ export const deleteInstructorAvailabilityDateExceptionAction = async (
         logLabel: 'deleteInstructorAvailabilityDateExceptionAction',
     })(previousState, formData);
 
-export const previewInstructorAvailabilityDateExceptionsAction = async (
-    instructorUuid: string,
+const previewAvailabilityChange = async (
     formData: FormData,
+    getEndpoint: (schoolSlug: string) => string,
+    logLabel: string,
 ): Promise<AvailabilityPreviewState> => {
     const validation = getDateExceptionsAvailabilityInput(formData);
     if (!validation.success) {
@@ -319,13 +289,7 @@ export const previewInstructorAvailabilityDateExceptionsAction = async (
     const { schoolSlug, payload } = validation.data;
 
     try {
-        const response = await api.post(
-            schoolsApiPaths.membershipInstructorAvailabilityPreview.format({
-                schoolSlug,
-                instructorUuid,
-            }),
-            payload,
-        );
+        const response = await api.post(getEndpoint(schoolSlug), payload);
 
         if (!response.ok) {
             return {
@@ -342,7 +306,7 @@ export const previewInstructorAvailabilityDateExceptionsAction = async (
         );
         if (!parsed.success) {
             console.error(
-                '[previewInstructorAvailabilityDateExceptionsAction] Invalid preview response:',
+                `[${logLabel}] Invalid preview response:`,
                 parsed.error.flatten(),
             );
             return {
@@ -353,16 +317,27 @@ export const previewInstructorAvailabilityDateExceptionsAction = async (
 
         return { success: true, preview: parsed.data };
     } catch (error) {
-        console.error(
-            '[previewInstructorAvailabilityDateExceptionsAction] API error:',
-            error,
-        );
+        console.error(`[${logLabel}] API error:`, error);
         return {
             success: false,
             message: AVAILABILITY_PREVIEW_ERROR_MESSAGE,
         };
     }
 };
+
+export const previewInstructorAvailabilityDateExceptionsAction = async (
+    instructorUuid: string,
+    formData: FormData,
+): Promise<AvailabilityPreviewState> =>
+    previewAvailabilityChange(
+        formData,
+        (schoolSlug) =>
+            schoolsApiPaths.membershipInstructorAvailabilityPreview.format({
+                schoolSlug,
+                instructorUuid,
+            }),
+        'previewInstructorAvailabilityDateExceptionsAction',
+    );
 
 const updateSchoolAvailabilityMutation = createAvailabilityAction({
     parse: getWeeklyAvailabilityInput,
@@ -404,58 +379,12 @@ export const updateSchoolAvailabilityDateExceptionsAction = async (
 
 export const previewMyAvailabilityDateExceptionsAction = async (
     formData: FormData,
-): Promise<AvailabilityPreviewState> => {
-    const validation = getDateExceptionsAvailabilityInput(formData);
-    if (!validation.success) {
-        return {
-            success: false,
-            message: validation.message ?? 'Nieprawidłowy zakres dostępności.',
-        };
-    }
-
-    const { schoolSlug, payload } = validation.data;
-
-    try {
-        const response = await api.post(
+): Promise<AvailabilityPreviewState> =>
+    previewAvailabilityChange(
+        formData,
+        (schoolSlug) =>
             schoolsApiPaths.membershipOwnAvailabilityPreview.format({
                 schoolSlug,
             }),
-            payload,
-        );
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message: await parseApiErrorMessage(
-                    response,
-                    AVAILABILITY_PREVIEW_ERROR_MESSAGE,
-                ),
-            };
-        }
-
-        const parsed = rawAvailabilityChangePreviewSchema.safeParse(
-            await response.json(),
-        );
-        if (!parsed.success) {
-            console.error(
-                '[previewMyAvailabilityDateExceptionsAction] Invalid preview response:',
-                parsed.error.flatten(),
-            );
-            return {
-                success: false,
-                message: AVAILABILITY_PREVIEW_ERROR_MESSAGE,
-            };
-        }
-
-        return { success: true, preview: parsed.data };
-    } catch (error) {
-        console.error(
-            '[previewMyAvailabilityDateExceptionsAction] API error:',
-            error,
-        );
-        return {
-            success: false,
-            message: AVAILABILITY_PREVIEW_ERROR_MESSAGE,
-        };
-    }
-};
+        'previewMyAvailabilityDateExceptionsAction',
+    );
