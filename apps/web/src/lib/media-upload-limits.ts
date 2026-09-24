@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { formatDateTime } from '@/lib/formatters/date';
+import { formatMinutesDuration } from '@/lib/formatters/number';
 
 export const mediaUploadLimitSchema = z.object({
     available: z.boolean(),
@@ -35,14 +36,7 @@ export const formatMediaUploadAvailability = (
             1,
             Math.ceil(limit.retryAfterSeconds / 60),
         );
-        const hours = Math.floor(totalMinutes / 60);
-        const minutes = totalMinutes % 60;
-
-        if (hours > 0 && minutes > 0) {
-            return `za ok. ${hours} godz. ${minutes} min`;
-        }
-        if (hours > 0) return `za ok. ${hours} godz.`;
-        return `za ok. ${minutes} min`;
+        return `za ok. ${formatMinutesDuration(totalMinutes)}`;
     }
 
     return 'po odnowieniu limitu';

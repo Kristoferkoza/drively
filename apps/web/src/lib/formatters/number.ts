@@ -68,3 +68,16 @@ export const formatDuration = (
 
     return `${minutes} min ${remainingSeconds} s`;
 };
+
+/** Minutes as „X godz. Y min"; `keepZeroParts` prints „0 godz. 30 min", which a fixed print template needs. */
+export const formatMinutesDuration = (
+    totalMinutes: number,
+    { keepZeroParts = false }: { keepZeroParts?: boolean } = {},
+): string => {
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    if (keepZeroParts) return `${hours} godz. ${minutes} min`;
+    if (hours === 0) return `${minutes} min`;
+    return minutes === 0 ? `${hours} godz.` : `${hours} godz. ${minutes} min`;
+};

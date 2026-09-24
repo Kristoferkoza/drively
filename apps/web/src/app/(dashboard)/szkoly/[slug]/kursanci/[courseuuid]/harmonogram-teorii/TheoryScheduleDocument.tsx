@@ -1,16 +1,10 @@
 import { DateTime } from '@/components/time/DateTime';
 
+import { formatMinutesDuration } from '@/lib/formatters/number';
 import { safeGet } from '@/utils/safe-get';
 
 import { THEORY_ATTENDANCE_STATUS_LABELS } from '../../teoria/lib/schemas';
 import type { TheorySchedule } from './theory-schedule-schemas';
-
-const formatDuration = (minutes: number) => {
-    const hours = Math.floor(minutes / 60);
-    const rest = minutes % 60;
-    if (hours === 0) return `${rest} min`;
-    return rest === 0 ? `${hours} godz.` : `${hours} godz. ${rest} min`;
-};
 
 /** Art. 27 ust. 1 pkt 2a wants date, place and hours; the template version prints unresolved. */
 export const TheoryScheduleDocument = ({
@@ -77,7 +71,7 @@ export const TheoryScheduleDocument = ({
                                 <DateTime date={entry.startsAt} format="time" />
                                 {' – '}
                                 <DateTime date={entry.endsAt} format="time" />
-                                {` (${formatDuration(entry.durationMinutes)})`}
+                                {` (${formatMinutesDuration(entry.durationMinutes)})`}
                             </td>
                             <td className="border p-2">{entry.topic}</td>
                             <td className="border p-2">{entry.location}</td>
@@ -99,7 +93,7 @@ export const TheoryScheduleDocument = ({
                 Zajęcia odnotowane: {schedule.summary.totalCount} · obecności:{' '}
                 {schedule.summary.presentCount} (
                 {schedule.summary.attendancePercent}%) · łączny czas:{' '}
-                {formatDuration(schedule.summary.totalMinutes)}
+                {formatMinutesDuration(schedule.summary.totalMinutes)}
             </p>
         </section>
 

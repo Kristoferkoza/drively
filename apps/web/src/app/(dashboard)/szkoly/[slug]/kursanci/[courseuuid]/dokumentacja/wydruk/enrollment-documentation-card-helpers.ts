@@ -1,4 +1,4 @@
-import { formatNumber } from '@/lib/formatters/number';
+import { formatMinutesDuration, formatNumber } from '@/lib/formatters/number';
 import type {
     EnrollmentDocumentationCompletenessIssue,
     EnrollmentDocumentationCompletenessStatus,
@@ -40,8 +40,6 @@ export const isEnrollmentDocumentationCardDraft = (
 export const formatTotalKilometers = (value: number | null): string =>
     value == null ? EMPTY_VALUE : `${formatNumber(value)} km`;
 
-export const formatTotalDuration = (totalMinutes: number): string => {
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    return `${hours} godz. ${minutes} min`;
-};
+// The card is a fixed print template, so it keeps printing the zero parts.
+export const formatTotalDuration = (totalMinutes: number): string =>
+    formatMinutesDuration(totalMinutes, { keepZeroParts: true });

@@ -19,6 +19,7 @@ import {
     calculatePercent,
     clampPercent,
     formatDuration,
+    formatMinutesDuration,
     formatNumber,
     formatPercent,
     formatPracticeHours,
@@ -96,6 +97,23 @@ describe('number formatters', () => {
         assert.equal(formatDuration(42), '42 s');
         assert.equal(formatDuration(120), '2 min');
         assert.equal(formatDuration(125), '2 min 5 s');
+    });
+
+    it('formats minutes as hours and minutes, dropping a zero part', () => {
+        assert.equal(formatMinutesDuration(30), '30 min');
+        assert.equal(formatMinutesDuration(120), '2 godz.');
+        assert.equal(formatMinutesDuration(95), '1 godz. 35 min');
+    });
+
+    it('keeps the zero parts for a fixed print template', () => {
+        assert.equal(
+            formatMinutesDuration(30, { keepZeroParts: true }),
+            '0 godz. 30 min',
+        );
+        assert.equal(
+            formatMinutesDuration(120, { keepZeroParts: true }),
+            '2 godz. 0 min',
+        );
     });
 
     // QA-07 rule 1. Six call sites spelled a count of hours their own way, one

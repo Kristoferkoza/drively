@@ -19,6 +19,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   schemas both read is one named base in `src/lib/` that each `.extend()`s
   (`courseVariantIdentitySchema`, `serviceOrderBaseSchema`,
   `createCourseInstallmentSummarySchema`); never a second copy under a new name.
+- A count of minutes becomes text („1 godz. 30 min") only through
+  `formatMinutesDuration` in `src/lib/formatters/number.ts`; never a
+  `Math.floor(minutes / 60)` at the call site.
 - A field rule the backend decides (a phone number's pattern and length) has
   one validator in `src/lib/` that every form imports, such as
   `phoneNumberSchema` in `src/lib/phone.ts`; never a second regex per form.
