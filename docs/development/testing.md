@@ -183,6 +183,24 @@ podman compose exec backend black --check .
   clock for the test. Patching `THROTTLE_RATES` by hand reintroduces the race
   where two requests fall either side of a window boundary.
 
+## Copy-paste gate
+
+`node scripts/claude/validate-code-duplication.mjs` runs `jscpd` over the paths
+in `.jscpd.json` (web `src`, mobile `app` and `src`, backend `apps`, `scripts`;
+tests, migrations, the generated `components/ui` primitives and the demo seed
+are excluded). Every clone that existed when the gate landed is recorded in
+`.jscpd-baseline.json`. The gate fails on a clone missing from that file, and
+on a baseline that holds more than it does on `origin/main` (`--base <ref>`
+compares against another ref), so the file can only shrink.
+
+A new clone is fixed by extracting the shared code, never by recording it.
+After removing a recorded clone, rewrite the baseline and commit it with the
+change:
+
+```bash
+pnpm exec jscpd --update-baseline
+```
+
 ## Optional local hooks
 
 `apps/web/.pre-commit-config.yaml` carries checks the Nx gates do not run,

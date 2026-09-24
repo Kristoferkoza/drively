@@ -1,0 +1,19 @@
+{
+  "path": ["apps/web/src", "apps/mobile/app", "apps/mobile/src", "apps/backend/apps", "scripts"],
+  "format": ["typescript", "tsx", "javascript", "python"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/__tests__/**",
+    "**/tests/**",
+    "**/test_*.py",
+    "**/migrations/**",
+    "apps/web/src/components/ui/**",
+    "**/demo_seed/**",
+    "**/seed_demo_data*"
+  ],
+  "baseline": ".jscpd-baseline.json",
+  "reporters": ["console"],
+  "noTips": true
+}

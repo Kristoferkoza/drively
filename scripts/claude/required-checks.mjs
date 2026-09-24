@@ -52,6 +52,7 @@ const GATES = {
     "node scripts/claude/validate-commission-rate.mjs",
     "node scripts/claude/validate-dependency-audit.mjs",
     "node scripts/claude/validate-brand.mjs",
+    "node scripts/claude/validate-code-duplication.mjs",
   ],
   brand: ["node scripts/claude/validate-brand.mjs"],
   backendFast: ["scripts/claude/backend-worktree-check.ps1 test-fast <touched tests>", "scripts/claude/backend-worktree-check.ps1 check"],
@@ -64,6 +65,7 @@ const GATES = {
   mobile: ["pnpm nx check mobile", "pnpm --dir apps/mobile test"],
   commission: ["node scripts/claude/validate-commission-rate.mjs"],
   dependencyAudit: ["node scripts/claude/validate-dependency-audit.mjs"],
+  duplication: ["node scripts/claude/validate-code-duplication.mjs"],
   security: ["Agent(drively-security-reviewer) before the PR is published"],
 };
 
@@ -83,6 +85,8 @@ const COMMISSION_SOURCE =
 // files that name the version, not only when someone happens to touch
 // scripts/claude/** and pulls the whole automation suite along.
 const DEPENDENCY_SOURCE = /^(package\.json|pnpm-lock\.yaml|apps\/backend\/requirements(-dev)?\.(txt|lock))$/;
+// Mirrors the `path` list of .jscpd.json, the code the copy-paste gate scans.
+const DUPLICATION_SCOPE = /^(apps\/web\/src\/|apps\/mobile\/(app|src)\/|apps\/backend\/apps\/|\.jscpd(-baseline)?\.json$)/;
 const SHARED_WEB_UI = /apps\/web\/src\/(components|ui|design-system)\//i;
 const WEB_SENSITIVE = /apps\/web\/.*(auth|logowanie|platnosci|payment)/i;
 // A filename word list cannot describe what a module does (QA-TESTS-002):
@@ -126,6 +130,7 @@ export function requiredChecksForFiles(files) {
     // Touching any of them has to run the check that compares them.
     if (COMMISSION_SOURCE.test(file)) add("commission");
     if (DEPENDENCY_SOURCE.test(file)) add("dependencyAudit");
+    if (DUPLICATION_SCOPE.test(file)) add("duplication");
     if (AUTOMATION_PATH.test(file)) {
       areas.add("automation");
       add("automation");

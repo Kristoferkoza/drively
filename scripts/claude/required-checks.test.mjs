@@ -83,6 +83,14 @@ result = requiredChecksForFiles(["apps/backend/apps/schools/services/lessons.py"
 check("an unrelated backend change does not require the dependency audit gate", !("dependencyAudit" in result.gates));
 result = requiredChecksForFiles(["scripts/claude/preflight.mjs"]);
 check("the automation gate still runs the dependency audit validator", result.gates.automation.some((c) => c.includes("validate-dependency-audit.mjs")));
+check("the automation gate runs the copy-paste validator", result.gates.automation.some((c) => c.includes("validate-code-duplication.mjs")));
+for (const file of ["apps/web/src/app/page.tsx", "apps/mobile/src/lib/api.ts", "apps/mobile/app/index.tsx", "apps/backend/apps/schools/services/lessons.py", ".jscpd-baseline.json"]) {
+  result = requiredChecksForFiles([file]);
+  check(`${file} requires the copy-paste gate`, "duplication" in result.gates, JSON.stringify(result.gates));
+}
+result = requiredChecksForFiles(["docs/features/README.md"]);
+check("a documentation change does not require the copy-paste gate", !("duplication" in result.gates));
+result = requiredChecksForFiles(["scripts/claude/preflight.mjs"]);
 check("the automation gate runs the status label parity validator", result.gates.automation.some((c) => c.includes("validate-status-label-parity.mjs")));
 check("the automation gate runs the documentation path validator", result.gates.automation.some((c) => c.includes("validate-doc-paths.mjs")));
 check("the automation gate runs the test title language validator", result.gates.automation.some((c) => c.includes("validate-test-title-language.mjs")));
