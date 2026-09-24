@@ -1,6 +1,8 @@
-import type { ReactNode } from 'react';
-
-import { DetailItem, DetailList } from '@/components/detail-list';
+import {
+    PrintRows,
+    PrintSection,
+    type PrintRow,
+} from '@/components/print/PrintSection';
 
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatPracticeHours } from '@/lib/formatters/number';
@@ -15,36 +17,6 @@ import {
     isEnrollmentDocumentationCardDraft,
     sortEnrollmentDocumentationCompletenessIssues,
 } from './enrollment-documentation-card-helpers';
-
-type Row = { label: string; value: string | number };
-
-const PrintSection = ({
-    title,
-    children,
-}: {
-    title: string;
-    children: ReactNode;
-}) => (
-    <section className="print-section">
-        <h2>{title}</h2>
-        {children}
-    </section>
-);
-
-const PrintRows = ({ rows }: { rows: Row[] }) => (
-    <DetailList unstyled className="print-rows">
-        {rows.map((row) => (
-            <DetailItem
-                key={row.label}
-                label={row.label}
-                className="print-row"
-                unstyled
-            >
-                {row.value}
-            </DetailItem>
-        ))}
-    </DetailList>
-);
 
 const TABLE_HEADERS = [
     'Data',
@@ -71,7 +43,7 @@ export const EnrollmentDocumentationCardDocument = ({
         card.completeness.issues,
     );
 
-    const schoolRows: Row[] = [
+    const schoolRows: PrintRow[] = [
         { label: 'Nazwa', value: formatOptionalText(card.school.name) },
         { label: 'Miasto', value: formatOptionalText(card.school.city) },
         {
@@ -80,7 +52,7 @@ export const EnrollmentDocumentationCardDocument = ({
         },
     ];
 
-    const courseRows: Row[] = [
+    const courseRows: PrintRow[] = [
         {
             label: 'Kursant',
             value: formatOptionalText(card.course.studentName),
@@ -95,7 +67,7 @@ export const EnrollmentDocumentationCardDocument = ({
         },
     ];
 
-    const totalsRows: Row[] = [
+    const totalsRows: PrintRow[] = [
         { label: 'Liczba lekcji', value: card.totals.entryCount },
         {
             label: 'Suma czasu',

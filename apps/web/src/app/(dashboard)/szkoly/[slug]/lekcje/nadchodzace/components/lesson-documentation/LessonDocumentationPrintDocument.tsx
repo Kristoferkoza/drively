@@ -1,6 +1,4 @@
-import type { ReactNode } from 'react';
-
-import { DetailItem, DetailList } from '@/components/detail-list';
+import { PrintRows, PrintSection } from '@/components/print/PrintSection';
 
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
@@ -19,38 +17,6 @@ import {
 
 const formatNullableDate = (value: Date | null): string =>
     value ? formatDate(value) : EMPTY_VALUE;
-
-const PrintSection = ({
-    title,
-    children,
-}: {
-    title: string;
-    children: ReactNode;
-}) => (
-    <section className="print-section">
-        <h2>{title}</h2>
-        {children}
-    </section>
-);
-
-const PrintRows = ({
-    rows,
-}: {
-    rows: Array<{ label: string; value: string | number }>;
-}) => (
-    <DetailList unstyled className="print-rows">
-        {rows.map((row) => (
-            <DetailItem
-                key={row.label}
-                label={row.label}
-                className="print-row"
-                unstyled
-            >
-                {row.value}
-            </DetailItem>
-        ))}
-    </DetailList>
-);
 
 export const LessonDocumentationPrintDocument = ({
     payload,

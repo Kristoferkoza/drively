@@ -103,7 +103,10 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
 - Barrel files use explicit named exports, never `export *`.
 - Headings render through `Heading` (`src/components/Heading.tsx`): `level`
   picks the tag, `size` the step of the scale in `DESIGN.md`; a literal
-  `<h1>`/`<h2>` lives only in print documents (`*Document.tsx`).
+  `<h1>`/`<h2>` lives only in print documents (`*Document.tsx`) and in
+  `PrintSection`.
+- A print document is built from `PrintSection` and `PrintRows`
+  (`src/components/print/PrintSection.tsx`); never a local copy of either.
 - Preserve keyboard, screen-reader and focus behavior for dialogs, sheets, menus, forms and dense school-panel views.
 - Every data surface needs loading, empty, error, forbidden and relevant destructive-confirmation states.
 - One way to show an error in content: `ErrorState` when a whole data
