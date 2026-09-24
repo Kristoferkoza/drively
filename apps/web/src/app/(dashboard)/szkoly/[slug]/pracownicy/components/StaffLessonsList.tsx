@@ -1,8 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
-import { LessonStatusBadge } from '@/components/status';
-import { DateTime } from '@/components/time/DateTime';
+import { LessonStatusBadge, LessonTimeLabel } from '@/components/status';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { StaffMemberDetails } from '../lib/schemas';
@@ -31,11 +30,11 @@ export const StaffLessonsList = ({
                             className="flex flex-col gap-2 border-b py-3 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div className="space-y-1 text-sm">
-                                <div className="font-bold">
-                                    <DateTime date={lesson.date} /> ·{' '}
-                                    {lesson.startTime.slice(0, 5)}-
-                                    {lesson.endTime.slice(0, 5)}
-                                </div>
+                                <LessonTimeLabel
+                                    date={lesson.date}
+                                    startTime={lesson.startTime}
+                                    endTime={lesson.endTime}
+                                />
                                 <div className="text-muted-foreground text-xs">
                                     {lesson.studentName} · {lesson.vehicleName}
                                 </div>

@@ -7,8 +7,7 @@ import {
 import { EmptyState } from '@/components/EmptyState';
 import { IconText } from '@/components/IconText';
 import { RecordRow } from '@/components/RecordRow';
-import { LessonStatusBadge } from '@/components/status';
-import { DateTime } from '@/components/time/DateTime';
+import { LessonStatusBadge, LessonTimeLabel } from '@/components/status';
 
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
@@ -103,11 +102,11 @@ export const StudentCourseRecentLessonsCard = ({
                     {student.recentLessons.map((lesson) => (
                         <RecordRow key={lesson.uuid}>
                             <div className="space-y-1 text-sm">
-                                <div className="font-bold">
-                                    <DateTime date={lesson.date} /> ·{' '}
-                                    {lesson.startTime.slice(0, 5)}-
-                                    {lesson.endTime.slice(0, 5)}
-                                </div>
+                                <LessonTimeLabel
+                                    date={lesson.date}
+                                    startTime={lesson.startTime}
+                                    endTime={lesson.endTime}
+                                />
                                 <div className="text-muted-foreground text-xs">
                                     {lesson.instructorName} ·{' '}
                                     {lesson.vehicleName} · {lesson.topicLabel}
