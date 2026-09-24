@@ -1,10 +1,6 @@
 import 'server-only';
 
 import {
-    parseApiMutationResponse,
-    type ApiMutationResult,
-} from '@/lib/api-errors';
-import {
     rawCourseExamExaminerOptionsResponseSchema,
     rawCourseExamListResponseSchema,
     rawCourseExamSchema,
@@ -17,6 +13,7 @@ import {
 } from '@/lib/course-exams/schemas';
 import { api, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import type { SchoolCourseExamsParams } from './types';
 
@@ -70,18 +67,20 @@ const toExamPayload = (
         : {}),
 });
 
-type CourseExamMutationResult = ApiMutationResult<CourseExam>;
+type CourseExamMutationResult = MutationResult<'exam', CourseExam>;
 
 const parseCourseExamMutationResponse = (
     response: Response,
-    fallback: string,
-): Promise<CourseExamMutationResult> => {
-    return parseApiMutationResponse(
-        response,
-        (raw) => rawCourseExamSchema.parse(raw),
-        fallback,
-    );
-};
+    fallbackMessage: string,
+): Promise<CourseExamMutationResult> =>
+    readMutation(response, {
+        key: 'exam',
+        parse: (raw) => rawCourseExamSchema.parse(raw),
+        fallbackMessage,
+        failureCode: 'SCHOOL_COURSE_EXAM_SAVE_FAILED',
+        // A stale edit answers 409, which the update action reads to revalidate.
+        refusalStatuses: [400, 403, 404, 409],
+    });
 
 export const createSchoolCourseExamService = async (
     input: CourseExamWriteInput & { schoolSlug: string },

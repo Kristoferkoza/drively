@@ -94,16 +94,12 @@ const getExamPaths = (
         : []),
 ];
 
-const schoolCourseExamSaved = <TData>(result: {
-    success: boolean;
-    data?: TData;
-}) => {
-    return result.success && Boolean(result.data);
-};
+const schoolCourseExamSaved = (result: { exam: unknown }) =>
+    Boolean(result.exam);
 
 const getExamMutationErrorMessage = (result: {
-    error?: { message: string };
-}): string => result.error?.message ?? UNEXPECTED_ERROR_MESSAGE;
+    errorMessage?: string;
+}): string => result.errorMessage ?? UNEXPECTED_ERROR_MESSAGE;
 
 export const createSchoolCourseExam = createMutationAction<
     CourseExamWriteInput & { schoolSlug: string },
@@ -114,7 +110,7 @@ export const createSchoolCourseExam = createMutationAction<
     mutate: createSchoolCourseExamService,
     isSuccess: schoolCourseExamSaved,
     revalidate: ({ input, result }) =>
-        getExamPaths(input.schoolSlug, result.data?.enrollmentUuid),
+        getExamPaths(input.schoolSlug, result.exam?.enrollmentUuid),
     failure: ({ result }) => ({
         success: false,
         message: getExamMutationErrorMessage(result),
@@ -134,7 +130,7 @@ export const updateSchoolCourseExam = createMutationAction<
     mutate: updateSchoolCourseExamService,
     isSuccess: schoolCourseExamSaved,
     revalidate: ({ input, result }) =>
-        getExamPaths(input.schoolSlug, result.data?.enrollmentUuid),
+        getExamPaths(input.schoolSlug, result.exam?.enrollmentUuid),
     failure: ({ input, result }) => {
         // A conflict means someone else's edit already landed, so the cached
         // pages are stale too. Revalidating here, not only on success, is what

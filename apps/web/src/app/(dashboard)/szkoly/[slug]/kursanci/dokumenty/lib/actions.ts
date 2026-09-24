@@ -46,13 +46,13 @@ export const updateSchoolCourseDocument = createMutationAction<
 >({
     parse: getDocumentUpdateInput,
     mutate: updateSchoolCourseDocumentService,
-    isSuccess: (result) => result.success && Boolean(result.data),
+    isSuccess: (result) => Boolean(result.document),
     failure: ({ result }) => ({
         success: false,
-        message: result.error?.message ?? UNEXPECTED_SERVER_ERROR,
+        message: result.errorMessage ?? UNEXPECTED_SERVER_ERROR,
     }),
     revalidate: ({ input, result }) =>
-        getDocumentPaths(input.schoolSlug, result.data?.enrollmentUuid),
+        getDocumentPaths(input.schoolSlug, result.document?.enrollmentUuid),
     success: () => ({
         success: true,
         message: 'Status dokumentu został zaktualizowany.',

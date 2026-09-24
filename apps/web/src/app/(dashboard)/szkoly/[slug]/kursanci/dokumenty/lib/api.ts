@@ -1,11 +1,8 @@
 import 'server-only';
 
-import {
-    parseApiMutationResponse,
-    type ApiMutationResult,
-} from '@/lib/api-errors';
 import { api, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
     rawSchoolCourseDocumentListResponseSchema,
@@ -27,27 +24,15 @@ export const getSchoolCourseDocuments = async (
     );
 };
 
-type SchoolCourseDocumentMutationResult =
-    ApiMutationResult<SchoolCourseDocument>;
-
-const parseDocumentMutationResponse = (
-    response: Response,
-    fallback: string,
-): Promise<SchoolCourseDocumentMutationResult> => {
-    return parseApiMutationResponse(
-        response,
-        (raw) => rawSchoolCourseDocumentSchema.parse(raw),
-        fallback,
-    );
-};
-
 export const updateSchoolCourseDocumentService = async ({
     schoolSlug,
     documentUuid,
     status,
     documentNumber,
     note,
-}: SchoolCourseDocumentUpdateInput): Promise<SchoolCourseDocumentMutationResult> => {
+}: SchoolCourseDocumentUpdateInput): Promise<
+    MutationResult<'document', SchoolCourseDocument>
+> => {
     const response = await api.patch(
         schoolsApiPaths.membershipDocument.format({
             schoolSlug,
@@ -56,8 +41,10 @@ export const updateSchoolCourseDocumentService = async ({
         { status, documentNumber, note },
     );
 
-    return parseDocumentMutationResponse(
-        response,
-        'Nie udało się zaktualizować dokumentu.',
-    );
+    return readMutation(response, {
+        key: 'document',
+        parse: (raw) => rawSchoolCourseDocumentSchema.parse(raw),
+        fallbackMessage: 'Nie udało się zaktualizować dokumentu.',
+        failureCode: 'SCHOOL_COURSE_DOCUMENT_UPDATE_FAILED',
+    });
 };

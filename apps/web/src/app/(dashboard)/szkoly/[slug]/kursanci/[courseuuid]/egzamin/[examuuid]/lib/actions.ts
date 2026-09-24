@@ -12,8 +12,7 @@ interface SignInternalExamSheetInput {
     examUuid: string;
 }
 
-const examSheetSigned = <TData>(result: { success: boolean; data?: TData }) =>
-    result.success && Boolean(result.data);
+const examSheetSigned = (result: { sheet: unknown }) => Boolean(result.sheet);
 
 const getExamSheetPaths = (input: SignInternalExamSheetInput) => [
     schoolRoutes.studentExamSheet.format({
@@ -24,9 +23,9 @@ const getExamSheetPaths = (input: SignInternalExamSheetInput) => [
 ];
 
 const getSignatureErrorMessage = (
-    result: { error?: { message: string } },
+    result: { errorMessage?: string },
     fallback: string,
-): string => result.error?.message ?? fallback;
+): string => result.errorMessage ?? fallback;
 
 export const signInternalExamSheetAsExaminer = async (
     input: SignInternalExamSheetInput,

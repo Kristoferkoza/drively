@@ -25,6 +25,25 @@ describe('readMutation', () => {
 
         assert.deepEqual(result.lesson, { uuid: 'lesson-1' });
         assert.equal(result.errorMessage, undefined);
+        assert.equal(result.status, 201);
+    });
+
+    it('throws a conflict by default', async () => {
+        await assert.rejects(
+            () => readMutation(jsonResponse(409, {}), options),
+            /LESSON_FAILED/,
+        );
+    });
+
+    it('answers a conflict with its status when the caller lists it', async () => {
+        const result = await readMutation(
+            jsonResponse(409, { detail: 'Ktoś zmienił ten wpis.' }),
+            { ...options, refusalStatuses: [400, 409] },
+        );
+
+        assert.equal(result.lesson, null);
+        assert.equal(result.status, 409);
+        assert.equal(result.errorMessage, 'Ktoś zmienił ten wpis.');
     });
 
     for (const status of [400, 403, 404]) {

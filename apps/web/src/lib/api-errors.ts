@@ -13,13 +13,6 @@ export interface ParsedApiErrorResponse {
     raw: unknown;
 }
 
-export interface ApiMutationResult<TData> {
-    success: boolean;
-    status: number;
-    data?: TData;
-    error?: ParsedApiErrorResponse;
-}
-
 export class ApiResponseError extends Error {
     readonly status: number;
     readonly error: ParsedApiErrorResponse;
@@ -287,26 +280,4 @@ export const parseApiFieldErrors = <TField extends string>(
     );
 
     return Object.fromEntries(fieldErrors.entries()) as FieldErrors<TField>;
-};
-
-export const parseApiMutationResponse = async <TData>(
-    response: Response,
-    parseData: (raw: unknown) => TData,
-    fallback: string,
-): Promise<ApiMutationResult<TData>> => {
-    if (!response.ok) {
-        return {
-            success: false,
-            status: response.status,
-            error: await parseApiErrorResponse(response, fallback),
-        };
-    }
-
-    const raw = await readJsonSafely(response);
-
-    return {
-        success: true,
-        status: response.status,
-        data: parseData(raw),
-    };
 };

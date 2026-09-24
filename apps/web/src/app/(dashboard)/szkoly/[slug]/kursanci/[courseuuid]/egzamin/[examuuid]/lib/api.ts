@@ -1,11 +1,8 @@
 import 'server-only';
 
-import {
-    parseApiMutationResponse,
-    type ApiMutationResult,
-} from '@/lib/api-errors';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
     rawInternalExamSheetSchema,
@@ -21,7 +18,7 @@ export const signSchoolInternalExamSheet = async (
     courseUuid: string,
     examUuid: string,
     signature: InternalExamSheetSignature,
-): Promise<ApiMutationResult<InternalExamSheet>> => {
+): Promise<MutationResult<'sheet', InternalExamSheet>> => {
     const response = await api.post(
         schoolsApiPaths.membershipInternalExamSheet.format({
             schoolSlug,
@@ -31,11 +28,13 @@ export const signSchoolInternalExamSheet = async (
         { signature },
     );
 
-    return parseApiMutationResponse(
-        response,
-        (raw) => rawInternalExamSheetSchema.parse(raw),
-        signature === 'student'
-            ? 'Nie udało się potwierdzić podpisu kursanta.'
-            : 'Nie udało się podpisać arkusza jako egzaminator.',
-    );
+    return readMutation(response, {
+        key: 'sheet',
+        parse: (raw) => rawInternalExamSheetSchema.parse(raw),
+        fallbackMessage:
+            signature === 'student'
+                ? 'Nie udało się potwierdzić podpisu kursanta.'
+                : 'Nie udało się podpisać arkusza jako egzaminator.',
+        failureCode: 'INTERNAL_EXAM_SHEET_SIGN_FAILED',
+    });
 };

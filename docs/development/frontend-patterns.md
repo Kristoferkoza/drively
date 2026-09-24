@@ -93,6 +93,9 @@ export const reserveMyCourseLesson = async (
 - Anything else throws `failureCode`: the caller cannot fix it, and an expired
   session (401) has to reach the error boundary rather than be rendered as a
   polite "nie udało się".
+- A write that also refuses with another status passes `refusalStatuses`
+  (course exams list 409, so the update action can revalidate after a stale
+  edit); the result carries `status` for exactly that branch.
 - `key` names the record the feature calls it by, so the result reads as
   `{ lesson }`, `{ exam }` or `{ message }` at the call site.
 

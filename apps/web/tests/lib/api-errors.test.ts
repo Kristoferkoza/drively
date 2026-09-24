@@ -7,7 +7,6 @@ import {
     parseApiErrorMessageFromUnknown,
     parseApiErrorResponse,
     parseApiFieldErrors,
-    parseApiMutationResponse,
     throwApiErrorResponse,
 } from '@/lib/api-errors';
 
@@ -230,30 +229,6 @@ describe('api error helpers', () => {
             schoolSlug: 'Nieprawidłowa szkoła.',
             startsAt: 'Termin jest zajęty.',
         });
-    });
-
-    it('parses successful and failed mutation responses', async () => {
-        const success = await parseApiMutationResponse(
-            jsonResponse({ uuid: 'course-uuid' }, 201),
-            (raw) => raw as { uuid: string },
-            'Nie udało się zapisać.',
-        );
-
-        assert.deepEqual(success, {
-            success: true,
-            status: 201,
-            data: { uuid: 'course-uuid' },
-        });
-
-        const failure = await parseApiMutationResponse(
-            jsonResponse({ detail: 'Brak uprawnień.' }, 403),
-            (raw) => raw,
-            'Nie udało się zapisać.',
-        );
-
-        assert.equal(failure.success, false);
-        assert.equal(failure.status, 403);
-        assert.equal(failure.error?.message, 'Brak uprawnień.');
     });
 
     it('returns an empty object for an unexpected response shape', () => {
