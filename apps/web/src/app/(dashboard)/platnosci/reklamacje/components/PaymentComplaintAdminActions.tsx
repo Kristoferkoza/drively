@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
+import { postToApiRoute } from '@/lib/api-route-request';
 import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentComplaint, PaymentRefund } from '@/lib/payments/schemas';
 import { webApiRoutes } from '@/lib/routes';
@@ -63,29 +64,22 @@ export const PaymentComplaintAdminActions = ({
         const parsedRefundAmount = parseRefundAmount(refundAmount);
 
         startTransition(async () => {
-            const response = await fetch(
+            const result = await postToApiRoute(
                 webApiRoutes.resolveComplaint.format({
                     complaintUuid: complaint.uuid,
                 }),
                 {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        status,
-                        resolutionNote,
-                        createRefund,
-                        refundAmount: createRefund ? parsedRefundAmount : null,
-                        refundType: createRefund ? refundType : null,
-                    }),
+                    status,
+                    resolutionNote,
+                    createRefund,
+                    refundAmount: createRefund ? parsedRefundAmount : null,
+                    refundType: createRefund ? refundType : null,
                 },
+                'Nie udało się zaktualizować zgłoszenia płatności.',
             );
-            const data = await response.json().catch(() => null);
 
-            if (!response.ok) {
-                setError(
-                    data?.message ||
-                        'Nie udało się zaktualizować zgłoszenia płatności.',
-                );
+            if (!result.ok) {
+                setError(result.message);
                 return;
             }
 

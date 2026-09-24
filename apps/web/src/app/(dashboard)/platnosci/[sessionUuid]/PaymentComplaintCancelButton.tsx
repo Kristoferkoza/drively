@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
+import { postToApiRoute } from '@/lib/api-route-request';
 import { webApiRoutes } from '@/lib/routes';
 
 interface PaymentComplaintCancelButtonProps {
@@ -37,20 +38,17 @@ export const PaymentComplaintCancelButton = ({
         setError('');
         startTransition(() => {
             void (async () => {
-                const response = await fetch(
+                const result = await postToApiRoute(
                     webApiRoutes.cancelComplaint.format({
                         sessionUuid,
                         complaintUuid,
                     }),
-                    { method: 'POST' },
+                    undefined,
+                    'Nie udało się anulować zgłoszenia płatności.',
                 );
-                const data = await response.json().catch(() => null);
 
-                if (!response.ok) {
-                    setError(
-                        data?.message ||
-                            'Nie udało się anulować zgłoszenia płatności.',
-                    );
+                if (!result.ok) {
+                    setError(result.message);
                     return;
                 }
 

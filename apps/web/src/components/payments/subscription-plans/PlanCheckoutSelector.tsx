@@ -16,6 +16,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
+import { postToApiRoute } from '@/lib/api-route-request';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 import type {
@@ -146,28 +147,18 @@ export const PlanCheckoutSelector = ({
         setError('');
         setPromotionPreview(null);
         startPreviewTransition(async () => {
-            const response = await fetch(
+            const result = await postToApiRoute<PaymentPromotionCodePreview>(
                 webApiRoutes.previewPromotionCode.format(),
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        priceCode: selectedPrice.code,
-                        code,
-                    }),
-                },
+                { priceCode: selectedPrice.code, code },
+                'Nie udało się sprawdzić kodu promocyjnego.',
             );
 
-            const data = await response.json().catch(() => null);
-            if (!response.ok) {
-                setError(
-                    data?.message ||
-                        'Nie udało się sprawdzić kodu promocyjnego.',
-                );
+            if (!result.ok) {
+                setError(result.message);
                 return;
             }
 
-            setPromotionPreview(data as PaymentPromotionCodePreview);
+            setPromotionPreview(result.data);
         });
     };
 
@@ -192,31 +183,26 @@ export const PlanCheckoutSelector = ({
             const checkoutPayload = getCheckoutPayload({
                 priceCode: selectedPrice.code,
             });
-            const response = await fetch(
+            const fallbackMessage =
+                'Nie udało się rozpocząć płatności. Spróbuj ponownie za chwilę.';
+            const result = await postToApiRoute<{ checkoutUrl?: string }>(
                 webApiRoutes.checkoutSessions.format(),
                 {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        ...checkoutPayload,
-                        idempotencyKey,
-                        promotionCode: promotionCode.trim() || undefined,
-                        acceptedConsents: getCheckoutConsents(),
-                    }),
+                    ...checkoutPayload,
+                    idempotencyKey,
+                    promotionCode: promotionCode.trim() || undefined,
+                    acceptedConsents: getCheckoutConsents(),
                 },
+                fallbackMessage,
             );
 
-            const data = await response.json().catch(() => null);
-            if (!response.ok || !data?.checkoutUrl) {
+            if (!result.ok || !result.data?.checkoutUrl) {
                 idempotencyKeyRef.current = null;
-                setError(
-                    data?.message ||
-                        'Nie udało się rozpocząć płatności. Spróbuj ponownie za chwilę.',
-                );
+                setError(result.ok ? fallbackMessage : result.message);
                 return;
             }
 
-            window.location.assign(data.checkoutUrl);
+            window.location.assign(result.data.checkoutUrl);
         });
     };
 

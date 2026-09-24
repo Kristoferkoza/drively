@@ -14,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+import { postToApiRoute } from '@/lib/api-route-request';
 import { getPaymentPromotionRedemptionStatusLabel } from '@/lib/payments/labels';
 import type { PaymentPromotionRedemption } from '@/lib/payments/schemas';
 import { webApiRoutes } from '@/lib/routes';
@@ -43,25 +44,18 @@ export const PromotionCodeRedeemCard = () => {
         setRedemption(null);
 
         startTransition(async () => {
-            const response = await fetch(
+            const result = await postToApiRoute<PaymentPromotionRedemption>(
                 webApiRoutes.redeemPromotionCode.format(),
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ code: normalizedCode }),
-                },
+                { code: normalizedCode },
+                'Nie udało się wykorzystać kodu promocyjnego.',
             );
-            const data = await response.json().catch(() => null);
 
-            if (!response.ok) {
-                setError(
-                    data?.message ??
-                        'Nie udało się wykorzystać kodu promocyjnego.',
-                );
+            if (!result.ok) {
+                setError(result.message);
                 return;
             }
 
-            const nextRedemption = data as PaymentPromotionRedemption;
+            const nextRedemption = result.data;
             setRedemption(nextRedemption);
             setMessage(
                 nextRedemption.bonusEntitlementUuid

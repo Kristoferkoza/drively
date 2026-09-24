@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 
+import { postToApiRoute } from '@/lib/api-route-request';
 import { webApiRoutes } from '@/lib/routes';
 
 import { PaymentComplaintContactField } from './complaint-form/PaymentComplaintContactField';
@@ -62,27 +63,20 @@ export const PaymentComplaintForm = ({
         }
 
         startTransition(async () => {
-            const response = await fetch(
+            const result = await postToApiRoute(
                 webApiRoutes.sessionComplaints.format({ sessionUuid }),
                 {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        complaintType,
-                        subject,
-                        message,
-                        contactEmail: contactEmail.trim() || undefined,
-                        requestedAmount: amount,
-                    }),
+                    complaintType,
+                    subject,
+                    message,
+                    contactEmail: contactEmail.trim() || undefined,
+                    requestedAmount: amount,
                 },
+                'Nie udało się wysłać zgłoszenia płatności.',
             );
-            const data = await response.json().catch(() => null);
 
-            if (!response.ok) {
-                setError(
-                    data?.message ||
-                        'Nie udało się wysłać zgłoszenia płatności.',
-                );
+            if (!result.ok) {
+                setError(result.message);
                 return;
             }
 

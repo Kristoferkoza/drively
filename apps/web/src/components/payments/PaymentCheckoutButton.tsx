@@ -19,6 +19,7 @@ import type {
 } from '@/components/payments/checkout-button/types';
 import { Button } from '@/components/ui/button';
 
+import { postToApiRoute } from '@/lib/api-route-request';
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
 import { webApiRoutes } from '@/lib/routes';
 
@@ -122,31 +123,27 @@ export const PaymentCheckoutButton = ({
                 quantity,
                 schoolServiceItems,
             });
-            const response = await fetch(
+            const result = await postToApiRoute<{ checkoutUrl?: string }>(
                 webApiRoutes.checkoutSessions.format(),
                 {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        ...checkoutPayload,
-                        idempotencyKey,
-                        promotionCode: promotionCode.trim() || undefined,
-                        acceptedConsents: getCheckoutConsents(sourceType),
-                    }),
+                    ...checkoutPayload,
+                    idempotencyKey,
+                    promotionCode: promotionCode.trim() || undefined,
+                    acceptedConsents: getCheckoutConsents(sourceType),
                 },
+                errorMessage,
             );
 
-            const data = await response.json().catch(() => null);
-            if (!response.ok || !data?.checkoutUrl) {
+            if (!result.ok || !result.data?.checkoutUrl) {
                 idempotencyKeyRef.current = {
                     key: checkoutContextKey,
                     value: null,
                 };
-                setError(data?.message || errorMessage);
+                setError(result.ok ? errorMessage : result.message);
                 return;
             }
 
-            window.location.assign(data.checkoutUrl);
+            window.location.assign(result.data.checkoutUrl);
         });
     };
 
@@ -164,28 +161,18 @@ export const PaymentCheckoutButton = ({
                 quantity,
                 schoolServiceItems,
             });
-            const response = await fetch(
+            const result = await postToApiRoute<PaymentPromotionCodePreview>(
                 webApiRoutes.previewPromotionCode.format(),
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        ...checkoutPayload,
-                        code,
-                    }),
-                },
+                { ...checkoutPayload, code },
+                'Nie udało się sprawdzić kodu promocyjnego.',
             );
 
-            const data = await response.json().catch(() => null);
-            if (!response.ok) {
-                setError(
-                    data?.message ||
-                        'Nie udało się sprawdzić kodu promocyjnego.',
-                );
+            if (!result.ok) {
+                setError(result.message);
                 return;
             }
 
-            setPromotionPreview(data as PaymentPromotionCodePreview);
+            setPromotionPreview(result.data);
         });
     };
 
