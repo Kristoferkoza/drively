@@ -5,6 +5,7 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { myCourseRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -63,9 +64,7 @@ const getStateExamInput = (
         resultNote: String(formData.get('resultNote') ?? ''),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 const RESULT_ERROR_MESSAGE = 'Nie udało się zapisać wyniku egzaminu.';
@@ -79,9 +78,7 @@ const getTheoryResultInput = (
         expectedUpdatedAt: String(formData.get('expectedUpdatedAt') ?? ''),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const recordMyCourseTheoryResultAction = async (
@@ -155,9 +152,7 @@ const getInstructorProposalResponseInput = (
         accepted: String(formData.get('accepted') ?? ''),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 const getLessonReservationInput = (
@@ -168,9 +163,7 @@ const getLessonReservationInput = (
         bookableSlotUuid: String(formData.get('bookableSlotUuid') ?? ''),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 const getLessonProposalResponseInput = (
@@ -182,9 +175,7 @@ const getLessonProposalResponseInput = (
         accepted: String(formData.get('accepted') ?? ''),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const reserveMyCourseLessonAction = async (
@@ -223,9 +214,7 @@ const getLessonCancelInput = (
         reason: String(formData.get('reason') ?? ''),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 const getLessonCardSignInput = (
@@ -236,9 +225,7 @@ const getLessonCardSignInput = (
         lessonUuid: String(formData.get('lessonUuid') ?? ''),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const signMyCourseLessonCardAction = async (
@@ -302,9 +289,7 @@ const getLessonRescheduleInput = (
         bookableSlotUuid: String(formData.get('bookableSlotUuid') ?? ''),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const rescheduleMyCourseLessonAction = async (
@@ -404,15 +389,7 @@ const getSendChatMessageInput = (
         body: String(formData.get('body') ?? ''),
     });
 
-    if (!parsed.success) {
-        return {
-            success: false,
-            message:
-                parsed.error.issues[0]?.message ?? CHAT_MESSAGE_INVALID_MESSAGE,
-        };
-    }
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed, CHAT_MESSAGE_INVALID_MESSAGE);
 };
 
 export const sendMyCourseChatMessageAction = async (
@@ -463,9 +440,7 @@ const getReviewInput = (
         comment: String(formData.get('comment') ?? ''),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const createMyCourseReviewAction = async (

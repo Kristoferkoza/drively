@@ -17,6 +17,10 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 - Authenticated server HTTP goes through `src/server/api.ts` and paths in `src/server/api-paths/`.
 - Validate backend responses with feature-level Zod schemas.
 - Use `createMutationAction()` for standard mutation orchestration and cache revalidation.
+  Its `parse` returns `toValidationResult(schema.safeParse(...))` from
+  `src/lib/forms/to-validation-result.ts`, with a fallback message when the
+  first issue's wording should reach the user; never a hand-written success
+  and failure branch.
 - A feature's `lib/api.ts` reads a write's response only through `readMutation`
   (`src/server/read-mutation.ts`), never a local `toXMutationResult` or a
   `response.ok` branch. Driver Zone's `ensureDriverZoneMutationResponse` and the

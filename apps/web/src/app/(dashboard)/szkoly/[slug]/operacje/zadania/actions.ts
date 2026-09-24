@@ -2,6 +2,7 @@
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { createFieldGetter } from '@/lib/form';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -39,8 +40,7 @@ export const createOfficeTask = async (
                 dueOn: getField('dueOn') ?? '',
                 branchUuid: getField('branchUuid') ?? '',
             });
-            if (!parsed.success) return { success: false };
-            return { success: true, data: parsed.data };
+            return toValidationResult(parsed);
         },
         mutate: async ({ schoolSlug, title, note, dueOn, branchUuid }) => {
             const response = await api.post(
@@ -84,8 +84,7 @@ export const toggleOfficeTask = async (
                 taskUuid: getField('taskUuid'),
                 done: getField('done'),
             });
-            if (!parsed.success) return { success: false };
-            return { success: true, data: parsed.data };
+            return toValidationResult(parsed);
         },
         mutate: async ({ schoolSlug, taskUuid, done }) => {
             const response = await api.patch(

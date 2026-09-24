@@ -1,6 +1,7 @@
 'use server';
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import type { FormState } from '@/types/form-state';
 
 import { postSupportReport } from './api';
@@ -32,14 +33,7 @@ const getSupportReportInput = (
         contactEmail: String(formData.get('contactEmail') ?? ''),
     });
 
-    if (!parsed.success) {
-        return {
-            success: false,
-            message: parsed.error.issues[0]?.message ?? REPORT_INVALID_MESSAGE,
-        };
-    }
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed, REPORT_INVALID_MESSAGE);
 };
 
 // A report never changes what the reporter themselves sees, so this never

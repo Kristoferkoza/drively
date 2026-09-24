@@ -11,6 +11,7 @@ import {
     getOptionalStringValue,
     getStringValue,
 } from '@/lib/forms/form-data';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes, searchRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -37,11 +38,6 @@ import {
 import type { CourseOfferMutationResult } from './types';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane oferty kursu.';
-
-const toValidationResult = <T>(
-    parsed: { success: true; data: T } | { success: false },
-): ValidationResult<T> =>
-    parsed.success ? { success: true, data: parsed.data } : { success: false };
 
 const getCourseOfferVariantsInput = (
     formData: FormData,

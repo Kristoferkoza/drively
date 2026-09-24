@@ -11,6 +11,7 @@ import {
 } from '@/lib/course-readiness/schemas';
 import { createFieldGetter } from '@/lib/form';
 import { getBooleanValue } from '@/lib/forms/form-data';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -80,9 +81,7 @@ const getReadinessInput = (
         ),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const updateStudentReadiness = async (
@@ -127,9 +126,7 @@ const getInstructorAssignmentInput = (
         overrideReason: getField('overrideReason') ?? '',
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const updateStudentInstructor = async (
@@ -179,9 +176,7 @@ const getInstructorProposalInput = (
         message: getField('message') ?? '',
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const createStudentInstructorProposal = async (
@@ -223,9 +218,7 @@ const getInstructorProposalCancelInput = (
         note: getField('note') ?? '',
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const cancelStudentInstructorProposal = async (
@@ -316,8 +309,7 @@ export const addStudentInstallment = async (
                 dueOn: getField('dueOn'),
                 note: getField('note') ?? '',
             });
-            if (!parsed.success) return { success: false };
-            return { success: true, data: parsed.data };
+            return toValidationResult(parsed);
         },
         mutate: ({ schoolSlug, courseUuid, amount, dueOn, note }) =>
             addSchoolStudentInstallment(schoolSlug, courseUuid, {
@@ -354,8 +346,7 @@ const getInstallmentTargetInput = (
         courseUuid: getField('courseUuid'),
         installmentUuid: getField('installmentUuid'),
     });
-    if (!parsed.success) return { success: false };
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 /** Record that an agreed instalment was actually paid. */
@@ -440,8 +431,7 @@ export const updateStudentInstallment = async (
                 dueOn: getField('dueOn'),
                 note: getField('note') ?? '',
             });
-            if (!parsed.success) return { success: false };
-            return { success: true, data: parsed.data };
+            return toValidationResult(parsed);
         },
         mutate: ({
             schoolSlug,
@@ -591,8 +581,7 @@ export const createStudentEnrollment = async (
                 startedAt: getField('startedAt') ?? '',
                 branchUuid: getField('branchUuid') ?? '',
             });
-            if (!parsed.success) return { success: false };
-            return { success: true, data: parsed.data };
+            return toValidationResult(parsed);
         },
         mutate: (input) => createSchoolStudentEnrollment(input),
         isSuccess: (result) => Boolean(result.enrolled),
@@ -674,8 +663,7 @@ export const grantStudentTheoryAccess = async (
                 expiresAt: getField('expiresAt') ?? '',
                 reason: getField('reason') ?? '',
             });
-            if (!parsed.success) return { success: false };
-            return { success: true, data: parsed.data };
+            return toValidationResult(parsed);
         },
         mutate: (input) => grantSchoolStudentTheoryAccess(input),
         isSuccess: (result) => Boolean(result.granted),

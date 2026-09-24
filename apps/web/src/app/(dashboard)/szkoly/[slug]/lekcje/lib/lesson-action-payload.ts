@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import type { ValidationResult } from '@/lib/actions';
 import { getStringValue } from '@/lib/forms/form-data';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 
 import {
     lessonFieldErrorKeys,
@@ -275,7 +276,5 @@ export const getCancelLessonInput = (
         reason: getStringValue(formData, 'reason'),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };

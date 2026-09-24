@@ -1,5 +1,6 @@
 import type { ValidationResult } from '@/lib/actions';
 import { getBooleanValue, getStringValue } from '@/lib/forms/form-data';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 
 import {
     draftRevisionFormSchema,
@@ -24,9 +25,7 @@ export const getReminderFormInput = (
         note: getStringValue(formData, 'note'),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const getLegalUpdateSubscriptionFormInput = (
@@ -41,9 +40,7 @@ export const getLegalUpdateSubscriptionFormInput = (
         importantOnly: getBooleanValue(formData, 'importantOnly'),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const getDraftRevisionInput = (
@@ -57,9 +54,7 @@ export const getDraftRevisionInput = (
         note: getStringValue(formData, 'note'),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };
 
 export const getSubmissionModerationInput = (
@@ -71,7 +66,5 @@ export const getSubmissionModerationInput = (
         note: getStringValue(formData, 'note'),
     });
 
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed);
 };

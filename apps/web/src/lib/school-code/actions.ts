@@ -6,6 +6,7 @@ import {
     type ValidationResult,
 } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { dashboardRoutes, schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -26,15 +27,7 @@ const getSchoolJoinCodeInput = (
         code: formData.get('code'),
     });
 
-    if (!parsed.success) {
-        return {
-            success: false,
-            message:
-                parsed.error.issues[0]?.message ?? 'Niepoprawny kod szkoły.',
-        };
-    }
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed, 'Niepoprawny kod szkoły.');
 };
 
 export const requestJoinSchoolAction = createMutationAction<

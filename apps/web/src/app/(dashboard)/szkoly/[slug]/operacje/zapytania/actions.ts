@@ -2,6 +2,7 @@
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { createFieldGetter } from '@/lib/form';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -31,8 +32,7 @@ export const setStudentLeadStatus = async (
                 leadUuid: getField('leadUuid'),
                 status: getField('status'),
             });
-            if (!parsed.success) return { success: false };
-            return { success: true, data: parsed.data };
+            return toValidationResult(parsed);
         },
         mutate: async ({ schoolSlug, leadUuid, status }) => {
             const response = await api.patch(
@@ -74,8 +74,7 @@ export const deleteStudentLead = async (
                 schoolSlug: getField('schoolSlug'),
                 leadUuid: getField('leadUuid'),
             });
-            if (!parsed.success) return { success: false };
-            return { success: true, data: parsed.data };
+            return toValidationResult(parsed);
         },
         mutate: async ({ schoolSlug, leadUuid }) => {
             const response = await api.del(

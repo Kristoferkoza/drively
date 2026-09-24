@@ -5,6 +5,7 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -31,15 +32,7 @@ const getSendChatMessageInput = (
         body: String(formData.get('body') ?? ''),
     });
 
-    if (!parsed.success) {
-        return {
-            success: false,
-            message:
-                parsed.error.issues[0]?.message ?? CHAT_MESSAGE_INVALID_MESSAGE,
-        };
-    }
-
-    return { success: true, data: parsed.data };
+    return toValidationResult(parsed, CHAT_MESSAGE_INVALID_MESSAGE);
 };
 
 export const sendSchoolChatMessageAction = async (
