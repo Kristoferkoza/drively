@@ -11,6 +11,23 @@ import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { ProgressSummary } from './ProgressSummary';
 import { StudentStatusBadge } from './StudentStatusBadge';
 
+export const createCourseColumn = <
+    TRow extends { category: string; courseLabel: string },
+>() =>
+    createColumn<TRow>({
+        header: 'Kurs',
+        cell: (row) => (
+            <div className="space-y-1">
+                <Badge variant="primary" showIcon={false}>
+                    Kat. {row.category}
+                </Badge>
+                <div className="text-muted-foreground text-xs">
+                    {row.courseLabel || `Kurs kategorii ${row.category}`}
+                </div>
+            </div>
+        ),
+    });
+
 export const getStudentColumns = (schoolSlug: string) => [
     createColumn<SchoolStudent>({
         header: 'Kursant',
@@ -32,19 +49,7 @@ export const getStudentColumns = (schoolSlug: string) => [
         ),
         width: 'full',
     }),
-    createColumn<SchoolStudent>({
-        header: 'Kurs',
-        cell: (row) => (
-            <div className="space-y-1">
-                <Badge variant="primary" showIcon={false}>
-                    Kat. {row.category}
-                </Badge>
-                <div className="text-muted-foreground text-xs">
-                    {row.courseLabel || `Kurs kategorii ${row.category}`}
-                </div>
-            </div>
-        ),
-    }),
+    createCourseColumn<SchoolStudent>(),
     createColumn<SchoolStudent>({
         header: 'Status',
         cell: (row) => <StudentStatusBadge status={row.status} />,

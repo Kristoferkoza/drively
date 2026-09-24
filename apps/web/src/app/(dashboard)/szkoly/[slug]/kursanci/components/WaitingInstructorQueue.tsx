@@ -19,6 +19,7 @@ import { safeGet } from '@/utils/safe-get';
 import type { SchoolWaitingInstructorStudent } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { WaitingInstructorQueuePagination } from './WaitingInstructorQueuePagination';
+import { createCourseColumn } from './columns';
 
 interface WaitingInstructorQueueProps {
     schoolSlug: string;
@@ -63,19 +64,7 @@ const getWaitingInstructorColumns = (schoolSlug: string) => [
         ),
         width: 'full',
     }),
-    createColumn<SchoolWaitingInstructorStudent>({
-        header: 'Kurs',
-        cell: (row) => (
-            <div className="space-y-1">
-                <Badge variant="primary" showIcon={false}>
-                    Kat. {row.category}
-                </Badge>
-                <div className="text-muted-foreground text-xs">
-                    {row.courseLabel || `Kurs kategorii ${row.category}`}
-                </div>
-            </div>
-        ),
-    }),
+    createCourseColumn<SchoolWaitingInstructorStudent>(),
     createColumn<SchoolWaitingInstructorStudent>({
         header: 'Oczekiwanie',
         cell: (row) => (
