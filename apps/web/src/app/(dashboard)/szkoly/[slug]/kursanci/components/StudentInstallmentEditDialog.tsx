@@ -6,10 +6,7 @@ import { formatDateInputValue } from '@/components/date-picker/date-utils';
 import { EntityFormDialog } from '@/components/entity';
 import { DateFieldFormField, InputFormField } from '@/components/form-fields';
 
-import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
-import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useDialogForm } from '@/hooks/use-dialog-form';
 
 import { updateStudentInstallment } from '../lib/actions';
 import {
@@ -40,17 +37,13 @@ export const StudentInstallmentEditDialog = ({
         [courseUuid, installment, schoolSlug],
     );
 
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: updateStudentInstallment,
-            schema: courseInstallmentUpdateFormSchema,
-            defaultFormValues,
-        });
-
-    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
-
-    useDialogFormReset({ form, open, values: defaultFormValues });
-    useFormStateToast(state, { onSuccess: closeDialogOnSuccess });
+    const { form, formRef, handleSubmit, pending } = useDialogForm({
+        action: updateStudentInstallment,
+        schema: courseInstallmentUpdateFormSchema,
+        defaultFormValues,
+        open,
+        setOpen,
+    });
 
     return (
         <EntityFormDialog

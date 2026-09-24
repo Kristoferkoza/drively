@@ -10,10 +10,7 @@ import {
     SearchableSelectFormField,
 } from '@/components/form-fields';
 
-import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
-import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useDialogForm } from '@/hooks/use-dialog-form';
 
 import type { SchoolDetails } from '../../lib/schemas';
 import { createStudentEnrollment } from '../lib/actions';
@@ -68,17 +65,13 @@ export const StudentEnrollmentDialog = ({
         [offers, schoolSlug],
     );
 
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: createStudentEnrollment,
-            schema,
-            defaultFormValues,
-        });
-
-    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
-
-    useDialogFormReset({ form, open, values: defaultFormValues });
-    useFormStateToast(state, { onSuccess: closeDialogOnSuccess });
+    const { form, formRef, handleSubmit, pending } = useDialogForm({
+        action: createStudentEnrollment,
+        schema,
+        defaultFormValues,
+        open,
+        setOpen,
+    });
 
     const offerOptions = useMemo(
         () =>

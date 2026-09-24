@@ -5,10 +5,7 @@ import { useMemo, useState } from 'react';
 import { EntityFormDialog } from '@/components/entity';
 import { DateFieldFormField, InputFormField } from '@/components/form-fields';
 
-import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
-import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useDialogForm } from '@/hooks/use-dialog-form';
 import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 
@@ -30,17 +27,13 @@ export const StudentTheoryAccessDialog = ({
         [courseUuid, schoolSlug],
     );
 
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: grantStudentTheoryAccess,
-            schema: studentTheoryAccessFormSchema,
-            defaultFormValues,
-        });
-
-    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
-
-    useDialogFormReset({ form, open, values: defaultFormValues });
-    useFormStateToast(state, { onSuccess: closeDialogOnSuccess });
+    const { form, formRef, handleSubmit, pending } = useDialogForm({
+        action: grantStudentTheoryAccess,
+        schema: studentTheoryAccessFormSchema,
+        defaultFormValues,
+        open,
+        setOpen,
+    });
 
     return (
         <EntityFormDialog

@@ -41,6 +41,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   the user edits first, and `TheoryAttendanceSheet` names its fields
   `status:<uuid>` and `note:<uuid>` per row; the helper carries exactly one
   action and one static schema, so none of the four fits it.
+- A form in a dialog gets its reset on open, its toast and its close after
+  success from `useDialogForm` (`src/hooks/use-dialog-form.ts`), not from
+  `useHookFormActionState` with the three dialog hooks wired by hand.
 - Use `nuqs` for shareable URL-backed filter and pagination state.
 - Use existing shared shadcn/Radix primitives, form fields, tables, empty states, metrics and entity components before creating new abstractions.
 

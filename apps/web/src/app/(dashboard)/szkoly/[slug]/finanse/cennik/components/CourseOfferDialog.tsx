@@ -4,10 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { EntityFormDialog } from '@/components/entity';
 
-import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
-import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useDialogForm } from '@/hooks/use-dialog-form';
 import type { LicenseCategory } from '@/lib/category';
 
 import { createCourseOffer, updateCourseOffer } from '../lib/actions';
@@ -35,19 +32,12 @@ export const CourseOfferDialog = ({
         [offer, schoolSlug],
     );
 
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: offer ? updateCourseOffer : createCourseOffer,
-            schema: courseOfferFormSchema,
-            defaultFormValues,
-        });
-
-    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
-
-    useDialogFormReset({ form, open, values: defaultFormValues });
-
-    useFormStateToast(state, {
-        onSuccess: closeDialogOnSuccess,
+    const { form, formRef, handleSubmit, pending } = useDialogForm({
+        action: offer ? updateCourseOffer : createCourseOffer,
+        schema: courseOfferFormSchema,
+        defaultFormValues,
+        open,
+        setOpen,
     });
 
     return (

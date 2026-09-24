@@ -4,10 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { EntityFormDialog } from '@/components/entity';
 
-import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
-import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useDialogForm } from '@/hooks/use-dialog-form';
 import type { LicenseCategory } from '@/lib/category';
 import { applyFieldErrors } from '@/lib/forms/apply-field-errors';
 
@@ -54,16 +51,13 @@ export const VehicleDialog = ({
                 : schoolVehicleFormSchema,
         [asksForBranch],
     );
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: vehicle ? updateSchoolVehicle : createSchoolVehicle,
-            schema,
-            defaultFormValues,
-        });
-
-    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
-
-    useDialogFormReset({ form, open, values: defaultFormValues });
+    const { form, formRef, handleSubmit, state, pending } = useDialogForm({
+        action: vehicle ? updateSchoolVehicle : createSchoolVehicle,
+        schema,
+        defaultFormValues,
+        open,
+        setOpen,
+    });
 
     useEffect(() => {
         applyFieldErrors(form, state.fieldErrors, {
@@ -81,10 +75,6 @@ export const VehicleDialog = ({
             branchUuid: 'branchUuid',
         });
     }, [form, state.fieldErrors]);
-
-    useFormStateToast(state, {
-        onSuccess: closeDialogOnSuccess,
-    });
 
     return (
         <EntityFormDialog

@@ -4,10 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { EntityFormDialog } from '@/components/entity';
 
-import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
-import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useDialogForm } from '@/hooks/use-dialog-form';
 import type { LicenseCategory } from '@/lib/category';
 
 import { createSchoolService, updateSchoolService } from '../lib/actions';
@@ -33,19 +30,12 @@ export const ServiceDialog = ({
         () => getSchoolServiceDefaultFormValues(schoolSlug, service),
         [schoolSlug, service],
     );
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: service ? updateSchoolService : createSchoolService,
-            schema: schoolServiceFormSchema,
-            defaultFormValues,
-        });
-
-    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
-
-    useDialogFormReset({ form, open, values: defaultFormValues });
-
-    useFormStateToast(state, {
-        onSuccess: closeDialogOnSuccess,
+    const { form, formRef, handleSubmit, pending } = useDialogForm({
+        action: service ? updateSchoolService : createSchoolService,
+        schema: schoolServiceFormSchema,
+        defaultFormValues,
+        open,
+        setOpen,
     });
 
     return (

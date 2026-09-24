@@ -8,10 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 
-import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
-import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useDialogForm } from '@/hooks/use-dialog-form';
 import {
     courseExamWriteSchema,
     type CourseExam,
@@ -42,17 +39,15 @@ export const ExamForm = ({
         () => getExamDefaultFormValues(schoolSlug, students, exam),
         [exam, schoolSlug, students],
     );
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: exam ? updateSchoolCourseExam : createSchoolCourseExam,
-            schema: courseExamWriteSchema,
-            defaultFormValues,
-        });
+    const { form, formRef, handleSubmit, pending } = useDialogForm({
+        action: exam ? updateSchoolCourseExam : createSchoolCourseExam,
+        schema: courseExamWriteSchema,
+        defaultFormValues,
+        onSuccess,
+    });
     const examType = form.watch('examType');
     const isTheoryExam = examType === 'THEORY';
     const isPracticalExam = examType === 'PRACTICAL';
-
-    useDialogFormReset({ form, values: defaultFormValues });
 
     useEffect(() => {
         if (isTheoryExam) {
@@ -62,12 +57,6 @@ export const ExamForm = ({
 
         form.setValue('theoryPoints', '', { shouldValidate: false });
     }, [form, isTheoryExam]);
-
-    const closeDialogOnSuccess = useCloseDialogOnSuccess({ onSuccess });
-
-    useFormStateToast(state, {
-        onSuccess: closeDialogOnSuccess,
-    });
 
     return (
         <Form {...form}>
