@@ -7,6 +7,22 @@ import {
 
 import { theoryQuestionMediaSchema } from './media';
 
+// A catalogue question as practice, quick review and the mistakes list read it.
+export const theoryQuestionSchema = z.object({
+    id: z.number(),
+    sourceQuestionId: z.string().min(1),
+    scope: theoryQuestionScopeSchema,
+    points: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    text: z.string().min(1),
+    options: z.array(
+        z.object({
+            key: theoryAnswerKeySchema,
+            label: z.string().min(1),
+        }),
+    ),
+    media: theoryQuestionMediaSchema.nullable().optional(),
+});
+
 // Validated, not cast: the largest stateful payload in theory, so a shape that
 // quietly differs makes a running exam behave strangely. Point values are
 // statutory, so widening the literal unions would only hide a catalogue defect.

@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import { z } from 'zod';
-
 import { proxyExamSessionResponse } from '@/app/api/theory/exam-session/lib/django-exam-session';
-import { theoryAnswerKeySchema } from '@/lib/theory/schemas';
+import { examAnswerRequestSchema } from '@/lib/theory/schemas';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import {
@@ -14,18 +12,13 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-const answerRequestSchema = z.object({
-    questionId: z.string().min(1),
-    selectedAnswer: theoryAnswerKeySchema.nullable().optional(),
-});
-
 export async function POST(
     request: Request,
     context: { params: Promise<{ sessionId: string }> },
 ) {
     const { sessionId } = await context.params;
     const body = await request.json().catch(() => null);
-    const parsedBody = answerRequestSchema.safeParse(body);
+    const parsedBody = examAnswerRequestSchema.safeParse(body);
 
     if (!parsedBody.success) {
         return NextResponse.json(
