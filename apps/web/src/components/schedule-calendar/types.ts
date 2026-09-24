@@ -24,30 +24,10 @@ export type ScheduleCalendarEventPattern = 'dashed' | 'hatched';
 
 // String-only, because the full event carries `Date` instances a server
 // component uses for positioning and the drawer runs on the client.
-export interface ScheduleCalendarEventSummary {
-    uuid: string;
-    type: string;
-    date: string;
-    startTime: string;
-    endTime: string;
-    title: string;
-    subtitle?: string;
-    kindLabel?: string;
-    status?: string;
-    statusLabel?: string;
-    tone: ScheduleCalendarEventTone;
-    note?: string;
-    instructorName?: string;
-    /** Owning school name, used by the aggregate ("Mój kalendarz") calendar. */
-    schoolName?: string;
-    /** Viewer role for this event, e.g. "Kursant" or "Instruktor". */
-    roleLabel?: string;
-    /** Human label of the event's source context (course or school grafik). */
-    sourceLabel?: string;
-    manageable?: boolean;
-    isBlocking?: boolean;
-    visualRole?: ScheduleCalendarEventVisualRole;
-}
+export type ScheduleCalendarEventSummary = Omit<
+    ScheduleCalendarEvent,
+    'startsAt' | 'pattern'
+>;
 
 // The minimum the calendar needs. A domain read model may pass more; keep this
 // type UI-facing so no API detail leaks into the shared component.
