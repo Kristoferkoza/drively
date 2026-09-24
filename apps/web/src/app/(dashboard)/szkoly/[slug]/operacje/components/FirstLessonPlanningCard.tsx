@@ -1,8 +1,7 @@
 import Link from 'next/link';
 
-import { CalendarPlus, PhoneCall, UserRoundCheck } from 'lucide-react';
+import { CalendarPlus, UserRoundCheck } from 'lucide-react';
 
-import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -11,6 +10,7 @@ import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { FirstLessonPlanningStudent } from '../../(students)/lib/schemas';
 import { OperationsQueueCard } from './OperationsQueueCard';
+import { QueueStudentRow } from './QueueStudentRow';
 
 const FIRST_LESSON_PLANNING_LIMIT = 4;
 
@@ -61,63 +61,30 @@ export const FirstLessonPlanningCard = ({
         moreSuffix="do zaplanowania"
     >
         {(student) => (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 space-y-2">
-                    <div className="space-y-1">
-                        <Link
-                            href={getStudentLessonsHref(
-                                schoolSlug,
-                                student.uuid,
-                            )}
-                            className="hover:text-primary-text block truncate text-sm font-bold transition-colors max-sm:py-3"
-                        >
-                            {student.fullName}
-                        </Link>
-                        <p className="text-muted-foreground truncate text-xs">
-                            {student.courseLabel ||
-                                `Kurs kat. ${student.category}`}
-                        </p>
-                    </div>
-
-                    <div className="text-muted-foreground space-y-1 text-xs">
-                        <IconText
-                            icon={UserRoundCheck}
-                            iconClassName="size-3"
-                            className="truncate"
-                        >
-                            Instruktor: {student.assignedInstructorName}
-                        </IconText>
-
-                        {student.phoneNumber && (
-                            <IconText
-                                icon={PhoneCall}
-                                iconClassName="size-3"
-                                className="truncate"
-                            >
-                                <a
-                                    href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
-                                    className="hover:text-primary-text relative transition-colors max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
-                                >
-                                    {student.phoneNumber}
-                                </a>
-                            </IconText>
-                        )}
-                    </div>
-                </div>
-
-                <Badge
-                    variant={
-                        student.daysSinceInstructorAssigned > 3
-                            ? 'destructive'
-                            : 'secondary'
-                    }
-                    className="w-fit shrink-0"
-                >
-                    {student.daysSinceInstructorAssigned === 0
-                        ? 'Dzisiaj przypisany'
-                        : `${formatDaysPl(student.daysSinceInstructorAssigned)} od przypisania`}
-                </Badge>
-            </div>
+            <QueueStudentRow
+                href={getStudentLessonsHref(schoolSlug, student.uuid)}
+                fullName={student.fullName}
+                courseLabel={
+                    student.courseLabel || `Kurs kat. ${student.category}`
+                }
+                detailIcon={UserRoundCheck}
+                detail={`Instruktor: ${student.assignedInstructorName}`}
+                phoneNumber={student.phoneNumber}
+                badges={
+                    <Badge
+                        variant={
+                            student.daysSinceInstructorAssigned > 3
+                                ? 'destructive'
+                                : 'secondary'
+                        }
+                        className="w-fit shrink-0"
+                    >
+                        {student.daysSinceInstructorAssigned === 0
+                            ? 'Dzisiaj przypisany'
+                            : `${formatDaysPl(student.daysSinceInstructorAssigned)} od przypisania`}
+                    </Badge>
+                }
+            />
         )}
     </OperationsQueueCard>
 );

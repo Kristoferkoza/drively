@@ -1,8 +1,7 @@
 import Link from 'next/link';
 
-import { Clock, PhoneCall, UserRoundPlus } from 'lucide-react';
+import { Clock, UserRoundPlus } from 'lucide-react';
 
-import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -12,6 +11,7 @@ import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { SchoolWaitingInstructorStudent } from '../../(students)/lib/schemas';
 import { OperationsQueueCard } from './OperationsQueueCard';
+import { QueueStudentRow } from './QueueStudentRow';
 
 const WAITING_INSTRUCTOR_LIMIT = 4;
 
@@ -61,65 +61,33 @@ export const WaitingInstructorDashboardCard = ({
         moreSuffix="w kolejce"
     >
         {(student) => (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 space-y-2">
-                    <div className="space-y-1">
-                        <Link
-                            href={getStudentInstructorHref(
-                                schoolSlug,
-                                student.uuid,
+            <QueueStudentRow
+                href={getStudentInstructorHref(schoolSlug, student.uuid)}
+                fullName={student.fullName}
+                courseLabel={
+                    student.courseLabel || `Kurs kat. ${student.category}`
+                }
+                detailIcon={Clock}
+                detail={`${formatDaysPl(student.waitingDays)} · ${student.waitingForLabel}`}
+                phoneNumber={student.phoneNumber}
+                badges={
+                    <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+                        <Badge
+                            variant={getWaitEstimateVariant(
+                                student.waitEstimate.level,
                             )}
-                            className="hover:text-primary-text block truncate text-sm font-bold transition-colors max-sm:py-3"
+                            className="w-fit"
                         >
-                            {student.fullName}
-                        </Link>
-                        <p className="text-muted-foreground truncate text-xs">
-                            {student.courseLabel ||
-                                `Kurs kat. ${student.category}`}
-                        </p>
-                    </div>
-
-                    <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                        <IconText icon={Clock} size="xs" className="min-w-0">
-                            <span className="truncate">
-                                {formatDaysPl(student.waitingDays)} ·{' '}
-                                {student.waitingForLabel}
-                            </span>
-                        </IconText>
-
-                        {student.phoneNumber && (
-                            <IconText
-                                icon={PhoneCall}
-                                size="xs"
-                                className="min-w-0"
-                            >
-                                <a
-                                    href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
-                                    className="hover:text-primary-text relative truncate transition-colors max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
-                                >
-                                    {student.phoneNumber}
-                                </a>
-                            </IconText>
-                        )}
-                    </div>
-                </div>
-
-                <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
-                    <Badge
-                        variant={getWaitEstimateVariant(
-                            student.waitEstimate.level,
-                        )}
-                        className="w-fit"
-                    >
-                        {student.waitEstimate.label}
-                    </Badge>
-                    {student.activeProposal && (
-                        <Badge variant="pending" className="w-fit">
-                            Propozycja wysłana
+                            {student.waitEstimate.label}
                         </Badge>
-                    )}
-                </div>
-            </div>
+                        {student.activeProposal && (
+                            <Badge variant="pending" className="w-fit">
+                                Propozycja wysłana
+                            </Badge>
+                        )}
+                    </div>
+                }
+            />
         )}
     </OperationsQueueCard>
 );
