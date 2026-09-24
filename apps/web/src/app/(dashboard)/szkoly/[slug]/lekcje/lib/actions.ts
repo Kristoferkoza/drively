@@ -16,6 +16,7 @@ import {
     type LessonEntryAmendment,
 } from '@/lib/lesson/schemas/documentation';
 import { schoolSlugSchema } from '@/lib/schemas/transforms';
+import type { MutationResult } from '@/server/read-mutation';
 
 import {
     approveSchoolLessonDocumentationAmendment,
@@ -257,7 +258,7 @@ export async function requestLessonDocumentationAmendmentAction(
     }
 
     return runMutationAction<
-        LessonEntryAmendment,
+        MutationResult<'amendment', LessonEntryAmendment>,
         LessonEntryAmendmentMutationResult
     >({
         logLabel: 'requestLessonDocumentationAmendmentAction',
@@ -267,10 +268,17 @@ export async function requestLessonDocumentationAmendmentAction(
                 parsed.data.lessonUuid,
                 parsed.data.payload,
             ),
-        success: (data) => ({
+        isSuccess: (result) => Boolean(result.amendment),
+        failure: (result) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się zgłosić korekty dokumentacji.',
+        }),
+        success: (result) => ({
             success: true,
             message: 'Korekta wpisu oficjalnego została zgłoszona.',
-            data,
+            data: result.amendment as LessonEntryAmendment,
         }),
         catchError: async (error) => ({
             success: false,
@@ -294,7 +302,7 @@ export async function approveLessonDocumentationAmendmentAction(
     }
 
     return runMutationAction<
-        LessonEntryAmendment,
+        MutationResult<'amendment', LessonEntryAmendment>,
         LessonEntryAmendmentMutationResult
     >({
         logLabel: 'approveLessonDocumentationAmendmentAction',
@@ -305,10 +313,17 @@ export async function approveLessonDocumentationAmendmentAction(
                 parsed.data.amendmentUuid,
                 parsed.data.payload ?? {},
             ),
-        success: (data) => ({
+        isSuccess: (result) => Boolean(result.amendment),
+        failure: (result) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się zatwierdzić korekty dokumentacji.',
+        }),
+        success: (result) => ({
             success: true,
             message: 'Korekta wpisu oficjalnego została zatwierdzona.',
-            data,
+            data: result.amendment as LessonEntryAmendment,
         }),
         catchError: async (error) => ({
             success: false,
@@ -332,7 +347,7 @@ export async function rejectLessonDocumentationAmendmentAction(
     }
 
     return runMutationAction<
-        LessonEntryAmendment,
+        MutationResult<'amendment', LessonEntryAmendment>,
         LessonEntryAmendmentMutationResult
     >({
         logLabel: 'rejectLessonDocumentationAmendmentAction',
@@ -343,10 +358,17 @@ export async function rejectLessonDocumentationAmendmentAction(
                 parsed.data.amendmentUuid,
                 parsed.data.payload ?? {},
             ),
-        success: (data) => ({
+        isSuccess: (result) => Boolean(result.amendment),
+        failure: (result) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się odrzucić korekty dokumentacji.',
+        }),
+        success: (result) => ({
             success: true,
             message: 'Korekta wpisu oficjalnego została odrzucona.',
-            data,
+            data: result.amendment as LessonEntryAmendment,
         }),
         catchError: async (error) => ({
             success: false,
@@ -370,7 +392,7 @@ export async function updateLessonDocumentationAction(
     }
 
     return runMutationAction<
-        LessonDocumentation,
+        MutationResult<'documentation', LessonDocumentation>,
         LessonDocumentationMutationResult
     >({
         logLabel: 'updateLessonDocumentationAction',
@@ -380,10 +402,17 @@ export async function updateLessonDocumentationAction(
                 parsed.data.lessonUuid,
                 parsed.data.payload,
             ),
-        success: (data) => ({
+        isSuccess: (result) => Boolean(result.documentation),
+        failure: (result) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się zapisać dokumentacji lekcji.',
+        }),
+        success: (result) => ({
             success: true,
             message: 'Dokumentacja lekcji została zapisana.',
-            data,
+            data: result.documentation as LessonDocumentation,
         }),
         catchError: async (error) => ({
             success: false,
@@ -407,7 +436,7 @@ export async function signLessonDocumentationAsInstructorAction(
     }
 
     return runMutationAction<
-        LessonDocumentation,
+        MutationResult<'documentation', LessonDocumentation>,
         LessonDocumentationMutationResult
     >({
         logLabel: 'signLessonDocumentationAsInstructorAction',
@@ -419,10 +448,17 @@ export async function signLessonDocumentationAsInstructorAction(
                     signatureMethod: 'session_confirmation',
                 },
             ),
-        success: (data) => ({
+        isSuccess: (result) => Boolean(result.documentation),
+        failure: (result) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się podpisać wpisu jako instruktor.',
+        }),
+        success: (result) => ({
             success: true,
             message: 'Wpis oficjalny został podpisany przez instruktora.',
-            data,
+            data: result.documentation as LessonDocumentation,
         }),
         catchError: async (error) => ({
             success: false,
@@ -446,7 +482,7 @@ export async function confirmLessonDocumentationStudentSignatureAction(
     }
 
     return runMutationAction<
-        LessonDocumentation,
+        MutationResult<'documentation', LessonDocumentation>,
         LessonDocumentationMutationResult
     >({
         logLabel: 'confirmLessonDocumentationStudentSignatureAction',
@@ -456,10 +492,17 @@ export async function confirmLessonDocumentationStudentSignatureAction(
                 parsed.data.lessonUuid,
                 parsed.data.payload ?? { signatureMethod: 'paper' },
             ),
-        success: (data) => ({
+        isSuccess: (result) => Boolean(result.documentation),
+        failure: (result) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się potwierdzić podpisu kursanta.',
+        }),
+        success: (result) => ({
             success: true,
             message: 'Podpis kursanta został potwierdzony.',
-            data,
+            data: result.documentation as LessonDocumentation,
         }),
         catchError: async (error) => ({
             success: false,
@@ -483,7 +526,7 @@ export async function lockLessonDocumentationAction(
     }
 
     return runMutationAction<
-        LessonDocumentation,
+        MutationResult<'documentation', LessonDocumentation>,
         LessonDocumentationMutationResult
     >({
         logLabel: 'lockLessonDocumentationAction',
@@ -492,10 +535,17 @@ export async function lockLessonDocumentationAction(
                 parsed.data.schoolSlug,
                 parsed.data.lessonUuid,
             ),
-        success: (data) => ({
+        isSuccess: (result) => Boolean(result.documentation),
+        failure: (result) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się zablokować wpisu oficjalnego.',
+        }),
+        success: (result) => ({
             success: true,
             message: 'Wpis oficjalny został zablokowany.',
-            data,
+            data: result.documentation as LessonDocumentation,
         }),
         catchError: async (error) => ({
             success: false,

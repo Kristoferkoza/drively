@@ -2,7 +2,7 @@ import 'server-only';
 
 import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
-import { readMutation } from '@/server/read-mutation';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
     rawSchoolChatMessageSchema,
@@ -64,9 +64,14 @@ export const sendSchoolChatMessage = async (
 export const markSchoolChatRead = async (
     schoolSlug: string,
     enrollmentUuid: string,
-): Promise<boolean> => {
+): Promise<MutationResult<'read'>> => {
     const response = await api.post(
         schoolsApiPaths.studentChatRead.format({ schoolSlug, enrollmentUuid }),
     );
-    return response.ok;
+    return readMutation(response, {
+        key: 'read',
+        fallbackMessage:
+            'Nie udało się oznaczyć wiadomości jako przeczytanych.',
+        failureCode: 'SCHOOL_CHAT_READ_FAILED',
+    });
 };

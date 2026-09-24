@@ -416,9 +416,14 @@ export const sendMyCourseChatMessage = async (
 
 export const markMyCourseChatRead = async (
     courseUuid: string,
-): Promise<boolean> => {
+): Promise<MutationResult<'read'>> => {
     const response = await api.post(
         myCoursesApiPaths.chatRead.format({ courseUuid }),
     );
-    return response.ok;
+    return readMutation(response, {
+        key: 'read',
+        fallbackMessage:
+            'Nie udało się oznaczyć wiadomości jako przeczytanych.',
+        failureCode: 'MY_COURSE_CHAT_READ_FAILED',
+    });
 };

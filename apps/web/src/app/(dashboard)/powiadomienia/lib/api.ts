@@ -2,6 +2,7 @@ import 'server-only';
 
 import { api, queryRequired } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
+import { readMutation } from '@/server/read-mutation';
 
 import {
     markAllNotificationsReadResponseSchema,
@@ -35,12 +36,15 @@ export const markNotificationAsReadService = async (
         authApiPaths.notificationRead.format({ notificationUuid }),
     );
 
-    if (!response.ok) {
-        throw new Error('NOTIFICATION_MARK_READ_FAILED');
-    }
-
-    const raw = await response.json();
-    return markNotificationReadResponseSchema.parse(raw);
+    // No refusal statuses: the record comes back or the call throws.
+    const { read } = await readMutation(response, {
+        key: 'read',
+        parse: (raw) => markNotificationReadResponseSchema.parse(raw),
+        fallbackMessage: '',
+        failureCode: 'NOTIFICATION_MARK_READ_FAILED',
+        refusalStatuses: [],
+    });
+    return read as MarkNotificationReadResponse;
 };
 
 export const markAllNotificationsAsReadService =
@@ -49,10 +53,12 @@ export const markAllNotificationsAsReadService =
             authApiPaths.notificationsReadAll.format(),
         );
 
-        if (!response.ok) {
-            throw new Error('NOTIFICATIONS_MARK_ALL_READ_FAILED');
-        }
-
-        const raw = await response.json();
-        return markAllNotificationsReadResponseSchema.parse(raw);
+        const { read } = await readMutation(response, {
+            key: 'read',
+            parse: (raw) => markAllNotificationsReadResponseSchema.parse(raw),
+            fallbackMessage: '',
+            failureCode: 'NOTIFICATIONS_MARK_ALL_READ_FAILED',
+            refusalStatuses: [],
+        });
+        return read as MarkAllNotificationsReadResponse;
     };

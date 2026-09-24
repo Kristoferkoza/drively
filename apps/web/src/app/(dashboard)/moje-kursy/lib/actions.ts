@@ -445,6 +445,7 @@ export const markMyCourseChatReadAction = async (
 ): Promise<FormState> => {
     return runMutationAction({
         mutate: () => markMyCourseChatRead(courseUuid),
+        isSuccess: (result) => Boolean(result.read),
         revalidate: () => COURSE_PATHS(courseUuid),
         success: () => ({ success: true }),
         errorMessage: 'Nie udało się oznaczyć wiadomości jako przeczytanych.',

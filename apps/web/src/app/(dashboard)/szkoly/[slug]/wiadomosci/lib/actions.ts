@@ -74,6 +74,7 @@ export const markSchoolChatReadAction = async (
 ): Promise<FormState> => {
     return runMutationAction({
         mutate: () => markSchoolChatRead(schoolSlug, enrollmentUuid),
+        isSuccess: (result) => Boolean(result.read),
         revalidate: () => MESSAGES_PATHS(schoolSlug, enrollmentUuid),
         success: () => ({ success: true }),
         errorMessage: 'Nie udało się oznaczyć wiadomości jako przeczytanych.',

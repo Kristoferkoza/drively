@@ -2,7 +2,6 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { throwApiErrorResponse } from '@/lib/api-errors';
 import {
     rawInstructorAvailabilityProfileSchema,
     rawSchoolAvailabilitySchema,
@@ -37,6 +36,7 @@ import {
 } from '@/lib/lesson/schemas/documentation';
 import { api, query, queryOrForbidden, type Forbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
     buildOperationsInboxParams,
@@ -61,6 +61,9 @@ import {
     rawSchoolDashboardSchema,
     type SchoolDashboardData,
 } from './schemas/dashboard';
+
+type AmendmentResult = MutationResult<'amendment', LessonEntryAmendment>;
+type DocumentationResult = MutationResult<'documentation', LessonDocumentation>;
 
 const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {
     items: [],
@@ -295,7 +298,7 @@ export const requestSchoolLessonDocumentationAmendment = async (
     uuid: string,
     lessonUuid: string,
     payload: LessonEntryAmendmentCreatePayload,
-): Promise<LessonEntryAmendment> => {
+): Promise<AmendmentResult> => {
     const path = schoolsApiPaths.membershipLessonDocumentationAmendments.format(
         {
             schoolSlug: uuid,
@@ -304,30 +307,27 @@ export const requestSchoolLessonDocumentationAmendment = async (
     );
     const response = await api.post(path, payload);
 
-    if (!response.ok) {
-        await throwApiErrorResponse(
-            response,
-            'Nie udało się zgłosić korekty dokumentacji lekcji.',
-        );
-    }
-
-    const raw = (await response.json()) as unknown;
-    return rawLessonEntryAmendmentSchema.parse(raw);
+    return readMutation(response, {
+        key: 'amendment',
+        parse: (raw) => rawLessonEntryAmendmentSchema.parse(raw),
+        fallbackMessage: 'Nie udało się zgłosić korekty dokumentacji lekcji.',
+        failureCode: 'LESSON_DOCUMENTATION_AMENDMENT_FAILED',
+    });
 };
 
 const resolveSchoolLessonDocumentationAmendment = async (
     path: string,
     payload: LessonEntryAmendmentResolutionPayload,
     errorMessage: string,
-): Promise<LessonEntryAmendment> => {
+): Promise<AmendmentResult> => {
     const response = await api.post(path, payload);
 
-    if (!response.ok) {
-        await throwApiErrorResponse(response, errorMessage);
-    }
-
-    const raw = (await response.json()) as unknown;
-    return rawLessonEntryAmendmentSchema.parse(raw);
+    return readMutation(response, {
+        key: 'amendment',
+        parse: (raw) => rawLessonEntryAmendmentSchema.parse(raw),
+        fallbackMessage: errorMessage,
+        failureCode: 'LESSON_DOCUMENTATION_AMENDMENT_FAILED',
+    });
 };
 
 export const approveSchoolLessonDocumentationAmendment = async (
@@ -335,7 +335,7 @@ export const approveSchoolLessonDocumentationAmendment = async (
     lessonUuid: string,
     amendmentUuid: string,
     payload: LessonEntryAmendmentResolutionPayload,
-): Promise<LessonEntryAmendment> => {
+): Promise<AmendmentResult> => {
     return resolveSchoolLessonDocumentationAmendment(
         schoolsApiPaths.membershipLessonDocumentationAmendmentApprove.format({
             schoolSlug: uuid,
@@ -352,7 +352,7 @@ export const rejectSchoolLessonDocumentationAmendment = async (
     lessonUuid: string,
     amendmentUuid: string,
     payload: LessonEntryAmendmentResolutionPayload,
-): Promise<LessonEntryAmendment> => {
+): Promise<AmendmentResult> => {
     return resolveSchoolLessonDocumentationAmendment(
         schoolsApiPaths.membershipLessonDocumentationAmendmentReject.format({
             schoolSlug: uuid,
@@ -368,44 +368,41 @@ export const updateSchoolLessonDocumentation = async (
     uuid: string,
     lessonUuid: string,
     payload: LessonDocumentationUpdatePayload,
-): Promise<LessonDocumentation> => {
+): Promise<DocumentationResult> => {
     const path = schoolsApiPaths.membershipLessonDocumentation.format({
         schoolSlug: uuid,
         lessonUuid,
     });
     const response = await api.patch(path, payload);
 
-    if (!response.ok) {
-        await throwApiErrorResponse(
-            response,
-            'Nie udało się zapisać dokumentacji lekcji.',
-        );
-    }
-
-    const raw = (await response.json()) as unknown;
-    return rawLessonDocumentationSchema.parse(raw);
+    return readMutation(response, {
+        key: 'documentation',
+        parse: (raw) => rawLessonDocumentationSchema.parse(raw),
+        fallbackMessage: 'Nie udało się zapisać dokumentacji lekcji.',
+        failureCode: 'LESSON_DOCUMENTATION_UPDATE_FAILED',
+    });
 };
 
 const postLessonDocumentationAction = async (
     path: string,
     errorMessage: string,
     payload?: LessonOfficialEntrySignaturePayload,
-): Promise<LessonDocumentation> => {
+): Promise<DocumentationResult> => {
     const response = await api.post(path, payload ?? {});
 
-    if (!response.ok) {
-        await throwApiErrorResponse(response, errorMessage);
-    }
-
-    const raw = (await response.json()) as unknown;
-    return rawLessonDocumentationSchema.parse(raw);
+    return readMutation(response, {
+        key: 'documentation',
+        parse: (raw) => rawLessonDocumentationSchema.parse(raw),
+        fallbackMessage: errorMessage,
+        failureCode: 'LESSON_DOCUMENTATION_ACTION_FAILED',
+    });
 };
 
 export const signSchoolLessonDocumentationAsInstructor = async (
     uuid: string,
     lessonUuid: string,
     payload: LessonOfficialEntrySignaturePayload,
-): Promise<LessonDocumentation> => {
+): Promise<DocumentationResult> => {
     return postLessonDocumentationAction(
         schoolsApiPaths.membershipLessonDocumentationSignInstructor.format({
             schoolSlug: uuid,
@@ -420,7 +417,7 @@ export const confirmSchoolLessonDocumentationStudentSignature = async (
     uuid: string,
     lessonUuid: string,
     payload: LessonOfficialEntrySignaturePayload,
-): Promise<LessonDocumentation> => {
+): Promise<DocumentationResult> => {
     return postLessonDocumentationAction(
         schoolsApiPaths.membershipLessonDocumentationSignStudent.format({
             schoolSlug: uuid,
@@ -434,7 +431,7 @@ export const confirmSchoolLessonDocumentationStudentSignature = async (
 export const lockSchoolLessonDocumentation = async (
     uuid: string,
     lessonUuid: string,
-): Promise<LessonDocumentation> => {
+): Promise<DocumentationResult> => {
     return postLessonDocumentationAction(
         schoolsApiPaths.membershipLessonDocumentationLock.format({
             schoolSlug: uuid,
