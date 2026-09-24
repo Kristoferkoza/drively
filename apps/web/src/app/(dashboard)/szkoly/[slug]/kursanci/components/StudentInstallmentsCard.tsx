@@ -6,8 +6,11 @@ import { useRouter } from 'next/navigation';
 import { CircleAlert, Trash2, Undo2, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
-import { Heading } from '@/components/Heading';
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
 import {
@@ -135,24 +138,25 @@ export const StudentInstallmentsCard = ({
     if (!summary) return null;
 
     return (
-        <div className="bg-card space-y-4 rounded-lg border p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-1">
-                    <Heading level={2} size="sm">
-                        Raty i wpłaty
-                    </Heading>
-                    <p className="text-muted-foreground text-xs">
-                        Harmonogram uzgodniony ze szkołą. Wpłaty gotówką i
-                        przelewem odnotowuje biuro.
-                    </p>
+        <DetailSectionCard
+            loose
+            header={
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1">
+                        <DetailSectionTitle>Raty i wpłaty</DetailSectionTitle>
+                        <p className="text-muted-foreground text-xs">
+                            Harmonogram uzgodniony ze szkołą. Wpłaty gotówką i
+                            przelewem odnotowuje biuro.
+                        </p>
+                    </div>
+                    {summary.overdueCount > 0 && (
+                        <Badge variant="destructive">
+                            Zaległe: {summary.overdueCount}
+                        </Badge>
+                    )}
                 </div>
-                {summary.overdueCount > 0 && (
-                    <Badge variant="destructive">
-                        Zaległe: {summary.overdueCount}
-                    </Badge>
-                )}
-            </div>
-
+            }
+        >
             {summary.overdueCount > 0 && (
                 <p className="text-danger-text flex items-start gap-2 text-sm">
                     <CircleAlert
@@ -315,6 +319,6 @@ export const StudentInstallmentsCard = ({
                     />
                 </div>
             )}
-        </div>
+        </DetailSectionCard>
     );
 };

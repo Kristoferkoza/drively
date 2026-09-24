@@ -6,8 +6,11 @@ import { useRouter } from 'next/navigation';
 
 import { BadgeCheck, Check, Printer, X } from 'lucide-react';
 
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
-import { Heading } from '@/components/Heading';
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
 import {
@@ -58,44 +61,50 @@ export const StudentCompletionCertificateCard = ({
 
     if (!state) {
         return (
-            <div className="bg-card space-y-3 rounded-lg border p-4">
-                <Heading level={2} size="sm">
-                    Zaświadczenie o ukończeniu szkolenia
-                </Heading>
+            <DetailSectionCard
+                header={
+                    <DetailSectionTitle>
+                        Zaświadczenie o ukończeniu szkolenia
+                    </DetailSectionTitle>
+                }
+            >
                 <EmptyState
                     icon={BadgeCheck}
                     title="Brak danych o przesłankach"
                     description="Stan zaświadczenia policzymy, gdy kurs będzie miał zapisane godziny i egzamin wewnętrzny."
                     variant="inline"
                 />
-            </div>
+            </DetailSectionCard>
         );
     }
 
     const { certificate, requirements, snapshot, eligible, canIssue } = state;
 
     return (
-        <div className="bg-card space-y-4 rounded-lg border p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-1">
-                    <Heading level={2} size="sm">
-                        Zaświadczenie o ukończeniu szkolenia
-                    </Heading>
-                    <p className="text-muted-foreground text-xs">
-                        Art. 27 ust. 4-5 ustawy o kierujących pojazdami
-                    </p>
+        <DetailSectionCard
+            loose
+            header={
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1">
+                        <DetailSectionTitle>
+                            Zaświadczenie o ukończeniu szkolenia
+                        </DetailSectionTitle>
+                        <p className="text-muted-foreground text-xs">
+                            Art. 27 ust. 4-5 ustawy o kierujących pojazdami
+                        </p>
+                    </div>
+                    {certificate ? (
+                        <Badge variant="success">Wydane</Badge>
+                    ) : (
+                        <Badge variant={eligible ? 'secondary' : 'warning'}>
+                            {eligible
+                                ? 'Gotowe do wydania'
+                                : 'Przesłanki niespełnione'}
+                        </Badge>
+                    )}
                 </div>
-                {certificate ? (
-                    <Badge variant="success">Wydane</Badge>
-                ) : (
-                    <Badge variant={eligible ? 'secondary' : 'warning'}>
-                        {eligible
-                            ? 'Gotowe do wydania'
-                            : 'Przesłanki niespełnione'}
-                    </Badge>
-                )}
-            </div>
-
+            }
+        >
             {certificate ? (
                 <DetailList columns={3}>
                     <DetailItem label="Numer" valueClassName="font-bold">
@@ -245,6 +254,6 @@ export const StudentCompletionCertificateCard = ({
                         Zaświadczenie wydaje kierownik szkoły.
                     </p>
                 ))}
-        </div>
+        </DetailSectionCard>
     );
 };

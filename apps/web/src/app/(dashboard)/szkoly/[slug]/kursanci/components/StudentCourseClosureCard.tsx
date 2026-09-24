@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation';
 
 import { CircleCheckBig, TriangleAlert } from 'lucide-react';
 
-import { Heading } from '@/components/Heading';
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { InputFormField } from '@/components/form-fields';
 import { DateTime } from '@/components/time/DateTime';
@@ -139,13 +142,16 @@ export const StudentCourseClosureCard = ({
                 ?.label ?? state.closureReason;
 
         return (
-            <div className="bg-card space-y-3 rounded-lg border p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                    <Heading level={2} size="sm">
-                        Zakończenie kursu
-                    </Heading>
-                    <Badge variant="secondary">{reasonLabel}</Badge>
-                </div>
+            <DetailSectionCard
+                header={
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                        <DetailSectionTitle>
+                            Zakończenie kursu
+                        </DetailSectionTitle>
+                        <Badge variant="secondary">{reasonLabel}</Badge>
+                    </div>
+                }
+            >
                 <DetailList columns={3}>
                     <DetailItem label="Data zamknięcia">
                         <DateTime date={state.closedAt} format="date" />
@@ -167,7 +173,7 @@ export const StudentCourseClosureCard = ({
                     Wpis trafił do książki ewidencji osób szkolonych. Wznowienie
                     szkolenia wymaga nowego zapisu.
                 </p>
-            </div>
+            </DetailSectionCard>
         );
     }
 
@@ -177,10 +183,9 @@ export const StudentCourseClosureCard = ({
     const completionBlocked = completionBlockers.length > 0;
 
     return (
-        <div className="bg-card space-y-3 rounded-lg border p-4">
-            <Heading level={2} size="sm">
-                Zakończenie kursu
-            </Heading>
+        <DetailSectionCard
+            header={<DetailSectionTitle>Zakończenie kursu</DetailSectionTitle>}
+        >
             <p className="text-muted-foreground text-xs">
                 Zamknięcie kursu zapisuje liczbę zrealizowanych godzin i datę w
                 książce ewidencji oraz uruchamia 14-dniowy termin zgłoszenia
@@ -259,6 +264,6 @@ export const StudentCourseClosureCard = ({
                     Kurs zamyka kierownik szkoły.
                 </p>
             )}
-        </div>
+        </DetailSectionCard>
     );
 };

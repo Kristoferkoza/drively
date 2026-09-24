@@ -1,7 +1,10 @@
 import { CalendarDays, MapPin } from 'lucide-react';
 
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
-import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { LessonStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
@@ -72,27 +75,28 @@ export const StudentCourseRecentLessonsCard = ({
         studentSchedulingOptions.vehicles.length > 0;
 
     return (
-        <div className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <Heading level={2} size="sm">
-                        Lekcje kursanta
-                    </Heading>
-                    <p className="text-muted-foreground text-xs">
-                        Ostatnie i najbliższe jazdy przypisane do tego kursu.
-                    </p>
+        <DetailSectionCard
+            header={
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <DetailSectionTitle>Lekcje kursanta</DetailSectionTitle>
+                        <p className="text-muted-foreground text-xs">
+                            Ostatnie i najbliższe jazdy przypisane do tego
+                            kursu.
+                        </p>
+                    </div>
+
+                    {canScheduleLesson && studentSchedulingOptions && (
+                        <LessonScheduleDialog
+                            schoolSlug={schoolSlug}
+                            options={studentSchedulingOptions}
+                            defaultInstructorUuid={student.instructor.uuid}
+                            defaultOpen={openSchedulingOnMount}
+                        />
+                    )}
                 </div>
-
-                {canScheduleLesson && studentSchedulingOptions && (
-                    <LessonScheduleDialog
-                        schoolSlug={schoolSlug}
-                        options={studentSchedulingOptions}
-                        defaultInstructorUuid={student.instructor.uuid}
-                        defaultOpen={openSchedulingOnMount}
-                    />
-                )}
-            </div>
-
+            }
+        >
             {student.recentLessons.length > 0 ? (
                 <div className="space-y-2">
                     {student.recentLessons.map((lesson) => (
@@ -149,6 +153,6 @@ export const StudentCourseRecentLessonsCard = ({
                     variant="inline"
                 />
             )}
-        </div>
+        </DetailSectionCard>
     );
 };

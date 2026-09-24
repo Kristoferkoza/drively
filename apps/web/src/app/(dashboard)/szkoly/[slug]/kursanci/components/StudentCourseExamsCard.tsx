@@ -1,7 +1,10 @@
 import { CalendarCheck } from 'lucide-react';
 
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
-import { Heading } from '@/components/Heading';
 import { ExamStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 
@@ -19,10 +22,9 @@ interface StudentCourseExamsCardProps {
 export const StudentCourseExamsCard = ({
     exams,
 }: StudentCourseExamsCardProps) => (
-    <div className="bg-card space-y-3 rounded-lg border p-4">
-        <Heading level={2} size="sm">
-            Egzaminy
-        </Heading>
+    <DetailSectionCard
+        header={<DetailSectionTitle>Egzaminy</DetailSectionTitle>}
+    >
         {exams.length > 0 ? (
             <div className="space-y-2">
                 {exams.map((exam) => (
@@ -66,5 +68,5 @@ export const StudentCourseExamsCard = ({
                 variant="inline"
             />
         )}
-    </div>
+    </DetailSectionCard>
 );

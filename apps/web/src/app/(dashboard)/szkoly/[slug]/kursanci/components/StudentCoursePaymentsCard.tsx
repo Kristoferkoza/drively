@@ -1,7 +1,10 @@
 import { ReceiptText } from 'lucide-react';
 
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
-import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 
 import { formatMoney } from '@/lib/formatters/money';
@@ -16,10 +19,9 @@ interface StudentCoursePaymentsCardProps {
 export const StudentCoursePaymentsCard = ({
     payments,
 }: StudentCoursePaymentsCardProps) => (
-    <div className="bg-card space-y-3 rounded-lg border p-4">
-        <Heading level={2} size="sm">
-            Płatności
-        </Heading>
+    <DetailSectionCard
+        header={<DetailSectionTitle>Płatności</DetailSectionTitle>}
+    >
         {payments.length > 0 ? (
             <div className="space-y-2">
                 {payments.map((payment) => (
@@ -69,5 +71,5 @@ export const StudentCoursePaymentsCard = ({
                 variant="inline"
             />
         )}
-    </div>
+    </DetailSectionCard>
 );

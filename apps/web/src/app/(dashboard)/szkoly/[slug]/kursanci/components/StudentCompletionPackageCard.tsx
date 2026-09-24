@@ -2,7 +2,10 @@ import Link from 'next/link';
 
 import { Check, FileText, X } from 'lucide-react';
 
-import { Heading } from '@/components/Heading';
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,48 +33,52 @@ export const StudentCompletionPackageCard = ({
     const courseHref = schoolRoutes.student.format({ schoolSlug, courseUuid });
 
     return (
-        <div className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-1">
-                    <Heading level={2} size="sm">
-                        Pakiet zakończenia kursu
-                    </Heading>
-                    <p className="text-muted-foreground text-xs">
-                        {packageState.isClosed && packageState.closedAt ? (
-                            <>
-                                Kurs zamknięty{' '}
-                                <DateTime
-                                    date={packageState.closedAt}
-                                    format="date"
-                                />
-                                .
-                            </>
-                        ) : (
-                            'Kurs jeszcze trwa, pakiet pokazuje, co już jest gotowe.'
+        <DetailSectionCard
+            header={
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1">
+                        <DetailSectionTitle>
+                            Pakiet zakończenia kursu
+                        </DetailSectionTitle>
+                        <p className="text-muted-foreground text-xs">
+                            {packageState.isClosed && packageState.closedAt ? (
+                                <>
+                                    Kurs zamknięty{' '}
+                                    <DateTime
+                                        date={packageState.closedAt}
+                                        format="date"
+                                    />
+                                    .
+                                </>
+                            ) : (
+                                'Kurs jeszcze trwa, pakiet pokazuje, co już jest gotowe.'
+                            )}
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                            variant={
+                                packageState.readyCount ===
+                                packageState.totalCount
+                                    ? 'success'
+                                    : 'secondary'
+                            }
+                        >
+                            Gotowe: {packageState.readyCount}/
+                            {packageState.totalCount}
+                        </Badge>
+                        {printableDocuments(packageState.documents).length >
+                            0 && (
+                            <ArchiveDownloadButton
+                                href={`${courseHref}/komplet`}
+                                label="Pobierz komplet (ZIP)"
+                                pendingLabel="Przygotowujemy komplet…"
+                            />
                         )}
-                    </p>
+                    </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                        variant={
-                            packageState.readyCount === packageState.totalCount
-                                ? 'success'
-                                : 'secondary'
-                        }
-                    >
-                        Gotowe: {packageState.readyCount}/
-                        {packageState.totalCount}
-                    </Badge>
-                    {printableDocuments(packageState.documents).length > 0 && (
-                        <ArchiveDownloadButton
-                            href={`${courseHref}/komplet`}
-                            label="Pobierz komplet (ZIP)"
-                            pendingLabel="Przygotowujemy komplet…"
-                        />
-                    )}
-                </div>
-            </div>
-
+            }
+        >
             <ul className="space-y-2">
                 {packageState.documents.map((document) => (
                     <li
@@ -122,6 +129,6 @@ export const StudentCompletionPackageCard = ({
                     </li>
                 ))}
             </ul>
-        </div>
+        </DetailSectionCard>
     );
 };

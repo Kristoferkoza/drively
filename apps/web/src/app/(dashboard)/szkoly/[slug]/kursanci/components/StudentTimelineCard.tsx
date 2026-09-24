@@ -1,7 +1,10 @@
 import { History } from 'lucide-react';
 
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
-import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
@@ -21,17 +24,17 @@ interface StudentTimelineCardProps {
 }
 
 export const StudentTimelineCard = ({ timeline }: StudentTimelineCardProps) => (
-    <div className="bg-card space-y-3 rounded-lg border p-4">
-        <div>
-            <Heading level={2} size="sm">
-                Oś czasu kursanta
-            </Heading>
-            <p className="text-muted-foreground text-xs">
-                Najważniejsze zdarzenia z kursu, dokumentów, płatności,
-                instruktora, lekcji i egzaminów.
-            </p>
-        </div>
-
+    <DetailSectionCard
+        header={
+            <div>
+                <DetailSectionTitle>Oś czasu kursanta</DetailSectionTitle>
+                <p className="text-muted-foreground text-xs">
+                    Najważniejsze zdarzenia z kursu, dokumentów, płatności,
+                    instruktora, lekcji i egzaminów.
+                </p>
+            </div>
+        }
+    >
         {timeline.length > 0 ? (
             <div className="space-y-2">
                 {timeline.map((item) => (
@@ -75,5 +78,5 @@ export const StudentTimelineCard = ({ timeline }: StudentTimelineCardProps) => (
                 variant="inline"
             />
         )}
-    </div>
+    </DetailSectionCard>
 );

@@ -2,9 +2,12 @@ import Link from 'next/link';
 
 import { FileCheck2, Printer } from 'lucide-react';
 
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
 import { ForbiddenState } from '@/components/ForbiddenState';
-import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -34,32 +37,38 @@ export const StudentDocumentationCard = ({
 }) => {
     if (isForbidden(card)) {
         return (
-            <div className="bg-card space-y-3 rounded-lg border p-4">
-                <Heading level={2} size="sm">
-                    Dokumentacja szkolenia
-                </Heading>
+            <DetailSectionCard
+                header={
+                    <DetailSectionTitle>
+                        Dokumentacja szkolenia
+                    </DetailSectionTitle>
+                }
+            >
                 <ForbiddenState
                     variant="inline"
                     titleAs="h3"
                     description="Kartę zbiorczą widzą instruktorzy prowadzący jazdy tego kursanta oraz biuro. Jeśli jej potrzebujesz, poproś o uprawnienia do dokumentacji."
                 />
-            </div>
+            </DetailSectionCard>
         );
     }
 
     if (!card) {
         return (
-            <div className="bg-card space-y-3 rounded-lg border p-4">
-                <Heading level={2} size="sm">
-                    Dokumentacja szkolenia
-                </Heading>
+            <DetailSectionCard
+                header={
+                    <DetailSectionTitle>
+                        Dokumentacja szkolenia
+                    </DetailSectionTitle>
+                }
+            >
                 <EmptyState
                     icon={FileCheck2}
                     title="Brak zapisu dokumentacji"
                     description="Karta zbiorcza powstaje wraz z pierwszymi udokumentowanymi jazdami kursu."
                     variant="inline"
                 />
-            </div>
+            </DetailSectionCard>
         );
     }
 
@@ -69,16 +78,18 @@ export const StudentDocumentationCard = ({
     const moreIssues = issues.length - previewIssues.length;
 
     return (
-        <div className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <Heading level={2} size="sm">
-                    Dokumentacja szkolenia
-                </Heading>
-                <Badge variant={completeness.variant}>
-                    {completeness.label}
-                </Badge>
-            </div>
-
+        <DetailSectionCard
+            header={
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <DetailSectionTitle>
+                        Dokumentacja szkolenia
+                    </DetailSectionTitle>
+                    <Badge variant={completeness.variant}>
+                        {completeness.label}
+                    </Badge>
+                </div>
+            }
+        >
             <p className="text-muted-foreground text-sm">
                 Udokumentowane wpisy:{' '}
                 <span className="text-foreground font-bold tabular-nums">
@@ -113,6 +124,6 @@ export const StudentDocumentationCard = ({
                     Podgląd i wydruk karty
                 </Link>
             </Button>
-        </div>
+        </DetailSectionCard>
     );
 };

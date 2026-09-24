@@ -61,6 +61,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   schema from `src/lib/chat/schemas.ts`; only the header differs per audience.
 - Use `nuqs` for shareable URL-backed filter and pagination state.
 - Use existing shared shadcn/Radix primitives, form fields, tables, empty states, metrics and entity components before creating new abstractions.
+- A subsection of a detail page is a `Card`, rendered through
+  `DetailSectionCard` and `DetailSectionTitle` (`src/components/DetailSectionCard.tsx`),
+  never a hand-built `bg-card rounded-lg border p-4` div with a bare `Heading`.
 
 ## File names
 

@@ -1,7 +1,10 @@
 import { BookOpenCheck } from 'lucide-react';
 
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
-import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
@@ -16,24 +19,27 @@ export const StudentTheoryPracticeCard = ({
     if (!signal) return null;
 
     return (
-        <div className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-1">
-                    <Heading level={2} size="sm">
-                        Nauka teorii w aplikacji
-                    </Heading>
-                    <p className="text-muted-foreground text-xs">
-                        Podgląd informacyjny, nie wpływa na checklistę gotowości
-                        ani na zaświadczenie.
-                    </p>
+        <DetailSectionCard
+            header={
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1">
+                        <DetailSectionTitle>
+                            Nauka teorii w aplikacji
+                        </DetailSectionTitle>
+                        <p className="text-muted-foreground text-xs">
+                            Podgląd informacyjny, nie wpływa na checklistę
+                            gotowości ani na zaświadczenie.
+                        </p>
+                    </div>
+                    {signal.attemptCount > 0 && (
+                        <Badge variant="secondary">
+                            Zdane próby: {signal.passedCount}/
+                            {signal.attemptCount}
+                        </Badge>
+                    )}
                 </div>
-                {signal.attemptCount > 0 && (
-                    <Badge variant="secondary">
-                        Zdane próby: {signal.passedCount}/{signal.attemptCount}
-                    </Badge>
-                )}
-            </div>
-
+            }
+        >
             {signal.attemptCount === 0 ? (
                 <EmptyState
                     icon={BookOpenCheck}
@@ -73,6 +79,6 @@ export const StudentTheoryPracticeCard = ({
                     ))}
                 </ul>
             )}
-        </div>
+        </DetailSectionCard>
     );
 };
