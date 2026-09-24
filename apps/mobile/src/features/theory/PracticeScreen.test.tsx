@@ -10,7 +10,7 @@ import {
     type PracticeQuestion,
     type TheoryAccess,
 } from '@/features/theory/api';
-import { NetworkError } from '@/lib/api/client';
+import { ApiError, NetworkError } from '@/lib/api/client';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import { feedback } from '@/theme/haptics';
 
@@ -272,6 +272,29 @@ describe('PracticeScreen', () => {
         ).toBeTruthy();
         expect(mockedFeedback).toHaveBeenCalledWith('reject');
         expect(submitAnswer).not.toHaveBeenCalled();
+    });
+
+    it("shows the backend's refusal of an answer, not a generic retry line", async () => {
+        fetchQuestions.mockResolvedValue([question('q1', 'Pytanie pierwsze')]);
+        submitAnswer.mockRejectedValue(
+            new ApiError(400, 'Bad Request', {
+                detail: 'To pytanie zostało wycofane z bazy.',
+            }),
+        );
+
+        renderScreen();
+
+        fireEvent.press(await screen.findByRole('button', { name: 'Tak' }));
+        fireEvent.press(screen.getByRole('button', { name: 'Zakończ' }));
+
+        expect(
+            await screen.findByText('To pytanie zostało wycofane z bazy.'),
+        ).toBeTruthy();
+        expect(
+            screen.queryByText(
+                'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.',
+            ),
+        ).toBeNull();
     });
 
     it('names the download instead of linking to it when the server is unreachable', async () => {

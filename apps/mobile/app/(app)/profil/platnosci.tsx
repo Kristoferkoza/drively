@@ -36,6 +36,7 @@ import {
     getSubscriptionDetail,
     getSubscriptionStatus,
 } from '@/features/payments/presentation';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime, toWarsawISODate } from '@/lib/date';
@@ -577,8 +578,13 @@ function SubscriptionItem({
                 queryKey: keys.payments.subscriptions,
             });
         },
-        onError: () =>
-            setError('Nie udało się anulować subskrypcji. Spróbuj ponownie.'),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się anulować subskrypcji. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const endsOn = formatDate(subscription.currentPeriodEnd);

@@ -25,6 +25,7 @@ import {
     Text,
 } from '@/components/ui';
 import { NetworkError } from '@/lib/api/client';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
@@ -416,8 +417,13 @@ function Drill({
             } else {
                 advance(false); // summary: straight to the next question
             }
-        } catch {
-            setError('Nie udało się zapisać odpowiedzi. Spróbuj ponownie.');
+        } catch (cause) {
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.',
+                }),
+            );
         } finally {
             setSubmitting(false);
         }

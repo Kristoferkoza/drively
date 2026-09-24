@@ -22,6 +22,7 @@ import {
     setOfficeTaskDone,
     type OfficeTask,
 } from '@/features/operations/officeTasks';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
@@ -61,8 +62,13 @@ export default function SchoolOfficeTasksScreen() {
             setError(null);
             queryClient.setQueryData(queryKey, list);
         },
-        onError: () =>
-            setError('Nie udało się zapisać zmiany. Spróbuj ponownie.'),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zmienić stanu zadania. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     return (

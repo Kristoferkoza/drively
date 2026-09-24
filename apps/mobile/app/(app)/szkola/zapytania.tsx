@@ -33,6 +33,7 @@ import {
     type StudentLeadList,
     type StudentLeadStatus,
 } from '@/features/operations/studentLeads';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { formatDateTime, warsawParts } from '@/lib/date';
 import { plural } from '@/lib/plural';
@@ -105,8 +106,13 @@ export default function SchoolStudentLeadsScreen() {
                 mergeStatusChange(cached, list, includeClosed),
             );
         },
-        onError: () =>
-            setError('Nie udało się zapisać zmiany. Spróbuj ponownie.'),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zmienić statusu zapytania. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const today = new Date();

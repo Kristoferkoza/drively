@@ -76,6 +76,9 @@ Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration 
   and `routes.test.ts` checks each template against a file in `app/`; a literal
   path in `router.push`, `href` or `pathname` is a regression.
 - Validate every backend response at the feature boundary.
+- A failed API call reaches the screen through `apiErrorMessage(cause, { fallback })`
+  (`src/lib/api/errorMessage.ts`), so the backend's own refusal wins; a fixed
+  sentence in `setError` after an API error is a regression.
 - NativeWind class mapping is reliable for core React Native components; use `style` or a documented adapter for third-party components.
 
 ## Product parity

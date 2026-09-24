@@ -39,6 +39,7 @@ import {
     getQuickAction,
     groupByBucket,
 } from '@/features/operations/buckets';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
@@ -94,8 +95,13 @@ export default function SchoolInboxScreen() {
                 queryKey: keys.inbox.all,
             });
         },
-        onError: () =>
-            setError('Nie udało się wycofać propozycji. Spróbuj ponownie.'),
+        onError: (cause) =>
+            setError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się wycofać propozycji. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const items = inbox.data?.items ?? [];
