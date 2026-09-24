@@ -13,8 +13,8 @@ import { formatDate } from '@/lib/formatters/date';
 import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { SchoolVehicle } from '../lib/schemas';
-import { getVehicleIdentityName, getVehicleName } from '../lib/vehicle-name';
-import { VehicleStatusBadge } from './VehicleStatusBadge';
+import { getVehicleName } from '../lib/vehicle-name';
+import { VehicleCard } from './VehicleCard';
 
 interface VehicleServicePanelProps {
     vehicles: SchoolVehicle[];
@@ -110,28 +110,10 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                 : null;
 
                             return (
-                                <div
+                                <VehicleCard
                                     key={vehicle.uuid}
-                                    className="border-border rounded-none border p-4"
+                                    vehicle={vehicle}
                                 >
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <div className="truncate font-bold">
-                                                {getVehicleIdentityName(
-                                                    vehicle,
-                                                )}
-                                            </div>
-                                            <div className="text-muted-foreground text-xs">
-                                                {vehicle.registrationNumber
-                                                    ? `kat. ${vehicle.licenseCategory}`
-                                                    : `Brak numeru rej. · kat. ${vehicle.licenseCategory}`}
-                                            </div>
-                                        </div>
-                                        <VehicleStatusBadge
-                                            status={vehicle.status}
-                                        />
-                                    </div>
-
                                     <div className="mt-4 space-y-3 text-sm">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <CalendarCheck2
@@ -220,7 +202,7 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                             </div>
                                         )}
                                     </div>
-                                </div>
+                                </VehicleCard>
                             );
                         })}
                     </div>

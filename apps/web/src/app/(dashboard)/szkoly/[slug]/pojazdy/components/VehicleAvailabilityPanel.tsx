@@ -7,8 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { SchoolVehicle } from '../lib/schemas';
 import { isVehicleVisibleInAvailability } from '../lib/vehicle-availability';
-import { getVehicleIdentityName } from '../lib/vehicle-name';
-import { VehicleStatusBadge } from './VehicleStatusBadge';
+import { VehicleCard } from './VehicleCard';
 
 interface VehicleAvailabilityPanelProps {
     vehicles: SchoolVehicle[];
@@ -68,28 +67,10 @@ export const VehicleAvailabilityPanel = ({
                     {visibleVehicles.length > 0 ? (
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                             {visibleVehicles.map((vehicle) => (
-                                <div
+                                <VehicleCard
                                     key={vehicle.uuid}
-                                    className="border-border rounded-none border p-4"
+                                    vehicle={vehicle}
                                 >
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <div className="truncate font-bold">
-                                                {getVehicleIdentityName(
-                                                    vehicle,
-                                                )}
-                                            </div>
-                                            <div className="text-muted-foreground text-xs">
-                                                {vehicle.registrationNumber
-                                                    ? `kat. ${vehicle.licenseCategory}`
-                                                    : `Brak numeru rej. · kat. ${vehicle.licenseCategory}`}
-                                            </div>
-                                        </div>
-                                        <VehicleStatusBadge
-                                            status={vehicle.status}
-                                        />
-                                    </div>
-
                                     <div className="mt-4 flex flex-wrap gap-2 text-xs">
                                         <Badge showIcon={false}>
                                             Zaplanowane:{' '}
@@ -100,7 +81,7 @@ export const VehicleAvailabilityPanel = ({
                                             {vehicle.completedLessonsCount}
                                         </Badge>
                                     </div>
-                                </div>
+                                </VehicleCard>
                             ))}
                         </div>
                     ) : (
