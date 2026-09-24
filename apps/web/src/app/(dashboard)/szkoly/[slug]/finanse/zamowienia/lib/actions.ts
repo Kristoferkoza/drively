@@ -1,6 +1,6 @@
 'use server';
 
-import { runMutationAction } from '@/lib/actions';
+import { createMutationAction } from '@/lib/actions';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -13,44 +13,37 @@ import type { SchoolServiceOrderMutationResult } from './types';
 
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zaktualizować realizacji.';
 
-const orderFulfillmentMutationSucceeded = (
-    result: SchoolServiceOrderMutationResult,
-) => Boolean(result.saved);
-
-export const updateSchoolServiceOrderFulfillment = async (
-    input: SchoolServiceOrderFulfillmentFormData,
-): Promise<FormState> => {
-    const validatedInput =
-        schoolServiceOrderFulfillmentFormSchema.safeParse(input);
-
-    if (!validatedInput.success) {
-        return {
-            success: false,
-            message: 'Nieprawidłowe dane realizacji zamówienia.',
-        };
-    }
-
-    return runMutationAction({
-        mutate: () =>
-            updateSchoolServiceOrderFulfillmentService(validatedInput.data),
-        isSuccess: orderFulfillmentMutationSucceeded,
-        revalidate: () => [
-            schoolRoutes.serviceOrders.format({
-                schoolSlug: validatedInput.data.schoolSlug,
-            }),
-            schoolRoutes.finances.format({
-                schoolSlug: validatedInput.data.schoolSlug,
-            }),
-        ],
-        success: () => ({
-            success: true,
-            message: 'Status realizacji został zaktualizowany.',
-        }),
-        failure: (result) => ({
-            success: false,
-            message: result.errorMessage ?? UNEXPECTED_ERROR_MESSAGE,
-        }),
-        errorMessage: UNEXPECTED_ERROR_MESSAGE,
-        logLabel: 'updateSchoolServiceOrderFulfillment',
-    });
-};
+export const updateSchoolServiceOrderFulfillment = createMutationAction<
+    SchoolServiceOrderFulfillmentFormData,
+    SchoolServiceOrderMutationResult,
+    FormState
+>({
+    parse: (formData) => {
+        const parsed = schoolServiceOrderFulfillmentFormSchema.safeParse({
+            schoolSlug: formData.get('schoolSlug'),
+            orderUuid: formData.get('orderUuid'),
+            fulfillmentStatus: formData.get('fulfillmentStatus'),
+            fulfillmentNote: formData.get('fulfillmentNote') ?? '',
+        });
+        return parsed.success
+            ? { success: true, data: parsed.data }
+            : { success: false };
+    },
+    mutate: updateSchoolServiceOrderFulfillmentService,
+    isSuccess: (result) => Boolean(result.saved),
+    revalidate: ({ input }) => [
+        schoolRoutes.serviceOrders.format({ schoolSlug: input.schoolSlug }),
+        schoolRoutes.finances.format({ schoolSlug: input.schoolSlug }),
+    ],
+    success: () => ({
+        success: true,
+        message: 'Status realizacji został zaktualizowany.',
+    }),
+    failure: ({ result }) => ({
+        success: false,
+        message: result.errorMessage ?? UNEXPECTED_ERROR_MESSAGE,
+    }),
+    invalidMessage: 'Nieprawidłowe dane realizacji zamówienia.',
+    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    logLabel: 'updateSchoolServiceOrderFulfillment',
+});

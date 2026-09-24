@@ -4,19 +4,9 @@ import { useMemo, useState } from 'react';
 
 import { Plus } from 'lucide-react';
 
+import { EntityFormDialog } from '@/components/entity';
 import { DateFieldFormField, InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useDialogForm } from '@/hooks/use-dialog-form';
 
@@ -52,75 +42,51 @@ export const StudentInstallmentForm = ({
     });
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+        <EntityFormDialog
+            trigger={
                 <Button size="sm" variant="outline" icon={Plus}>
                     Dodaj ratę
                 </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Nowa rata</DialogTitle>
-                    <DialogDescription>
-                        Zapisujesz to, co uzgodniono z kursantem. Wpłatę
-                        odnotujesz osobno, gdy pieniądze wpłyną.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-4"
-                        noValidate
-                    >
-                        <input
-                            type="hidden"
-                            value={schoolSlug}
-                            {...form.register('schoolSlug')}
-                        />
-                        <input
-                            type="hidden"
-                            value={courseUuid}
-                            {...form.register('courseUuid')}
-                        />
-                        <InputFormField
-                            control={form.control}
-                            name="amount"
-                            label="Kwota (zł)"
-                            placeholder="1200"
-                            inputMode="decimal"
-                        />
-                        <DateFieldFormField
-                            control={form.control}
-                            name="dueOn"
-                            label="Termin płatności"
-                        />
-                        <InputFormField
-                            control={form.control}
-                            name="note"
-                            label="Opis (opcjonalnie)"
-                            placeholder="Zaliczka"
-                        />
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setOpen(false)}
-                            >
-                                Anuluj
-                            </Button>
-                            <Button type="submit" size="sm" disabled={pending}>
-                                {pending && <Spinner />}
-                                Dodaj ratę
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+            }
+            title="Nowa rata"
+            description="Zapisujesz to, co uzgodniono z kursantem. Wpłatę odnotujesz osobno, gdy pieniądze wpłyną."
+            submitLabel="Dodaj ratę"
+            contentClassName="sm:max-w-md"
+            open={open}
+            setOpen={setOpen}
+            pending={pending}
+            form={form}
+            formRef={formRef}
+            handleSubmit={handleSubmit}
+        >
+            <input
+                type="hidden"
+                value={schoolSlug}
+                {...form.register('schoolSlug')}
+            />
+            <input
+                type="hidden"
+                value={courseUuid}
+                {...form.register('courseUuid')}
+            />
+            <InputFormField
+                control={form.control}
+                name="amount"
+                label="Kwota (zł)"
+                placeholder="1200"
+                inputMode="decimal"
+            />
+            <DateFieldFormField
+                control={form.control}
+                name="dueOn"
+                label="Termin płatności"
+            />
+            <InputFormField
+                control={form.control}
+                name="note"
+                label="Opis (opcjonalnie)"
+                placeholder="Zaliczka"
+            />
+        </EntityFormDialog>
     );
 };

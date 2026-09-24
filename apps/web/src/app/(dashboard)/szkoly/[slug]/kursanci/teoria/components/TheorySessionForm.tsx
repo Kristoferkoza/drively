@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { CalendarPlus } from 'lucide-react';
 
+import { EntityFormDialog } from '@/components/entity';
 import {
     DateFieldFormField,
     InputFormField,
@@ -12,17 +13,6 @@ import {
     TimeRangeFormFields,
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useDialogForm } from '@/hooks/use-dialog-form';
 
@@ -88,108 +78,84 @@ export const TheorySessionForm = ({
     }));
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+        <EntityFormDialog
+            trigger={
                 <Button size="sm" icon={CalendarPlus}>
                     Zaplanuj zajęcia
                 </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>Nowe zajęcia teoretyczne</DialogTitle>
-                    <DialogDescription>
-                        Termin, miejsce i godziny trafiają do harmonogramu zajęć
-                        teoretycznych kursu.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-4"
-                        noValidate
-                    >
-                        <input
-                            type="hidden"
-                            value={schoolSlug}
-                            {...form.register('schoolSlug')}
-                        />
-                        <InputFormField
-                            control={form.control}
-                            name="topic"
-                            label="Temat zajęć"
-                            placeholder="Np. Znaki drogowe"
-                        />
-                        <InputFormField
-                            control={form.control}
-                            name="location"
-                            label="Miejsce zajęć"
-                            placeholder="Np. Sala 2, ul. Prosta 5"
-                        />
-                        <DateFieldFormField
-                            control={form.control}
-                            name="date"
-                            label="Dzień zajęć"
-                        />
-                        <TimeRangeFormFields
-                            control={form.control}
-                            fromName="startTime"
-                            toName="endTime"
-                            fromLabel="Godzina rozpoczęcia"
-                            toLabel="Godzina zakończenia"
-                        />
-                        <SearchableSelectFormField
-                            control={form.control}
-                            name="instructorUuid"
-                            label="Prowadzący (opcjonalnie)"
-                            placeholder="Wybierz prowadzącego"
-                            searchPlaceholder="Szukaj pracownika"
-                            emptyText="Nie znaleźliśmy takiego pracownika."
-                            clearOptionText="Bez przypisanego prowadzącego"
-                            options={instructorSelectOptions}
-                        />
-                        {branchChoices.length > 0 && (
-                            <SearchableSelectFormField
-                                control={form.control}
-                                name="branchUuid"
-                                label="Oddział"
-                                description="Pracujesz w kilku oddziałach, więc wskaż, w którym odbędą się zajęcia."
-                                options={branchChoices.map((branch) => ({
-                                    value: branch.uuid,
-                                    label: branch.name,
-                                }))}
-                                placeholder="Wybierz oddział"
-                                searchPlaceholder="Szukaj oddziału"
-                                emptyText="Nie znaleźliśmy takiego oddziału."
-                                showClearOption={false}
-                            />
-                        )}
-                        <TextareaFormField
-                            control={form.control}
-                            name="notes"
-                            label="Notatka (opcjonalnie)"
-                            textareaClassName="min-h-20"
-                        />
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setOpen(false)}
-                            >
-                                Anuluj
-                            </Button>
-                            <Button type="submit" size="sm" disabled={pending}>
-                                {pending && <Spinner />}
-                                Zaplanuj zajęcia
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+            }
+            title="Nowe zajęcia teoretyczne"
+            description="Termin, miejsce i godziny trafiają do harmonogramu zajęć teoretycznych kursu."
+            submitLabel="Zaplanuj zajęcia"
+            contentClassName="sm:max-w-lg"
+            open={open}
+            setOpen={setOpen}
+            pending={pending}
+            form={form}
+            formRef={formRef}
+            handleSubmit={handleSubmit}
+        >
+            <input
+                type="hidden"
+                value={schoolSlug}
+                {...form.register('schoolSlug')}
+            />
+            <InputFormField
+                control={form.control}
+                name="topic"
+                label="Temat zajęć"
+                placeholder="Np. Znaki drogowe"
+            />
+            <InputFormField
+                control={form.control}
+                name="location"
+                label="Miejsce zajęć"
+                placeholder="Np. Sala 2, ul. Prosta 5"
+            />
+            <DateFieldFormField
+                control={form.control}
+                name="date"
+                label="Dzień zajęć"
+            />
+            <TimeRangeFormFields
+                control={form.control}
+                fromName="startTime"
+                toName="endTime"
+                fromLabel="Godzina rozpoczęcia"
+                toLabel="Godzina zakończenia"
+            />
+            <SearchableSelectFormField
+                control={form.control}
+                name="instructorUuid"
+                label="Prowadzący (opcjonalnie)"
+                placeholder="Wybierz prowadzącego"
+                searchPlaceholder="Szukaj pracownika"
+                emptyText="Nie znaleźliśmy takiego pracownika."
+                clearOptionText="Bez przypisanego prowadzącego"
+                options={instructorSelectOptions}
+            />
+            {branchChoices.length > 0 && (
+                <SearchableSelectFormField
+                    control={form.control}
+                    name="branchUuid"
+                    label="Oddział"
+                    description="Pracujesz w kilku oddziałach, więc wskaż, w którym odbędą się zajęcia."
+                    options={branchChoices.map((branch) => ({
+                        value: branch.uuid,
+                        label: branch.name,
+                    }))}
+                    placeholder="Wybierz oddział"
+                    searchPlaceholder="Szukaj oddziału"
+                    emptyText="Nie znaleźliśmy takiego oddziału."
+                    showClearOption={false}
+                />
+            )}
+            <TextareaFormField
+                control={form.control}
+                name="notes"
+                label="Notatka (opcjonalnie)"
+                textareaClassName="min-h-20"
+            />
+        </EntityFormDialog>
     );
 };

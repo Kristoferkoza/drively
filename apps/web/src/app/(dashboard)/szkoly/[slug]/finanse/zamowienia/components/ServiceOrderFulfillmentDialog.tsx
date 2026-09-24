@@ -1,33 +1,24 @@
 'use client';
 
-import { useMemo, useState, useTransition, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
 
 import { Edit3 } from 'lucide-react';
-import { toast } from 'sonner';
 
-import { SingleSelect } from '@/components/select';
+import { EntityFormDialog } from '@/components/entity';
+import {
+    SingleSelectFormField,
+    TextareaFormField,
+} from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
 
-import {
-    serviceOrderFulfillmentStatusOptions,
-    type ServiceOrderFulfillmentStatus,
-} from '@/lib/school-services/service-orders';
+import { useDialogForm } from '@/hooks/use-dialog-form';
+import { serviceOrderFulfillmentStatusOptions } from '@/lib/school-services/service-orders';
 
 import { updateSchoolServiceOrderFulfillment } from '../lib/actions';
-import type { SchoolServiceOrder } from '../lib/schemas';
+import {
+    schoolServiceOrderFulfillmentFormSchema,
+    type SchoolServiceOrder,
+} from '../lib/schemas';
 
 interface ServiceOrderFulfillmentDialogProps {
     schoolSlug: string;
@@ -38,51 +29,33 @@ export const ServiceOrderFulfillmentDialog = ({
     schoolSlug,
     order,
 }: ServiceOrderFulfillmentDialogProps) => {
-    const router = useRouter();
     const [open, setOpen] = useState(false);
-    const [pending, startTransition] = useTransition();
-    const [fulfillmentStatus, setFulfillmentStatus] =
-        useState<ServiceOrderFulfillmentStatus>(order.fulfillmentStatus);
-    const [fulfillmentNote, setFulfillmentNote] = useState(
-        order.fulfillmentNote,
+    const defaultFormValues = useMemo(
+        () => ({
+            schoolSlug,
+            orderUuid: order.uuid,
+            fulfillmentStatus: order.fulfillmentStatus,
+            fulfillmentNote: order.fulfillmentNote,
+        }),
+        [
+            order.fulfillmentNote,
+            order.fulfillmentStatus,
+            order.uuid,
+            schoolSlug,
+        ],
     );
 
-    const dialogDescription = useMemo(
-        () =>
-            `${order.serviceName} dla ${order.customerName}. Status płatności pozostaje niezależny od statusu realizacji.`,
-        [order.customerName, order.serviceName],
-    );
-
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-
-        startTransition(async () => {
-            const result = await updateSchoolServiceOrderFulfillment({
-                schoolSlug,
-                orderUuid: order.uuid,
-                fulfillmentStatus,
-                fulfillmentNote,
-            });
-
-            if (result.success) {
-                toast.success(
-                    result.message ??
-                        'Status realizacji został zaktualizowany.',
-                );
-                setOpen(false);
-                router.refresh();
-                return;
-            }
-
-            toast.error(
-                result.message ?? 'Nie udało się zaktualizować realizacji.',
-            );
-        });
-    };
+    const { form, formRef, handleSubmit, pending } = useDialogForm({
+        action: updateSchoolServiceOrderFulfillment,
+        schema: schoolServiceOrderFulfillmentFormSchema,
+        defaultFormValues,
+        open,
+        setOpen,
+    });
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+        <EntityFormDialog
+            trigger={
                 <Button
                     size="sm"
                     variant="outline"
@@ -91,62 +64,34 @@ export const ServiceOrderFulfillmentDialog = ({
                 >
                     Zmień status
                 </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-xl">
-                <DialogHeader>
-                    <DialogTitle>Realizacja zamówienia</DialogTitle>
-                    <DialogDescription>{dialogDescription}</DialogDescription>
-                </DialogHeader>
-
-                <form
-                    method="post"
-                    className="space-y-4"
-                    onSubmit={handleSubmit}
-                >
-                    <SingleSelect
-                        label="Status realizacji"
-                        options={serviceOrderFulfillmentStatusOptions}
-                        value={fulfillmentStatus}
-                        onValueChange={(value: string) => {
-                            setFulfillmentStatus(
-                                value as ServiceOrderFulfillmentStatus,
-                            );
-                        }}
-                        showClearOption={false}
-                        required
-                    />
-
-                    <div className="space-y-2">
-                        <Label htmlFor={`fulfillment-note-${order.uuid}`}>
-                            Notatka realizacji
-                        </Label>
-                        <Textarea
-                            id={`fulfillment-note-${order.uuid}`}
-                            value={fulfillmentNote}
-                            onChange={(event) =>
-                                setFulfillmentNote(event.target.value)
-                            }
-                            maxLength={1000}
-                            placeholder="Dodaj krótką informację dla zespołu szkoły, np. termin badania albo sposób odbioru materiałów."
-                        />
-                    </div>
-
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            disabled={pending}
-                            onClick={() => setOpen(false)}
-                        >
-                            Anuluj
-                        </Button>
-                        <Button type="submit" disabled={pending}>
-                            Zapisz status
-                            {pending && <Spinner />}
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+            }
+            title="Realizacja zamówienia"
+            description={`${order.serviceName} dla ${order.customerName}. Status płatności pozostaje niezależny od statusu realizacji.`}
+            submitLabel="Zapisz status"
+            contentClassName="sm:max-w-xl"
+            open={open}
+            setOpen={setOpen}
+            pending={pending}
+            form={form}
+            formRef={formRef}
+            handleSubmit={handleSubmit}
+        >
+            <input type="hidden" {...form.register('schoolSlug')} />
+            <input type="hidden" {...form.register('orderUuid')} />
+            <SingleSelectFormField
+                control={form.control}
+                name="fulfillmentStatus"
+                label="Status realizacji"
+                options={serviceOrderFulfillmentStatusOptions}
+                showClearOption={false}
+            />
+            <TextareaFormField
+                control={form.control}
+                name="fulfillmentNote"
+                label="Notatka realizacji"
+                maxLength={1000}
+                placeholder="Dodaj krótką informację dla zespołu szkoły, np. termin badania albo sposób odbioru materiałów."
+            />
+        </EntityFormDialog>
     );
 };

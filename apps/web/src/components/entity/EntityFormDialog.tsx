@@ -22,10 +22,12 @@ import { cn } from '@/lib/cn';
 
 interface EntityFormDialogProps<TFieldValues extends FieldValues> {
     /** Editing an existing record picks the labels, the icon and the button. */
-    isEditing: boolean;
+    isEditing?: boolean;
+    /** Replaces the default add-or-edit button when a dialog opens from its own control. */
+    trigger?: ReactNode;
     /** Overrides the trigger text, which otherwise names the action. */
     triggerLabel?: string;
-    createTriggerLabel: string;
+    createTriggerLabel?: string;
     title: string;
     description: string;
     submitLabel: string;
@@ -44,7 +46,8 @@ interface EntityFormDialogProps<TFieldValues extends FieldValues> {
 // The shell every add-or-edit dialog shares: a trigger, a scrollable body and a
 // footer whose submit button carries the pending state.
 export const EntityFormDialog = <TFieldValues extends FieldValues>({
-    isEditing,
+    isEditing = false,
+    trigger,
     triggerLabel,
     createTriggerLabel,
     title,
@@ -65,14 +68,19 @@ export const EntityFormDialog = <TFieldValues extends FieldValues>({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="sm" variant={isEditing ? 'outline' : 'default'}>
-                    <TriggerIcon
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                    {triggerLabel ??
-                        (isEditing ? 'Edytuj' : createTriggerLabel)}
-                </Button>
+                {trigger ?? (
+                    <Button
+                        size="sm"
+                        variant={isEditing ? 'outline' : 'default'}
+                    >
+                        <TriggerIcon
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        {triggerLabel ??
+                            (isEditing ? 'Edytuj' : createTriggerLabel)}
+                    </Button>
+                )}
             </DialogTrigger>
             <DialogContent
                 className={cn(

@@ -4,21 +4,12 @@ import { useState } from 'react';
 
 import { Flag } from 'lucide-react';
 
+import { EntityFormDialog } from '@/components/entity';
 import {
     SingleSelectFormField,
     TextareaFormField,
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
@@ -58,60 +49,40 @@ export const ReportContentDialog = ({
     });
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+        <EntityFormDialog
+            trigger={
                 <Button type="button" size="sm" variant="ghost" icon={Flag}>
                     {triggerLabel}
                 </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>{title}</DialogTitle>
-                    <DialogDescription>{description}</DialogDescription>
-                </DialogHeader>
+            }
+            title={title}
+            description={description}
+            submitLabel="Wyślij zgłoszenie"
+            contentClassName="sm:max-w-md"
+            open={open}
+            setOpen={setOpen}
+            pending={pending}
+            form={form}
+            formRef={formRef}
+            handleSubmit={handleSubmit}
+        >
+            <SingleSelectFormField
+                control={form.control}
+                name="reason"
+                label="Powód zgłoszenia"
+                options={CONTENT_REPORT_REASON_OPTIONS}
+                showClearOption={false}
+                disabled={pending}
+            />
 
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-4"
-                        noValidate
-                    >
-                        <SingleSelectFormField
-                            control={form.control}
-                            name="reason"
-                            label="Powód zgłoszenia"
-                            options={CONTENT_REPORT_REASON_OPTIONS}
-                            showClearOption={false}
-                            disabled={pending}
-                        />
-
-                        <TextareaFormField
-                            control={form.control}
-                            name="note"
-                            label="Dodatkowy opis (opcjonalnie)"
-                            maxLength={1000}
-                            placeholder="Opisz, na czym polega naruszenie..."
-                            disabled={pending}
-                        />
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                disabled={pending}
-                                onClick={() => setOpen(false)}
-                            >
-                                Anuluj
-                            </Button>
-                            <Button type="submit" loading={pending}>
-                                Wyślij zgłoszenie
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+            <TextareaFormField
+                control={form.control}
+                name="note"
+                label="Dodatkowy opis (opcjonalnie)"
+                maxLength={1000}
+                placeholder="Opisz, na czym polega naruszenie..."
+                disabled={pending}
+            />
+        </EntityFormDialog>
     );
 };
