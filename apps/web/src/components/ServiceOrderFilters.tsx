@@ -2,7 +2,7 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+import { debounce, parseAsIndex, useQueryStates } from 'nuqs';
 
 import {
     EntitySearchFilters,
@@ -11,6 +11,7 @@ import {
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
+import { serviceOrderFilterParsers } from '@/lib/school-services/searchParams';
 import {
     serviceOrderFulfillmentStatusOptions,
     serviceOrderFulfillmentTypeOptions,
@@ -35,11 +36,7 @@ export const ServiceOrderFilters = ({
 }: ServiceOrderFiltersProps) => {
     const [filters, setFilters] = useQueryStates(
         {
-            szukaj: parseAsString.withDefault(''),
-            status: parseAsString.withDefault(''),
-            realizacja: parseAsString.withDefault(''),
-            typ: parseAsString.withDefault(''),
-            sposob: parseAsString.withDefault(''),
+            ...serviceOrderFilterParsers,
             strona: parseAsIndex.withDefault(0),
         },
         {
