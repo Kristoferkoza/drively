@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { getBirthDateValidationError } from '@/lib/birth-date';
+import { phoneNumberSchema } from '@/lib/phone';
 
 /** Everything except the password, which social onboarding never asks for. */
 export const registrationSharedFieldsSchema = z.object({
@@ -29,13 +30,7 @@ export const registrationSharedFieldsSchema = z.object({
         .min(1, { error: 'Podaj adres e-mail' })
         .pipe(z.email({ error: 'Podaj poprawny adres e-mail' })),
 
-    phone: z
-        .string()
-        .trim()
-        .min(1, { error: 'Podaj numer telefonu' })
-        .regex(/^\+?[0-9\s-]{7,}$/, {
-            error: 'Podaj poprawny numer telefonu',
-        }),
+    phone: phoneNumberSchema,
 
     confirmData: z.boolean().refine((v) => v === true, {
         error: 'Musisz potwierdzić poprawność danych',

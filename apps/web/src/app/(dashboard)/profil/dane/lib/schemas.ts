@@ -2,9 +2,8 @@ import z from 'zod';
 
 import { getBirthDateValidationError } from '@/lib/birth-date';
 import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
+import { phoneNumberSchema } from '@/lib/phone';
 import type { FormState } from '@/types/form-state';
-
-const phoneRegex = /^\+?[0-9][0-9\s-]{6,31}$/;
 
 const userProfileFieldsSchema = z.object({
     uuid: z.uuid(),
@@ -43,12 +42,7 @@ const userProfileFieldsSchema = z.object({
             });
         }),
 
-    phone: z
-        .string()
-        .trim()
-        .min(7, { error: 'Numer telefonu jest zbyt krótki' })
-        .max(32, { error: 'Numer telefonu jest zbyt długi' })
-        .regex(phoneRegex, { error: 'Nieprawidłowy numer telefonu' }),
+    phone: phoneNumberSchema,
 
     avatarUrl: z.string().trim(),
 

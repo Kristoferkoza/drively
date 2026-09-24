@@ -16,6 +16,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 - Route features live under `src/app` with colocated `components/` and `lib/`.
 - Authenticated server HTTP goes through `src/server/api.ts` and paths in `src/server/api-paths/`.
 - Validate backend responses with feature-level Zod schemas.
+- A field rule the backend decides (a phone number's pattern and length) has
+  one validator in `src/lib/` that every form imports, such as
+  `phoneNumberSchema` in `src/lib/phone.ts`; never a second regex per form.
 - Use `createMutationAction()` for standard mutation orchestration and cache revalidation.
   Its `parse` returns `toValidationResult(schema.safeParse(...))` from
   `src/lib/forms/to-validation-result.ts`, with a fallback message when the

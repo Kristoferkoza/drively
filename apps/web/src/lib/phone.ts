@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 // The field is split into a dialling code picked from a list and the national
 // digits typed by hand, so nobody has to decide whether the prefix and the spaces
 // belong in the box. Whatever the person types, the form stores one shape.
@@ -347,3 +349,12 @@ export const reconcileTypedPhoneInput = (
     const { country, nationalDigits } = parsePhoneValue(raw);
     return { dialCode: country?.dial ?? pickedDialCode, nationalDigits };
 };
+
+// The backend's rule for a stored number: the RegexValidator and max_length of
+// the phone field in apps/backend/apps/users/models/users.py.
+export const phoneNumberSchema = z
+    .string()
+    .trim()
+    .min(1, { error: 'Podaj numer telefonu' })
+    .max(32, { error: 'Numer telefonu jest zbyt długi' })
+    .regex(/^\+?[0-9\s-]{7,}$/, { error: 'Podaj poprawny numer telefonu' });
