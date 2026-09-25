@@ -153,16 +153,11 @@ SCHOOL_WIDE_BY_DESIGN = {
         "replace_availability_slots": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
     },
     "services/bookable_slot_generation.py": {
-        "_get_active_bookable_slots": "keyed to one instructor, resolved inside the caller's reach first",
-        "_get_scheduled_instructor_lessons": "keyed to one instructor, resolved inside the caller's reach first",
         "generate_instructor_bookable_slot_preview": "keyed to one instructor, resolved inside the caller's reach first",
     },
     "services/bookable_slots.py": {
-        "_get_active_bookable_slot_ranges_for_date": "keyed to one instructor, resolved inside the caller's reach first",
         "_get_available_ranges_for_slot_window": "keyed to one instructor, resolved inside the caller's reach first",
         "_get_existing_slots_for_commit": "keyed to one instructor, resolved inside the caller's reach first",
-        "_get_instructor_lesson_ranges_for_date": "keyed to one instructor, resolved inside the caller's reach first",
-        "reschedule_bookable_lesson_slot": "keyed to one instructor, resolved inside the caller's reach first",
     },
     "services/branches.py": {
         "resolve_creation_branch": "the school's own branch structure, and the reach is checked inside",

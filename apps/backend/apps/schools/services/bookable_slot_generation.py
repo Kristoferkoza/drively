@@ -3,23 +3,18 @@ from datetime import datetime
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.common.day_bounds import get_local_day_bounds
-
 from ..date_windows import iter_dates
-from ..models import (
-    DrivingLesson,
-    InstructorAvailabilitySlot,
-    InstructorBookableLessonSlot,
-)
+from ..models import InstructorAvailabilitySlot
 from ..slot_rules import (  # re-exported: this module is the public door to slot generation
     SLOT_DURATION_CHOICES as SLOT_GENERATION_DURATIONS,
     SLOT_GENERATION_MAX_RANGE_DAYS,
 )
 from .lesson_slots import (
     _availability_ranges_for_date,
+    _get_active_bookable_lesson_slots,
+    _get_scheduled_instructor_lessons,
     _lesson_ranges_for_date,
 )
-from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
     minutes_to_label,
     minutes_to_time,
@@ -45,39 +40,6 @@ SLOT_GENERATION_BLOCK_SOURCE_CHOICES = (
 
 def _build_warning(code, message):
     return {"code": code, "message": message}
-
-
-def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
-    period_start, _ = get_local_day_bounds(date_from)
-    _, period_end = get_local_day_bounds(date_to)
-    return list(
-        DrivingLesson.objects.filter(
-            school=school,
-            instructor=instructor,
-            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
-            starts_at__lt=period_end,
-            ends_at__gt=period_start,
-        )
-        .select_related(
-            "category",
-            "driving_hour_balance__user",
-            "enrollment__user",
-            "vehicle",
-        )
-        .order_by("starts_at", "id")
-    )
-
-
-def _get_active_bookable_slots(school, instructor, date_from, date_to):
-    return list(
-        InstructorBookableLessonSlot.objects.filter(
-            school=school,
-            instructor=instructor,
-            date__gte=date_from,
-            date__lte=date_to,
-            is_active=True,
-        ).order_by("date", "starts_at", "id")
-    )
 
 
 def _lesson_ranges_by_date(lessons, date_from, date_to):
@@ -430,12 +392,13 @@ def generate_instructor_bookable_slot_preview(
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
-    existing_slots = _get_active_bookable_slots(school, instructor, date_from, date_to)
+    existing_slots = _get_active_bookable_lesson_slots(school, instructor, date_from, date_to)
     scheduled_lessons = _get_scheduled_instructor_lessons(
         school,
         instructor,
         date_from,
         date_to,
+        select_related=("category", "driving_hour_balance__user", "enrollment__user", "vehicle"),
     )
     lesson_ranges_by_date = _lesson_ranges_by_date(scheduled_lessons, date_from, date_to)
     existing_slot_ranges_by_date = _slot_ranges_by_date(existing_slots)

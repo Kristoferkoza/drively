@@ -51,18 +51,20 @@ def _availability_ranges_for_date(slots, date_value):
     return subtract_ranges(merge_ranges(available_ranges), blocked_ranges)
 
 
-def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
+def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to, select_related=()):
     period_start, _ = get_local_day_bounds(date_from)
     _, period_end = get_local_day_bounds(date_to)
-    return list(
-        DrivingLesson.objects.filter(
-            school=school,
-            instructor=instructor,
-            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
-            starts_at__lt=period_end,
-            ends_at__gt=period_start,
-        ).order_by("starts_at", "id")
+    lessons = DrivingLesson.objects.filter(
+        school=school,
+        instructor=instructor,
+        status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
+        starts_at__lt=period_end,
+        ends_at__gt=period_start,
     )
+    # An empty select_related() follows every foreign key, so it is applied only when named.
+    if select_related:
+        lessons = lessons.select_related(*select_related)
+    return list(lessons.order_by("starts_at", "id"))
 
 
 def _get_scheduled_student_lessons(school, student_user, date_from, date_to):
