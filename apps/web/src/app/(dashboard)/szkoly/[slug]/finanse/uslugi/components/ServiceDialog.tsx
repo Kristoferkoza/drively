@@ -30,13 +30,14 @@ export const ServiceDialog = ({
         () => getSchoolServiceDefaultFormValues(schoolSlug, service),
         [schoolSlug, service],
     );
-    const { form, formRef, handleSubmit, pending } = useDialogForm({
+    const formState = useDialogForm({
         action: service ? updateSchoolService : createSchoolService,
         schema: schoolServiceFormSchema,
         defaultFormValues,
         open,
         setOpen,
     });
+    const { form } = formState;
 
     return (
         <EntityFormDialog
@@ -47,12 +48,7 @@ export const ServiceDialog = ({
             description="Skonfiguruj usługę dodatkową szkoły, jej dostępność, ceny oraz progi ilościowe."
             submitLabel={service ? 'Zapisz zmiany' : 'Dodaj usługę'}
             contentClassName="sm:max-w-4xl lg:max-w-6xl"
-            open={open}
-            setOpen={setOpen}
-            pending={pending}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
+            formState={formState}
         >
             <ServiceFormFields
                 form={form}

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CircleAlert, Trash2, Undo2, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import {
     DetailSectionCard,
     DetailSectionTitle,
@@ -14,17 +15,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { RecordRow } from '@/components/RecordRow';
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -39,8 +29,7 @@ import {
     unmarkStudentInstallmentPaid,
 } from '../lib/actions';
 import type { CourseInstallmentSummary } from '../lib/schemas/installment';
-import { StudentInstallmentEditDialog } from './StudentInstallmentEditDialog';
-import { StudentInstallmentForm } from './StudentInstallmentForm';
+import { StudentInstallmentDialog } from './StudentInstallmentDialog';
 
 const INITIAL_STATE: FormState = { success: false };
 
@@ -75,8 +64,8 @@ const ConfirmInstallmentAction = ({
         <input type="hidden" name="courseUuid" value={courseUuid} />
         <input type="hidden" name="installmentUuid" value={installmentUuid} />
 
-        <AlertDialog>
-            <AlertDialogTrigger asChild>
+        <ConfirmDialog
+            trigger={
                 <Button
                     type="button"
                     size="sm"
@@ -87,22 +76,12 @@ const ConfirmInstallmentAction = ({
                     {pending && <Spinner />}
                     {label}
                 </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>{dialogTitle}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        {dialogDescription}
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                    <AlertDialogAction type="submit" form={formId}>
-                        {confirmLabel}
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+            }
+            title={dialogTitle}
+            description={dialogDescription}
+            confirmLabel={confirmLabel}
+            form={formId}
+        />
     </form>
 );
 
@@ -253,7 +232,7 @@ export const StudentInstallmentsCard = ({
                                         )}
                                         {canManage && (
                                             <>
-                                                <StudentInstallmentEditDialog
+                                                <StudentInstallmentDialog
                                                     schoolSlug={schoolSlug}
                                                     courseUuid={courseUuid}
                                                     installment={installment}
@@ -311,7 +290,7 @@ export const StudentInstallmentsCard = ({
 
             {canManage && (
                 <div className="border-t pt-3">
-                    <StudentInstallmentForm
+                    <StudentInstallmentDialog
                         schoolSlug={schoolSlug}
                         courseUuid={courseUuid}
                     />

@@ -67,8 +67,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 - A form in a dialog renders through `EntityFormDialog`
   (`src/components/entity`), passing `trigger` when it opens from its own
   control, and gets its reset on open, its toast and its close after success
-  from `useDialogForm` (`src/hooks/use-dialog-form.ts`); never a hand-built
-  Dialog, Form and footer, nor the three dialog hooks wired by hand.
+  from `useDialogForm` (`src/hooks/use-dialog-form.ts`), whose result it takes
+  whole as `formState`; never a hand-built Dialog, Form and footer, nor the
+  three dialog hooks wired by hand.
 - A chat thread panel takes its polling, send, composer reset and mark-read
   from `useChatThreadPanel` (`src/components/chat`) and its message and thread
   schema from `src/lib/chat/schemas.ts`; only the header differs per audience.

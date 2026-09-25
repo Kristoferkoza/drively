@@ -32,13 +32,14 @@ export const CourseOfferDialog = ({
         [offer, schoolSlug],
     );
 
-    const { form, formRef, handleSubmit, pending } = useDialogForm({
+    const formState = useDialogForm({
         action: offer ? updateCourseOffer : createCourseOffer,
         schema: courseOfferFormSchema,
         defaultFormValues,
         open,
         setOpen,
     });
+    const { form } = formState;
 
     return (
         <EntityFormDialog
@@ -48,12 +49,7 @@ export const CourseOfferDialog = ({
             title={offer ? 'Edytuj ofertę kursu' : 'Dodaj ofertę kursu'}
             description="Kategoria, cena bazowa, liczba godzin i miejsc. Warianty, weryfikację ceny i ustawienia sprzedaży zmienisz na stronie oferty, a dodatki w katalogu usług szkoły."
             submitLabel={offer ? 'Zapisz zmiany' : 'Dodaj ofertę'}
-            open={open}
-            setOpen={setOpen}
-            pending={pending}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
+            formState={formState}
         >
             <CourseOfferBaseFields
                 form={form}

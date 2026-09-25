@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { BadgeCheck, Check, Printer, X } from 'lucide-react';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import {
     DetailSectionCard,
     DetailSectionTitle,
@@ -13,17 +14,6 @@ import {
 import { EmptyState } from '@/components/EmptyState';
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -212,8 +202,8 @@ export const StudentCompletionCertificateCard = ({
                                 value={courseUuid}
                             />
                         </form>
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
+                        <ConfirmDialog
+                            trigger={
                                 <Button
                                     type="button"
                                     size="sm"
@@ -222,32 +212,12 @@ export const StudentCompletionCertificateCard = ({
                                 >
                                     Wydaj zaświadczenie
                                 </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>
-                                        Wydać zaświadczenie o ukończeniu?
-                                    </AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        Zaświadczenie dostanie numer i datę
-                                        wydania, a kurs zostanie nim
-                                        udokumentowany. Wydanego zaświadczenia
-                                        nie da się cofnąć w panelu.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>
-                                        Anuluj
-                                    </AlertDialogCancel>
-                                    <AlertDialogAction
-                                        type="submit"
-                                        form={`issue-completion-certificate-${courseUuid}`}
-                                    >
-                                        Wydaj zaświadczenie
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                            }
+                            title="Wydać zaświadczenie o ukończeniu?"
+                            description="Zaświadczenie dostanie numer i datę wydania, a kurs zostanie nim udokumentowany. Wydanego zaświadczenia nie da się cofnąć w panelu."
+                            confirmLabel="Wydaj zaświadczenie"
+                            form={`issue-completion-certificate-${courseUuid}`}
+                        />
                     </>
                 ) : (
                     <p className="text-muted-foreground text-xs">

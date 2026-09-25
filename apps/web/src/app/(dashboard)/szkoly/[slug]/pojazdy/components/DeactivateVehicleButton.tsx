@@ -5,17 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -143,8 +133,9 @@ export const DeactivateVehicleButton = ({
     // already booked on it, so it asks first rather than acting on a single
     // click (DESIGN.md: a destructive action names its effect and confirms).
     return (
-        <AlertDialog onOpenChange={handleOpenChange}>
-            <AlertDialogTrigger asChild>
+        <ConfirmDialog
+            onOpenChange={handleOpenChange}
+            trigger={
                 <Button
                     type="button"
                     variant="destructive"
@@ -154,52 +145,40 @@ export const DeactivateVehicleButton = ({
                     Wycofaj
                     {pending && <Spinner />}
                 </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>Wycofać pojazd z floty?</AlertDialogTitle>
-                    <AlertDialogDescription asChild>
-                        <div className="space-y-3 text-left">
-                            <p>
-                                Pojazd dostanie status „Wycofany” i zniknie z
-                                listy do wyboru przy planowaniu nowych jazd.
-                                Zostanie widoczny w tabeli floty z tym statusem.
-                            </p>
-                            <AffectedLessonsList
-                                scheduledLessonsCount={scheduledLessonsCount}
-                                lessonsState={lessonsState}
-                            />
-                        </div>
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                    <AlertDialogAction
-                        onClick={() => {
-                            startTransition(async () => {
-                                const result = await deactivateSchoolVehicle(
-                                    schoolSlug,
-                                    vehicleUuid,
-                                );
-                                if (result.success) {
-                                    toast.success(
-                                        result.message ??
-                                            'Pojazd został wycofany.',
-                                    );
-                                    router.refresh();
-                                } else {
-                                    toast.error(
-                                        result.message ??
-                                            'Nie udało się wycofać pojazdu.',
-                                    );
-                                }
-                            });
-                        }}
-                    >
-                        Wycofaj pojazd
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+            }
+            title="Wycofać pojazd z floty?"
+            description={
+                <div className="space-y-3 text-left">
+                    <p>
+                        Pojazd dostanie status „Wycofany” i zniknie z listy do
+                        wyboru przy planowaniu nowych jazd. Zostanie widoczny w
+                        tabeli floty z tym statusem.
+                    </p>
+                    <AffectedLessonsList
+                        scheduledLessonsCount={scheduledLessonsCount}
+                        lessonsState={lessonsState}
+                    />
+                </div>
+            }
+            confirmLabel="Wycofaj pojazd"
+            onConfirm={() => {
+                startTransition(async () => {
+                    const result = await deactivateSchoolVehicle(
+                        schoolSlug,
+                        vehicleUuid,
+                    );
+                    if (result.success) {
+                        toast.success(
+                            result.message ?? 'Pojazd został wycofany.',
+                        );
+                        router.refresh();
+                    } else {
+                        toast.error(
+                            result.message ?? 'Nie udało się wycofać pojazdu.',
+                        );
+                    }
+                });
+            }}
+        />
     );
 };

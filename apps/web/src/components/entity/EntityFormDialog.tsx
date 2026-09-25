@@ -30,13 +30,17 @@ interface EntityFormDialogProps<TFieldValues extends FieldValues> {
     createTriggerLabel?: string;
     title: string;
     description: string;
-    submitLabel: string;
-    open: boolean;
-    setOpen: (open: boolean) => void;
-    pending: boolean;
-    form: UseFormReturn<TFieldValues>;
-    formRef: RefObject<HTMLFormElement | null>;
-    handleSubmit: FormEventHandler<HTMLFormElement>;
+    /** Left out when the fields render their own footer, as the lesson scheduling dialogs do. */
+    submitLabel?: string;
+    /** What `useDialogForm` returns, passed whole. */
+    formState: {
+        open?: boolean;
+        setOpen?: (open: boolean) => void;
+        pending: boolean;
+        form: UseFormReturn<TFieldValues>;
+        formRef: RefObject<HTMLFormElement | null>;
+        handleSubmit: FormEventHandler<HTMLFormElement>;
+    };
     contentClassName?: string;
     /** Dropped for a dialog whose only way out is the close button. */
     withCancel?: boolean;
@@ -53,12 +57,7 @@ export const EntityFormDialog = <TFieldValues extends FieldValues>({
     title,
     description,
     submitLabel,
-    open,
-    setOpen,
-    pending,
-    form,
-    formRef,
-    handleSubmit,
+    formState: { open, setOpen, pending, form, formRef, handleSubmit },
     contentClassName,
     withCancel = true,
     children,
@@ -103,26 +102,28 @@ export const EntityFormDialog = <TFieldValues extends FieldValues>({
                     >
                         {children}
 
-                        <DialogFooter>
-                            {withCancel && (
+                        {submitLabel && (
+                            <DialogFooter>
+                                {withCancel && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        disabled={pending}
+                                        onClick={() => setOpen?.(false)}
+                                    >
+                                        Anuluj
+                                    </Button>
+                                )}
                                 <Button
-                                    type="button"
-                                    variant="ghost"
+                                    type="submit"
+                                    className="w-full sm:w-auto"
                                     disabled={pending}
-                                    onClick={() => setOpen(false)}
                                 >
-                                    Anuluj
+                                    {submitLabel}
+                                    {pending && <Spinner />}
                                 </Button>
-                            )}
-                            <Button
-                                type="submit"
-                                className="w-full sm:w-auto"
-                                disabled={pending}
-                            >
-                                {submitLabel}
-                                {pending && <Spinner />}
-                            </Button>
-                        </DialogFooter>
+                            </DialogFooter>
+                        )}
                     </form>
                 </Form>
             </DialogContent>

@@ -4,19 +4,8 @@ import { useEffect, useState } from 'react';
 
 import { History } from 'lucide-react';
 
-import { NoticeBox } from '@/components/NoticeBox';
+import { EntityFormDialog } from '@/components/entity';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useDialogForm } from '@/hooks/use-dialog-form';
 import { applyFieldErrors } from '@/lib/forms/apply-field-errors';
@@ -26,6 +15,7 @@ import { recordBackdatedLessonAction } from '../../lib/actions/lesson';
 import { BACKDATED_LESSON_FORM_FIELDS } from '../../lib/lesson-action-errors';
 import { backdatedLessonScheduleSchema } from '../../lib/schemas';
 import { LessonBackdatedScheduleFields } from './LessonBackdatedScheduleFields';
+import { LessonScheduleDialogFooter } from './LessonScheduleDialogFooter';
 import { getDefaultLessonScheduleValues } from './lesson-schedule-defaults';
 
 interface LessonBackdatedScheduleDialogProps {
@@ -54,91 +44,42 @@ export const LessonBackdatedScheduleDialog = ({
         options,
     );
 
-    const { form, formRef, handleSubmit, state, pending } = useDialogForm({
+    const formState = useDialogForm({
         action: recordBackdatedLessonAction,
         schema: backdatedLessonScheduleSchema,
         defaultFormValues,
         open,
         setOpen,
     });
+    const { form, state } = formState;
 
     useEffect(() => {
         applyFieldErrors(form, state.fieldErrors, BACKDATED_LESSON_FORM_FIELDS);
     }, [form, state.fieldErrors]);
 
-    const needsAvailability = state.needsAvailability === true;
-    const confirmExtendAvailability = () => {
-        form.setValue('extendAvailability', true);
-        void handleSubmit();
-    };
-
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+        <EntityFormDialog
+            trigger={
                 <Button size="sm" variant="outline" icon={History}>
                     Wpisz jazdę, która się odbyła
                 </Button>
-            </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle>Wpisz jazdę, która się odbyła</DialogTitle>
-                    <DialogDescription>
-                        Ta jazda już się odbyła. Zapiszemy ją od razu jako
-                        zakończoną i oznaczymy w historii jako dodaną później.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-5"
-                        noValidate
-                    >
-                        <LessonBackdatedScheduleFields
-                            form={form}
-                            options={options}
-                        >
-                            {({ canSubmit }) => (
-                                <>
-                                    {needsAvailability && (
-                                        <NoticeBox
-                                            variant="warning"
-                                            size="sm"
-                                            title="Termin poza dostępnością instruktora"
-                                            description="Ten termin wykracza poza dostępność instruktora. Dodać tu jednorazową dostępność i mimo to zapisać jazdę?"
-                                        />
-                                    )}
-                                    <DialogFooter>
-                                        {needsAvailability && (
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                disabled={!canSubmit || pending}
-                                                onClick={
-                                                    confirmExtendAvailability
-                                                }
-                                            >
-                                                {pending && <Spinner />}
-                                                Dodaj dostępność i zapisz mimo
-                                                to
-                                            </Button>
-                                        )}
-                                        <Button
-                                            type="submit"
-                                            disabled={!canSubmit}
-                                            loading={pending}
-                                        >
-                                            Zapisz jazdę
-                                        </Button>
-                                    </DialogFooter>
-                                </>
-                            )}
-                        </LessonBackdatedScheduleFields>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+            }
+            title="Wpisz jazdę, która się odbyła"
+            description="Ta jazda już się odbyła. Zapiszemy ją od razu jako zakończoną i oznaczymy w historii jako dodaną później."
+            contentClassName="sm:max-w-2xl"
+            formState={formState}
+        >
+            <LessonBackdatedScheduleFields form={form} options={options}>
+                {({ canSubmit }) => (
+                    <LessonScheduleDialogFooter
+                        canSubmit={canSubmit}
+                        formState={formState}
+                        noticeDescription="Ten termin wykracza poza dostępność instruktora. Dodać tu jednorazową dostępność i mimo to zapisać jazdę?"
+                        extendLabel="Dodaj dostępność i zapisz mimo to"
+                        submitLabel="Zapisz jazdę"
+                    />
+                )}
+            </LessonBackdatedScheduleFields>
+        </EntityFormDialog>
     );
 };

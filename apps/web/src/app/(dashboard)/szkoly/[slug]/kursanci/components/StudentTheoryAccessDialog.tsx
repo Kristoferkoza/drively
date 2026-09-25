@@ -27,13 +27,14 @@ export const StudentTheoryAccessDialog = ({
         [courseUuid, schoolSlug],
     );
 
-    const { form, formRef, handleSubmit, pending } = useDialogForm({
+    const formState = useDialogForm({
         action: grantStudentTheoryAccess,
         schema: studentTheoryAccessFormSchema,
         defaultFormValues,
         open,
         setOpen,
     });
+    const { form } = formState;
 
     return (
         <EntityFormDialog
@@ -54,12 +55,7 @@ export const StudentTheoryAccessDialog = ({
                     : `Dla kursanta, który zapłacił szkole poza ${BRAND_NAME}. Dostęp trwa do wskazanego dnia, a kursant widzi tę datę u siebie.`
             }
             submitLabel={activeUntil ? 'Zapisz nowy termin' : 'Otwórz dostęp'}
-            open={open}
-            setOpen={setOpen}
-            pending={pending}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
+            formState={formState}
         >
             <input
                 type="hidden"

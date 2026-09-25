@@ -5,17 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import { postToApiRoute } from '@/lib/api-route-request';
@@ -60,8 +50,8 @@ export const PaymentComplaintCancelButton = ({
 
     return (
         <div className="mt-3 space-y-2">
-            <AlertDialog>
-                <AlertDialogTrigger asChild>
+            <ConfirmDialog
+                trigger={
                     <Button
                         type="button"
                         variant="outline"
@@ -72,26 +62,13 @@ export const PaymentComplaintCancelButton = ({
                             ? 'Anuluję zgłoszenie...'
                             : 'Anuluj zgłoszenie'}
                     </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
-                            Wycofać zgłoszenie płatności?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Zgłoszenie zostanie zamknięte i przestanie czekać na
-                            decyzję szkoły. Jeśli sprawa nadal jest aktualna,
-                            trzeba będzie złożyć nowe zgłoszenie.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Zostaw zgłoszenie</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleCancel}>
-                            Anuluj zgłoszenie
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                }
+                title="Wycofać zgłoszenie płatności?"
+                description="Zgłoszenie zostanie zamknięte i przestanie czekać na decyzję szkoły. Jeśli sprawa nadal jest aktualna, trzeba będzie złożyć nowe zgłoszenie."
+                cancelLabel="Zostaw zgłoszenie"
+                confirmLabel="Anuluj zgłoszenie"
+                onConfirm={handleCancel}
+            />
             {error && (
                 <p className="text-danger-text text-xs font-bold">{error}</p>
             )}

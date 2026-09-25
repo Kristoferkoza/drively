@@ -51,5 +51,5 @@ export const useDialogForm = <
     });
     useFormStateToast(formState.state, { onSuccess: closeOnSuccess });
 
-    return formState;
+    return { ...formState, open, setOpen };
 };

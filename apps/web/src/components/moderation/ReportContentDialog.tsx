@@ -11,8 +11,7 @@ import {
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useDialogForm } from '@/hooks/use-dialog-form';
 import {
     CONTENT_REPORT_REASON_OPTIONS,
     createContentReportSchema,
@@ -34,19 +33,14 @@ export const ReportContentDialog = ({
     triggerLabel = 'Zgłoś',
 }: ReportContentDialogProps) => {
     const [open, setOpen] = useState(false);
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action,
-            schema: createContentReportSchema,
-            defaultFormValues: { reason: '', note: '' },
-        });
-
-    useFormStateToast(state, {
-        onSuccess: () => {
-            form.reset();
-            setOpen(false);
-        },
+    const formState = useDialogForm({
+        action,
+        schema: createContentReportSchema,
+        defaultFormValues: { reason: '', note: '' },
+        open,
+        setOpen,
     });
+    const { form, pending } = formState;
 
     return (
         <EntityFormDialog
@@ -59,12 +53,7 @@ export const ReportContentDialog = ({
             description={description}
             submitLabel="Wyślij zgłoszenie"
             contentClassName="sm:max-w-md"
-            open={open}
-            setOpen={setOpen}
-            pending={pending}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
+            formState={formState}
         >
             <SingleSelectFormField
                 control={form.control}

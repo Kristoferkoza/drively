@@ -51,13 +51,14 @@ export const VehicleDialog = ({
                 : schoolVehicleFormSchema,
         [asksForBranch],
     );
-    const { form, formRef, handleSubmit, state, pending } = useDialogForm({
+    const formState = useDialogForm({
         action: vehicle ? updateSchoolVehicle : createSchoolVehicle,
         schema,
         defaultFormValues,
         open,
         setOpen,
     });
+    const { form, state } = formState;
 
     useEffect(() => {
         applyFieldErrors(form, state.fieldErrors, {
@@ -85,12 +86,7 @@ export const VehicleDialog = ({
             description="Uzupełnij dane floty widoczne dla pracowników i używane przy planowaniu jazd."
             submitLabel={vehicle ? 'Zapisz zmiany' : 'Dodaj pojazd'}
             withCancel={false}
-            open={open}
-            setOpen={setOpen}
-            pending={pending}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
+            formState={formState}
         >
             <input
                 type="hidden"

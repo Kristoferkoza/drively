@@ -45,13 +45,14 @@ export const ServiceOrderFulfillmentDialog = ({
         ],
     );
 
-    const { form, formRef, handleSubmit, pending } = useDialogForm({
+    const formState = useDialogForm({
         action: updateSchoolServiceOrderFulfillment,
         schema: schoolServiceOrderFulfillmentFormSchema,
         defaultFormValues,
         open,
         setOpen,
     });
+    const { form } = formState;
 
     return (
         <EntityFormDialog
@@ -69,12 +70,7 @@ export const ServiceOrderFulfillmentDialog = ({
             description={`${order.serviceName} dla ${order.customerName}. Status płatności pozostaje niezależny od statusu realizacji.`}
             submitLabel="Zapisz status"
             contentClassName="sm:max-w-xl"
-            open={open}
-            setOpen={setOpen}
-            pending={pending}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
+            formState={formState}
         >
             <input type="hidden" {...form.register('schoolSlug')} />
             <input type="hidden" {...form.register('orderUuid')} />

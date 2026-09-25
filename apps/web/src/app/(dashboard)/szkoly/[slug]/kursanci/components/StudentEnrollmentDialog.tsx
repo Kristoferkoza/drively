@@ -65,13 +65,14 @@ export const StudentEnrollmentDialog = ({
         [offers, schoolSlug],
     );
 
-    const { form, formRef, handleSubmit, pending } = useDialogForm({
+    const formState = useDialogForm({
         action: createStudentEnrollment,
         schema,
         defaultFormValues,
         open,
         setOpen,
     });
+    const { form } = formState;
 
     const offerOptions = useMemo(
         () =>
@@ -89,12 +90,7 @@ export const StudentEnrollmentDialog = ({
             title="Zapisz kursanta na kurs"
             description="Godziny teorii i praktyki biorą się z wybranego kursu w cenniku. Cena jest tą, którą uzgodniliście."
             submitLabel="Zapisz kursanta"
-            open={open}
-            setOpen={setOpen}
-            pending={pending}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
+            formState={formState}
         >
             <input
                 type="hidden"

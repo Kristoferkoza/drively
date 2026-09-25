@@ -4,6 +4,7 @@ import { useId, type ReactNode } from 'react';
 
 import { DetailItem } from '@/components/detail-list';
 import { SingleSelect } from '@/components/select';
+import type { SingleSelectBaseProps } from '@/components/select/single-select/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -80,6 +81,50 @@ const FieldError = ({ id, message }: { id: string; message?: string }) => {
     );
 };
 
+// One labelled control of the entry, with its hint and the error the backend gave it.
+const DocumentationField = ({
+    label,
+    description,
+    error,
+    children,
+}: {
+    label: string;
+    description?: string;
+    error?: string;
+    children: (control: {
+        id: string;
+        'aria-invalid': boolean;
+        'aria-describedby'?: string;
+    }) => ReactNode;
+}) => {
+    const id = useId();
+    const descriptionId = `${id}-description`;
+    const errorId = `${id}-error`;
+
+    return (
+        <div className="space-y-2">
+            <Label htmlFor={id} className="text-sm">
+                {label}
+            </Label>
+            {children({
+                id,
+                'aria-invalid': Boolean(error),
+                'aria-describedby': error
+                    ? errorId
+                    : description
+                      ? descriptionId
+                      : undefined,
+            })}
+            {description && (
+                <p id={descriptionId} className="text-muted-foreground text-xs">
+                    {description}
+                </p>
+            )}
+            <FieldError id={errorId} message={error} />
+        </div>
+    );
+};
+
 export const EditTextField = ({
     label,
     value,
@@ -100,38 +145,21 @@ export const EditTextField = ({
     min?: number;
     max?: number;
     step?: number;
-}) => {
-    const id = useId();
-    const descriptionId = `${id}-description`;
-    const errorId = `${id}-error`;
-
-    return (
-        <div className="space-y-2">
-            <Label htmlFor={id} className="text-sm">
-                {label}
-            </Label>
+}) => (
+    <DocumentationField label={label} description={description} error={error}>
+        {(control) => (
             <Input
-                id={id}
+                {...control}
                 type={type}
                 min={min}
                 max={max}
                 step={step}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                aria-invalid={Boolean(error)}
-                aria-describedby={
-                    error ? errorId : description ? descriptionId : undefined
-                }
             />
-            {description && (
-                <p id={descriptionId} className="text-muted-foreground text-xs">
-                    {description}
-                </p>
-            )}
-            <FieldError id={errorId} message={error} />
-        </div>
-    );
-};
+        )}
+    </DocumentationField>
+);
 
 export const EditTextareaField = ({
     label,
@@ -147,45 +175,39 @@ export const EditTextareaField = ({
     error?: string;
     description?: string;
     rows?: number;
-}) => {
-    const id = useId();
-    const descriptionId = `${id}-description`;
-    const errorId = `${id}-error`;
-
-    return (
-        <div className="space-y-2">
-            <Label htmlFor={id} className="text-sm">
-                {label}
-            </Label>
+}) => (
+    <DocumentationField label={label} description={description} error={error}>
+        {(control) => (
             <Textarea
-                id={id}
+                {...control}
                 value={value}
                 rows={rows}
                 onChange={(event) => onChange(event.target.value)}
-                aria-invalid={Boolean(error)}
-                aria-describedby={
-                    error ? errorId : description ? descriptionId : undefined
-                }
             />
-            {description && (
-                <p id={descriptionId} className="text-muted-foreground text-xs">
-                    {description}
-                </p>
-            )}
-            <FieldError id={errorId} message={error} />
-        </div>
-    );
-};
+        )}
+    </DocumentationField>
+);
 
-export const VisibilitySelectField = ({
-    value,
-    onChange,
-    error,
-}: {
+interface SelectFieldProps {
     value: string;
     onChange: (value: string) => void;
     error?: string;
-}) => {
+}
+
+const DocumentationSelectField = ({
+    value,
+    onChange,
+    error,
+    ...select
+}: SelectFieldProps &
+    Pick<
+        SingleSelectBaseProps,
+        | 'label'
+        | 'options'
+        | 'placeholder'
+        | 'clearOptionText'
+        | 'showClearOption'
+    >) => {
     const id = useId();
     const errorId = `${id}-error`;
 
@@ -193,10 +215,8 @@ export const VisibilitySelectField = ({
         <div className="space-y-2">
             <SingleSelect
                 id={id}
-                label="Widoczność notatki"
                 labelClassName="text-sm"
-                options={visibilityOptions}
-                showClearOption={false}
+                {...select}
                 value={value}
                 onValueChange={onChange}
                 aria-describedby={error ? errorId : undefined}
@@ -207,36 +227,24 @@ export const VisibilitySelectField = ({
     );
 };
 
-export const ProgressRatingSelectField = ({
-    value,
-    onChange,
-    error,
-}: {
-    value: string;
-    onChange: (value: string) => void;
-    error?: string;
-}) => {
-    const id = useId();
-    const errorId = `${id}-error`;
+export const VisibilitySelectField = (props: SelectFieldProps) => (
+    <DocumentationSelectField
+        {...props}
+        label="Widoczność notatki"
+        options={visibilityOptions}
+        showClearOption={false}
+    />
+);
 
-    return (
-        <div className="space-y-2">
-            <SingleSelect
-                id={id}
-                label="Ocena postępu"
-                labelClassName="text-sm"
-                placeholder="Bez oceny"
-                clearOptionText="Bez oceny"
-                options={progressRatingOptions}
-                value={value}
-                onValueChange={onChange}
-                aria-describedby={error ? errorId : undefined}
-                aria-invalid={Boolean(error)}
-            />
-            <FieldError id={errorId} message={error} />
-        </div>
-    );
-};
+export const ProgressRatingSelectField = (props: SelectFieldProps) => (
+    <DocumentationSelectField
+        {...props}
+        label="Ocena postępu"
+        placeholder="Bez oceny"
+        clearOptionText="Bez oceny"
+        options={progressRatingOptions}
+    />
+);
 
 export const NoteBlock = ({
     label,

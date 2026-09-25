@@ -64,13 +64,14 @@ export const TheorySessionForm = ({
         }),
         [schoolSlug],
     );
-    const { form, formRef, handleSubmit, pending } = useDialogForm({
+    const formState = useDialogForm({
         action: createTheorySession,
         schema,
         defaultFormValues,
         open,
         setOpen,
     });
+    const { form } = formState;
 
     const instructorSelectOptions = instructorOptions.map((instructor) => ({
         value: instructor.uuid,
@@ -88,12 +89,7 @@ export const TheorySessionForm = ({
             description="Termin, miejsce i godziny trafiają do harmonogramu zajęć teoretycznych kursu."
             submitLabel="Zaplanuj zajęcia"
             contentClassName="sm:max-w-lg"
-            open={open}
-            setOpen={setOpen}
-            pending={pending}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
+            formState={formState}
         >
             <input
                 type="hidden"
