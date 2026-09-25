@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+// Tests for the proposals append gate. A plain Node script, non-zero exit on failure.
+import assert from "node:assert/strict";
+
+import { PROPOSALS, checkProposalsAppend, openSectionRange, readPatch } from "./validate-proposals-append.mjs";
+
+let failures = 0;
+function test(name, fn) {
+  try {
+    fn();
+    console.log(`PASS ${name}`);
+  } catch (err) {
+    failures++;
+    console.error(`FAIL ${name}: ${err.message}`);
+  }
+}
+
+const HEADER = [
+  "# Propozycje z analiz",
+  "",
+  "## Do decyzji",
+  "",
+  "| Nr | Rodzaj | Znalezisko i proponowane kryterium | Dowód | Prefiks | Data |",
+  "|---|---|---|---|---|---|",
+];
+const ROW_A = "| P-20260925-1 | duplikat | **Dwie kopie X.** Jeden pomocnik. | `a.py:1` | WZOR | 2026-09-25 |";
+const ROW_B = "| P-20260925-2 | usterka | **Brak zakresu Y.** Filtr szkoły. | `b.py:9` | QA | 2026-09-25 |";
+const TAIL = ["", "## Odrzucone", "", "- Stary objaw: powód."];
+
+const fileWith = (...rows) => [...HEADER, ...rows, ...TAIL].join("\n");
+const appendPatch = (line, ...rows) =>
+  [`--- a/${PROPOSALS}`, `+++ b/${PROPOSALS}`, `@@ -${line - 1},0 +${line},${rows.length} @@`, ...rows.map((row) => `+${row}`)].join(
+    "\n",
+  );
+
+test("accepts rows appended to the open section", () => {
+  const errors = checkProposalsAppend({
+    changedFiles: [PROPOSALS],
+    patch: appendPatch(7, ROW_A, ROW_B),
+    text: fileWith(ROW_A, ROW_B),
+  });
+  assert.deepEqual(errors, []);
+});
+
+test("rejects a change to any other file", () => {
+  const errors = checkProposalsAppend({
+    changedFiles: [PROPOSALS, "docs/backlog/zadania.md"],
+    patch: appendPatch(7, ROW_A),
+    text: fileWith(ROW_A),
+  });
+  assert.match(errors.join("\n"), /zadania\.md/);
+});
+
+test("rejects an edited or removed line", () => {
+  const patch = [`--- a/${PROPOSALS}`, `+++ b/${PROPOSALS}`, "@@ -7 +7 @@", `-${ROW_A}`, `+${ROW_B}`].join("\n");
+  const errors = checkProposalsAppend({ changedFiles: [PROPOSALS], patch, text: fileWith(ROW_B) });
+  assert.match(errors.join("\n"), /removed or edited/);
+});
+
+test("rejects a row appended outside the open section", () => {
+  const text = [...HEADER, ...TAIL, ROW_A].join("\n");
+  const errors = checkProposalsAppend({ changedFiles: [PROPOSALS], patch: appendPatch(11, ROW_A), text });
+  assert.match(errors.join("\n"), /outside "## Do decyzji"/);
+});
+
+test("rejects a malformed row and an unknown kind", () => {
+  const bad = "| P-20260925-1 | pomysł | coś | `a.py:1` | WZOR | 2026-09-25 |";
+  const errors = checkProposalsAppend({ changedFiles: [PROPOSALS], patch: appendPatch(7, bad), text: fileWith(bad) });
+  assert.match(errors.join("\n"), /not a proposal row/);
+});
+
+test("rejects a Nr used twice", () => {
+  const twin = ROW_B.replace("P-20260925-2", "P-20260925-1");
+  const errors = checkProposalsAppend({
+    changedFiles: [PROPOSALS],
+    patch: appendPatch(8, twin),
+    text: fileWith(ROW_A, twin),
+  });
+  assert.match(errors.join("\n"), /duplicate Nr: P-20260925-1/);
+});
+
+test("rejects an empty branch", () => {
+  const errors = checkProposalsAppend({ changedFiles: [], patch: "", text: fileWith() });
+  assert.match(errors.join("\n"), /no row added/);
+});
+
+test("reads added line numbers from the hunk header", () => {
+  const { added, removed } = readPatch(appendPatch(9, ROW_A, ROW_B));
+  assert.deepEqual(
+    added.map((line) => line.number),
+    [9, 10],
+  );
+  assert.equal(removed, 0);
+});
+
+test("the open section ends before the next heading", () => {
+  assert.deepEqual(openSectionRange(fileWith(ROW_A)), { first: 4, last: 8 });
+});
+
+if (failures) {
+  console.error(`${failures} test(s) failed`);
+  process.exit(1);
+}

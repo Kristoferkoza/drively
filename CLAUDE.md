@@ -14,6 +14,7 @@ Drively is an Nx 23 + pnpm 10 monorepo for a Polish driving-school platform.
 | `docs/features` | user-visible feature behavior |
 | `docs/development` | architecture, API, permissions, testing and workflows |
 | `docs/backlog/zadania.md` | the only active task list, and the only status legend |
+| `docs/backlog/propozycje.md` | findings of the parallel analysis session awaiting the owner; not a task list, the delivery loop never reads it |
 | `docs/backlog` | supporting specifications: one folder per module, one flat file per refactor |
 
 Before selecting or planning product work, read `PRODUCT.md`, `DESIGN.md`, and
@@ -206,6 +207,8 @@ and test names, that is where this rule gets broken, not in identifiers.
 - Before completion: `drively-test-and-verify`.
 - Closing a single independent slice as one self-merged PR: `drively-ship-slice`.
 - Before publishing a dependent PR stack: `drively-stacked-pr`.
+- One turn of the parallel analysis session (a second session in its own
+  worktree): `drively-analysis-turn`.
 
 ## Git and release safety
 
@@ -231,7 +234,7 @@ followed by a push. Approval covers the PR it was given for and does not carry
 over to the next one. `main` has no branch protection on this repository, so this
 instruction is the only gate that exists.
 
-**Unattended sessions are the one standing exception** (owner's decision,
+**Unattended delivery is the first standing exception** (owner's decision,
 2026-08-01, reaffirmed 2026-09-03). Inside `drively-next-slice`, and only
 there, a PR may be self-merged without a fresh instruction, because a session
 with nobody present cannot get one, and every turn after the first would
@@ -251,6 +254,19 @@ A PR failing any condition stays open for the human. The exception covers the
 merge only: nothing else on the "may never" list is relaxed by running
 unattended, and a decision the row needs is a stop, not a judgment call the
 session may make for the owner.
+
+**The parallel analysis session is the second** (owner's decision,
+2026-09-25). Inside `drively-analysis-turn`, and only there, a PR may be
+self-merged when all three hold:
+
+1. the head branch is `claude/analysis-*`;
+2. `node scripts/claude/validate-proposals-append.mjs --base origin/main` is
+   green, which proves the PR only appends proposal rows to
+   `docs/backlog/propozycje.md`;
+3. `gh pr merge <N> --squash`.
+
+Nothing else from that session merges. The proposals file is not a task list:
+a proposal reaches `zadania.md` only through the owner.
 
 There is no GitHub CI, the Actions workflow was removed on the owner's
 instruction because billing left it permanently red without ever gating a merge.
