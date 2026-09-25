@@ -2,6 +2,8 @@ from rest_framework import serializers
 
 from apps.common.query_serializers import resolve_date_range
 
+from .calendar import CalendarEventSerializer
+
 
 class UserCalendarRangeQuerySerializer(serializers.Serializer):
     dateFrom = serializers.DateField(required=False)
@@ -13,24 +15,7 @@ class UserCalendarRangeQuerySerializer(serializers.Serializer):
         )
 
 
-class UserCalendarEventSerializer(serializers.Serializer):
-    type = serializers.CharField()
-    uuid = serializers.CharField(allow_blank=True)
-    date = serializers.DateField()
-    startsAt = serializers.DateTimeField()
-    endsAt = serializers.DateTimeField()
-    startTime = serializers.CharField()
-    endTime = serializers.CharField()
-    title = serializers.CharField()
-    subtitle = serializers.CharField(allow_blank=True)
-    status = serializers.CharField(allow_blank=True)
-    statusLabel = serializers.CharField(allow_blank=True)
-    tone = serializers.CharField()
-    note = serializers.CharField(allow_blank=True)
-    isBlocking = serializers.BooleanField()
-    source = serializers.CharField(allow_blank=True)
-    instructorUuid = serializers.UUIDField(allow_null=True)
-    instructorName = serializers.CharField()
+class UserCalendarEventSerializer(CalendarEventSerializer):
     # Aggregate metadata.
     schoolUuid = serializers.CharField()
     schoolName = serializers.CharField()

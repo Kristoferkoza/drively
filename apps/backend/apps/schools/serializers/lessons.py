@@ -9,6 +9,7 @@ from apps.schools.lesson_rules import get_lesson_confirmation_deadline
 
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
+from .calendar import CalendarEventSerializer
 from .lesson_fields import LessonDisplayFieldsMixin
 
 
@@ -413,24 +414,7 @@ class MyCourseCalendarRangeQuerySerializer(serializers.Serializer):
         )
 
 
-class MyCourseCalendarEventSerializer(serializers.Serializer):
-    type = serializers.CharField()
-    uuid = serializers.CharField(allow_blank=True)
-    date = serializers.DateField()
-    startsAt = serializers.DateTimeField()
-    endsAt = serializers.DateTimeField()
-    startTime = serializers.CharField()
-    endTime = serializers.CharField()
-    title = serializers.CharField()
-    subtitle = serializers.CharField(allow_blank=True)
-    status = serializers.CharField(allow_blank=True)
-    statusLabel = serializers.CharField(allow_blank=True)
-    tone = serializers.CharField()
-    note = serializers.CharField(allow_blank=True)
-    isBlocking = serializers.BooleanField()
-    source = serializers.CharField(allow_blank=True)
-    instructorUuid = serializers.UUIDField(allow_null=True)
-    instructorName = serializers.CharField()
+class MyCourseCalendarEventSerializer(CalendarEventSerializer):
     vehicleName = serializers.CharField(required=False)
     category = serializers.CharField(required=False)
     # Lesson-only metadata. The window is the school's answer, so the client

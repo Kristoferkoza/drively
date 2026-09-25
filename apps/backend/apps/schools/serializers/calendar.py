@@ -42,7 +42,7 @@ class SchoolCalendarInstructorSerializer(serializers.Serializer):
     preferredLessonDurationMinutes = serializers.IntegerField()
 
 
-class SchoolCalendarEventSerializer(serializers.Serializer):
+class CalendarEventSerializer(serializers.Serializer):
     type = serializers.CharField()
     uuid = serializers.CharField(allow_blank=True)
     date = serializers.DateField()
@@ -60,6 +60,9 @@ class SchoolCalendarEventSerializer(serializers.Serializer):
     source = serializers.CharField(allow_blank=True)
     instructorUuid = serializers.UUIDField(allow_null=True)
     instructorName = serializers.CharField()
+
+
+class SchoolCalendarEventSerializer(CalendarEventSerializer):
     studentName = serializers.CharField(required=False)
     vehicleName = serializers.CharField(required=False)
     category = serializers.CharField(required=False)
