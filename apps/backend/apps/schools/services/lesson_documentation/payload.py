@@ -16,10 +16,10 @@ from .access import (
     can_export_lesson_official_entry,
     can_lock_lesson_official_entry,
     can_sign_lesson_official_entry,
-    can_view_lesson_documentation,
     can_view_lesson_teaching_note,
 )
 from .completion import ensure_lesson_completion_documentation
+from .lookup import require_lesson_documentation_access
 
 
 def build_lesson_documentation_export_payload(*, membership, lesson_uuid, exported_by):
@@ -38,10 +38,7 @@ def build_lesson_documentation_export_payload(*, membership, lesson_uuid, export
         uuid=lesson_uuid,
     )
 
-    if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied(
-            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
-        )
+    require_lesson_documentation_access(membership, lesson)
     if not can_export_lesson_official_entry(membership, lesson):
         raise PermissionDenied(
             "Nie masz uprawnień do eksportu dokumentacji tej lekcji.", code="export_forbidden"

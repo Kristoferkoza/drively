@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
-from rest_framework.exceptions import PermissionDenied, ValidationError as DRFValidationError
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -63,7 +63,6 @@ from ..services.lesson_documentation import (
     build_enrollment_documentation_card_payload,
     build_lesson_documentation_export_payload,
     build_lesson_documentation_payload,
-    can_view_lesson_documentation,
     confirm_lesson_official_entry_student_signature,
     get_lesson_documentation_audit_log_queryset,
     get_lesson_entry_amendment_fields,
@@ -74,6 +73,7 @@ from ..services.lesson_documentation import (
     record_lesson_documentation_audit_event,
     reject_lesson_entry_amendment,
     request_lesson_entry_amendment,
+    require_lesson_documentation_access,
     sign_lesson_official_entry_as_instructor,
     sign_lesson_official_entry_as_student,
     update_lesson_documentation,
@@ -492,10 +492,7 @@ class SchoolDrivingLessonDocumentationView(APIView):
             .filter(school=membership.school),
             uuid=lesson_uuid,
         )
-        if not can_view_lesson_documentation(membership, lesson):
-            raise PermissionDenied(
-                "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
-            )
+        require_lesson_documentation_access(membership, lesson)
 
         payload = build_lesson_documentation_payload(membership=membership, lesson=lesson)
         record_lesson_documentation_audit_event(

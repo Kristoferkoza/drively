@@ -18,7 +18,6 @@ from .access import (
     can_edit_lesson_teaching_note,
     can_lock_lesson_official_entry,
     can_sign_lesson_official_entry,
-    can_view_lesson_documentation,
 )
 from .audit import record_lesson_documentation_audit_event
 from .completion import ensure_lesson_completion_documentation
@@ -36,11 +35,6 @@ from .payload import _refresh_lesson_documentation_payload
 @transaction.atomic
 def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
-
-    if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied(
-            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
-        )
 
     if lesson.status != DrivingLessonStatus.COMPLETED:
         raise ValidationError(
@@ -104,11 +98,6 @@ def sign_lesson_official_entry_as_instructor(
     *, membership, lesson_uuid, signature_method, signed_by
 ):
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
-
-    if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied(
-            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
-        )
     if not can_sign_lesson_official_entry(membership, lesson):
         raise PermissionDenied(
             "Nie masz uprawnień do podpisania tego wpisu.", code="signature_forbidden"
@@ -158,11 +147,6 @@ def confirm_lesson_official_entry_student_signature(
     *, membership, lesson_uuid, signature_method, confirmed_by
 ):
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
-
-    if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied(
-            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
-        )
     if not can_sign_lesson_official_entry(membership, lesson):
         raise PermissionDenied(
             "Nie masz uprawnień do potwierdzenia podpisu kursanta.",
@@ -220,11 +204,6 @@ def confirm_lesson_official_entry_student_signature(
 @transaction.atomic
 def lock_lesson_official_entry(*, membership, lesson_uuid, locked_by):
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
-
-    if not can_view_lesson_documentation(membership, lesson):
-        raise PermissionDenied(
-            "Nie masz dostępu do dokumentacji tej lekcji.", code="documentation_forbidden"
-        )
     if not can_lock_lesson_official_entry(membership, lesson):
         raise PermissionDenied(
             "Nie masz uprawnień do zablokowania tego wpisu.", code="lock_forbidden"

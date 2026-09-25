@@ -36,6 +36,7 @@ from .entry_state import (
 from .extractors import (
     _get_duration_minutes_from_times,
 )
+from .lookup import require_lesson_documentation_access
 from .mutations import (
     confirm_lesson_official_entry_student_signature,
     lock_lesson_official_entry,
@@ -53,6 +54,7 @@ from .student_signature import (
 )
 
 __all__ = [
+    "require_lesson_documentation_access",
     "CompletenessStatus",
     "_build_signature_readiness_errors",
     "_get_duration_minutes_from_times",

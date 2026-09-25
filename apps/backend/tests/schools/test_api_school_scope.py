@@ -44,6 +44,7 @@ ENGINE = frozenset(
         "apply_staff_scope",
         "apply_student_scope",
         "can_view_lesson_documentation",
+        "require_lesson_documentation_access",
         "enrollment_reach",
         "get_scoped_enrollment_ids",
         "instructor_within_branch_scope",
@@ -191,9 +192,6 @@ SCHOOL_WIDE_BY_DESIGN = {
     },
     "services/lesson_documentation/card.py": {
         "build_enrollment_documentation_card_payload": "the caller proves reach through can_view_lesson_documentation",
-    },
-    "services/lesson_documentation/lookup.py": {
-        "get_lesson_for_documentation_write": "the caller proves reach through can_view_lesson_documentation",
     },
     "services/lesson_slots.py": {
         "_get_active_bookable_lesson_slots": "keyed to one instructor, resolved inside the caller's reach first",
