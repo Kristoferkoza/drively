@@ -1,5 +1,14 @@
+from apps.common.search import filter_by_words
+
 from ..models import DrivingHourBalance, DrivingHourBalanceStatus, SchoolServiceOrder
 from .branch_scope import apply_branch_scope_or_unfiled
+
+_ORDER_FILTERS = (
+    ("status", "status"),
+    ("fulfillmentStatus", "fulfillment_status"),
+    ("serviceType", "service_type"),
+    ("fulfillmentType", "fulfillment_type"),
+)
 
 
 def get_user_driving_hour_balances(user):
@@ -42,6 +51,15 @@ def get_user_service_orders(user):
         .select_related("school", "service", "driving_hour_balance")
         .order_by("-paid_at", "-created_at")
     )
+
+
+def filter_service_orders(orders, query, search_fields):
+    """Narrow orders already scoped to their reader by the list's filters and search words."""
+
+    for param, field in _ORDER_FILTERS:
+        if value := query.get(param):
+            orders = orders.filter(**{field: value.upper()})
+    return filter_by_words(orders, query.get("q"), search_fields)
 
 
 def get_user_service_order_details(user):

@@ -6,9 +6,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.query_serializers import read_query
-from apps.common.search import filter_by_words
 
 from ..selectors.service_orders import (
+    filter_service_orders,
     get_user_driving_hour_balances,
     get_user_service_order_details,
     get_user_service_orders,
@@ -49,25 +49,10 @@ class MySchoolServiceOrderListView(APIView):
 
     def get_queryset(self):
         self.query = read_query(ServiceOrderListQuerySerializer, self.request)
-        queryset = get_user_service_orders(self.request.user)
-        status_filter = self.query.get("status")
-        if status_filter:
-            queryset = queryset.filter(status=status_filter.upper())
-
-        fulfillment_status = self.query.get("fulfillmentStatus")
-        if fulfillment_status:
-            queryset = queryset.filter(fulfillment_status=fulfillment_status.upper())
-
-        service_type = self.query.get("serviceType")
-        if service_type:
-            queryset = queryset.filter(service_type=service_type.upper())
-
-        fulfillment_type = self.query.get("fulfillmentType")
-        if fulfillment_type:
-            queryset = queryset.filter(fulfillment_type=fulfillment_type.upper())
-
-        return filter_by_words(
-            queryset, self.query.get("q"), ("school__name", "service__name", "source_label")
+        return filter_service_orders(
+            get_user_service_orders(self.request.user),
+            self.query,
+            ("school__name", "service__name", "source_label"),
         )
 
     def get(self, request):
@@ -107,25 +92,9 @@ class SchoolServiceOrderListView(APIView):
             .select_related("user", "school", "service", "driving_hour_balance")
             .order_by("-paid_at", "-created_at")
         )
-        status_filter = self.query.get("status")
-        if status_filter:
-            queryset = queryset.filter(status=status_filter.upper())
-
-        fulfillment_status = self.query.get("fulfillmentStatus")
-        if fulfillment_status:
-            queryset = queryset.filter(fulfillment_status=fulfillment_status.upper())
-
-        service_type = self.query.get("serviceType")
-        if service_type:
-            queryset = queryset.filter(service_type=service_type.upper())
-
-        fulfillment_type = self.query.get("fulfillmentType")
-        if fulfillment_type:
-            queryset = queryset.filter(fulfillment_type=fulfillment_type.upper())
-
-        return filter_by_words(
+        return filter_service_orders(
             queryset,
-            self.query.get("q"),
+            self.query,
             (
                 "user__email",
                 "user__first_name",
