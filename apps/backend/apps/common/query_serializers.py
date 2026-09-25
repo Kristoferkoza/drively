@@ -1,5 +1,8 @@
 """Fields for reading query parameters through a serializer, the one way a view takes its filters."""
 
+from datetime import timedelta
+
+from django.utils import timezone
 from rest_framework import serializers
 
 
@@ -87,3 +90,24 @@ def read_query(serializer_class, request):
     serializer = serializer_class(data=request.query_params)
     serializer.is_valid(raise_exception=True)
     return serializer.validated_data
+
+
+DEFAULT_RANGE_DAYS = 13
+MAX_RANGE_DAYS = 30
+
+
+def resolve_date_range(attrs, *, too_long_message):
+    """Fill ``dateFrom`` and ``dateTo``: from today, two weeks unless asked, 31 days at most."""
+
+    date_from = attrs.get("dateFrom") or timezone.localdate()
+    date_to = attrs.get("dateTo") or date_from + timedelta(days=DEFAULT_RANGE_DAYS)
+    if date_to < date_from:
+        raise serializers.ValidationError(
+            {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."},
+            code="date_to_before_date_from",
+        )
+    if (date_to - date_from).days > MAX_RANGE_DAYS:
+        raise serializers.ValidationError({"dateTo": too_long_message}, code="date_range_too_long")
+    attrs["dateFrom"] = date_from
+    attrs["dateTo"] = date_to
+    return attrs

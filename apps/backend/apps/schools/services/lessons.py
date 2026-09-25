@@ -1,4 +1,3 @@
-from datetime import timedelta
 from decimal import Decimal
 
 from django.db import transaction
@@ -17,6 +16,7 @@ from apps.users.models import (
 )
 from apps.users.services.notifications import create_user_notification
 
+from ..lesson_rules import LESSON_PROPOSAL_CONFIRMATION_WINDOW, get_lesson_confirmation_deadline
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -41,12 +41,6 @@ from .course_closure import assert_enrollment_open
 from .lesson_daily_limit import validate_daily_practice_limit
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .readiness.payload import format_hours_pl
-
-LESSON_PROPOSAL_CONFIRMATION_WINDOW = timedelta(hours=24)
-
-
-def get_lesson_confirmation_deadline(lesson):
-    return lesson.starts_at - LESSON_PROPOSAL_CONFIRMATION_WINDOW
 
 
 def get_student_response_lesson_statuses():

@@ -1,7 +1,6 @@
-from datetime import timedelta
-
-from django.utils import timezone
 from rest_framework import serializers
+
+from apps.common.query_serializers import resolve_date_range
 
 
 class UserCalendarRangeQuerySerializer(serializers.Serializer):
@@ -9,21 +8,9 @@ class UserCalendarRangeQuerySerializer(serializers.Serializer):
     dateTo = serializers.DateField(required=False)
 
     def validate(self, attrs):
-        date_from = attrs.get("dateFrom") or timezone.localdate()
-        date_to = attrs.get("dateTo") or date_from + timedelta(days=13)
-        if date_to < date_from:
-            raise serializers.ValidationError(
-                {"dateTo": "Data końcowa nie może być wcześniejsza niż data początkowa."},
-                code="date_to_before_date_from",
-            )
-        if (date_to - date_from).days > 30:
-            raise serializers.ValidationError(
-                {"dateTo": "Zakres kalendarza może obejmować maksymalnie 31 dni."},
-                code="date_range_too_long",
-            )
-        attrs["dateFrom"] = date_from
-        attrs["dateTo"] = date_to
-        return attrs
+        return resolve_date_range(
+            attrs, too_long_message="Zakres kalendarza może obejmować maksymalnie 31 dni."
+        )
 
 
 class UserCalendarEventSerializer(serializers.Serializer):
