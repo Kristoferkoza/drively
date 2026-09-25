@@ -15,47 +15,35 @@ from .models import (
 )
 
 
+def _sync_fee_policies(model, items, *, with_provider):
+    for item in items:
+        defaults = {
+            "name": item["name"],
+            "product_type": item.get("product_type", ""),
+            "source_type": item.get("source_type", ""),
+            "source_id": item.get("source_id", ""),
+            "rate": item.get("rate", Decimal("0.00")),
+            "fixed_fee_amount": item.get("fixed_fee_amount", 0),
+            "min_fee_amount": item.get("min_fee_amount", 0),
+            "max_fee_amount": item.get("max_fee_amount"),
+            "currency": item.get("currency", "PLN"),
+            "priority": item.get("priority", 100),
+            "is_active": item.get("is_active", True),
+            "metadata": item.get("metadata", {}),
+        }
+        if with_provider:
+            defaults["provider"] = item.get("provider", PaymentProvider.DEMO)
+        model.objects.update_or_create(code=item["code"], defaults=defaults)
+
+
 def sync_commission_policies():
-    for item in get_commission_policy_items():
-        PaymentCommissionPolicy.objects.update_or_create(
-            code=item["code"],
-            defaults={
-                "name": item["name"],
-                "product_type": item.get("product_type", ""),
-                "source_type": item.get("source_type", ""),
-                "source_id": item.get("source_id", ""),
-                "rate": item.get("rate", Decimal("0.00")),
-                "fixed_fee_amount": item.get("fixed_fee_amount", 0),
-                "min_fee_amount": item.get("min_fee_amount", 0),
-                "max_fee_amount": item.get("max_fee_amount"),
-                "currency": item.get("currency", "PLN"),
-                "priority": item.get("priority", 100),
-                "is_active": item.get("is_active", True),
-                "metadata": item.get("metadata", {}),
-            },
-        )
+    _sync_fee_policies(PaymentCommissionPolicy, get_commission_policy_items(), with_provider=False)
 
 
 def sync_provider_fee_policies():
-    for item in get_provider_fee_policy_items():
-        PaymentProviderFeePolicy.objects.update_or_create(
-            code=item["code"],
-            defaults={
-                "name": item["name"],
-                "provider": item.get("provider", PaymentProvider.DEMO),
-                "product_type": item.get("product_type", ""),
-                "source_type": item.get("source_type", ""),
-                "source_id": item.get("source_id", ""),
-                "rate": item.get("rate", Decimal("0.00")),
-                "fixed_fee_amount": item.get("fixed_fee_amount", 0),
-                "min_fee_amount": item.get("min_fee_amount", 0),
-                "max_fee_amount": item.get("max_fee_amount"),
-                "currency": item.get("currency", "PLN"),
-                "priority": item.get("priority", 100),
-                "is_active": item.get("is_active", True),
-                "metadata": item.get("metadata", {}),
-            },
-        )
+    _sync_fee_policies(
+        PaymentProviderFeePolicy, get_provider_fee_policy_items(), with_provider=True
+    )
 
 
 def sync_payment_catalog():

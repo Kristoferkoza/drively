@@ -68,7 +68,7 @@ class PaymentPrice(UuidModel, TimeStampedModel):
         return f"{self.product.name} - {self.label}"
 
 
-class PaymentCommissionPolicy(UuidModel, TimeStampedModel):
+class _FeePolicyFields(models.Model):
     code = models.SlugField(max_length=120, unique=True)
     name = models.CharField(max_length=160)
     product_type = models.CharField(
@@ -90,6 +90,14 @@ class PaymentCommissionPolicy(UuidModel, TimeStampedModel):
     metadata = models.JSONField(default=dict, blank=True)
 
     class Meta:
+        abstract = True
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class PaymentCommissionPolicy(_FeePolicyFields, UuidModel, TimeStampedModel):
+    class Meta:
         ordering = ("-priority", "code")
         indexes = [
             models.Index(fields=("product_type", "is_active", "priority")),
@@ -97,35 +105,13 @@ class PaymentCommissionPolicy(UuidModel, TimeStampedModel):
             models.Index(fields=("starts_at", "ends_at")),
         ]
 
-    def __str__(self) -> str:
-        return self.name
 
-
-class PaymentProviderFeePolicy(UuidModel, TimeStampedModel):
-    code = models.SlugField(max_length=120, unique=True)
-    name = models.CharField(max_length=160)
+class PaymentProviderFeePolicy(_FeePolicyFields, UuidModel, TimeStampedModel):
     provider = models.CharField(
         max_length=32,
         choices=PaymentProvider.choices,
         default=PaymentProvider.DEMO,
     )
-    product_type = models.CharField(
-        max_length=40,
-        choices=PaymentProductType.choices,
-        blank=True,
-    )
-    source_type = models.CharField(max_length=60, blank=True)
-    source_id = models.CharField(max_length=120, blank=True)
-    rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    fixed_fee_amount = models.PositiveIntegerField(default=0)
-    min_fee_amount = models.PositiveIntegerField(default=0)
-    max_fee_amount = models.PositiveIntegerField(null=True, blank=True)
-    currency = models.CharField(max_length=3, default="PLN")
-    priority = models.PositiveSmallIntegerField(default=100)
-    starts_at = models.DateTimeField(default=timezone.now)
-    ends_at = models.DateTimeField(null=True, blank=True)
-    is_active = models.BooleanField(default=True)
-    metadata = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ("-priority", "code")
@@ -135,6 +121,3 @@ class PaymentProviderFeePolicy(UuidModel, TimeStampedModel):
             models.Index(fields=("source_type", "source_id", "is_active")),
             models.Index(fields=("starts_at", "ends_at")),
         ]
-
-    def __str__(self) -> str:
-        return self.name

@@ -53,6 +53,49 @@ class ProviderFeeCalculation:
         }
 
 
+def _resolve_fee_policy(model, *, product, source_type, source_id, at, provider=None):
+    """The best matching active policy; ``provider=None`` means the model has no provider dimension."""
+    current_time = at or timezone.now()
+    policies = (
+        model.objects.filter(is_active=True)
+        .filter(models.Q(starts_at__lte=current_time))
+        .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=current_time))
+        .filter(models.Q(product_type="") | models.Q(product_type=product.product_type))
+        .filter(models.Q(source_type="") | models.Q(source_type=source_type))
+        .filter(models.Q(source_id="") | models.Q(source_id=source_id))
+    )
+    if provider is not None:
+        policies = policies.filter(models.Q(provider="") | models.Q(provider=provider))
+
+    def policy_score(policy) -> tuple[int, ...]:
+        score = (
+            1 if policy.source_id and policy.source_id == source_id else 0,
+            1 if policy.source_type and policy.source_type == source_type else 0,
+            1 if policy.product_type == product.product_type else 0,
+        )
+        if provider is not None:
+            score += (1 if policy.provider == provider else 0,)
+        return (*score, policy.priority)
+
+    return max(policies, key=policy_score, default=None)
+
+
+def _apply_fee_policy(policy, amount: int, fallback_rate: Decimal) -> tuple[dict, int]:
+    """The policy's terms and the fee they give on ``amount``, never more than the amount."""
+    terms = {
+        "rate": policy.rate if policy is not None else fallback_rate,
+        "fixed_fee_amount": policy.fixed_fee_amount if policy is not None else 0,
+        "min_fee_amount": policy.min_fee_amount if policy is not None else 0,
+        "max_fee_amount": policy.max_fee_amount if policy is not None else None,
+    }
+    fee_amount = calculate_platform_fee(amount, terms["rate"]) + terms["fixed_fee_amount"]
+    if terms["min_fee_amount"]:
+        fee_amount = max(fee_amount, terms["min_fee_amount"])
+    if terms["max_fee_amount"] is not None:
+        fee_amount = min(fee_amount, terms["max_fee_amount"])
+    return terms, min(fee_amount, amount)
+
+
 def resolve_commission_policy(
     *,
     product: PaymentProduct,
@@ -60,23 +103,13 @@ def resolve_commission_policy(
     source_id: str = "",
     at=None,
 ) -> PaymentCommissionPolicy | None:
-    current_time = at or timezone.now()
-    policies = (
-        PaymentCommissionPolicy.objects.filter(is_active=True)
-        .filter(models.Q(starts_at__lte=current_time))
-        .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=current_time))
-        .filter(models.Q(product_type="") | models.Q(product_type=product.product_type))
-        .filter(models.Q(source_type="") | models.Q(source_type=source_type))
-        .filter(models.Q(source_id="") | models.Q(source_id=source_id))
+    return _resolve_fee_policy(
+        PaymentCommissionPolicy,
+        product=product,
+        source_type=source_type,
+        source_id=source_id,
+        at=at,
     )
-
-    def policy_score(policy: PaymentCommissionPolicy) -> tuple[int, int, int, int]:
-        source_id_score = 1 if policy.source_id and policy.source_id == source_id else 0
-        source_type_score = 1 if policy.source_type and policy.source_type == source_type else 0
-        product_score = 1 if policy.product_type == product.product_type else 0
-        return (source_id_score, source_type_score, product_score, policy.priority)
-
-    return max(policies, key=policy_score, default=None)
 
 
 def calculate_commission(
@@ -92,24 +125,12 @@ def calculate_commission(
         source_type=source_type,
         source_id=source_id,
     )
-    rate = policy.rate if policy is not None else commission_rate or Decimal("0.00")
-    fixed_fee_amount = policy.fixed_fee_amount if policy is not None else 0
-    min_fee_amount = policy.min_fee_amount if policy is not None else 0
-    max_fee_amount = policy.max_fee_amount if policy is not None else None
-
-    platform_fee_amount = calculate_platform_fee(amount, rate) + fixed_fee_amount
-    if min_fee_amount:
-        platform_fee_amount = max(platform_fee_amount, min_fee_amount)
-    if max_fee_amount is not None:
-        platform_fee_amount = min(platform_fee_amount, max_fee_amount)
-    platform_fee_amount = min(platform_fee_amount, amount)
-
+    terms, platform_fee_amount = _apply_fee_policy(
+        policy, amount, commission_rate or Decimal("0.00")
+    )
     return CommissionCalculation(
         policy=policy,
-        rate=rate,
-        fixed_fee_amount=fixed_fee_amount,
-        min_fee_amount=min_fee_amount,
-        max_fee_amount=max_fee_amount,
+        **terms,
         platform_fee_amount=platform_fee_amount,
         seller_amount=amount - platform_fee_amount,
     )
@@ -123,31 +144,14 @@ def resolve_provider_fee_policy(
     source_id: str = "",
     at=None,
 ) -> PaymentProviderFeePolicy | None:
-    current_time = at or timezone.now()
-    policies = (
-        PaymentProviderFeePolicy.objects.filter(is_active=True)
-        .filter(models.Q(starts_at__lte=current_time))
-        .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=current_time))
-        .filter(models.Q(provider="") | models.Q(provider=provider))
-        .filter(models.Q(product_type="") | models.Q(product_type=product.product_type))
-        .filter(models.Q(source_type="") | models.Q(source_type=source_type))
-        .filter(models.Q(source_id="") | models.Q(source_id=source_id))
+    return _resolve_fee_policy(
+        PaymentProviderFeePolicy,
+        product=product,
+        source_type=source_type,
+        source_id=source_id,
+        at=at,
+        provider=provider,
     )
-
-    def policy_score(policy: PaymentProviderFeePolicy) -> tuple[int, int, int, int, int]:
-        source_id_score = 1 if policy.source_id and policy.source_id == source_id else 0
-        source_type_score = 1 if policy.source_type and policy.source_type == source_type else 0
-        product_score = 1 if policy.product_type == product.product_type else 0
-        provider_score = 1 if policy.provider == provider else 0
-        return (
-            source_id_score,
-            source_type_score,
-            product_score,
-            provider_score,
-            policy.priority,
-        )
-
-    return max(policies, key=policy_score, default=None)
 
 
 def calculate_provider_fee(
@@ -164,23 +168,5 @@ def calculate_provider_fee(
         source_type=source_type,
         source_id=source_id,
     )
-    rate = policy.rate if policy is not None else Decimal("0.00")
-    fixed_fee_amount = policy.fixed_fee_amount if policy is not None else 0
-    min_fee_amount = policy.min_fee_amount if policy is not None else 0
-    max_fee_amount = policy.max_fee_amount if policy is not None else None
-
-    provider_fee_amount = calculate_platform_fee(amount, rate) + fixed_fee_amount
-    if min_fee_amount:
-        provider_fee_amount = max(provider_fee_amount, min_fee_amount)
-    if max_fee_amount is not None:
-        provider_fee_amount = min(provider_fee_amount, max_fee_amount)
-    provider_fee_amount = min(provider_fee_amount, amount)
-
-    return ProviderFeeCalculation(
-        policy=policy,
-        rate=rate,
-        fixed_fee_amount=fixed_fee_amount,
-        min_fee_amount=min_fee_amount,
-        max_fee_amount=max_fee_amount,
-        provider_fee_amount=provider_fee_amount,
-    )
+    terms, provider_fee_amount = _apply_fee_policy(policy, amount, Decimal("0.00"))
+    return ProviderFeeCalculation(policy=policy, **terms, provider_fee_amount=provider_fee_amount)
