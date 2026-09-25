@@ -60,7 +60,7 @@ const COURSE: MyCourseDetail = {
     courseLabel: 'Kurs kategorii B',
     status: 'ACTIVE',
     startedAt: '2026-06-01T08:00:00+02:00',
-    nextLessonAt: null,
+    nextLessonAwaitingSchoolConfirmation: false,
     school: { name: 'OSK Podgórze', city: 'Kraków' },
     instructor: { name: 'Anna Nowak', phone: null, assigned: true },
     progress: {

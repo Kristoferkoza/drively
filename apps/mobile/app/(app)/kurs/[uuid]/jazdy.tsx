@@ -23,12 +23,13 @@ import {
     type CourseLesson,
 } from '@/features/courses/api';
 import { monthOf, shiftMonth } from '@/features/courses/lessonMonths';
+import { describeNextLesson } from '@/features/courses/nextLesson';
 import {
     formatPracticeAmount,
     formatPracticeUnits,
 } from '@/features/lessons/status';
 import { cn } from '@/lib/cn';
-import { formatDateTime, formatDayHeader } from '@/lib/date';
+import { formatDayHeader } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -121,9 +122,9 @@ export default function CourseLessonsScreen() {
                                   // "what is booked" while the reader is paging
                                   // through a month that is long over.
                                   label: 'Najbliższa jazda',
-                                  value: course.nextLessonAt
-                                      ? formatDateTime(course.nextLessonAt)
-                                      : 'brak terminu',
+                                  value:
+                                      describeNextLesson(course) ??
+                                      'brak terminu',
                               },
                           ]
                         : []

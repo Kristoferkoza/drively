@@ -19,7 +19,7 @@ const course = (overrides: Partial<MyCourse> = {}): MyCourse =>
         startedAt: '2026-06-27',
         school: { name: 'OSK Start', city: 'Warszawa' },
         instructor: { name: 'Marek Zając', assigned: true },
-        nextLessonAt: null,
+        nextLessonAwaitingSchoolConfirmation: false,
         nextLesson: null,
         payment: { status: 'SUCCEEDED', amount: 300000 },
         progress: {
@@ -86,6 +86,21 @@ describe('buildFeedTasks', () => {
         expect(tasks[0]?.tone).toBe('primary');
         expect(tasks[0]?.title).toContain('24.07.2026, 15:30-17:00');
         expect(tasks[0]?.meta).toContain('ul. Puławska 12');
+    });
+
+    it('says a confirmed lesson that already ended waits for its entry', () => {
+        // The backend flags it; the app no longer calls a past lesson "next".
+        const tasks = build({
+            course: course({
+                nextLesson: lesson(),
+                nextLessonAwaitingSchoolConfirmation: true,
+            }),
+        });
+
+        expect(ids(tasks)).toContain('lesson-awaiting-entry');
+        expect(ids(tasks)).not.toContain('next-lesson');
+        expect(tasks[0]?.title).toBe('Czeka na wpis: 24.07.2026, 15:30-17:00');
+        expect(tasks[0]?.meta).toContain('Odbyta jazda doliczy się');
     });
 
     it('treats a proposal as its own task, not as a lesson', () => {

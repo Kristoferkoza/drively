@@ -1,10 +1,14 @@
 import { type MyCourse } from '@/features/courses/api';
 import {
+    AWAITING_LESSON_ENTRY_DESCRIPTION,
+    AWAITING_LESSON_ENTRY_LABEL,
+    formatLessonWhen,
+} from '@/features/courses/nextLesson';
+import {
     outstandingDocuments,
     type CourseReadiness,
 } from '@/features/courses/readiness';
 import { type TheorySummary } from '@/features/theory/api';
-import { formatDate } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { courseRoutes, tabRoutes } from '@/lib/routes';
 
@@ -33,22 +37,6 @@ export interface FeedInput {
     theory: TheorySummary | null;
     readiness: CourseReadiness | null;
 }
-
-// The backend already localises the lesson, so the strings are reformatted rather
-// than re-parsed through `Date`, which is what keeps a late-evening lesson from
-// sliding a day on a phone set to another zone.
-const formatLessonWhen = (lesson: {
-    date: string;
-    startTime: string;
-    endTime: string;
-}): string => {
-    const day = formatDate(lesson.date);
-    const from = lesson.startTime.slice(0, 5);
-    const to = lesson.endTime.slice(0, 5);
-    return [day, from && to ? `${from}-${to}` : from]
-        .filter(Boolean)
-        .join(', ');
-};
 
 // Everything here is derived from responses the app already fetches: there is no
 // feed endpoint, and inventing one would put a second opinion about priority on the
@@ -84,8 +72,25 @@ export function buildFeedTasks({
         });
     }
 
-    // 2. The next confirmed lesson: the one thing a learner opens the app for.
-    if (lesson && lesson.status === 'scheduled') {
+    // 2. A confirmed lesson that already ended is not ahead any more: it waits for
+    //    its entry, and the learner hears what happens to it.
+    if (
+        lesson &&
+        lesson.status === 'scheduled' &&
+        course.nextLessonAwaitingSchoolConfirmation
+    ) {
+        tasks.push({
+            id: 'lesson-awaiting-entry',
+            tone: 'info',
+            title: `${AWAITING_LESSON_ENTRY_LABEL}: ${formatLessonWhen(lesson)}`,
+            meta: AWAITING_LESSON_ENTRY_DESCRIPTION,
+            action: {
+                label: 'Szczegóły jazdy',
+                href: courseRoutes.lessons.format({ uuid: course.uuid }),
+            },
+        });
+    } else if (lesson && lesson.status === 'scheduled') {
+        // The next confirmed lesson: the one thing a learner opens the app for.
         tasks.push({
             id: 'next-lesson',
             tone: 'primary',

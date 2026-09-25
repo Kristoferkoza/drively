@@ -12,7 +12,7 @@ import { CourseList } from './components/CourseList';
 import { NextLessonBanner } from './components/NextLessonBanner';
 import { getMyCourses } from './lib/api';
 import {
-    findNearestLessonCourse,
+    getNextLessonBanner,
     hasActiveCourse,
     toLessonDateTime,
 } from './lib/utils';
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
 
 const MyCoursesPage = async () => {
     const courses = await getMyCourses();
-    const nearestLessonCourse = findNearestLessonCourse(courses);
-    const nextLesson = nearestLessonCourse?.nextLesson ?? null;
+    const banner = getNextLessonBanner(courses);
+    const nextLesson = banner?.lesson ?? null;
 
     return (
         <div className="space-y-6">
@@ -61,6 +61,7 @@ const MyCoursesPage = async () => {
                         nextLesson.endTime,
                     )}
                     instructorFullName={nextLesson.instructorName}
+                    awaitingEntry={banner?.awaitingEntry ?? false}
                 />
             ) : hasActiveCourse(courses) ? (
                 <EmptyState

@@ -15,10 +15,10 @@ import {
     Text,
 } from '@/components/ui';
 import { fetchMyCourses, type MyCourse } from '@/features/courses/api';
+import { describeNextLesson } from '@/features/courses/nextLesson';
 import { COURSE_STATUS } from '@/features/courses/status';
 import { formatPracticeAmount } from '@/features/lessons/status';
 import { cn } from '@/lib/cn';
-import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -105,6 +105,7 @@ function CourseRow({ course, last }: { course: MyCourse; last: boolean }) {
     const { done, required } = course.progress.practice;
     const status = COURSE_STATUS[course.status];
     const unread = course.chatUnreadCount;
+    const nextLesson = describeNextLesson(course);
 
     return (
         <Pressable
@@ -156,12 +157,12 @@ function CourseRow({ course, last }: { course: MyCourse; last: boolean }) {
                     <ProgressBar done={done} total={required} />
                 </View>
 
-                {course.nextLessonAt && (
+                {nextLesson && (
                     <Text
                         className="text-caption text-muted-foreground"
                         style={{ fontVariant: ['tabular-nums'] }}
                     >
-                        {`Najbliższa jazda: ${formatDateTime(course.nextLessonAt)}`}
+                        {`Najbliższa jazda: ${nextLesson}`}
                     </Text>
                 )}
             </View>

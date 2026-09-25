@@ -42,8 +42,9 @@ const myCourseSchema = z.object({
             assigned: z.boolean().default(false),
         })
         .nullish(),
-    nextLessonAt: z.string().nullable(),
     nextLesson: nextLessonSchema.nullish(),
+    // The backend decides when the next lesson has ended unrecorded.
+    nextLessonAwaitingSchoolConfirmation: z.boolean().default(false),
     // How many messages from the school this learner has not read.
     // Without it the only way to learn about a message was to open the thread,
     // so a question from the office waited until somebody got curious.
@@ -84,7 +85,9 @@ const myCourseDetailSchema = z.object({
     courseLabel: z.string().optional(),
     status: courseStatusSchema,
     startedAt: z.string(),
-    nextLessonAt: z.string().nullable(),
+    nextLesson: nextLessonSchema.nullish(),
+    // The backend decides when the next lesson has ended unrecorded.
+    nextLessonAwaitingSchoolConfirmation: z.boolean().default(false),
     school: z.object({
         name: z.string().min(1),
         city: z.string().min(1),

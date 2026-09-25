@@ -23,7 +23,11 @@ import { formatDateTime } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/form-state';
 
-import { AWAITING_LESSON_ENTRY_LABEL, formatLessonLabel } from '../lib/utils';
+import {
+    AWAITING_LESSON_ENTRY_DESCRIPTION,
+    AWAITING_LESSON_ENTRY_LABEL,
+    formatLessonLabel,
+} from '../lib/utils';
 import { CourseInfoStat } from './CourseInfoStat';
 import { ProposalResponseForm } from './ProposalResponseForm';
 
@@ -65,8 +69,7 @@ export const CourseNextLessonCard = ({
                 </CardAction>
                 {awaitingSchoolConfirmation && (
                     <CardDescription>
-                        Instruktor albo biuro zapisze, czy jazda się odbyła.
-                        Odbyta jazda doliczy się do Twoich godzin praktyki.
+                        {AWAITING_LESSON_ENTRY_DESCRIPTION}
                     </CardDescription>
                 )}
                 {isProposal && (

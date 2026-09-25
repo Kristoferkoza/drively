@@ -125,10 +125,15 @@ etykieta mówi o przyszłości, której kalendarz już nie ma. Kursant widzi zam
 niej „Czeka na wpis": to samo rozpoznanie zaległości co w kolejce biura („Do
 rozliczenia", [`school-lessons.md`](school-lessons.md#lista-jazd-i-kolejka-do-rozliczenia)),
 z tej samej reguły w backendzie, tylko nazwane dla osoby, której sprawa
-dotyczy. Karta najbliższej jazdy w kursie dopowiada, co się z nią stanie:
-„Instruktor albo biuro zapisze, czy jazda się odbyła. Odbyta jazda doliczy się
-do Twoich godzin praktyki.” Etykieta zmienia się sama w chwili, gdy minie
-koniec jazdy, kursant nie musi niczego odświeżać ręcznie.
+dotyczy. Karta najbliższej jazdy w kursie i baner „Następna jazda” na liście
+kursów dopowiadają, co się z nią stanie: „Instruktor albo biuro zapisze, czy
+jazda się odbyła. Odbyta jazda doliczy się do Twoich godzin praktyki.” W
+aplikacji mobilnej „Najbliższa jazda” na ekranie startowym, na liście kursów,
+w kursie i w jego jazdach pokazuje w takiej sytuacji „Czeka na wpis” zamiast
+minionego terminu, a zadanie na ekranie startowym niesie to samo zdanie.
+Obie aplikacje biorą ten stan z flagi kursu, którą wylicza backend. Etykieta
+zmienia się sama w chwili, gdy minie koniec jazdy, kursant nie musi niczego
+odświeżać ręcznie.
 
 Karta kursu (**Moje kursy**) i strona główna nadal liczą do postępu wyłącznie
 jazdy, które szkoła zamknęła jako odbyte.

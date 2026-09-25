@@ -13,7 +13,7 @@ const COURSE = {
     startedAt: '2026-06-27',
     school: { name: 'OSK Autowera', city: 'Warszawa' },
     instructor: { name: 'Tomasz Baran', assigned: true },
-    nextLessonAt: null,
+    nextLessonAwaitingSchoolConfirmation: false,
     progress: { practice: { done: 12, required: 30 } },
     chatUnreadCount: 3,
 };

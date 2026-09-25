@@ -28,13 +28,14 @@ import {
     Text,
 } from '@/components/ui';
 import { fetchMyCourse, type MyCourseDetail } from '@/features/courses/api';
+import { describeNextLesson } from '@/features/courses/nextLesson';
 import { COURSE_STATUS } from '@/features/courses/status';
 import {
     formatPracticeAmount,
     formatPracticeUnits,
 } from '@/features/lessons/status';
 import { cn } from '@/lib/cn';
-import { formatDate, formatDateTime } from '@/lib/date';
+import { formatDate } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -226,9 +227,7 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                     icon={CalendarClock}
                     label="Najbliższa jazda"
                     description={
-                        course.nextLessonAt
-                            ? formatDateTime(course.nextLessonAt)
-                            : 'Brak zaplanowanej jazdy'
+                        describeNextLesson(course) ?? 'Brak zaplanowanej jazdy'
                     }
                     onPress={() =>
                         router.push(

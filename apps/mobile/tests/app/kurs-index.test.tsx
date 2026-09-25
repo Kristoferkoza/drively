@@ -39,7 +39,7 @@ const baseCourse: MyCourseDetail = {
     courseLabel: 'Kurs B',
     status: 'ACTIVE',
     startedAt: '2026-01-01T00:00:00Z',
-    nextLessonAt: null,
+    nextLessonAwaitingSchoolConfirmation: false,
     school: { name: 'OSK Drively', city: 'Warszawa' },
     instructor: { name: 'Jan Kowalski', phone: null, assigned: true },
     progress: {
@@ -105,6 +105,25 @@ describe('CourseDetailScreen booking gate', () => {
 describe('CourseDetailScreen course facts', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+    });
+
+    it('names the wait instead of a past time for a lesson that ended unrecorded', async () => {
+        renderCourse({
+            nextLesson: {
+                uuid: 'lesson-1',
+                status: 'scheduled',
+                date: '2026-09-24',
+                startTime: '10:00:00',
+                endTime: '11:30:00',
+                instructorName: 'Jan Kowalski',
+                startLocation: '',
+                canReschedule: false,
+            },
+            nextLessonAwaitingSchoolConfirmation: true,
+        });
+
+        expect(await screen.findByText('Czeka na wpis')).toBeTruthy();
+        expect(screen.queryByText('24.09.2026, 10:00-11:30')).toBeNull();
     });
 
     it('names the instructor while the assignment is still pending', async () => {

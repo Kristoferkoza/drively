@@ -24,6 +24,7 @@ import {
 } from '@/components/ui';
 import { fetchMe, type User } from '@/features/account/api';
 import { fetchMyCourses } from '@/features/courses/api';
+import { describeNextLesson } from '@/features/courses/nextLesson';
 import { fetchCourseReadiness } from '@/features/courses/readiness';
 import { FeedTaskRow } from '@/features/feed/FeedTaskRow';
 import {
@@ -38,7 +39,6 @@ import {
     fetchTheorySummary,
     resolveLicenseCategory,
 } from '@/features/theory/api';
-import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -225,11 +225,7 @@ function CourseFacts({
                 />
                 <Row
                     label="Najbliższa jazda"
-                    value={
-                        course.nextLessonAt
-                            ? formatDateTime(course.nextLessonAt)
-                            : 'brak terminu'
-                    }
+                    value={describeNextLesson(course) ?? 'brak terminu'}
                     last
                 />
             </Group>

@@ -125,9 +125,7 @@ const getCourseNextLessonDate = (course: MyCourse): Date | null => {
     return toLessonDateTime(course.nextLesson, course.nextLesson.startTime);
 };
 
-export const findNearestLessonCourse = (
-    courses: MyCourse[],
-): MyCourse | null => {
+const findNearestLessonCourse = (courses: MyCourse[]): MyCourse | null => {
     return courses.reduce<MyCourse | null>((nearest, course) => {
         const currentDate = getCourseNextLessonDate(course);
         if (!currentDate) return nearest;
@@ -150,6 +148,21 @@ export const formatCourseTitle = (
 
 // The learner's words for the backend's `awaiting_school_confirmation`: the lesson ended and nobody has recorded it yet.
 export const AWAITING_LESSON_ENTRY_LABEL = 'Czeka na wpis';
+export const AWAITING_LESSON_ENTRY_DESCRIPTION =
+    'Instruktor albo biuro zapisze, czy jazda się odbyła. Odbyta jazda doliczy się do Twoich godzin praktyki.';
+
+/** The banner's lesson across every course, and whether the backend says it already ended unrecorded. */
+export const getNextLessonBanner = (
+    courses: MyCourse[],
+): { lesson: DrivingLesson; awaitingEntry: boolean } | null => {
+    const course = findNearestLessonCourse(courses);
+    if (!course?.nextLesson) return null;
+
+    return {
+        lesson: course.nextLesson,
+        awaitingEntry: course.nextLessonAwaitingSchoolConfirmation,
+    };
+};
 
 /** A lesson past its end but still SCHEDULED would read as a future appointment with its own date. */
 export const formatLessonLabel = (
