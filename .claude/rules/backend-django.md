@@ -17,6 +17,15 @@ paths:
 - A change to an endpoint, a serializer, a response shape, an error or a
   permission goes through the `drively-api-contract` skill (its consumers are
   web and mobile).
+- **A shared serializer base or mixin carries no docstring.** drf-spectacular
+  walks the MRO for one and writes it into the OpenAPI `description` of every
+  subclass that has none of its own, so extracting a documented base silently
+  changes the schema of each serializer built on it; put the reason in a `#`
+  comment instead. DRF also lists a base's declared fields before the class's
+  own, so a plain `Serializer` (no `Meta.fields`) reorders its keys when fields
+  move into a base. Prove a serializer refactor by diffing each field's `repr`
+  and the generated components (`SchemaGenerator().get_schema(...)`) before
+  and after.
 - Tests: pytest in the Podman Compose container. From the main checkout,
   `pnpm nx check backend` (ruff + black + the fast SQLite tests) and
   `pnpm nx test backend` (full PostgreSQL). From an isolated worktree, only the
