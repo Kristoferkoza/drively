@@ -1,12 +1,9 @@
 from rest_framework import serializers
 
-from apps.driver_zone.choices import (
-    DriverZoneLegalImpactLevel,
-    DriverZoneLegalUpdateScope,
-)
+from .post_mixins import DriverZoneLegalChangeFieldsMixin
 
 
-class DriverZoneEditorialDraftSerializer(serializers.Serializer):
+class DriverZoneEditorialDraftSerializer(DriverZoneLegalChangeFieldsMixin):
     """What the editorial agent may say about a legal change.
 
     Everything here describes the change itself: no `status` and no `publishedAt`, which is the one thing the caller must never be able to say.
@@ -15,24 +12,6 @@ class DriverZoneEditorialDraftSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=180)
     excerpt = serializers.CharField(max_length=280)
     content = serializers.CharField()
-    sourceLabel = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    sourceUrl = serializers.URLField(required=False, allow_blank=True)
-    legalScope = serializers.ChoiceField(
-        choices=DriverZoneLegalUpdateScope.choices,
-        required=False,
-        allow_blank=True,
-    )
-    legalImpactLevel = serializers.ChoiceField(
-        choices=DriverZoneLegalImpactLevel.choices,
-        required=False,
-        allow_blank=True,
-    )
-    effectiveFrom = serializers.DateField(required=False, allow_null=True)
-    summaryForLearners = serializers.CharField(
-        max_length=500,
-        required=False,
-        allow_blank=True,
-    )
 
 
 class DriverZoneEditorialDraftResponseSerializer(serializers.Serializer):

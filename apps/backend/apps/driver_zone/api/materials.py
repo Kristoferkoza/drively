@@ -26,17 +26,12 @@ from .helpers import (
 )
 
 
-@extend_schema(responses=DriverZonePostListResponseSerializer)
-class DriverZoneSavedEducationalMaterialListView(APIView):
+class _MaterialListView(APIView):
+    get_page = None
 
     def get(self, request):
         query = read_query(DriverZonePagedQuerySerializer, request)
-        offset, limit = query["offset"], query["limit"]
-        page = get_saved_educational_material_page(
-            user=request.user,
-            offset=offset,
-            limit=limit,
-        )
+        page = self.get_page(user=request.user, offset=query["offset"], limit=query["limit"])
         return serialize_driver_zone_posts(
             request=request,
             posts=page.items,
@@ -44,47 +39,38 @@ class DriverZoneSavedEducationalMaterialListView(APIView):
         )
 
 
-@extend_schema(request=None, responses={200: DriverZonePostSerializer, 204: None})
-class DriverZoneSavedEducationalMaterialView(APIView):
+class _MaterialToggleView(APIView):
+    mark = None
+    unmark = None
 
     def post(self, request, post_uuid):
         post = get_published_educational_material_or_404(post_uuid)
-        save_educational_material_for_user(user=request.user, post=post)
+        self.mark(user=request.user, post=post)
         return serialize_driver_zone_post(request=request, post=post)
 
     def delete(self, request, post_uuid):
         post = get_published_educational_material_or_404(post_uuid)
-        remove_saved_educational_material_for_user(user=request.user, post=post)
+        self.unmark(user=request.user, post=post)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @extend_schema(responses=DriverZonePostListResponseSerializer)
-class DriverZoneCompletedEducationalMaterialListView(APIView):
-
-    def get(self, request):
-        query = read_query(DriverZonePagedQuerySerializer, request)
-        offset, limit = query["offset"], query["limit"]
-        page = get_completed_educational_material_page(
-            user=request.user,
-            offset=offset,
-            limit=limit,
-        )
-        return serialize_driver_zone_posts(
-            request=request,
-            posts=page.items,
-            total_count=page.total_count,
-        )
+class DriverZoneSavedEducationalMaterialListView(_MaterialListView):
+    get_page = staticmethod(get_saved_educational_material_page)
 
 
 @extend_schema(request=None, responses={200: DriverZonePostSerializer, 204: None})
-class DriverZoneCompletedEducationalMaterialView(APIView):
+class DriverZoneSavedEducationalMaterialView(_MaterialToggleView):
+    mark = staticmethod(save_educational_material_for_user)
+    unmark = staticmethod(remove_saved_educational_material_for_user)
 
-    def post(self, request, post_uuid):
-        post = get_published_educational_material_or_404(post_uuid)
-        complete_educational_material_for_user(user=request.user, post=post)
-        return serialize_driver_zone_post(request=request, post=post)
 
-    def delete(self, request, post_uuid):
-        post = get_published_educational_material_or_404(post_uuid)
-        remove_completed_educational_material_for_user(user=request.user, post=post)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+@extend_schema(responses=DriverZonePostListResponseSerializer)
+class DriverZoneCompletedEducationalMaterialListView(_MaterialListView):
+    get_page = staticmethod(get_completed_educational_material_page)
+
+
+@extend_schema(request=None, responses={200: DriverZonePostSerializer, 204: None})
+class DriverZoneCompletedEducationalMaterialView(_MaterialToggleView):
+    mark = staticmethod(complete_educational_material_for_user)
+    unmark = staticmethod(remove_completed_educational_material_for_user)
