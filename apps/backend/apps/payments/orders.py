@@ -160,6 +160,42 @@ def ensure_primary_order_line_for_session(
     return line
 
 
+def _save_order_lines(order, session, gross_items) -> None:
+    """Split the session's paid amount over the gross lines, save them and drop the rest."""
+    discounted_totals = allocate_discounted_line_totals(
+        session_amount=session.amount,
+        gross_amounts=[item["gross_amount"] for item in gross_items],
+    )
+    active_line_keys = set()
+    for item, total_amount in zip(gross_items, discounted_totals, strict=True):
+        active_line_keys.add(item["line_key"])
+        PaymentOrderLine.objects.update_or_create(
+            order=order,
+            line_key=item["line_key"],
+            defaults={
+                "product": item["product"],
+                "price": item["price"],
+                "label": item["label"],
+                "quantity": item["quantity"],
+                "unit_amount": item["unit_amount"],
+                "total_amount": total_amount,
+                "currency": session.currency,
+                "source_type": item["source_type"],
+                "source_id": item["source_id"],
+                "metadata": {
+                    **item["metadata"],
+                    "paidAmount": total_amount,
+                    "promotionDiscountAmount": max(
+                        item["gross_amount"] - total_amount,
+                        0,
+                    ),
+                },
+            },
+        )
+
+    order.lines.exclude(line_key__in=active_line_keys).delete()
+
+
 def ensure_school_service_order_lines(
     *,
     order: PaymentOrder,
@@ -201,38 +237,7 @@ def ensure_school_service_order_lines(
             }
         )
 
-    discounted_totals = allocate_discounted_line_totals(
-        session_amount=session.amount,
-        gross_amounts=[item["gross_amount"] for item in gross_items],
-    )
-    active_line_keys = set()
-    for item, total_amount in zip(gross_items, discounted_totals, strict=True):
-        active_line_keys.add(item["line_key"])
-        PaymentOrderLine.objects.update_or_create(
-            order=order,
-            line_key=item["line_key"],
-            defaults={
-                "product": item["product"],
-                "price": item["price"],
-                "label": item["label"],
-                "quantity": item["quantity"],
-                "unit_amount": item["unit_amount"],
-                "total_amount": total_amount,
-                "currency": session.currency,
-                "source_type": item["source_type"],
-                "source_id": item["source_id"],
-                "metadata": {
-                    **item["metadata"],
-                    "paidAmount": total_amount,
-                    "promotionDiscountAmount": max(
-                        item["gross_amount"] - total_amount,
-                        0,
-                    ),
-                },
-            },
-        )
-
-    order.lines.exclude(line_key__in=active_line_keys).delete()
+    _save_order_lines(order, session, gross_items)
 
 
 def ensure_course_enrollment_order_lines(
@@ -294,38 +299,7 @@ def ensure_course_enrollment_order_lines(
         for addon in metadata.get("serviceAddons") or []
     )
 
-    discounted_totals = allocate_discounted_line_totals(
-        session_amount=session.amount,
-        gross_amounts=[item["gross_amount"] for item in gross_items],
-    )
-    active_line_keys = set()
-    for item, total_amount in zip(gross_items, discounted_totals, strict=True):
-        active_line_keys.add(item["line_key"])
-        PaymentOrderLine.objects.update_or_create(
-            order=order,
-            line_key=item["line_key"],
-            defaults={
-                "product": item["product"],
-                "price": item["price"],
-                "label": item["label"],
-                "quantity": item["quantity"],
-                "unit_amount": item["unit_amount"],
-                "total_amount": total_amount,
-                "currency": session.currency,
-                "source_type": item["source_type"],
-                "source_id": item["source_id"],
-                "metadata": {
-                    **item["metadata"],
-                    "paidAmount": total_amount,
-                    "promotionDiscountAmount": max(
-                        item["gross_amount"] - total_amount,
-                        0,
-                    ),
-                },
-            },
-        )
-
-    order.lines.exclude(line_key__in=active_line_keys).delete()
+    _save_order_lines(order, session, gross_items)
 
 
 def allocate_discounted_line_totals(

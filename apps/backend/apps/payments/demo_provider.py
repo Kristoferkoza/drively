@@ -114,6 +114,23 @@ def get_demo_webhook_status_for_event_type(event_type: str) -> dict:
     raise PaymentCheckoutError("Nieobsługiwany typ zdarzenia demo operatora.")
 
 
+def _create_session_transaction(
+    session: PaymentCheckoutSession, *, status, failure_reason, processed_at, metadata
+) -> PaymentTransaction:
+    return PaymentTransaction.objects.create(
+        checkout_session=session,
+        provider=session.provider,
+        provider_reference=f"{session.provider_reference}-TXN-1",
+        status=status,
+        amount=session.amount,
+        provider_fee_amount=session.provider_fee_amount,
+        currency=session.currency,
+        failure_reason=failure_reason,
+        processed_at=processed_at,
+        metadata={**metadata, "sourceType": session.source_type, "sourceId": session.source_id},
+    )
+
+
 def get_latest_transaction_for_session(
     session: PaymentCheckoutSession,
 ) -> PaymentTransaction | None:
@@ -127,21 +144,12 @@ def update_latest_transaction_for_webhook(
 ) -> PaymentTransaction:
     payment_transaction = get_latest_transaction_for_session(session)
     if payment_transaction is None:
-        return PaymentTransaction.objects.create(
-            checkout_session=session,
-            provider=session.provider,
-            provider_reference=f"{session.provider_reference}-TXN-1",
+        return _create_session_transaction(
+            session,
             status=provider_status["transaction_status"],
-            amount=session.amount,
-            provider_fee_amount=session.provider_fee_amount,
-            currency=session.currency,
             failure_reason=provider_status["failure_reason"],
             processed_at=provider_status["processed_at"],
-            metadata={
-                "source": "demo_webhook",
-                "sourceType": session.source_type,
-                "sourceId": session.source_id,
-            },
+            metadata={"source": "demo_webhook"},
         )
 
     metadata = dict(payment_transaction.metadata or {})
@@ -169,21 +177,12 @@ def update_latest_transaction_for_expired_checkout(
 ) -> PaymentTransaction:
     payment_transaction = get_latest_transaction_for_session(session)
     if payment_transaction is None:
-        return PaymentTransaction.objects.create(
-            checkout_session=session,
-            provider=session.provider,
-            provider_reference=f"{session.provider_reference}-TXN-1",
+        return _create_session_transaction(
+            session,
             status=PaymentTransactionStatus.EXPIRED,
-            amount=session.amount,
-            provider_fee_amount=session.provider_fee_amount,
-            currency=session.currency,
             failure_reason=session.failure_reason,
             processed_at=expired_at,
-            metadata={
-                "source": "checkout_expiration",
-                "sourceType": session.source_type,
-                "sourceId": session.source_id,
-            },
+            metadata={"source": "checkout_expiration"},
         )
 
     metadata = dict(payment_transaction.metadata or {})
@@ -262,21 +261,12 @@ def create_transaction_for_session(
     *,
     provider_status: dict,
 ) -> PaymentTransaction:
-    payment_transaction = PaymentTransaction.objects.create(
-        checkout_session=session,
-        provider=session.provider,
-        provider_reference=f"{session.provider_reference}-TXN-1",
+    payment_transaction = _create_session_transaction(
+        session,
         status=provider_status["transaction_status"],
-        amount=session.amount,
-        provider_fee_amount=session.provider_fee_amount,
-        currency=session.currency,
         failure_reason=provider_status["failure_reason"],
         processed_at=provider_status["processed_at"],
-        metadata={
-            "scenario": session.scenario,
-            "sourceType": session.source_type,
-            "sourceId": session.source_id,
-        },
+        metadata={"scenario": session.scenario},
     )
     record_provider_event(
         event_type=PaymentProviderEventType.TRANSACTION_CREATED,

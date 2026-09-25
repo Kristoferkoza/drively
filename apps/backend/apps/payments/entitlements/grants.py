@@ -80,6 +80,20 @@ def get_extended_subscription_period_end(*, user, product, now, duration_days):
     return (furthest or now) + timedelta(days=duration_days)
 
 
+def _grant_theory_access(session, *, now, duration_days) -> PaymentEntitlement:
+    return create_entitlement(
+        session=session,
+        code=THEORY_ACCESS_ENTITLEMENT,
+        label="Pełny dostęp do nauki teorii",
+        expires_at=get_extended_expiry(
+            user=session.user,
+            code=THEORY_ACCESS_ENTITLEMENT,
+            now=now,
+            duration_days=duration_days,
+        ),
+    )
+
+
 def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
     from apps.payments.promotions import redeem_promotions_for_session
 
@@ -96,19 +110,7 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
     duration_days = session.price.duration_days if session.price_id else None
 
     if product.product_type == PaymentProductType.THEORY_ACCESS:
-        entitlements.append(
-            create_entitlement(
-                session=session,
-                code=THEORY_ACCESS_ENTITLEMENT,
-                label="Pełny dostęp do nauki teorii",
-                expires_at=get_extended_expiry(
-                    user=session.user,
-                    code=THEORY_ACCESS_ENTITLEMENT,
-                    now=now,
-                    duration_days=duration_days,
-                ),
-            )
-        )
+        entitlements.append(_grant_theory_access(session, now=now, duration_days=duration_days))
     elif product.product_type == PaymentProductType.PREMIUM_ACCESS:
         entitlements.append(
             create_entitlement(
@@ -123,19 +125,7 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                 ),
             )
         )
-        entitlements.append(
-            create_entitlement(
-                session=session,
-                code=THEORY_ACCESS_ENTITLEMENT,
-                label="Pełny dostęp do nauki teorii",
-                expires_at=get_extended_expiry(
-                    user=session.user,
-                    code=THEORY_ACCESS_ENTITLEMENT,
-                    now=now,
-                    duration_days=duration_days,
-                ),
-            )
-        )
+        entitlements.append(_grant_theory_access(session, now=now, duration_days=duration_days))
     elif product.product_type == PaymentProductType.COURSE_ENROLLMENT and session.source_id:
         entitlements.append(
             create_entitlement(
