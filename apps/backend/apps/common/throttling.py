@@ -156,7 +156,19 @@ class AtomicRateThrottleMixin:
     Mixed into `SimpleRateThrottle` subclasses so only the counting changes and DRF keeps its rate parsing and `get_cache_key`.
     """
 
+    # The view attribute naming the scope, for a throttle that learns it per request.
+    view_scope_attr = None
+
     def allow_request(self, request, view):
+        if self.view_scope_attr is not None:
+            # The rate waits for the request and resolves here rather than through
+            # DRF, which would call `SimpleRateThrottle.allow_request` and put the
+            # timestamp list back.
+            self.scope = getattr(view, self.view_scope_attr, None)
+            self.rate = self.get_rate() if self.scope else None
+            if self.rate is not None:
+                self.num_requests, self.duration = parse_throttle_rate(self.rate)
+
         if self.rate is None:
             return True
 
@@ -212,48 +224,18 @@ class AtomicScopedRateThrottle(AtomicRateThrottleMixin, ScopedRateThrottle):
     Replaces DRF's own everywhere: the tight per-action scopes are what a burst aims at, and the tighter the limit the larger the share one burst could take.
     """
 
-    def allow_request(self, request, view):
-        # The scope lives on the view, so the rate waits for the request, and
-        # it resolves here rather than through DRF, which would go on to call
-        # `SimpleRateThrottle.allow_request` and put the timestamp list back.
-        self.scope = getattr(view, self.scope_attr, None)
-        if not self.scope:
-            return True
-
-        self.rate = self.get_rate()
-        if self.rate is None:
-            return True
-
-        self.num_requests, self.duration = self.parse_rate(self.rate)
-
-        return super().allow_request(request, view)
-
-    def parse_rate(self, rate):
-        return parse_throttle_rate(rate)
+    view_scope_attr = "throttle_scope"
 
 
 class ViewScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
     """Rate throttle that resolves its scope from the view at request time."""
 
+    view_scope_attr = "throttle_scope"
+
     def __init__(self):
         # These throttles switch scope per HTTP method in `get_throttles()`, so
         # the rate waits for the concrete view instance.
         pass
-
-    def allow_request(self, request, view):
-        self.scope = getattr(view, "throttle_scope", None)
-        if not self.scope:
-            return True
-
-        self.rate = self.get_rate()
-        if self.rate is None:
-            return True
-
-        self.num_requests, self.duration = self.parse_rate(self.rate)
-        return super().allow_request(request, view)
-
-    def parse_rate(self, rate):
-        return parse_throttle_rate(rate)
 
 
 class UserScopedRateThrottle(ViewScopedRateThrottle):
