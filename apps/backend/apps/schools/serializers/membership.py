@@ -65,6 +65,7 @@ class WorkDayEntrySerializer(serializers.Serializer):
     outstandingDocumentation = serializers.IntegerField(
         source="outstanding_documentation", min_value=0
     )
+    overdueDocumentation = serializers.IntegerField(source="overdue_documentation", min_value=0)
     activeStudents = serializers.IntegerField(source="active_students", min_value=0)
 
 

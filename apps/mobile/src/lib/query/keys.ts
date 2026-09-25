@@ -142,6 +142,8 @@ export const keys = {
         audit: (schoolUuid: Part, uuid: Part) =>
             ['school-documentation', schoolUuid, uuid, 'audit'] as const,
         outstandingAll: ['school-documentation', 'outstanding'] as const,
+        // Under `outstandingAll`, so signing an entry refreshes the counts too.
+        backlog: ['school-documentation', 'outstanding', 'backlog'] as const,
         outstanding: (schoolUuid: Part, dueLevel: Part) =>
             [
                 'school-documentation',

@@ -13,6 +13,7 @@ const entry = (overrides: Partial<WorkDayEntry> = {}): WorkDayEntry => ({
     lessonsToday: 0,
     nextLessonAt: null,
     outstandingDocumentation: 0,
+    overdueDocumentation: 0,
     activeStudents: 0,
     ...overrides,
 });

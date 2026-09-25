@@ -12,7 +12,24 @@ from ..services.lesson_documentation.access import (
     apply_outstanding_documentation_scope,
 )
 from .common import get_active_staff_memberships
-from .lesson_documentation import outstanding_official_entries
+from .lesson_documentation import entry_due_level, outstanding_official_entries
+
+
+def documentation_backlog(membership, *, now):
+    """What documentation this member can see is still outstanding, and how much of it is late.
+
+    Late is what `entry_due_level` calls due, the threshold the reminders and the inbox use; the scope is the outstanding list's, so a teaching member counts only their own lessons.
+    """
+    entries = list(
+        apply_outstanding_documentation_scope(
+            outstanding_official_entries(now=now).filter(school=membership.school),
+            membership,
+        )
+    )
+    return {
+        "outstanding": len(entries),
+        "overdue": sum(1 for entry in entries if entry_due_level(entry, now=now)),
+    }
 
 
 def work_day_for(user, *, now):
@@ -35,12 +52,7 @@ def work_day_for(user, *, now):
             starts_at__lt=day_end,
         ).order_by("starts_at")
 
-        # The same scope the outstanding list uses, so a teaching member counts
-        # only their own lessons' documentation and never the school's PII.
-        outstanding = apply_outstanding_documentation_scope(
-            outstanding_official_entries(now=now).filter(school=membership.school),
-            membership,
-        )
+        backlog = documentation_backlog(membership, now=now)
 
         entries.append(
             {
@@ -49,7 +61,8 @@ def work_day_for(user, *, now):
                 "school_name": membership.school.name,
                 "lessons_today": todays_lessons.count(),
                 "next_lesson_at": todays_lessons.values_list("starts_at", flat=True).first(),
-                "outstanding_documentation": outstanding.count(),
+                "outstanding_documentation": backlog["outstanding"],
+                "overdue_documentation": backlog["overdue"],
                 "active_students": membership.active_students_count,
             }
         )

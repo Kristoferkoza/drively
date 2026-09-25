@@ -4,8 +4,9 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import DrivingLessonStatus
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
-from apps.schools.selectors.work_day import work_day_for
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.selectors.work_day import documentation_backlog, work_day_for
+from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -147,3 +148,39 @@ def test_work_day_endpoint_is_empty_for_somebody_who_works_nowhere():
 
     assert response.status_code == 200
     assert response.data == []
+
+
+def _documented_lesson(membership, *, ended_hours_ago):
+    # A completed lesson gets its official entry from the same service the
+    # completion runs, so the entry is outstanding exactly as in production.
+    ends_at = timezone.now() - timedelta(hours=ended_hours_ago)
+    lesson = _lesson(membership, starts_at=ends_at - timedelta(minutes=90))
+    lesson.status = DrivingLessonStatus.COMPLETED
+    lesson.completed_by = membership.user
+    lesson.completed_at = lesson.ends_at
+    lesson.save(update_fields=["status", "completed_by", "completed_at", "updated_at"])
+    entry, _ = ensure_lesson_completion_documentation(lesson=lesson, created_by=membership.user)
+    return entry
+
+
+def test_documentation_backlog_counts_outstanding_and_late_entries_in_the_members_scope():
+    school = create_school("OSK Dokumentacja")
+    mine = _instructor_at(school, "work-day-docs-mine@example.com")
+    theirs = _instructor_at(school, "work-day-docs-theirs@example.com")
+    manager = create_membership(
+        create_user("work-day-docs-manager@example.com"), school, MANAGER_WORK_PERMISSIONS
+    )
+    # Past the school's 72-hour reminder threshold, and one well inside it.
+    _documented_lesson(mine, ended_hours_ago=200)
+    _documented_lesson(theirs, ended_hours_ago=2)
+    now = timezone.now()
+
+    assert documentation_backlog(manager, now=now) == {"outstanding": 2, "overdue": 1}
+    assert documentation_backlog(mine, now=now) == {"outstanding": 1, "overdue": 1}
+    assert documentation_backlog(theirs, now=now) == {"outstanding": 1, "overdue": 0}
+
+    response = authenticated_client(manager.user).get("/api/v1/dashboard/praca/")
+    assert response.status_code == 200
+    [entry] = response.data
+    assert entry["outstandingDocumentation"] == 2
+    assert entry["overdueDocumentation"] == 1

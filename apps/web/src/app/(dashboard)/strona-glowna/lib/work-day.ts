@@ -11,6 +11,7 @@ const workDayEntrySchema = z.object({
     lessonsToday: z.number().int().min(0),
     nextLessonAt: z.string().nullable(),
     outstandingDocumentation: z.number().int().min(0),
+    overdueDocumentation: z.number().int().min(0),
     activeStudents: z.number().int().min(0),
 });
 

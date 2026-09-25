@@ -26,6 +26,7 @@ export {
     canAccessFirstLessonPlanning,
     canAccessLessonSettlements,
     canAccessOperationsHub,
+    canAccessOutstandingDocs,
     canAccessSchoolWideDocuments,
     canAccessStudentOperations,
     getDefaultSchoolProfileAreaHref,

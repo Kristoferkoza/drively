@@ -4,6 +4,7 @@ import {
     CalendarCheck,
     CalendarClock,
     CalendarDays,
+    FileWarning,
     History,
     ListChecks,
     WalletCards,
@@ -29,15 +30,21 @@ interface LessonsOverviewProps {
     schoolSlug: string;
     counts: LessonsOverviewCounts;
     showSettlements: boolean;
+    /** Absent for a member who cannot see the documentation queue. */
+    documentation: { outstanding: number; overdue: number } | null;
 }
 
 const getLessonCountLabel = (count: number) =>
     formatCountPl(count, { one: 'lekcja', few: 'lekcje', many: 'lekcji' });
 
+const getEntryCountLabel = (count: number) =>
+    formatCountPl(count, { one: 'wpis', few: 'wpisy', many: 'wpisów' });
+
 export const LessonsOverview = ({
     schoolSlug,
     counts,
     showSettlements,
+    documentation,
 }: LessonsOverviewProps) => {
     const summaryItems = [
         {
@@ -105,6 +112,18 @@ export const LessonsOverview = ({
                             tab: 'rozliczenia',
                         })}
                         icon={WalletCards}
+                    />
+                )}
+                {documentation && (
+                    <LessonsOverviewCard
+                        title="Dokumentacja do uzupełnienia"
+                        description="Wpisy z odbytych jazd, które czekają na uzupełnienie albo podpis. Po terminie to te, które minęły próg przypomnienia szkoły."
+                        countLabel={`${getEntryCountLabel(documentation.outstanding)} · ${documentation.overdue} po terminie`}
+                        href={schoolRoutes.lessonTab.format({
+                            schoolSlug,
+                            tab: 'do-uzupelnienia',
+                        })}
+                        icon={FileWarning}
                     />
                 )}
                 <LessonsOverviewCard

@@ -286,6 +286,13 @@ podpisanie jej karty to dwie połowy tego samego wieczoru, a druga połowa nie
 miała dotąd z telefonu żadnego wejścia: instruktor zamykał jazdy jedną po
 drugiej i nie wiedział, ile kart zostało.
 
+Wejście mówi, ile wpisów czeka na podpis i ile z nich jest po terminie („3
+wpisy czekają na podpis, 1 po terminie”), a przegląd lekcji w panelu pokazuje
+te same dwie liczby na karcie **Dokumentacja do uzupełnienia**. Obie liczby
+pochodzą z tego samego wyliczenia w backendzie co plakietka „Do domknięcia” na
+stronie głównej, w zakresie widzenia pytającego: instruktor liczy tylko wpisy
+ze swoich jazd.
+
 Ekran filtruje po poziomie zaległości: **wszystkie**, **po terminie** (minął
 próg przypomnienia szkoły) i **eskalacja** (minął próg powiadomienia
 kierownika). Odznaka pojawia się dopiero wtedy, gdy próg naprawdę minął,

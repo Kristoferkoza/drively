@@ -15,6 +15,10 @@ import {
     Tabs,
     Text,
 } from '@/components/ui';
+import {
+    describeDocumentationBacklog,
+    fetchDocumentationBacklog,
+} from '@/features/documentation/backlog';
 import { LessonListRow } from '@/features/lessons/LessonListRow';
 import {
     LESSON_FILTERS,
@@ -40,6 +44,15 @@ export default function SchoolLessonListScreen() {
         enabled: !!schoolUuid,
     });
     useAuthErrorSignOut(lessons.error);
+
+    const backlog = useQuery({
+        queryKey: keys.documentation.backlog,
+        queryFn: fetchDocumentationBacklog,
+        enabled: !!schoolUuid,
+    });
+    const schoolBacklog = backlog.data?.find(
+        (entry) => entry.schoolUuid === schoolUuid,
+    );
 
     const items = lessons.data?.items ?? [];
     const total = lessons.data?.totalCount ?? 0;
@@ -122,7 +135,9 @@ export default function SchoolLessonListScreen() {
                     <NavRow
                         icon={FileCheck2}
                         label="Do uzupełnienia"
-                        description="Dokumentacja jazd czekająca na podpis"
+                        description={describeDocumentationBacklog(
+                            schoolBacklog,
+                        )}
                         onPress={() =>
                             router.push(
                                 schoolRoutes.overdueDocumentation.format(),

@@ -1,9 +1,13 @@
+import { getWorkDay } from '@/app/(dashboard)/strona-glowna/lib/work-day-api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { getSchoolLessons } from '../lib/api';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
-import { canAccessLessonSettlements } from '../shared/lib/school-area-navigation';
+import {
+    canAccessLessonSettlements,
+    canAccessOutstandingDocs,
+} from '../shared/lib/school-area-navigation';
 import { LessonsOverview } from './components/LessonsOverview';
 
 export const metadata = privatePageMetadata(
@@ -30,6 +34,7 @@ const LessonsPage = async ({ params }: LessonsPageProps) => {
     }
     const { schoolDetails } = access;
     const showSettlements = canAccessLessonSettlements(schoolDetails);
+    const showDocumentation = canAccessOutstandingDocs(schoolDetails);
 
     const [upcomingLessons, todayLessons, tomorrowLessons, historyLessons] =
         await Promise.all([
@@ -67,6 +72,11 @@ const LessonsPage = async ({ params }: LessonsPageProps) => {
           })
         : { totalCount: 0 };
 
+    // The same numbers as the home screen's badge, from the same selector.
+    const workDay = showDocumentation
+        ? (await getWorkDay()).find((entry) => entry.schoolSlug === slug)
+        : undefined;
+
     return (
         <LessonsOverview
             schoolSlug={slug}
@@ -78,6 +88,14 @@ const LessonsPage = async ({ params }: LessonsPageProps) => {
                 history: historyLessons.totalCount,
             }}
             showSettlements={showSettlements}
+            documentation={
+                workDay
+                    ? {
+                          outstanding: workDay.outstandingDocumentation,
+                          overdue: workDay.overdueDocumentation,
+                      }
+                    : null
+            }
         />
     );
 };
