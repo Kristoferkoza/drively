@@ -7,7 +7,6 @@ from .api.catalog import (
 )
 from .api.categories import (
     TheoryCategoryListView,
-    TheoryCategoryQuestionAnswerView,
     TheoryCategoryQuestionListView,
     TheoryLicenseCategoryListView,
 )
@@ -28,9 +27,8 @@ from .api.guest_exams import (
 )
 from .api.practice import (
     QuestionListView,
-    TheoryMistakeAnswerView,
     TheoryMistakeListView,
-    TheoryQuickReviewAnswerView,
+    TheoryPracticeAnswerView,
     TheoryQuickReviewListView,
     TheorySummaryView,
 )
@@ -80,19 +78,19 @@ urlpatterns = [
     ),
     path(
         "categories/<slug:category_id>/questions/<slug:question_external_id>/answer/",
-        TheoryCategoryQuestionAnswerView.as_view(),
+        TheoryPracticeAnswerView.as_view(),
         name="theory-category-question-answer",
     ),
     path("quick-review/", TheoryQuickReviewListView.as_view(), name="theory-quick-review-list"),
     path(
         "quick-review/<slug:question_external_id>/answer/",
-        TheoryQuickReviewAnswerView.as_view(),
+        TheoryPracticeAnswerView.as_view(),
         name="theory-quick-review-answer",
     ),
     path("mistakes/", TheoryMistakeListView.as_view(), name="theory-mistake-list"),
     path(
         "mistakes/<slug:question_external_id>/answer/",
-        TheoryMistakeAnswerView.as_view(),
+        TheoryPracticeAnswerView.as_view(),
         name="theory-mistake-answer",
     ),
     path("questions/", QuestionListView.as_view(), name="theory-question-list"),

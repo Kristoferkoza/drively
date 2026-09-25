@@ -128,7 +128,7 @@ def test_an_upload_of_only_withdrawn_questions_is_refused(user, seeded_questions
     response = authenticated_client(user).post(UPLOAD_URL, payload, format="json")
 
     assert response.status_code == 422
-    assert response.data["code"] == "offline-exam-unknown-questions"
+    assert response.data["codes"] == "offline_exam_unknown_questions"
     assert not ExamSession.objects.filter(user=user).exists()
 
 

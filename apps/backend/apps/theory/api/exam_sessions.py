@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from apps.payments.entitlements import get_theory_access_status
 
+from ..exceptions import FreeExamLimitReachedError
 from ..models import ExamSession, TranslationLanguage
 from ..response_serializers import (
     ExamAttemptSummarySerializer,
@@ -23,9 +24,6 @@ from ..serializers import (
     UploadOfflineExamSessionSerializer,
 )
 from ..services import (
-    InvalidAnswerError,
-    StaleQuestionError,
-    UnknownOfflineQuestionsError,
     create_exam_session,
     finish_exam_session,
     get_session_for_user,
@@ -46,14 +44,7 @@ class ExamSessionCreateView(APIView):
     def post(self, request):
         access_status = get_theory_access_status(request.user)
         if not access_status["canCreateExamSession"]:
-            return Response(
-                {
-                    "code": "theory-daily-free-exam-limit",
-                    "detail": "Darmowy limit jednego egzaminu próbnego dziennie został wykorzystany.",
-                    "access": access_status,
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            raise FreeExamLimitReachedError
 
         serializer = CreateExamSessionSerializer(data=request.data or {})
         serializer.is_valid(raise_exception=True)
@@ -95,16 +86,6 @@ class ExamSessionAnswerView(APIView):
             )
         except ExamSession.DoesNotExist as exc:
             raise Http404 from exc
-        except StaleQuestionError:
-            return Response(
-                {"code": "stale-question", "detail": "To pytanie nie jest już aktualne."},
-                status=status.HTTP_409_CONFLICT,
-            )
-        except InvalidAnswerError:
-            return Response(
-                {"code": "invalid-answer", "detail": "Wybrana odpowiedź nie pasuje do pytania."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
 
         session = get_session_for_user(user=request.user, session_id=session.id)
         return Response(serialize_session_payload(session))
@@ -153,23 +134,14 @@ class OfflineExamSessionUploadView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        try:
-            upload = record_offline_exam_session(
-                user=request.user,
-                license_category_code=data["licenseCategory"],
-                client_session_id=data["clientSessionId"],
-                started_at=data["startedAt"],
-                finished_at=data["finishedAt"],
-                answers=data["answers"],
-            )
-        except UnknownOfflineQuestionsError:
-            return Response(
-                {
-                    "code": "offline-exam-unknown-questions",
-                    "detail": ("Żadne z pytań tego egzaminu nie istnieje już w bazie pytań."),
-                },
-                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            )
+        upload = record_offline_exam_session(
+            user=request.user,
+            license_category_code=data["licenseCategory"],
+            client_session_id=data["clientSessionId"],
+            started_at=data["startedAt"],
+            finished_at=data["finishedAt"],
+            answers=data["answers"],
+        )
 
         return Response(
             {

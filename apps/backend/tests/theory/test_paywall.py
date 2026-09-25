@@ -24,7 +24,7 @@ def test_free_user_can_create_one_exam_session_per_day(user, seeded_questions):
 
     assert first_response.status_code == 201
     assert second_response.status_code == 403
-    assert second_response.data["code"] == "theory-daily-free-exam-limit"
+    assert second_response.data["codes"] == "free_exam_limit_reached"
 
 
 def test_theory_entitlement_unlocks_more_exam_sessions(user, seeded_questions):
@@ -55,7 +55,7 @@ def test_free_user_cannot_access_paid_theory_practice_modes(user, seeded_questio
     response = client.get("/api/v1/theory/quick-review/")
 
     assert response.status_code == 403
-    assert response.data["code"] == "theory-subscription-required"
+    assert response.data["codes"] == "theory_access_required"
 
 
 def test_access_summary_reports_daily_free_attempts(user, seeded_questions):

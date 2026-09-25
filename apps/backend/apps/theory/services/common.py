@@ -12,14 +12,6 @@ class NotEnoughQuestionsError(ExamSessionError):
     """Raised when the question bank cannot satisfy the exam blueprint."""
 
 
-class StaleQuestionError(ExamSessionError):
-    """Raised when the submitted question id does not match the current question."""
-
-
-class InvalidAnswerError(ExamSessionError):
-    """Raised when the submitted answer is not allowed for the current question."""
-
-
 @dataclass(frozen=True)
 class QuestionTiming:
     read_seconds: int

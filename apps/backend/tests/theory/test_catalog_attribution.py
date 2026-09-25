@@ -47,7 +47,7 @@ def test_no_published_release_answers_404_rather_than_an_invented_version():
     response = APIClient().get(ATTRIBUTION_URL)
 
     assert response.status_code == 404
-    assert response.data["code"] == "theory-catalog-not-published"
+    assert response.data["codes"] == "theory_catalog_not_published"
 
 
 def test_version_is_shown_the_way_the_ministry_names_its_files():

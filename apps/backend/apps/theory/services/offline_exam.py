@@ -5,6 +5,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.theory.constants import EXAM_TOTAL_SECONDS, MAX_SCORE, PASS_SCORE
+from apps.theory.exceptions import UnknownOfflineQuestionsError
 from apps.theory.models import (
     ExamAnswer,
     ExamSession,
@@ -15,10 +16,6 @@ from apps.theory.models import (
 )
 from apps.theory.services.exam_sessions import build_session_questions
 from apps.theory.services.question_selection import normalize_license_category_code
-
-
-class UnknownOfflineQuestionsError(Exception):
-    """Raised when no answer in the upload names a question this catalog still has."""
 
 
 @dataclass(frozen=True)
@@ -73,9 +70,7 @@ def record_offline_exam_session(
         recorded.append((answer, questions_by_external_id[external_id]))
 
     if not recorded:
-        raise UnknownOfflineQuestionsError(
-            "None of the uploaded answers names a question in the current catalog."
-        )
+        raise UnknownOfflineQuestionsError
 
     now = timezone.now()
     started = min(started_at, now)

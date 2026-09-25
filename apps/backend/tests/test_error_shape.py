@@ -23,6 +23,14 @@ from rest_framework.views import APIView
 
 from apps.payments.exceptions import PaymentCheckoutError
 from apps.schools.services.candidate_profile import CandidateProfileTransitionError
+from apps.theory.exceptions import (
+    FreeExamLimitReachedError,
+    InvalidAnswerError,
+    StaleQuestionError,
+    TheoryAccessRequiredError,
+    TheoryCatalogNotPublishedError,
+    UnknownOfflineQuestionsError,
+)
 from tests.test_views_no_orm import APPS_ROOT, VIEW_ROOTS, _python_files
 
 # The domain refusals a client actually receives, and the status each one
@@ -31,6 +39,12 @@ from tests.test_views_no_orm import APPS_ROOT, VIEW_ROOTS, _python_files
 WIRE_EXCEPTIONS = {
     PaymentCheckoutError: 400,
     CandidateProfileTransitionError: 409,
+    TheoryAccessRequiredError: 403,
+    TheoryCatalogNotPublishedError: 404,
+    FreeExamLimitReachedError: 403,
+    StaleQuestionError: 409,
+    InvalidAnswerError: 400,
+    UnknownOfflineQuestionsError: 422,
 }
 
 
@@ -75,7 +89,9 @@ def _answers_with_failure(node) -> bool:
 def _is_hand_built_error(node) -> bool:
     """A refusal written as a body instead of raised as an exception.
 
-    Only a body that is nothing but detail counts: the same dict under a 200 is a success message, and a body adding a machine readable code is a contract of its own that the handler would not have written.
+    A detail string taken off an exception counts, and so does any body under a
+    4xx or 5xx status that carries ``detail``: the same dict under a 200 is a success
+    message, but a failure body is the handler's to write.
     """
 
     if not isinstance(node, ast.Call) or not node.args:
@@ -83,14 +99,21 @@ def _is_hand_built_error(node) -> bool:
     if getattr(node.func, "id", "") != "Response":
         return False
     body = node.args[0]
-    if not isinstance(body, ast.Dict) or len(body.keys) != 1:
+    if not isinstance(body, ast.Dict):
         return False
-    key = body.keys[0]
-    if not isinstance(key, ast.Constant) or key.value != "detail":
+    detail = next(
+        (
+            value
+            for key, value in zip(body.keys, body.values, strict=True)
+            if isinstance(key, ast.Constant) and key.value == "detail"
+        ),
+        None,
+    )
+    if detail is None:
         return False
-    value = body.values[0]
-    if isinstance(value, ast.Call) and getattr(value.func, "id", "") == "str":
-        return True
+    if len(body.keys) == 1 and isinstance(detail, ast.Call):
+        if getattr(detail.func, "id", "") == "str":
+            return True
     return _answers_with_failure(node)
 
 

@@ -232,7 +232,7 @@ def test_claimed_guest_exam_still_uses_guest_daily_limit(user, seeded_questions)
     )
 
     assert response.status_code == 403
-    assert response.data["code"] == "theory-guest-daily-exam-limit"
+    assert response.data["codes"] == "free_exam_limit_reached"
 
 
 def test_guest_exam_flow_allows_create_answer_finish_with_cookie(seeded_questions):
@@ -315,3 +315,36 @@ def test_guest_exam_session_requires_cookie_after_creation(seeded_questions):
     )
 
     assert detail_response.status_code == 404
+
+
+def test_guest_answer_refusals_carry_their_status_and_code(seeded_questions):
+    client = APIClient()
+    create_response = client.post(
+        "/api/v1/theory/public/exam-sessions/",
+        {"licenseCategory": "B"},
+        format="json",
+    )
+    session_id = create_response.data["sessionId"]
+    current_question = create_response.data["currentQuestion"]
+    answers_url = f"/api/v1/theory/public/exam-sessions/{session_id}/answers/"
+
+    stale = client.post(
+        answers_url,
+        {"questionId": "00000000-0000-0000-0000-000000000000", "selectedAnswer": None},
+        format="json",
+    )
+    assert stale.status_code == 409
+    assert stale.data == {"detail": "To pytanie nie jest już aktualne.", "codes": "stale_question"}
+
+    allowed = {option["key"] for option in current_question["options"]}
+    outside = next(key for key in ("YES", "NO", "A", "B", "C") if key not in allowed)
+    invalid = client.post(
+        answers_url,
+        {"questionId": current_question["id"], "selectedAnswer": outside},
+        format="json",
+    )
+    assert invalid.status_code == 400
+    assert invalid.data == {
+        "detail": "Wybrana odpowiedź nie pasuje do pytania.",
+        "codes": "invalid_answer",
+    }

@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from datetime import timedelta
 from typing import Any
 
@@ -6,6 +7,11 @@ from django.db.models import Prefetch
 from django.utils import timezone
 
 from apps.theory.constants import EXAM_TOTAL_SECONDS, MAX_SCORE, PASS_SCORE, TOTAL_QUESTIONS
+from apps.theory.exceptions import (
+    FreeExamLimitReachedError,
+    InvalidAnswerError,
+    StaleQuestionError,
+)
 from apps.theory.models import (
     ExamAnswer,
     ExamSession,
@@ -13,7 +19,6 @@ from apps.theory.models import (
     ExamSessionQuestion,
     ExamSessionStatus,
 )
-from apps.theory.services.common import InvalidAnswerError, StaleQuestionError
 from apps.theory.services.question_selection import (
     build_media_snapshot,
     build_options_snapshot,
@@ -22,10 +27,6 @@ from apps.theory.services.question_selection import (
     localized_question_text,
     normalize_license_category_code,
 )
-
-
-class GuestExamLimitReachedError(Exception):
-    """Raised when an anonymous visitor already used today's free exam attempt."""
 
 
 def get_global_deadline_at(session: ExamSession):
@@ -139,7 +140,7 @@ def create_guest_exam_session(
                 build_session_questions(session, questions, stored_language)
             )
     except IntegrityError as exc:
-        raise GuestExamLimitReachedError from exc
+        raise FreeExamLimitReachedError from exc
 
     return get_session_for_guest(guest_key_hash=guest_key_hash, session_id=session.id)
 
@@ -214,6 +215,19 @@ def get_session_for_exam_identity(
     raise ExamSession.DoesNotExist
 
 
+@contextmanager
+def lock_exam_session(*, user=None, guest_key_hash: str | None = None, session_id):
+    """The session row, locked for the rest of the transaction that changes it."""
+
+    with transaction.atomic():
+        yield get_session_for_exam_identity(
+            user=user,
+            guest_key_hash=guest_key_hash,
+            session_id=session_id,
+            for_update=True,
+        )
+
+
 def get_current_session_question(session: ExamSession) -> ExamSessionQuestion | None:
     questions = list(session.session_questions.all())
     if session.current_index >= len(questions):
@@ -285,14 +299,9 @@ def submit_exam_answer(
 ) -> ExamSession:
     now = timezone.now()
 
-    with transaction.atomic():
-        session = get_session_for_exam_identity(
-            user=user,
-            guest_key_hash=guest_key_hash,
-            session_id=session_id,
-            for_update=True,
-        )
-
+    with lock_exam_session(
+        user=user, guest_key_hash=guest_key_hash, session_id=session_id
+    ) as session:
         if session.status != ExamSessionStatus.IN_PROGRESS:
             return session
 
@@ -303,7 +312,7 @@ def submit_exam_answer(
 
         if str(current_question.id) != str(question_id):
             sync_session_with_now(session, now=now)
-            raise StaleQuestionError("Submitted answer does not match the current question.")
+            raise StaleQuestionError
 
         effective_deadline_at = get_effective_question_deadline_at(session, current_question)
         if now >= effective_deadline_at:
@@ -321,7 +330,7 @@ def submit_exam_answer(
 
         allowed_keys = {option["key"] for option in current_question.snapshot_options}
         if selected_answer is not None and selected_answer not in allowed_keys:
-            raise InvalidAnswerError("Selected answer is not valid for this question.")
+            raise InvalidAnswerError
 
         is_correct = selected_answer == current_question.snapshot_correct_answer
         ExamAnswer.objects.create(
@@ -348,13 +357,9 @@ def submit_exam_answer(
 
 def finish_exam_session(*, user=None, guest_key_hash: str | None = None, session_id) -> ExamSession:
     now = timezone.now()
-    with transaction.atomic():
-        session = get_session_for_exam_identity(
-            user=user,
-            guest_key_hash=guest_key_hash,
-            session_id=session_id,
-            for_update=True,
-        )
+    with lock_exam_session(
+        user=user, guest_key_hash=guest_key_hash, session_id=session_id
+    ) as session:
         if session.status != ExamSessionStatus.IN_PROGRESS:
             return session
 

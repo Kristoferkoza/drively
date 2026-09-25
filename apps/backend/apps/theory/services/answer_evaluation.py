@@ -3,13 +3,14 @@ from typing import Any
 from django.db import IntegrityError
 from django.utils import timezone
 
+from apps.theory.exceptions import InvalidAnswerError
 from apps.theory.models import (
     ExamAnswer,
     ExamSessionStatus,
     Question,
     TheoryPracticeAnswer,
 )
-from apps.theory.services.common import InvalidAnswerError, TheoryAnswerEvent
+from apps.theory.services.common import TheoryAnswerEvent
 from apps.theory.services.question_selection import (
     normalize_license_category_code,
     serialize_question_from_model,
@@ -157,7 +158,7 @@ def submit_theory_practice_answer(
     question = Question.objects.prefetch_related("options").distinct().get(**filters)
     allowed_keys = {option.key for option in question.options.all()}
     if selected_answer not in allowed_keys:
-        raise InvalidAnswerError("Selected answer is not valid for this question.")
+        raise InvalidAnswerError
 
     if client_answer_id:
         already_recorded = TheoryPracticeAnswer.objects.filter(

@@ -36,7 +36,7 @@ def test_question_list_requires_subscription(seeded_questions):
     response = client.get("/api/v1/theory/questions/")
 
     assert response.status_code == 403
-    assert response.data["code"] == "theory-subscription-required"
+    assert response.data["codes"] == "theory_access_required"
 
 
 def test_question_list_accessible_with_subscription(seeded_questions):

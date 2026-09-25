@@ -164,8 +164,10 @@ user and must not force every device to re-download an unchanged catalog. A
 request carrying a matching `If-None-Match` gets `304` and no body, so the
 routine "am I current?" check costs nothing.
 
-Responds `404` with code `theory-catalog-not-published` when no release has been
-published, and `403` with code `theory-access-required` without theory access.
+Responds `404` with code `theory_catalog_not_published` when no release has been
+published, and `403` with code `theory_access_required` without theory access. Both
+are raised from `apps/theory/exceptions.py`, so the body is the handler's
+`{detail, codes}` like every other refusal.
 
 ### `GET /api/v1/theory/catalog/bundle/`
 
@@ -211,7 +213,7 @@ device would let a client write its own history. Such answers are dropped, count
 in `skippedQuestions`, and the attempt keeps the ministry's ratio by scaling
 `pass_score` (68 of 74) to the questions that remain. An upload in which every
 question is unknown is refused with `422` and code
-`offline-exam-unknown-questions`.
+`offline_exam_unknown_questions`.
 
 ### `clientAnswerId` on the practice answer endpoints
 

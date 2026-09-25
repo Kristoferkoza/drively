@@ -21,9 +21,6 @@ from ..serializers import (
     SubmitAnswerSerializer,
 )
 from ..services import (
-    GuestExamLimitReachedError,
-    InvalidAnswerError,
-    StaleQuestionError,
     claim_guest_exam_sessions_for_user,
     create_guest_exam_session,
     finish_exam_session,
@@ -92,22 +89,11 @@ class GuestExamSessionCreateView(APIView):
         raw_language = serializer.validated_data.get("language") or ""
         language = raw_language if raw_language in TranslationLanguage.values else None
 
-        try:
-            session = create_guest_exam_session(
-                guest_key_hash=guest_key_hash,
-                license_category_code=serializer.validated_data["licenseCategory"],
-                language=language,
-            )
-        except GuestExamLimitReachedError:
-            return Response(
-                {
-                    "code": "theory-guest-daily-exam-limit",
-                    "detail": "Darmowy limit jednego egzaminu próbnego dziennie został wykorzystany.",
-                    "freeExamAttemptsPerDay": 1,
-                    "freeExamAttemptsRemainingToday": 0,
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        session = create_guest_exam_session(
+            guest_key_hash=guest_key_hash,
+            license_category_code=serializer.validated_data["licenseCategory"],
+            language=language,
+        )
 
         response = Response(serialize_session_payload(session), status=status.HTTP_201_CREATED)
         if cookie_created:
@@ -172,16 +158,6 @@ class GuestExamSessionAnswerView(APIView):
             )
         except ExamSession.DoesNotExist as exc:
             raise Http404 from exc
-        except StaleQuestionError:
-            return Response(
-                {"code": "stale-question", "detail": "To pytanie nie jest już aktualne."},
-                status=status.HTTP_409_CONFLICT,
-            )
-        except InvalidAnswerError:
-            return Response(
-                {"code": "invalid-answer", "detail": "Wybrana odpowiedź nie pasuje do pytania."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
 
         session = get_session_for_guest(guest_key_hash=guest_key_hash, session_id=session.id)
         return Response(serialize_session_payload(session))

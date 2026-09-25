@@ -1,5 +1,4 @@
 from django.http import Http404
-from rest_framework.exceptions import PermissionDenied
 
 from apps.common.query_serializers import read_query
 from apps.payments.entitlements import user_has_theory_access
@@ -8,6 +7,7 @@ from ..constants import (
     DEFAULT_LICENSE_CATEGORY_CODE,
     LICENSE_CATEGORY_CODES,
 )
+from ..exceptions import TheoryAccessRequiredError
 from ..models import TranslationLanguage
 from ..serializers import TheoryQuerySerializer
 
@@ -33,10 +33,4 @@ def ensure_theory_paid_access(request):
     if user_has_theory_access(request.user):
         return
 
-    raise PermissionDenied(
-        {
-            "code": "theory-subscription-required",
-            "detail": "Ta funkcja wymaga aktywnej subskrypcji teorii.",
-        },
-        code="theory_subscription_required",
-    )
+    raise TheoryAccessRequiredError

@@ -12,6 +12,7 @@ from ..catalog_manifest import (
     build_catalog_manifest,
     build_manifest_etag,
 )
+from ..exceptions import TheoryAccessRequiredError, TheoryCatalogNotPublishedError
 from ..models import QuestionCatalogRelease
 from ..response_serializers import (
     TheoryCatalogAttributionSerializer,
@@ -19,6 +20,8 @@ from ..response_serializers import (
     TheoryCatalogManifestSerializer,
 )
 from .access import get_license_category_code
+
+CATALOG_ACCESS_REQUIRED = "Pobranie bazy pytań wymaga aktywnego dostępu do teorii."
 
 
 @extend_schema(responses=TheoryCatalogAttributionSerializer)
@@ -34,13 +37,7 @@ class TheoryCatalogAttributionView(APIView):
         try:
             attribution = build_catalog_attribution()
         except QuestionCatalogRelease.DoesNotExist:
-            return Response(
-                {
-                    "code": "theory-catalog-not-published",
-                    "detail": "Baza pytań nie ma jeszcze opublikowanej wersji.",
-                },
-                status=status.HTTP_404_NOT_FOUND,
-            )
+            raise TheoryCatalogNotPublishedError from None
 
         return Response({"attribution": attribution})
 
@@ -55,13 +52,7 @@ class TheoryCatalogManifestView(APIView):
     def get(self, request):
         access = get_theory_access_status(request.user)
         if not access["hasTheoryAccess"]:
-            return Response(
-                {
-                    "code": "theory-access-required",
-                    "detail": "Pobranie bazy pytań wymaga aktywnego dostępu do teorii.",
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            raise TheoryAccessRequiredError(CATALOG_ACCESS_REQUIRED)
 
         try:
             manifest = build_catalog_manifest(
@@ -69,13 +60,7 @@ class TheoryCatalogManifestView(APIView):
                 access_expires_at=access["theoryAccessExpiresAt"],
             )
         except QuestionCatalogRelease.DoesNotExist:
-            return Response(
-                {
-                    "code": "theory-catalog-not-published",
-                    "detail": "Baza pytań nie ma jeszcze opublikowanej wersji.",
-                },
-                status=status.HTTP_404_NOT_FOUND,
-            )
+            raise TheoryCatalogNotPublishedError from None
 
         etag = build_manifest_etag(manifest)
         if request.headers.get("If-None-Match") == etag:
@@ -90,23 +75,11 @@ class TheoryCatalogBundleView(APIView):
 
     def get(self, request):
         if not user_has_theory_access(request.user):
-            return Response(
-                {
-                    "code": "theory-access-required",
-                    "detail": "Pobranie bazy pytań wymaga aktywnego dostępu do teorii.",
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            raise TheoryAccessRequiredError(CATALOG_ACCESS_REQUIRED)
 
         try:
             bundle = build_catalog_bundle(license_category=get_license_category_code(request))
         except QuestionCatalogRelease.DoesNotExist:
-            return Response(
-                {
-                    "code": "theory-catalog-not-published",
-                    "detail": "Baza pytań nie ma jeszcze opublikowanej wersji.",
-                },
-                status=status.HTTP_404_NOT_FOUND,
-            )
+            raise TheoryCatalogNotPublishedError from None
 
         return Response(bundle)
