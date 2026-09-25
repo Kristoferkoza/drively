@@ -168,7 +168,6 @@ SCHOOL_WIDE_BY_DESIGN = {
     },
     "services/calendar.py": {
         "build_school_calendar_range": "keyed to one instructor, resolved inside the caller's reach first",
-        "get_calendar_teaching_instructors": "keyed to one instructor, resolved inside the caller's reach first",
     },
     "services/completion_certificates.py": {
         "_next_certificate_number": "the certificate number is a per-school sequence, so a narrowed count would repeat one",

@@ -6,11 +6,10 @@ from ..models import (
     DrivingLesson,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
-    SchoolStaffMembership,
-    SchoolStaffMembershipStatus,
 )
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
+from ..selectors.staff import get_school_teaching_instructors
 from .availability import build_resolved_availability_segments
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 
@@ -244,17 +243,7 @@ def _build_instructor_payload(instructor, current_membership):
 
 
 def get_calendar_teaching_instructors(school, instructor_uuid=None):
-    queryset = (
-        SchoolStaffMembership.objects.filter(
-            school=school,
-            status=SchoolStaffMembershipStatus.ACTIVE,
-        )
-        .select_related("user")
-        .order_by("user__last_name", "user__first_name", "user__email")
-    )
-    instructors = [
-        membership for membership in queryset if membership.permissions.get("canTeachLessons")
-    ]
+    instructors = list(get_school_teaching_instructors(school))
     if instructor_uuid:
         return [
             instructor

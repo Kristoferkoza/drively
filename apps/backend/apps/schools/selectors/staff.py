@@ -165,15 +165,17 @@ def get_active_school_memberships(school):
 
 
 def get_school_teaching_instructors(school):
-    """The staff who actually drive with learners, by the permission that says so.
+    """The active staff who actually drive with learners, by the permission that says so.
 
-    The stored permission rather than a role, because teaching is granted per person and the queue is about who can take the next learner.
+    The stored permission rather than a role, because teaching is granted per person, and
+    active only, because a suspended instructor takes no learner and holds no calendar.
     """
 
-    return SchoolStaffMembership.objects.filter(
-        school=school,
-        permissions__canTeachLessons=True,
-    ).select_related("user")
+    return (
+        get_active_school_memberships(school)
+        .filter(permissions__canTeachLessons=True)
+        .order_by("user__last_name", "user__first_name", "user__email")
+    )
 
 
 def get_assignable_instructors(membership, category: str | None = None):

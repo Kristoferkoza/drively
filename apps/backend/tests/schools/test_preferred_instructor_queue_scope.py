@@ -10,7 +10,7 @@ import pytest
 from django.urls import reverse
 
 from apps.schools.models import Branch
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models.choices import SchoolStaffDataScope, SchoolStaffMembershipStatus
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -65,3 +65,18 @@ def test_the_queue_header_stays_inside_the_readers_branch():
     # An instructor on no branch in particular belongs to the school at large,
     # so every branch office reaches them.
     assert _queue(reader, school, school_wide).status_code == 200
+
+
+def test_a_suspended_instructor_has_no_queue():
+    school = create_school("OSK Zawieszony Instruktor")
+    reader = create_membership(
+        create_user("queue-suspended-reader@example.com"), school, MANAGER_WORK_PERMISSIONS
+    )
+    suspended = _instructor(school, "queue-suspended@example.com")
+    assert _queue(reader, school, suspended).status_code == 200
+
+    suspended.status = SchoolStaffMembershipStatus.SUSPENDED
+    suspended.save(update_fields=["status"])
+
+    # A suspended instructor takes no learner, so the queue answers as for a stranger.
+    assert _queue(reader, school, suspended).status_code == 404

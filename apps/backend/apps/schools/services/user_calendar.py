@@ -10,6 +10,7 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
+from ..permissions import has_school_permission
 from ..selectors.theory import get_enrollment_theory_sessions
 from .calendar import _build_base_event, _local_datetime, build_school_calendar_range
 from .lessons import get_bookable_course_practice_units
@@ -206,7 +207,7 @@ def build_user_calendar_range(*, user, date_from, date_to):
         .order_by("id")
     )
     for membership in memberships:
-        if not membership.permissions.get("canTeachLessons"):
+        if not has_school_permission(membership, "canTeachLessons"):
             continue
         # These lessons hang off other people's enrolments, so the floor needs
         # the school named, and inside the loop because one instructor can teach

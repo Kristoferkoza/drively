@@ -30,6 +30,7 @@ from .capabilities import (
     permissions_can_manage_student_assignments,
     permissions_have_capability as _has,
 )
+from .permissions import has_work_permission
 
 WEB = "web"
 MOBILE = "mobile"
@@ -62,7 +63,9 @@ def _can_reach_first_lesson_planning(permissions):
 
 
 def _can_reach_lesson_settlements(permissions):
-    return _has(permissions, "lessons:manage") or bool((permissions or {}).get("canTeachLessons"))
+    return _has(permissions, "lessons:manage") or has_work_permission(
+        permissions, "canTeachLessons"
+    )
 
 
 def _can_reach_operations(permissions):

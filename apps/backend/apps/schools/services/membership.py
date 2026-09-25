@@ -17,6 +17,7 @@ from ..permissions import (
     OFFICE_DOCUMENTATION_KEYS,
     SCHOOL_REACH_KEYS,
     WORK_PERMISSION_LABELS,
+    has_work_permission,
     normalize_work_permissions,
 )
 from ..selectors.staff import has_full_staff_access
@@ -180,7 +181,7 @@ def scope_contradictions(permissions, data_scope) -> list[str]:
         return []
     resolved = normalize_work_permissions(permissions)
     keys = [key for key in SCHOOL_REACH_KEYS if resolved[key]]
-    if not resolved["canTeachLessons"]:
+    if not has_work_permission(resolved, "canTeachLessons"):
         keys.extend(key for key in OFFICE_DOCUMENTATION_KEYS if resolved[key])
     return keys
 

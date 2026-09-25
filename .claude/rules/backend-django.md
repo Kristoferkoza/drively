@@ -10,6 +10,10 @@ paths:
 - School panel permissions are built on `SchoolStaffMembership.permissions` and
   the centralised permission classes (`docs/development/permissions.md`). Use
   the existing membership helpers instead of writing your own conditions.
+  A permission key is read only through `has_school_permission` (a membership)
+  or `has_work_permission` (a raw mapping), never `permissions.get(...)`; who
+  teaches comes from `get_school_teaching_instructors` and the instructor a
+  request acts for from `resolve_teaching_instructor`.
 - A change to an endpoint, a serializer, a response shape, an error or a
   permission goes through the `drively-api-contract` skill (its consumers are
   web and mobile).

@@ -10,13 +10,13 @@ from ..models import (
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
     SchoolStaffMembership,
-    SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission
 from ..selectors.object_scope import instructor_within_branch_scope
 from ..slot_rules import SLOT_DURATION_CHOICES
 from .lesson_slots import _availability_ranges_for_date, _lesson_ranges_for_date
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from .teaching_instructors import resolve_teaching_instructor
 from .time_ranges import (
     minutes_to_time,
     range_is_inside_ranges,
@@ -26,40 +26,18 @@ from .time_ranges import (
 
 
 def _get_bookable_slot_instructor(*, school, membership, instructor_uuid=None):
-    if instructor_uuid:
-        instructor = (
-            SchoolStaffMembership.objects.select_related("user")
-            .filter(
-                school=school,
-                user__uuid=instructor_uuid,
-                status=SchoolStaffMembershipStatus.ACTIVE,
-            )
-            .first()
-        )
-        if instructor is None:
-            raise ValidationError(
-                {"instructorUuid": "Nie znaleziono instruktora w tej szkole."},
-                code="instructor_not_found",
-            )
-        if not instructor.permissions.get("canTeachLessons"):
-            raise ValidationError(
-                {"instructorUuid": "Wybrany pracownik nie prowadzi jazd."}, code="not_an_instructor"
-            )
-        if instructor.id != membership.id and (
-            not has_school_permission(membership, "canManageAvailability")
-            or not instructor_within_branch_scope(membership, instructor)
-        ):
-            raise PermissionDenied(
-                "Możesz zarządzać tylko własnymi slotami rezerwacji.", code="not_own_slots"
-            )
-        return instructor
-
-    if membership.permissions.get("canTeachLessons"):
-        return membership
-
-    raise ValidationError(
-        {"instructorUuid": "Wybierz instruktora, dla którego chcesz dodać sloty."},
-        code="instructor_required",
+    return resolve_teaching_instructor(
+        membership,
+        instructor_uuid,
+        may_act_for_others=has_school_permission(membership, "canManageAvailability"),
+        out_of_reach=PermissionDenied(
+            "Możesz zarządzać tylko własnymi slotami rezerwacji.", code="not_own_slots"
+        ),
+        required_message="Wybierz instruktora, dla którego chcesz dodać sloty.",
+        missing=ValidationError(
+            {"instructorUuid": "Nie znaleziono instruktora w tej szkole."},
+            code="instructor_not_found",
+        ),
     )
 
 
