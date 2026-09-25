@@ -52,6 +52,21 @@ def get_expired_pending_instructor_proposals(**filters):
     )
 
 
+def _close_proposal(proposal, *, status, action, note, changed_by=None):
+    proposal.status = status
+    proposal.response_note = note
+    proposal.responded_at = timezone.now()
+    proposal.save(update_fields=["status", "response_note", "responded_at", "updated_at"])
+    create_assignment_history_entry(
+        proposal.enrollment,
+        previous_instructor=proposal.previous_assigned_instructor,
+        instructor=proposal.proposed_instructor,
+        changed_by=changed_by,
+        action=action,
+        note=get_history_note(note),
+    )
+
+
 def expire_instructor_assignment_proposal(proposal):
     if proposal.status != InstructorAssignmentProposalStatus.PENDING:
         return proposal
@@ -59,16 +74,11 @@ def expire_instructor_assignment_proposal(proposal):
         return proposal
 
     with transaction.atomic():
-        proposal.status = InstructorAssignmentProposalStatus.EXPIRED
-        proposal.responded_at = timezone.now()
-        proposal.response_note = "Propozycja wygasła automatycznie po upływie terminu."
-        proposal.save(update_fields=["status", "response_note", "responded_at", "updated_at"])
-        create_assignment_history_entry(
-            proposal.enrollment,
-            previous_instructor=proposal.previous_assigned_instructor,
-            instructor=proposal.proposed_instructor,
+        _close_proposal(
+            proposal,
+            status=InstructorAssignmentProposalStatus.EXPIRED,
             action=CourseInstructorAssignmentHistoryAction.PROPOSAL_EXPIRED,
-            note=get_history_note(proposal.response_note),
+            note="Propozycja wygasła automatycznie po upływie terminu.",
         )
     return proposal
 
@@ -166,17 +176,12 @@ def cancel_instructor_assignment_proposal(proposal, *, cancelled_by=None, note: 
 
     normalized_note = note.strip()
     with transaction.atomic():
-        proposal.status = InstructorAssignmentProposalStatus.CANCELLED
-        proposal.response_note = normalized_note
-        proposal.responded_at = timezone.now()
-        proposal.save(update_fields=["status", "response_note", "responded_at", "updated_at"])
-        create_assignment_history_entry(
-            proposal.enrollment,
-            previous_instructor=proposal.previous_assigned_instructor,
-            instructor=proposal.proposed_instructor,
-            changed_by=cancelled_by,
+        _close_proposal(
+            proposal,
+            status=InstructorAssignmentProposalStatus.CANCELLED,
             action=CourseInstructorAssignmentHistoryAction.PROPOSAL_CANCELLED,
-            note=get_history_note(normalized_note),
+            note=normalized_note,
+            changed_by=cancelled_by,
         )
     return proposal
 
@@ -198,26 +203,20 @@ def respond_to_instructor_assignment_proposal(
 
     normalized_note = response_note.strip()
     with transaction.atomic():
-        proposal.status = (
-            InstructorAssignmentProposalStatus.ACCEPTED
-            if accepted
-            else InstructorAssignmentProposalStatus.DECLINED
-        )
-        proposal.response_note = normalized_note
-        proposal.responded_at = timezone.now()
-        proposal.save(update_fields=["status", "response_note", "responded_at", "updated_at"])
-
-        create_assignment_history_entry(
-            proposal.enrollment,
-            previous_instructor=proposal.previous_assigned_instructor,
-            instructor=proposal.proposed_instructor,
-            changed_by=responded_by,
+        _close_proposal(
+            proposal,
+            status=(
+                InstructorAssignmentProposalStatus.ACCEPTED
+                if accepted
+                else InstructorAssignmentProposalStatus.DECLINED
+            ),
             action=(
                 CourseInstructorAssignmentHistoryAction.PROPOSAL_ACCEPTED
                 if accepted
                 else CourseInstructorAssignmentHistoryAction.PROPOSAL_DECLINED
             ),
-            note=get_history_note(normalized_note),
+            note=normalized_note,
+            changed_by=responded_by,
         )
         notify_school_about_instructor_proposal_response(
             proposal,

@@ -151,11 +151,17 @@ def expire_unconfirmed_lesson_proposals(*, now=None):
     return lessons
 
 
-def get_scheduled_driving_hour_units(balance, *, excluded_lesson=None):
-    queryset = balance.driving_lessons.filter(status__in=ACTIVE_LESSON_PROPOSAL_STATUSES)
+def _sum_practice_units(lessons, excluded_lesson=None):
     if excluded_lesson is not None and excluded_lesson.pk:
-        queryset = queryset.exclude(pk=excluded_lesson.pk)
-    return queryset.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
+        lessons = lessons.exclude(pk=excluded_lesson.pk)
+    return lessons.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
+
+
+def get_scheduled_driving_hour_units(balance, *, excluded_lesson=None):
+    return _sum_practice_units(
+        balance.driving_lessons.filter(status__in=ACTIVE_LESSON_PROPOSAL_STATUSES),
+        excluded_lesson,
+    )
 
 
 def get_bookable_driving_hour_units(balance, *, excluded_lesson=None):
@@ -170,10 +176,10 @@ def get_bookable_driving_hour_units(balance, *, excluded_lesson=None):
 
 
 def get_scheduled_course_practice_units(enrollment, *, excluded_lesson=None):
-    queryset = enrollment.driving_lessons.filter(status__in=ACTIVE_LESSON_PROPOSAL_STATUSES)
-    if excluded_lesson is not None and excluded_lesson.pk:
-        queryset = queryset.exclude(pk=excluded_lesson.pk)
-    return queryset.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
+    return _sum_practice_units(
+        enrollment.driving_lessons.filter(status__in=ACTIVE_LESSON_PROPOSAL_STATUSES),
+        excluded_lesson,
+    )
 
 
 def get_bookable_course_practice_units(enrollment, *, excluded_lesson=None):
@@ -189,16 +195,17 @@ def get_bookable_course_practice_units(enrollment, *, excluded_lesson=None):
 
 
 def get_no_show_course_practice_units(enrollment):
-    return enrollment.driving_lessons.filter(status=DrivingLessonStatus.NO_SHOW).aggregate(
-        total=Sum("practice_units")
-    )["total"] or Decimal("0.00")
+    return _sum_practice_units(
+        enrollment.driving_lessons.filter(status=DrivingLessonStatus.NO_SHOW)
+    )
 
 
 def get_forfeited_course_practice_units(enrollment):
-    return enrollment.driving_lessons.filter(
-        status=DrivingLessonStatus.CANCELLED,
-        hours_forfeited=True,
-    ).aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
+    return _sum_practice_units(
+        enrollment.driving_lessons.filter(
+            status=DrivingLessonStatus.CANCELLED, hours_forfeited=True
+        )
+    )
 
 
 def get_used_course_practice_units(enrollment):

@@ -4,7 +4,6 @@ Reschedule only outside the school's `cancellation_policy_hours` window; cancel 
 """
 
 from datetime import datetime, timedelta
-from types import SimpleNamespace
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -19,12 +18,11 @@ from .lessons import (
     build_lesson_time_label,
     create_lesson_notification,
     create_staff_lesson_notification,
-    resolve_scheduled_lesson_payload,
     update_enrollment_next_lesson,
 )
 from .student_lesson_booking import (
+    _book_student_slot,
     _get_student_booking_slot,
-    _get_student_booking_vehicle,
     get_course_assigned_instructor,
     get_course_category,
     get_user_active_course_or_404,
@@ -213,33 +211,17 @@ def reschedule_student_course_lesson(*, student_user, course_uuid, lesson_uuid, 
         reason=STUDENT_RESCHEDULE_CANCELLATION_REASON,
     )
 
-    vehicle = _get_student_booking_vehicle(
-        school=enrollment.school,
+    new_lesson = _book_student_slot(
+        enrollment=enrollment,
+        instructor=instructor,
         category=category,
+        slot=slot,
         starts_at=starts_at,
         ends_at=ends_at,
-    )
-    payload = resolve_scheduled_lesson_payload(
-        SimpleNamespace(school=enrollment.school),
-        {
-            "enrollmentUuid": enrollment.uuid,
-            "instructorUuid": instructor.user.uuid,
-            "vehicleUuid": vehicle.uuid,
-            "category": enrollment.category,
-            "startsAt": starts_at,
-            "endsAt": ends_at,
-            "startLocation": lesson.start_location,
-            "startLocationNote": lesson.start_location_note,
-        },
-    )
-    new_lesson = DrivingLesson.objects.create(
-        **payload,
-        booked_slot=slot,
+        start_location=lesson.start_location,
+        start_location_note=lesson.start_location_note,
         rescheduled_from=lesson,
     )
-    slot.is_active = False
-    slot.save(update_fields=["is_active", "updated_at"])
-    update_enrollment_next_lesson(enrollment)
     create_lesson_notification(
         new_lesson,
         UserNotificationType.LESSON_RESCHEDULED,

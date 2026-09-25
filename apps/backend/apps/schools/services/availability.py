@@ -646,7 +646,18 @@ def build_availability_change_preview(
     }
 
 
-def _raise_availability_conflict_error(conflicting_lessons, viewer_membership=None):
+def _reject_conflicting_lessons(
+    school, instructor, proposed_slots, conflict_windows, viewer_membership
+):
+    conflicting_lessons = get_availability_conflicting_lessons(
+        school,
+        instructor,
+        proposed_slots,
+        conflict_windows,
+        previous_slots=_get_current_availability_slots(school, instructor),
+    )
+    if not conflicting_lessons:
+        return
     named = lessons_named_to(conflicting_lessons[:3], viewer_membership)
     examples = [
         _format_lesson_conflict(lesson, named=lesson.pk in named)
@@ -675,15 +686,9 @@ def validate_availability_change_conflicts(
         instructor,
         validated_data,
     )
-    conflicting_lessons = get_availability_conflicting_lessons(
-        school,
-        instructor,
-        proposed_slots,
-        conflict_windows,
-        previous_slots=_get_current_availability_slots(school, instructor),
+    _reject_conflicting_lessons(
+        school, instructor, proposed_slots, conflict_windows, viewer_membership
     )
-    if conflicting_lessons:
-        _raise_availability_conflict_error(conflicting_lessons, viewer_membership)
 
 
 def _build_proposed_slots_with_created_date_exception(
@@ -741,15 +746,9 @@ def create_availability_date_exception(
         ends_at,
         is_available,
     )
-    conflicting_lessons = get_availability_conflicting_lessons(
-        school,
-        instructor,
-        proposed_slots,
-        conflict_windows,
-        previous_slots=_get_current_availability_slots(school, instructor),
+    _reject_conflicting_lessons(
+        school, instructor, proposed_slots, conflict_windows, viewer_membership
     )
-    if conflicting_lessons:
-        _raise_availability_conflict_error(conflicting_lessons, viewer_membership)
 
     return InstructorAvailabilitySlot.objects.create(
         school=school,
@@ -779,15 +778,9 @@ def delete_availability_date_exception(
         ).exclude(id=slot.id)
     )
     conflict_windows = _build_conflict_windows_for_deleted_date_exception(slot)
-    conflicting_lessons = get_availability_conflicting_lessons(
-        school,
-        instructor,
-        proposed_slots,
-        conflict_windows,
-        previous_slots=_get_current_availability_slots(school, instructor),
+    _reject_conflicting_lessons(
+        school, instructor, proposed_slots, conflict_windows, viewer_membership
     )
-    if conflicting_lessons:
-        _raise_availability_conflict_error(conflicting_lessons, viewer_membership)
 
     slot.delete()
     return slot

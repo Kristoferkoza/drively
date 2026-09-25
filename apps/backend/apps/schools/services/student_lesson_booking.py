@@ -147,6 +147,46 @@ def _get_student_booking_slot(*, school, instructor, slot_uuid):
     return slot, starts_at, ends_at
 
 
+def _book_student_slot(
+    *,
+    enrollment,
+    instructor,
+    category,
+    slot,
+    starts_at,
+    ends_at,
+    start_location,
+    start_location_note,
+    rescheduled_from=None,
+):
+    vehicle = _get_student_booking_vehicle(
+        school=enrollment.school,
+        category=category,
+        starts_at=starts_at,
+        ends_at=ends_at,
+    )
+    payload = resolve_scheduled_lesson_payload(
+        SimpleNamespace(school=enrollment.school),
+        {
+            "enrollmentUuid": enrollment.uuid,
+            "instructorUuid": instructor.user.uuid,
+            "vehicleUuid": vehicle.uuid,
+            "category": enrollment.category,
+            "startsAt": starts_at,
+            "endsAt": ends_at,
+            "startLocation": start_location,
+            "startLocationNote": start_location_note,
+        },
+    )
+    lesson = DrivingLesson.objects.create(
+        **payload, booked_slot=slot, rescheduled_from=rescheduled_from
+    )
+    slot.is_active = False
+    slot.save(update_fields=["is_active", "updated_at"])
+    update_enrollment_next_lesson(enrollment)
+    return lesson
+
+
 @transaction.atomic
 def reserve_student_course_lesson(*, student_user, course_uuid, data):
     enrollment = get_user_active_course_or_404(
@@ -165,30 +205,16 @@ def reserve_student_course_lesson(*, student_user, course_uuid, data):
         instructor=instructor,
         slot_uuid=data["bookableSlotUuid"],
     )
-    vehicle = _get_student_booking_vehicle(
-        school=enrollment.school,
+    lesson = _book_student_slot(
+        enrollment=enrollment,
+        instructor=instructor,
         category=category,
+        slot=slot,
         starts_at=starts_at,
         ends_at=ends_at,
+        start_location=data.get("startLocation", ""),
+        start_location_note=data.get("startLocationNote", ""),
     )
-
-    payload = resolve_scheduled_lesson_payload(
-        SimpleNamespace(school=enrollment.school),
-        {
-            "enrollmentUuid": enrollment.uuid,
-            "instructorUuid": instructor.user.uuid,
-            "vehicleUuid": vehicle.uuid,
-            "category": enrollment.category,
-            "startsAt": starts_at,
-            "endsAt": ends_at,
-            "startLocation": data.get("startLocation", ""),
-            "startLocationNote": data.get("startLocationNote", ""),
-        },
-    )
-    lesson = DrivingLesson.objects.create(**payload, booked_slot=slot)
-    slot.is_active = False
-    slot.save(update_fields=["is_active", "updated_at"])
-    update_enrollment_next_lesson(enrollment)
     create_lesson_notification(
         lesson,
         UserNotificationType.LESSON_CONFIRMED,
