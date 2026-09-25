@@ -40,13 +40,13 @@ from ..serializers.lessons import (
     DrivingLessonNoShowSerializer,
     DrivingLessonSerializer,
     DrivingLessonWriteSerializer,
+    LessonSlotQuerySerializer,
     MyCourseCalendarRangeQuerySerializer,
     MyCourseCalendarRangeResponseSerializer,
     MyCourseLessonCancelSerializer,
     MyCourseLessonProposalResponseSerializer,
     MyCourseLessonRescheduleSerializer,
     MyCourseLessonReservationSerializer,
-    MyCourseLessonSlotQuerySerializer,
     MyCourseLessonSlotResponseSerializer,
     SchoolDrivingLessonListResponseSerializer,
 )
@@ -195,7 +195,7 @@ class MyUpcomingDrivingLessonListView(generics.ListAPIView):
 class MyCourseLessonAvailableSlotListView(APIView):
 
     def get(self, request, course_uuid):
-        serializer = MyCourseLessonSlotQuerySerializer(data=request.query_params)
+        serializer = LessonSlotQuerySerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
         response_serializer = MyCourseLessonSlotResponseSerializer(
             build_student_course_lesson_slot_response(

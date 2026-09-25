@@ -2,9 +2,8 @@ from datetime import time
 
 from rest_framework import serializers
 
-from apps.common.query_serializers import resolve_date_range
-
 from ..presenters.availability import WEEKDAY_KEYS
+from .lessons import LessonSlotQuerySerializer, reject_ambiguous_lesson_source
 
 
 class AvailabilityWriteSerializer(serializers.Serializer):
@@ -163,36 +162,15 @@ class MyInstructorAvailabilitySerializer(serializers.Serializer):
     dateExceptions = serializers.ListField(child=serializers.DictField())
 
 
-class InstructorLessonSlotQuerySerializer(serializers.Serializer):
+class InstructorLessonSlotQuerySerializer(LessonSlotQuerySerializer):
     instructorUuid = serializers.UUIDField()
     vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
     enrollmentUuid = serializers.UUIDField(required=False, allow_null=True)
     drivingHourBalanceUuid = serializers.UUIDField(required=False, allow_null=True)
-    dateFrom = serializers.DateField(required=False)
-    dateTo = serializers.DateField(required=False)
-    durationMinutes = serializers.IntegerField(
-        min_value=30,
-        max_value=240,
-        required=False,
-        default=90,
-    )
-    stepMinutes = serializers.IntegerField(
-        min_value=15,
-        max_value=120,
-        required=False,
-        default=30,
-    )
 
     def validate(self, attrs):
-        if attrs.get("enrollmentUuid") and attrs.get("drivingHourBalanceUuid"):
-            raise serializers.ValidationError(
-                {"fields": "Wybierz kurs albo saldo godzin, nie oba źródła jednocześnie."},
-                code="lesson_source_ambiguous",
-            )
-
-        return resolve_date_range(
-            attrs, too_long_message="Zakres wyszukiwania może obejmować maksymalnie 31 dni."
-        )
+        reject_ambiguous_lesson_source(attrs)
+        return super().validate(attrs)
 
 
 class InstructorLessonSlotSerializer(serializers.Serializer):

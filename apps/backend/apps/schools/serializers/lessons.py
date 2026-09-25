@@ -220,7 +220,22 @@ class SchoolDrivingLessonListResponseSerializer(serializers.Serializer):
     totalCount = serializers.IntegerField(min_value=0)
 
 
-class DrivingLessonWriteSerializer(serializers.Serializer):
+def reject_ambiguous_lesson_source(attrs):
+    if attrs.get("enrollmentUuid") and attrs.get("drivingHourBalanceUuid"):
+        raise serializers.ValidationError(
+            {
+                "fields": (
+                    "Lekcja może korzystać z kursu albo salda godzin, "
+                    "ale nie z obu źródeł jednocześnie."
+                )
+            },
+            code="lesson_source_ambiguous",
+        )
+
+
+class DrivingLessonFieldsSerializer(serializers.Serializer):
+    """The fields and checks a planned lesson and a recorded past lesson share."""
+
     enrollmentUuid = serializers.UUIDField(required=False)
     drivingHourBalanceUuid = serializers.UUIDField(required=False)
     instructorUuid = serializers.UUIDField(required=False, allow_null=True)
@@ -244,7 +259,6 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
         allow_blank=True,
         trim_whitespace=True,
     )
-    requiresStudentConfirmation = serializers.BooleanField(required=False, default=False)
     extendAvailability = serializers.BooleanField(required=False, default=False)
 
     def validate(self, attrs):
@@ -258,78 +272,27 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
                 {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."},
                 code="end_before_start",
             )
-        if attrs.get("enrollmentUuid") and attrs.get("drivingHourBalanceUuid"):
-            raise serializers.ValidationError(
-                {
-                    "fields": (
-                        "Lekcja może korzystać z kursu albo salda godzin, "
-                        "ale nie z obu źródeł jednocześnie."
-                    )
-                },
-                code="lesson_source_ambiguous",
-            )
+        reject_ambiguous_lesson_source(attrs)
         return attrs
 
 
-class DrivingLessonBackdatedCreateSerializer(serializers.Serializer):
+class DrivingLessonWriteSerializer(DrivingLessonFieldsSerializer):
+    requiresStudentConfirmation = serializers.BooleanField(required=False, default=False)
+
+
+class DrivingLessonBackdatedCreateSerializer(DrivingLessonFieldsSerializer):
     """Payload for recording a lesson that already happened.
 
-    Not a subclass of the write serializer: a lesson that already happened is never a pending proposal, and it is created and completed in one request.
+    No ``requiresStudentConfirmation``: a lesson that already happened is never a pending
+    proposal, and it is created and completed in one request.
     """
 
-    enrollmentUuid = serializers.UUIDField(required=False)
-    drivingHourBalanceUuid = serializers.UUIDField(required=False)
-    instructorUuid = serializers.UUIDField(required=False, allow_null=True)
-    vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
-    category = serializers.CharField(required=False, max_length=16)
-    startsAt = serializers.DateTimeField(required=False)
-    endsAt = serializers.DateTimeField(required=False)
-    topic = serializers.ChoiceField(
-        choices=DrivingLesson._meta.get_field("topic").choices,
-        required=False,
-    )
-    startLocation = serializers.CharField(
-        max_length=255,
-        required=False,
-        allow_blank=True,
-        trim_whitespace=True,
-    )
-    startLocationNote = serializers.CharField(
-        max_length=1200,
-        required=False,
-        allow_blank=True,
-        trim_whitespace=True,
-    )
-    extendAvailability = serializers.BooleanField(required=False, default=False)
     completionNote = serializers.CharField(
         max_length=1200,
         required=False,
         allow_blank=True,
         trim_whitespace=True,
     )
-
-    def validate(self, attrs):
-        starts_at = attrs.get("startsAt")
-        ends_at = attrs.get("endsAt")
-        # Compare on the real UTC instant, not the Europe/Warsaw wall clock:
-        # both fields share one tzinfo instance, so a naive `<=` here ignores
-        # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
-        if starts_at and ends_at and to_real_utc(ends_at) <= to_real_utc(starts_at):
-            raise serializers.ValidationError(
-                {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."},
-                code="end_before_start",
-            )
-        if attrs.get("enrollmentUuid") and attrs.get("drivingHourBalanceUuid"):
-            raise serializers.ValidationError(
-                {
-                    "fields": (
-                        "Lekcja może korzystać z kursu albo salda godzin, "
-                        "ale nie z obu źródeł jednocześnie."
-                    )
-                },
-                code="lesson_source_ambiguous",
-            )
-        return attrs
 
 
 class DrivingLessonCancelSerializer(serializers.Serializer):
@@ -358,7 +321,9 @@ class MyCourseLessonProposalResponseSerializer(serializers.Serializer):
     accepted = serializers.BooleanField()
 
 
-class MyCourseLessonSlotQuerySerializer(serializers.Serializer):
+class LessonSlotQuerySerializer(serializers.Serializer):
+    """The window and the lesson shape a free-slot search takes, for a learner or an instructor."""
+
     dateFrom = serializers.DateField(required=False)
     dateTo = serializers.DateField(required=False)
     durationMinutes = serializers.IntegerField(
