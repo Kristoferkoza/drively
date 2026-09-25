@@ -65,10 +65,9 @@ class PaymentAdminCheckoutSessionListView(PaymentAdminListMixin, generics.ListAP
             param="sourceType",
             field="source_type",
         )
-        user_email = self.query.get("userEmail")
-        if user_email:
-            queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset
+        return filter_queryset_by_param(
+            queryset, self.query, param="userEmail", field="user__email__icontains"
+        )
 
 
 @extend_schema(responses=paginated_list_response(PaymentAdminOrderSerializer))
@@ -87,10 +86,9 @@ class PaymentAdminOrderListView(PaymentAdminListMixin, generics.ListAPIView):
             param="sourceType",
             field="source_type",
         )
-        user_email = self.query.get("userEmail")
-        if user_email:
-            queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset
+        return filter_queryset_by_param(
+            queryset, self.query, param="userEmail", field="user__email__icontains"
+        )
 
 
 @extend_schema(responses=paginated_list_response(PaymentAdminTransactionSerializer))
@@ -109,10 +107,12 @@ class PaymentAdminTransactionListView(PaymentAdminListMixin, generics.ListAPIVie
             param="provider",
             field="provider",
         )
-        user_email = self.query.get("userEmail")
-        if user_email:
-            queryset = queryset.filter(checkout_session__user__email__icontains=user_email)
-        return queryset
+        return filter_queryset_by_param(
+            queryset,
+            self.query,
+            param="userEmail",
+            field="checkout_session__user__email__icontains",
+        )
 
 
 @extend_schema(responses=paginated_list_response(PaymentSubscriptionSerializer))
@@ -131,10 +131,9 @@ class PaymentAdminSubscriptionListView(PaymentAdminListMixin, generics.ListAPIVi
             param="productCode",
             field="product__code",
         )
-        user_email = self.query.get("userEmail")
-        if user_email:
-            queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset
+        return filter_queryset_by_param(
+            queryset, self.query, param="userEmail", field="user__email__icontains"
+        )
 
 
 @extend_schema(responses=paginated_list_response(PaymentEntitlementSerializer))
@@ -148,10 +147,9 @@ class PaymentAdminEntitlementListView(PaymentAdminListMixin, generics.ListAPIVie
         queryset = get_all_entitlements().order_by("-created_at")
         queryset = filter_queryset_by_param(queryset, self.query, param="status", field="status")
         queryset = filter_queryset_by_param(queryset, self.query, param="code", field="code")
-        user_email = self.query.get("userEmail")
-        if user_email:
-            queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset
+        return filter_queryset_by_param(
+            queryset, self.query, param="userEmail", field="user__email__icontains"
+        )
 
 
 @extend_schema(responses=paginated_list_response(PaymentRefundSerializer))

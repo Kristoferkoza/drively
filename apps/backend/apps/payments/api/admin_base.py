@@ -11,6 +11,11 @@ class ImmutableCodeUpdateMixin:
         return super().update(instance, validated_data)
 
 
+class LowercaseCodeMixin:
+    def validate_code(self, value: str) -> str:
+        return value.strip().lower()
+
+
 class PaymentAdminListCreateAPIView(PaymentAdminListMixin, generics.ListCreateAPIView):
     permission_classes = (IsPaymentAdmin,)
 

@@ -33,7 +33,6 @@ class PaymentAdminPromotionRedemptionListView(PaymentAdminListMixin, generics.Li
             queryset = queryset.filter(
                 promotion_code__code__icontains=promotion_code.strip().upper()
             )
-        user_email = self.query.get("userEmail")
-        if user_email:
-            queryset = queryset.filter(user__email__icontains=user_email)
-        return queryset
+        return filter_queryset_by_param(
+            queryset, self.query, param="userEmail", field="user__email__icontains"
+        )

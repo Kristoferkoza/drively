@@ -4,6 +4,7 @@ from rest_framework.response import Response
 
 from apps.payments.admin_api import (
     PaymentAdminListMixin,
+    filter_queryset_by_active,
     filter_queryset_by_param,
     paginated_list_response,
 )
@@ -32,11 +33,7 @@ class PaymentAdminPromotionCodeListCreateView(PaymentAdminListMixin, generics.Li
 
     def get_queryset(self):
         queryset = get_all_promotion_codes().order_by("code")
-        is_active = self.query.get("isActive")
-        if is_active == "true":
-            queryset = queryset.filter(is_active=True)
-        elif is_active == "false":
-            queryset = queryset.filter(is_active=False)
+        queryset = filter_queryset_by_active(queryset, self.query)
         code = self.query.get("code")
         if code:
             queryset = queryset.filter(code__icontains=code.strip().upper())

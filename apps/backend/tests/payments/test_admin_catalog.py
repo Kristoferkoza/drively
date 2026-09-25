@@ -207,3 +207,39 @@ def test_staff_can_manage_seller_accounts_and_provider_payout_snapshots():
     assert seller_list_response.status_code == 200
     assert seller_list_response.data["totalCount"] == 1
     assert seller_list_response.data["items"][0]["uuid"] == seller_uuid
+
+
+def test_catalog_list_filters_by_activity_and_code_fragment():
+    client = authenticated_client(create_payment_admin_user("payment-filter-admin@example.com"))
+    uuids = {}
+    for code in ("filter-demo-kept", "filter-demo-hidden", "other-demo"):
+        response = client.post(
+            "/api/v1/payments/admin/products/",
+            {
+                "code": code,
+                "name": f"Produkt {code}",
+                "description": "Produkt testowy filtrów.",
+                "productType": PaymentProductType.SCHOOL_SERVICE,
+                "accessMode": PaymentAccessMode.ONE_TIME,
+            },
+            format="json",
+        )
+        assert response.status_code == 201, response.data
+        uuids[code] = response.data["uuid"]
+    deactivate_response = client.patch(
+        f"/api/v1/payments/admin/products/{uuids['filter-demo-hidden']}/",
+        {"isActive": False},
+        format="json",
+    )
+    assert deactivate_response.status_code == 200, deactivate_response.data
+
+    def listed_codes(is_active):
+        response = client.get(
+            "/api/v1/payments/admin/products/", {"isActive": is_active, "code": "FILTER-DEMO"}
+        )
+        assert response.status_code == 200, response.data
+        return sorted(item["code"] for item in response.data["items"])
+
+    assert listed_codes("false") == ["filter-demo-hidden"]
+    assert listed_codes("true") == ["filter-demo-kept"]
+    assert listed_codes("any") == ["filter-demo-hidden", "filter-demo-kept"]

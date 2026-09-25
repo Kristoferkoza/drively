@@ -1,7 +1,11 @@
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
-from apps.payments.admin_api import filter_queryset_by_param, paginated_list_response
+from apps.payments.admin_api import (
+    filter_queryset_by_active,
+    filter_queryset_by_param,
+    paginated_list_response,
+)
 from apps.payments.choices import PaymentAccessMode, PaymentProductType
 from apps.payments.models import PaymentProduct
 from apps.payments.selectors.catalog import get_all_products
@@ -9,6 +13,7 @@ from apps.payments.selectors.catalog import get_all_products
 from ..serializers.queries import ProductListQuerySerializer
 from .admin_base import (
     ImmutableCodeUpdateMixin,
+    LowercaseCodeMixin,
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,
 )
@@ -42,7 +47,11 @@ class PaymentAdminProductSerializer(serializers.ModelSerializer):
         return product.prices.count()
 
 
-class PaymentAdminProductWriteSerializer(ImmutableCodeUpdateMixin, serializers.ModelSerializer):
+class PaymentAdminProductWriteSerializer(
+    ImmutableCodeUpdateMixin,
+    LowercaseCodeMixin,
+    serializers.ModelSerializer,
+):
     productType = serializers.ChoiceField(source="product_type", choices=PaymentProductType.choices)
     accessMode = serializers.ChoiceField(source="access_mode", choices=PaymentAccessMode.choices)
     isActive = serializers.BooleanField(source="is_active", required=False)
@@ -62,9 +71,6 @@ class PaymentAdminProductWriteSerializer(ImmutableCodeUpdateMixin, serializers.M
             "description": {"required": False, "allow_blank": True},
             "metadata": {"required": False},
         }
-
-    def validate_code(self, value: str) -> str:
-        return value.strip().lower()
 
 
 @extend_schema_view(
@@ -90,13 +96,8 @@ class PaymentAdminProductListCreateView(PaymentAdminListCreateAPIView):
             param="accessMode",
             field="access_mode",
         )
-        is_active = self.query.get("isActive")
-        if is_active in {"true", "false"}:
-            queryset = queryset.filter(is_active=is_active == "true")
-        code = self.query.get("code")
-        if code:
-            queryset = queryset.filter(code__icontains=code)
-        return queryset
+        queryset = filter_queryset_by_active(queryset, self.query)
+        return filter_queryset_by_param(queryset, self.query, param="code", field="code__icontains")
 
 
 class PaymentAdminProductDetailView(PaymentAdminRetrieveUpdateAPIView):

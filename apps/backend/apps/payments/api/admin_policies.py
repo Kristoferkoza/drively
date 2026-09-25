@@ -1,7 +1,11 @@
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
-from apps.payments.admin_api import filter_queryset_by_param, paginated_list_response
+from apps.payments.admin_api import (
+    filter_queryset_by_active,
+    filter_queryset_by_param,
+    paginated_list_response,
+)
 from apps.payments.choices import PaymentProductType, PaymentProvider
 from apps.payments.models import PaymentCommissionPolicy, PaymentProviderFeePolicy
 from apps.payments.selectors.catalog import (
@@ -15,6 +19,7 @@ from ..serializers.queries import (
 )
 from .admin_base import (
     ImmutableCodeUpdateMixin,
+    LowercaseCodeMixin,
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,
 )
@@ -59,6 +64,7 @@ class PaymentAdminCommissionPolicySerializer(serializers.ModelSerializer):
 
 class PaymentAdminCommissionPolicyWriteSerializer(
     ImmutableCodeUpdateMixin,
+    LowercaseCodeMixin,
     serializers.ModelSerializer,
 ):
     productType = serializers.ChoiceField(
@@ -115,9 +121,6 @@ class PaymentAdminCommissionPolicyWriteSerializer(
             "metadata": {"required": False},
         }
 
-    def validate_code(self, value: str) -> str:
-        return value.strip().lower()
-
 
 class PaymentAdminProviderFeePolicySerializer(serializers.ModelSerializer):
     productType = serializers.CharField(source="product_type", allow_blank=True)
@@ -159,6 +162,7 @@ class PaymentAdminProviderFeePolicySerializer(serializers.ModelSerializer):
 
 class PaymentAdminProviderFeePolicyWriteSerializer(
     ImmutableCodeUpdateMixin,
+    LowercaseCodeMixin,
     serializers.ModelSerializer,
 ):
     provider = serializers.ChoiceField(choices=PaymentProvider.choices, required=False)
@@ -217,9 +221,6 @@ class PaymentAdminProviderFeePolicyWriteSerializer(
             "metadata": {"required": False},
         }
 
-    def validate_code(self, value: str) -> str:
-        return value.strip().lower()
-
 
 @extend_schema_view(
     get=extend_schema(responses=paginated_list_response(PaymentAdminCommissionPolicySerializer)),
@@ -244,13 +245,8 @@ class PaymentAdminCommissionPolicyListCreateView(PaymentAdminListCreateAPIView):
             param="sourceType",
             field="source_type",
         )
-        is_active = self.query.get("isActive")
-        if is_active in {"true", "false"}:
-            queryset = queryset.filter(is_active=is_active == "true")
-        code = self.query.get("code")
-        if code:
-            queryset = queryset.filter(code__icontains=code)
-        return queryset
+        queryset = filter_queryset_by_active(queryset, self.query)
+        return filter_queryset_by_param(queryset, self.query, param="code", field="code__icontains")
 
 
 class PaymentAdminCommissionPolicyDetailView(PaymentAdminRetrieveUpdateAPIView):
@@ -289,13 +285,8 @@ class PaymentAdminProviderFeePolicyListCreateView(PaymentAdminListCreateAPIView)
             param="sourceType",
             field="source_type",
         )
-        is_active = self.query.get("isActive")
-        if is_active in {"true", "false"}:
-            queryset = queryset.filter(is_active=is_active == "true")
-        code = self.query.get("code")
-        if code:
-            queryset = queryset.filter(code__icontains=code)
-        return queryset
+        queryset = filter_queryset_by_active(queryset, self.query)
+        return filter_queryset_by_param(queryset, self.query, param="code", field="code__icontains")
 
 
 class PaymentAdminProviderFeePolicyDetailView(PaymentAdminRetrieveUpdateAPIView):

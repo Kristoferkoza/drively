@@ -13,6 +13,14 @@ def filter_queryset_by_param(queryset, params, *, param: str, field: str):
     return queryset
 
 
+def filter_queryset_by_active(queryset, params):
+    """``isActive`` narrows only when it reads ``true`` or ``false``; anything else keeps every row."""
+    is_active = params.get("isActive")
+    if is_active in {"true", "false"}:
+        return queryset.filter(is_active=is_active == "true")
+    return queryset
+
+
 def paginated_list_response(item_serializer_class):
     """The list response shape the whole product answers with: a page and the total.
 
