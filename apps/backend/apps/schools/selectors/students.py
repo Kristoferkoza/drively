@@ -23,7 +23,7 @@ from ..serializers.student_wait_estimates import (
     get_instructor_active_students_counts,
 )
 from .exams import get_course_exam_queryset
-from .lessons import get_driving_lesson_queryset
+from .lessons import get_driving_lesson_queryset, with_lesson_status_counts
 from .object_scope import visible_to
 from .receivables_aging import apply_receivables_bucket_filter, resolve_bucket_code
 from .student_pipeline import apply_pipeline_stage_filter, resolve_stage_code
@@ -133,12 +133,11 @@ def get_school_student_enrollments(membership):
 
     A membership rather than a school, because the school-only signature let every holder of the view key read the whole roster with its contact data.
     """
-    return (
+    return with_lesson_status_counts(
         apply_student_scope(
             CourseEnrollment.objects.filter(school=membership.school),
             membership,
-        )
-        .select_related(
+        ).select_related(
             "user",
             "school",
             "payment",
@@ -148,29 +147,11 @@ def get_school_student_enrollments(membership):
             "preferred_instructor__user",
             "assigned_instructor",
             "assigned_instructor__user",
-        )
-        .annotate(
-            scheduled_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.SCHEDULED),
-                distinct=True,
-            ),
-            completed_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.COMPLETED),
-                distinct=True,
-            ),
-            cancelled_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.CANCELLED),
-                distinct=True,
-            ),
-            no_show_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.NO_SHOW),
-                distinct=True,
-            ),
-        )
+        ),
+        DrivingLessonStatus.SCHEDULED,
+        DrivingLessonStatus.COMPLETED,
+        DrivingLessonStatus.CANCELLED,
+        DrivingLessonStatus.NO_SHOW,
     )
 
 

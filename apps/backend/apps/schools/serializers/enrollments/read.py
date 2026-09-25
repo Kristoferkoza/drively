@@ -14,6 +14,7 @@ from ...models import (
     DrivingLessonStatus,
     TrainingCompletionCertificate,
 )
+from ...presenters.enrollments import build_enrollment_progress
 from ...selectors.theory import get_theory_attendance_summary
 from ...services.course_chat import _get_last_read_at, _unread_filter
 from ...services.installments import build_installment_summary
@@ -288,27 +289,12 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.DictField())
     def get_progress(self, enrollment):
-        # The register's hours win, as at the certificate gate and at closure,
-        # and theory_done stands in only for a school that keeps no register.
-        _, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
-        theory_done = theory_hours if theory_total else enrollment.theory_done
-
-        return {
-            "theory": {
-                "done": theory_done,
-                "required": enrollment.theory_required,
-            },
-            "firstAid": {
-                "done": enrollment.first_aid_done,
-                "required": enrollment.first_aid_required,
-            },
-            "practice": {
-                "done": enrollment.practice_done,
-                "required": enrollment.practice_required,
-                "used": get_used_course_practice_units(enrollment),
-                "reserved": get_scheduled_course_practice_units(enrollment),
-            },
-        }
+        return build_enrollment_progress(
+            enrollment,
+            get_theory_attendance_summary(enrollment),
+            used=get_used_course_practice_units(enrollment),
+            reserved=get_scheduled_course_practice_units(enrollment),
+        )
 
 
 __all__ = ["CourseEnrollmentSerializer"]

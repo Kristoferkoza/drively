@@ -107,33 +107,41 @@ class SchoolStudentListView(APIView):
         return Response(serializer.data)
 
 
+def _queue_response(request, membership, queryset, serializer_class, **header):
+    total_count = queryset.count()
+    query = read_query(PagedQuerySerializer, request)
+    offset, limit = query["offset"], query["limit"]
+    items = list(queryset[offset : offset + limit])
+
+    serializer = serializer_class(
+        {
+            **header,
+            "items": items,
+            "totalCount": total_count,
+            **get_school_waiting_queue_summary_counts(queryset),
+        },
+        context={
+            "membership": membership,
+            "theory_attendance_summaries": get_theory_attendance_summaries(items),
+            "wait_estimates": build_school_student_wait_estimates(items),
+            "required_types_by_enrollment": get_required_course_document_types_for(items),
+        },
+    )
+    return Response(serializer.data)
+
+
 @extend_schema(responses=SchoolStudentWaitingInstructorResponseSerializer)
 class SchoolStudentWaitingInstructorListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         expire_school_instructor_assignment_proposals(membership.school)
-        queryset = get_school_waiting_instructor_enrollments(membership)
-
-        total_count = queryset.count()
-        query = read_query(PagedQuerySerializer, request)
-        offset, limit = query["offset"], query["limit"]
-        items = list(queryset[offset : offset + limit])
-
-        serializer = SchoolStudentWaitingInstructorResponseSerializer(
-            {
-                "items": items,
-                "totalCount": total_count,
-                **get_school_waiting_queue_summary_counts(queryset),
-            },
-            context={
-                "membership": membership,
-                "theory_attendance_summaries": get_theory_attendance_summaries(items),
-                "wait_estimates": build_school_student_wait_estimates(items),
-                "required_types_by_enrollment": get_required_course_document_types_for(items),
-            },
+        return _queue_response(
+            request,
+            membership,
+            get_school_waiting_instructor_enrollments(membership),
+            SchoolStudentWaitingInstructorResponseSerializer,
         )
-        return Response(serializer.data)
 
 
 @extend_schema(responses=SchoolPreferredInstructorQueueResponseSerializer)
@@ -152,31 +160,13 @@ class SchoolPreferredInstructorQueueView(APIView):
         # answers the same as absent, the way the assignment picker does.
         if not instructor_within_branch_scope(membership, instructor):
             raise Http404
-        queryset = get_school_preferred_instructor_queue_enrollments(
+        return _queue_response(
+            request,
             membership,
-            instructor,
+            get_school_preferred_instructor_queue_enrollments(membership, instructor),
+            SchoolPreferredInstructorQueueResponseSerializer,
+            instructor=instructor,
         )
-
-        total_count = queryset.count()
-        query = read_query(PagedQuerySerializer, request)
-        offset, limit = query["offset"], query["limit"]
-        items = list(queryset[offset : offset + limit])
-
-        serializer = SchoolPreferredInstructorQueueResponseSerializer(
-            {
-                "instructor": instructor,
-                "items": items,
-                "totalCount": total_count,
-                **get_school_waiting_queue_summary_counts(queryset),
-            },
-            context={
-                "membership": membership,
-                "theory_attendance_summaries": get_theory_attendance_summaries(items),
-                "wait_estimates": build_school_student_wait_estimates(items),
-                "required_types_by_enrollment": get_required_course_document_types_for(items),
-            },
-        )
-        return Response(serializer.data)
 
 
 @extend_schema(responses=SchoolStudentDetailSerializer)

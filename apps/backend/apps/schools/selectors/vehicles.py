@@ -1,30 +1,19 @@
-from django.db.models import Count, Q
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.common.search import filter_by_words
 
 from ..models import DrivingLessonStatus, SchoolVehicle, SchoolVehicleStatus
 from .branch_scope import apply_branch_scope
+from .lessons import with_lesson_status_counts
 
 
 def get_school_vehicle_queryset(school):
-    return (
-        SchoolVehicle.objects.filter(school=school)
-        .select_related("license_category")
-        .annotate(
-            scheduled_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.SCHEDULED),
-                distinct=True,
-            ),
-            completed_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.COMPLETED),
-                distinct=True,
-            ),
-        )
-        .order_by("license_category__display_order", "brand", "model")
-    )
+    return with_lesson_status_counts(
+        SchoolVehicle.objects.filter(school=school).select_related("license_category"),
+        DrivingLessonStatus.SCHEDULED,
+        DrivingLessonStatus.COMPLETED,
+    ).order_by("license_category__display_order", "brand", "model")
 
 
 def exclude_vehicles_with_expired_documents(queryset):

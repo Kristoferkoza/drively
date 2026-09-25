@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from apps.common.day_bounds import get_local_day_bounds
@@ -16,6 +16,20 @@ def apply_instructor_lesson_scope(queryset, membership):
     `visible_to`, the engine every other branch-columned model goes through, so lessons are not the one surface where the branch setting is decorative.
     """
     return visible_to(queryset, membership, owner_field="instructor")
+
+
+def with_lesson_status_counts(queryset, *statuses):
+    """Annotate ``<status>_lessons_count`` per status, e.g. ``no_show_lessons_count``."""
+    return queryset.annotate(
+        **{
+            f"{status.lower()}_lessons_count": Count(
+                "driving_lessons",
+                filter=Q(driving_lessons__status=status),
+                distinct=True,
+            )
+            for status in statuses
+        }
+    )
 
 
 def get_driving_lesson_queryset():

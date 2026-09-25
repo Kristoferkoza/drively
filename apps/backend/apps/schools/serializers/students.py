@@ -18,6 +18,7 @@ from ..models import (
     InstructorAssignmentProposalStatus,
     SchoolStaffMembershipStatus,
 )
+from ..presenters.enrollments import build_enrollment_progress
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import get_theory_attendance_summary
 from ..sensitivity import can_read_sensitivity
@@ -166,30 +167,12 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.DictField())
     def get_progress(self, enrollment):
-        # The register's hours win, and theory_done stands in only for a school
-        # that keeps no register at all: it stopped being written when the
-        # attendance register shipped.
         theory_summaries = self.context.get("theory_attendance_summaries")
         if theory_summaries is not None:
-            _, theory_total, theory_hours = theory_summaries.get(enrollment.id, (0, 0, 0))
+            theory_summary = theory_summaries.get(enrollment.id, (0, 0, 0))
         else:
-            _, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
-        theory_done = theory_hours if theory_total else enrollment.theory_done
-
-        return {
-            "theory": {
-                "done": theory_done,
-                "required": enrollment.theory_required,
-            },
-            "firstAid": {
-                "done": enrollment.first_aid_done,
-                "required": enrollment.first_aid_required,
-            },
-            "practice": {
-                "done": enrollment.practice_done,
-                "required": enrollment.practice_required,
-            },
-        }
+            theory_summary = get_theory_attendance_summary(enrollment)
+        return build_enrollment_progress(enrollment, theory_summary)
 
     def get_totalPrice(self, enrollment) -> Decimal | None:
         return enrollment.total_price if self._can_read_money() else None
