@@ -57,17 +57,20 @@ def _reader(school, scope, *, branch=None):
     return membership
 
 
-def _tomorrow_at(hour):
-    return timezone.make_aware(
-        datetime.combine(timezone.localdate() + timedelta(days=1), time(hour, 0))
-    )
+def _next_weekday_at(hour):
+    # The fixture gives the instructor Monday-Friday hours only, so a lesson on a
+    # weekend loses nothing when the week is emptied and the preview finds no clash.
+    day = timezone.localdate() + timedelta(days=1)
+    while day.weekday() >= 5:
+        day += timedelta(days=1)
+    return timezone.make_aware(datetime.combine(day, time(hour, 0)))
 
 
 @pytest.fixture
 def school_with_one_lesson():
     """One school, one branch, one future lesson taught by somebody else."""
 
-    fixture = create_lesson_fixture(starts_at=_tomorrow_at(10))
+    fixture = create_lesson_fixture(starts_at=_next_weekday_at(10))
     lesson = fixture[-1]
     school = fixture[2]
     branch = Branch.objects.create(school=school, name="Mokotów", is_default=False)
