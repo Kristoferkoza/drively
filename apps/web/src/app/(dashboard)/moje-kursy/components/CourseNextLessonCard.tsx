@@ -23,7 +23,7 @@ import { formatDateTime } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/form-state';
 
-import { formatLessonLabel } from '../lib/utils';
+import { AWAITING_LESSON_ENTRY_LABEL, formatLessonLabel } from '../lib/utils';
 import { CourseInfoStat } from './CourseInfoStat';
 import { ProposalResponseForm } from './ProposalResponseForm';
 
@@ -57,12 +57,18 @@ export const CourseNextLessonCard = ({
                 <CardAction>
                     {awaitingSchoolConfirmation ? (
                         <Badge variant="warning">
-                            Czeka na potwierdzenie szkoły
+                            {AWAITING_LESSON_ENTRY_LABEL}
                         </Badge>
                     ) : (
                         <LessonStatusBadge status={lesson.status} />
                     )}
                 </CardAction>
+                {awaitingSchoolConfirmation && (
+                    <CardDescription>
+                        Instruktor albo biuro zapisze, czy jazda się odbyła.
+                        Odbyta jazda doliczy się do Twoich godzin praktyki.
+                    </CardDescription>
+                )}
                 {isProposal && (
                     <CardDescription>
                         Szkoła zaproponowała termin. Potwierdź go, żeby trafił

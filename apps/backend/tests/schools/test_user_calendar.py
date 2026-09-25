@@ -289,7 +289,7 @@ def test_aggregate_calendar_marks_past_unclosed_student_lesson_awaiting_school_c
 
     [event] = [e for e in payload["events"] if e["uuid"] == str(lesson.uuid)]
     assert event["status"] == "awaiting_school_confirmation"
-    assert event["statusLabel"] == "Czeka na potwierdzenie szkoły"
+    assert event["statusLabel"] == "Czeka na wpis"
     assert event["tone"] == "warning"
 
 

@@ -12,13 +12,13 @@ export type LessonFilterOption = {
 };
 
 // The settlement filter comes first and is the reason the screen exists: a lesson
-// that happened but is still scheduled is unfinished work. The backend answers it
-// with the same pair the panel uses, so the two cannot drift apart.
+// that happened but is still scheduled is unfinished work. The backend owns that
+// rule, so the query names the queue rather than rebuilding it from a status.
 export const LESSON_FILTERS: LessonFilterOption[] = [
     {
         key: 'settlement',
         label: 'Do rozliczenia',
-        query: { status: ['SCHEDULED'], scope: 'past' },
+        query: { scope: 'settlement' },
         emptyTitle: 'Nic do rozliczenia',
         emptyDescription:
             'Każda odbyta jazda jest zamknięta. Nowe pojawią się tu po terminie.',

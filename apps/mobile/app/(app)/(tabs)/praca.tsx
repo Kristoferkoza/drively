@@ -175,8 +175,8 @@ export default function SchoolWorkHubScreen() {
                                                 {/* "Do rozliczenia" matches the
                                                     lesson list's own name for
                                                     this exact query
-                                                    (status=SCHEDULED,
-                                                    scope=past - see
+                                                    (scope=settlement,
+                                                    see
                                                     LESSON_FILTERS in
                                                     lessonFilters.ts). "Do
                                                     uzupełnienia" is already

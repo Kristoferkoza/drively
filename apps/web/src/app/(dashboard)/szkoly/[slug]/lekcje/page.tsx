@@ -61,8 +61,7 @@ const LessonsPage = async ({ params }: LessonsPageProps) => {
 
     const settlementLessons = showSettlements
         ? await getSchoolLessons(slug, {
-              status: 'SCHEDULED',
-              scope: 'past',
+              scope: 'settlement',
               limit: 1,
               offset: 0,
           })

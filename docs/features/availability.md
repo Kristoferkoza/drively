@@ -122,15 +122,16 @@ chwili wyświetlenia, nie ze stanem sprzed jej terminu. Zaplanowana jazda,
 której koniec już minął, a szkoła jeszcze nie oznaczyła jej jako odbytej albo
 jako nieobecności, przestaje nosić etykietę „Zaplanowana i potwierdzona" - ta
 etykieta mówi o przyszłości, której kalendarz już nie ma. Kursant widzi zamiast
-niej „Czeka na potwierdzenie szkoły": to samo rozpoznanie zaległości co w
-kolejce biura („Do rozliczenia", [`school-lessons.md`](school-lessons.md#lista-jazd-i-kolejka-do-rozliczenia)),
-tylko nazwane dla osoby, której sprawa dotyczy. Etykieta zmienia się sama w
-chwili, gdy minie koniec jazdy, kursant nie musi niczego odświeżać ręcznie.
+niej „Czeka na wpis": to samo rozpoznanie zaległości co w kolejce biura („Do
+rozliczenia", [`school-lessons.md`](school-lessons.md#lista-jazd-i-kolejka-do-rozliczenia)),
+z tej samej reguły w backendzie, tylko nazwane dla osoby, której sprawa
+dotyczy. Karta najbliższej jazdy w kursie dopowiada, co się z nią stanie:
+„Instruktor albo biuro zapisze, czy jazda się odbyła. Odbyta jazda doliczy się
+do Twoich godzin praktyki.” Etykieta zmienia się sama w chwili, gdy minie
+koniec jazdy, kursant nie musi niczego odświeżać ręcznie.
 
 Karta kursu (**Moje kursy**) i strona główna nadal liczą do postępu wyłącznie
-jazdy, które szkoła zamknęła jako odbyte, i nadal pokazują „najbliższą jazdę"
-tylko wtedy, gdy jej termin jest w przyszłości - ta zmiana obejmuje wyłącznie
-etykietę w kalendarzu, nie te dwa ekrany.
+jazdy, które szkoła zamknęła jako odbyte.
 
 ## Ochrona zaplanowanych lekcji
 

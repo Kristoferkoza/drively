@@ -2,7 +2,7 @@ import type { QueryParams } from '@/server';
 
 export interface SchoolLessonsParams {
     status?: string | string[];
-    scope?: 'upcoming' | 'past';
+    scope?: 'upcoming' | 'past' | 'settlement';
     search?: string;
     term?: string;
     category?: string;

@@ -15,16 +15,13 @@ from ...models import (
     TrainingCompletionCertificate,
 )
 from ...presenters.enrollments import build_enrollment_progress
+from ...selectors.lessons import lesson_awaits_settlement
 from ...selectors.theory import get_theory_attendance_summary
 from ...services.course_chat import _get_last_read_at, _unread_filter
 from ...services.installments import build_installment_summary
 from ...services.lessons import (
     get_scheduled_course_practice_units,
     get_used_course_practice_units,
-)
-from ...services.student_calendar import (
-    STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS,
-    _student_lesson_status,
 )
 from ..exams import CourseExamSerializer
 from ..instructor_proposals import InstructorAssignmentProposalSerializer
@@ -172,8 +169,8 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
                     enrollment=enrollment,
                 )
                 .filter(
-                    # A SCHEDULED lesson past its end awaits the school's
-                    # decision and stays; an unconfirmed PROPOSED one expires.
+                    # A SCHEDULED lesson past its end awaits its entry and
+                    # stays; an unconfirmed PROPOSED one expires.
                     Q(status=DrivingLessonStatus.SCHEDULED)
                     | Q(status=DrivingLessonStatus.PROPOSED, ends_at__gte=timezone.now()),
                 )
@@ -197,8 +194,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         if lesson is None:
             return False
 
-        display_status, _label, _tone = _student_lesson_status(lesson)
-        return display_status == STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS
+        return lesson_awaits_settlement(lesson)
 
     @extend_schema_field(serializers.DictField(allow_null=True))
     def get_instructor(self, enrollment):

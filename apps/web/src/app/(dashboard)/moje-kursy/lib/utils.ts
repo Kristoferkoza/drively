@@ -148,13 +148,16 @@ export const formatCourseTitle = (
         ? `Kat. ${course.category} - ${course.courseLabel}`
         : `Kat. ${course.category}`;
 
+// The learner's words for the backend's `awaiting_school_confirmation`: the lesson ended and nobody has recorded it yet.
+export const AWAITING_LESSON_ENTRY_LABEL = 'Czeka na wpis';
+
 /** A lesson past its end but still SCHEDULED would read as a future appointment with its own date. */
 export const formatLessonLabel = (
     lesson: DrivingLesson | null,
     awaitingSchoolConfirmation = false,
 ): string => {
     if (!lesson) return 'Brak zaplanowanej lekcji';
-    if (awaitingSchoolConfirmation) return 'Czeka na potwierdzenie szkoły';
+    if (awaitingSchoolConfirmation) return AWAITING_LESSON_ENTRY_LABEL;
 
     return `${formatDateTime(toLessonDateTime(lesson, lesson.startTime))} · ${lesson.instructorName}`;
 };

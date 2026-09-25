@@ -7,6 +7,7 @@ from apps.common.db_scope import set_current_user
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
+from ..selectors.lessons import lesson_awaits_settlement
 from .calendar import (
     CALENDAR_LESSON_STATUS_LABELS,
     CALENDAR_LESSON_STATUS_TONES,
@@ -45,7 +46,7 @@ MINUTES_PER_PRACTICE_UNIT = 60
 # longer "scheduled and confirmed": that label describes a future the calendar
 # no longer has, so the learner gets a state of their own here.
 STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS = "awaiting_school_confirmation"
-STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_LABEL = "Czeka na potwierdzenie szkoły"
+STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_LABEL = "Czeka na wpis"
 STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_TONE = "warning"
 
 
@@ -56,9 +57,9 @@ def _vehicle_label(vehicle):
 def _student_lesson_status(lesson):
     """Resolves the (status, label, tone) triple the learner's calendar shows.
 
-    A scheduled lesson whose end has passed awaits the school's decision rather than being a future appointment, so only it leaves the shared mapping.
+    A scheduled lesson whose end has passed awaits the record of whether it happened rather than being a future appointment, so only it leaves the shared mapping.
     """
-    if lesson.status == DrivingLessonStatus.SCHEDULED and lesson.ends_at < timezone.now():
+    if lesson_awaits_settlement(lesson):
         return (
             STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS,
             STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_LABEL,

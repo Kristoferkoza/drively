@@ -17,7 +17,6 @@ from ..models import (
     CourseExamStatus,
     CourseRequirementStatus,
     DrivingLesson,
-    DrivingLessonStatus,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
     SchoolStaffMembership,
@@ -33,6 +32,7 @@ from ..models.choices import (
 from ..presenters.users import get_user_display_name
 from ..services.lesson_documentation.access import apply_outstanding_documentation_scope
 from .lesson_documentation import entry_due_level, outstanding_official_entries
+from .lessons import awaiting_settlement_q
 from .staff import apply_staff_scope
 
 
@@ -334,11 +334,7 @@ def _lesson_requires_settlement_item(lesson, *, now):
 
 def _lesson_requires_settlement_items(membership, *, now):
     lessons = (
-        DrivingLesson.objects.filter(
-            school=membership.school,
-            status=DrivingLessonStatus.SCHEDULED,
-            ends_at__lt=now,
-        )
+        DrivingLesson.objects.filter(awaiting_settlement_q(now), school=membership.school)
         .select_related("enrollment__user", "instructor__user")
         .order_by("ends_at", "id")
     )

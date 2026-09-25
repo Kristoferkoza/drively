@@ -166,7 +166,7 @@ def test_my_course_calendar_marks_past_unclosed_lesson_as_awaiting_school_confir
     assert response.status_code == 200
     [lesson_event] = _events_by_type(response, "lesson")
     assert lesson_event["status"] == "awaiting_school_confirmation"
-    assert lesson_event["statusLabel"] == "Czeka na potwierdzenie szkoły"
+    assert lesson_event["statusLabel"] == "Czeka na wpis"
     assert lesson_event["tone"] == "warning"
     # Still occupies the learner's plan; only the label changed.
     assert lesson_event["isBlocking"] is True

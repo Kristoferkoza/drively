@@ -1,0 +1,84 @@
+from datetime import timedelta
+
+import pytest
+from django.utils import timezone
+
+from apps.schools.models import DrivingLessonStatus
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
+from tests.helpers.schools import (
+    create_driving_lesson,
+    create_enrollment,
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def test_one_settlement_rule_feeds_the_queue_the_inbox_and_the_learner():
+    school = create_school("OSK Rozliczenie Jazd")
+    student = create_user("settlement-student@example.com")
+    enrollment = create_enrollment(
+        user=student, school=school, started_at=timezone.localdate() - timedelta(days=30)
+    )
+    manager = create_user("settlement-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        create_user("settlement-instructor@example.com"), school, INSTRUCTOR_WORK_PERMISSIONS
+    )
+    category = get_category("B")
+    lesson_fields = {
+        "enrollment": enrollment,
+        "school": school,
+        "instructor": instructor,
+        "vehicle": create_vehicle(school, category),
+        "category": category,
+        "practice_units": 2,
+    }
+    now = timezone.now()
+    overdue = create_driving_lesson(**lesson_fields, starts_at=now - timedelta(hours=4))
+    upcoming = create_driving_lesson(**lesson_fields, starts_at=now + timedelta(days=2))
+    completed = create_driving_lesson(
+        **lesson_fields,
+        starts_at=now - timedelta(days=1),
+        status=DrivingLessonStatus.COMPLETED,
+    )
+    office = authenticated_client(manager)
+
+    queue = office.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"scope": "settlement", "limit": 50, "offset": 0},
+    )
+    assert queue.status_code == 200
+    assert [item["uuid"] for item in queue.data["items"]] == [str(overdue.uuid)]
+
+    inbox = office.get(f"/api/v1/schools/memberships/{school.uuid}/operations/inbox/")
+    assert inbox.status_code == 200
+    assert [
+        item["subjectUuid"]
+        for item in inbox.data["items"]
+        if item["eventType"] == "LESSON_REQUIRES_SETTLEMENT"
+    ] == [str(overdue.uuid)]
+
+    calendar = authenticated_client(student).get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/calendar/range/",
+        {
+            "dateFrom": (timezone.localdate() - timedelta(days=2)).isoformat(),
+            "dateTo": (timezone.localdate() + timedelta(days=3)).isoformat(),
+        },
+    )
+    assert calendar.status_code == 200
+    statuses = {
+        event["uuid"]: event["status"]
+        for event in calendar.data["events"]
+        if event["type"] == "lesson"
+    }
+    assert statuses == {
+        str(overdue.uuid): "awaiting_school_confirmation",
+        str(upcoming.uuid): "scheduled",
+        str(completed.uuid): "completed",
+    }

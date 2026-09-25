@@ -5,13 +5,12 @@ describe('LESSON_FILTERS', () => {
         expect(LESSON_FILTERS[0].key).toBe('settlement');
     });
 
-    it('asks the backend the same pair the panel uses for outstanding lessons', () => {
-        // A lesson that already happened but is still SCHEDULED is unfinished
-        // work. Any other definition here would disagree with the settlements
-        // tab about what the instructor still owes.
+    it('asks the backend for its own settlement queue instead of rebuilding it', () => {
+        // The backend decides which lessons are unfinished work; a local
+        // definition would disagree with the settlements tab about what the
+        // instructor still owes.
         expect(getLessonFilter('settlement').query).toEqual({
-            status: ['SCHEDULED'],
-            scope: 'past',
+            scope: 'settlement',
         });
     });
 
@@ -35,7 +34,6 @@ describe('LESSON_FILTERS', () => {
             'EXPIRED',
             'NO_SHOW',
             'PROPOSED',
-            'SCHEDULED',
             'SCHEDULED',
         ]);
     });

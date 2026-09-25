@@ -10,6 +10,18 @@ from ..models import DrivingLesson, DrivingLessonStatus
 from .object_scope import visible_to
 
 
+# The one rule for a lesson that ended while still scheduled: it happened or it did
+# not, and nobody has recorded which yet. The office settles it; the learner waits.
+def awaiting_settlement_q(now=None):
+    return Q(status=DrivingLessonStatus.SCHEDULED, ends_at__lt=now or timezone.now())
+
+
+def lesson_awaits_settlement(lesson, now=None):
+    return lesson.status == DrivingLessonStatus.SCHEDULED and lesson.ends_at < (
+        now or timezone.now()
+    )
+
+
 def apply_instructor_lesson_scope(queryset, membership):
     """Narrow a school-scoped lesson queryset to what `membership` may see.
 
@@ -126,6 +138,8 @@ def apply_school_lesson_filters(queryset, params):
     scope = params.get("scope")
     if scope == "upcoming":
         queryset = queryset.filter(ends_at__gte=timezone.now())
+    elif scope == "settlement":
+        queryset = queryset.filter(awaiting_settlement_q())
     elif scope == "past":
         queryset = queryset.filter(
             Q(ends_at__lt=timezone.now())

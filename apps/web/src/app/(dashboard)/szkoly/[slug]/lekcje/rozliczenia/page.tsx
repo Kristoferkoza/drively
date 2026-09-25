@@ -44,8 +44,7 @@ const LessonSettlementsPage = async ({
 
     const [lessons, schedulingOptions] = await Promise.all([
         getSchoolLessons(slug, {
-            status: 'SCHEDULED',
-            scope: 'past',
+            scope: 'settlement',
             limit: pagination.limit,
             offset: pagination.offset,
         }),

@@ -261,9 +261,11 @@ wszystkie statusy backendu i żaden nie występuje w dwóch filtrach naraz,
 status, o który nikt nie pyta, to jazda nie do znalezienia, a status w dwóch
 miejscach to jazda policzona dwa razy.
 
-„Do rozliczenia" pyta backend dokładnie o to samo, co zakładka **Rozliczenia**
-w panelu (`status=SCHEDULED` i zakres przeszły), więc oba miejsca nie mogą
-się rozjechać w definicji zaległości. Ten sam zbiór ma swój skrócony podgląd
+„Do rozliczenia" pyta backend o zakres `settlement`, tak samo jak zakładka
+**Rozliczenia** w panelu. Regułę (jazda zaplanowana, której koniec już minął)
+trzyma wyłącznie backend i z tej samej reguły korzystają skrzynka biura oraz
+kalendarz kursanta, więc żadne z tych miejsc nie może się rozjechać w
+definicji zaległości. Ten sam zbiór ma swój skrócony podgląd
 na pulpicie pracy (sekcja „Twój grafik"), pod tą samą nazwą **Do
 rozliczenia**, żeby nie kolidowała z kolejką dokumentacji poniżej, która ma
 własną nazwę.
