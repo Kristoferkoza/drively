@@ -267,12 +267,7 @@ export const issueStudentCompletionCertificate = async (
         mutate: ({ schoolSlug, courseUuid }) =>
             issueSchoolStudentCompletionCertificate(schoolSlug, courseUuid),
         isSuccess: (result) => Boolean(result.issued),
-        revalidate: ({ input }) => [
-            schoolRoutes.student.format({
-                schoolSlug: input.schoolSlug,
-                courseUuid: input.courseUuid,
-            }),
-        ],
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
         success: () => ({
             success: true,
             message: 'Zaświadczenie o ukończeniu szkolenia zostało wydane.',
@@ -318,12 +313,7 @@ export const addStudentInstallment = async (
                 note,
             }),
         isSuccess: (result) => Boolean(result.saved),
-        revalidate: ({ input }) => [
-            schoolRoutes.student.format({
-                schoolSlug: input.schoolSlug,
-                courseUuid: input.courseUuid,
-            }),
-        ],
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
         success: () => ({ success: true, message: 'Rata została zapisana.' }),
         failure: ({ result }) => ({
             success: false,
@@ -363,12 +353,7 @@ export const markStudentInstallmentPaid = async (
                 installmentUuid,
             ),
         isSuccess: (result) => Boolean(result.paid),
-        revalidate: ({ input }) => [
-            schoolRoutes.student.format({
-                schoolSlug: input.schoolSlug,
-                courseUuid: input.courseUuid,
-            }),
-        ],
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
         success: () => ({
             success: true,
             message: 'Rata oznaczona jako opłacona.',
@@ -395,12 +380,7 @@ export const unmarkStudentInstallmentPaid = async (
                 installmentUuid,
             ),
         isSuccess: (result) => Boolean(result.unpaid),
-        revalidate: ({ input }) => [
-            schoolRoutes.student.format({
-                schoolSlug: input.schoolSlug,
-                courseUuid: input.courseUuid,
-            }),
-        ],
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
         success: () => ({
             success: true,
             message: 'Wpłata została cofnięta.',
@@ -452,12 +432,7 @@ export const updateStudentInstallment = async (
                 },
             ),
         isSuccess: (result) => Boolean(result.saved),
-        revalidate: ({ input }) => [
-            schoolRoutes.student.format({
-                schoolSlug: input.schoolSlug,
-                courseUuid: input.courseUuid,
-            }),
-        ],
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
         success: () => ({ success: true, message: 'Rata została poprawiona.' }),
         failure: ({ result }) => ({
             success: false,
@@ -485,12 +460,7 @@ export const deleteStudentInstallment = async (
                 installmentUuid,
             ),
         isSuccess: (result) => Boolean(result.deleted),
-        revalidate: ({ input }) => [
-            schoolRoutes.student.format({
-                schoolSlug: input.schoolSlug,
-                courseUuid: input.courseUuid,
-            }),
-        ],
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
         success: () => ({ success: true, message: 'Rata została usunięta.' }),
         failure: ({ result }) => ({
             success: false,
@@ -627,12 +597,7 @@ export const sendStudentInvitation = async (
         isSuccess: (result) => Boolean(result.sent),
         // The card stops offering the invitation once the learner uses the
         // account, and that state is read on this page.
-        revalidate: ({ input }) => [
-            schoolRoutes.student.format({
-                schoolSlug: input.schoolSlug,
-                courseUuid: input.courseUuid,
-            }),
-        ],
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
         success: () => ({
             success: true,
             message: 'Zaproszenie zostało wysłane.',
@@ -667,12 +632,7 @@ export const grantStudentTheoryAccess = async (
         },
         mutate: (input) => grantSchoolStudentTheoryAccess(input),
         isSuccess: (result) => Boolean(result.granted),
-        revalidate: ({ input }) => [
-            schoolRoutes.student.format({
-                schoolSlug: input.schoolSlug,
-                courseUuid: input.courseUuid,
-            }),
-        ],
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
         success: () => ({
             success: true,
             message: 'Dostęp do teorii został otwarty.',

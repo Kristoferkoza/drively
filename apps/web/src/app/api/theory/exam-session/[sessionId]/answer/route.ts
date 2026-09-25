@@ -1,10 +1,10 @@
-import { NextResponse } from 'next/server';
-
-import { examAnswerRequestSchema } from '@/lib/theory/schemas';
 import { api } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
-import { proxyExamSessionResponse } from '../../lib/django-exam-session';
+import {
+    proxyExamSessionResponse,
+    readExamAnswerBody,
+} from '../../lib/django-exam-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,22 +13,12 @@ export async function POST(
     context: { params: Promise<{ sessionId: string }> },
 ) {
     const { sessionId } = await context.params;
-    const body = await request.json().catch(() => null);
-    const parsedBody = examAnswerRequestSchema.safeParse(body);
-
-    if (!parsedBody.success) {
-        return NextResponse.json(
-            { message: 'Nieprawidłowe dane odpowiedzi.' },
-            { status: 400 },
-        );
-    }
+    const body = await readExamAnswerBody(request);
+    if (body instanceof Response) return body;
 
     const response = await api.post(
         theoryApiPaths.examSessionAnswers.format({ sessionId }),
-        {
-            questionId: parsedBody.data.questionId,
-            selectedAnswer: parsedBody.data.selectedAnswer ?? null,
-        },
+        body,
     );
 
     return proxyExamSessionResponse(

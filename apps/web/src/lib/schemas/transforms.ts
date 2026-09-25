@@ -8,6 +8,17 @@ export const timeSchema = z.string();
 // on every call, so shape is all this has to assert.
 export const schoolSlugSchema = z.string().min(1);
 
+// A checkbox arrives as `on` from a native form and as a boolean from a controlled one.
+export const booleanFormValueSchema = z.preprocess(
+    (value) => value === true || value === 'true' || value === 'on',
+    z.boolean(),
+);
+
+export const nonnegativeIntegerFormValueSchema = z.coerce
+    .number()
+    .int()
+    .nonnegative();
+
 export const dateSchema = z.iso
     .date()
     .transform((date: string) => new Date(date));

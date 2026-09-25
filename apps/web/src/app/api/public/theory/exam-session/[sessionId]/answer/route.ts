@@ -1,14 +1,7 @@
-import { NextResponse } from 'next/server';
-
-import { proxyExamSessionResponse } from '@/app/api/theory/exam-session/lib/django-exam-session';
-import { examAnswerRequestSchema } from '@/lib/theory/schemas';
+import { readExamAnswerBody } from '@/app/api/theory/exam-session/lib/django-exam-session';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
-import {
-    fetchPublicTheoryApi,
-    getForwardedCookieHeader,
-    withGuestExamCookie,
-} from '../../lib/public-exam-session';
+import { forwardGuestExamSession } from '../../lib/public-exam-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,37 +9,18 @@ export async function POST(
     request: Request,
     context: { params: Promise<{ sessionId: string }> },
 ) {
+    const body = await readExamAnswerBody(request);
+    if (body instanceof Response) return body;
+
     const { sessionId } = await context.params;
-    const body = await request.json().catch(() => null);
-    const parsedBody = examAnswerRequestSchema.safeParse(body);
 
-    if (!parsedBody.success) {
-        return NextResponse.json(
-            { message: 'Nieprawidłowe dane odpowiedzi.' },
-            { status: 400 },
-        );
-    }
-
-    const response = await fetchPublicTheoryApi(
+    return forwardGuestExamSession(
+        request,
         theoryApiPaths.publicExamSessionAnswers.format({ sessionId }),
         {
             method: 'POST',
-            headers: {
-                Accept: 'application/json',
-                'Content-Type': 'application/json',
-                ...getForwardedCookieHeader(request),
-            },
-            body: JSON.stringify({
-                questionId: parsedBody.data.questionId,
-                selectedAnswer: parsedBody.data.selectedAnswer ?? null,
-            }),
+            body,
+            errorMessage: 'Nie udało się zapisać odpowiedzi.',
         },
     );
-
-    const proxiedResponse = await proxyExamSessionResponse(
-        response,
-        'Nie udało się zapisać odpowiedzi.',
-    );
-
-    return withGuestExamCookie(response, proxiedResponse);
 }

@@ -1,37 +1,35 @@
 import type { NextResponse } from 'next/server';
 
+import { proxyExamSessionResponse } from '@/app/api/theory/exam-session/lib/django-exam-session';
 import { backendFetch } from '@/server';
 
-const copyGuestExamCookie = (source: Response, target: NextResponse): void => {
-    const setCookie = source.headers.get('set-cookie');
-    if (!setCookie) return;
-
-    target.headers.set('set-cookie', setCookie);
-};
-
-export const getForwardedCookieHeader = (
+// One call on a guest session: the visitor's cookie goes out, Django's payload
+// is translated for the client, and a renewed cookie comes back with it.
+export const forwardGuestExamSession = async (
     request: Request,
-): HeadersInit | undefined => {
-    const cookie = request.headers.get('cookie');
-    if (!cookie) return undefined;
-
-    return { Cookie: cookie };
-};
-
-export const fetchPublicTheoryApi = (
     path: string,
-    init: RequestInit,
-): Promise<Response> => {
-    return backendFetch(path, {
-        ...init,
+    {
+        method,
+        body,
+        errorMessage,
+    }: { method: 'GET' | 'POST'; body?: unknown; errorMessage: string },
+): Promise<NextResponse> => {
+    const cookie = request.headers.get('cookie');
+    const response = await backendFetch(path, {
+        method,
         cache: 'no-store',
+        headers: {
+            Accept: 'application/json',
+            ...(body === undefined
+                ? {}
+                : { 'Content-Type': 'application/json' }),
+            ...(cookie ? { Cookie: cookie } : {}),
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-};
 
-export const withGuestExamCookie = (
-    source: Response,
-    target: NextResponse,
-): NextResponse => {
-    copyGuestExamCookie(source, target);
-    return target;
+    const proxied = await proxyExamSessionResponse(response, errorMessage);
+    const setCookie = response.headers.get('set-cookie');
+    if (setCookie) proxied.headers.set('set-cookie', setCookie);
+    return proxied;
 };

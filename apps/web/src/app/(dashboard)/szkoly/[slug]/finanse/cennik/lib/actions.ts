@@ -127,6 +127,20 @@ const courseOfferRefused = (result: CourseOfferMutationResult): FormState => ({
     message: result.errorMessage ?? UNEXPECTED_SERVER_ERROR,
 });
 
+// What every write on an existing offer shares: its refusal, the paths it touches and its fallbacks.
+const offerWriteOptions = {
+    isSuccess: courseOfferMutationSucceeded,
+    failure: ({ result }: { result: CourseOfferMutationResult }) =>
+        courseOfferRefused(result),
+    revalidate: ({
+        input,
+    }: {
+        input: { schoolSlug: string; offerUuid: string };
+    }) => getPricingPaths(input.schoolSlug, input.offerUuid),
+    invalidMessage: INVALID_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
+};
+
 export const createCourseOffer = createMutationAction<
     CourseOfferFormData,
     CourseOfferMutationResult,
@@ -154,16 +168,11 @@ export const updateCourseOffer = createMutationAction<
 >({
     parse: getCourseOfferUpdateInput,
     mutate: updateCourseOfferService,
-    isSuccess: courseOfferMutationSucceeded,
-    failure: ({ result }) => courseOfferRefused(result),
-    revalidate: ({ input }) =>
-        getPricingPaths(input.schoolSlug, input.offerUuid),
+    ...offerWriteOptions,
     success: () => ({
         success: true,
         message: 'Oferta kursu została zaktualizowana.',
     }),
-    invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateCourseOffer',
 });
 
@@ -188,16 +197,11 @@ export const updateCourseOfferFlags = createMutationAction<
             }),
         ),
     mutate: updateCourseOfferFlagsService,
-    isSuccess: courseOfferMutationSucceeded,
-    failure: ({ result }) => courseOfferRefused(result),
-    revalidate: ({ input }) =>
-        getPricingPaths(input.schoolSlug, input.offerUuid),
+    ...offerWriteOptions,
     success: () => ({
         success: true,
         message: 'Zapisano ustawienia sprzedaży.',
     }),
-    invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateCourseOfferFlags',
 });
 
@@ -214,13 +218,8 @@ export const updateCourseOfferVariants = createMutationAction<
             }),
         ),
     mutate: updateCourseOfferVariantsService,
-    isSuccess: courseOfferMutationSucceeded,
-    failure: ({ result }) => courseOfferRefused(result),
-    revalidate: ({ input }) =>
-        getPricingPaths(input.schoolSlug, input.offerUuid),
+    ...offerWriteOptions,
     success: () => ({ success: true, message: 'Zapisano warianty kursu.' }),
-    invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateCourseOfferVariants',
 });
 
@@ -239,13 +238,8 @@ export const updateCourseOfferVerification = createMutationAction<
             }),
         ),
     mutate: updateCourseOfferVerificationService,
-    isSuccess: courseOfferMutationSucceeded,
-    failure: ({ result }) => courseOfferRefused(result),
-    revalidate: ({ input }) =>
-        getPricingPaths(input.schoolSlug, input.offerUuid),
+    ...offerWriteOptions,
     success: () => ({ success: true, message: 'Zapisano weryfikację ceny.' }),
-    invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateCourseOfferVerification',
 });
 

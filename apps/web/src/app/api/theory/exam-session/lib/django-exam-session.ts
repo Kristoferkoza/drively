@@ -11,6 +11,7 @@ import type {
     ExamSessionPayload,
 } from '@/app/(dashboard)/teoria/lib/exam-session-types';
 import { parseApiErrorMessage } from '@/lib/api-errors';
+import { examAnswerRequestSchema } from '@/lib/theory/schemas';
 
 type DjangoExamMedia = {
     type: 'image' | 'video';
@@ -193,4 +194,22 @@ export const proxyExamSessionResponse = async (
         toFrontendExamSessionPayload(body as DjangoExamSessionPayload),
         { status: response.status },
     );
+};
+
+/** The answer body both answer routes forward, or the 400 a malformed one gets. */
+export const readExamAnswerBody = async (request: Request) => {
+    const parsed = examAnswerRequestSchema.safeParse(
+        await request.json().catch(() => null),
+    );
+    if (!parsed.success) {
+        return NextResponse.json(
+            { message: 'Nieprawidłowe dane odpowiedzi.' },
+            { status: 400 },
+        );
+    }
+
+    return {
+        questionId: parsed.data.questionId,
+        selectedAnswer: parsed.data.selectedAnswer ?? null,
+    };
 };

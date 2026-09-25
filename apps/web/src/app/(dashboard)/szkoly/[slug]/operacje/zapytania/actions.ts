@@ -4,10 +4,12 @@ import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { createFieldGetter } from '@/lib/form';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes } from '@/lib/routes';
-import { api } from '@/server';
-import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/form-state';
 
+import {
+    deleteSchoolStudentLead,
+    updateSchoolStudentLeadStatus,
+} from '../lib/api';
 import {
     studentLeadDeleteSchema,
     studentLeadStatusSchema,
@@ -34,17 +36,13 @@ export const setStudentLeadStatus = async (
             });
             return toValidationResult(parsed);
         },
-        mutate: async ({ schoolSlug, leadUuid, status }) => {
-            const response = await api.patch(
-                schoolsApiPaths.membershipStudentLead.format({
-                    schoolSlug,
-                    leadUuid,
-                }),
-                { status },
-            );
-            return response.ok;
-        },
-        isSuccess: Boolean,
+        mutate: ({ schoolSlug, leadUuid, status }) =>
+            updateSchoolStudentLeadStatus(schoolSlug, leadUuid, status),
+        isSuccess: (result) => Boolean(result.saved),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? 'Nie udało się zapisać zapytania.',
+        }),
         revalidate: ({ input }) => [
             schoolRoutes.operationsTab.format({
                 schoolSlug: input.schoolSlug,
@@ -76,16 +74,13 @@ export const deleteStudentLead = async (
             });
             return toValidationResult(parsed);
         },
-        mutate: async ({ schoolSlug, leadUuid }) => {
-            const response = await api.del(
-                schoolsApiPaths.membershipStudentLead.format({
-                    schoolSlug,
-                    leadUuid,
-                }),
-            );
-            return response.ok;
-        },
-        isSuccess: Boolean,
+        mutate: ({ schoolSlug, leadUuid }) =>
+            deleteSchoolStudentLead(schoolSlug, leadUuid),
+        isSuccess: (result) => Boolean(result.deleted),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? 'Nie udało się usunąć zapytania.',
+        }),
         revalidate: ({ input }) => [
             schoolRoutes.operationsTab.format({
                 schoolSlug: input.schoolSlug,

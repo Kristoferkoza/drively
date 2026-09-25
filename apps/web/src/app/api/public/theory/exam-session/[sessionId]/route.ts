@@ -1,11 +1,6 @@
-import { proxyExamSessionResponse } from '@/app/api/theory/exam-session/lib/django-exam-session';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
-import {
-    fetchPublicTheoryApi,
-    getForwardedCookieHeader,
-    withGuestExamCookie,
-} from '../lib/public-exam-session';
+import { forwardGuestExamSession } from '../lib/public-exam-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,21 +9,13 @@ export async function GET(
     context: { params: Promise<{ sessionId: string }> },
 ) {
     const { sessionId } = await context.params;
-    const response = await fetchPublicTheoryApi(
+
+    return forwardGuestExamSession(
+        request,
         theoryApiPaths.publicExamSession.format({ sessionId }),
         {
             method: 'GET',
-            headers: {
-                Accept: 'application/json',
-                ...getForwardedCookieHeader(request),
-            },
+            errorMessage: 'Nie znaleziono darmowej sesji egzaminu próbnego.',
         },
     );
-
-    const proxiedResponse = await proxyExamSessionResponse(
-        response,
-        'Nie znaleziono darmowej sesji egzaminu próbnego.',
-    );
-
-    return withGuestExamCookie(response, proxiedResponse);
 }

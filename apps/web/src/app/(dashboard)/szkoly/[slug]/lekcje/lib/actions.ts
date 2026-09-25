@@ -246,6 +246,40 @@ export async function getLessonDocumentationAction(
     }
 }
 
+// The three amendment writes differ only in the call they make and its wording.
+const runAmendmentMutation = (
+    logLabel: string,
+    mutate: () => Promise<MutationResult<'amendment', LessonEntryAmendment>>,
+    {
+        failureMessage,
+        successMessage,
+    }: { failureMessage: string; successMessage: string },
+) =>
+    runMutationAction<
+        MutationResult<'amendment', LessonEntryAmendment>,
+        LessonEntryAmendmentMutationResult
+    >({
+        logLabel,
+        mutate,
+        isSuccess: (result) => Boolean(result.amendment),
+        failure: (result) => ({
+            success: false,
+            message: result.errorMessage ?? failureMessage,
+        }),
+        success: (result) => ({
+            success: true,
+            message: successMessage,
+            data: result.amendment as LessonEntryAmendment,
+        }),
+        catchError: async (error) => ({
+            success: false,
+            message: await parseApiErrorMessageFromUnknown(
+                error,
+                failureMessage,
+            ),
+        }),
+    });
+
 export async function requestLessonDocumentationAmendmentAction(
     input: unknown,
 ): Promise<LessonEntryAmendmentMutationResult> {
@@ -257,37 +291,20 @@ export async function requestLessonDocumentationAmendmentAction(
         };
     }
 
-    return runMutationAction<
-        MutationResult<'amendment', LessonEntryAmendment>,
-        LessonEntryAmendmentMutationResult
-    >({
-        logLabel: 'requestLessonDocumentationAmendmentAction',
-        mutate: () =>
+    const { schoolSlug, lessonUuid, payload } = parsed.data;
+    return runAmendmentMutation(
+        'requestLessonDocumentationAmendmentAction',
+        () =>
             requestSchoolLessonDocumentationAmendment(
-                parsed.data.schoolSlug,
-                parsed.data.lessonUuid,
-                parsed.data.payload,
+                schoolSlug,
+                lessonUuid,
+                payload,
             ),
-        isSuccess: (result) => Boolean(result.amendment),
-        failure: (result) => ({
-            success: false,
-            message:
-                result.errorMessage ??
-                'Nie udało się zgłosić korekty dokumentacji.',
-        }),
-        success: (result) => ({
-            success: true,
-            message: 'Korekta wpisu oficjalnego została zgłoszona.',
-            data: result.amendment as LessonEntryAmendment,
-        }),
-        catchError: async (error) => ({
-            success: false,
-            message: await parseApiErrorMessageFromUnknown(
-                error,
-                'Nie udało się zgłosić korekty dokumentacji.',
-            ),
-        }),
-    });
+        {
+            failureMessage: 'Nie udało się zgłosić korekty dokumentacji.',
+            successMessage: 'Korekta wpisu oficjalnego została zgłoszona.',
+        },
+    );
 }
 
 export async function approveLessonDocumentationAmendmentAction(
@@ -301,38 +318,21 @@ export async function approveLessonDocumentationAmendmentAction(
         };
     }
 
-    return runMutationAction<
-        MutationResult<'amendment', LessonEntryAmendment>,
-        LessonEntryAmendmentMutationResult
-    >({
-        logLabel: 'approveLessonDocumentationAmendmentAction',
-        mutate: () =>
+    const { schoolSlug, lessonUuid, amendmentUuid, payload } = parsed.data;
+    return runAmendmentMutation(
+        'approveLessonDocumentationAmendmentAction',
+        () =>
             approveSchoolLessonDocumentationAmendment(
-                parsed.data.schoolSlug,
-                parsed.data.lessonUuid,
-                parsed.data.amendmentUuid,
-                parsed.data.payload ?? {},
+                schoolSlug,
+                lessonUuid,
+                amendmentUuid,
+                payload ?? {},
             ),
-        isSuccess: (result) => Boolean(result.amendment),
-        failure: (result) => ({
-            success: false,
-            message:
-                result.errorMessage ??
-                'Nie udało się zatwierdzić korekty dokumentacji.',
-        }),
-        success: (result) => ({
-            success: true,
-            message: 'Korekta wpisu oficjalnego została zatwierdzona.',
-            data: result.amendment as LessonEntryAmendment,
-        }),
-        catchError: async (error) => ({
-            success: false,
-            message: await parseApiErrorMessageFromUnknown(
-                error,
-                'Nie udało się zatwierdzić korekty dokumentacji.',
-            ),
-        }),
-    });
+        {
+            failureMessage: 'Nie udało się zatwierdzić korekty dokumentacji.',
+            successMessage: 'Korekta wpisu oficjalnego została zatwierdzona.',
+        },
+    );
 }
 
 export async function rejectLessonDocumentationAmendmentAction(
@@ -346,38 +346,21 @@ export async function rejectLessonDocumentationAmendmentAction(
         };
     }
 
-    return runMutationAction<
-        MutationResult<'amendment', LessonEntryAmendment>,
-        LessonEntryAmendmentMutationResult
-    >({
-        logLabel: 'rejectLessonDocumentationAmendmentAction',
-        mutate: () =>
+    const { schoolSlug, lessonUuid, amendmentUuid, payload } = parsed.data;
+    return runAmendmentMutation(
+        'rejectLessonDocumentationAmendmentAction',
+        () =>
             rejectSchoolLessonDocumentationAmendment(
-                parsed.data.schoolSlug,
-                parsed.data.lessonUuid,
-                parsed.data.amendmentUuid,
-                parsed.data.payload ?? {},
+                schoolSlug,
+                lessonUuid,
+                amendmentUuid,
+                payload ?? {},
             ),
-        isSuccess: (result) => Boolean(result.amendment),
-        failure: (result) => ({
-            success: false,
-            message:
-                result.errorMessage ??
-                'Nie udało się odrzucić korekty dokumentacji.',
-        }),
-        success: (result) => ({
-            success: true,
-            message: 'Korekta wpisu oficjalnego została odrzucona.',
-            data: result.amendment as LessonEntryAmendment,
-        }),
-        catchError: async (error) => ({
-            success: false,
-            message: await parseApiErrorMessageFromUnknown(
-                error,
-                'Nie udało się odrzucić korekty dokumentacji.',
-            ),
-        }),
-    });
+        {
+            failureMessage: 'Nie udało się odrzucić korekty dokumentacji.',
+            successMessage: 'Korekta wpisu oficjalnego została odrzucona.',
+        },
+    );
 }
 
 export async function updateLessonDocumentationAction(

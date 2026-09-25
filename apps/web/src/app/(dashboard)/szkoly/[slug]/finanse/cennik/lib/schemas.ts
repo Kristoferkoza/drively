@@ -5,14 +5,12 @@ import {
     COURSE_VARIANT_TYPES,
     courseVariantIdentitySchema,
 } from '@/lib/course-variants';
-import { schoolSlugSchema } from '@/lib/schemas/transforms';
+import {
+    booleanFormValueSchema,
+    nonnegativeIntegerFormValueSchema,
+    schoolSlugSchema,
+} from '@/lib/schemas/transforms';
 
-const booleanFormValueSchema = z.preprocess(
-    (value) => value === true || value === 'true' || value === 'on',
-    z.boolean(),
-);
-
-const nonnegativeIntegerFormValueSchema = z.coerce.number().int().nonnegative();
 const courseOfferVariantSchema = courseVariantIdentitySchema.extend({
     price: z.number().int().nonnegative(),
     theoryHours: z.number().int().nonnegative(),

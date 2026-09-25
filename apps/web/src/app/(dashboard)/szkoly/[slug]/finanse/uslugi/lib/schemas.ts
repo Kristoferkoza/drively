@@ -1,19 +1,17 @@
 import { z } from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
-import { schoolSlugSchema } from '@/lib/schemas/transforms';
+import {
+    booleanFormValueSchema,
+    nonnegativeIntegerFormValueSchema,
+    schoolSlugSchema,
+} from '@/lib/schemas/transforms';
 import {
     schoolServiceDiscountRuleSchema,
     schoolServiceFulfillmentTypeSchema,
     schoolServiceTypeSchema,
 } from '@/lib/school-services';
 
-const booleanFormValueSchema = z.preprocess(
-    (value) => value === true || value === 'true' || value === 'on',
-    z.boolean(),
-);
-
-const nonnegativeIntegerFormValueSchema = z.coerce.number().int().nonnegative();
 const quantityFormValueSchema = z.coerce.number().int().min(1).max(100);
 
 const discountRuleFormSchema = z.object({

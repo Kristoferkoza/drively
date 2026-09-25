@@ -4,10 +4,9 @@ import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { createFieldGetter } from '@/lib/form';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes } from '@/lib/routes';
-import { api } from '@/server';
-import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/form-state';
 
+import { createSchoolOfficeTask, updateSchoolOfficeTaskDone } from '../lib/api';
 import {
     officeTaskFormSchema,
     officeTaskToggleSchema,
@@ -42,19 +41,18 @@ export const createOfficeTask = async (
             });
             return toValidationResult(parsed);
         },
-        mutate: async ({ schoolSlug, title, note, dueOn, branchUuid }) => {
-            const response = await api.post(
-                schoolsApiPaths.membershipOfficeTasks.format({ schoolSlug }),
-                {
-                    title,
-                    note,
-                    dueOn: dueOn || null,
-                    branchUuid: branchUuid || null,
-                },
-            );
-            return response.ok;
-        },
-        isSuccess: Boolean,
+        mutate: ({ schoolSlug, title, note, dueOn, branchUuid }) =>
+            createSchoolOfficeTask(schoolSlug, {
+                title,
+                note,
+                dueOn: dueOn || null,
+                branchUuid: branchUuid || null,
+            }),
+        isSuccess: (result) => Boolean(result.saved),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? 'Nie udało się dodać zadania.',
+        }),
         revalidate: ({ input }) => revalidateTasks(input.schoolSlug),
         success: () => ({ success: true, message: 'Zadanie zostało dodane.' }),
         invalidMessage: 'Zadanie musi mieć tytuł.',
@@ -86,17 +84,13 @@ export const toggleOfficeTask = async (
             });
             return toValidationResult(parsed);
         },
-        mutate: async ({ schoolSlug, taskUuid, done }) => {
-            const response = await api.patch(
-                schoolsApiPaths.membershipOfficeTask.format({
-                    schoolSlug,
-                    taskUuid,
-                }),
-                { done: done === '1' },
-            );
-            return response.ok;
-        },
-        isSuccess: Boolean,
+        mutate: ({ schoolSlug, taskUuid, done }) =>
+            updateSchoolOfficeTaskDone(schoolSlug, taskUuid, done === '1'),
+        isSuccess: (result) => Boolean(result.saved),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? 'Nie udało się zapisać zadania.',
+        }),
         revalidate: ({ input }) => revalidateTasks(input.schoolSlug),
         success: () => ({ success: true, message: 'Zapisano zadanie.' }),
         invalidMessage: 'Nieprawidłowe dane zadania.',
