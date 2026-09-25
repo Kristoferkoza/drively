@@ -14,12 +14,12 @@ from rest_framework_simplejwt.settings import api_settings
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.services.sessions import revoke_user_refresh_tokens
 
-from .birth_date import validate_birth_date
 from .common import User, record_login_event
+from .legal import AccountConsentValidationMixin
 from .profile import UserSerializer
 
 
-class RegisterSerializer(serializers.ModelSerializer):
+class RegisterSerializer(AccountConsentValidationMixin, serializers.ModelSerializer):
     # Declared explicitly to drop the automatic UniqueValidator, a distinct 400
     # for a taken address being an enumeration vector: the database constraint
     # is still the floor.
@@ -61,30 +61,6 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def validate_password(self, value: str) -> str:
         validate_password(value)
-        return value
-
-    def validate_birthDate(self, value):
-        return validate_birth_date(value)
-
-    def validate_confirmData(self, value: bool) -> bool:
-        if value is not True:
-            raise serializers.ValidationError(
-                "Musisz potwierdzić poprawność danych.", code="data_confirmation_required"
-            )
-        return value
-
-    def validate_acceptTerms(self, value: bool) -> bool:
-        if value is not True:
-            raise serializers.ValidationError(
-                "Musisz zaakceptować regulamin.", code="terms_acceptance_required"
-            )
-        return value
-
-    def validate_acceptPrivacy(self, value: bool) -> bool:
-        if value is not True:
-            raise serializers.ValidationError(
-                "Musisz zaakceptować politykę prywatności.", code="privacy_acceptance_required"
-            )
         return value
 
     def create(self, validated_data):
@@ -225,6 +201,18 @@ class PasswordResetRequestSerializer(serializers.Serializer):
         return User.objects.filter(email__iexact=email, is_active=True).order_by("id").first()
 
 
+def _user_from_token_link(attrs, invalid_message: str):
+    """The active user an emailed ``uid`` and ``token`` pair points to, or one refusal for any fault."""
+    try:
+        user_id = force_str(urlsafe_base64_decode(attrs["uid"]))
+        user = User.objects.get(pk=user_id, is_active=True)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+    if user is None or not default_token_generator.check_token(user, attrs["token"]):
+        raise serializers.ValidationError({"token": invalid_message}, code="invalid_token")
+    return user
+
+
 class PasswordResetConfirmSerializer(serializers.Serializer):
     uid = serializers.CharField(write_only=True)
     token = serializers.CharField(write_only=True)
@@ -237,21 +225,9 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
                 {"confirmPassword": "Nowe hasła nie są identyczne."}, code="password_mismatch"
             )
 
-        try:
-            user_id = force_str(urlsafe_base64_decode(attrs["uid"]))
-            user = User.objects.get(pk=user_id, is_active=True)
-        except (TypeError, ValueError, OverflowError, User.DoesNotExist):
-            raise serializers.ValidationError(
-                {"token": "Link resetowania hasła jest nieprawidłowy albo wygasł."},
-                code="invalid_token",
-            ) from None
-
-        if not default_token_generator.check_token(user, attrs["token"]):
-            raise serializers.ValidationError(
-                {"token": "Link resetowania hasła jest nieprawidłowy albo wygasł."},
-                code="invalid_token",
-            )
-
+        user = _user_from_token_link(
+            attrs, "Link resetowania hasła jest nieprawidłowy albo wygasł."
+        )
         validate_password(attrs["newPassword"], user)
         attrs["user"] = user
         return attrs
@@ -299,22 +275,9 @@ class EmailVerificationConfirmSerializer(serializers.Serializer):
     token = serializers.CharField(write_only=True)
 
     def validate(self, attrs):
-        try:
-            user_id = force_str(urlsafe_base64_decode(attrs["uid"]))
-            user = User.objects.get(pk=user_id, is_active=True)
-        except (TypeError, ValueError, OverflowError, User.DoesNotExist):
-            raise serializers.ValidationError(
-                {"token": "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."},
-                code="invalid_token",
-            ) from None
-
-        if not default_token_generator.check_token(user, attrs["token"]):
-            raise serializers.ValidationError(
-                {"token": "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."},
-                code="invalid_token",
-            )
-
-        attrs["user"] = user
+        attrs["user"] = _user_from_token_link(
+            attrs, "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."
+        )
         return attrs
 
     def save(self, **kwargs):

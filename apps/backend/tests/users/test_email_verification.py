@@ -166,3 +166,26 @@ def test_the_password_reset_message_also_offers_the_app(settings, mailoutbox):
     body = mailoutbox[0].body
     web_path = body.split("http://localhost:3000/reset-hasla/")[1].split()[0]
     assert f"drively://reset-hasla/{web_path}" in body
+
+
+def test_a_tampered_verification_link_is_refused_with_its_own_message(settings):
+    settings.EMAIL_DEBUG_LINKS = True
+    settings.FRONTEND_APP_URL = "http://localhost:3000"
+    user = create_user(email="tampered@example.com", password="StrongPass123!")
+    request_response = authenticated_client(user).post(
+        "/api/v1/auth/email/verification/request/", {}, format="json"
+    )
+    link = request_response.data["debugEmailVerificationUrl"].split("/potwierdz-email/", 1)[1]
+    uid, _token = link.split("/", 1)
+
+    for payload in ({"uid": uid, "token": "not-the-token"}, {"uid": "!!", "token": "x"}):
+        response = APIClient().post(
+            "/api/v1/auth/email/verification/confirm/", payload, format="json"
+        )
+
+        assert response.status_code == 400
+        assert response.data["token"] == [
+            "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."
+        ]
+    user.refresh_from_db()
+    assert user.email_verified_at is None

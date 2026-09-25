@@ -13,8 +13,8 @@ from apps.users.services.social_auth import (
     get_valid_social_auth_token,
 )
 
-from .birth_date import validate_birth_date
 from .common import User, record_login_event
+from .legal import AccountConsentValidationMixin
 from .profile import UserSerializer
 
 
@@ -114,7 +114,9 @@ class SocialAuthOnboardingPreviewSerializer(SocialAuthTokenInputSerializer):
         }
 
 
-class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
+class SocialAuthOnboardingCompleteSerializer(
+    AccountConsentValidationMixin, SocialAuthTokenInputSerializer
+):
     firstName = serializers.CharField(source="first_name", required=False, allow_blank=True)
     lastName = serializers.CharField(source="last_name", required=False, allow_blank=True)
     birthDate = serializers.DateField(source="birth_date")
@@ -126,30 +128,6 @@ class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
     confirmData = serializers.BooleanField(write_only=True)
     acceptTerms = serializers.BooleanField(write_only=True)
     acceptPrivacy = serializers.BooleanField(write_only=True)
-
-    def validate_birthDate(self, value):
-        return validate_birth_date(value)
-
-    def validate_confirmData(self, value: bool) -> bool:
-        if value is not True:
-            raise serializers.ValidationError(
-                "Musisz potwierdzić poprawność danych.", code="data_confirmation_required"
-            )
-        return value
-
-    def validate_acceptTerms(self, value: bool) -> bool:
-        if value is not True:
-            raise serializers.ValidationError(
-                "Musisz zaakceptować regulamin.", code="terms_acceptance_required"
-            )
-        return value
-
-    def validate_acceptPrivacy(self, value: bool) -> bool:
-        if value is not True:
-            raise serializers.ValidationError(
-                "Musisz zaakceptować politykę prywatności.", code="privacy_acceptance_required"
-            )
-        return value
 
     def validate(self, attrs):
         try:

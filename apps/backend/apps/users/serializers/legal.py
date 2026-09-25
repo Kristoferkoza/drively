@@ -2,6 +2,36 @@ from rest_framework import serializers
 
 from apps.users.legal import CURRENT_VERSIONS, PRIVACY_DOCUMENT, TERMS_DOCUMENT
 
+from .birth_date import validate_birth_date
+
+
+# Validators only: a serializer declaring the fields itself keeps its own field
+# order, and no docstring because drf-spectacular would lend it to the serializer.
+class AccountConsentValidationMixin:
+    def validate_birthDate(self, value):
+        return validate_birth_date(value)
+
+    def validate_confirmData(self, value: bool) -> bool:
+        if value is not True:
+            raise serializers.ValidationError(
+                "Musisz potwierdzić poprawność danych.", code="data_confirmation_required"
+            )
+        return value
+
+    def validate_acceptTerms(self, value: bool) -> bool:
+        if value is not True:
+            raise serializers.ValidationError(
+                "Musisz zaakceptować regulamin.", code="terms_acceptance_required"
+            )
+        return value
+
+    def validate_acceptPrivacy(self, value: bool) -> bool:
+        if value is not True:
+            raise serializers.ValidationError(
+                "Musisz zaakceptować politykę prywatności.", code="privacy_acceptance_required"
+            )
+        return value
+
 
 class LegalAcceptanceSerializer(serializers.Serializer):
     """What the client says it showed, checked against what is current.
