@@ -223,6 +223,29 @@ def resolve_approval_reach(actor_membership, granted):
     return actor_scope, []
 
 
+def lock_active_school_memberships(school_id) -> list[SchoolStaffMembership]:
+    """Every active membership of the school, locked in one order for the rest of the transaction.
+
+    Two admins taking full access from each other at once would each still see the other
+    holding it. Taken before the target row, in ``pk`` order, the lock makes the second
+    request wait and then read the first one's write, instead of deadlocking.
+    """
+
+    return list(
+        SchoolStaffMembership.objects.select_for_update()
+        .filter(school_id=school_id, status=SchoolStaffMembershipStatus.ACTIVE)
+        .order_by("pk")
+    )
+
+
+def _another_full_access_holder(membership) -> bool:
+    return any(
+        has_full_staff_access(other.permissions)
+        for other in lock_active_school_memberships(membership.school_id)
+        if other.pk != membership.pk
+    )
+
+
 def reject_last_full_access_removal(membership, new_permissions):
     """Refuse a write that would leave the school with nobody holding full access.
 
@@ -233,11 +256,7 @@ def reject_last_full_access_removal(membership, new_permissions):
     if has_full_staff_access(new_permissions):
         return
 
-    other_active_memberships = SchoolStaffMembership.objects.filter(
-        school_id=membership.school_id,
-        status=SchoolStaffMembershipStatus.ACTIVE,
-    ).exclude(pk=membership.pk)
-    if any(has_full_staff_access(other.permissions) for other in other_active_memberships):
+    if _another_full_access_holder(membership):
         return
 
     raise PermissionDenied(
@@ -262,11 +281,7 @@ def reject_last_full_access_status_change(membership, to_status):
     if not has_full_staff_access(membership.permissions):
         return
 
-    other_active_memberships = SchoolStaffMembership.objects.filter(
-        school_id=membership.school_id,
-        status=SchoolStaffMembershipStatus.ACTIVE,
-    ).exclude(pk=membership.pk)
-    if any(has_full_staff_access(other.permissions) for other in other_active_memberships):
+    if _another_full_access_holder(membership):
         return
 
     raise PermissionDenied(

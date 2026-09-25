@@ -205,8 +205,7 @@ SCHOOL_WIDE_BY_DESIGN = {
         "resolve_student_bookable_slot_context": "keyed to one instructor, resolved inside the caller's reach first",
     },
     "services/membership.py": {
-        "reject_last_full_access_removal": "the school's own staff structure, which a narrower reach cannot weaken",
-        "reject_last_full_access_status_change": "the school's own staff structure, which a narrower reach cannot weaken",
+        "lock_active_school_memberships": "the school's own staff structure, which a narrower reach cannot weaken",
     },
     "services/message_templates.py": {
         "build_template_list": "one set of message wordings per school, with no branch",

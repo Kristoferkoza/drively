@@ -54,6 +54,7 @@ from ..serializers.staff.members import (
 )
 from ..serializers.staff.workload import SchoolStaffWorkloadResponseSerializer
 from ..services.membership import (
+    lock_active_school_memberships,
     reject_data_scope_escalation,
     reject_permission_escalation,
     reject_scope_contradiction,
@@ -210,6 +211,7 @@ class SchoolStaffPermissionsView(APIView):
         granted_scope = payload.validated_data.get("data_scope")
         granted_branch_uuids = payload.validated_data.get("branch_uuids")
 
+        lock_active_school_memberships(membership.school_id)
         target = _get_staff_target(membership, staff_uuid, for_update=True)
         # Editing your own set is how an admin locks themselves out with one
         # click, and no second admin is guaranteed to undo it.
@@ -331,6 +333,7 @@ class SchoolStaffStatusView(APIView):
         payload.is_valid(raise_exception=True)
         to_status = payload.validated_data["status"]
 
+        lock_active_school_memberships(membership.school_id)
         target = _get_staff_target(membership, staff_uuid, for_update=True)
         if target.pk == membership.pk:
             raise PermissionDenied(
