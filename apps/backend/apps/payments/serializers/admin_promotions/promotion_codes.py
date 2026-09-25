@@ -4,8 +4,10 @@ from apps.payments.choices import PaymentPromotionDiscountType
 from apps.payments.models import PaymentPromotionCode
 from apps.payments.selectors.catalog import get_price_by_code, get_product_by_code
 
+from ..base import ActivationWindowSerializer
 
-class PaymentAdminPromotionCodeSerializer(serializers.ModelSerializer):
+
+class PaymentAdminPromotionCodeSerializer(ActivationWindowSerializer):
     discountType = serializers.CharField(source="discount_type")
     discountPercent = serializers.DecimalField(
         source="discount_percent",
@@ -46,11 +48,6 @@ class PaymentAdminPromotionCodeSerializer(serializers.ModelSerializer):
     appliedRedemptionCount = serializers.SerializerMethodField()
     successfulRedemptionCount = serializers.SerializerMethodField()
     cancelledRedemptionCount = serializers.SerializerMethodField()
-    startsAt = serializers.DateTimeField(source="starts_at")
-    endsAt = serializers.DateTimeField(source="ends_at", allow_null=True)
-    isActive = serializers.BooleanField(source="is_active")
-    createdAt = serializers.DateTimeField(source="created_at")
-    updatedAt = serializers.DateTimeField(source="updated_at")
 
     class Meta:
         model = PaymentPromotionCode

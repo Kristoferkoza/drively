@@ -153,21 +153,21 @@ class SchoolAvailabilitySerializer(serializers.Serializer):
     instructors = InstructorAvailabilityProfileSerializer(many=True)
 
 
-class MyInstructorAvailabilitySerializer(serializers.Serializer):
-    uuid = serializers.UUIDField()
-    name = serializers.CharField()
-    email = serializers.EmailField()
-    categories = serializers.ListField(child=serializers.CharField())
-    weeklyAvailability = serializers.DictField()
-    dateExceptions = serializers.ListField(child=serializers.DictField())
+# Same payload as the school's view of an instructor, kept as its own OpenAPI component.
+class MyInstructorAvailabilitySerializer(InstructorAvailabilityProfileSerializer):
+    pass
 
 
-class InstructorLessonSlotQuerySerializer(LessonSlotQuerySerializer):
+class _InstructorSlotScopeSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField()
     vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
     enrollmentUuid = serializers.UUIDField(required=False, allow_null=True)
     drivingHourBalanceUuid = serializers.UUIDField(required=False, allow_null=True)
 
+
+class InstructorLessonSlotQuerySerializer(
+    LessonSlotQuerySerializer, _InstructorSlotScopeSerializer
+):
     def validate(self, attrs):
         reject_ambiguous_lesson_source(attrs)
         return super().validate(attrs)
@@ -186,11 +186,7 @@ class InstructorLessonSlotDaySerializer(serializers.Serializer):
     slots = InstructorLessonSlotSerializer(many=True)
 
 
-class InstructorLessonSlotResponseSerializer(serializers.Serializer):
-    instructorUuid = serializers.UUIDField()
-    vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
-    enrollmentUuid = serializers.UUIDField(required=False, allow_null=True)
-    drivingHourBalanceUuid = serializers.UUIDField(required=False, allow_null=True)
+class InstructorLessonSlotResponseSerializer(_InstructorSlotScopeSerializer):
     dateFrom = serializers.DateField()
     dateTo = serializers.DateField()
     durationMinutes = serializers.IntegerField()

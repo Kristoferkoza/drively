@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.db import models
-from django.utils import timezone
 
 from apps.common.models import TimeStampedModel, UuidModel
 
@@ -9,9 +8,10 @@ from ..choices import (
     PaymentPromotionDiscountType,
     PaymentPromotionRedemptionStatus,
 )
+from .catalog import ActivationWindowFields
 
 
-class PaymentPromotionCode(UuidModel, TimeStampedModel):
+class PaymentPromotionCode(ActivationWindowFields, UuidModel, TimeStampedModel):
     code = models.CharField(max_length=40, unique=True)
     name = models.CharField(max_length=160)
     description = models.TextField(blank=True)
@@ -59,9 +59,6 @@ class PaymentPromotionCode(UuidModel, TimeStampedModel):
     max_redemptions = models.PositiveIntegerField(null=True, blank=True)
     max_redemptions_per_user = models.PositiveSmallIntegerField(default=1)
     redeemed_count = models.PositiveIntegerField(default=0)
-    starts_at = models.DateTimeField(default=timezone.now)
-    ends_at = models.DateTimeField(null=True, blank=True)
-    is_active = models.BooleanField(default=True)
     metadata = models.JSONField(default=dict, blank=True)
 
     class Meta:

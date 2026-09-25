@@ -272,3 +272,12 @@ class PaymentEntitlementSerializer(serializers.ModelSerializer):
             "grantReference",
             "grantedByEmail",
         )
+
+
+# Read side of `ActivationWindowFields` plus the timestamps, for the admin payloads built on it.
+class ActivationWindowSerializer(serializers.ModelSerializer):
+    startsAt = serializers.DateTimeField(source="starts_at")
+    endsAt = serializers.DateTimeField(source="ends_at", allow_null=True)
+    isActive = serializers.BooleanField(source="is_active")
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")

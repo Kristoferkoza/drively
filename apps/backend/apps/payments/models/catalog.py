@@ -68,7 +68,17 @@ class PaymentPrice(UuidModel, TimeStampedModel):
         return f"{self.product.name} - {self.label}"
 
 
-class _FeePolicyFields(models.Model):
+# The window in which a policy or promotion code applies at all.
+class ActivationWindowFields(models.Model):
+    starts_at = models.DateTimeField(default=timezone.now)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        abstract = True
+
+
+class _FeePolicyFields(ActivationWindowFields):
     code = models.SlugField(max_length=120, unique=True)
     name = models.CharField(max_length=160)
     product_type = models.CharField(
@@ -84,9 +94,6 @@ class _FeePolicyFields(models.Model):
     max_fee_amount = models.PositiveIntegerField(null=True, blank=True)
     currency = models.CharField(max_length=3, default="PLN")
     priority = models.PositiveSmallIntegerField(default=100)
-    starts_at = models.DateTimeField(default=timezone.now)
-    ends_at = models.DateTimeField(null=True, blank=True)
-    is_active = models.BooleanField(default=True)
     metadata = models.JSONField(default=dict, blank=True)
 
     class Meta:
