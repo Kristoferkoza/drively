@@ -597,6 +597,24 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+def _resolve_amendment(resolve, request, school_uuid, lesson_uuid, amendment_uuid):
+    membership = get_school_lesson_documentation_membership(request.user, school_uuid)
+    serializer = LessonEntryAmendmentResolutionSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    amendment = resolve(
+        membership=membership,
+        lesson_uuid=lesson_uuid,
+        amendment_uuid=amendment_uuid,
+        data=serializer.validated_data,
+        resolved_by=request.user,
+    )
+    response_serializer = LessonEntryAmendmentSerializer(
+        amendment,
+        context={"request": request},
+    )
+    return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+
 @extend_schema(
     request=LessonEntryAmendmentResolutionSerializer,
     responses=LessonEntryAmendmentSerializer,
@@ -604,21 +622,9 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
 class SchoolDrivingLessonDocumentationAmendmentApproveView(APIView):
 
     def post(self, request, school_uuid, lesson_uuid, amendment_uuid):
-        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
-        serializer = LessonEntryAmendmentResolutionSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        amendment = approve_lesson_entry_amendment(
-            membership=membership,
-            lesson_uuid=lesson_uuid,
-            amendment_uuid=amendment_uuid,
-            data=serializer.validated_data,
-            resolved_by=request.user,
+        return _resolve_amendment(
+            approve_lesson_entry_amendment, request, school_uuid, lesson_uuid, amendment_uuid
         )
-        response_serializer = LessonEntryAmendmentSerializer(
-            amendment,
-            context={"request": request},
-        )
-        return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
 @extend_schema(
@@ -628,21 +634,9 @@ class SchoolDrivingLessonDocumentationAmendmentApproveView(APIView):
 class SchoolDrivingLessonDocumentationAmendmentRejectView(APIView):
 
     def post(self, request, school_uuid, lesson_uuid, amendment_uuid):
-        membership = get_school_lesson_documentation_membership(request.user, school_uuid)
-        serializer = LessonEntryAmendmentResolutionSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        amendment = reject_lesson_entry_amendment(
-            membership=membership,
-            lesson_uuid=lesson_uuid,
-            amendment_uuid=amendment_uuid,
-            data=serializer.validated_data,
-            resolved_by=request.user,
+        return _resolve_amendment(
+            reject_lesson_entry_amendment, request, school_uuid, lesson_uuid, amendment_uuid
         )
-        response_serializer = LessonEntryAmendmentSerializer(
-            amendment,
-            context={"request": request},
-        )
-        return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
 @extend_schema(responses=LessonDocumentationAuditLogListSerializer)

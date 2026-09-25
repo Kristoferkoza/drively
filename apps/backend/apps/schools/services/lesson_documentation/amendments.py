@@ -193,7 +193,33 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
             code="amendment_already_pending",
         )
 
-    current_value = getattr(official_entry, model_field)
+    return _create_pending_amendment(
+        lesson=lesson,
+        official_entry=official_entry,
+        teaching_note=teaching_note,
+        membership=membership,
+        requested_by=requested_by,
+        field_name=api_field,
+        field_label=field_label,
+        old_value=getattr(official_entry, model_field),
+        new_value=data["newValue"].strip(),
+        reason=data["reason"],
+    )
+
+
+def _create_pending_amendment(
+    *,
+    lesson,
+    official_entry,
+    teaching_note,
+    membership,
+    requested_by,
+    field_name,
+    field_label,
+    old_value,
+    new_value,
+    reason,
+):
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=lesson.school,
@@ -201,11 +227,11 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         membership=membership,
         requested_by=requested_by,
         status=LessonEntryAmendmentStatus.PENDING,
-        field_name=api_field,
+        field_name=field_name,
         field_label=field_label,
-        old_value_hash=_hash_old_value(current_value),
-        new_value=data["newValue"].strip(),
-        reason=data["reason"].strip(),
+        old_value_hash=_hash_old_value(old_value),
+        new_value=new_value,
+        reason=reason.strip(),
     )
     record_lesson_documentation_audit_event(
         action=LessonDocumentationAuditAction.AMENDMENT_REQUESTED,
@@ -216,7 +242,7 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         teaching_note=teaching_note,
         metadata={
             "amendmentUuid": str(amendment.uuid),
-            "fieldName": api_field,
+            "fieldName": field_name,
             "source": "documentation_amendment",
         },
     )
@@ -253,33 +279,18 @@ def _request_lesson_status_amendment(*, lesson, data, requested_by, membership):
         lesson=lesson,
         created_by=requested_by,
     )
-    amendment = LessonEntryAmendment.objects.create(
-        official_entry=official_entry,
-        school=lesson.school,
+    return _create_pending_amendment(
         lesson=lesson,
-        membership=membership,
-        requested_by=requested_by,
-        status=LessonEntryAmendmentStatus.PENDING,
-        field_name="status",
-        field_label="Status lekcji",
-        old_value_hash=_hash_old_value(lesson.status),
-        new_value=new_status,
-        reason=data["reason"].strip(),
-    )
-    record_lesson_documentation_audit_event(
-        action=LessonDocumentationAuditAction.AMENDMENT_REQUESTED,
-        membership=membership,
-        lesson=lesson,
-        actor=requested_by,
         official_entry=official_entry,
         teaching_note=teaching_note,
-        metadata={
-            "amendmentUuid": str(amendment.uuid),
-            "fieldName": "status",
-            "source": "documentation_amendment",
-        },
+        membership=membership,
+        requested_by=requested_by,
+        field_name="status",
+        field_label="Status lekcji",
+        old_value=lesson.status,
+        new_value=new_status,
+        reason=data["reason"],
     )
-    return amendment
 
 
 def _parse_amendment_value(api_field, raw_value):

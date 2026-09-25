@@ -8,6 +8,7 @@ from ...models import (
     LessonEntryAmendment,
     LessonOfficialEntry,
 )
+from ...presenters.schools import get_school_documentation_header
 from ...presenters.users import get_user_display_name
 from .access import (
     can_correct_lesson_official_entry,
@@ -64,22 +65,13 @@ def build_lesson_documentation_export_payload(*, membership, lesson_uuid, export
         .filter(official_entry=official_entry)
         .order_by("created_at", "id")
     )
-    school = lesson.school
     enrollment = lesson.enrollment if lesson.enrollment_id else None
 
     return {
         "generatedAt": timezone.now(),
         "exportedByName": get_user_display_name(exported_by) if exported_by else "",
         "exportFormat": "print_payload",
-        "school": {
-            "uuid": school.uuid,
-            "name": school.name,
-            "city": school.city,
-            "street": school.street,
-            "postalCode": school.postal_code,
-            "registryNumber": school.registry_number,
-            "registryAuthority": school.registry_authority,
-        },
+        "school": get_school_documentation_header(lesson.school),
         "course": {
             "enrollmentUuid": enrollment.uuid if enrollment else None,
             "courseLabel": enrollment.course_label if enrollment else "",

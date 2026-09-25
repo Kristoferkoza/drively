@@ -29,9 +29,7 @@ class LessonDocumentationLessonSerializer(LessonDisplayFieldsMixin, serializers.
     schoolName = serializers.CharField(source="school.name")
 
 
-class LessonOfficialEntrySerializer(serializers.ModelSerializer):
-    status = serializers.SerializerMethodField()
-    statusLabel = serializers.CharField(source="get_status_display")
+class _OfficialEntryFieldsSerializer(serializers.ModelSerializer):
     lessonDate = serializers.DateField(source="lesson_date")
     startedAt = serializers.DateTimeField(source="started_at")
     endedAt = serializers.DateTimeField(source="ended_at")
@@ -42,12 +40,6 @@ class LessonOfficialEntrySerializer(serializers.ModelSerializer):
         decimal_places=2,
     )
     officialTopic = serializers.CharField(source="official_topic", allow_blank=True)
-    startLocation = serializers.CharField(source="lesson.start_location", allow_blank=True)
-    scheduledBackdated = serializers.SerializerMethodField()
-    scheduledBackdatedAt = serializers.DateTimeField(
-        source="lesson.scheduled_backdated_at", allow_null=True
-    )
-    studentNameSnapshot = serializers.CharField(source="student_name_snapshot", allow_blank=True)
     categorySnapshot = serializers.CharField(source="category_snapshot")
     vehicleRegistrationSnapshot = serializers.CharField(
         source="vehicle_registration_snapshot",
@@ -57,18 +49,32 @@ class LessonOfficialEntrySerializer(serializers.ModelSerializer):
         source="instructor_name_snapshot",
         allow_blank=True,
     )
+    instructorSignedAt = serializers.DateTimeField(source="instructor_signed_at", allow_null=True)
+    studentSignedAt = serializers.DateTimeField(source="student_signed_at", allow_null=True)
+    studentSignatureMethod = serializers.CharField(
+        source="student_signature_method",
+        allow_blank=True,
+    )
+
+    class Meta:
+        model = LessonOfficialEntry
+
+
+class LessonOfficialEntrySerializer(_OfficialEntryFieldsSerializer):
+    status = serializers.SerializerMethodField()
+    statusLabel = serializers.CharField(source="get_status_display")
+    startLocation = serializers.CharField(source="lesson.start_location", allow_blank=True)
+    scheduledBackdated = serializers.SerializerMethodField()
+    scheduledBackdatedAt = serializers.DateTimeField(
+        source="lesson.scheduled_backdated_at", allow_null=True
+    )
+    studentNameSnapshot = serializers.CharField(source="student_name_snapshot", allow_blank=True)
     instructorRecordNumberSnapshot = serializers.CharField(
         source="instructor_record_number_snapshot",
         allow_blank=True,
     )
-    instructorSignedAt = serializers.DateTimeField(source="instructor_signed_at", allow_null=True)
     instructorSignatureMethod = serializers.CharField(
         source="instructor_signature_method",
-        allow_blank=True,
-    )
-    studentSignedAt = serializers.DateTimeField(source="student_signed_at", allow_null=True)
-    studentSignatureMethod = serializers.CharField(
-        source="student_signature_method",
         allow_blank=True,
     )
     lockedAt = serializers.DateTimeField(source="locked_at", allow_null=True)
@@ -76,8 +82,7 @@ class LessonOfficialEntrySerializer(serializers.ModelSerializer):
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
 
-    class Meta:
-        model = LessonOfficialEntry
+    class Meta(_OfficialEntryFieldsSerializer.Meta):
         fields = (
             "uuid",
             "status",
@@ -209,7 +214,7 @@ class LessonOfficialEntrySignatureSerializer(serializers.Serializer):
         return attrs
 
 
-class MyCourseLessonCardSerializer(serializers.Serializer):
+class MyCourseLessonCardSerializer(_OfficialEntryFieldsSerializer):
     """The learner's own view of a card they are asked to sign.
 
     Narrower than the office's serializer: the learner signs what the regulation puts on the card and nothing the panel keeps for itself.
@@ -217,31 +222,24 @@ class MyCourseLessonCardSerializer(serializers.Serializer):
 
     lessonUuid = serializers.UUIDField(source="lesson.uuid")
     uuid = serializers.UUIDField()
-    lessonDate = serializers.DateField(source="lesson_date")
-    startedAt = serializers.DateTimeField(source="started_at")
-    endedAt = serializers.DateTimeField(source="ended_at")
-    durationMinutes = serializers.IntegerField(source="duration_minutes")
-    practiceUnits = serializers.DecimalField(
-        source="practice_units",
-        max_digits=5,
-        decimal_places=2,
-    )
-    officialTopic = serializers.CharField(source="official_topic", allow_blank=True)
-    categorySnapshot = serializers.CharField(source="category_snapshot")
-    vehicleRegistrationSnapshot = serializers.CharField(
-        source="vehicle_registration_snapshot",
-        allow_blank=True,
-    )
-    instructorNameSnapshot = serializers.CharField(
-        source="instructor_name_snapshot",
-        allow_blank=True,
-    )
-    instructorSignedAt = serializers.DateTimeField(source="instructor_signed_at", allow_null=True)
-    studentSignedAt = serializers.DateTimeField(source="student_signed_at", allow_null=True)
-    studentSignatureMethod = serializers.CharField(
-        source="student_signature_method",
-        allow_blank=True,
-    )
+
+    class Meta(_OfficialEntryFieldsSerializer.Meta):
+        fields = (
+            "lessonUuid",
+            "uuid",
+            "lessonDate",
+            "startedAt",
+            "endedAt",
+            "durationMinutes",
+            "practiceUnits",
+            "officialTopic",
+            "categorySnapshot",
+            "vehicleRegistrationSnapshot",
+            "instructorNameSnapshot",
+            "instructorSignedAt",
+            "studentSignedAt",
+            "studentSignatureMethod",
+        )
 
 
 class LessonOfficialEntryUpdateSerializer(serializers.Serializer):

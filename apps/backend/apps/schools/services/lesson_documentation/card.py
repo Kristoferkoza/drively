@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied
 
 from ...models import CourseEnrollment
+from ...presenters.schools import get_school_documentation_header
 from ...presenters.users import get_user_display_name
 from ...selectors.lesson_documentation import (
     enrollment_lessons_missing_official_entry,
@@ -48,17 +49,8 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
         entries_with_pending_amendment=pending_amendment_uuids,
     )
 
-    school = membership.school
     return {
-        "school": {
-            "uuid": school.uuid,
-            "name": school.name,
-            "city": school.city,
-            "street": school.street,
-            "postalCode": school.postal_code,
-            "registryNumber": school.registry_number,
-            "registryAuthority": school.registry_authority,
-        },
+        "school": get_school_documentation_header(membership.school),
         "course": {
             "enrollmentUuid": enrollment.uuid,
             "courseLabel": enrollment.course_label,
