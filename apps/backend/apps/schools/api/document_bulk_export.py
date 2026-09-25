@@ -9,6 +9,24 @@ from ..services.document_bulk_export import build_bulk_document_export
 from .memberships import get_school_student_membership
 
 
+def _bulk_export_response(request, school_uuid, *, download):
+    membership = get_school_student_membership(request.user, school_uuid)
+    query = BulkExportQuerySerializer(data=request.query_params)
+    query.is_valid(raise_exception=True)
+
+    payload = build_bulk_document_export(
+        membership,
+        closed_from=query.validated_data.get("closedFrom"),
+        closed_to=query.validated_data.get("closedTo"),
+        instructor_uuid=query.validated_data.get("instructorUuid"),
+        only_closed=query.validated_data["onlyClosed"],
+        ready_only=query.validated_data["readyOnly"],
+        preview=not download and query.validated_data["preview"],
+        download=download,
+    )
+    return Response(BulkExportSerializer(payload).data)
+
+
 @extend_schema(responses=BulkExportSerializer)
 class SchoolDocumentBulkExportView(APIView):
     """Documents for a whole selection of courses at once.
@@ -25,20 +43,7 @@ class SchoolDocumentBulkExportView(APIView):
     throttle_scope = "document_bulk_export"
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
-        query = BulkExportQuerySerializer(data=request.query_params)
-        query.is_valid(raise_exception=True)
-
-        payload = build_bulk_document_export(
-            membership,
-            closed_from=query.validated_data.get("closedFrom"),
-            closed_to=query.validated_data.get("closedTo"),
-            instructor_uuid=query.validated_data.get("instructorUuid"),
-            only_closed=query.validated_data["onlyClosed"],
-            ready_only=query.validated_data["readyOnly"],
-            preview=query.validated_data["preview"],
-        )
-        return Response(BulkExportSerializer(payload).data)
+        return _bulk_export_response(request, school_uuid, download=False)
 
 
 @extend_schema(responses=BulkExportSerializer)
@@ -53,17 +58,4 @@ class SchoolDocumentBulkDownloadView(APIView):
     throttle_scope = "document_bulk_download"
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
-        query = BulkExportQuerySerializer(data=request.query_params)
-        query.is_valid(raise_exception=True)
-
-        payload = build_bulk_document_export(
-            membership,
-            closed_from=query.validated_data.get("closedFrom"),
-            closed_to=query.validated_data.get("closedTo"),
-            instructor_uuid=query.validated_data.get("instructorUuid"),
-            only_closed=query.validated_data["onlyClosed"],
-            ready_only=query.validated_data["readyOnly"],
-            download=True,
-        )
-        return Response(BulkExportSerializer(payload).data)
+        return _bulk_export_response(request, school_uuid, download=True)
