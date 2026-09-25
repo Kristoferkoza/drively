@@ -30,10 +30,18 @@ per-layer packages after it grew past single files.
 
 ### Layering and dependency direction
 
-Endpoint code stays thin. Each app groups its layers into packages split
-by domain (`api/`, `selectors/`, `services/`, `serializers/`,
-`presenters/`, `models/`). Read the stack top to bottom as the dependency
-direction - a layer may depend on the layers below it, never above:
+Endpoint code stays thin. `apps/schools` groups every layer into packages
+split by domain (`api/`, `selectors/`, `services/`, `serializers/`,
+`presenters/`, `models/`), and `apps/driver_zone` and `apps/users` do the
+same without `presenters/`. The smaller apps keep a layer in one module
+(`theory/selectors.py`, `licensing/services.py`), and `apps/payments` keeps
+its service logic in top-level modules (`orders.py`, `fees.py`,
+`refunds.py`) and feature packages (`checkouts/`, `entitlements/`,
+`promotions/`) beside its `api/`, `selectors/` and `serializers/` packages.
+New code goes into the app's layer package where one exists and into its
+existing module otherwise; a module becomes a package once it holds more
+than one domain. Read the stack top to bottom as the dependency direction -
+a layer may depend on the layers below it, never above:
 
 ```text
 api          HTTP, auth, status codes; calls selectors/services (thin)
@@ -70,9 +78,9 @@ imports from `serializers/`.
   selectors never see the request. `tests/test_views_read_query_through_serializers.py`
   rejects a `query_params.get` in any `api/` package.
 
-Every other app follows the same per-domain layer split, and the view layer
-has one name everywhere: `<app>/api/`, which `tests/test_views_no_orm.py`
-audits as a single rule rather than a list of roots.
+Whatever the layout of the other layers, the view layer has one name
+everywhere: `<app>/api/`, which `tests/test_views_no_orm.py` audits as a
+single rule rather than a list of roots.
 
 ### Conventions
 
