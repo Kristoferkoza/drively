@@ -97,57 +97,42 @@ def global_scope():
 
 
 @contextmanager
+def _outside_policies():
+    # Private so every way out keeps a public name the call-site test can pin.
+    if not _row_level_security_available() or not _in_restricted_role.get():
+        yield
+        return
+    with connection.cursor() as cursor:
+        cursor.execute("RESET ROLE")
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
+
+
 def scope_bootstrap():
     """Run the read that establishes the scope, outside the policies it feeds.
 
     The membership lookup is how the school scope gets proved, so under a policy it would find nothing; it reads one table by the caller's own account, and whatever it opens is consumed inside the block, a queryset evaluated one line later being evaluated back inside the role.
     """
-    if not _row_level_security_available() or not _in_restricted_role.get():
-        yield
-        return
-    with connection.cursor() as cursor:
-        cursor.execute("RESET ROLE")
-    try:
-        yield
-    finally:
-        with connection.cursor() as cursor:
-            cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
+    return _outside_policies()
 
 
-@contextmanager
 def public_scope():
     """Read data the school publishes on purpose, outside the policies.
 
     A named category rather than an ad-hoc exception: the school published the row itself, so a policy here turns a correct answer into a quietly wrong one, and the call sites are pinned by ``tests/schools/test_scope_escape_call_sites.py``.
     """
-    if not _row_level_security_available() or not _in_restricted_role.get():
-        yield
-        return
-    with connection.cursor() as cursor:
-        cursor.execute("RESET ROLE")
-    try:
-        yield
-    finally:
-        with connection.cursor() as cursor:
-            cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
+    return _outside_policies()
 
 
-@contextmanager
 def operator_scope():
     """Read across every school as the platform operator, not as a tenant.
 
     ``global_scope`` cannot lift the PostgreSQL role, and an operator report is the only thing that needs it: the third of three named ways past the policies, all pinned by ``tests/schools/test_scope_escape_call_sites.py``.
     """
-    if not _row_level_security_available() or not _in_restricted_role.get():
-        yield
-        return
-    with connection.cursor() as cursor:
-        cursor.execute("RESET ROLE")
-    try:
-        yield
-    finally:
-        with connection.cursor() as cursor:
-            cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
+    return _outside_policies()
 
 
 class TenantScopedManager(models.Manager):
