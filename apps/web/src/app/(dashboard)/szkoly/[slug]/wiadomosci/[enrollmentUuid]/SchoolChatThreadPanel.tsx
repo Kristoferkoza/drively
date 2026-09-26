@@ -19,6 +19,7 @@ import {
     markSchoolChatReadAction,
     sendSchoolChatMessageAction,
 } from '../lib/actions';
+import { canStaffReportMessage } from '../lib/message-report';
 
 const REPORT_MESSAGE_DESCRIPTION = [
     'Opisz, dlaczego ta wiadomość narusza zasady.',
@@ -60,21 +61,23 @@ export const SchoolChatThreadPanel = ({
                         messages={chat.messages}
                         readOnly={!chat.canSend}
                         emptyDescription="Napisz pierwszą wiadomość - kursant odpowie tutaj."
-                        renderReportAction={(message) => (
-                            <ReportContentDialog
-                                action={(prev, formData) =>
-                                    reportSchoolChatMessageAction(
-                                        schoolSlug,
-                                        enrollmentUuid,
-                                        message.uuid,
-                                        prev,
-                                        formData,
-                                    )
-                                }
-                                title="Zgłoś wiadomość"
-                                description={REPORT_MESSAGE_DESCRIPTION}
-                            />
-                        )}
+                        renderReportAction={(message) =>
+                            canStaffReportMessage(message) ? (
+                                <ReportContentDialog
+                                    action={(prev, formData) =>
+                                        reportSchoolChatMessageAction(
+                                            schoolSlug,
+                                            enrollmentUuid,
+                                            message.uuid,
+                                            prev,
+                                            formData,
+                                        )
+                                    }
+                                    title="Zgłoś wiadomość"
+                                    description={REPORT_MESSAGE_DESCRIPTION}
+                                />
+                            ) : null
+                        }
                     />
 
                     <ChatComposer

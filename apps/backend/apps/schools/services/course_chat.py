@@ -126,6 +126,11 @@ def _unread_filter(enrollment, user, last_read_at):
     )
 
 
+def is_student_message(message, enrollment):
+    # Anything the learner did not write came from the school's side, a deleted account included.
+    return message.sender_id == enrollment.user_id
+
+
 def _message_payload(message, enrollment, user):
     sender_id = message.sender_id
     return {
@@ -136,7 +141,7 @@ def _message_payload(message, enrollment, user):
             if message.sender is not None
             else "Konto usunięte"
         ),
-        "senderRole": "student" if sender_id == enrollment.user_id else "staff",
+        "senderRole": "student" if is_student_message(message, enrollment) else "staff",
         "isOwn": sender_id == (user.pk if user else None),
         "createdAt": message.created_at,
     }

@@ -11,6 +11,7 @@ from apps.schools.models import (
     SchoolReview,
     SchoolReviewStatus,
 )
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.course_chat import send_course_chat_message
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user, get_category
@@ -135,6 +136,27 @@ def test_assigned_staff_can_report_a_message_from_their_course_thread():
     report = ContentReport.objects.get(uuid=response.data["uuid"])
     assert report.content_object == message
     assert report.reporter == instructor.user
+
+
+@pytest.mark.parametrize("author", ["instructor", "reporter"])
+def test_staff_cannot_report_a_message_written_by_the_schools_own_staff(author):
+    _student, school, enrollment, instructor, *_ = _create_student_booking_fixture()
+    owner = create_user("wlasciciel-zglaszajacy@example.com")
+    create_membership(owner, school, {**OWNER_WORK_PERMISSIONS})
+    sender = instructor.user if author == "instructor" else owner
+    message = send_course_chat_message(enrollment=enrollment, sender=sender, body="Odpowiedź")
+    client = authenticated_client(owner)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}"
+        f"/chat/messages/{message.uuid}/report/",
+        {"reason": ContentReportReason.HARASSMENT},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"] == ["staff_message_not_reportable"]
+    assert not ContentReport.objects.exists()
 
 
 def test_unrelated_staff_cannot_report_a_message_outside_their_assigned_course():

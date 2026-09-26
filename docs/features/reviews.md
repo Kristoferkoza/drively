@@ -55,6 +55,12 @@ Drively z uprawnieniem do moderacji treści - nigdy dla pracowników zgłoszonej
 szkoły, niezależnie od ich uprawnień w panelu. To ten sam mechanizm, który
 obsługuje zgłoszenia wiadomości w czacie kursu.
 
+W czacie kursu kursant może zgłosić wiadomość od szkoły, a pracownik szkoły
+tylko wiadomość kursanta. Wiadomość kogoś z zespołu tej samej szkoły to sprawa
+szkoły, nie moderacji Drively: przycisk „Zgłoś” się przy niej nie pojawia (web i
+aplikacja), a serwer odrzuca takie zgłoszenie z kodem
+`staff_message_not_reportable`.
+
 ## Panel szkoły - opinie i jakość
 
 Pracownicy szkoły z odpowiednimi uprawnieniami mają wgląd w opinie w sekcji

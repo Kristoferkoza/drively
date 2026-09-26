@@ -17,21 +17,21 @@ export interface ChatMessageDisplay {
     createdAt: Date;
 }
 
-interface ChatMessageListProps {
-    messages: ChatMessageDisplay[];
+interface ChatMessageListProps<T extends ChatMessageDisplay> {
+    messages: T[];
     emptyDescription?: string;
     /** A closed course: nobody can start the thread any more. */
     readOnly?: boolean;
     /** Report trigger for a received message, never called for `isOwn`. */
-    renderReportAction?: (message: ChatMessageDisplay) => ReactNode;
+    renderReportAction?: (message: T) => ReactNode;
 }
 
-export const ChatMessageList = ({
+export const ChatMessageList = <T extends ChatMessageDisplay>({
     messages,
     emptyDescription = 'Napisz pierwszą wiadomość - szkoła odpowie tutaj.',
     readOnly = false,
     renderReportAction,
-}: ChatMessageListProps) => {
+}: ChatMessageListProps<T>) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {

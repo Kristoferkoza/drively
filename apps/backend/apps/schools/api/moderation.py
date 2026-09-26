@@ -6,6 +6,7 @@ Reporting never touches the target itself, and the queue is gated on ``IsContent
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -23,7 +24,7 @@ from ..serializers.moderation import (
     ContentReportSerializer,
 )
 from ..serializers.queries import ContentReportAdminListQuerySerializer
-from ..services.course_chat import get_staff_chat_enrollments
+from ..services.course_chat import get_staff_chat_enrollments, is_student_message
 from ..services.moderation import resolve_content_report
 from .memberships import get_school_chat_membership
 
@@ -90,7 +91,7 @@ class MyCourseChatMessageReportCreateView(APIView):
 
 @extend_schema(request=ContentReportCreateSerializer, responses={201: ContentReportSerializer})
 class SchoolCourseChatMessageReportCreateView(APIView):
-    """Staff side: report a message received in a course thread they can access."""
+    """Staff side: report a learner's message in a course thread they can access."""
 
     throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = CONTENT_REPORT_THROTTLE_SCOPE
@@ -98,6 +99,12 @@ class SchoolCourseChatMessageReportCreateView(APIView):
     def post(self, request, school_uuid, enrollment_uuid, message_uuid):
         enrollment = _get_staff_course_enrollment(request, school_uuid, enrollment_uuid)
         message = get_object_or_404(enrollment.chat_messages, uuid=message_uuid)
+        # A colleague's message is the school's own matter, not the platform's.
+        if not is_student_message(message, enrollment):
+            raise ValidationError(
+                "Do moderacji zgłasza się tylko wiadomości kursanta, nie osób z zespołu szkoły.",
+                code="staff_message_not_reportable",
+            )
         return _create_report(request, message)
 
 
