@@ -143,7 +143,9 @@ def test_publishing_submission_notifies_author():
     assert notification.type == UserNotificationType.DRIVER_ZONE_SUBMISSION
     assert notification.status == UserNotificationStatus.SUCCESS
     assert notification.title == "Zgłoszenie zostało opublikowane"
-    assert notification.action_url == "/strefa-kierowcy/moje-zgloszenia"
+    # There is no screen of one's own submissions; the published material is the destination.
+    assert notification.action_url == f"/strefa-kierowcy/materialy/{post.uuid}"
+    assert notification.action_label == "Zobacz publikację"
     assert notification.deliveries.count() == 1
 
 

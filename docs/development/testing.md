@@ -182,6 +182,12 @@ podman compose exec backend black --check .
   `tests.helpers.throttling.throttle_rate`, which also stops the throttle
   clock for the test. Patching `THROTTLE_RATES` by hand reintroduces the race
   where two requests fall either side of a window boundary.
+- Every action link the backend builds (notification `action_url`, operations
+  `actionUrl`) must open a web page: `tests/test_action_url_routes.py` walks
+  every such site and every builder against `tests/web_routes.json`, and the
+  web test `tests/app/action-url-routes.test.ts` checks each entry of that list
+  against the pages `apps/web/src/app` serves. A new builder or constant is
+  registered in the backend test; a new destination is added to the list.
 
 ## Copy-paste gate
 

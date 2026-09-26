@@ -225,6 +225,11 @@ describe('getDriverZoneMoves', () => {
 
         assert.equal(move?.title, 'Potwierdź termin jazdy');
         assert.equal(move?.urgency, 'overdue');
+        // Where the accept and decline buttons are.
+        assert.equal(
+            move?.href,
+            '/moje-kursy/22222222-2222-4222-8222-222222222222',
+        );
     });
 
     it('treats a confirmation deadline within a week as soon', () => {

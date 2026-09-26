@@ -232,9 +232,9 @@ export const getDriverZoneMoves = ({
             reason: dueAt
                 ? 'Bez potwierdzenia termin przepadnie.'
                 : 'Szkoła czeka na Twoją odpowiedź.',
-            href: myCourseRoutes.detailsBooking.format({
-                courseUuid: course.uuid,
-            }),
+            // The accept and decline buttons sit on the course overview's next
+            // lesson card, not on the calendar tab.
+            href: myCourseRoutes.details.format({ courseUuid: course.uuid }),
             actionLabel: 'Odpowiedz na propozycję',
             dueAt,
             urgency: getUrgency(dueAt, now),

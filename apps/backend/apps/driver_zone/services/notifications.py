@@ -6,7 +6,18 @@ from apps.users.models import (
 )
 from apps.users.services.notifications import create_user_notification
 
-DRIVER_ZONE_SUBMISSIONS_URL = "/strefa-kierowcy/moje-zgloszenia"
+DRIVER_ZONE_HUB_URL = "/strefa-kierowcy"
+_PUBLISHED_POST_URLS = {
+    DriverZonePostKind.EDUCATIONAL_MATERIAL: "/strefa-kierowcy/materialy/{uuid}",
+    DriverZonePostKind.LEGAL_UPDATE: "/strefa-kierowcy/aktualnosci/{uuid}",
+}
+
+
+def get_submission_decision_action(post) -> tuple[str, str]:
+    """A published post opens itself; the author has no screen of their own submissions yet."""
+    if post.status == DriverZonePostStatus.PUBLISHED:
+        return _PUBLISHED_POST_URLS[post.kind].format(uuid=post.uuid), "Zobacz publikację"
+    return DRIVER_ZONE_HUB_URL, "Otwórz Strefę Kierowcy"
 
 
 def get_driver_zone_post_kind_label(kind: str) -> str:
@@ -63,10 +74,11 @@ def notify_driver_zone_submission_decision(*, post) -> None:
     if not payload:
         return
 
+    action_url, action_label = get_submission_decision_action(post)
     create_user_notification(
         user=post.author,
         notification_type=UserNotificationType.DRIVER_ZONE_SUBMISSION,
-        action_url=DRIVER_ZONE_SUBMISSIONS_URL,
-        action_label="Zobacz moje zgłoszenia",
+        action_url=action_url,
+        action_label=action_label,
         **payload,
     )

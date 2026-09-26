@@ -13,7 +13,7 @@ from apps.common.panel_urls import (
 from apps.driver_zone.services.legal_update_subscriptions import (
     LEGAL_UPDATE_SUBSCRIPTION_ACTION_BASE_URL,
 )
-from apps.driver_zone.services.notifications import DRIVER_ZONE_SUBMISSIONS_URL
+from apps.driver_zone.services.notifications import DRIVER_ZONE_HUB_URL
 from apps.driver_zone.services.reminders import DRIVER_ZONE_REMINDER_ACTION_URL
 from apps.schools.services.join_request_notifications import WORK_SCHOOL_PICKER_URL
 from apps.users.models import (
@@ -189,7 +189,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.SUCCESS,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": "",
-            "action_url": DRIVER_ZONE_SUBMISSIONS_URL,
+            "action_url": DRIVER_ZONE_HUB_URL,
             "action_label": "Zobacz zgłoszenia",
             "created_at": now - timedelta(hours=7),
             "read_at": None,
@@ -202,7 +202,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": "",
-            "action_url": "/strefa-kierowcy/praca?miasto=Warszawa&kategoria=B",
+            "action_url": DRIVER_ZONE_HUB_URL,
             "action_label": "Zobacz oferty",
             "created_at": now - timedelta(hours=4),
             "read_at": None,
@@ -233,7 +233,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.LOW,
             "school_name": "",
-            "action_url": "/strefa-kierowcy/dla-mnie",
+            "action_url": DRIVER_ZONE_HUB_URL,
             "action_label": "Zobacz rekomendacje",
             "created_at": now - timedelta(hours=6),
             "read_at": None,

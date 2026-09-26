@@ -1,3 +1,4 @@
+from apps.common.panel_urls import student_course_exams_url
 from apps.users.models import (
     UserNotificationPriority,
     UserNotificationStatus,
@@ -78,8 +79,8 @@ def create_exam_notification(exam, *, created):
         status=notification_status,
         priority=priority,
         school_name=exam.school.name,
-        action_url=f"/moje-kursy/{exam.enrollment.uuid}",
-        action_label="Zobacz kurs",
+        action_url=student_course_exams_url(exam.enrollment),
+        action_label="Zobacz egzaminy",
     )
 
 
@@ -102,8 +103,8 @@ def create_exam_reassignment_notifications(exam, *, previous_enrollment):
             # The enrolment's own school, not `exam.school`: naming where the
             # learner was enrolled stays correct if that constraint is relaxed.
             school_name=previous_enrollment.school.name,
-            action_url=f"/moje-kursy/{previous_enrollment.uuid}",
-            action_label="Zobacz kurs",
+            action_url=student_course_exams_url(previous_enrollment),
+            action_label="Zobacz egzaminy",
         )
 
     new_user = exam.enrollment.user
@@ -116,6 +117,6 @@ def create_exam_reassignment_notifications(exam, *, previous_enrollment):
             status=UserNotificationStatus.INFO,
             priority=UserNotificationPriority.MEDIUM,
             school_name=exam.school.name,
-            action_url=f"/moje-kursy/{exam.enrollment.uuid}",
-            action_label="Zobacz kurs",
+            action_url=student_course_exams_url(exam.enrollment),
+            action_label="Zobacz egzaminy",
         )

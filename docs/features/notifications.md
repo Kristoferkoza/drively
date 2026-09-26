@@ -12,7 +12,12 @@ jazdy i nowosci w Strefie kierowcy. Strona: **Powiadomienia**.
 
 Kazde powiadomienie ma tytul i tresc, a jesli jest dokad przejsc - przycisk
 prowadzacy prosto do sprawy (np. do kursu, aktualnosci prawnej albo listy przypomnien).
-Niektore pokazuja tez nazwe szkoly.
+Niektore pokazuja tez nazwe szkoly. Powiadomienie o egzaminie otwiera zakladke
+Egzaminy kursu, a decyzja o zgloszeniu do Strefy kierowcy otwiera opublikowany
+material albo aktualnosc; odrzucone lub do poprawy prowadzi do Strefy kierowcy,
+bo osobnego ekranu wlasnych zgloszen jeszcze nie ma. Kazdy adres, pod ktory
+prowadzi powiadomienie, jest sprawdzany testem wobec stron, ktore web
+faktycznie ma.
 
 ## Skrzynka powiadomien
 

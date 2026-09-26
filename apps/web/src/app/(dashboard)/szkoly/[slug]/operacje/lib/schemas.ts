@@ -99,9 +99,10 @@ const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
     LESSON_DOCUMENTATION_MISSING: 'Udokumentuj jazdę',
     LESSON_SIGNATURE_MISSING: 'Uzupełnij podpis',
     LESSON_AMENDMENT_PENDING: 'Rozpatrz korektę',
-    INSTRUCTOR_PROPOSAL_PENDING: 'Rozpatrz propozycję',
+    // The learner decides; the office can only follow it up or withdraw it.
+    INSTRUCTOR_PROPOSAL_PENDING: 'Zobacz propozycję',
     LESSON_REQUIRES_SETTLEMENT: 'Rozlicz jazdę',
-    EXAM_UPCOMING: 'Przygotuj egzamin',
+    EXAM_UPCOMING: 'Zobacz egzamin',
     VEHICLE_DOCUMENT_EXPIRING: 'Odnów dokument pojazdu',
     STUDENT_WAITING_FOR_INSTRUCTOR: 'Przypisz instruktora',
     STUDENT_WITHOUT_FIRST_LESSON: 'Zaplanuj pierwszą jazdę',
@@ -160,7 +161,7 @@ export const getOperationsInboxItemHref = (
                 tab: 'propozycje',
             });
         case 'EXAM_UPCOMING':
-            return schoolRoutes.students.format({ schoolSlug });
+            return schoolRoutes.exams.format({ schoolSlug });
         case 'VEHICLE_DOCUMENT_EXPIRING':
             return schoolRoutes.vehicles.format({ schoolSlug });
         case 'STUDENT_MEDICAL_CERTIFICATE_EXPIRING':

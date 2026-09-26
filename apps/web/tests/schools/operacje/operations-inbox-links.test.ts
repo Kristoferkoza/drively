@@ -49,7 +49,7 @@ describe('getOperationsInboxItemHref', () => {
         );
         assert.equal(
             href('EXAM_UPCOMING'),
-            '/szkoly/warszawa-autowera/kursanci',
+            '/szkoly/warszawa-autowera/kursanci/egzaminy',
         );
         assert.equal(
             href('VEHICLE_DOCUMENT_EXPIRING'),
