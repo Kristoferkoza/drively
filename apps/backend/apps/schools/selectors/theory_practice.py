@@ -4,6 +4,7 @@ The theory account is global while the permission is not, so staff reach it only
 """
 
 from apps.theory.models import ExamSession, ExamSessionStatus
+from apps.theory.services.exam_sessions import calculate_result
 
 # Enough attempts to say something about a trend, few enough to stay readable.
 RECENT_SESSION_LIMIT = 5
@@ -22,15 +23,14 @@ def build_theory_practice_signal(enrollment) -> dict:
 
     attempts = []
     for session in sessions:
-        answers = list(session.answers.all())
-        score = sum(answer.awarded_points for answer in answers)
+        result = calculate_result(session)
         attempts.append(
             {
                 "finishedAt": session.finished_at,
-                "score": score,
-                "maxScore": session.max_score,
-                "passScore": session.pass_score,
-                "passed": score >= session.pass_score,
+                "score": result["score"],
+                "maxScore": result["maxScore"],
+                "passScore": result["passScore"],
+                "passed": result["passed"],
                 "category": session.license_category_id,
             }
         )

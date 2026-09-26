@@ -214,7 +214,9 @@ próbnego, zamiast zostawiać pustą listę.
 
 Część trybów jest darmowa, część wymaga aktywnego dostępu:
 
-- **za darmo** - jeden egzamin próbny dziennie,
+- **za darmo** - jeden egzamin próbny dziennie; liczy się rozpoczęcie, więc
+  egzamin przerwany w połowie też zużywa dzisiejsze podejście (tak samo dla
+  gościa i dla zalogowanego bez dostępu),
 - **z dostępem do teorii lub Premium** - nauka według kategorii, szybka
   powtórka, praca nad błędami oraz dodatkowe podejścia do egzaminu próbnego.
 

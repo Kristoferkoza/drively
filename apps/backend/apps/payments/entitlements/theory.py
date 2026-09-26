@@ -1,6 +1,7 @@
 from django.utils import timezone
 
 from apps.payments.constants import (
+    FREE_THEORY_EXAM_ATTEMPTS_PER_DAY,
     PREMIUM_ACCESS_ENTITLEMENT,
     THEORY_ACCESS_ENTITLEMENT,
 )
@@ -23,7 +24,7 @@ def get_theory_free_exam_attempts_remaining(user, *, today=None) -> int:
         user=user,
         started_at__date=current_day,
     ).count()
-    return max(0, 1 - used_attempts)
+    return max(0, FREE_THEORY_EXAM_ATTEMPTS_PER_DAY - used_attempts)
 
 
 def get_theory_access_status(user) -> dict:
@@ -32,7 +33,7 @@ def get_theory_access_status(user) -> dict:
     return {
         "hasTheoryAccess": has_access,
         "hasPremiumAccess": user_has_active_entitlement(user, PREMIUM_ACCESS_ENTITLEMENT),
-        "freeExamAttemptsPerDay": 1,
+        "freeExamAttemptsPerDay": FREE_THEORY_EXAM_ATTEMPTS_PER_DAY,
         "freeExamAttemptsRemainingToday": remaining if not has_access else 999,
         "canCreateExamSession": has_access or remaining > 0,
         # Null covers both "no access" and "access without an end", so the

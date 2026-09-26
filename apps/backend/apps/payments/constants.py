@@ -14,6 +14,10 @@ PROVIDER_FEE_RATE = Decimal("1.20")
 DEMO_WEBHOOK_TOLERANCE_SECONDS = 300
 
 THEORY_ACCESS_ENTITLEMENT = "theory.full_access"
+# A started exam counts, finished or not. The guest path enforces the same one
+# with a unique (guest_key_hash, started_local_date) in apps/theory/models.py,
+# so raising this needs that constraint changed as well.
+FREE_THEORY_EXAM_ATTEMPTS_PER_DAY = 1
 PREMIUM_ACCESS_ENTITLEMENT = "premium.full_access"
 COURSE_ENROLLMENT_PRODUCT_CODE = "course-enrollment"
 SCHOOL_SERVICE_PRODUCT_CODE = "school-service"
