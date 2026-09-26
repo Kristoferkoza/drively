@@ -9,10 +9,9 @@ import {
 } from '@/lib/schemas/transforms';
 
 import {
-    addScheduledAtPartIssues,
     buildScheduledAt,
-    optionalExamDateSchema,
-    optionalExamTimeSchema,
+    examDateSchema,
+    examTimeSchema,
 } from './scheduled-at-parts';
 
 const courseExamKindSchema = z.enum(['INTERNAL', 'STATE']);
@@ -83,12 +82,12 @@ export const courseExamWriteSchema = z
         }),
         examType: courseExamTypeSchema,
         status: courseExamStatusSchema,
-        scheduledDate: optionalExamDateSchema,
-        scheduledTime: optionalExamTimeSchema,
+        scheduledDate: examDateSchema,
+        scheduledTime: examTimeSchema,
         theoryPoints: optionalTheoryPointsSchema,
         practicePassed: optionalPracticePassedSchema,
         resultNote: z.string().max(1000).optional(),
-        examinerUuid: z.uuid().or(z.literal('')).optional(),
+        examinerUuid: z.uuid({ error: 'Wybierz egzaminatora.' }),
         courseScope: z.string().max(2000).optional(),
         // The exam's `updatedAt` when the form opened, echoed back so the backend
         // can tell this write from one against a changed row. Kept as the raw ISO
@@ -96,8 +95,6 @@ export const courseExamWriteSchema = z
         expectedUpdatedAt: z.iso.datetime({ offset: true }).optional(),
     })
     .superRefine((value, ctx) => {
-        addScheduledAtPartIssues(value, ctx);
-
         if (
             value.examType === 'PRACTICAL' &&
             value.theoryPoints !== null &&

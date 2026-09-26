@@ -313,7 +313,7 @@ export const createMyCourseStateExam = async (
         examKind: input.examKind,
         examType: input.examType,
         status: input.status,
-        scheduledAt: input.scheduledAt || null,
+        scheduledAt: input.scheduledAt,
         resultNote: input.resultNote ?? '',
     };
     const response = await api.post(

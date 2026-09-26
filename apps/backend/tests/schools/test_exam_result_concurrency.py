@@ -16,7 +16,7 @@ the race cannot be reproduced.
 """
 
 import threading
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 from django.db import connection, connections
@@ -67,6 +67,8 @@ def test_two_concurrent_exam_result_writes_yield_exactly_one_conflict():
         kind=CourseExamKind.INTERNAL,
         type=CourseExamType.THEORY,
         status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+        examiner=office_a,
     )
     expected_updated_at = exam.updated_at.isoformat()
     url = f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/"

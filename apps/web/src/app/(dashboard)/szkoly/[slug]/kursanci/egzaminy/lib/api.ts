@@ -53,11 +53,11 @@ const toExamPayload = (
     examKind: input.examKind,
     examType: input.examType,
     status: input.status,
-    scheduledAt: input.scheduledAt || null,
+    scheduledAt: input.scheduledAt,
     theoryPoints: input.theoryPoints ?? null,
     practicePassed: input.practicePassed ?? null,
     resultNote: input.resultNote ?? '',
-    examinerUuid: input.examinerUuid || null,
+    examinerUuid: input.examinerUuid,
     courseScope: input.courseScope ?? '',
     // Absent on create (no prior row to conflict with); JSON.stringify
     // drops the key entirely when undefined, so the backend's optional field

@@ -143,7 +143,7 @@ export const ExamFields = ({
                     placeholder="Wybierz egzaminatora"
                     searchPlaceholder="Szukaj egzaminatora"
                     emptyText="Nie znaleźliśmy takiego pracownika."
-                    clearOptionText="Brak przypisanego egzaminatora"
+                    showClearOption={false}
                 />
             </div>
 

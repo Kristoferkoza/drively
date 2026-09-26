@@ -3,10 +3,9 @@ import { z } from 'zod';
 import { reviewSchema } from '@/components/reviews/schemas';
 
 import {
-    addScheduledAtPartIssues,
     buildScheduledAt,
-    optionalExamDateSchema,
-    optionalExamTimeSchema,
+    examDateSchema,
+    examTimeSchema,
 } from '@/lib/course-exams/scheduled-at-parts';
 import {
     courseExamSchema,
@@ -161,11 +160,10 @@ export type RecordMyCourseTheoryResult = z.infer<
 export const createMyCourseStateExamSchema = z
     .object({
         examType: courseExamTypeSchema,
-        scheduledDate: optionalExamDateSchema,
-        scheduledTime: optionalExamTimeSchema,
+        scheduledDate: examDateSchema,
+        scheduledTime: examTimeSchema,
         resultNote: z.string().trim().max(1000).default(''),
     })
-    .superRefine(addScheduledAtPartIssues)
     .transform(({ scheduledDate, scheduledTime, ...value }) => ({
         ...value,
         scheduledAt: buildScheduledAt(scheduledDate, scheduledTime),

@@ -1,4 +1,5 @@
 from datetime import UTC, date, datetime
+from uuid import uuid4
 
 import pytest
 from django.utils import timezone
@@ -46,6 +47,7 @@ def test_school_course_exams_can_be_managed_and_sync_readiness():
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "THEORY",
             "status": "PASSED",
             "scheduledAt": "2026-06-10T09:00:00Z",
@@ -104,6 +106,7 @@ def test_a_student_who_turned_off_exam_reminders_gets_no_exam_notification():
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "THEORY",
             "status": "PASSED",
             "scheduledAt": "2026-06-10T09:00:00Z",
@@ -142,6 +145,7 @@ def test_exam_result_notification_names_the_date_and_theory_points():
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "THEORY",
             "status": "PASSED",
             "scheduledAt": "2026-06-10T09:00:00Z",
@@ -185,6 +189,7 @@ def test_exam_result_notification_for_practical_omits_points_but_keeps_date():
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "PRACTICAL",
             "status": "FAILED",
             "scheduledAt": "2026-06-11T10:00:00Z",
@@ -227,6 +232,7 @@ def test_two_exam_results_for_the_same_student_produce_distinguishable_notificat
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "THEORY",
             "status": "FAILED",
             "scheduledAt": "2026-01-20T09:00:00Z",
@@ -239,6 +245,7 @@ def test_two_exam_results_for_the_same_student_produce_distinguishable_notificat
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "THEORY",
             "status": "PASSED",
             "scheduledAt": "2026-06-20T09:00:00Z",
@@ -291,6 +298,7 @@ def test_school_staff_can_not_manage_state_exams():
         kind=CourseExamKind.STATE,
         type=CourseExamType.PRACTICAL,
         status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
     )
     update_response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
@@ -299,7 +307,9 @@ def test_school_staff_can_not_manage_state_exams():
     )
 
     assert create_response.status_code == 400
+    assert create_response.data["codes"] == ["internal_only"]
     assert update_response.status_code == 400
+    assert update_response.data["codes"] == ["internal_only"]
     assert (
         CourseExam.objects.filter(
             enrollment=enrollment,
@@ -354,11 +364,14 @@ def test_student_can_add_state_exam_date_to_own_course():
             "examKind": "INTERNAL",
             "examType": "THEORY",
             "status": "PASSED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
+            "examinerUuid": str(uuid4()),
         },
         format="json",
     )
 
     assert forbidden_response.status_code == 400
+    assert forbidden_response.data["codes"] == ["state_only"]
 
 
 def test_student_can_add_state_practical_exam_date_with_explicit_null_result_fields():
@@ -424,6 +437,7 @@ def test_student_can_edit_state_practical_exam_note_after_result_was_recorded_el
         type=CourseExamType.PRACTICAL,
         status=CourseExamStatus.PASSED,
         practice_passed=True,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
     )
 
     client = authenticated_client(student)
@@ -462,6 +476,7 @@ def test_student_cannot_erase_recorded_state_practical_result_by_submitting_null
         type=CourseExamType.PRACTICAL,
         status=CourseExamStatus.FAILED,
         practice_passed=False,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
     )
 
     client = authenticated_client(student)
@@ -473,6 +488,7 @@ def test_student_cannot_erase_recorded_state_practical_result_by_submitting_null
     )
 
     assert response.status_code == 400
+    assert response.data["codes"] == {"nonFieldErrors": ["state_practical_result_admin_only"]}
     exam.refresh_from_db()
     assert exam.status == CourseExamStatus.FAILED
     assert exam.practice_passed is False
@@ -566,6 +582,7 @@ def test_state_practical_exam_result_can_not_be_set_through_school_or_student_ap
             "examKind": CourseExamKind.STATE,
             "examType": CourseExamType.PRACTICAL,
             "status": CourseExamStatus.PASSED,
+            "scheduledAt": "2026-06-10T09:00:00Z",
         },
         format="json",
     )
@@ -576,12 +593,19 @@ def test_state_practical_exam_result_can_not_be_set_through_school_or_student_ap
         {
             "examType": CourseExamType.PRACTICAL,
             "status": CourseExamStatus.FAILED,
+            "scheduledAt": "2026-06-10T09:00:00Z",
         },
         format="json",
     )
 
     assert school_response.status_code == 400
+    assert school_response.data["codes"] == {
+        "nonFieldErrors": ["state_practical_result_admin_only"]
+    }
     assert student_response.status_code == 400
+    assert student_response.data["codes"] == {
+        "nonFieldErrors": ["state_practical_result_admin_only"]
+    }
     assert CourseExam.objects.filter(enrollment=enrollment).count() == 0
 
 
@@ -728,7 +752,7 @@ def test_school_can_correct_a_misassigned_internal_exam_by_reassigning_it():
         "reassign-right@example.com", first_name="Karol", last_name="Kursant"
     )
     school = create_school("OSK Korekta")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     wrong_enrollment = create_enrollment(
         user=wrong_student,
         school=school,
@@ -752,6 +776,8 @@ def test_school_can_correct_a_misassigned_internal_exam_by_reassigning_it():
         type=CourseExamType.THEORY,
         status=CourseExamStatus.PASSED,
         theory_points=70,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+        examiner=manager_membership,
     )
     CourseRequirementStatus.objects.create(
         enrollment=wrong_enrollment,
@@ -826,6 +852,8 @@ def test_a_scoped_instructor_can_not_reassign_an_exam_outside_their_own_students
         kind=CourseExamKind.INTERNAL,
         type=CourseExamType.THEORY,
         status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+        examiner=instructor,
     )
 
     client = authenticated_client(instructor.user)
@@ -836,6 +864,7 @@ def test_a_scoped_instructor_can_not_reassign_an_exam_outside_their_own_students
     )
 
     assert response.status_code == 400
+    assert response.data["codes"] == ["school_mismatch"]
     exam.refresh_from_db()
     assert exam.enrollment_id == mine.id
     assert not UserNotification.objects.filter(
@@ -871,11 +900,14 @@ def test_a_scoped_instructor_can_not_create_an_exam_for_a_student_outside_their_
             "examKind": "INTERNAL",
             "examType": "THEORY",
             "status": "SCHEDULED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
+            "examinerUuid": str(instructor.user.uuid),
         },
         format="json",
     )
 
     assert response.status_code == 400
+    assert response.data["codes"] == ["school_mismatch"]
     assert not CourseExam.objects.filter(enrollment=theirs).exists()
 
 
@@ -885,7 +917,7 @@ def test_reassigning_an_internal_exam_to_another_school_is_rejected():
     outsider = create_user("reassign-cross-school-outsider@example.com")
     school = create_school("OSK Korekta Obca A")
     other_school = create_school("OSK Korekta Obca B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -908,6 +940,8 @@ def test_reassigning_an_internal_exam_to_another_school_is_rejected():
         kind=CourseExamKind.INTERNAL,
         type=CourseExamType.THEORY,
         status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+        examiner=manager_membership,
     )
 
     client = authenticated_client(manager)
@@ -918,6 +952,7 @@ def test_reassigning_an_internal_exam_to_another_school_is_rejected():
     )
 
     assert response.status_code == 400
+    assert response.data["codes"] == ["school_mismatch"]
     exam.refresh_from_db()
     assert exam.enrollment_id == enrollment.id
 
@@ -952,6 +987,7 @@ def test_office_can_record_the_examiner_and_the_scope_of_an_internal_exam():
             "examKind": "INTERNAL",
             "examType": "PRACTICAL",
             "status": "PASSED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
             "practicePassed": True,
             "examinerUuid": str(examiner_user.uuid),
             "courseScope": "Plac manewrowy i jazda w ruchu miejskim",
@@ -1004,12 +1040,14 @@ def test_examiner_must_belong_to_the_same_school():
             "examKind": "INTERNAL",
             "examType": "THEORY",
             "status": "SCHEDULED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
             "examinerUuid": str(outside_examiner.uuid),
         },
         format="json",
     )
 
     assert response.status_code == 400
+    assert response.data["codes"] == ["examiner_invalid"]
     assert not CourseExam.objects.filter(enrollment=enrollment).exists()
 
 
@@ -1037,12 +1075,14 @@ def test_examiner_must_have_exam_management_permission():
             "examKind": "INTERNAL",
             "examType": "THEORY",
             "status": "SCHEDULED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
             "examinerUuid": str(plain_instructor.uuid),
         },
         format="json",
     )
 
     assert response.status_code == 400
+    assert response.data["codes"] == ["examiner_invalid"]
     assert not CourseExam.objects.filter(enrollment=enrollment).exists()
 
 
@@ -1066,12 +1106,14 @@ def test_examiner_and_scope_are_rejected_for_a_state_exam():
         {
             "examType": "PRACTICAL",
             "status": "SCHEDULED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
             "courseScope": "Plac manewrowy",
         },
         format="json",
     )
 
     assert response.status_code == 400
+    assert response.data["codes"] == {"courseScope": ["course_scope_internal_only"]}
     assert not CourseExam.objects.filter(enrollment=enrollment).exists()
 
 
@@ -1231,6 +1273,7 @@ def test_editing_an_unrelated_field_keeps_a_now_ineligible_recorded_examiner():
         type=CourseExamType.THEORY,
         status=CourseExamStatus.PASSED,
         theory_points=70,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
         examiner=examiner_membership,
         course_scope="Plac manewrowy",
     )
@@ -1336,6 +1379,7 @@ def test_school_office_can_not_schedule_an_internal_exam_before_the_course_start
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "THEORY",
             "status": "PASSED",
             "scheduledAt": "2026-01-12T08:00:00Z",
@@ -1345,6 +1389,7 @@ def test_school_office_can_not_schedule_an_internal_exam_before_the_course_start
     )
 
     assert response.status_code == 400
+    assert response.data["codes"] == ["scheduled_before_course_start"]
     assert not CourseExam.objects.filter(enrollment=enrollment).exists()
 
 
@@ -1408,6 +1453,7 @@ def test_school_office_can_not_schedule_two_exams_for_the_same_student_at_the_sa
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "THEORY",
             "status": "SCHEDULED",
             "scheduledAt": "2026-06-10T09:00:00Z",
@@ -1419,6 +1465,7 @@ def test_school_office_can_not_schedule_two_exams_for_the_same_student_at_the_sa
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "PRACTICAL",
             "status": "SCHEDULED",
             "scheduledAt": "2026-06-10T09:00:00Z",
@@ -1427,7 +1474,9 @@ def test_school_office_can_not_schedule_two_exams_for_the_same_student_at_the_sa
     )
 
     assert duplicate_response.status_code == 400
+    assert duplicate_response.data["codes"] == ["scheduled_at_conflict"]
     assert different_type_response.status_code == 400
+    assert different_type_response.data["codes"] == ["scheduled_at_conflict"]
     assert CourseExam.objects.filter(enrollment=enrollment).count() == 1
 
 
@@ -1461,6 +1510,7 @@ def test_a_cancelled_exam_does_not_block_a_new_one_at_the_same_minute():
         {
             "enrollmentUuid": str(enrollment.uuid),
             "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
             "examType": "THEORY",
             "status": "SCHEDULED",
             "scheduledAt": "2026-06-10T09:00:00Z",
@@ -1482,7 +1532,7 @@ def test_editing_an_exam_can_keep_its_own_unchanged_scheduled_at():
     manager = create_user("self-conflict-manager@example.com")
     student = create_user("self-conflict-student@example.com")
     school = create_school("OSK Wlasny Termin")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1498,6 +1548,7 @@ def test_editing_an_exam_can_keep_its_own_unchanged_scheduled_at():
         type=CourseExamType.THEORY,
         status=CourseExamStatus.SCHEDULED,
         scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+        examiner=manager_membership,
     )
 
     client = authenticated_client(manager)
@@ -1524,7 +1575,7 @@ def test_a_stale_expected_updated_at_is_rejected_instead_of_silently_overwriting
     manager = create_user("exam-race-manager@example.com")
     student = create_user("exam-race-student@example.com")
     school = create_school("OSK Wyscig Wynikow")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1539,6 +1590,8 @@ def test_a_stale_expected_updated_at_is_rejected_instead_of_silently_overwriting
         kind=CourseExamKind.INTERNAL,
         type=CourseExamType.THEORY,
         status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+        examiner=manager_membership,
     )
     stale_expected_updated_at = exam.updated_at.isoformat()
 
@@ -1585,7 +1638,7 @@ def test_expected_updated_at_survives_the_millisecond_precision_a_js_date_keeps(
     manager = create_user("exam-precision-manager@example.com")
     student = create_user("exam-precision-student@example.com")
     school = create_school("OSK Precyzja Czasu")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1600,6 +1653,8 @@ def test_expected_updated_at_survives_the_millisecond_precision_a_js_date_keeps(
         kind=CourseExamKind.INTERNAL,
         type=CourseExamType.THEORY,
         status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+        examiner=manager_membership,
     )
     # `.update()` bypasses `auto_now`, the only way to pin a specific
     # sub-millisecond value for this assertion.
@@ -1712,3 +1767,134 @@ def test_student_records_and_corrects_their_own_state_theory_result():
     corrected = client.patch(url, {"examType": "THEORY", "status": "PASSED"}, format="json")
     assert corrected.status_code == 200
     assert CourseExam.objects.get(uuid=created.data["uuid"]).status == CourseExamStatus.PASSED
+
+
+def _exam_term_setup(slug):
+    manager = create_user(f"{slug}-manager@example.com")
+    student = create_user(f"{slug}-student@example.com")
+    school = create_school(f"OSK {slug}")
+    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    return manager_membership, enrollment
+
+
+def test_an_exam_is_not_saved_without_a_term():
+    manager_membership, enrollment = _exam_term_setup("term-required")
+    school = enrollment.school
+    office = authenticated_client(manager_membership.user)
+    exams_url = f"/api/v1/schools/memberships/{school.uuid}/exams/"
+    internal_exam = {
+        "enrollmentUuid": str(enrollment.uuid),
+        "examKind": "INTERNAL",
+        "examType": "THEORY",
+        "status": "SCHEDULED",
+        "examinerUuid": str(manager_membership.user.uuid),
+    }
+
+    missing = office.post(exams_url, internal_exam, format="json")
+    cleared = office.post(exams_url, {**internal_exam, "scheduledAt": None}, format="json")
+    word_term = authenticated_client(enrollment.user).post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
+        {"examType": "PRACTICAL", "status": "SCHEDULED"},
+        format="json",
+    )
+
+    for response in (missing, cleared, word_term):
+        assert response.status_code == 400
+        assert response.data["scheduledAt"] == ["Podaj termin egzaminu."]
+    assert not CourseExam.objects.filter(enrollment=enrollment).exists()
+
+    term = datetime(2026, 6, 10, 9, 0, tzinfo=UTC)
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=term,
+        examiner=manager_membership,
+    )
+    saved_without_term = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.SCHEDULED,
+        examiner=manager_membership,
+    )
+
+    clearing = office.patch(f"{exams_url}{exam.uuid}/", {"scheduledAt": None}, format="json")
+    editing_without_term = office.patch(
+        f"{exams_url}{saved_without_term.uuid}/", {"resultNote": "Notatka"}, format="json"
+    )
+    completing = office.patch(
+        f"{exams_url}{saved_without_term.uuid}/",
+        {"enrollmentUuid": str(enrollment.uuid), "scheduledAt": "2026-06-11T09:00:00Z"},
+        format="json",
+    )
+
+    assert clearing.status_code == 400
+    assert clearing.data["scheduledAt"] == ["Podaj termin egzaminu."]
+    assert editing_without_term.status_code == 400
+    assert editing_without_term.data["scheduledAt"] == ["Podaj termin egzaminu."]
+    assert completing.status_code == 200
+    exam.refresh_from_db()
+    assert exam.scheduled_at == term
+
+
+def test_an_internal_exam_is_not_saved_without_an_examiner():
+    manager_membership, enrollment = _exam_term_setup("examiner-required")
+    school = enrollment.school
+    office = authenticated_client(manager_membership.user)
+    exams_url = f"/api/v1/schools/memberships/{school.uuid}/exams/"
+    internal_exam = {
+        "enrollmentUuid": str(enrollment.uuid),
+        "examKind": "INTERNAL",
+        "examType": "THEORY",
+        "status": "SCHEDULED",
+        "scheduledAt": "2026-06-10T09:00:00Z",
+    }
+
+    missing = office.post(exams_url, internal_exam, format="json")
+    cleared = office.post(exams_url, {**internal_exam, "examinerUuid": None}, format="json")
+
+    for response in (missing, cleared):
+        assert response.status_code == 400
+        assert response.data["examinerUuid"] == ["Wybierz egzaminatora."]
+    assert not CourseExam.objects.filter(enrollment=enrollment).exists()
+
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+        examiner=manager_membership,
+    )
+    saved_without_examiner = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 11, 9, 0, tzinfo=UTC),
+    )
+
+    clearing = office.patch(f"{exams_url}{exam.uuid}/", {"examinerUuid": None}, format="json")
+    editing_without_examiner = office.patch(
+        f"{exams_url}{saved_without_examiner.uuid}/", {"resultNote": "Notatka"}, format="json"
+    )
+
+    for response in (clearing, editing_without_examiner):
+        assert response.status_code == 400
+        assert response.data["examinerUuid"] == ["Wybierz egzaminatora."]
+    exam.refresh_from_db()
+    assert exam.examiner_id == manager_membership.id

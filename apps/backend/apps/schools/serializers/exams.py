@@ -18,6 +18,8 @@ from ..presenters.users import get_user_display_name
 from ..selectors.students import get_scoped_enrollment_ids
 from ..services.readiness import get_exam_display_label, sync_readiness_from_exam
 
+EXAM_TERM_REQUIRED = "Podaj termin egzaminu."
+
 
 class CourseExamStudentOptionSerializer(serializers.Serializer):
     """One learner the exam dialog may name, with what its label needs and nothing else."""
@@ -162,7 +164,9 @@ class CourseExamWriteSerializer(serializers.Serializer):
     status = serializers.ChoiceField(
         choices=CourseExamStatus.choices, default=CourseExamStatus.SCHEDULED
     )
-    scheduledAt = serializers.DateTimeField(required=False, allow_null=True)
+    scheduledAt = serializers.DateTimeField(
+        error_messages={"required": EXAM_TERM_REQUIRED, "null": EXAM_TERM_REQUIRED}
+    )
     theoryPoints = serializers.IntegerField(
         required=False, allow_null=True, min_value=0, max_value=74
     )
@@ -183,6 +187,7 @@ class CourseExamWriteSerializer(serializers.Serializer):
         "state_practical_result_admin_only": (
             "Wynik egzaminu praktycznego WORD może być uzupełniony tylko w panelu administratora."
         ),
+        "examiner_required": "Wybierz egzaminatora.",
         "examiner_internal_only": "Egzaminatora można przypisać tylko egzaminowi wewnętrznemu.",
         "course_scope_internal_only": "Zakres egzaminu można opisać tylko dla egzaminu wewnętrznego.",
         "examiner_invalid": (
@@ -199,6 +204,10 @@ class CourseExamWriteSerializer(serializers.Serializer):
     }
 
     def validate(self, attrs):
+        # Reached by an edit of an exam saved before the term was required.
+        if attrs.get("scheduledAt") is None:
+            raise serializers.ValidationError({"scheduledAt": EXAM_TERM_REQUIRED}, code="required")
+
         exam_type = attrs.get("examType")
         if exam_type == CourseExamType.PRACTICAL and attrs.get("theoryPoints") is not None:
             raise serializers.ValidationError(
@@ -243,6 +252,11 @@ class CourseExamWriteSerializer(serializers.Serializer):
         ):
             attrs["practicePassed"] = status == CourseExamStatus.PASSED
 
+        if exam_kind == CourseExamKind.INTERNAL and attrs.get("examinerUuid") is None:
+            raise serializers.ValidationError(
+                {"examinerUuid": self.error_messages["examiner_required"]},
+                code="examiner_required",
+            )
         if exam_kind != CourseExamKind.INTERNAL:
             if attrs.get("examinerUuid") is not None:
                 raise serializers.ValidationError(
@@ -383,6 +397,9 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
     examKind = serializers.ChoiceField(choices=CourseExamKind.values, required=False)
     examType = serializers.ChoiceField(choices=CourseExamType.values, required=False)
     status = serializers.ChoiceField(choices=CourseExamStatus.choices, required=False)
+    scheduledAt = serializers.DateTimeField(
+        required=False, error_messages={"null": EXAM_TERM_REQUIRED}
+    )
     # The client's own copy of `updatedAt`, echoed back so the view can tell a
     # stale read from the current row. Optional, so a caller that does not send
     # it keeps writing unconditionally.

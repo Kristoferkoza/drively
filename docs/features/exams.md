@@ -69,8 +69,10 @@ Egzamin ma zaplanowana date i godzine oraz status:
 - **niezdany**,
 - **anulowany**.
 
-Termin egzaminu podlega dwóm regułom, wspólnym dla egzaminu wewnętrznego i
-terminu WORD wpisywanego przez kursanta:
+Termin jest wymagany: ani egzamin wewnętrzny, ani termin WORD kursanta nie
+zapisze się bez daty i godziny, także przy edycji wpisu zapisanego kiedyś bez
+terminu. Poza tym termin podlega dwóm regułom, wspólnym dla egzaminu
+wewnętrznego i terminu WORD wpisywanego przez kursanta:
 
 - **nie wcześniej niż start kursu** - data egzaminu nie może wypaść przed
   dniem rozpoczęcia kursu, do którego należy,
@@ -158,7 +160,9 @@ do samego podglądu ma każdy, kto widzi listę egzaminów.
 
 **Egzaminator i zakres.** Pracownik z uprawnieniem do zarządzania egzaminami
 uzupełnia egzaminatora i zakres w tym samym oknie edycji egzaminu, w którym
-ustawia termin, status i wynik. Egzaminatora wybiera się z listy aktywnych
+ustawia termin, status i wynik. Egzaminator jest wymagany: egzamin wewnętrzny
+bez niego nie zapisze się ani przy dodaniu, ani przy edycji, a zakres pozostaje
+opcjonalny. Egzaminatora wybiera się z listy aktywnych
 pracowników szkoły uprawnionych do zarządzania egzaminami - arkusz nie nazywa
 osoby, która tego uprawnienia nie ma. Po podpisaniu arkusza przez egzaminatora
 ani egzaminatora, ani zakresu nie da się już zmienić - podobnie jak wyniku i

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { createMyCourseStateExamSchema } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import { courseExamWriteSchema } from '@/lib/course-exams/schemas';
 
 const baseInput = {
@@ -9,11 +10,12 @@ const baseInput = {
     examKind: 'INTERNAL' as const,
     examType: 'THEORY' as const,
     status: 'SCHEDULED' as const,
-    scheduledDate: '',
-    scheduledTime: '',
+    scheduledDate: '2026-10-05',
+    scheduledTime: '09:30',
     theoryPoints: '',
     practicePassed: '',
     resultNote: '',
+    examinerUuid: '22222222-2222-4222-a222-222222222222',
 };
 
 describe('courseExamWriteSchema examiner and scope fields (QA-WEB-062)', () => {
@@ -36,19 +38,25 @@ describe('courseExamWriteSchema examiner and scope fields (QA-WEB-062)', () => {
         );
     });
 
-    it('accepts an empty string for "no examiner selected"', () => {
-        const result = courseExamWriteSchema.safeParse({
-            ...baseInput,
-            examinerUuid: '',
-            courseScope: '',
-        });
+    it('refuses an internal exam without an examiner', () => {
+        for (const examinerUuid of ['', undefined]) {
+            const result = courseExamWriteSchema.safeParse({
+                ...baseInput,
+                examinerUuid,
+            });
 
-        assert.equal(result.success, true);
-        if (!result.success) return;
-        assert.equal(result.data.examinerUuid, '');
+            assert.equal(result.success, false, String(examinerUuid));
+            assert.deepEqual(
+                result.error?.issues.map((issue) => [
+                    issue.path.join('.'),
+                    issue.message,
+                ]),
+                [['examinerUuid', 'Wybierz egzaminatora.']],
+            );
+        }
     });
 
-    it('accepts a request with no examiner or scope submitted at all', () => {
+    it('accepts a request with no scope submitted at all', () => {
         const result = courseExamWriteSchema.safeParse(baseInput);
 
         assert.equal(result.success, true);
@@ -91,5 +99,76 @@ describe('courseExamWriteSchema expectedUpdatedAt field (QA-WEB-068)', () => {
         });
 
         assert.equal(result.success, false);
+    });
+});
+
+describe('courseExamWriteSchema scheduled term', () => {
+    it('refuses an exam without a date or a time', () => {
+        const cases = [
+            [
+                { scheduledDate: '', scheduledTime: '' },
+                ['Podaj datę egzaminu.', 'Podaj godzinę egzaminu.'],
+            ],
+            [
+                { scheduledDate: '2026-10-05', scheduledTime: '' },
+                ['Podaj godzinę egzaminu.'],
+            ],
+            [
+                { scheduledDate: '', scheduledTime: '09:30' },
+                ['Podaj datę egzaminu.'],
+            ],
+        ] as const;
+
+        for (const [term, messages] of cases) {
+            const result = courseExamWriteSchema.safeParse({
+                ...baseInput,
+                ...term,
+            });
+
+            assert.equal(result.success, false, JSON.stringify(term));
+            const firstPerField = new Map<string, string>();
+            for (const issue of result.error?.issues ?? []) {
+                const field = issue.path.join('.');
+                if (!firstPerField.has(field)) {
+                    firstPerField.set(field, issue.message);
+                }
+            }
+            assert.deepEqual([...firstPerField.values()], messages);
+        }
+    });
+
+    it('joins the date and the time into scheduledAt', () => {
+        const result = courseExamWriteSchema.safeParse(baseInput);
+
+        assert.equal(result.success, true);
+        assert.equal(result.data?.scheduledAt, '2026-10-05T09:30');
+    });
+});
+
+describe('createMyCourseStateExamSchema scheduled term', () => {
+    it('refuses a WORD term without a date or a time', () => {
+        for (const term of [
+            { scheduledDate: '', scheduledTime: '' },
+            { scheduledDate: '2026-10-05', scheduledTime: '' },
+            { scheduledDate: '', scheduledTime: '09:30' },
+        ]) {
+            const result = createMyCourseStateExamSchema.safeParse({
+                examType: 'THEORY',
+                ...term,
+            });
+
+            assert.equal(result.success, false, JSON.stringify(term));
+        }
+    });
+
+    it('accepts a full term', () => {
+        const result = createMyCourseStateExamSchema.safeParse({
+            examType: 'PRACTICAL',
+            scheduledDate: '2026-10-05',
+            scheduledTime: '09:30',
+        });
+
+        assert.equal(result.success, true);
+        assert.equal(result.data?.scheduledAt, '2026-10-05T09:30');
     });
 });

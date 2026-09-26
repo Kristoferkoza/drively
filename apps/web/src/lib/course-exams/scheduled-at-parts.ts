@@ -5,7 +5,7 @@ import { formatIsoDate, formatTime } from '@/lib/formatters/date';
 const DATE_PART_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PART_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-const normalizeOptionalTextValue = (value: unknown) =>
+const normalizeTextValue = (value: unknown) =>
     value === null || value === undefined ? '' : value;
 
 const isDatePartValid = (value: string): boolean => {
@@ -21,52 +21,28 @@ const isDatePartValid = (value: string): boolean => {
     );
 };
 
-export const optionalExamDateSchema = z.preprocess(
-    normalizeOptionalTextValue,
+export const examDateSchema = z.preprocess(
+    normalizeTextValue,
     z
         .string()
         .trim()
-        .refine((value) => value === '' || isDatePartValid(value), {
-            error: 'Podaj poprawną datę egzaminu.',
-        }),
+        .min(1, 'Podaj datę egzaminu.')
+        .refine(isDatePartValid, { error: 'Podaj poprawną datę egzaminu.' }),
 );
 
-export const optionalExamTimeSchema = z.preprocess(
-    normalizeOptionalTextValue,
+export const examTimeSchema = z.preprocess(
+    normalizeTextValue,
     z
         .string()
         .trim()
-        .refine((value) => value === '' || TIME_PART_PATTERN.test(value), {
-            error: 'Podaj poprawną godzinę egzaminu.',
-        }),
+        .min(1, 'Podaj godzinę egzaminu.')
+        .regex(TIME_PART_PATTERN, 'Podaj poprawną godzinę egzaminu.'),
 );
-
-export const addScheduledAtPartIssues = (
-    value: { scheduledDate: string; scheduledTime: string },
-    ctx: z.RefinementCtx,
-) => {
-    if (value.scheduledDate && !value.scheduledTime) {
-        ctx.addIssue({
-            code: 'custom',
-            path: ['scheduledTime'],
-            message: 'Podaj godzinę egzaminu.',
-        });
-    }
-
-    if (!value.scheduledDate && value.scheduledTime) {
-        ctx.addIssue({
-            code: 'custom',
-            path: ['scheduledDate'],
-            message: 'Podaj datę egzaminu.',
-        });
-    }
-};
 
 export const buildScheduledAt = (
     scheduledDate: string,
     scheduledTime: string,
-): string =>
-    scheduledDate && scheduledTime ? `${scheduledDate}T${scheduledTime}` : '';
+): string => `${scheduledDate}T${scheduledTime}`;
 
 // Zoned formatters rather than `Date.getTimezoneOffset()` keep the prefilled
 // values identical on server and client, which avoids a hydration mismatch and a
