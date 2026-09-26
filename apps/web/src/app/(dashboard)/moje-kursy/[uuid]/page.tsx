@@ -75,8 +75,6 @@ const MyCourseOverviewPage = async ({
     // shows it is switched off in the pilot, so this is where it stays reachable.
     const moves = getDriverZoneMoves({ readiness, course, now: new Date() });
 
-    const paymentStatus = course.payment?.status ?? 'MISSING';
-
     return (
         <div className="space-y-4">
             <DriverZoneNowSection moves={moves} />
@@ -116,7 +114,6 @@ const MyCourseOverviewPage = async ({
                     courseUuid={course.uuid}
                     payment={course.payment}
                     installments={course.installments}
-                    paymentStatus={paymentStatus}
                 />
                 <CourseSchoolContactCard school={course.school} />
             </div>

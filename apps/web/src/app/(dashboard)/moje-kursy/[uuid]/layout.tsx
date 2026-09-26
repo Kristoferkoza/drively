@@ -19,7 +19,6 @@ const MyCourseDetailsLayout = async ({
     const course = await getMyCourse(uuid);
     if (!course) notFound();
 
-    const paymentStatus = course.payment?.status ?? 'MISSING';
     const title = course.courseLabel
         ? `Kurs kat. ${course.category} - ${course.courseLabel}`
         : `Kurs kat. ${course.category}`;
@@ -33,7 +32,7 @@ const MyCourseDetailsLayout = async ({
                 backLinkText="Wróć do kursów"
             />
 
-            <CourseHero course={course} paymentStatus={paymentStatus} />
+            <CourseHero course={course} />
 
             <CourseTabs
                 baseHref={myCourseRoutes.details.format({ courseUuid: uuid })}

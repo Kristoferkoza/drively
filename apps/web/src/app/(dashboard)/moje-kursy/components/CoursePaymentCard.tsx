@@ -1,19 +1,17 @@
 import { CreditCard } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { NoticeBox } from '@/components/NoticeBox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import { myCourseRoutes } from '@/lib/routes';
-import {
-    getCoursePaymentStatusLabel,
-    type PaymentStatus,
-} from '@/lib/status/payments';
+import { getCoursePaymentStatusLabel } from '@/lib/status/payments';
 
 import { getCoursePaymentNote } from '../lib/payment-note';
+import { getCoursePaymentSections } from '../lib/payment-sections';
 import type { MyCourse } from '../lib/schemas';
 import { CourseInfoStat } from './CourseInfoStat';
 
@@ -21,20 +19,45 @@ interface CoursePaymentCardProps {
     courseUuid: string;
     payment: MyCourse['payment'];
     installments: MyCourse['installments'];
-    paymentStatus: PaymentStatus;
 }
 
-// Two sources can be present at once: `payment` is a Drively checkout, null for
-// everybody the school entered itself, and `installments` is what the office
-// agreed and ticked off as it arrived.
+const PaymentBlock = ({
+    title,
+    rows,
+    children,
+}: {
+    title: string;
+    rows: { label: string; value: string }[];
+    children?: React.ReactNode;
+}) => (
+    <section className="space-y-2 rounded-md border p-3">
+        <Heading level={3} size="label">
+            {title}
+        </Heading>
+        {rows.map((row) => (
+            <CourseInfoStat
+                key={row.label}
+                icon={CreditCard}
+                label={row.label}
+                value={row.value}
+            />
+        ))}
+        {children}
+    </section>
+);
+
+// The course's only place for payment: the header and the list card show the
+// course status alone.
 export const CoursePaymentCard = ({
     courseUuid,
     payment,
     installments,
-    paymentStatus,
 }: CoursePaymentCardProps) => {
-    const hasSchedule = installments.installments.length > 0;
-    const note = getCoursePaymentNote(paymentStatus);
+    const { initial, schedule } = getCoursePaymentSections(
+        payment,
+        installments,
+    );
+    const note = payment ? getCoursePaymentNote(payment.status) : null;
 
     return (
         <Card>
@@ -57,55 +80,12 @@ export const CoursePaymentCard = ({
                     />
                 )}
 
-                {/* Both sources when both exist, not one instead of the other.
-                    A learner can have paid through the checkout and then have
-                    the school record a follow-up instalment in cash on the same
-                    course; hiding the transaction would take away the status
-                    and any refund they already had. */}
-                {(!hasSchedule || payment) && (
-                    <>
-                        <CourseInfoStat
-                            icon={CreditCard}
-                            label="Status"
-                            value={getCoursePaymentStatusLabel(paymentStatus)}
-                        />
-                        <CourseInfoStat
-                            icon={CreditCard}
-                            label={
-                                hasSchedule
-                                    ? `Zapłacono w ${BRAND_NAME}`
-                                    : 'Kwota'
-                            }
-                            value={payment ? formatMoney(payment.amount) : '-'}
-                        />
-                        {payment && payment.refundedAmount > 0 && (
-                            <CourseInfoStat
-                                icon={CreditCard}
-                                label="Zwrócono"
-                                value={formatMoney(payment.refundedAmount)}
-                            />
-                        )}
-                    </>
+                {initial && (
+                    <PaymentBlock title="Płatność początkowa" rows={initial} />
                 )}
 
-                {hasSchedule && (
-                    <>
-                        <CourseInfoStat
-                            icon={CreditCard}
-                            label="Uzgodniono"
-                            value={formatMoney(installments.totalAmount)}
-                        />
-                        <CourseInfoStat
-                            icon={CreditCard}
-                            label="Wpłacono"
-                            value={formatMoney(installments.paidAmount)}
-                        />
-                        <CourseInfoStat
-                            icon={CreditCard}
-                            label="Pozostało"
-                            value={formatMoney(installments.outstandingAmount)}
-                        />
-
+                {schedule && (
+                    <PaymentBlock title="Raty" rows={schedule}>
                         <ul className="space-y-1 border-t pt-3">
                             {installments.installments.map((installment) => (
                                 <li
@@ -134,7 +114,15 @@ export const CoursePaymentCard = ({
                                 </li>
                             ))}
                         </ul>
-                    </>
+                    </PaymentBlock>
+                )}
+
+                {!initial && !schedule && (
+                    <CourseInfoStat
+                        icon={CreditCard}
+                        label="Status"
+                        value={getCoursePaymentStatusLabel('MISSING')}
+                    />
                 )}
             </CardContent>
         </Card>

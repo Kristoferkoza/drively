@@ -1,12 +1,8 @@
 import { Heading } from '@/components/Heading';
-import {
-    CoursePaymentStatusBadge,
-    CourseStatusBadge,
-} from '@/components/status';
+import { CourseStatusBadge } from '@/components/status';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
-import type { PaymentStatus } from '@/lib/status/payments';
 
 import type { MyCourse } from '../lib/schemas';
 import { formatCourseTitle } from '../lib/utils';
@@ -15,10 +11,9 @@ import { CourseProgressCard } from './CourseProgressCard';
 
 interface CourseHeroProps {
     course: MyCourse;
-    paymentStatus: PaymentStatus;
 }
 
-export const CourseHero = ({ course, paymentStatus }: CourseHeroProps) => (
+export const CourseHero = ({ course }: CourseHeroProps) => (
     <Card marker>
         <CardContent className="space-y-6 p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -53,7 +48,6 @@ export const CourseHero = ({ course, paymentStatus }: CourseHeroProps) => (
 
                 <div className="flex flex-wrap gap-2 sm:justify-end">
                     <CourseStatusBadge status={course.status} />
-                    <CoursePaymentStatusBadge status={paymentStatus} />
                 </div>
             </div>
 

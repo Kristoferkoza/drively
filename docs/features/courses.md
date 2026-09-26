@@ -339,6 +339,13 @@ Strefa Kierowcy jest wyłączona.
 **Karty jazd do podpisu** stoją na Przeglądzie kursu i na zakładce **Jazdy**,
 bo tam jest jazda, której karta dotyczy.
 
+**Płatność kursu ma jedno miejsce**: kartę „Płatność” na Przeglądzie kursu.
+Nagłówek kursu i karta na liście kursów pokazują tylko status kursu. W karcie
+dawna płatność przez Drively (status, zapłacono, zwrócono) to osobny, podpisany
+blok „Płatność początkowa”, a harmonogram uzgodniony ze szkołą to blok „Raty”,
+więc zwrot pierwszej płatności nie czyta się jak część zaległej raty. Kurs bez
+żadnego z nich ma tylko status „Brak płatności”.
+
 **Nieudana płatność** mówi w karcie płatności, co się stało (operator jej nie
 potwierdził i nic nie zostało pobrane, więc kurs nie jest opłacony) i co zrobić
 dalej, z odnośnikiem do wiadomości ze szkołą. Pozostałe statusy mają tylko

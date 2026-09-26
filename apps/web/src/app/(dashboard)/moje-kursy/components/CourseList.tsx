@@ -38,8 +38,8 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
             <div>
                 <Heading level={2}>Twoje kursy</Heading>
                 <p className="text-muted-foreground text-sm">
-                    Śledź postęp teorii, praktyki, płatności i najbliższe
-                    lekcje.
+                    Śledź postęp teorii, praktyki i najbliższe lekcje. Płatność
+                    kursu znajdziesz w jego szczegółach.
                 </p>
             </div>
 

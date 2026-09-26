@@ -5,7 +5,6 @@ import {
     Building2,
     Calendar,
     Clock,
-    CreditCard,
     MessageSquare,
     Phone,
     User,
@@ -13,19 +12,14 @@ import {
 
 import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
-import {
-    CoursePaymentStatusBadge,
-    CourseStatusBadge,
-} from '@/components/status';
+import { CourseStatusBadge } from '@/components/status';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
-import { formatMoney } from '@/lib/formatters/money';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
-import { getPaymentStatusLabel } from '@/lib/status/payments';
 
 import type { MyCourse } from '../lib/schemas';
 import {
@@ -40,7 +34,6 @@ import { CourseProgressRow } from './CourseProgressRow';
 
 export const CourseCard = ({ course }: { course: MyCourse }) => {
     const isActive = isActiveCourseStatus(course.status);
-    const paymentStatus = course.payment?.status ?? 'MISSING';
     const title = formatCourseTitle(course);
     const hasPendingInstructorProposal =
         course.instructorAssignmentProposals.some(
@@ -76,9 +69,6 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                                 </Heading>
 
                                 <CourseStatusBadge status={course.status} />
-                                <CoursePaymentStatusBadge
-                                    status={paymentStatus}
-                                />
                             </div>
 
                             <IconText
@@ -140,19 +130,9 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                             Propozycja instruktora
                         </IconText>
                     )}
-
-                    {course.payment && (
-                        <IconText
-                            icon={CreditCard}
-                            className="gap-1 whitespace-nowrap"
-                            iconClassName="size-3"
-                        >
-                            {formatMoney(course.payment.amount)}
-                        </IconText>
-                    )}
                 </div>
 
-                <div className="grid gap-3 text-sm md:grid-cols-4">
+                <div className="grid gap-3 text-sm md:grid-cols-3">
                     <CourseInfoStat
                         icon={Calendar}
                         label="Start kursu"
@@ -170,11 +150,6 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                             course.nextLesson,
                             course.nextLessonAwaitingSchoolConfirmation,
                         )}
-                    />
-                    <CourseInfoStat
-                        icon={CreditCard}
-                        label="Płatność"
-                        value={getPaymentStatusLabel(paymentStatus)}
                     />
                 </div>
 
