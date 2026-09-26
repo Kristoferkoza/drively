@@ -335,6 +335,7 @@ class LessonDocumentationReminderLevel(models.TextChoices):
     INSTRUCTOR_NUDGE = "INSTRUCTOR_NUDGE", "Przypomnienie po lekcji"
     INSTRUCTOR_OVERDUE = "INSTRUCTOR_OVERDUE", "Przypomnienie po terminie"
     MANAGER_ESCALATION = "MANAGER_ESCALATION", "Eskalacja do kierownika"
+    STUDENT_SIGNATURE = "STUDENT_SIGNATURE", "Przypomnienie kursanta o podpisie"
 
 
 class SchoolMessageTemplateKind(models.TextChoices):

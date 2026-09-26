@@ -98,5 +98,8 @@ def entry_due_level(entry, *, now=None):
     if now >= escalation_after:
         return LessonDocumentationReminderLevel.MANAGER_ESCALATION
     if now >= reminder_after:
+        # Once the instructor has signed, only the learner can finish the card.
+        if entry.instructor_signed_at and not entry.student_signed_at:
+            return LessonDocumentationReminderLevel.STUDENT_SIGNATURE
         return LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE
     return None

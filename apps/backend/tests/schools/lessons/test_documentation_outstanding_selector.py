@@ -54,3 +54,21 @@ def test_disabled_school_excluded():
     entry.school.documentation_workflow_enabled = False
     entry.school.save()
     assert outstanding_official_entries().count() == 0
+
+
+@pytest.mark.django_db
+def test_a_card_the_instructor_signed_is_the_learners_to_finish():
+    now = timezone.now()
+    entry = LessonOfficialEntryFactory(
+        status=LessonOfficialEntryStatus.COMPLETED,
+        ended_at=now - timedelta(hours=80),
+    )
+    entry.school.documentation_reminder_hours = 72
+    entry.school.documentation_escalation_hours = 168
+    entry.school.save()
+    entry.instructor_signed_at = now - timedelta(hours=70)
+
+    assert entry_due_level(entry, now=now) == LessonDocumentationReminderLevel.STUDENT_SIGNATURE
+
+    entry.ended_at = now - timedelta(hours=200)
+    assert entry_due_level(entry, now=now) == LessonDocumentationReminderLevel.MANAGER_ESCALATION

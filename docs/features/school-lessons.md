@@ -310,6 +310,14 @@ Wiersz otwiera dokumentację tej jazdy, czyli miejsce, w którym podpisuje się
 kartę. **Sama kolejka niczego nie zmienia** i jest to celowe: to lista drzwi, a
 nie miejsce do podpisywania hurtem.
 
+**Przypomnienia idą do tego, kto trzyma kartę.** Po progu przypomnienia szkoły
+instruktor dostaje przypomnienie o wpisie, którego jeszcze nie podpisał. Gdy
+instruktor już podpisał, a brakuje tylko podpisu kursanta, przypomnienie
+dostaje kursant, z odnośnikiem prosto do zakładki Jazdy swojego kursu, gdzie
+stoi karta do podpisu; instruktor nie dostaje przypomnienia o podpisie, który
+już złożył. Eskalacja do kierownika mówi wtedy, że karta czeka na podpis
+kursanta, a nie na instruktora.
+
 ### Karta zajęć i podpisy na telefonie
 
 To scenariusz, dla którego ten moduł w ogóle powstał: instruktor zamyka jazdę

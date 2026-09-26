@@ -8,7 +8,10 @@ from django.utils import timezone
 from apps.common.brand import EVENTS_LOGGER
 from apps.common.db_scope import global_scope
 from apps.common.observability import log_event
-from apps.common.panel_urls import school_outstanding_documentation_url
+from apps.common.panel_urls import (
+    school_outstanding_documentation_url,
+    student_course_lessons_url,
+)
 from apps.schools.models import LessonDocumentationReminder, SchoolStaffMembershipStatus
 from apps.schools.models.choices import LessonDocumentationReminderLevel
 from apps.schools.selectors.branch_scope import within_branch_scope
@@ -32,8 +35,10 @@ INSTRUCTOR_LEVELS = (
 )
 
 
-def _documentation_action_url(entry) -> str:
-    return school_outstanding_documentation_url(entry.school)
+def _documentation_action(entry, level) -> tuple[str, str]:
+    if level == LessonDocumentationReminderLevel.STUDENT_SIGNATURE:
+        return student_course_lessons_url(entry.enrollment), "Podpisz kartę"
+    return school_outstanding_documentation_url(entry.school), "Otwórz wpis"
 
 
 def _instructor_user(entry):
@@ -42,6 +47,9 @@ def _instructor_user(entry):
 
 
 def escalation_recipients(entry, *, level):
+    if level == LessonDocumentationReminderLevel.STUDENT_SIGNATURE:
+        student = entry.enrollment.user
+        return [student] if student.is_active else []
     if level in INSTRUCTOR_LEVELS:
         user = _instructor_user(entry)
         return [user] if user is not None else []
@@ -86,6 +94,21 @@ def _message_for(entry, level) -> tuple[str, str, str, str]:
             UserNotificationStatus.WARNING,
             UserNotificationPriority.HIGH,
         )
+    if level == LessonDocumentationReminderLevel.STUDENT_SIGNATURE:
+        return (
+            "Podpisz kartę jazdy",
+            f"Instruktor podpisał kartę jazdy z {date_label}. "
+            "Twój podpis zamyka dokumentację tej jazdy.",
+            UserNotificationStatus.INFO,
+            UserNotificationPriority.MEDIUM,
+        )
+    if entry.instructor_signed_at and not entry.student_signed_at:
+        return (
+            "Karta czeka na kursanta",
+            f"Karta jazdy ({date_label}) z {student} czeka na podpis kursanta.",
+            UserNotificationStatus.WARNING,
+            UserNotificationPriority.HIGH,
+        )
     return (
         "Wpis po terminie",
         f"Wpis instruktora ({date_label}) z {student} jest po terminie.",
@@ -97,6 +120,7 @@ def _message_for(entry, level) -> tuple[str, str, str, str]:
 def send_documentation_reminder(*, entry, level, now=None) -> int:
     now = now or timezone.now()
     title, message, status, priority = _message_for(entry, level)
+    action_url, action_label = _documentation_action(entry, level)
     created = 0
     for recipient in escalation_recipients(entry, level=level):
         try:
@@ -109,8 +133,8 @@ def send_documentation_reminder(*, entry, level, now=None) -> int:
                     status=status,
                     priority=priority,
                     school_name=entry.school.name,
-                    action_url=_documentation_action_url(entry),
-                    action_label="Otwórz wpis",
+                    action_url=action_url,
+                    action_label=action_label,
                 )
                 LessonDocumentationReminder.objects.create(
                     official_entry=entry,

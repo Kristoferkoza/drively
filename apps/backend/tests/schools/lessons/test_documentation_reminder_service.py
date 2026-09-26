@@ -4,11 +4,15 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import LessonDocumentationReminder
-from apps.schools.models.choices import LessonOfficialEntryStatus
+from apps.schools.models.choices import (
+    LessonDocumentationReminderLevel,
+    LessonOfficialEntryStatus,
+)
 from apps.schools.services import lesson_documentation_reminders as service
 from apps.schools.services.lesson_documentation_reminders import (
     notify_lesson_documentation_reminders,
 )
+from apps.users.models import UserNotification
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
 
@@ -65,3 +69,26 @@ def test_one_failing_entry_does_not_stop_the_rest_of_the_pass(monkeypatch):
 
     assert not LessonDocumentationReminder.objects.filter(official_entry=failing_entry).exists()
     assert LessonDocumentationReminder.objects.filter(official_entry=healthy_entry).exists()
+
+
+@pytest.mark.django_db
+def test_a_card_awaiting_the_learner_reminds_the_learner_not_the_instructor():
+    now = timezone.now()
+    entry = LessonOfficialEntryFactory(
+        status=LessonOfficialEntryStatus.COMPLETED,
+        ended_at=now - timedelta(hours=80),
+    )
+    entry.instructor_signed_at = now - timedelta(hours=79)
+    entry.save(update_fields=["instructor_signed_at"])
+    learner = entry.enrollment.user
+    instructor = entry.lesson.instructor.user
+
+    assert notify_lesson_documentation_reminders(now=now) == 1
+    assert notify_lesson_documentation_reminders(now=now) == 0
+
+    reminder = LessonDocumentationReminder.objects.get(official_entry=entry)
+    assert reminder.recipient == learner
+    assert reminder.level == LessonDocumentationReminderLevel.STUDENT_SIGNATURE
+    assert reminder.notification.action_url == f"/moje-kursy/{entry.enrollment.uuid}/jazdy"
+    assert reminder.notification.action_label == "Podpisz kartę"
+    assert not UserNotification.objects.filter(user=instructor).exists()
