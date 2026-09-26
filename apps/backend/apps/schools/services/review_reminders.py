@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.common.db_scope import global_scope
-from apps.common.panel_urls import student_course_review_url
+from apps.common.panel_urls import student_course_url
 from apps.schools.models import CourseEnrollment
 from apps.users.models import UserNotificationDeliveryChannel
 from apps.users.services.notifications import create_user_notification
@@ -51,7 +51,8 @@ def notify_course_review_reminders(*, now=None) -> int:
                         "Wystarczy ocena w gwiazdkach, komentarz jest opcjonalny."
                     ),
                     school_name=enrollment.school.name,
-                    action_url=student_course_review_url(enrollment),
+                    # The course overview carries the review form once the course is closed.
+                    action_url=student_course_url(enrollment),
                     action_label="Oceń kurs",
                     delivery_channels=channels,
                 )

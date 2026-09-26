@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from apps.licensing.models import LicenseCategory
 
-from ..models import CourseEnrollmentStatus, DrivingLessonStatus, SchoolReview, SchoolReviewStatus
+from ..models import CourseEnrollmentStatus, SchoolReview, SchoolReviewStatus
 from ..presenters.users import get_public_author_name
 
 
@@ -79,9 +79,7 @@ class CourseReviewCreateSerializer(serializers.Serializer):
 
     default_error_messages = {
         "duplicate": "Opinia dla tego kursu została już dodana.",
-        "too_early": (
-            "Opinię możesz dodać po pierwszej zakończonej jeździe lub po zakończeniu kursu."
-        ),
+        "too_early": "Opinię możesz dodać, gdy szkoła zamknie Twój kurs.",
         "missing_category": "Nie można ustalić kategorii prawa jazdy dla tego kursu.",
     }
 
@@ -90,12 +88,11 @@ class CourseReviewCreateSerializer(serializers.Serializer):
         if SchoolReview.objects.filter(enrollment=enrollment).exists():
             self.fail("duplicate")
 
-        has_completed_lesson = enrollment.driving_lessons.filter(
-            status=DrivingLessonStatus.COMPLETED,
-        ).exists()
-        has_practice_progress = enrollment.practice_done > 0
-        course_finished = enrollment.status == CourseEnrollmentStatus.INACTIVE
-        if not (has_completed_lesson or has_practice_progress or course_finished):
+        # The web asks only a closed course (getCourseReviewView), and this is its guarantee.
+        course_closed = enrollment.status == CourseEnrollmentStatus.INACTIVE and bool(
+            enrollment.closure_reason
+        )
+        if not course_closed:
             self.fail("too_early")
 
         return attrs

@@ -45,7 +45,8 @@ def test_a_closed_course_without_a_review_is_reminded_once_by_email(reason):
 
     assert (first, second) == (1, 0)
     reminder = _reminders(enrollment).get()
-    assert reminder.action_url == f"/moje-kursy/{enrollment.uuid}/egzaminy"
+    # The overview carries the review form; the exams tab no longer does.
+    assert reminder.action_url == f"/moje-kursy/{enrollment.uuid}"
     assert UserNotificationDelivery.objects.filter(
         notification=reminder, channel=UserNotificationDeliveryChannel.EMAIL
     ).exists()

@@ -16,8 +16,10 @@ Opinię może wystawić tylko kursant danej szkoły, ze swojego kursu. Zasady:
 - opinię wystawia się do konkretnego kursu - jeden kurs to jedna opinia,
 - o opinię prosi się po zamknięciu kursu: formularz stoi w bloku kursu na
   stronie głównej i w karcie „Opinia o kursie” na Przeglądzie kursu, a trwający
-  kurs nie prosi o nią nigdzie (serwer przyjmuje ją jeszcze od pierwszej
-  zakończonej jazdy),
+  kurs nie prosi o nią nigdzie. Serwer trzyma tę samą regułę: opinię trwającego
+  kursu odrzuca komunikatem „Opinię możesz dodać, gdy szkoła zamknie Twój
+  kurs.”, choćby kursant miał już przejechane godziny. Przypomnienie o opinii
+  prowadzi do Przeglądu kursu,
 - opinia składa się z oceny w gwiazdkach (1-5) i komentarza,
 - po wysłaniu opinia od razu jest publiczna,
 - gdy opinia już istnieje, formularz znika, a w jego miejscu, w obu tych

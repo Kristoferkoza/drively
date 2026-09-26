@@ -1,8 +1,11 @@
 from datetime import date
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import (
+    CourseClosureReason,
+    CourseEnrollmentStatus,
     SchoolReview,
     SchoolReviewStatus,
 )
@@ -119,7 +122,7 @@ def test_school_reviews_are_read_only_for_school_staff():
     assert review.status == SchoolReviewStatus.PUBLIC
 
 
-def test_student_can_create_one_public_review_for_own_course_after_progress():
+def test_student_can_create_one_public_review_for_own_closed_course():
     student = create_user(
         "reviews-student@example.com",
         first_name="Anna",
@@ -133,7 +136,10 @@ def test_student_can_create_one_public_review_for_own_course_after_progress():
         category="B",
         course_label="Standardowy",
         started_at=date(2026, 1, 10),
-        practice_done=1,
+        practice_done=30,
+        status=CourseEnrollmentStatus.INACTIVE,
+        closure_reason=CourseClosureReason.COMPLETED,
+        closed_at=timezone.now(),
     )
 
     client = authenticated_client(student)
@@ -162,6 +168,27 @@ def test_student_can_create_one_public_review_for_own_course_after_progress():
     )
 
     assert duplicate_response.status_code == 400
+
+
+def test_student_cannot_review_a_running_course_even_with_driven_hours():
+    student = create_user("reviews-running@example.com")
+    school = create_school("OSK W trakcie")
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        started_at=date(2026, 1, 10),
+        practice_done=6,
+    )
+
+    response = authenticated_client(student).post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/review/",
+        {"rating": 5, "comment": "W trakcie kursu."},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"] == {"nonFieldErrors": ["too_early"]}
+    assert not SchoolReview.objects.filter(enrollment=enrollment).exists()
 
 
 def test_student_cannot_review_course_without_progress_or_other_user_course():

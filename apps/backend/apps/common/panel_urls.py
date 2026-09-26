@@ -63,10 +63,5 @@ def student_course_exams_url(enrollment) -> str:
     return f"/moje-kursy/{enrollment.uuid}/egzaminy"
 
 
-def student_course_review_url(enrollment) -> str:
-    """The exams tab, which carries the review form next to the results."""
-    return f"/moje-kursy/{enrollment.uuid}/egzaminy"
-
-
 def student_course_chat_url(enrollment) -> str:
     return f"/moje-kursy/{enrollment.uuid}/wiadomosci"
