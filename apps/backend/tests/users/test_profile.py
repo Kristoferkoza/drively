@@ -149,6 +149,7 @@ def test_account_deactivation_requires_current_password_for_password_users():
 
     assert response.status_code == 400
     assert "currentPassword" in response.data
+    assert response.data["codes"] == {"currentPassword": ["current_password_required"]}
 
     user.refresh_from_db()
     assert user.is_active is True
@@ -193,6 +194,21 @@ def test_social_account_without_password_can_deactivate_without_password():
 
     user.refresh_from_db()
     assert user.is_active is False
+
+
+def test_profile_says_whether_the_account_has_a_password():
+    user = create_user(email="has-password@example.com", password="StrongPass123!")
+    client = authenticated_client(user)
+
+    with_password = client.get("/api/v1/auth/me/")
+    user.set_unusable_password()
+    user.save(update_fields=["password"])
+    without_password = client.get("/api/v1/auth/me/")
+
+    assert with_password.status_code == 200
+    assert with_password.data["hasPassword"] is True
+    assert without_password.status_code == 200
+    assert without_password.data["hasPassword"] is False
 
 
 def test_account_deactivation_requires_confirmation_phrase():

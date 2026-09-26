@@ -7,11 +7,15 @@ import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { authRoutes } from '@/lib/routes';
 
 import { deleteAccountAction } from '../../lib/actions';
+import { canSubmitAccountDeletion } from '../../lib/can-delete-account';
 import { deleteAccountSchema } from '../../lib/schemas';
 
 const EMPTY_VALUES = { confirmation: '', currentPassword: '' };
 
-export const useDeleteAccountForm = (onDeleted: () => void) => {
+export const useDeleteAccountForm = (
+    hasPassword: boolean,
+    onDeleted: () => void,
+) => {
     const router = useRouter();
 
     const { form, formRef, handleSubmit, state, pending } =
@@ -21,9 +25,9 @@ export const useDeleteAccountForm = (onDeleted: () => void) => {
             defaultFormValues: EMPTY_VALUES,
         });
 
-    const confirmation = useWatch({
+    const [confirmation, currentPassword] = useWatch({
         control: form.control,
-        name: 'confirmation',
+        name: ['confirmation', 'currentPassword'],
     });
 
     const reset = () => form.reset(EMPTY_VALUES);
@@ -38,7 +42,11 @@ export const useDeleteAccountForm = (onDeleted: () => void) => {
     });
 
     return {
-        confirmation,
+        canSubmit: canSubmitAccountDeletion({
+            confirmation,
+            currentPassword: currentPassword ?? '',
+            hasPassword,
+        }),
         form,
         formRef,
         handleDeleteAccount: handleSubmit,

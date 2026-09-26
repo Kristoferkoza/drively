@@ -35,6 +35,8 @@ export const currentUserSchema = z.object({
         .optional(),
     /** Whether this account may open the editorial queue (backend: is_staff). */
     isEditor: z.boolean().optional().default(false),
+    /** Whether deleting the account asks for the current password (backend: has_usable_password). */
+    hasPassword: z.boolean(),
     date_joined: z.string(),
 });
 

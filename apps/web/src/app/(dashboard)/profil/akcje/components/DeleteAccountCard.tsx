@@ -15,10 +15,14 @@ import {
 import { DeleteAccountDialog } from './delete-account-card/DeleteAccountDialog';
 import { useDeleteAccountForm } from './delete-account-card/use-delete-account-form';
 
-export const DeleteAccountCard = () => {
+export const DeleteAccountCard = ({
+    hasPassword,
+}: {
+    hasPassword: boolean;
+}) => {
     const [open, setOpen] = useState(false);
-    const { confirmation, form, formRef, handleDeleteAccount, pending, reset } =
-        useDeleteAccountForm(() => setOpen(false));
+    const { canSubmit, form, formRef, handleDeleteAccount, pending, reset } =
+        useDeleteAccountForm(hasPassword, () => setOpen(false));
 
     const handleOpenChange = (nextOpen: boolean) => {
         setOpen(nextOpen);
@@ -39,8 +43,9 @@ export const DeleteAccountCard = () => {
 
             <CardContent>
                 <DeleteAccountDialog
-                    confirmation={confirmation}
+                    canSubmit={canSubmit}
                     form={form}
+                    hasPassword={hasPassword}
                     formRef={formRef}
                     onOpenChange={handleOpenChange}
                     onSubmit={handleDeleteAccount}

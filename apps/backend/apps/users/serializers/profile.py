@@ -30,6 +30,9 @@ class UserSerializer(serializers.ModelSerializer):
     # moderation endpoints answer IsAdminUser, and a web app that does not know
     # the answer in advance can only show "not found" after being refused.
     isEditor = serializers.BooleanField(source="is_staff", read_only=True)
+    # A social-login account has no password, and deleting the account asks for
+    # one only where there is one to check.
+    hasPassword = serializers.BooleanField(source="has_usable_password", read_only=True)
 
     class Meta:
         model = User
@@ -52,6 +55,7 @@ class UserSerializer(serializers.ModelSerializer):
             "emailVerifiedAt",
             "mediaLimits",
             "isEditor",
+            "hasPassword",
             "date_joined",
         )
         read_only_fields = (
@@ -68,6 +72,7 @@ class UserSerializer(serializers.ModelSerializer):
             "emailVerifiedAt",
             "mediaLimits",
             "isEditor",
+            "hasPassword",
             "date_joined",
         )
 

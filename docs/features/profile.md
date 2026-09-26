@@ -67,7 +67,9 @@ Ustawienia powiadomien i wygladu panelu maja osobna zakladke - opisano je w
 
 Użytkownik może się wylogować oraz usunąć konto. Usunięcie konta wymaga
 wpisania frazy potwierdzającej i obecnego hasła, żeby nie zrobić tego przez
-pomyłkę.
+pomyłkę. Profil mówi, czy konto ma hasło (`hasPassword`): w webie przycisk
+usunięcia konta z hasłem czeka na jego wpisanie, a konto założone przez Google
+lub Facebook nie ma hasła, więc nie widzi tego pola i potwierdza samą frazą.
 
 **Pobranie swoich danych** stoi w Akcjach nad usunięciem konta, bo w tej
 kolejności są potrzebne: najpierw zabierasz swoje dane, potem kasujesz konto.

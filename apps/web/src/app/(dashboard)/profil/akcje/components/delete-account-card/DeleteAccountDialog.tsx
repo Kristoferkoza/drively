@@ -23,9 +23,10 @@ import type {
 import { DeleteAccountWarning } from './DeleteAccountWarning';
 
 interface DeleteAccountDialogProps {
-    confirmation: string;
+    canSubmit: boolean;
     form: UseFormReturn<DeleteAccountFormInput, unknown, DeleteAccountPayload>;
     formRef: RefObject<HTMLFormElement | null>;
+    hasPassword: boolean;
     onOpenChange: (open: boolean) => void;
     onSubmit: FormEventHandler<HTMLFormElement>;
     open: boolean;
@@ -33,9 +34,10 @@ interface DeleteAccountDialogProps {
 }
 
 export const DeleteAccountDialog = ({
-    confirmation,
+    canSubmit,
     form,
     formRef,
+    hasPassword,
     onOpenChange,
     onSubmit,
     open,
@@ -78,15 +80,17 @@ export const DeleteAccountDialog = ({
                         autoComplete="off"
                     />
 
-                    <InputFormField
-                        control={form.control}
-                        name="currentPassword"
-                        label="Obecne hasło"
-                        inputComponent={PasswordInput}
-                        disabled={pending}
-                        autoComplete="current-password"
-                        description="Podaj obecne hasło, aby potwierdzić. Jeśli logujesz się przez Google lub Facebook, pozostaw to pole puste."
-                    />
+                    {hasPassword && (
+                        <InputFormField
+                            control={form.control}
+                            name="currentPassword"
+                            label="Obecne hasło"
+                            inputComponent={PasswordInput}
+                            disabled={pending}
+                            autoComplete="current-password"
+                            description="Podaj obecne hasło, aby potwierdzić."
+                        />
+                    )}
 
                     <AlertDialogFooter>
                         <AlertDialogCancel
@@ -102,10 +106,7 @@ export const DeleteAccountDialog = ({
                             variant="destructive"
                             size="sm"
                             className="w-full sm:w-auto"
-                            disabled={
-                                pending ||
-                                confirmation !== DELETE_ACCOUNT_CONFIRM_PHRASE
-                            }
+                            disabled={pending || !canSubmit}
                         >
                             {pending ? 'Usuwanie...' : 'Usuń konto'}
                         </Button>
