@@ -92,12 +92,16 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     return locked
 
 
+def is_enrollment_closed(enrollment):
+    return enrollment is not None and getattr(enrollment, "closed_at", None) is not None
+
+
 def assert_enrollment_open(enrollment):
     """Refuse work on a closed course.
 
     A written register entry is worth more than the convenience of a late edit.
     """
-    if enrollment is not None and getattr(enrollment, "closed_at", None) is not None:
+    if is_enrollment_closed(enrollment):
         raise DRFValidationError(
             {"detail": "Kurs jest zamknięty, nie można planować jazd ani zmieniać przebiegu."},
             code="course_closed",

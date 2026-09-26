@@ -13,8 +13,10 @@ import pytest
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
+    CourseClosureReason,
     CourseEnrollmentStatus,
     CourseRequirementStatus,
+    DrivingLessonStatus,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -26,6 +28,7 @@ from apps.users.services.anonymization import anonymize_user
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
+    create_lesson_fixture,
     create_membership,
     create_school,
     create_user,
@@ -33,6 +36,7 @@ from tests.helpers.schools import (
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
+    get_past_lesson_start,
 )
 
 pytestmark = pytest.mark.django_db
@@ -376,6 +380,35 @@ def test_a_closed_course_refuses_new_lessons():
 
     assert response.status_code == 400
     assert "course_closed" in str(response.data["codes"])
+
+
+@pytest.mark.parametrize(
+    ("action", "body"),
+    [("complete", {"completionNote": "Jazda po zamknięciu."}), ("no-show", {"note": ""})],
+)
+def test_a_lesson_booked_before_closing_cannot_be_settled_after_it(action, body):
+    """Closing does not cancel what is already in the calendar, so the outcome
+    of a lesson booked earlier is refused here and hidden from both clients."""
+    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
+    close_course_enrollment(
+        enrollment, reason=CourseClosureReason.INTERRUPTED, closed_by=instructor_user
+    )
+    client = authenticated_client(instructor_user)
+
+    listing = client.get(LESSONS_URL.format(uuid=school.uuid), {"status": "SCHEDULED"})
+    item = next(row for row in listing.data["items"] if row["uuid"] == str(lesson.uuid))
+    assert (item["canComplete"], item["canMarkNoShow"]) == (False, False)
+
+    response = client.post(
+        f"{LESSONS_URL.format(uuid=school.uuid)}{lesson.uuid}/{action}/", body, format="json"
+    )
+
+    assert response.status_code == 400
+    assert "course_closed" in str(response.data["codes"])
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.SCHEDULED
 
 
 def test_the_state_lists_the_available_reasons_for_the_panel():

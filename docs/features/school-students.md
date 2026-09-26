@@ -281,6 +281,9 @@ Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 - zaczyna biec 14-dniowy termin zgloszenia danych kursanta staroście,
 - kurs przestaje przyjmowac nowe jazdy - proba zaplanowania konczy sie jasnym
   komunikatem, a nie „nie znaleziono kursanta",
+- jazdy umowionej przed zamknieciem nie da sie juz zakonczyc ani oznaczyc
+  nieobecnosci: przyciski znikaja w webie i w aplikacji, a serwer odrzuca taka
+  probe tym samym komunikatem, bo rozliczenie zmieniloby zapisany wpis,
 - wznowienie szkolenia wymaga nowego zapisu kursanta, tak jak w papierowej
   ksiazce ewidencji.
 

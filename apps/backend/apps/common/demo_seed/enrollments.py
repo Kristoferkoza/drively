@@ -311,7 +311,8 @@ def close_demo_enrollments(*, enrollments, now):
     _close_enrollment(
         enrollments["student_a"],
         reason=CourseClosureReason.INTERRUPTED,
-        closed_at=demo_datetime_at(now, days_offset=-300, hour=10),
+        # After its last lesson (-60 days) and still outside the 14-day window.
+        closed_at=demo_datetime_at(now, days_offset=-50, hour=10),
         note="Kursant zrezygnował po części teoretycznej.",
     )
 

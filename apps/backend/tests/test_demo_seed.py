@@ -2340,3 +2340,16 @@ def test_demo_school_data_seeds_a_fresh_school_with_an_owner_and_nothing_else(se
     call_command("seed_demo_data")
     assert not DrivingSchool.objects.filter(slug=DEMO_FRESH_SCHOOL_SLUG).exists()
     assert not get_user_model().objects.filter(email=FRESH_OWNER_USER_EMAIL).exists()
+
+
+def test_a_fresh_seed_puts_no_lesson_after_its_course_closed(seeded_questions):
+    """A closed course refuses new lessons, so the seed cannot show one either."""
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+
+    closed_courses = CourseEnrollment.objects.filter(closed_at__isnull=False)
+    assert closed_courses.exists()
+    late = DrivingLesson.objects.filter(
+        enrollment__closed_at__isnull=False,
+        starts_at__gt=F("enrollment__closed_at"),
+    )
+    assert list(late.values_list("enrollment__course_label", "starts_at")) == []

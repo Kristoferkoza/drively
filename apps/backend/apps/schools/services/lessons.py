@@ -37,7 +37,7 @@ from ..selectors.service_orders import (
 from ..selectors.vehicles import get_bookable_school_vehicles, get_scoped_bookable_vehicles
 from .availability import create_availability_date_exception, is_lesson_within_availability
 from .branches import resolve_membership_home_branch
-from .course_closure import assert_enrollment_open
+from .course_closure import assert_enrollment_open, is_enrollment_closed
 from .lesson_daily_limit import validate_daily_practice_limit
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .readiness.payload import format_hours_pl
@@ -56,6 +56,10 @@ def validate_lesson_proposal_start(starts_at):
 
 
 def can_complete_driving_lesson(membership, lesson):
+    # The register entry of a closed course is written, and an outcome recorded
+    # afterwards would contradict it; the flag both clients read says the same.
+    if is_enrollment_closed(lesson.enrollment):
+        return False
     if has_school_permission(membership, "canManageLessons"):
         return True
     return bool(
