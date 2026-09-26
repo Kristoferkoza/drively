@@ -16,7 +16,9 @@ Adres **e-mail** oraz identyfikator konta są widoczne, ale tylko do odczytu -
 nie zmienia się ich z tego formularza. Przy polu e-mail produkt nazywa
 wprost, co zrobić zamiast tego: napisać na adres kontaktowy marki, który
 obsługuje taką zmianę ręcznie. Przed zapisem trzeba potwierdzić, że dane są
-poprawne.
+poprawne. Imienia i nazwiska nie da się wyczyścić: odmawia tego formularz w
+panelu i w aplikacji, a także sam backend, więc pustego imienia nie zapisze
+też żaden inny klient API.
 
 ## Zdjęcie profilowe
 

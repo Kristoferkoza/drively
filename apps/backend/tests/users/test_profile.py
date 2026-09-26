@@ -196,6 +196,26 @@ def test_social_account_without_password_can_deactivate_without_password():
     assert user.is_active is False
 
 
+def test_a_profile_edit_cannot_clear_the_name():
+    user = create_user(
+        email="keeps-name@example.com",
+        password="StrongPass123!",
+        first_name="Jan",
+        last_name="Kowalski",
+    )
+    client = authenticated_client(user)
+
+    cleared = client.patch("/api/v1/auth/me/", {"firstName": "", "lastName": "  "}, format="json")
+    phone_only = client.patch("/api/v1/auth/me/", {"phone": "+48 600 111 333"}, format="json")
+
+    assert cleared.status_code == 400
+    assert cleared.data["firstName"] == ["Imię jest wymagane."]
+    assert cleared.data["lastName"] == ["Nazwisko jest wymagane."]
+    assert phone_only.status_code == 200
+    user.refresh_from_db()
+    assert (user.first_name, user.last_name) == ("Jan", "Kowalski")
+
+
 def test_profile_says_whether_the_account_has_a_password():
     user = create_user(email="has-password@example.com", password="StrongPass123!")
     client = authenticated_client(user)

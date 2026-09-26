@@ -133,7 +133,7 @@ const formTimeSchema = z
 export const bookableSlotsFormSchema = z
     .object({
         schoolSlug: z.string().min(1),
-        instructorUuid: z.string(),
+        instructorUuid: z.string().min(1, 'Wybierz instruktora.'),
         date: z.string().min(1, 'Wybierz dzień.'),
         startTime: formTimeSchema,
         endTime: formTimeSchema,

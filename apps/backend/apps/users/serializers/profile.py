@@ -11,8 +11,13 @@ from .common import User
 
 class UserSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(read_only=True)
-    firstName = serializers.CharField(source="first_name", required=False, allow_blank=True)
-    lastName = serializers.CharField(source="last_name", required=False, allow_blank=True)
+    # Optional in a PATCH, but an account that has a name cannot be edited back to none.
+    firstName = serializers.CharField(
+        source="first_name", required=False, error_messages={"blank": "Imię jest wymagane."}
+    )
+    lastName = serializers.CharField(
+        source="last_name", required=False, error_messages={"blank": "Nazwisko jest wymagane."}
+    )
     birthDate = serializers.DateField(source="birth_date", required=False, allow_null=True)
     avatarUrl = serializers.URLField(source="avatar_url", read_only=True, allow_blank=True)
     dataConfirmedAt = serializers.DateTimeField(source="data_confirmed_at", read_only=True)
