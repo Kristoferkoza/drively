@@ -45,7 +45,7 @@ function questionSeconds(
     rules: ExamRules,
 ): { readSeconds: number; answerSeconds: number } {
     // Mirrors get_question_timing: a basic question is read then answered, a
-    // specialist one gets a single stretch of time.
+    // specialist one gets a single stretch of time. Pinned by examParity.test.ts.
     return scope === 'basic'
         ? {
               readSeconds: rules.basicReadSeconds,

@@ -156,6 +156,9 @@ serwer przy pierwszym połączeniu, same, bez szukania przycisku. Do tego czasu
 ekran pokazuje, ile pozycji czeka. Wynik egzaminu widoczny offline jest
 podglądem: do historii trafia przeliczenie serwera, bo to serwer, a nie telefon,
 jest źródłem prawdy o Twoich wynikach.
+Telefon liczy czas pytania i próg zaliczenia tak samo jak serwer: obie strony
+czytają te same wektory testowe (`apps/backend/tests/theory/exam_parity_vectors.json`),
+więc zmiana reguły po jednej stronie wywraca testy drugiej.
 
 Wysłanie tej samej rzeczy dwa razy niczego nie dubluje, więc zerwane połączenie w
 połowie wysyłki nie zostawia dwóch egzaminów w historii.
