@@ -8,6 +8,7 @@ import { Progress } from '@/components/ui/progress';
 
 import { CourseClosureNote } from '@/app/(dashboard)/moje-kursy/components/CourseClosureNote';
 import { CourseReviewForm } from '@/app/(dashboard)/moje-kursy/components/CourseReviewForm';
+import { CourseReviewPreview } from '@/app/(dashboard)/moje-kursy/components/CourseReviewPreview';
 import { ShareSchoolButton } from '@/app/(dashboard)/moje-kursy/components/ShareSchoolButton';
 import { createMyCourseReviewAction } from '@/app/(dashboard)/moje-kursy/lib/actions';
 import {
@@ -15,9 +16,9 @@ import {
     buildSchoolRecommendation,
     formatCourseTitle,
     formatLessonLabel,
+    getCourseReviewView,
     getSchoolQuestions,
     isClosedCourse,
-    shouldAskForReview,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { getDriverZonePanelData } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/active-course';
 import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
@@ -65,6 +66,7 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
     // A graduate keeps the course, told how it ended; nothing is left to do in it.
     if (isClosedCourse(course)) {
         const schoolQuestions = getSchoolQuestions(course);
+        const reviewView = getCourseReviewView(course);
 
         return (
             <HomeBlockCard
@@ -89,7 +91,13 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                         </IconText>
                     )}
                     <CourseClosureNote course={course} />
-                    {shouldAskForReview(course) && (
+                    {reviewView?.kind === 'preview' && (
+                        <div className="space-y-2">
+                            <p className="font-bold">Twoja opinia o kursie</p>
+                            <CourseReviewPreview review={reviewView.review} />
+                        </div>
+                    )}
+                    {reviewView?.kind === 'ask' && (
                         <div className="space-y-2">
                             <p className="font-bold">Jak oceniasz kurs?</p>
                             <CourseReviewForm

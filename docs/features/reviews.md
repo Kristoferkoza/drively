@@ -14,14 +14,16 @@ wystawia je z poziomu swojego kursu, a szkoła czyta w panelu.
 Opinię może wystawić tylko kursant danej szkoły, ze swojego kursu. Zasady:
 
 - opinię wystawia się do konkretnego kursu - jeden kurs to jedna opinia,
-- formularz staje się dostępny dopiero, gdy kurs faktycznie ruszył: po pierwszej
-  odbytej jeździe praktycznej albo gdy kurs jest już zakończony. Wcześniej karta
-  opinii wyjaśnia, kiedy będzie można ją wystawić,
+- o opinię prosi się po zamknięciu kursu: formularz stoi w bloku kursu na
+  stronie głównej i w karcie „Opinia o kursie” na Przeglądzie kursu, a trwający
+  kurs nie prosi o nią nigdzie (serwer przyjmuje ją jeszcze od pierwszej
+  zakończonej jazdy),
 - opinia składa się z oceny w gwiazdkach (1-5) i komentarza,
 - po wysłaniu opinia od razu jest publiczna,
-- gdy opinia już istnieje, formularz znika, a w jego miejscu widać gotową opinię
-  - ocenę, komentarz i status widoczności. Drugiej opinii do tego samego kursu
-  nie da się dodać.
+- gdy opinia już istnieje, formularz znika, a w jego miejscu, w obu tych
+  miejscach, widać gotową opinię - ocenę, komentarz i status widoczności.
+  Drugiej opinii do tego samego kursu nie da się dodać, a okno potwierdzenia
+  przed wysłaniem mówi, że później nie da się jej zmienić ani wycofać.
 
 Ocenę ustawia się klikając jedną z pięciu gwiazdek - wszystkie gwiazdki na lewo
 od klikniętej zapełniają się automatycznie.

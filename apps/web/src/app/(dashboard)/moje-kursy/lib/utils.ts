@@ -25,11 +25,20 @@ export const isClosedCourse = (
     course: Pick<MyCourse, 'status' | 'closureReason'>,
 ): boolean => course.status === 'INACTIVE' && Boolean(course.closureReason);
 
-// Every closed course is asked, whatever the exam result or the closure reason:
-// asking only the satisfied would skew the reviews.
-export const shouldAskForReview = (
+type CourseReviewView =
+    | { kind: 'preview'; review: NonNullable<MyCourse['review']> }
+    | { kind: 'ask' }
+    | null;
+
+// The one decision every screen reads: a sent review stays visible, and every
+// closed course is asked, whatever the exam result or the closure reason
+// (asking only the satisfied would skew the reviews). A running course is not.
+export const getCourseReviewView = (
     course: Pick<MyCourse, 'status' | 'closureReason' | 'review'>,
-): boolean => isClosedCourse(course) && !course.review;
+): CourseReviewView => {
+    if (course.review) return { kind: 'preview', review: course.review };
+    return isClosedCourse(course) ? { kind: 'ask' } : null;
+};
 
 export interface SchoolQuestion {
     key: string;

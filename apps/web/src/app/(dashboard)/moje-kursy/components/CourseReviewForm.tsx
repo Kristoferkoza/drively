@@ -114,8 +114,8 @@ export const CourseReviewForm = ({
                 description={
                     <div className="space-y-3">
                         <p>
-                            {REVIEW_AUDIENCE_NOTE} Z tego ekranu nie da się jej
-                            ani poprawić, ani wycofać.
+                            {REVIEW_AUDIENCE_NOTE} Po wysłaniu nie da się jej
+                            już zmienić ani wycofać.
                         </p>
                         <div className="bg-muted/40 space-y-2 rounded-md p-4">
                             <div className="flex items-center gap-2">

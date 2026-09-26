@@ -360,9 +360,11 @@ trwającym kursie; w pozostałych przypadkach „Przepisy ruchu drogowego”.
 W tym samym bloku zamknięty kurs bez opinii prosi o **ocenę kursu**: gwiazdki od
 1 do 5 i opcjonalny komentarz. Prośba trafia do każdego zamkniętego kursu, bez
 względu na wynik egzaminu i powód zamknięcia, bo pytanie tylko zadowolonych
-zniekształcałoby opinie. Tekst przy formularzu mówi, że opinię widzi dziś szkoła
-w swoim panelu, a po uruchomieniu wyszukiwarki szkół każdy, i że podpisujemy ją
-imieniem i pierwszą literą nazwiska. Szkoła na opinie nie odpowiada. Kursant,
+zniekształcałoby opinie. Ta sama prośba stoi w karcie „Opinia o kursie” na
+Przeglądzie kursu, a po wysłaniu oba miejsca pokazują podgląd opinii zamiast
+formularza. Trwający kurs o opinię nie prosi. Tekst przy formularzu mówi, że
+opinię widzi dziś szkoła w swoim panelu, a po uruchomieniu wyszukiwarki szkół
+każdy, i że podpisujemy ją imieniem i pierwszą literą nazwiska. Szkoła na opinie nie odpowiada. Kursant,
 który nie dodał opinii, dostaje jedno przypomnienie (powiadomienie, a e-mailem,
 jeśli ma włączony ten kanał) od 3 do 14 dni po zamknięciu kursu i nigdy więcej.
 

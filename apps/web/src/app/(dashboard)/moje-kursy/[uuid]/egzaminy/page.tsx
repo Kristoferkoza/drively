@@ -4,9 +4,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
 import { CourseExamsCard } from '../../components/CourseExamsCard';
-import { CourseReviewCard } from '../../components/CourseReviewCard';
 import {
-    createMyCourseReviewAction,
     createMyCourseStateExamAction,
     recordMyCourseTheoryResultAction,
 } from '../../lib/actions';
@@ -38,10 +36,6 @@ const MyCourseExamsPage = async ({
                     uuid,
                 )}
                 isCourseActive={isActiveCourseStatus(course.status)}
-            />
-            <CourseReviewCard
-                course={course}
-                createReviewAction={createMyCourseReviewAction.bind(null, uuid)}
             />
         </div>
     );

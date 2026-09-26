@@ -17,8 +17,10 @@ import { CourseInstructorProposalsCard } from '../components/CourseInstructorPro
 import { CourseLessonCardsToSignCard } from '../components/CourseLessonCardsToSignCard';
 import { CourseNextLessonCard } from '../components/CourseNextLessonCard';
 import { CoursePaymentCard } from '../components/CoursePaymentCard';
+import { CourseReviewCard } from '../components/CourseReviewCard';
 import { CourseSchoolContactCard } from '../components/CourseSchoolContactCard';
 import {
+    createMyCourseReviewAction,
     respondToMyCourseInstructorProposalAction,
     respondToMyCourseLessonProposalAction,
     signMyCourseLessonCardAction,
@@ -106,6 +108,14 @@ const MyCourseOverviewPage = async ({
                 courseUuid={course.uuid}
                 proposals={course.instructorAssignmentProposals}
                 respondAction={respondToMyCourseInstructorProposalAction}
+            />
+
+            <CourseReviewCard
+                course={course}
+                createReviewAction={createMyCourseReviewAction.bind(
+                    null,
+                    course.uuid,
+                )}
             />
 
             <div className="grid gap-4 sm:grid-cols-2">
