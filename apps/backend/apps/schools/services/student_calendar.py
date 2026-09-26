@@ -20,6 +20,7 @@ from .lesson_slots import (
 )
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .lessons import (
+    MINUTES_PER_PRACTICE_UNIT,
     expire_unconfirmed_lesson_proposals,
     get_bookable_course_practice_units,
 )
@@ -39,8 +40,6 @@ STUDENT_CALENDAR_LESSON_STATUSES = (
     DrivingLessonStatus.COMPLETED,
     DrivingLessonStatus.NO_SHOW,
 )
-
-MINUTES_PER_PRACTICE_UNIT = 60
 
 # A confirmed lesson whose time passed without the school closing it is no
 # longer "scheduled and confirmed": that label describes a future the calendar

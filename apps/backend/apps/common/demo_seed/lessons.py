@@ -18,6 +18,7 @@ from apps.schools.models import (
     VehicleTransmission,
 )
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
+from apps.schools.services.lessons import calculate_practice_units_from_time_range
 
 from .availability import get_demo_lesson_proposal_slot_date
 from .time_helpers import demo_datetime_at, demo_datetime_on_date
@@ -85,7 +86,6 @@ def lesson(
     category,
     starts_at,
     status,
-    practice_units=2,
     cancellation_reason="",
     topic=DrivingLessonTopic.GENERAL,
     completion_note="",
@@ -100,7 +100,6 @@ def lesson(
         "category": category,
         "starts_at": starts_at,
         "status": status,
-        "practice_units": practice_units,
         "cancellation_reason": cancellation_reason,
         "topic": topic,
         "completion_note": completion_note,
@@ -394,6 +393,7 @@ def create_demo_lessons(
 
     for item in demo_lessons:
         starts_at = item["starts_at"].replace(second=0, microsecond=0)
+        ends_at = starts_at + timedelta(minutes=90)
         seeded_lesson, _created = DrivingLesson.objects.update_or_create(
             enrollment=item["enrollment"],
             starts_at=starts_at,
@@ -403,8 +403,8 @@ def create_demo_lessons(
                 "vehicle": item["vehicle"],
                 "category": item["category"],
                 "status": item["status"],
-                "ends_at": starts_at + timedelta(minutes=90),
-                "practice_units": item["practice_units"],
+                "ends_at": ends_at,
+                "practice_units": calculate_practice_units_from_time_range(starts_at, ends_at),
                 "topic": item["topic"],
                 "start_location": item["start_location"],
                 "start_location_note": item["start_location_note"],
@@ -422,9 +422,7 @@ def create_demo_lessons(
                     else None
                 ),
                 "completed_at": (
-                    starts_at + timedelta(minutes=90)
-                    if item["status"] == DrivingLessonStatus.COMPLETED
-                    else None
+                    ends_at if item["status"] == DrivingLessonStatus.COMPLETED else None
                 ),
                 "cancelled_at": (
                     starts_at - timedelta(hours=8)

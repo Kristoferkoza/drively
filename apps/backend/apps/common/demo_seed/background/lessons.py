@@ -10,6 +10,7 @@ from apps.schools.models import (
     LessonSignatureMethod,
 )
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
+from apps.schools.services.lessons import calculate_practice_units_from_time_range
 
 from ..registry import register
 from ..time_helpers import demo_datetime_on_date
@@ -172,7 +173,7 @@ def _persist_lesson(
             "category": category,
             "status": status,
             "ends_at": ends_at,
-            "practice_units": 2,
+            "practice_units": calculate_practice_units_from_time_range(starts_at, ends_at),
             "topic": topic,
             "completion_note": "Jazda zrealizowana zgodnie z planem." if completed else "",
             "completed_by": instructor.user if completed else None,

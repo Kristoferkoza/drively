@@ -245,12 +245,16 @@ def validate_course_practice_capacity(
         )
 
 
+# One practice unit is one clock hour of driving; the hours shown as "godz." are these units.
+MINUTES_PER_PRACTICE_UNIT = 60
+
+
 def calculate_practice_units_from_time_range(starts_at, ends_at):
     # Subtract on the real UTC instant: two Europe/Warsaw-zoned datetimes
     # share one tzinfo instance, so a naive subtraction here ignores `fold`
     # and misreads the autumn DST hour (apps/common/aware_datetimes.py).
     duration_seconds = Decimal(str((to_real_utc(ends_at) - to_real_utc(starts_at)).total_seconds()))
-    return (duration_seconds / Decimal("3600")).quantize(Decimal("0.01"))
+    return (duration_seconds / Decimal(MINUTES_PER_PRACTICE_UNIT * 60)).quantize(Decimal("0.01"))
 
 
 def create_lesson_notification(lesson, notification_type, title, message):

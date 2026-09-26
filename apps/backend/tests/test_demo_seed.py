@@ -136,6 +136,11 @@ from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.schools.selectors.dashboard.students import get_enrollments_without_first_lesson
 from apps.schools.selectors.review_stats import get_public_review_stats
+from apps.schools.services.lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from apps.schools.services.lessons import (
+    calculate_practice_units_from_time_range,
+    get_scheduled_course_practice_units,
+)
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.theory.services import get_theory_summary
@@ -772,6 +777,28 @@ def test_demo_school_data_uses_standard_lesson_times():
         assert local_start.minute in {0, 30}
         assert local_end.minute in {0, 30}
         assert 8 <= local_start.hour <= 18
+
+
+def test_demo_school_data_records_practice_units_from_lesson_duration():
+    # The hours balance sums the units stored on lessons and prints them as
+    # "godz.", so a 90-minute lesson stored as 2 units made the balance
+    # disagree with the lessons listed under it.
+    users = create_users()
+    seed_demo_schools(users, timezone.now())
+
+    lessons = DrivingLesson.objects.filter(school=get_managed_school())
+    assert lessons.exists()
+    for lesson in lessons:
+        assert lesson.practice_units == calculate_practice_units_from_time_range(
+            lesson.starts_at, lesson.ends_at
+        )
+
+    enrollment = CourseEnrollment.objects.get(school=get_managed_school(), user=users["exam_ready"])
+    scheduled = enrollment.driving_lessons.filter(status__in=ACTIVE_LESSON_PROPOSAL_STATUSES)
+    scheduled_hours = sum(
+        (lesson.ends_at - lesson.starts_at).total_seconds() / 3600 for lesson in scheduled
+    )
+    assert float(get_scheduled_course_practice_units(enrollment)) == scheduled_hours
 
 
 def test_demo_school_data_covers_course_lifecycle_personas():
