@@ -44,3 +44,15 @@ describe('the one move the home screen shows', () => {
         assert.equal(picked.remaining, 2);
     });
 });
+
+describe('an offer about to lapse on the home screen', () => {
+    it('beats an overdue move, because it disappears on its own', () => {
+        const picked = pickHomeMove([
+            move('proposal', 'expiring'),
+            move('document', 'overdue'),
+        ]);
+
+        assert.equal(picked.move?.key, 'proposal');
+        assert.equal(picked.remaining, 1);
+    });
+});

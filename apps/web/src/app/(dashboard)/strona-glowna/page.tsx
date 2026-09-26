@@ -6,8 +6,13 @@ import { getCurrentUser } from '@/server';
 
 import { getDashboardNavState } from '../lib/api';
 import { getDriverZonePanelData } from '../strefa-kierowcy/lib/panel/active-course';
-import { getDriverZoneMoves } from '../strefa-kierowcy/lib/panel/next-moves';
+import {
+    getDriverZoneMoves,
+    isPressingMove,
+} from '../strefa-kierowcy/lib/panel/next-moves';
+import { getPendingJoinRequests } from '../szkoly/lib/api';
 import { CourseBlock } from './components/CourseBlock';
+import { JoinRequestBlock } from './components/JoinRequestBlock';
 import { StartBlock } from './components/StartBlock';
 import { TheoryBlock } from './components/TheoryBlock';
 import { WorkBlock } from './components/WorkBlock';
@@ -34,15 +39,17 @@ const getGreeting = (
 };
 
 const DashboardPage = async () => {
-    const [currentUser, navState] = await Promise.all([
+    const [currentUser, navState, pendingJoinRequests] = await Promise.all([
         getCurrentUser(),
         getDashboardNavState(),
+        getPendingJoinRequests(),
     ]);
 
     // Blocks are chosen from what this person has, never from what they are
     // called.
     const qualifying = resolveHomeBlocks({
         schoolCount: navState.schools.length,
+        pendingJoinRequestCount: pendingJoinRequests.length,
         hasEnrollments: navState.hasEnrollments,
         hasTheoryActivity: navState.hasTheoryActivity,
         hideLearningSection: navState.hideLearningSection,
@@ -66,7 +73,7 @@ const DashboardPage = async () => {
             readiness: panel.readiness,
             course: panel.course,
             now: new Date(),
-        }).some((move) => move.urgency === 'overdue')
+        }).some(isPressingMove)
     ) {
         overdue.add('course');
     }
@@ -96,6 +103,16 @@ const DashboardPage = async () => {
                             key={block}
                             schools={navState.schools}
                             entries={workDay}
+                            marker={marker}
+                        />
+                    );
+                }
+
+                if (block === 'joinRequest') {
+                    return (
+                        <JoinRequestBlock
+                            key={block}
+                            requests={pendingJoinRequests}
                             marker={marker}
                         />
                     );

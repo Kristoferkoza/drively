@@ -78,7 +78,8 @@ Strona główna strefy odpowiada na jedno pytanie i układa się w jedną kolumn
 - **Teraz** to maksymalnie trzy rzeczy, które możesz domknąć sam: brakujący albo
   odesłany dokument, propozycja instruktora, termin jazdy do potwierdzenia,
   najbliższy egzamin i kolejne podejście po niezdanym egzaminie (opis w
-  `docs/features/courses.md`).
+  `docs/features/courses.md`, tam też kolejność: propozycja instruktora bliska
+  wygaśnięcia na górze, niezdane podejście przed zaplanowanym egzaminem).
   Każda ma jeden przycisk wykonujący ruch. Panel wybiera jeden kurs do pokazania
   nawet wtedy, gdy żaden nie jest aktywny (żeby nagłówek miał o czym mówić), ale
   kurs zamknięty (zakończony albo przerwany szkoleniowo) nigdy nie generuje

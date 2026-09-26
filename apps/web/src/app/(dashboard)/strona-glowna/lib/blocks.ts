@@ -1,13 +1,19 @@
-import type { DriverZoneMove } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
+import {
+    isPressingMove,
+    type DriverZoneMove,
+} from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
 
 // The question is never who they are but what they have. Roles must not appear
 // here: access is described by permission keys and a data scope, and a role
 // inferred on this screen would be a second, competing answer.
-export type HomeBlockKey = 'work' | 'course' | 'theory' | 'start';
+export type HomeBlockKey =
+    'work' | 'joinRequest' | 'course' | 'theory' | 'start';
 
 export interface HomeBlockState {
     /** How many schools this person works at. Zero means they do not. */
     schoolCount: number;
+    /** Requests to join a school's staff that no school has decided yet. */
+    pendingJoinRequestCount: number;
     hasEnrollments: boolean;
     hasTheoryActivity: boolean;
     /** The learner's own preference, not a capability. */
@@ -15,12 +21,19 @@ export interface HomeBlockState {
 }
 
 /** What somebody is paid to do outranks what they are learning, and both outrank a figure. */
-const FIXED_ORDER: readonly HomeBlockKey[] = ['work', 'course', 'theory'];
+const FIXED_ORDER: readonly HomeBlockKey[] = [
+    'work',
+    'joinRequest',
+    'course',
+    'theory',
+    'start',
+];
 
 export const resolveHomeBlocks = (state: HomeBlockState): HomeBlockKey[] => {
     const keys: HomeBlockKey[] = [];
 
     if (state.schoolCount > 0) keys.push('work');
+    if (state.pendingJoinRequestCount > 0) keys.push('joinRequest');
     if (state.hasEnrollments) keys.push('course');
     if (state.hasTheoryActivity && !state.hideLearningSection) {
         keys.push('theory');
@@ -28,8 +41,10 @@ export const resolveHomeBlocks = (state: HomeBlockState): HomeBlockKey[] => {
 
     // The starting block is a block of its own, not the empty state of the
     // others: somebody who has just registered is owed a way in, not three
-    // cards reading zero.
-    return keys.length > 0 ? keys : ['start'];
+    // cards reading zero. A request still waiting is news, not a way in.
+    return keys.some((key) => key !== 'joinRequest')
+        ? keys
+        : [...keys, 'start'];
 };
 
 /** Everything but an overdue thing keeps the fixed order, so the screen does not reshuffle daily. */
@@ -45,15 +60,15 @@ export const orderHomeBlocks = (
         return FIXED_ORDER.indexOf(first) - FIXED_ORDER.indexOf(second);
     });
 
-// The full queue lives in the driver zone; this screen answers "what now" in a
-// single line. An overdue move wins over queue order, because a list showing
+// The full queue lives on the course page; this screen answers "what now" in a
+// single line. A pressing move wins over queue order, because a list showing
 // the oldest item while a deadline has passed buried the thing that matters.
 export const pickHomeMove = (
     moves: readonly DriverZoneMove[],
 ): { move: DriverZoneMove | null; remaining: number } => {
     if (moves.length === 0) return { move: null, remaining: 0 };
 
-    const overdue = moves.find((candidate) => candidate.urgency === 'overdue');
+    const pressing = moves.find(isPressingMove);
 
-    return { move: overdue ?? moves[0], remaining: moves.length - 1 };
+    return { move: pressing ?? moves[0], remaining: moves.length - 1 };
 };

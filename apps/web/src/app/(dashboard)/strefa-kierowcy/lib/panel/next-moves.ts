@@ -21,7 +21,8 @@ export interface DriverZoneMove {
     href: string;
     actionLabel: string;
     dueAt: Date | null;
-    urgency: 'overdue' | 'soon' | 'normal';
+    /** `expiring` is an offer that lapses on its own if left, above everything else. */
+    urgency: 'expiring' | 'overdue' | 'soon' | 'normal';
     /** An official site the next step happens on; linked, never integrated. */
     officialLink?: { href: string; label: string };
 }
@@ -31,6 +32,8 @@ const MOVE_LIMIT = 3;
 
 const SOON_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
+// An instructor proposal lives seven days; in its last two, leaving it means losing it.
+const EXPIRING_DAYS = 2;
 
 const DOCUMENT_ACTION_STATUSES = new Set([
     'MISSING',
@@ -139,7 +142,9 @@ const getExamMoves = (course: MyCourse, now: Date): DriverZoneMove[] => {
             }),
             actionLabel: 'Napisz do szkoły',
             dueAt: null,
-            urgency: 'normal',
+            // A failure with nothing booked after it outranks a booked exam: the
+            // learner is not ready, whatever the next date on the list says.
+            urgency: 'overdue',
             ...(isState ? { officialLink: WORD_BOOKING_LINK } : {}),
         });
     }
@@ -148,10 +153,15 @@ const getExamMoves = (course: MyCourse, now: Date): DriverZoneMove[] => {
 };
 
 const URGENCY_ORDER: Record<DriverZoneMove['urgency'], number> = {
-    overdue: 0,
-    soon: 1,
-    normal: 2,
+    expiring: 0,
+    overdue: 1,
+    soon: 2,
+    normal: 3,
 };
+
+/** What puts the course on top of the home screen. */
+export const isPressingMove = (move: DriverZoneMove): boolean =>
+    move.urgency === 'expiring' || move.urgency === 'overdue';
 
 interface DriverZoneMovesInput {
     readiness: CourseReadiness | null;
@@ -193,14 +203,19 @@ export const getDriverZoneMoves = ({
         (proposal) => proposal.status === 'PENDING',
     );
     if (pendingProposal) {
+        const dueAt = pendingProposal.expiresAt;
+
         moves.push({
             key: `instructor-proposal:${pendingProposal.uuid}`,
             title: 'Odpowiedz na propozycję instruktora',
-            reason: `Szkoła proponuje instruktora: ${pendingProposal.proposedInstructorName}.`,
+            reason: `Szkoła proponuje instruktora: ${pendingProposal.proposedInstructorName}. Bez odpowiedzi propozycja wygaśnie.`,
             href: myCourseRoutes.details.format({ courseUuid: course.uuid }),
             actionLabel: 'Zobacz propozycję',
-            dueAt: null,
-            urgency: 'soon',
+            dueAt,
+            urgency:
+                dueAt.getTime() - now.getTime() <= EXPIRING_DAYS * DAY_MS
+                    ? 'expiring'
+                    : 'soon',
         });
     }
 

@@ -10,6 +10,7 @@ import {
 
 const state = (overrides: Partial<HomeBlockState> = {}): HomeBlockState => ({
     schoolCount: 0,
+    pendingJoinRequestCount: 0,
     hasEnrollments: false,
     hasTheoryActivity: false,
     hideLearningSection: false,
@@ -100,5 +101,34 @@ describe('the order the blocks are read in', () => {
         orderHomeBlocks(input, new Set(['course']));
 
         assert.deepEqual(input, ['work', 'course']);
+    });
+});
+
+describe('a request to join a school still waiting', () => {
+    it('stands next to the starting point for somebody with nothing else', () => {
+        assert.deepEqual(
+            resolveHomeBlocks(state({ pendingJoinRequestCount: 1 })),
+            ['joinRequest', 'start'],
+        );
+    });
+
+    it('comes after the work block and before the course', () => {
+        assert.deepEqual(
+            resolveHomeBlocks(
+                state({
+                    schoolCount: 1,
+                    pendingJoinRequestCount: 1,
+                    hasEnrollments: true,
+                }),
+            ),
+            ['work', 'joinRequest', 'course'],
+        );
+    });
+
+    it('keeps its place when nothing is overdue', () => {
+        assert.deepEqual(orderHomeBlocks(['joinRequest', 'start'], new Set()), [
+            'joinRequest',
+            'start',
+        ]);
     });
 });

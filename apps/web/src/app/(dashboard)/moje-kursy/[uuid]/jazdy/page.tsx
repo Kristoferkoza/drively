@@ -14,7 +14,13 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { StudentCourseCalendar } from '../../calendar/StudentCourseCalendar';
 import { CourseLessonBookingCard } from '../../components/CourseLessonBookingCard';
-import { getMyCourse, getMyCourseCalendarRange } from '../../lib/api';
+import { CourseLessonCardsToSignCard } from '../../components/CourseLessonCardsToSignCard';
+import { signMyCourseLessonCardAction } from '../../lib/actions';
+import {
+    getMyCourse,
+    getMyCourseCalendarRange,
+    getMyCourseLessonCards,
+} from '../../lib/api';
 
 export const metadata = privatePageMetadata(
     'Jazdy kursu',
@@ -49,45 +55,62 @@ const MyCourseBookingPage = async ({
 
     if (!weekStart || !weekEnd) notFound();
 
-    const [course, calendar] = await Promise.all([
+    const [course, calendar, lessonCards] = await Promise.all([
         getMyCourse(uuid),
         getMyCourseCalendarRange(uuid, {
             dateFrom: formatScheduleCalendarDateParam(weekStart),
             dateTo: formatScheduleCalendarDateParam(weekEnd),
         }),
+        getMyCourseLessonCards(uuid),
     ]);
     if (!course) notFound();
 
+    // The lesson a card belongs to is on this tab, so the signature is asked for
+    // here too, not only on the course overview.
+    const cardsToSign = (
+        <CourseLessonCardsToSignCard
+            courseUuid={course.uuid}
+            cards={lessonCards}
+            signAction={signMyCourseLessonCardAction}
+        />
+    );
+
     if (course.status !== 'ACTIVE') {
         return (
-            <Card>
-                <CardContent className="p-6">
-                    <EmptyState
-                        icon={CalendarOff}
-                        title="Rezerwacja niedostępna"
-                        description="Umawianie jazd jest możliwe tylko dla aktywnego kursu."
-                        variant="inline"
-                    />
-                </CardContent>
-            </Card>
+            <div className="space-y-4">
+                {cardsToSign}
+                <Card>
+                    <CardContent className="p-6">
+                        <EmptyState
+                            icon={CalendarOff}
+                            title="Rezerwacja niedostępna"
+                            description="Umawianie jazd jest możliwe tylko dla aktywnego kursu."
+                            variant="inline"
+                        />
+                    </CardContent>
+                </Card>
+            </div>
         );
     }
 
     // A missing course-level instructor no longer suppresses the calendar: the
     // learner's own lessons render regardless. Only a genuine fetch failure
     // returns no calendar, and the booking card is its fallback.
-    if (!calendar) {
-        return <CourseLessonBookingCard course={course} />;
-    }
-
     return (
-        <StudentCourseCalendar
-            courseUuid={uuid}
-            calendar={calendar}
-            selectedDay={selectedDay}
-            weekDays={weekDays}
-            selectedDate={selectedDate}
-        />
+        <div className="space-y-4">
+            {cardsToSign}
+            {calendar ? (
+                <StudentCourseCalendar
+                    courseUuid={uuid}
+                    calendar={calendar}
+                    selectedDay={selectedDay}
+                    weekDays={weekDays}
+                    selectedDate={selectedDate}
+                />
+            ) : (
+                <CourseLessonBookingCard course={course} />
+            )}
+        </div>
     );
 };
 

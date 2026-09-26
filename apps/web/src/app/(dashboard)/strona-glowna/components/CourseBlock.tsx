@@ -21,13 +21,12 @@ import {
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { getDriverZonePanelData } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/active-course';
 import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
-import { isModuleEnabled } from '@/lib/feature-flags';
 import {
     calculatePercent,
     formatNumber,
     formatPercent,
 } from '@/lib/formatters/number';
-import { driverZoneRoutes, myCourseRoutes } from '@/lib/routes';
+import { myCourseRoutes } from '@/lib/routes';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { pickHomeMove } from '../lib/blocks';
@@ -237,9 +236,11 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                     </p>
                 )}
 
-                {remaining > 0 && isModuleEnabled('driverZone') && (
+                {remaining > 0 && (
                     <Link
-                        href={driverZoneRoutes.hub.format()}
+                        href={myCourseRoutes.details.format({
+                            courseUuid: course.uuid,
+                        })}
                         className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-sm font-bold underline"
                     >
                         Zobacz{' '}

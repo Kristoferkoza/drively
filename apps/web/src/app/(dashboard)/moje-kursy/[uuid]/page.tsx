@@ -10,6 +10,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { myCourseRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
+import { DriverZoneNowSection } from '../../strefa-kierowcy/components/panel/DriverZoneNowSection';
+import { getDriverZoneMoves } from '../../strefa-kierowcy/lib/panel/next-moves';
 import { CourseInstructorCard } from '../components/CourseInstructorCard';
 import { CourseInstructorProposalsCard } from '../components/CourseInstructorProposalsCard';
 import { CourseLessonCardsToSignCard } from '../components/CourseLessonCardsToSignCard';
@@ -21,7 +23,11 @@ import {
     respondToMyCourseLessonProposalAction,
     signMyCourseLessonCardAction,
 } from '../lib/actions';
-import { getMyCourse, getMyCourseLessonCards } from '../lib/api';
+import {
+    getMyCourse,
+    getMyCourseLessonCards,
+    getMyCourseReadiness,
+} from '../lib/api';
 
 export const metadata = privatePageMetadata(
     'Szczegóły kursu',
@@ -58,16 +64,23 @@ const MyCourseOverviewPage = async ({
     params: Promise<{ uuid: string }>;
 }) => {
     const { uuid } = await params;
-    const [course, lessonCards] = await Promise.all([
+    const [course, lessonCards, readiness] = await Promise.all([
         getMyCourse(uuid),
         getMyCourseLessonCards(uuid),
+        getMyCourseReadiness(uuid),
     ]);
     if (!course) notFound();
+
+    // The queue the home screen shortens to one line; the driver zone that also
+    // shows it is switched off in the pilot, so this is where it stays reachable.
+    const moves = getDriverZoneMoves({ readiness, course, now: new Date() });
 
     const paymentStatus = course.payment?.status ?? 'MISSING';
 
     return (
         <div className="space-y-4">
+            <DriverZoneNowSection moves={moves} />
+
             {course.nextLesson ? (
                 <CourseNextLessonCard
                     courseUuid={course.uuid}
@@ -100,6 +113,7 @@ const MyCourseOverviewPage = async ({
             <div className="grid gap-4 sm:grid-cols-2">
                 <CourseInstructorCard instructor={course.instructor} />
                 <CoursePaymentCard
+                    courseUuid={course.uuid}
                     payment={course.payment}
                     installments={course.installments}
                     paymentStatus={paymentStatus}

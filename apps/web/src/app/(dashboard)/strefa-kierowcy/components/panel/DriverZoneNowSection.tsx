@@ -16,7 +16,9 @@ interface DriverZoneNowSectionProps {
 
 /** Colour only for time, and only here: urgency a move does not have would be decoration. */
 const getDeadlineClassName = (urgency: DriverZoneMove['urgency']): string => {
-    if (urgency === 'overdue') return 'text-danger-text font-bold';
+    if (urgency === 'expiring' || urgency === 'overdue') {
+        return 'text-danger-text font-bold';
+    }
     if (urgency === 'soon') return 'text-warning-text font-bold';
 
     return 'text-muted-foreground';
@@ -60,7 +62,9 @@ export const DriverZoneNowSection = ({ moves }: DriverZoneNowSectionProps) => {
                                 >
                                     {move.urgency === 'overdue'
                                         ? 'Termin minął: '
-                                        : 'Termin: '}
+                                        : move.urgency === 'expiring'
+                                          ? 'Wygasa: '
+                                          : 'Termin: '}
                                     <DateTime
                                         date={move.dueAt}
                                         format="datetime"

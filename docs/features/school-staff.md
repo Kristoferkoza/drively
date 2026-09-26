@@ -10,6 +10,10 @@ kadre, a dopiero wyzsze uprawnienia pozwalaja zarzadzac pracownikami i
 rozpatrywac zgloszenia o dolaczenie. Osoba bez prawa do podgladu kadry w ogole
 nie widzi tego modulu.
 
+Osoba, ktora wyslala prosbe o dolaczenie, widzi ja na **stronie glownej** jako
+osobny blok („Szkola jeszcze nie rozpatrzyla Twojej prosby”, szkola, miasto i
+data wyslania) az do decyzji szkoly; sama decyzja przychodzi powiadomieniem.
+
 ## Kogo widac na liscie zespolu
 
 Wlasciciel, manager i biuro widza cala kadre szkoly. Pracownik, ktory wylacznie

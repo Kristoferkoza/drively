@@ -1,20 +1,24 @@
 import { CreditCard } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { NoticeBox } from '@/components/NoticeBox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
+import { myCourseRoutes } from '@/lib/routes';
 import {
     getCoursePaymentStatusLabel,
     type PaymentStatus,
 } from '@/lib/status/payments';
 
+import { getCoursePaymentNote } from '../lib/payment-note';
 import type { MyCourse } from '../lib/schemas';
 import { CourseInfoStat } from './CourseInfoStat';
 
 interface CoursePaymentCardProps {
+    courseUuid: string;
     payment: MyCourse['payment'];
     installments: MyCourse['installments'];
     paymentStatus: PaymentStatus;
@@ -24,11 +28,13 @@ interface CoursePaymentCardProps {
 // everybody the school entered itself, and `installments` is what the office
 // agreed and ticked off as it arrived.
 export const CoursePaymentCard = ({
+    courseUuid,
     payment,
     installments,
     paymentStatus,
 }: CoursePaymentCardProps) => {
     const hasSchedule = installments.installments.length > 0;
+    const note = getCoursePaymentNote(paymentStatus);
 
     return (
         <Card>
@@ -38,6 +44,19 @@ export const CoursePaymentCard = ({
                 </IconText>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
+                {note && (
+                    <NoticeBox
+                        variant="warning"
+                        size="sm"
+                        title={note.title}
+                        description={note.description}
+                        actionText="Napisz do szkoły"
+                        actionHref={myCourseRoutes.detailsMessages.format({
+                            courseUuid,
+                        })}
+                    />
+                )}
+
                 {/* Both sources when both exist, not one instead of the other.
                     A learner can have paid through the checkout and then have
                     the school record a follow-up instalment in cash on the same

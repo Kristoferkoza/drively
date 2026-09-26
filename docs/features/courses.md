@@ -322,6 +322,23 @@ samego egzaminu zdejmuje komunikat. Wynik egzaminu wewnętrznego wpisuje szkoła
 wynik teorii w WORD sam kursant, a wynik praktyki w WORD administrator (opis w
 `docs/features/exams.md`).
 
+**Kolejność „Co teraz?”.** Propozycja zmiany instruktora w ostatnich dwóch
+dniach ważności idzie na samą górę z datą „Wygasa”, bo po terminie przepada
+sama. Niezdane podejście, po którym nic nie zarezerwowano, stoi wyżej niż
+zaplanowany egzamin: kursant nie jest gotowy, nawet jeśli na liście jest już
+następna data, więc strona główna nie pokazuje go jako gotowego. Pełna lista
+(do trzech pozycji) stoi na górze **Przeglądu** kursu i tam prowadzi odnośnik
+„Zobacz N pozostałych zadań” ze strony głównej, także w pilocie, w którym
+Strefa Kierowcy jest wyłączona.
+
+**Karty jazd do podpisu** stoją na Przeglądzie kursu i na zakładce **Jazdy**,
+bo tam jest jazda, której karta dotyczy.
+
+**Nieudana płatność** mówi w karcie płatności, co się stało (operator jej nie
+potwierdził i nic nie zostało pobrane, więc kurs nie jest opłacony) i co zrobić
+dalej, z odnośnikiem do wiadomości ze szkołą. Pozostałe statusy mają tylko
+etykietę.
+
 Zamknięty kurs zostaje też na **stronie głównej**: blok kursu pokazuje ten sam
 powód i datę zamknięcia (oraz notatkę szkoły i informację o zaświadczeniu) z
 odnośnikiem do szczegółów kursu, zamiast znikać tak, jakby konto nigdy nie

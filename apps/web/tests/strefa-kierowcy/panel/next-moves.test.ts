@@ -175,6 +175,7 @@ describe('getDriverZoneMoves', () => {
                         uuid: '66666666-6666-4666-8666-666666666666',
                         status: 'PENDING',
                         proposedInstructorName: 'Magda Adamczyk',
+                        expiresAt: new Date('2026-08-20T10:00:00Z'),
                     },
                 ] as unknown as MyCourse['instructorAssignmentProposals'],
             }),
@@ -183,6 +184,29 @@ describe('getDriverZoneMoves', () => {
 
         assert.equal(move?.title, 'Odpowiedz na propozycję instruktora');
         assert.match(move?.reason ?? '', /Magda Adamczyk/);
+        assert.equal(move?.urgency, 'soon');
+        assert.deepEqual(move?.dueAt, new Date('2026-08-20T10:00:00Z'));
+    });
+
+    it('puts a proposal about to expire above an overdue document', () => {
+        const moves = getDriverZoneMoves({
+            readiness: readiness([document({ status: 'NEEDS_CORRECTION' })]),
+            course: course({
+                instructorAssignmentProposals: [
+                    {
+                        uuid: '77777777-7777-4777-8777-777777777777',
+                        status: 'PENDING',
+                        proposedInstructorName: 'Magda Adamczyk',
+                        expiresAt: new Date('2026-08-15T09:00:00Z'),
+                    },
+                ] as unknown as MyCourse['instructorAssignmentProposals'],
+            }),
+            now: NOW,
+        });
+
+        assert.equal(moves[0]?.title, 'Odpowiedz na propozycję instruktora');
+        assert.equal(moves[0]?.urgency, 'expiring');
+        assert.equal(moves[1]?.urgency, 'overdue');
     });
 
     it('marks a lesson confirmation whose deadline has passed as overdue', () => {
@@ -302,6 +326,32 @@ describe('getDriverZoneMoves', () => {
             assert.doesNotMatch(move?.reason ?? '', /nie zdał|Twoja wina|błąd/);
             assert.equal(move?.actionLabel, 'Napisz do szkoły');
             assert.equal(move?.officialLink, undefined);
+        });
+
+        it('puts a fresh failure above the next booked exam', () => {
+            const moves = getDriverZoneMoves({
+                readiness: null,
+                course: course({
+                    exams: [
+                        exam({
+                            uuid: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+                            examKind: 'INTERNAL',
+                            examType: 'THEORY',
+                            status: 'FAILED',
+                            scheduledAt: new Date('2026-08-12T09:00:00Z'),
+                        }),
+                        exam(),
+                    ],
+                }),
+                now: NOW,
+            });
+
+            assert.equal(
+                moves[0]?.title,
+                'Kolejne podejście do egzaminu wewnętrznego',
+            );
+            assert.equal(moves[0]?.urgency, 'overdue');
+            assert.equal(moves[1]?.title, 'Egzamin praktyczny w WORD');
         });
 
         it('after a failed state exam also links the official booking site', () => {
