@@ -69,13 +69,19 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
 
     rows.sort(key=lambda row: row["instructorName"])
 
+    priced_amounts = [row["amount"] for row in rows if row["amount"] is not None]
+    missing_rate_count = sum(1 for row in rows if row["rateMissing"])
+    # Only rows with a rate add up; with none at all there is no amount to state.
+    total_amount = sum(priced_amounts) if priced_amounts or not missing_rate_count else None
+
     return {
         "dateFrom": date_from,
         "dateTo": date_to,
         "showAmounts": show_amounts,
         "rows": rows,
         "totalHours": sum((row["hours"] for row in rows), Decimal(0)),
-        "totalAmount": (sum(row["amount"] or 0 for row in rows) if show_amounts else None),
+        "totalAmount": total_amount if show_amounts else None,
+        "missingRateCount": missing_rate_count,
     }
 
 

@@ -16,7 +16,10 @@ import {
 import { formatMoney } from '@/lib/formatters/money';
 import { formatPracticeHours } from '@/lib/formatters/number';
 
-import type { InstructorSettlements } from '../../lib/schemas/instructor-settlement';
+import {
+    describeSettlementTotalAmount,
+    type InstructorSettlements,
+} from '../../lib/schemas/instructor-settlement';
 
 type SettlementRow = InstructorSettlements['rows'][number];
 
@@ -86,6 +89,7 @@ export const InstructorSettlementsCard = ({
     const columns = settlements.showAmounts
         ? [...baseColumns, ...amountColumns]
         : baseColumns;
+    const totalAmount = describeSettlementTotalAmount(settlements);
 
     return (
         <Card>
@@ -95,14 +99,12 @@ export const InstructorSettlementsCard = ({
                     Zrealizowane jazdy od{' '}
                     <DateTime date={settlements.dateFrom} format="date" /> do{' '}
                     <DateTime date={settlements.dateTo} format="date" />.
+                    {totalAmount.note && ` ${totalAmount.note}`}
                 </CardDescription>
                 <CardAction>
                     <Badge variant="secondary" className="tabular-nums">
                         Razem: {formatSettlementHours(settlements.totalHours)}
-                        {settlements.showAmounts &&
-                        settlements.totalAmount !== null
-                            ? ` · ${formatMoney(settlements.totalAmount)}`
-                            : ''}
+                        {totalAmount.amount ? ` · ${totalAmount.amount}` : ''}
                     </Badge>
                 </CardAction>
             </CardHeader>

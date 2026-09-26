@@ -183,6 +183,12 @@ Gdy stawki nie uzgodniono, rozliczenie pokazuje godziny i mowi wprost **"brak
 ustalonej stawki"**. Zero w tym miejscu znaczyloby "nic nie jestesmy winni", co
 jest zupelnie inna informacja.
 
+Ta sama zasada dotyczy sumy nad tabelą. Suma dodaje tylko wiersze ze stawką, a
+pod tytułem karty mówi, ile pominęła („Suma częściowa: 2 instruktorów bez
+ustalonej stawki nie wchodzi do kwoty.”). Gdy stawki nie ma nikt, kwoty w sumie
+nie ma wcale, a karta mówi „Suma kwot nieznana: żaden instruktor nie ma ustalonej
+stawki.”, zamiast pokazywać „0 zł”.
+
 **Kwoty widzi tylko osoba z dostepem do finansow.** Kierownik sprawdzajacy, kto
 ile jezdzil, widzi godziny; zarobki kolegi to nie jest informacja, ktora
 potrzebuje do tej pracy.

@@ -143,6 +143,35 @@ def test_a_missing_rate_reports_hours_and_says_the_rate_is_missing():
     assert row["rateMissing"] is True
 
 
+def _rated_instructor(school, slug, rate):
+    instructor = _staff(school, slug, INSTRUCTOR_WORK_PERMISSIONS)
+    instructor.hourly_rate = rate
+    instructor.save(update_fields=["hourly_rate"])
+    _completed_lesson(school, instructor, hours=2, slug=slug)
+    return instructor
+
+
+@pytest.mark.parametrize(
+    ("rates", "total", "missing"),
+    [
+        pytest.param((60, 50), 220, 0, id="every-rate"),
+        pytest.param((60, None), 120, 1, id="some-rates"),
+        pytest.param((None, None), None, 2, id="no-rate"),
+    ],
+)
+def test_the_total_adds_only_priced_rows_and_says_how_many_it_left_out(rates, total, missing):
+    """Without any rate the total is unknown, not zero, and a partial one says so."""
+    school = create_school("OSK Rozliczenia Suma")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    for index, rate in enumerate(rates):
+        _rated_instructor(school, f"sum-{index}", rate)
+
+    response = _client(manager).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    assert response.data["totalAmount"] == total
+    assert response.data["missingRateCount"] == missing
+
+
 def test_an_instructor_sees_hours_but_never_the_money():
     school = create_school("OSK Rozliczenia Zakres")
     instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)

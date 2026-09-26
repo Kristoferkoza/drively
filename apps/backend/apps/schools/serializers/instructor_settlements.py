@@ -18,6 +18,8 @@ class InstructorSettlementsSerializer(serializers.Serializer):
     rows = InstructorSettlementRowSerializer(many=True)
     totalHours = serializers.DecimalField(max_digits=10, decimal_places=2)
     totalAmount = serializers.IntegerField(allow_null=True)
+    # Rows the total leaves out for want of a rate; above zero the total is partial.
+    missingRateCount = serializers.IntegerField(min_value=0)
 
 
 class InstructorHourlyRateSerializer(serializers.Serializer):
