@@ -57,10 +57,17 @@ export const getPracticeProgressLabel = <
 };
 
 // Counts the quiz's own list, the one the progress label reads, not the count the page loaded with.
-export const getMistakesQuizHeading = (remainingQuestions: number) =>
-    remainingQuestions > 0
-        ? `Quiz z błędów (${remainingQuestions})`
-        : 'Quiz z błędów';
+// The quiz serves the newest mistakes only; the ones beyond it stay counted, so
+// a trimmed quiz reads "50 z 51" instead of passing for the whole list.
+export const getMistakesQuizHeading = (
+    remainingQuestions: number,
+    mistakesBeyondQuiz = 0,
+) => {
+    if (remainingQuestions === 0) return 'Quiz z błędów';
+    return mistakesBeyondQuiz > 0
+        ? `Quiz z błędów (${remainingQuestions} z ${remainingQuestions + mistakesBeyondQuiz})`
+        : `Quiz z błędów (${remainingQuestions})`;
+};
 
 export const getNextFeedbackQuestions = <
     TQuestion extends TheoryPracticeFlowQuestion,

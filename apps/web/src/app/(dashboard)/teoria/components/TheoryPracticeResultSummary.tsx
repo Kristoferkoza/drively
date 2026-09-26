@@ -29,11 +29,12 @@ export const TheoryPracticeResultSummary = <
     modeLabel,
     items,
     backHref,
+    fixMistakesHref,
     backLabel = 'Wróć do teorii',
     restartLabel = 'Uruchom ponownie',
     onRestart,
 }: TheoryPracticeResultSummaryProps<TQuestion, TAnswer, TResult>) => {
-    const { correctAnswers, totalAnswers, score } =
+    const { correctAnswers, totalAnswers, score, hasMistakes } =
         getTheoryPracticeSummary(items);
 
     return (
@@ -63,6 +64,7 @@ export const TheoryPracticeResultSummary = <
 
                 <TheoryPracticeResultActions
                     backHref={backHref}
+                    fixMistakesHref={hasMistakes ? fixMistakesHref : undefined}
                     backLabel={backLabel}
                     restartLabel={restartLabel}
                     onRestart={onRestart}

@@ -34,6 +34,8 @@ export interface TheoryPracticeResultSummaryProps<
     modeLabel: string;
     items: TheoryPracticeResultSummaryItem<TQuestion, TAnswer, TResult>[];
     backHref: string;
+    /** Where the wrong answers can be practised again; offered only when there are some. */
+    fixMistakesHref?: string;
     backLabel?: string;
     restartLabel?: string;
     onRestart: () => void;

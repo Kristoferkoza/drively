@@ -17,5 +17,10 @@ export const getTheoryPracticeSummary = <
     const totalAnswers = items.length;
     const score = calculatePercent(correctAnswers, totalAnswers);
 
-    return { correctAnswers, totalAnswers, score };
+    return {
+        correctAnswers,
+        totalAnswers,
+        score,
+        hasMistakes: correctAnswers < totalAnswers,
+    };
 };

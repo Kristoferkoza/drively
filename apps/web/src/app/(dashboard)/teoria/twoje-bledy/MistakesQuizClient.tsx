@@ -24,6 +24,8 @@ import { submitMistakeAnswerAction } from './actions';
 
 interface MistakesQuizClientProps {
     initialMistakes: MistakeQuestion[];
+    /** Mistakes the backend left out of this quiz, counted from the summary. */
+    mistakesBeyondQuiz: number;
     licenseCategoryCode: string;
     canCreateExamSession: boolean;
 }
@@ -43,6 +45,7 @@ const getNextButtonLabel = (result: PracticeAnswerResult) =>
 
 export const MistakesQuizClient = ({
     initialMistakes,
+    mistakesBeyondQuiz,
     licenseCategoryCode,
     canCreateExamSession,
 }: MistakesQuizClientProps) => {
@@ -75,7 +78,12 @@ export const MistakesQuizClient = ({
     );
 
     const heading = (
-        <SectionHeader label={getMistakesQuizHeading(quiz.totalQuestions)} />
+        <SectionHeader
+            label={getMistakesQuizHeading(
+                quiz.totalQuestions,
+                mistakesBeyondQuiz,
+            )}
+        />
     );
 
     if (!currentQuestion) {

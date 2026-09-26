@@ -81,10 +81,15 @@ def get_latest_theory_answer_events(
     return sorted(events, key=lambda event: event.answered_at, reverse=True)
 
 
+# The mistakes quiz serves the newest this many; the summary's mistakesCount is
+# the full number, which is how a trimmed quiz tells the learner so.
+MISTAKES_QUIZ_LIMIT = 50
+
+
 def get_latest_theory_mistake_events(
     user,
     *,
-    limit: int | None = 50,
+    limit: int | None,
     license_category_code: str | None = None,
 ) -> list[TheoryAnswerEvent]:
     seen_source_ids: set[str] = set()
@@ -119,7 +124,6 @@ def serialize_theory_mistake(
 def get_theory_mistakes(
     user,
     *,
-    limit: int = 50,
     license_category_code: str | None = None,
     language: str | None = None,
 ) -> list[dict[str, Any]]:
@@ -127,7 +131,7 @@ def get_theory_mistakes(
         serialize_theory_mistake(event, language=language)
         for event in get_latest_theory_mistake_events(
             user,
-            limit=limit,
+            limit=MISTAKES_QUIZ_LIMIT,
             license_category_code=license_category_code,
         )
     ]

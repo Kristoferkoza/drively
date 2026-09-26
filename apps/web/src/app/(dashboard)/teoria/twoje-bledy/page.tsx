@@ -11,6 +11,7 @@ import {
     resolveTheoryLicenseCategoryCodeFromSearchParams,
 } from '../lib/license-categories';
 import { getMistakeQuestions } from '../lib/mistakes';
+import { getTheorySummary } from '../lib/theory-summary';
 import { MistakesQuizClient } from './MistakesQuizClient';
 
 export const metadata: Metadata = {
@@ -56,7 +57,10 @@ const TheoryMistakesPage = async ({
         );
     }
 
-    const mistakes = await getMistakeQuestions(selectedLicenseCategoryCode);
+    const [mistakes, summary] = await Promise.all([
+        getMistakeQuestions(selectedLicenseCategoryCode),
+        getTheorySummary(selectedLicenseCategoryCode),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -72,6 +76,10 @@ const TheoryMistakesPage = async ({
             <MistakesQuizClient
                 key={selectedLicenseCategoryCode}
                 initialMistakes={mistakes}
+                mistakesBeyondQuiz={Math.max(
+                    0,
+                    summary.mistakesCount - mistakes.length,
+                )}
                 licenseCategoryCode={selectedLicenseCategoryCode}
                 canCreateExamSession={paymentAccess.theory.canCreateExamSession}
             />

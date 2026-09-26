@@ -60,9 +60,13 @@ export const QuickReviewQuizClient = ({
             <TheoryPracticeResultSummary
                 title="Wynik szybkiej powtórki"
                 description="Sprawdź, które pytania z krótkiego zestawu były poprawne, a które wymagają ponownej powtórki."
-                modeLabel="Skrócony egzamin"
+                modeLabel="Szybka powtórka"
                 items={quiz.reviewItems}
                 backHref={backToTheoryHref}
+                fixMistakesHref={getTheoryHrefWithLicenseCategory(
+                    theoryRoutes.mistakes.format(),
+                    licenseCategoryCode,
+                )}
                 onRestart={quiz.handleRestart}
             />
         );

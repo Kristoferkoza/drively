@@ -1,11 +1,12 @@
 import Link from 'next/link';
 
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Target } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
 interface TheoryPracticeResultActionsProps {
     backHref: string;
+    fixMistakesHref?: string;
     backLabel: string;
     restartLabel: string;
     onRestart: () => void;
@@ -13,6 +14,7 @@ interface TheoryPracticeResultActionsProps {
 
 export const TheoryPracticeResultActions = ({
     backHref,
+    fixMistakesHref,
     backLabel,
     restartLabel,
     onRestart,
@@ -27,8 +29,17 @@ export const TheoryPracticeResultActions = ({
         >
             {restartLabel}
         </Button>
-        <Button asChild className="w-full sm:w-auto">
+        <Button
+            asChild
+            variant={fixMistakesHref ? 'outline' : 'default'}
+            className="w-full sm:w-auto"
+        >
             <Link href={backHref}>{backLabel}</Link>
         </Button>
+        {fixMistakesHref && (
+            <Button asChild icon={Target} className="w-full sm:w-auto">
+                <Link href={fixMistakesHref}>Popraw błędy</Link>
+            </Button>
+        )}
     </div>
 );

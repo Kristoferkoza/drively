@@ -2,6 +2,7 @@ import pytest
 
 from apps.theory.models import TheoryPracticeAnswer
 from apps.theory.services import (
+    answer_evaluation,
     create_exam_session,
     finish_exam_session,
     submit_exam_answer,
@@ -100,3 +101,26 @@ def test_theory_mistakes_endpoint_hides_other_users_mistakes(user, seeded_questi
 
     assert response.status_code == 200
     assert response.data == []
+
+
+def test_a_trimmed_mistakes_quiz_can_tell_its_full_size(user, seeded_questions, monkeypatch):
+    """The quiz serves the newest MISTAKES_QUIZ_LIMIT mistakes and the summary
+    counts all of them, which is what lets the page say "2 z 3"."""
+    monkeypatch.setattr(answer_evaluation, "MISTAKES_QUIZ_LIMIT", 2)
+    grant_theory_access(user)
+    session = create_exam_session(user)
+    for question in session.session_questions.all()[:3]:
+        submit_exam_answer(
+            user=user,
+            session_id=session.id,
+            question_id=str(question.id),
+            selected_answer=get_wrong_snapshot_option_key(question),
+        )
+    finish_exam_session(user=user, session_id=session.id)
+    client = authenticated_client(user)
+
+    quiz = client.get("/api/v1/theory/mistakes/")
+    summary = client.get("/api/v1/theory/summary/")
+
+    assert len(quiz.data) == 2
+    assert summary.data["mistakesCount"] > len(quiz.data)
