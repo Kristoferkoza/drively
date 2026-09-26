@@ -5,6 +5,7 @@ import type { SchoolDashboardData } from '@/app/(dashboard)/szkoly/[slug]/lib/sc
 import {
     getAreaMetrics,
     getCurrentMonthRevenue,
+    needsAttention,
 } from '@/app/(dashboard)/szkoly/[slug]/shared/lib/school-area-metrics';
 import type { WorkPermissions } from '@/lib/work-permissions/schemas';
 
@@ -150,5 +151,33 @@ describe('getAreaMetrics. QA-DESIGN-028: revenue never fakes a zero', () => {
             withoutFinancesAccess,
         );
         assert.equal(valueOf(finances, 'Wpływy'), 'Brak dostępu');
+    });
+});
+
+describe('getAreaMetrics: waiting reviews are work only for whoever may act on them', () => {
+    const dashboard = {
+        ...buildDashboard(),
+        reviews: { averageRating: 4.5, publicCount: 12, pendingCount: 3 },
+    } as unknown as SchoolDashboardData;
+
+    it('raises the reviews tile for a reader with the right to manage reviews', () => {
+        const quality = getAreaMetrics('quality', dashboard, {
+            canViewReviews: true,
+            canManageReviews: true,
+        } as unknown as WorkPermissions);
+
+        assert.equal(valueOf(quality, 'Do obsługi'), 3);
+        assert.equal(needsAttention(quality), true);
+    });
+
+    it('keeps the count but not the warning for an instructor who only views reviews', () => {
+        const quality = getAreaMetrics('quality', dashboard, {
+            canViewReviews: true,
+            canManageReviews: false,
+        } as unknown as WorkPermissions);
+
+        assert.equal(valueOf(quality, 'Do obsługi'), undefined);
+        assert.equal(valueOf(quality, 'Oczekujące'), 3);
+        assert.equal(needsAttention(quality), false);
     });
 });

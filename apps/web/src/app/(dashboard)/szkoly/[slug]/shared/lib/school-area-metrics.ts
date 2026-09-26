@@ -36,6 +36,17 @@ export const getOperationCount = (dashboard: SchoolDashboardData): number =>
     dashboard.pendingInstructorProposalsCount +
     dashboard.myPendingLessonsCount;
 
+// A module asks for attention when one of its own numbers says so: a warning or
+// danger metric above zero. Nothing here is hardcoded per module, so a new
+// module joins the top band the day its metric starts warning.
+export const needsAttention = (metrics: SchoolAreaMetric[]) =>
+    metrics.some(
+        (metric) =>
+            (metric.variant === 'warning' ||
+                metric.variant === 'destructive') &&
+            Number(String(metric.value).replace(/\s/g, '')) > 0,
+    );
+
 export const getAreaMetrics = (
     areaKey: SchoolAreaDefinition['key'],
     dashboard: SchoolDashboardData,
@@ -131,14 +142,21 @@ export const getAreaMetrics = (
             return [
                 { label: 'Średnia', value: dashboard.reviews.averageRating },
                 { label: 'Opinie', value: dashboard.reviews.publicCount },
-                {
-                    label: 'Do obsługi',
-                    value: dashboard.reviews.pendingCount,
-                    variant:
-                        dashboard.reviews.pendingCount > 0
-                            ? 'warning'
-                            : 'success',
-                },
+                // Waiting reviews are work only for whoever may act on them; a
+                // reader with view access sees the count without the warning.
+                hasPermission(permissions, 'canManageReviews')
+                    ? {
+                          label: 'Do obsługi',
+                          value: dashboard.reviews.pendingCount,
+                          variant:
+                              dashboard.reviews.pendingCount > 0
+                                  ? 'warning'
+                                  : 'success',
+                      }
+                    : {
+                          label: 'Oczekujące',
+                          value: dashboard.reviews.pendingCount,
+                      },
             ];
     }
 };

@@ -6,6 +6,11 @@ z backendu), każda z kilkoma licznikami i odnośnikiem do swojej sekcji. Obszar
 którego licznik ostrzega (na przykład kursanci czekający na instruktora), trafia
 na górę do pasma **Wymaga uwagi**.
 
+Licznik ostrzega tylko osobę, która może coś z nim zrobić. Oczekujące opinie są
+„Do obsługi” i podnoszą kafel opinii dla osoby z uprawnieniem „Zarządzanie
+opiniami”; instruktor z samym podglądem widzi tę samą liczbę jako „Oczekujące”,
+bez ostrzeżenia, więc kafel zostaje wśród pozostałych obszarów.
+
 ## Nowa szkoła: pierwsze kroki
 
 Szkoła, która nie ma jeszcze żadnego aktywnego kursanta, nie widzi kilkunastu

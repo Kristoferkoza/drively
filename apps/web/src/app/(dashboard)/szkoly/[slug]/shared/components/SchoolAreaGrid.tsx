@@ -5,20 +5,9 @@ import { cn } from '@/lib/cn';
 import type { SchoolDetails } from '../../lib/schemas';
 import type { SchoolDashboardData } from '../../lib/schemas/dashboard';
 import { getAreaHighlight } from '../lib/school-area-highlights';
-import { getAreaMetrics } from '../lib/school-area-metrics';
+import { getAreaMetrics, needsAttention } from '../lib/school-area-metrics';
 import { getAccessibleSchoolAreas } from '../lib/school-area-navigation';
-import { SchoolAreaCard, type SchoolAreaMetric } from './SchoolAreaCard';
-
-// A module asks for attention when one of its own numbers says so: a warning or
-// danger metric above zero. Nothing here is hardcoded per module, so a new
-// module joins the top band the day its metric starts warning.
-const needsAttention = (metrics: SchoolAreaMetric[]) =>
-    metrics.some(
-        (metric) =>
-            (metric.variant === 'warning' ||
-                metric.variant === 'destructive') &&
-            Number(String(metric.value).replace(/\s/g, '')) > 0,
-    );
+import { SchoolAreaCard } from './SchoolAreaCard';
 
 export const SchoolAreaGrid = ({
     schoolDetails,
