@@ -26,7 +26,8 @@ class ManagerialOfferRevenueSerializer(serializers.Serializer):
 
 class ManagerialEconomicsSerializer(serializers.Serializer):
     enrollmentCount = serializers.IntegerField()
-    payingEnrollmentCount = serializers.IntegerField()
+    paidEnrollmentCount = serializers.IntegerField()
+    partlyPaidEnrollmentCount = serializers.IntegerField()
     # Null rather than zero: "nobody has paid yet" is not "the average course is
     # worth nothing".
     averageEnrollmentValue = serializers.IntegerField(allow_null=True)

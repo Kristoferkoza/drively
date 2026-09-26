@@ -9,7 +9,10 @@ import {
 import { formatMoney } from '@/lib/formatters/money';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
-import type { ManagerialFinance } from '../lib/schemas/managerial';
+import {
+    describeAverageEnrollmentBase,
+    type ManagerialFinance,
+} from '../lib/schemas/managerial';
 
 // Deliberately unfiltered, unlike everything above it, and the heading says so:
 // two numbers with one name and different filters is the confusion this panel
@@ -59,7 +62,7 @@ export const ManagerialFinancePanel = ({
                                 ? 'brak danych'
                                 : formatMoney(economics.averageEnrollmentValue)
                         }
-                        hint={`z ${economics.payingEnrollmentCount} opłaconych z ${economics.enrollmentCount}`}
+                        hint={describeAverageEnrollmentBase(economics)}
                     />
                     <Figure
                         label="Udział rat"

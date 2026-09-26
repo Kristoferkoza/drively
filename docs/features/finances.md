@@ -19,6 +19,13 @@ Zakladka startowa pokazuje finanse szkoly w jednym miejscu:
 - kwoty zalegle (jeszcze nierozliczone),
 - skrocone rozliczenie z platforma.
 
+**Opłacony kurs to kurs spłacony w całości: jego wpłata dotarła i nic z niej nie
+wróciło do kursanta.** Tak liczy kafelek „Opłacone kursy”, zdanie pod średnią
+wartością zapisu w obrazie zarządczym i liczba „Opłacone” w aplikacji mobilnej,
+wszystkie z jednej funkcji w backendzie. Kurs, którego wpłata dotarła, ale część
+albo całość wróciła, jest spłacony częściowo: kafelek liczy go do „z zaległością”,
+a obraz zarządczy nazywa go osobno („z 3 opłaconych i 1 spłaconego częściowo z 5”).
+
 ## Platnosci
 
 Pelna lista platnosci kursantow za kursy. Kazda platnosc ma swoj status:

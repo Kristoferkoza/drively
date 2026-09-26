@@ -155,6 +155,32 @@ def get_finance_outstanding_amount(enrollment):
     return get_finance_payment_amount(enrollment)
 
 
+def is_course_paid_in_full(row):
+    """What "opłacony kurs" means everywhere in finances: the charge arrived and none is owed."""
+    return row["outstandingAmount"] == 0 and row["status"] in COURSE_PAYMENT_PAID_STATUSES
+
+
+def is_course_partly_paid(row):
+    # The charge arrived, but part or all of it has since gone back.
+    return row["outstandingAmount"] > 0 and row["status"] in COURSE_PAYMENT_PAID_STATUSES
+
+
+def count_course_settlement(rows):
+    # Anything owed, a course never paid or money since refunded, counts as "z zaległością".
+    return {
+        "paidCount": sum(1 for row in rows if is_course_paid_in_full(row)),
+        "overdueCount": sum(1 for row in rows if row["outstandingAmount"] > 0),
+    }
+
+
+def build_course_settlement_row(enrollment):
+    return {
+        "status": get_finance_payment_status(enrollment),
+        "amount": get_finance_payment_amount(enrollment),
+        "outstandingAmount": get_finance_outstanding_amount(enrollment),
+    }
+
+
 def get_enrollment_category_name(enrollment):
     category = getattr(getattr(enrollment, "course_offer", None), "category", None)
     if category is not None:
@@ -367,8 +393,6 @@ def build_finance_summary(rows):
     monthly_platform_fee_amount = 0
     monthly_provider_fee_amount = 0
     monthly_seller_amount = 0
-    paid_count = 0
-    overdue_count = 0
     outstanding_amount = 0
 
     for row in rows:
@@ -388,12 +412,6 @@ def build_finance_summary(rows):
                     monthly_platform_fee_amount += row["platformFeeAmount"]
                     monthly_provider_fee_amount += row["providerFeeAmount"]
                     monthly_seller_amount += row["sellerAmount"]
-        # A row is either settled (paid, nothing owed) or a receivable,
-        # a refunded course lands back among receivables, not among paid.
-        if row["outstandingAmount"] > 0:
-            overdue_count += 1
-        elif is_paid_family:
-            paid_count += 1
 
     return {
         "monthlyRevenue": monthly_revenue,
@@ -405,8 +423,7 @@ def build_finance_summary(rows):
         "totalProviderFeeAmount": total_provider_fee_amount,
         "totalSellerAmount": total_seller_amount,
         "outstandingAmount": outstanding_amount,
-        "paidCount": paid_count,
-        "overdueCount": overdue_count,
+        **count_course_settlement(rows),
     }
 
 

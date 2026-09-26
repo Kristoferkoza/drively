@@ -260,7 +260,7 @@ def test_the_average_leaves_out_courses_nobody_ever_paid_for(school):
     economics = build_managerial_finance(school)["economics"]
 
     assert economics["enrollmentCount"] == 4
-    assert economics["payingEnrollmentCount"] == 2
+    assert economics["paidEnrollmentCount"] == 2
     # 6000 over the two that paid, not over all four.
     assert economics["averageEnrollmentValue"] == 3000
 
@@ -299,6 +299,34 @@ def test_a_refunded_payment_reduces_revenue_rather_than_removing_it(school):
     economics = build_managerial_finance(school)["economics"]
 
     assert economics["averageEnrollmentValue"] == 2000
+
+
+def test_the_tile_and_the_average_count_the_same_paid_courses(school):
+    """A course counts as paid when paid in full, in both places; a refunded one is named apart."""
+    owner = create_user("mf-parity@example.com")
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+    _pay(_enroll(school), amount=3000)
+    _pay(_enroll(school), amount=2000, refunded=500, status=CoursePaymentStatus.PARTIALLY_REFUNDED)
+    _enroll(school)
+    client = authenticated_client(owner)
+
+    summary = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/").json()["summary"]
+    economics = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/managerial/"
+    ).json()["economics"]
+
+    assert summary["paidCount"] == 1
+    assert economics["paidEnrollmentCount"] == summary["paidCount"]
+    assert economics["partlyPaidEnrollmentCount"] == 1
+    assert economics["enrollmentCount"] == 3
+    # 3000 and the 1500 kept from the refunded course, over the two that paid.
+    assert economics["averageEnrollmentValue"] == 2250
 
 
 def test_settlements_separate_what_is_owed_from_what_arrived(school):

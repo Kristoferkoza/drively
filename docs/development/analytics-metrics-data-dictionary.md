@@ -381,7 +381,7 @@ what was missing.
 
 ### srednia wartosc zapisu i udzial rat
 
-- `averageEnrollmentValue` = net paid revenue divided by **enrolments that actually paid**, not by every enrolment. A course the office created and nobody paid for is not a cheap course, it is an unpaid one, and putting it in the denominator would report an average below any price the school charges. `enrollmentCount` and `payingEnrollmentCount` are both sent, so the gap stays visible instead of being averaged away.
+- `averageEnrollmentValue` = net paid revenue divided by **enrolments that actually paid**, not by every enrolment. A course the office created and nobody paid for is not a cheap course, it is an unpaid one, and putting it in the denominator would report an average below any price the school charges. `enrollmentCount`, `paidEnrollmentCount` and `partlyPaidEnrollmentCount` are all sent, so the gap stays visible instead of being averaged away. `paidEnrollmentCount` is paid in full and comes from `count_course_settlement` (`services/payments.py`), the function behind the finance summary's `paidCount`; `partlyPaidEnrollmentCount` is a course whose charge arrived and was then partly or fully refunded. The denominator is their sum, so a refund lowers the average rather than removing the course.
 - `null` rather than `0` when nobody has paid: "no data" and "worth nothing" are different answers.
 - `installmentShare` = enrolments with at least one `CourseInstallment`, over all enrolments, as a whole percent. Courses, not instalments: a six-instalment plan is one course on a payment plan.
 

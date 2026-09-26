@@ -17,6 +17,11 @@ from ..models import (
     SchoolServiceOrderStatus,
     SchoolServiceType,
 )
+from ..services.payments import (
+    build_course_settlement_row,
+    count_course_settlement,
+    is_course_partly_paid,
+)
 
 # Payouts a school is still waiting for, as opposed to ones that landed. DRAFT
 # is deliberately included: from the school's side an unsent payout and an
@@ -114,26 +119,21 @@ def _revenue_by_offer(school) -> list[dict]:
 def _enrollment_economics(school) -> dict:
     """Average enrolment value, and how much of the book runs on instalments."""
 
-    enrollments = CourseEnrollment.objects.filter(school=school)
-    total = enrollments.count()
-
-    paid = CoursePayment.objects.filter(
-        enrollment__school=school,
-        status__in=COURSE_PAYMENT_PAID_STATUSES,
-    ).aggregate(amount=Sum("amount"), refunded=Sum("refunded_amount"), count=Count("id"))
-    revenue = (paid["amount"] or 0) - (paid["refunded"] or 0)
-
-    # The denominator is enrolments that paid, not every enrolment. Written as
-    # a distinct count over the payment rows rather than as a plain count, so it
-    # stays correct if a course is ever allowed more than one payment.
-    paying_enrollments = (
-        CoursePayment.objects.filter(
-            enrollment__school=school,
-            status__in=COURSE_PAYMENT_PAID_STATUSES,
-        )
-        .values("enrollment_id")
-        .distinct()
-        .count()
+    rows = [
+        build_course_settlement_row(enrollment)
+        for enrollment in CourseEnrollment.objects.filter(school=school).select_related("payment")
+    ]
+    total = len(rows)
+    # The finance summary's own count, so "z N opłaconych" names the same N as its tile.
+    paid_count = count_course_settlement(rows)["paidCount"]
+    partly_paid_count = sum(1 for row in rows if is_course_partly_paid(row))
+    # The average divides by every enrolment whose charge arrived, a refund
+    # lowering the revenue rather than removing the course.
+    paying_count = paid_count + partly_paid_count
+    revenue = sum(
+        row["amount"] - row["outstandingAmount"]
+        for row in rows
+        if row["status"] in COURSE_PAYMENT_PAID_STATUSES
     )
 
     with_installments = (
@@ -145,12 +145,11 @@ def _enrollment_economics(school) -> dict:
 
     return {
         "enrollmentCount": total,
-        "payingEnrollmentCount": paying_enrollments,
+        "paidEnrollmentCount": paid_count,
+        "partlyPaidEnrollmentCount": partly_paid_count,
         # None rather than zero: "nobody has paid yet" is not "the average
         # course is worth nothing".
-        "averageEnrollmentValue": (
-            round(revenue / paying_enrollments) if paying_enrollments else None
-        ),
+        "averageEnrollmentValue": (round(revenue / paying_count) if paying_count else None),
         "installmentEnrollmentCount": with_installments,
         "installmentShare": (round(with_installments * 100 / total) if total else None),
     }
