@@ -25,6 +25,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { cn } from '@/lib/cn';
 
+import { restoreFocus } from '../restore-focus';
 import type { ImageUploadConfig } from './image-upload-config';
 
 type ImageCropDialogProps = {
@@ -81,12 +82,9 @@ const ImageCropDialogContent = ({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl"
-                onCloseAutoFocus={(event) => {
-                    const opener = returnFocusRef.current;
-                    if (!opener?.isConnected) return;
-                    event.preventDefault();
-                    opener.focus();
-                }}
+                onCloseAutoFocus={(event) =>
+                    restoreFocus(event, returnFocusRef.current)
+                }
             >
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>

@@ -2,17 +2,7 @@
 
 import { X } from 'lucide-react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import type { PendingStaffMember } from '../lib/schemas';
@@ -29,8 +19,8 @@ export const RejectPendingRequestDialog = ({
     disabled = false,
 }: RejectPendingRequestDialogProps) => {
     return (
-        <AlertDialog>
-            <AlertDialogTrigger asChild>
+        <ConfirmDialog
+            trigger={
                 <Button
                     variant="destructive-outline"
                     size="sm"
@@ -40,25 +30,17 @@ export const RejectPendingRequestDialog = ({
                 >
                     Odrzuć
                 </Button>
-            </AlertDialogTrigger>
-
-            <AlertDialogContent variant="destructive">
-                <AlertDialogHeader>
-                    <AlertDialogTitle>Odrzucić zgłoszenie?</AlertDialogTitle>
-
-                    <AlertDialogDescription>
-                        Czy na pewno chcesz odrzucić zgłoszenie użytkownika{' '}
-                        <strong>{request.fullName}</strong>?
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => onReject?.(request)}>
-                        Odrzuć
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+            }
+            variant="destructive"
+            title="Odrzucić zgłoszenie?"
+            description={
+                <>
+                    Czy na pewno chcesz odrzucić zgłoszenie użytkownika{' '}
+                    <strong>{request.fullName}</strong>?
+                </>
+            }
+            confirmLabel="Odrzuć"
+            onConfirm={() => onReject?.(request)}
+        />
     );
 };

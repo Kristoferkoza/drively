@@ -43,9 +43,10 @@ paths:
   through `form={id}`, with the `<form>` kept outside the dialog so
   `useActionState` survives the close.
 - A dialog Radix did not open from its own `Trigger` has nowhere to return
-  focus on close, and focus lands on the page root. Put the opening button
-  inside the dialog's `Trigger`; a dialog that opens by itself (after a file
-  pick) restores focus in `onCloseAutoFocus`, as `ImageCropDialog` does.
+  focus on close, and focus lands on the page root. `ConfirmDialog` handles
+  it; any other dialog opened from state calls `restoreFocus`
+  (`src/components/restore-focus.ts`) in `onCloseAutoFocus`, as
+  `ImageCropDialog` does.
 - `StaticTable` renders every row twice (a table from `md`, cards below it,
   one hidden by CSS), so a dialog in a cell exists twice and portals out of the
   hidden copy. Opening it from code (a URL parameter) opens two modals: open

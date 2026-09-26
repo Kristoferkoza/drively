@@ -1,7 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+
 import type { Announcement } from '../../lib/schemas';
-import { AnnouncementDeleteDialog } from '../AnnouncementDeleteDialog';
 import { AnnouncementEditDialog } from '../AnnouncementEditDialog';
 import { AnnouncementViewDialog } from '../AnnouncementViewDialog';
 import type { ActiveAnnouncementDialog } from './announcement-dialog-types';
@@ -61,12 +62,14 @@ export const ManagedAnnouncementDialogs = ({
                 onSuccess={onEditSuccess}
             />
 
-            <AnnouncementDeleteDialog
-                item={selectedAnnouncement}
+            <ConfirmDialog
                 open={activeDialog === 'delete'}
                 onOpenChange={(open) => {
                     setActiveDialog(open ? 'delete' : 'view');
                 }}
+                title="Usuń ogłoszenie"
+                description={`Czy na pewno chcesz usunąć ogłoszenie „${selectedAnnouncement.title}”? Tej operacji nie można cofnąć.`}
+                confirmLabel="Usuń"
                 onConfirm={onConfirmDelete}
             />
         </>

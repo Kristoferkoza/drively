@@ -4,17 +4,7 @@ import { useActionState } from 'react';
 
 import { EyeOff } from 'lucide-react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
@@ -54,8 +44,8 @@ export const HideBookableSlotButton = ({
                 <input type="hidden" name="schoolSlug" value={schoolSlug} />
                 <input type="hidden" name="slotUuid" value={slotUuid} />
             </form>
-            <AlertDialog>
-                <AlertDialogTrigger asChild>
+            <ConfirmDialog
+                trigger={
                     <Button
                         type="button"
                         size="sm"
@@ -67,25 +57,12 @@ export const HideBookableSlotButton = ({
                     >
                         Ukryj
                     </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
-                            Ukryć ten wolny termin?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Termin zniknie z dostępnych do rezerwacji. Kursanci
-                            przestaną go widzieć od razu.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                        <AlertDialogAction type="submit" form={formId}>
-                            Ukryj termin
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                }
+                title="Ukryć ten wolny termin?"
+                description="Termin zniknie z dostępnych do rezerwacji. Kursanci przestaną go widzieć od razu."
+                confirmLabel="Ukryj termin"
+                form={formId}
+            />
         </>
     );
 };

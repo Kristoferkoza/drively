@@ -26,7 +26,7 @@ describe('confirmation dialogs name their effect and behave like their neighbour
         );
         assert.match(
             dialogs,
-            /<AnnouncementDeleteDialog[\s\S]*?onConfirm=\{onConfirmDelete\}/,
+            /<ConfirmDialog[\s\S]*?onConfirm=\{onConfirmDelete\}/,
         );
         assert.match(controller, /onRequestDelete=\{openDeleteDialog\}/);
         assert.match(controller, /onConfirmDelete=\{handleDeleteSuccess\}/);
@@ -59,7 +59,7 @@ describe('confirmation dialogs name their effect and behave like their neighbour
         );
         assert.match(
             dialog,
-            /onCloseAutoFocus=\{\(event\) => \{[\s\S]*?returnFocusRef\.current[\s\S]*?event\.preventDefault\(\);\s*opener\.focus\(\);/,
+            /onCloseAutoFocus=\{\(event\) =>\s*restoreFocus\(event, returnFocusRef\.current\)/,
         );
         assert.match(control, /returnFocusRef=\{uploadState\.openerRef\}/);
     });
@@ -71,7 +71,7 @@ describe('confirmation dialogs name their effect and behave like their neighbour
 
         assert.match(
             source,
-            /<AlertDialogTrigger asChild>\s*<Button[^>]*>\s*Cofnij dostęp do teorii/,
+            /trigger=\{\s*<Button[^>]*>\s*Cofnij dostęp do teorii/,
         );
         assert.doesNotMatch(source, /onClick=\{\(\) => setOpen\(true\)\}/);
     });

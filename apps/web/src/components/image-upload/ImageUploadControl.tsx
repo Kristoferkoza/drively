@@ -5,17 +5,7 @@ import * as React from 'react';
 import { ImageIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import { isApiResponseError } from '@/lib/api-errors';
@@ -152,8 +142,8 @@ export const ImageUploadControl = ({
                         (DESIGN.md §6). One click used to be the whole gesture,
                         and the button sits right under the dropzone. */}
                     {deleteAction && resolvedCurrentUrl && (
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
+                        <ConfirmDialog
+                            trigger={
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -164,29 +154,15 @@ export const ImageUploadControl = ({
                                 >
                                     {labels.deleteButton ?? 'Usuń zdjęcie'}
                                 </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>
-                                        {labels.deleteConfirmTitle ??
-                                            'Usunąć zdjęcie?'}
-                                    </AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        Przywrócenie wymaga wgrania pliku
-                                        jeszcze raz, a każde wgranie liczy się
-                                        do limitu zmian.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>
-                                        Zostaw
-                                    </AlertDialogCancel>
-                                    <AlertDialogAction onClick={handleDelete}>
-                                        {labels.deleteButton ?? 'Usuń zdjęcie'}
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                            }
+                            title={
+                                labels.deleteConfirmTitle ?? 'Usunąć zdjęcie?'
+                            }
+                            description="Przywrócenie wymaga wgrania pliku jeszcze raz, a każde wgranie liczy się do limitu zmian."
+                            cancelLabel="Zostaw"
+                            confirmLabel={labels.deleteButton ?? 'Usuń zdjęcie'}
+                            onConfirm={handleDelete}
+                        />
                     )}
                 </div>
             </div>

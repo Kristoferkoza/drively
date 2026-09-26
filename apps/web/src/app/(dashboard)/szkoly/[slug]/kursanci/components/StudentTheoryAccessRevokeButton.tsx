@@ -5,19 +5,8 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import { revokeStudentTheoryAccess } from '../lib/actions';
 
@@ -56,32 +45,19 @@ export const StudentTheoryAccessRevokeButton = ({
 
     return (
         // The trigger is what Radix returns focus to when the dialog closes.
-        <AlertDialog open={open} onOpenChange={setOpen}>
-            <AlertDialogTrigger asChild>
+        <ConfirmDialog
+            open={open}
+            onOpenChange={setOpen}
+            trigger={
                 <Button type="button" variant="outline" size="sm">
                     Cofnij dostęp do teorii
                 </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>
-                        Cofnąć dostęp do teorii?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                        Kursant straci teorię otwartą przez tę szkołę. Dostęp
-                        kupiony przez niego samego albo z promocji zostaje
-                        nietknięty. Możesz otworzyć dostęp ponownie, także na
-                        krótszy termin.
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                    <AlertDialogAction onClick={confirm} disabled={pending}>
-                        Cofnij dostęp
-                        {pending && <Spinner />}
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+            }
+            title="Cofnąć dostęp do teorii?"
+            description="Kursant straci teorię otwartą przez tę szkołę. Dostęp kupiony przez niego samego albo z promocji zostaje nietknięty. Możesz otworzyć dostęp ponownie, także na krótszy termin."
+            confirmLabel="Cofnij dostęp"
+            onConfirm={confirm}
+            pending={pending}
+        />
     );
 };

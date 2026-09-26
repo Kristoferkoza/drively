@@ -6,17 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, UserCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import type { FormState } from '@/types/form-state';
@@ -53,8 +43,8 @@ const SignConfirmButton = ({
     pending: boolean;
     onConfirm: () => void;
 }) => (
-    <AlertDialog>
-        <AlertDialogTrigger asChild>
+    <ConfirmDialog
+        trigger={
             <Button
                 type="button"
                 variant="outline"
@@ -64,22 +54,12 @@ const SignConfirmButton = ({
             >
                 {confirmLabel}
             </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-            <AlertDialogHeader>
-                <AlertDialogTitle>{title}</AlertDialogTitle>
-                <AlertDialogDescription className="text-muted-foreground text-sm">
-                    {description}
-                </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-                <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                <AlertDialogAction onClick={onConfirm}>
-                    {confirmLabel}
-                </AlertDialogAction>
-            </AlertDialogFooter>
-        </AlertDialogContent>
-    </AlertDialog>
+        }
+        title={title}
+        description={description}
+        confirmLabel={confirmLabel}
+        onConfirm={onConfirm}
+    />
 );
 
 /** Both signatures are confirmed in person by staff, one action each, examiner first. */

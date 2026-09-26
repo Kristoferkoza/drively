@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { CircleCheckBig, TriangleAlert } from 'lucide-react';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import {
     DetailSectionCard,
     DetailSectionTitle,
@@ -12,17 +13,6 @@ import {
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { InputFormField } from '@/components/form-fields';
 import { DateTime } from '@/components/time/DateTime';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -41,8 +31,8 @@ import {
     type CourseClosureState,
 } from '../lib/schemas/course-closure';
 
-// The confirm button lives in `AlertDialogContent`, which Radix portals outside
-// the form, so without an explicit form owner the click only closes the dialog.
+// The confirm button is portalled outside the form, so without an explicit
+// form owner the click only closes the dialog.
 const CLOSURE_FORM_ID = 'close-course-form';
 const COMPLETION_BLOCKERS_ID = 'course-completion-blockers';
 
@@ -68,8 +58,8 @@ const ClosureConfirmation = ({
     describedBy?: string;
     onOpen: () => void;
 }) => (
-    <AlertDialog>
-        <AlertDialogTrigger asChild>
+    <ConfirmDialog
+        trigger={
             <Button
                 type="button"
                 size="sm"
@@ -85,22 +75,13 @@ const ClosureConfirmation = ({
             >
                 {label}
             </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent variant={variant}>
-            <AlertDialogHeader>
-                <AlertDialogTitle>{title}</AlertDialogTitle>
-                <AlertDialogDescription>
-                    {outcome} {CLOSURE_CONSEQUENCES}
-                </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-                <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                <AlertDialogAction type="submit" form={CLOSURE_FORM_ID}>
-                    {label}
-                </AlertDialogAction>
-            </AlertDialogFooter>
-        </AlertDialogContent>
-    </AlertDialog>
+        }
+        variant={variant}
+        title={title}
+        description={`${outcome} ${CLOSURE_CONSEQUENCES}`}
+        confirmLabel={label}
+        form={CLOSURE_FORM_ID}
+    />
 );
 
 // Completing waits for the statutory conditions, interrupting never does. The

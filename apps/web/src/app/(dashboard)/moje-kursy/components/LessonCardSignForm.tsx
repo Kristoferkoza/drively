@@ -5,17 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { PenLine } from 'lucide-react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
@@ -50,8 +40,8 @@ export const LessonCardSignForm = ({
                 <input type="hidden" name="courseUuid" value={courseUuid} />
                 <input type="hidden" name="lessonUuid" value={lessonUuid} />
             </form>
-            <AlertDialog>
-                <AlertDialogTrigger asChild>
+            <ConfirmDialog
+                trigger={
                     <Button
                         type="button"
                         icon={PenLine}
@@ -60,30 +50,13 @@ export const LessonCardSignForm = ({
                     >
                         Podpisz kartę
                     </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
-                            Podpisać kartę jazdy {lessonLabel}?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription className="text-muted-foreground text-sm">
-                            Podpisujesz swoim kontem, tak samo jak podpisem na
-                            papierze. Potwierdzasz, że jazda odbyła się w
-                            podanym czasie i wymiarze. Podpisu nie da się
-                            wycofać, a poprawkę zgłasza się szkole jako korektę
-                            wpisu.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Jeszcze nie</AlertDialogCancel>
-                        {/* The dialog content is portalled out of the form, so
-                            the submit button reaches it by id instead. */}
-                        <AlertDialogAction type="submit" form={formId}>
-                            Podpisuję
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                }
+                title={`Podpisać kartę jazdy ${lessonLabel}?`}
+                description="Podpisujesz swoim kontem, tak samo jak podpisem na papierze. Potwierdzasz, że jazda odbyła się w podanym czasie i wymiarze. Podpisu nie da się wycofać, a poprawkę zgłasza się szkole jako korektę wpisu."
+                cancelLabel="Jeszcze nie"
+                confirmLabel="Podpisuję"
+                form={formId}
+            />
         </>
     );
 };

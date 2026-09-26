@@ -5,21 +5,12 @@ import { useRouter } from 'next/navigation';
 
 import { Save } from 'lucide-react';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import {
     StarRatingFormField,
     TextareaFormField,
 } from '@/components/form-fields';
 import { ReviewStars } from '@/components/reviews/ReviewStars';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
@@ -116,37 +107,35 @@ export const CourseReviewForm = ({
                 </form>
             </Form>
 
-            <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Wysłać opinię?</AlertDialogTitle>
-                        <AlertDialogDescription>
+            <ConfirmDialog
+                open={confirmOpen}
+                onOpenChange={setConfirmOpen}
+                title="Wysłać opinię?"
+                description={
+                    <div className="space-y-3">
+                        <p>
                             {REVIEW_AUDIENCE_NOTE} Z tego ekranu nie da się jej
                             ani poprawić, ani wycofać.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-
-                    <div className="bg-muted/40 space-y-2 rounded-md p-4">
-                        <div className="flex items-center gap-2">
-                            <ReviewStars rating={Number(ratingValue) || 0} />
-                            <span className="text-sm font-bold">
-                                {ratingValue || '-'}/5
-                            </span>
-                        </div>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                            {commentValue?.trim() ||
-                                'Opinia zostanie dodana bez komentarza.'}
                         </p>
+                        <div className="bg-muted/40 space-y-2 rounded-md p-4">
+                            <div className="flex items-center gap-2">
+                                <ReviewStars
+                                    rating={Number(ratingValue) || 0}
+                                />
+                                <span className="text-foreground text-sm font-bold">
+                                    {ratingValue || '-'}/5
+                                </span>
+                            </div>
+                            <p className="text-muted-foreground text-sm leading-relaxed">
+                                {commentValue?.trim() ||
+                                    'Opinia zostanie dodana bez komentarza.'}
+                            </p>
+                        </div>
                     </div>
-
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                        <AlertDialogAction onClick={confirmSend}>
-                            Wyślij opinię
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                }
+                confirmLabel="Wyślij opinię"
+                onConfirm={confirmSend}
+            />
         </>
     );
 };

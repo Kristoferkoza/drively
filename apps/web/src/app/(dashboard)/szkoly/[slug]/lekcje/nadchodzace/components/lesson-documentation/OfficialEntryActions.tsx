@@ -2,17 +2,7 @@
 
 import { CheckCircle2, LockKeyhole, UserCheck } from 'lucide-react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -36,8 +26,8 @@ const ActionConfirmButton = ({
     pending?: boolean;
     onConfirm: () => void;
 }) => (
-    <AlertDialog>
-        <AlertDialogTrigger asChild>
+    <ConfirmDialog
+        trigger={
             <Button
                 type="button"
                 variant="outline"
@@ -47,22 +37,12 @@ const ActionConfirmButton = ({
             >
                 {confirmLabel}
             </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-            <AlertDialogHeader>
-                <AlertDialogTitle>{title}</AlertDialogTitle>
-                <AlertDialogDescription className="text-muted-foreground text-sm">
-                    {description}
-                </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-                <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                <AlertDialogAction onClick={onConfirm}>
-                    {confirmLabel}
-                </AlertDialogAction>
-            </AlertDialogFooter>
-        </AlertDialogContent>
-    </AlertDialog>
+        }
+        title={title}
+        description={description}
+        confirmLabel={confirmLabel}
+        onConfirm={onConfirm}
+    />
 );
 
 export const OfficialEntryActions = ({

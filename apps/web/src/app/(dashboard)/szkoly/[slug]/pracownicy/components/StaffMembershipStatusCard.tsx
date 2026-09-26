@@ -5,17 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -55,8 +45,8 @@ const StatusTransitionButton = ({
     const copy = getMembershipStatusActionCopy(target);
 
     return (
-        <AlertDialog>
-            <AlertDialogTrigger asChild>
+        <ConfirmDialog
+            trigger={
                 <Button
                     type="button"
                     variant={copy.destructive ? 'destructive' : 'outline'}
@@ -66,43 +56,27 @@ const StatusTransitionButton = ({
                     {copy.buttonLabel}
                     {pending && <Spinner />}
                 </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>{copy.dialogTitle}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        {copy.dialogDescription}
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                    <AlertDialogAction
-                        onClick={() => {
-                            startTransition(async () => {
-                                const result =
-                                    await updateStaffMembershipStatusAction(
-                                        schoolSlug,
-                                        staffUuid,
-                                        target,
-                                    );
-                                if (result.success) {
-                                    toast.success(
-                                        result.message ?? copy.successMessage,
-                                    );
-                                    router.refresh();
-                                } else {
-                                    toast.error(
-                                        result.message ?? copy.errorMessage,
-                                    );
-                                }
-                            });
-                        }}
-                    >
-                        {copy.confirmLabel}
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+            }
+            variant={copy.destructive ? 'destructive' : 'default'}
+            title={copy.dialogTitle}
+            description={copy.dialogDescription}
+            confirmLabel={copy.confirmLabel}
+            onConfirm={() => {
+                startTransition(async () => {
+                    const result = await updateStaffMembershipStatusAction(
+                        schoolSlug,
+                        staffUuid,
+                        target,
+                    );
+                    if (result.success) {
+                        toast.success(result.message ?? copy.successMessage);
+                        router.refresh();
+                    } else {
+                        toast.error(result.message ?? copy.errorMessage);
+                    }
+                });
+            }}
+        />
     );
 };
 

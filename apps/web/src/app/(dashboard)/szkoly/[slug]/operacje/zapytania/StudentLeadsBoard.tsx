@@ -6,19 +6,10 @@ import { useRouter } from 'next/navigation';
 
 import { Mail, MessageSquare, Phone, Trash2 } from 'lucide-react';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
 import { DateTime } from '@/components/time/DateTime';
-import {
-    AlertDialog,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -275,60 +266,41 @@ export const StudentLeadsBoard = ({
                                             {closedButton.label}
                                         </Button>
                                     </form>
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant="ghost"
-                                                icon={Trash2}
-                                                disabled={busy}
-                                            >
-                                                Usuń dane
-                                            </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>
-                                                    Usunąć zapytanie od{' '}
-                                                    {lead.name}?
-                                                </AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Imię, kontakt i treść
-                                                    wiadomości zostaną trwale
-                                                    usunięte z listy zapytań,
-                                                    niezależnie od
-                                                    dwudziestoczteromiesięcznego
-                                                    okresu przechowywania. Tej
-                                                    operacji nie można cofnąć.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>
-                                                    Anuluj
-                                                </AlertDialogCancel>
-                                                <form action={deleteAction}>
-                                                    <input
-                                                        type="hidden"
-                                                        name="schoolSlug"
-                                                        value={schoolSlug}
-                                                    />
-                                                    <input
-                                                        type="hidden"
-                                                        name="leadUuid"
-                                                        value={lead.uuid}
-                                                    />
-                                                    <Button
-                                                        type="submit"
-                                                        variant="destructive"
-                                                        disabled={busy}
-                                                    >
-                                                        Usuń dane
-                                                    </Button>
-                                                </form>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
+                                    <form
+                                        id={`delete-lead-${lead.uuid}`}
+                                        action={deleteAction}
+                                        className="contents"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="schoolSlug"
+                                            value={schoolSlug}
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="leadUuid"
+                                            value={lead.uuid}
+                                        />
+                                        <ConfirmDialog
+                                            trigger={
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    icon={Trash2}
+                                                    disabled={busy}
+                                                >
+                                                    Usuń dane
+                                                </Button>
+                                            }
+                                            variant="destructive"
+                                            title={`Usunąć zapytanie od ${lead.name}?`}
+                                            description="Imię, kontakt i treść wiadomości zostaną trwale usunięte z listy zapytań, niezależnie od dwudziestoczteromiesięcznego okresu przechowywania. Tej operacji nie można cofnąć."
+                                            confirmLabel="Usuń dane"
+                                            form={`delete-lead-${lead.uuid}`}
+                                            confirmDisabled={busy}
+                                        />
+                                    </form>
                                 </div>
                             </li>
                         );

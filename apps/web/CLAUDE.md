@@ -70,6 +70,10 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   from `useDialogForm` (`src/hooks/use-dialog-form.ts`), whose result it takes
   whole as `formState`; never a hand-built Dialog, Form and footer, nor the
   three dialog hooks wired by hand.
+- A yes/no confirmation renders through `ConfirmDialog`
+  (`src/components/ConfirmDialog.tsx`), opened from its `trigger` or from
+  state; never a hand-built `AlertDialogContent`. The only exceptions are
+  forms behind a trigger, listed in `tests/components/confirm-dialog.test.ts`.
 - A chat thread panel takes its polling, send, composer reset and mark-read
   from `useChatThreadPanel` (`src/components/chat`) and its message and thread
   schema from `src/lib/chat/schemas.ts`; only the header differs per audience.

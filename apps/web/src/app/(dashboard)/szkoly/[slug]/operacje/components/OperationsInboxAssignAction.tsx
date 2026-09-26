@@ -6,17 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { CalendarPlus, UserRoundPlus } from 'lucide-react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
@@ -100,8 +90,8 @@ export const OperationsInboxAssignAction = ({
                     value={item.instructor.uuid}
                 />
             </form>
-            <AlertDialog>
-                <AlertDialogTrigger asChild>
+            <ConfirmDialog
+                trigger={
                     <Button
                         type="button"
                         size="sm"
@@ -110,26 +100,12 @@ export const OperationsInboxAssignAction = ({
                     >
                         Przypisz {item.instructor.name}
                     </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
-                            Przypisać {item.instructor.name}?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                            To instruktor wskazany przez kursanta. Kursant
-                            zobaczy przypisanie i dostanie powiadomienie, a
-                            pozycja zniknie ze skrzynki.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                        <AlertDialogAction type="submit" form={formId}>
-                            Przypisz instruktora
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                }
+                title={`Przypisać ${item.instructor.name}?`}
+                description="To instruktor wskazany przez kursanta. Kursant zobaczy przypisanie i dostanie powiadomienie, a pozycja zniknie ze skrzynki."
+                confirmLabel="Przypisz instruktora"
+                form={formId}
+            />
             <Button asChild variant="outline" size="sm">
                 <Link href={cardHref}>Wybierz innego</Link>
             </Button>

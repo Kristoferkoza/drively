@@ -5,17 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { CheckCircle2, XCircle } from 'lucide-react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
@@ -101,8 +91,8 @@ export const ProposalResponseForm = ({
                 name="accepted"
                 value={accepted ? 'true' : 'false'}
             />
-            <AlertDialog>
-                <AlertDialogTrigger asChild>
+            <ConfirmDialog
+                trigger={
                     <Button
                         type="button"
                         size="sm"
@@ -113,24 +103,12 @@ export const ProposalResponseForm = ({
                     >
                         {label}
                     </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
-                            {confirmation.title}
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                            {confirmation.description}
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                        <AlertDialogAction type="submit" form={formId}>
-                            {label}
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                }
+                title={confirmation.title}
+                description={confirmation.description}
+                confirmLabel={label}
+                form={formId}
+            />
         </form>
     );
 };

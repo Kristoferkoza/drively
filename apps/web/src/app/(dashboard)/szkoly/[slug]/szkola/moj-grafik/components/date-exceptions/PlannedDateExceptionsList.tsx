@@ -11,16 +11,7 @@ import {
     Trash2,
 } from 'lucide-react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,7 +21,6 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import type { AvailabilityChangePreview } from '@/lib/availability';
@@ -384,141 +374,120 @@ export const PlannedDateExceptionsList = ({
                 </CardContent>
             </Card>
 
-            <AlertDialog
+            <ConfirmDialog
                 open={deleteConfirmation !== null}
                 onOpenChange={(open) => {
                     if (open) return;
                     setDeleteConfirmation(null);
                 }}
-            >
-                <AlertDialogContent className="max-h-[calc(100vh-2rem)] overflow-hidden sm:max-w-2xl">
-                    <AlertDialogHeader className="min-h-0 justify-items-stretch text-left">
-                        <AlertDialogTitle>
-                            Potwierdzić usunięcie?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription asChild>
-                            <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
-                                {deleteConfirmation && (
-                                    <>
-                                        <div className="w-full rounded-md border p-4">
-                                            <p className="font-bold">
-                                                {getExceptionDateLabel(
-                                                    deleteConfirmation.exception,
-                                                )}
-                                            </p>
-                                            <p className="text-muted-foreground mt-1">
-                                                {getExceptionTimeLabel(
-                                                    deleteConfirmation.exception,
-                                                )}
-                                                {deleteConfirmation.exception
-                                                    .daysCount > 1 &&
-                                                    ` · ${formatCalendarDays(
+                // The body scrolls on its own so the buttons stay on screen.
+                contentClassName="overflow-hidden sm:max-w-2xl"
+                title="Potwierdzić usunięcie?"
+                description={
+                    <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
+                        {deleteConfirmation && (
+                            <>
+                                <div className="w-full rounded-md border p-4">
+                                    <p className="font-bold">
+                                        {getExceptionDateLabel(
+                                            deleteConfirmation.exception,
+                                        )}
+                                    </p>
+                                    <p className="text-muted-foreground mt-1">
+                                        {getExceptionTimeLabel(
+                                            deleteConfirmation.exception,
+                                        )}
+                                        {deleteConfirmation.exception
+                                            .daysCount > 1 &&
+                                            ` · ${formatCalendarDays(
+                                                deleteConfirmation.exception
+                                                    .daysCount,
+                                            )}`}
+                                    </p>
+                                </div>
+
+                                {deleteConfirmation.preview
+                                    .hasLessonConflicts ? (
+                                    <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
+                                        <div className="flex gap-3">
+                                            <AlertTriangle
+                                                className="mt-0.5 size-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            <div className="space-y-1">
+                                                <p className="font-bold">
+                                                    Te lekcje zależą od
+                                                    usuwanego wpisu:{' '}
+                                                    {
                                                         deleteConfirmation
-                                                            .exception
-                                                            .daysCount,
-                                                    )}`}
-                                            </p>
+                                                            .preview
+                                                            .conflictingLessonsCount
+                                                    }
+                                                    .
+                                                </p>
+                                                <p>
+                                                    Najpierw przełóż albo
+                                                    odwołaj te lekcje, potem
+                                                    wróć do usuwania wpisu.
+                                                </p>
+                                            </div>
                                         </div>
 
-                                        {deleteConfirmation.preview
-                                            .hasLessonConflicts ? (
-                                            <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
-                                                <div className="flex gap-3">
-                                                    <AlertTriangle
-                                                        className="mt-0.5 size-4 shrink-0"
-                                                        aria-hidden="true"
-                                                    />
-                                                    <div className="space-y-1">
+                                        <div className="space-y-2">
+                                            {deleteConfirmation.preview.conflictingLessons.map(
+                                                (lesson) => (
+                                                    <div
+                                                        key={lesson.uuid}
+                                                        className="bg-background/80 rounded-lg p-3"
+                                                    >
                                                         <p className="font-bold">
-                                                            Te lekcje zależą od
-                                                            usuwanego wpisu:{' '}
-                                                            {
-                                                                deleteConfirmation
-                                                                    .preview
-                                                                    .conflictingLessonsCount
-                                                            }
-                                                            .
+                                                            {lesson.summary}
                                                         </p>
-                                                        <p>
-                                                            Najpierw przełóż
-                                                            albo odwołaj te
-                                                            lekcje, potem wróć
-                                                            do usuwania wpisu.
+                                                        <p className="text-xs">
+                                                            {lesson.studentName}
                                                         </p>
                                                     </div>
-                                                </div>
-
-                                                <div className="space-y-2">
-                                                    {deleteConfirmation.preview.conflictingLessons.map(
-                                                        (lesson) => (
-                                                            <div
-                                                                key={
-                                                                    lesson.uuid
-                                                                }
-                                                                className="bg-background/80 rounded-lg p-3"
-                                                            >
-                                                                <p className="font-bold">
-                                                                    {
-                                                                        lesson.summary
-                                                                    }
-                                                                </p>
-                                                                <p className="text-xs">
-                                                                    {
-                                                                        lesson.studentName
-                                                                    }
-                                                                </p>
-                                                            </div>
-                                                        ),
-                                                    )}
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div className="text-success-text flex w-full gap-3 rounded-md bg-green-600/10 p-4">
-                                                <CheckCircle2
-                                                    className="mt-0.5 size-4 shrink-0"
-                                                    aria-hidden="true"
-                                                />
-                                                <div className="space-y-1">
-                                                    <p className="font-bold">
-                                                        Nie znaleziono lekcji
-                                                        zależnych od tego wpisu.
-                                                    </p>
-                                                    <p>
-                                                        Po potwierdzeniu
-                                                        usuniemy tylko wskazany
-                                                        wpis albo zakres, bez
-                                                        nadpisywania pozostałych
-                                                        wyjątków.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </>
+                                                ),
+                                            )}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="text-success-text flex w-full gap-3 rounded-md bg-green-600/10 p-4">
+                                        <CheckCircle2
+                                            className="mt-0.5 size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        <div className="space-y-1">
+                                            <p className="font-bold">
+                                                Nie znaleziono lekcji zależnych
+                                                od tego wpisu.
+                                            </p>
+                                            <p>
+                                                Po potwierdzeniu usuniemy tylko
+                                                wskazany wpis albo zakres, bez
+                                                nadpisywania pozostałych
+                                                wyjątków.
+                                            </p>
+                                        </div>
+                                    </div>
                                 )}
-                            </div>
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={pending}>
-                            Wróć
-                        </AlertDialogCancel>
-                        {deleteConfirmation &&
-                            !deleteConfirmation.preview.hasLessonConflicts && (
-                                <AlertDialogAction
-                                    onClick={confirmDelete}
-                                    disabled={pending}
-                                >
-                                    {pending ? (
-                                        <Spinner />
-                                    ) : (
-                                        <Trash2 className="size-4" />
-                                    )}
-                                    {deleteConfirmation.label}
-                                </AlertDialogAction>
-                            )}
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                            </>
+                        )}
+                    </div>
+                }
+                cancelLabel="Wróć"
+                confirmLabel={
+                    deleteConfirmation &&
+                    !deleteConfirmation.preview.hasLessonConflicts && (
+                        <>
+                            {!pending && <Trash2 className="size-4" />}
+                            {deleteConfirmation.label}
+                        </>
+                    )
+                }
+                onConfirm={confirmDelete}
+                pending={pending}
+            />
         </>
     );
 };

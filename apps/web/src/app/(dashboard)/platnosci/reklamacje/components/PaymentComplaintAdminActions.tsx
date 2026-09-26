@@ -5,16 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import { postToApiRoute } from '@/lib/api-route-request';
@@ -190,36 +181,23 @@ export const PaymentComplaintAdminActions = ({
                           : 'Zapisz decyzję'}
                 </Button>
             </form>
-            <AlertDialog
+            <ConfirmDialog
                 open={refundConfirmOpen}
                 onOpenChange={setRefundConfirmOpen}
-            >
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
-                            Utworzyć zwrot środków?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Zwrot na kwotę{' '}
-                            {formatMoney(parseRefundAmount(refundAmount) ?? 0, {
-                                currency: complaint.currency,
-                            })}{' '}
-                            trafi do płatnika i nie można go cofnąć.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Wróć do decyzji</AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={() => {
-                                setRefundConfirmOpen(false);
-                                submitDecision();
-                            }}
-                        >
-                            Utwórz zwrot
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                title="Utworzyć zwrot środków?"
+                description={`Zwrot na kwotę ${formatMoney(
+                    parseRefundAmount(refundAmount) ?? 0,
+                    {
+                        currency: complaint.currency,
+                    },
+                )} trafi do płatnika i nie można go cofnąć.`}
+                cancelLabel="Wróć do decyzji"
+                confirmLabel="Utwórz zwrot"
+                onConfirm={() => {
+                    setRefundConfirmOpen(false);
+                    submitDecision();
+                }}
+            />
         </>
     );
 };

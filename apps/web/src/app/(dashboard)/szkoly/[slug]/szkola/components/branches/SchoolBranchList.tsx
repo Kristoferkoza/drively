@@ -6,18 +6,8 @@ import Link from 'next/link';
 import { ArrowRight, Building2, Power } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -121,8 +111,8 @@ export const SchoolBranchList = ({
                             {canEdit &&
                                 branch.isActive &&
                                 !branch.isDefault && (
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
+                                    <ConfirmDialog
+                                        trigger={
                                             <Button
                                                 type="button"
                                                 variant="outline"
@@ -132,40 +122,14 @@ export const SchoolBranchList = ({
                                             >
                                                 Wyłącz oddział
                                             </Button>
-                                        </AlertDialogTrigger>
-
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>
-                                                    Wyłączyć oddział{' '}
-                                                    {branch.name}?
-                                                </AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Historia oddziału zostaje,
-                                                    lekcje, pojazdy i zapisy
-                                                    nadal będą do niego
-                                                    przypisane. Oddział
-                                                    przestanie się pojawiać przy
-                                                    nowych przypisaniach.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>
-                                                    Anuluj
-                                                </AlertDialogCancel>
-                                                <AlertDialogAction
-                                                    onClick={() =>
-                                                        handleDeactivate(
-                                                            branch.uuid,
-                                                        )
-                                                    }
-                                                >
-                                                    Wyłącz oddział
-                                                </AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
+                                        }
+                                        title={`Wyłączyć oddział ${branch.name}?`}
+                                        description="Historia oddziału zostaje, lekcje, pojazdy i zapisy nadal będą do niego przypisane. Oddział przestanie się pojawiać przy nowych przypisaniach."
+                                        confirmLabel="Wyłącz oddział"
+                                        onConfirm={() =>
+                                            handleDeactivate(branch.uuid)
+                                        }
+                                    />
                                 )}
                         </div>
                     </Card>

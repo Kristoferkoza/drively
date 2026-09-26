@@ -4,21 +4,11 @@ import { useRouter } from 'next/navigation';
 
 import { Save } from 'lucide-react';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import {
     SearchableSelectFormField,
     TextareaFormField,
 } from '@/components/form-fields';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
@@ -40,8 +30,8 @@ interface StudentInstructorAssignmentFormProps {
     options: StudentInstructorOption[];
 }
 
-// The confirm button lives in `AlertDialogContent`, which Radix portals outside
-// the form, so without an explicit form owner the click only closes the dialog.
+// The confirm button is portalled outside the form, so without an explicit
+// form owner the click only closes the dialog.
 const ASSIGNMENT_FORM_ID = 'assign-student-instructor-form';
 
 export const StudentInstructorAssignmentForm = ({
@@ -131,8 +121,8 @@ export const StudentInstructorAssignmentForm = ({
                     />
                 )}
 
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
+                <ConfirmDialog
+                    trigger={
                         <Button
                             type="button"
                             size="sm"
@@ -141,27 +131,12 @@ export const StudentInstructorAssignmentForm = ({
                         >
                             Zapisz instruktora
                         </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>
-                                {confirmation.title}
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                                {confirmation.description}
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                            <AlertDialogAction
-                                type="submit"
-                                form={ASSIGNMENT_FORM_ID}
-                            >
-                                {confirmation.confirmLabel}
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
+                    }
+                    title={confirmation.title}
+                    description={confirmation.description}
+                    confirmLabel={confirmation.confirmLabel}
+                    form={ASSIGNMENT_FORM_ID}
+                />
             </form>
         </Form>
     );

@@ -6,18 +6,8 @@ import { RefreshCw } from 'lucide-react';
 import type { Control } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { SwitchFormField } from '@/components/form-fields';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -69,8 +59,8 @@ export const SchoolJoinCodeControls = ({
                         className="sm:flex-1"
                     />
 
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
+                    <ConfirmDialog
+                        trigger={
                             <Button
                                 type="button"
                                 variant="outline"
@@ -81,29 +71,12 @@ export const SchoolJoinCodeControls = ({
                             >
                                 Wygeneruj nowy kod
                             </Button>
-                        </AlertDialogTrigger>
-
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>
-                                    Unieważnić obecny kod?
-                                </AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Stary kod przestanie działać natychmiast,
-                                    każdy, kto go ma, straci możliwość wysłania
-                                    zgłoszenia. Nowy kod trzeba przekazać
-                                    zespołowi od nowa.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                                <AlertDialogAction onClick={handleRotate}>
-                                    Unieważnij i wygeneruj nowy
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
+                        }
+                        title="Unieważnić obecny kod?"
+                        description="Stary kod przestanie działać natychmiast, każdy, kto go ma, straci możliwość wysłania zgłoszenia. Nowy kod trzeba przekazać zespołowi od nowa."
+                        confirmLabel="Unieważnij i wygeneruj nowy"
+                        onConfirm={handleRotate}
+                    />
                 </div>
                 <p id="joinCode-help" className="text-muted-foreground text-xs">
                     Kod służy do wysyłania próśb o dołączenie do kadry szkoły.

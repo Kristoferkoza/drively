@@ -5,17 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { Info, Send } from 'lucide-react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
@@ -74,8 +64,8 @@ export const StudentSlotReserveAction = ({
                 name="bookableSlotUuid"
                 value={bookableSlotUuid}
             />
-            <AlertDialog>
-                <AlertDialogTrigger asChild>
+            <ConfirmDialog
+                trigger={
                     <Button
                         type="button"
                         icon={Send}
@@ -84,26 +74,12 @@ export const StudentSlotReserveAction = ({
                     >
                         Zarezerwuj ten termin
                     </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
-                            Zarezerwować ten termin?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Jazda trafi do twojego kalendarza i zajmie godziny z
-                            kursu. Możesz ją później odwołać, ale po terminie z
-                            polityki szkoły te godziny przepadną.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                        <AlertDialogAction type="submit" form={formId}>
-                            Zarezerwuj termin
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                }
+                title="Zarezerwować ten termin?"
+                description="Jazda trafi do twojego kalendarza i zajmie godziny z kursu. Możesz ją później odwołać, ale po terminie z polityki szkoły te godziny przepadną."
+                confirmLabel="Zarezerwuj termin"
+                form={formId}
+            />
         </form>
     );
 };
