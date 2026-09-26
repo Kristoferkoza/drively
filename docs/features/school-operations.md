@@ -93,6 +93,12 @@ pozwala przypisac te osobe jednym klikniecem. Wpis liczy czas oczekiwania od
 **daty rozpoczecia kursu**: kurs, ktory trwa bez instruktora, jest sprawa
 zalegla od pierwszego dnia, a nie po wymyslonym okresie karencji.
 
+„Bez instruktora” znaczy wszędzie to samo: kurs nie ma przypisanego konta
+instruktora ani wpisanego ręcznie nazwiska. Tak liczą skrzynka, kolejka, filtr
+listy kursantów i jej licznik, kafelek na pulpicie, lejek kursantów i
+szacowanie czasu oczekiwania, z jednej definicji w backendzie
+(`selectors/enrollment_state.py`), tak samo jak „praktyka wyjeżdżona”.
+
 Gdy kursant nie wskazal nikogo, wiersz nie zgaduje - kieruje na zakladke
 **Instruktor** na karcie kursanta, gdzie wybor jest decyzja, a nie klikniecem.
 Tak samo dziala "Wybierz innego".

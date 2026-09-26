@@ -1,4 +1,4 @@
-from django.db.models import Count, F, Prefetch, Q
+from django.db.models import Count, Prefetch, Q
 from django.utils import timezone
 
 from apps.common.db_scope import set_current_user
@@ -21,6 +21,7 @@ from ..serializers.student_wait_estimates import (
     classify_wait_estimate_level,
     get_instructor_active_students_counts,
 )
+from .enrollment_state import practice_completed_q, without_instructor_q
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset, with_lesson_status_counts
 from .object_scope import visible_to
@@ -202,9 +203,8 @@ def with_waiting_instructor_queue_context(queryset):
 def get_school_waiting_instructor_enrollments(membership):
     return with_waiting_instructor_queue_context(
         get_school_student_enrollments(membership).filter(
+            without_instructor_q(),
             status=CourseEnrollmentStatus.ACTIVE,
-            assigned_instructor__isnull=True,
-            instructor_name="",
         )
     ).order_by("started_at", "created_at", "user__last_name", "user__first_name")
 
@@ -212,9 +212,8 @@ def get_school_waiting_instructor_enrollments(membership):
 def get_school_preferred_instructor_queue_enrollments(membership, instructor):
     return with_waiting_instructor_queue_context(
         get_school_student_enrollments(membership).filter(
+            without_instructor_q(),
             status=CourseEnrollmentStatus.ACTIVE,
-            assigned_instructor__isnull=True,
-            instructor_name="",
             preferred_instructor=instructor,
         )
     ).order_by("started_at", "created_at", "user__last_name", "user__first_name")
@@ -244,9 +243,9 @@ def apply_school_student_filters(queryset, params):
 
     instructor = params.get("instructor")
     if instructor == "unassigned":
-        queryset = queryset.filter(assigned_instructor__isnull=True, instructor_name="")
+        queryset = queryset.filter(without_instructor_q())
     elif instructor == "assigned":
-        queryset = queryset.filter(Q(assigned_instructor__isnull=False) | ~Q(instructor_name=""))
+        queryset = queryset.filter(~without_instructor_q())
 
     payment_status = (params.get("paymentStatus") or "").upper()
     if payment_status == "MISSING":
@@ -256,9 +255,9 @@ def apply_school_student_filters(queryset, params):
 
     progress = params.get("progress")
     if progress == "practice_completed":
-        queryset = queryset.filter(practice_done__gte=F("practice_required"))
+        queryset = queryset.filter(practice_completed_q())
     elif progress == "practice_pending":
-        queryset = queryset.filter(practice_done__lt=F("practice_required"))
+        queryset = queryset.filter(~practice_completed_q())
 
     # The same expression the report counted with: a stage reading 7 that opens
     # a list of 5 is worse than not linking the two at all.
@@ -324,7 +323,7 @@ def get_school_student_summary_counts(queryset) -> dict[str, int]:
         activeCount=Count("id", filter=Q(status=CourseEnrollmentStatus.ACTIVE)),
         withoutInstructorCount=Count(
             "id",
-            filter=Q(assigned_instructor__isnull=True, instructor_name=""),
+            filter=without_instructor_q(),
         ),
         unpaidCount=Count("id", filter=~Q(payment__status=CoursePaymentStatus.SUCCEEDED)),
     )

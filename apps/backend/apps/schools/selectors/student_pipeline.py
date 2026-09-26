@@ -36,6 +36,7 @@ from ..models import (
     DrivingLessonStatus,
 )
 from .analytics_scope import visible_enrollments
+from .enrollment_state import practice_completed_q, without_instructor_q
 
 # Closed courses are reported for a year back. Live ones are reported however old
 # they are: a course nobody touched in fourteen months is precisely the row this
@@ -115,7 +116,7 @@ STAGES: tuple[PipelineStage, ...] = (
     PipelineStage(
         code="AWAITING_INSTRUCTOR",
         label="Oczekiwanie na instruktora",
-        condition=Q(assigned_instructor__isnull=True, instructor_name=""),
+        condition=without_instructor_q(),
         entry_field="paid_at",
         overdue_days=7,
     ),
@@ -129,7 +130,7 @@ STAGES: tuple[PipelineStage, ...] = (
     PipelineStage(
         code="EXAM_READY",
         label="Gotowy do egzaminu",
-        condition=Q(practice_done__gte=F("practice_required")),
+        condition=practice_completed_q(),
         # The lesson that completed the required hours is the moment this stage
         # began.
         entry_field="last_lesson_at",

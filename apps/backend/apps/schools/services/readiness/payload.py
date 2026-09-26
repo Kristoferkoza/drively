@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from apps.schools.models import CourseDocumentStatus, CourseDocumentType
+from apps.schools.selectors.enrollment_state import has_completed_practice
 from apps.schools.selectors.theory import get_theory_attendance_summary
 
 from .documents import (
@@ -108,7 +109,7 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
     psychological_certificate_required = (
         CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE in required_document_types
     )
-    practice_completed = enrollment.practice_done >= enrollment.practice_required
+    practice_completed = has_completed_practice(enrollment)
     first_aid_completed = (
         requirement_status.first_aid_completed
         or enrollment.first_aid_done >= enrollment.first_aid_required

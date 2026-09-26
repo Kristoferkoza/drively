@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from ..models import CourseEnrollment, CourseEnrollmentStatus
 from ..presenters.users import get_user_display_name
+from ..selectors.enrollment_state import without_instructor_q
 
 
 @dataclass(frozen=True)
@@ -150,10 +151,9 @@ def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
         )
 
     waiting_queryset = CourseEnrollment.objects.filter(
+        without_instructor_q(),
         school=enrollment.school,
         status=CourseEnrollmentStatus.ACTIVE,
-        assigned_instructor__isnull=True,
-        instructor_name="",
         preferred_instructor=preferred_instructor,
     )
     waiting_students_count = waiting_queryset.count()
@@ -195,11 +195,10 @@ def _waiting_queues(enrollments) -> dict[tuple[int, int], list[tuple]]:
         (enrollment.school_id, enrollment.preferred_instructor_id) for enrollment in enrollments
     }
     rows = CourseEnrollment.objects.filter(
+        without_instructor_q(),
         school_id__in={school_id for school_id, _ in keys},
         preferred_instructor_id__in={instructor_id for _, instructor_id in keys},
         status=CourseEnrollmentStatus.ACTIVE,
-        assigned_instructor__isnull=True,
-        instructor_name="",
     ).values_list("school_id", "preferred_instructor_id", "started_at", "created_at", "id")
 
     queues: dict[tuple[int, int], list[tuple]] = {key: [] for key in keys}

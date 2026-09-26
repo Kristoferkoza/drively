@@ -125,3 +125,23 @@ def test_queue_tiles_count_the_whole_queue():
     # All four waited thirty days, which is past the VERY_LONG threshold, and a
     # count taken from the two-row page could never reach four.
     assert response.data["longWaitCount"] == 4
+
+
+def test_the_dashboard_and_the_roster_agree_on_who_has_no_instructor():
+    """An instructor assigned by account counts as assigned even when no name was copied."""
+    school = create_school("OSK Bez Instruktora")
+    instructor = create_membership(
+        create_user("counts-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enroll(school, "counts-assigned@example.com", assigned_instructor=instructor)
+    enroll(school, "counts-unassigned@example.com")
+    client = manager_client(school, "counts-agree-manager@example.com")
+
+    dashboard = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+    roster = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{PAGE}")
+
+    assert dashboard.data["students"]["unassignedActiveStudents"] == 1
+    assert roster.data["withoutInstructorCount"] == 1

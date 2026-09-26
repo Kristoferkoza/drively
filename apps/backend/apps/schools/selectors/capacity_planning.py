@@ -19,6 +19,7 @@ from ..models import (
     SchoolVehicleStatus,
 )
 from .analytics_scope import visible_enrollments, visible_lessons
+from .enrollment_state import practice_completed_q
 from .staff_workload import build_instructor_workload_rows
 
 DEFAULT_HORIZON_WEEKS = 4
@@ -71,10 +72,10 @@ def outstanding_hours_by_category(membership) -> list[dict]:
     rows = (
         visible_enrollments(
             CourseEnrollment.objects.filter(
+                ~practice_completed_q(),
                 school=membership.school,
                 status="ACTIVE",
                 closed_at__isnull=True,
-                practice_done__lt=F("practice_required"),
             ),
             membership,
         )
