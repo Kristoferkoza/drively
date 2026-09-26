@@ -1,5 +1,7 @@
 """Dashboard payload composition."""
 
+from django.utils import timezone
+
 from ...permissions import has_work_permission
 from ...presenters.availability import (
     build_weekly_availability,
@@ -32,11 +34,13 @@ from .vehicles import get_school_dashboard_vehicles
 def build_school_dashboard_payload(membership):
     school = membership.school
     permissions = membership.permissions or {}
+    # One instant for both lesson groups, so a lesson ending now lands in exactly one.
+    now = timezone.now()
     return {
         "upcomingLessons": list(get_school_dashboard_lessons(membership)),
         "tomorrowLessons": list(get_school_tomorrow_lessons(membership)),
-        "myTodayLessons": list(get_instructor_today_lessons(membership)),
-        "myPendingLessons": list(get_instructor_pending_lesson_completions(membership)),
+        "myTodayLessons": list(get_instructor_today_lessons(membership, now=now)),
+        "myPendingLessons": list(get_instructor_pending_lesson_completions(membership, now=now)),
         "myStudents": list(get_instructor_dashboard_students(membership)),
         "studentsWaitingForInstructor": list(
             get_students_waiting_for_instructor(membership),

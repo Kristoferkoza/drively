@@ -271,7 +271,9 @@ kalendarz kursanta, więc żadne z tych miejsc nie może się rozjechać w
 definicji zaległości. Ten sam zbiór ma swój skrócony podgląd
 na pulpicie pracy (sekcja „Twój grafik"), pod tą samą nazwą **Do
 rozliczenia**, żeby nie kolidowała z kolejką dokumentacji poniżej, która ma
-własną nazwę.
+własną nazwę. Jazda przechodzi z „Dzisiejszych jazd" do „Do rozliczenia" w
+chwili, gdy minie jej koniec, więc nigdy nie stoi w obu grupach naraz, a
+jazda zakończona dziś rano jest do rozliczenia już dziś, nie dopiero jutro.
 
 Lista pobiera 50 pozycji. Jeśli jest ich więcej, **mówi o tym wprost**,
 pokazanie pięćdziesięciu ze stu dwudziestu bez słowa czytałoby się jak

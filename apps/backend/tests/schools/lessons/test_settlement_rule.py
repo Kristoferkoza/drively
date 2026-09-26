@@ -82,3 +82,43 @@ def test_one_settlement_rule_feeds_the_queue_the_inbox_and_the_learner():
         str(upcoming.uuid): "scheduled",
         str(completed.uuid): "completed",
     }
+
+
+def test_a_lesson_that_just_ended_moves_from_today_to_settlement_on_the_dashboard():
+    """The instructor's tile counts what the queue lists, not only yesterday's lessons."""
+    school = create_school("OSK Rozliczenie Pulpit")
+    enrollment = create_enrollment(
+        user=create_user("settlement-dash-student@example.com"),
+        school=school,
+        started_at=timezone.localdate() - timedelta(days=30),
+    )
+    manager = create_user("settlement-dash-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        create_user("settlement-dash-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+    )
+    category = get_category("B")
+    now = timezone.now()
+    just_ended = create_driving_lesson(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=create_vehicle(school, category),
+        category=category,
+        starts_at=now - timedelta(minutes=61),
+        ends_at=now - timedelta(minutes=1),
+    )
+
+    dashboard = authenticated_client(instructor.user).get(
+        f"/api/v1/schools/memberships/{school.uuid}/dashboard/"
+    )
+    queue = authenticated_client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"scope": "settlement", "limit": 50, "offset": 0},
+    )
+
+    assert [item["uuid"] for item in queue.data["items"]] == [str(just_ended.uuid)]
+    assert [item["uuid"] for item in dashboard.data["myPendingLessons"]] == [str(just_ended.uuid)]
+    assert dashboard.data["myTodayLessons"] == []

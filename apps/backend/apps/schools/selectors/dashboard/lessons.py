@@ -9,7 +9,7 @@ from apps.common.day_bounds import get_local_day_bounds
 from ...capabilities import permissions_have_capability
 from ...models import DrivingLesson, DrivingLessonStatus
 from ...permissions import has_work_permission
-from ..lessons import get_driving_lesson_queryset
+from ..lessons import awaiting_settlement_q, get_driving_lesson_queryset
 from ..object_scope import visible_to
 
 
@@ -17,12 +17,13 @@ def can_view_dashboard_lessons(permissions):
     return permissions_have_capability(permissions, "lessons:view")
 
 
-def get_instructor_today_lessons(membership):
+def get_instructor_today_lessons(membership, now=None):
     permissions = membership.permissions or {}
     if not has_work_permission(permissions, "canTeachLessons"):
         return DrivingLesson.objects.none()
 
-    start, end = get_local_day_bounds(timezone.localdate())
+    now = now or timezone.now()
+    start, end = get_local_day_bounds(timezone.localdate(now))
     return (
         get_driving_lesson_queryset()
         .filter(
@@ -31,24 +32,24 @@ def get_instructor_today_lessons(membership):
             status=DrivingLessonStatus.SCHEDULED,
             starts_at__gte=start,
             starts_at__lt=end,
+            # A lesson that has ended moves to the settlement group, not both.
+            ends_at__gte=now,
         )
         .order_by("starts_at", "id")[:6]
     )
 
 
-def get_instructor_pending_lesson_completions(membership):
+def get_instructor_pending_lesson_completions(membership, now=None):
     permissions = membership.permissions or {}
     if not has_work_permission(permissions, "canTeachLessons"):
         return DrivingLesson.objects.none()
 
-    today_start, _ = get_local_day_bounds(timezone.localdate())
     return (
         get_driving_lesson_queryset()
         .filter(
+            awaiting_settlement_q(now),
             school=membership.school,
             instructor=membership,
-            status=DrivingLessonStatus.SCHEDULED,
-            ends_at__lt=today_start,
         )
         .order_by("starts_at", "id")[:6]
     )
