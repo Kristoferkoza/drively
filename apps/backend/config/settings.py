@@ -682,6 +682,7 @@ SPECTACULAR_SETTINGS = {
             "apps.payments.choices.PaymentPromotionRedemptionStatus.choices"
         ),
         "PaymentSellerAccountStatusEnum": "apps.payments.choices.PaymentSellerAccountStatus.choices",
+        "SchoolStaffDataScopeEnum": "apps.schools.models.choices.SchoolStaffDataScope.choices",
         # Shared by the staff join request and the lesson entry amendment,
         # which decide the same three ways.
         "PendingDecisionStatusEnum": "apps.schools.models.choices.SchoolStaffJoinRequestStatus.choices",

@@ -16,6 +16,7 @@ from apps.schools.models import (
     CourseExamStatus,
     CourseExamType,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -149,3 +150,36 @@ def test_only_state_practical_exams_count():
     row = response.data["breakdown"]["instructors"][0]
     assert row["totalCount"] == 1
     assert row["passRate"] == 100
+
+
+def test_each_figure_names_the_scope_it_was_counted_over():
+    """The rate counts the whole school, the breakdown only the reader's students.
+
+    The screen labels each figure from this field, so a scope change here reaches the label.
+    """
+    school = create_school("OSK Zdawalnosc Zakres")
+    reader = create_membership(
+        create_user("passrate-scope-reader@example.com"),
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canViewReviews": True},
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.OWN,
+    )
+    colleague = _instructor(school, "Kolega")
+    _state_exam(_enrollment(school, "reader", instructor=reader), status=CourseExamStatus.PASSED)
+    _state_exam(
+        _enrollment(school, "colleague", instructor=colleague), status=CourseExamStatus.FAILED
+    )
+
+    as_reader = authenticated_client(reader.user).get(ATTEMPTS_URL.format(uuid=school.uuid))
+    as_manager = _manager_client(school).get(ATTEMPTS_URL.format(uuid=school.uuid))
+
+    assert as_reader.data["summary"]["scope"] == SchoolStaffDataScope.SCHOOL
+    assert as_reader.data["summary"]["countedAttempts"] == 2
+    assert as_reader.data["breakdown"]["scope"] == SchoolStaffDataScope.OWN
+    assert [row["uuid"] for row in as_reader.data["breakdown"]["instructors"]] == [
+        str(reader.user.uuid)
+    ]
+    assert as_manager.data["summary"]["scope"] == SchoolStaffDataScope.SCHOOL
+    assert as_manager.data["breakdown"]["scope"] == SchoolStaffDataScope.SCHOOL
+    assert len(as_manager.data["breakdown"]["instructors"]) == 2

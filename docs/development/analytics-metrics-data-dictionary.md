@@ -96,6 +96,7 @@ pass?
   - `build_practical_exam_attempt_summary` - full breakdown, used on the Opinie -> Zdawalnosc page (`summary.passRate` on `GET /api/v1/schools/memberships/<school_uuid>/practical-exam-attempts/`, served by `SchoolPracticalExamAttemptListView`)
 - **Data source:** `CourseExam` filtered to `school=school`, `kind=STATE`, `type=PRACTICAL`
 - **Formula:** `calculate_pass_rate(passed, total) = round(passed / total * 100)` where `total` counts exams with `status in (PASSED, FAILED)` (`PRACTICAL_STATE_EXAM_RESULT_STATUSES`) and `passed` counts `status == PASSED`. `SCHEDULED` and `CANCELLED` attempts are counted separately in the list-page summary (`scheduledAttempts`, `cancelledAttempts`) but never enter the pass-rate denominator.
+- **Scope on the list page:** `summary.scope` is always `school`; `breakdown.scope` is the reader's `data_scope` (`school`, `branches` or `own`), because the breakdown goes through `visible_to`. The web page labels each figure from these fields.
 - **Filters:** the list-page endpoint returns the summary computed over the full school queryset (`get_practical_exam_attempt_queryset`), not over the paginated page or any query-param filter
 - **Exclusions:** `kind=INTERNAL` exams (school-run mock exams) and non-practical (`THEORY`) state exams are excluded entirely - only WORD state practical exams count
 - **Timezone:** not date-grouped; no timezone dependency

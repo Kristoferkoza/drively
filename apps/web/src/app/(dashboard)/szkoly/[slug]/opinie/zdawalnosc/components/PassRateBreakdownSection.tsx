@@ -3,7 +3,7 @@ import { ChartColumn } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { PassRateBreakdown } from '../lib/schemas';
+import { getPassRateScopeNote, type PassRateBreakdown } from '../lib/schemas';
 
 type Row = {
     key: string;
@@ -68,41 +68,46 @@ export const PassRateBreakdownSection = ({
 }: {
     breakdown: PassRateBreakdown;
 }) => (
-    <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-            <CardHeader>
-                <CardTitle>Zdawalność według instruktora</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <RowList
-                    rows={breakdown.instructors.map((row) => ({
-                        key: row.uuid,
-                        label: row.name,
-                        totalCount: row.totalCount,
-                        passedCount: row.passedCount,
-                        passRate: row.passRate,
-                    }))}
-                    emptyText="Przypisz kursantów do instruktorów, aby zobaczyć podział."
-                />
-            </CardContent>
-        </Card>
+    <div className="space-y-2">
+        <p className="text-muted-foreground text-sm">
+            {getPassRateScopeNote(breakdown.scope)}
+        </p>
+        <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Zdawalność według instruktora</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <RowList
+                        rows={breakdown.instructors.map((row) => ({
+                            key: row.uuid,
+                            label: row.name,
+                            totalCount: row.totalCount,
+                            passedCount: row.passedCount,
+                            passRate: row.passRate,
+                        }))}
+                        emptyText="Przypisz kursantów do instruktorów, aby zobaczyć podział."
+                    />
+                </CardContent>
+            </Card>
 
-        <Card>
-            <CardHeader>
-                <CardTitle>Zdawalność według kategorii</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <RowList
-                    rows={breakdown.categories.map((row) => ({
-                        key: row.category,
-                        label: `Kategoria ${row.category}`,
-                        totalCount: row.totalCount,
-                        passedCount: row.passedCount,
-                        passRate: row.passRate,
-                    }))}
-                    emptyText="Zdawalność w podziale na kategorie pojawi się po pierwszych egzaminach."
-                />
-            </CardContent>
-        </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Zdawalność według kategorii</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <RowList
+                        rows={breakdown.categories.map((row) => ({
+                            key: row.category,
+                            label: `Kategoria ${row.category}`,
+                            totalCount: row.totalCount,
+                            passedCount: row.passedCount,
+                            passRate: row.passRate,
+                        }))}
+                        emptyText="Zdawalność w podziale na kategorie pojawi się po pierwszych egzaminach."
+                    />
+                </CardContent>
+            </Card>
+        </div>
     </div>
 );

@@ -538,6 +538,7 @@ def test_practical_exam_attempts_summary_uses_state_practical_results_only():
         "failedAttempts": 1,
         "scheduledAttempts": 1,
         "cancelledAttempts": 0,
+        "scope": "school",
     }
     assert response.data["items"][0]["examKind"] == CourseExamKind.STATE
     assert response.data["items"][0]["examType"] == CourseExamType.PRACTICAL

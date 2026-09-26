@@ -12,6 +12,7 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
+from ..models.choices import SchoolStaffDataScope
 from ..permissions import EXAM_MANAGE_PERMISSION_KEYS, has_any_school_permission
 from ..presenters.users import get_user_display_name
 from ..selectors.students import get_scoped_enrollment_ids
@@ -120,6 +121,7 @@ class PracticalExamAttemptSummarySerializer(serializers.Serializer):
     failedAttempts = serializers.IntegerField(min_value=0)
     scheduledAttempts = serializers.IntegerField(min_value=0)
     cancelledAttempts = serializers.IntegerField(min_value=0)
+    scope = serializers.ChoiceField(choices=SchoolStaffDataScope.choices)
 
 
 class PassRateInstructorRowSerializer(serializers.Serializer):
@@ -138,6 +140,7 @@ class PassRateCategoryRowSerializer(serializers.Serializer):
 
 
 class PassRateBreakdownSerializer(serializers.Serializer):
+    scope = serializers.ChoiceField(choices=SchoolStaffDataScope.choices)
     instructors = PassRateInstructorRowSerializer(many=True)
     categories = PassRateCategoryRowSerializer(many=True)
 

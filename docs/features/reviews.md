@@ -87,10 +87,17 @@ ukryte pozostają w panelu szkoły jako zapis do wglądu, dla przejrzystości.
 
 ## Zdawalność według instruktora i kategorii
 
-Pod podsumowaniem zdawalności szkoła widzi dwa podziały tej samej populacji
-egzaminów: **według instruktora** (kursanci przypisani do danej osoby) i
-**według kategorii**. Liczone są wyłącznie państwowe egzaminy praktyczne z
-wynikiem - dokładnie te same, które składają się na liczbę zbiorczą szkoły.
+Pod podsumowaniem zdawalności szkoła widzi dwa podziały: **według instruktora**
+(kursanci przypisani do danej osoby) i **według kategorii**. Liczone są
+wyłącznie państwowe egzaminy praktyczne z wynikiem, te same co w liczbie
+zbiorczej, ale tylko kursantów, których widzi patrzący: podział niesie nazwiska
+instruktorów obok wyników ich kursantów.
+
+Ekran nazywa oba zakresy. Nad liczbą zbiorczą stoi „Liczone dla całej szkoły.",
+nad podziałem zakres patrzącego: „Liczone dla Twoich kursantów." albo „Liczone
+dla kursantów Twoich oddziałów.", a przy pełnym widoku szkoły również „Liczone
+dla całej szkoły.". Podpis czyta pole `scope`, które backend odsyła przy każdej
+z dwóch liczb, więc zmiana zakresu po stronie serwera zmienia i podpis.
 
 Instruktor, którego kursanci nie podchodzili jeszcze do egzaminu, ma wpisane
 „brak podejść", a nie 0%. Zero procent byłoby werdyktem, którego dane nie

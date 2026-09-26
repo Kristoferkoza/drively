@@ -219,6 +219,8 @@ def build_pass_rate_breakdown(membership):
     )
 
     return {
+        # What `visible_to` narrowed to, so the screen can say whose students these are.
+        "scope": membership.data_scope,
         "instructors": [
             {
                 "uuid": row["assigned_instructor__user__uuid"],

@@ -10,6 +10,7 @@ from apps.common.exceptions import StaleWrite
 from apps.common.query_serializers import read_query
 
 from ..models import CourseExamKind
+from ..models.choices import SchoolStaffDataScope
 from ..presenters.exams import describe_exam_update_conflict
 from ..selectors.exams import (
     apply_school_exam_filters,
@@ -94,7 +95,10 @@ class SchoolPracticalExamAttemptListView(APIView):
             {
                 "items": items,
                 "totalCount": total_count,
-                "summary": build_practical_exam_attempt_summary(school_queryset),
+                "summary": {
+                    **build_practical_exam_attempt_summary(school_queryset),
+                    "scope": SchoolStaffDataScope.SCHOOL,
+                },
                 "breakdown": build_pass_rate_breakdown(membership),
             }
         )
