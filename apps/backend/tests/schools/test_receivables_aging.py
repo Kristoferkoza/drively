@@ -32,6 +32,8 @@ from apps.schools.selectors.receivables_aging import (
     build_receivables_aging,
     resolve_bucket_code,
 )
+from apps.schools.services.installments import build_installment_summary
+from apps.schools.services.lesson_options import get_overdue_installment_amounts_by_enrollment
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -301,3 +303,32 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/receivables-aging/")
 
     assert response.status_code in (403, 404)
+
+
+def test_the_schedule_the_report_and_the_booking_warning_agree_on_what_is_overdue(school):
+    """Due today is not late, paid is never late, and each of the three says so."""
+    today = timezone.localdate()
+    enrollment = _enroll(school)
+    for days_overdue, amount, paid in ((0, 100, False), (1, 200, False), (10, 400, False)):
+        CourseInstallment.objects.create(
+            enrollment=enrollment,
+            amount=amount,
+            due_on=today - timedelta(days=days_overdue),
+            paid_at=timezone.now() if paid else None,
+        )
+    CourseInstallment.objects.create(
+        enrollment=enrollment,
+        amount=800,
+        due_on=today - timedelta(days=5),
+        paid_at=timezone.now(),
+    )
+    CourseInstallment.objects.create(
+        enrollment=enrollment, amount=1600, due_on=today + timedelta(days=3)
+    )
+
+    schedule = build_installment_summary(enrollment)
+    report = build_receivables_aging(_school_wide(school), today=today)
+    warning = get_overdue_installment_amounts_by_enrollment([enrollment.id])
+
+    assert schedule["overdueCount"] == 2
+    assert schedule["overdueAmount"] == report["overdueAmount"] == warning[enrollment.id] == 600

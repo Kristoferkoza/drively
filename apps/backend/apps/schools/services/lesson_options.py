@@ -11,6 +11,7 @@ from ..models import (
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
+from ..selectors.installments import overdue_installment_q
 from ..selectors.object_scope import visible_to
 from ..selectors.service_orders import get_scoped_active_hour_balances
 from ..selectors.staff import apply_staff_scope
@@ -118,9 +119,8 @@ def get_overdue_installment_amounts_by_enrollment(enrollment_ids):
     today = timezone.localdate()
     rows = (
         CourseInstallment.objects.filter(
+            overdue_installment_q(today),
             enrollment_id__in=enrollment_ids,
-            paid_at__isnull=True,
-            due_on__lt=today,
         )
         .values("enrollment_id")
         .annotate(overdue_amount=Sum("amount"))

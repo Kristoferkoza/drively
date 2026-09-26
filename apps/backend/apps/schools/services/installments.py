@@ -8,6 +8,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from ..models import CourseInstallment
+from ..selectors.installments import installment_is_overdue
 from .course_closure import assert_enrollment_open
 
 
@@ -22,7 +23,7 @@ def build_installment_summary(enrollment, *, installments=None) -> dict:
 
     total = sum(item.amount for item in records)
     paid = sum(item.amount for item in records if item.is_paid)
-    overdue = [item for item in records if not item.is_paid and item.due_on < today]
+    overdue = [item for item in records if installment_is_overdue(item, today)]
 
     return {
         "installments": [
@@ -33,7 +34,7 @@ def build_installment_summary(enrollment, *, installments=None) -> dict:
                 "paidAt": item.paid_at,
                 "note": item.note,
                 "isPaid": item.is_paid,
-                "isOverdue": not item.is_paid and item.due_on < today,
+                "isOverdue": installment_is_overdue(item, today),
             }
             for item in records
         ],

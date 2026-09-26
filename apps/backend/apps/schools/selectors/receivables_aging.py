@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from ..models import CourseInstallment
 from .analytics_scope import enrollment_reach
+from .installments import unpaid_installment_q
 
 
 @dataclass(frozen=True)
@@ -69,7 +70,7 @@ def bucket_condition(bucket: AgingBucket, today: date, *, prefix: str = "") -> Q
     """
 
     earliest, latest = bucket_date_range(bucket, today)
-    condition = Q(**{f"{prefix}paid_at__isnull": True})
+    condition = unpaid_installment_q(prefix)
     if earliest is not None:
         condition &= Q(**{f"{prefix}due_on__gte": earliest})
     if latest is not None:
@@ -110,9 +111,11 @@ def build_receivables_aging(membership, *, today=None) -> dict:
     today = today or timezone.localdate()
 
     # An instalment owns no scope of its own; the enrolment behind it does.
+    # Every bucket past NOT_DUE starts at one day overdue, the same boundary as
+    # `overdue_installment_q`.
     rows = CourseInstallment.objects.filter(
+        unpaid_installment_q(),
         enrollment__in=enrollment_reach(membership),
-        paid_at__isnull=True,
     ).values_list("enrollment_id", "amount", "due_on")
 
     amounts = dict.fromkeys(BUCKET_CODES, 0)
