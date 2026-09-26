@@ -95,7 +95,8 @@ def test_conflict_errors_name_the_blocking_lesson_when_details_are_included():
         {
             "field": "vehicleUuid",
             "message": (
-                f"{lesson.vehicle.brand} {lesson.vehicle.model} ma już zaplanowaną jazdę "
+                f"{lesson.vehicle.brand} {lesson.vehicle.model} {lesson.vehicle.registration_number} "
+                "ma już zaplanowaną jazdę "
                 f"{time_label} z kursantem {student_name}."
             ),
         },
@@ -269,7 +270,8 @@ def test_conflict_details_are_named_for_an_office_member_in_the_same_branch():
         {
             "field": "vehicleUuid",
             "message": (
-                f"{lesson.vehicle.brand} {lesson.vehicle.model} ma już zaplanowaną jazdę "
+                f"{lesson.vehicle.brand} {lesson.vehicle.model} {lesson.vehicle.registration_number} "
+                "ma już zaplanowaną jazdę "
                 f"{build_lesson_time_label(lesson)} z kursantem "
                 f"{student.first_name} {student.last_name}."
             ),

@@ -22,6 +22,10 @@ Dla każdego pojazdu szkoła zapisuje:
 - datę ważności ubezpieczenia,
 - notatki serwisowe.
 
+Numer rejestracyjny jest wymagany i niepowtarzalny w szkole: pojazdu bez niego
+nie da się dodać ani zapisać po edycji. Pojazdy dodane wcześniej bez numeru
+dostały znacznik `BRAK-<numer>` do zastąpienia prawdziwą tablicą w edycji pojazdu.
+
 ## Statusy pojazdu
 
 - **aktywny** - pojazd jest dostępny do planowania jazd,

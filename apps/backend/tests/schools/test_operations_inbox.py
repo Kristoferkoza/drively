@@ -532,7 +532,7 @@ def test_vehicle_document_expiring_emits_two_items_for_both_dates():
         "uuid": str(vehicle.uuid),
         "brand": "Skoda",
         "model": "Fabia",
-        "registrationNumber": "",
+        "registrationNumber": vehicle.registration_number,
     }
 
 

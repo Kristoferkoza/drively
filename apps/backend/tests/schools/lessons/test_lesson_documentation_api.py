@@ -434,6 +434,8 @@ def test_instructor_can_sign_student_confirm_and_lock_own_official_entry():
 
 def test_official_entry_with_missing_formal_data_cannot_be_signed():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    lesson.vehicle = None
+    lesson.save(update_fields=["vehicle"])
     _complete_lesson_with_documentation(lesson, instructor_user)
 
     client = authenticated_client(instructor_user)

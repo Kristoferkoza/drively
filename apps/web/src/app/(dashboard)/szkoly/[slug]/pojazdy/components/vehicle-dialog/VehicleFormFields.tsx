@@ -70,6 +70,7 @@ export const VehicleFormFields = ({
                 name="registrationNumber"
                 label="Numer rejestracyjny"
                 placeholder="np. KR 123AB"
+                required
             />
 
             {branchChoices.length > 0 && (

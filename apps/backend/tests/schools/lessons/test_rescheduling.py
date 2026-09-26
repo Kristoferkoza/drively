@@ -73,7 +73,8 @@ def test_school_lesson_reschedule_returns_structured_conflicts():
         {
             "field": "vehicleUuid",
             "message": (
-                f"{lesson.vehicle.brand} {lesson.vehicle.model} ma już zaplanowaną jazdę "
+                f"{lesson.vehicle.brand} {lesson.vehicle.model} {lesson.vehicle.registration_number} "
+                "ma już zaplanowaną jazdę "
                 f"{blocking_time_label} z kursantem {blocking_student_name}."
             ),
         },

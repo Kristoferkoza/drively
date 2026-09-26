@@ -5,6 +5,7 @@ that the test suite keeps the same dependency footprint while avoiding repeated
 setup code in large school-related test modules.
 """
 
+import itertools
 from datetime import date, datetime, time, timedelta
 
 from django.contrib.auth import get_user_model
@@ -120,6 +121,9 @@ def _scope_matching_permissions(permissions):
     return SchoolStaffDataScope.OWN
 
 
+_VEHICLE_PLATES = itertools.count(1)
+
+
 def create_vehicle(
     school,
     license_category,
@@ -135,6 +139,8 @@ def create_vehicle(
     something only when the car itself is what the test is about (a second
     vehicle to tell apart, an expiring document, a branch).
     """
+    # Required and unique per school, and no test is about its value.
+    extra_fields.setdefault("registration_number", f"TEST {next(_VEHICLE_PLATES)}")
     return SchoolVehicle.objects.create(
         school=school,
         license_category=license_category,
@@ -284,6 +290,7 @@ def create_lesson_fixture(*, starts_at=None):
         brand="Toyota",
         model="Yaris",
         year=2025,
+        registration_number=f"TEST {next(_VEHICLE_PLATES)}",
     )
     starts_at = starts_at or get_next_available_lesson_start()
     lesson = DrivingLesson.objects.create(

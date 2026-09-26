@@ -93,3 +93,27 @@ def test_school_vehicle_deactivate_retires_vehicle():
     assert response.data["status"] == SchoolVehicleStatus.RETIRED
     vehicle.refresh_from_db()
     assert vehicle.is_active is False
+
+
+def test_a_vehicle_is_not_saved_without_a_registration_number():
+    """The plate is what a car is called; a blank one also slipped past uniqueness."""
+    manager = create_user("vehicles-plate-manager@example.com")
+    school = create_school("OSK Flota Numer")
+    category = get_category("B")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    client = authenticated_client(manager)
+    url = f"/api/v1/schools/memberships/{school.uuid}/vehicles/"
+    car = {"brand": "Toyota", "model": "Yaris", "year": 2025, "licenseCategory": category.code}
+    existing = create_vehicle(school, category, registration_number="KR 555AA")
+
+    missing = client.post(url, car, format="json")
+    blank = client.post(url, {**car, "registrationNumber": "   "}, format="json")
+    cleared = client.patch(
+        f"{url}{existing.uuid}/", {**car, "registrationNumber": ""}, format="json"
+    )
+
+    for response in (missing, blank, cleared):
+        assert response.status_code == 400
+        assert response.data["registrationNumber"] == ["Podaj numer rejestracyjny."]
+    existing.refresh_from_db()
+    assert existing.registration_number == "KR 555AA"

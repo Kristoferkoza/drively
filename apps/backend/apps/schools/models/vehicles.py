@@ -25,7 +25,7 @@ class SchoolVehicle(UuidModel):
     brand = models.CharField(max_length=120)
     model = models.CharField(max_length=120)
     year = models.PositiveSmallIntegerField()
-    registration_number = models.CharField(max_length=32, blank=True)
+    registration_number = models.CharField(max_length=32)
     license_category = models.ForeignKey(
         "licensing.LicenseCategory",
         related_name="school_vehicles",
@@ -54,7 +54,6 @@ class SchoolVehicle(UuidModel):
         constraints = [
             models.UniqueConstraint(
                 fields=("school", "registration_number"),
-                condition=~models.Q(registration_number=""),
                 name="uniq_school_vehicle_registration",
             ),
         ]

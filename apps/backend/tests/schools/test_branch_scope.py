@@ -140,7 +140,13 @@ def test_created_vehicle_lands_in_branch_limited_creators_branch():
     client = authenticated_client(membership.user)
     create = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/vehicles/",
-        {"brand": "Toyota", "model": "Corolla", "year": 2024, "licenseCategory": "B"},
+        {
+            "brand": "Toyota",
+            "model": "Corolla",
+            "year": 2024,
+            "licenseCategory": "B",
+            "registrationNumber": "WB 11111",
+        },
         format="json",
     )
 
@@ -161,7 +167,13 @@ def test_created_vehicle_defaults_to_school_default_branch_for_unposted_creator(
     client = authenticated_client(member)
     create = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/vehicles/",
-        {"brand": "Toyota", "model": "Corolla", "year": 2024, "licenseCategory": "B"},
+        {
+            "brand": "Toyota",
+            "model": "Corolla",
+            "year": 2024,
+            "licenseCategory": "B",
+            "registrationNumber": "WB 22222",
+        },
         format="json",
     )
 

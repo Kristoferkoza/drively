@@ -62,10 +62,12 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
     model = serializers.CharField(max_length=120, trim_whitespace=True)
     year = serializers.IntegerField(min_value=1950, max_value=2100)
     registrationNumber = serializers.CharField(
-        required=False,
-        allow_blank=True,
         max_length=32,
         trim_whitespace=True,
+        error_messages={
+            "required": "Podaj numer rejestracyjny.",
+            "blank": "Podaj numer rejestracyjny.",
+        },
     )
     licenseCategory = serializers.CharField(max_length=16, trim_whitespace=True)
     # Which branch the vehicle is filed in, read by the create view only: the
