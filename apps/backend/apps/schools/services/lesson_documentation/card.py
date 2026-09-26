@@ -20,6 +20,22 @@ from .access import can_view_enrollment_documentation
 from .completeness import evaluate_enrollment_documentation_completeness
 
 
+def evaluate_enrollment_documentation(enrollment, *, entries=None):
+    """The card's completeness verdict, loading what the validator needs; the export report reads it too."""
+    if entries is None:
+        entries = list(enrollment_official_entries(enrollment=enrollment))
+    return evaluate_enrollment_documentation_completeness(
+        enrollment=enrollment,
+        entries=entries,
+        lessons_missing_official_entry=list(
+            enrollment_lessons_missing_official_entry(enrollment=enrollment)
+        ),
+        # Amendment pending-state is unambiguous (LessonEntryAmendmentStatus.PENDING),
+        # so it is queried directly here rather than left as a documented gap.
+        entries_with_pending_amendment=entry_uuids_with_pending_amendment(entries=entries),
+    )
+
+
 def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
     enrollment = get_object_or_404(
         CourseEnrollment.objects.select_related("user").filter(school=membership.school),
@@ -36,18 +52,7 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
     kilometers_present = [entry.kilometers for entry in entries if entry.kilometers is not None]
     total_kilometers = sum(kilometers_present, Decimal("0")) if kilometers_present else None
 
-    lessons_missing_official_entry = list(
-        enrollment_lessons_missing_official_entry(enrollment=enrollment)
-    )
-    # Amendment pending-state is unambiguous (LessonEntryAmendmentStatus.PENDING),
-    # so it is queried directly here rather than left as a documented gap.
-    pending_amendment_uuids = entry_uuids_with_pending_amendment(entries=entries)
-    completeness = evaluate_enrollment_documentation_completeness(
-        enrollment=enrollment,
-        entries=entries,
-        lessons_missing_official_entry=lessons_missing_official_entry,
-        entries_with_pending_amendment=pending_amendment_uuids,
-    )
+    completeness = evaluate_enrollment_documentation(enrollment, entries=entries)
 
     return {
         "school": get_school_documentation_header(membership.school),

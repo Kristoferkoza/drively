@@ -5,7 +5,7 @@ The per-instructor breakdown never leaves this school-scoped endpoint and counts
 
 from datetime import timedelta
 
-from django.db.models import Count, F, Q
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from ..models import (
@@ -19,6 +19,8 @@ from ..models import (
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
+from ..services.lesson_documentation.card import evaluate_enrollment_documentation
+from ..services.lesson_documentation.completeness import CompletenessStatus
 from .analytics_scope import enrollment_reach, visible_enrollments
 from .object_scope import visible_to
 
@@ -93,7 +95,7 @@ def _unsigned_entries(membership, since):
 
 
 def _courses_ready_for_export(membership):
-    """Closed courses whose paperwork is complete and whose certificate is not.
+    """Closed courses whose card the validator passes and whose certificate is not issued.
 
     A running course is not ready however tidy its cards are, and a certified one is done.
     """
@@ -107,25 +109,23 @@ def _courses_ready_for_export(membership):
             membership,
         )
         .exclude(pk__in=TrainingCompletionCertificate.objects.values("enrollment_id"))
-        .select_related("user")
+        .select_related("user", "school")
         .annotate(
-            # `distinct=True` is not decoration: two counts over two relations
-            # multiply, so 30 lessons and 30 entries would report 900 of each and
-            # the comparison below would pass by luck.
             completed_lessons=Count(
                 "driving_lessons",
                 filter=Q(driving_lessons__status=DrivingLessonStatus.COMPLETED),
                 distinct=True,
             ),
-            locked_entries=Count(
-                "lesson_official_entries",
-                filter=Q(lesson_official_entries__status=LessonOfficialEntryStatus.LOCKED),
-                distinct=True,
-            ),
         )
-        .filter(completed_lessons__gt=0, locked_entries__gte=F("completed_lessons"))
+        .filter(completed_lessons__gt=0)
         .order_by("closed_at")
     )
+    # The card's own verdict, so this count never includes a card that prints as a draft.
+    rows = [
+        enrollment
+        for enrollment in rows
+        if evaluate_enrollment_documentation(enrollment).status == CompletenessStatus.READY
+    ]
     return [
         {
             "enrollmentUuid": str(enrollment.uuid),

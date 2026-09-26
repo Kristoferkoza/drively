@@ -107,6 +107,9 @@ def _entry(
         practice_units=Decimal("2.00"),
         kilometers=Decimal("30.00"),
         status=status,
+        # What the card validator needs for a ready card; a test about a gap blanks one.
+        vehicle_registration_snapshot="WA 12345",
+        instructor_record_number_snapshot="00123",
         instructor_signed_at=now if instructor_signed else None,
         student_signed_at=now if student_signed else None,
         locked_at=now if status == LessonOfficialEntryStatus.LOCKED else None,
@@ -115,7 +118,12 @@ def _entry(
 
 @pytest.fixture()
 def school():
-    return create_school("OSK Dokumentacja")
+    school = create_school("OSK Dokumentacja")
+    # The card header needs the registry data, and "ready for export" is the card's verdict.
+    school.registry_number = "00012345"
+    school.registry_authority = "Prezydent m.st. Warszawy"
+    school.save(update_fields=["registry_number", "registry_authority"])
+    return school
 
 
 @pytest.fixture()
@@ -207,12 +215,8 @@ def test_a_closed_course_with_every_entry_locked_is_ready_for_export(school, rea
     assert ready[0]["lessonCount"] == 2
 
 
-def test_the_counts_are_not_multiplied_by_the_join(school, reader):
-    """Two counts over two multi-valued relations fan out without distinct=True.
-
-    Three lessons and three entries would report nine of each, and the
-    comparison would still pass, for the wrong reason.
-    """
+def test_the_lesson_count_is_not_multiplied_by_the_join(school, reader):
+    """The reach filter joins lessons too, so the count needs distinct=True to stay at three."""
 
     enrollment = _enroll(school, closed=True)
     for days in (5, 6, 7):
@@ -223,14 +227,40 @@ def test_the_counts_are_not_multiplied_by_the_join(school, reader):
     assert ready[0]["lessonCount"] == 3
 
 
-def test_a_course_with_an_unlocked_entry_is_not_ready(school, reader):
+def test_a_course_with_an_unsigned_entry_is_not_ready(school, reader):
     enrollment = _enroll(school, closed=True)
     _entry(school, _lesson(school, enrollment, days_ago=5))
     _entry(
         school,
         _lesson(school, enrollment, days_ago=6),
         status=LessonOfficialEntryStatus.DRAFT,
+        student_signed=False,
     )
+
+    assert build_documentation_report(reader, today=TODAY)["coursesReadyForExport"] == []
+
+
+def test_a_locked_card_with_a_pending_amendment_is_not_ready_for_export(school, reader):
+    """Every entry is locked, yet the card prints as a draft, and the report says the same."""
+    enrollment = _enroll(school, closed=True)
+    lesson = _lesson(school, enrollment, days_ago=5)
+    entry = _entry(school, lesson)
+    LessonEntryAmendment.objects.create(
+        official_entry=entry,
+        lesson=lesson,
+        school=school,
+        status=LessonEntryAmendmentStatus.PENDING,
+        reason="Korekta przebiegu",
+    )
+
+    assert build_documentation_report(reader, today=TODAY)["coursesReadyForExport"] == []
+
+
+def test_a_card_missing_the_school_registry_data_is_not_ready_for_export(school, reader):
+    enrollment = _enroll(school, closed=True)
+    _entry(school, _lesson(school, enrollment, days_ago=5))
+    school.registry_authority = ""
+    school.save(update_fields=["registry_authority"])
 
     assert build_documentation_report(reader, today=TODAY)["coursesReadyForExport"] == []
 

@@ -87,9 +87,13 @@ def entry_uuids_with_pending_amendment(*, entries):
     return frozenset(pending_uuids)
 
 
+def entry_reminder_due_at(entry):
+    return entry.ended_at + timedelta(hours=entry.school.documentation_reminder_hours)
+
+
 def entry_due_level(entry, *, now=None):
     now = now or timezone.now()
-    reminder_after = entry.ended_at + timedelta(hours=entry.school.documentation_reminder_hours)
+    reminder_after = entry_reminder_due_at(entry)
     escalation_after = entry.ended_at + timedelta(hours=entry.school.documentation_escalation_hours)
     if now >= escalation_after:
         return LessonDocumentationReminderLevel.MANAGER_ESCALATION

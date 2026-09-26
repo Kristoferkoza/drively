@@ -31,7 +31,11 @@ from ..models.choices import (
 )
 from ..presenters.users import get_user_display_name
 from ..services.lesson_documentation.access import apply_outstanding_documentation_scope
-from .lesson_documentation import entry_due_level, outstanding_official_entries
+from .lesson_documentation import (
+    entry_due_level,
+    entry_reminder_due_at,
+    outstanding_official_entries,
+)
 from .lessons import awaiting_settlement_q
 from .staff import apply_staff_scope
 
@@ -124,7 +128,7 @@ def _build_item(
 
 
 def _documentation_entry_item(entry, *, event_type, title, now):
-    due_at = entry.ended_at + timedelta(hours=entry.school.documentation_reminder_hours)
+    due_at = entry_reminder_due_at(entry)
     level = entry_due_level(entry, now=now)
     if level == LessonDocumentationReminderLevel.MANAGER_ESCALATION:
         bucket, urgent = OperationsInboxBucket.OVERDUE, True
