@@ -7,7 +7,15 @@ from apps.common.panel_urls import (
     school_staff_requests_url,
     school_student_documents_url,
     school_upcoming_lessons_url,
+    student_course_lessons_url,
+    student_course_url,
 )
+from apps.driver_zone.services.legal_update_subscriptions import (
+    LEGAL_UPDATE_SUBSCRIPTION_ACTION_BASE_URL,
+)
+from apps.driver_zone.services.notifications import DRIVER_ZONE_SUBMISSIONS_URL
+from apps.driver_zone.services.reminders import DRIVER_ZONE_REMINDER_ACTION_URL
+from apps.schools.services.join_request_notifications import WORK_SCHOOL_PICKER_URL
 from apps.users.models import (
     UserNotification,
     UserNotificationDelivery,
@@ -53,9 +61,13 @@ def create_demo_notifications(
     support,
     candidate,
     school,
+    enrollments,
     now,
     scenario_key="",
 ):
+    # The links come from the builders the product's own notifications use, so a
+    # demo notification lands where a real one would.
+    student_course = enrollments["student_b"]
     notifications = [
         {
             "user": student,
@@ -65,7 +77,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": school.name,
-            "action_url": "/moje-kursy",
+            "action_url": student_course_lessons_url(student_course),
             "action_label": "Zobacz kurs",
             "created_at": now - timedelta(hours=3),
             "read_at": None,
@@ -81,7 +93,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.HIGH,
             "school_name": school.name,
-            "action_url": "/moje-kursy",
+            "action_url": student_course_url(student_course),
             "action_label": "Podejmij decyzję",
             "created_at": now - timedelta(minutes=30),
             "read_at": None,
@@ -107,7 +119,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.WARNING,
             "priority": UserNotificationPriority.HIGH,
             "school_name": school.name,
-            "action_url": "/moje-kursy",
+            "action_url": student_course_url(enrollments["enrolled_b"]),
             "action_label": "Sprawdź kurs",
             "created_at": now - timedelta(hours=8),
             "read_at": None,
@@ -123,7 +135,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.HIGH,
             "school_name": school.name,
-            "action_url": "/moje-kursy",
+            "action_url": student_course_url(enrollments["paperwork_b"]),
             "action_label": "Podejmij decyzję",
             "created_at": now - timedelta(hours=6),
             "read_at": None,
@@ -177,7 +189,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.SUCCESS,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": "",
-            "action_url": "/strefa-kierowcy/moje-zgloszenia",
+            "action_url": DRIVER_ZONE_SUBMISSIONS_URL,
             "action_label": "Zobacz zgłoszenia",
             "created_at": now - timedelta(hours=7),
             "read_at": None,
@@ -205,7 +217,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.WARNING,
             "priority": UserNotificationPriority.HIGH,
             "school_name": "",
-            "action_url": "/strefa-kierowcy/aktualnosci?kategoria=B&alerty=1",
+            "action_url": f"{LEGAL_UPDATE_SUBSCRIPTION_ACTION_BASE_URL}?kategoria=B",
             "action_label": "Zobacz aktualność",
             "created_at": now - timedelta(hours=2),
             "read_at": None,
@@ -234,7 +246,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": "",
-            "action_url": "/strefa-kierowcy/po-zdaniu/przypomnienia",
+            "action_url": DRIVER_ZONE_REMINDER_ACTION_URL,
             "action_label": "Zobacz przypomnienia",
             "created_at": now - timedelta(hours=1),
             "read_at": None,
@@ -247,7 +259,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.LOW,
             "school_name": school.name,
-            "action_url": "/moje-kursy",
+            "action_url": WORK_SCHOOL_PICKER_URL,
             "action_label": "Wróć do panelu",
             "created_at": now - timedelta(hours=5),
             "read_at": None,

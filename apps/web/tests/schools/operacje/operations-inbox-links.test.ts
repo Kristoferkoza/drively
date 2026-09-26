@@ -27,6 +27,17 @@ describe('getOperationsInboxItemHref', () => {
         }
     });
 
+    it('routes a pending correction to the documentation of its lesson', () => {
+        assert.equal(
+            href('LESSON_AMENDMENT_PENDING'),
+            `/szkoly/warszawa-autowera/lekcje/${SUBJECT}/dokumentacja`,
+        );
+        assert.equal(
+            getOperationsInboxEventTypeLabel('LESSON_AMENDMENT_PENDING'),
+            'Korekta wpisu do rozpatrzenia',
+        );
+    });
+
     it('routes settlements, proposals, exams and vehicles to their tabs', () => {
         assert.equal(
             href('LESSON_REQUIRES_SETTLEMENT'),

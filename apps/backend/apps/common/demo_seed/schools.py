@@ -300,6 +300,7 @@ def create_demo_school_data(
         support=support,
         candidate=candidate,
         school=school,
+        enrollments=enrollments,
         now=now,
         scenario_key=scenario_key,
     )

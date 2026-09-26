@@ -35,6 +35,22 @@ INSTRUCTOR_LEVELS = (
 )
 
 
+def reminder_level_for(entry, *, now=None):
+    """How late the entry is, turned into who is reminded about it.
+
+    ``entry_due_level`` stays the lateness the inbox, the list and the apps read;
+    only the reminder learns that a card the instructor signed is the learner's.
+    """
+    level = entry_due_level(entry, now=now)
+    if (
+        level == LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE
+        and entry.instructor_signed_at
+        and not entry.student_signed_at
+    ):
+        return LessonDocumentationReminderLevel.STUDENT_SIGNATURE
+    return level
+
+
 def _documentation_action(entry, level) -> tuple[str, str]:
     if level == LessonDocumentationReminderLevel.STUDENT_SIGNATURE:
         return student_course_lessons_url(entry.enrollment), "Podpisz kartę"
@@ -159,7 +175,7 @@ def notify_lesson_documentation_reminders(*, now=None) -> int:
     failed = 0
     for entry in outstanding_official_entries(now=now).iterator():
         try:
-            level = entry_due_level(entry, now=now)
+            level = reminder_level_for(entry, now=now)
             if level is None:
                 continue
             total += send_documentation_reminder(entry=entry, level=level, now=now)

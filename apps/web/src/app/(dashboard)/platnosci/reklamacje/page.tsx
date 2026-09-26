@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { Button } from '@/components/ui/button';
 
 import { BRAND_NAME } from '@/lib/brand';
 import { getPaymentAdminComplaints } from '@/lib/payments/api';
@@ -46,15 +44,9 @@ const PaymentComplaintAdminPage = async ({
                     'Kolejka zgłoszeń płatniczych dla zespołu obsługi.',
                     'Możesz zweryfikować sprawę, zapisać decyzję i utworzyć zwrot, gdy zgłoszenie tego wymaga.',
                 ].join(' ')}
-                backLinkHref={paymentRoutes.account.format()}
-                backLinkText="Wróć do płatności profilu"
-            >
-                <Button asChild variant="outline">
-                    <Link href={paymentRoutes.operationsAdmin.format()}>
-                        Monitoring płatności
-                    </Link>
-                </Button>
-            </DashboardHeader>
+                backLinkHref={paymentRoutes.operationsAdmin.format()}
+                backLinkText="Wróć do operacji płatności"
+            />
 
             <PaymentComplaintAdminSummary stats={stats} />
             <PaymentComplaintStatusFilters status={status} />

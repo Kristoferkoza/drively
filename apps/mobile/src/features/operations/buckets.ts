@@ -112,6 +112,7 @@ export const QUEUES: { key: string; label: string; eventTypes: string[] }[] = [
             'DOCUMENT_REVIEW_PENDING',
             'LESSON_DOCUMENTATION_MISSING',
             'LESSON_SIGNATURE_MISSING',
+            'LESSON_AMENDMENT_PENDING',
         ],
     },
     {

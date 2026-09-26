@@ -251,12 +251,13 @@ describe('getQuickAction', () => {
 });
 
 describe('queue coverage (L26-MOB-C02 slice 3/3)', () => {
-    // The nine event types the backend actually has a provider for. Three of them,
+    // The event types the backend actually has a provider for. Three of them,
     // the exam and the two expiries, reached the phone only under the all filter, so
     // somebody filtering by kind never saw a certificate running out.
     const IMPLEMENTED_EVENT_TYPES = [
         'LESSON_DOCUMENTATION_MISSING',
         'LESSON_SIGNATURE_MISSING',
+        'LESSON_AMENDMENT_PENDING',
         'STUDENT_WAITING_FOR_INSTRUCTOR',
         'STUDENT_WITHOUT_FIRST_LESSON',
         'INSTRUCTOR_PROPOSAL_PENDING',

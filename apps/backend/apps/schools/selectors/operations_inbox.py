@@ -18,6 +18,8 @@ from ..models import (
     CourseRequirementStatus,
     DrivingLesson,
     InstructorAssignmentProposal,
+    LessonEntryAmendment,
+    LessonEntryAmendmentStatus,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
     SchoolVehicle,
@@ -29,7 +31,10 @@ from ..models.choices import (
     OperationsInboxEventType,
 )
 from ..presenters.users import get_user_display_name
-from ..services.lesson_documentation.access import apply_outstanding_documentation_scope
+from ..services.lesson_documentation.access import (
+    apply_outstanding_documentation_scope,
+    can_correct_lesson_official_entry,
+)
 from .lesson_documentation import (
     entry_due_level,
     entry_reminder_due_at,
@@ -196,6 +201,45 @@ def _lesson_signature_missing_items(membership, *, now):
             now=now,
         )
         for entry in entries
+    ]
+
+
+def _lesson_amendment_pending_item(amendment, *, now):
+    lesson = amendment.lesson
+    # Waiting since it was asked for: a correction nobody decided since
+    # yesterday already holds the official record back.
+    bucket, urgent = bucket_for_due_at(amendment.created_at, now=now)
+    return _build_item(
+        event_type=OperationsInboxEventType.LESSON_AMENDMENT_PENDING,
+        bucket=bucket,
+        urgent=urgent,
+        due_at=amendment.created_at,
+        state_since=amendment.created_at,
+        title=f"Korekta wpisu do rozpatrzenia: {amendment.field_label}",
+        enrollment_uuid=lesson.enrollment.uuid if lesson.enrollment_id else None,
+        subject_type="driving_lesson",
+        subject_uuid=lesson.uuid,
+        student=_person(lesson.enrollment.user) if lesson.enrollment_id else None,
+        instructor=_person(lesson.instructor.user) if lesson.instructor_id else None,
+        owner=_owner(lesson.instructor),
+    )
+
+
+def _lesson_amendment_pending_items(membership, *, now):
+    amendments = (
+        LessonEntryAmendment.objects.filter(
+            school=membership.school,
+            status=LessonEntryAmendmentStatus.PENDING,
+        )
+        .select_related("lesson__enrollment__user", "lesson__instructor__user")
+        .order_by("created_at", "id")
+    )
+    # Only the people who may decide it: the same predicate the approve and
+    # reject endpoints ask, branch and own-lesson scope included.
+    return [
+        _lesson_amendment_pending_item(amendment, now=now)
+        for amendment in amendments
+        if can_correct_lesson_official_entry(membership, amendment.lesson)
     ]
 
 
@@ -578,6 +622,10 @@ PROVIDERS = {
     OperationsInboxEventType.LESSON_SIGNATURE_MISSING: (
         _has_documentation_permission,
         _lesson_signature_missing_items,
+    ),
+    OperationsInboxEventType.LESSON_AMENDMENT_PENDING: (
+        _has_documentation_permission,
+        _lesson_amendment_pending_items,
     ),
     OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR: (
         _has_instructor_proposal_permission,

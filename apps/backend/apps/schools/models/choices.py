@@ -368,6 +368,7 @@ class OperationsInboxEventType(models.TextChoices):
     LESSON_REQUIRES_SETTLEMENT = "LESSON_REQUIRES_SETTLEMENT", "Jazda do rozliczenia"
     LESSON_DOCUMENTATION_MISSING = "LESSON_DOCUMENTATION_MISSING", "Brak dokumentacji jazdy"
     LESSON_SIGNATURE_MISSING = "LESSON_SIGNATURE_MISSING", "Brak podpisu dokumentacji"
+    LESSON_AMENDMENT_PENDING = "LESSON_AMENDMENT_PENDING", "Korekta wpisu do rozpatrzenia"
     LESSON_CHANGE_REQUESTED = "LESSON_CHANGE_REQUESTED", "Zgłoszono zmianę jazdy"
     PAYMENT_OVERDUE = "PAYMENT_OVERDUE", "Zaległa płatność"
     DOCUMENT_MISSING = "DOCUMENT_MISSING", "Brak dokumentu"

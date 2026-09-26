@@ -75,6 +75,7 @@ export type OperationsInboxResponse = z.infer<
 export const OPERATIONS_INBOX_EVENT_TYPE_LABELS: Record<string, string> = {
     LESSON_DOCUMENTATION_MISSING: 'Brak dokumentacji jazdy',
     LESSON_SIGNATURE_MISSING: 'Brak podpisu na wpisie',
+    LESSON_AMENDMENT_PENDING: 'Korekta wpisu do rozpatrzenia',
     INSTRUCTOR_PROPOSAL_PENDING: 'Propozycja instruktora do decyzji',
     LESSON_REQUIRES_SETTLEMENT: 'Jazda do rozliczenia',
     EXAM_UPCOMING: 'Zbliżający się egzamin',
@@ -97,6 +98,7 @@ export const getOperationsInboxEventTypeLabel = (eventType: string): string =>
 const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
     LESSON_DOCUMENTATION_MISSING: 'Udokumentuj jazdę',
     LESSON_SIGNATURE_MISSING: 'Uzupełnij podpis',
+    LESSON_AMENDMENT_PENDING: 'Rozpatrz korektę',
     INSTRUCTOR_PROPOSAL_PENDING: 'Rozpatrz propozycję',
     LESSON_REQUIRES_SETTLEMENT: 'Rozlicz jazdę',
     EXAM_UPCOMING: 'Przygotuj egzamin',
@@ -140,6 +142,12 @@ export const getOperationsInboxItemHref = (
             return schoolRoutes.lessonTab.format({
                 schoolSlug,
                 tab: 'do-uzupelnienia',
+            });
+        // The subject is the lesson, whose documentation holds the decision.
+        case 'LESSON_AMENDMENT_PENDING':
+            return schoolRoutes.lessonDocumentation.format({
+                schoolSlug,
+                lessonUuid: item.subjectUuid,
             });
         case 'LESSON_REQUIRES_SETTLEMENT':
             return schoolRoutes.lessonTab.format({

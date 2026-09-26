@@ -31,8 +31,6 @@ const PaymentOperationsPage = async () => {
             <DashboardHeader
                 title="Operacje płatności"
                 description="Staffowy monitoring checkoutów, zdarzeń płatności, reklamacji, zwrotów i subskrypcji wymagających uwagi."
-                backLinkHref={paymentRoutes.account.format()}
-                backLinkText="Wróć do płatności profilu"
             />
 
             <PaymentOperationsMetricGrid

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {
     CalendarPlus,
     Car,
+    FilePenLine,
     FileText,
     GraduationCap,
     IdCard,
@@ -43,6 +44,7 @@ const OperationsInboxTypeIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
 const OPERATIONS_INBOX_EVENT_TYPE_ICONS: Record<string, LucideIcon> = {
     LESSON_DOCUMENTATION_MISSING: FileText,
     LESSON_SIGNATURE_MISSING: PenLine,
+    LESSON_AMENDMENT_PENDING: FilePenLine,
     INSTRUCTOR_PROPOSAL_PENDING: UserRoundCog,
     LESSON_REQUIRES_SETTLEMENT: Wallet,
     EXAM_UPCOMING: GraduationCap,

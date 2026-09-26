@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.common.aware_datetimes import to_real_utc
-from apps.common.panel_urls import school_upcoming_lessons_url
+from apps.common.panel_urls import school_upcoming_lessons_url, student_course_url
 from apps.licensing.models import LicenseCategory
 from apps.users.models import (
     UserNotificationPriority,
@@ -265,7 +265,7 @@ def create_lesson_notification(lesson, notification_type, title, message):
     action_url = "/profil/platnosci"
     action_label = "Zobacz usługę"
     if lesson.enrollment_id:
-        action_url = f"/moje-kursy/{lesson.enrollment.uuid}"
+        action_url = student_course_url(lesson.enrollment)
         action_label = "Zobacz kurs"
 
     create_user_notification(

@@ -15,6 +15,8 @@ from apps.schools.models import (
     DrivingLessonStatus,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
+    LessonEntryAmendment,
+    LessonEntryAmendmentStatus,
     LessonOfficialEntryStatus,
     SchoolStaffMembershipStatus,
 )
@@ -1066,3 +1068,75 @@ def test_student_medical_certificates_are_scoped_like_the_student_list():
         if row["eventType"] == "STUDENT_MEDICAL_CERTIFICATE_EXPIRING"
     ]
     assert [item["enrollmentUuid"] for item in items] == [str(own_enrollment.uuid)]
+
+
+def _pending_amendment(entry):
+    return LessonEntryAmendment.objects.create(
+        official_entry=entry,
+        school=entry.school,
+        lesson=entry.lesson,
+        requested_by=entry.lesson.instructor.user,
+        status=LessonEntryAmendmentStatus.PENDING,
+        field_name="kilometers",
+        field_label="Kilometry",
+        old_value_hash="a" * 64,
+        new_value="12.0",
+        reason="Pomyłka w liczbie kilometrów.",
+    )
+
+
+def test_a_pending_correction_waits_in_the_inbox_until_someone_decides_it():
+    entry = LessonOfficialEntryFactory(status=LessonOfficialEntryStatus.SIGNED)
+    amendment = _pending_amendment(entry)
+    manager, _ = _make_manager(entry.school)
+    client = authenticated_client(manager)
+
+    item = _item(_inbox(client, entry.school), "LESSON_AMENDMENT_PENDING")
+
+    assert item["subjectType"] == "driving_lesson"
+    assert item["subjectUuid"] == str(entry.lesson.uuid)
+    assert item["title"] == "Korekta wpisu do rozpatrzenia: Kilometry"
+
+    amendment.status = LessonEntryAmendmentStatus.APPROVED
+    amendment.save(update_fields=["status"])
+    response = _inbox(client, entry.school)
+    assert not [
+        row for row in response.data["items"] if row["eventType"] == "LESSON_AMENDMENT_PENDING"
+    ]
+
+
+def test_a_pending_correction_is_shown_only_to_who_may_decide_it():
+    entry = LessonOfficialEntryFactory(status=LessonOfficialEntryStatus.SIGNED)
+    _pending_amendment(entry)
+    other_instructor = create_user("inbox-amendment-other-instructor@example.com")
+    # canViewStaff opens the inbox for a teach-only member; deciding a correction
+    # on somebody else's lesson is still not theirs.
+    create_membership(
+        other_instructor,
+        entry.school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canViewStaff": True},
+    )
+    client = authenticated_client(other_instructor)
+
+    response = _inbox(client, entry.school)
+
+    assert response.status_code == 200
+    assert not [
+        row for row in response.data["items"] if row["eventType"] == "LESSON_AMENDMENT_PENDING"
+    ]
+
+
+def test_a_card_waiting_only_for_the_learner_stays_urgent_today():
+    now = timezone.now()
+    entry = LessonOfficialEntryFactory(
+        status=LessonOfficialEntryStatus.COMPLETED,
+        ended_at=now - timedelta(hours=80),
+    )
+    entry.instructor_signed_at = now - timedelta(hours=79)
+    entry.save(update_fields=["instructor_signed_at"])
+    manager, _ = _make_manager(entry.school)
+
+    item = _item(_inbox(authenticated_client(manager), entry.school), "LESSON_SIGNATURE_MISSING")
+
+    assert item["bucket"] == "TODAY"
+    assert item["urgent"] is True

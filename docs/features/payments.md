@@ -215,6 +215,12 @@ Zespol obslugi i administracji Drively ma osobne, wewnetrzne widoki platnosci:
 Widoki obslugi i administracji sa dostepne tylko dla staffu; zwykly uzytkownik
 jest z nich przekierowywany do wlasnej historii platnosci.
 
+Monitoring operacyjny jest strona startowa tej roli, wiec nie ma linku powrotu
+do konsumenckiego ekranu platnosci, a kolejka reklamacji wraca do monitoringu.
+Sekcje, ktorych obsluga odbywa sie w panelu administracyjnym Django (zdarzenia
+operatora, zwroty, subskrypcje, sesje platnosci), otwieraja go pod adresem
+backendu w nowej karcie, zamiast prowadzic do nieistniejacej strony weba.
+
 ## Płatności w aplikacji mobilnej
 
 Kursant znajduje płatności w profilu, pod pozycją **Płatności**. Ekran

@@ -32,6 +32,17 @@ egzaminy, konczace sie dokumenty pojazdow i konczace sie orzeczenia lekarskie
 kursantow. Kazda pozycja jest klikalna i prowadzi do wlasciwego kontekstu
 pracy.
 
+**Korekta wpisu do rozpatrzenia** to sprawa dla osoby, ktora moze ja zatwierdzic
+albo odrzucic: te sama regula pyta skrzynka i przyciski decyzji (pelny dostep do
+dokumentacji w szkole, a pracownik z zakresem oddzialu albo wlasnych jazd tylko w
+swoim zakresie). Pozycja nazywa poprawiane pole, a klikniecie otwiera
+dokumentacje tej jazdy, gdzie lezy decyzja. Korekta czekajaca od wczoraj jest
+przeterminowana, bo wstrzymuje wpis w ksiedze.
+
+Pozycje karty **Do rozliczenia** na zakladce operacji otwieraja zakladke
+**Rozliczenia** w Lekcjach, na ktorej jazde oznacza sie jako odbyta albo
+nieobecnosc, a nie liste jazd kursanta.
+
 ### Filtry i powrot do stanu
 
 Nad lista sa dwa filtry:

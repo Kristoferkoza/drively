@@ -35,8 +35,13 @@ export const resolveMediaUrl = (value?: string | null): string => {
     }
     if (!normalized.startsWith('/')) return normalized;
 
-    const apiUrl = getPublicApiUrl();
-    if (!apiUrl) return normalized;
+    return resolveBackendUrl(normalized);
+};
 
-    return new URL(normalized, apiUrl).toString();
+/** A backend path on the backend's public origin; unchanged when none is configured. */
+export const resolveBackendUrl = (path: string): string => {
+    const apiUrl = getPublicApiUrl();
+    if (!apiUrl) return path;
+
+    return new URL(path, apiUrl).toString();
 };

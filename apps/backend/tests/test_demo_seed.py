@@ -75,6 +75,7 @@ from apps.common.demo_seed.users import (
     reset_demo_users,
 )
 from apps.common.models import DemoSeedRecord
+from apps.common.panel_urls import student_course_url
 from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.choices import (
     CheckoutSessionStatus,
@@ -606,12 +607,15 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
 
     assert proposal.starts_at > now + timedelta(hours=24)
     assert proposal.instructor.user == users["instructor_two_schools"]
-    assert UserNotification.objects.filter(
+    proposal_notification = UserNotification.objects.get(
         user=users["student"],
         type=UserNotificationType.LESSON_PROPOSED,
         title="Nowa propozycja terminu jazdy",
         read_at__isnull=True,
-    ).exists()
+    )
+    # "Podejmij decyzję" opens the course the decision belongs to, built the way
+    # the product builds it, not the list of every course.
+    assert proposal_notification.action_url == student_course_url(enrollment)
 
     booking_date = get_demo_student_booking_slot_date(now)
     bookable_slot = InstructorBookableLessonSlot.objects.get(

@@ -15,16 +15,6 @@ import { OperationsQueueCard } from './OperationsQueueCard';
 
 const PENDING_LESSONS_LIMIT = 4;
 
-const getStudentHref = (schoolSlug: string, lesson: DrivingLesson) => {
-    if (!lesson.courseEnrollmentUuid) return null;
-
-    return schoolRoutes.studentTab.format({
-        schoolSlug,
-        courseUuid: lesson.courseEnrollmentUuid,
-        tab: 'lekcje',
-    });
-};
-
 export const MyPendingLessonsCard = ({
     schoolSlug,
     lessons,
@@ -66,7 +56,12 @@ export const MyPendingLessonsCard = ({
         rowClassName="border-destructive/20 bg-destructive/5 border"
     >
         {(lesson) => {
-            const studentHref = getStudentHref(schoolSlug, lesson);
+            // The row is for settling the lesson, so it opens the tab where that
+            // is done, not the learner's list of lessons.
+            const settlementHref = schoolRoutes.lessonTab.format({
+                schoolSlug,
+                tab: 'rozliczenia',
+            });
 
             return (
                 <div className="flex items-start gap-3">
@@ -78,18 +73,12 @@ export const MyPendingLessonsCard = ({
                     <div className="min-w-0 flex-1 space-y-2">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0 space-y-1">
-                                {studentHref ? (
-                                    <Link
-                                        href={studentHref}
-                                        className="hover:text-primary-text block truncate text-sm font-bold transition-colors max-sm:py-3"
-                                    >
-                                        {lesson.studentName}
-                                    </Link>
-                                ) : (
-                                    <p className="truncate text-sm font-bold">
-                                        {lesson.studentName}
-                                    </p>
-                                )}
+                                <Link
+                                    href={settlementHref}
+                                    className="hover:text-primary-text block truncate text-sm font-bold transition-colors max-sm:py-3"
+                                >
+                                    {lesson.studentName}
+                                </Link>
                                 <p className="text-muted-foreground truncate text-xs">
                                     {lesson.topicLabel}
                                 </p>

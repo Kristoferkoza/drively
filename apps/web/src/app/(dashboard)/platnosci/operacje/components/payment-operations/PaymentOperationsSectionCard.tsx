@@ -15,6 +15,7 @@ import {
 
 import type { PaymentOperationsSection } from '@/lib/payments/schemas';
 
+import { getPaymentOperationsActionLink } from './action-link';
 import {
     getPaymentOperationsSectionIcon,
     getPaymentOperationsSeverityLabel,
@@ -29,6 +30,9 @@ export const PaymentOperationsSectionCard = ({
     section,
 }: PaymentOperationsSectionCardProps) => {
     const Icon = getPaymentOperationsSectionIcon(section.severity);
+    const actionLink = section.actionUrl
+        ? getPaymentOperationsActionLink(section.actionUrl)
+        : null;
 
     return (
         <Card>
@@ -61,7 +65,7 @@ export const PaymentOperationsSectionCard = ({
                         {section.count}
                     </p>
                 </div>
-                {section.actionUrl ? (
+                {actionLink ? (
                     <Button
                         asChild
                         variant="outline"
@@ -69,9 +73,19 @@ export const PaymentOperationsSectionCard = ({
                         iconPosition="end"
                         className="w-full sm:w-fit"
                     >
-                        <Link href={section.actionUrl}>
-                            {section.actionLabel}
-                        </Link>
+                        {actionLink.external ? (
+                            <a
+                                href={actionLink.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {section.actionLabel}
+                            </a>
+                        ) : (
+                            <Link href={actionLink.href}>
+                                {section.actionLabel}
+                            </Link>
+                        )}
                     </Button>
                 ) : (
                     <p className="text-muted-foreground rounded-lg border p-3 text-sm">
