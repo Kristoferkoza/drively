@@ -32,7 +32,7 @@ school is AUTOWERA unless stated.
 | Key | Permissions | What they should meet |
 |---|---|---|
 | `owner` | Full owner preset | Everything: finances, staff, settings |
-| `school-office` | Office preset: reads most modules, manages documents | Front desk work, no finances or staff management |
+| `school-office` | Office preset (`OFFICE_WORK_PERMISSIONS`): students, lessons, exams, documents and operations | Front desk work, no finances or staff management |
 | `office-docs` | Students, documents and lesson documentation, read only | A narrow panel that does not look broken |
 | `office-pricing` | Pricing only | One module, and a clear answer everywhere else |
 | `instructor` | Instructor preset | Their day, their lessons and learners, from a phone |

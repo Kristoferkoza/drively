@@ -63,6 +63,10 @@ from apps.common.demo_seed.schools import (
     DEMO_SECONDARY_SCHOOL_NAME,
     create_demo_school_data,
 )
+from apps.common.demo_seed.staff_personas import (
+    DOCS_CLERK_WORK_PERMISSIONS,
+    PRICING_CLERK_WORK_PERMISSIONS,
+)
 from apps.common.demo_seed.theory import (
     THEORY_HEAVY_CORRECT_ANSWERS,
     THEORY_HEAVY_WRONG_ANSWERS,
@@ -134,6 +138,8 @@ from apps.schools.models import (
     SchoolVehicleStatus,
 )
 from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.modules import resolve_school_modules
+from apps.schools.permissions import OFFICE_WORK_PERMISSIONS, WORK_PERMISSION_PRESETS
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.schools.selectors.dashboard.students import get_enrollments_without_first_lesson
 from apps.schools.selectors.review_stats import get_public_review_stats
@@ -2077,6 +2083,31 @@ def test_background_payments_produce_a_multi_month_revenue_trend(seeded_question
     finances = get_school_dashboard_finances(owner_membership, owner_membership.permissions)
     nonzero_months = [row for row in finances if row["revenue"] > 0]
     assert len(nonzero_months) >= min(3, now.month)
+
+
+def test_demo_staff_personas_take_their_permissions_from_a_preset():
+    users = create_users()
+    seed_demo_schools(users, timezone.now())
+    school = get_managed_school()
+    narrow = {
+        DOCS_CLERK_USER_EMAIL: DOCS_CLERK_WORK_PERMISSIONS,
+        PRICING_CLERK_USER_EMAIL: PRICING_CLERK_WORK_PERMISSIONS,
+    }
+    memberships = SchoolStaffMembership.objects.filter(
+        school=school,
+        user__email__in=[*CURATED_STAFF_EMAILS, *narrow, IDLE_INSTRUCTOR_USER_EMAIL],
+    ).select_related("user")
+
+    assert memberships.count() == len(CURATED_STAFF_EMAILS) + len(narrow) + 1
+    for membership in memberships:
+        expected = narrow.get(membership.user.email)
+        if expected is not None:
+            assert membership.permissions == expected
+        else:
+            assert membership.permissions in WORK_PERMISSION_PRESETS.values(), membership.user.email
+    support = memberships.get(user__email=SUPPORT_USER_EMAIL)
+    assert support.permissions == OFFICE_WORK_PERMISSIONS
+    assert "operations" in {module["key"] for module in resolve_school_modules(support.permissions)}
 
 
 def test_demo_school_data_seeds_limited_role_and_empty_state_staff(seeded_questions):

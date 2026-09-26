@@ -9,7 +9,7 @@ from datetime import date
 
 from apps.schools.models import SchoolVehicleStatus
 from apps.schools.models.choices import SchoolStaffDataScope
-from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 
 from ..constants import (
     DOCS_CLERK_USER_EMAIL,
@@ -17,6 +17,7 @@ from ..constants import (
     PRICING_CLERK_USER_EMAIL,
 )
 from ..school_profiles.real_warsaw.autowera import AUTOWERA_SCHOOL
+from ..staff_personas import DOCS_CLERK_WORK_PERMISSIONS, PRICING_CLERK_WORK_PERMISSIONS
 
 AUTOWERA_PRESENTATION: dict = {
     "key": "autowera",
@@ -61,12 +62,7 @@ AUTOWERA_PRESENTATION: dict = {
                 "phone": "+48 501 610 620",
                 "categories": [],
                 "instructor_record_number": "",
-                "permissions": {
-                    **EMPTY_WORK_PERMISSIONS,
-                    "canViewStudents": True,
-                    "canViewDocuments": True,
-                    "canViewLessonDocumentation": True,
-                },
+                "permissions": DOCS_CLERK_WORK_PERMISSIONS,
                 "data_scope": SchoolStaffDataScope.SCHOOL,
             },
             {
@@ -77,11 +73,7 @@ AUTOWERA_PRESENTATION: dict = {
                 "phone": "+48 501 630 640",
                 "categories": [],
                 "instructor_record_number": "",
-                "permissions": {
-                    **EMPTY_WORK_PERMISSIONS,
-                    "canViewPricing": True,
-                    "canManagePricing": True,
-                },
+                "permissions": PRICING_CLERK_WORK_PERMISSIONS,
                 "data_scope": SchoolStaffDataScope.SCHOOL,
             },
             {

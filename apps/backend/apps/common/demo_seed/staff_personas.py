@@ -6,9 +6,24 @@ Shared by the limited-role staff of the demo school and the owner of the fresh s
 from django.contrib.auth import get_user_model
 
 from apps.schools.models import SchoolStaffMembership, SchoolStaffMembershipStatus
+from apps.schools.permissions import EMPTY_WORK_PERMISSIONS
 
 from .registry import register
 from .users import create_demo_user
+
+# The only seed staff whose permissions are not a preset from
+# apps.schools.permissions: each shows one narrow office role on purpose.
+DOCS_CLERK_WORK_PERMISSIONS = {
+    **EMPTY_WORK_PERMISSIONS,
+    "canViewStudents": True,
+    "canViewDocuments": True,
+    "canViewLessonDocumentation": True,
+}
+PRICING_CLERK_WORK_PERMISSIONS = {
+    **EMPTY_WORK_PERMISSIONS,
+    "canViewPricing": True,
+    "canManagePricing": True,
+}
 
 
 def create_demo_staff_persona(*, school, scenario_key, spec) -> SchoolStaffMembership:

@@ -13,9 +13,9 @@ from apps.schools.models import (
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
-    EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
+    OFFICE_WORK_PERMISSIONS,
 )
 from apps.schools.services.documents import ensure_school_course_documents
 from apps.schools.services.instructor_proposals import create_instructor_assignment_proposal
@@ -442,19 +442,6 @@ def create_demo_staff_memberships(
     record_numbers = staff["record_numbers"]
     management_categories = staff["management_categories"]
     instructor_categories = staff["instructor_categories"]
-    office_permissions = {
-        **EMPTY_WORK_PERMISSIONS,
-        "canViewLessons": True,
-        "canViewLessonDocumentation": True,
-        "canViewStudents": True,
-        "canViewExams": True,
-        "canViewDocuments": True,
-        "canManageDocuments": True,
-        "canViewStaff": True,
-        "canViewPricing": True,
-        "canViewVehicles": True,
-        "canViewSchoolSettings": True,
-    }
 
     memberships = {}
     memberships["student"], _ = SchoolStaffMembership.objects.update_or_create(
@@ -540,7 +527,7 @@ def create_demo_staff_memberships(
         defaults={
             "instructor_record_number": "",
             "categories": [],
-            "permissions": office_permissions,
+            "permissions": OFFICE_WORK_PERMISSIONS,
             "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 90,
             "next_lesson_at": None,
