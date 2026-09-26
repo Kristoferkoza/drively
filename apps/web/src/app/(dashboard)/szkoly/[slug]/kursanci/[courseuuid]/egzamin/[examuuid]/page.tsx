@@ -191,6 +191,7 @@ const SchoolInternalExamSheetPage = async ({
                     courseUuid={courseuuid}
                     examUuid={examuuid}
                     status={sheet.status}
+                    examinerAssigned={sheet.examinerAssigned}
                     examinerSignedAt={sheet.examinerSignedAt}
                     studentSignedAt={sheet.studentSignedAt}
                     canSign={canManageExams}

@@ -147,6 +147,7 @@ def test_school_cannot_award_itself_the_verification():
         _offer_url(school),
         {
             "category": "B",
+            "name": "Kurs podstawowy",
             "basePrice": 3900,
             "priceSource": CourseOfferPriceSource.SCHOOL_PANEL,
             "verifiedAt": "2026-07-30T10:00:00+02:00",

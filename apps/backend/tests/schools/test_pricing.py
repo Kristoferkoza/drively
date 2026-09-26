@@ -153,3 +153,26 @@ def test_each_part_of_an_offer_saves_without_touching_the_others():
     assert variants.data["installmentsAvailable"] is False
     assert variants.data["variants"][0]["price"] == 3400
     assert [scope["item"] for scope in variants.data["scopeItems"]] == ["INTERNAL_EXAM"]
+
+
+def test_an_offer_is_not_saved_without_a_name():
+    """A blank name on an edit would rename a live course to nothing."""
+    manager = create_user("pricing-name-manager@example.com")
+    school = create_school("OSK Nazwa Oferty")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    client = authenticated_client(manager)
+    url = f"/api/v1/schools/memberships/{school.uuid}/course-offers/"
+    offer = {"category": "B", "basePrice": 3300, "theoryHours": 30, "practiceHours": 30}
+
+    missing = client.post(url, offer, format="json")
+    blank = client.post(url, {**offer, "name": "  "}, format="json")
+    created = client.post(url, {**offer, "name": "Kurs podstawowy"}, format="json")
+    detail = f"{url}{created.data['uuid']}/"
+    renamed_to_nothing = client.patch(detail, {"name": ""}, format="json")
+    kept = client.patch(detail, {"basePrice": 3400}, format="json")
+
+    assert missing.status_code == 400
+    assert blank.status_code == 400
+    assert renamed_to_nothing.status_code == 400
+    assert kept.status_code == 200
+    assert kept.data["name"] == "Kurs podstawowy"

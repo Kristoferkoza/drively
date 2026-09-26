@@ -168,7 +168,8 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
 
 class SchoolCourseOfferWriteSerializer(serializers.Serializer):
     category = serializers.CharField(required=True)
-    name = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    # Required like a variant's name; a PATCH that leaves it out keeps the stored one.
+    name = serializers.CharField(max_length=255)
     basePrice = serializers.IntegerField(required=False, min_value=0, default=0)
     theoryHours = serializers.IntegerField(
         required=False,

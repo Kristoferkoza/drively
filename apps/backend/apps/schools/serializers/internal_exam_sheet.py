@@ -20,5 +20,6 @@ class InternalExamSheetSerializer(serializers.Serializer):
     category = serializers.CharField()
     schoolName = serializers.CharField()
     examinerName = serializers.CharField(allow_blank=True)
+    examinerAssigned = serializers.BooleanField()
     examinerSignedAt = serializers.DateTimeField(allow_null=True)
     studentSignedAt = serializers.DateTimeField(allow_null=True)

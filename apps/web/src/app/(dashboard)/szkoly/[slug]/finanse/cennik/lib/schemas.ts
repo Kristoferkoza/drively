@@ -104,7 +104,8 @@ export const courseOfferFormSchema = z.object({
     schoolSlug: schoolSlugSchema,
     offerUuid: z.uuid().optional(),
     category: licenseCategoryCodeSchema,
-    name: z.string().trim().max(255).default(''),
+    // Required like a variant's: a blank name on an edit would rename a live course.
+    name: z.string().trim().min(1, 'Podaj nazwę oferty.').max(255),
     basePrice: nonnegativeIntegerFormValueSchema,
     theoryHours: nonnegativeIntegerFormValueSchema,
     practiceHours: nonnegativeIntegerFormValueSchema,

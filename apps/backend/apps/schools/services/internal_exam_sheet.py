@@ -24,6 +24,11 @@ def sign_exam_sheet_as_examiner(exam, *, signed_by):
             {"detail": "Arkusz podpisuje się po zapisaniu wyniku egzaminu."},
             code="exam_result_missing",
         )
+    if exam.examiner_id is None:
+        raise DRFValidationError(
+            {"detail": "Przypisz egzaminatora, zanim podpiszesz arkusz."},
+            code="examiner_missing",
+        )
     if exam.examiner_signed_at is not None:
         raise DRFValidationError(
             {"detail": "Arkusz został już podpisany przez egzaminatora."},

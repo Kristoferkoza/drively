@@ -18,6 +18,7 @@ const internalExamSheetSchema = z.object({
     category: z.string(),
     schoolName: z.string(),
     examinerName: z.string(),
+    examinerAssigned: z.boolean(),
     examinerSignedAt: dateTimeSchema.nullable(),
     studentSignedAt: dateTimeSchema.nullable(),
 });

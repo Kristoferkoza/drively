@@ -142,6 +142,9 @@ Kolejnosc podpisow nie jest przypadkowa:
 
 - arkusz podpisuje sie **po zapisaniu wyniku** - podpis pod pustym wynikiem
   niczego nie potwierdza,
+- arkusz podpisuje **przypisany egzaminator** - dopóki egzamin nie ma
+  egzaminatora, backend odmawia podpisu, a strona arkusza zamiast przycisku
+  prosi o przypisanie go w edycji egzaminu,
 - kursant podpisuje **po egzaminatorze** - arkusz, ktorego egzaminator nie
   zamknal, nie jest dokumentem, ktory kursant potwierdza,
 - podpisu nie sklada sie dwa razy.

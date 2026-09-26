@@ -32,7 +32,7 @@ SHEET_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/exams/{exa
 def _setup(status=CourseExamStatus.PASSED, kind=CourseExamKind.INTERNAL):
     school = create_school(f"OSK Arkusz {status}{kind}")
     manager_user = create_user(f"sheet-manager-{school.pk}@example.com")
-    create_membership(
+    manager = create_membership(
         manager_user,
         school,
         MANAGER_WORK_PERMISSIONS,
@@ -53,6 +53,7 @@ def _setup(status=CourseExamStatus.PASSED, kind=CourseExamKind.INTERNAL):
         status=status,
         course_scope="Plac manewrowy i ruch miejski",
         remarks="Pewna jazda, drobne błędy przy parkowaniu.",
+        examiner=manager,
     )
     client = authenticated_client(manager_user)
     return school, enrollment, exam, client
@@ -107,6 +108,22 @@ def test_a_sheet_without_a_result_cannot_be_signed():
     response = client.post(_url(school, enrollment, exam), {}, format="json")
 
     assert response.status_code == 400
+    exam.refresh_from_db()
+    assert exam.examiner_signed_at is None
+
+
+def test_a_sheet_without_an_examiner_cannot_be_signed_as_examiner():
+    """The sheet names who ran the exam, so nobody signs for an examiner not recorded."""
+    school, enrollment, exam, client = _setup()
+    exam.examiner = None
+    exam.save(update_fields=["examiner"])
+
+    sheet = client.get(_url(school, enrollment, exam))
+    response = client.post(_url(school, enrollment, exam), {}, format="json")
+
+    assert sheet.data["examinerAssigned"] is False
+    assert response.status_code == 400
+    assert response.data["codes"] == {"detail": "examiner_missing"}
     exam.refresh_from_db()
     assert exam.examiner_signed_at is None
 

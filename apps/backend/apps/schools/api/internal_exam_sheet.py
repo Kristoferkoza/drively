@@ -50,6 +50,8 @@ def _sheet_payload(exam):
         "category": enrollment.category,
         "schoolName": enrollment.school.name,
         "examinerName": _examiner_name(exam),
+        # The signature needs one; the name alone may be a fallback to the signer.
+        "examinerAssigned": exam.examiner_id is not None,
         "examinerSignedAt": exam.examiner_signed_at,
         "studentSignedAt": exam.student_signed_at,
     }

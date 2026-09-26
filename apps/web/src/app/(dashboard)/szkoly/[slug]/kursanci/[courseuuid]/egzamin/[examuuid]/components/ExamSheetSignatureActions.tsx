@@ -32,6 +32,7 @@ interface ExamSheetSignatureActionsProps {
     courseUuid: string;
     examUuid: string;
     status: string;
+    examinerAssigned: boolean;
     examinerSignedAt: Date | null;
     studentSignedAt: Date | null;
     canSign: boolean;
@@ -87,6 +88,7 @@ export const ExamSheetSignatureActions = ({
     courseUuid,
     examUuid,
     status,
+    examinerAssigned,
     examinerSignedAt,
     studentSignedAt,
     canSign,
@@ -94,13 +96,26 @@ export const ExamSheetSignatureActions = ({
     const router = useRouter();
     const [pending, startTransition] = useTransition();
 
-    const { canSignAsExaminer, canConfirmStudent } =
+    const { canSignAsExaminer, canConfirmStudent, needsExaminer } =
         getExamSheetSignatureAvailability({
             status,
+            examinerAssigned,
             examinerSignedAt,
             studentSignedAt,
             canSign,
         });
+
+    if (needsExaminer) {
+        return (
+            <p
+                data-exam-sheet-print-chrome
+                className="text-muted-foreground pt-2 text-sm"
+            >
+                Arkusz podpisuje egzaminator przypisany do egzaminu. Przypisz go
+                w edycji egzaminu, a potem wróć tu po podpis.
+            </p>
+        );
+    }
 
     if (!canSignAsExaminer && !canConfirmStudent) return null;
 
