@@ -2,7 +2,13 @@
 
 from django.db.models import Count, Q
 
-from ..models import CourseExam, CourseExamKind, CourseExamStatus, CourseExamType
+from ..models import (
+    CourseEnrollment,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
+)
 from .object_scope import visible_to
 
 PRACTICAL_STATE_EXAM_RESULT_STATUSES = (
@@ -14,20 +20,24 @@ PASS_RATE_TOTAL_ATTR = "practical_exam_results_count"
 PASS_RATE_PASSED_ATTR = "practical_exam_passed_count"
 
 
+# The one definition of the WORD practical population. `prefix` names the relation
+# the exams are reached through; an empty one filters `CourseExam` itself.
+def practical_state_exam_filter(prefix="course_exams"):
+    lead = f"{prefix}__" if prefix else ""
+    return {f"{lead}kind": CourseExamKind.STATE, f"{lead}type": CourseExamType.PRACTICAL}
+
+
 def practical_state_exam_result_filter(prefix="course_exams"):
+    lead = f"{prefix}__" if prefix else ""
     return {
-        f"{prefix}__kind": CourseExamKind.STATE,
-        f"{prefix}__type": CourseExamType.PRACTICAL,
-        f"{prefix}__status__in": PRACTICAL_STATE_EXAM_RESULT_STATUSES,
+        **practical_state_exam_filter(prefix),
+        f"{lead}status__in": PRACTICAL_STATE_EXAM_RESULT_STATUSES,
     }
 
 
 def practical_state_exam_passed_filter(prefix="course_exams"):
-    return {
-        f"{prefix}__kind": CourseExamKind.STATE,
-        f"{prefix}__type": CourseExamType.PRACTICAL,
-        f"{prefix}__status": CourseExamStatus.PASSED,
-    }
+    lead = f"{prefix}__" if prefix else ""
+    return {**practical_state_exam_filter(prefix), f"{lead}status": CourseExamStatus.PASSED}
 
 
 def annotate_practical_exam_pass_rate(queryset):
@@ -69,10 +79,7 @@ def get_school_practical_exam_sample_size(school) -> int:
         return total_count
 
     return CourseExam.objects.filter(
-        school=school,
-        kind=CourseExamKind.STATE,
-        type=CourseExamType.PRACTICAL,
-        status__in=PRACTICAL_STATE_EXAM_RESULT_STATUSES,
+        school=school, **practical_state_exam_result_filter(prefix="")
     ).count()
 
 
@@ -82,15 +89,12 @@ def get_school_practical_exam_pass_rate(school) -> int:
 
     if total_count is None or passed_count is None:
         results = CourseExam.objects.filter(
-            school=school,
-            kind=CourseExamKind.STATE,
-            type=CourseExamType.PRACTICAL,
-            status__in=PRACTICAL_STATE_EXAM_RESULT_STATUSES,
+            school=school, **practical_state_exam_result_filter(prefix="")
         ).aggregate(
             total_count=Count("id"),
             passed_count=Count(
                 "id",
-                filter=Q(status=CourseExamStatus.PASSED),
+                filter=Q(**practical_state_exam_passed_filter(prefix="")),
             ),
         )
         total_count = results["total_count"]
@@ -120,11 +124,7 @@ def get_public_pass_rate(school) -> int | None:
 
 def get_practical_exam_attempt_queryset(school):
     return (
-        CourseExam.objects.filter(
-            school=school,
-            kind=CourseExamKind.STATE,
-            type=CourseExamType.PRACTICAL,
-        )
+        CourseExam.objects.filter(school=school, **practical_state_exam_filter(prefix=""))
         .select_related("enrollment", "enrollment__user", "school")
         .order_by("-scheduled_at", "-created_at", "-id")
     )
@@ -171,20 +171,8 @@ def build_pass_rate_breakdown(membership):
 
     The same population as the school-wide number, so a school can compare like with like against the starosta's published analysis, and a row with no results reports zero attempts rather than a 0% verdict the data does not support.
     """
-    from django.db.models import Count, Q
-
-    from ..models import CourseEnrollment
-
-    result_filter = Q(
-        exams__kind=CourseExamKind.STATE,
-        exams__type=CourseExamType.PRACTICAL,
-        exams__status__in=PRACTICAL_STATE_EXAM_RESULT_STATUSES,
-    )
-    passed_filter = Q(
-        exams__kind=CourseExamKind.STATE,
-        exams__type=CourseExamType.PRACTICAL,
-        exams__status=CourseExamStatus.PASSED,
-    )
+    result_filter = Q(**practical_state_exam_result_filter(prefix="exams"))
+    passed_filter = Q(**practical_state_exam_passed_filter(prefix="exams"))
 
     # Scoped, because the per-instructor rows carry colleagues' names next to
     # their students' results; the school-wide aggregate above stays unscoped.
