@@ -70,6 +70,10 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   from `useDialogForm` (`src/hooks/use-dialog-form.ts`), whose result it takes
   whole as `formState`; never a hand-built Dialog, Form and footer, nor the
   three dialog hooks wired by hand.
+- A server-paginated table with URL filters renders through `FilteredList`
+  (`src/components/FilteredList.tsx`): the filters get its `startTransition`
+  and the empty state is the caller's content, worded for the reader; never a
+  list that owns its own transition, table and pagination.
 - A yes/no confirmation renders through `ConfirmDialog`
   (`src/components/ConfirmDialog.tsx`), opened from its `trigger` or from
   state; never a hand-built `AlertDialogContent`. The only exceptions are

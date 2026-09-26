@@ -1,12 +1,11 @@
 'use client';
 
-import { useMemo, useTransition } from 'react';
+import { useMemo } from 'react';
 
 import { Users } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
-import { Pagination } from '@/components/pagination';
-import { StaticTable } from '@/components/static-table';
+import { FilteredList } from '@/components/FilteredList';
 
 import type { LicenseCategory } from '@/lib/category';
 
@@ -33,17 +32,21 @@ export const StudentsList = ({
     filtered,
     role,
 }: StudentsListProps) => {
-    const [pending, startTransition] = useTransition();
     const columns = useMemo(() => getStudentColumns(schoolSlug), [schoolSlug]);
 
     return (
-        <div className="space-y-4">
-            <StudentListFilters
-                startTransition={startTransition}
-                categories={categories}
-            />
-
-            {students.length === 0 ? (
+        <FilteredList
+            filters={(startTransition) => (
+                <StudentListFilters
+                    startTransition={startTransition}
+                    categories={categories}
+                />
+            )}
+            rows={students}
+            columns={columns}
+            getRowKey={(row) => row.uuid}
+            totalCount={totalCount}
+            empty={
                 <EmptyState
                     icon={Users}
                     title={
@@ -57,22 +60,7 @@ export const StudentsList = ({
                             : getStudentsEmptyDescription(role)
                     }
                 />
-            ) : (
-                <>
-                    <StaticTable
-                        data={students}
-                        columns={columns}
-                        getRowKey={(row) => row.uuid}
-                        disabled={pending}
-                    />
-
-                    <Pagination
-                        totalItems={totalCount}
-                        pending={pending}
-                        startTransition={startTransition}
-                    />
-                </>
-            )}
-        </div>
+            }
+        />
     );
 };
