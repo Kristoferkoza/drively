@@ -86,7 +86,7 @@ export const PassRateBreakdownSection = ({
                             passedCount: row.passedCount,
                             passRate: row.passRate,
                         }))}
-                        emptyText="Przypisz kursantów do instruktorów, aby zobaczyć podział."
+                        emptyText="Podział na instruktorów pojawi się, gdy kursanci z przypisanym instruktorem podejdą do egzaminu."
                     />
                 </CardContent>
             </Card>

@@ -8,10 +8,17 @@ import {
 } from '@/app/(dashboard)/moje-kursy/lib/empty-states';
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import {
+    getCourseLessonsEmptyDescription,
+    getCourseOffersEmptyDescription,
+    getDocumentsEmptyDescription,
+    getInstallmentsEmptyDescription,
+    getServicesEmptyDescription,
     getSettingsReadOnlyNotice,
     getStudentLeadsEmptyDescription,
     getStudentsEmptyDescription,
+    getTheorySessionsEmptyDescription,
     getUpcomingLessonsEmptyState,
+    getVehiclesEmptyDescription,
     hasRecordedRevenue,
 } from '@/app/(dashboard)/szkoly/[slug]/shared/lib/empty-states';
 
@@ -108,5 +115,63 @@ describe('an empty list names the first step its reader can take', () => {
     it('(7) tells a learner with no course when one appears and whom to ask', () => {
         assert.match(NO_COURSES_DESCRIPTION, /gdy szkoła wpisze Twój zapis/);
         assert.match(NO_COURSES_DESCRIPTION, /odezwij się do swojej szkoły/);
+    });
+
+    it('(8) offers the first step only to a reader who holds the right, and names it to anyone else', () => {
+        const cases = [
+            [
+                getCourseOffersEmptyDescription,
+                /^Dodaj pierwszą ofertę/,
+                'Edycja cennika',
+            ],
+            [
+                getServicesEmptyDescription,
+                /^Dodaj jazdy doszkalające/,
+                'Edycja cennika',
+            ],
+            [
+                getVehiclesEmptyDescription,
+                /^Dodaj pojazdy szkoły/,
+                'Zarządzanie pojazdami',
+            ],
+            [getDocumentsEmptyDescription, /gdy wystawisz/, null],
+            [getInstallmentsEmptyDescription, /^Dodaj raty/, null],
+            [
+                getTheorySessionsEmptyDescription,
+                /^Zaplanuj pierwsze zajęcia/,
+                null,
+            ],
+        ] as const;
+        for (const [emptyDescription, ownerCopy, label] of cases) {
+            assert.match(emptyDescription(true), ownerCopy);
+            const viewer = emptyDescription(false);
+            assert.doesNotMatch(viewer, ownerCopy);
+            assert.match(viewer, /osoba z uprawnieniem „.+”\.$/);
+            if (label) assert.ok(viewer.includes(label), viewer);
+        }
+    });
+
+    it('(9) points at the schedule button only when the course card shows it', () => {
+        assert.match(
+            getCourseLessonsEmptyDescription({
+                canManageLessons: true,
+                canScheduleLesson: true,
+            }),
+            /przyciskiem „Zaplanuj jazdę” powyżej/,
+        );
+        assert.match(
+            getCourseLessonsEmptyDescription({
+                canManageLessons: true,
+                canScheduleLesson: false,
+            }),
+            /gdy kursant będzie mieć instruktora/,
+        );
+        assert.match(
+            getCourseLessonsEmptyDescription({
+                canManageLessons: false,
+                canScheduleLesson: false,
+            }),
+            /„Zarządzanie zajęciami”/,
+        );
     });
 });

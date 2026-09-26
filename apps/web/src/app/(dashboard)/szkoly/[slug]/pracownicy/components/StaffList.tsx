@@ -42,7 +42,7 @@ export const StaffList = ({
                 description={
                     filtered
                         ? 'Zmień wyszukiwanie albo zawężenie listy, aby zobaczyć pozostałych pracowników.'
-                        : 'Gdy zaprosisz pierwszą osobę do zespołu, pojawi się na tej liście.'
+                        : 'Nowe osoby dołączają kodem dołączenia szkoły, a ich zgłoszenia zatwierdza się na zakładce Zgłoszenia.'
                 }
             />
         }

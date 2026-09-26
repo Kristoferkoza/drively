@@ -169,7 +169,7 @@ const SchoolAuthorityReportsPage = async ({
                         <EmptyState
                             icon={FileText}
                             title="Brak aktywnych kursantów"
-                            description="Zgłoszenie obejmuje kursantów z aktywnym kursem."
+                            description="Zgłoszenie obejmuje kursantów z aktywnym kursem, więc wypełni się, gdy szkoła zapisze pierwszego kursanta."
                             variant="inline"
                             titleAs="p"
                         />
@@ -211,7 +211,7 @@ const SchoolAuthorityReportsPage = async ({
                         <EmptyState
                             icon={FileText}
                             title="Brak kursów w tym roku"
-                            description="Sprawozdanie obejmuje kursy rozpoczęte lub zakończone w wybranym roku."
+                            description="Sprawozdanie obejmuje kursy rozpoczęte lub zakończone w wybranym roku, więc wypełni się, gdy w tym roku ruszy albo zakończy się pierwszy kurs."
                             variant="inline"
                             titleAs="p"
                         />

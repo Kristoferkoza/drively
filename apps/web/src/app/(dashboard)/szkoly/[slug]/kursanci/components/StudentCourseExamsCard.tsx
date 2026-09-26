@@ -62,7 +62,7 @@ export const StudentCourseExamsCard = ({
             <EmptyState
                 icon={CalendarCheck}
                 title="Brak egzaminów"
-                description="Do tego kursu nie przypisano jeszcze egzaminów."
+                description="Egzaminy kursu zapisuje się na liście Kursanci > Egzaminy i stamtąd trafiają tutaj."
                 variant="inline"
             />
         )}

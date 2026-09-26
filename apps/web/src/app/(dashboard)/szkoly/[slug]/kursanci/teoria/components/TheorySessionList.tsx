@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 
 import { schoolRoutes } from '@/lib/routes';
 
+import { getTheorySessionsEmptyDescription } from '../../../shared/lib/empty-states';
 import type { TheorySession } from '../lib/schemas';
 
 const SessionRow = ({
@@ -63,11 +64,13 @@ export const TheorySessionList = ({
     sessions,
     schoolSlug,
     scopedToOwnSessions,
+    canManageStudents,
 }: {
     sessions: TheorySession[];
     schoolSlug: string;
     /** An empty list means something different when scoped, so the empty state names the right one. */
     scopedToOwnSessions: boolean;
+    canManageStudents: boolean;
 }) => {
     if (sessions.length === 0) {
         return scopedToOwnSessions ? (
@@ -80,7 +83,9 @@ export const TheorySessionList = ({
             <EmptyState
                 icon={GraduationCap}
                 title="Brak zaplanowanych zajęć teoretycznych"
-                description="Zaplanuj pierwsze zajęcia, aby prowadzić harmonogram i listę obecności."
+                description={getTheorySessionsEmptyDescription(
+                    canManageStudents,
+                )}
             />
         );
     }

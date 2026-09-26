@@ -23,6 +23,7 @@ import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { formatMoney } from '@/lib/formatters/money';
 import type { FormState } from '@/types/form-state';
 
+import { getInstallmentsEmptyDescription } from '../../shared/lib/empty-states';
 import {
     deleteStudentInstallment,
     markStudentInstallmentPaid,
@@ -155,7 +156,7 @@ export const StudentInstallmentsCard = ({
                 <EmptyState
                     icon={Wallet}
                     title="Brak uzgodnionych rat"
-                    description="Dodaj raty, jeśli kursant płaci w częściach."
+                    description={getInstallmentsEmptyDescription(canManage)}
                     variant="inline"
                 />
             ) : (

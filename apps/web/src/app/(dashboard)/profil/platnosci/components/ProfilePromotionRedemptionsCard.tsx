@@ -38,6 +38,7 @@ export const ProfilePromotionRedemptionsCard = ({
                 <EmptyState
                     icon={Ticket}
                     title="Nie wykorzystano jeszcze żadnego kodu."
+                    description="Kody wpisane przy płatności pojawią się tutaj."
                     titleAs="p"
                     variant="inline"
                 />

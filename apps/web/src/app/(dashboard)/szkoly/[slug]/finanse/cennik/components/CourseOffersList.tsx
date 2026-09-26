@@ -10,6 +10,7 @@ import {
 
 import type { LicenseCategory } from '@/lib/category';
 
+import { getCourseOffersEmptyDescription } from '../../../shared/lib/empty-states';
 import type { CourseOffer } from '../lib/schemas';
 import { CourseOfferDialog } from './CourseOfferDialog';
 import { getCourseOfferColumns } from './columns';
@@ -31,7 +32,7 @@ export const CourseOffersList = ({
         return (
             <EmptyState
                 title="Brak ofert kursów"
-                description="Dodaj pierwszą ofertę, żeby kursanci mogli zobaczyć cennik w publicznej wyszukiwarce."
+                description={getCourseOffersEmptyDescription(canManagePricing)}
                 variant="card"
                 action={
                     canManagePricing ? (

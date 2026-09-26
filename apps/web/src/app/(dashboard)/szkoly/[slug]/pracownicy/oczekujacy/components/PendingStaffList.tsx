@@ -76,7 +76,7 @@ export const PendingStaffList = ({
             {pendingStaff.length === 0 ? (
                 <EmptyState
                     title="Brak oczekujących zgłoszeń"
-                    description="W tej chwili żaden pracownik nie czeka na zatwierdzenie."
+                    description="Zgłoszenie pojawi się tutaj, gdy ktoś wyśle je z kodem dołączenia szkoły."
                     variant="compact"
                 />
             ) : (

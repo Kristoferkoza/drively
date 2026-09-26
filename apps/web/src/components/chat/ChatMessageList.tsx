@@ -20,6 +20,8 @@ export interface ChatMessageDisplay {
 interface ChatMessageListProps {
     messages: ChatMessageDisplay[];
     emptyDescription?: string;
+    /** A closed course: nobody can start the thread any more. */
+    readOnly?: boolean;
     /** Report trigger for a received message, never called for `isOwn`. */
     renderReportAction?: (message: ChatMessageDisplay) => ReactNode;
 }
@@ -27,6 +29,7 @@ interface ChatMessageListProps {
 export const ChatMessageList = ({
     messages,
     emptyDescription = 'Napisz pierwszą wiadomość - szkoła odpowie tutaj.',
+    readOnly = false,
     renderReportAction,
 }: ChatMessageListProps) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -43,7 +46,11 @@ export const ChatMessageList = ({
                 icon={MessageSquare}
                 variant="compact"
                 title="Brak wiadomości"
-                description={emptyDescription}
+                description={
+                    readOnly
+                        ? 'Kurs nie jest już aktywny, a w tym wątku nie było wiadomości.'
+                        : emptyDescription
+                }
             />
         );
     }

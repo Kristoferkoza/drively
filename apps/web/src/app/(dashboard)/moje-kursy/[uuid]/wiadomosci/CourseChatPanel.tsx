@@ -75,6 +75,7 @@ export const CourseChatPanel = ({
             <CardContent className="space-y-4">
                 <ChatMessageList
                     messages={messages}
+                    readOnly={!chat.canSend}
                     renderReportAction={(message) => (
                         <ReportContentDialog
                             action={(prev, formData) =>

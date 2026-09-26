@@ -58,6 +58,7 @@ export const SchoolChatThreadPanel = ({
                 <CardContent className="space-y-4 pt-6">
                     <ChatMessageList
                         messages={chat.messages}
+                        readOnly={!chat.canSend}
                         emptyDescription="Napisz pierwszą wiadomość - kursant odpowie tutaj."
                         renderReportAction={(message) => (
                             <ReportContentDialog

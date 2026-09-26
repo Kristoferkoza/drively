@@ -10,6 +10,7 @@ import {
 
 import type { LicenseCategory } from '@/lib/category';
 
+import { getServicesEmptyDescription } from '../../../shared/lib/empty-states';
 import type { SchoolService } from '../lib/schemas';
 import { ServiceDialog } from './ServiceDialog';
 import { getServiceColumns } from './columns';
@@ -31,7 +32,7 @@ export const ServicesList = ({
         return (
             <EmptyState
                 title="Brak usług dodatkowych"
-                description="Dodaj jazdy doszkalające, podstawienie auta na egzamin, badania lub inne usługi szkoły."
+                description={getServicesEmptyDescription(canManagePricing)}
                 variant="card"
                 action={
                     canManagePricing ? (

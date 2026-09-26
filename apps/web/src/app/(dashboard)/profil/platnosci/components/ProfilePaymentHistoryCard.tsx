@@ -40,6 +40,7 @@ export const ProfilePaymentHistoryCard = ({
                 <EmptyState
                     icon={Receipt}
                     title="Nie masz jeszcze żadnych płatności."
+                    description="Płatności zrobione w aplikacji pojawią się tutaj."
                     titleAs="p"
                     variant="inline"
                 />

@@ -3,6 +3,7 @@ import { FileText, SearchX } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
 
+import { getDocumentsEmptyDescription } from '../../../shared/lib/empty-states';
 import type { SchoolCourseDocument } from '../lib/schemas';
 import { getDocumentColumns } from './columns';
 
@@ -32,7 +33,7 @@ export const DocumentsTable = ({
                 description={
                     hasActiveFilters
                         ? 'Żaden dokument nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć całą listę.'
-                        : 'Dokumenty pojawią się tutaj, gdy wystawisz pierwszy dokument kursantowi.'
+                        : getDocumentsEmptyDescription(canManageDocuments)
                 }
             />
         );

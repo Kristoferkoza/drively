@@ -6,6 +6,7 @@ import { StaticTable } from '@/components/static-table';
 import type { LicenseCategory } from '@/lib/category';
 
 import type { SchoolDetails } from '../../lib/schemas';
+import { getVehiclesEmptyDescription } from '../../shared/lib/empty-states';
 import type { SchoolVehicle } from '../lib/schemas';
 import { VehicleDialog } from './VehicleDialog';
 import { getVehicleColumns } from './columns';
@@ -35,7 +36,7 @@ export const VehiclesList = ({
                 variant="card"
                 icon={Car}
                 title="Brak pojazdów"
-                description="Dodaj pojazdy szkoły, aby można było wybierać je przy planowaniu jazd i kontrolować konflikty terminów."
+                description={getVehiclesEmptyDescription(canManageVehicles)}
                 action={
                     canManageVehicles ? (
                         <VehicleDialog

@@ -91,8 +91,16 @@ export const OutstandingDocsTable = ({
                 {items.length === 0 ? (
                     <EmptyState
                         icon={FileWarning}
-                        title="Brak dokumentacji do uzupełnienia"
-                        description="Wszystkie zakończone lekcje mają uzupełnioną dokumentację."
+                        title={
+                            instruktor || stan
+                                ? 'Brak pasujących wpisów'
+                                : 'Brak dokumentacji do uzupełnienia'
+                        }
+                        description={
+                            instruktor || stan
+                                ? 'Żaden wpis nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć całą listę.'
+                                : 'Wszystkie zakończone lekcje mają uzupełnioną dokumentację.'
+                        }
                     />
                 ) : (
                     <StaticTable

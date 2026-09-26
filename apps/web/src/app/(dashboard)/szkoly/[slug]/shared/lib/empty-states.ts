@@ -1,4 +1,5 @@
 import { schoolRoutes } from '@/lib/routes';
+import { getPermissionLabel, type PermissionKey } from '@/lib/work-permissions';
 
 // What an empty panel list says depends on who reads it: the one who can fill
 // it gets the first step, everybody else learns who fills it.
@@ -65,3 +66,55 @@ export const getSettingsReadOnlyNotice = (canEdit: boolean) =>
 export const hasRecordedRevenue = (
     months: ReadonlyArray<{ revenue: number }>,
 ) => months.some((month) => month.revenue > 0);
+
+// Names the switch the owner grants, read from the catalogue like a denial.
+const whoCan = (key: PermissionKey) =>
+    `osoba z uprawnieniem „${getPermissionLabel(key)}”`;
+
+export const getCourseOffersEmptyDescription = (canManagePricing: boolean) =>
+    canManagePricing
+        ? 'Dodaj pierwszą ofertę: zapis kursanta wybiera kurs z cennika, a kurs niesie godziny, których wymaga kategoria.'
+        : `Oferty kursów dodaje ${whoCan('canManagePricing')}.`;
+
+export const getServicesEmptyDescription = (canManagePricing: boolean) =>
+    canManagePricing
+        ? 'Dodaj jazdy doszkalające, podstawienie auta na egzamin, badania lub inne usługi szkoły.'
+        : `Usługi dodatkowe dodaje ${whoCan('canManagePricing')}.`;
+
+export const getVehiclesEmptyDescription = (canManageVehicles: boolean) =>
+    canManageVehicles
+        ? 'Dodaj pojazdy szkoły, aby można było wybierać je przy planowaniu jazd i kontrolować konflikty terminów.'
+        : `Pojazdy dodaje ${whoCan('canManageVehicles')}.`;
+
+export const getDocumentsEmptyDescription = (canManageDocuments: boolean) =>
+    canManageDocuments
+        ? 'Dokumenty pojawią się tutaj, gdy wystawisz pierwszy dokument kursantowi.'
+        : `Dokumenty wystawia ${whoCan('canManageDocuments')}.`;
+
+export const getInstallmentsEmptyDescription = (canManageStudents: boolean) =>
+    canManageStudents
+        ? 'Dodaj raty, jeśli kursant płaci w częściach.'
+        : `Raty ustala ${whoCan('canManageStudents')}.`;
+
+export const getTheorySessionsEmptyDescription = (
+    canManageStudents: boolean,
+) =>
+    canManageStudents
+        ? 'Zaplanuj pierwsze zajęcia, aby prowadzić harmonogram i listę obecności.'
+        : `Zajęcia teoretyczne planuje ${whoCan('canManageStudents')}.`;
+
+// The header offers "Zaplanuj jazdę" only once the learner has an instructor
+// and the school a vehicle of the course category.
+export const getCourseLessonsEmptyDescription = ({
+    canManageLessons,
+    canScheduleLesson,
+}: {
+    canManageLessons: boolean;
+    canScheduleLesson: boolean;
+}) => {
+    if (canScheduleLesson)
+        return 'Pierwszą jazdę zaplanujesz przyciskiem „Zaplanuj jazdę” powyżej.';
+    if (canManageLessons)
+        return 'Jazdę zaplanujesz, gdy kursant będzie mieć instruktora, a szkoła pojazd jego kategorii.';
+    return `Jazdy tego kursu planuje ${whoCan('canManageLessons')}.`;
+};

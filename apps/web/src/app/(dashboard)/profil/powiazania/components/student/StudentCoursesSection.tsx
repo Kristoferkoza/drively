@@ -4,6 +4,7 @@ import { SearchIcon } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
+import { NO_COURSES_DESCRIPTION } from '@/app/(dashboard)/moje-kursy/lib/empty-states';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
 
@@ -22,7 +23,7 @@ export const StudentCoursesSection = ({
         return (
             <EmptyState
                 title="Brak kursów"
-                description="Nie masz jeszcze przypisanych kursów."
+                description={NO_COURSES_DESCRIPTION}
                 action={
                     isModuleEnabled('marketplace') ? (
                         <EmptyStateAction

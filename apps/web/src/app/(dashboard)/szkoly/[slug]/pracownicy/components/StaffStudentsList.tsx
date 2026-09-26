@@ -44,7 +44,7 @@ export const StaffStudentsList = ({
                 <EmptyState
                     icon={Users}
                     title="Brak aktywnych kursantów"
-                    description="Ten pracownik nie ma jeszcze aktywnych kursantów powiązanych z lekcjami."
+                    description="Aktywni kursanci pojawią się tutaj, gdy ta osoba będzie mieć z nimi zaplanowane albo odbyte jazdy."
                     variant="inline"
                 />
             )}

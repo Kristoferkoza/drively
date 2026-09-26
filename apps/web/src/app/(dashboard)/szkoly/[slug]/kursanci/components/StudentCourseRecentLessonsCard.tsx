@@ -12,6 +12,7 @@ import { LessonStatusBadge, LessonTimeLabel } from '@/components/status';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import { LessonScheduleDialog } from '../../lekcje/nadchodzace/components/LessonScheduleDialog';
+import { getCourseLessonsEmptyDescription } from '../../shared/lib/empty-states';
 import type { SchoolStudentDetail } from '../lib/schemas';
 import type { CourseInstallmentSummary } from '../lib/schemas/installment';
 
@@ -146,7 +147,10 @@ export const StudentCourseRecentLessonsCard = ({
                 <EmptyState
                     icon={CalendarDays}
                     title="Brak lekcji"
-                    description="Ten kursant nie ma jeszcze lekcji w systemie."
+                    description={getCourseLessonsEmptyDescription({
+                        canManageLessons,
+                        canScheduleLesson,
+                    })}
                     variant="inline"
                 />
             )}

@@ -65,6 +65,7 @@ const StaffDateExceptionsReadOnlyCard = ({
                 <EmptyState
                     icon={CalendarOff}
                     title="Brak wyjątków dostępności"
+                    description="Urlopy i jednorazowe terminy tej osoby pojawią się tutaj po dodaniu ich w jej grafiku."
                     variant="inline"
                 />
             )}

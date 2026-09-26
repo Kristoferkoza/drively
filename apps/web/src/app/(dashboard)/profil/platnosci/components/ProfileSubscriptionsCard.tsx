@@ -38,6 +38,7 @@ export const ProfileSubscriptionsCard = ({
                 <EmptyState
                     icon={RefreshCw}
                     title="Nie masz aktywnych subskrypcji."
+                    description="Subskrypcja pojawi się tutaj po wykupieniu planu teorii."
                     titleAs="p"
                     variant="inline"
                 />

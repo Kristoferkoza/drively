@@ -37,6 +37,7 @@ export const ProfileEntitlementsCard = ({
                 <EmptyState
                     icon={KeyRound}
                     title="Nie masz jeszcze płatnych dostępów."
+                    description="Dostęp pojawi się tutaj po zakupie planu teorii albo gdy szkoła otworzy Ci teorię."
                     titleAs="p"
                     variant="inline"
                 />
