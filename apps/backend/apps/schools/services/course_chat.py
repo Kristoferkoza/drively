@@ -110,13 +110,20 @@ def _get_last_read_at(enrollment, user):
     return state.last_read_at if state else _EPOCH
 
 
-def _unread_filter(enrollment, user, last_read_at):
+def unread_messages_q(*, student_id, reader_is_student, last_read_at, prefix=""):
     # The student side counts staff messages (sender != student, NULL included);
-    # the staff side counts student messages.
-    base = Q(created_at__gt=last_read_at)
-    if user.pk == enrollment.user_id:
-        return base & ~Q(sender_id=enrollment.user_id)
-    return base & Q(sender_id=enrollment.user_id)
+    # the staff side counts student messages. `prefix` lets a thread list annotate it.
+    base = Q(**{f"{prefix}created_at__gt": last_read_at})
+    from_student = Q(**{f"{prefix}sender_id": student_id})
+    return base & ~from_student if reader_is_student else base & from_student
+
+
+def _unread_filter(enrollment, user, last_read_at):
+    return unread_messages_q(
+        student_id=enrollment.user_id,
+        reader_is_student=user.pk == enrollment.user_id,
+        last_read_at=last_read_at,
+    )
 
 
 def _message_payload(message, enrollment, user):
@@ -203,9 +210,11 @@ def get_school_chat_threads(membership):
             last_message_sender_id=Subquery(last_message_sq.values("sender_id")[:1]),
             unread_count=Count(
                 "chat_messages",
-                filter=Q(
-                    chat_messages__sender_id=F("user_id"),
-                    chat_messages__created_at__gt=Coalesce(Subquery(read_state_sq), Value(_EPOCH)),
+                filter=unread_messages_q(
+                    student_id=F("user_id"),
+                    reader_is_student=False,
+                    last_read_at=Coalesce(Subquery(read_state_sq), Value(_EPOCH)),
+                    prefix="chat_messages__",
                 ),
             ),
         )

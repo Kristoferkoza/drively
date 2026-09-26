@@ -18,7 +18,6 @@ from ..models import (
     CourseRequirementStatus,
     DrivingLesson,
     InstructorAssignmentProposal,
-    InstructorAssignmentProposalStatus,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
     SchoolVehicle,
@@ -38,6 +37,7 @@ from .lesson_documentation import (
 )
 from .lessons import awaiting_settlement_q
 from .staff import apply_staff_scope
+from .students import active_instructor_proposal_q
 
 
 def _current_week_end(now):
@@ -224,9 +224,8 @@ def _instructor_proposal_item(proposal, *, now):
 def _instructor_proposal_pending_items(membership, *, now):
     proposals = (
         InstructorAssignmentProposal.objects.filter(
+            active_instructor_proposal_q(now),
             school=membership.school,
-            status=InstructorAssignmentProposalStatus.PENDING,
-            expires_at__gt=now,
         )
         .select_related("enrollment__user", "proposed_instructor__user")
         .order_by("expires_at", "created_at", "id")

@@ -407,6 +407,9 @@ Otwarcie wątku odświeża listę kursów i sam kurs. **Licznik, który przeżyw
 przeczytanie wiadomości, jest gorszy niż jego brak**, bo uczy ignorowania
 odznaki.
 
+Po stronie szkoły liczbę nieprzeczytanych na liście rozmów i w otwartym wątku
+liczy ta sama reguła, więc obie liczby się zgadzają.
+
 ## Karta kursanta na telefonie: formalności i pieniądze
 
 Pracownik w terenie otwiera kartę kursanta z jednym z trzech pytań: co jest z

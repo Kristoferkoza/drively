@@ -1,10 +1,10 @@
 """Serializers for instructor assignment proposal workflows."""
 
-from django.utils import timezone
 from rest_framework import serializers
 
-from ..models import InstructorAssignmentProposal, InstructorAssignmentProposalStatus
+from ..models import InstructorAssignmentProposal
 from ..presenters.users import get_membership_display_name, get_user_display_name
+from ..selectors.students import instructor_proposal_is_active
 
 
 class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
@@ -51,10 +51,7 @@ class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
         )
 
     def get_isActive(self, proposal) -> bool:
-        return (
-            proposal.status == InstructorAssignmentProposalStatus.PENDING
-            and proposal.expires_at > timezone.now()
-        )
+        return instructor_proposal_is_active(proposal)
 
     def get_proposedInstructorName(self, proposal) -> str:
         return get_membership_display_name(proposal.proposed_instructor)

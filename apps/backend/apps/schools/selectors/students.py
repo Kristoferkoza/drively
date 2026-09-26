@@ -153,9 +153,26 @@ def get_school_student_enrollments(membership):
     )
 
 
+# The one rule for a proposal the learner can still answer. The sweep that marks
+# it EXPIRED runs only when some views open, so every read checks the deadline.
+def active_instructor_proposal_q(now=None, prefix=""):
+    return Q(
+        **{
+            f"{prefix}status": InstructorAssignmentProposalStatus.PENDING,
+            f"{prefix}expires_at__gt": now or timezone.now(),
+        }
+    )
+
+
+def instructor_proposal_is_active(proposal, now=None):
+    return proposal.status == InstructorAssignmentProposalStatus.PENDING and (
+        proposal.expires_at > (now or timezone.now())
+    )
+
+
 def get_active_instructor_assignment_proposal_queryset():
     return InstructorAssignmentProposal.objects.filter(
-        status=InstructorAssignmentProposalStatus.PENDING,
+        active_instructor_proposal_q(),
     ).select_related(
         "proposed_instructor",
         "proposed_instructor__user",
@@ -331,7 +348,7 @@ def get_school_waiting_queue_summary_counts(queryset) -> dict[str, int]:
     with_preference = sum(1 for row in rows if row["preferred_instructor_id"])
     with_active_proposal = (
         queryset.filter(
-            instructor_assignment_proposals__status=InstructorAssignmentProposalStatus.PENDING,
+            active_instructor_proposal_q(prefix="instructor_assignment_proposals__"),
         )
         .distinct()
         .count()

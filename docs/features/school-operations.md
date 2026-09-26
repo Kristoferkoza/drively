@@ -334,6 +334,10 @@ powiedzieć nieprawdziwie.
 się, bo wiersz niesie całą decyzję (czyja propozycja, jak długo wisi), a
 wycofanie jest odwracalne, szkoła proponuje ponownie.
 
+Propozycja, której minął termin, przestaje wisieć w tej samej chwili wszędzie:
+w skrzynce, na pulpicie, w kolejce kursantów i na ich kartach, także zanim
+system zapisze ją jako wygasłą. Regułę trzyma jedno miejsce backendu.
+
 Świadomie **nie ma** akceptacji dokumentu ani przypisania instruktora jednym
 dotknięciem. Pierwsze byłoby oceną pliku, którego z tego ekranu nikt nie
 otworzył; drugie wymaga wyboru osoby z listy. Oba zostają tam, gdzie jest

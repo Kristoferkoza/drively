@@ -11,8 +11,8 @@ from ..models import (
     CourseExamType,
     CoursePaymentStatus,
     DrivingLessonStatus,
-    InstructorAssignmentProposalStatus,
 )
+from ..selectors.students import instructor_proposal_is_active
 from ..services.readiness import get_course_document_meta, get_required_course_document_types
 
 
@@ -326,10 +326,7 @@ def _get_active_instructor_proposal(enrollment):
         proposals = enrollment.instructor_assignment_proposals.all()
 
     for proposal in proposals:
-        if (
-            proposal.status == InstructorAssignmentProposalStatus.PENDING
-            and proposal.expires_at > now
-        ):
+        if instructor_proposal_is_active(proposal, now):
             return proposal
     return None
 

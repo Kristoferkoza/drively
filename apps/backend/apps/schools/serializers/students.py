@@ -15,11 +15,11 @@ from ..models import (
     CourseRequirementStatus,
     DataSensitivity,
     InstructorAssignmentProposalReason,
-    InstructorAssignmentProposalStatus,
     SchoolStaffMembershipStatus,
 )
 from ..presenters.enrollments import build_enrollment_progress
 from ..presenters.users import get_user_display_name
+from ..selectors.students import active_instructor_proposal_q
 from ..selectors.theory import get_theory_attendance_summary
 from ..sensitivity import can_read_sensitivity
 from ..services.readiness import get_required_course_document_types
@@ -332,7 +332,7 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
         )
         if proposals is None:
             proposals = enrollment.instructor_assignment_proposals.filter(
-                status=InstructorAssignmentProposalStatus.PENDING,
+                active_instructor_proposal_q(),
             ).select_related("proposed_instructor", "proposed_instructor__user")
         proposal = next(iter(proposals), None)
         if proposal is None:

@@ -162,3 +162,18 @@ def test_school_chat_threads_scope_by_permission():
     threads = get_school_chat_threads(office_staff)
     assert len(threads) == 1
     assert threads[0]["enrollmentUuid"] == enrollment.uuid
+
+
+def test_the_thread_list_and_the_open_thread_count_the_same_unread_messages():
+    student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
+    send_course_chat_message(enrollment=enrollment, sender=student, body="Pierwsze")
+    mark_course_chat_read(enrollment=enrollment, user=instructor.user)
+    send_course_chat_message(enrollment=enrollment, sender=student, body="Drugie")
+    send_course_chat_message(enrollment=enrollment, sender=student, body="Trzecie")
+    send_course_chat_message(enrollment=enrollment, sender=instructor.user, body="Odpowiedz")
+    CourseChatMessage.objects.create(enrollment=enrollment, sender=None, body="Archiwalna")
+
+    listed = get_school_chat_threads(instructor)[0]["unreadCount"]
+    opened = get_course_chat_payload(enrollment=enrollment, user=instructor.user)["unreadCount"]
+
+    assert listed == opened == 2
