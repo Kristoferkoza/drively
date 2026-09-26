@@ -47,6 +47,8 @@ export const schoolDetails = z.object({
     dataScope: dataScopeSchema,
     capabilities: capabilitiesSchema,
     modules: schoolModulesSchema,
+    // The register and authority-report gate, resolved by the backend.
+    canOpenSchoolWideDocuments: z.boolean(),
     // The branches this member has to choose between when enrolling a
     // learner or planning a class; empty when the choice is not theirs.
     branchChoices: z.array(z.object({ uuid: z.uuid(), name: z.string() })),

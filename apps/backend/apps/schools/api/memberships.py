@@ -8,7 +8,7 @@ from rest_framework.exceptions import PermissionDenied
 
 from apps.common.db_scope import scope_bootstrap, set_current_school
 
-from ..capabilities import require_any_capability
+from ..capabilities import can_open_school_wide_documents, require_any_capability
 from ..models.choices import SchoolStaffDataScope
 from ..selectors.common import active_staff_membership_queryset, build_school_lookup
 
@@ -244,7 +244,7 @@ def get_school_wide_student_management_membership(user, school_uuid):
     Those documents are one per centre by law, so a narrower member is refused with the reason named rather than handed a narrowed one.
     """
     membership = get_school_student_management_membership(user, school_uuid)
-    if membership.data_scope != SchoolStaffDataScope.SCHOOL:
+    if not can_open_school_wide_documents(membership):
         raise PermissionDenied(
             "Książka ewidencji i zgłoszenia do starosty obejmują całą szkołę, więc "
             "wymagają zakresu danych całej szkoły. Twój zakres jest węższy.",

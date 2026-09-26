@@ -5,18 +5,12 @@ import type { SchoolPolicy } from '@/lib/work-permissions/access';
 // Only single permission keys, the primitives the backend emits verbatim, are
 // read straight off the permission map. Hiding a tile is not a security boundary:
 // every route and mutation is re-guarded server-side.
-export const canAccessStudentOperations = ({
-    permissions,
-    capabilities,
-}: SchoolPolicy) =>
-    hasCapability(capabilities, 'students:view') &&
-    permissions.canManageStudents;
+export const canAccessStudentOperations = ({ capabilities }: SchoolPolicy) =>
+    hasCapability(capabilities, 'students:manage');
 
-// The training register and the reports for the authority are one per centre by
-// law, so a member scoped narrower than the school is refused by the backend and
-// the tabs hide the way every other tab does.
-export const canAccessSchoolWideDocuments = (policy: SchoolPolicy) =>
-    canAccessStudentOperations(policy) && policy.dataScope === 'school';
+export const canAccessSchoolWideDocuments = ({
+    canOpenSchoolWideDocuments,
+}: SchoolPolicy) => canOpenSchoolWideDocuments;
 
 export const canAccessSchoolProfileArea = () => true;
 
@@ -108,14 +102,11 @@ export const getDefaultSchoolProfileAreaHref = (
 export const canAccessPendingStaffRequests = ({ permissions }: SchoolPolicy) =>
     permissions.canManageStaff || permissions.canManageStaffPermissions;
 
-export const canAccessWaitingInstructorQueue = (policy: SchoolPolicy) =>
-    canAccessStudentList(policy) && policy.permissions.canManageStudents;
-
-export const canAccessFirstLessonPlanning = (policy: SchoolPolicy) =>
-    hasCapability(policy.capabilities, 'students:view') &&
-    hasCapability(policy.capabilities, 'lessons:view') &&
-    (policy.permissions.canManageLessons ||
-        policy.permissions.canManageStudents);
+export const canAccessFirstLessonPlanning = ({ capabilities }: SchoolPolicy) =>
+    hasCapability(capabilities, 'students:view') &&
+    hasCapability(capabilities, 'lessons:view') &&
+    (hasCapability(capabilities, 'lessons:manage') ||
+        hasCapability(capabilities, 'students:manage'));
 
 export const canAccessLessonSettlements = ({ permissions }: SchoolPolicy) =>
     permissions.canTeachLessons || permissions.canManageLessons;

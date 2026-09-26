@@ -59,7 +59,6 @@ import {
     canAccessStudentList,
     canAccessStudentOperations,
     canAccessVehicleArea,
-    canAccessWaitingInstructorQueue,
     getDefaultFinanceAreaHref,
     getDefaultSchoolProfileAreaHref,
     getDefaultStudentAreaHref,
@@ -279,7 +278,7 @@ export const schoolStudentTabDefinitions: SchoolStudentTabDefinition[] = [
         icon: Clock,
         href: (schoolSlug) =>
             schoolRoutes.studentsWaitingInstructor.format({ schoolSlug }),
-        canAccess: canAccessWaitingInstructorQueue,
+        canAccess: canAccessStudentOperations,
     },
     {
         key: 'theory',

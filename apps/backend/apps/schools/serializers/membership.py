@@ -1,7 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from ..capabilities import resolve_capabilities
+from ..capabilities import can_open_school_wide_documents, resolve_capabilities
 from ..models import SchoolStaffMembership
 from ..modules import resolve_school_modules
 from ..selectors.pass_rate import get_school_practical_exam_pass_rate
@@ -23,6 +23,9 @@ class ResolvedAuthorizationSerializerMixin(WorkPermissionsSerializerMixin):
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_modules(self, membership):
         return resolve_school_modules(membership.permissions)
+
+    def get_canOpenSchoolWideDocuments(self, membership) -> bool:
+        return can_open_school_wide_documents(membership)
 
 
 def build_membership_school_location(school):
@@ -154,6 +157,8 @@ class SchoolMembershipDetailSerializer(
     dataScope = serializers.CharField(source="data_scope", read_only=True)
     capabilities = serializers.SerializerMethodField()
     modules = serializers.SerializerMethodField()
+    # The register and authority-report gate, resolved here so the panel reads it.
+    canOpenSchoolWideDocuments = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolStaffMembership
@@ -185,6 +190,7 @@ class SchoolMembershipDetailSerializer(
             "dataScope",
             "capabilities",
             "modules",
+            "canOpenSchoolWideDocuments",
             "branchChoices",
         )
 

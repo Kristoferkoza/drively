@@ -191,3 +191,24 @@ def test_the_reports_refuse_a_member_whose_reach_is_narrower_than_the_school(sco
 
     assert response.status_code == 403
     assert response.data["codes"] == "school_wide_scope_required"
+
+
+@pytest.mark.parametrize(
+    ("scope", "allowed"),
+    [
+        (SchoolStaffDataScope.SCHOOL, True),
+        (SchoolStaffDataScope.BRANCHES, False),
+        (SchoolStaffDataScope.OWN, False),
+    ],
+)
+def test_the_panel_flag_and_the_report_gate_give_the_same_answer(scope, allowed):
+    """The tabs read this flag, so it has to be the gate's own answer, not a copy of it."""
+    school = create_school("OSK Zgłoszenia Flaga")
+    member = _narrowed_manager(school, scope)
+    client = authenticated_client(member.user)
+
+    details = client.get(f"/api/v1/schools/memberships/{school.uuid}/")
+    report = client.get(PARTICIPANTS_URL.format(uuid=school.uuid))
+
+    assert details.data["canOpenSchoolWideDocuments"] is allowed
+    assert (report.status_code == 200) is allowed

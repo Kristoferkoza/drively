@@ -1,11 +1,6 @@
 import { safeGet } from '@/utils/safe-get';
 
-import type {
-    Capabilities,
-    DataScope,
-    SchoolModule,
-    WorkPermissions,
-} from './schemas';
+import type { Capabilities, SchoolModule, WorkPermissions } from './schemas';
 
 // The backend is the only place that knows WHICH permission keys a
 // module or action requires (apps/backend/apps/schools/capabilities.py). It
@@ -59,10 +54,9 @@ export interface SchoolPolicy {
     permissions: WorkPermissions;
     capabilities: Capabilities;
     modules: SchoolModule[];
-    // Whose rows the membership reaches: the one gate the panel reads
-    // off the reach rather than off a capability is the pair of documents
-    // that are one per centre by law.
-    dataScope: DataScope;
+    // The pair of documents that are one per centre by law need the whole
+    // school's reach; the backend answers it with the endpoint's own gate.
+    canOpenSchoolWideDocuments: boolean;
 }
 
 // The backend sends only the modules this membership reaches, so
@@ -78,12 +72,12 @@ export const toSchoolPolicy = ({
     permissions,
     capabilities,
     modules,
-    dataScope,
+    canOpenSchoolWideDocuments,
 }: SchoolPolicy): SchoolPolicy => ({
     permissions,
     capabilities,
     modules,
-    dataScope,
+    canOpenSchoolWideDocuments,
 });
 
 export const hasCapability = (

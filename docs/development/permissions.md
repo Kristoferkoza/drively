@@ -171,6 +171,12 @@ file as the register. `tests/schools/test_training_register.py` and
 `tests/schools/test_authority_reports.py` pin the refusal for `BRANCHES` and
 `OWN`.
 
+The predicate is `can_open_school_wide_documents` in `capabilities.py`. The
+membership detail payload sends its answer as `canOpenSchoolWideDocuments`, and
+the web tabs read that flag instead of combining `dataScope` with a permission
+key; `test_the_panel_flag_and_the_report_gate_give_the_same_answer` pins that
+the flag and the endpoint agree for every scope.
+
 ### Rows that may have no branch (QA-28)
 
 Office tasks, learner inquiries and service orders carry a `branch` since

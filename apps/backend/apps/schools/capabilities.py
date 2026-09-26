@@ -25,6 +25,7 @@ from typing import Any
 from rest_framework.exceptions import PermissionDenied
 
 from . import permissions as perms
+from .models.choices import SchoolStaffDataScope
 
 # module -> (view key group, manage key group). Empty manage group = the module
 # has no manage capability (e.g. availability, chat); its export/use lives in actions.
@@ -156,6 +157,14 @@ STUDENT_ASSIGNMENT_CAPABILITIES = ("students:view", "students:manage")
 def can_manage_student_assignments(membership) -> bool:
     return all(
         has_capability(membership, capability) for capability in STUDENT_ASSIGNMENT_CAPABILITIES
+    )
+
+
+def can_open_school_wide_documents(membership) -> bool:
+    """Register and authority reports are one per centre, so they need the whole school's reach."""
+    return (
+        has_capability(membership, "students:manage")
+        and membership.data_scope == SchoolStaffDataScope.SCHOOL
     )
 
 
