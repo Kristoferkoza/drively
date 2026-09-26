@@ -53,7 +53,7 @@ describe('getOperationsInboxItemHref', () => {
         );
         assert.equal(
             href('VEHICLE_DOCUMENT_EXPIRING'),
-            '/szkoly/warszawa-autowera/pojazdy',
+            `/szkoly/warszawa-autowera/pojazdy?pojazd=${SUBJECT}`,
         );
     });
 

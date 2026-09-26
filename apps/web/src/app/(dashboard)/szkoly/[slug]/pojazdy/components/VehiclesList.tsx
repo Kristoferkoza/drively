@@ -18,6 +18,7 @@ interface VehiclesListProps {
     vehicles: SchoolVehicle[];
     canManageVehicles: boolean;
     categories: LicenseCategory[];
+    openVehicleUuid: string | null;
 }
 
 export const VehiclesList = ({
@@ -26,6 +27,7 @@ export const VehiclesList = ({
     canManageVehicles,
     categories,
     branchChoices,
+    openVehicleUuid,
 }: VehiclesListProps) => {
     if (vehicles.length === 0) {
         return (
@@ -55,6 +57,7 @@ export const VehiclesList = ({
                 schoolSlug,
                 canManageVehicles,
                 categories,
+                openVehicleUuid,
             })}
             getRowKey={(vehicle) => vehicle.uuid}
         />

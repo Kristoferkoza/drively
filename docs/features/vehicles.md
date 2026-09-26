@@ -70,6 +70,10 @@ przeterminowane i te, które wkrótce wygasają, są wyróżnione oznaczeniami, 
 pojazdy w serwisie trafiają na górę listy. Notatki serwisowe widać wprost przy
 pojeździe, więc od razu wiadomo, co wymaga uwagi.
 
+Lista pojazdów z parametrem `pojazd` (identyfikator pojazdu) otwiera od razu
+okno edycji tego pojazdu, jeśli osoba może zarządzać flotą. Tak prowadzi do
+niego sprawa wygasającego dokumentu w skrzynce operacji.
+
 ## Pojazd na jazdach
 
 Przy planowaniu jazdy szkoła przypisuje do niej konkretny pojazd - tylko spośród

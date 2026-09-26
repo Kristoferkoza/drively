@@ -5,6 +5,8 @@ import { schoolRoutes } from '@/lib/routes';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { safeGet } from '@/utils/safe-get';
 
+import { getVehicleEditPath } from '../../pojazdy/lib/searchParams';
+
 const operationsInboxPersonSchema = z.object({
     uuid: z.string(),
     name: z.string(),
@@ -163,7 +165,7 @@ export const getOperationsInboxItemHref = (
         case 'EXAM_UPCOMING':
             return schoolRoutes.exams.format({ schoolSlug });
         case 'VEHICLE_DOCUMENT_EXPIRING':
-            return schoolRoutes.vehicles.format({ schoolSlug });
+            return getVehicleEditPath(schoolSlug, item.subjectUuid);
         case 'STUDENT_MEDICAL_CERTIFICATE_EXPIRING':
             return schoolRoutes.studentTab.format({
                 schoolSlug,

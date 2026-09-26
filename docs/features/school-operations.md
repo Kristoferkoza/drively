@@ -126,6 +126,11 @@ Ta akcja **nie jest jednym klikniecem i nie udaje, ze jest**: zaplanowanie jazdy
 to termin, pojazd i instruktor. Przycisk otwiera od razu okno planowania na
 karcie kursanta, zamiast zostawiac biuro na poczatku tej samej sciezki.
 
+**Wygasający dokument pojazdu** - „Odnów dokument pojazdu” otwiera listę
+pojazdów od razu z oknem edycji tego pojazdu, w którym zmienia się daty
+przeglądu, OC i AC, więc biuro nie szuka auta na liście. Pojazd, którego na
+liście już nie ma, otwiera samą listę.
+
 ## Zakres pracownika
 
 Skrzynka pokazuje wylacznie sprawy z uprawnien danego pracownika: typ sprawy,

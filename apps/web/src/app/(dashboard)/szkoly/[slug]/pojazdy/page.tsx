@@ -7,6 +7,7 @@ import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { VehiclesAreaShell } from './components/VehiclesAreaShell';
 import { VehiclesList } from './components/VehiclesList';
 import { getSchoolVehicles } from './lib/api';
+import { getOpenVehicleUuid } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
     'Pojazdy szkoły',
@@ -14,10 +15,12 @@ export const metadata = privatePageMetadata(
 );
 const VehiclesPage = async ({
     params,
+    searchParams,
 }: {
     params: Promise<{ slug: string }>;
+    searchParams: Promise<{ pojazd?: string | string[] }>;
 }) => {
-    const { slug } = await params;
+    const [{ slug }, { pojazd }] = await Promise.all([params, searchParams]);
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['vehicles:view'],
     });
@@ -49,6 +52,7 @@ const VehiclesPage = async ({
                 canManageVehicles={access.canManageVehicles}
                 categories={categories}
                 branchChoices={access.schoolDetails.branchChoices}
+                openVehicleUuid={getOpenVehicleUuid(pojazd, vehicles)}
             />
         </VehiclesAreaShell>
     );

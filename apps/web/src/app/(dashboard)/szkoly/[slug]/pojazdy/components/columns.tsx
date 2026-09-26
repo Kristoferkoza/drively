@@ -16,6 +16,7 @@ interface VehicleColumnsParams {
     schoolSlug: string;
     canManageVehicles: boolean;
     categories: LicenseCategory[];
+    openVehicleUuid: string | null;
 }
 
 const transmissionLabels: Record<VehicleTransmission, string> = {
@@ -27,6 +28,7 @@ export const getVehicleColumns = ({
     schoolSlug,
     canManageVehicles,
     categories,
+    openVehicleUuid,
 }: VehicleColumnsParams) => [
     createColumn<SchoolVehicle>({
         header: 'Pojazd',
@@ -98,6 +100,7 @@ export const getVehicleColumns = ({
                               // Editing never moves a vehicle between
                               // branches, so there is nothing to ask.
                               branchChoices={[]}
+                              openOnMount={vehicle.uuid === openVehicleUuid}
                           />
                           <DeactivateVehicleButton
                               schoolSlug={schoolSlug}

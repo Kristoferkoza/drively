@@ -97,13 +97,14 @@ execFileSync(process.execPath, [tscBinPath, '-p', 'tsconfig.test.json'], {
 
 rewritePathAliases();
 
-const testFiles = findTestFiles();
-
-if (testFiles.length === 0) {
+if (findTestFiles().length === 0) {
     throw new Error('No compiled unit test files found.');
 }
 
-execFileSync(process.execPath, ['--test', ...testFiles], {
+// A glob, not the file list: the list outgrows the Windows command line limit.
+const testGlob = `${toPosixPath(path.relative(rootDir, outDir))}/**/*.test.js`;
+
+execFileSync(process.execPath, ['--test', testGlob], {
     cwd: rootDir,
     stdio: 'inherit',
 });

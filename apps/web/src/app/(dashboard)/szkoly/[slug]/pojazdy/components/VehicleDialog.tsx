@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { EntityFormDialog } from '@/components/entity';
 
@@ -23,6 +23,7 @@ interface VehicleDialogProps {
     // vehicle. Empty means the backend files it without asking. Editing never
     // moves a vehicle between branches, so the field is offered on create only.
     branchChoices: SchoolDetails['branchChoices'];
+    openOnMount?: boolean;
 }
 
 export const VehicleDialog = ({
@@ -31,8 +32,20 @@ export const VehicleDialog = ({
     triggerLabel,
     categories,
     branchChoices,
+    openOnMount = false,
 }: VehicleDialogProps) => {
     const [open, setOpen] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        // The table renders every row twice (table and cards) and the dialog
+        // portals out of the hidden copy, so only the copy on screen opens
+        // (`offsetParent` is null under `display: none`).
+        if (openOnMount && triggerRef.current?.offsetParent) {
+            setOpen(true);
+        }
+    }, [openOnMount]);
+
     const defaultFormValues = useMemo(
         () => getVehicleFormDefaultValues(schoolSlug, vehicle),
         [schoolSlug, vehicle],
@@ -80,6 +93,7 @@ export const VehicleDialog = ({
     return (
         <EntityFormDialog
             isEditing={Boolean(vehicle)}
+            triggerRef={triggerRef}
             triggerLabel={triggerLabel}
             createTriggerLabel="Dodaj pojazd"
             title={vehicle ? 'Edytuj pojazd' : 'Dodaj pojazd'}

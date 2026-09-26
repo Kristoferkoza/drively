@@ -25,6 +25,7 @@ interface EntityFormDialogProps<TFieldValues extends FieldValues> {
     isEditing?: boolean;
     /** Replaces the default add-or-edit button when a dialog opens from its own control. */
     trigger?: ReactNode;
+    triggerRef?: RefObject<HTMLButtonElement | null>;
     /** Overrides the trigger text, which otherwise names the action. */
     triggerLabel?: string;
     createTriggerLabel?: string;
@@ -52,6 +53,7 @@ interface EntityFormDialogProps<TFieldValues extends FieldValues> {
 export const EntityFormDialog = <TFieldValues extends FieldValues>({
     isEditing = false,
     trigger,
+    triggerRef,
     triggerLabel,
     createTriggerLabel,
     title,
@@ -66,7 +68,7 @@ export const EntityFormDialog = <TFieldValues extends FieldValues>({
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+            <DialogTrigger asChild ref={triggerRef}>
                 {trigger ?? (
                     <Button
                         size="sm"
