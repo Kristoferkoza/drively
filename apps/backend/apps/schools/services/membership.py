@@ -6,6 +6,8 @@ The only place allowed to write ``status`` or ``permissions``: a direct assignme
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from apps.common.db_scope import set_current_school
+
 from ..models.choices import (
     SchoolStaffDataScope,
     SchoolStaffMembershipAuditAction,
@@ -20,6 +22,7 @@ from ..permissions import (
     has_work_permission,
     normalize_work_permissions,
 )
+from ..selectors.common import get_active_staff_memberships
 from ..selectors.staff import has_full_staff_access
 
 # `revoked` is terminal and no state moves backwards into `invited`/`pending`.
@@ -239,8 +242,10 @@ def lock_active_school_memberships(school_id) -> list[SchoolStaffMembership]:
 
 
 def _another_full_access_holder(membership) -> bool:
+    # A deleted account keeps its membership for the staff list, but nobody can
+    # sign in with it any more, so it holds the school for nobody.
     return any(
-        has_full_staff_access(other.permissions)
+        has_full_staff_access(other.permissions) and other.user.is_active
         for other in lock_active_school_memberships(membership.school_id)
         if other.pk != membership.pk
     )
@@ -289,6 +294,24 @@ def reject_last_full_access_status_change(membership, to_status):
         "dostępem. Najpierw nadaj pełny dostęp komuś innemu.",
         code="last_full_access_status_change",
     )
+
+
+def reject_last_full_access_account_deletion(user):
+    """Deleting the account is a third door to the same room, once per school the person runs."""
+    for membership in get_active_staff_memberships(user):
+        if not has_full_staff_access(membership.permissions):
+            continue
+        # The colleagues' memberships sit behind the school scope, and this
+        # membership is the proof of it.
+        set_current_school(membership.school_id)
+        if _another_full_access_holder(membership):
+            continue
+        raise PermissionDenied(
+            "Nie możesz usunąć konta, bo jesteś ostatnią osobą z pełnym dostępem "
+            f"w szkole {membership.school.name}. Najpierw nadaj pełny dostęp komuś "
+            "innemu, żeby szkoła nie została bez nikogo, kto nią zarządza.",
+            code="last_full_access_account_deletion",
+        )
 
 
 def get_or_create_pending_membership(*, user, school) -> SchoolStaffMembership:

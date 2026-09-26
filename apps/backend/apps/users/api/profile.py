@@ -1,4 +1,5 @@
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.http import JsonResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -101,12 +102,18 @@ class AccountOverviewView(generics.RetrieveAPIView):
     def get_object(self):
         return self.request.user
 
+    @transaction.atomic
     def delete(self, request):
+        # Imported here: apps.schools imports this app, so the dependency only
+        # runs the other way when it is needed.
+        from apps.schools.services.membership import reject_last_full_access_account_deletion
+
         serializer = AccountDeactivationSerializer(
             data=request.data,
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
+        reject_last_full_access_account_deletion(request.user)
 
         refresh = serializer.validated_data.get("refresh")
         if refresh:

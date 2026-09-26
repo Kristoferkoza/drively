@@ -173,6 +173,12 @@ uprawnienia ponad własne mógłby ten sam skutek osiągnąć nie edytując
 uprawnień wcale, tylko zawieszając albo kończąc członkostwo - a zakończenie
 jest nieodwracalne.
 
+Trzecia droga to usunięcie własnego konta: ostatnia osoba z pełnym dostępem
+dostaje odmowę z nazwą szkoły i prośbą, żeby najpierw nadać pełny dostęp komuś
+innemu. We wszystkich trzech odmowach konto usunięte się nie liczy: jego
+członkostwo zostaje na liście personelu jako „Konto usunięte”, ale nikt się
+już nim nie zaloguje, więc nie trzyma szkoły za nikogo.
+
 ## Historia zmian członkostwa
 
 Wpis, który zmiana uprawnień i zmiana statusu zostawiają w historii

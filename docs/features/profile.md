@@ -70,6 +70,10 @@ wpisania frazy potwierdzającej i obecnego hasła, żeby nie zrobić tego przez
 pomyłkę. Profil mówi, czy konto ma hasło (`hasPassword`): w webie przycisk
 usunięcia konta z hasłem czeka na jego wpisanie, a konto założone przez Google
 lub Facebook nie ma hasła, więc nie widzi tego pola i potwierdza samą frazą.
+Osoba, która jest ostatnią z pełnym dostępem w swojej szkole, nie usunie konta,
+dopóki nie nada pełnego dostępu komuś innemu (reguła opisana w
+`docs/features/school-staff.md`); ostrzeżenie w oknie mówi o tym z góry, a
+odmowa nazywa szkołę.
 
 **Pobranie swoich danych** stoi w Akcjach nad usunięciem konta, bo w tej
 kolejności są potrzebne: najpierw zabierasz swoje dane, potem kasujesz konto.

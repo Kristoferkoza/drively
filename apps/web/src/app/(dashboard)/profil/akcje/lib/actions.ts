@@ -6,6 +6,7 @@ import { authApiPaths } from '@/server/api-paths/auth';
 import { readMutation } from '@/server/read-mutation';
 import type { FormState } from '@/types/form-state';
 
+import { DELETE_ACCOUNT_MUTATION } from './constants';
 import { deleteAccountSchema, type DeleteAccountPayload } from './schemas';
 
 const UNEXPECTED_MESSAGE =
@@ -19,12 +20,7 @@ const deleteAccount = async (input: DeleteAccountPayload) => {
             currentPassword: input.currentPassword,
             refresh: refresh ?? '',
         }),
-        {
-            key: 'deleted',
-            fallbackMessage:
-                'Nie udało się usunąć konta. Sprawdź dane i spróbuj ponownie.',
-            failureCode: 'ACCOUNT_DELETE_FAILED',
-        },
+        DELETE_ACCOUNT_MUTATION,
     );
     if (result.deleted) await clearAuthCookies();
     return result;
