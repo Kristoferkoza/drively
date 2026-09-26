@@ -7,6 +7,8 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { getSchoolAccessOrNotFound } from './lib/access';
 import { getSchoolDashboard } from './lib/api';
 import { SchoolAreaGrid } from './shared/components/SchoolAreaGrid';
+import { SchoolFirstSteps } from './shared/components/SchoolFirstSteps';
+import { getFirstSteps } from './shared/lib/first-steps';
 
 export const metadata = privatePageMetadata(
     'Centrum szkoły',
@@ -24,6 +26,11 @@ const SchoolDetailsPage = async ({
     ]);
 
     if (!dashboard) notFound();
+    const firstSteps = getFirstSteps(
+        dashboard,
+        schoolDetails.capabilities,
+        slug,
+    );
 
     return (
         <div className="space-y-6">
@@ -34,9 +41,12 @@ const SchoolDetailsPage = async ({
                 description="Wybierz obszar, którym chcesz się zająć."
             />
 
+            {firstSteps.length > 0 && <SchoolFirstSteps steps={firstSteps} />}
+
             <SchoolAreaGrid
                 schoolDetails={schoolDetails}
                 dashboard={dashboard}
+                showMetrics={firstSteps.length === 0}
             />
         </div>
     );

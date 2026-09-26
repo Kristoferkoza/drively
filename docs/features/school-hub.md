@@ -1,0 +1,28 @@
+# Centrum szkoły
+
+Strona **Szkoły > [szkoła]** (`/szkoly/{szkoła}`) to pierwszy ekran pracy w
+szkole: karty obszarów, do których dana osoba ma dostęp (lista obszarów pochodzi
+z backendu), każda z kilkoma licznikami i odnośnikiem do swojej sekcji. Obszar,
+którego licznik ostrzega (na przykład kursanci czekający na instruktora), trafia
+na górę do pasma **Wymaga uwagi**.
+
+## Nowa szkoła: pierwsze kroki
+
+Szkoła, która nie ma jeszcze żadnego aktywnego kursanta, nie widzi kilkunastu
+liczników na zero. Nad kartami stoi lista **Pierwsze kroki**, a karty obszarów
+służą wtedy tylko do nawigacji, bez liczników. Kroki są wykonalne w pilocie i
+każdy prowadzi tam, gdzie się go robi:
+
+1. **Dodaj kurs do cennika** (cennik kursów), bo zapis kursanta wybiera kurs z
+   cennika.
+2. **Ustaw godziny pracy szkoły**, bo jazdy planuje się w tych godzinach.
+3. **Dodaj pojazd**, bo każda jazda ma pojazd.
+4. **Przyjmij instruktorów do zespołu** (zakładka Zgłoszenia z kodem
+   dołączenia).
+5. **Zapisz pierwszego kursanta**.
+
+Krok znika, gdy jest wykonany (kurs w cenniku, choć jeden dzień z godzinami,
+pojazd we flocie, druga osoba w zespole), albo gdy czytająca osoba nie ma
+uprawnienia, żeby go zrobić: instruktor w nowej szkole widzi zwykłe karty z
+licznikami swojego zakresu. Liczniki wracają razem z pierwszym aktywnym
+kursantem, a lista wtedy znika.

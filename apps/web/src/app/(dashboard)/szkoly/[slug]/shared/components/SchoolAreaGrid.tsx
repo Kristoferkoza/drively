@@ -23,10 +23,13 @@ const needsAttention = (metrics: SchoolAreaMetric[]) =>
 export const SchoolAreaGrid = ({
     schoolDetails,
     dashboard,
+    showMetrics,
     className,
 }: {
     schoolDetails: SchoolDetails;
     dashboard: SchoolDashboardData;
+    /** Off while a new school has only zeros to count. */
+    showMetrics: boolean;
     className?: string;
 }) => {
     // No cap: the backend registry decides which modules this membership
@@ -34,7 +37,9 @@ export const SchoolAreaGrid = ({
     // while every test and the parity validator stayed green.
     const areas = getAccessibleSchoolAreas(schoolDetails).map((area) => ({
         area,
-        metrics: getAreaMetrics(area.key, dashboard, schoolDetails.permissions),
+        metrics: showMetrics
+            ? getAreaMetrics(area.key, dashboard, schoolDetails.permissions)
+            : [],
         highlight: getAreaHighlight(area.key, dashboard),
     }));
 
