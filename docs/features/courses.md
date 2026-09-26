@@ -336,6 +336,12 @@ następna data, więc strona główna nie pokazuje go jako gotowego. Pełna list
 „Zobacz N pozostałych zadań” ze strony głównej, także w pilocie, w którym
 Strefa Kierowcy jest wyłączona.
 
+**Karta propozycji instruktora** zaczyna od zdania o obecnym instruktorze, a
+dopiero po nim podaje nowe nazwisko, np. „Obecny instruktor, Jan Kowalski, nie
+ma wolnych terminów, dlatego szkoła proponuje:”. Powód opisuje więc dotychczasowe
+przypisanie (albo instruktora wskazanego przy zapisie), a nie proponowaną osobę.
+Powód organizacyjny i „inny” nie są przypisywane nikomu z nazwiska.
+
 **Karty jazd do podpisu** stoją na Przeglądzie kursu i na zakładce **Jazdy**,
 bo tam jest jazda, której karta dotyczy.
 
