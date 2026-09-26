@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { Briefcase } from 'lucide-react';
 
+import { ActiveStudentsHint } from '@/components/ActiveStudentsHint';
 import { SignTile } from '@/components/brand';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -93,13 +94,19 @@ export const WorkBlock = ({
                                 )}
 
                                 {day.activeStudents > 0 && (
-                                    <Badge variant="default" showIcon={false}>
-                                        {formatCountPl(day.activeStudents, {
-                                            one: 'aktywny kursant',
-                                            few: 'aktywni kursanci',
-                                            many: 'aktywnych kursantów',
-                                        })}
-                                    </Badge>
+                                    <span className="inline-flex items-center gap-1">
+                                        <Badge
+                                            variant="default"
+                                            showIcon={false}
+                                        >
+                                            {formatCountPl(day.activeStudents, {
+                                                one: 'aktywny kursant',
+                                                few: 'aktywni kursanci',
+                                                many: 'aktywnych kursantów',
+                                            })}
+                                        </Badge>
+                                        <ActiveStudentsHint />
+                                    </span>
                                 )}
                             </div>
                         )}

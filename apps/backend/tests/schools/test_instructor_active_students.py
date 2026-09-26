@@ -7,19 +7,23 @@ every instructor read 0 - the number the office uses to decide who gets the
 next student.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.staff_counts import with_active_students_count
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_membership,
     create_school,
     create_user,
+    get_category,
 )
 
 pytestmark = pytest.mark.django_db
@@ -73,8 +77,6 @@ def test_inactive_and_closed_courses_do_not_count():
     _enrollment(school, "aktywny", instructor=instructor)
     _enrollment(school, "nieaktywny", instructor=instructor, status="INACTIVE")
 
-    from django.utils import timezone
-
     _enrollment(school, "zamkniety", instructor=instructor, closed_at=timezone.now())
 
     assert _count(instructor) == 1
@@ -93,3 +95,55 @@ def test_another_instructors_students_do_not_count():
     _enrollment(school, "cudzy", instructor=other)
 
     assert _count(instructor) == 1
+
+
+def _lesson_with(instructor, enrollment):
+    return create_driving_lesson(
+        enrollment=enrollment,
+        school=enrollment.school,
+        instructor=instructor,
+        category=get_category("B"),
+        starts_at=timezone.now() + timedelta(days=2),
+    )
+
+
+def test_a_student_taught_as_a_stand_in_counts_once():
+    school = create_school("OSK Licznik Zastepstwo")
+    instructor = _instructor(school)
+    other = create_membership(
+        create_user("stand-in-other@example.com", first_name="Ewa", last_name="I"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    mine = _enrollment(school, "moj-z-jazda", instructor=instructor)
+    covered = _enrollment(school, "w-zastepstwie", instructor=other)
+    _lesson_with(instructor, mine)
+    _lesson_with(instructor, covered)
+
+    assert _count(instructor) == 2
+    assert _count(other) == 1
+
+
+def test_home_connections_and_student_list_agree_for_a_stand_in():
+    school = create_school("OSK Licznik Wszedzie")
+    instructor = _instructor(school)
+    other = create_membership(
+        create_user("everywhere-other@example.com", first_name="Ewa", last_name="I"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    _enrollment(school, "przypisany", instructor=instructor)
+    _lesson_with(instructor, _enrollment(school, "zastepstwo", instructor=other))
+    _enrollment(school, "cudzy-bez-jazdy", instructor=other)
+    _enrollment(school, "nieaktywny", instructor=instructor, status="INACTIVE")
+    client = authenticated_client(instructor.user)
+
+    [home] = client.get("/api/v1/dashboard/praca/").data
+    [card] = client.get("/api/v1/schools/connections/").data["instructorAffiliations"]
+    roster = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/?limit=10&offset=0")
+
+    assert home["activeStudents"] == 2
+    assert card["activeStudents"] == 2
+    assert roster.data["activeCount"] == 2

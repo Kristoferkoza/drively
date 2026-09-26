@@ -2,6 +2,7 @@
 
 import { Calendar, Users } from 'lucide-react';
 
+import { ActiveStudentsHint } from '@/components/ActiveStudentsHint';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -47,6 +48,7 @@ export const SchoolCard = ({ school }: { school: InstructorAffiliation }) => {
                                 few: 'aktywni kursanci',
                                 many: 'aktywnych kursantów',
                             })}
+                            <ActiveStudentsHint />
                         </IconText>
                     )}
 

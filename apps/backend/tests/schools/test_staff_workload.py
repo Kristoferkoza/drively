@@ -118,7 +118,9 @@ def test_workload_returns_available_scheduled_and_free_hours():
     assert row["availableHours"] == 50.0
     assert row["scheduledHours"] == 2.0
     assert row["freeHours"] == 48.0
-    assert row["queueCount"] == 3
+    # Three assigned, plus the unassigned learner this instructor drives with:
+    # the count follows the student list, which reaches a stand-in's learners.
+    assert row["queueCount"] == 4
     assert row["categories"] == ["B"]
 
 

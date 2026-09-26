@@ -207,6 +207,12 @@ godzinach, juz zaplanowane jazdy, wolne godziny (dostepnosc pomniejszona o
 zaplanowane jazdy) oraz liczbe kursantow w jego kolejce. Celem jest szybka
 decyzja, komu przypisac nowego kursanta w danym tygodniu.
 
+Liczba aktywnych kursantów instruktora ma jedną definicję, tę z listy
+kursantów: przypisani do niego na stałe oraz ci, z którymi jeździ w
+zastępstwie, z aktywnym kursem. Tę samą liczbę pokazują kolejka w tej
+zakładce, blok „Twoja praca” na stronie głównej i karta szkoły w
+„Powiązaniach”; przy dwóch ostatnich ikona „i” mówi, kogo liczą.
+
 Widok dziala tydzien po tygodniu - nawigacja pozwala przejsc do poprzedniego
 lub nastepnego tygodnia albo wrocic do biezacego; wybrany zakres dat jest
 widoczny w naglowku. Dostep do zakladki maja te same osoby, ktore widza liste

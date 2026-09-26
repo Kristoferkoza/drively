@@ -11,7 +11,6 @@ from ..models import (
     CourseInstallment,
     CourseInstructorAssignmentHistory,
     CoursePaymentStatus,
-    DrivingLesson,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
@@ -26,6 +25,7 @@ from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset, with_lesson_status_counts
 from .object_scope import visible_to
 from .receivables_aging import apply_receivables_bucket_filter, resolve_bucket_code
+from .staff_counts import taught_students_q
 from .student_pipeline import apply_pipeline_stage_filter, resolve_stage_code
 
 
@@ -111,9 +111,7 @@ def apply_student_scope(queryset, membership):
         queryset,
         membership,
         owner_field="assigned_instructor",
-        also_own=Q(
-            pk__in=DrivingLesson.objects.filter(instructor=membership).values("enrollment_id")
-        ),
+        also_own=taught_students_q(membership),
     )
 
 
