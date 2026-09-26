@@ -14,6 +14,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { resolveMediaUrl } from '@/lib/media-url';
 
 import {
@@ -24,6 +25,10 @@ import {
 } from '../../lib/settings/actions';
 import type { SchoolSettingsData } from '../../lib/settings/schemas';
 import { SettingsFormNotice } from './SettingsFormNotice';
+
+// The search and the public profile are the only places these images show, and
+// the pilot has neither, so the copy does not send the school looking there.
+const isPublished = isModuleEnabled('marketplace');
 
 interface SchoolMediaSettingsSectionProps {
     schoolSlug: string;
@@ -69,7 +74,11 @@ export const SchoolMediaSettingsSection = ({
                 <div className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.85fr)]">
                     <MediaUploadPanel
                         title="Zdjęcie w tle"
-                        description="Używane jako szeroki kadr w wyszukiwarce i na publicznym profilu szkoły. Najlepiej sprawdzi się zdjęcie placu, sali lub samochodu w proporcji 16:9."
+                        description={
+                            isPublished
+                                ? 'Używane jako szeroki kadr w wyszukiwarce i na publicznym profilu szkoły. Najlepiej sprawdzi się zdjęcie placu, sali lub samochodu w proporcji 16:9.'
+                                : 'Szeroki kadr karty szkoły. Najlepiej sprawdzi się zdjęcie placu, sali lub samochodu w proporcji 16:9.'
+                        }
                     >
                         <ImageUploadControl
                             config={schoolCoverUploadConfig}
@@ -107,7 +116,11 @@ export const SchoolMediaSettingsSection = ({
 
                     <MediaUploadPanel
                         title="Logo"
-                        description="Kwadratowy znak szkoły pokazywany przy nazwie w wyszukiwarce i profilu publicznym. Jeśli nie dodasz logo, aplikacja pokaże inicjały szkoły."
+                        description={
+                            isPublished
+                                ? 'Kwadratowy znak szkoły pokazywany przy nazwie w wyszukiwarce i profilu publicznym. Jeśli nie dodasz logo, aplikacja pokaże inicjały szkoły.'
+                                : 'Kwadratowy znak szkoły pokazywany przy jej nazwie. Jeśli nie dodasz logo, w jego miejscu pojawią się inicjały szkoły.'
+                        }
                     >
                         <ImageUploadControl
                             config={schoolLogoUploadConfig}
@@ -225,7 +238,9 @@ const SchoolMediaPreview = ({
                     <div className="min-w-0 space-y-1">
                         <p className="truncate font-bold">{schoolName}</p>
                         <p className="text-muted-foreground text-sm">
-                            Podgląd karty w wyszukiwarce i profilu publicznym.
+                            {isPublished
+                                ? 'Podgląd karty w wyszukiwarce i profilu publicznym.'
+                                : 'Na razie obrazy widać tylko w tym podglądzie.'}
                         </p>
                     </div>
                 </div>

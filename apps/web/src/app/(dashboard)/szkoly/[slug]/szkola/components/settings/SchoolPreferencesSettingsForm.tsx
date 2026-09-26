@@ -4,6 +4,7 @@ import { CheckboxFormField, InputFormField } from '@/components/form-fields';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { isModuleEnabled } from '@/lib/feature-flags';
 
 import { updateSchoolSettingsAction } from '../../lib/settings/actions';
 import {
@@ -50,14 +51,16 @@ export const SchoolPreferencesSettingsForm = ({
             formRef={formRef}
             handleSubmit={handleSubmit}
         >
-            <CheckboxFormField
-                control={form.control}
-                name="isActive"
-                label="Szkoła aktywna w systemie"
-                description="Aktywna szkoła jest dostępna w publicznej wyszukiwarce i może obsługiwać bieżące przepływy zapisów oraz panelu pracy. Wyłączenie tej opcji ukrywa ją z publicznych wyników."
-                disabled={!canEdit || pending}
-                labelClassName="cursor-pointer font-bold"
-            />
+            {isModuleEnabled('marketplace') && (
+                <CheckboxFormField
+                    control={form.control}
+                    name="isActive"
+                    label="Szkoła aktywna w systemie"
+                    description="Aktywna szkoła jest dostępna w publicznej wyszukiwarce i może obsługiwać bieżące przepływy zapisów oraz panelu pracy. Wyłączenie tej opcji ukrywa ją z publicznych wyników."
+                    disabled={!canEdit || pending}
+                    labelClassName="cursor-pointer font-bold"
+                />
+            )}
 
             <InputFormField
                 control={form.control}

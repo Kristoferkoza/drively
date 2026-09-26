@@ -3,6 +3,8 @@ import { Car, ClipboardCheck, GraduationCap, Mail, Tag } from 'lucide-react';
 
 import type { BgIconColor } from '@/components/BgIcon';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
+
 import type { NotificationPreferences } from './schemas';
 
 type PreferenceKey = keyof NotificationPreferences;
@@ -62,8 +64,9 @@ export const UI_ROWS: ToggleRowConfig[] = [
         // The switch hides three entries at once, so it names them: turning it
         // off used to take "Moje kursy" out of the menu under the description
         // "element edukacyjny".
-        description:
-            'Trzyma w menu Moje kursy, Naukę teorii i Wyszukiwarkę szkół',
+        description: isModuleEnabled('marketplace')
+            ? 'Trzyma w menu Moje kursy, Naukę teorii i Wyszukiwarkę szkół'
+            : 'Trzyma w menu Moje kursy i Naukę teorii',
         icon: GraduationCap,
         iconColor: 'gray',
     },

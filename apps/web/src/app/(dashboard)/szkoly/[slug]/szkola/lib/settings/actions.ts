@@ -6,6 +6,7 @@ import {
     runMutationAction,
 } from '@/lib/actions';
 import { parseApiErrorMessage, throwApiErrorResponse } from '@/lib/api-errors';
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { getBooleanValue, getStringValue } from '@/lib/forms/form-data';
 import type {
     MediaUploadLimit,
@@ -108,7 +109,11 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
 
         return {
             preferences: {
-                isActive: parsed.data.isActive,
+                // The form does not show the switch while the search is off, so
+                // it sends nothing rather than a value nobody chose.
+                ...(isModuleEnabled('marketplace')
+                    ? { isActive: parsed.data.isActive }
+                    : {}),
                 cancellationPolicyHours: Number(
                     parsed.data.cancellationPolicyHours,
                 ),

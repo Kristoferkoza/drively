@@ -2,10 +2,15 @@ import { driverZoneRoutes } from '@/lib/routes/driver-zone';
 import { editorialRoutes } from '@/lib/routes/editorial';
 import { paymentRoutes } from '@/lib/routes/payments';
 import { publicRoutes } from '@/lib/routes/public';
+import { schoolRoutes } from '@/lib/routes/schools';
 import { searchRoutes } from '@/lib/routes/search';
 import { webApiRoutes } from '@/lib/routes/web-api';
 
 import { isModuleEnabled, type ModuleId } from './resolve';
+
+// Stands for one path segment, so a tree under every school's own address is
+// named once.
+const ANY_SEGMENT = '*';
 
 // The route trees the pilot switches off, keyed by the module flag that brings
 // them back. One list serves the proxy, the navigation and the sitemap, and
@@ -15,6 +20,15 @@ const MODULE_ROUTE_PREFIXES: ReadonlyArray<readonly [string, ModuleId]> = [
     [searchRoutes.root.format(), 'marketplace'],
     [webApiRoutes.funnelEvents.format(), 'marketplace'],
     [paymentRoutes.root.format(), 'marketplace'],
+    // Payouts from the platform to the school: there are none while courses are
+    // bought from the school directly.
+    [
+        schoolRoutes.financesTab.format({
+            schoolSlug: ANY_SEGMENT,
+            tab: 'rozliczenia',
+        }),
+        'marketplace',
+    ],
     [driverZoneRoutes.hub.format(), 'driverZone'],
     [editorialRoutes.root.format(), 'driverZone'],
 ];
@@ -38,8 +52,18 @@ const pathOf = (href: string): string => {
         : pathname;
 };
 
-const isUnder = (pathname: string, prefix: string): boolean =>
-    pathname === prefix || pathname.startsWith(`${prefix}/`);
+const isUnder = (pathname: string, prefix: string): boolean => {
+    const path = pathname.split('/');
+    const head = prefix.split('/');
+
+    return (
+        path.length >= head.length &&
+        head.every(
+            (segment, index) =>
+                segment === ANY_SEGMENT || segment === path.at(index),
+        )
+    );
+};
 
 /** The module a route belongs to, or null for a route that is always on. */
 export const moduleForRoute = (href: string): ModuleId | null => {

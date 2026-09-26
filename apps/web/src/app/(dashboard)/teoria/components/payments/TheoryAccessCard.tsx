@@ -64,7 +64,10 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
 
     return (
         <Card className="overflow-hidden">
-            <TheoryAccessHeader isUnlocked={false} />
+            <TheoryAccessHeader
+                isUnlocked={false}
+                canBuyAccess={canBuyAccess}
+            />
 
             <CardContent className="space-y-5">
                 <TheoryFreeLimitCard access={access} />

@@ -2,9 +2,10 @@
 
 > **Widoczność publiczna wyłączona do 2027.** Profil szkoły, dane rejestrowe i
 > oddziały działają, bo czyta je panel. Zgaszone jest to, co pokazuje szkołę na
-> zewnątrz: cała zakładka **Preferencje**, która steruje wyłącznie widocznością
-> w wyszukiwarce, oraz sortowanie wyników po odległości. Powód i termin
-> powrotu: `PRODUCT.md` §13.
+> zewnątrz: w zakładce **Preferencje** przełącznik widoczności w wyszukiwarce
+> (minimalne wyprzedzenie zmian rezerwacji zostaje), sortowanie wyników po
+> odległości i obietnica, że logo i zdjęcie pokażą się w wyszukiwarce. Wszystko
+> to wraca z flagą `marketplace`. Powód i termin powrotu: `PRODUCT.md` §13.
 
 Pozwala szkole zarzadzac wlasnym profilem, danymi rejestrowymi i widocznoscia w
 serwisie. Ustawienia sa w panelu szkoly w sekcji **Szkola**, w zakladkach **Dane
@@ -30,6 +31,10 @@ Publiczny profil szkoly widoczny dla kursantow. Szkola ustawia tu:
 Na tej samej zakladce szkola wgrywa **zdjecie w tle** (kadr 16:9) i **logo** (kadr
 kwadratowy), z podgladem karty szkoly i kadrowaniem przed zapisem. Obslugiwane
 formaty to JPG, PNG i WebP.
+
+Poza tym podgladem obrazy pokazuja sie tylko w wyszukiwarce i na publicznym
+profilu szkoly, wiec w pilocie strona mowi wprost, ze na razie widac je tylko w
+podgladzie, zamiast odsylac do wyszukiwarki.
 
 Podmiana grafik jest ograniczona - zdjecie w tle i logo mozna zmienic najwyzej
 raz na 12 godzin. Gdy limit zostal wykorzystany, przyciski wgrywania sa chwilowo
@@ -102,6 +107,11 @@ Steruje **widocznoscia szkoly** w serwisie. Przelacznik aktywnosci decyduje, czy
 szkola jest aktywna i widoczna w wyszukiwarce oraz innych publicznych miejscach,
 w ktorych kursanci znajduja szkoly. Po wylaczeniu szkola znika z publicznego
 wyszukiwania.
+
+W pilocie (flaga `marketplace` wylaczona) przelacznika nie ma, a zapis
+preferencji w ogole nie wysyla aktywnosci szkoly, wiec nie zmieni jej wartosc
+pola, ktorego nikt nie widzial. Zostaje **minimalne wyprzedzenie**, z jakim
+kursant moze sam odwolac albo przelozyc jazde.
 
 ## Ustawienia szkoły w aplikacji mobilnej
 

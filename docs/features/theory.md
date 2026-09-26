@@ -232,5 +232,6 @@ do egzaminu, który i tak by się nie zaczął. Subskrypcję teorii oraz Drively
 
 W pilocie cennik jest wyłączony razem z resztą marketplace'u, więc karta dostępu
 nie proponuje zakupu, tylko mówi wprost, że pełny dostęp otwiera szkoła jazdy ze
-swojego panelu. Publiczny egzamin próbny prowadzi wtedy rejestrację do modułu
-teorii, a nie do cennika.
+swojego panelu. To samo mówią nagłówek karty i zablokowana sekcja kategorii,
+zamiast odsyłać do cennika albo planów. Publiczny egzamin próbny prowadzi wtedy
+rejestrację do modułu teorii, a nie do cennika.

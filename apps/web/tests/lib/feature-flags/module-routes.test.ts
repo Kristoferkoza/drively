@@ -36,6 +36,8 @@ describe('moduleForRoute', () => {
             '/platnosci/cennik',
             '/platnosci/cennik#teoria',
             '/platnosci/2f1b7d0c-9f6d-4a3f-9b2f-0d4a1c8e5b11',
+            '/szkoly/warszawa-autowera/finanse/rozliczenia',
+            '/szkoly/osk-krakow/finanse/rozliczenia?okres=2026-09',
         ]) {
             assert.equal(moduleForRoute(path), 'marketplace', path);
         }
@@ -74,6 +76,12 @@ describe('moduleForRoute', () => {
             '/strona-glowna',
             '/szkoly',
             '/szkoly/warszawa-autowera/kursanci',
+            '/szkoly/warszawa-autowera/finanse',
+            '/szkoly/warszawa-autowera/finanse/platnosci',
+            '/szkoly/warszawa-autowera/finanse/instruktorzy',
+            '/szkoly/warszawa-autowera/lekcje/rozliczenia',
+            '/szkoly/warszawa-autowera/operacje/rozliczenia',
+            '/szkoly/finanse/rozliczenia',
             '/szkoly-jazdy-nietaka',
             '/strefa-kierowcy-nietaka',
             '/teoria',
@@ -92,6 +100,11 @@ describe('isRouteDisabled', () => {
         assert.equal(isRouteDisabled('/szkoly-jazdy'), true);
         assert.equal(isRouteDisabled('/strefa-kierowcy'), true);
         assert.equal(isRouteDisabled('/platnosci/cennik'), true);
+        assert.equal(
+            isRouteDisabled('/szkoly/osk-krakow/finanse/rozliczenia'),
+            true,
+        );
+        assert.equal(isRouteDisabled('/szkoly/osk-krakow/finanse'), false);
         assert.equal(isRouteDisabled('/platnosci/reklamacje'), false);
         assert.equal(isRouteDisabled('/dla-szkol-jazdy'), false);
     });

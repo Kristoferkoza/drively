@@ -6,6 +6,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
@@ -112,24 +113,28 @@ export const ManagerialFinancePanel = ({
                             many: 'zamówień',
                         })}
                     />
-                    <Figure
-                        label="Rozliczenia oczekujące"
-                        value={formatMoney(settlements.pendingAmount)}
-                        hint={formatCountPl(settlements.pendingCount, {
-                            one: 'wypłata',
-                            few: 'wypłaty',
-                            many: 'wypłat',
-                        })}
-                    />
-                    <Figure
-                        label="Rozliczenia wypłacone"
-                        value={formatMoney(settlements.paidAmount)}
-                        hint={formatCountPl(settlements.paidCount, {
-                            one: 'wypłata',
-                            few: 'wypłaty',
-                            many: 'wypłat',
-                        })}
-                    />
+                    {isModuleEnabled('marketplace') && (
+                        <>
+                            <Figure
+                                label="Rozliczenia oczekujące"
+                                value={formatMoney(settlements.pendingAmount)}
+                                hint={formatCountPl(settlements.pendingCount, {
+                                    one: 'wypłata',
+                                    few: 'wypłaty',
+                                    many: 'wypłat',
+                                })}
+                            />
+                            <Figure
+                                label="Rozliczenia wypłacone"
+                                value={formatMoney(settlements.paidAmount)}
+                                hint={formatCountPl(settlements.paidCount, {
+                                    one: 'wypłata',
+                                    few: 'wypłaty',
+                                    many: 'wypłat',
+                                })}
+                            />
+                        </>
+                    )}
                 </div>
 
                 <div className="space-y-2 border-t pt-3">

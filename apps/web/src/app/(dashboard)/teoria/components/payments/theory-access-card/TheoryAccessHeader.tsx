@@ -6,9 +6,13 @@ import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface TheoryAccessHeaderProps {
     isUnlocked: boolean;
+    canBuyAccess: boolean;
 }
 
-export const TheoryAccessHeader = ({ isUnlocked }: TheoryAccessHeaderProps) => {
+export const TheoryAccessHeader = ({
+    isUnlocked,
+    canBuyAccess,
+}: TheoryAccessHeaderProps) => {
     const Icon = isUnlocked ? CheckCircle2 : LockKeyhole;
 
     return (
@@ -21,9 +25,10 @@ export const TheoryAccessHeader = ({ isUnlocked }: TheoryAccessHeaderProps) => {
                         </IconText>
                     </CardTitle>
                     <CardDescription>
-                        Darmowo możesz wykonać 1 egzamin próbny dziennie.
-                        Ćwiczenia, szybka powtórka, błędy i kolejne egzaminy
-                        odblokujesz na dedykowanej stronie cennika.
+                        Darmowo możesz wykonać 1 egzamin próbny dziennie.{' '}
+                        {canBuyAccess
+                            ? 'Ćwiczenia, szybka powtórka, błędy i kolejne egzaminy odblokujesz na dedykowanej stronie cennika.'
+                            : 'Ćwiczenia, szybką powtórkę, błędy i kolejne egzaminy otwiera pełny dostęp od szkoły jazdy.'}
                     </CardDescription>
                 </div>
 

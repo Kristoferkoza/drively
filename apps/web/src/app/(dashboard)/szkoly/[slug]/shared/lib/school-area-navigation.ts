@@ -1,5 +1,6 @@
 import type { TabOption } from '@/components/tab-nav';
 
+import { isRouteDisabled } from '@/lib/feature-flags';
 import type { SchoolPolicy } from '@/lib/work-permissions';
 import { safeGet } from '@/utils/safe-get';
 
@@ -50,7 +51,10 @@ const getAccessibleTabs = <TKey extends string>(
     definitions: SchoolTabDefinition<TKey>[],
 ): TabOption[] =>
     definitions
-        .filter((tab) => tab.canAccess(policy))
+        .filter(
+            (tab) =>
+                tab.canAccess(policy) && !isRouteDisabled(tab.href(schoolSlug)),
+        )
         .map((tab) => toTabOption(schoolSlug, tab));
 
 const canAccessTab = <TKey extends string>(

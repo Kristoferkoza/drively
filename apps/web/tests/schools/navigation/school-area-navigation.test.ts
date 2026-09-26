@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { afterEach, describe, it } from 'node:test';
 
 import {
     getAccessibleFinanceTabs,
@@ -13,6 +13,13 @@ import { schoolRoutes } from '@/lib/routes';
 import { buildSchoolPolicy } from '../../helpers/school-policy';
 
 const schoolSlug = 'school-uuid';
+const originalMarketplace = process.env.NEXT_PUBLIC_FEATURE_MARKETPLACE;
+
+afterEach(() => {
+    if (originalMarketplace === undefined)
+        delete process.env.NEXT_PUBLIC_FEATURE_MARKETPLACE;
+    else process.env.NEXT_PUBLIC_FEATURE_MARKETPLACE = originalMarketplace;
+});
 
 describe('school area navigation', () => {
     it('opens school data as the default school area tab for settings staff', () => {
@@ -117,6 +124,7 @@ describe('school area navigation', () => {
     });
 
     it('lists what the school sells next to the money tabs, not under one of them', () => {
+        process.env.NEXT_PUBLIC_FEATURE_MARKETPLACE = 'true';
         const policy = buildSchoolPolicy(
             ['finances:view', 'pricing:view'],
             {},
@@ -137,6 +145,22 @@ describe('school area navigation', () => {
                 'zamowienia',
             ],
         );
+    });
+
+    it('drops the payouts tab while the marketplace is off', () => {
+        delete process.env.NEXT_PUBLIC_FEATURE_MARKETPLACE;
+        const policy = buildSchoolPolicy(
+            ['finances:view', 'pricing:view'],
+            {},
+            ['finances'],
+        );
+
+        const tabs = getAccessibleFinanceTabs(schoolSlug, policy).map(
+            (tab) => tab.value,
+        );
+
+        assert.equal(tabs.includes('rozliczenia'), false);
+        assert.ok(tabs.includes('instruktorzy'));
     });
 
     it('draws the tiles the backend sent, in the order it sent them', () => {

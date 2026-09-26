@@ -1,10 +1,13 @@
 # Finanse szkoly
 
 > **Rozliczenia z platformą wyłączone do 2027.** Kurs kupuje się u szkoły poza
-> Drively, więc nie ma czego dzielić: kwota po prowizji, konto rozliczeniowe i
-> wypłaty od operatora są zgaszone, a skrócone rozliczenie w zakładce Przegląd
-> nie ma czego pokazać. Zostaje podgląd przychodów i kwot odnotowanych przez
-> szkołę. Powód i termin powrotu: `PRODUCT.md` §13.
+> Drively, więc nie ma czego dzielić. Zakładka „Wypłaty z Drively”
+> (`/finanse/rozliczenia`), karta „Rozliczenia szkoły” na Przeglądzie i dwa
+> kafle rozliczeń w obrazie zarządczym należą do modułu `marketplace`: przy
+> wyłączonej fladze zakładki nie ma w nawigacji, jej adres odpowiada 404 jak
+> pozostałe trasy modułu, a karta i kafle znikają bez pustego miejsca. Zostaje
+> podgląd przychodów i kwot odnotowanych przez szkołę. Powód i termin powrotu:
+> `PRODUCT.md` §13.
 
 Panel finansowy daje szkole podglad przychodow, platnosci kursantow i rozliczen
 z platforma. Strona: **Panel szkoly > Finanse**.
@@ -17,7 +20,7 @@ Zakladka startowa pokazuje finanse szkoly w jednym miejscu:
 - przychody miesiac po miesiacu,
 - przychody w podziale na kategorie kursow,
 - kwoty zalegle (jeszcze nierozliczone),
-- skrocone rozliczenie z platforma.
+- skrocone rozliczenie z platforma (tylko z wlaczonym modulem `marketplace`).
 
 **Opłacony kurs to kurs spłacony w całości: jego wpłata dotarła i nic z niej nie
 wróciło do kursanta.** Tak liczy kafelek „Opłacone kursy”, zdanie pod średnią

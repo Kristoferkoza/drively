@@ -29,7 +29,9 @@ mechanizmem, co wcześniej SMS i push.
 
 Użytkownik może ukryć sekcję nauki z nawigacji panelu. Gdy jest włączona,
 sekcja widnieje w bocznym menu i w dolnej nawigacji na telefonie; po wyłączeniu
-znika z obu miejsc.
+znika z obu miejsc. Opis przełącznika wymienia tylko pozycje, które menu
+naprawdę pokazuje: Wyszukiwarkę szkół dopiero z włączonym modułem
+`marketplace`.
 
 Zmiana działa od razu - nawigacja reaguje natychmiast, jeszcze zanim ustawienie
 zostanie zapisane. Jeśli zapis się nie powiedzie, ustawienie wraca do

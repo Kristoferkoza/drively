@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/accordion';
 
 import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
+import { isModuleEnabled } from '@/lib/feature-flags';
 
 interface Faq {
     question: string;
@@ -20,7 +21,7 @@ const faqs: Faq[] = [
         // Measured against the backend: an account without theory access gets 403
         // on the question bank and one mock exam a day, so the paid part is the
         // core of learning theory, not an extra.
-        answer: `Konto i jeden pełny egzamin próbny dziennie są bezpłatne. Nauka bez limitu, cała baza pytań, powtórka błędów i ćwiczenia po kategoriach, wymaga dostępu do nauki teorii. Materiały w Strefie Kierowcy kupujesz osobno.`,
+        answer: `Konto i jeden pełny egzamin próbny dziennie są bezpłatne. Nauka bez limitu, cała baza pytań, powtórka błędów i ćwiczenia po kategoriach, wymaga dostępu do nauki teorii.${isModuleEnabled('marketplace') ? ' Materiały w Strefie Kierowcy kupujesz osobno.' : ''}`,
     },
     {
         question: 'Czy pytania są aktualne?',

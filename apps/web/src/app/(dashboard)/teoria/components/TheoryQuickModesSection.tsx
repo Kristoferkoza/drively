@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 
 import { AlertCircle, Zap } from 'lucide-react';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import type { PaymentAccessSummary } from '@/lib/payments/schemas';
 import { theoryRoutes } from '@/lib/routes';
 import { formatCountPl } from '@/utils/pluralize-pl';
@@ -11,6 +12,10 @@ import { formatCountPl } from '@/utils/pluralize-pl';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import { QuickModeCard } from './QuickModeCard';
 import { TheoryExamHeroCard } from './TheoryExamHeroCard';
+
+const LOCKED_DESCRIPTION = isModuleEnabled('marketplace')
+    ? 'Dostępne po aktywacji subskrypcji teorii'
+    : 'Dostępne z pełnym dostępem od szkoły jazdy';
 
 interface TheoryQuickModesSectionProps {
     mistakesCount: number;
@@ -28,7 +33,7 @@ export const TheoryQuickModesSection = ({
     const canCreateExamSession = access.canCreateExamSession;
     const paidModeDescription = hasTheoryAccess
         ? '5 losowych pytań · ok. 2 minuty'
-        : 'Dostępne po aktywacji subskrypcji teorii';
+        : LOCKED_DESCRIPTION;
 
     return (
         <section className="grid gap-3 lg:grid-cols-2 lg:items-stretch">
@@ -67,7 +72,7 @@ export const TheoryQuickModesSection = ({
                     title="Twoje błędy"
                     description={
                         !hasTheoryAccess
-                            ? 'Dostępne po aktywacji subskrypcji teorii'
+                            ? LOCKED_DESCRIPTION
                             : mistakesCount > 0
                               ? `Powtórz ${formatCountPl(mistakesCount, {
                                     one: 'pytanie',
