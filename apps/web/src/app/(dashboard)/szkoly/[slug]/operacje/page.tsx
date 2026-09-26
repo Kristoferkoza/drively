@@ -38,6 +38,9 @@ const SchoolOperationsPage = async ({
             dashboard={dashboard}
             inboxItems={inboxForbidden ? [] : (inbox?.items ?? [])}
             inboxTotalCount={inboxForbidden ? 0 : (inbox?.counts.total ?? 0)}
+            inboxTotalByBucket={
+                inboxForbidden ? [] : (inbox?.totalByBucket ?? [])
+            }
             inboxForbidden={inboxForbidden}
         />
     );

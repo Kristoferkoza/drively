@@ -675,4 +675,10 @@ def build_school_operations_inbox(membership, *, bucket=None, urgent_only=False)
     if urgent_only:
         items = [item for item in items if item["urgent"]]
 
-    return {"items": items, "counts": counts, "totalCount": len(items)}
+    # Per bucket after the filters and before paging: what a bucket's heading says it holds.
+    return {
+        "items": items,
+        "counts": counts,
+        "totalCount": len(items),
+        "totalByBucket": _build_counts(items)["byBucket"],
+    }

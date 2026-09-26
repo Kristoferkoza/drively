@@ -77,6 +77,7 @@ const SchoolOperationsInboxPage = async ({
                 items={inbox.items}
                 totalCount={inbox.totalCount}
                 counts={inbox.counts}
+                totalByBucket={inbox.totalByBucket}
             />
         </div>
     );

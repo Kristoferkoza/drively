@@ -143,3 +143,24 @@ def test_filters_do_not_widen_scope_for_a_school_outsider():
     response = client.get(INBOX_URL.format(uuid=school.uuid), {"bucket": "OVERDUE"})
 
     assert response.status_code == 404
+
+
+def test_bucket_totals_follow_the_filters_and_ignore_the_page():
+    """A bucket's heading counts what the filters select, not what fits on one page."""
+    school = _school_with_mixed_inbox()
+    client = _manager_client(school)
+
+    page = client.get(INBOX_URL.format(uuid=school.uuid), {"limit": 1, "offset": 0})
+    urgent = client.get(INBOX_URL.format(uuid=school.uuid), {"urgent": "true"})
+
+    assert len(page.data["items"]) == 1
+    assert page.data["totalCount"] > 1
+    assert sum(entry["count"] for entry in page.data["totalByBucket"]) == page.data["totalCount"]
+
+    urgent_buckets = {entry["bucket"] for entry in urgent.data["totalByBucket"]}
+    all_buckets = {entry["bucket"] for entry in urgent.data["counts"]["byBucket"]}
+    assert (
+        sum(entry["count"] for entry in urgent.data["totalByBucket"]) == urgent.data["totalCount"]
+    )
+    # The vehicle due in a month is not urgent: the filter drops its bucket.
+    assert urgent_buckets < all_buckets

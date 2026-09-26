@@ -6,7 +6,10 @@ import {
     canAccessFirstLessonPlanning,
     canAccessOperationTab,
 } from '../../shared/lib/school-area-navigation';
-import type { OperationsInboxItem } from '../lib/schemas';
+import type {
+    OperationsInboxItem,
+    OperationsInboxResponse,
+} from '../lib/schemas';
 import { FirstLessonPlanningCard } from './FirstLessonPlanningCard';
 import { OperationsInboxCard } from './OperationsInboxCard';
 import { WaitingInstructorDashboardCard } from './WaitingInstructorDashboardCard';
@@ -16,12 +19,14 @@ export const OperationsOverview = ({
     dashboard,
     inboxItems,
     inboxTotalCount,
+    inboxTotalByBucket,
     inboxForbidden = false,
 }: {
     schoolDetails: SchoolDetails;
     dashboard: SchoolDashboardData;
     inboxItems: OperationsInboxItem[];
     inboxTotalCount: number;
+    inboxTotalByBucket: OperationsInboxResponse['totalByBucket'];
     inboxForbidden?: boolean;
 }) => {
     const schoolSlug = schoolDetails.slug;
@@ -56,6 +61,7 @@ export const OperationsOverview = ({
                 <OperationsInboxCard
                     items={inboxItems}
                     totalCount={inboxTotalCount}
+                    totalByBucket={inboxTotalByBucket}
                     schoolSlug={schoolSlug}
                     forbidden={inboxForbidden}
                 />

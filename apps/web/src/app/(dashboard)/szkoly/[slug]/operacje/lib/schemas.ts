@@ -56,6 +56,8 @@ const operationsInboxResponseSchema = paginatedSchema(
         urgent: z.number(),
         total: z.number(),
     }),
+    // Per bucket after the filters and before paging: what a bucket heading holds.
+    totalByBucket: z.array(z.object({ bucket: z.string(), count: z.number() })),
 });
 
 export const rawOperationsInboxResponseSchema = createRawSchema(
@@ -197,12 +199,20 @@ export type OperationsInboxBucketGroup = {
     bucket: string;
     label: string;
     items: OperationsInboxItem[];
+    /** The bucket's size across every page, from the backend, not `items.length`. */
+    count: number;
 };
+
+type BucketTotal = OperationsInboxResponse['totalByBucket'][number];
 
 export const groupOperationsInboxItemsByBucket = (
     items: OperationsInboxItem[],
+    totalByBucket: readonly BucketTotal[],
 ): OperationsInboxBucketGroup[] => {
     const groups: OperationsInboxBucketGroup[] = [];
+    const totalFor = (bucket: string, fallback: number) =>
+        totalByBucket.find((entry) => entry.bucket === bucket)?.count ??
+        fallback;
 
     for (const bucket of OPERATIONS_INBOX_BUCKET_ORDER) {
         const bucketItems = items.filter((item) => item.bucket === bucket);
@@ -212,6 +222,7 @@ export const groupOperationsInboxItemsByBucket = (
                 label:
                     safeGet(OPERATIONS_INBOX_BUCKET_LABELS, bucket) ?? bucket,
                 items: bucketItems,
+                count: totalFor(bucket, bucketItems.length),
             });
         }
     }
@@ -220,10 +231,17 @@ export const groupOperationsInboxItemsByBucket = (
         (item) => !OPERATIONS_INBOX_BUCKET_ORDER.includes(item.bucket),
     );
     if (otherItems.length > 0) {
+        const otherTotal = totalByBucket
+            .filter(
+                (entry) =>
+                    !OPERATIONS_INBOX_BUCKET_ORDER.includes(entry.bucket),
+            )
+            .reduce((sum, entry) => sum + entry.count, 0);
         groups.push({
             bucket: otherItems[0].bucket,
             label: otherItems[0].bucket || FALLBACK_BUCKET_LABEL,
             items: otherItems,
+            count: otherTotal || otherItems.length,
         });
     }
 

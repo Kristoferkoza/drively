@@ -42,6 +42,7 @@ describe('operations inbox schema', () => {
                 urgent: 1,
                 total: 1,
             },
+            total_by_bucket: [],
             total_count: 1,
         });
 
@@ -62,6 +63,7 @@ describe('operations inbox schema', () => {
                 urgent: 5,
                 total: 7,
             },
+            total_by_bucket: [],
             total_count: 0,
         });
 
@@ -92,6 +94,7 @@ describe('operations inbox schema', () => {
                 }),
             ],
             counts: { by_bucket: [], by_type: [], urgent: 0, total: 1 },
+            total_by_bucket: [],
             total_count: 1,
         });
 
@@ -108,6 +111,7 @@ describe('operations inbox schema', () => {
                 }),
             ],
             counts: { by_bucket: [], by_type: [], urgent: 0, total: 1 },
+            total_by_bucket: [],
             total_count: 1,
         });
 
@@ -178,7 +182,7 @@ describe('groupOperationsInboxItemsByBucket', () => {
             buildItem('d', 'TODAY'),
         ];
 
-        const groups = groupOperationsInboxItemsByBucket(items);
+        const groups = groupOperationsInboxItemsByBucket(items, []);
 
         assert.deepEqual(
             groups.map((group) => group.bucket),
@@ -192,7 +196,7 @@ describe('groupOperationsInboxItemsByBucket', () => {
             buildItem('b', 'SOME_FUTURE_BUCKET'),
         ];
 
-        const groups = groupOperationsInboxItemsByBucket(items);
+        const groups = groupOperationsInboxItemsByBucket(items, []);
 
         assert.equal(groups.length, 2);
         assert.equal(groups[1].bucket, 'SOME_FUTURE_BUCKET');
@@ -200,10 +204,31 @@ describe('groupOperationsInboxItemsByBucket', () => {
         assert.equal(groups[1].items[0].id, 'b');
     });
 
+    it('heads a bucket with its backend total, not with the rows on this page', () => {
+        // Two overdue cases fit on the page; the filtered inbox holds twelve.
+        const items = [buildItem('a', 'OVERDUE'), buildItem('b', 'OVERDUE')];
+
+        const [group] = groupOperationsInboxItemsByBucket(items, [
+            { bucket: 'OVERDUE', count: 12 },
+        ]);
+
+        assert.equal(group.items.length, 2);
+        assert.equal(group.count, 12);
+    });
+
+    it('falls back to the rows it has when the backend sent no total', () => {
+        const [group] = groupOperationsInboxItemsByBucket(
+            [buildItem('a', 'TODAY')],
+            [],
+        );
+
+        assert.equal(group.count, 1);
+    });
+
     it('omits groups for buckets with no matching items', () => {
         const items = [buildItem('a', 'TODAY')];
 
-        const groups = groupOperationsInboxItemsByBucket(items);
+        const groups = groupOperationsInboxItemsByBucket(items, []);
 
         assert.equal(groups.length, 1);
         assert.equal(groups[0].bucket, 'TODAY');

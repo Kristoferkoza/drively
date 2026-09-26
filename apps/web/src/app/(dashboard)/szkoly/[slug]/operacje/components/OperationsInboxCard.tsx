@@ -8,7 +8,10 @@ import { ForbiddenState } from '@/components/ForbiddenState';
 import { schoolRoutes } from '@/lib/routes';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
-import type { OperationsInboxItem } from '../lib/schemas';
+import type {
+    OperationsInboxItem,
+    OperationsInboxResponse,
+} from '../lib/schemas';
 import { groupOperationsInboxItemsByBucket } from '../lib/schemas';
 import { OperationsInboxRow } from './OperationsInboxRow';
 
@@ -17,6 +20,7 @@ const EMPTY_DESCRIPTION = 'Brak spraw operacyjnych wymagających reakcji.';
 export const OperationsInboxCard = ({
     items,
     totalCount,
+    totalByBucket,
     schoolSlug,
     forbidden = false,
 }: {
@@ -24,11 +28,12 @@ export const OperationsInboxCard = ({
     items: OperationsInboxItem[];
     /** Every case this member can see, not the length of the preview. */
     totalCount: number;
+    totalByBucket: OperationsInboxResponse['totalByBucket'];
     schoolSlug: string;
     /** API 403: the role has no inbox. Never fake an empty list. */
     forbidden?: boolean;
 }) => {
-    const groups = groupOperationsInboxItemsByBucket(items);
+    const groups = groupOperationsInboxItemsByBucket(items, totalByBucket);
     const moreCount = Math.max(0, totalCount - items.length);
     const inboxHref = schoolRoutes.operationsTab.format({
         schoolSlug,
@@ -62,7 +67,7 @@ export const OperationsInboxCard = ({
                     {groups.map((group) => (
                         <div key={group.bucket} className="space-y-3">
                             <p className="font-heading text-label text-muted-foreground uppercase">
-                                {group.label} ({group.items.length})
+                                {group.label} ({group.count})
                             </p>
                             {group.items.map((item) => (
                                 <OperationsInboxRow

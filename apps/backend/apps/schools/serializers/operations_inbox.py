@@ -65,3 +65,4 @@ class OperationsInboxResponseSerializer(serializers.Serializer):
     # Size of the filtered list before paging; ``counts`` stay unfiltered
     # because they label the filter controls.
     totalCount = serializers.IntegerField(min_value=0)
+    totalByBucket = OperationsInboxBucketCountSerializer(many=True)

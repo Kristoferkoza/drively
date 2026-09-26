@@ -34,6 +34,7 @@ interface OperationsInboxListProps {
     totalCount: number;
     /** Unfiltered counts; they label the time and priority filters. */
     counts: OperationsInboxResponse['counts'];
+    totalByBucket: OperationsInboxResponse['totalByBucket'];
 }
 
 export const OperationsInboxList = ({
@@ -41,6 +42,7 @@ export const OperationsInboxList = ({
     items,
     totalCount,
     counts,
+    totalByBucket,
 }: OperationsInboxListProps) => {
     const [pending, startTransition] = useTransition();
 
@@ -73,7 +75,7 @@ export const OperationsInboxList = ({
         },
     ];
 
-    const groups = groupOperationsInboxItemsByBucket(items);
+    const groups = groupOperationsInboxItemsByBucket(items, totalByBucket);
     const filtered = Boolean(termin || priorytet);
 
     return (
@@ -142,7 +144,7 @@ export const OperationsInboxList = ({
                                         {group.label}
                                     </h3>
                                     <span className="text-muted-foreground text-sm tabular-nums">
-                                        ({group.items.length})
+                                        ({group.count})
                                     </span>
                                 </div>
                                 {group.items.map((item) => (

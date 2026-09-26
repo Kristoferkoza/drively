@@ -87,6 +87,7 @@ describe('rawOperationsInboxResponseSchema', () => {
                 urgent: 1,
                 total: 2,
             },
+            total_by_bucket: [],
             total_count: 2,
         });
         assert.equal(parsed.items.length, 2);

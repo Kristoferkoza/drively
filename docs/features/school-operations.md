@@ -47,7 +47,13 @@ Filtry i numer strony sa zapisane w adresie strony. Przejscie do sprawy i powrot
 przegladarka wraca do tego samego, przefiltrowanego widoku, a link mozna wyslac
 wspolpracownikowi.
 
-Dluga lista jest stronicowana. Gdy filtry nic nie zwracaja, skrzynka mowi wprost,
+Dluga lista jest stronicowana. Nagłówek każdego kubełka na liście i na karcie
+w przeglądzie operacji podaje, ile spraw kubełek ma po zastosowaniu filtrów na
+wszystkich stronach, liczone przez backend, a nie ile z nich zmieściło się na
+bieżącej stronie. Przy włączonym „Tylko pilne” nagłówek liczy więc tylko pilne
+sprawy kubełka, a filtr **Termin** dalej pokazuje całą skrzynkę.
+
+Gdy filtry nic nie zwracaja, skrzynka mowi wprost,
 ze to wynik filtrow, i proponuje ich zmiane - inaczej niz przy naprawde pustej
 skrzynce, ktora oznacza, ze nic nie wymaga reakcji.
 
