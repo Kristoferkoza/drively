@@ -57,6 +57,7 @@ const SchoolCalendarPage = async ({
     const resolvedSearchParams = await searchParams;
     const access = await getSchoolAccessOrForbidden(slug, {
         requireAny: ['canManageAvailability'],
+        denyAs: 'section:school-calendar',
     });
     if (isSchoolAreaDenied(access)) {
         return (

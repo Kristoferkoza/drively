@@ -1,4 +1,5 @@
 import type { StatusPresentation } from '@/lib/status/presentation';
+import { getPermissionLabel } from '@/lib/work-permissions';
 import { safeGet } from '@/utils/safe-get';
 
 import type { MembershipStatus } from './schemas';
@@ -27,6 +28,18 @@ const MEMBERSHIP_STATUS_PRESENTATION: Record<
     active: { label: 'Aktywny', variant: 'success' },
     suspended: { label: 'Zawieszony', variant: 'warning' },
     revoked: { label: 'Dostęp zakończony', variant: 'destructive' },
+};
+
+// A reader who cannot change the status is told who can, not what a change does.
+export const getMembershipStatusDescription = (
+    status: MembershipStatus,
+    canEdit: boolean,
+): string => {
+    if (status === 'revoked')
+        return 'Członkostwo zostało zakończone i nie da się go przywrócić.';
+    if (canEdit)
+        return 'Zmiana obowiązuje od razu i zostaje w historii członkostwa.';
+    return `Status zmienia osoba z uprawnieniem „${getPermissionLabel('canManageStaffPermissions')}”, zwykle właściciel szkoły.`;
 };
 
 export const getMembershipStatusPresentation = (

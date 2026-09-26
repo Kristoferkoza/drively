@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
 
-import { ForbiddenState } from '@/components/ForbiddenState';
 import { Heading } from '@/components/Heading';
 
 import { resolvePageSize } from '@/lib/pagination';
@@ -9,6 +8,7 @@ import { isForbidden } from '@/server';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolOperationsInbox } from '../../lib/api';
+import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import { OperationsInboxList } from '../components/OperationsInboxList';
 import {
     parseOperationsInboxBucketFilter,
@@ -52,9 +52,7 @@ const SchoolOperationsInboxPage = async ({
     });
 
     if (isForbidden(inbox)) {
-        return (
-            <ForbiddenState description="Skrzynka spraw jest dostępna dla biura i właściciela szkoły. Jeśli jej potrzebujesz, poproś o uprawnienia operacyjne." />
-        );
+        return <AreaDenialState denied="section:operations-inbox" />;
     }
     if (!inbox) notFound();
 

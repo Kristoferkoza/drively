@@ -2,12 +2,12 @@ import Link from 'next/link';
 
 import { Landmark } from 'lucide-react';
 
-import { ForbiddenState } from '@/components/ForbiddenState';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { schoolRoutes } from '@/lib/routes';
 
+import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import type { FinanceSettlement } from '../lib/schemas';
 import { SettlementAccountDetails } from './finance-settlement-card/SettlementAccountDetails';
 import { SettlementMetricGrid } from './finance-settlement-card/SettlementMetricGrid';
@@ -52,11 +52,10 @@ export const FinanceSettlementCard = ({
             ) : (
                 // Not an empty state: the payouts exist, this reach does not
                 // cover them, and the payments above are narrowed to it.
-                <ForbiddenState
+                <AreaDenialState
                     variant="inline"
                     titleAs="h3"
-                    title="Wypłaty są poza Twoim zakresem danych"
-                    description="Konto rozliczeniowe u operatora płatności zna szkołę, a nie jej oddziały, więc te kwoty wymagają zakresu całej szkoły. Płatności swojego zakresu masz na liście poniżej."
+                    denied="scope:finances:payouts-summary"
                 />
             )}
         </CardContent>

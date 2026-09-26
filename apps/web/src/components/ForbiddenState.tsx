@@ -25,10 +25,9 @@ const forbiddenStateVariants = cva(
 );
 
 type ForbiddenStateProps = {
-    /** Heading; defaults to naming the missing access plainly. */
-    title?: string;
-    /** Explanation and next step; default points to the school owner. */
-    description?: ReactNode;
+    title: string;
+    /** Why, and whom to ask. In the school panel it comes from `area-denial.ts`. */
+    description: ReactNode;
     variant?: VariantProps<typeof forbiddenStateVariants>['variant'];
     /** Heading level, as in EmptyState, to keep the page outline correct. */
     titleAs?: 'h1' | 'h2' | 'h3' | 'h4' | 'p';
@@ -38,8 +37,8 @@ type ForbiddenStateProps = {
 };
 
 export const ForbiddenState = ({
-    title = 'Brak dostępu do tej sekcji',
-    description = 'Twoja rola w tej szkole nie obejmuje tego widoku. Jeśli go potrzebujesz, poproś właściciela lub biuro o nadanie uprawnień.',
+    title,
+    description,
     variant = 'default',
     titleAs: TitleTag = 'h2',
     action,

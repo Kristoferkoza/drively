@@ -322,7 +322,9 @@ if (isSchoolAreaDenied(access)) {
 
 `requireAny` remains for gates that genuinely hang on one raw permission key.
 `denyAs` names the section when several unrelated capabilities open it, so
-`/analityka` does not report whichever one is listed first.
+`/analityka` does not report whichever one is listed first, and names the tab
+when one capability opens a whole area: a finance tab (`tab:finances:*`) or the
+school calendar says what the reader opened, not „Finanse".
 
 The requirement travels to the screen; the page never writes the wording. One
 map, `szkoly/[slug]/shared/lib/area-denial.ts`, holds every denial and reads its permission
@@ -330,6 +332,14 @@ labels from `PERMISSION_META`. `apps/web/tests/schools/area-denial.test.ts` scan
 the panel for gates and fails when a requirement has no copy, or when copy has no
 gate. Before that map, the three hand-written denials all asked for a permission
 called „Kursanci: zarządzanie", which the staff screen does not have.
+
+A refusal inside a page or a card (a fetch that answered 403, a data scope too
+narrow for a school-wide figure, one section of a detail page) renders
+`AreaDenialState denied="..."` from the same map; `ForbiddenState` has no copy of
+its own. A denial with no permission to name (a module the backend registry
+decides, a data scope) says whom to turn to instead. No reason names the office
+as the one running a section, because the reader may be the office. A refused
+tab keeps its area's tabs around the refusal, as `szkola/godziny-pracy` does.
 
 Reserve `getSchoolAccessOrNotFound()` for a school without a membership and for
 the uuid spelling of a panel address. A permission answered with `notFound()`

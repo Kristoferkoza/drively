@@ -24,9 +24,10 @@ import { schoolRoutes } from '@/lib/routes';
 
 import { CancelLessonDialog } from '../../../lekcje/nadchodzace/components/CancelLessonDialog';
 import { LessonScheduleDialog } from '../../../lekcje/nadchodzace/components/LessonScheduleDialog';
-import type {
-    VacationConfirmation,
-    VacationConflictLesson,
+import {
+    VACATION_CONFLICT_OWNER_NOTE,
+    type VacationConfirmation,
+    type VacationConflictLesson,
 } from './vacation-leave-editor-helpers';
 
 const getUpcomingLessonsHref = (schoolSlug: string, studentName: string) =>
@@ -75,22 +76,27 @@ const VacationConflictActions = ({
             )}
 
             {showFallbackLink && (
-                <Button
-                    asChild
-                    size="sm"
-                    variant="outline"
-                    icon={ArrowRight}
-                    className="w-full justify-start sm:w-auto"
-                >
-                    <Link
-                        href={getUpcomingLessonsHref(
-                            schoolSlug,
-                            previewLesson.studentName,
-                        )}
+                <>
+                    <p className="w-full text-xs">
+                        {VACATION_CONFLICT_OWNER_NOTE}
+                    </p>
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        icon={ArrowRight}
+                        className="w-full justify-start sm:w-auto"
                     >
-                        Otwórz lekcje
-                    </Link>
-                </Button>
+                        <Link
+                            href={getUpcomingLessonsHref(
+                                schoolSlug,
+                                previewLesson.studentName,
+                            )}
+                        >
+                            Otwórz lekcje
+                        </Link>
+                    </Button>
+                </>
             )}
         </div>
     );

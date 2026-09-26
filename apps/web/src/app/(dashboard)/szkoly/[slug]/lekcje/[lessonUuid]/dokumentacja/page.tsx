@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { FileQuestion, Printer } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
-import { ForbiddenState } from '@/components/ForbiddenState';
 import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 
@@ -17,6 +16,7 @@ import {
     getSchoolLessonDocumentationAmendments,
     getSchoolLessonDocumentationAuditLog,
 } from '../../../lib/api';
+import { AreaDenialState } from '../../../shared/components/AreaDenialState';
 import {
     LessonDocumentationAmendmentsSection,
     LessonDocumentationAuditLogPanel,
@@ -104,7 +104,7 @@ const LessonDocumentationPage = async ({
             <PermissionSummary documentation={documentation} />
 
             {isForbidden(auditLog) ? (
-                <ForbiddenState description="Historia zmian wymaga uprawnień do dokumentacji lekcji." />
+                <AreaDenialState denied="section:lesson-documentation-history" />
             ) : (
                 <LessonDocumentationAuditLogPanel
                     auditLog={auditLog}
@@ -114,7 +114,7 @@ const LessonDocumentationPage = async ({
             )}
 
             {isForbidden(amendments) ? (
-                <ForbiddenState description="Korekty wpisu oficjalnego wymagają uprawnień do dokumentacji lekcji." />
+                <AreaDenialState denied="section:lesson-documentation-amendments" />
             ) : (
                 <LessonDocumentationAmendmentsSection
                     schoolSlug={slug}

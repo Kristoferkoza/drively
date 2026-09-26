@@ -22,14 +22,14 @@ const pageSource = readFileSync(
 describe('training documentation card', () => {
     it('tells no access from no enrolment (DS-04)', () => {
         // QA-TESTS-004: sliced to each guard's own branch, so swapping the
-        // ForbiddenState and EmptyState bodies breaks this instead of
+        // AreaDenialState and EmptyState bodies breaks this instead of
         // leaving both checks green.
         const forbiddenBranch = guardBranch(
             cardSource,
             /if\s*\(\s*isForbidden\(card\)/,
             NEXT_TOP_LEVEL_STATEMENT,
         );
-        assert.match(forbiddenBranch, /<ForbiddenState\b/);
+        assert.match(forbiddenBranch, /<AreaDenialState\b/);
 
         const missingRecordBranch = guardBranch(
             cardSource,
@@ -37,7 +37,7 @@ describe('training documentation card', () => {
             NEXT_TOP_LEVEL_STATEMENT,
         );
         assert.match(missingRecordBranch, /Brak zapisu dokumentacji/);
-        assert.doesNotMatch(missingRecordBranch, /ForbiddenState/);
+        assert.doesNotMatch(missingRecordBranch, /AreaDenialState/);
     });
 
     it('leads to the print preview, so the route stops being an orphan', () => {

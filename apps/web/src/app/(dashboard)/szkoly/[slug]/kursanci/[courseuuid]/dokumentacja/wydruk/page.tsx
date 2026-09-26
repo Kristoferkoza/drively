@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { AlertCircle } from 'lucide-react';
 
 import { EmptyStateAction } from '@/components/EmptyState';
-import { ForbiddenState } from '@/components/ForbiddenState';
 import { Heading } from '@/components/Heading';
 import { PrintPageActions } from '@/components/PrintPageActions';
 import { Button } from '@/components/ui/button';
@@ -13,6 +12,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
 import { getSchoolEnrollmentDocumentationCard } from '../../../../lib/api';
+import { AreaDenialState } from '../../../../shared/components/AreaDenialState';
 import { EnrollmentDocumentationCardDocument } from './EnrollmentDocumentationCardDocument';
 import { ENROLLMENT_DOCUMENTATION_CARD_PRINT_ROUTE_STYLES } from './enrollment-documentation-card-print-route-styles';
 
@@ -39,9 +39,9 @@ const EnrollmentDocumentationCardPrintPage = async ({
     if (isForbidden(card)) {
         return (
             <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-                <ForbiddenState
+                <AreaDenialState
                     titleAs="h1"
-                    description="Podgląd dokumentacji jazd wymaga uprawnień do dokumentacji lekcji. Jeśli go potrzebujesz, poproś właściciela lub biuro."
+                    denied="action:view_lesson_documentation"
                     action={
                         <EmptyStateAction href={backHref} variant="outline">
                             Wróć do kursanta

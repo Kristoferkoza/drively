@@ -146,6 +146,10 @@ zamkniecia albo usuniecia dodatkowego terminu aplikacja pokazuje liste
 kolidujacych lekcji i blokuje zapis, dopoki konflikty nie znikna - najpierw
 trzeba te lekcje przelozyc lub odwolac.
 
+Gdy osoba nie może przełożyć ani odwołać kolidującej lekcji (instruktor bez
+zarządzania zajęciami), okno mówi, kto to zrobi: osoba z uprawnieniem
+„Zarządzanie zajęciami".
+
 Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana, wiec sprawdzane
 sa wszystkie przyszle lekcje. Dodanie pojedynczego urlopu albo usuniecie
 dodatkowego terminu sprawdza tylko lekcje w tym konkretnym zakresie. Samo dodanie

@@ -187,6 +187,7 @@ the uuid spelling of a panel address. Answering a missing permission with
 `notFound()` is the mistake the review of 2026-08-07 measured 42 times, and a
 denial deep inside a page (a check over the resolved policy rather than a
 capability) renders the same component with a named key, `denied="tab:..."`.
+A refusal inside a card or a section renders `AreaDenialState` from the same map.
 
 Typical page flow:
 

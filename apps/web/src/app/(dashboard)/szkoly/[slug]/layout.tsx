@@ -3,14 +3,13 @@ import Link from 'next/link';
 import { Building2 } from 'lucide-react';
 
 import { EmptyStateAction } from '@/components/EmptyState';
-import { ForbiddenState } from '@/components/ForbiddenState';
 
 import { dashboardRoutes, schoolRoutes } from '@/lib/routes';
 
 import { getDashboardNavState } from '../../lib/api';
 import { SchoolSwitcher } from './components/SchoolSwitcher';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from './lib/access';
-import { describeAreaDenial } from './shared/lib/area-denial';
+import { AreaDenialState } from './shared/components/AreaDenialState';
 
 // School context on every page: a person working at two schools could stand on a
 // student list with nothing saying which school it was. The bar is chrome, not
@@ -32,11 +31,9 @@ const SchoolAreaLayout = async ({
     ]);
 
     if (isSchoolAreaDenied(access)) {
-        const { title, description } = describeAreaDenial(access.requirement);
         return (
-            <ForbiddenState
-                title={title}
-                description={description}
+            <AreaDenialState
+                denied={access.requirement}
                 titleAs="h1"
                 action={
                     <EmptyStateAction href={dashboardRoutes.home.format()}>

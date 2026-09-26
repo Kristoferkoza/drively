@@ -1,4 +1,3 @@
-import { ForbiddenState } from '@/components/ForbiddenState';
 import {
     Card,
     CardContent,
@@ -19,6 +18,7 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
+import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SellerAccountCard } from '../components/settlements/SellerAccountCard';
 import { SettlementPayoutsList } from '../components/settlements/SettlementPayoutsList';
@@ -39,6 +39,7 @@ const FinanceSettlementsPage = async ({
 
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['finances:view'],
+        denyAs: 'tab:finances:settlements',
     });
     if (isSchoolAreaDenied(access)) {
         return (
@@ -59,13 +60,7 @@ const FinanceSettlementsPage = async ({
     // and this reach does not cover them. Nothing else on this route answers
     // anything but data, so the null arm is the type's, not a state.
     if (!settlement || isForbidden(settlement)) {
-        return (
-            <ForbiddenState
-                title="Wypłaty są poza Twoim zakresem danych"
-                description="Konto rozliczeniowe u operatora płatności zna szkołę, a nie jej oddziały, więc te kwoty wymagają zakresu całej szkoły. Poproś właściciela o szerszy zakres, jeśli ich potrzebujesz."
-                titleAs="h2"
-            />
-        );
+        return <AreaDenialState denied="scope:finances:payouts" titleAs="h2" />;
     }
 
     return (

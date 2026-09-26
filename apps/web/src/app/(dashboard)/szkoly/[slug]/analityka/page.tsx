@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { ForbiddenState } from '@/components/ForbiddenState';
 
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { schoolRoutes } from '@/lib/routes';
@@ -10,6 +9,7 @@ import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
+import { AreaDenialState } from '../shared/components/AreaDenialState';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { CapacityPlanSection } from './CapacityPlanSection';
 import { DocumentationReportSection } from './DocumentationReportSection';
@@ -182,11 +182,7 @@ const SchoolAnalyticsPage = async ({
             />
 
             {isForbidden(analytics) ? (
-                <ForbiddenState
-                    title="Analityka jest poza Twoim zakresem"
-                    description="Zestawienia obejmują dane kursantów całej szkoły. Poproś właściciela o uprawnienie „Kursanci: podgląd”, jeśli potrzebujesz tych liczb."
-                    titleAs="h2"
-                />
+                <AreaDenialState denied="section:analytics" titleAs="h2" />
             ) : (
                 <>
                     {funnel && !isForbidden(funnel) && (
@@ -220,9 +216,8 @@ const SchoolAnalyticsPage = async ({
                     )}
                     {aging &&
                         (isForbidden(aging) ? (
-                            <ForbiddenState
-                                title="Należności są poza Twoim zakresem"
-                                description="Zestawienie zaległości to dane finansowe szkoły. Poproś właściciela o uprawnienie „Finanse: podgląd”, jeśli ich potrzebujesz."
+                            <AreaDenialState
+                                denied="section:receivables"
                                 titleAs="h2"
                             />
                         ) : (

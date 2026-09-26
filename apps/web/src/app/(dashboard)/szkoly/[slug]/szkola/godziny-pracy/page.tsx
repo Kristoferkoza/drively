@@ -5,7 +5,7 @@ import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHou
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { toSchoolPolicy } from '@/lib/work-permissions';
+import { hasCapability, toSchoolPolicy } from '@/lib/work-permissions';
 
 import {
     getSchoolAccessOrForbidden,
@@ -16,6 +16,7 @@ import {
     updateSchoolAvailabilityDateExceptionsAction,
 } from '../../lib/actions';
 import { getSchoolAvailability } from '../../lib/api';
+import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { AvailabilityDateExceptionsEditor } from '../moj-grafik/components/AvailabilityDateExceptionsEditor';
@@ -32,9 +33,7 @@ const SchoolWorkingHoursPage = async ({
 }) => {
     const { slug } = await params;
 
-    const access = await getSchoolAccessOrForbidden(slug, {
-        requireCapabilitiesAny: ['action:manage_school_availability'],
-    });
+    const access = await getSchoolAccessOrForbidden(slug);
     if (isSchoolAreaDenied(access)) {
         return (
             <SchoolAreaForbidden
@@ -43,14 +42,26 @@ const SchoolWorkingHoursPage = async ({
             />
         );
     }
+    const policy = toSchoolPolicy(access.schoolDetails);
+
+    // Refused inside the tabs: the reader keeps the other tabs of the section.
+    if (
+        !hasCapability(access.capabilities, 'action:manage_school_availability')
+    ) {
+        return (
+            <SchoolProfileAreaShell schoolSlug={slug} policy={policy}>
+                <AreaDenialState
+                    denied="action:manage_school_availability"
+                    titleAs="h2"
+                />
+            </SchoolProfileAreaShell>
+        );
+    }
     const availability = await getSchoolAvailability(slug);
     if (!availability) notFound();
 
     return (
-        <SchoolProfileAreaShell
-            schoolSlug={slug}
-            policy={toSchoolPolicy(access.schoolDetails)}
-        >
+        <SchoolProfileAreaShell schoolSlug={slug} policy={policy}>
             <div className="space-y-4">
                 <div className="space-y-1">
                     <Heading level={2}>Godziny pracy</Heading>

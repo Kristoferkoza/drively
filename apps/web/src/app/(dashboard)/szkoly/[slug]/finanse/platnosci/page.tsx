@@ -39,6 +39,7 @@ const FinancePaymentsPage = async ({
 
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['finances:view'],
+        denyAs: 'tab:finances:payments',
     });
     if (isSchoolAreaDenied(access)) {
         return (

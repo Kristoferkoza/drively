@@ -213,6 +213,7 @@ const SchoolBranchPage = async ({
                 <BranchResourceSection
                     label="Zespół"
                     canView={access.canViewStaff}
+                    denied="staff:view"
                     hint="Osoby przypisane wyłącznie do tego oddziału. Kto pracuje w całej szkole, nie jest tu liczony."
                 >
                     <StaticTable
@@ -227,6 +228,7 @@ const SchoolBranchPage = async ({
                 <BranchResourceSection
                     label="Flota"
                     canView={access.canViewVehicles}
+                    denied="vehicles:view"
                     hint="Pojazdy, których domem jest ten oddział."
                 >
                     <StaticTable
@@ -241,6 +243,7 @@ const SchoolBranchPage = async ({
                 <BranchResourceSection
                     label="Nadchodzące lekcje"
                     canView={access.canViewLessons}
+                    denied="lessons:view"
                     hint={`Najbliższe jazdy zaplanowane w tym oddziale (do ${RESOURCE_LIMIT}).`}
                 >
                     <StaticTable

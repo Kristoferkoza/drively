@@ -3,10 +3,12 @@ import { describe, it } from 'node:test';
 
 import {
     getMembershipStatusActionCopy,
+    getMembershipStatusDescription,
     getMembershipStatusPresentation,
     getReachableMembershipStatusTargets,
 } from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/membership-status';
 import type { MembershipStatus } from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/schemas';
+import { getPermissionLabel } from '@/lib/work-permissions';
 
 describe('staff membership status transitions (QA-WEB-037)', () => {
     it('offers suspend and revoke from an active membership', () => {
@@ -78,6 +80,21 @@ describe('staff membership status transitions (QA-WEB-037)', () => {
         assert.equal(
             getMembershipStatusPresentation('revoked').variant,
             'destructive',
+        );
+    });
+
+    it('tells a reader who cannot change the status who can', () => {
+        assert.equal(
+            getMembershipStatusDescription('active', false),
+            `Status zmienia osoba z uprawnieniem „${getPermissionLabel('canManageStaffPermissions')}”, zwykle właściciel szkoły.`,
+        );
+        assert.match(
+            getMembershipStatusDescription('active', true),
+            /^Zmiana obowiązuje od razu/,
+        );
+        assert.match(
+            getMembershipStatusDescription('revoked', false),
+            /nie da się go przywrócić/,
         );
     });
 });

@@ -1,9 +1,8 @@
-import { ForbiddenState } from '@/components/ForbiddenState';
-
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
+import { AreaDenialState } from '../shared/components/AreaDenialState';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { FinanceOverviewPanel } from './components/FinanceOverviewPanel';
 import { ManagerialFinancePanel } from './components/ManagerialFinancePanel';
@@ -48,10 +47,7 @@ const FinanceOverviewPage = async ({
                 // The report covers the whole school, including payouts
                 // and complaints that carry no branch, so it needs the reach of
                 // the whole school. The payments list above narrows and stays.
-                <ForbiddenState
-                    title="Brak dostępu do raportu zarządczego"
-                    description="Raport obejmuje finanse całej szkoły, w tym wypłaty i reklamacje, których nie da się przypisać do oddziału. Twój zakres danych jest węższy, więc zbiorczy raport jest niedostępny. Lista płatności powyżej pokazuje Twój zakres."
-                />
+                <AreaDenialState denied="scope:finances:managerial-report" />
             ) : (
                 managerial && <ManagerialFinancePanel managerial={managerial} />
             )}

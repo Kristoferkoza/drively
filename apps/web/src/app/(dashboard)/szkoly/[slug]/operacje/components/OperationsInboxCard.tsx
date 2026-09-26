@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { Inbox } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
-import { ForbiddenState } from '@/components/ForbiddenState';
 
 import { schoolRoutes } from '@/lib/routes';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
+import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import type {
     OperationsInboxItem,
     OperationsInboxResponse,
@@ -50,10 +50,10 @@ export const OperationsInboxCard = ({
             contentClassName="px-4 pt-2"
         >
             {forbidden ? (
-                <ForbiddenState
+                <AreaDenialState
                     variant="inline"
                     titleAs="h3"
-                    description="Skrzynka spraw jest dostępna dla biura i właściciela szkoły. Jeśli jej potrzebujesz, poproś o uprawnienia operacyjne."
+                    denied="section:operations-inbox"
                 />
             ) : items.length === 0 ? (
                 <EmptyState

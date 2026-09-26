@@ -30,6 +30,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { updateStaffMembershipStatusAction } from '../lib/actions/status';
 import {
     getMembershipStatusActionCopy,
+    getMembershipStatusDescription,
     getMembershipStatusPresentation,
     getReachableMembershipStatusTargets,
 } from '../lib/membership-status';
@@ -132,9 +133,7 @@ export const StaffMembershipStatusCard = ({
             <CardHeader>
                 <CardTitle>Status członkostwa</CardTitle>
                 <CardDescription>
-                    {status === 'revoked'
-                        ? 'Członkostwo zostało zakończone i nie da się go przywrócić.'
-                        : 'Zmiana obowiązuje od razu i zostaje w historii członkostwa.'}
+                    {getMembershipStatusDescription(status, canEdit)}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

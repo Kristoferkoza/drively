@@ -50,9 +50,12 @@ describe('ForbiddenState: a pattern of its own for a missing permission', () => 
         assert.doesNotMatch(forbiddenStateSource, /SignTile/);
     });
 
-    it('the default copy explains the role and points at the next step', () => {
-        assert.match(forbiddenStateSource, /Brak dostępu do tej sekcji/);
-        assert.match(forbiddenStateSource, /poproś właściciela/);
+    it('has no copy of its own, so every refusal names its section', () => {
+        // A default once told the office to ask the office; the school panel
+        // takes its sentence from area-denial.ts instead.
+        assert.match(forbiddenStateSource, /title: string;/);
+        assert.match(forbiddenStateSource, /description: ReactNode;/);
+        assert.doesNotMatch(forbiddenStateSource, /(title|description) = '/);
     });
 
     it('speaks the same surface grammar as the rest of the system', () => {
@@ -79,13 +82,13 @@ describe('the operations inbox does not lie on a 403', () => {
         );
     });
 
-    it('the inbox card renders ForbiddenState when the permission is missing', () => {
+    it('the inbox card renders the area denial when the permission is missing', () => {
         // QA-TESTS-004: one regex binding the ternary's condition to its
-        // truthy branch, so swapping ForbiddenState and EmptyState between
+        // truthy branch, so swapping AreaDenialState and EmptyState between
         // the two arms breaks this instead of leaving both checks green.
         assert.match(
             inboxCardSource,
-            /forbidden\s*\?\s*\(\s*<ForbiddenState\b/,
+            /forbidden\s*\?\s*\(\s*<AreaDenialState\b/,
         );
     });
 });
@@ -115,8 +118,8 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
         );
     });
 
-    it('both pages have a ForbiddenState branch and a separate 404 message', () => {
-        // QA-TESTS-004: sliced to each guard's own branch, so ForbiddenState
+    it('both pages have an area denial branch and a separate 404 message', () => {
+        // QA-TESTS-004: sliced to each guard's own branch, so AreaDenialState
         // and "nie istnieje" each have to be in the branch they claim, not
         // merely somewhere in the file (swapping the two bodies used to leave
         // this green).
@@ -126,7 +129,7 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
                 /if\s*\(\s*isForbidden\(/,
                 NEXT_TOP_LEVEL_STATEMENT,
             );
-            assert.match(forbiddenBranch, /<ForbiddenState\b/);
+            assert.match(forbiddenBranch, /<AreaDenialState\b/);
 
             const missingRecordBranch = guardBranch(
                 source,
@@ -134,7 +137,7 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
                 NEXT_TOP_LEVEL_STATEMENT,
             );
             assert.match(missingRecordBranch, /nie istnieje/);
-            assert.doesNotMatch(missingRecordBranch, /ForbiddenState/);
+            assert.doesNotMatch(missingRecordBranch, /AreaDenialState/);
             assert.doesNotMatch(source, /Nie masz dostępu[\s\S]{0,40}albo/);
         }
     });
@@ -167,16 +170,16 @@ describe('the lesson documentation page does not blend a missing permission into
         );
     });
 
-    it('each section answers a missing permission with ForbiddenState, not an empty list', () => {
+    it('each section answers a missing permission with an area denial, not an empty list', () => {
         // QA-TESTS-004: the condition and its truthy arm in one regex, so
         // swapping the two arms breaks this instead of leaving it green.
         assert.match(
             pageSource,
-            /isForbidden\(auditLog\)\s*\?\s*\(\s*<ForbiddenState/,
+            /isForbidden\(auditLog\)\s*\?\s*\(\s*<AreaDenialState/,
         );
         assert.match(
             pageSource,
-            /isForbidden\(amendments\)\s*\?\s*\(\s*<ForbiddenState/,
+            /isForbidden\(amendments\)\s*\?\s*\(\s*<AreaDenialState/,
         );
     });
 
@@ -187,7 +190,7 @@ describe('the lesson documentation page does not blend a missing permission into
             NEXT_TOP_LEVEL_STATEMENT,
         );
         assert.match(missingRecordBranch, /Nie ma takiej dokumentacji/);
-        assert.doesNotMatch(missingRecordBranch, /ForbiddenState/);
+        assert.doesNotMatch(missingRecordBranch, /AreaDenialState/);
     });
 
     it('the page does not speak the old blended "no access or does not exist" sentence', () => {

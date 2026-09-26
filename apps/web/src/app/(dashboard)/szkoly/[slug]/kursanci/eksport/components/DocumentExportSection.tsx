@@ -2,7 +2,6 @@ import { FileStack } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
-import { ForbiddenState } from '@/components/ForbiddenState';
 import { Heading } from '@/components/Heading';
 import { NoticeBox } from '@/components/NoticeBox';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,6 +10,7 @@ import { formatDate } from '@/lib/formatters/date';
 import { isForbidden, type Forbidden } from '@/server';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
+import { AreaDenialState } from '../../../shared/components/AreaDenialState';
 import { ArchiveDownloadButton } from '../../components/ArchiveDownloadButton';
 import type { DocumentBulkExport } from '../../lib/schemas/document-bulk-export';
 import { DocumentExportFilters } from './DocumentExportFilters';
@@ -47,9 +47,7 @@ export const DocumentExportSection = ({
 }: DocumentExportSectionProps) => {
     // A missing permission is a real answer, not an empty result.
     if (isForbidden(exportData)) {
-        return (
-            <ForbiddenState description="Eksport dokumentów obejmuje dane kursantów, a Twoja rola w tej szkole ich nie obejmuje. Poproś biuro o dostęp do kursantów." />
-        );
+        return <AreaDenialState denied="section:document-export" />;
     }
 
     return (

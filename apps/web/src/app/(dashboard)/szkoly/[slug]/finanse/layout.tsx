@@ -18,6 +18,7 @@ const FinancesLayout = async ({
     const { slug } = await params;
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['finances:view', 'pricing:view'],
+        denyAs: 'section:finances',
     });
 
     if (isSchoolAreaDenied(access)) {

@@ -7,7 +7,6 @@ import {
     DetailSectionTitle,
 } from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
-import { ForbiddenState } from '@/components/ForbiddenState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -15,8 +14,10 @@ import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/d
 import { schoolRoutes } from '@/lib/routes';
 import { isForbidden, type Forbidden } from '@/server';
 
+import { AreaDenialState } from '../../shared/components/AreaDenialState';
+
 // Access is decided by the backend, gated at the enrollment level: teaching this
-// student means the full aggregate, so a 403 renders as ForbiddenState rather
+// student means the full aggregate, so a 403 renders as a refusal rather
 // than as an empty state.
 const COMPLETENESS_BADGE = {
     ready: { label: 'Gotowa', variant: 'success' },
@@ -44,10 +45,10 @@ export const StudentDocumentationCard = ({
                     </DetailSectionTitle>
                 }
             >
-                <ForbiddenState
+                <AreaDenialState
                     variant="inline"
                     titleAs="h3"
-                    description="Kartę zbiorczą widzą instruktorzy prowadzący jazdy tego kursanta oraz biuro. Jeśli jej potrzebujesz, poproś o uprawnienia do dokumentacji."
+                    denied="action:view_lesson_documentation"
                 />
             </DetailSectionCard>
         );

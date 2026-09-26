@@ -121,6 +121,9 @@ członkostwa, terminów ważności oraz historii zmian. Kierownik oddziału zarz
 kadrą swojego oddziału, a pracownik innego oddziału jest dla niego nieznany
 (404), nie zabroniony. Identyfikator z adresu nie otwiera więcej niż lista.
 
+Osoba bez uprawnienia „Uprawnienia kadry" widzi przy statusie członkostwa, kto
+go zmienia, zamiast opisu skutku zmiany, której nie ma jak wykonać.
+
 Karta odmawia zapisu pary, która przeczy sama sobie: zakres „tylko własne"
 obok uprawnienia o zasięgu całej szkoły (zarządzanie zajęciami, edycja
 kursantów, edycja kadry, uprawnienia kadry, zamykanie kursów i raport szkoły,

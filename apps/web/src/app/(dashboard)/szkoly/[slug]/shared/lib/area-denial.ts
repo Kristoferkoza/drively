@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@/lib/brand';
 import {
     getPermissionLabel,
     type CapabilityName,
@@ -7,6 +8,8 @@ import {
 // What a person is told when a section is outside their role. The permission name
 // is read from `PERMISSION_META`, never retyped, so the sentence names the switch
 // the owner sees. Titles are written out: Polish will not template one verb.
+// A reason never names the office as the one running a section: the reader
+// may be the office, and would be told to ask themselves.
 
 interface AreaDenial {
     title: string;
@@ -26,12 +29,17 @@ export const formatAskSentence = (keys: PermissionKey[]) => {
     return `Poproś właściciela o jedno z uprawnień: ${rest} lub ${last}.`;
 };
 
+// Said by every refusal that turns on the data scope rather than a switch.
+const SCOPE_OWNER = 'Zakres danych ustawia właściciel szkoły.';
+const PAYOUTS_NEED_SCHOOL_SCOPE =
+    'Konto rozliczeniowe u operatora płatności zna szkołę, a nie jej oddziały, więc te kwoty wymagają zakresu całej szkoły.';
+
 const DENIALS = new Map<string, AreaDenial>([
     [
         'students:view',
         {
             title: 'Kursanci są poza Twoim zakresem',
-            reason: 'Ta lista obejmuje osoby szkolone w całej szkole, więc prowadzi ją biuro.',
+            reason: 'Ta lista obejmuje dane osobowe wszystkich osób szkolonych w szkole.',
             ask: ['canViewStudents'],
         },
     ],
@@ -39,7 +47,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'students:manage',
         {
             title: 'Edycja kursantów jest poza Twoim zakresem',
-            reason: 'Zmiany w danych osób szkolonych zapisuje sekretariat.',
+            reason: 'Zmiany w danych osób szkolonych trafiają do dokumentacji szkoły.',
             ask: ['canManageStudents'],
         },
     ],
@@ -55,7 +63,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'exams:view',
         {
             title: 'Egzaminy są poza Twoim zakresem',
-            reason: 'Wyniki egzaminów prowadzi biuro razem z dokumentacją kursanta.',
+            reason: 'Wyniki egzaminów są częścią dokumentacji kursanta.',
             ask: ['canViewExams'],
         },
     ],
@@ -63,7 +71,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'lessons:view',
         {
             title: 'Zajęcia całej szkoły są poza Twoim zakresem',
-            reason: 'Widzisz swoje jazdy; plan całego zespołu prowadzi biuro.',
+            reason: 'Plan zajęć obejmuje jazdy wszystkich instruktorów szkoły.',
             ask: ['canViewLessons'],
         },
     ],
@@ -87,7 +95,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'vehicles:view',
         {
             title: 'Pojazdy są poza Twoim zakresem',
-            reason: 'Flotę, jej dostępność i terminy techniczne prowadzi biuro.',
+            reason: 'Ta część panelu obejmuje flotę szkoły, jej dostępność i terminy techniczne.',
             ask: ['canViewVehicles'],
         },
     ],
@@ -103,7 +111,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'reviews:view',
         {
             title: 'Opinie i zdawalność są poza Twoim zakresem',
-            reason: 'Opinie kursantów i wyniki egzaminów państwowych obsługuje biuro.',
+            reason: 'Ta część panelu zbiera opinie kursantów i wyniki egzaminów państwowych.',
             ask: ['canViewReviews'],
         },
     ],
@@ -136,7 +144,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'action:view_lesson_documentation',
         {
             title: 'Dokumentacja lekcji jest poza Twoim zakresem',
-            reason: 'Karty przeprowadzonych zajęć to dokument szkoły, prowadzony przez biuro i instruktora.',
+            reason: 'Karty przeprowadzonych zajęć to dokument szkoły z danymi kursanta.',
             ask: ['canViewLessonDocumentation'],
         },
     ],
@@ -157,10 +165,10 @@ const DENIALS = new Map<string, AreaDenial>([
         },
     ],
     [
-        'canManageAvailability',
+        'section:school-calendar',
         {
-            title: 'Dostępność kadry jest poza Twoim zakresem',
-            reason: 'Grafiki i nieobecności prowadzi biuro razem z właścicielem.',
+            title: 'Kalendarz szkoły jest poza Twoim zakresem',
+            reason: 'Kalendarz pokazuje grafiki, nieobecności i jazdy całej kadry.',
             ask: ['canManageAvailability'],
         },
     ],
@@ -173,28 +181,143 @@ const DENIALS = new Map<string, AreaDenial>([
         },
     ],
     [
+        'section:lesson-documentation-history',
+        {
+            title: 'Historia zmian jest poza Twoim zakresem',
+            reason: 'Historia zmian wpisu to część dokumentacji lekcji.',
+            ask: ['canViewLessonDocumentation'],
+        },
+    ],
+    [
+        'section:lesson-documentation-amendments',
+        {
+            title: 'Korekty wpisu są poza Twoim zakresem',
+            reason: 'Korekty wpisu oficjalnego to część dokumentacji lekcji.',
+            ask: ['canViewLessonDocumentation'],
+        },
+    ],
+    [
+        'section:document-export',
+        {
+            title: 'Eksport dokumentów jest poza Twoim zakresem',
+            reason: 'Eksport obejmuje dane i dokumenty kursantów.',
+            ask: ['canViewStudents'],
+        },
+    ],
+    [
         'section:analytics',
         {
             title: 'Analityka jest poza Twoim zakresem',
-            reason: 'Raporty łączą dane o kursantach, pieniądzach i opiniach, więc otwiera je biuro.',
+            reason: 'Raporty łączą dane o kursantach, pieniądzach i opiniach całej szkoły.',
             ask: ['canViewFinances', 'canViewReviews'],
+        },
+    ],
+    [
+        'section:receivables',
+        {
+            title: 'Należności są poza Twoim zakresem',
+            reason: 'Zestawienie zaległości to dane finansowe szkoły.',
+            ask: ['canViewFinances'],
+        },
+    ],
+    [
+        'section:finances',
+        {
+            title: 'Finanse i cennik są poza Twoim zakresem',
+            reason: 'Ta część panelu zbiera pieniądze szkoły i jej ofertę.',
+            ask: ['canViewFinances', 'canViewPricing'],
+        },
+    ],
+    [
+        'tab:finances:payments',
+        {
+            title: 'Płatności są poza Twoim zakresem',
+            reason: 'Lista wpłat pokazuje kwoty i osoby, które je wniosły.',
+            ask: ['canViewFinances'],
+        },
+    ],
+    [
+        'tab:finances:settlements',
+        {
+            title: `Wypłaty z ${BRAND_NAME} są poza Twoim zakresem`,
+            reason: 'To pieniądze, które operator płatności przekazuje na konto szkoły.',
+            ask: ['canViewFinances'],
+        },
+    ],
+    [
+        'tab:finances:instructors',
+        {
+            title: 'Wypłaty instruktorów są poza Twoim zakresem',
+            reason: 'Stawki i wypłaty instruktorów to dane finansowe szkoły.',
+            ask: ['canViewFinances'],
+        },
+    ],
+    [
+        'tab:finances:orders',
+        {
+            title: 'Zamówienia usług są poza Twoim zakresem',
+            reason: 'Zamówienia to płatne usługi kupione przez kursantów.',
+            ask: ['canViewFinances'],
+        },
+    ],
+    [
+        // Payouts are computed from the lessons taught, so the list asks for
+        // lessons on top of the finances that opened the tab.
+        'section:instructor-payouts',
+        {
+            title: 'Wypłaty instruktorów wymagają wglądu w zajęcia',
+            reason: 'Wypłata liczy się z przeprowadzonych jazd, więc oprócz finansów potrzebny jest dostęp do planu zajęć.',
+            ask: ['canViewLessons'],
+        },
+    ],
+    [
+        'scope:finances:payouts',
+        {
+            title: 'Wypłaty są poza Twoim zakresem danych',
+            reason: `${PAYOUTS_NEED_SCHOOL_SCOPE} ${SCOPE_OWNER}`,
+            ask: [],
+        },
+    ],
+    [
+        'scope:finances:payouts-summary',
+        {
+            title: 'Wypłaty są poza Twoim zakresem danych',
+            reason: `${PAYOUTS_NEED_SCHOOL_SCOPE} ${SCOPE_OWNER} Płatności swojego zakresu masz na liście poniżej.`,
+            ask: [],
+        },
+    ],
+    [
+        'scope:finances:managerial-report',
+        {
+            title: 'Raport zarządczy wymaga zakresu całej szkoły',
+            reason: `Raport obejmuje finanse całej szkoły, w tym wypłaty i reklamacje, których nie da się przypisać do oddziału. ${SCOPE_OWNER} Lista płatności powyżej pokazuje Twój zakres.`,
+            ask: [],
         },
     ],
     [
         'section:operations',
         {
             title: 'Operacje są poza Twoim zakresem',
-            reason: 'Ten moduł zbiera sprawy wymagające reakcji z całej szkoły i Twoja rola go nie obejmuje.',
+            reason: 'Ten moduł zbiera sprawy wymagające reakcji z całej szkoły i Twoja rola go nie obejmuje. Jeśli go potrzebujesz, zwróć się do właściciela szkoły, który ustala zakres Twojej roli.',
             // Module presence, not a permission switch: the backend registry
             // decides it, so there is nothing here for the owner to tick.
             ask: [],
         },
     ],
     [
+        // The inbox reads the whole team's cases (get_staff_list_membership).
+        'section:operations-inbox',
+        {
+            title: 'Skrzynka spraw jest poza Twoim zakresem',
+            reason: 'Skrzynka zbiera sprawy całego zespołu, więc otwiera się razem z wglądem w kadrę.',
+            ask: ['canViewStaff'],
+        },
+    ],
+    [
         'tab:operations:queue',
         {
             title: 'Kolejka oczekujących jest poza Twoim zakresem',
-            reason: 'Przydzielaniem kursantów do instruktorów zajmuje się sekretariat.',
+            reason: 'Kolejka służy do przydzielania kursantów instruktorom.',
             ask: ['canManageStudents'],
         },
     ],
@@ -202,7 +325,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'tab:operations:proposals',
         {
             title: 'Propozycje terminów są poza Twoim zakresem',
-            reason: 'Propozycje jazd wysyłane kursantom prowadzi sekretariat.',
+            reason: 'To propozycje terminów jazd wysyłane kursantom w imieniu szkoły.',
             ask: ['canManageStudents'],
         },
     ],
@@ -228,7 +351,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'tab:operations:tasks',
         {
             title: 'Zadania biura są poza Twoim zakresem',
-            reason: 'To lista spraw prowadzona przez sekretariat.',
+            reason: 'To wspólna lista spraw do załatwienia w szkole.',
             ask: ['canManageStudents'],
         },
     ],
@@ -236,7 +359,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'tab:operations:inquiries',
         {
             title: 'Zapytania kursantów są poza Twoim zakresem',
-            reason: 'To kolejka prowadzona przez sekretariat.',
+            reason: 'To kolejka pytań kierowanych do szkoły.',
             ask: ['canManageStudents'],
         },
     ],
@@ -252,7 +375,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'tab:operations:register',
         {
             title: 'Książka ewidencji jest poza Twoim zakresem',
-            reason: 'Rejestr obejmuje wszystkie osoby szkolone w szkole, więc prowadzi go biuro.',
+            reason: 'Rejestr obejmuje wszystkie osoby szkolone w szkole.',
             ask: ['canManageStudents'],
         },
     ],
@@ -260,7 +383,7 @@ const DENIALS = new Map<string, AreaDenial>([
         'tab:operations:school-wide',
         {
             title: 'Książka ewidencji i zgłoszenia wymagają zasięgu całej szkoły',
-            reason: 'Książka ewidencji osób szkolonych jest z mocy ustawy jedna na ośrodek, a zgłoszenia idą do starosty za cały ośrodek, więc widzi je pracownik z zakresem danych całej szkoły. Twój zakres obejmuje tylko oddziały albo własnych kursantów.',
+            reason: `Książka ewidencji osób szkolonych jest z mocy ustawy jedna na ośrodek, a zgłoszenia idą do starosty za cały ośrodek, więc widzi je pracownik z zakresem danych całej szkoły. Twój zakres obejmuje tylko oddziały albo własnych kursantów. ${SCOPE_OWNER}`,
             ask: [],
         },
     ],
@@ -280,13 +403,27 @@ const FALLBACK: AreaDenial = {
     ask: [],
 };
 
-// Two reasons a place needs its own name instead of a capability: its door is
-// wider than any single one, or the rule is a local predicate over the policy
-// rather than a capability at all. Spelled out so a typo is a type error.
+// Three reasons a place needs its own name instead of a capability: its door is
+// wider than any single one, it is one tab of an area whose capability would
+// name the whole area, or the rule is a local predicate over the policy or the
+// data scope rather than a capability at all. Spelled out so a typo is a type
+// error.
 type SectionName =
     | 'section:analytics'
+    | 'section:document-export'
+    | 'section:finances'
+    | 'section:instructor-payouts'
     | 'section:lesson-calendar'
+    | 'section:lesson-documentation-amendments'
+    | 'section:lesson-documentation-history'
     | 'section:operations'
+    | 'section:operations-inbox'
+    | 'section:receivables'
+    | 'section:school-calendar'
+    | 'tab:finances:instructors'
+    | 'tab:finances:orders'
+    | 'tab:finances:payments'
+    | 'tab:finances:settlements'
     | 'tab:operations:queue'
     | 'tab:operations:proposals'
     | 'tab:operations:first-lesson'
@@ -296,6 +433,9 @@ type SectionName =
     | 'tab:operations:authority-reports'
     | 'tab:operations:register'
     | 'tab:operations:school-wide'
+    | 'scope:finances:managerial-report'
+    | 'scope:finances:payouts'
+    | 'scope:finances:payouts-summary'
     | 'school:no-membership';
 
 export type DeniedRequirement = CapabilityName | PermissionKey | SectionName;

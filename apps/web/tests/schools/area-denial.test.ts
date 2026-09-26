@@ -150,6 +150,93 @@ describe('the denial names the permission and the way back', () => {
         assert.equal(sentence.match(/ lub /g)?.length, 1);
     });
 
+    it('names the tab, section or scope the reader opened, and its permission', () => {
+        const cases: [
+            Parameters<typeof describeAreaDenial>[0],
+            RegExp,
+            Parameters<typeof formatAskSentence>[0],
+        ][] = [
+            [
+                'section:finances',
+                /^Finanse i cennik /,
+                ['canViewFinances', 'canViewPricing'],
+            ],
+            ['tab:finances:payments', /^Płatności /, ['canViewFinances']],
+            ['tab:finances:settlements', /^Wypłaty z /, ['canViewFinances']],
+            [
+                'tab:finances:instructors',
+                /^Wypłaty instruktorów /,
+                ['canViewFinances'],
+            ],
+            ['tab:finances:orders', /^Zamówienia usług /, ['canViewFinances']],
+            [
+                'section:school-calendar',
+                /^Kalendarz szkoły /,
+                ['canManageAvailability'],
+            ],
+            [
+                'section:instructor-payouts',
+                /^Wypłaty instruktorów wymagają wglądu w zajęcia$/,
+                ['canViewLessons'],
+            ],
+            ['section:receivables', /^Należności /, ['canViewFinances']],
+            ['section:operations-inbox', /^Skrzynka spraw /, ['canViewStaff']],
+            [
+                'section:document-export',
+                /^Eksport dokumentów /,
+                ['canViewStudents'],
+            ],
+            [
+                'section:lesson-documentation-history',
+                /^Historia zmian /,
+                ['canViewLessonDocumentation'],
+            ],
+            [
+                'section:lesson-documentation-amendments',
+                /^Korekty wpisu /,
+                ['canViewLessonDocumentation'],
+            ],
+        ];
+
+        for (const [requirement, title, ask] of cases) {
+            const denial = describeAreaDenial(requirement);
+            assert.match(denial.title, title);
+            assert.ok(
+                denial.description.endsWith(formatAskSentence(ask)),
+                `${requirement}: "${denial.description}"`,
+            );
+        }
+    });
+
+    it('says whom to turn to when there is no permission to name', () => {
+        for (const requirement of [
+            'section:operations',
+            'tab:operations:school-wide',
+            'scope:finances:payouts',
+            'scope:finances:payouts-summary',
+            'scope:finances:managerial-report',
+        ] as const) {
+            const { description } = describeAreaDenial(requirement);
+
+            assert.doesNotMatch(description, /Poproś właściciela o/);
+            assert.match(description, /właściciel szkoły|właściciela szkoły/);
+        }
+    });
+
+    it('never sends the reader to the office, who may be the reader', () => {
+        for (const requirement of describedRequirements()) {
+            const { description } = describeAreaDenial(
+                requirement as Parameters<typeof describeAreaDenial>[0],
+            );
+
+            assert.doesNotMatch(
+                description,
+                /biur|sekretariat/i,
+                `${requirement}: "${description}"`,
+            );
+        }
+    });
+
     it('never says 404, a status code or a capability name', () => {
         for (const requirement of describedRequirements()) {
             const { title, description } = describeAreaDenial(
