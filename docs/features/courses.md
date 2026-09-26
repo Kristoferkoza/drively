@@ -38,6 +38,11 @@ kupuje kurs w wyszukiwarce oraz na profilu szkoly (**Wyszukiwarka > Szkoly**), a
 potem prowadzi go w sekcji **Moje kursy**. Szkola uklada oferte kursow w swoim
 panelu i obsluguje kursantow w zakladce **Kursanci**.
 
+Pusta lista **Moje kursy** mówi, że kurs pojawi się, gdy szkoła wpisze zapis, a przy
+zapisie, który już był, każe odezwać się do szkoły. Gdy aktywny kurs nie ma
+zaplanowanej jazdy, przycisk prowadzi do jazd tego kursu (przy kilku kursach
+opis wskazuje listę poniżej).
+
 ## Czym jest kurs i jego warianty
 
 Szkola publikuje oferte kursu dla danej kategorii - z nazwa, cena bazowa oraz

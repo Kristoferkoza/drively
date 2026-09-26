@@ -3,10 +3,10 @@ import { SearchIcon } from 'lucide-react';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
 
-import { BRAND_NAME } from '@/lib/brand';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
 
+import { NO_COURSES_DESCRIPTION } from '../lib/empty-states';
 import type { MyCourse } from '../lib/schemas';
 import { sortMyCourses } from '../lib/utils';
 import { CourseCard } from './CourseCard';
@@ -18,7 +18,7 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
         return (
             <EmptyState
                 title="Brak kursów"
-                description={`Nie masz jeszcze aktywnego kursu w aplikacji ${BRAND_NAME}.`}
+                description={NO_COURSES_DESCRIPTION}
                 action={
                     isModuleEnabled('marketplace') ? (
                         <EmptyStateAction

@@ -9,7 +9,7 @@ a kursant umawia i sledzi swoje jazdy w sekcji **Moje kursy**.
 Panel lekcji szkoly jest podzielony na zakladki:
 
 - **Przeglad** - podsumowanie z licznikami i skrotami do pozostalych zakladek.
-- **Nadchodzace** - lista zaplanowanych lekcji z filtrami; mozna zawezic do dzis, jutro albo najblizszych 7 dni, szukac po imieniu, nazwisku lub e-mailu kursanta oraz filtrowac po kategorii prawa jazdy.
+- **Nadchodzace** - lista zaplanowanych lekcji z filtrami (pusta mówi planującemu, kiedy pojawi się „Zaplanuj jazdę”, a instruktorowi, że jazdy przyjdą po przypisaniu kursantów); mozna zawezic do dzis, jutro albo najblizszych 7 dni, szukac po imieniu, nazwisku lub e-mailu kursanta oraz filtrowac po kategorii prawa jazdy.
 - **Kalendarz** - grafik instruktora. Instruktor widzi swoj wlasny grafik; pracownik z szerszymi uprawnieniami moze wybrac, ktorego instruktora oglada.
 - **Rozliczenia** - minione lekcje, ktore czekaja na zamkniecie (oznaczenie jako zakonczona albo nieobecnosc). Zakladka jest widoczna tylko dla instruktorow i pracownikow zarzadzajacych lekcjami.
 

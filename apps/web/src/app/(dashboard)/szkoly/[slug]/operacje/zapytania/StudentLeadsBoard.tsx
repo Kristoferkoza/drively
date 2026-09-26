@@ -14,9 +14,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
+import { getStudentLeadsEmptyDescription } from '../../shared/lib/empty-states';
 import { deleteStudentLead, setStudentLeadStatus } from './actions';
 import {
     resolveClosedButton,
@@ -116,7 +118,9 @@ export const StudentLeadsBoard = ({
                 <EmptyState
                     icon={MessageSquare}
                     title="Brak zapytań"
-                    description="Tu trafiają pytania z publicznego profilu i zgłoszenia na listę oczekujących. Na razie nikt nie zapytał."
+                    description={getStudentLeadsEmptyDescription(
+                        isModuleEnabled('marketplace'),
+                    )}
                     variant="inline"
                 />
             ) : (

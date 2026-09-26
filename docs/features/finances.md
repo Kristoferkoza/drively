@@ -17,7 +17,8 @@ z platforma. Strona: **Panel szkoly > Finanse**.
 Zakladka startowa pokazuje finanse szkoly w jednym miejscu:
 
 - podsumowanie przychodow,
-- przychody miesiac po miesiacu,
+- przychody miesiac po miesiacu (szkoła bez przychodu widzi zamiast wykresu
+  zer pusty stan, jak przy podziale na kategorie),
 - przychody w podziale na kategorie kursow,
 - kwoty zalegle (jeszcze nierozliczone),
 - skrocone rozliczenie z platforma (tylko z wlaczonym modulem `marketplace`).

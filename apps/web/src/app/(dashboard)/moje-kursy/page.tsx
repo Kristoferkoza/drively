@@ -11,6 +11,7 @@ import { myCourseRoutes } from '@/lib/routes';
 import { CourseList } from './components/CourseList';
 import { NextLessonBanner } from './components/NextLessonBanner';
 import { getMyCourses } from './lib/api';
+import { getNoLessonEmptyState } from './lib/empty-states';
 import {
     getNextLessonBanner,
     hasActiveCourse,
@@ -26,6 +27,7 @@ const MyCoursesPage = async () => {
     const courses = await getMyCourses();
     const banner = getNextLessonBanner(courses);
     const nextLesson = banner?.lesson ?? null;
+    const noLesson = getNoLessonEmptyState(courses);
 
     return (
         <div className="space-y-6">
@@ -66,11 +68,13 @@ const MyCoursesPage = async () => {
             ) : hasActiveCourse(courses) ? (
                 <EmptyState
                     title="Brak zaplanowanych jazd"
-                    description="Masz aktywny kurs, ale nie masz jeszcze zaplanowanej najbliższej jazdy."
+                    description={noLesson.description}
                     action={
-                        <EmptyStateAction href={myCourseRoutes.list.format()}>
-                            Zobacz kursy
-                        </EmptyStateAction>
+                        noLesson.action && (
+                            <EmptyStateAction href={noLesson.action.href}>
+                                {noLesson.action.label}
+                            </EmptyStateAction>
+                        )
                     }
                 />
             ) : null}

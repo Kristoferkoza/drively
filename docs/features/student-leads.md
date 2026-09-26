@@ -4,7 +4,8 @@
 > publicznym i w wyszukiwarce, a żadnego z nich do końca 2026 nie ma
 > (`PRODUCT.md` §13), więc dziś nie ma jak złożyć zapytania. Kolejka, statusy i
 > retencja opisane niżej to zachowanie panelu i wracają razem z wejściem, a nie
-> zamiast niego.
+> zamiast niego. Do tego czasu pusta lista zapytań mówi właśnie to, a nie, że nikt
+> nie zapytał.
 
 Kiedy profil szkoły wróci, publiczny (`/szkoly-jazdy/{miasto}/{szkola}`) i ten w
 wyszukiwarce po zalogowaniu, obok karty „Adres i godziny" stanie karta **„Zapytaj

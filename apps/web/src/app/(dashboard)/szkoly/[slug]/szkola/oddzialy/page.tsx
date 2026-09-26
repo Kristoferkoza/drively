@@ -11,6 +11,7 @@ import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { SchoolBranchForm } from '../components/branches/SchoolBranchForm';
 import { SchoolBranchList } from '../components/branches/SchoolBranchList';
+import { SettingsFormNotice } from '../components/settings/SettingsFormNotice';
 import { getSchoolBranches } from '../lib/branches/api';
 
 export const metadata = privatePageMetadata(
@@ -50,6 +51,8 @@ const SchoolBranchesPage = async ({
                         pracujecie z więcej niż jednej lokalizacji.
                     </p>
                 </div>
+
+                <SettingsFormNotice canEdit={access.canEditSchoolSettings} />
 
                 <SchoolBranchList
                     schoolSlug={slug}

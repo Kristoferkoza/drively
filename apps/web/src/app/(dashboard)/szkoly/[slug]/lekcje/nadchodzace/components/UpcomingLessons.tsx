@@ -4,7 +4,7 @@ import { useTransition } from 'react';
 
 import { CalendarDays, SearchX } from 'lucide-react';
 
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 
 import type { LicenseCategory } from '@/lib/category';
@@ -21,6 +21,7 @@ interface UpcomingLessonsProps {
     schoolSlug: string;
     /** Shown when the list is empty and no filter narrowed it. */
     emptyMessage?: string;
+    emptyAction?: { href: string; label: string } | null;
     showFilters?: boolean;
     /** Only the upcoming page can set it: the other consumers render without filters. */
     hasActiveFilters?: boolean;
@@ -33,6 +34,7 @@ export const UpcomingLessons = ({
     totalCount,
     schoolSlug,
     emptyMessage = 'Brak nadchodzących lekcji.',
+    emptyAction = null,
     showFilters = true,
     hasActiveFilters = false,
     schedulingOptions,
@@ -60,6 +62,14 @@ export const UpcomingLessons = ({
                         hasActiveFilters
                             ? 'Żadna lekcja nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć cały grafik.'
                             : emptyMessage
+                    }
+                    action={
+                        !hasActiveFilters &&
+                        emptyAction && (
+                            <EmptyStateAction href={emptyAction.href}>
+                                {emptyAction.label}
+                            </EmptyStateAction>
+                        )
                     }
                     variant="compact"
                     className={cn(

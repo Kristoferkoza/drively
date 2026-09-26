@@ -59,6 +59,9 @@ do starosty za cały ośrodek.
 
 ## Lista kursantow
 
+Pusta lista mówi to, co zmieni ją dla czytającego: osobie zapisującej, że
+kursant pojawi się po zapisie, instruktorowi, że po przypisaniu go przez biuro.
+
 Lista pokazuje kursy kursantow wraz z najwazniejszymi danymi: kursant i jego
 kontakt, kategoria, kurs, status, instruktor, postep, cena, status platnosci oraz
 daty ostatniej i najblizszej jazdy.

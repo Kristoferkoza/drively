@@ -56,7 +56,8 @@ naleza, wiec usuniecie albo by sie nie powiodlo, albo zabraloby historie.
 Wylaczony oddzial przestaje sie pojawiac przy nowych przypisaniach.
 
 Zmiana struktury oddzialow wymaga prawa do edycji ustawien szkoly; sam podglad
-listy wystarczy prawo do ich przegladania.
+listy wystarczy prawo do ich przegladania. Osoba bez prawa edycji widzi na tej
+zakładce ten sam pasek „tylko podgląd” co na pozostałych.
 
 ### Szczegóły oddziału
 

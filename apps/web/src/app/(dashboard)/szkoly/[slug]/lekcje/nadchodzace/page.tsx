@@ -4,9 +4,14 @@ import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import {
     getSchoolLessonSchedulingOptions,
     getSchoolLessons,
 } from '../../lib/api';
+import { getUpcomingLessonsEmptyState } from '../../shared/lib/empty-states';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from './components/UpcomingLessons';
 import { groupUpcomingLessonsByDay } from './lib/utils';
@@ -42,6 +47,11 @@ const UpcomingLessonsPage = async ({
         getLicenseCategories(),
     ]);
     const groupedLessons = groupUpcomingLessonsByDay(lessons.items);
+    // The layout above has resolved the same access; `cache` reuses it.
+    const access = await getSchoolAccessOrForbidden(slug);
+    const empty = isSchoolAreaDenied(access)
+        ? null
+        : getUpcomingLessonsEmptyState(access, slug);
 
     return (
         <UpcomingLessons
@@ -50,6 +60,8 @@ const UpcomingLessonsPage = async ({
             totalCount={lessons.totalCount}
             schedulingOptions={schedulingOptions}
             categories={categories}
+            emptyMessage={empty?.description}
+            emptyAction={empty?.action}
             hasActiveFilters={Boolean(
                 filters.szukaj || filters.termin || filters.kategoria,
             )}

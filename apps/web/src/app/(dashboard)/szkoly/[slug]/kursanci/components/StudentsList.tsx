@@ -10,6 +10,7 @@ import { StaticTable } from '@/components/static-table';
 
 import type { LicenseCategory } from '@/lib/category';
 
+import { getStudentsEmptyDescription } from '../../shared/lib/empty-states';
 import type { SchoolStudent } from '../lib/schemas';
 import { StudentListFilters } from './StudentListFilters';
 import { getStudentColumns } from './columns';
@@ -21,6 +22,7 @@ interface StudentsListProps {
     categories: LicenseCategory[];
     /** Whether a filter narrowed this list, so the empty state blames the right thing. */
     filtered: boolean;
+    role: { canManageStudents: boolean; canTeachLessons: boolean };
 }
 
 export const StudentsList = ({
@@ -29,6 +31,7 @@ export const StudentsList = ({
     totalCount,
     categories,
     filtered,
+    role,
 }: StudentsListProps) => {
     const [pending, startTransition] = useTransition();
     const columns = useMemo(() => getStudentColumns(schoolSlug), [schoolSlug]);
@@ -51,7 +54,7 @@ export const StudentsList = ({
                     description={
                         filtered
                             ? 'Zmień wyszukiwanie albo zawężenie listy, aby zobaczyć pozostałych kursantów.'
-                            : 'Gdy zapiszesz pierwszego kursanta, pojawi się na tej liście.'
+                            : getStudentsEmptyDescription(role)
                     }
                 />
             ) : (

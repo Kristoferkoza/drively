@@ -132,6 +132,7 @@ const StudentsPage = async ({
                 students={students.items}
                 totalCount={students.totalCount}
                 categories={categories}
+                role={access}
                 // Sorting is not on this list: it reorders rows, it never
                 // removes one, so an empty list can never be its fault.
                 filtered={Boolean(

@@ -1,7 +1,11 @@
+import { ChartColumn } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { isModuleEnabled } from '@/lib/feature-flags';
 
+import { hasRecordedRevenue } from '../../shared/lib/empty-states';
 import type { FinanceOverview } from '../lib/schemas';
 import { FinanceCategoryTotals } from './FinanceCategoryTotals';
 import { FinanceSettlementCard } from './FinanceSettlementCard';
@@ -32,7 +36,16 @@ export const FinanceOverviewPanel = ({
                     <CardTitle>Przychód miesięczny</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <FinancesChartLazy income={finances.monthlyRevenue} />
+                    {hasRecordedRevenue(finances.monthlyRevenue) ? (
+                        <FinancesChartLazy income={finances.monthlyRevenue} />
+                    ) : (
+                        <EmptyState
+                            icon={ChartColumn}
+                            title="Brak przychodu"
+                            description="Wykres przychodu pojawi się po pierwszej zaksięgowanej płatności."
+                            variant="inline"
+                        />
+                    )}
                 </CardContent>
             </Card>
             <FinanceCategoryTotals totals={finances.categoryTotals} />
