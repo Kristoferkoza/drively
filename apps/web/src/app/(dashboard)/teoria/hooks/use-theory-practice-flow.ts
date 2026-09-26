@@ -142,6 +142,7 @@ export const useTheoryPracticeFlow = <
     return {
         currentQuestion,
         progressLabel,
+        totalQuestions: questions.length,
         selectedAnswer,
         result,
         reviewItems,

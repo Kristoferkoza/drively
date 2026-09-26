@@ -98,6 +98,9 @@ W pracy nad błędami ćwiczysz pytania, na które wcześniej odpowiedziałeś b
 Przechodzisz je po kolei, z informacją zwrotną, aż je poprawisz. Poprawne
 rozwiązanie takiego pytania sprawia, że znów liczy się ono do postępu.
 
+Nagłówek „Quiz z błędów (N)" liczy pytania, które zostały w quizie: po poprawnej
+odpowiedzi maleje razem z licznikiem pytania, bez odświeżania strony.
+
 ## Nauka bez internetu (telefon)
 
 W aplikacji na telefon możesz pobrać bazę pytań na urządzenie i uczyć się bez
@@ -216,7 +219,10 @@ Część trybów jest darmowa, część wymaga aktywnego dostępu:
   powtórka, praca nad błędami oraz dodatkowe podejścia do egzaminu próbnego.
 
 Na pulpicie widzisz swój aktualny dostęp i ile darmowych podejść zostało dziś do
-wykorzystania. Subskrypcję teorii oraz Drively Premium wybiera się i opłaca w
+wykorzystania. Każdy przycisk startu egzaminu (karta egzaminu próbnego, pusta
+historia podejść, pusta lista błędów) pyta backend o to samo: po wyczerpaniu
+dziennego limitu wszystkie mówią „Limit na dziś wykorzystany" zamiast prowadzić
+do egzaminu, który i tak by się nie zaczął. Subskrypcję teorii oraz Drively Premium wybiera się i opłaca w
 **Cenniku**, bo nauka teorii nie ma własnego checkoutu.
 
 W pilocie cennik jest wyłączony razem z resztą marketplace'u, więc karta dostępu

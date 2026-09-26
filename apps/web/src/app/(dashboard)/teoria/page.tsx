@@ -74,6 +74,7 @@ const TheoryPage = async ({ searchParams }: TheoryPageProps) => {
             <TheoryExamAttemptsSection
                 attempts={examAttempts}
                 licenseCategoryCode={selectedLicenseCategoryCode}
+                canCreateExamSession={paymentAccess.theory.canCreateExamSession}
             />
 
             <TheoryCategoriesSection

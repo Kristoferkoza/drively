@@ -1,12 +1,11 @@
-import Link from 'next/link';
-
 import { ArrowRight, ClipboardList } from 'lucide-react';
 
 import { Heading } from '@/components/Heading';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+
+import { ExamStartButton } from './ExamStartButton';
 
 interface TheoryExamHeroCardProps {
     href: string;
@@ -37,20 +36,13 @@ export const TheoryExamHeroCard = ({
         </div>
 
         <div className="mt-auto">
-            {canStart ? (
-                <Button
-                    asChild
-                    icon={ArrowRight}
-                    iconPosition="end"
-                    className="w-full sm:w-auto"
-                >
-                    <Link href={href}>Rozpocznij egzamin</Link>
-                </Button>
-            ) : (
-                <Button disabled className="w-full sm:w-auto">
-                    Limit na dziś wykorzystany
-                </Button>
-            )}
+            <ExamStartButton
+                href={href}
+                canCreateExamSession={canStart}
+                icon={ArrowRight}
+                iconPosition="end"
+                className="w-full sm:w-auto"
+            />
         </div>
     </Card>
 );

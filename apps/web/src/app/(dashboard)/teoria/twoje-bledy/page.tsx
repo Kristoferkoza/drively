@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { SectionHeader } from '@/components/SectionHeader';
 
 import { getPaymentAccessSummary } from '@/lib/payments';
 import { getTheoryDashboardPath } from '@/lib/routes';
@@ -70,20 +69,12 @@ const TheoryMistakesPage = async ({
                 backLinkText="Wróć do teorii"
             />
 
-            <section className="space-y-3">
-                <SectionHeader
-                    label={
-                        mistakes.length > 0
-                            ? `Quiz z błędów (${mistakes.length})`
-                            : 'Quiz z błędów'
-                    }
-                />
-                <MistakesQuizClient
-                    key={selectedLicenseCategoryCode}
-                    initialMistakes={mistakes}
-                    licenseCategoryCode={selectedLicenseCategoryCode}
-                />
-            </section>
+            <MistakesQuizClient
+                key={selectedLicenseCategoryCode}
+                initialMistakes={mistakes}
+                licenseCategoryCode={selectedLicenseCategoryCode}
+                canCreateExamSession={paymentAccess.theory.canCreateExamSession}
+            />
         </div>
     );
 };

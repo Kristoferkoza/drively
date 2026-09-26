@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getPaymentAccessSummary } from '@/lib/payments';
 import { getTheoryDashboardPath } from '@/lib/routes';
 
 import { TheoryExamAttemptsSection } from '../components/TheoryExamAttemptsSection';
@@ -30,7 +31,10 @@ const TheoryExamHistoryPage = async ({
             resolvedSearchParams,
             licenseCategories,
         );
-    const attempts = await getExamAttempts(selectedLicenseCategoryCode);
+    const [attempts, paymentAccess] = await Promise.all([
+        getExamAttempts(selectedLicenseCategoryCode),
+        getPaymentAccessSummary(),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -46,6 +50,7 @@ const TheoryExamHistoryPage = async ({
             <TheoryExamAttemptsSection
                 attempts={attempts}
                 licenseCategoryCode={selectedLicenseCategoryCode}
+                canCreateExamSession={paymentAccess.theory.canCreateExamSession}
                 limit={attempts.length || 3}
                 showFullHistoryLink={false}
             />

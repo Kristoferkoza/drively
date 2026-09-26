@@ -56,6 +56,12 @@ export const getPracticeProgressLabel = <
     return `${currentIndex + 1} z ${totalQuestions}`;
 };
 
+// Counts the quiz's own list, the one the progress label reads, not the count the page loaded with.
+export const getMistakesQuizHeading = (remainingQuestions: number) =>
+    remainingQuestions > 0
+        ? `Quiz z błędów (${remainingQuestions})`
+        : 'Quiz z błędów';
+
 export const getNextFeedbackQuestions = <
     TQuestion extends TheoryPracticeFlowQuestion,
     TResult extends TheoryPracticeFlowResult,

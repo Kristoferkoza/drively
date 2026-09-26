@@ -5,7 +5,6 @@ import { CalendarClock, ClipboardList, Trophy } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -21,10 +20,12 @@ import { theoryRoutes } from '@/lib/routes';
 
 import type { ExamAttempt } from '../lib/exam-attempts';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
+import { ExamStartButton } from './ExamStartButton';
 
 interface TheoryExamAttemptsSectionProps {
     attempts: ExamAttempt[];
     licenseCategoryCode: string;
+    canCreateExamSession: boolean;
     limit?: number;
     showFullHistoryLink?: boolean;
 }
@@ -82,6 +83,7 @@ const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
 export const TheoryExamAttemptsSection = ({
     attempts,
     licenseCategoryCode,
+    canCreateExamSession,
     limit = 3,
     showFullHistoryLink = true,
 }: TheoryExamAttemptsSectionProps) => {
@@ -136,16 +138,14 @@ export const TheoryExamAttemptsSection = ({
                             </div>
                         </div>
 
-                        <Button asChild size="sm">
-                            <Link
-                                href={getTheoryHrefWithLicenseCategory(
-                                    theoryRoutes.exam.format(),
-                                    licenseCategoryCode,
-                                )}
-                            >
-                                Rozpocznij egzamin
-                            </Link>
-                        </Button>
+                        <ExamStartButton
+                            href={getTheoryHrefWithLicenseCategory(
+                                theoryRoutes.exam.format(),
+                                licenseCategoryCode,
+                            )}
+                            canCreateExamSession={canCreateExamSession}
+                            size="sm"
+                        />
                     </div>
                 ) : (
                     <div className="space-y-4">
