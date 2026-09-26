@@ -26,6 +26,7 @@ import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
 import { updateStudentInstructor } from '../lib/actions';
+import { getInstructorAssignmentConfirmation } from '../lib/instructor-assignment-confirmation';
 import {
     studentInstructorAssignmentSchema,
     type SchoolStudentDetail,
@@ -74,16 +75,14 @@ export const StudentInstructorAssignmentForm = ({
         label: `${item.fullName} · ${item.categories.join(', ')}`,
     }));
 
-    // Seating somebody the learner did not pick is the one case the backend
-    // refuses without a reason, so the field appears exactly then. Clearing the
-    // assignment seats nobody, so it is not an override either.
-    const selectedInstructorUuid = form.watch('instructorUuid');
-    const preferredInstructorUuid = instructor.preferred.uuid;
-    const overridesPreference = Boolean(
-        preferredInstructorUuid &&
-        selectedInstructorUuid &&
-        selectedInstructorUuid !== preferredInstructorUuid,
-    );
+    // The reason field appears exactly when the backend would refuse without it.
+    const confirmation = getInstructorAssignmentConfirmation({
+        currentUuid: instructor.uuid,
+        selectedUuid: form.watch('instructorUuid'),
+        preferredUuid: instructor.preferred.uuid,
+        preferredName: instructor.preferred.name,
+    });
+    const { overridesPreference } = confirmation;
 
     return (
         <Form {...form}>
@@ -146,14 +145,10 @@ export const StudentInstructorAssignmentForm = ({
                     <AlertDialogContent>
                         <AlertDialogHeader>
                             <AlertDialogTitle>
-                                {overridesPreference
-                                    ? 'Przypisać wbrew wyborowi kursanta?'
-                                    : 'Zapisać przypisanie instruktora?'}
+                                {confirmation.title}
                             </AlertDialogTitle>
                             <AlertDialogDescription>
-                                {overridesPreference
-                                    ? `Kursant wskazał ${instructor.preferred.name}. Zwykłą drogą do zmiany jest propozycja, którą kursant akceptuje. Przypisanie kogoś innego zostanie zapisane w historii kursu razem z podanym powodem.`
-                                    : 'Kursant zobaczy nowego instruktora i dostanie powiadomienie o przypisaniu.'}
+                                {confirmation.description}
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -162,9 +157,7 @@ export const StudentInstructorAssignmentForm = ({
                                 type="submit"
                                 form={ASSIGNMENT_FORM_ID}
                             >
-                                {overridesPreference
-                                    ? 'Przypisz mimo to'
-                                    : 'Zapisz instruktora'}
+                                {confirmation.confirmLabel}
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>

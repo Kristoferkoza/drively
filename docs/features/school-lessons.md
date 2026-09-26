@@ -145,7 +145,7 @@ Po lekcji szkola dokumentuje jej przebieg:
 - **Zakonczona** - jazda sie odbyla; dopiero wtedy zuzywaja sie godziny praktyki.
 - **Nieobecnosc** - kursant sie nie stawil. Nieobecnosci nie mozna pozniej oznaczyc jako zakonczonej.
 - **Przelozenie** - zaplanowana lekcje lub propozycje mozna przeniesc na inny termin; stary termin zostaje zwolniony, a w jego miejsce powstaje nowy z tym samym statusem.
-- **Odwolanie** - zaplanowana lekcje lub propozycje mozna odwolac, co zwalnia termin i zarezerwowane godziny.
+- **Odwolanie** - zaplanowana lekcje lub propozycje mozna odwolac, co zwalnia termin i zarezerwowane godziny; okno odwołania mówi o tym przed potwierdzeniem.
 
 Kazda lekcja ma czytelny status: do potwierdzenia (propozycja), zaplanowana,
 zakonczona, odwolana, nieobecnosc albo wygasla.

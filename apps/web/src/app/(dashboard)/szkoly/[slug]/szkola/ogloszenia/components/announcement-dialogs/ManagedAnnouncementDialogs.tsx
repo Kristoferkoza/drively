@@ -13,7 +13,8 @@ interface ManagedAnnouncementDialogsProps {
     canManageAnnouncements: boolean;
     setActiveDialog: Dispatch<SetStateAction<ActiveAnnouncementDialog>>;
     onCloseAll: () => void;
-    onDelete: () => void;
+    onRequestDelete: () => void;
+    onConfirmDelete: () => void;
     onEdit: () => void;
     onEditSuccess: (updatedAnnouncement: Announcement) => void;
     onTogglePin: () => void;
@@ -26,7 +27,8 @@ export const ManagedAnnouncementDialogs = ({
     canManageAnnouncements,
     setActiveDialog,
     onCloseAll,
-    onDelete,
+    onRequestDelete,
+    onConfirmDelete,
     onEdit,
     onEditSuccess,
     onTogglePin,
@@ -46,7 +48,7 @@ export const ManagedAnnouncementDialogs = ({
                 canManageAnnouncements={canManageAnnouncements}
                 onTogglePin={onTogglePin}
                 onEdit={onEdit}
-                onDelete={onDelete}
+                onDelete={onRequestDelete}
             />
 
             <AnnouncementEditDialog
@@ -65,7 +67,7 @@ export const ManagedAnnouncementDialogs = ({
                 onOpenChange={(open) => {
                     setActiveDialog(open ? 'delete' : 'view');
                 }}
-                onConfirm={onDelete}
+                onConfirm={onConfirmDelete}
             />
         </>
     );

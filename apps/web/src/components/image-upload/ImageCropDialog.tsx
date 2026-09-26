@@ -39,6 +39,8 @@ type ImageCropDialogProps = {
     onOpenChange: (open: boolean) => void;
     onCancel: () => void;
     onSave: (cropArea: CropperAreaData | null) => void;
+    /** Where focus goes on close: the dialog opens without a trigger. */
+    returnFocusRef: React.RefObject<HTMLElement | null>;
 };
 
 export const ImageCropDialog = (props: ImageCropDialogProps) => (
@@ -60,6 +62,7 @@ const ImageCropDialogContent = ({
     onOpenChange,
     onCancel,
     onSave,
+    returnFocusRef,
 }: ImageCropDialogProps) => {
     const previewId = React.useId();
     const zoomInputId = React.useId();
@@ -76,7 +79,15 @@ const ImageCropDialogContent = ({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl">
+            <DialogContent
+                className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl"
+                onCloseAutoFocus={(event) => {
+                    const opener = returnFocusRef.current;
+                    if (!opener?.isConnected) return;
+                    event.preventDefault();
+                    opener.focus();
+                }}
+            >
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>

@@ -24,6 +24,7 @@ export const AnnouncementsDialogsController = ({
         handleDeleteSuccess,
         handleEditSuccess,
         handleTogglePin,
+        openDeleteDialog,
         openEditDialog,
         openViewDialog,
         setActiveDialog,
@@ -47,7 +48,8 @@ export const AnnouncementsDialogsController = ({
                 canManageAnnouncements={canManageAnnouncements}
                 setActiveDialog={setActiveDialog}
                 onCloseAll={closeAllDialogs}
-                onDelete={handleDeleteSuccess}
+                onRequestDelete={openDeleteDialog}
+                onConfirmDelete={handleDeleteSuccess}
                 onEdit={openEditDialog}
                 onEditSuccess={handleEditSuccess}
                 onTogglePin={handleTogglePin}

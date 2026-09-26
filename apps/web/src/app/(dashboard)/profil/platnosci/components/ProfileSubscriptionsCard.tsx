@@ -120,6 +120,9 @@ export const ProfileSubscriptionsCard = ({
                         </div>
                         <CancelSubscriptionButton
                             subscriptionUuid={subscription.uuid}
+                            accessEndsOn={formatDate(
+                                subscription.currentPeriodEnd,
+                            )}
                             disabled={
                                 subscription.status !== 'ACTIVE' ||
                                 subscription.cancelAtPeriodEnd

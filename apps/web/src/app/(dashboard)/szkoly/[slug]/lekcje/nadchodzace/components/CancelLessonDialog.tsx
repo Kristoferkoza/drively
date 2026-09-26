@@ -72,6 +72,8 @@ export const CancelLessonDialog = ({
                 <DialogHeader>
                     <DialogTitle>Odwołaj jazdę</DialogTitle>
                     <DialogDescription>
+                        Jazda nie zostanie zaliczona, a jej termin i
+                        zarezerwowane godziny praktyki kursanta się zwolnią.
                         Podaj powód odwołania. Kursant zobaczy go w
                         powiadomieniu i historii lekcji.
                     </DialogDescription>

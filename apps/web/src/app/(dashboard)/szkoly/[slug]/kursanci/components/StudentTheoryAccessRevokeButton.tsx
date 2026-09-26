@@ -14,6 +14,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
+    AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -54,38 +55,33 @@ export const StudentTheoryAccessRevokeButton = ({
     };
 
     return (
-        <>
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setOpen(true)}
-            >
-                Cofnij dostęp do teorii
-            </Button>
-
-            <AlertDialog open={open} onOpenChange={setOpen}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
-                            Cofnąć dostęp do teorii?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Kursant straci teorię otwartą przez tę szkołę.
-                            Dostęp kupiony przez niego samego albo z promocji
-                            zostaje nietknięty. Możesz otworzyć dostęp ponownie,
-                            także na krótszy termin.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                        <AlertDialogAction onClick={confirm} disabled={pending}>
-                            Cofnij dostęp
-                            {pending && <Spinner />}
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
-        </>
+        // The trigger is what Radix returns focus to when the dialog closes.
+        <AlertDialog open={open} onOpenChange={setOpen}>
+            <AlertDialogTrigger asChild>
+                <Button type="button" variant="outline" size="sm">
+                    Cofnij dostęp do teorii
+                </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>
+                        Cofnąć dostęp do teorii?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Kursant straci teorię otwartą przez tę szkołę. Dostęp
+                        kupiony przez niego samego albo z promocji zostaje
+                        nietknięty. Możesz otworzyć dostęp ponownie, także na
+                        krótszy termin.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                    <AlertDialogAction onClick={confirm} disabled={pending}>
+                        Cofnij dostęp
+                        {pending && <Spinner />}
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
     );
 };

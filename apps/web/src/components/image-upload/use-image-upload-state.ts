@@ -16,6 +16,9 @@ const initialImageUploadState: ImageUploadState = {
 
 export const useImageUploadState = () => {
     const imageUrlRef = React.useRef<string | null>(null);
+    // The crop dialog opens on its own, without a trigger Radix could return
+    // focus to, so the control the file came from is remembered here.
+    const openerRef = React.useRef<HTMLElement | null>(null);
     const [state, setState] = React.useState<ImageUploadState>(
         initialImageUploadState,
     );
@@ -32,6 +35,10 @@ export const useImageUploadState = () => {
 
     const setFiles = React.useCallback(
         (nextFiles: File[] | ((previousFiles: File[]) => File[])) => {
+            const active = document.activeElement;
+            if (active instanceof HTMLElement && active !== document.body) {
+                openerRef.current = active;
+            }
             setState((previousState) => {
                 const files =
                     typeof nextFiles === 'function'
@@ -81,5 +88,6 @@ export const useImageUploadState = () => {
         dialogOpen: state.dialogOpen,
         setDialogOpen,
         reset,
+        openerRef,
     };
 };

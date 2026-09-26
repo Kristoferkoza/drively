@@ -17,14 +17,17 @@ import {
 import { Button } from '@/components/ui/button';
 
 import { cancelPaymentSubscriptionAction } from '../lib/actions';
+import { getRenewalCancelDescription } from '../lib/subscription-renewal';
 
 interface CancelSubscriptionButtonProps {
     subscriptionUuid: string;
+    accessEndsOn: string;
     disabled?: boolean;
 }
 
 export const CancelSubscriptionButton = ({
     subscriptionUuid,
+    accessEndsOn,
     disabled = false,
 }: CancelSubscriptionButtonProps) => {
     const router = useRouter();
@@ -68,9 +71,7 @@ export const CancelSubscriptionButton = ({
                             Wyłączyć automatyczne odnawianie?
                         </AlertDialogTitle>
                         <AlertDialogDescription>
-                            Subskrypcja zostanie z Tobą do końca opłaconego
-                            okresu, ale nie odnowi się automatycznie. Aby
-                            zachować dostęp później, trzeba ją włączyć ponownie.
+                            {getRenewalCancelDescription(accessEndsOn)}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

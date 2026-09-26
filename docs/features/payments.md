@@ -153,7 +153,7 @@ fakture albo inna sprawe do obslugi. Podaje temat, opis i ewentualnie kwote.
 Subskrypcje teorii (i Premium, gdy jest wlaczone) widac w profilu platnosci.
 Uzytkownik moze anulowac odnowienie - wtedy:
 
-- dostep zostaje aktywny do konca oplaconego okresu,
+- dostep zostaje aktywny do konca oplaconego okresu, a okno potwierdzenia w webie i w aplikacji podaje date, do ktorej dostep zostaje,
 - nie ma automatycznego zwrotu (UI wyraznie to komunikuje),
 - po koncu okresu subskrypcja jest oznaczana jako wygasla, a ponowny zakup planu zaczyna nowy okres.
 

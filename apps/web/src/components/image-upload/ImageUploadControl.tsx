@@ -206,6 +206,7 @@ export const ImageUploadControl = ({
                 }}
                 onCancel={uploadState.reset}
                 onSave={handleSave}
+                returnFocusRef={uploadState.openerRef}
             />
         </div>
     );
