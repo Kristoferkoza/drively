@@ -35,7 +35,7 @@ def get_instructor_today_lessons(membership, now=None):
             # A lesson that has ended moves to the settlement group, not both.
             ends_at__gte=now,
         )
-        .order_by("starts_at", "id")[:6]
+        .order_by("starts_at", "id")
     )
 
 
@@ -51,7 +51,7 @@ def get_instructor_pending_lesson_completions(membership, now=None):
             school=membership.school,
             instructor=membership,
         )
-        .order_by("starts_at", "id")[:6]
+        .order_by("starts_at", "id")
     )
 
 
@@ -71,7 +71,7 @@ def get_school_tomorrow_lessons(membership):
         starts_at__lt=end,
     )
     queryset = visible_to(queryset, membership, owner_field="instructor")
-    return queryset.order_by("starts_at", "id")[:6]
+    return queryset.order_by("starts_at", "id")
 
 
 def get_school_dashboard_lessons(membership):
@@ -89,4 +89,4 @@ def get_school_dashboard_lessons(membership):
     # this tile handed out the whole team's lessons with their contact details.
     queryset = visible_to(queryset, membership, owner_field="instructor")
 
-    return queryset.order_by("starts_at", "id")[:4]
+    return queryset.order_by("starts_at", "id")

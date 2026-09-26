@@ -36,17 +36,23 @@ const pricingStatsSchema = z.object({
     lowestPrice: z.number().int().nonnegative().nullable(),
 });
 
+// Every list is a capped preview; its *Count is the whole set a tile states.
 const schoolDashboardSchema = z.object({
     upcomingLessons: drivingLessonsSchema,
+    upcomingLessonsCount: z.int().nonnegative(),
     tomorrowLessons: drivingLessonsSchema,
+    tomorrowLessonsCount: z.int().nonnegative(),
     myTodayLessons: drivingLessonsSchema,
+    myTodayLessonsCount: z.int().nonnegative(),
     myPendingLessons: drivingLessonsSchema,
+    myPendingLessonsCount: z.int().nonnegative(),
     myStudents: z.array(instructorDashboardStudentSchema),
     studentsWaitingForInstructor: z.array(schoolWaitingInstructorStudentSchema),
     studentsWaitingForInstructorCount: z.int().nonnegative(),
     studentsWithoutFirstLesson: z.array(firstLessonPlanningStudentSchema),
     studentsWithoutFirstLessonCount: z.int().nonnegative(),
     pendingInstructorProposals: z.array(pendingInstructorProposalSchema),
+    pendingInstructorProposalsCount: z.int().nonnegative(),
     announcements: announcementsPreviewSchema,
     students: studentsCardStatsSchema,
     staff: staffStatsSchema,

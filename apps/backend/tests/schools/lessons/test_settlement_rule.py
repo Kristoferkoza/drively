@@ -122,3 +122,39 @@ def test_a_lesson_that_just_ended_moves_from_today_to_settlement_on_the_dashboar
     assert [item["uuid"] for item in queue.data["items"]] == [str(just_ended.uuid)]
     assert [item["uuid"] for item in dashboard.data["myPendingLessons"]] == [str(just_ended.uuid)]
     assert dashboard.data["myTodayLessons"] == []
+
+
+def test_the_dashboard_counts_every_lesson_to_settle_not_only_the_preview():
+    """Seven lessons to settle: the tile says seven, the preview lists six."""
+    school = create_school("OSK Rozliczenie Liczba")
+    enrollment = create_enrollment(
+        user=create_user("settlement-count-student@example.com"),
+        school=school,
+        started_at=timezone.localdate() - timedelta(days=30),
+    )
+    instructor = create_membership(
+        create_user("settlement-count-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+    )
+    category = get_category("B")
+    vehicle = create_vehicle(school, category)
+    now = timezone.now()
+    for days_ago in range(1, 8):
+        starts_at = now - timedelta(days=days_ago)
+        create_driving_lesson(
+            enrollment=enrollment,
+            school=school,
+            instructor=instructor,
+            vehicle=vehicle,
+            category=category,
+            starts_at=starts_at,
+            ends_at=starts_at + timedelta(hours=1),
+        )
+
+    dashboard = authenticated_client(instructor.user).get(
+        f"/api/v1/schools/memberships/{school.uuid}/dashboard/"
+    )
+
+    assert len(dashboard.data["myPendingLessons"]) == 6
+    assert dashboard.data["myPendingLessonsCount"] == 7

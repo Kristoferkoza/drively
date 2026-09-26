@@ -21,6 +21,7 @@ from .pricing import get_school_dashboard_pricing
 from .reviews import get_school_dashboard_reviews
 from .staff import get_school_dashboard_staff
 from .students import (
+    DASHBOARD_PREVIEW_LIMIT,
     get_instructor_dashboard_students,
     get_school_dashboard_students,
     get_students_waiting_for_instructor,
@@ -30,17 +31,39 @@ from .students import (
 )
 from .vehicles import get_school_dashboard_vehicles
 
+# The upcoming tile shows fewer rows than the others; its count is still the whole set.
+UPCOMING_PREVIEW_LIMIT = 4
+
+
+def _preview_and_count(queryset, limit=DASHBOARD_PREVIEW_LIMIT):
+    return list(queryset[:limit]), queryset.count()
+
 
 def build_school_dashboard_payload(membership):
     school = membership.school
     permissions = membership.permissions or {}
     # One instant for both lesson groups, so a lesson ending now lands in exactly one.
     now = timezone.now()
+    upcoming, upcoming_count = _preview_and_count(
+        get_school_dashboard_lessons(membership), UPCOMING_PREVIEW_LIMIT
+    )
+    tomorrow, tomorrow_count = _preview_and_count(get_school_tomorrow_lessons(membership))
+    today, today_count = _preview_and_count(get_instructor_today_lessons(membership, now=now))
+    pending, pending_count = _preview_and_count(
+        get_instructor_pending_lesson_completions(membership, now=now)
+    )
+    proposals, proposals_count = _preview_and_count(
+        get_pending_instructor_assignment_proposals(membership)
+    )
     return {
-        "upcomingLessons": list(get_school_dashboard_lessons(membership)),
-        "tomorrowLessons": list(get_school_tomorrow_lessons(membership)),
-        "myTodayLessons": list(get_instructor_today_lessons(membership, now=now)),
-        "myPendingLessons": list(get_instructor_pending_lesson_completions(membership, now=now)),
+        "upcomingLessons": upcoming,
+        "upcomingLessonsCount": upcoming_count,
+        "tomorrowLessons": tomorrow,
+        "tomorrowLessonsCount": tomorrow_count,
+        "myTodayLessons": today,
+        "myTodayLessonsCount": today_count,
+        "myPendingLessons": pending,
+        "myPendingLessonsCount": pending_count,
         "myStudents": list(get_instructor_dashboard_students(membership)),
         "studentsWaitingForInstructor": list(
             get_students_waiting_for_instructor(membership),
@@ -54,9 +77,8 @@ def build_school_dashboard_payload(membership):
         "studentsWithoutFirstLessonCount": get_students_without_first_lesson_count(
             membership,
         ),
-        "pendingInstructorProposals": list(
-            get_pending_instructor_assignment_proposals(membership),
-        ),
+        "pendingInstructorProposals": proposals,
+        "pendingInstructorProposalsCount": proposals_count,
         "announcements": get_school_dashboard_announcements(school),
         "students": get_school_dashboard_students(membership),
         "staff": get_school_dashboard_staff(school, permissions),

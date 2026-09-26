@@ -9,7 +9,9 @@ const buildDashboard = (
 ): SchoolDashboardData =>
     ({
         myPendingLessons: [],
+        myPendingLessonsCount: 0,
         pendingInstructorProposals: [],
+        pendingInstructorProposalsCount: 0,
         studentsWaitingForInstructor: [],
         studentsWaitingForInstructorCount: 0,
         studentsWithoutFirstLesson: [],
@@ -63,6 +65,7 @@ describe('getAreaHighlight - operations', () => {
                         daysUntilExpires: 1,
                     },
                 ] as unknown as SchoolDashboardData['pendingInstructorProposals'],
+                pendingInstructorProposalsCount: 1,
                 studentsWaitingForInstructor: [
                     waitingStudent(3),
                 ] as unknown as SchoolDashboardData['studentsWaitingForInstructor'],

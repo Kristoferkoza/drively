@@ -33,8 +33,8 @@ export const getCurrentMonthRevenue = (
 export const getOperationCount = (dashboard: SchoolDashboardData): number =>
     dashboard.studentsWaitingForInstructorCount +
     dashboard.studentsWithoutFirstLessonCount +
-    dashboard.pendingInstructorProposals.length +
-    dashboard.myPendingLessons.length;
+    dashboard.pendingInstructorProposalsCount +
+    dashboard.myPendingLessonsCount;
 
 export const getAreaMetrics = (
     areaKey: SchoolAreaDefinition['key'],
@@ -68,17 +68,17 @@ export const getAreaMetrics = (
                 },
                 {
                     label: 'Rozliczenia',
-                    value: dashboard.myPendingLessons.length,
+                    value: dashboard.myPendingLessonsCount,
                 },
             ];
         case 'lessons':
             return [
                 {
                     label: 'Nadchodzące',
-                    value: dashboard.upcomingLessons.length,
+                    value: dashboard.upcomingLessonsCount,
                 },
-                { label: 'Jutro', value: dashboard.tomorrowLessons.length },
-                { label: 'Dzisiaj', value: dashboard.myTodayLessons.length },
+                { label: 'Jutro', value: dashboard.tomorrowLessonsCount },
+                { label: 'Dzisiaj', value: dashboard.myTodayLessonsCount },
             ];
         case 'students':
             return [

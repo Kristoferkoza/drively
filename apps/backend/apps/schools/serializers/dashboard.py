@@ -153,16 +153,22 @@ class PendingInstructorProposalDashboardSerializer(serializers.ModelSerializer):
 
 
 class SchoolDashboardSerializer(serializers.Serializer):
+    # Each list is a capped preview; its *Count is the whole set a tile states.
     upcomingLessons = DrivingLessonSerializer(many=True)
+    upcomingLessonsCount = serializers.IntegerField(min_value=0)
     tomorrowLessons = DrivingLessonSerializer(many=True)
+    tomorrowLessonsCount = serializers.IntegerField(min_value=0)
     myTodayLessons = DrivingLessonSerializer(many=True)
+    myTodayLessonsCount = serializers.IntegerField(min_value=0)
     myPendingLessons = DrivingLessonSerializer(many=True)
+    myPendingLessonsCount = serializers.IntegerField(min_value=0)
     myStudents = InstructorDashboardStudentSerializer(many=True)
     studentsWaitingForInstructor = SchoolStudentWaitingInstructorItemSerializer(many=True)
     studentsWaitingForInstructorCount = serializers.IntegerField()
     studentsWithoutFirstLesson = FirstLessonPlanningStudentSerializer(many=True)
     studentsWithoutFirstLessonCount = serializers.IntegerField()
     pendingInstructorProposals = PendingInstructorProposalDashboardSerializer(many=True)
+    pendingInstructorProposalsCount = serializers.IntegerField(min_value=0)
     announcements = serializers.DictField()
     students = serializers.DictField()
     staff = serializers.DictField()

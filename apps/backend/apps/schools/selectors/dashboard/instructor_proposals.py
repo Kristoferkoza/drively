@@ -24,5 +24,5 @@ def get_pending_instructor_assignment_proposals(membership):
             "previous_assigned_instructor__user",
             "created_by",
         )
-        .order_by("expires_at", "created_at", "id")[:6]
+        .order_by("expires_at", "created_at", "id")
     )

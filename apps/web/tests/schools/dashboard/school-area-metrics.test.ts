@@ -27,16 +27,21 @@ const monthlyFinances = Array.from({ length: 12 }, (_, index) => ({
 // Preview arrays are capped at 6 by the backend; the counts are the true sizes.
 const buildDashboard = (): SchoolDashboardData =>
     ({
-        upcomingLessons: [],
-        tomorrowLessons: [],
-        myTodayLessons: [],
-        myPendingLessons: [],
+        upcomingLessons: new Array(4).fill({}),
+        upcomingLessonsCount: 11,
+        tomorrowLessons: new Array(6).fill({}),
+        tomorrowLessonsCount: 8,
+        myTodayLessons: new Array(6).fill({}),
+        myTodayLessonsCount: 9,
+        myPendingLessons: new Array(6).fill({}),
+        myPendingLessonsCount: 7,
         myStudents: [],
         studentsWaitingForInstructor: new Array(6).fill({}),
         studentsWaitingForInstructorCount: 50,
         studentsWithoutFirstLesson: new Array(6).fill({}),
         studentsWithoutFirstLessonCount: 23,
-        pendingInstructorProposals: [],
+        pendingInstructorProposals: new Array(6).fill({}),
+        pendingInstructorProposalsCount: 10,
         announcements: { totalCount: 4, pinnedCount: 1 },
         students: {
             activeStudents: 120,
@@ -96,8 +101,21 @@ describe('getAreaMetrics. AN-02 data correctness', () => {
             dashboard,
             withFinancesAccess,
         );
-        // 50 waiting + 23 without-first-lesson + 0 proposals + 0 pending
-        assert.equal(valueOf(operations, 'Do zrobienia'), 73);
+        // 50 waiting + 23 without-first-lesson + 10 proposals + 7 to settle
+        assert.equal(valueOf(operations, 'Do zrobienia'), 90);
+        assert.equal(valueOf(operations, 'Rozliczenia'), 7);
+    });
+
+    it('lesson tiles state the whole set, not the six or four previewed', () => {
+        const lessons = getAreaMetrics(
+            'lessons',
+            dashboard,
+            withFinancesAccess,
+        );
+
+        assert.equal(valueOf(lessons, 'Nadchodzące'), 11);
+        assert.equal(valueOf(lessons, 'Jutro'), 8);
+        assert.equal(valueOf(lessons, 'Dzisiaj'), 9);
     });
 
     it('"Zapisy" shows new students this month, not the offer count', () => {
