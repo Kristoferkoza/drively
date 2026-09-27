@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState, useTransition } from 'react';
+import { useId, useState } from 'react';
 
 import { CheckCircle2, CreditCard } from 'lucide-react';
 
@@ -8,22 +8,18 @@ import { PaymentPromotionCodePreviewCard } from '@/components/payments/PaymentPr
 import { PaymentCheckoutConsent } from '@/components/payments/checkout-button/PaymentCheckoutConsent';
 import { PaymentPromotionCodeField } from '@/components/payments/checkout-button/PaymentPromotionCodeField';
 import {
-    createCheckoutIdempotencyKey,
     getCheckoutConsents,
     getCheckoutPayload,
     getConsentSegments,
 } from '@/components/payments/checkout-button/checkout-helpers';
+import { useCheckoutSession } from '@/components/payments/checkout-button/use-checkout-session';
+import { usePromotionCodePreview } from '@/components/payments/checkout-button/use-promotion-code-preview';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import { postToApiRoute } from '@/lib/api-route-request';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
-import type {
-    PaymentPrice,
-    PaymentPromotionCodePreview,
-} from '@/lib/payments/schemas';
-import { webApiRoutes } from '@/lib/routes';
+import type { PaymentPrice } from '@/lib/payments/schemas';
 
 import { getPlanDescription } from './plan-helpers';
 
@@ -115,12 +111,18 @@ export const PlanCheckoutSelector = ({
     );
     const [hasAcceptedConsents, setHasAcceptedConsents] = useState(false);
     const [promotionCode, setPromotionCode] = useState('');
-    const [promotionPreview, setPromotionPreview] =
-        useState<PaymentPromotionCodePreview | null>(null);
-    const [error, setError] = useState('');
-    const [isCheckoutPending, startCheckoutTransition] = useTransition();
-    const [isPreviewPending, startPreviewTransition] = useTransition();
-    const idempotencyKeyRef = useRef<string | null>(null);
+    const [checkoutError, setError] = useState('');
+    const { isCheckoutPending, startCheckout } = useCheckoutSession(
+        'Nie udało się rozpocząć płatności. Spróbuj ponownie za chwilę.',
+    );
+    const {
+        promotionPreview,
+        promotionError,
+        isPreviewPending,
+        clearPromotionPreview,
+        previewPromotionCode,
+    } = usePromotionCodePreview(selectedPriceCode);
+    const error = checkoutError || promotionError;
     const selectedPrice = prices.find(
         (price) => price.code === selectedPriceCode,
     );
@@ -134,35 +136,17 @@ export const PlanCheckoutSelector = ({
     const isCheckoutDisabled =
         isCheckoutPending || !selectedPrice || !hasAcceptedConsents;
 
-    const clearPriceBoundState = () => {
-        setPromotionPreview(null);
-        setError('');
-        idempotencyKeyRef.current = null;
-    };
-
-    const previewPromotionCode = () => {
-        const code = promotionCode.trim();
-        if (!code || !selectedPrice) return;
+    const handlePreview = () => {
+        if (!selectedPrice) return;
 
         setError('');
-        setPromotionPreview(null);
-        startPreviewTransition(async () => {
-            const result = await postToApiRoute<PaymentPromotionCodePreview>(
-                webApiRoutes.previewPromotionCode.format(),
-                { priceCode: selectedPrice.code, code },
-                'Nie udało się sprawdzić kodu promocyjnego.',
-            );
-
-            if (!result.ok) {
-                setError(result.message);
-                return;
-            }
-
-            setPromotionPreview(result.data);
-        });
+        previewPromotionCode(
+            getCheckoutPayload({ priceCode: selectedPrice.code }),
+            promotionCode,
+        );
     };
 
-    const startCheckout = () => {
+    const handleCheckout = () => {
         if (!selectedPrice) {
             setError('Wybierz plan, który chcesz kupić.');
             return;
@@ -175,35 +159,14 @@ export const PlanCheckoutSelector = ({
         }
 
         setError('');
-        const idempotencyKey =
-            idempotencyKeyRef.current ?? createCheckoutIdempotencyKey();
-        idempotencyKeyRef.current = idempotencyKey;
-
-        startCheckoutTransition(async () => {
-            const checkoutPayload = getCheckoutPayload({
-                priceCode: selectedPrice.code,
-            });
-            const fallbackMessage =
-                'Nie udało się rozpocząć płatności. Spróbuj ponownie za chwilę.';
-            const result = await postToApiRoute<{ checkoutUrl?: string }>(
-                webApiRoutes.checkoutSessions.format(),
-                {
-                    ...checkoutPayload,
-                    idempotencyKey,
-                    promotionCode: promotionCode.trim() || undefined,
-                    acceptedConsents: getCheckoutConsents(),
-                },
-                fallbackMessage,
-            );
-
-            if (!result.ok || !result.data?.checkoutUrl) {
-                idempotencyKeyRef.current = null;
-                setError(result.ok ? fallbackMessage : result.message);
-                return;
-            }
-
-            window.location.assign(result.data.checkoutUrl);
-        });
+        startCheckout(
+            {
+                ...getCheckoutPayload({ priceCode: selectedPrice.code }),
+                promotionCode: promotionCode.trim() || undefined,
+                acceptedConsents: getCheckoutConsents(),
+            },
+            setError,
+        );
     };
 
     if (prices.length === 0) {
@@ -234,7 +197,7 @@ export const PlanCheckoutSelector = ({
                             aria-pressed={isSelected}
                             onClick={() => {
                                 setSelectedPriceCode(price.code);
-                                clearPriceBoundState();
+                                setError('');
                             }}
                             className={cn(
                                 'group relative flex cursor-pointer flex-col gap-4 rounded-md border p-4 text-left transition',
@@ -350,9 +313,10 @@ export const PlanCheckoutSelector = ({
                         isPreviewDisabled={isPromotionPreviewDisabled}
                         onChange={(value) => {
                             setPromotionCode(value);
-                            clearPriceBoundState();
+                            clearPromotionPreview();
+                            setError('');
                         }}
-                        onPreview={previewPromotionCode}
+                        onPreview={handlePreview}
                     />
                     {promotionPreview && (
                         <PaymentPromotionCodePreviewCard
@@ -365,7 +329,7 @@ export const PlanCheckoutSelector = ({
                         iconPosition="end"
                         className="w-full"
                         disabled={isCheckoutDisabled}
-                        onClick={startCheckout}
+                        onClick={handleCheckout}
                     >
                         {isCheckoutPending
                             ? 'Otwieram płatność...'

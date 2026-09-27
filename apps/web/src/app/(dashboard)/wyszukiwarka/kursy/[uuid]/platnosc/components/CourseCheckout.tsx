@@ -1,34 +1,20 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { ErrorBox } from '@/components/ErrorBox';
+import { usePromotionCodePreview } from '@/components/payments/checkout-button/use-promotion-code-preview';
 import { Form } from '@/components/ui/form';
 
 import { useIsClient } from '@/hooks/use-is-client';
 import type { LicenseCategoryCode } from '@/lib/category';
-import type { CourseTheoryMode } from '@/lib/course-theory-options';
 
-import {
-    hasCourseCheckoutDraft,
-    readCourseCheckoutDraft,
-    saveCourseCheckoutDraft,
-} from '../../lib/course-checkout-draft';
 import { SCHOOL_PAYMENTS_UNAVAILABLE_MESSAGE } from '../../lib/course-purchase-availability';
-import {
-    getDefaultCourseServiceAddonSelection,
-    sanitizeCourseServiceAddonSelection,
-    type SelectedCourseServiceAddon,
-} from '../../lib/course-service-addon-selection';
-import { sanitizeCourseTheoryMode } from '../../lib/course-theory-selection';
-import {
-    getCourseTheoryHours,
-    getSelectedCourseVariant,
-} from '../../lib/course-variant-selection';
 import type { SchoolCourse } from '../../lib/schemas';
+import { useCourseCheckoutDraft } from '../../lib/use-course-checkout-draft';
 import { courseCheckoutSchema, type CourseCheckoutInput } from '../lib/schemas';
 import { CheckoutHeader } from './CheckoutHeader';
 import { CoursePromotionCodeCard } from './CoursePromotionCodeCard';
@@ -37,48 +23,11 @@ import { PayCTA } from './PayCTA';
 import { TermsCard } from './TermsCard';
 import { useCourseCheckoutSelection } from './course-checkout/use-course-checkout-selection';
 import { useCourseEnrollmentSubmit } from './course-checkout/use-course-enrollment-submit';
-import { useCoursePromotionPreview } from './course-checkout/use-course-promotion-preview';
 
 interface CourseCheckoutProps {
     course: SchoolCourse;
     category: LicenseCategoryCode;
 }
-
-interface CourseCheckoutSelectionState {
-    storedSelectedVariantUuid: string | null;
-    selectedServiceAddons: SelectedCourseServiceAddon[];
-    selectedTheoryMode: CourseTheoryMode | null;
-}
-
-const getInitialCourseCheckoutSelection = (
-    course: SchoolCourse,
-): CourseCheckoutSelectionState => {
-    const hasStoredDraft = hasCourseCheckoutDraft(course.uuid);
-    const draft = readCourseCheckoutDraft(course.uuid);
-    const selectedDraftVariant = getSelectedCourseVariant(
-        course,
-        draft.selectedVariantUuid ?? '',
-    );
-    const selectedTheoryHours = getCourseTheoryHours(
-        course,
-        selectedDraftVariant,
-    );
-
-    return {
-        storedSelectedVariantUuid: selectedDraftVariant?.uuid ?? null,
-        selectedServiceAddons: hasStoredDraft
-            ? sanitizeCourseServiceAddonSelection(
-                  course.serviceAddons,
-                  draft.selectedServiceAddons,
-              )
-            : getDefaultCourseServiceAddonSelection(course.serviceAddons),
-        selectedTheoryMode: sanitizeCourseTheoryMode(
-            course.theoryOptions,
-            selectedTheoryHours,
-            draft.selectedTheoryMode,
-        ),
-    };
-};
 
 export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
     const isClient = useIsClient();
@@ -95,33 +44,12 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
 };
 
 const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
-    const initialSelection = getInitialCourseCheckoutSelection(course);
-    const [storedSelectedVariantUuid] = useState(
-        initialSelection.storedSelectedVariantUuid,
-    );
-    const [selectedServiceAddons] = useState(
-        initialSelection.selectedServiceAddons,
-    );
-    const [selectedTheoryMode] = useState(initialSelection.selectedTheoryMode);
-
-    const selectedVariant = useMemo(
-        () => getSelectedCourseVariant(course, storedSelectedVariantUuid ?? ''),
-        [course, storedSelectedVariantUuid],
-    );
-    const selectedVariantUuid = selectedVariant?.uuid ?? null;
-
-    useEffect(() => {
-        saveCourseCheckoutDraft(course.uuid, {
-            selectedVariantUuid,
-            selectedServiceAddons,
-            selectedTheoryMode,
-        });
-    }, [
-        course.uuid,
+    const {
+        selectedVariant,
+        selectedVariantUuid,
         selectedServiceAddons,
         selectedTheoryMode,
-        selectedVariantUuid,
-    ]);
+    } = useCourseCheckoutDraft(course);
 
     const form = useForm<CourseCheckoutInput>({
         resolver: zodResolver(courseCheckoutSchema),
@@ -161,10 +89,7 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
         isPreviewPending,
         clearPromotionPreview,
         previewPromotionCode,
-    } = useCoursePromotionPreview({
-        courseUuid: course.uuid,
-        totalPrice,
-    });
+    } = usePromotionCodePreview(course.uuid);
 
     const enrollmentSelectedServiceAddons = useMemo(
         () =>
@@ -243,7 +168,14 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
                     isPreviewPending={isPreviewPending}
                     isPreviewDisabled={isPromotionPreviewDisabled}
                     onPreview={() =>
-                        previewPromotionCode(form.getValues('promotionCode'))
+                        previewPromotionCode(
+                            {
+                                sourceType: 'course_enrollment',
+                                sourceUuid: course.uuid,
+                                amount: totalPrice,
+                            },
+                            form.getValues('promotionCode'),
+                        )
                     }
                 />
 

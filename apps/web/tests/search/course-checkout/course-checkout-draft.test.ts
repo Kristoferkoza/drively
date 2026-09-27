@@ -46,4 +46,22 @@ describe('course checkout draft', () => {
             emptyCourseCheckoutDraft,
         );
     });
+
+    it('keeps the valid add-ons of a stored selection and drops the rest', () => {
+        const uuid = '44444444-4444-4444-4444-444444444444';
+
+        assert.deepEqual(
+            parseCourseCheckoutDraft(
+                JSON.stringify({
+                    selectedServiceAddons: [
+                        { uuid, quantity: 3 },
+                        { uuid: 123, quantity: 1 },
+                        { uuid: ' ', quantity: 1 },
+                        { uuid, quantity: 'wrong' },
+                    ],
+                }),
+            ).selectedServiceAddons,
+            [{ uuid, quantity: 3 }],
+        );
+    });
 });

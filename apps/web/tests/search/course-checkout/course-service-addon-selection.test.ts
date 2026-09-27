@@ -5,7 +5,6 @@ import {
     getDefaultCourseServiceAddonSelection,
     getSelectedCourseServiceAddonDetails,
     normalizeCourseServiceAddonQuantity,
-    parseStoredCourseServiceAddonSelection,
 } from '@/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib/course-service-addon-selection';
 import type { CourseServiceAddon } from '@/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib/schemas';
 
@@ -72,19 +71,6 @@ describe('course service addon selection', () => {
                     quantity: 1,
                 },
             ],
-        );
-    });
-
-    it('ignores invalid stored selections', () => {
-        assert.deepEqual(
-            parseStoredCourseServiceAddonSelection(
-                JSON.stringify([
-                    { uuid: addon.uuid, quantity: 3 },
-                    { uuid: 123, quantity: 1 },
-                    { uuid: addon.uuid, quantity: 'wrong' },
-                ]),
-            ),
-            [{ uuid: addon.uuid, quantity: 3 }],
         );
     });
 });

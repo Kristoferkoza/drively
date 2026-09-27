@@ -1,23 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { useIsClient } from '@/hooks/use-is-client';
 import type { CourseTheoryMode } from '@/lib/course-theory-options';
 import { searchRoutes } from '@/lib/routes';
 
-import {
-    hasCourseCheckoutDraft,
-    readCourseCheckoutDraft,
-    saveCourseCheckoutDraft,
-} from '../lib/course-checkout-draft';
 import { getCoursePurchaseUnavailableReason } from '../lib/course-purchase-availability';
 import {
-    getDefaultCourseServiceAddonSelection,
     getSelectedCourseServiceAddonDetails,
     normalizeCourseServiceAddonQuantity,
-    sanitizeCourseServiceAddonSelection,
-    type SelectedCourseServiceAddon,
 } from '../lib/course-service-addon-selection';
 import {
     getCourseTheoryOptionChoices,
@@ -31,6 +23,7 @@ import {
     getSelectedCourseVariant,
 } from '../lib/course-variant-selection';
 import type { SchoolCourse } from '../lib/schemas';
+import { useCourseCheckoutDraft } from '../lib/use-course-checkout-draft';
 import { CourseEnrollmentHeader } from './CourseEnrollmentHeader';
 import { CourseRequirementsCard } from './CourseRequirementsCard';
 import { CourseServiceAddonsSection } from './CourseServiceAddonsSection';
@@ -39,42 +32,6 @@ import { CourseVariantsSection } from './CourseVariantsSection';
 import { EnrollmentCTA } from './EnrollmentCTA';
 import { EnrollmentSummaryCard } from './EnrollmentSummaryCard';
 import { SelectedCourseCard } from './SelectedCourseCard';
-
-interface CourseEnrollmentSelectionState {
-    storedSelectedVariantUuid: string | null;
-    selectedServiceAddons: SelectedCourseServiceAddon[];
-    selectedTheoryMode: CourseTheoryMode | null;
-}
-
-const getInitialCourseEnrollmentSelection = (
-    course: SchoolCourse,
-): CourseEnrollmentSelectionState => {
-    const hasStoredDraft = hasCourseCheckoutDraft(course.uuid);
-    const draft = readCourseCheckoutDraft(course.uuid);
-    const selectedDraftVariant = getSelectedCourseVariant(
-        course,
-        draft.selectedVariantUuid ?? '',
-    );
-    const selectedTheoryHours = getCourseTheoryHours(
-        course,
-        selectedDraftVariant,
-    );
-
-    return {
-        storedSelectedVariantUuid: selectedDraftVariant?.uuid ?? null,
-        selectedServiceAddons: hasStoredDraft
-            ? sanitizeCourseServiceAddonSelection(
-                  course.serviceAddons,
-                  draft.selectedServiceAddons,
-              )
-            : getDefaultCourseServiceAddonSelection(course.serviceAddons),
-        selectedTheoryMode: sanitizeCourseTheoryMode(
-            course.theoryOptions,
-            selectedTheoryHours,
-            draft.selectedTheoryMode,
-        ),
-    };
-};
 
 export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     const isClient = useIsClient();
@@ -85,36 +42,15 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
 };
 
 const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
-    const initialSelection = getInitialCourseEnrollmentSelection(course);
-    const [storedSelectedVariantUuid, setStoredSelectedVariantUuid] = useState(
-        initialSelection.storedSelectedVariantUuid,
-    );
-    const [selectedServiceAddons, setSelectedServiceAddons] = useState(
-        initialSelection.selectedServiceAddons,
-    );
-    const [selectedTheoryMode, setSelectedTheoryMode] = useState(
-        initialSelection.selectedTheoryMode,
-    );
-
-    const selectedVariant = useMemo(
-        () => getSelectedCourseVariant(course, storedSelectedVariantUuid ?? ''),
-        [course, storedSelectedVariantUuid],
-    );
-
-    const selectedVariantUuid = selectedVariant?.uuid ?? null;
-
-    useEffect(() => {
-        saveCourseCheckoutDraft(course.uuid, {
-            selectedVariantUuid,
-            selectedServiceAddons,
-            selectedTheoryMode,
-        });
-    }, [
-        course.uuid,
+    const {
+        selectedVariant,
+        selectedVariantUuid,
         selectedServiceAddons,
         selectedTheoryMode,
-        selectedVariantUuid,
-    ]);
+        setStoredVariantUuid,
+        setSelectedServiceAddons,
+        setSelectedTheoryMode,
+    } = useCourseCheckoutDraft(course);
 
     const selectedBasePrice = getCoursePrice(course, selectedVariant);
     const selectedTheoryHours = getCourseTheoryHours(course, selectedVariant);
@@ -198,7 +134,7 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
         const nextVariant = getSelectedCourseVariant(course, uuid);
         const nextTheoryHours = getCourseTheoryHours(course, nextVariant);
 
-        setStoredSelectedVariantUuid(uuid);
+        setStoredVariantUuid(uuid);
         setSelectedTheoryMode(
             sanitizeCourseTheoryMode(
                 course.theoryOptions,

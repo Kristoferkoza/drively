@@ -29,9 +29,7 @@ const parseOptionalTheoryMode = (value: unknown): CourseTheoryMode | null => {
     return null;
 };
 
-const parseSelection = <T extends { uuid: string; quantity: number }>(
-    value: unknown,
-): T[] => {
+const parseSelection = (value: unknown): SelectedCourseServiceAddon[] => {
     if (!Array.isArray(value)) return [];
 
     return value
@@ -55,9 +53,9 @@ const parseSelection = <T extends { uuid: string; quantity: number }>(
             return {
                 uuid,
                 quantity: Math.max(Math.floor(quantity), 1),
-            } as T;
+            };
         })
-        .filter((item): item is T => Boolean(item));
+        .filter((item): item is SelectedCourseServiceAddon => Boolean(item));
 };
 
 export const parseCourseCheckoutDraft = (
@@ -77,7 +75,7 @@ export const parseCourseCheckoutDraft = (
             selectedVariantUuid: parseOptionalUuid(
                 rawDraft.selectedVariantUuid,
             ),
-            selectedServiceAddons: parseSelection<SelectedCourseServiceAddon>(
+            selectedServiceAddons: parseSelection(
                 rawDraft.selectedServiceAddons,
             ),
             selectedTheoryMode: parseOptionalTheoryMode(
