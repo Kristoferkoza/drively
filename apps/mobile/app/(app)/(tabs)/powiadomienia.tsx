@@ -177,12 +177,8 @@ export default function NotificationsScreen() {
                 />
             </View>
 
-            {/* QueryState brings no padding of its own: its skeleton bars and
-                its error message would start at the screen edge while every
-                other element here is inset. The list underneath is full bleed
-                on purpose (the hairlines and the unread surface run edge to
-                edge, and each row pays its own px-5), so the inset is applied
-                to those two states only. */}
+            {/* The list is full bleed (hairlines and the unread surface run edge to edge), and
+                QueryState pads neither its skeleton nor its error, so those two states get the inset. */}
             <View className={cn('flex-1', (isLoading || !!error) && 'px-5')}>
                 <QueryState
                     skeleton="list"
@@ -351,12 +347,8 @@ function NotificationRow({
                     {notification.title}
                 </Text>
 
-                {/* Clipped only when the row leads somewhere that shows
-                    the whole thing. Half the notifications the product writes
-                    resolve to no route (a legal-update digest names three
-                    articles and opens nothing), and there is no notification
-                    detail screen, so two lines would be all of it a reader
-                    ever sees. */}
+                {/* Clipped only when the row opens a screen that shows it all:
+                    many notifications lead nowhere, and there is no detail screen. */}
                 <Text
                     numberOfLines={opensScreen ? 2 : undefined}
                     className="text-caption text-muted-foreground"

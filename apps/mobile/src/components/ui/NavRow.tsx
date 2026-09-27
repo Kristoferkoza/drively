@@ -72,12 +72,8 @@ export function NavRow({
                 pressed ? { transform: [{ scale: 0.98 }] } : null
             }
         >
-            {/* The icon stands on its own, without the grey disc it used to sit
-                in. A filled circle behind every icon is the house style of every
-                component kit, which is the look this app is getting away from
-                (DESIGN.md §5: the edge carries the structure, not a fill).
-                The nudge optically centres a 20 px glyph on the label's own line;
-                once the row itself is centred, the row already does that job. */}
+            {/* The icon stands alone, without a filled disc (DESIGN.md §5: the edge carries the
+                structure). The nudge centres a 20 px glyph on the first line of a multi-line row. */}
             {Icon && (
                 <View className={singleLine ? undefined : 'mt-0.5'}>
                     <Icon size={20} color={colors.primary} />

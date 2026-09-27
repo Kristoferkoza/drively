@@ -66,10 +66,8 @@ export default function DriverZonePostScreen() {
                                 </Text>
                             )}
 
-                            {/* Above the body rather than in a footer somebody
-                                scrolls past: a legal update is only useful with
-                                the day it starts applying from, and the impact
-                                level is what says whether to read on. */}
+                            {/* Above the body: a legal update is useful only with its start day,
+                                and the impact level says whether to read on. */}
                             {(data.effectiveFrom ||
                                 data.legalImpactLevelLabel) && (
                                 <Group>

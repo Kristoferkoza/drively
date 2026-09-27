@@ -204,11 +204,8 @@ export default function CourseBookingScreen() {
                 stats={stats}
             />
 
-            {/* Stays out of the scroller: reaching further is the main move
-                once a window disappoints, and a control that scrolls away asks
-                the reader to go back up before every one of them. The endpoint
-                caps a request at 31 days, so reaching further means asking
-                again, not asking for more. */}
+            {/* Outside the scroller: reaching further is the main move after a disappointing window.
+                The endpoint caps a request at 31 days, so further means asking again. */}
             {slots.data && (
                 <View className="flex-row gap-2 px-5 pb-2 pt-4">
                     <Button
@@ -234,11 +231,8 @@ export default function CourseBookingScreen() {
                 </View>
             )}
 
-            {/* The reservation's own failure, in the sentence the server sent,
-                inline and in words like every other screen here. A bar floating
-                over the content would be a pattern this one screen invented,
-                and it would sit on top of whatever the state under it offers
-                instead. */}
+            {/* The reservation's own failure, in the server's sentence, inline like every other screen
+                here rather than a floating bar over the state below. */}
             {error && (
                 <Text
                     className="px-5 pb-2 text-dense text-destructive"
@@ -296,10 +290,8 @@ export default function CourseBookingScreen() {
                             // remounts every render and the input loses its cursor.
                             // Only when booking; reschedule posts the uuid alone.
                             <View className="px-5 pt-2">
-                                {/* Optional, and it says so: the school has a
-                                    default meeting point, and an empty field
-                                    must not read as a question the learner
-                                    failed to answer. */}
+                                {/* Optional, and it says so: the school has a default
+                                    meeting point, so an empty field is not a missed answer. */}
                                 <Field label="Miejsce zbiórki (opcjonalnie)">
                                     <Input
                                         value={meetingPoint}

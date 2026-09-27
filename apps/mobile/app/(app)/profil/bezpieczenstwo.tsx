@@ -229,11 +229,8 @@ export default function SecurityScreen() {
                     errorText="Nie udało się wczytać historii logowań."
                 >
                     <View className="-mx-5">
-                        {/* This session gets its own heading instead of a badge
-                            on one row out of ten. A badge changes the height of
-                            the row it lands on and leaves the list unscannable;
-                            a heading marks the exception without touching the
-                            rows at all. */}
+                        {/* This session gets its own heading rather than a badge,
+                            which would change one row's height and break the scan. */}
                         {currentEvent && (
                             <Group title="Ta sesja">
                                 <SignInRow event={currentEvent} last />

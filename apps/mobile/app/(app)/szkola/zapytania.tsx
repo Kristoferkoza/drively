@@ -181,13 +181,9 @@ export default function SchoolStudentLeadsScreen() {
                                 />
                             </View>
 
-                            {/* The wait and the failure sit above the rows
-                                rather than inside `ListEmptyComponent`: with
-                                `placeholderData` a failed refetch leaves a list
-                                that is not empty, and an error nobody is shown
-                                is an error nobody can retry. The rows below are
-                                the fourth state and the list owns the empty
-                                one, so this branch has no children of its own. */}
+                            {/* Above the rows, not in `ListEmptyComponent`: with
+                                `placeholderData` a failed refetch leaves a non-empty
+                                list, and an unseen error cannot be retried. */}
                             {unsettled && (
                                 <View className="px-5 pt-6">
                                     <QueryState
@@ -513,11 +509,8 @@ function LeadRow({
                     </Text>
                 )}
 
-                {/* Unclipped. The message is the whole inquiry, the
-                    backend stores up to a thousand characters, and this row is
-                    the only place in the app that renders it: no detail route,
-                    no expand. Two lines held about a hundred characters, so
-                    the questions a person actually asked ended mid-sentence. */}
+                {/* Unclipped: the message is the whole inquiry (up to a thousand characters),
+                    and this row is the only place that renders it. */}
                 {lead.message && (
                     <Text className="text-dense">{`„${lead.message}”`}</Text>
                 )}

@@ -175,10 +175,8 @@ export default function LearnerCalendarScreen() {
                 </View>
             )}
 
-            {/* The list is full bleed by design: a row's hairline runs edge to
-                edge and every row pays its own px-5, so this Screen carries no
-                page inset. QueryState pads neither its skeleton nor its error,
-                so the inset is given back in exactly those two states. */}
+            {/* The list is full bleed, so the Screen has no page inset;
+                QueryState pads neither its skeleton nor its error, so those two get it back. */}
             <View
                 className={cn(
                     'flex-1',
@@ -356,10 +354,8 @@ function AgendaRow({
                     </Text>
                 )}
 
-                {/* The school keeps a line of its own. This timeline spans
-                    every school the person belongs to, so which one a Tuesday
-                    belongs to is the point of the screen; appended to the meta
-                    line it was simply the first thing the ellipsis ate. */}
+                {/* The school keeps a line of its own: the timeline spans every school,
+                    and on the meta line it was the first thing the ellipsis ate. */}
                 {school !== '' && (
                     <Text
                         numberOfLines={1}

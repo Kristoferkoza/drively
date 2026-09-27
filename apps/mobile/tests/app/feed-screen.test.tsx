@@ -103,10 +103,8 @@ describe('learner feed', () => {
     });
 });
 
-// Composed from what this person has, not from what they are called
-// (mirrors the web home screen's block composition): active staff with no
-// personal course are not a prospective learner, so the screen owes them a
-// way to their work day instead of a course-enrollment prompt.
+// Composed from what the person has, like the web home screen: staff without a course
+// of their own get a way to their work day, not an enrollment prompt.
 describe('staff without a course of their own', () => {
     beforeEach(() => {
         mockedCourses.mockResolvedValue([]);

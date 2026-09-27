@@ -10,15 +10,8 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 
 import CourseBookingScreen from '../../app/(app)/kurs/[uuid]/umow';
 
-// This screen absorbed `SlotDaySection`, so the behaviours that component
-// carried without a test of its own are pinned here: the opening is a time and
-// nothing else, and the vehicle rides in the accessibility label rather than on
-// the tile, because it matters when confirming and not when scanning.
-//
-// The rest is the regression that made the redesign unshippable: the screen
-// stopped being a ScrollView, so loading, failure and both empty reasons had a
-// fixed height, and the empty state's own action was the bottom-most element on
-// it. The worst case needs no small screen at all and is the last test here.
+// An opening is a time and nothing else, with the vehicle in the accessibility label. The
+// states have a fixed height now, so the last test checks the empty state's action is reachable.
 let mockParams: { uuid: string; przeloz?: string } = { uuid: 'course-1' };
 const mockRouterPush = jest.fn();
 
@@ -168,11 +161,8 @@ describe('CourseBookingScreen', () => {
     });
 
     it('keeps the way out reachable when a lost race empties the window', async () => {
-        // The concrete case that needs no small screen: the learner takes the
-        // last opening, somebody else won the race, the refetch comes back with
-        // nothing, and the failure and the empty state are on screen together.
-        // A bar pinned to the bottom of that branch covered the only action it
-        // offered, with nothing to scroll out from under it.
+        // The learner loses the race for the last opening, so the failure and the empty state show
+        // together, and nothing may cover the empty state's only action.
         mockedFetchBookableSlots
             .mockResolvedValueOnce(oneOpening)
             .mockResolvedValue(payload());

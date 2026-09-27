@@ -106,14 +106,9 @@ export default function SchoolWorkHubScreen() {
                 await Promise.all([detail.refetch(), dashboard.refetch()]);
             }}
         >
-            {/* Above the state branch, because the state it explains is usually
-                'no-school': the provider drops a revoked membership from the
-                list, and when it was the only one there is no active school
-                left. Inside the data branch both this notice and the single
-                "Rozumiem" that clears it were unreachable in exactly the case
-                they were written for. Only the notice knows whether it has
-                anything to say, but an empty wrapper still spends its padding,
-                so the same signal gates the layout. */}
+            {/* Above the state branch: the notice usually explains 'no-school', when a revoked
+                membership was the only one, and inside the data branch it would never show.
+                The same signal gates the wrapper, which would spend its padding when empty. */}
             {revokedSchool && (
                 <View className="px-5 pt-5">
                     <RevokedSchoolNotice />
@@ -145,10 +140,8 @@ export default function SchoolWorkHubScreen() {
                         stats={stats}
                     />
 
-                    {/* With a single membership the switcher is the school's
-                        name a second time, and the header above already says
-                        it. With several it is the control that changes which
-                        school these numbers belong to. */}
+                    {/* With one membership the switcher only repeats the header's school name;
+                        with several it changes which school these numbers belong to. */}
                     {memberships.length > 1 && (
                         <View className="px-5 pt-5">
                             <SchoolSwitcher />
@@ -167,26 +160,12 @@ export default function SchoolWorkHubScreen() {
                                     <>
                                         {isInstructor && (
                                             <>
-                                                {/* Before today's jazdy on
-                                                    purpose: a lesson whose day
-                                                    has passed and is still open
-                                                    has already expired, and
+                                                {/* Before today's lessons: an open
+                                                    lesson from a past day has expired,
                                                     today's is still ahead. */}
-                                                {/* "Do rozliczenia" matches the
-                                                    lesson list's own name for
-                                                    this exact query
-                                                    (scope=settlement,
-                                                    see
-                                                    LESSON_FILTERS in
-                                                    lessonFilters.ts). "Do
-                                                    uzupełnienia" is already
-                                                    taken by the documentation
-                                                    signature queue one tap away
-                                                    ("Wszystkie jazdy i
-                                                    rozliczenia" -> that
-                                                    NavRow), so reusing it here
-                                                    made two different backlogs
-                                                    read as one. */}
+                                                {/* The lesson list's name for this query
+                                                    (LESSON_FILTERS); "Do uzupełnienia"
+                                                    already names the signature queue. */}
                                                 {summary.myPendingLessons
                                                     .length > 0 && (
                                                     <Group title="Do rozliczenia">
@@ -234,12 +213,9 @@ export default function SchoolWorkHubScreen() {
                                                         </Text>
                                                     )}
 
-                                                    {/* The backend caps both
-                                                        groups at 6, so this is
-                                                        the only way to see the
-                                                        rest, and the only place
-                                                        that says there is a
-                                                        rest. */}
+                                                    {/* The backend caps both groups at 6,
+                                                        so this row is the only way
+                                                        to the rest. */}
                                                     <NavRow
                                                         icon={ClipboardList}
                                                         label="Wszystkie jazdy i rozliczenia"

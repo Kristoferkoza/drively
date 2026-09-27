@@ -1,7 +1,5 @@
-// Every React Query key the app uses, built here and nowhere else, so an
-// invalidation after a mutation matches the read by construction rather than
-// by two files spelling the same string. Each domain starts with `all`, and
-// every other key of the domain begins with it, which `keys.test.ts` pins.
+// Every React Query key, built here only, so an invalidation matches its read by
+// construction; each domain starts with `all`, as `keys.test.ts` pins.
 
 // A key part may be `undefined` while a screen waits for its route param;
 // React Query serialises it and `enabled` keeps the fetch from running.

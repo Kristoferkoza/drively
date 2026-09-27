@@ -220,10 +220,8 @@ export function StaffAccessPanel({
                     onChange={setScope}
                 />
 
-                {/* An empty list at this scope means no branch at all, not
-                    every branch, so the choice has to be here rather than on
-                    another screen. The rule down the left ties the picker to
-                    the option above it without spending a box on it. */}
+                {/* An empty list at this scope means no branch, not every one, so the choice is made here;
+                    the rule on the left ties the picker to its option. */}
                 {scope === 'branches' && (
                     <View className="mt-1 gap-1 border-l border-border pl-4">
                         <Label>Które oddziały</Label>
@@ -269,10 +267,8 @@ export function StaffAccessPanel({
             <View className="gap-2">
                 <Label>Co może robić</Label>
 
-                {/* The shared gate, not two one-line cards. A card holding one
-                    sentence is a row in a costume, and swapping one bordered
-                    box for another of a different height made the panel jump.
-                    Retry is new: a failed catalog had no way back. */}
+                {/* The shared gate, with a retry, rather than two one-sentence cards
+                    of different heights that made the panel jump. */}
                 <QueryState
                     // `isLoading`, never `isPending`. This query is disabled for a
                     // member who may not manage access, and a disabled query stays
@@ -294,9 +290,7 @@ export function StaffAccessPanel({
                         // surface, not two boxes floating inside the gutter.
                         <View className="-mx-5">
                             {/* Tabs, not chips: picking one swaps the whole
-                                panel below, which is navigation rather than
-                                filtering, and a pill sitting above a card reads
-                                as a tag on it. */}
+                                panel, which is navigation, not filtering. */}
                             <Tabs
                                 options={groups.map((item, index) => ({
                                     value: String(index),
@@ -380,10 +374,8 @@ function PermissionList({
                         key={pair.key}
                         className="gap-2 border-b border-border px-5 py-3"
                     >
-                        {/* What was granted carries the weight. Eight labels of
-                            one weight hide which of eight decisions was made,
-                            and weight next to colour keeps colour from being
-                            the only thing saying so. */}
+                        {/* Granted keys carry the weight,
+                            so colour is not the only signal. */}
                         <Text
                             weight={on ? 'bold' : 'regular'}
                             className={cn(
@@ -429,10 +421,8 @@ function PermissionList({
                 </View>
             ))}
 
-            {/* Access this group gets through a key from another one. On its
-                own surface, under its own label, so it reads as a statement
-                about the list rather than as a setting somebody forgot to
-                make: it is the one thing here nobody can tap. */}
+            {/* Access granted through another group's key, on its own surface and label,
+                so it reads as a statement, not a forgotten setting. */}
             {implications.length > 0 && (
                 <View className="gap-2 border-b border-border bg-muted px-5 py-3">
                     <View className="flex-row items-center gap-1.5">

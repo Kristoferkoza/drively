@@ -16,20 +16,9 @@ import SchoolVehiclesScreen from '../../app/(app)/szkola/pojazdy/index';
 import SchoolOfficeTasksScreen from '../../app/(app)/szkola/zadania';
 
 /*
- * The six school lists that render through a virtualized list, proved to
- * render at all.
- *
- * They were rebuilt in this branch as `<Screen scroll>` plus `items.map(...)`,
- * which mounts every row at once: the roster, the reviews, the waiting queue
- * and the outstanding-documentation report all page at a hundred rows, and the
- * fleet endpoint is not paginated in the first place. Putting them back on a
- * `FlatList` moved the rows out of the scrolling container, the refresh gesture
- * off `Screen` and onto the list, and the surface and hairlines off `Group` and
- * onto each row.
- *
- * That is four ways for a screen to come back blank while `tsc` and ESLint stay
- * green, on six screens that had no test of their own. This is the guard: one
- * row visible, and the empty state when there are none.
+ * The six school lists on a virtualized list, proved to render at all: moving rows, refresh
+ * and surfaces onto a `FlatList` can blank a screen while `tsc` and ESLint stay green.
+ * One row visible, and the empty state when there are none.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },

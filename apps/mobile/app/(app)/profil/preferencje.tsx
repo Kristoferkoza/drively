@@ -178,17 +178,9 @@ export default function PreferencesScreen() {
                                         <Text weight="bold">
                                             Powiadomienia czekają w aplikacji
                                         </Text>
-                                        {/* Scoped to what actually leaves by
-                                            e-mail today. The backend attaches
-                                            the EMAIL channel in exactly one
-                                            place, the lesson reminder
-                                            (services/lesson_reminders.py);
-                                            exam reminders and marketing fall
-                                            back to the in-app channel. A
-                                            promise of an e-mail copy for every
-                                            topic is one the server does not
-                                            keep, and the learner cannot tell
-                                            that from a broken mailbox. */}
+                                        {/* Scoped to what leaves by e-mail today: the
+                                            backend sends EMAIL only for lesson reminders
+                                            (services/lesson_reminders.py), the rest in-app. */}
                                         <Text className="text-dense text-muted-foreground">
                                             Powiadomienia z włączonych tematów
                                             zawsze trafiają na listę powiadomień
@@ -199,11 +191,9 @@ export default function PreferencesScreen() {
                                         </Text>
                                     </View>
 
-                                    {/* Driven by the shared list, never by a
-                                        literal here: the channel list is the decision
-                                        that mobile offers only the channel the
-                                        backend drains, and
-                                        notificationChannels.test.ts pins it. */}
+                                    {/* Driven by the shared list, never a literal: mobile offers
+                                        only the channel the backend drains
+                                        (notificationChannels.test.ts pins it). */}
                                     {NOTIFICATION_CHANNELS.map((item) => (
                                         <ToggleRow
                                             key={item.key}
@@ -253,10 +243,8 @@ export default function PreferencesScreen() {
                                 ))}
                             </Group>
 
-                            {/* Its own block, under a heading that marks the
-                                exception. Next to a switchable row it read as a
-                                contradiction, because the two statements share
-                                a subject and give it opposite rules. */}
+                            {/* Its own block under a heading: next to a switchable
+                                row it read as the same subject with opposite rules. */}
                             <Group title="Zawsze włączone">
                                 <View className="gap-0.5 px-5 py-3">
                                     <Text>

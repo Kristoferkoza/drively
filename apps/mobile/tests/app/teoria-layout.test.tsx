@@ -10,17 +10,9 @@ import TheoryLayout from '../../app/(app)/(tabs)/teoria/_layout';
 import AppLayout from '../../app/(app)/_layout';
 
 /**
- * What the Teoria stack owes the screens inside it.
- *
- * Same shape as `app-layout.test.tsx` (QA-MOBILE-001): expo-router's `Stack` is
- * mocked so the options a layout declares can be read back as serialised JSON,
- * which is the only output a layout has. Only the app stack needs the provider
- * stack; this layout reads nothing but the theme.
- *
- * Two regressions are pinned. A `headerShown: true` default stacks a native bar
- * reading "Kategorie" on top of the Tablica that `kategorie/index.tsx` already
- * draws, and a header themed for this tab alone makes /teoria/historia look
- * unlike every other pushed screen in the product.
+ * What the Teoria stack owes its screens, read back from the mocked `Stack` options as in
+ * `app-layout.test.tsx`: no default header over the Tablica `kategorie/index.tsx` draws,
+ * and no header theme of its own for pushed screens.
  */
 jest.mock('expo-router', () => {
     // require, not import: jest hoists this factory above the import block,

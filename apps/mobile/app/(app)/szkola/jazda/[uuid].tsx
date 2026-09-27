@@ -113,10 +113,8 @@ export default function SchoolLessonDetailScreen() {
 
                             <DetailsGroup lesson={data} />
 
-                            {/* The card gates itself on the same two flags.
-                                Naming them here as well keeps an empty inset
-                                out of the layout for everyone who may only
-                                read the lesson. */}
+                            {/* The card gates itself on the same two flags;
+                                naming them here keeps an empty inset out of the layout. */}
                             {(data.canComplete || data.canMarkNoShow) && (
                                 <View className="px-5 pt-5">
                                     <LessonCloseCard
@@ -126,10 +124,8 @@ export default function SchoolLessonDetailScreen() {
                                 </View>
                             )}
 
-                            {/* The official entry exists only once the lesson
-                                is closed - the backend creates it at
-                                completion, so offering it earlier would open an
-                                empty screen. */}
+                            {/* The backend creates the official entry at completion,
+                                so earlier this would open an empty screen. */}
                             {data.status === 'completed' && (
                                 <Group>
                                     <NavRow
@@ -242,10 +238,8 @@ function DetailsGroup({ lesson }: { lesson: SchoolLesson }) {
     return (
         <Group title="Szczegóły">
             <Row label="Temat" value={lesson.topicLabel} />
-            {/* The plate carries the category too, and the primitive hides it
-                from assistive tech on purpose. This row is where a screen
-                reader finds the category, and where it survives an empty value
-                that would drop the plate altogether. */}
+            {/* The plate hides the category from assistive tech, so a screen reader finds it here,
+                which also survives an empty value that drops the plate. */}
             <Row label="Kategoria" value={lesson.category || 'brak'} />
             <Row label="Instruktor" value={lesson.instructorName} />
             <Row label="Pojazd" value={lesson.vehicleName} />

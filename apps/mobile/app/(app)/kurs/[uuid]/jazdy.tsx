@@ -153,12 +153,8 @@ export default function CourseLessonsScreen() {
                 </Text>
             )}
 
-            {/* The list is full bleed by design: a row's surface and its
-                hairline run edge to edge, so this Screen carries no page
-                inset and every block inside pays for its own. QueryState
-                pads neither its skeleton nor its error, which left both of
-                those states flush against the edge, so the inset is given
-                back in exactly the two states that need it. */}
+            {/* The list is full bleed, so the Screen has no page inset;
+                QueryState pads neither its skeleton nor its error, so those two get it back. */}
             <View className={cn('flex-1', (isLoading || !!error) && 'px-5')}>
                 <QueryState
                     skeleton="list"
@@ -270,12 +266,8 @@ function LessonRow({
                 first && 'border-t',
             )}
         >
-            {/* One target for the screen reader instead of four fragments; the
-                buttons below stay separately focusable because they sit outside
-                this node. An explicit label replaces the child Text rather than
-                accumulating it, so every line rendered inside has to be named
-                here too, the meeting point included: on an upcoming lesson it
-                is the one fact the reader has to act on. */}
+            {/* One screen-reader target instead of four fragments; the buttons stay focusable outside it.
+                The label replaces the children, so every line is named here, the meeting point included. */}
             <View
                 accessible
                 accessibilityLabel={[

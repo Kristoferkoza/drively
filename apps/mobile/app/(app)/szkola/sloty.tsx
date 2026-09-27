@@ -226,15 +226,11 @@ export default function SchoolSlotsScreen() {
                     </View>
                 </Group>
 
-                {/* The horizontal padding sits here rather than on `Screen`, so
-                    the states `QueryState` owns (the skeleton, the failure and
-                    its retry button) keep the screen's margin instead of
-                    running to the edge. */}
+                {/* The padding sits here rather than on `Screen`, so the states `QueryState` owns
+                    keep the screen's margin. */}
                 <View className="gap-4 px-5 pt-5">
-                    {/* Unconditional, as before the rebuild. Nothing sets it
-                        outside the publish path today, but an error that can
-                        only be seen inside one branch is a message waiting to
-                        be lost. */}
+                    {/* Unconditional: an error visible inside
+                        only one branch is a message waiting to be lost. */}
                     {error && (
                         <Text
                             className="text-dense text-destructive"
@@ -254,12 +250,8 @@ export default function SchoolSlotsScreen() {
                     >
                         {hasProposals ? (
                             <View className="gap-5">
-                                {/* Phrased so it stays true after the first
-                                    tap. "Wszystko jest już zaznaczone" is only
-                                    the opening state, and untapping is the whole
-                                    interaction: that sentence would be false
-                                    from the first tap onward, directly above the
-                                    grid where the tap happened. */}
+                                {/* Phrased to stay true after the first tap,
+                                    since untapping is the whole interaction. */}
                                 <Text className="text-dense text-muted-foreground">
                                     Wystawimy zaznaczone godziny. Odznacz te,
                                     których nie chcesz.

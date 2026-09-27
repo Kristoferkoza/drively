@@ -20,10 +20,8 @@ import { ThemeProvider } from '@/theme/ThemeProvider';
 const queryClient = new QueryClient({
     defaultOptions: {
         queries: {
-            // A 4xx is the server's answer, not a hiccup: repeating a 403 or a
-            // 404 cannot change it and only doubles the wait before the screen
-            // says what happened. A network failure (status 0) and a 5xx still
-            // get their one retry, because those can pass.
+            // A 4xx is the server's answer and repeating it only delays the message;
+            // a network failure (status 0) and a 5xx get their one retry.
             retry: (failureCount, error) => {
                 if (
                     error instanceof ApiError &&

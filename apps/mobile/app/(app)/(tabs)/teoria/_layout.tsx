@@ -17,11 +17,8 @@ export default function TheoryLayout() {
                 contentStyle: { backgroundColor: colors.background },
             }}
         >
-            {/* The hub draws no header, but its title is still read: on iOS a
-                pushed screen's back button carries the previous route's title,
-                and `getHeaderTitle` falls back to the raw segment when none is
-                set, so every screen pushed from here offered a back button
-                labelled "index". */}
+            {/* The hub draws no header, but on iOS a pushed screen's back button carries this title,
+                and without one `getHeaderTitle` falls back to "index". */}
             <Stack.Screen name="index" options={{ title: 'Teoria' }} />
         </Stack>
     );

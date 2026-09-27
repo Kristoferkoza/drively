@@ -39,7 +39,7 @@ describe('apiErrorMessages', () => {
     });
 
     it('reads the sentence of a booking conflict, not the field it is about', () => {
-        // QA-37: `field` sits before `message` in the conflict entry, so the
+        // `field` sits before `message` in the conflict entry, so the
         // learner used to be told "enrollmentUuid".
         expect(
             apiErrorMessages({

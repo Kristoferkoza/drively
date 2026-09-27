@@ -230,13 +230,9 @@ export default function PaymentComplaintScreen() {
                 </Group>
             )}
 
-            {/* A second open ticket on one charge splits the school's answer
-                across two threads, which is what `canComplain` exists to
-                prevent. The payments screen hides its button on the same rule,
-                but a file route is deep-linkable and the backend does not
-                enforce it, so the form is withheld here rather than only there.
-                A settled ticket does not block a new one: a refund can go wrong
-                after the first one closed. */}
+            {/* A second open ticket on one charge would split the school's answer, and the route is
+                deep-linkable while the backend does not enforce it, so the form is withheld here too.
+                A settled ticket does not block a new one. */}
             {data && !canComplain(data) ? (
                 <View className="px-5 pt-5">
                     <Text className="text-dense text-muted-foreground">
@@ -272,10 +268,8 @@ export default function PaymentComplaintScreen() {
                         </View>
                     </Group>
 
-                    {/* Only the form is lifted. On iOS the padding is computed from the
-                view's own frame, and a frame that also contains the header is
-                taller than the screen; `bezpieczenstwo.tsx` scopes it the same
-                way for the same reason. */}
+                    {/* Only the form is lifted: on iOS the padding follows the view's own frame, and one
+                        including the header is taller than the screen (as in `bezpieczenstwo.tsx`). */}
                     <KeyboardAvoiding>
                         <Group title="Opis sprawy">
                             <View className="gap-4 p-5">

@@ -89,10 +89,8 @@ export default function ExamHistoryScreen() {
                 }
             />
 
-            {/* The rows run edge to edge, so this Screen carries no page inset
-                and every block inside pays for its own. QueryState pads neither
-                its skeleton nor its error, so the inset is given back in
-                exactly the two states that need it. */}
+            {/* The rows run edge to edge, so the Screen has no page inset;
+                QueryState pads neither its skeleton nor its error, so those two get it back. */}
             <View className={cn('flex-1', (isLoading || !!error) && 'px-5')}>
                 <QueryState
                     skeleton="list"

@@ -70,11 +70,8 @@ export default function ProfileScreen() {
                 }
             />
 
-            {/* The header degrades on its own and no row below needs the
-                account, so what is left for the query gate is the wait and the
-                failure. Both keep their retry; the failure now says the settings
-                under it still work, instead of leaving a red paragraph standing
-                where a header should be. */}
+            {/* The header degrades on its own and no row needs the account, so the gate covers the
+                wait and the failure, which says the settings below still work. */}
             <View className="px-5">
                 <QueryState
                     isLoading={isLoading}

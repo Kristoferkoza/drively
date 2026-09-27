@@ -16,15 +16,9 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import CourseChatScreen from '../../app/(app)/kurs/[uuid]/wiadomosci';
 
 /**
- * This screen absorbed the `ChatMessage` bubble, and these pin what it carried
- * plus what the rebuild has to keep true.
- *
- * The one that cost a review is the unread landmark. It is the only thing the
- * count from the server is used for, and it has to survive the two situations
- * that killed it: a warm cache, where the payload from the previous visit
- * already says zero, and a refetch mid-visit, which used to slide a boundary
- * held as a count forward over messages the reader had already been told were
- * new.
+ * What this screen carries from the `ChatMessage` bubble. The unread landmark must survive a
+ * warm cache that already says zero, and a mid-visit refetch must not slide it over messages
+ * already announced as new.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -115,13 +109,8 @@ const chat = (overrides: Partial<CourseChat> = {}): CourseChat => ({
 });
 
 /**
- * A client with the real app's cache settings, not the test defaults.
- *
- * `app/_layout.tsx` keeps a payload fresh for thirty seconds and alive for five
- * minutes after the screen is left, and that window is the whole subject here: a
- * push notification about a new message brings the learner back well inside it,
- * onto the previous visit's payload, which says zero unread. A client that never
- * caches cannot fail the way the product does.
+ * A client with the app's cache settings (fresh for thirty seconds, alive for five minutes):
+ * a push brings the learner back onto the previous payload, which says zero unread.
  */
 const warmClient = () =>
     new QueryClient({

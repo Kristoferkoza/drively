@@ -31,10 +31,8 @@ export default function SavedMaterialsScreen() {
         <Screen edges={['bottom']}>
             <Stack.Screen options={{ title: 'Zapisane' }} />
 
-            {/* The header the rest of the section carries. The count is the
-                one fact a saved list has before anything is read, and it
-                waits for the data: a zero drawn from a failed request would
-                say the list is empty when the app has no idea. */}
+            {/* The count waits for the data:
+                a zero from a failed request would claim the list is empty. */}
             <ScreenHeader
                 eyebrow="Strefa Kierowcy"
                 title="Zapisane"

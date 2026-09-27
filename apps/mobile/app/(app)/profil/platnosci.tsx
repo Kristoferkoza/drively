@@ -146,11 +146,8 @@ export default function PaymentsScreen() {
         >
             <Stack.Screen options={{ title: 'Płatności' }} />
 
-            {/* No plate: a payment history has no short fact to put on one,
-                and an initial taken from a name would be decoration, which is
-                the case the owner has already rejected. The plate's job here
-                falls to the first stat, which answers the question the screen
-                was opened for before a finger touches the glass. */}
+            {/* No plate: a payment history has no short fact for one; the first stat answers the
+                question the screen was opened for. */}
             <ScreenHeader
                 eyebrow="Twoje konto"
                 title="Płatności"

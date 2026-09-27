@@ -83,10 +83,8 @@ export default function SchoolVehiclesScreen() {
                         onRetry={vehicles.refetch}
                         errorText="Nie udało się wczytać pojazdów."
                     >
-                        {/* Virtualized, because the endpoint is not paginated:
-                            its own client comment says it returns every
-                            vehicle, so a multi-branch operator's whole fleet
-                            would otherwise mount at once. */}
+                        {/* Virtualized: the endpoint returns every vehicle,
+                            so a multi-branch fleet would mount at once. */}
                         <FlatList
                             className="flex-1"
                             data={items}

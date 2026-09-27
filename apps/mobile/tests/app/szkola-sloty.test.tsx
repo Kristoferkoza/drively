@@ -14,16 +14,9 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import SchoolSlotsScreen from '../../app/(app)/szkola/sloty';
 
 /**
- * This screen absorbed `SlotDayPicker`, so the behaviours that component
- * carried without a test of its own are pinned here: an opening is a toggle
- * that announces whether it is ticked, and a day that proposed nothing repeats
- * the backend's own sentence instead of vanishing.
- *
- * The rest is what the rebuild put at the top of the screen. The header now
- * states a count, and a count is a claim: it has to agree with the three Polish
- * plural forms, and it has to describe the ticks rather than the payload, or a
- * week whose four remaining days were never available reads as four days the
- * instructor missed.
+ * An opening is a toggle that announces whether it is ticked, and a day that proposed nothing
+ * repeats the backend's sentence. The header count agrees with Polish plurals and describes the
+ * ticks, not the payload.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },

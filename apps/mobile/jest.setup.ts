@@ -1,20 +1,9 @@
-// Global test setup (registered via jest.config `setupFilesAfterEnv`), so it
-// runs once the test framework and `@testing-library/react-native` matchers are
-// installed, before each test file.
-//
-// In-memory SecureStore: token round-trips (get/save/clear) work without the
-// native keystore. The `mock` name prefix is required by jest's hoist guard so
-// the factory may close over it.
+// Global test setup (jest `setupFilesAfterEnv`). In-memory SecureStore: token round-trips
+// work without the native keystore; the `mock` prefix satisfies jest's hoist guard.
 import { configure } from '@testing-library/react-native';
 
-// findBy/waitFor default to a 1000ms poll window. On CPU-constrained CI runners
-// the legitimate multi-hop async settle (React Query fetch + SecureStore read +
-// the ActiveSchoolProvider effect cascade) can exceed it, flaking SchoolSwitcher
-// even though the component settles correctly (12/12 locally). Widen the window:
-// findBy still resolves the instant the element appears, so passing tests get no
-// extra delay - this only gives a correct-but-CPU-starved settle more headroom.
-// It is not a sleep and hides no logic race; the deeper reduction is the
-// deferred set-state-in-effect cleanup in ActiveSchoolProvider.
+// A wider findBy/waitFor window for CPU-starved runners, where the multi-hop settle can
+// pass 1000 ms; it resolves the instant the element appears, so passing tests pay nothing.
 configure({ asyncUtilTimeout: 5000 });
 
 const mockSecureStore = new Map<string, string>();

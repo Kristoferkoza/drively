@@ -190,15 +190,9 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                 ]}
             />
 
-            {/* The one raised surface on the screen, because it holds the one
-                decision on it (DESIGN.md, "Gramatyka mobilna": a card is for an
-                object or for a decision). No `marker`: §5 point 2 reserves that
-                for the card naming the object of the screen, and the plate
-                above already does that job.
-
-                The blocked case says why instead of showing nothing. Dropping
-                the button silently left the learner hunting for an action the
-                screen had already decided against. */}
+            {/* The one raised surface, because it holds the one decision (DESIGN.md, "Gramatyka
+                mobilna"); no `marker`, since the plate already names the object. The blocked case
+                says why instead of silently dropping the button. */}
             <View className="px-5 pt-5">
                 <Card weight="hero" className="gap-3">
                     <Label>Następny krok</Label>
@@ -288,11 +282,8 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
             </Group>
 
             <Group title="Instruktor">
-                {/* The name belongs in the value slot, which Row emphasises. It
-                    used to sit in the muted label slot with "Przypisany" as its
-                    value, which reads the pair backwards, and it disappeared
-                    entirely while the assignment was still pending: the one
-                    moment the learner most wants to know who it will be. */}
+                {/* The name sits in the value slot, which Row emphasises,
+                    and shows while the assignment is still pending. */}
                 <Row label="Imię i nazwisko" value={course.instructor.name} />
                 <Row
                     label="Status"

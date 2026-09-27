@@ -74,14 +74,10 @@ export default function PublicSchoolScreen() {
             className="pb-6"
             onRefresh={school.refetch}
         >
-            {/* The bar keeps the name, the way the staff profile does. This
-                route is reachable as a deep link, so the bar is frequently the
-                only thing left once the reader has scrolled the header away,
-                and a generic "Profil szkoły" there would name no school. */}
-            {/* The navigator title stays generic on purpose: the header right
-                below it already carries the school's name in full, and both
-                are on screen at once, so repeating it there says the same thing
-                twice in two sizes. */}
+            {/* Kept apart from the header below,
+                which already carries the school's name. */}
+            {/* The navigator title stays generic: the header right below carries the full name,
+                and both are on screen at once. */}
             <Stack.Screen options={{ title: 'Szkoła jazdy' }} />
 
             {/* The header and the row groups run edge to edge, so the gutter
@@ -116,11 +112,8 @@ export default function PublicSchoolScreen() {
 
                             {data.description !== '' && (
                                 <View className="px-5 pt-5">
-                                    {/* The only field on this payload the
-                                        school wrote itself. Everything else is
-                                        a number somebody else computed about
-                                        them, and this one was being fetched and
-                                        dropped. */}
+                                    {/* The one field the school wrote itself;
+                                        everything else is computed about it. */}
                                     <Text>{data.description}</Text>
                                 </View>
                             )}
@@ -192,11 +185,9 @@ export default function PublicSchoolScreen() {
                                     </Group>
 
                                     <View className="gap-1 px-5 pt-2">
-                                        {/* `isComparable` is the backend's
-                                            finished answer, so the copy names
-                                            the consequence and never guesses
-                                            which of its three inputs is the
-                                            one missing. */}
+                                        {/* `isComparable` is the backend's answer,
+                                            so the copy names the consequence and
+                                            never guesses which input is missing. */}
                                         <Text className="text-caption text-muted-foreground">
                                             {course.isComparable
                                                 ? 'Cena zweryfikowana, porównujemy ją z ofertami innych szkół.'
@@ -255,10 +246,8 @@ export default function PublicSchoolScreen() {
                                             : data.city
                                     }
                                 />
-                                {/* Both states, not only the flattering one. A
-                                    badge that shows up when the school is in
-                                    the register and vanishes otherwise leaves
-                                    the reader unable to tell "not verified"
+                                {/* Both states: a badge shown only when the school
+                                    is in the register cannot tell "not verified"
                                     from "nobody asked". */}
                                 <Row
                                     label="Rejestr OSK"
@@ -296,11 +285,9 @@ export default function PublicSchoolScreen() {
                                             />
                                         ))}
                                     </Group>
-                                    {/* The profile carries a page of reviews,
-                                        not all of them. Saying how many there
-                                        are keeps the list from reading as the
-                                        whole picture when the school has
-                                        ninety. */}
+                                    {/* The profile carries one page of reviews,
+                                        and the count keeps it from reading
+                                        as the whole picture. */}
                                     {data.reviewCount > data.reviews.length && (
                                         <Text className="px-5 pt-2 text-caption text-muted-foreground">
                                             {`Pokazujemy ${data.reviews.length} ${plural(

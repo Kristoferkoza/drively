@@ -47,10 +47,8 @@ export function OfferCard({ offer }: { offer: SchoolOffer }) {
                 </Text>
             </View>
 
-            {/* No "Porównywalna" badge: most offers are, so it marked the rule
-                and left two chips on every card (DESIGN.md §5). The absence of
-                the warning block below is the signal, and the verification line
-                is the evidence for it. */}
+            {/* No "Porównywalna" badge: most offers are, so it would mark the rule (DESIGN.md §5);
+                the missing warning is the signal and the verification line the evidence. */}
             {offer.isComparable ? (
                 offer.verifiedAt && (
                     <Text className="text-caption text-muted-foreground">

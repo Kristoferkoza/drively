@@ -234,10 +234,8 @@ export function PracticeScreen({
             // and "Jeszcze raz" is how a fresh batch is asked for.
             onRefresh={drilling ? undefined : reload}
         >
-            {/* `teoria/_layout.tsx` hides the header for every screen in the
-                stack, so a pushed screen arrives with no title and no back
-                arrow. This one asks for its own, the way `teoria/offline.tsx`
-                does. */}
+            {/* `teoria/_layout.tsx` hides every header,
+                so this screen asks for its own, as `teoria/offline.tsx` does. */}
             <Stack.Screen options={{ headerShown: true, title }} />
             {renderBody()}
         </Screen>

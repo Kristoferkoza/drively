@@ -5,9 +5,7 @@ import { fireEvent, renderWithProviders, screen } from '@/test';
 
 import SchoolSettingsScreen from '../../app/(app)/szkola/ustawienia';
 
-// The form is the third character the redesign has to survive, after a detail
-// screen and a feed. What must not be lost: every field keeps a visible label,
-// a field the backend refuses stays non-editable rather than falsely typeable,
+// Every field keeps a visible label, a field the backend refuses stays non-editable,
 // and the save confirmation is announced.
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -81,7 +79,7 @@ describe('school settings form', () => {
     it('leads with the school itself, and shows no plate', async () => {
         // The plate carries a letter that means something: a licence category,
         // or the trade's own "L". The first letter of a school's name means
-        // nothing, so this screen deliberately has none (owner, 2026-08-29).
+        // nothing, so this screen deliberately has none.
         renderWithProviders(<SchoolSettingsScreen />);
 
         await screen.findByText('OSK Fenix');

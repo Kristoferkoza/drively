@@ -10,13 +10,8 @@ import { renderWithProviders, screen } from '@/test';
 import DocumentationScreen from '../../app/(app)/szkola/dokumentacja/[uuid]';
 
 /**
- * QA-MOBILE-004, carried over from SignaturePanel when the screen absorbed it.
- *
- * entrySteps.test.ts already pins the sentence itself. What it cannot pin is
- * the wiring: that a staff member who may neither sign, lock nor correct a
- * locked entry is the one who actually gets shown who to ask. That reader is
- * the whole point of the copy, and they are the reader most easily left with a
- * dead end.
+ * The wiring `entrySteps.test.ts` cannot pin: a member who may neither sign, lock nor correct
+ * a locked entry is the one shown who to ask, the reader most easily left at a dead end.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },

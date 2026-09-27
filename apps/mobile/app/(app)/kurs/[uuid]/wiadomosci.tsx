@@ -148,11 +148,8 @@ export default function CourseChatScreen() {
                     title={course?.school.name ?? 'Wiadomości'}
                 />
 
-                {/* The horizontal padding lives here rather than on the
-                    transcript. QueryState renders its error branch as a bare
-                    gap-3 View with no padding of its own, so without this "Nie
-                    udało się wczytać wiadomości." and its retry button sit
-                    flush against both edges of the phone. */}
+                {/* The padding lives here: QueryState's error branch has none,
+                    and its message and retry would sit flush against the edges. */}
                 <View className="flex-1 px-5">
                     <View className="flex-1">
                         <QueryState

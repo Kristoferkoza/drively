@@ -134,10 +134,8 @@ export default function CheckoutHandoffScreen() {
         >
             <Stack.Screen options={{ title: 'Płatność' }} />
 
-            {/* No plate: a payment has no short fact to carry on one, and an
-                initial taken from the product name would be decoration, which
-                the owner has already rejected. The amount takes that slot
-                instead, because it is the number this screen is about. */}
+            {/* No plate: a payment has no short fact for one, and an initial would be decoration;
+                the amount takes that slot as the number this screen is about. */}
             <ScreenHeader
                 eyebrow="Status płatności"
                 title={data?.productName ?? 'Płatność'}

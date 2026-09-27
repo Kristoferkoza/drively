@@ -3,21 +3,9 @@ import { renderWithProviders, screen } from '@/test';
 
 import CourseDetailScreen from '../../app/(app)/kurs/[uuid]/index';
 
-// This screen absorbed `CourseDetail`, so the behaviour that component carried
-// moves here rather than being deleted with it. The four booking-gate cases are
-// QA-MOBILE-003 verbatim: an ended or suspended enrollment 404s on the
-// backend's available-slots lookup (`get_user_active_course_or_404` only
-// resolves ACTIVE), so offering "Umów kolejną jazdę" there sent the learner to
-// a permanent, retry-forever "network error" for a course that will never book
-// again. Web gates the equivalent card on `status === 'ACTIVE'`
-// (CourseLessonBookingCard.tsx); this mirrors that.
-//
-// One thing had to get stricter in the move. The component test was
-// synchronous, so `queryByText(...)).toBeNull()` could only mean "absent". This
-// one renders a query, where "absent" is also what a still-loading screen looks
-// like, so every negative case first awaits the sentence that replaces the
-// button. That sentence is the other half of the fix: the old screen dropped
-// the button silently and never said why.
+// The booking card needs an ACTIVE course, as on the web (CourseLessonBookingCard.tsx): an
+// ended or suspended one 404s on the slots lookup and would retry forever. Each negative
+// case first awaits the sentence that replaces the button, since loading also looks absent.
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => ({ uuid: 'course-1' }),
     Stack: { Screen: () => null },
@@ -157,12 +145,8 @@ describe('CourseDetailScreen course facts', () => {
             },
         });
 
-        // The header stat and the "Praktyka" progress row report the same two
-        // numbers, so they have to report them as the same string. One of them
-        // used to read "20.5 / 30 godz.", which disagreed both with the row
-        // beside it and with the sibling Jazdy screen. Asserting the count is
-        // what catches a half-applied fix: repair one and leave the other, and
-        // this drops to a single match.
+        // The header stat and the "Praktyka" row report the same numbers as the same string;
+        // asserting the count catches a fix applied to only one of them.
         expect(await screen.findAllByText('20,5 z 30 h')).toHaveLength(2);
     });
 

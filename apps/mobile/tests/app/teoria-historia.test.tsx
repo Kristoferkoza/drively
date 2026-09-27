@@ -3,13 +3,8 @@ import { fireEvent, renderWithProviders, screen } from '@/test';
 
 import ExamHistoryScreen from '../../app/(app)/(tabs)/teoria/historia';
 
-// This screen absorbed ExamAttemptCard, and these pin what the card carried
-// plus what the row rebuild has to keep true. Two of them are about facts the
-// backend computes per attempt: `pass_score` is stored on the session (an
-// offline attempt salvaged after a withdrawn question gets a smaller maximum
-// and a proportionally smaller threshold), and `passed` compares the score
-// with that threshold independently of `status`, so an attempt can be expired
-// and passed at once.
+// The backend computes `pass_score` per attempt (a salvaged offline attempt has a smaller
+// threshold) and `passed` independently of `status`, so an attempt can be expired and passed.
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },

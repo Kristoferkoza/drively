@@ -11,18 +11,9 @@ import {
 import SchoolWorkSectionScreen from '../../app/(app)/szkola/[section]';
 
 /**
- * What this screen must not get wrong.
- *
- * Every slug the registry lists for mobile has a concrete route of its own, so
- * the only thing this catch-all renders in this build is a refusal, and it is
- * reached the way refusals are reached: a notification or a link kept from an
- * older build opens it as the root of the stack, with no back arrow over it.
- * A refusal with no way out leaves closing the app as the only move
- * (QA-MOBILE-029), which is the defect these tests pin.
- *
- * The gate itself is not re-tested here (SchoolGate.test.tsx owns the four
- * states); what is pinned is that the way out is on every state a user can
- * land in, and that it leads somewhere that is not the same refusal again.
+ * This catch-all renders only a refusal, usually as the stack's root from an old link or a
+ * notification, so every state offers a way out to somewhere that is not the same refusal.
+ * The gate itself is tested in SchoolGate.test.tsx.
  */
 let mockSlug = 'nieznana-sekcja';
 
@@ -79,7 +70,7 @@ describe('SchoolWorkSectionScreen', () => {
 
         // dismissTo, not replace: this screen sits over the tab entry the user
         // came from, and replacing it would leave that entry orphaned
-        // underneath (QA-MOBILE-031).
+        // underneath.
         expect(mockedDismissTo).toHaveBeenCalledWith('/praca');
     });
 

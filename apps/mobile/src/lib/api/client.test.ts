@@ -42,11 +42,8 @@ describe('apiFetch', () => {
     // for minutes with nothing to show, because no error ever arrived.
     it('gives up on a request that never answers, and says why', async () => {
         await saveTokens('access-1', 'refresh-1');
-        // Silence until the client gives up, then a rejection: that is what a
-        // real `fetch` does with an aborted signal, and the whole point of the
-        // change is that the client is the one deciding when to stop waiting.
-        // An atrapa that ignored the signal would hang the test instead of the
-        // phone, which is exactly how the first version of this test failed.
+        // Silence until the client gives up, then a rejection, as a real `fetch` does with an
+        // aborted signal; a stub ignoring the signal would hang the test instead.
         globalThis.fetch = jest.fn(
             (_url: unknown, init?: RequestInit) =>
                 new Promise((_resolve, reject) => {

@@ -104,11 +104,9 @@ export default function VehicleDetailScreen() {
                                 </Card>
                             )}
 
-                            {/* The plate is decoration and the primitive hides
-                                it from assistive tech, so the category it shows
-                                is a labelled row here as well, the same
-                                arrangement szkola/jazda/[uuid] uses. The other
-                                two facts appear nowhere else on this screen. */}
+                            {/* The plate is hidden from assistive tech, so its category
+                                is a labelled row here too, as in szkola/jazda/[uuid];
+                                the other two facts appear nowhere else. */}
                             <Group title="Dane pojazdu">
                                 <Row
                                     label="Kategoria"
@@ -127,10 +125,8 @@ export default function VehicleDetailScreen() {
                                 />
                             </Group>
 
-                            {/* The card above answers whether the car may be
-                                driven; these are the dates it answered from,
-                                plus the optional cover it deliberately does not
-                                answer from. */}
+                            {/* The dates the card above answered from,
+                                plus the optional cover it does not answer from. */}
                             <Group title="Ważność">
                                 <ValidityRow
                                     label="Przegląd"

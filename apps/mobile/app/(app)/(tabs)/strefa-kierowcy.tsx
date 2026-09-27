@@ -53,10 +53,8 @@ export default function DriverZoneHubScreen() {
                 square would be the decoration the plate exists to prevent. */}
             <ScreenHeader title="Strefa kierowcy" />
 
-            {/* The answer, above everything that merely leads somewhere. It
-                needs no label of its own: the card carries one, and its meta
-                line says from when the rule applies, which is the fact that
-                puts it above the rows. */}
+            {/* The answer, above everything that merely leads somewhere;
+                the card's meta line says from when the rule applies. */}
             <View className="px-5 pt-5">
                 <QueryState
                     isLoading={legalUpdates.isLoading}

@@ -247,10 +247,8 @@ export default function ExamScreen() {
             <>
                 {offline && (
                     <View className="px-5 pt-5">
-                        {/* The exception, and the only card on this face of
-                            the screen: everything below reads exactly as it
-                            does online, and this is the one line saying the
-                            exam is not being run by the server. */}
+                        {/* The only card on this face: everything else reads as online,
+                            and this line says the server is not running the exam. */}
                         <Note icon={CloudOff} marker={!exam.error}>
                             Bez połączenia. Pytania pochodzą z bazy pobranej na
                             telefon, wynik policzy telefon, a do historii trafi
@@ -260,11 +258,8 @@ export default function ExamScreen() {
                 )}
 
                 <Group title="Zanim zaczniesz">
-                    {/* Only with an answer in hand: an access call still in
-                        flight must not be reported as "no subscription"
-                        (read the other way round). Offline the
-                        free daily limit is a server-side count and decides
-                        nothing, so there is nothing to state. */}
+                    {/* Only with an answer in hand, so a pending access call never reads as "no subscription";
+                        offline the free daily limit is a server count and decides nothing. */}
                     {access && !offline ? (
                         hasAccess ? (
                             <Row label="Podejścia dziś" value="Bez limitu" />
@@ -281,10 +276,8 @@ export default function ExamScreen() {
                             />
                         )
                     ) : null}
-                    {/* The two rules that change what a learner does, and the
-                        reason the paragraph existed at all: the clock runs per
-                        question, and silence is scored as a wrong answer, so
-                        guessing beats leaving one out. */}
+                    {/* The two rules that change what a learner does: the clock runs per question,
+                        and silence scores as wrong, so guessing beats skipping. */}
                     <Row label="Limit czasu" value="Osobny na każde pytanie" />
                     <Row
                         label="Brak odpowiedzi"

@@ -25,20 +25,9 @@ import { renderWithProviders, screen, waitFor } from '@/test';
 import TheoryOfflineScreen from '../../app/(app)/(tabs)/teoria/offline';
 
 /**
- * What the offline download screen owes the learner, asserted against the
- * screen itself.
- *
- * Two of these are regressions the rebuild introduced and this file pins so
- * they cannot come back: a paused download reopened with its layers forgotten
- * (the button offered to finish it and then wrote the package off as complete
- * without the films), and the new-release notice disappearing whenever access
- * had lapsed, which is the one state where somebody is most likely to spend
- * hundreds of megabytes for nothing. The rest is what `LayerRow` and
- * `CatalogUpdateNotice` used to render before they were folded in here.
- *
- * The disk and the network are mocked at the module boundary; everything the
- * screen decides for itself (which layers are ticked, which sentence is shown,
- * what the button says) runs for real.
+ * What the offline download screen owes the learner: a paused download resumes with its
+ * layers, and the new-release notice survives lapsed access. Disk and network are mocked at
+ * the module boundary; everything the screen decides runs for real.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -205,10 +194,8 @@ describe('theory offline download screen', () => {
         expect(await screen.findByText('2137')).toBeTruthy();
     });
 
-    // The defect this file exists for: a download paused with the films ticked
-    // came back with them unticked, so "Dokończ pobieranie" fetched the images
-    // again, wrote the package off as complete, and the films were never
-    // mentioned again.
+    // A download paused with the films ticked must resume with them,
+    // not finish without them and call the package complete.
     it('finishes a paused download with the layers it was started with', async () => {
         show({
             stored: state({ layers: ['images', 'videos'], complete: false }),

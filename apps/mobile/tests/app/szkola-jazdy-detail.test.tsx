@@ -3,11 +3,8 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 
 import PublicSchoolScreen from '../../app/(app)/szkola-jazdy/[uuid]';
 
-// QA-MOBILE-022: this screen hid `basePrice` behind an empty `priceSource`,
-// a gate documented (docs/features/public-school-search.md, "Porownanie
-// szkol") for the three-school comparator only. The public profile is not
-// that view, so it must show the price the same way the web profile does:
-// unconditionally.
+// The public profile shows `basePrice` unconditionally, as the web profile does: the
+// `priceSource` gate belongs to the comparator only (docs/features/public-school-search.md).
 const mockRouterReplace = jest.fn();
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => ({ uuid: 'school-1' }),
@@ -70,12 +67,8 @@ describe('PublicSchoolScreen', () => {
         expect(screen.queryByText('Do potwierdzenia w szkole')).toBeNull();
     });
 
-    // QA-MOBILE-029: this route is reachable as a deep link (ad, saved link,
-    // notification) and can therefore be the root of the navigation stack,
-    // with no back arrow. A school that genuinely does not exist means
-    // "Spróbuj ponownie" never succeeds, so the error state must offer a way
-    // back into the app instead of leaving the system back button as the
-    // only exit.
+    // A deep link can make this route the stack's root with no back arrow, and a missing school
+    // never loads, so the error state offers a way back into the app.
     it('offers a way back to the search screen when the school fails to load', async () => {
         mockedFetchSchoolDetail.mockRejectedValue(new Error('404'));
 

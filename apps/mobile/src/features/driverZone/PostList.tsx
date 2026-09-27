@@ -63,12 +63,8 @@ export function PostList({
 
     return (
         <View className="flex-1 gap-4">
-            {/*
-             * No magnifier glyph in front of it. Nothing in this app calls
-             * `cssInterop` on lucide, so `className` on an icon reaches
-             * nothing: the one that used to sit here was drawn in the library
-             * fallback colour rather than in `muted-foreground`.
-             */}
+            {/* No magnifier glyph: nothing calls `cssInterop` on lucide,
+                so `className` on an icon reaches nothing. */}
             <Input
                 placeholder={searchPlaceholder}
                 autoCapitalize="none"
@@ -103,12 +99,8 @@ export function PostList({
                         </View>
                     )}
 
-                    {/*
-                     * Beside the list, not inside its ListHeaderComponent: a
-                     * header that scrolls off with the first screenful stops
-                     * naming the bare values under it, while the rows keep
-                     * going for up to a hundred entries.
-                     */}
+                    {/* Beside the list, not in its ListHeaderComponent,
+                        which would scroll away from the values it names. */}
                     {rows.length > 0 && (
                         <PostColumnHeader
                             title={hasSearch ? 'Wyniki' : 'Wcześniejsze'}

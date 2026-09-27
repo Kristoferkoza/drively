@@ -137,12 +137,8 @@ export default function SchoolInboxScreen() {
                 access={access}
                 deniedDescription="Nie masz uprawnień do skrzynki operacyjnej szkoły."
             >
-                {/*
-                 * No plate: the object of this screen is a queue, and a queue
-                 * has no letter that stands for anything. Its size is the
-                 * headline instead, and "Pilne" beside it is the one number no
-                 * bucket carries, because urgency cuts across all of them.
-                 */}
+                {/* No plate: a queue has no letter that stands for anything, so its size is the headline,
+                    and "Pilne" beside it is the one number that cuts across every bucket. */}
                 <ScreenHeader
                     eyebrow={access.activeSchool?.schoolName}
                     title={describeQueueSize(counts ? openCount : null)}
@@ -185,13 +181,8 @@ export default function SchoolInboxScreen() {
                     </Group>
                 )}
 
-                {/*
-                 * The buckets are sorted worst-first: a school with more
-                 * overdue items than fit on one page never reaches "Dziś" at
-                 * all under "Wszystko". These counts come from
-                 * the unfiltered backend totals, not from the page that
-                 * arrived, and picking one narrows the fetch to just it.
-                 */}
+                {/* Buckets sort worst-first, so "Wszystko" may never reach "Dziś"; the counts are the
+                    backend's unfiltered totals, and picking one narrows the fetch to it. */}
                 <Tabs
                     className="mt-5"
                     options={[
@@ -268,14 +259,9 @@ export default function SchoolInboxScreen() {
                         ) : (
                             groups.map((group) => (
                                 <View key={group.key}>
-                                    {/* The number is the rows visible right
-                                        here, after the kind filter. The tab
-                                        above carries the bucket's backend
-                                        total, which no filter narrows, so the
-                                        two are different facts: without this
-                                        one, three rows sit under a tab that
-                                        says forty and nothing states the
-                                        three. */}
+                                    {/* The rows visible here, after the kind
+                                        filter; the tab carries the bucket total,
+                                        which no filter narrows. */}
                                     <Label
                                         className="px-5 pb-2 pt-4"
                                         style={{

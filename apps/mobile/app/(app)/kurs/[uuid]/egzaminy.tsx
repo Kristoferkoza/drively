@@ -147,10 +147,8 @@ export default function CourseExamsScreen() {
             >
                 <Stack.Screen options={{ title: 'Egzaminy' }} />
 
-                {/* Outside QueryState on purpose, as on the sibling `jazdy`
-                    screen: a failed fetch otherwise leaves one sentence and a
-                    retry button, with nothing on screen saying which course
-                    failed to load. */}
+                {/* Outside QueryState, as on `jazdy`: a failed fetch would otherwise leave
+                    no word of which course failed to load. */}
                 <ScreenHeader
                     // A licence category is exactly what the plate is for.
                     // Without the course there is no category, and an invented
@@ -179,10 +177,8 @@ export default function CourseExamsScreen() {
                     }
                 />
 
-                {/* The rows run edge to edge, so this Screen carries no page
-                    inset and every block inside pays for its own. QueryState
-                    pads neither its skeleton nor its error, so the inset is
-                    given back in exactly the two states that need it. */}
+                {/* The rows run edge to edge, so the Screen has no page inset;
+                    QueryState pads neither its skeleton nor its error, so those two get it back. */}
                 <View className={cn((isLoading || !!error) && 'px-5 pt-5')}>
                     <QueryState
                         skeleton="list"
@@ -299,11 +295,8 @@ function NextExamCard({
             testID="next-exam"
             className="mx-5 mt-5 gap-3"
         >
-            {/* One target for the screen reader instead of five fragments; the
-                button stays separately focusable because it sits outside this
-                node. An explicit label replaces the child Text rather than
-                accumulating it, so every line rendered inside is named here
-                too, the note included. */}
+            {/* One screen-reader target instead of five fragments; the button stays focusable outside
+                it. The label replaces the children, so every line inside is named here, the note included. */}
             <View
                 accessible
                 accessibilityLabel={[

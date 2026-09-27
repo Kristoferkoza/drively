@@ -45,21 +45,16 @@ export class NetworkError extends ApiError {
     }
 }
 
-// A phone on a weak cell connection does not get a refused connection, it gets
-// silence, and `fetch` waits for the operating system's own limit, which is
-// minutes. The screen spins the whole time with nothing to show. Fifteen seconds
-// is long enough for a slow uplink to finish a normal request and short enough
-// that somebody waiting learns the request is not coming.
+// A weak cell connection gives silence, not a refusal, and `fetch` would wait minutes;
+// 15 s lets a slow uplink finish and tells a waiting person the request is not coming.
 export const REQUEST_TIMEOUT_MS = 15_000;
 
 export const TIMEOUT_MESSAGE =
     'Serwer nie odpowiedział na czas. Sprawdź połączenie i spróbuj ponownie.';
 
-/** The id this request travels under, so a support report can quote it.
- *
- * Plain randomness, like the funnel's session key: this correlates one request
- * with one log line, it is not a secret and must not become a device
- * identifier, so it is minted per request and never stored.
+/**
+ * The id this request travels under, so a support report can quote it: minted per
+ * request and never stored, so it cannot become a device identifier.
  */
 function correlationId(): string {
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;

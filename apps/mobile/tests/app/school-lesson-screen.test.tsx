@@ -5,12 +5,8 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 
 import SchoolLessonDetailScreen from '../../app/(app)/szkola/jazda/[uuid]';
 
-// The screen was five cards of equal weight and is now the "Tablica" header
-// over row groups; the rebuild also deleted LessonDetail and LessonContactCard,
-// which nothing else used. Nothing pinned the composition before, so these
-// tests hold what the redesign is allowed to keep and the two facts it must not
-// lose: the licence category stays reachable by a screen reader, and a lesson
-// that cannot be loaded offers a way out.
+// The "Tablica" header over row groups: the licence category stays reachable by a screen
+// reader, and a lesson that cannot be loaded offers a way out.
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
@@ -85,11 +81,8 @@ describe('SchoolLessonDetailScreen', () => {
 
         renderWithProviders(<SchoolLessonDetailScreen />);
 
-        // ScreenHeader hides the plate from assistive tech, and RNTL skips
-        // hidden subtrees by default, so this match is the labelled row and
-        // nothing else. An hour-balance lesson settles as "Saldo godzin",
-        // which never names the category, so a plate-only category would be
-        // absent from the accessibility tree entirely.
+        // The plate is hidden from assistive tech and RNTL skips hidden subtrees, so this match is
+        // the labelled row; an hour-balance lesson never names its category elsewhere.
         expect(await screen.findByText('C+E')).toBeTruthy();
         expect(screen.getByText('Kategoria')).toBeTruthy();
         expect(screen.getByText('Saldo godzin')).toBeTruthy();
@@ -196,10 +189,8 @@ describe('SchoolLessonDetailScreen', () => {
         expect(mockPush).toHaveBeenCalledWith('/szkola/dokumentacja/lesson-1');
     });
 
-    // QA-MOBILE-029: a notification or a saved link can make this screen the
-    // root of the stack, with no back arrow, and the backend answers 404 for a
-    // colleague's lesson. Retrying that never succeeds, so the error state has
-    // to lead somewhere.
+    // This screen can be the stack's root with no back arrow, and a colleague's lesson is a 404
+    // that retrying never fixes, so the error state leads somewhere.
     it('offers a way back when the lesson cannot be loaded at all', async () => {
         mockedFetchSchoolLesson.mockRejectedValue(new Error('404'));
 

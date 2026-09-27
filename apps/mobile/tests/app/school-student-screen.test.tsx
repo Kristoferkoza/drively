@@ -8,11 +8,8 @@ import { renderWithProviders, screen } from '@/test';
 
 import SchoolStudentDetailScreen from '../../app/(app)/szkola/kursant/[uuid]';
 
-// The learner's card was a stack of six equally weighted cards; it is now the
-// "Tablica" header over one marked card and a set of row groups. These tests
-// carry the guards that came with the deleted `MoneyCard` (QA-MOBILE-024 and
-// ABAC-03) plus the ones the redesign itself needs: a risk has to say how bad
-// it is, and every hour on the screen has to be written in Polish.
+// The learner's card as the "Tablica" header over one marked card and row groups: the course
+// amount keeps its scale, a risk says how bad it is, and every hour is written in Polish.
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => ({ uuid: 'e-1' }),
     Stack: { Screen: () => null },
@@ -89,10 +86,8 @@ const student = (overrides: Partial<StudentDetail> = {}): StudentDetail => ({
 });
 
 describe('school student screen', () => {
-    // QA-MOBILE-024: this roster row is always a course payment
-    // (`CoursePayment`, mirrored from a `course_enrollment`
-    // `CheckoutSession.amount`), already whole zloty, so it must not be
-    // divided by 100 the way the rest of the payment module is.
+    // This row is always a course payment, already whole zloty,
+    // so it is not divided by 100 like the rest of the payment module.
     it('shows the course amount at its real zloty scale, not divided by 100', async () => {
         mockedFetch.mockResolvedValue(
             student({ payment: payment({ amount: 4960 }) }),
@@ -117,7 +112,7 @@ describe('school student screen', () => {
         expect(await screen.findByText('500,00 zł')).toBeTruthy();
     });
 
-    // ABAC-03: the backend drops the amounts for a reader without the finance
+    // The backend drops the amounts for a reader without the finance
     // capability and keeps the status. A blank there reads as a broken screen,
     // and a zero would be a lie about the school's books.
     it('says amounts are withheld instead of printing a blank', async () => {
@@ -137,10 +132,8 @@ describe('school student screen', () => {
     });
 
     it('tells a medium risk apart from the low one listed above it', async () => {
-        // `build_school_student_risks` appends by category, and inside the
-        // lesson block the LOW "Wiele odwołanych jazd" is appended before the
-        // MEDIUM "Nieobecność na jeździe". Without a severity of its own each
-        // title renders in the same bold type and the order misleads.
+        // `build_school_student_risks` appends by category, so a LOW risk may come before a MEDIUM
+        // one; without its own severity each title reads the same.
         mockedFetch.mockResolvedValue(
             student({
                 risks: [

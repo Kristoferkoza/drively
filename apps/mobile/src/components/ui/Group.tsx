@@ -64,10 +64,8 @@ export function Row({
                 !last && 'border-b border-border',
             )}
         >
-            {/* The label gives way first: it is the shorter and the more
-                predictable of the two, and a value that runs off the edge is
-                the one the reader actually came for (a registry number was
-                being cut, owner's note 2026-08-29). */}
+            {/* The label gives way first: it is shorter and more predictable,
+                and the value is what the reader came for. */}
             <Text className="shrink text-dense text-muted-foreground">
                 {label}
             </Text>

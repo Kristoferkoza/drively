@@ -133,10 +133,8 @@ export default function ServicesScreen() {
                 stats={stats}
             />
 
-            {/* The rows run edge to edge, so the page carries no inset of its
-                own and every block pays for its own. QueryState pads neither
-                its skeleton nor its error, so the gutter is handed back in
-                exactly those two states. */}
+            {/* The rows run edge to edge, so the page has no inset;
+                QueryState pads neither its skeleton nor its error, so those two get it back. */}
             <View className={cn('pb-6', (isLoading || isError) && 'px-5')}>
                 {/* Both queries feed one screen, so both belong in one state:
                     an orders failure used to leave the page looking merely
@@ -187,12 +185,9 @@ export default function ServicesScreen() {
 
                             {closed.length > 0 && (
                                 <View className="mt-5">
-                                    {/* Deliberately not a Group: rank rides on
-                                        the surface, so a spent pool stays on
-                                        the page background while the ones with
-                                        hours left own the card. Same hairline,
-                                        one step quieter, no badge needed to
-                                        say it. */}
+                                    {/* Not a Group: rank rides on the surface,
+                                        so spent pools stay on the background
+                                        while pools with hours left own the card. */}
                                     <Label className="px-5 pb-2">
                                         Zamknięte pakiety
                                     </Label>

@@ -428,10 +428,8 @@ export function finishExamSession(sessionId: string): Promise<ExamSession> {
     ).then(parseSession);
 }
 
-// GET /api/v1/theory/public/catalog/ (backend TheoryCatalogAttributionSerializer).
-// One sentence naming the source of the questions (LEGAL-06). Built by the
-// backend so this app and the web say the same thing, and open to everyone,
-// because an attribution only signed-in people can read is not an attribution.
+// GET /api/v1/theory/public/catalog/: one sentence naming the source of the questions, built
+// by the backend for web and app alike and open to everyone, as an attribution must be.
 const catalogAttributionSchema = z.object({ attribution: z.string().min(1) });
 
 export async function fetchCatalogAttribution(): Promise<string | null> {

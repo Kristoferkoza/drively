@@ -199,10 +199,8 @@ export default function TheoryHubScreen() {
                 {summary && <QuestionBankProgress summary={summary} />}
             </ScreenHeader>
 
-            {/* Tabs, not chips: picking a category swaps every number and every
-                list under it, which is navigation rather than filtering, and
-                twelve of them never fit the width. A single category is not a
-                question, so there is nothing to ask. */}
+            {/* Tabs, not chips: a category swaps every number and list under it, which is navigation,
+                and a single category asks nothing. */}
             {categories.length > 1 && (
                 <Tabs
                     options={categories.map((item) => ({
@@ -351,15 +349,9 @@ export default function TheoryHubScreen() {
                                                 attempt={attempt}
                                             />
                                         ))}
-                                        {/* From the first attempt, not from the
-                                            fourth: the preview row carries the
-                                            score and the date, while the pass
-                                            threshold, the time taken and the
-                                            correct-answer count live only on
-                                            the history screen. Gating this on a
-                                            full preview left a learner with one
-                                            or two exams no way to reach them at
-                                            all. */}
+                                        {/* From the first attempt: the pass
+                                            threshold, time and correct count
+                                            live only on the history screen. */}
                                         <NavRow
                                             icon={History}
                                             label="Historia egzaminów"
@@ -382,10 +374,8 @@ export default function TheoryHubScreen() {
                                 )}
                             </Group>
 
-                            {/* Only with an answer in hand: an access call that
-                                has not landed yet must not be reported as "no
-                                subscription", which is the access gate read the
-                                other way round. */}
+                            {/* Only with an answer in hand, so a pending
+                                access call never reads as "no subscription". */}
                             {access && (
                                 <Group title="Dostęp">
                                     <Row
@@ -409,13 +399,9 @@ export default function TheoryHubScreen() {
                                                 }
                                                 danger={freeRemaining === 0}
                                             />
-                                            {/* ponytail: the web CTA links to
-                                                /platnosci/cennik to buy; mobile
-                                                has no checkout screen and no
-                                                configured web origin to deep
-                                                link to, so the upsell stays
-                                                informational until mobile
-                                                payments land. */}
+                                            {/* ponytail: mobile has no checkout
+                                                and no web origin to link to, so the
+                                                upsell stays informational until then. */}
                                             <View className="px-5 py-3">
                                                 <Text className="text-dense text-muted-foreground">
                                                     Nielimitowana nauka teorii

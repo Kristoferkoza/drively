@@ -124,13 +124,8 @@ export default function SchoolLessonListScreen() {
                     )}
                 </QueryState>
 
-                {/*
-                 * Closing a lesson and signing its paperwork are two halves of
-                 * the same evening, and until now the second half had no way in
-                 * from the phone. It sits under the list rather
-                 * than above it: the list is what this screen is for, and a
-                 * door placed before it pushed the first lesson off the fold.
-                 */}
+                {/* Closing a lesson and signing its paperwork belong to the same evening;
+                    under the list, since the list is what this screen is for. */}
                 <Group>
                     <NavRow
                         icon={FileCheck2}

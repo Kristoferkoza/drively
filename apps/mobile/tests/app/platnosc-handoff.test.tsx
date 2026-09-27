@@ -14,19 +14,9 @@ import {
 import CheckoutHandoffScreen from '../../app/(app)/platnosc/[uuid]';
 
 /**
- * What the checkout handoff screen must not get wrong.
- *
- * Two of these are the defects the rebuild shipped with. The screen kept a
- * private copy of the status system's tone-to-glyph map, so a cancelled
- * session grew a glyph web does not draw, and it rendered the header outside
- * the loading gate with an empty `stats`, so the header grew by a whole row the
- * moment the fetch landed and pushed the outcome down under the reader's thumb.
- * Both are invisible to a type checker and to a reader of the diff, which is
- * why they are asserted here.
- *
- * The rest is the contract the screen has always carried: the return from the
- * provider proves nothing, only the server's answer does, so every action ends
- * in another read.
+ * What the checkout handoff screen must not get wrong: the glyph comes from the shared status
+ * map, the header keeps its height while loading, and the provider's return proves nothing,
+ * so every action ends in another read.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -74,10 +64,8 @@ const show = (data: Payment) => {
 };
 
 describe('checkout handoff screen', () => {
-    // The header stands above the gate in every state, so it has to hold the
-    // height of the row it is going to grow. Without the reservation the stats
-    // row appears the instant the answer lands and shoves everything below it
-    // down (DESIGN.md §6, "loading bez skakania layoutu").
+    // The header sits above the gate, so it reserves the stats row,
+    // or the row pushes everything down on arrival (DESIGN.md §6).
     it('reserves the header stats row while the payment is loading', async () => {
         show(payment());
 
@@ -97,11 +85,8 @@ describe('checkout handoff screen', () => {
         ).toBeTruthy();
     });
 
-    // The label comes from the payment module's own status table, the same one
-    // the list and web read, and the sentence from the checkout view. A screen
-    // that starts naming statuses itself is the first half of the divergence
-    // this test exists to catch; the second half is the glyph, which only
-    // `Badge` may decide (DESIGN.md §5, "Kolor i status").
+    // The label comes from the payment module's status table, shared with the list and the web,
+    // and the glyph only from `Badge` (DESIGN.md §5, "Kolor i status").
     it.each([
         ['SUCCEEDED', 'Opłacona', 'Płatność zaksięgowana'],
         ['CANCELLED', 'Anulowana', 'Płatność przerwana'],
@@ -174,7 +159,7 @@ describe('checkout handoff screen', () => {
 
     // A deep link and a notification both open this screen as the root of the
     // stack: with no back arrow behind it and a retry that cannot succeed, the
-    // only way out would be leaving the app (QA-MOBILE-029).
+    // only way out would be leaving the app.
     it('offers a way out when the payment cannot be read at all', async () => {
         mockedFetch.mockRejectedValue(new Error('network'));
         renderWithProviders(<CheckoutHandoffScreen />);

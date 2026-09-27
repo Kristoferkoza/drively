@@ -95,12 +95,8 @@ export default function SchoolConversationScreen() {
                     title={conversation.data?.studentName ?? 'Rozmowa'}
                 />
 
-                {/* The horizontal padding lives here rather than on the
-                    transcript. SchoolGate and QueryState both render their
-                    error branch as a bare gap-3 View with no padding of their
-                    own, and it used to come from the Screen: without it "Nie
-                    udało się wczytać danych szkoły." and its retry button sit
-                    flush against both edges of the phone. */}
+                {/* The padding lives here: SchoolGate's and QueryState's error branches have none,
+                    and their message and retry would sit flush against the edges. */}
                 <View className="flex-1 px-5">
                     <SchoolGate
                         access={access}

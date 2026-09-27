@@ -6,11 +6,8 @@ import { keys } from '@/lib/query/keys';
 import { fetchCatalogAttribution } from './api';
 
 /**
- * Names the source of the questions on every screen that shows them (LEGAL-06).
- *
- * The sentence and the catalogue version come from the backend, the same ones
- * the web renders. Renders nothing while it is loading or when no release is
- * published, because a half-written attribution is worse than none.
+ * Names the source of the questions on every screen that shows them, with the backend's
+ * sentence and catalogue version; nothing while loading or without a release.
  */
 export function QuestionSourceNote() {
     const { data } = useQuery({

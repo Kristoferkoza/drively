@@ -5,11 +5,8 @@ import { renderWithProviders, screen } from '@/test';
 
 import StaffMemberScreen from '../../app/(app)/szkola/pracownik/[uuid]';
 
-// The screen was a stack of four equally weighted cards, which fit four facts
-// on a 2400px display and made the person's name look no more important than a
-// one-sentence note. It is now the "Tablica" header over row groups. These
-// tests pin the behaviour that redesign must not lose: the person leads, and an
-// expired document says so in words, not only in red.
+// The "Tablica" header over row groups: the person leads,
+// and an expired document says so in words, not only in red.
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => ({ uuid: 'staff-1' }),
     Stack: { Screen: () => null },

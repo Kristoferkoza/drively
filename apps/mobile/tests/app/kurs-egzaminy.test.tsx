@@ -12,13 +12,8 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import CourseExamsScreen from '../../app/(app)/kurs/[uuid]/egzaminy';
 
 /**
- * This screen absorbed CourseExamCard and StateExamForm, and these pin what the
- * two carried plus what the rebuild has to keep true.
- *
- * The one that cost a review is `resultNote`. The learner types it into the
- * form on this very screen, where the field is "Notatka" and the placeholder is
- * "Np. WORD Kraków", so it is normally the exam centre: a booked date that does
- * not print it back can only be read by reopening the form that wrote it.
+ * What this screen carries from CourseExamCard and StateExamForm. `resultNote` is usually
+ * the exam centre ("Np. WORD Kraków"), so a booked date prints it back.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },

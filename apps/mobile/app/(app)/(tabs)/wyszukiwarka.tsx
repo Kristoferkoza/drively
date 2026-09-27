@@ -324,11 +324,8 @@ function SchoolRow({
                     {meta.join(' · ')}
                 </Text>
 
-                {/* A published slot is the exception on this list and the
-                    only thing on the row that can be acted on today, so it
-                    keeps the full text colour while a school with no
-                    schedule recedes. The words differ too, so nothing here
-                    rides on tone alone. */}
+                {/* A published slot is the one thing on the row actionable today, so it keeps the full
+                    text colour while a school without a schedule recedes; the words differ too. */}
                 <Text
                     className={cn(
                         'text-caption',

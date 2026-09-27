@@ -100,11 +100,9 @@ export default function SchoolFinancesScreen() {
                                 ]}
                             />
 
-                            {/* The one card and the one marker on the screen.
-                                It holds a single number, because that number is
-                                the reason the screen was opened; the split and
-                                the arrears are rows underneath, where they
-                                cannot compete with it. */}
+                            {/* The one card and marker: it holds the number
+                                the screen is opened for, and the split and the
+                                arrears are rows below it. */}
                             <Card
                                 weight="hero"
                                 marker
@@ -151,13 +149,9 @@ export default function SchoolFinancesScreen() {
                                         'PLN',
                                     )}
                                 />
-                                {/* Always this shape, whatever the count says,
-                                    so the reader can compare it against
-                                    yesterday's glance. What changes when
-                                    somebody is late is the tone and the words
-                                    beside the number, never the container: red
-                                    on its own is a signal only some readers
-                                    get. */}
+                                {/* Always this shape, so it compares with
+                                    yesterday's glance; lateness changes the tone
+                                    and the words, never the container. */}
                                 <Row
                                     label="Po terminie"
                                     value={String(summary.overdueCount)}

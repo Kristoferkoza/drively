@@ -46,12 +46,8 @@ export default function AppLayout() {
                     contentStyle: { backgroundColor: colors.background },
                 }}
             >
-                {/* The tab bar already renders its own per-screen headers
-                    (`headerShown: false` in `(tabs)/_layout.tsx`), but that only
-                    covers the screens inside it. Without this override, this
-                    Stack's own default header still wraps the whole group, with
-                    no title set for it, so it falls back to the route's raw
-                    segment name and the user sees the literal text "(tabs)". */}
+                {/* Without this the Stack's default header wraps the tab group and falls back to the raw
+                    segment name, showing "(tabs)"; the tabs draw their own headers. */}
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             </Stack>
         </ActiveSchoolProvider>

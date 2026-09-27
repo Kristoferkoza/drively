@@ -132,17 +132,9 @@ export default function SchoolStudentsScreen() {
                     />
                 </ScreenHeader>
 
-                {/*
-                 * Only for somebody who can act on the queue. Showing the way
-                 * in to a screen that answers "nie masz uprawnień" is worse
-                 * than not showing it.
-                 *
-                 * It stays a sibling of the list and never its
-                 * ListHeaderComponent: QueryState returns early while the
-                 * roster loads and when it fails, so a header inside the
-                 * FlatList would take away the app's only route to the queue
-                 * exactly when the roster is the thing that is broken.
-                 */}
+                {/* Only for somebody who can act on the queue. A sibling of the list, never its header:
+                    QueryState returns early while the roster loads or fails, which would hide the only
+                    way to the queue exactly when the roster is broken. */}
                 {canManage && (
                     <Group>
                         <NavRow
@@ -185,10 +177,8 @@ export default function SchoolStudentsScreen() {
                         onRetry={students.refetch}
                         errorText="Nie udało się wczytać kursantów."
                     >
-                        {/* Fixed above the list rather than a
-                            ListHeaderComponent, because a column label that
-                            scrolls away leaves a bare "12/30" three rows down
-                            with nothing naming it. */}
+                        {/* Fixed above the list: a column label that scrolls
+                            away leaves a bare "12/30" with nothing naming it. */}
                         {items.length > 0 && (
                             <View className="flex-row justify-between px-5 pb-2 pt-4">
                                 <Label>Kursant</Label>

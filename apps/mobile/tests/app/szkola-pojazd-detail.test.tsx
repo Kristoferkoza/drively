@@ -6,11 +6,8 @@ import { renderWithProviders, screen } from '@/test';
 import VehicleDetailScreen from '../../app/(app)/szkola/pojazdy/[uuid]';
 
 /**
- * Nothing pinned this screen before. These tests hold the three things the
- * rebuild must not lose: an optional autocasco date does not silence the
- * warning about the two mandatory papers, the licence category stays reachable
- * by a screen reader now that it also sits on a plate the primitive hides, and
- * the edit form stays behind vehicles:manage.
+ * An optional autocasco date does not silence the warning about the mandatory papers, the
+ * category stays reachable by a screen reader, and the edit form stays behind vehicles:manage.
  */
 let mockCapabilities: string[] = ['vehicles:view'];
 

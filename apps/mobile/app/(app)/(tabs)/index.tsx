@@ -120,12 +120,8 @@ export default function HomeScreen() {
 
             {showsCourseFeed({ isStaff, hasCourse: Boolean(course) }) && (
                 <>
-                    {/* `Group` spelled out rather than used, for one reason:
-                        the heading has to survive the loading and error
-                        states that QueryState renders instead of the rows,
-                        and a Group would take it away with them. The surface
-                        is the Group's own, so this block and the real Group
-                        below it read at one level. */}
+                    {/* `Group` spelled out: the heading must survive the loading and error states
+                        QueryState renders instead of the rows; the surface matches the Group below. */}
                     <Label className="px-5 pb-2 pt-5">Co teraz</Label>
 
                     {/* The theory summary only enriches a line of copy, so

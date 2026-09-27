@@ -11,11 +11,8 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import PreferencesScreen from '../../app/(app)/profil/preferencje';
 
 /**
- * What this screen is allowed to claim about delivery.
- *
- * Three of the four defects found in the rebuilt screen were sentences, not
- * code: the kind a reader believes, acts on, and never reports. Nothing pinned
- * them, so they are pinned here against the backend that settles each one.
+ * What this screen may claim about delivery, pinned against the backend that settles each
+ * sentence, since a wrong sentence is believed and never reported.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -72,11 +69,8 @@ beforeEach(() => {
 });
 
 describe('notification preferences screen', () => {
-    // normalize_delivery_channels() (users/services/notifications.py) defaults
-    // every notification to PLATFORM and writes it DELIVERED on the spot, so
-    // the in-app list keeps filling with e-mail off. A sentence promising
-    // silence sends a learner away certain that reminders stopped, while they
-    // keep arriving on the notifications tab.
+    // Every notification also lands in the app (`normalize_delivery_channels()`),
+    // so turning e-mail off must not promise silence.
     it('says notifications still arrive in the app with e-mail off', async () => {
         show({ email: false });
 
@@ -106,10 +100,8 @@ describe('notification preferences screen', () => {
         expect(await screen.findByText('Włączona')).toBeTruthy();
     });
 
-    // LESSON_RESCHEDULED and LESSON_CANCELLED are created in
-    // schools/services/lesson_mutations.py with no preference check, so the
-    // reminder switch does not govern them. Saying it did put two opposite
-    // rules for one subject in the same list.
+    // Reschedules and cancellations are sent without a preference check
+    // (lesson_mutations.py), so the reminder switch covers the reminder only.
     it('limits the reminder switch to the reminder itself', async () => {
         show();
 
@@ -133,7 +125,7 @@ describe('notification preferences screen', () => {
         ).toBeNull();
     });
 
-    // L26-KOM-04, kept true at the screen and not only in the channel list:
+    // Kept true at the screen and not only in the channel list:
     // nothing on the backend drains a push or an SMS delivery row.
     it('offers e-mail only, the one channel the backend drains', async () => {
         show();

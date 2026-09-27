@@ -130,10 +130,8 @@ export default function CourseFormalitiesScreen() {
                             </>
                         )}
 
-                        {/* Both verdicts travel in this payload and only the
-                            practical one was ever read, so a learner whose
-                            theory already clears could not tell that from a
-                            learner blocked on both. */}
+                        {/* Both verdicts, so a learner whose theory already clears
+                            can tell that from one blocked on both. */}
                         <Group title="Gotowość do egzaminu">
                             <Row
                                 label="Egzamin teoretyczny"

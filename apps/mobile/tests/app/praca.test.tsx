@@ -9,19 +9,9 @@ import { renderWithProviders, screen, waitFor } from '@/test';
 import SchoolWorkScreen from '../../app/(app)/(tabs)/praca';
 
 /*
- * What the work hub is allowed to say, and to whom.
- *
- * The redesign folded `DashboardSummary` and `InstructorDashboard` into this
- * screen and deleted both components with their tests. Only the cheapest
- * assertion moved out with `canSeeDashboardSummary`; seven `hasCapability`
- * checks landed in two private helpers here with nothing watching them, on a
- * screen that has never had a test file.
- *
- * That matters more than the usual coverage argument, because the numbers this
- * screen prints come from a payload the backend zeroes rather than withholds. A
- * membership that may not see the roster still receives `staff.totalCount: 0`,
- * so a dropped guard does not throw and does not render blank: it renders
- * "AKTYWNA KADRA 0 z 0", which reads as a school with no staff.
+ * What the work hub may say, and to whom. The backend zeroes rather than withholds, so a
+ * dropped capability guard does not fail loudly: it renders "AKTYWNA KADRA 0 z 0", a school
+ * with no staff.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -72,12 +62,8 @@ const MODULES = [
 }));
 
 /**
- * The capability object the backend actually sends, built from the shorthand.
- *
- * `hasCapability` reads `capabilities.modules.<scope>.<view|manage>` and
- * `capabilities.actions.<name>`, so a flat list of "students:view" strings
- * would make every check fall through to false and every assertion here pass
- * for the wrong reason.
+ * The capability object the backend sends, built from the shorthand: `hasCapability` reads
+ * nested modules and actions, so a flat string list would make every check pass falsely.
  */
 const capabilitiesFrom = (granted: string[]) => {
     const modules: Record<string, { view: boolean; manage: boolean }> = {};
@@ -119,11 +105,8 @@ const mockSchool = (capabilities: string[], canTeachLessons = false) => {
 };
 
 /**
- * The shape a permission-limited membership actually receives.
- *
- * Not zeroes: real counts everywhere, so a test that passes can only be passing
- * because the capability check ran, never because the number happened to be
- * absent.
+ * Real counts everywhere, so a passing test proves
+ * the capability check ran.
  */
 const DASHBOARD = {
     students: {

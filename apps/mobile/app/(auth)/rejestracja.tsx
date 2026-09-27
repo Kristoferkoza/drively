@@ -370,13 +370,9 @@ export default function RegisterScreen() {
                         title="Zgody"
                         note="Wszystkie trzy są wymagane, bez nich konto nie powstanie."
                     >
-                        {/* One quiet card, because three consents are one
-                            decision and this is the block a reader has to be
-                            able to find again. The hairlines are not
-                            decoration: each document link sits under its own
-                            consent, and without a separator "Przeczytaj
-                            regulamin" reads as belonging to the checkbox
-                            below it. */}
+                        {/* One quiet card: three consents are one decision.
+                            The hairlines tie each document link to its own
+                            consent rather than the checkbox below. */}
                         <Card weight="quiet" className="gap-3">
                             <Controller
                                 control={control}

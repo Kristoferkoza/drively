@@ -11,13 +11,9 @@ import { fireEvent, renderWithProviders, screen } from '@/test';
 import SchoolLessonsCalendarScreen from '../../app/(app)/szkola/zajecia';
 
 /*
- * The three claims this header makes, and the payload that can falsify each.
- *
- * `build_school_calendar_range` filters lessons by overlap only and applies no
- * status filter, so a cancelled lesson, an expired one and a no-show all arrive
- * as `type: 'lesson'`. The counters, the "Najbliższa" value and the single row
- * marker are the screen's own statements about that payload, and each of them
- * was wrong in a way that looked authoritative because it sits at the top.
+ * The header's three claims against a payload that can falsify each:
+ * `build_school_calendar_range` applies no status filter, so cancelled, expired and no-show
+ * lessons all arrive as `type: 'lesson'`.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },

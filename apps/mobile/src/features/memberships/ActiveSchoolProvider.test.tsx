@@ -126,7 +126,7 @@ describe('ActiveSchoolProvider', () => {
     });
 
     it('tells the next account on this device nothing about the previous one', async () => {
-        // DEBT-02: sign out and sign in as somebody else on one phone. The
+        // Sign out and sign in as somebody else on one phone. The
         // second account must not see the first account's school, and must not
         // be told it lost access to a school it never had.
         await setActiveSchoolUuid('school-1');

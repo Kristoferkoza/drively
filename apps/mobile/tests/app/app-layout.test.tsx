@@ -6,12 +6,8 @@ import { renderWithProviders, screen } from '@/test';
 
 import AppLayout from '../../app/(app)/_layout';
 
-// QA-MOBILE-001: this Stack wraps the `(tabs)` group with no per-screen title,
-// so its default header fell back to the raw route segment name and the user
-// saw the literal text "(tabs)" on every primary tab. The fix is a
-// `Stack.Screen` override that hides that header (the tab bar already renders
-// its own). This test only cares about that override, so the tab bar,
-// notifications and school membership are stood in for.
+// The Stack wrapping `(tabs)` must hide its header, or it shows the raw segment "(tabs)";
+// only that override matters here, so the rest is stood in for.
 jest.mock('expo-router', () => {
     // require, not import: jest hoists this factory above the import block,
     // so a value imported at the top is not in scope when it runs.

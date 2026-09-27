@@ -158,11 +158,8 @@ export default function SchoolOfficeTasksScreen() {
                         onRetry={tasks.refetch}
                         errorText="Nie udało się wczytać zadań."
                     >
-                        {/* A list, not a mapped Group: nothing caps this one.
-                            The client sends no page size and the backend
-                            serialises every task the school ever wrote, so a
-                            desk that has used the queue for a year mounts the
-                            whole history in a single commit. */}
+                        {/* A list, not a mapped Group: the backend sends every task
+                            the school ever wrote, with no page size. */}
                         <FlatList
                             className="flex-1"
                             data={tasks.data?.tasks ?? []}

@@ -62,11 +62,8 @@ export function SchoolSwitcher() {
                     onPress={() => setOpen(false)}
                     className="flex-1 justify-end bg-black/40"
                 >
-                    {/* Stop the backdrop press from closing when tapping the
-                        sheet. `accessible={false}` keeps it out of the
-                        accessibility tree: as an element it has no label and no
-                        purpose, and VoiceOver activating it collapsed the whole
-                        sheet. Its children stay reachable. */}
+                    {/* Stops a tap on the sheet from closing it. `accessible={false}` keeps
+                        this unlabelled element out of the tree, where VoiceOver closed the sheet. */}
                     <Pressable
                         accessible={false}
                         onPress={() => {}}

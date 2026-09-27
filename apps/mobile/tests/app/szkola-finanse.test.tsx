@@ -8,10 +8,8 @@ import { renderWithProviders, screen } from '@/test';
 
 import SchoolFinancesScreen from '../../app/(app)/szkola/finanse';
 
-// QA-MOBILE-023: this screen ran the finance summary's whole-zloty amounts
-// through the payments module's minor-unit `formatAmount`, so a school's
-// monthly revenue, all-time revenue and outstanding balance each rendered a
-// hundred times smaller than the same field on the web panel.
+// The finance summary's amounts are whole zloty, so they must not go through the payments
+// module's minor-unit `formatAmount`.
 jest.mock('expo-router', () => ({
     Link: ({ children }: { children: ReactNode }) => children,
     Stack: { Screen: () => null },

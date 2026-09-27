@@ -4,15 +4,8 @@ import { renderWithProviders, screen } from '@/test';
 import SchoolSearchScreen from '../../app/(app)/(tabs)/wyszukiwarka';
 
 /*
- * What a search result may claim about a school it barely knows.
- *
- * `resultSummary.ts` and its eight cases were deleted when this logic was
- * inlined into the row, and the screen it moved into has no test, so three
- * rules went unguarded. The one that matters is L26-SEC-12: the backend returns
- * `passRate: null` for a school with too few learners to describe without
- * describing one of them, and the schema keeps it null precisely so the client
- * cannot coerce it. A row that prints "zdawalność 0%" there is a made-up number
- * about a real business, on the screen where somebody chooses one.
+ * What a search result may claim about a school: the backend sends `passRate: null` when the
+ * sample would describe one learner, and the row must not print that as "zdawalność 0%".
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -70,7 +63,7 @@ describe('a search result states only what the payload supports', () => {
     });
 
     it('says nothing about a pass rate the backend withheld', async () => {
-        // Null is suppression, not zero (L26-SEC-12).
+        // Null is suppression, not zero.
         respond({ passRate: null, passRateSampleSize: null });
 
         renderWithProviders(<SchoolSearchScreen />);

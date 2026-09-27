@@ -205,15 +205,9 @@ export function VehicleEditForm({
                 />
             </Field>
 
-            {/* The outcome carries a glyph as well as a colour, taken from the
-                tone-to-glyph map `Badge` holds (success is the check in a
-                circle, failure the cross), so success and failure do not differ
-                by hue alone.
-
-                The row is marked `accessible`, which is what makes it one
-                element rather than a decorative glyph followed by a sentence: a
-                bare View carrying `accessibilityRole` is not an accessibility
-                element on iOS, so the alert would never be announced. */}
+            {/* A glyph from `Badge`'s tone map as well as a colour, so success and failure differ by more
+                than hue. `accessible` makes the row one element: on iOS a bare View with
+                `accessibilityRole` is never announced. */}
             {error && (
                 <View
                     accessible

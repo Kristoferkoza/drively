@@ -60,19 +60,14 @@ export default function LoginScreen() {
     return (
         <Screen>
             <KeyboardAvoiding className="flex-1">
-                {/* A scroller by construction rather than by luck (the same
-                    fix `rejestracja.tsx` and `reset-hasla` already carry): a
-                    fixed-height centred column left the keyboard covering the
-                    password field the moment it opened, on any device short
-                    enough that the two do not both fit. */}
+                {/* A scroller, as in `rejestracja.tsx` and `reset-hasla`:
+                    a fixed centred column let the keyboard cover the password field. */}
                 <ScrollView
                     contentContainerClassName="grow justify-center gap-8 px-6"
                     keyboardShouldPersistTaps="handled"
                 >
-                    {/* The app's own mark rather than a stock icon in a tile:
-                        the plate is what every screen inside carries, so the
-                        first screen is where it should be introduced
-                        (DESIGN.md §5). */}
+                    {/* The app's own mark: the plate every screen inside carries
+                        is introduced on the first one (DESIGN.md §5). */}
                     <View className="gap-3">
                         <Plate sign="L" tone="brand" size="lg" />
                         <Heading className="text-display">{BRAND_NAME}</Heading>
@@ -141,13 +136,9 @@ export default function LoginScreen() {
                             Zaloguj się
                         </Button>
 
-                        {/* Side by side, not stacked. Three full-width buttons
-                            in a column give the same weight to signing in, to
-                            registering and to a forgotten password, and only
-                            the first is why anybody opened this screen.
-                            Registration still has to be here at all: without it
-                            the app from the store is a dead end for anybody who
-                            does not already have an account. */}
+                        {/* Side by side, not stacked: signing in is why this
+                            screen is open, and registration must still be here,
+                            or the store app is a dead end without an account. */}
                         <View className="flex-row justify-center gap-2">
                             <Link href={authRoutes.register.format()} asChild>
                                 <Button variant="ghost" size="sm">

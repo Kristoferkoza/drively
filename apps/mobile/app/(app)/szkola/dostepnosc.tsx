@@ -154,12 +154,8 @@ export default function MyAvailabilityScreen() {
                     access={access}
                     deniedDescription="Nie masz uprawnień do zmiany własnej dostępności."
                 >
-                    {/*
-                     * No plate: the object here is one person's own week, and a
-                     * week has no letter that stands for anything. What the
-                     * plate would have been decoration for, the stats say as
-                     * facts instead.
-                     */}
+                    {/* No plate: one person's week has no letter that stands for anything;
+                        the stats say as facts what the plate would decorate. */}
                     <ScreenHeader
                         eyebrow={access.activeSchool?.schoolName}
                         title={describeUpcoming(
@@ -191,12 +187,9 @@ export default function MyAvailabilityScreen() {
                                 Nowy wyjątek
                             </Heading>
 
-                            {/* One question, one control, one visible label:
-                                two chips side by side said nothing about being
-                                a single choice, and the chip row shrank the
-                                longer
-                                label so the two words rendered at different
-                                sizes. */}
+                            {/* One question, one control, one label: two chips
+                                did not read as a single choice, and the chip row
+                                shrank the longer label. */}
                             <Field label="Rodzaj wpisu">
                                 <SegmentedControl
                                     options={KIND_OPTIONS}
@@ -285,14 +278,8 @@ export default function MyAvailabilityScreen() {
                         </Card>
                     </View>
 
-                    {/*
-                     * Availability says when the instructor can work; slots are
-                     * the concrete openings a learner can book. Different
-                     * questions, adjacent screens, so this leaves the form
-                     * card: it used to sit directly under "Zapisz wpis" at the
-                     * same width and shape, two full-width buttons where one
-                     * saves and the other walks away.
-                     */}
+                    {/* Availability says when the instructor can work, slots are what a learner books:
+                        adjacent screens, so this sits outside the form card instead of beside "Zapisz wpis". */}
                     <Group title="Terminy dla kursantów">
                         <NavRow
                             icon={CalendarPlus}
@@ -344,12 +331,9 @@ export default function MyAvailabilityScreen() {
                                 </Group>
                             )}
 
-                            {/* Kept rather than hidden: an instructor working
-                                out why a Tuesday had no lessons needs to see
-                                the day off they booked. Past entries cannot be
-                                removed, so they carry no trailing glyph and are
-                                not pressable, which is the whole difference in
-                                shape between the two sections. */}
+                            {/* Kept: an instructor asking why a Tuesday
+                                had no lessons needs the day off they booked.
+                                Past entries cannot be removed, so they are not pressable. */}
                             {groups.past.length > 0 && (
                                 <Group
                                     title={`Minione (${groups.past.length})`}
@@ -434,10 +418,8 @@ function ExceptionRow({
 
     const content = (
         <>
-            {/* No stripe. The marker token belongs to one Card per view, the one
-                that names the object of the screen (DESIGN.md §5 point 2), and
-                a list of exceptions would have spent it ten times over. The kind
-                is a word, and the word is the signal. */}
+            {/* No stripe: the marker belongs to the one card naming the screen's object (DESIGN.md §5),
+                and the kind is said in a word. */}
             <View className="flex-1 gap-0.5">
                 <Text weight="bold" className="text-dense">
                     {day}

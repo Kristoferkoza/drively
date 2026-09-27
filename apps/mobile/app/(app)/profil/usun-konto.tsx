@@ -105,10 +105,8 @@ export default function DeleteAccountScreen() {
             />
 
             <View className="gap-3 px-5 pt-5">
-                {/* The lead, because it is the one thing reading further
-                    cannot undo. Size and weight carry it, not colour: red is
-                    kept for what has gone wrong and for the button that
-                    destroys. */}
+                {/* The lead, since it is the one thing reading further cannot undo; size and weight carry
+                    it, and red stays for errors and the destroying button. */}
                 <Text weight="bold" className="text-section">
                     Tej operacji nie cofniemy.
                 </Text>

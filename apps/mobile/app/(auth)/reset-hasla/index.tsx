@@ -78,10 +78,8 @@ function ResetLinkSent({
             <View className="px-5 pt-6">
                 <Card weight="hero" marker className="gap-1.5">
                     <Label>Adres, który podałeś</Label>
-                    {/* Selectable and never truncated: an address a reader
-                        cannot check letter by letter does not do the job this
-                        state exists for. Shown the way the request went out,
-                        trimmed and lowercased. */}
+                    {/* Selectable and never truncated, so the reader can check it
+                        letter by letter, as the request sent it. */}
                     <Text weight="bold" className="text-section" selectable>
                         {email}
                     </Text>
@@ -171,10 +169,8 @@ export default function PasswordResetRequestScreen() {
     return (
         <Screen>
             <KeyboardAvoiding className="flex-1">
-                {/* A scroller by construction rather than by luck: the old
-                    screen centred everything in a fixed-height column, so on a
-                    short device the keyboard covered the button it exists
-                    for. */}
+                {/* A scroller, so on a short device the keyboard
+                    cannot cover the button. */}
                 <ScrollView
                     contentContainerClassName="pb-10"
                     keyboardShouldPersistTaps="handled"

@@ -8,17 +8,9 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import PaymentComplaintScreen from '../../app/(app)/profil/reklamacja/[uuid]';
 
 /**
- * What the complaint screen must not get wrong.
- *
- * The suite runs on `America/New_York` (`jest.globalSetup.js`), so the date
- * assertions here fail on any formatter that reads the device calendar or
- * reformats the raw ISO string instead of asking for Warsaw wall-clock
- * (L26-MOB-B01). That is the regression the header stat shipped with: it named
- * a day one earlier than the payment row the learner tapped to get here.
- *
- * The rest pins what the rebuild changed about sending: nothing is
- * preselected, so a refund is never filed by inertia, and a blocked button
- * says what is missing instead of only greying out.
+ * What the complaint screen must not get wrong. The suite runs in `America/New_York`, so any
+ * formatter not asking for Warsaw time fails; nothing is preselected, so no refund is filed
+ * by inertia, and a blocked button says what is missing.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -62,10 +54,8 @@ const show = (data: Payment) => {
 };
 
 describe('payment complaint screen', () => {
-    // 22:30 UTC in August is 00:30 the next day in Warsaw, which is the day the
-    // payment row prints with `formatDateTime`. Slicing the ISO string names
-    // the 20th, and the two screens of one feature then disagree about when
-    // money moved.
+    // 22:30 UTC in August is 00:30 the next day in Warsaw, the day the payment row prints;
+    // slicing the ISO string would name the 20th.
     it('dates the payment in Warsaw time, not off the raw ISO string', async () => {
         show(payment({ completedAt: '2026-08-20T22:30:00Z' }));
 

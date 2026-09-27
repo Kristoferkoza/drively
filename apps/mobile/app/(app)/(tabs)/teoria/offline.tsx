@@ -263,12 +263,8 @@ export default function TheoryOfflineScreen() {
             // and this screen is mostly numbers about a catalog on a server.
             onRefresh={manifestQuery.refetch}
         >
-            {/* `teoria/_layout.tsx` hides the header for every screen in the
-                stack, so a pushed screen arrives with no title and no back
-                arrow. This one asks for its own, the way `app/zgody.tsx` does.
-                Its peers here (historia, egzamin, kategorie) set a title and
-                still render no header at all: a pre-existing gap in that
-                layout, not something this screen can fix on their behalf. */}
+            {/* `teoria/_layout.tsx` hides every header, so this screen asks for its own, as
+                `app/zgody.tsx` does; its peers there still render none. */}
             <Stack.Screen
                 options={{ headerShown: true, title: 'Nauka bez internetu' }}
             />
@@ -313,12 +309,9 @@ export default function TheoryOfflineScreen() {
                         <>
                             {accessProblem || changes ? (
                                 <View className="gap-3 px-5 pt-5">
-                                    {/* Lapsed access does not hide the release
-                                        the ministry published: the download
-                                        button still works here, and spending
-                                        hundreds of megabytes without being told
-                                        what changed is the trade this notice
-                                        exists to prevent. */}
+                                    {/* Lapsed access keeps the download working,
+                                        and this notice says what changed before
+                                        hundreds of megabytes are spent. */}
                                     {accessProblem ? (
                                         <Note
                                             icon={TriangleAlert}
@@ -429,10 +422,9 @@ export default function TheoryOfflineScreen() {
 
                                 {progress && handle ? (
                                     <View className="gap-2">
-                                        {/* Files, not bytes: the loop reports a
-                                            file at a time, and a bar that
-                                            counts what it actually moves is the
-                                            one that never jumps backwards. */}
+                                        {/* Files, not bytes: the loop reports
+                                            a file at a time, so the bar
+                                            never jumps backwards. */}
                                         <ProgressBar
                                             done={progress.completed}
                                             total={progress.total}

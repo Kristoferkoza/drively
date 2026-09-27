@@ -13,19 +13,9 @@ import {
 import DeleteAccountScreen from '../../app/(app)/profil/usun-konto';
 
 /**
- * What this screen is allowed to claim erasure does.
- *
- * `anonymize_user` (apps/backend/apps/users/services/anonymization.py) rewrites
- * the `User` row, anonymises the review snapshots, deletes the social
- * identities and removes the avatar file. It touches no course, lesson, payment
- * or document, and `_snapshot_identity` copies the name and the birth date onto
- * the enrollment so the school's register survives the erasure.
- *
- * A rebuild of this screen turned "you lose access" into "they disappear" and
- * narrowed the retention notice to course documentation. Both are sentences a
- * reader believes and nobody reports, and a regulator, Apple's account-deletion
- * FAQ and Google Play's data-deletion requirement all read them literally, so
- * they are pinned here against the service that settles them.
+ * What this screen may claim erasure does, pinned against `anonymize_user`: the account row,
+ * review snapshots, social identities and the avatar go, while courses, lessons, payments and
+ * the enrollment snapshot stay, as regulators and the store policies read it literally.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -88,11 +78,8 @@ describe('delete account screen', () => {
                 'Szkoła zachowa dane wymagane przepisami o prowadzeniu kursu',
             ),
         ).toBeTruthy();
-        // The enrollment snapshot and everything hanging off the kept account,
-        // not one document: `_snapshot_identity` writes the FULL name (and the
-        // real e-mail when the account has none) plus the birth date, and
-        // payments and lessons are never touched at all. Naming only 'imię'
-        // understated what the school is left holding.
+        // The school keeps the enrollment snapshot (full name and birth date)
+        // and every payment and lesson, not one document.
         expect(
             screen.getByText(/Imię i nazwisko oraz data urodzenia/),
         ).toBeTruthy();
@@ -159,10 +146,8 @@ describe('delete account screen', () => {
     it('does not hand the form back once the account is gone', async () => {
         await show();
 
-        // Captured before the press: loading swaps the label for a spinner, so
-        // querying by name again afterwards would find nothing. The password
-        // field's own reveal toggle is a second button on this screen now, so
-        // the query has to name this one rather than assume it is the only one.
+        // Captured before the press, since loading swaps the label for a spinner;
+        // named, since the password reveal toggle is a second button.
         const button = confirmButton();
         fireEvent.changeText(confirmField(), 'USUŃ KONTO');
         fireEvent.press(button);

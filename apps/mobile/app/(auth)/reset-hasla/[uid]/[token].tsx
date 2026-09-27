@@ -128,10 +128,8 @@ export default function PasswordResetConfirmScreen() {
                     title="Hasło ustawione"
                 />
 
-                {/* The one action sits at the bottom, where the thumb already
-                    is, instead of under a paragraph in the middle of the
-                    screen. Nothing else happens here, so nothing else needs
-                    room. */}
+                {/* The one action sits at the bottom,
+                    where the thumb already is. */}
                 <View className="flex-1 justify-between px-5 pb-8 pt-6">
                     <Text className="text-muted-foreground">
                         Zaloguj się nowym hasłem. Stare już nie działa.
@@ -151,12 +149,9 @@ export default function PasswordResetConfirmScreen() {
                 <View className="flex-1 px-5 pb-8 pt-6">
                     <View className="flex-1 justify-center">
                         <View className="flex-row gap-4">
-                            {/* An edge instead of a tile. A failure announced
-                                on the brand's own blue square says the opposite
-                                of what happened, and an icon in a filled circle
-                                is the look this app is walking away from
-                                (DESIGN.md §5). The bar only reinforces: the
-                                heading beside it says it in words. */}
+                            {/* An edge, not a tile: a failure on the brand's
+                                blue square says the opposite (DESIGN.md §5),
+                                and the heading says it in words. */}
                             <View
                                 aria-hidden
                                 className="w-1.5 self-stretch bg-destructive"
@@ -167,10 +162,8 @@ export default function PasswordResetConfirmScreen() {
                                 <Heading className="text-display">
                                     Link już nie działa
                                 </Heading>
-                                {/* Full contrast. This one sentence is the
-                                    entire explanation of why the screen has no
-                                    form on it, and it used to be the quietest
-                                    text here. */}
+                                {/* Full contrast: this sentence is the whole
+                                    reason the screen has no form. */}
                                 <Text accessibilityRole="alert">
                                     {formError ??
                                         'Link resetowania hasła jest nieprawidłowy albo wygasł.'}
@@ -194,10 +187,8 @@ export default function PasswordResetConfirmScreen() {
     return (
         <Screen>
             <KeyboardAvoiding className="flex-1">
-                {/* Scrolled, not centred. Two fields, two rules and a button
-                    fit on a large phone and stop fitting on a small one with
-                    the keyboard up, and what goes missing there is the
-                    button. */}
+                {/* Scrolled, not centred: on a small phone with the keyboard up,
+                    the button is what would go missing. */}
                 <ScrollView
                     contentContainerClassName="pb-10"
                     keyboardShouldPersistTaps="handled"
@@ -254,10 +245,8 @@ export default function PasswordResetConfirmScreen() {
                             Ustaw hasło
                         </Button>
 
-                        {/* The only way off a screen opened from a mailbox: the
-                            auth stack draws no header, so without this the
-                            person who remembered their password halfway
-                            through has to kill the app. */}
+                        {/* The only way off a screen opened from a mailbox:
+                            the auth stack draws no header. */}
                         <Link href={authRoutes.login.format()} asChild>
                             <Button variant="ghost">Wróć do logowania</Button>
                         </Link>

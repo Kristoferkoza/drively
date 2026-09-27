@@ -11,13 +11,8 @@ import { renderWithProviders, screen } from '@/test';
 import PaymentsScreen from '../../app/(app)/profil/platnosci';
 
 /**
- * The regressions PaymentCard and SubscriptionCard used to encode.
- *
- * Both components were absorbed into this screen when it was rebuilt, and the
- * behaviours their tests pinned are the kind nobody re-discovers by reading the
- * code: a dead subscription that reads as healthy, an amount off by a factor of
- * a hundred, a resolved complaint that disappears the moment a second one is
- * filed. They are asserted here against the screen instead.
+ * What PaymentCard and SubscriptionCard pinned, asserted on the screen: a dead subscription
+ * reading as healthy, an amount off by a factor of a hundred, a resolved complaint vanishing.
  */
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
@@ -87,7 +82,7 @@ beforeEach(() => {
 });
 
 describe('payments screen', () => {
-    // QA-MOBILE-024: a course-enrollment payment's `amount` is already whole
+    // A course-enrollment payment's `amount` is already whole
     // zloty (copied from `SchoolCourseOffer.base_price`), not the minor units
     // every other source is read as.
     it('shows a course-enrollment amount at its real zloty scale', async () => {
@@ -105,7 +100,7 @@ describe('payments screen', () => {
         expect(await screen.findByText('4 960,00 zł')).toBeTruthy();
     });
 
-    // QA-MOBILE-012: filing a second complaint used to hide the first one's
+    // Filing a second complaint used to hide the first one's
     // resolution note, because only `complaints[0]` was ever read.
     it('keeps a resolved complaint visible after a second one is filed', async () => {
         show(
@@ -237,7 +232,7 @@ describe('subscriptions on the payments screen', () => {
         expect(screen.queryByText('Anuluj subskrypcję')).toBeNull();
     });
 
-    // QA-MOBILE-011: a CANCELLED/EXPIRED/PAST_DUE subscription used to render
+    // A CANCELLED/EXPIRED/PAST_DUE subscription used to render
     // identically to an ACTIVE one, because `status` was never read.
     it('marks a fully cancelled subscription as dead, not renewing', async () => {
         show(
