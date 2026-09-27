@@ -74,6 +74,20 @@ kolumn.
 Zakladka pokazuje rozliczenia szkoly z platforma: wyplaty od operatora platnosci
 i pojedyncze transakcje rozliczeniowe.
 
+Każda kwota wypłat ma jedną nazwę na obu ekranach finansów:
+
+- **Oczekujące** - część należna szkole (po prowizji i koszcie obsługi), której
+  nie objęła jeszcze żadna wypłata. Tylko ta kwota nosi to słowo.
+- **Zaplanowane** - wypłaty ze statusem „Zaplanowana”, czyli zlecone i czekające
+  na przelew.
+- **Wypłacone** - wypłaty ze statusem „Wypłacona”.
+- **Rozliczenia w toku** (obraz zarządczy) - wypłaty w przygotowaniu i
+  zaplanowane razem: pieniądze, których szkoła jeszcze nie ma.
+
+Kwoty i liczby wypłat w danym statusie liczy jedna funkcja backendu
+(`get_seller_payout_totals`), z której korzystają karta rozliczeń i obraz
+zarządczy.
+
 ## Konto rozliczeniowe szkoły
 
 Szkoła nie sprzedaje, dopóki ktoś nie sprawdzi, kim jest. Konto rozliczeniowe

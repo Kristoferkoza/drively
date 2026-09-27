@@ -116,13 +116,18 @@ export const ManagerialFinancePanel = ({
                     {isModuleEnabled('marketplace') && (
                         <>
                             <Figure
-                                label="Rozliczenia oczekujące"
-                                value={formatMoney(settlements.pendingAmount)}
-                                hint={formatCountPl(settlements.pendingCount, {
-                                    one: 'wypłata',
-                                    few: 'wypłaty',
-                                    many: 'wypłat',
-                                })}
+                                label="Rozliczenia w toku"
+                                value={formatMoney(
+                                    settlements.inProgressAmount,
+                                )}
+                                hint={formatCountPl(
+                                    settlements.inProgressCount,
+                                    {
+                                        one: 'wypłata',
+                                        few: 'wypłaty',
+                                        many: 'wypłat',
+                                    },
+                                )}
                             />
                             <Figure
                                 label="Rozliczenia wypłacone"

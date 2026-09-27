@@ -172,7 +172,7 @@ def test_a_school_that_never_sold_anything_reports_zero_not_an_error(school):
     payload = build_managerial_finance(school)
 
     assert payload["complaints"]["total"] == 0
-    assert payload["settlements"]["pendingAmount"] == 0
+    assert payload["settlements"]["inProgressAmount"] == 0
     assert not PaymentSellerAccount.objects.filter(source_id=str(school.uuid)).exists()
 
 
@@ -348,10 +348,10 @@ def test_settlements_separate_what_is_owed_from_what_arrived(school):
 
     settlements = build_managerial_finance(school)["settlements"]
 
-    # A draft payout and a pending one are the same thing from the school's
+    # A draft payout and a scheduled one are the same thing from the school's
     # side: money it does not have yet.
-    assert settlements["pendingAmount"] == 300
-    assert settlements["pendingCount"] == 2
+    assert settlements["inProgressAmount"] == 300
+    assert settlements["inProgressCount"] == 2
     assert settlements["paidAmount"] == 900
     # A cancelled payout is neither owed nor received.
     assert settlements["paidCount"] == 1

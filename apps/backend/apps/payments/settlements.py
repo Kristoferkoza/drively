@@ -46,16 +46,13 @@ def get_seller_checkout_totals(seller_account) -> dict:
     }
 
 
-def get_seller_payout_amount(seller_account, *statuses: str) -> int:
-    return (
-        PaymentPayout.objects.filter(
-            seller_account=seller_account,
-            status__in=statuses,
-        ).aggregate(
-            payout_amount=models.Sum("payout_amount")
-        )["payout_amount"]
-        or 0
-    )
+def get_seller_payout_totals(seller_account, *statuses: str) -> dict:
+    """Amount and count of one seller's payouts in the given statuses, for every report that shows them."""
+    totals = PaymentPayout.objects.filter(
+        seller_account=seller_account,
+        status__in=statuses,
+    ).aggregate(amount=models.Sum("payout_amount"), count=models.Count("id"))
+    return {"amount": totals["amount"] or 0, "count": totals["count"]}
 
 
 def build_empty_seller_settlement_summary() -> dict:
@@ -86,14 +83,12 @@ def build_seller_settlement_summary(seller_account) -> dict:
         return build_empty_seller_settlement_summary()
 
     checkout_totals = get_seller_checkout_totals(seller_account)
-    provider_paid_amount = get_seller_payout_amount(
-        seller_account,
-        PaymentPayoutStatus.PAID,
-    )
-    provider_scheduled_amount = get_seller_payout_amount(
-        seller_account,
-        PaymentPayoutStatus.PENDING,
-    )
+    provider_paid_amount = get_seller_payout_totals(seller_account, PaymentPayoutStatus.PAID)[
+        "amount"
+    ]
+    provider_scheduled_amount = get_seller_payout_totals(
+        seller_account, PaymentPayoutStatus.PENDING
+    )["amount"]
     seller_amount = checkout_totals["seller_amount"] or 0
     provider_fee_amount = checkout_totals["provider_fee_amount"] or 0
     provider_net_amount = max(0, seller_amount - provider_fee_amount)

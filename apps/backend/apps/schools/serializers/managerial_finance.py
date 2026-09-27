@@ -45,8 +45,8 @@ class ManagerialServicesSerializer(serializers.Serializer):
 
 
 class ManagerialSettlementsSerializer(serializers.Serializer):
-    pendingAmount = serializers.IntegerField()
-    pendingCount = serializers.IntegerField()
+    inProgressAmount = serializers.IntegerField()
+    inProgressCount = serializers.IntegerField()
     paidAmount = serializers.IntegerField()
     paidCount = serializers.IntegerField()
     lastPaidAt = serializers.DateTimeField(allow_null=True)

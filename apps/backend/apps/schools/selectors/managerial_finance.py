@@ -7,6 +7,7 @@ from django.db.models import Count, Sum
 
 from apps.payments.choices import PaymentComplaintStatus, PaymentPayoutStatus
 from apps.payments.models import PaymentComplaint, PaymentPayout, PaymentSellerAccount
+from apps.payments.settlements import get_seller_payout_totals
 
 from ..models import (
     COURSE_PAYMENT_PAID_STATUSES,
@@ -23,10 +24,10 @@ from ..services.payments import (
     is_course_partly_paid,
 )
 
-# Payouts a school is still waiting for, as opposed to ones that landed. DRAFT
-# is deliberately included: from the school's side an unsent payout and an
-# unpaid one are the same thing, namely money it does not have yet.
-PENDING_PAYOUT_STATUSES = (
+# Payouts under way, drafted or scheduled: from the school's side both are
+# money it does not have yet. Not "pending", which the settlement card keeps for
+# the net amount no payout covers so far.
+IN_PROGRESS_PAYOUT_STATUSES = (
     PaymentPayoutStatus.DRAFT,
     PaymentPayoutStatus.PENDING,
 )
@@ -182,31 +183,26 @@ def _settlements(school) -> dict:
     seller_account = _school_seller_account(school)
     if seller_account is None:
         return {
-            "pendingAmount": 0,
-            "pendingCount": 0,
+            "inProgressAmount": 0,
+            "inProgressCount": 0,
             "paidAmount": 0,
             "paidCount": 0,
             "lastPaidAt": None,
         }
 
-    payouts = PaymentPayout.objects.filter(seller_account=seller_account)
-    pending = payouts.filter(status__in=PENDING_PAYOUT_STATUSES).aggregate(
-        amount=Sum("payout_amount"), count=Count("id")
-    )
-    paid = payouts.filter(status=PaymentPayoutStatus.PAID).aggregate(
-        amount=Sum("payout_amount"), count=Count("id")
-    )
+    in_progress = get_seller_payout_totals(seller_account, *IN_PROGRESS_PAYOUT_STATUSES)
+    paid = get_seller_payout_totals(seller_account, PaymentPayoutStatus.PAID)
     last_paid = (
-        payouts.filter(status=PaymentPayoutStatus.PAID)
+        PaymentPayout.objects.filter(seller_account=seller_account, status=PaymentPayoutStatus.PAID)
         .order_by("-paid_at")
         .values_list("paid_at", flat=True)
         .first()
     )
     return {
-        "pendingAmount": pending["amount"] or 0,
-        "pendingCount": pending["count"] or 0,
-        "paidAmount": paid["amount"] or 0,
-        "paidCount": paid["count"] or 0,
+        "inProgressAmount": in_progress["amount"],
+        "inProgressCount": in_progress["count"],
+        "paidAmount": paid["amount"],
+        "paidCount": paid["count"],
         "lastPaidAt": last_paid,
     }
 

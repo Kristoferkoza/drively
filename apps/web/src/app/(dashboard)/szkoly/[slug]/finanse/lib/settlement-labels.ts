@@ -32,8 +32,9 @@ export const getFinancePayoutStatusLabel = (status: string) => {
     switch (status) {
         case 'DRAFT':
             return 'W przygotowaniu';
+        // Counted in the scheduled tile; the pending one is the net amount no payout covers yet.
         case 'PENDING':
-            return 'Oczekuje na wypłatę';
+            return 'Zaplanowana';
         case 'PAID':
             return 'Wypłacona';
         case 'FAILED':

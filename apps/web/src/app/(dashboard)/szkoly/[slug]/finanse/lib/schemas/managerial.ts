@@ -43,8 +43,8 @@ const managerialFinanceSchema = z.object({
         otherServicesCount: z.number(),
     }),
     settlements: z.object({
-        pendingAmount: z.number(),
-        pendingCount: z.number(),
+        inProgressAmount: z.number(),
+        inProgressCount: z.number(),
         paidAmount: z.number(),
         paidCount: z.number(),
         lastPaidAt: dateTimeSchema.nullable(),
