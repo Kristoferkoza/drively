@@ -443,7 +443,10 @@ Three limits of the floor itself:
   not code that runs SQL by hand. The backend contains no `raw()`, `cursor()`
   or `.extra()` outside `db_scope.py` and the migrations, and the three named
   ways past the policies (`scope_bootstrap`, `public_scope`, `operator_scope`)
-  are pinned by `tests/schools/test_scope_escape_call_sites.py`.
+  are pinned by `tests/schools/test_scope_escape_call_sites.py`, which finds a
+  caller through an alias or the module too, and fails on any use outside
+  `db_scope.py` of `_outside_policies`, `leave_restricted_role` or a role
+  switch written as SQL.
 - The fast test lane is SQLite, which has no roles and no policies. Every
   statement about the floor is proved on the PostgreSQL lane only. The API
   tests authenticate with `force_authenticate`, which skips the authentication
