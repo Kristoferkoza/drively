@@ -120,6 +120,10 @@ pod adresem, który właśnie jest potwierdzany, czyli ma ten sam dowód, o któ
 prosi wiadomość weryfikacyjna. Zwykły reset hasła celowo tego nie robi, żeby oba
 mechanizmy dało się od siebie odróżnić.
 
+Wygasły albo nieprawidłowy link zaproszenia mówi o zaproszeniu, nie o resecie:
+„Link zaproszenia jest nieprawidłowy albo wygasł. Poproś szkołę o nowe
+zaproszenie.”, bo kursant o żaden reset nie prosił, a nowy link wysyła szkoła.
+
 ## Reset hasla
 
 Po wybraniu opcji przypomnienia hasla uzytkownik podaje adres e-mail. Ze wzgledow
@@ -183,7 +187,9 @@ Baner dałoby się przewinąć, a tu chodzi o zgodę, której nie ma.
 Ekran pokazuje **tylko te dokumenty, które konto jest winne**, każdy z numerem
 wersji, datą aktualizacji i odnośnikiem do przeczytania (dokument otwiera się w
 nowej karcie, więc zaznaczenia nie giną). Przycisk jest nieaktywny, dopóki nie
-zaznaczono każdego z nich, a po zapisaniu konto wraca na stronę główną.
+zaznaczono każdego z nich, a po zapisaniu konto wraca na stronę główną. Kto nie
+chce zaakceptować, ma pod spodem „Wyloguj się”, tę samą akcję co w profilu:
+backend przepuszcza wylogowanie mimo bramki.
 
 Numer wersji jest brany z wyrenderowanego dokumentu, nie z kopii trzymanej przy
 ekranie. Gdyby ekran miał własną kopię, kontrola wersji po stronie serwera

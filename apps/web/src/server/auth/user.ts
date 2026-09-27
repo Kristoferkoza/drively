@@ -57,7 +57,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     // page fetch: a throttled session would otherwise reach the error boundary as
     // a crash, which is the screen the rate-limit notice replaces.
     if (response.status === TOO_MANY_REQUESTS_STATUS) {
-        redirectToRateLimitNotice(readRetryAfterSeconds(response));
+        await redirectToRateLimitNotice(readRetryAfterSeconds(response));
     }
     if (!response.ok) {
         throw new Error(`CURRENT_USER_REQUEST_FAILED_${response.status}`);

@@ -219,15 +219,15 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     newPassword = serializers.CharField(write_only=True, trim_whitespace=False)
     confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
 
+    invalid_token_message = "Link resetowania hasła jest nieprawidłowy albo wygasł."
+
     def validate(self, attrs):
         if attrs["newPassword"] != attrs["confirmPassword"]:
             raise serializers.ValidationError(
                 {"confirmPassword": "Nowe hasła nie są identyczne."}, code="password_mismatch"
             )
 
-        user = _user_from_token_link(
-            attrs, "Link resetowania hasła jest nieprawidłowy albo wygasł."
-        )
+        user = _user_from_token_link(attrs, self.invalid_token_message)
         validate_password(attrs["newPassword"], user)
         attrs["user"] = user
         return attrs
@@ -248,6 +248,11 @@ class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
 
     A password reset alone leaves the learner where they were, sign-in refusing on the unverified address, and this inherits the reset's token check because the token, the expiry and the password rules are one question.
     """
+
+    # The learner followed an invitation, not a reset they asked for.
+    invalid_token_message = (
+        "Link zaproszenia jest nieprawidłowy albo wygasł. Poproś szkołę o nowe zaproszenie."
+    )
 
     def validate(self, attrs):
         attrs = super().validate(attrs)

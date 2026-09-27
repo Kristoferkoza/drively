@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label';
 
 import { dashboardRoutes } from '@/lib/routes';
 
+import { LogoutButton } from '../../wyloguj/components/LogoutButton';
 import { acceptLegalDocumentsAction } from '../actions';
 import type { PendingLegalDocument } from '../lib/documents';
 
@@ -126,6 +127,9 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
                         ? 'Zapisywanie...'
                         : 'Akceptuję i przechodzę dalej'}
                 </Button>
+
+                {/* Declining is a way out too: the backend lets a gated session sign out. */}
+                <LogoutButton className="w-full" variant="ghost" />
             </CardContent>
         </Card>
     );

@@ -10,6 +10,8 @@ from it.
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from rest_framework.test import APIClient
 
 pytestmark = pytest.mark.django_db
@@ -88,5 +90,28 @@ def test_a_reset_token_cannot_be_spent_on_the_invitation_endpoint(settings):
     )
 
     assert spent.status_code == 400
+    user.refresh_from_db()
+    assert user.email_verified_at is None
+
+
+def test_a_dead_invitation_link_speaks_of_the_invitation():
+    client = APIClient()
+    user = get_user_model().objects.create_user(email="zaproszona@example.com", password=None)
+    payload = {
+        "uid": urlsafe_base64_encode(force_bytes(user.pk)),
+        "token": "not-the-token",
+        "newPassword": "NoweHaslo123!",
+        "confirmPassword": "NoweHaslo123!",
+    }
+
+    invited = client.post(reverse("auth-school-invitation-accept"), payload, format="json")
+    reset = client.post(reverse("auth-password-reset-confirm"), payload, format="json")
+
+    assert invited.status_code == 400
+    assert invited.data["token"] == [
+        "Link zaproszenia jest nieprawidłowy albo wygasł. Poproś szkołę o nowe zaproszenie."
+    ]
+    # The reset keeps its own wording: the person asked for that link themselves.
+    assert reset.data["token"] == ["Link resetowania hasła jest nieprawidłowy albo wygasł."]
     user.refresh_from_db()
     assert user.email_verified_at is None

@@ -11,10 +11,10 @@ import { Button } from '@/components/ui/button';
 import { BRAND_NAME } from '@/lib/brand';
 import {
     describeWait,
-    isSafeReturnPath,
     parseWaitSeconds,
+    resolveReturnPath,
 } from '@/lib/rate-limit-copy';
-import { dashboardRoutes } from '@/lib/routes';
+import { getRefreshToken } from '@/server';
 
 export const metadata: Metadata = {
     title: 'Za dużo zapytań',
@@ -32,9 +32,10 @@ const RateLimitNotice = async ({
 }) => {
     const { za, wroc } = await searchParams;
     const wait = describeWait(parseWaitSeconds(za));
-    // An open redirect would be a real hole, so anything that is not a path on
-    // this site falls back to the panel entry point.
-    const back = isSafeReturnPath(wroc) ? wroc : dashboardRoutes.home.format();
+    // The cookie, not `/me`: asking the throttled backend who is signed in
+    // would earn another 429 and send the reader here again.
+    const signedIn = (await getRefreshToken()) !== null;
+    const back = resolveReturnPath(wroc, signedIn);
 
     return (
         <div className="bg-background flex min-h-dvh w-full flex-col items-center overflow-hidden pt-8 md:pt-16">
@@ -68,7 +69,11 @@ const RateLimitNotice = async ({
                 </p>
 
                 <Button asChild className="mt-2">
-                    <Link href={back}>Wróć do pracy</Link>
+                    {/* A prefetch runs while the limit still holds, and the
+                        click would replay its redirect back to this notice. */}
+                    <Link href={back} prefetch={false}>
+                        {signedIn ? 'Wróć do pracy' : 'Wróć do strony'}
+                    </Link>
                 </Button>
             </main>
 

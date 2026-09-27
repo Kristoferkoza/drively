@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { TOO_MANY_REQUESTS_STATUS } from '@/lib/rate-limit-copy';
@@ -19,12 +20,12 @@ export const readRetryAfterSeconds = (response: Response): number | null => {
 // The boundary cannot recover the reason: Next strips a Server Component error's
 // message in production and leaves a digest. `redirect` throws, so this never
 // returns and the caller must not wrap it in a try/catch.
-export const redirectToRateLimitNotice = (
+export const redirectToRateLimitNotice = async (
     retryAfterSeconds: number | null,
-    returnPath?: string,
-): never => {
+): Promise<never> => {
     const params = new URLSearchParams();
     if (retryAfterSeconds !== null) params.set('za', String(retryAfterSeconds));
+    const returnPath = (await headers()).get('x-pathname');
     if (returnPath) params.set('wroc', returnPath);
     const query = params.toString();
     redirect(query ? `${RATE_LIMIT_PATH}?${query}` : RATE_LIMIT_PATH);

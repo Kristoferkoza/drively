@@ -1,3 +1,4 @@
+import { dashboardRoutes, publicRoutes } from '@/lib/routes';
 import { pluralizePl } from '@/utils/pluralize-pl';
 
 /** Client-reachable code imports this, and the server helper is marked `server-only`. */
@@ -44,6 +45,17 @@ export const parseWaitSeconds = (raw: string | undefined): number | null => {
     return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
 };
 
-/** Only a path on this site, or the notice screen would be an open redirect. */
-export const isSafeReturnPath = (raw: string | undefined): raw is string =>
+// Only a path on this site, or the notice screen would be an open redirect.
+const isSafeReturnPath = (raw: string | undefined): raw is string =>
     typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//');
+
+/** The page the limit interrupted, else the panel for a session and the public home for a guest. */
+export const resolveReturnPath = (
+    raw: string | undefined,
+    signedIn: boolean,
+): string => {
+    if (isSafeReturnPath(raw)) return raw;
+    return signedIn
+        ? dashboardRoutes.home.format()
+        : publicRoutes.home.format();
+};

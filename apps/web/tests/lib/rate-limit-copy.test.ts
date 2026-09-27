@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { parseApiErrorResponse } from '@/lib/api-errors';
 import {
     describeWait,
-    isSafeReturnPath,
     parseWaitSeconds,
+    resolveReturnPath,
 } from '@/lib/rate-limit-copy';
 
 describe('describeWait', () => {
@@ -42,18 +43,33 @@ describe('parseWaitSeconds', () => {
     });
 });
 
-describe('isSafeReturnPath', () => {
-    it('follows only a path on this site', () => {
-        assert.equal(isSafeReturnPath('/szkoly/warszawa-autowera'), true);
-        assert.equal(isSafeReturnPath('/'), true);
+describe('resolveReturnPath', () => {
+    it('returns the reader to the page the limit interrupted', () => {
+        assert.equal(
+            resolveReturnPath('/szkoly/warszawa-autowera?miasto=1', false),
+            '/szkoly/warszawa-autowera?miasto=1',
+        );
+        assert.equal(resolveReturnPath('/kalendarz', true), '/kalendarz');
+    });
+
+    it('sends a guest without a return address to the public home', () => {
+        assert.equal(resolveReturnPath(undefined, false), '/');
+    });
+
+    it('sends a signed-in reader without a return address to the panel', () => {
+        assert.equal(resolveReturnPath(undefined, true), '/strona-glowna');
     });
 
     it('refuses anything that could carry the user off the product', () => {
         // Without this the notice screen is an open redirect.
-        assert.equal(isSafeReturnPath('//evil.example'), false);
-        assert.equal(isSafeReturnPath('https://evil.example'), false);
-        assert.equal(isSafeReturnPath('szkoly'), false);
-        assert.equal(isSafeReturnPath(undefined), false);
+        for (const raw of [
+            '//evil.example',
+            'https://evil.example',
+            'szkoly',
+        ]) {
+            assert.equal(resolveReturnPath(raw, false), '/');
+            assert.equal(resolveReturnPath(raw, true), '/strona-glowna');
+        }
     });
 });
 
@@ -99,5 +115,24 @@ describe('a throttled write', () => {
         const parsed = await parseApiErrorResponse(response, 'Nie udało się.');
 
         assert.equal(parsed.message, 'Podaj nazwę oddziału.');
+    });
+});
+
+describe('the redirect to the notice', () => {
+    it('carries the address the limit interrupted', () => {
+        // Literal path relative to the runner's cwd (`apps/web`).
+        const helper = readFileSync('src/server/rate-limit.ts', 'utf8');
+
+        assert.match(helper, /\(await headers\(\)\)\.get\('x-pathname'\)/);
+        assert.match(helper, /params\.set\('wroc', returnPath\)/);
+    });
+});
+
+describe('the way back from the notice', () => {
+    it('is not prefetched while the limit still holds', () => {
+        // Literal path relative to the runner's cwd (`apps/web`).
+        const page = readFileSync('src/app/limit-zapytan/page.tsx', 'utf8');
+
+        assert.match(page, /<Link href=\{back\} prefetch=\{false\}>/);
     });
 });

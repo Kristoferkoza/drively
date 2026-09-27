@@ -177,7 +177,9 @@ DRF sets `Retry-After` on every throttled response (`rest_framework/views.py`, t
 The web reads it in two places and both must stay:
 
 - `apps/web/src/server/rate-limit.ts` turns a throttled **read** into a redirect
-  to `/limit-zapytan`, which says in Polish how long to wait. It cannot be done in
+  to `/limit-zapytan`, which says in Polish how long to wait and links back to the
+  interrupted page (`wroc`, taken from `x-pathname`); without one it sends a
+  guest to the public home and a session to the panel. It cannot be done in
   the route error boundary: Next strips a Server Component error's message in
   production and leaves only a digest, so by the time anything client-side runs,
   the status is gone.
