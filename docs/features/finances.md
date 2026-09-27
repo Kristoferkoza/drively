@@ -199,6 +199,12 @@ stawki.”, zamiast pokazywać „0 zł”.
 ile jezdzil, widzi godziny; zarobki kolegi to nie jest informacja, ktora
 potrzebuje do tej pracy.
 
+Na karcie kursanta sekcja „Płatności” odróżnia dwa puste stany. Osoba bez
+dostępu do finansów czyta „Kwoty widzi osoba z dostępem do finansów szkoły.”,
+tym samym zdaniem co w aplikacji, bo serwer nie wysyła jej listy płatności
+wcale (`null`, jak cenę kursu). „Dla tego kursu nie zaksięgowano jeszcze
+płatności.” dostaje tylko ktoś, kto kwoty widzi, a płatności naprawdę nie ma.
+
 ## Finanse w aplikacji mobilnej
 
 Na telefonie finanse odpowiadają na dwa pytania: **czy ten miesiąc się spiął**

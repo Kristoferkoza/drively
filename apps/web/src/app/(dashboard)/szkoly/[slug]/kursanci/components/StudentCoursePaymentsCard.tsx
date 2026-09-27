@@ -23,7 +23,14 @@ export const StudentCoursePaymentsCard = ({
     <DetailSectionCard
         header={<DetailSectionTitle>Płatności</DetailSectionTitle>}
     >
-        {payments.length > 0 ? (
+        {payments === null ? (
+            <EmptyState
+                icon={ReceiptText}
+                title="Płatności kursu"
+                description="Kwoty widzi osoba z dostępem do finansów szkoły."
+                variant="inline"
+            />
+        ) : payments.length > 0 ? (
             <div className="space-y-2">
                 {payments.map((payment) => (
                     <RecordRow key={payment.uuid}>

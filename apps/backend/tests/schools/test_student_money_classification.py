@@ -89,3 +89,42 @@ def test_finance_capability_still_sees_the_money(school_with_paid_student):
 
     assert item["totalPrice"] == AMOUNT
     assert item["payment"]["amount"] == AMOUNT
+
+
+def _detail(school, permissions, email, enrollment, *, assign_to_enrollment=False):
+    membership = create_membership(create_user(email), school, permissions)
+    if assign_to_enrollment:
+        CourseEnrollment.objects.filter(pk=enrollment.pk).update(assigned_instructor=membership)
+    response = authenticated_client(membership.user).get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
+    )
+    assert response.status_code == 200
+    return response.data
+
+
+def test_the_payment_ledger_tells_withheld_apart_from_unpaid(school_with_paid_student):
+    school = school_with_paid_student
+    paid = CourseEnrollment.objects.get(school=school)
+    unpaid = create_enrollment(
+        user=create_user("money-unpaid@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 2, 1),
+    )
+
+    withheld = _detail(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        "ledger-instructor@example.com",
+        paid,
+        assign_to_enrollment=True,
+    )
+    assert withheld["payments"] is None
+
+    visible = _detail(school, MANAGER_WORK_PERMISSIONS, "ledger-manager@example.com", paid)
+    assert [row["amount"] for row in visible["payments"]] == [AMOUNT]
+
+    empty = _detail(school, MANAGER_WORK_PERMISSIONS, "ledger-manager-2@example.com", unpaid)
+    assert empty["payments"] == []

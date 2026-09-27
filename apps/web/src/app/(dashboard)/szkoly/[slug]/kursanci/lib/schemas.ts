@@ -296,7 +296,8 @@ const schoolPreferredInstructorQueueResponseSchema = paginatedSchema(
 });
 
 const schoolStudentDetailSchema = schoolStudentSchema.extend({
-    payments: z.array(studentPaymentDetailSchema),
+    // Null when the reader has no finance access, like totalPrice; [] means nothing was paid.
+    payments: z.array(studentPaymentDetailSchema).nullable(),
     recentLessons: z.array(drivingLessonSchema),
     exams: z.array(courseExamSchema),
     schoolNotes: z.string(),

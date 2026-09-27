@@ -162,9 +162,8 @@ const studentDetailSchema = z.object({
     // Ranked by the backend; the client neither re-scores nor re-orders them.
     risks: z.array(studentRiskSchema).default([]),
     documents: z.array(studentDocumentSchema).default([]),
-    // The `payments` ledger from the same payload is deliberately not read: the
-    // backend withholds it whole from a reader without the finance capability, so an
-    // empty array means either withheld or never paid. This object has no ambiguity.
+    // The `payments` ledger from the same payload is not read: this object already
+    // says whether the course is paid, for every reader of the screen.
     payment: studentPaymentSchema.nullish(),
     // Hours, as the balance the school settles against. The full payload also
     // carries cancelled, no-show and late-cancellation units; those explain a

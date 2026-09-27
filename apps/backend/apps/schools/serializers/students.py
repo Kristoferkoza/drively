@@ -447,14 +447,16 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             context={"required_document_types": get_required_course_document_types(enrollment)},
         ).data
 
-    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
+    @extend_schema_field(serializers.ListField(child=serializers.DictField(), allow_null=True))
     def get_payments(self, enrollment):
         """The payment ledger is financial end to end, so it is withheld whole.
 
-        A ledger entry exists to state an amount, so stripping it would leave noise pretending to be data.
+        A ledger entry exists to state an amount, so stripping it would leave noise pretending to be data. Withheld is null, like `totalPrice`, so an empty list means only that nothing was paid.
         """
+        if not self._can_read_money():
+            return None
         payment = getattr(enrollment, "payment", None)
-        if payment is None or not self._can_read_money():
+        if payment is None:
             return []
         return [
             {
