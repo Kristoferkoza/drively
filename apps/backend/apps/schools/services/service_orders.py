@@ -224,32 +224,29 @@ def ensure_school_service_order_for_session(session):
     )
 
 
-@transaction.atomic
-def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceOrder]:
-    if session.source_type != "school_service":
-        return []
-
-    metadata = session.metadata or {}
-    service_items = metadata.get("serviceItems") or []
-    if not service_items:
+def _ensure_service_orders_for_lines(
+    session, lines, *, context, category_code=""
+) -> list[SchoolServiceOrder]:
+    """One order per paid-for service line; ``context`` adds what only its kind of purchase knows."""
+    if not lines:
         return []
 
     services_by_uuid = {
         str(service.uuid): service
         for service in SchoolService.objects.select_related("school")
         .prefetch_related("categories")
-        .filter(uuid__in=[item.get("uuid") for item in service_items])
+        .filter(uuid__in=[line.get("uuid") for line in lines])
     }
     orders = []
-    for item in service_items:
-        service_uuid = str(item.get("uuid") or "")
+    for line in lines:
+        service_uuid = str(line.get("uuid") or "")
         service = services_by_uuid.get(service_uuid)
         if service is None:
             continue
 
-        quantity = int(item.get("quantity") or 1)
-        unit_price = int(item.get("unitPrice") or 0)
-        gross_total_amount = int(item.get("totalPrice") or unit_price * quantity)
+        quantity = int(line.get("quantity") or 1)
+        unit_price = int(line.get("unitPrice") or 0)
+        gross_total_amount = int(line.get("totalPrice") or unit_price * quantity)
         paid_total_amount = get_paid_total_amount_for_service(
             session=session,
             service_uuid=service_uuid,
@@ -260,11 +257,10 @@ def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceO
             "providerReference": session.provider_reference,
             "schoolUuid": str(service.school.uuid),
             "serviceUuid": service_uuid,
-            "purchaseContext": item.get("purchaseContext") or "STANDALONE",
-            "hasSchoolCourse": bool(item.get("hasSchoolCourse")),
-            "serviceType": item.get("serviceType") or service.service_type,
-            "fulfillmentType": item.get("fulfillmentType") or service.fulfillment_type,
-            "unitLabel": item.get("unitLabel") or service.unit_label,
+            **context(line),
+            "serviceType": line.get("serviceType") or service.service_type,
+            "fulfillmentType": line.get("fulfillmentType") or service.fulfillment_type,
+            "unitLabel": line.get("unitLabel") or service.unit_label,
             "grossTotalAmount": gross_total_amount,
             "paidTotalAmount": paid_total_amount,
             "promotionDiscountAmount": max(gross_total_amount - paid_total_amount, 0),
@@ -280,13 +276,30 @@ def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceO
                     service=service,
                     quantity=quantity,
                     unit_label=order_metadata["unitLabel"],
-                    source_label=item.get("sourceLabel", ""),
+                    source_label=line.get("sourceLabel", ""),
                 ),
                 metadata=order_metadata,
+                category_code=category_code,
             )
         )
 
     return orders
+
+
+@transaction.atomic
+def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceOrder]:
+    if session.source_type != "school_service":
+        return []
+
+    service_items = (session.metadata or {}).get("serviceItems") or []
+    return _ensure_service_orders_for_lines(
+        session,
+        service_items,
+        context=lambda item: {
+            "purchaseContext": item.get("purchaseContext") or "STANDALONE",
+            "hasSchoolCourse": bool(item.get("hasSchoolCourse")),
+        },
+    )
 
 
 @transaction.atomic
@@ -295,67 +308,19 @@ def ensure_course_service_orders_for_session(session) -> list[SchoolServiceOrder
         return []
 
     metadata = session.metadata or {}
-    service_addons = metadata.get("serviceAddons") or []
-    if not service_addons:
-        return []
-
-    services_by_uuid = {
-        str(service.uuid): service
-        for service in SchoolService.objects.select_related("school")
-        .prefetch_related("categories")
-        .filter(uuid__in=[addon.get("uuid") for addon in service_addons])
-    }
     category_code = str(metadata.get("courseCategory") or "")
-    orders = []
-    for addon in service_addons:
-        service_uuid = str(addon.get("uuid") or "")
-        service = services_by_uuid.get(service_uuid)
-        if service is None:
-            continue
-
-        quantity = int(addon.get("quantity") or 1)
-        unit_price = int(addon.get("unitPrice") or 0)
-        gross_total_amount = int(addon.get("totalPrice") or unit_price * quantity)
-        paid_total_amount = get_paid_total_amount_for_service(
-            session=session,
-            service_uuid=service_uuid,
-            fallback_total_amount=gross_total_amount,
-        )
-        order_metadata = {
-            "checkoutSessionUuid": str(session.uuid),
-            "providerReference": session.provider_reference,
-            "schoolUuid": str(service.school.uuid),
-            "courseOfferUuid": str(metadata.get("courseOfferUuid") or session.source_id),
-            "courseVariantUuid": str(metadata.get("courseVariantUuid") or ""),
-            "courseCategory": category_code,
-            "serviceUuid": service_uuid,
-            "purchaseContext": "COURSE_ADDON",
-            "serviceType": addon.get("serviceType") or service.service_type,
-            "fulfillmentType": addon.get("fulfillmentType") or service.fulfillment_type,
-            "unitLabel": addon.get("unitLabel") or service.unit_label,
-            "grossTotalAmount": gross_total_amount,
-            "paidTotalAmount": paid_total_amount,
-            "promotionDiscountAmount": max(gross_total_amount - paid_total_amount, 0),
-        }
-        orders.append(
-            ensure_service_order(
-                session=session,
-                service=service,
-                quantity=quantity,
-                unit_price=unit_price,
-                total_amount=paid_total_amount,
-                source_label=build_service_order_source_label(
-                    service=service,
-                    quantity=quantity,
-                    unit_label=order_metadata["unitLabel"],
-                    source_label=addon.get("sourceLabel", ""),
-                ),
-                metadata=order_metadata,
-                category_code=category_code,
-            )
-        )
-
-    return orders
+    course_context = {
+        "courseOfferUuid": str(metadata.get("courseOfferUuid") or session.source_id),
+        "courseVariantUuid": str(metadata.get("courseVariantUuid") or ""),
+        "courseCategory": category_code,
+        "purchaseContext": "COURSE_ADDON",
+    }
+    return _ensure_service_orders_for_lines(
+        session,
+        metadata.get("serviceAddons") or [],
+        context=lambda _addon: course_context,
+        category_code=category_code,
+    )
 
 
 def get_school_service_orders(membership):

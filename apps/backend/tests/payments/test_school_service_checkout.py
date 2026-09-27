@@ -316,6 +316,10 @@ def test_school_service_bundle_promotion_preview_and_checkout_allocates_discount
     assert driving_order.metadata["grossTotalAmount"] == 400
     assert driving_order.metadata["paidTotalAmount"] == 360
     assert driving_order.metadata["promotionDiscountAmount"] == 40
+    # A standalone order says so and carries no course of its own.
+    assert driving_order.metadata["purchaseContext"] == "STANDALONE"
+    assert driving_order.metadata["hasSchoolCourse"] is False
+    assert "courseOfferUuid" not in driving_order.metadata
     assert exam_car_order.total_amount == 270
     assert exam_car_order.metadata["grossTotalAmount"] == 300
     assert exam_car_order.metadata["paidTotalAmount"] == 270

@@ -22,6 +22,7 @@ from .common import (
     build_public_offer_requirements,
     build_public_school_distance,
     build_public_school_location,
+    get_public_active_offers,
 )
 
 
@@ -216,16 +217,6 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             "passRateSampleSize",
         )
 
-    def _active_offers(self, school):
-        offers = getattr(school, "prefetched_active_offers", None)
-        if offers is not None:
-            return offers
-        return school.course_offers.filter(
-            is_active=True,
-            accepts_enrollments=True,
-            category__is_active=True,
-        ).select_related("category")
-
     # Null below the k-anonymity threshold.
     @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_passRateSampleSize(self, school):
@@ -241,12 +232,12 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.ListField(child=serializers.CharField()))
     def get_categories(self, school):
-        return [offer.category.code for offer in self._active_offers(school)]
+        return [offer.category.code for offer in get_public_active_offers(school)]
 
     @extend_schema_field(PublicCourseOfferPreviewSerializer(many=True))
     def get_courses(self, school):
         return PublicCourseOfferPreviewSerializer(
-            self._active_offers(school),
+            get_public_active_offers(school),
             many=True,
             context=self.context,
         ).data

@@ -7,14 +7,17 @@ from apps.payments.choices import (
     PaymentProductType,
     PaymentPromotionDiscountType,
     PaymentPromotionRedemptionStatus,
+    PaymentProviderEventType,
 )
-from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
+from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT, THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
     PaymentPrice,
+    PaymentProduct,
     PaymentPromotionCode,
     PaymentPromotionRedemption,
+    PaymentProviderEvent,
     PaymentSubscription,
 )
 from apps.payments.seller_accounts import approve_school_seller_account
@@ -182,3 +185,49 @@ def test_promotion_discount_larger_than_commission_floors_platform_fee_at_zero()
     assert checkout.promotion_discount_amount == 400
     assert checkout.platform_fee_amount == 0
     assert checkout.seller_amount == 3600
+
+
+@override_settings(FEATURE_MARKETPLACE=True)
+@pytest.mark.parametrize("with_bonus", [False, True])
+def test_a_redeemed_checkout_code_records_one_event_naming_its_bonus(user, with_bonus):
+    price = PaymentPrice.objects.get(code="theory-monthly")
+    bonus = (
+        {
+            "bonus_product": PaymentProduct.objects.get(code="drively-premium"),
+            "bonus_entitlement_code": PREMIUM_ACCESS_ENTITLEMENT,
+            "bonus_duration_days": 3,
+        }
+        if with_bonus
+        else {}
+    )
+    PaymentPromotionCode.objects.create(
+        code="EVENT20",
+        name="20% i ewentualny bonus",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="20.00",
+        applies_to_price=price,
+        **bonus,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly", promotionCode="event20"),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    redemption = PaymentPromotionRedemption.objects.get(
+        checkout_session__uuid=response.data["uuid"]
+    )
+    event = PaymentProviderEvent.objects.get(
+        event_type=PaymentProviderEventType.PROMOTION_REDEEMED,
+        event_id=f"PROMO:EVENT20:{redemption.uuid}:REDEEMED",
+    )
+    assert event.payload["checkoutSessionUuid"] == response.data["uuid"]
+    assert event.payload["discountAmount"] == 3
+    if with_bonus:
+        assert event.payload["bonusEntitlementUuid"] == str(redemption.bonus_entitlement.uuid)
+        assert event.payload["bonusEntitlementCode"] == PREMIUM_ACCESS_ENTITLEMENT
+    else:
+        assert event.payload["bonusEntitlementUuid"] is None
+        assert event.payload["bonusEntitlementCode"] == ""

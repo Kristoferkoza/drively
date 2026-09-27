@@ -86,21 +86,7 @@ def grant_promotion_bonus_for_redemption(
 ) -> PaymentEntitlement | None:
     promotion = redemption.promotion_code
     if not promotion.bonus_entitlement_code:
-        mark_promotion_redemption_redeemed(redemption=redemption)
-        record_provider_event(
-            provider=PaymentProvider.MANUAL,
-            event_type=PaymentProviderEventType.PROMOTION_REDEEMED,
-            event_id=f"PROMO:{promotion.code}:{redemption.uuid}:REDEEMED",
-            checkout_session=session,
-            payload={
-                "promotionCode": promotion.code,
-                "redemptionUuid": str(redemption.uuid),
-                "checkoutSessionUuid": str(session.uuid),
-                "discountAmount": redemption.discount_amount,
-                "bonusEntitlementUuid": None,
-                "bonusEntitlementCode": "",
-            },
-        )
+        _mark_session_redemption_redeemed(redemption=redemption, session=session)
         return None
 
     starts_at = session.completed_at or timezone.now()
@@ -131,10 +117,21 @@ def grant_promotion_bonus_for_redemption(
         },
         grant_source=PaymentEntitlementGrantSource.PROMOTION,
     )
-    mark_promotion_redemption_redeemed(
-        redemption=redemption,
-        bonus_entitlement=entitlement,
+    _mark_session_redemption_redeemed(
+        redemption=redemption, session=session, bonus_entitlement=entitlement
     )
+    return entitlement
+
+
+def _mark_session_redemption_redeemed(
+    *,
+    redemption: PaymentPromotionRedemption,
+    session: PaymentCheckoutSession,
+    bonus_entitlement: PaymentEntitlement | None = None,
+) -> None:
+    """Close a checkout's redemption and record the one event that says so, bonus or not."""
+    mark_promotion_redemption_redeemed(redemption=redemption, bonus_entitlement=bonus_entitlement)
+    promotion = redemption.promotion_code
     record_provider_event(
         provider=PaymentProvider.MANUAL,
         event_type=PaymentProviderEventType.PROMOTION_REDEEMED,
@@ -145,11 +142,10 @@ def grant_promotion_bonus_for_redemption(
             "redemptionUuid": str(redemption.uuid),
             "checkoutSessionUuid": str(session.uuid),
             "discountAmount": redemption.discount_amount,
-            "bonusEntitlementUuid": str(entitlement.uuid),
-            "bonusEntitlementCode": entitlement.code,
+            "bonusEntitlementUuid": str(bonus_entitlement.uuid) if bonus_entitlement else None,
+            "bonusEntitlementCode": bonus_entitlement.code if bonus_entitlement else "",
         },
     )
-    return entitlement
 
 
 def redeem_promotions_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:

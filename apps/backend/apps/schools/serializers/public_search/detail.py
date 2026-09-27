@@ -10,7 +10,7 @@ from ...models import (
 )
 from ...selectors.pass_rate import get_public_pass_rate
 from ...selectors.services import user_has_school_course
-from .common import build_public_school_location
+from .common import build_public_school_location, get_public_active_offers
 from .list import PublicCourseOfferPreviewSerializer
 from .reviews import PublicReviewSerializer
 from .services import PublicSchoolServiceSerializer
@@ -77,16 +77,6 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             "isRegistryVerified",
         )
 
-    def _active_offers(self, school):
-        offers = getattr(school, "prefetched_active_offers", None)
-        if offers is not None:
-            return offers
-        return school.course_offers.filter(
-            is_active=True,
-            accepts_enrollments=True,
-            category__is_active=True,
-        ).select_related("category")
-
     def get_passRate(self, school) -> float | None:
         return get_public_pass_rate(school)
 
@@ -94,7 +84,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
         return school.address or school.street
 
     def get_categories(self, school) -> list[str]:
-        return [offer.category.code for offer in self._active_offers(school)]
+        return [offer.category.code for offer in get_public_active_offers(school)]
 
     @extend_schema_field(serializers.DictField(allow_null=True))
     def get_location(self, school):
@@ -127,7 +117,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     @extend_schema_field(PublicCourseOfferPreviewSerializer(many=True))
     def get_courses(self, school):
         return PublicCourseOfferPreviewSerializer(
-            self._active_offers(school),
+            get_public_active_offers(school),
             many=True,
             context=self.context,
         ).data

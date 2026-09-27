@@ -591,6 +591,8 @@ def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_mode
     assert service_order.total_amount == 1600
     assert service_order.metadata["purchaseContext"] == "COURSE_ADDON"
     assert service_order.metadata["courseOfferUuid"] == str(offer.uuid)
+    assert service_order.metadata["courseCategory"] == offer.category.code
+    assert "hasSchoolCourse" not in service_order.metadata
 
     balance = DrivingHourBalance.objects.get(service_order=service_order)
     assert balance.user == user

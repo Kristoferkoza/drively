@@ -4,6 +4,18 @@ from rest_framework import serializers
 from apps.licensing.services import build_eligibility
 
 
+def get_public_active_offers(school):
+    """The offers a school shows publicly, from the search prefetch when there is one."""
+    offers = getattr(school, "prefetched_active_offers", None)
+    if offers is not None:
+        return offers
+    return school.course_offers.filter(
+        is_active=True,
+        accepts_enrollments=True,
+        category__is_active=True,
+    ).select_related("category")
+
+
 def build_public_school_location(school):
     if not school.has_location:
         return None
