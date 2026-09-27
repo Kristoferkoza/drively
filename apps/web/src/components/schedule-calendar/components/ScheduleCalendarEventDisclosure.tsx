@@ -93,6 +93,8 @@ interface ScheduleCalendarEventDisclosureProps {
     overlay?: ReactNode;
     /** Returning `true` suppresses the open, which keeps the sheet shut right after a drag. */
     suppressOpen?: () => boolean;
+    /** Whether the view has an add action, so the event may name Alt+N. */
+    canCreate?: boolean;
 }
 
 // Timeline rectangles get very narrow on a laptop, so detail moves into a sheet.
@@ -112,6 +114,7 @@ export const ScheduleCalendarEventDisclosure = ({
     interactionProps,
     overlay,
     suppressOpen,
+    canCreate = false,
 }: ScheduleCalendarEventDisclosureProps) => {
     const [open, setOpen] = useState(false);
 
@@ -142,7 +145,11 @@ export const ScheduleCalendarEventDisclosure = ({
                         event,
                         ariaDescription,
                     )}
-                    aria-keyshortcuts={scheduleCalendarCreateShortcutAriaKey}
+                    aria-keyshortcuts={
+                        canCreate
+                            ? scheduleCalendarCreateShortcutAriaKey
+                            : undefined
+                    }
                     onKeyDown={handleKeyDown}
                     data-schedule-calendar-keyboard-item="true"
                     data-schedule-calendar-keyboard-focus-target="true"

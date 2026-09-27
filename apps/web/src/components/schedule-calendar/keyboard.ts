@@ -269,7 +269,9 @@ export const handleScheduleCalendarCreateShortcut = <
     if (event.defaultPrevented || !isCreateShortcutKey(event)) return false;
 
     const keyboardScope = getKeyboardScope(event);
-    if (!keyboardScope) return false;
+    // A view with no add action promises no shortcut and leaves Alt+N alone.
+    if (keyboardScope?.dataset.scheduleCalendarCanCreate !== 'true')
+        return false;
 
     event.preventDefault();
 

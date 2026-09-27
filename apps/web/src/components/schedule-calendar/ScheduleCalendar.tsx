@@ -236,6 +236,7 @@ export const ScheduleCalendar = <
             {showMobileView && (
                 <ScheduleCalendarMobileDayView
                     isBreakpointScoped={!isDayView}
+                    isWeekFilteredOut={shouldShowFilteredEmptyState}
                     selectedDay={selectedDay}
                     selectedDate={selectedDate}
                     events={selectedDayEvents}

@@ -96,6 +96,8 @@ interface ScheduleCalendarEventCardProps<
     isEditable?: boolean;
     /** Called on pointer-up after a drag or resize completes. */
     onDraftChange?: (draft: ScheduleCalendarEventDraft) => void;
+    /** Whether the view has an add action, so the card may name Alt+N. */
+    canCreate?: boolean;
 }
 
 // A background event keeps its clickable surface but hides inline text in
@@ -110,6 +112,7 @@ export const ScheduleCalendarEventCard = <
     collisionLayout,
     isEditable,
     onDraftChange,
+    canCreate = false,
 }: ScheduleCalendarEventCardProps<TEvent>) => {
     // The hook is called unconditionally, per the React rules of hooks.
     // Handlers are attached to the DOM only when dragEnabled === true.
@@ -153,6 +156,7 @@ export const ScheduleCalendarEventCard = <
 
     return (
         <ScheduleCalendarEventDisclosure
+            canCreate={canCreate}
             event={getScheduleCalendarEventSummary(event)}
             details={details}
             className={cn(

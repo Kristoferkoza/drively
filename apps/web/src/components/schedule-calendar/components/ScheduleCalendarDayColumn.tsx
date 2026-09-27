@@ -150,6 +150,7 @@ export const ScheduleCalendarDayColumn = <
 
                 {eventLayouts.map((eventLayout) => (
                     <ScheduleCalendarEventCard
+                        canCreate={Boolean(renderEmptySlotAction)}
                         key={getScheduleCalendarEventKey(eventLayout.event)}
                         event={eventLayout.event}
                         collisionLayout={eventLayout}

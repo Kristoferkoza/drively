@@ -37,6 +37,7 @@ export const ScheduleCalendarDesktopWeekView = <
     <Card className="bg-card border-border hidden overflow-hidden rounded-md md:block">
         <CardContent className="p-0">
             <ScheduleCalendarTimeline
+                canCreate={Boolean(renderEmptySlotAction)}
                 columnsClassName="grid grid-cols-[76px_repeat(7,minmax(128px,1fr))]"
                 ariaLabel="Tygodniowa oś czasu kalendarza"
                 shortcutDate={selectedDate}

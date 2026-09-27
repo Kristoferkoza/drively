@@ -109,7 +109,13 @@ Nad siatką stoi **legenda**: kliknięcie pozycji chowa lub przywraca dany typ
 wpisu, a licznik obok mówi, ile typów jest widocznych i ile wpisów schowały
 filtry. Obok niej stoi klucz wzorów, bo dwa stany karty rozpoznaje się nie po
 kolorze: **propozycja ma przerywaną ramkę**, a **nieobecność jest zakreskowana
-w skos**.
+w skos**. Gdy legenda chowa wszystkie typy, kalendarz mówi to raz, nad siatką,
+dla całego tygodnia, bez drugiego pustego stanu pod widokiem dnia.
+
+**Klawiatura:** strzałki przechodzą po wpisach, Home i End po dniu. Skrót
+**Alt+N** (dodaj wpis w najbliższym wolnym terminie) działa i jest podpowiadany
+tylko w kalendarzu, który ma akcję dodawania, czyli w grafiku instruktora; w
+kalendarzu szkoły, kursanta i w kalendarzu zbiorczym go nie ma.
 
 **Przełącznik Dzień / Tydzień** zmienia zakres, który widać. Wybór zapisuje się
 w adresie, więc da się go przesłać razem z resztą filtrów, a strzałki przesuwają

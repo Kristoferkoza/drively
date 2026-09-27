@@ -37,6 +37,8 @@ interface ScheduleCalendarTimelineProps {
     ariaLabel?: string;
     shortcutDate?: string;
     filterA11ySummary?: string;
+    /** Whether the view has an add action; without one Alt+N is neither shown nor handled. */
+    canCreate: boolean;
 }
 
 const scheduleCalendarShortcutStartMinutes =
@@ -51,6 +53,7 @@ export const ScheduleCalendarTimeline = ({
     ariaLabel = 'Oś czasu kalendarza',
     shortcutDate,
     filterA11ySummary,
+    canCreate,
 }: ScheduleCalendarTimelineProps) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const keyboardInstructionsId = useId();
@@ -104,6 +107,7 @@ export const ScheduleCalendarTimeline = ({
         <div
             className="group/schedule-calendar-timeline space-y-2"
             data-schedule-calendar-keyboard-scope="true"
+            data-schedule-calendar-can-create={canCreate}
             data-schedule-calendar-shortcut-date={shortcutDate}
             data-schedule-calendar-shortcut-start-minutes={
                 scheduleCalendarShortcutStartMinutes
@@ -111,12 +115,14 @@ export const ScheduleCalendarTimeline = ({
         >
             <div className="text-foreground hidden rounded-md border border-blue-600/15 bg-blue-600/10 px-3 py-2 text-xs group-focus-within/schedule-calendar-timeline:flex group-focus-within/schedule-calendar-timeline:flex-wrap group-focus-within/schedule-calendar-timeline:items-center group-focus-within/schedule-calendar-timeline:gap-2">
                 <span className="font-bold">Skróty kalendarza:</span>
-                <span className="inline-flex items-center gap-1">
-                    <Kbd>Alt</Kbd>
-                    <span aria-hidden="true">+</span>
-                    <Kbd>N</Kbd>
-                    <span>dodaje wpis w najbliższym wolnym terminie.</span>
-                </span>
+                {canCreate && (
+                    <span className="inline-flex items-center gap-1">
+                        <Kbd>Alt</Kbd>
+                        <span aria-hidden="true">+</span>
+                        <Kbd>N</Kbd>
+                        <span>dodaje wpis w najbliższym wolnym terminie.</span>
+                    </span>
+                )}
                 <span className="text-muted-foreground">
                     Strzałki poruszają po wpisach, Home i End po dniu.
                 </span>
@@ -129,10 +135,15 @@ export const ScheduleCalendarTimeline = ({
                 role="region"
                 aria-label={ariaLabel}
                 aria-describedby={describedBy}
-                aria-keyshortcuts={scheduleCalendarCreateShortcutAriaKey}
+                aria-keyshortcuts={
+                    canCreate
+                        ? scheduleCalendarCreateShortcutAriaKey
+                        : undefined
+                }
                 tabIndex={0}
                 onKeyDown={handleTimelineKeyDown}
                 data-schedule-calendar-keyboard-scope="true"
+                data-schedule-calendar-can-create={canCreate}
                 data-schedule-calendar-shortcut-date={shortcutDate}
                 data-schedule-calendar-shortcut-start-minutes={
                     scheduleCalendarShortcutStartMinutes
@@ -141,11 +152,11 @@ export const ScheduleCalendarTimeline = ({
                 style={{ maxHeight: `${maxHeight}px` }}
             >
                 <p id={keyboardInstructionsId} className="sr-only">
-                    Po przejściu fokusem na kalendarz użyj Alt+N, aby dodać wpis
-                    w najbliższym wolnym terminie. Strzałki przechodzą po
-                    istniejących wpisach, Home i End przenoszą do pierwszego lub
-                    ostatniego wpisu w danym dniu. Enter albo spacja otwiera
-                    zaznaczony wpis.
+                    {canCreate &&
+                        'Po przejściu fokusem na kalendarz użyj Alt+N, aby dodać wpis w najbliższym wolnym terminie. '}
+                    Strzałki przechodzą po istniejących wpisach, Home i End
+                    przenoszą do pierwszego lub ostatniego wpisu w danym dniu.
+                    Enter albo spacja otwiera zaznaczony wpis.
                 </p>
                 {filterA11ySummary && (
                     <p id={filterSummaryId} className="sr-only">
