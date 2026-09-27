@@ -92,6 +92,13 @@ test("excuses the row level security role only where it is declared", () => {
   assert.ok(!isExcused("apps/backend/apps/schools/models/leads.py", 'ROLE = "drively_app"'));
 });
 
+test("excuses the demo operator's signature header only in its webhook view", () => {
+  const line = 'signature = request.META.get("HTTP_X_DRIVELY_DEMO_SIGNATURE", "")';
+  assert.ok(isExcused("apps/backend/apps/payments/api/webhooks.py", line));
+  assert.ok(!isExcused("apps/backend/apps/payments/views/webhooks.py", line));
+  assert.ok(!isExcused("apps/backend/apps/payments/api/checkouts.py", line));
+});
+
 test("excuses nothing that merely spells the brand out", () => {
   assert.ok(!isExcused("apps/web/src/app/page.tsx", "const title = 'Drively';"));
   assert.ok(!isExcused("apps/backend/apps/users/emails.py", 'subject="Reset hasła w Drively"'));

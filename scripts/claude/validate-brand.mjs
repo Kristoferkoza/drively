@@ -65,7 +65,7 @@ export const EXCEPTIONS = [
     reason: "the refund idempotency namespace: re-deriving it turns a retry into a second refund",
   },
   {
-    path: /^apps\/backend\/apps\/payments\/views\/webhooks\.py$/,
+    path: /^apps\/backend\/apps\/payments\/api\/webhooks\.py$/,
     match: /HTTP_X_DRIVELY_DEMO_SIGNATURE/,
     reason: "a wire header the demo payment operator is configured with",
   },
