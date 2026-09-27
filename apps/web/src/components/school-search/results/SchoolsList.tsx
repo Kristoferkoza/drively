@@ -13,6 +13,7 @@ import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 import type { SchoolSearchCapabilities } from '@/components/school-search/capabilities';
 import { SchoolListFilters } from '@/components/school-search/filters/SchoolsListFilters';
+import { getAllSchoolFiltersResetPatch } from '@/components/school-search/reset-patches';
 import { useSchoolComparison } from '@/components/school-search/results/use-school-comparison';
 import type {
     DrivingSchool,
@@ -60,7 +61,7 @@ export const SchoolsList = ({
 }: SchoolListProps) => {
     const [pending, startTransition] = useTransition();
 
-    const [categoryName, setCategoryName] = useQueryState(
+    const [categoryName] = useQueryState(
         'kategoria',
         parseAsStringLiteral(CATEGORY_VALUES).withOptions({
             shallow: false,
@@ -113,7 +114,10 @@ export const SchoolsList = ({
 
     // The empty state only needs to know that the learner narrowed the search
     // somehow, so any filter away from its default counts.
-    const [queryState] = useQueryStates(schoolSearchQueryParsers);
+    const [queryState, setQueryState] = useQueryStates(
+        schoolSearchQueryParsers,
+        { shallow: false, startTransition },
+    );
     const hasFiltersBeyondCategory = Object.entries(queryState).some(
         ([key, value]) =>
             key !== 'kategoria' &&
@@ -143,7 +147,11 @@ export const SchoolsList = ({
                     action={
                         hasFiltersBeyondCategory ? (
                             <EmptyStateAction
-                                onClick={() => setCategoryName(null)}
+                                onClick={() =>
+                                    void setQueryState(
+                                        getAllSchoolFiltersResetPatch(),
+                                    )
+                                }
                             >
                                 Wyczyść filtry
                             </EmptyStateAction>

@@ -154,6 +154,7 @@ const CoursePricingSectionContent = ({
                     capabilities={capabilities}
                     headerLabel={headerLabel}
                     courses={filteredCourses}
+                    selectedCategory={selectedCategory}
                     schoolUuid={schoolUuid}
                     selectedCourseUuid={selectedCourseUuid}
                     onSelectCourse={setSelectedCourseUuid}

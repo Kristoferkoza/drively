@@ -6,6 +6,8 @@ import { EmptyState } from '@/components/EmptyState';
 import type { Course } from '@/components/school-profile/schemas';
 import type { SchoolSearchCapabilities } from '@/components/school-search/capabilities';
 
+import type { LicenseCategoryCode } from '@/lib/category';
+
 import { CourseRow } from './CourseRow';
 
 interface CourseListProps {
@@ -13,6 +15,7 @@ interface CourseListProps {
     capabilities: SchoolSearchCapabilities;
     headerLabel: string;
     courses: Course[];
+    selectedCategory: LicenseCategoryCode | null;
     schoolUuid: string;
     selectedCourseUuid: string | null;
     onSelectCourse: (uuid: string) => void;
@@ -23,6 +26,7 @@ export const CourseList = ({
     capabilities,
     headerLabel,
     courses,
+    selectedCategory,
     schoolUuid,
     selectedCourseUuid,
     onSelectCourse,
@@ -36,7 +40,11 @@ export const CourseList = ({
             <EmptyState
                 icon={BookOpen}
                 title="Brak kursów"
-                description="Nie ma kursów w wybranej kategorii."
+                description={
+                    selectedCategory
+                        ? `Szkoła nie ma teraz kursu kategorii ${selectedCategory} przyjmującego zapisy. Pojawi się tutaj, gdy szkoła go opublikuje.`
+                        : 'Szkoła nie ma jeszcze kursów przyjmujących zapisy. Pojawią się tutaj, gdy je opublikuje.'
+                }
                 variant="inline"
             />
         ) : (

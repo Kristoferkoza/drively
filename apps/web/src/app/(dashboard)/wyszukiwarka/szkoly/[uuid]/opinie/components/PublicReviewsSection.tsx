@@ -2,7 +2,9 @@
 
 import { useTransition } from 'react';
 
-import { EmptyState } from '@/components/EmptyState';
+import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
 import { Pagination } from '@/components/pagination';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
@@ -14,6 +16,7 @@ import type {
 import { BRAND_NAME } from '@/lib/brand';
 import { reportSchoolReviewAction } from '@/lib/moderation/actions';
 
+import { PUBLIC_REVIEW_FILTERS_RESET } from '../lib/constants';
 import { PublicReviewsFilters } from './PublicReviewsFilters';
 import { PublicReviewsRatingChart } from './PublicReviewsRatingChart';
 
@@ -36,6 +39,15 @@ export const PublicReviewsSection = ({
     hasActiveFilters,
 }: PublicReviewsSectionProps) => {
     const [pending, startTransition] = useTransition();
+    const [, setFilters] = useQueryStates(
+        {
+            szukaj: parseAsString,
+            ocena: parseAsString,
+            kategoria: parseAsString,
+            strona: parseAsIndex,
+        },
+        { shallow: false, startTransition },
+    );
 
     return (
         <section className="space-y-6">
@@ -84,8 +96,21 @@ export const PublicReviewsSection = ({
                             }
                             description={
                                 hasActiveFilters
-                                    ? 'Żadna opinia nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć wszystkie.'
-                                    : 'Ta szkoła nie ma jeszcze opublikowanych opinii.'
+                                    ? 'Żadna opinia nie pasuje do wybranych filtrów.'
+                                    : 'Opinie wystawiają kursanci po zakończeniu kursu w tej szkole. Ta szkoła nie ma jeszcze żadnej opublikowanej.'
+                            }
+                            action={
+                                hasActiveFilters ? (
+                                    <EmptyStateAction
+                                        onClick={() =>
+                                            void setFilters(
+                                                PUBLIC_REVIEW_FILTERS_RESET,
+                                            )
+                                        }
+                                    >
+                                        Wyczyść filtry
+                                    </EmptyStateAction>
+                                ) : undefined
                             }
                             variant="compact"
                         />

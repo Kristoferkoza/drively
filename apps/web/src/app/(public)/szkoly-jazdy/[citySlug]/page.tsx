@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
 import { JsonLd } from '@/components/JsonLd';
 import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
@@ -99,7 +99,14 @@ const CityPage = async ({ params }: CityPageProps) => {
             {schools.length === 0 ? (
                 <EmptyState
                     title="Brak szkół do wyświetlenia"
-                    description="Żadna szkoła w tym mieście nie przyjmuje teraz zapisów."
+                    description="Żadna szkoła w tym mieście nie przyjmuje teraz zapisów. Szkoła pojawi się tutaj, gdy otworzy zapisy. Do tego czasu sprawdź pobliskie miasto."
+                    action={
+                        <EmptyStateAction
+                            href={publicRoutes.schoolsIndex.format()}
+                        >
+                            Wybierz inne miasto
+                        </EmptyStateAction>
+                    }
                 />
             ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

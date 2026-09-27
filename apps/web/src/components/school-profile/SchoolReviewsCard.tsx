@@ -75,7 +75,7 @@ export const SchoolReviewsCard = ({
                     <EmptyState
                         icon={Star}
                         title="Brak opinii"
-                        description="Nie ma jeszcze opinii do wyświetlenia."
+                        description="Opinie wystawiają kursanci po zakończeniu kursu w tej szkole. Pojawią się tutaj, gdy pierwsza zostanie opublikowana."
                         variant="inline"
                     />
                 ) : (
