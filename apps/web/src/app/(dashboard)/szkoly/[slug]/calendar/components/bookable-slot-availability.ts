@@ -1,3 +1,4 @@
+import { formatIsoDate } from '@/lib/formatters/date';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 
 import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
@@ -18,6 +19,8 @@ interface GetBookableSlotAvailabilityStatusInput {
     date: string;
     startTime: string;
     endTime: string;
+    /** `YYYY-MM-DD` in the school's zone; defaults to now. */
+    today?: string;
 }
 
 const isAvailabilitySegmentEvent = (event: SchoolCalendarEvent): boolean =>
@@ -67,7 +70,18 @@ export const getBookableSlotAvailabilityStatus = ({
     date,
     startTime,
     endTime,
+    today = formatIsoDate(new Date()),
 }: GetBookableSlotAvailabilityStatusInput): BookableSlotAvailabilityStatus => {
+    // A past day refuses the slot whatever its availability was, so that is the reason given.
+    if (date < today) {
+        return {
+            kind: 'destructive',
+            title: 'Ten dzień już minął',
+            description:
+                'Slot do rezerwacji wystawia się na dzisiaj albo na później. Wybierz inną datę.',
+        };
+    }
+
     if (
         calendarInstructorUuid &&
         selectedInstructorUuid &&

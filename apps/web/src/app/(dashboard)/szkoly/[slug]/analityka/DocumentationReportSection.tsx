@@ -110,7 +110,7 @@ export const DocumentationReportSection = ({
                                         <span className="text-muted-foreground text-xs tabular-nums">
                                             {row.lessonsWithoutEntry} bez wpisu
                                             · {row.entriesWithoutSignature} bez
-                                            podpisu
+                                            podpisu instruktora
                                         </span>
                                     </li>
                                 ))}

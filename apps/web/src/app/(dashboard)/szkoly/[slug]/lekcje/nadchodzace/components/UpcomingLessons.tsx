@@ -23,7 +23,8 @@ interface UpcomingLessonsProps {
     emptyMessage?: string;
     emptyAction?: { href: string; label: string } | null;
     showFilters?: boolean;
-    /** Only the upcoming page can set it: the other consumers render without filters. */
+    showTermFilter?: boolean;
+    /** Set by the pages that render filters; the others show no filters to narrow by. */
     hasActiveFilters?: boolean;
     schedulingOptions?: LessonSchedulingOptions | null;
     categories?: LicenseCategory[];
@@ -36,6 +37,7 @@ export const UpcomingLessons = ({
     emptyMessage = 'Brak nadchodzących lekcji.',
     emptyAction = null,
     showFilters = true,
+    showTermFilter = true,
     hasActiveFilters = false,
     schedulingOptions,
     categories = [],
@@ -47,6 +49,7 @@ export const UpcomingLessons = ({
                 <UpcomingLessonsFilters
                     startTransition={startTransition}
                     categories={categories}
+                    showTermFilter={showTermFilter}
                 />
             )}
 

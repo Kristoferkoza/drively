@@ -55,7 +55,12 @@ export const getOutstandingDocsColumns = ({
                 <IconText icon={AlertTriangle} size="xs">
                     {formatDistance(item.endedAt, new Date(), { locale: pl })}
                 </IconText>
-            ) : null,
+            ) : (
+                <span className="text-muted-foreground">
+                    <span aria-hidden="true">-</span>
+                    <span className="sr-only">brak</span>
+                </span>
+            ),
     }),
     createColumn<LessonDocumentationOutstandingItem>({
         header: 'Stan',

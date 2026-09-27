@@ -34,7 +34,7 @@ export const AnnouncementCreateDialog = ({
                 <DialogHeader>
                     <DialogTitle>Dodaj ogłoszenie</DialogTitle>
                     <DialogDescription>
-                        Przekaż informację dla swoich współpracowników
+                        Przekaż informację kursantom i pracownikom szkoły
                     </DialogDescription>
                 </DialogHeader>
 

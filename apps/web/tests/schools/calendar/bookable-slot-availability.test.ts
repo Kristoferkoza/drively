@@ -36,6 +36,7 @@ describe('bookable slot availability status', () => {
             calendarInstructorUuid: instructorUuid,
             selectedInstructorUuid: instructorUuid,
             date: '2026-06-23',
+            today: '2026-06-01',
             startTime: '13:00',
             endTime: '14:30',
             calendarEvents: [
@@ -57,6 +58,7 @@ describe('bookable slot availability status', () => {
             calendarInstructorUuid: instructorUuid,
             selectedInstructorUuid: instructorUuid,
             date: '2026-06-23',
+            today: '2026-06-01',
             startTime: '18:00',
             endTime: '19:30',
             calendarEvents: [
@@ -78,6 +80,7 @@ describe('bookable slot availability status', () => {
             calendarInstructorUuid: instructorUuid,
             selectedInstructorUuid: instructorUuid,
             date: '2026-06-23',
+            today: '2026-06-01',
             startTime: '13:00',
             endTime: '14:30',
             calendarEvents: [
@@ -111,6 +114,7 @@ describe('bookable slot availability status', () => {
             calendarInstructorUuid: instructorUuid,
             selectedInstructorUuid: instructorUuid,
             date: '2026-06-23',
+            today: '2026-06-01',
             startTime: '13:00',
             endTime: '14:30',
             calendarEvents: [
@@ -133,6 +137,7 @@ describe('bookable slot availability status', () => {
             calendarInstructorUuid: instructorUuid,
             selectedInstructorUuid: otherInstructorUuid,
             date: '2026-06-23',
+            today: '2026-06-01',
             startTime: '13:00',
             endTime: '14:30',
             calendarEvents: [

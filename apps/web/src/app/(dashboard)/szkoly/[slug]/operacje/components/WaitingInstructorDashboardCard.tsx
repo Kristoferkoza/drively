@@ -45,7 +45,7 @@ export const WaitingInstructorDashboardCard = ({
                         schoolSlug,
                     })}
                 >
-                    Kolejka
+                    Pełna lista oczekujących
                 </Link>
             </Button>
         }

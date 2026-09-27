@@ -7,7 +7,11 @@ import { normalizeAmountInput } from './installment';
 // client as a proxy and the resolver quietly stops working.
 export const studentEnrollmentCreateFormSchema = z.object({
     schoolSlug: z.string().min(1),
-    email: z.email('Podaj adres e-mail kursanta.'),
+    email: z
+        .string()
+        .trim()
+        .min(1, 'Podaj adres e-mail kursanta.')
+        .pipe(z.email('Podaj poprawny adres e-mail kursanta.')),
     firstName: z.string().min(1, 'Podaj imię kursanta.').max(150),
     lastName: z.string().min(1, 'Podaj nazwisko kursanta.').max(150),
     phone: z.string().max(32),

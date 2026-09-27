@@ -20,7 +20,7 @@ uprawnienia do zarzadzania lekcjami. Wczesniej trasa zadala uprawnienia do
 zarzadzania, wiec panel pokazywal instruktorowi przycisk **Zakoncz**, ktory
 konczyl sie odmowa - zakladka Rozliczenia byla dla niego widoczna i bezuzyteczna
 jednoczesnie.
-- **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych.
+- **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych. Ma wyszukiwanie kursanta i filtr kategorii jak pozostałe listy; filtra terminu nie ma, bo jego zakresy (dziś, jutro, 7 dni) patrzą do przodu.
 
 **Potwierdzenie zamknięcia.** Tak jak w aplikacji mobilnej, okno potwierdzenia
 w panelu nazywa skutek zamknięcia („godziny praktyki zostaną zaliczone

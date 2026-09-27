@@ -1,5 +1,6 @@
 import type { SearchParams } from 'nuqs/server';
 
+import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolLessons } from '../../lib/api';
@@ -18,16 +19,21 @@ const PastLessonsPage = async ({
     params: Promise<{ slug: string }>;
     searchParams: Promise<SearchParams>;
 }) => {
-    const [{ slug }, pagination] = await Promise.all([
+    const [{ slug }, filters] = await Promise.all([
         params,
         loadSchoolLessonsSearchParams(searchParams),
     ]);
-    const lessons = await getSchoolLessons(slug, {
-        status: ['SCHEDULED', 'COMPLETED', 'CANCELLED', 'NO_SHOW'],
-        scope: 'past',
-        limit: pagination.limit,
-        offset: pagination.offset,
-    });
+    const [lessons, categories] = await Promise.all([
+        getSchoolLessons(slug, {
+            status: ['SCHEDULED', 'COMPLETED', 'CANCELLED', 'NO_SHOW'],
+            scope: 'past',
+            search: filters.szukaj,
+            category: filters.kategoria,
+            limit: filters.limit,
+            offset: filters.offset,
+        }),
+        getLicenseCategories(),
+    ]);
     const groupedLessons = groupPastLessonsByDay(lessons.items);
 
     return (
@@ -36,7 +42,10 @@ const PastLessonsPage = async ({
             groupedLessons={groupedLessons}
             totalCount={lessons.totalCount}
             emptyMessage="Brak przeszłych lekcji."
-            showFilters={false}
+            categories={categories}
+            // The term options look ahead (today, tomorrow, next 7 days), so history keeps search and category.
+            showTermFilter={false}
+            hasActiveFilters={Boolean(filters.szukaj || filters.kategoria)}
         />
     );
 };

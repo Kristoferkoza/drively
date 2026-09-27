@@ -24,9 +24,11 @@ const termOptions: SelectOption[] = [
 export const UpcomingLessonsFilters = ({
     startTransition,
     categories,
+    showTermFilter = true,
 }: {
     startTransition: TransitionStartFunction;
     categories: LicenseCategory[];
+    showTermFilter?: boolean;
 }) => {
     const categoryOptions: SelectOption[] =
         getLicenseCategoryNameOptions(categories);
@@ -59,15 +61,17 @@ export const UpcomingLessonsFilters = ({
             onSearchChange={setSearchQuery}
             onSearchClear={() => setSearchQuery(null)}
         >
-            <SingleSelect
-                label="Termin"
-                showLabel={false}
-                placeholder="Wybierz zakres"
-                options={termOptions}
-                value={termin}
-                onValueChange={setTerm}
-                containerClassName="w-full"
-            />
+            {showTermFilter && (
+                <SingleSelect
+                    label="Termin"
+                    showLabel={false}
+                    placeholder="Wybierz zakres"
+                    options={termOptions}
+                    value={termin}
+                    onValueChange={setTerm}
+                    containerClassName="w-full"
+                />
+            )}
 
             <SingleSelect
                 label="Kategoria"

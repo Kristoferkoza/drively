@@ -14,6 +14,20 @@ import { formatOfferHoursLabel } from '../lib/offer-hours-label';
 import type { CourseOffer } from '../lib/schemas';
 import { CourseOfferDialog } from './CourseOfferDialog';
 
+const renderVariant = (variant: CourseOffer['variants'][number]) => (
+    <div key={variant.uuid} className="text-sm">
+        <span className="font-bold">
+            {getCourseVariantTypeLabel(variant.variantType)}
+        </span>{' '}
+        <span className="text-muted-foreground">
+            ({formatMoney(variant.price)})
+        </span>
+        {variant.isDefault && (
+            <span className="text-muted-foreground"> · domyślny</span>
+        )}
+    </div>
+);
+
 interface CourseOfferColumnsParams {
     schoolSlug: string;
     canManagePricing: boolean;
@@ -77,26 +91,15 @@ export const getCourseOfferColumns = ({
         cell: (offer) =>
             offer.variants.length > 0 ? (
                 <div className="space-y-1">
-                    {offer.variants.slice(0, 4).map((variant) => (
-                        <div key={variant.uuid} className="text-sm">
-                            <span className="font-bold">
-                                {getCourseVariantTypeLabel(variant.variantType)}
-                            </span>{' '}
-                            <span className="text-muted-foreground">
-                                ({formatMoney(variant.price)})
-                            </span>
-                            {variant.isDefault && (
-                                <span className="text-muted-foreground">
-                                    {' '}
-                                    · domyślny
-                                </span>
-                            )}
-                        </div>
-                    ))}
+                    {offer.variants.slice(0, 4).map(renderVariant)}
+                    {/* Native disclosure: the rest opens on click with no client state in a table cell. */}
                     {offer.variants.length > 4 && (
-                        <div className="text-muted-foreground text-xs">
-                            +{offer.variants.length - 4} więcej
-                        </div>
+                        <details className="space-y-1">
+                            <summary className="text-primary-text focus-visible:focus-ring cursor-pointer rounded-md text-xs font-bold">
+                                Pokaż jeszcze {offer.variants.length - 4}
+                            </summary>
+                            {offer.variants.slice(4).map(renderVariant)}
+                        </details>
                     )}
                 </div>
             ) : (
