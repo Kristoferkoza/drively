@@ -1,16 +1,6 @@
-"""QA-97: the bulk document export carries its own budget.
-
-The export builds the whole result in one request, and measured over a full
-roster it costs five times what the student list costs on the same data (p50
-763 ms against 148 ms, docs/development/rate-limiting.md). Under the global
-ceiling alone, one account could order roughly five minutes of server work per
-minute of clock, so this endpoint gets a narrower budget of its own.
-
-The production rate is generous; these tests lower it to 1/min through
-``tests.helpers.throttling.throttle_rate``, which also stops the throttle clock
-so both requests of a test land in one window. The helper patches
-``SimpleRateThrottle.THROTTLE_RATES`` directly because DRF resolves that class
-attribute at import time, so ``@override_settings`` does not reliably reach it.
+"""The bulk document export carries its own budget (p50 763 ms against 148 ms for the student
+list). Tests lower it to 1/min through ``throttle_rate``, which also stops the throttle clock,
+because DRF reads ``THROTTLE_RATES`` at import time.
 """
 
 import pytest
@@ -68,11 +58,8 @@ def test_bulk_document_export_throttle_is_isolated_per_user():
 
 @_low_rate
 def test_bulk_document_export_keeps_the_global_burst_ceiling():
-    """`throttle_classes` replaces the defaults, so the global class is listed too.
-
-    Asserted on the view rather than through a second rate, because reaching the
-    global ceiling here would mean lowering `user` as well and then measuring
-    which of the two answered first.
+    """`throttle_classes` replaces the defaults, so the global class is listed too; asserted on
+    the view, since reaching the global ceiling would need a second lowered rate.
     """
     from apps.common.throttling import AtomicUserRateThrottle, UserScopedRateThrottle
     from apps.schools.api.document_bulk_export import SchoolDocumentBulkExportView

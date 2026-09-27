@@ -58,7 +58,7 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
         instructor_phone="+48 111 222 333",
         started_at=date(2026, 1, 10),
         theory_done=12,
-        # QA-WEB-086: cat. B's 30h theory total is 26h of lectures + 4h of
+        # Cat. B's 30h theory total is 26h of lectures + 4h of
         # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate 6h block.
         theory_required=26,
         first_aid_done=3,
@@ -109,7 +109,7 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
 
 
 def test_school_students_list_reports_attendance_hours_not_the_dead_counter():
-    """QA-DATA-002: theory_done stopped being written when L26-TEO-01 shipped
+    """theory_done stopped being written when theory attendance shipped
     the attendance register, so the roster must read the register, not a
     counter that never moves."""
     manager = create_user("students-register-manager@example.com")
@@ -214,12 +214,9 @@ def test_school_students_list_supports_filters_and_pagination():
 
 
 def test_school_register_orders_two_courses_of_one_learner_like_the_dialog():
-    """A learner with two active courses gives the register two rows that name,
-    e-mail and category cannot tell apart, so without a tie-break the database
-    may return them in either order and change it between calls, which is also
-    how a row repeats or vanishes across pages. Every sort now ends on the newer
-    course first, the answer the lesson-planning dialog already gives for the
-    same pair."""
+    """Two active courses of one learner tie on name, e-mail and category, so every sort ends on
+    the newer course first, or rows swap, repeat or vanish across pages.
+    """
     manager = create_user("register-tie-manager@example.com")
     school = create_school("OSK Dwa Kursy Jednej Osoby")
     get_category("B")
@@ -659,7 +656,7 @@ def test_school_can_assign_instructor_to_student_course():
 
 
 def test_school_cannot_assign_an_instructor_to_a_closed_course():
-    """QA-WEB-077: the register entry already snapshots the instructor at
+    """The register entry already snapshots the instructor at
     closing, so reassigning one afterwards must not silently rewrite it."""
     manager = create_user("students-assign-closed-manager@example.com")
     instructor_user = create_user(

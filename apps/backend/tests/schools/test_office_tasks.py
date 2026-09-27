@@ -1,4 +1,4 @@
-"""L26-OPS-04, office tasks the inbox cannot derive.
+"""Office tasks the inbox cannot derive.
 
 The inbox reads live state and can never hold "call the printer" or "Anna asked
 to move her course to evenings". Those exist because somebody said so.

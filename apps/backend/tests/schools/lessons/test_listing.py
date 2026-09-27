@@ -24,7 +24,7 @@ pytestmark = pytest.mark.django_db
 
 def test_my_upcoming_lessons_returns_student_lessons():
     student, _instructor_user, _school, _enrollment, _instructor, lesson = create_lesson_fixture()
-    # QA-WEB-069: the registration number is what tells two same-model cars
+    # The registration number is what tells two same-model cars
     # apart, so it travels in the vehicle name a lesson shows, not only in the
     # fleet table.
     lesson.vehicle.registration_number = "WI 10001"
@@ -55,7 +55,7 @@ def test_school_lessons_require_lesson_view_permission():
 
 
 def test_school_lessons_can_be_listed_by_instructor():
-    # QA-WEB-011: `canComplete` also gates on the lesson having started, so
+    # `canComplete` also gates on the lesson having started, so
     # this fixture uses a past `starts_at` to keep asserting the true-branch
     # of that flag rather than accidentally covering the false-branch instead.
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
@@ -75,10 +75,9 @@ def test_school_lessons_can_be_listed_by_instructor():
 
 
 def test_school_lessons_cannot_be_closed_before_they_start():
-    """QA-WEB-011: closing a lesson from tomorrow was possible because the
-    only gate checked was status, never time. `canComplete`/`canMarkNoShow`
-    must answer False for a lesson that has not started yet, the same flags
-    the web and mobile close actions render off."""
+    """`canComplete` and `canMarkNoShow` answer False before the lesson starts; the web and mobile
+    close actions render off them.
+    """
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     client = authenticated_client(instructor_user)
 
@@ -131,7 +130,7 @@ def test_school_lessons_can_be_filtered_by_course_enrollment():
 
 
 def test_school_lessons_can_be_filtered_by_vehicle():
-    # QA-WEB-007: the vehicle deactivation dialog names the lessons still
+    # The vehicle deactivation dialog names the lessons still
     # booked on a vehicle, which needs exactly this filter.
     _student, instructor_user, school, enrollment, instructor, first_lesson = (
         create_lesson_fixture()
@@ -205,7 +204,7 @@ def test_school_lessons_do_not_flag_a_lesson_on_an_active_vehicle():
 
 @pytest.mark.parametrize("status", [SchoolVehicleStatus.SERVICE, SchoolVehicleStatus.RETIRED])
 def test_school_lessons_flag_a_lesson_left_on_a_vehicle_pulled_from_service(status):
-    # QA-WEB-071: taking a vehicle out of service or retiring it never touches
+    # Taking a vehicle out of service or retiring it never touches
     # the lessons already booked on it, so the listing must flag them instead,
     # since nothing else in the product does.
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
@@ -221,11 +220,8 @@ def test_school_lessons_flag_a_lesson_left_on_a_vehicle_pulled_from_service(stat
 
 
 def test_school_lessons_denied_for_a_vehicle_only_membership():
-    # QA-WEB-007: the deactivation dialog trusts the fleet page's own
-    # `scheduledLessonsCount` as the headline number and only tries to name the
-    # lessons on top of it, because `canManageVehicles` is not one of the
-    # `lessons:view` capability keys. A membership holding only that permission
-    # must be refused here, not handed an emptied-out lesson list.
+    # `canManageVehicles` is not a `lessons:view` key, so a vehicle manager is refused here rather
+    # than handed an empty list; the dialog trusts the fleet page's own count.
     _student, _instructor_user, school, _enrollment, _instructor, _lesson = create_lesson_fixture()
     vehicle_manager = create_user("lesson-vehicle-manager@example.com")
     create_membership(vehicle_manager, school, {"canManageVehicles": True})

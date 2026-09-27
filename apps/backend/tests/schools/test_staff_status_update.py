@@ -1,10 +1,5 @@
-"""QA-WEB-037, a panel admin can end or restore a staff membership.
-
-``transition_membership_status`` (suspend/revoke, audit trail, mobile
-kill-switch) previously had exactly one call site, join-request approval, so a
-school that parted ways with someone had no lever except stripping every
-permission, which leaves that person an active member of the team. These tests
-pin the endpoint that gives the existing status machine a screen to act from.
+"""A panel admin can end or restore a staff membership through the status machine
+(suspend or revoke, audit trail, mobile kill-switch).
 """
 
 import pytest
@@ -75,7 +70,7 @@ def test_a_suspended_colleague_can_be_restored():
 
 
 def test_a_revoked_membership_cannot_be_reactivated():
-    """Revoked is terminal: the same rule the QA-WEB-038 investigation relies on."""
+    """Revoked is terminal, the same rule the join-code guard relies on."""
     client, school, _, target = _setup()
     target.status = SchoolStaffMembershipStatus.REVOKED
     target.save(update_fields=["status"])
@@ -174,12 +169,8 @@ def test_an_unrecognised_status_is_rejected():
 
 @pytest.mark.parametrize("to_status", ["suspended", "revoked"])
 def test_the_last_full_access_member_cannot_be_suspended_or_revoked(to_status):
-    """QA-WEB-039 follow-up: the permissions editor guard only closed one of
-    two doors to the same room. A colleague who cannot grant a single
-    permission above their own could still suspend or revoke the owner's
-    membership through this endpoint, and revoking is the worse half - it is
-    terminal (QA-WEB-038), so even the self-service join-code path back in
-    cannot undo it.
+    """A colleague who cannot grant above their own access cannot suspend or revoke the owner
+    either; revoking is terminal, so not even the join code undoes it.
     """
     school = create_school()
     owner = create_user("owner-039-status@example.com")

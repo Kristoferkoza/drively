@@ -1,6 +1,6 @@
-"""L26-OPER-05 - support reports are kept for a year and then deleted.
+"""Support reports are kept for a year and then deleted.
 
-Owner's ruling of 2026-09-02. A report can carry a name and a contact e-mail,
+A report can carry a name and a contact e-mail,
 so the window is a privacy clock rather than an answer to growth.
 """
 

@@ -1,9 +1,5 @@
-"""A queue header that names an instructor the reader cannot reach elsewhere.
-
-The gate on this endpoint is the permission to view students, which a member
-scoped to one branch holds too. The queue rows were already narrowed, but the
-instructor in the header was resolved across the whole school, so a uuid alone
-confirmed that another branch's instructor exists and handed back their name.
+"""The queue header names an instructor, so one outside the reader's branch answers as absent,
+or a uuid alone would confirm them and hand back their name.
 """
 
 import pytest

@@ -1,7 +1,5 @@
-"""QA-PERF-002: the author's published-materials count used to cost one
-`COUNT` query per row (`DriverZonePostAuthorMixinBase.get_authorPublishedMaterialsCount`).
-`attach_author_published_materials_count` batches it to at most two queries
-for a whole page, one per author-identity shape.
+"""`attach_author_published_materials_count` batches the author's published-materials count
+into at most two queries per page, one per author-identity shape.
 """
 
 import pytest

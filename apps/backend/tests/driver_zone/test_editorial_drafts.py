@@ -1,15 +1,6 @@
-"""L26-DZ-06: nothing publishes without a human.
-
-Owner's ruling of 2026-08-01 (decisions E1 and E2). An agent watches the legal
-sources and writes the draft; a person corrects, accepts or rejects it. The
-product gains a door for the draft and not one line of dependence on a language
-model: the agent lives outside the application and knocks with a shared key.
-
-The whole file is one claim examined from several sides. A draft arrives as a
-draft, an accepted key does not shorten the road to publication, a missing key
-closes the door, and an unconfigured key closes it too, which is the failure
-mode worth designing against: a blank secret matching a blank header would open
-the intake on every deployment that forgot to set the variable.
+"""Nothing publishes without a human: an outside agent files a draft with a shared key, and a
+person accepts or rejects it. A missing or unconfigured key closes the door, because a blank
+secret matching a blank header would open the intake on every deployment that forgot it.
 """
 
 import pytest
@@ -176,12 +167,8 @@ def test_a_rejection_without_a_reason_is_refused():
     )
 
 
-# These three used to assert `count() == 0`, which was true only because the
-# database happened to hold nothing else. Since `driver_zone/0042` files the
-# September 2026 drafts, and pytest runs migrations, zero stopped being the
-# number. The claim was never "the database is empty" but "the rejected request
-# filed nothing", so the count is taken before and after instead: a stricter
-# test, because it also fails if a request creates one entry and drops another.
+# Migrations file drafts of their own, so the count is taken before and after: the claim is
+# that the rejected request filed nothing, not that the table is empty.
 @override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
 def test_a_wrong_key_files_nothing():
     before = DriverZonePost.objects.count()

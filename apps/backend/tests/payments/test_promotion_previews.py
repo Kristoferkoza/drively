@@ -133,7 +133,7 @@ def test_standalone_promotion_code_preview_does_not_redeem_code(user):
 def test_previewing_an_unknown_standalone_code_says_unknown_not_that_it_needs_a_purchase(
     user,
 ):
-    """QA-DESIGN-046: same fix as the redeem path, mirrored here since
+    """Same fix as the redeem path, mirrored here since
     preview_standalone_promotion_code had the identical two-in-one message."""
     response = authenticated_client(user).post(
         "/api/v1/payments/promotion-codes/preview/",

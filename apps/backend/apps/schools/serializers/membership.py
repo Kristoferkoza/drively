@@ -43,10 +43,8 @@ class DashboardNavSchoolSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(source="school.uuid")
     slug = serializers.CharField(source="school.slug")
     name = serializers.CharField(source="school.name")
-    # The panel's school switcher labels every entry with the reach that
-    # membership has. Without it here the switcher had to fetch the full
-    # membership list as well, so one panel route asked two endpoints for the
-    # same schools. It is the membership's own field, not the school's.
+    # The panel's school switcher labels each entry with this reach, so it needs no second
+    # endpoint; it is the membership's field, not the school's.
     dataScope = serializers.CharField(source="data_scope")
 
     class Meta:

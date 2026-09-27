@@ -1,8 +1,5 @@
-"""The learner's own record of what happened outside the product.
-
-Two properties are load-bearing and both are asserted here: a declaration is
-private to its author, and it never moves the exam gate. The gate belongs to
-the school, and a note that could open it would be a way to talk into an exam.
+"""The learner's own record of what happened outside the product: private to its author, and
+never a way to move the exam gate, which belongs to the school.
 """
 
 import pytest
@@ -130,11 +127,8 @@ def test_a_learner_removes_their_own_declaration():
 
 
 def test_a_declaration_is_not_part_of_the_readiness_model():
-    """The exam gate must not be reachable from a note.
-
-    Asserted structurally rather than through the readiness endpoint, which
-    needs a whole enrolment: the model has no relation to a course, so no
-    readiness computation can read it even by accident.
+    """The exam gate must not be reachable from a note: the model has no relation to a course,
+    so no readiness computation can read it even by accident.
     """
     field_names = {field.name for field in LearnerDeclaration._meta.get_fields()}
 

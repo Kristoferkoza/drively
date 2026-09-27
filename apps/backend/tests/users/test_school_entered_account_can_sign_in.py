@@ -1,10 +1,5 @@
-"""A password reset says nothing about who owns an address, and must not.
-
-PANEL-03 leans on that: accepting a school's invitation verifies the address
-because the link was sent to it, while an ordinary reset deliberately leaves the
-address exactly as it found it. If the two ever merged, every reset would start
-handing out verification, and the invitation would stop being tellable apart
-from it.
+"""A password reset says nothing about who owns an address: accepting an invitation verifies
+the address it was sent to, an ordinary reset leaves it as it was.
 """
 
 import pytest
@@ -64,10 +59,8 @@ def test_resetting_a_password_leaves_the_address_unverified(settings):
 def test_a_reset_token_cannot_be_spent_on_the_invitation_endpoint(settings):
     settings.EMAIL_DEBUG_LINKS = True
     client = APIClient()
-    # Somebody with a real account who has deliberately never verified their
-    # address. Every token this project issues comes from one generator, so
-    # without a guard their reset link would double as a verification they
-    # never asked for.
+    # A real account that never verified its address: every token comes from one generator,
+    # so without a guard a reset link would double as a verification.
     user = get_user_model().objects.create_user(
         email="niepotwierdzona@example.com", password="StareHaslo123!"
     )

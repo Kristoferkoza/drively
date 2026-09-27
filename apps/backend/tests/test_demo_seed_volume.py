@@ -1,12 +1,5 @@
-"""L26-DATA-10: the demo roster size is a knob, and it refuses nonsense.
-
-A demo school of ninety students never shows what a list, a counter or a
-paginated panel does at ten times that, so "works on the seed" was the only
-volume anyone had ever measured against.
-
-The resolver is unit-tested; that the seeding layer actually reads it was
-verified in the field, by seeding with `--students 400 --instructors 30` and
-counting 407 enrollments and 2104 lessons against the default 97 and 1052.
+"""The demo roster size is a knob that refuses nonsense; the resolver is unit-tested, and the
+seeding layer reading it was verified by seeding `--students 400 --instructors 30`.
 """
 
 import pytest
@@ -25,10 +18,9 @@ from apps.common.demo_seed.background.constants import (
 
 
 def test_a_roster_larger_than_the_name_pools_is_refused_up_front(monkeypatch):
-    """QA-41 review: `background_person_name` refuses to hand out a second copy
-    of a name, but it runs minutes into a transaction that then rolls back the
-    whole seed. The roster size is known before anything is written, so the
-    same refusal belongs there."""
+    """The roster size is known before anything is written,
+    so a name capacity overflow is refused before the transaction starts.
+    """
     monkeypatch.setenv(BACKGROUND_STUDENT_COUNT_ENV, str(BACKGROUND_NAME_CAPACITY))
 
     with pytest.raises(ValueError, match="distinct names"):

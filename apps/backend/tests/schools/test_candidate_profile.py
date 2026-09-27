@@ -1,10 +1,5 @@
-"""The candidate profile (PKK) belongs to a person and a licence category.
-
-§ 6 ust. 4 pkt 13 of the 2016 regulation says the profile carries "wskazanie,
-jakiej kategorii prawa jazdy dotyczy profil", and pkt 3 calls the number a
-"unikalny numer identyfikujący profil", not the person. These tests pin that
-shape down: one live profile per pair, several categories per person, and an
-archived profile stepping out of the way of the next one.
+"""The candidate profile belongs to a person and a licence category (§ 6 ust. 4 pkt 3 and 13):
+one live profile per pair, several categories per person, and an archived one steps aside.
 """
 
 import pytest
@@ -55,11 +50,8 @@ def test_an_archived_profile_frees_the_pair_for_a_new_one():
 
 
 def test_a_profile_the_reader_may_not_see_reads_as_absent():
-    """Row level security answers DoesNotExist, not None.
-
-    The office lists documents across every enrollment it has, finished ones
-    included, and for those the profile is out of scope. Reading the descriptor
-    straight made the whole document list answer 500.
+    """Row level security answers DoesNotExist, not None, for a profile out of scope,
+    and the document list must survive it.
     """
 
     class OutOfScope:

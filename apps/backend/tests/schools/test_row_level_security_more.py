@@ -1,8 +1,5 @@
-"""Row level security for the office task queue (audit of 2026-08-12, 0102).
-
-The plain school predicate is already proven behaviourally by learner inquiries
-in `test_row_level_security.py`; this re-checks it end to end on `OfficeTask` so
-its floor is not merely declared but observed to hold, and to refuse a write.
+"""Row level security on the office task queue, observed end to end:
+it hides another school's rows and refuses a write.
 """
 
 import pytest

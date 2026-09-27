@@ -1,10 +1,5 @@
-"""QA-OPS-006: which cache mode a process is in was invisible.
-
-`settings.py` already falls back from Redis to a per-process file cache when
-`DJANGO_THROTTLE_REDIS_URL` is unset, silently: the fallback is correct for
-tests and a bare local run and wrong for anything that needs the limit to
-actually limit across processes. Nothing said which of the two a running
-process was in. `CommonConfig.ready()` now logs it once at startup.
+"""`CommonConfig.ready()` logs once at startup which cache mode the process is in, since the
+silent fallback from Redis to a per-process cache would stop limits from limiting.
 """
 
 import json

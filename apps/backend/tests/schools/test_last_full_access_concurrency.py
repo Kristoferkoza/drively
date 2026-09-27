@@ -1,11 +1,6 @@
-"""Two owners suspending each other at the same moment.
-
-Each request used to lock only its target, so both read the other owner as still
-holding full access and both went through, leaving the school with nobody able to
-undo it. The active memberships are now locked together before the target, so the
-second request waits, sees the first one's write and is refused.
-
-Requires PostgreSQL: SQLite has no row locking, so the race cannot be reproduced there.
+"""Two owners suspending each other at once: the active memberships are locked together
+before the target, so the second request sees the first and is refused.
+PostgreSQL only: SQLite has no row locking.
 """
 
 import threading

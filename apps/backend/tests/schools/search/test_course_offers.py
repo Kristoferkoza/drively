@@ -125,10 +125,8 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
     ]
 
 
-# QA-WEB-083: the public payload used to carry no signal at all about whether
-# the school behind the offer can actually take money, so a visitor only found
-# out at the very last click of checkout. The offer page reads this field to
-# stop the funnel earlier instead.
+# The public payload says whether the school can take money,
+# so the offer page stops the funnel before checkout.
 def test_course_offer_detail_reports_school_cannot_accept_payments_by_default():
     category_b = LicenseCategory.objects.get(code="B")
     school = DrivingSchool.objects.create(name="OSK Bez Konta", city="Warszawa")

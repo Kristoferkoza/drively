@@ -82,7 +82,7 @@ def test_school_lesson_completion_updates_enrollment_progress():
 
 
 def test_school_lesson_completion_does_not_cap_practice_done_at_the_plan():
-    """QA-DATA-007: a course above 100% of its plan (roster import, demo
+    """A course above 100% of its plan (roster import, demo
     data) must keep growing past `practice_required`, not lose the hours
     completed above the ceiling."""
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
@@ -158,7 +158,7 @@ def test_no_show_lesson_cannot_be_completed_later():
 
 
 def test_school_lesson_cannot_be_completed_before_it_starts():
-    """QA-WEB-011: `complete` only checked status, never time, so a lesson
+    """`complete` only checked status, never time, so a lesson
     booked for tomorrow could be recorded as completed today, crediting the
     student practice hours for a drive that had not happened yet."""
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
@@ -186,7 +186,7 @@ def test_school_lesson_cannot_be_completed_before_it_starts():
 
 
 def test_school_lesson_cannot_be_marked_no_show_before_it_starts():
-    """QA-WEB-011: matching gap in `no-show`, reproduced independently of
+    """Matching gap in `no-show`, reproduced independently of
     `complete` because it is a separate service function with its own check."""
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-noshow-early-manager@example.com")
@@ -208,14 +208,8 @@ def test_school_lesson_cannot_be_marked_no_show_before_it_starts():
 
 
 def test_instructor_closes_their_own_lesson_without_manage_permission():
-    """Closing a lesson is the instructor's own job.
-
-    Four sources say so: the settlements tab is documented for instructors
-    (docs/features/school-lessons.md), the web panel shows it to
-    canTeachLessons, `can_complete_driving_lesson` allows the lesson's own
-    instructor, and the serializer therefore answers canComplete=true. The route
-    used to demand `lessons:manage`, which the instructor preset does not carry -
-    so the panel rendered a button that answered 403.
+    """Closing a lesson is the instructor's own job, as the docs, the panel, the object check and
+    `canComplete` all say, so the route must not demand `lessons:manage`.
     """
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
         starts_at=get_past_lesson_start()
@@ -286,10 +280,8 @@ def test_clerk_who_only_reads_lessons_cannot_close_one():
     check is the one doing the work."""
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     clerk = create_user("lesson-clerk@example.com")
-    # School-wide scope on purpose: the subject is the missing *permission* to
-    # close a lesson, so the clerk has to be able to reach the lesson at all.
-    # Without it the request would 404 on scope and never exercise the
-    # per-object check this test exists to prove.
+    # School-wide scope on purpose: the subject is the missing permission, so the clerk must
+    # reach the lesson, or the request 404s on scope before the per-object check.
     create_membership(
         clerk,
         school,

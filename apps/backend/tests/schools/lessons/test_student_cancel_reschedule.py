@@ -15,11 +15,8 @@ pytestmark = pytest.mark.django_db
 
 
 def _policy_window_covering(lesson) -> int:
-    """Hours that certainly contain this lesson, whatever day the suite runs on.
-
-    The reserved slot is the next weekday with availability, two to four days
-    out depending on today, so a window written as a literal 96 held on some
-    weekdays and not on others.
+    """Hours that certainly contain this lesson, whatever day the suite runs on:
+    the reserved slot is two to four days out depending on today.
     """
     hours_ahead = (lesson.starts_at - timezone.now()).total_seconds() / 3600
     return int(hours_ahead) + 24

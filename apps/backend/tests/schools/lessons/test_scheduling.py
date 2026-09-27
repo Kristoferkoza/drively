@@ -77,7 +77,7 @@ def test_school_lesson_schedule_blocks_instructor_vacation():
         format="json",
     )
 
-    # QA-WEB-001: a structured, detectable error (not a plain string) so the
+    # A structured, detectable error (not a plain string) so the
     # client can offer the same "add availability and proceed" recovery the
     # calendar's drag-to-reschedule flow already has.
     assert response.status_code == 400
@@ -144,10 +144,9 @@ def test_school_lesson_can_be_scheduled_by_manager():
 
 
 def test_school_lesson_schedule_allows_manager_to_pick_expired_vehicle():
-    """QA-WEB-070: the office sees the expiry (test above) but still decides,
-    like it already does for an overdue instalment, so a vehicle past its
-    inspection or OC date is not hard-blocked from the panel's own create
-    endpoint, only status is a hard gate here (docs/features/vehicles.md)."""
+    """A vehicle past its inspection or OC date is not hard-blocked here: the office sees the
+    expiry and decides; status is the only hard gate (docs/features/vehicles.md).
+    """
     manager = create_user("lesson-expired-vehicle-manager@example.com")
     student = create_user("lesson-expired-vehicle-student@example.com")
     instructor_user = create_user("lesson-expired-vehicle-instructor@example.com")
@@ -236,7 +235,7 @@ def test_school_lesson_schedule_blocks_student_conflict():
     assert response.data["conflicts"] == [
         {
             "field": "enrollmentUuid",
-            # QA-WEB-074: the office gets the blocking lesson's own time and
+            # The office gets the blocking lesson's own time and
             # instructor, not a bare "already taken".
             "message": (
                 "Kursant ma już zaplanowaną jazdę "
@@ -283,7 +282,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    # QA-WEB-069: the registration number is what tells two same-model cars
+    # The registration number is what tells two same-model cars
     # apart, so it travels in the name this option list offers, not only in
     # the fleet table.
     vehicle_b = create_vehicle(school, category_b, registration_number="WI 10001")
@@ -321,10 +320,9 @@ def test_school_lesson_options_can_be_filtered_by_category():
 
 
 def test_school_lesson_options_tell_two_enrolments_of_one_student_apart():
-    """QA-40: the scheduling dialog labels a course row with its start date, the
-    same answer QA-11 settled for the exam dialog, so the option has to carry
-    that date. Two enrolments of one learner in one category are otherwise
-    indistinguishable in that list: same name, same category, same label."""
+    """The option carries the course start date, which the dialog shows, so two enrolments of one
+    learner in one category can be told apart.
+    """
     manager = create_user("lesson-options-twice-manager@example.com")
     school = create_school("OSK Dwa Zapisy")
     get_category("B")
@@ -361,10 +359,9 @@ def test_school_lesson_options_tell_two_enrolments_of_one_student_apart():
 
 
 def test_school_lesson_options_carry_expired_vehicle_documents():
-    """QA-WEB-070: a vehicle past its inspection or OC insurance date is still
-    offered here (status is the only hard gate), so the expiry has to travel
-    with the option, the same way an overdue instalment already travels with
-    a student option, instead of staying on the separate Serwis tab."""
+    """A vehicle past its inspection or OC date is still offered, so the expiry travels with the
+    option, as an overdue instalment does with a student option.
+    """
     manager = create_user("lesson-vehicle-expiry-manager@example.com")
     school = create_school("OSK Terminy Pojazdow")
     category = get_category("B")
@@ -404,7 +401,7 @@ def test_school_lesson_options_carry_expired_vehicle_documents():
 
 
 def test_school_lesson_options_carry_overdue_installment_amount():
-    """QA-WEB-024: the warning the student's card shows must travel with the
+    """The warning the student's card shows must travel with the
     scheduling option, since the office schedules lessons from this screen
     without ever opening the student's card."""
     manager = create_user("lesson-overdue-manager@example.com")

@@ -1,8 +1,5 @@
-"""Aggregated per-enrollment lesson documentation card (SCH-DOC-001/DOC-002).
-
-Covers the selector + presenter + serializer + endpoint that back the aggregated
-"card of conducted lessons", including the authoritative completeness validator
-wired in DOC-002 slice 2/2. No print view (DOC-003) is covered here.
+"""The aggregated per-enrollment card of conducted lessons: selector, presenter, serializer
+and endpoint, with the completeness validator; the print view is tested elsewhere.
 """
 
 from datetime import date
@@ -349,7 +346,7 @@ def test_card_completeness_is_blocked_when_completed_lesson_has_no_official_entr
 
 
 def test_card_includes_a_matched_package_lesson_alongside_course_lessons():
-    """QA-DATA-007: a driving-hour-balance lesson matched to the open
+    """A driving-hour-balance lesson matched to the open
     enrollment (same student, school and category) must count on the card,
     the same as a course-linked lesson."""
     manager, student, instructor, school, vehicle, category, balance = (
@@ -389,7 +386,7 @@ def test_card_includes_a_matched_package_lesson_alongside_course_lessons():
 
 
 def test_card_reconciled_is_true_when_the_entry_sum_matches_practice_done():
-    """D5 (QA-DATA-003): the card flags whether the record book's sum and the
+    """The card flags whether the record book's sum and the
     course's `practice_done` counter agree."""
     _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     enrollment.practice_done = Decimal("0.00")
@@ -456,7 +453,7 @@ def _membership_client(school, *, permissions, email):
 
 
 def test_card_allows_instructor_who_teaches_the_enrollment():
-    # SEC-04: a teach-only instructor may open the aggregate card for a student
+    # A teach-only instructor may open the aggregate card for a student
     # whose lesson they teach, the enrollment lift of the own-lessons scope.
     _student, instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
     client = authenticated_client(instructor_user)
@@ -468,7 +465,7 @@ def test_card_allows_instructor_who_teaches_the_enrollment():
 
 
 def test_card_denies_instructor_who_does_not_teach_the_enrollment():
-    # SEC-04: a teach-only instructor with no lesson in this enrollment is denied
+    # A teach-only instructor with no lesson in this enrollment is denied
     # (403), not handed another student's whole documentation, matching the
     # per-lesson own-lessons scope of can_view_lesson_documentation.
     _student, _instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
@@ -484,7 +481,7 @@ def test_card_denies_instructor_who_does_not_teach_the_enrollment():
 
 
 def test_card_allows_office_documentation_viewer_for_any_enrollment():
-    # SEC-04 parity: an office role (canViewLessonDocumentation, no teaching) reads
+    # An office role (canViewLessonDocumentation, no teaching) reads
     # every enrollment's card, exactly as it reads any single lesson's docs.
     _student, _instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
     client, _membership = _membership_client(
@@ -499,10 +496,8 @@ def test_card_allows_office_documentation_viewer_for_any_enrollment():
 
 
 def test_card_shows_whole_course_to_instructor_who_teaches_any_lesson():
-    # SEC-04 owner decision (2026-07-20): teaching >=1 lesson of a multi-instructor
-    # enrollment grants the FULL aggregate card, INCLUDING co-instructors' entries.
-    # The card is a whole-course export-readiness view, deliberately not scoped to
-    # the requesting instructor's own lessons. Locks that decision against drift.
+    # Teaching one lesson of a multi-instructor enrollment opens the whole card, co-instructors'
+    # entries included: it is a course-wide export-readiness view.
     _student, teaching_user, school, enrollment, _teacher, lesson = create_lesson_fixture()
     manager = create_user("doc-card-whole-course-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -549,13 +544,8 @@ def test_card_shows_whole_course_to_instructor_who_teaches_any_lesson():
 def test_card_excludes_cancelled_expired_and_no_show_lessons_even_with_stray_entry(
     non_completed_status,
 ):
-    """A lesson that never actually happened must never look "conducted" on the card.
-
-    ``ensure_lesson_completion_documentation`` is only invoked by the completion
-    flow, but this proves the read model itself defends against a stray
-    ``LessonOfficialEntry`` linked to a non-completed lesson (e.g. legacy or
-    inconsistent data), not merely against the normal call path never producing
-    one.
+    """A lesson that never happened must not look conducted, even with a stray
+    ``LessonOfficialEntry`` from legacy data: the read model defends itself.
     """
 
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()

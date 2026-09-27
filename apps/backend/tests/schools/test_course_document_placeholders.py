@@ -1,15 +1,5 @@
-"""QA-49: the path that creates a course creates its placeholder documents.
-
-Every course has to collect a set of documents that follows from its category
-and its learner, and the panel shows one placeholder row per required type
-before anything is handed in. Until QA-49 those rows were created by the
-documents **list**, on every request, for every course of the school: a read
-that wrote, and whose cost grew with the school rather than with the page.
-
-So these tests come in two halves. The first pins what a placeholder set looks
-like, which is what QA-35 established and what the bulk helper still has to
-produce. The second pins that each path which can create a course leaves that
-set behind, and that the list itself no longer writes at all.
+"""The paths that create a course create its placeholder documents, one per required type;
+the documents list no longer writes. First the placeholder set, then each creation path.
 """
 
 from datetime import date
@@ -187,11 +177,9 @@ def test_reading_the_list_writes_nothing():
 
 
 def test_reading_the_readiness_card_writes_nothing():
-    """The checklist used to hold the last read that wrote. Its one remaining
-    job was a course whose required set grew after it was created, because the
-    catalog row changed: the card created the placeholder while rendering. It
-    now reports the requirement off the catalog, unmet, and leaves the writing
-    to the paths that create a course."""
+    """A course whose required set grew after creation reports the requirement off the catalog,
+    unmet; the checklist writes nothing.
+    """
     school, _, client = _school_with_manager("OSK Placeholder Karta")
     enrollment = _bare_enrollment(school, "readiness")
     ensure_school_course_documents(school)

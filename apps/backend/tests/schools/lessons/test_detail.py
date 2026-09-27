@@ -1,9 +1,5 @@
-"""GET on a single school lesson (L26-MOB-I01).
-
-The mobile instructor screen opens one lesson, so it needs the full lesson
-payload for a single UUID rather than a page of the list. Scoping mirrors the
-list (L26-SEC-03): a member who only teaches reads their own lessons, because
-the payload carries the student's name, e-mail and phone.
+"""GET on a single school lesson for the mobile instructor screen; scoping mirrors the list,
+so a member who only teaches reads their own lessons (the payload carries contact data).
 """
 
 from datetime import date, timedelta
@@ -82,7 +78,7 @@ def _second_instructor_lesson(school):
 
 def test_instructor_reads_own_lesson_with_full_context():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
-    # QA-WEB-069: the registration number is what tells two same-model cars
+    # The registration number is what tells two same-model cars
     # apart, so it travels in the vehicle name a lesson shows, not only in the
     # fleet table.
     lesson.vehicle.registration_number = "WI 10001"

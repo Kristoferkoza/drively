@@ -1,4 +1,4 @@
-"""L26-LIFE-02: the two retention regimes of § 18 (Dz.U. 2018 poz. 1885).
+"""The two retention regimes of § 18 (Dz.U. 2018 poz. 1885).
 
 The lesson card is destroyed 24 months after its last entry; the record book
 outlives it for ten years and must receive the hours first (§ 18 ust. 3).
@@ -127,11 +127,8 @@ def test_second_run_is_idempotent_and_does_not_double_count():
 
 
 def test_destroyed_card_cannot_be_rebuilt_from_the_surviving_lesson():
-    """The lesson is operational and outlives its card.
-
-    Without a guard, `ensure_lesson_completion_documentation` would rebuild the
-    entry from it, so a single read of the export payload would undo a legally
-    mandated destruction.
+    """The lesson outlives its card, so a guard stops `ensure_lesson_completion_documentation`
+    rebuilding a destroyed entry on the next read.
     """
     _student, instructor, _school, enrollment, _m, lesson = create_lesson_fixture()
     _document(lesson, instructor, created_at=_aged(30))

@@ -2,13 +2,9 @@
 
 
 def get_public_author_name(user) -> str:
-    """How a person is named on a page anyone can read.
-
-    First name plus the initial of the surname, the way the demo reviews are
-    written ("Karolina W."). Never the e-mail: the panel-wide display helper
-    falls back to it when both name fields are empty, and a review is snapshot
-    onto an indexable, cached public page - so a student who cleared their name
-    for privacy had their address published instead.
+    """How a person is named on a page anyone can read: first name and surname initial.
+    Never the e-mail the panel helper falls back to, because a review is cached on a
+    public page.
     """
     if user is None:
         return "Kursant"
@@ -21,10 +17,7 @@ def get_public_author_name(user) -> str:
 
 def get_user_display_name(user):
     """How a person is named in the panel: full name, or the e-mail if empty.
-
-    ``None`` yields an empty string so call sites do not each need their own
-    ``if user else ""`` guard, that guard is what made twenty copies of this
-    two-line function drift apart across the modules.
+    ``None`` yields an empty string, so call sites need no guard of their own.
     """
     if user is None:
         return ""
@@ -33,13 +26,8 @@ def get_user_display_name(user):
 
 
 def get_membership_display_name(membership):
-    """The same name, reached through a membership rather than a user.
-
-        Lives next to the user version rather than in a serializer module:
-    the presenter is the documented home for how a person is
-        named, and fifteen call sites reach for this one. Keeping it beside the
-        function it delegates to is what stops the two from drifting the way the
-        twenty copies of the user version once did.
+    """The same name, reached through a membership rather than a user; kept beside the
+    user version so the two cannot drift.
     """
     if membership is None:
         return ""

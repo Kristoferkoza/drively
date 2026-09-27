@@ -13,13 +13,9 @@ class ExistingLicenseInfo:
     issued_at: date | None = None
 
 
-# "Vehicle combination" categories (with a trailer/semi-trailer: B+E, C1+E, C+E,
-# D1+E, D+E). In practice schools run integrated/combined courses (e.g. cat. C and
-# C+E together, cf. the seeded "Kurs zintegrowany C+E do C"), and holding the base
-# category (B/C1/C/D1/D) is a condition for OBTAINING the license / sitting the
-# state exam - not for starting the training. That is why a missing base category
-# blocks only canObtainLicense, not canStartCourse (and therefore does not block
-# course enrollment in apps/schools/serializers/enrollments/create.py).
+# Combination categories: the base category is a condition for the licence and the state
+# exam, not for starting training (schools run combined courses such as C with C+E), so its
+# absence blocks canObtainLicense, never canStartCourse.
 COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE = {"B+E", "C1+E", "C+E", "D1+E", "D+E"}
 
 
@@ -27,20 +23,9 @@ def can_start_course_before_existing_license(category: LicenseCategory) -> bool:
     return category.code in COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE
 
 
-# First aid hours are a legal component of the theoretical minimum
-# (§ 9 ust. 1 pkt 1 of the training-hours regulation, Dz.U. 2018 poz. 1885), not
-# a block added on top of it: a category B course is "26h of lectures + 4h of
-# first aid = 30h of theory", never 30 + 6. The table below is the one in
-# docs/research/2026-08-14-egzamin-teoretyczny-pl.md §4.1:
-#   - AM gets 1h (added by Dz.U. 2016 poz. 1584 lit. e, not the base 5h);
-#   - the rest of the lecture categories (A1/A2/A/B1/B/T/PT) get 4h;
-#   - C1/C/D1/D need 0h of their own: § 5 ust. 4 recognises the hours already
-#     completed for category B (redukcja 6 in §4.2 of the same research file);
-#   - the five trailer/combination categories (B+E, C1+E, C+E, D1+E, D+E) have
-#     no statutory theory minimum at all (they are absent from § 9 ust. 1 pkt 1),
-#     so there is no legal first aid figure to claim for them either; 0h is a
-#     deliberate "no obligation stated", the same stance the product already
-#     takes for their practice hours ("ustala instruktor").
+# First aid hours are part of the theory minimum, not added to it (§ 9 ust. 1 pkt 1; table in
+# docs/research/2026-08-14-egzamin-teoretyczny-pl.md §4.1): AM 1h, other lecture categories 4h,
+# C1/C/D1/D 0h (§ 5 ust. 4 credits B), combination categories 0h (no statutory theory minimum).
 FIRST_AID_REQUIRED_HOURS_BY_CATEGORY = {
     "AM": 1,
     "A1": 4,

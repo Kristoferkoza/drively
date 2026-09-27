@@ -79,12 +79,12 @@ def test_school_course_exams_can_be_managed_and_sync_readiness():
     assert list_response.data["totalCount"] == 1
     assert list_response.data["passedCount"] == 1
     assert list_response.data["items"][0]["studentName"] == "Jan Egzamin"
-    # QA-11: the exam dialog labels its own row with the course start date.
+    # The exam dialog labels its own row with the course start date.
     assert list_response.data["items"][0]["startedAt"] == "2026-01-10"
 
 
 def test_a_student_who_turned_off_exam_reminders_gets_no_exam_notification():
-    """QA-MAIL-003: the switch has to gate the notification it names."""
+    """The switch has to gate the notification it names."""
     manager = create_user("exam-reminders-manager@example.com")
     student = create_user("exam-reminders-student@example.com")
     UserNotificationPreferences.objects.create(user=student, exam_reminders=False)
@@ -124,7 +124,7 @@ def test_a_student_who_turned_off_exam_reminders_gets_no_exam_notification():
 
 
 def test_exam_result_notification_names_the_date_and_theory_points():
-    """QA-WEB-064: the message must carry enough to tell one exam from another."""
+    """The message must carry enough to tell one exam from another."""
     manager = create_user("exam-result-manager@example.com")
     student = create_user("exam-result-student@example.com")
     school = create_school("OSK Wyniki")
@@ -211,7 +211,7 @@ def test_exam_result_notification_for_practical_omits_points_but_keeps_date():
 
 
 def test_two_exam_results_for_the_same_student_produce_distinguishable_notifications():
-    """QA-WEB-064's core complaint: two exams must not read as one duplicated message."""
+    """Two exams must not read as one duplicated message."""
     manager = create_user("exam-result-two-manager@example.com")
     student = create_user("exam-result-two-student@example.com")
     school = create_school("OSK Dwa Podejscia")
@@ -375,11 +375,9 @@ def test_student_can_add_state_exam_date_to_own_course():
 
 
 def test_student_can_add_state_practical_exam_date_with_explicit_null_result_fields():
-    """QA-WEB-060: a client that always serializes its optional result fields
-    (null instead of omitting the key) must not trip the admin-only guard that
-    is meant for a real result. This is exactly what the web client used to
-    send for a student's own WORD practical term, which made the create call
-    fail with an error about a panel the student cannot reach."""
+    """A client sending null for its optional result fields must not trip the admin-only
+    guard meant for a real result.
+    """
     student = create_user("word-null-result-student@example.com")
     school = create_school("OSK WORD Null")
     enrollment = create_enrollment(
@@ -414,12 +412,9 @@ def test_student_can_add_state_practical_exam_date_with_explicit_null_result_fie
 
 
 def test_student_can_edit_state_practical_exam_note_after_result_was_recorded_elsewhere():
-    """QA-WEB-060: `CourseExamUpdateSerializer.validate()` defaults
-    `practicePassed` from the exam's current stored value before delegating to
-    the shared guard, so once a result exists on the row (set outside this
-    API, per docs/features/exams.md:109-111) an unrelated edit must not read
-    that default as "a result was just submitted" and lock the exam out of
-    every further edit."""
+    """`validate()` defaults `practicePassed` from the stored value, and an unrelated edit must not
+    read that default as a submitted result and lock the exam.
+    """
     student = create_user("word-existing-result-student@example.com")
     school = create_school("OSK WORD Existing Result")
     enrollment = create_enrollment(
@@ -455,10 +450,9 @@ def test_student_can_edit_state_practical_exam_note_after_result_was_recorded_el
 
 
 def test_student_cannot_erase_recorded_state_practical_result_by_submitting_null():
-    """QA-WEB-060: treating an explicit `practicePassed: null` as "no value"
-    must not become a way to blank out a result that is already stored. A
-    request that would actually change the stored result, including changing
-    it to null, still needs the admin-only guard."""
+    """An explicit `practicePassed: null` must not blank a stored result:
+    changing it, to null included, still needs the admin-only guard.
+    """
     student = create_user("word-erase-attempt-student@example.com")
     school = create_school("OSK WORD Erase Attempt")
     enrollment = create_enrollment(
@@ -638,12 +632,8 @@ def test_student_cannot_add_exam_to_inactive_own_enrollment():
 
 
 def test_an_instructor_lists_exams_only_for_their_own_students():
-    """L26-EGZ-01: `exams:view` sits in the instructor preset.
-
-    The scope itself is shared with the roster (L26-KUR-01), but nothing pinned it
-    on this route, and an exam row names the student and their category. Without
-    this test the school-wide list comes back the moment the shared selector is
-    bypassed by a caller building its own queryset.
+    """`exams:view` in the instructor preset follows the roster scope on this route too,
+    since an exam row names the student and their category.
     """
     school = create_school("OSK Zakres egzaminów")
     instructor = create_membership(
@@ -689,12 +679,8 @@ def test_an_instructor_lists_exams_only_for_their_own_students():
 
 
 def test_the_pass_rate_stays_school_wide_while_the_attempts_follow_the_scope():
-    """The published number and the named rows are different data.
-
-    Zdawalność is what the starosta publishes and this product already shows it in
-    public search, so narrowing it per reader would make the school's own panel
-    disagree with its listing. Each attempt row names a student, so those follow
-    the roster scope.
+    """The published pass rate is school-wide, like the public listing,
+    while each attempt row names a student and follows the roster scope.
     """
     school = create_school("OSK Zdawalność")
     # The instructor preset alone cannot open this route: reading the pass
@@ -741,7 +727,7 @@ def test_the_pass_rate_stays_school_wide_while_the_attempts_follow_the_scope():
 
 
 def test_school_can_correct_a_misassigned_internal_exam_by_reassigning_it():
-    """QA-WEB-061: the panel could not move a wrongly-assigned internal exam
+    """The panel could not move a wrongly-assigned internal exam
     to the right student, and the API itself did so silently, with neither
     student notified and the wrongly-assigned student's readiness left stale."""
     manager = create_user("reassign-manager@example.com")
@@ -818,11 +804,9 @@ def test_school_can_correct_a_misassigned_internal_exam_by_reassigning_it():
 
 
 def test_a_scoped_instructor_can_not_reassign_an_exam_outside_their_own_students():
-    """ABAC-02: `exams:manage` sits on an instructor granted the key by hand
-    (L26-EGZ-01), and their object scope is their own students, not the whole
-    school. Reassigning an exam onto a student outside that scope must be
-    refused exactly like reading that student already is, not just checked
-    against the school."""
+    """An instructor granted `exams:manage` by hand reaches only their own students,
+    so reassigning an exam outside that scope is refused like reading it.
+    """
     school = create_school("OSK Zakres Przepisania")
     instructor = create_membership(
         create_user("reassign-scope-instructor@example.com"),
@@ -874,7 +858,7 @@ def test_a_scoped_instructor_can_not_reassign_an_exam_outside_their_own_students
 
 
 def test_a_scoped_instructor_can_not_create_an_exam_for_a_student_outside_their_scope():
-    """Same ABAC-02 gap, on creation instead of correction: the object scope
+    """The same object-scope gap, on creation instead of correction: the object scope
     that already narrows the exam list must also narrow which enrollment a
     new internal exam can be filed against."""
     school = create_school("OSK Zakres Dodania")
@@ -958,7 +942,7 @@ def test_reassigning_an_internal_exam_to_another_school_is_rejected():
 
 
 def test_office_can_record_the_examiner_and_the_scope_of_an_internal_exam():
-    """QA-WEB-062: the examiner and the exam scope had model fields and a read
+    """The examiner and the exam scope had model fields and a read
     path (the sheet), but no write path anywhere. This is what closes it."""
     manager = create_user("examiner-record-manager@example.com")
     examiner_user = create_user(
@@ -1087,8 +1071,8 @@ def test_examiner_must_have_exam_management_permission():
 
 
 def test_examiner_and_scope_are_rejected_for_a_state_exam():
-    """A WORD term is the state's document, not the school's own (L26-EGZ-02
-    only covers the internal exam sheet)."""
+    """A WORD term is the state's document, not the school's own (the signed
+    sheet covers only the internal exam)."""
     student = create_user("examiner-state-student@example.com")
     school = create_school("OSK Egzaminator WORD")
     enrollment = create_enrollment(
@@ -1193,7 +1177,7 @@ def test_examiner_options_lists_only_staff_who_can_manage_exams():
 
 
 def test_student_options_list_every_active_learner_not_just_the_first_page():
-    """QA-91: the dialog offers a closed list, and the roster endpoint clamps a
+    """The dialog offers a closed list, and the roster endpoint clamps a
     page to 100 without saying so, so a school with 101 active learners could
     not name the hundred and first on an exam at all."""
     manager = create_user("student-options-manager@example.com")
@@ -1243,11 +1227,9 @@ def test_student_options_are_refused_to_a_member_who_may_not_record_exams():
 
 
 def test_editing_an_unrelated_field_keeps_a_now_ineligible_recorded_examiner():
-    """QA-WEB-062 review: the panel form always resubmits the whole exam, so
-    re-validating an *unchanged* examiner against today's active/permission
-    state would lock the exam out of every future edit, unrelated ones
-    included, the moment that examiner is deactivated or loses the
-    permission that made them eligible in the first place."""
+    """The form resubmits the whole exam, so an unchanged examiner is not re-validated,
+    or a deactivated examiner would lock every future edit.
+    """
     manager = create_user("examiner-stale-manager@example.com")
     examiner_user = create_user(
         "examiner-stale-examiner@example.com", first_name="Ewa", last_name="Egzaminator"
@@ -1284,10 +1266,8 @@ def test_editing_an_unrelated_field_keeps_a_now_ineligible_recorded_examiner():
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
         {
-            # The panel form always resubmits the whole exam, enrollment
-            # included, which is exactly the request shape this regression
-            # needs: a full resubmit that happens to leave the examiner
-            # unchanged.
+            # A full resubmit, enrollment included,
+            # that leaves the examiner unchanged.
             "enrollmentUuid": str(enrollment.uuid),
             "examType": "THEORY",
             "status": "PASSED",
@@ -1357,7 +1337,7 @@ def test_a_signed_internal_exam_sheet_can_not_be_reassigned():
 
 
 def test_school_office_can_not_schedule_an_internal_exam_before_the_course_started():
-    """QA-WEB-063: `scheduledAt` carried no rule against the enrollment it
+    """`scheduledAt` carried no rule against the enrollment it
     belongs to, so an internal exam could be filed with a date sitting before
     the course itself even started."""
     manager = create_user("before-start-manager@example.com")
@@ -1394,7 +1374,7 @@ def test_school_office_can_not_schedule_an_internal_exam_before_the_course_start
 
 
 def test_student_can_not_add_a_word_exam_date_before_the_course_started():
-    """Same QA-WEB-063 gap, on the student's own WORD term form."""
+    """The same gap, on the student's own WORD term form."""
     student = create_user("before-start-word-student@example.com")
     school = create_school("OSK WORD Przed Startem")
     enrollment = create_enrollment(
@@ -1422,7 +1402,7 @@ def test_student_can_not_add_a_word_exam_date_before_the_course_started():
 
 
 def test_school_office_can_not_schedule_two_exams_for_the_same_student_at_the_same_minute():
-    """QA-WEB-063: the same student ended up with three exams at the exact
+    """The same student ended up with three exams at the exact
     same minute, two of them a plain duplicate, because nothing checked one
     exam's `scheduledAt` against another's on the same enrollment."""
     manager = create_user("collision-manager@example.com")
@@ -1567,11 +1547,9 @@ def test_editing_an_exam_can_keep_its_own_unchanged_scheduled_at():
 
 
 def test_a_stale_expected_updated_at_is_rejected_instead_of_silently_overwriting():
-    """QA-WEB-068: two office members each submit a result for the same exam
-    from the same stale copy. `select_for_update` alone lets the second
-    request through, unconditionally overwriting the first with a `200` that
-    names its own result as if nothing else had happened. The second request
-    must instead be told its copy is stale and what the exam now holds."""
+    """Two members submit results from the same stale copy: the second is told its copy is
+    stale and what the exam now holds, instead of a 200 that overwrites.
+    """
     manager = create_user("exam-race-manager@example.com")
     student = create_user("exam-race-student@example.com")
     school = create_school("OSK Wyscig Wynikow")
@@ -1631,10 +1609,9 @@ def test_a_stale_expected_updated_at_is_rejected_instead_of_silently_overwriting
 
 
 def test_expected_updated_at_survives_the_millisecond_precision_a_js_date_keeps():
-    """QA-WEB-068: `updated_at` carries microseconds from PostgreSQL, but the
-    web form round-trips `updatedAt` through a JS `Date`, which can only
-    represent milliseconds. A real, unstale edit must not be rejected as a
-    conflict purely because that round trip dropped sub-millisecond digits."""
+    """PostgreSQL keeps microseconds and a JS `Date` milliseconds,
+    so a round-tripped `updatedAt` is not a conflict.
+    """
     manager = create_user("exam-precision-manager@example.com")
     student = create_user("exam-precision-student@example.com")
     school = create_school("OSK Precyzja Czasu")
@@ -1682,7 +1659,7 @@ def test_expected_updated_at_survives_the_millisecond_precision_a_js_date_keeps(
 
 
 def test_a_student_rescheduling_a_word_exam_from_a_stale_copy_gets_a_conflict():
-    """QA-WEB-068: the same lost-update gap named for the office panel exists
+    """The same lost-update gap named for the office panel exists
     on the student's own WORD reschedule endpoint, since both share
     `CourseExamUpdateSerializer` and the same `.patch()` shape."""
     student = create_user("word-reschedule-student@example.com")
@@ -1732,7 +1709,7 @@ def test_a_student_rescheduling_a_word_exam_from_a_stale_copy_gets_a_conflict():
 
 
 def test_student_records_and_corrects_their_own_state_theory_result():
-    """KURS-09: the WORD theory result is the learner's to enter; the practical is not."""
+    """The WORD theory result is the learner's to enter; the practical is not."""
     student = create_user("word-theory-result-student@example.com")
     school = create_school("OSK WORD Teoria Wynik")
     enrollment = create_enrollment(

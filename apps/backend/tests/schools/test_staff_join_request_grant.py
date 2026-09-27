@@ -1,10 +1,5 @@
-"""ONB-01, approving a join request grants what the admin chose, and no more.
-
-Approval used to write ``INSTRUCTOR_WORK_PERMISSIONS`` unconditionally: one
-click handed out thirteen permissions nobody picked, including the price list
-and the school settings. These tests pin the three things that replaced it,
-the grant is required, it is the admin's choice, and it cannot exceed the
-admin's own access.
+"""Approving a join request grants what the admin chose and no more: the grant is required,
+it is the admin's choice, and it cannot exceed the admin's own access.
 """
 
 import pytest
@@ -107,10 +102,9 @@ def test_the_office_grant_does_not_smuggle_in_the_instructor_default():
 
 
 def test_an_approver_cannot_grant_permissions_they_lack():
-    """The join code grants nothing on its own; an approval that can exceed the
-    approver would give it teeth. A staff manager without finances registers a
-    second account, joins with the code, and approves it as the owner, this is
-    the door that closes."""
+    """An approval that could exceed the approver would give the join code teeth:
+    a second account approved above its approver is refused.
+    """
     staff_only = {
         **EMPTY_WORK_PERMISSIONS,
         "canViewStaff": True,
@@ -136,11 +130,9 @@ def test_an_approver_can_grant_a_subset_of_their_own_access():
 
 
 def test_reapproving_a_suspended_full_access_member_is_refused_without_a_backup():
-    """QA-WEB-039 follow-up: approval can land on an existing membership
-    (``get_or_create``), not only a fresh one, because a suspended member is
-    free to submit a new join request. Re-approving one down from full access
-    to a lesser preset, with nobody else in the school holding full access,
-    hits the same floor a live permissions edit would."""
+    """Approval can land on an existing membership, so re-approving the last full-access member
+    with a lesser preset hits the same floor a permissions edit does.
+    """
     school = create_school()
     approver = create_user("grant-approver-reapprove@example.com")
     candidate = create_user("grant-candidate-reapprove@example.com")

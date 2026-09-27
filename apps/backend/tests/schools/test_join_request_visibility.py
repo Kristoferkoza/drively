@@ -1,11 +1,5 @@
-"""QA-WEB-042: the requester can see a pending join request, and learns the
-decision.
-
-Before this, ``join-requests/`` only accepted a ``POST``: the screen that
-submits a code had no way to learn its own request was still pending, and
-the school's approval or rejection reached nobody. These tests pin the two
-halves of the fix, a ``GET`` that shows the requester their own pending
-requests, and a notification the moment the school decides.
+"""The requester sees a pending join request (a ``GET`` of their own requests)
+and is notified the moment the school decides.
 """
 
 import pytest

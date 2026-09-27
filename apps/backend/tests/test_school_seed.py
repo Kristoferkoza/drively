@@ -42,16 +42,8 @@ pytestmark = pytest.mark.django_db
 
 
 def test_delete_seed_schools_tears_down_branch_scoped_resources():
-    # Regression (IDENT-02): a seed reset must delete branch-scoped resources
-    # (vehicles, enrollments, lessons, theory sessions) and the branches
-    # themselves before the school delete, or the PROTECT ``branch`` FKs block
-    # the cascading delete with ProtectedError. Reproduces the seed_demo_data
-    # --with-synthetic-school-data failure with the smallest branch + referrers.
-    #
-    # The theory session is the one this test used to miss. It never broke on
-    # seeded data - the scenario registry removes what the seed itself made -
-    # so it only surfaced on rows created through the product, where a single
-    # e2e run scheduling a class left the demo database unseedable.
+    # A seed reset deletes branch-scoped rows and the branches before the school, or the PROTECT
+    # ``branch`` keys block the cascade; the theory session covers rows created through the product.
     school = DrivingSchool.objects.create(
         name="Seed z oddziałem",
         city="Warszawa",
@@ -330,7 +322,7 @@ def test_seed_school_course_offers_uses_theory_options_without_legacy_variants()
         price_delta=0,
     ).exists()
 
-    # L26-DATA-09: AUTOWERA's own B+E offer was removed, its live pricing page
+    # AUTOWERA's own B+E offer was removed, its live pricing page
     # no longer lists that category. Auto-Top's B+E offer is theory_hours=0
     # the same way and still exercises this path.
     none_theory_option = SchoolCourseTheoryOption.objects.filter(
@@ -589,13 +581,8 @@ def test_seed_school_course_offers_adds_real_bosk_profile_only():
 
 @pytest.mark.django_db
 def test_seed_school_course_offers_records_public_data_provenance():
-    """L26-DATA-08: a real profile carries the public source its identity data
-    was confirmed against, plus the day of that confirmation.
-
-    The two always travel together -- a date without a source would be an
-    unfalsifiable claim -- and neither is allowed to imply that the school's
-    entry in the official OSK register was checked, which is a separate and
-    currently unconfirmed fact.
+    """A real profile carries the public source its identity was confirmed against and the day of it,
+    always together, and neither implies the official OSK register was checked.
     """
     call_command("seed_school_course_offers", reset=True)
 

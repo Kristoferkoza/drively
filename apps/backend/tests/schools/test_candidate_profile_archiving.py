@@ -1,9 +1,5 @@
-"""A passed state exam ends the profile's life.
-
-Art. 10c of the act has the examiner's result flowing into the profile, and the
-office issues the document and archives it. Without this the ARCHIVED state
-would be unreachable, and the unique constraint would stop anyone who passed a
-category from ever opening a profile for it again.
+"""A passed state exam archives the profile (art. 10c), or ARCHIVED is unreachable and the
+unique constraint blocks a new profile for the same category.
 """
 
 from datetime import date

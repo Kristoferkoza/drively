@@ -31,16 +31,8 @@ def test_overdue_entry_notifies_instructor_once():
 
 @pytest.mark.django_db
 def test_one_failing_entry_does_not_stop_the_rest_of_the_pass(monkeypatch):
-    """QA-MOBILE-006: the loop iterates every school's outstanding entries in
-    one pass with no per-school filter. Before this fix, an unhandled
-    exception on one entry (`TenantScopeMissing` was the one QA-TESTS-001
-    hit, but nothing stopped a different failure from doing the same) aborted
-    the whole pass, so every entry queued behind it, however healthy, never
-    got a reminder. Two entries from two different schools (the factory
-    builds a fresh school per call) prove the failing one no longer takes the
-    other down with it. The pass still has to fail loudly overall, so a
-    silent `TenantScopeMissing`-style regression could not hide behind a
-    "Created 0 ..." line indistinguishable from a healthy, empty day.
+    """One failing entry must not stop reminders for the others (two entries, two schools), and the
+    pass must still fail loudly overall, so a broken day never reads like an empty one.
     """
     now = timezone.now()
     # Processed first: `outstanding_official_entries()` orders by `ended_at`

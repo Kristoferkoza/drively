@@ -1,9 +1,5 @@
-"""L26-AN-06, pass rate split by instructor and by category.
-
-Art. 43 ust. 1 pkt 6 has the starosta publish a pass-rate analysis per school
-and category, so a school keeping its own numbers can compare like with like.
-The breakdown counts the same exams as the school-wide figure: one definition,
-two views.
+"""Pass rate split by instructor and by category (art. 43 ust. 1 pkt 6), counting the same
+exams as the school-wide figure: one definition, two views.
 """
 
 from datetime import date

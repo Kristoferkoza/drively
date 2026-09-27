@@ -1,15 +1,6 @@
-"""The global authenticated rate is a burst ceiling, not a daily quota.
-
-The audit of 2026-08-07 measured a panel view at 6 to 15 requests, so the previous
-1000/day ran out after roughly 110 page views and then answered 429 to every route
-for the rest of the day. These tests pin the two properties that make the new shape
-usable: the window is per minute, and a throttled answer says how long to wait.
-
-The rate is lowered to 1/min through ``tests.helpers.throttling.throttle_rate``,
-so the limit is reachable in two requests on a throttle clock that stands still
-for the test. Patching ``THROTTLE_RATES`` is the route because DRF resolves that
-class attribute at import time, so ``@override_settings`` does not reliably
-reach it.
+"""The global authenticated rate is a burst ceiling, not a daily quota: the window is per
+minute and a throttled answer says how long to wait. ``THROTTLE_RATES`` is patched through
+``throttle_rate``, since DRF reads it at import time and ``@override_settings`` misses it.
 """
 
 import pytest

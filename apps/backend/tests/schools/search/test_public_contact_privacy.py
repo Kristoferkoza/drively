@@ -1,22 +1,6 @@
-"""The platform does not publish a school's phone number, e-mail or website.
-
-Drively takes 5% of a deposit. A public profile that prints the school's number
-hands a learner the one thing needed to take the whole transaction elsewhere,
-and every party is better off for it except the platform that produced the
-lead. `L26-AN-08` already measures that leakage; nothing limited it.
-
-The substitute path exists and is the point: an inquiry form the school answers
-on its own channel, after which the two of them have each other's details. What
-is withheld here is publication to a stranger, not contact itself.
-
-The website joined the two of them in `L26-MKT-07` (owner's decision of
-2026-08-06). It was the weakest of the three on its own: a school's page
-usually prints the same number, so withholding the number and linking to the
-page that publishes it withheld nothing.
-
-The test sweeps every anonymous read, not just the one serializer that carried
-the fields, because the interesting failure is the *next* endpoint someone adds
-by copying an existing one.
+"""The platform does not publish a school's phone, e-mail or website: they hand a learner the
+way around the platform, and the inquiry form is the substitute. Every anonymous read is
+swept, because the likely failure is the next endpoint copied from an existing one.
 """
 
 import json
@@ -94,10 +78,8 @@ def test_no_public_read_carries_the_phone_number_the_e_mail_or_the_website(schoo
 
 
 def test_the_digits_alone_are_not_published_either(school):
-    # A number reformatted on the way out is still the number, so the literal
-    # comparison above is not enough on its own. Both sides lose their spacing:
-    # nine digits are what a `tel:` link carries, and a response that groups
-    # them differently would otherwise slip past a string match.
+    # A reformatted number is still the number, so both sides are compared
+    # as the nine digits a `tel:` link carries.
     digits = PHONE.replace(" ", "").removeprefix("+48")
 
     for path, body in public_reads(school):

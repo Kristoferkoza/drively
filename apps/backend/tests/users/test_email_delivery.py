@@ -1,8 +1,5 @@
-"""L26-KOM-02, draining the e-mail notification queue.
-
-Every e-mail delivery used to stay pending forever: the panel showed a promise
-the product never kept. These tests pin the three outcomes and, above all, that
-an unconfigured school is *skipped with a reason* rather than failed.
+"""Draining the e-mail queue: the three outcomes, and an unconfigured school
+is skipped with a reason rather than failed.
 """
 
 from datetime import timedelta
@@ -168,7 +165,7 @@ def test_demo_addresses_are_never_actually_e_mailed():
 
 
 def test_account_mail_is_blocked_for_demo_addresses_too(monkeypatch):
-    """The guard is a property of the module, not of the queue road alone (QA-MAIL-001)."""
+    """The guard is a property of the module, not of the queue road alone."""
 
     def _adapter_must_not_be_reached(**kwargs):
         raise AssertionError("get_email_adapter was reached for a blocked recipient")
@@ -197,7 +194,7 @@ def test_a_rejected_message_explains_what_to_check():
 
 
 def test_the_configured_provider_decides_which_adapter_sends(settings):
-    """L26-KOM-06: the road out is picked in configuration, not per call site."""
+    """The road out is picked in configuration, not per call site."""
     settings.DEFAULT_FROM_EMAIL = "no-reply@drively.pl"
 
     settings.EMAIL_PROVIDER = "smtp"
@@ -260,11 +257,8 @@ def _due_now(delivery):
     [(429, True), (500, True), (503, True), (422, False), (403, False), (401, False)],
 )
 def test_only_a_busy_provider_is_worth_asking_again(status_code, retryable):
-    """L26-KOM-05: "not now" and "not ever" are different answers.
-
-    A rejected sender or an invalid address does not improve by waiting, and
-    retrying it is spam with extra steps. A 429 or a 5xx is the provider asking
-    for a moment.
+    """ "Not now" and "not ever" differ: a rejected sender or invalid address never improves,
+    while a 429 or a 5xx is the provider asking for a moment.
     """
 
     assert is_retryable_status(status_code) is retryable
@@ -294,11 +288,8 @@ def test_a_rate_limited_message_waits_instead_of_failing():
 
 
 def test_a_rate_limited_message_waits_for_the_provider_s_daily_reset():
-    """QA-MAIL-005: a spent daily quota does not lift in 45 minutes.
-
-    The same 429 that used to follow the 5/15/45-minute transient ladder now
-    gets its own, much longer wait, so it survives past the provider's daily
-    reset instead of exhausting its four tries inside the same spent day.
+    """A spent daily quota gets a wait long enough to outlast the provider's daily reset,
+    not the short transient ladder.
     """
     delivery = _pending_delivery("quota@example.com")
     adapter = _ScriptedAdapter(_rate_limited())
@@ -431,7 +422,7 @@ def test_a_rejected_message_is_not_asked_again():
     ],
 )
 def test_a_refused_address_ends_after_one_try_not_a_connection_retry(monkeypatch, refusal):
-    """QA-MAIL-002: a permanent address rejection is "not this address", not "not now"."""
+    """A permanent address rejection is "not this address", not "not now"."""
 
     def _refuse(self, fail_silently=False):
         raise refusal
@@ -488,7 +479,7 @@ def test_a_transport_failure_waits_for_another_try_instead_of_failing(
     assert message in delivery.error_message
 
 
-# --- QA-MAIL-011: the suppression list is checked before every send --------
+# --- the suppression list is checked before every send --------
 
 
 def _suppress(email, reason=EmailSuppressionReason.HARD_BOUNCE):
@@ -553,7 +544,7 @@ def test_account_mail_is_blocked_for_a_suppressed_address(monkeypatch):
 
 
 def test_a_suppressed_address_raises_the_distinct_suppressed_error():
-    """QA-MAIL-011: callers that need to answer enumeration-safely (password
+    """Callers that need to answer enumeration-safely (password
     reset, e-mail verification) catch this apart from a plain channel outage.
     """
     _suppress("dead-mailbox@example.com")
@@ -580,12 +571,8 @@ def test_an_smtp_recipient_refusal_suppresses_the_address(monkeypatch):
 
 
 def test_a_transient_smtp_refusal_does_not_suppress_the_address(monkeypatch):
-    """A 4xx (greylisting, a momentarily full mailbox) is "not now", not "not ever".
-
-    `SMTPRecipientsRefused` fires for this too, and an unauthenticated caller
-    can trigger one against any address through registration or password
-    reset: suppressing on a transient code would let one greylisted attempt
-    block a real address forever.
+    """A 4xx (greylisting, a full mailbox) is "not now": anyone can trigger one through registration
+    or a reset, so suppressing on it would block a real address forever.
     """
 
     def _refuse(self, fail_silently=False):
@@ -619,12 +606,12 @@ def test_an_smtp_sender_refusal_does_not_suppress_the_recipient(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# QA-10: what the notification e-mail carries, and what the drain reports.
+# What the notification e-mail carries, and what the drain reports.
 # ---------------------------------------------------------------------------
 
 
 def test_the_notification_e_mail_carries_its_link_and_a_way_out(settings):
-    """The inbox row has a link; the e-mail used to drop it (QA-10).
+    """The inbox row has a link; the e-mail used to drop it.
 
     A trailing slash on the app address must not double up in the link, and
     both bodies must name the screen that switches this channel off.
@@ -661,7 +648,7 @@ def test_a_notification_without_a_link_gets_the_footer_and_no_button():
 
 
 def test_the_smtp_message_id_is_minted_on_the_sender_s_domain(mailoutbox):
-    """Left to Django the id carries the container's hostname (QA-10)."""
+    """Left to Django the id carries the container's hostname."""
     outcome = SmtpEmailAdapter("Drively <no-reply@drively.pl>").send(
         to="student@example.com", subject="Przypomnienie", body="tresc"
     )

@@ -1,11 +1,5 @@
-"""ABAC-01 slice 5 (migrate): dashboard & operations-inbox selectors gate on
-named capabilities. Exact parity with the raw ``*_PERMISSION_KEYS`` groups they
-replaced, the migration widens or narrows no gate.
-
-Consumer-level counterpart of ``test_capability_gates.py`` (slice 3, the panel
-gates). The behavioral suites ``test_dashboard.py`` / ``test_operations_inbox.py``
-stay the full regression net; this pins the pure gate predicates to their
-original groups so a wrong-but-valid capability name cannot slip through.
+"""Dashboard and operations-inbox selectors gate on named capabilities, each pinned to the key
+group it replaced, so a wrong but valid capability name cannot slip through.
 """
 
 import pytest
@@ -81,10 +75,9 @@ def test_dashboard_lessons_view_gate_matches_original_group(preset):
 
 
 def test_dict_dashboard_selectors_gate_closed_without_capability():
-    """No capability -> the documented empty payload, returned before any DB
-    access (``school=None`` is never touched). Proves each capability name is
-    valid and keyed to its own module: a mismap to another module would open the
-    gate and hit the ``None`` school."""
+    """No capability returns the empty payload before any database access, so a capability keyed to
+    the wrong module would open the gate and hit the ``None`` school.
+    """
     empty = EMPTY_WORK_PERMISSIONS
     assert all(row["revenue"] == 0 for row in get_school_dashboard_finances(None, empty))
     assert get_school_dashboard_pricing(None, empty)["totalOffersCount"] == 0

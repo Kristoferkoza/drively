@@ -1,11 +1,6 @@
 """School app signal receivers.
-
-A security-critical invariant that no single write path can own: a staff
-membership can only be scoped to branches of *its own* school. Branch scope sits
-strictly inside tenant scope, so this must hold no matter which write path
-(service, admin, future settings UI, seed) assigns the M2M, a ``m2m_changed``
-receiver is the only place that catches every path, including the reverse
-relation.
+A membership may be scoped only to its own school's branches, whichever path writes the
+M2M, and an ``m2m_changed`` receiver is the only place that sees every path.
 """
 
 from django.core.exceptions import ValidationError
@@ -53,11 +48,8 @@ def reject_cross_school_membership_branches(sender, instance, action, reverse, p
 
 @receiver(payment_refund_succeeded)
 def sync_course_payment_after_refund(sender, session, **kwargs):
-    """Keep the school side truthful after a refund.
-
-    Refunds are created in apps.payments (admin panel, complaint resolution);
-    without this mirror the school panel keeps reporting a fully refunded
-    course as paid, and a refunded service package keeps its hours spendable.
+    """Keep the school side truthful after a refund made in apps.payments: a refunded course
+    stops reading as paid and a refunded package stops spending hours.
     """
     from .services.payments import (
         sync_course_payment_refund_state,
@@ -70,14 +62,8 @@ def sync_course_payment_after_refund(sender, session, **kwargs):
 
 @receiver(post_save, sender=CourseExam)
 def archive_candidate_profile_after_passed_state_exam(sender, instance, **kwargs):
-    """A passed state practical exam closes the candidate profile (art. 10c).
-
-    A receiver rather than a call in the views: an exam result is recorded from
-    four places today, and the profile has to close whichever one did it. That
-    is the same property the m2m receiver above relies on.
-
-    Only the state practical exam ends the case. An internal exam is the
-    school's own, and a passed theory exam is a step on the way.
+    """A passed state practical exam closes the candidate profile (art. 10c), whichever of the
+    recording paths wrote it; internal and theory exams do not end the case.
     """
     if instance.status != CourseExamStatus.PASSED:
         return

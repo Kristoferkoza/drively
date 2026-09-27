@@ -1,4 +1,4 @@
-"""QA-OPS-005 D2: the permanent manual door out of a PENDING refund.
+"""The permanent manual door out of a PENDING refund.
 
 Mirrors tests/payments/test_admin_checkout_resolution.py for the checkout-side
 twin (manually_resolve_checkout_session / PaymentAdminCheckoutResolveView).

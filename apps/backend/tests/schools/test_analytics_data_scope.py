@@ -1,15 +1,6 @@
-"""Analytics counts what the reader may see, not what the school has.
-
-Every report in this module used to filter by school alone. A member scoped to
-one branch, or to their own rows, read the whole school's revenue and
-receivables from here, which is the reading the managerial report already
-refuses them. Seven surfaces asked the same question and none of them asked it,
-so the rule is one rule (``selectors/analytics_scope``) and these are its cases.
-
-The discovery funnel is the one surface that refuses instead of narrowing, and
-the last test says why: it counts sessions on the school's public profile, which
-belong to no branch and no instructor, so narrowing the sale at the bottom while
-the views at the top stayed school-wide would divide by the wrong number.
+"""Analytics counts what the reader may see, not what the school has: one rule
+(``selectors/analytics_scope``) for every surface. The discovery funnel refuses instead of
+narrowing, because profile views belong to no branch and would divide by the wrong number.
 """
 
 from datetime import timedelta
@@ -160,11 +151,8 @@ def test_a_member_who_owns_nothing_counts_nothing(two_branches):
 
 
 def test_two_reaches_of_one_school_are_not_served_each_others_cache(two_branches):
-    """The payload is cached, so the reach has to be part of the key.
-
-    Without it the first reader through fills the cache and the next one is
-    handed their numbers, which is an authorization leak wearing a performance
-    feature's clothes.
+    """The payload is cached, so the reach is part of the key,
+    or the next reader is handed the first reader's numbers.
     """
     school, here, elsewhere = two_branches
     _enrollment(school, branch=here)
@@ -280,11 +268,9 @@ def test_the_student_pipeline_counts_only_the_readers_courses(two_branches):
 
 
 def test_narrowing_a_reader_does_not_leave_their_wider_numbers_in_the_cache(two_branches):
-    """A downgrade keeps the membership id, so the id alone is not the key.
-
-    Without the scope and the branches in it, a member moved from the whole
-    school to one branch would keep reading the school for the rest of the
-    window."""
+    """A downgrade keeps the membership id, so the key also carries the scope and its branches,
+    or a member moved to one branch keeps reading the school.
+    """
     school, here, elsewhere = two_branches
     _enrollment(school, branch=here)
     _enrollment(school, branch=elsewhere)

@@ -1,8 +1,5 @@
-"""What each list may be asked through the query string, one serializer per view.
-
-A view reads its filters here and nowhere else; the lenient normalisation a
-filter has always done (upper-casing a status, ignoring an unknown sort) stays
-in the selector, which now receives the validated mapping instead of the request.
+"""What each list may be asked through the query string, one serializer per view; the
+lenient normalisation stays in the selector, which receives the validated mapping.
 """
 
 from rest_framework import serializers

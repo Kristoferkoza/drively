@@ -42,7 +42,7 @@ def test_staff_can_resolve_refund_complaint_and_create_refund(user):
     assert response.status_code == 200
     assert response.data["status"] == PaymentComplaintStatus.RESOLVED
     assert response.data["refund"]["amount"] == checkout["amount"]
-    # QA-OPS-005: an accepted complaint creates a PENDING refund, not a
+    # An accepted complaint creates a PENDING refund, not a
     # settled one; the operator still has to confirm the money actually moved.
     assert response.data["refund"]["status"] == PaymentRefundStatus.PENDING
     assert response.data["refund"]["refundType"] == PaymentRefundType.WITHDRAWAL
@@ -72,7 +72,7 @@ def test_staff_can_resolve_refund_complaint_and_create_refund(user):
 
 
 def test_staff_must_pick_a_refund_type(user):
-    """QA-FIN-004: a refund's commission outcome depends on its type, so
+    """A refund's commission outcome depends on its type, so
     support can no longer create one without naming it."""
     client = authenticated_client(user)
     checkout = create_checkout(client)

@@ -133,7 +133,7 @@ def test_password_reset_request_returns_generic_message_for_existing_user(settin
 
 
 def test_password_reset_request_reports_a_dead_mail_channel(settings):
-    """L26-KOM-06: better an honest 503 than a link we never sent."""
+    """Better an honest 503 than a link we never sent."""
     settings.EMAIL_PROVIDER = "smtp"
     settings.EMAIL_BACKEND = FAILING_EMAIL_BACKEND
     create_user(email="driver@example.com", password="StrongPass123!")
@@ -168,12 +168,8 @@ def test_password_reset_request_does_not_reveal_missing_email(settings, mailoutb
 def test_password_reset_request_does_not_reveal_a_suppressed_address_has_an_account(
     settings, mailoutbox
 ):
-    """QA-MAIL-011: suppression must not become an account-existence oracle.
-
-    Answering 503 only when an account exists would let a caller tell a
-    suppressed address with an account (503) apart from one without (200),
-    exactly the enumeration this endpoint's neutral 200 already exists to
-    prevent for a plain missing address.
+    """Suppression must not become an account-existence oracle:
+    the answer is the same neutral 200 with or without an account.
     """
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     create_user(email="bounced@example.com", password="StrongPass123!")

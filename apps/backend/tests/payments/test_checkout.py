@@ -323,10 +323,8 @@ def test_specific_provider_fee_policy_overrides_default_for_source(user):
     assert response.data["providerFeePolicyCode"] == "rain-driving-provider-fee-special"
     assert response.data["providerFeePolicySnapshot"]["rate"] == "3.00"
     assert response.data["providerFeeAmount"] == 6
-    # The effective default commission for a freshly created school resolves
-    # to 1.5%, not the standalone SCHOOL_SERVICE_COMMISSION_RATE constant
-    # (matches the existing 1900 * 1.5% = 29 baseline in
-    # test_school_service_checkout_uses_standalone_quantity_discount).
+    # A new school's default commission resolves to 1.5%, not the standalone
+    # SCHOOL_SERVICE_COMMISSION_RATE constant.
     assert response.data["platformFeeAmount"] == 3
     assert response.data["sellerAmount"] == 197
 

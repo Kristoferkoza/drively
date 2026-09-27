@@ -1,9 +1,5 @@
-"""What the cars did and which papers expire (L26-AN-10 slice 7/8, AN-014).
-
-The assertions concentrate on three places this could mislead: counting hours a
-car did not actually drive, dropping a lapsed document off the end of a
-forward-looking list, and quietly omitting the questions AN-014 asks that the
-data cannot answer.
+"""What the cars did and which papers expire: hours a car did not drive, a lapsed document
+still listed, and the questions the data cannot answer named rather than omitted.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -33,10 +29,8 @@ from tests.helpers.schools import (
 
 pytestmark = pytest.mark.django_db
 
-# The wall clock rather than a fixed day: the endpoint tests below read the real
-# report, which counts its window back from today, and a date written down once
-# walked out of that window a month later (DEBT-03). Every fixture is relative
-# to TODAY, so the selector tests stay deterministic either way.
+# The wall clock, since the endpoint counts its window back from today;
+# every fixture is relative to TODAY.
 TODAY = timezone.localdate()
 _counter = {"n": 0}
 
@@ -256,7 +250,7 @@ def test_all_three_papers_of_one_car_are_reported_separately(school, reader):
 
 
 def test_the_questions_the_data_cannot_answer_are_named(school, reader):
-    """Omitting them would imply every question AN-014 asked was answered."""
+    """Omitting them would imply every question the spec asked was answered."""
     unmeasurable = build_fleet_report(reader, today=TODAY)["unmeasurable"]
 
     assert [row["metric"] for row in unmeasurable] == [

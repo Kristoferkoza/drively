@@ -24,10 +24,8 @@ def _autowera():
     return DrivingSchool.objects.get(slug=DEMO_MANAGED_SCHOOL_SLUG)
 
 
-# `seed_demo_data` runs `seed_school_course_offers --reset`, which deletes and
-# recreates the demo school. Every row hanging off it - reviews included - is
-# therefore recreated with a fresh primary key on each run, so idempotency has
-# to be compared on stable business signatures, never on database ids.
+# Each run recreates the demo school and every row under it,
+# so idempotency compares business signatures, never ids.
 def _review_signatures(school):
     return {
         (review.author_name, review.category.code, review.date, review.rating, review.status)
@@ -65,7 +63,7 @@ def test_seed_demo_data_with_flag_creates_reviews_spanning_multiple_months(seede
     distinct_months = {(review.date.year, review.date.month) for review in reviews}
     assert len(distinct_months) > 1
 
-    # SEED-006 requires all three statuses so the panel's status filter and the
+    # All three statuses are required so the panel's status filter and the
     # summary's public/pending/hidden counts each have data.
     assert reviews.filter(status=SchoolReviewStatus.PUBLIC).exists()
     assert reviews.filter(status=SchoolReviewStatus.PENDING).exists()
@@ -221,10 +219,9 @@ def test_reset_demo_school_data_removes_synthetic_reviews_and_keeps_real_reviews
 
 
 def test_reset_demo_school_data_keeps_a_real_review_by_nulling_its_enrollment(seeded_questions):
-    """A real user review must survive `--reset-demo-school-data` even when it
-    hangs off a demo enrollment. `SchoolReview.enrollment` is SET_NULL, not
-    CASCADE (SEED-006, L26-DATA-02), so demo cleanup deletes the enrollment but
-    only nulls the review's course link instead of deleting the review."""
+    """`SchoolReview.enrollment` is SET_NULL, so a real review on a demo enrollment survives the
+    reset with its course link cleared.
+    """
     call_command("seed_demo_data", "--with-synthetic-school-data", "--with-synthetic-reviews")
 
     school = _autowera()

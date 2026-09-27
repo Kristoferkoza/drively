@@ -1,11 +1,5 @@
-"""QA-04. A record created today carries the branch it belongs to.
-
-The column and the scope machinery already existed. What did not was anyone
-filling the column outside a migration and the seed, so every lesson and every
-imported learner created after the backfill was born with ``branch = NULL`` and
-therefore invisible to an office member scoped to a branch. These tests exercise
-the creation paths themselves rather than the scope helper, which
-``test_branch_scope.py`` already covers.
+"""A record created today carries the branch it belongs to, or an office member scoped to a
+branch cannot see it. These exercise the creation paths; ``test_branch_scope.py`` covers the helper.
 """
 
 from datetime import date, timedelta

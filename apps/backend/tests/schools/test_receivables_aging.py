@@ -1,15 +1,6 @@
-"""What the school is owed, by age (L26-AN-10 slice 3/8, AN-011).
-
-Most of these assertions are about two things.
-
-**Bucket edges**, because an off-by-one in an aging report is invisible: the
-totals still add up and a debt simply sits in the wrong column. Every boundary
-is asserted from both sides.
-
-**The finance gate.** This payload is entirely money, and the analytics module's
-usual gate is the wider student one. A test asserts that a reader who may see
-the roster but not the finances is refused, because that is the failure that
-would not look like a failure.
+"""What the school is owed, by age: every bucket edge is asserted from both sides, since an
+off-by-one keeps the totals right, and a reader of the roster but not the finances is
+refused, since the analytics gate is otherwise the wider student one.
 """
 
 from datetime import date, timedelta
@@ -48,12 +39,8 @@ _reader_counter = count(1)
 
 
 def _school_wide(school):
-    """A reader of the whole school, which is what these numbers used to assume.
-
-    The reports narrow to the reader's reach now, so they take a membership
-    rather than a school. Every assertion below is about the numbers, not about
-    who may see them, so each one reads as the widest reach; the scope cases
-    live in test_analytics_data_scope.
+    """A reader of the whole school: these assertions are about the numbers,
+    and the scope cases live in test_analytics_data_scope.
     """
     return create_membership(
         create_user(f"report-reader-{next(_reader_counter)}@example.com"),
@@ -269,11 +256,8 @@ def test_the_endpoint_answers_for_a_finance_reader(school):
 
 
 def test_a_reader_who_may_see_the_roster_but_not_the_money_is_refused(school):
-    """The failure that would not look like a failure.
-
-    The rest of this analytics module is gated on the student permission, which
-    is deliberately wider than the finance one. Serving this payload through
-    that gate would hand every outstanding balance to an instructor.
+    """Served through the wider student gate of this module,
+    every outstanding balance would reach an instructor.
     """
 
     instructor = create_user("aging-instructor@example.com")

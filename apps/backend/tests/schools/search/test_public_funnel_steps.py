@@ -1,16 +1,6 @@
-"""L26-FUNNEL-02: the anonymous half of the funnel reaches the school's report.
-
-Every existing funnel test writes its rows with `record_funnel_event`, which is
-the service the API calls. That proves the report reads what the service wrote;
-it cannot prove that anonymous traffic can write anything at all. Until this
-row, it could not: every step in the web app lived under `(dashboard)`, behind
-`redirect('/logowanie')`, so a school's funnel described people who already had
-an account and called it "the funnel".
-
-So this file takes the long way round on purpose. Nothing here touches the ORM
-to create an event. Each step is posted to the public endpoint by a client that
-has never authenticated, exactly as a browser on the city page does, and only
-then is the school's own report opened to see whether the number arrived.
+"""The anonymous half of the funnel reaches the school's report. No event is created through
+the ORM: each step is posted by an unauthenticated client, as a browser on the city page
+does, and then the school's report is read.
 """
 
 import pytest
@@ -40,7 +30,7 @@ SESSION = "wizyta-anonimowa-01"
 
 @pytest.fixture(autouse=True)
 def _empty_throttle_bucket():
-    # The beacon has its own budget per address (SEC-10) and a walk through the
+    # The beacon has its own budget per address and a walk through the
     # funnel spends several of it in one test.
     cache.clear()
     yield

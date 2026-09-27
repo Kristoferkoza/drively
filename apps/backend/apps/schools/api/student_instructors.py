@@ -90,10 +90,8 @@ class SchoolPreferredInstructorQueueView(APIView):
             get_school_teaching_instructors(membership.school),
             user__uuid=instructor_uuid,
         )
-        # The rows below are narrowed already, but the header names the
-        # instructor, and resolving them across the whole school let a uuid
-        # alone confirm that another branch's instructor exists. Out of reach
-        # answers the same as absent, the way the assignment picker does.
+        # The header names the instructor, so one outside the branch reach answers as absent,
+        # or a uuid alone would confirm that another branch's instructor exists.
         if not instructor_within_branch_scope(membership, instructor):
             raise Http404
         return _queue_response(

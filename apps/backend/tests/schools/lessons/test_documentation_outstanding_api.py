@@ -1,9 +1,5 @@
-"""API tests for the outstanding lesson documentation list endpoint.
-
-Mirrors the auth/membership setup used by test_lesson_documentation_api.py:
-- create_lesson_fixture() from tests.helpers.schools
-- authenticated_client() from tests.helpers.api
-- SchoolStaffMembership with MANAGER_WORK_PERMISSIONS
+"""API tests for the outstanding lesson documentation list, with the setup of
+test_lesson_documentation_api.py.
 """
 
 from datetime import date, timedelta
@@ -30,11 +26,8 @@ pytestmark = pytest.mark.django_db
 
 
 def _make_completed_entry(school, *, status=LessonOfficialEntryStatus.COMPLETED, ended_at=None):
-    """Create a LessonOfficialEntry attached to *school* with the given status.
-
-    Uses the same ORM pattern as LessonOfficialEntryFactory but accepts the
-    school so multiple entries can share one school (required for scoped list
-    tests).
+    """Create a LessonOfficialEntry on *school* with the given status,
+    so several entries can share one school.
     """
     n = id(school)  # unique-ish seed per school+call chain
     import itertools
@@ -108,11 +101,8 @@ def _outstanding_url(school):
 
 
 def test_outstanding_endpoint_lists_unsigned_entries():
-    """COMPLETED entry >72h old appears; SIGNED entry is excluded.
-
-    A COMPLETED entry ended 80 hours ago should appear with
-    due_level == "INSTRUCTOR_OVERDUE" (school default: reminder=72h, escalation=168h).
-    A SIGNED entry in the same school must NOT appear in the list.
+    """A COMPLETED entry ended 80 h ago is listed as INSTRUCTOR_OVERDUE (reminder 72 h,
+    escalation 168 h); a SIGNED entry of the same school is not.
     """
     school = create_school("OSK Outstanding Test")
     create_weekly_availability(school)
@@ -196,7 +186,7 @@ def test_outstanding_endpoint_denies_staff_without_documentation_permission():
 
 
 def test_outstanding_list_scoped_to_instructors_own_lessons():
-    """SEC-08: a teach-only member sees only their own lessons' outstanding
+    """A teach-only member sees only their own lessons' outstanding
     entries, not the whole school's student PII."""
     school = create_school("OSK Outstanding Scope")
     create_weekly_availability(school)
@@ -231,7 +221,7 @@ def test_outstanding_list_manager_sees_every_instructor():
 
 
 def test_outstanding_payload_carries_enrollment_uuid_for_student_card_link():
-    """L26-DOC-05 s2: queue rows link to the student card, so the payload
+    """Queue rows link to the student card, so the payload
     carries the enrollment uuid."""
     school = create_school("OSK Outstanding Enrollment Link")
     create_weekly_availability(school)
@@ -248,7 +238,7 @@ def test_outstanding_payload_carries_enrollment_uuid_for_student_card_link():
 
 
 def test_outstanding_due_level_filter_returns_only_matching_entries():
-    """L26-DOC-05 s2: ?due_level narrows to the computed reminder level, with
+    """?due_level narrows to the computed reminder level, with
     the count reflecting the filtered set (default thresholds: 72h/168h)."""
     school = create_school("OSK Outstanding Due Filter")
     create_weekly_availability(school)

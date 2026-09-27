@@ -1,18 +1,6 @@
-"""QA-WEB-003: a genuine one-hour lesson across the autumn DST fold.
-
-`TIME_ZONE = "Europe/Warsaw"` repeats the 02:00-03:00 wall-clock hour on the
-last Sunday of October. `DrivingLessonWriteSerializer` converts `startsAt`
-and `endsAt` to that zone, so both endpoints of a lesson booked in that hour
-share one `tzinfo` instance. Per the stdlib datetime docs, comparing or
-subtracting two aware datetimes with the *same* tzinfo attribute ignores that
-attribute entirely, PEP 495's `fold` included, so the pair silently compares
-and subtracts as naive wall-clock values.
-
-Two symptoms followed: a real 60-minute lesson landing on the repeated hour
-was rejected as "endsAt before startsAt", and a lesson that WAS accepted
-could get its `practice_units` computed from the wall-clock gap instead of
-the real one. Both call sites now route through `apps.common.aware_datetimes
-.to_real_utc` before comparing or subtracting.
+"""A real one-hour lesson in the repeated autumn hour: both ends share one tzinfo, so plain
+comparison ignores `fold`. Both call sites go through `to_real_utc`, so the lesson is not
+refused as ending first and its `practice_units` use the real duration.
 """
 
 from datetime import date, time

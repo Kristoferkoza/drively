@@ -1,14 +1,6 @@
-"""A plain edit over the daily practical cap leaves the same trace a correction does.
-
-The cap (§ 11 ust. 1) governs planning, where `validate_daily_practice_limit`
-refuses the lesson outright. Documentation is not planning: it records a drive
-that already happened, so an entry that breaks the cap is written and the day it
-lands on is written down beside it.
-
-The correction path has done that for a while. The edit path had not, and it is
-the easier road of the two: before the entry is signed, raising a drive from
-three hours to four is one PATCH, with nobody to request it and nobody to
-approve it, and the audit event said only which field names were touched.
+"""A plain edit over the daily practical cap leaves the same trace a correction does: the
+entry is written, and the audit log names the day it breaks, since an edit before signing
+needs nobody's approval.
 """
 
 from datetime import timedelta

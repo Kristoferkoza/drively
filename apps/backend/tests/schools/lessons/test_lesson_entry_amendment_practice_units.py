@@ -1,8 +1,5 @@
-"""QA-DATA-003: an approved `practiceUnits` correction on a signed/locked
-official entry moves `CourseEnrollment.practice_done` by exactly the
-requested delta. The training register (§ 17) and the completion certificate
-(art. 27) both read `practice_done` directly, so they inherit the fix without
-any change of their own; this file only exercises the write side.
+"""An approved `practiceUnits` correction on a frozen entry moves `practice_done` by exactly
+the delta; the register (§ 17) and the certificate (art. 27) read it directly.
 """
 
 from datetime import timedelta
@@ -33,11 +30,8 @@ pytestmark = pytest.mark.django_db
 
 
 def _complete_and_sign(lesson, user):
-    """Complete a lesson through the real credit path and freeze its entry.
-
-    Every field but `status` requires a frozen (signed or locked) entry
-    before a correction is even offered (`_is_official_entry_frozen`), so
-    every test below needs this, unlike the status-only fixtures elsewhere.
+    """Complete a lesson through the real credit path and freeze its entry, since every field
+    but `status` needs a frozen entry before a correction is offered.
     """
     lesson.complete(completed_by=user, completion_note="Jazda testowa.")
     official_entry, _teaching_note = ensure_lesson_completion_documentation(
@@ -103,9 +97,9 @@ def test_approved_correction_moves_practice_done_by_the_signed_delta():
 
 
 def test_approved_correction_is_not_clamped_to_practice_required():
-    """D3 (owner decision, spec 2026-08-26): unlike a plain lesson completion,
+    """Unlike a plain lesson completion,
     the correction never clamps to `practice_required` - the surplus stays
-    visible, symmetrically with QA-DATA-007's package-hour credit."""
+    visible, symmetrically with the package-hour credit."""
     _student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
     _complete_and_sign(lesson, instructor_user)  # practice_done -> 7.00, practice_required=30
 
@@ -117,11 +111,8 @@ def test_approved_correction_is_not_clamped_to_practice_required():
         new_value="10.00",  # 2.00 -> 10.00, a +8.00 delta
         resolved_by=manager,
     )
-    # `_apply_practice_units_correction` writes through a freshly queried
-    # `CourseEnrollment` row, not this stale Python object - refresh before
-    # handing it to `create_driving_lesson(enrollment=enrollment, ...)`
-    # below, or the second lesson's own (legitimate) credit would compute
-    # from the pre-correction value and clobber the correction just applied.
+    # The correction wrote through a freshly queried row; refresh, or the next lesson's credit
+    # computes from the stale value and overwrites the correction.
     enrollment.refresh_from_db()
 
     second_lesson = create_driving_lesson(
@@ -150,7 +141,7 @@ def test_approved_correction_is_not_clamped_to_practice_required():
 
 def test_approved_correction_on_a_package_lesson_without_a_matched_enrollment_is_a_noop():
     """D3: `official_entry.enrollment_id` is `None` when no course was open to
-    credit at completion time (QA-DATA-007 D1). The correction still resolves
+    credit at completion time. The correction still resolves
     and still records that it was checked."""
     manager, _student, instructor, school, vehicle, category, balance = (
         create_standalone_balance_fixture(quantity=4)

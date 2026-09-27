@@ -1,11 +1,6 @@
-"""QA-38: an approved record-book correction that pushes a calendar day over
-the daily practical cap goes through and says so in the audit log.
-
-The cap itself (§ 11 ust. 1) governs planning, where `validate_daily_practice_limit`
-refuses the lesson outright. A correction documents a drive that already
-happened, so the owner's ruling (2026-09-07) is that it is approved either way
-and leaves a trace, rather than forcing the school to choose between an
-uncorrected card and a false one.
+"""An approved correction that pushes a day over the practical cap (§ 11 ust. 1) goes through
+and leaves a trace in the audit log: the cap governs planning, and a correction documents a
+drive that already happened.
 """
 
 from datetime import timedelta
@@ -106,10 +101,9 @@ def _manager_for(school, email):
 
 
 def test_paper_hours_on_the_course_counter_keep_the_larger_cap():
-    """A school joining mid-course imports its paper hours onto the counter and
-    has no cards for them. Reading the phase off the cards alone would put the
-    learner back under the introductory two-hour cap and stamp a breach on a
-    day that kept the three-hour one."""
+    """A school joining mid-course imports paper hours without cards, so the phase must not be
+    read off the cards alone, or a three-hour day would be flagged under the two-hour cap.
+    """
     _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
         starts_at=_local_datetime(1, 9)
     )

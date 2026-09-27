@@ -1,14 +1,5 @@
-"""The analytics cache is retired by the writes, not by a habit.
-
-Signals rather than explicit calls at each mutation site, and that is the point.
-An explicit call is kept until somebody adds the next place that completes a
-lesson or records an instalment, and the bug it produces is the worst kind a
-cache has: a panel that is confident and a week out of date. A signal cannot be
-forgotten by a new call site because it does not depend on the call site knowing
-it exists.
-
-Only the three models the numbers are actually made of are listened to, so a
-change to an unrelated table does not throw away work that is still correct.
+"""The analytics cache is retired by signals on the three models its numbers come from,
+so a new call site that completes a lesson or records an instalment cannot forget it.
 """
 
 from django.db.models.signals import post_delete, post_save

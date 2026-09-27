@@ -1,4 +1,4 @@
-"""DOC-002 slice 1/2 tests: pure completeness validator, not wired into card.py yet."""
+"""The pure completeness validator."""
 
 from datetime import timedelta
 from decimal import Decimal

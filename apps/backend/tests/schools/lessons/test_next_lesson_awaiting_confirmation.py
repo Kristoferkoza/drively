@@ -55,11 +55,8 @@ def _create_enrollment_fixture():
 
 
 def test_next_lesson_surfaces_a_past_unclosed_scheduled_lesson():
-    # QA-WEB-014: /moje-kursy and /strona-glowna read nextLesson through the
-    # same query as /kalendarz. Before this fix, a SCHEDULED lesson the
-    # school had not closed dropped out the moment its `endsAt` passed, so
-    # the learner saw "no lesson" instead of the one actually awaiting the
-    # school's decision.
+    # A SCHEDULED lesson the school has not closed stays the next lesson after its `endsAt`,
+    # because it is still awaiting the school's decision.
     student, enrollment, instructor, vehicle, category = _create_enrollment_fixture()
     past_start = timezone.now() - timedelta(days=2)
     past_end = past_start + timedelta(hours=1)

@@ -184,12 +184,8 @@ CURATED_STAFF_EMAILS = [
     INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
     SUPPORT_USER_EMAIL,
 ]
-# Registered curated roots that are neither notifications nor part of the
-# background layer: 7 enrollments, 7 staff memberships, 3 limited-role/empty-state
-# staff memberships (docs-only, pricing-only, idle instructor), 1 instructor
-# assignment proposal, 2 announcements, 2 join requests, 7 CoursePayment rows,
-# 9 checkout sessions, 2 payouts, the school-wide availability slots, 1 theory
-# class, and the fresh school with its owner membership (QA-34).
+# Registered curated roots outside notifications and the background layer:
+# enrollments, memberships, payments, checkout sessions, payouts, slots and the fresh school.
 CURATED_SCENARIO_ROOTS = 57
 
 
@@ -656,14 +652,8 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
 
 
 def test_guaranteed_booking_slot_survives_utc_evening_seed():
-    # Regression: the self-service bookable slot is anchored to a local date
-    # (get_demo_student_booking_slot_date converts to Europe/Warsaw first),
-    # while the instructor availability exceptions that keep it reservable were
-    # anchored to the raw UTC `(now + 8 days).date()`. Between UTC midnight and
-    # local midnight the two dates differ by a day, so the slot landed on a
-    # weekday the instructor's recurring schedule does not cover and dropped
-    # out of the available-slots API. Seeding at 22:30 UTC (00:30 local, next
-    # day) forces that divergent window on every run regardless of wall-clock.
+    # The bookable slot is anchored to a local date and so must its availability exceptions be;
+    # seeding at 22:30 UTC forces the window where the UTC and local dates differ.
     users = create_users()
     now = timezone.now().replace(hour=22, minute=30, second=0, microsecond=0)
     assert timezone.localdate(now) != now.date(), "fixture must straddle UTC/local midnight"
@@ -840,7 +830,7 @@ def test_demo_school_data_covers_course_lifecycle_personas():
     paperwork = enrollments_by_email[PAPERWORK_USER_EMAIL]
     assert paperwork.course_variant.name == "Kurs B automat"
     assert paperwork.next_lesson_at is None
-    # QA-34: the inbox spec expects the "Kurs bez pierwszej jazdy" row, and this
+    # The inbox spec expects the "Kurs bez pierwszej jazdy" row, and this
     # persona is that row: an instructor assigned, one cancelled lesson and
     # nothing completed or scheduled, so the seed has to keep it that way.
     owner = SchoolStaffMembership.objects.get(school=school, user__email=OWNER_USER_EMAIL)
@@ -863,10 +853,8 @@ def test_demo_school_data_covers_course_lifecycle_personas():
     assert passed.next_lesson_at is None
     assert passed.requirement_status.theory_passed_in_word is True
 
-    # QA-49: the seed creates the requirement status and the placeholder
-    # documents of every course it writes, because the documents list stopped
-    # filling them in on the first read. One per course, so this also catches a
-    # duplicate and a course the seed left out.
+    # The seed creates each course's requirement status and placeholder documents,
+    # one per course, so a duplicate or a missed course fails.
     assert CourseRequirementStatus.objects.filter(enrollment__school=school).count() == (
         CourseEnrollment.objects.filter(school=school).count()
     )
@@ -961,7 +949,7 @@ def test_demo_school_data_seeds_course_payment_scenarios():
     assert pending_refund.status == PaymentRefundStatus.PENDING
     assert pending_refund.checkout_session.user.email == EXAM_READY_USER_EMAIL
 
-    # FIN-01: a fully refunded course payment on the schools side, mirrored from
+    # A fully refunded course payment on the schools side, mirrored from
     # the refund ledger, gives the panel a REFUNDED (not "paid") example.
     full_refund = PaymentRefund.objects.get(
         provider_reference__endswith="REFUND-FULL",
@@ -1127,19 +1115,9 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
 
-    # These root object types are registered: enrollments, staff memberships,
-    # an instructor assignment proposal, announcements, join requests,
-    # CoursePayment rows, the payments-chain checkout sessions (7 primary + 2
-    # operational) and provider payouts (1 paid + 1 pending) created for the
-    # curated enrollments, every UserNotification/UserNotificationDelivery
-    # pair created during seeding, the school-wide (instructor=None)
-    # InstructorAvailabilitySlot rows, and the whole background layer
-    # (instructors, students, their availability, driving lessons and
-    # fleet vehicles). Curated per-instructor availability remains a
-    # deliberately unregistered exception (see slice 5). The background lesson
-    # volume is scheduler-dependent and the notification count depends on how
-    # many domain services fire while seeding, so both are derived from the
-    # actual persisted rows rather than folded into a literal constant.
+    # Every seeded root type is registered; curated per-instructor availability is the one
+    # deliberate exception. The background lesson and notification counts depend on the scheduler,
+    # so they come from the persisted rows rather than a constant.
     background_instructor_memberships = SchoolStaffMembership.objects.filter(
         school=school,
         user__email__startswith="bg-instr-",
@@ -1215,10 +1193,8 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
     for payout in payouts:
         assert ("PaymentPayout", payout.pk) in registered
 
-    # Notifications a domain service emits as a side effect of seeding (here:
-    # "Przypisano instruktora" from assign_course_instructor) must be
-    # registered too - the demo user accounts survive scenario cleanup, so an
-    # unregistered notification would stay in their inbox after a reset.
+    # Notifications a domain service emits while seeding are registered too,
+    # or they stay in the demo users' inbox after a reset.
     assert UserNotification.objects.filter(
         user__email__in=CURATED_STUDENT_EMAILS,
         type=UserNotificationType.INSTRUCTOR_ASSIGNED,
@@ -1298,10 +1274,8 @@ def test_delete_scenario_removes_registered_school_workflow_and_cascades():
 
     deleted_count = delete_scenario(scenario_key)
 
-    # A vehicle's on_delete for DrivingLesson.vehicle is SET_NULL, not
-    # PROTECT, so deleting registered background lessons and vehicles in the
-    # same call - regardless of their relative registration order - never
-    # raises IntegrityError/ProtectedError.
+    # `DrivingLesson.vehicle` is SET_NULL, so lessons and vehicles deleted in one call
+    # never raise, whatever their registration order.
     assert deleted_count == (
         CURATED_SCENARIO_ROOTS + expected_notification_roots + expected_background_roots
     )
@@ -1435,10 +1409,8 @@ def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_q
     assert not SchoolAnnouncement.objects.filter(school=school).exists()
     assert not SchoolStaffJoinRequest.objects.filter(school=school).exists()
 
-    # Cascade-dependent rows, e.g. a lesson and a document, are removed
-    # transitively through the deleted CourseEnrollment roots. The
-    # background-layer volume (bg-student-*/bg-instr-*) is now registered
-    # too, so it is removed by the reset, not excluded.
+    # Cascade-dependent rows go with their enrollment roots,
+    # and the registered background layer is removed by the reset too.
     assert not DrivingLesson.objects.filter(
         school=school,
         enrollment__user__email__in=CURATED_STUDENT_EMAILS,
@@ -1471,10 +1443,8 @@ def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_q
     output = stdout.getvalue()
     assert "Removed" in output
     assert "registry-tracked synthetic object" in output
-    # The summary used to print "Known gaps NOT yet covered by this cleanup"
-    # above an empty list, because KNOWN_RESET_GAPS emptied out once every
-    # creation path was registered and the header stayed. That told whoever ran
-    # a reset that something had survived it, which was the opposite of true.
+    # No "Known gaps" header over an empty list:
+    # it would claim that something survived the reset.
     assert "Known gaps" not in output
     assert "background-layer fleet" not in output
 
@@ -1907,10 +1877,8 @@ def test_seed_demo_data_command_synthetic_school_summary_counts_live_records_acr
 ):
     scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
 
-    # Seed, then seed again. The second run's seed_school_course_offers --reset
-    # drops the demo school and cascade-deletes its synthetic workflow, leaving
-    # orphaned registry rows behind - the exact state where counting raw registry
-    # rows used to double the reported numbers.
+    # Seed twice: the second reset leaves orphaned registry rows,
+    # which must not double the reported numbers.
     call_command("seed_demo_data", "--with-synthetic-school-data")
     stdout = StringIO()
     call_command("seed_demo_data", "--with-synthetic-school-data", stdout=stdout)
@@ -2046,10 +2014,9 @@ def test_seed_demo_data_command_with_flag_is_idempotent_across_repeated_runs(see
 
 
 def test_background_payments_produce_a_multi_month_revenue_trend(seeded_questions):
-    """Background-layer payments spread across the elapsed months of the current
-    year, so the finance dashboard's month-over-month revenue chart is a real
-    trend instead of the single bar the ~7 curated payments produce alone
-    (L26-DATA-05, SEED-009)."""
+    """Background payments spread over the elapsed months of the year,
+    so the revenue chart shows a trend.
+    """
     call_command("seed_demo_data", "--with-synthetic-school-data")
     school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
     now = timezone.now()
@@ -2111,9 +2078,9 @@ def test_demo_staff_personas_take_their_permissions_from_a_preset():
 
 
 def test_demo_school_data_seeds_limited_role_and_empty_state_staff(seeded_questions):
-    """L26-DATA-05 slice 2: a documents-only clerk, an offer/pricing-only clerk,
+    """A documents-only clerk, an offer/pricing-only clerk,
     and an instructor with no lessons yet -- stable personas for the limited-role
-    and empty-state scenarios (SEED-012)."""
+    and empty-state scenarios."""
     call_command("seed_demo_data", "--with-synthetic-school-data")
     school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
 
@@ -2149,7 +2116,7 @@ def test_demo_school_data_seeds_limited_role_and_empty_state_staff(seeded_questi
 
 
 def test_demo_school_data_builds_a_multi_branch_school(seeded_questions):
-    """L26-DATA-07 slice 2: the managed demo school gets a default branch plus
+    """The managed demo school gets a default branch plus
     two extra ones, staff and branch-scoped resources are spread across them, and
     the secondary school stays single-branch for contrast."""
     call_command("seed_demo_data", "--with-synthetic-school-data")
@@ -2212,11 +2179,8 @@ def test_seed_demo_data_command_skip_offers_without_flag_is_safe(seeded_question
 
 
 def test_reset_demo_users_removes_protected_staff_membership():
-    """A staff membership is PROTECT-guarded and no longer follows its account.
-
-    `reset_demo_users` therefore has to destroy it explicitly. It runs on every
-    seed, including `--skip-offers`, which never reaches the school-scoped
-    teardown in `seed_school_course_offers --reset`.
+    """A staff membership is PROTECT-guarded, so `reset_demo_users` destroys it explicitly,
+    including under `--skip-offers`, which skips the school teardown.
     """
     school = DrivingSchool.objects.create(name="OSK Reset", city="Toruń")
     user = create_user(INSTRUCTOR_USER_EMAIL, "Adam", "Instruktor")
@@ -2276,7 +2240,7 @@ def test_full_seed_background_layer_is_deterministic():
 
 
 def test_demo_school_data_seeds_a_read_thread_on_the_demo_students_running_course():
-    """QA-34: the keyboard-semantics spec needs a thread with messages, and a
+    """The keyboard-semantics spec needs a thread with messages, and a
     second run must not double it."""
     users = create_users()
     now = timezone.now()
@@ -2307,7 +2271,7 @@ def test_demo_school_data_seeds_a_read_thread_on_the_demo_students_running_cours
 
 
 def test_demo_school_data_seeds_a_fresh_school_with_an_owner_and_nothing_else(seeded_questions):
-    """QA-34: the empty-state spec needs one owner whose every list is empty."""
+    """The empty-state spec needs one owner whose every list is empty."""
     call_command("seed_demo_data", "--with-synthetic-school-data")
 
     school = DrivingSchool.objects.get(slug=DEMO_FRESH_SCHOOL_SLUG)

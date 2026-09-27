@@ -1,11 +1,5 @@
-"""QA-WEB-019: correcting a lesson's terminal status through the same
-audited amendment mechanism as every other documentation field, instead of
-`cancel`/`complete`/`no-show` staying a one-way door for a mistake made
-minutes ago.
-
-This PR ships only the completed-away-from direction (correcting a lesson
-wrongly marked COMPLETED to CANCELLED or NO_SHOW). The reverse direction
-needs an official entry to be created at approval time and ships separately.
+"""Correcting a lesson's terminal status through the audited amendment mechanism, away from
+COMPLETED to CANCELLED or NO_SHOW; the reverse needs an entry created at approval.
 """
 
 from decimal import Decimal
@@ -62,10 +56,9 @@ def _amendment_approve_url(school, lesson, amendment):
 
 
 def _complete_via_service(lesson, user):
-    """Complete a lesson the same way `complete_school_driving_lesson` does:
-    `lesson.complete()` credits hours, then the entry is created - unlike
-    this repo's other documentation test helper, which sets `status`
-    directly and never credits anything."""
+    """Complete a lesson as `complete_school_driving_lesson` does: `lesson.complete()` credits
+    hours, then the entry is created.
+    """
     lesson.complete(completed_by=user, completion_note="Manewrowanie na placu.")
     return ensure_lesson_completion_documentation(lesson=lesson, created_by=user)
 
@@ -124,10 +117,9 @@ def test_status_amendment_offers_only_cancelled_and_no_show_from_completed():
 
 
 def test_only_status_is_offered_for_an_unsigned_entry():
-    """H7 (security review, QA-WEB-019): every other field requires a frozen
-    entry to accept a correction (`_is_official_entry_frozen`), so offering
-    them on an unsigned entry would be a field the form lets you pick and the
-    write then refuses. `_complete_via_service` never signs the entry."""
+    """Every other field needs a frozen entry, so an unsigned entry offers status only;
+    `_complete_via_service` never signs.
+    """
     _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-unsigned-fields-manager@example.com")
@@ -262,10 +254,9 @@ def test_correcting_a_balance_sourced_lesson_releases_units():
 
 
 def _refund_balance_order_in_full(balance):
-    """Drive the real refund unwind (`services/payments.py`), not a hand-built
-    balance state: a fully-used balance is `USED_UP`, not `CANCELLED`, when
-    this runs, which is exactly the case B1 of the security review found the
-    original guard missing."""
+    """Drive the real refund unwind (`services/payments.py`): a fully used balance is then
+    `USED_UP`, not `CANCELLED`, the case a status-only guard misses.
+    """
     session = balance.service_order.checkout_session
     PaymentRefund.objects.create(
         checkout_session=session,
@@ -278,10 +269,9 @@ def _refund_balance_order_in_full(balance):
 
 
 def test_a_refunded_balance_refuses_the_hours_back():
-    """D1: a balance refunded before all its hours were used is clamped to
-    `used_units` and flagged CANCELLED by the real refund unwind - releasing
-    units here would hand back hours the school already returned the money
-    for."""
+    """A balance refunded before its hours were used is clamped to `used_units` and CANCELLED;
+    releasing units would return hours the school already refunded.
+    """
     manager, student, instructor, school, vehicle, category, balance = (
         create_standalone_balance_fixture(quantity=4)
     )
@@ -321,11 +311,9 @@ def test_a_refunded_balance_refuses_the_hours_back():
 
 
 def test_a_fully_used_refunded_balance_refuses_the_hours_back():
-    """B1 (security review, QA-WEB-019): a balance fully consumed before a
-    full refund is `USED_UP`, not `CANCELLED`, at the moment the unwind runs
-    (`purchased_units == used_units` already, so it never becomes ACTIVE-then-
-    clamped). The old guard only checked the balance's own `status`, which
-    missed this case and let the hours come back after the refund."""
+    """A balance fully used before a full refund is `USED_UP` when the unwind runs, so a guard on
+    the balance's own status alone would let the hours come back after the refund.
+    """
     manager, student, instructor, school, vehicle, category, balance = (
         create_standalone_balance_fixture(quantity=2)
     )
@@ -439,10 +427,9 @@ def test_a_second_pending_status_amendment_is_refused():
 
 
 def test_a_lesson_corrected_away_from_completed_leaves_the_outstanding_queue():
-    """The regression this PR fixes in `outstanding_official_entries`
-    (`selectors/lesson_documentation.py`): before status amendments existed,
-    every entry the selector could see belonged to a COMPLETED lesson by
-    construction, so it never needed to filter on that field."""
+    """With status amendments an entry may belong to a lesson that is no longer COMPLETED,
+    so `outstanding_official_entries` must filter on it.
+    """
     _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     school.documentation_workflow_enabled = True
     school.save(update_fields=["documentation_workflow_enabled", "updated_at"])

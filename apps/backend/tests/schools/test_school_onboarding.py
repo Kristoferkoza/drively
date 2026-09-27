@@ -1,8 +1,5 @@
-"""Turning a qualified lead into a school account (L26-SUPPLY-05).
-
-The subject is not "does it write four rows". It is the two things that were
-easy to get wrong when a person typed those rows by hand: the school must come
-out unverified, and a half-done conversion must leave nothing behind.
+"""Turning a qualified lead into a school account: the school comes out unverified,
+and a half-done conversion leaves nothing behind.
 """
 
 import pytest
@@ -57,7 +54,7 @@ def test_a_committed_lead_becomes_a_school_owned_by_its_contact():
 
 
 def test_the_new_school_cannot_sell_until_its_register_entry_is_verified():
-    """The gate SUPPLY-06 owns, and the field a hand-made school forgot."""
+    """The seller-approval gate, and the field a hand-made school forgot."""
     create_user("anna@prawypas.pl")
 
     school = create_school_account_from_lead(_lead())
@@ -118,12 +115,8 @@ def test_a_closed_lead_is_refused_rather_than_quietly_reopened(status, extra):
 
 
 def test_the_owner_reaches_the_panel_without_anyone_touching_the_database():
-    """The row's own acceptance criterion, end to end.
-
-    Everything between the enquiry and a working panel happens through the
-    product: the contact registers with the ordinary public form, the team runs
-    one action, and the school is there when they next ask what they belong to.
-    Nothing is typed into a table by hand.
+    """End to end through the product: the contact registers with the public form, the team runs
+    one action, and the school is theirs; nothing is typed into a table by hand.
     """
     owner = create_user("anna@prawypas.pl")
     school = create_school_account_from_lead(_lead())

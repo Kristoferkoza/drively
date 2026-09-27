@@ -82,11 +82,8 @@ def test_presets_cover_every_known_permission_key():
 
 
 def test_owner_preset_enables_every_permission_explicitly():
-    """Spelled out, not generated.
-
-    ``dict.fromkeys(WORK_PERMISSION_KEYS, True)`` silently handed the owner
-    every key added later; now a new capability has to be listed on purpose.
-    This test fails when a key is added without that decision being made.
+    """Spelled out, not generated, so a new key reaches the owner only by a decision
+    this test forces.
     """
     assert all(OWNER_WORK_PERMISSIONS.values())
 

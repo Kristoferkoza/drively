@@ -1,12 +1,6 @@
-"""Tests for calendar direct-manipulation v1, lesson rescheduling behavior.
-
-Covers:
-- Confirmed (SCHEDULED) lesson rescheduled with requiresStudentConfirmation=True
-  must produce a PROPOSED replacement (re-engages the student consent flow).
-- Confirmed lesson rescheduled without the flag stays SCHEDULED.
-- PROPOSED lesson rescheduled (with or without flag) stays PROPOSED.
-- Shorter endsAt on reschedule recomputes practice_units downward.
-- Reschedule within 24 h ahead + requiresStudentConfirmation=True is rejected.
+"""Rescheduling from the calendar: a confirmed lesson with requiresStudentConfirmation becomes
+PROPOSED, without it stays SCHEDULED, a PROPOSED one stays PROPOSED, a shorter lesson
+recomputes practice_units, and a flagged move under 24 h is rejected.
 """
 
 from datetime import datetime, time as dtime, timedelta
@@ -110,15 +104,8 @@ def test_resize_recomputes_practice_units(
 
 
 def test_reschedule_confirmed_within_24h_rejected(staff_membership, scheduled_lesson):
-    """requiresStudentConfirmation=True on a slot <24 h ahead must be rejected.
-
-    Deterministic: we pick a fixed weekday slot at 14:00 (always within the
-    08:00-18:00 instructor availability window) and mock ``timezone.now`` in
-    ``apps.schools.services.lessons`` to be ~23 h before that slot.  Both the
-    ``starts_at <= now`` guard and the 24-hour proposal window check in
-    ``validate_lesson_proposal_start`` read ``now`` from that module, so the
-    slot is reliably in the future yet inside the 24-hour window regardless of
-    the wall-clock time the suite runs.
+    """A flagged move under 24 h ahead is rejected. `timezone.now` is mocked about 23 h before a
+    fixed 14:00 slot, since both checks read it from ``apps.schools.services.lessons``.
     """
     # A fixed weekday (Monday) at 14:00 local time, far in the future so the
     # exact calendar date never matters.
@@ -232,7 +219,7 @@ def test_reschedule_outside_availability_extend_and_confirm_combine(
 
 
 # ---------------------------------------------------------------------------
-# extendAvailability remedy on lesson creation, not just reschedule (QA-WEB-001)
+# extendAvailability remedy on lesson creation, not just reschedule
 # ---------------------------------------------------------------------------
 
 

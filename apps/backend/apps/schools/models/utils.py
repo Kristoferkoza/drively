@@ -7,10 +7,8 @@ from django.utils.text import slugify
 SCHOOL_JOIN_CODE_LENGTH = 10
 
 
-# Nothing stores a file through these any more: the learner's document scans they
-# served are gone. Migrations 0015 and 0098 still name them on a historical
-# FileField, and Django calls a storage callable while rebuilding that field, so
-# they stay importable until the migration history is squashed.
+# Nothing stores files through these any more, but migrations 0015 and 0098 name them on
+# a historical FileField, so they stay importable until the history is squashed.
 def private_document_storage():
     return FileSystemStorage()
 

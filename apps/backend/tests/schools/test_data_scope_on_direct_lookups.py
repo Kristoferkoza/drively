@@ -1,18 +1,6 @@
-"""Data scope on the lookups that name one person or one lesson by uuid.
-
-Every list in the panel narrows by ``SchoolStaffMembership.data_scope``, so a
-member scoped to one branch never lists a colleague, a learner or a lesson of
-another branch. The holes were the routes that take a uuid instead of listing:
-they resolved the row by ``school`` alone, and a uuid that appears on no screen
-still reaches the row it names. A branch admin could edit, suspend and audit
-staff of another branch, any instructor could read a colleague's working hours,
-a branch bookkeeper could agree any instructor's hourly rate, and a branch
-office holding ``lessons:manage`` could open any lesson's documentation with the
-learner's name on it.
-
-Each test is a pair: the same request for a row inside the scope and for one
-outside it, so a fix that closes the door by breaking the lock fails its other
-half.
+"""Data scope on the lookups that name a person or a lesson by uuid: a uuid that appears on
+no screen must not reach a row outside the scope. Each test is a pair, inside and outside,
+so a fix that closes the door by breaking the lock fails its other half.
 """
 
 from datetime import timedelta

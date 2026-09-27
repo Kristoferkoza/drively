@@ -1,9 +1,5 @@
-"""A branch office books from the balances and cars its branches hold.
-
-A balance reaches as far as the order it came from: an order filed in another
-branch stays off the form, the slot preview and the write, while a learner's
-own purchase has no branch and belongs to the whole school. Vehicles follow the
-fleet list.
+"""A branch office books from the balances and cars its branches hold: a balance reaches as
+far as its order, a learner's own purchase belongs to the whole school, vehicles follow the fleet.
 """
 
 from datetime import timedelta

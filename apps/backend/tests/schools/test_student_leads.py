@@ -1,8 +1,5 @@
-"""L26-MKT-01 - a learner asks one school a question without enrolling.
-
-Two halves that must not blur into one another: the intake is open to a person
-with no account, and the queue is readable only by the school the question was
-addressed to.
+"""A learner asks one school a question without enrolling: the intake is open to anyone,
+the queue readable only by the addressed school.
 """
 
 from datetime import date
@@ -106,7 +103,7 @@ class TestIntake:
         assert StudentLead.objects.count() == 0
 
     def test_fields_beyond_the_minimum_are_not_stored(self):
-        # The ruling of 2026-07-31 is a schema property, not an intention: a
+        # Minimum data is a schema property, not an intention: a
         # client that starts sending a surname changes nothing in the database.
         school = create_school("OSK Zapytania Minimum")
 
@@ -250,7 +247,7 @@ class TestPanel:
         assert lead.handled_at is None
 
     def test_the_person_who_asked_can_have_their_inquiry_erased(self):
-        # QA-WEB-052: deletion on request is independent of the 24-month
+        # Deletion on request is independent of the 24-month
         # retention job, so this must work the moment the inquiry exists.
         school = create_school("OSK Zapytania Usun")
         client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
@@ -333,7 +330,7 @@ class TestPanel:
 
 
 class TestSeatQueue:
-    """L26-MKT-04 slice 2 - a full offer collects a queue instead of losing it."""
+    """A full offer collects a queue instead of losing it."""
 
     def _full_offer(self, school, *, seat_capacity=1):
         offer = SchoolCourseOffer.objects.create(

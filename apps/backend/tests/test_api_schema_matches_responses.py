@@ -1,27 +1,6 @@
-"""L26-KON-02 slice 9/9: the schema is checked against what the API really sends.
-
-`test_api_schema_coverage.py` proves every operation *declares* a response. It
-cannot prove the declaration is true, and a confident wrong schema is worse than
-none: web and mobile validate against it with Zod, so a lie here reaches a user
-as an error state rather than a review comment.
-
-Three endpoints are checked against the bytes they put on the wire, chosen
-because two of them are exactly where the audit of 2026-08-01 found the drift:
-
-* `POST /schools/public/funnel-events/` declared "No response body" and answered
-  201 with one,
-* `GET /dashboard/nav/` declared the same and answered with four fields,
-* `GET /schools/search/` is the busiest public read, and the one whose shape web
-  and mobile both parse.
-
-Each is checked in both directions, because the two failures look nothing alike:
-a field the schema promises and the response omits breaks the client that trusts
-it, and a field the response sends and the schema never mentions is the drift
-that goes unnoticed until someone renames it.
-
-The rendered JSON is validated rather than `response.data`, because the schema
-describes the wire and `response.data` still holds Python objects a client never
-sees.
+"""The schema checked against the rendered JSON of three endpoints in both directions: a
+promised field missing from the response breaks the client, an unmentioned extra field is
+drift nobody notices until it is renamed.
 """
 
 import json
@@ -56,11 +35,8 @@ def document():
 
 
 def dereference(node, components, depth=0):
-    """Inline every `$ref` so the payload can be validated without a resolver.
-
-    Depth-limited rather than cycle-tracked: a self-referencing component would
-    otherwise recurse forever, and cutting the branch is enough - nothing this
-    deep is what a test is about.
+    """Inline every `$ref` so the payload validates without a resolver; depth-limited, so a
+    self-referencing component is cut instead of recursing forever.
     """
 
     if depth > MAX_REF_DEPTH:
@@ -77,12 +53,8 @@ def dereference(node, components, depth=0):
 
 
 def as_json_schema(node):
-    """Translate the one OpenAPI 3.0 spelling JSON Schema does not share.
-
-    OpenAPI says `{"type": "integer", "nullable": true}`; JSON Schema says
-    `{"type": ["integer", "null"]}`. Without this the validator reads every
-    nullable field as a mismatch and the test would fail on schemas that are
-    right - which is worse than not having the test.
+    """Translate OpenAPI 3.0's `nullable: true` into JSON Schema's `["type", "null"]`,
+    or every nullable field reads as a mismatch.
     """
 
     if not node.pop("nullable", False):
@@ -116,11 +88,8 @@ def assert_matches(document, response, *, method, path, status_code):
 
 
 def undeclared_keys(payload, schema):
-    """Fields the response sends and the schema never mentions.
-
-    jsonschema is silent about extra properties, and extras are the half of the
-    drift nobody notices: the client keeps working until the field is renamed,
-    and then nothing explains why.
+    """Fields the response sends and the schema never mentions:
+    jsonschema is silent about extra properties.
     """
 
     if schema.get("type") == "array":

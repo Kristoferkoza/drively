@@ -34,11 +34,8 @@ class SchoolDocumentBulkExportView(APIView):
     The same membership check and per-document permissions as the single-course package: bulk is a faster way to ask, never a way around the answer.
     """
 
-    # Measured at p50 763 ms over the whole roster, five times the student list
-    # on the same data (docs/development/rate-limiting.md). The global ceiling
-    # alone would let one account order about five minutes of server work per
-    # minute of clock. Both classes on purpose: `throttle_classes` replaces the
-    # defaults, and the burst ceiling has to survive the narrower budget.
+    # Measured at p50 763 ms over the whole roster (docs/development/rate-limiting.md). Both
+    # classes, because `throttle_classes` replaces the defaults and the burst ceiling must stay.
     throttle_classes = (UserScopedRateThrottle, AtomicUserRateThrottle)
     throttle_scope = "document_bulk_export"
 

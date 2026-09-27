@@ -132,7 +132,7 @@ def test_staff_can_read_payment_operations_summary(user):
 
 
 def test_refund_attention_count_reflects_real_pending_and_failed_refunds(user):
-    """QA-OPS-005: refund_attention_count used to be structurally zero outside
+    """refund_attention_count used to be structurally zero outside
     demo data, because create_refund_for_session always landed on SUCCEEDED.
     A real PENDING refund and a real FAILED verdict must now be counted."""
     staff_user = create_payment_admin_user(email="payment-ops-refunds@example.com")

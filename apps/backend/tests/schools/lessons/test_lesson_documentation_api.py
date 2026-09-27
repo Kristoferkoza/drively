@@ -370,12 +370,8 @@ def _lock_documentation_url(school, lesson):
 
 
 def _sign_and_lock(client, school, lesson):
-    """Take the entry to `locked`, the state these tests start from.
-
-    Two tests spelled this out to reach the state their subject needs: the audit
-    trail, and what a manager may do to a closed entry. The signatures are
-    asserted where they are the subject, in the signature flow test; a test that
-    must stay unlocked signs by hand and says why.
+    """Take the entry to `locked`, the state these tests start from; signatures are asserted
+    in the signature flow test, and a test that must stay unlocked signs by hand.
     """
     for url, payload in (
         (_instructor_signature_url(school, lesson), {"signatureMethod": "session_confirmation"}),
@@ -887,10 +883,8 @@ def test_manager_can_list_lesson_entry_amendments():
     assert response.data["items"][0]["fieldName"] == "officialTopic"
     assert response.data["items"][0]["oldValueHash"] == "a" * 64
 
-    # The correctable fields ride along with the list so a client offering the
-    # form does not keep its own copy of LESSON_ENTRY_AMENDMENT_FIELDS. A field
-    # offered by the form but refused by the POST is a form that fails after it
-    # has been filled in.
+    # The correctable fields ride along with the list, so a client keeps no copy of
+    # LESSON_ENTRY_AMENDMENT_FIELDS that could offer a field the POST refuses.
     assert response.data["fields"] == {
         field_name: label
         for field_name, (_model_field, label) in (get_lesson_entry_amendment_fields().items())

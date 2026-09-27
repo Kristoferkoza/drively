@@ -1,9 +1,6 @@
-"""L26-AN-09 slice 1/2: the cache saves work without ever telling a lie.
-
-The measurement came first, as the spec asks, and it says this is not a rescue:
-on the demo seed the panel runs 14 queries in about 22 ms warm. So the tests
-here are almost all about the two ways a cache can be worse than no cache -
-serving stale numbers, and serving one reader's numbers to another.
+"""The cache saves work without ever telling a lie: the panel is already fast (14 queries,
+about 22 ms warm), so the tests are about stale numbers and one reader's numbers served
+to another.
 """
 
 from datetime import date, timedelta

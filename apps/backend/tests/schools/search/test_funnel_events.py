@@ -1,8 +1,5 @@
-"""L26-FUNNEL-01: the discovery funnel event log.
-
-Three properties are asserted here because each is a promise the schema makes
-rather than a habit the client is trusted to keep: no personal data, one row per
-step, and a traffic split the payload cannot lie about.
+"""The discovery funnel event log: no personal data, one row per step, and a traffic split
+the payload cannot lie about, each a promise of the schema.
 """
 
 import pytest

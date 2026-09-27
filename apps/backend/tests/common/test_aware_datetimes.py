@@ -16,13 +16,8 @@ def _local(iso_utc):
 
 
 def test_the_fold_bug_this_helper_exists_to_defeat():
-    """QA-WEB-003 repro: two instants a real hour apart, during the autumn
-    DST fold, share one wall-clock label and one tzinfo instance.
-
-    Per the datetime docs, "if both are aware and have the same tzinfo
-    attribute, the common tzinfo attribute is ignored" for comparison and
-    subtraction, so PEP 495's `fold` is silently dropped and the pair
-    compares as equal or reversed.
+    """During the autumn DST fold two instants an hour apart share one wall-clock label and one
+    tzinfo, and aware datetimes with the same tzinfo compare ignoring PEP 495's `fold`.
     """
     earlier = _local("2026-10-25T00:00:00Z")
     later = _local("2026-10-25T01:00:00Z")

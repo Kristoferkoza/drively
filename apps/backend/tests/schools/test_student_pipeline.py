@@ -1,16 +1,5 @@
-"""Where every course is standing, and whether the drill-down agrees (L26-AN-10).
-
-Two failures are worth more attention than the rest and get most of the tests.
-
-**A course falling out of every stage.** The progress-band chart in
-`selectors/analytics.py` already shipped that bug once: a student above 100%
-matched no band and the panel quietly reported fewer people than the school had.
-So the partition is asserted directly - every course lands in exactly one stage
-and the counts sum to the total.
-
-**The report and the list disagreeing.** Clicking a stage that reads 7 and
-landing on a list of 5 is worse than no link at all, so every stage is checked
-count-against-list rather than trusting that one expression is used by both.
+"""Where every course stands: each course lands in exactly one stage and the counts sum to the
+total, and every stage's count matches the list its link opens.
 """
 
 from datetime import date, timedelta
@@ -57,12 +46,8 @@ _reader_counter = count(1)
 
 
 def _school_wide(school):
-    """A reader of the whole school, which is what these numbers used to assume.
-
-    The reports narrow to the reader's reach now, so they take a membership
-    rather than a school. Every assertion below is about the numbers, not about
-    who may see them, so each one reads as the widest reach; the scope cases
-    live in test_analytics_data_scope.
+    """A reader of the whole school: these assertions are about the numbers,
+    and the scope cases live in test_analytics_data_scope.
     """
     return create_membership(
         create_user(f"report-reader-{next(_reader_counter)}@example.com"),

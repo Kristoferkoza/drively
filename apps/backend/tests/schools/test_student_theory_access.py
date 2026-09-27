@@ -1,12 +1,5 @@
-"""PANEL-04. A school opens theory for its own learner, for a while.
-
-Theory access could only be born from a paid checkout, a promotion code, the
-demo seed, or somebody typing it into Django admin. With payments switched off
-the school had no way to hand over the thing it had already sold offline.
-
-The grant is temporary and explained on purpose: an entitlement with no end is
-a subscription nobody agreed to pay for, and one with no reason is a row a
-colleague finds a year later with nothing to go on.
+"""A school opens theory for its own learner, for a while and with a reason: an entitlement
+with no end is an unpaid subscription, and one with no reason explains nothing later.
 """
 
 from datetime import date, datetime, timedelta
@@ -221,7 +214,7 @@ def _revoke(office, school, enrollment):
 
 
 def test_the_office_takes_back_the_access_it_opened():
-    """PANEL-07. The grant used to be one-way: a mistyped date or a learner who
+    """The grant used to be one-way: a mistyped date or a learner who
     walked away needed somebody in Django admin."""
     school = create_school("OSK Cofniecie")
     learner, enrollment = _learner(school)

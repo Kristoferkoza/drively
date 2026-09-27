@@ -1,9 +1,5 @@
-"""A public review never publishes the author's e-mail address.
-
-The panel-wide display helper falls back to the e-mail when both name fields
-are empty. A review snapshots its author name onto a page that is indexable,
-cached and listed in the sitemap, so a student who cleared their name for
-privacy had their address published under a five-star rating instead.
+"""A public review never publishes the author's e-mail, even when both name fields are empty:
+the page is indexed, cached and in the sitemap.
 """
 
 import pytest

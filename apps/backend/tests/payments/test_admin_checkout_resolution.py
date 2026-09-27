@@ -187,7 +187,7 @@ def test_staff_can_resolve_late_confirmed_expired_checkout_to_succeeded(user):
 
 
 def test_late_confirmed_expired_checkout_reinstates_its_promotion_redemption(user):
-    """QA-OPS-004: expiry cancels the redemption; the late confirmation must
+    """Expiry cancels the redemption; the late confirmation must
     bring it back, or the buyer keeps a discount the code never counted."""
     price = PaymentPrice.objects.get(code="theory-monthly")
     PaymentPromotionCode.objects.create(
@@ -232,7 +232,7 @@ def test_late_confirmed_expired_checkout_reinstates_its_promotion_redemption(use
 
 
 def test_late_confirmed_expired_checkout_keeps_its_operator_order_id(user, settings):
-    """QA-OPS-004: the manual CHECKOUT_SUCCEEDED event must not shadow the
+    """The manual CHECKOUT_SUCCEEDED event must not shadow the
     operator's own event, or a genuinely paid session becomes unrefundable."""
     settings.PRZELEWY24_MERCHANT_ID = 12345
     settings.PRZELEWY24_POS_ID = 12345
@@ -327,7 +327,7 @@ def test_staff_can_create_direct_demo_refund(user):
     )
 
     assert response.status_code == 201, response.data
-    # QA-OPS-005: creation only starts the refund PENDING; the order and access
+    # Creation only starts the refund PENDING; the order and access
     # wait for apply_refund_verdict, not for the admin's own request.
     assert response.data["status"] == PaymentRefundStatus.PENDING
     assert response.data["amount"] == refund_amount

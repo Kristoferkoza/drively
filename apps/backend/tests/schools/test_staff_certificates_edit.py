@@ -1,10 +1,5 @@
-"""L26-KAD-01 / QA-WEB-044: an admin can record an instructor's
-teaching-eligibility deadlines.
-
-The three dates have existed on the model, fed the operations-inbox alert and
-rendered on the staff card since L26-KAD-01, but no endpoint ever accepted a
-write, so the alert could never fire. These tests pin the endpoint that gives
-the card a way to write what it has always displayed.
+"""An admin records an instructor's teaching-eligibility deadlines,
+which feed the staff card and the operations-inbox alert.
 """
 
 import datetime
@@ -34,7 +29,7 @@ def _url(school, membership):
     return f"/api/v1/schools/memberships/{school.uuid}/staff/{membership.user.uuid}/certificates/"
 
 
-# All three keys are required (QA-WEB-044 security review): a partial payload
+# All three keys are required: a partial payload
 # is a 400, not a silent partial wipe. Every test sends the full set through
 # this helper, `None` clears a date.
 def _payload(medical=None, psychological=None, licence=None):
@@ -166,10 +161,9 @@ def test_an_unauthenticated_request_is_refused():
 
 
 def test_a_membership_from_another_school_is_not_reachable():
-    """The caller is not in `other_school` at all, so this only proves the
-    school-membership lookup every route shares (`resolve_active_membership`)
-    - see the test below for the IDOR case this endpoint has to defend
-    itself: a `staff_uuid` from a different school than the one in the URL."""
+    """The caller is not in `other_school` at all, so this proves only the shared membership lookup;
+    the next test covers a `staff_uuid` from another school.
+    """
     client, _, _, _ = _setup()
     other_school = create_school("OSK Obca")
     outsider = create_membership(
@@ -190,10 +184,9 @@ def test_a_membership_from_another_school_is_not_reachable():
 
 
 def test_a_staff_uuid_from_another_school_is_not_reachable():
-    """The caller is legitimately in `school`, and puts `school`'s own uuid in
-    the URL, but names a `staff_uuid` that belongs to a different school. The
-    target lookup filters by `school=membership.school`, so this has to 404
-    rather than reach across schools."""
+    """The caller's own school in the URL but another school's `staff_uuid`:
+    the target lookup filters by `school=membership.school`, so it is a 404.
+    """
     client, school, _, _ = _setup()
     other_school = create_school("OSK Obca Legitymacje")
     outsider = create_membership(

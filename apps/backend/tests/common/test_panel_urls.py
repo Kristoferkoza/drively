@@ -1,12 +1,5 @@
-"""Links into the web panel are addressed by slug and point at routes that exist.
-
-The audit of 2026-08-07 found seven senders writing these addresses by hand: all
-seven keyed the school by uuid while the web routes are keyed by slug, and two
-also aimed at paths that do not exist. 165 of the 1164 notifications in the demo
-database answered "Nie znaleziono strony".
-
-These tests pin the shape rather than the wording, so the failure message says
-what broke: a uuid where a slug belongs, or a path the web does not serve.
+"""Links into the web panel are addressed by slug and point at routes that exist; the tests
+pin the shape, so a failure says whether a uuid took a slug's place or a path is not served.
 """
 
 from types import SimpleNamespace
@@ -54,7 +47,7 @@ def test_school_link_uses_the_slug_not_the_uuid(build):
     url = build(_SCHOOL)
     assert _SCHOOL.slug in url
     # The web panel answers to the slug alone. The API accepts both on purpose
-    # (build_school_lookup, L26-STD-03), which is exactly why a link built from
+    # (build_school_lookup), which is exactly why a link built from
     # the uuid looks fine in code and dies in a browser.
     assert _SCHOOL.uuid not in url, f"{build.__name__} still addresses the school by uuid"
 

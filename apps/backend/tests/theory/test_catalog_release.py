@@ -129,12 +129,8 @@ def test_editing_the_text_changes_the_hash():
 
 
 def test_refresh_repairs_the_hash_after_media_urls_change():
-    """The documented sequence rewrites the served address after the import.
-
-    sync_theory_question_media fills it in, the video conversion repoints it, and
-    build_theory_mobile_media writes the phone-sized copy the manifest actually
-    hands out. A hash left at its import-time value would tell a device that
-    nothing changed while the address it holds no longer resolves.
+    """The media sync, the video conversion and the mobile build rewrite the served address after
+    the import, and the hash must follow, or a device keeps an address that no longer resolves.
     """
     import_theory_questions([make_import_question()], release_version="2026-07")
     before = Question.objects.get(external_id="1").content_hash

@@ -56,10 +56,8 @@ def test_sitemap_excludes_inactive_schools_and_offers():
         base_price=3500,
         is_active=False,
     )
-    # QA-48 put the sitemap on the same population as the search, so the active
-    # school needs a live offer to be listed at all. It keeps the inactive one
-    # as well, which is what this test is about: the school is listed, that
-    # offer is not.
+    # The sitemap lists schools with a live offer, like the search;
+    # the school is listed, its inactive offer is not.
     live_offer = SchoolCourseOffer.objects.create(
         school=active_school,
         category=LicenseCategory.objects.get(code="A"),
@@ -74,11 +72,9 @@ def test_sitemap_excludes_inactive_schools_and_offers():
 
 
 def test_an_active_school_without_an_offer_is_in_neither_sitemap_nor_featured():
-    """QA-48: the search and the city counter both read schools that have an
-    active offer, while the sitemap and the featured list read every active
-    school. The seed has such a school on purpose since QA-34, so a crawler was
-    invited to a page whose own list says nobody takes enrolments, and a city
-    could feature a school its list does not show."""
+    """The sitemap and the featured list read the same population as the search and the city
+    counter: schools with an active offer.
+    """
     selling = create_school("Sprzedaje")
     SchoolCourseOffer.objects.create(
         school=selling,
@@ -124,7 +120,7 @@ def test_the_sitemap_lists_a_school_once_however_many_offers_it_sells():
 
 def test_sitemap_updated_at_is_timezone_aware_iso():
     school = create_school("Auto Szkoła")
-    # Listed only with a live offer since QA-48.
+    # Listed only with a live offer.
     SchoolCourseOffer.objects.create(
         school=school,
         category=LicenseCategory.objects.get(code="B"),
@@ -138,12 +134,8 @@ def test_sitemap_updated_at_is_timezone_aware_iso():
 
 
 def test_a_city_whose_schools_all_lost_their_offers_leaves_the_sitemap():
-    """The city page stays and keeps its internal link; the sitemap entry goes.
-
-    Its own list says nobody there takes enrolments, which is worth showing
-    somebody already on the site and is not worth inviting a search engine to.
-    The owner's ruling, and the half QA-48 left open when it named the schools
-    and the featured list but not the city list.
+    """The city page stays and keeps its internal link, but its sitemap entry goes: nobody there
+    takes enrolments, which is not worth inviting a search engine to.
     """
     selling = create_school("Sprzedaje w Łodzi")
     offer = SchoolCourseOffer.objects.create(

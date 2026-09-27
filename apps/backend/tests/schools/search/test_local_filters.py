@@ -1,10 +1,5 @@
-"""L26-DISC-01 slice 2: local filters, each backed by a source we can trust.
-
-The row's criterion is "start jazd, teoria, weekend, raty i WORD **tylko z
-wiarygodnym źródłem**". Four of the five have one. The WORD filter has none: no
-model carries which examination centre a school serves, and a checkbox that
-quietly matches nothing (or everything) is worse than its absence, so it is not
-implemented. That decision is recorded in the spec, not hidden here.
+"""Local filters, each backed by a trustworthy source. The WORD filter has none (no model
+records the examination centre), so it is not implemented, as the spec records.
 """
 
 from datetime import date, time, timedelta

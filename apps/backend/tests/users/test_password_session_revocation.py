@@ -1,9 +1,5 @@
-"""Changing or resetting a password takes existing sessions back.
-
-Rewriting the password hash alone left the refresh token issued before the
-change working until it expired on its own, so the remediation a user performs
-precisely because someone else has their session changed nothing for that
-someone else.
+"""Changing or resetting a password takes existing sessions back,
+including the refresh token somebody else holds.
 """
 
 import pytest

@@ -94,7 +94,7 @@ SCHOOL_MODULES: tuple[SchoolModule, ...] = (
         label="Operacje",
         description="Sprawy wymagające reakcji biura lub instruktora",
         icon="ClipboardList",
-        # On both platforms since the owner's A4 decision (2026-08-01) lifted
+        # On both platforms since the decision that lifted
         # the web-only rule. The desk reading was that three queues are worked
         # side by side, which a phone cannot lay out; what it missed is that a
         # phone is where the work is *seen* between lessons, and the queue an

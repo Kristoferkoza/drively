@@ -1,15 +1,6 @@
-"""QA-26: the "own rows" scope is never written next to a whole-school key.
-
-``permissions`` and ``data_scope`` are two independent answers on purpose, and
-the independence is what made this pair representable: a membership scoped to
-its own rows holding ``lessons:manage`` listed one person's lessons while every
-documentation gate handed it the whole school's, learner names included. The
-owner's decision (2026-09-04) closes the pair where a membership is written,
-not in the selectors: it is a misconfiguration, not a state to serve.
-
-Three doors write the pair and all three are covered here: the access card,
-the join-request approval, and whatever was written before the rule, which a
-management command lists without touching.
+"""The "own rows" scope is never written next to a whole-school key, a misconfiguration and not
+a state to serve. All three doors are covered: the access card, the join-request approval,
+and a command that lists older rows without touching them.
 """
 
 from io import StringIO

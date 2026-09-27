@@ -1,8 +1,5 @@
-"""L26-FIN-02, the instalment schedule a school keeps for a course.
-
-Paying in instalments is what driving schools actually do; the product knew only
-about one online payment per enrollment. An overdue instalment warns whoever
-schedules a lesson and never blocks one (owner's decision, 2026-07-26).
+"""The instalment schedule a school keeps for a course: an overdue instalment warns
+whoever schedules a lesson and never blocks one.
 """
 
 from datetime import date, timedelta
@@ -155,7 +152,7 @@ def test_an_instructor_cannot_agree_an_instalment():
 
 
 def test_a_closed_course_takes_no_new_instalments():
-    """History stays; nothing new is agreed on a course that ended (L26-KUR-03)."""
+    """History stays; nothing new is agreed on a course that ended."""
     school = create_school("OSK Raty Zamkniety")
     client, _ = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "closed")
@@ -172,7 +169,7 @@ def test_a_closed_course_takes_no_new_instalments():
 
 
 def test_the_office_corrects_an_unpaid_instalment():
-    """QA-WEB-025: a typo in the manually entered schedule is fixable in place."""
+    """A typo in the manually entered schedule is fixable in place."""
     school = create_school("OSK Raty Poprawka")
     client, _ = _staff(school, "office", OFFICE_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "correction")
@@ -225,7 +222,7 @@ def test_a_paid_instalment_cannot_be_corrected():
 
 
 def test_the_office_deletes_an_unpaid_instalment():
-    """QA-WEB-025: a duplicate row can be removed instead of living forever."""
+    """A duplicate row can be removed instead of living forever."""
     school = create_school("OSK Raty Usuniecie")
     client, _ = _staff(school, "office", OFFICE_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "deletion")
@@ -269,7 +266,7 @@ def test_a_paid_instalment_cannot_be_deleted():
 
 
 def test_the_office_undoes_a_payment_marked_by_mistake():
-    """QA-WEB-025: 'Odnotuj wpłatę' gets a way back."""
+    """'Odnotuj wpłatę' gets a way back."""
     school = create_school("OSK Raty Cofniecie")
     client, _ = _staff(school, "office", OFFICE_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "undo")
@@ -344,7 +341,7 @@ def test_an_instructor_cannot_correct_delete_or_undo_an_instalment():
 
 
 def test_correcting_deleting_or_undoing_across_schools_is_not_found():
-    """QA-WEB-025: a school's own credentials must not reach another school's row.
+    """A school's own credentials must not reach another school's row.
 
     Covers both halves of the lookup: the office's own enrollment paired with
     someone else's instalment, and someone else's enrollment altogether.

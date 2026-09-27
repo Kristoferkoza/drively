@@ -53,10 +53,8 @@ def _get_school_lesson_for_update(membership, lesson_uuid):
 
 @transaction.atomic
 def create_school_driving_lesson(*, membership, data):
-    # Unlike a learner's own booking, the office may be told who blocks the
-    # slot, and may book one of another branch, because a lesson belongs where
-    # it is driven. What the payload cannot do across branches is extend that
-    # instructor's own week.
+    # The office may see who blocks a slot and book across branches, because a lesson belongs
+    # where it is driven; extending another branch instructor's week is not allowed.
     payload = resolve_scheduled_lesson_payload(membership, data, include_conflict_details=True)
     # a closed course already has its register entry written; a
     # lesson added afterwards would make that entry wrong.

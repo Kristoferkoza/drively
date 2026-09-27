@@ -1,9 +1,5 @@
-"""The city filter a picked city uses, as opposed to the one a typed name uses.
-
-`city` matches with `icontains`, which is right for something somebody typed and
-wrong for something they chose from a list: picking "Ruda" also returned schools
-from "Ruda Slaska", a different city. `citySlug` matches exactly, and the two
-live side by side because the mobile client still sends a plain name.
+"""A picked city matches exactly through `citySlug`, while a typed name matches `city` with
+`icontains`; both stay because the mobile client still sends a plain name.
 """
 
 import pytest

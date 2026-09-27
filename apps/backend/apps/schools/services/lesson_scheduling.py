@@ -300,13 +300,9 @@ def resolve_scheduled_lesson_payload(
     )
 
     if not is_lesson_within_availability(school, instructor, starts_at, ends_at):
-        # the same recovery the drag-to-reschedule calendar already
-        # offers (create the one-off exception and proceed) instead of a dead
-        # end, shared by every caller of this function, not just reschedule.
-        # Booking across branches is the product's own behaviour: a lesson
-        # belongs where it is driven. Adding hours to somebody's week is not
-        # part of booking them, so only a reach that reaches the instructor
-        # may extend their schedule.
+        # Outside availability the caller may extend the schedule, the recovery the calendar drag
+        # offers, but only with a reach that includes the instructor: booking crosses branches,
+        # adding hours to somebody's week does not.
         may_extend = staff_viewer is None or instructor_within_branch_scope(
             staff_viewer, instructor
         )

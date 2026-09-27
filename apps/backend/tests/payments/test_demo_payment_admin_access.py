@@ -1,10 +1,5 @@
-"""The demo payments account can open the screens it exists for.
-
-The seed advertises `payments-staff@drively.com` as "staff płatności", but it
-only set `is_staff`. `IsPaymentAdmin` wants the flag **and**
-`payments.manage_payment_admin`, which an administrator grants through the
-"Finanse" group, so the account was redirected off the complaints queue and the
-payment monitor: the one pair of screens it is there for.
+"""The demo payments account can open the screens it exists for: `IsPaymentAdmin` needs
+`is_staff` and `payments.manage_payment_admin`, granted through the "Finanse" group.
 """
 
 import pytest

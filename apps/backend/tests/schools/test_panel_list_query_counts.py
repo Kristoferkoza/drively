@@ -1,17 +1,6 @@
-"""L26-RUN-05 slice 1/2: the five panel lists the office lives in, guarded against N+1.
-
-Deliberately **not** a ceiling on the number of queries. A fixed budget breaks on
-every legitimate change - one more `select_related` and somebody edits the number
-without reading why it moved - so it stops meaning anything within a month.
-
-What is asserted instead is the property N+1 actually violates: **the query count
-must not grow when the data does.** The same request is served twice, once over a
-small dataset and once over a doubled one, and the two counts have to match. A
-loop that fetches a row per result shows up immediately and cannot be silenced by
-editing a constant, and a refactor that legitimately adds one join stays green.
-
-Failures name the endpoint, because "queries went up" is not actionable and
-"GET .../students/ went from 12 to 47 when the rows doubled" is.
+"""The five office panel lists guarded against N+1 without a fixed query budget: each request
+is served over a small and a doubled dataset and the counts must match. Failures name the
+endpoint and both counts.
 """
 
 from datetime import date, timedelta
@@ -142,12 +131,8 @@ def _add_checkouts(school, count, offset=0):
 
 
 def _count_queries(client, url):
-    """Serve the request once and report how many queries it took.
-
-    `captured_queries` is a property that slices the connection log when it is
-    read, so the count has to be taken before anything clears that log. Read
-    after a `reset_queries()` it returns zero, and a guard that always measures
-    zero is a guard that always passes.
+    """Serve the request once and count its queries, read before anything clears the log:
+    `captured_queries` slices it on read and would return zero.
     """
 
     with CaptureQueriesContext(connection) as captured:
@@ -185,12 +170,8 @@ def test_students_list_does_not_query_per_student(panel):
 
 
 def _add_students_with_documents(school, count, offset=0, category="B"):
-    """Courses plus the placeholder rows their creating path would have left.
-
-    QA-49 moved that creation off the read path, so the list no longer fills a
-    school it is asked about. Seeding the rows here is what keeps this test
-    measuring anything: over courses with no documents at all the list has
-    nothing to serialize and any N+1 in the serializer stays invisible.
+    """Courses plus the placeholder rows their creating path leaves,
+    so the serializer has documents to show an N+1 on.
     """
     _add_students(school, count, offset=offset, category=category)
     ensure_school_course_documents(school)
@@ -211,10 +192,9 @@ def test_documents_list_does_not_query_per_course(panel):
 
 
 def test_documents_list_does_not_query_per_course_outside_the_catalog(panel):
-    """A roster import accepts any category code, and a course whose code is
-    not in the catalog used to cost the catalog lookup per course: "not in the
-    catalog" has to count as resolved, or the N+1 comes back for exactly the
-    courses an import brings in."""
+    """A category code missing from the catalog counts as resolved,
+    or imported courses bring the N+1 back.
+    """
     school = panel["school"]
     _add_students_with_documents(school, BASE_ROWS, category="B96")
 
@@ -281,11 +261,8 @@ def test_finances_overview_does_not_query_per_payment(panel):
 
 
 def _add_public_schools(count, offset=0):
-    """Schools a stranger can actually find.
-
-    An offer is not decoration here: the search joins on active course offers,
-    so a school without one never reaches the result set and a guard built from
-    bare schools measures an empty list twice.
+    """Schools a stranger can find: the search joins on active offers,
+    so bare schools would measure an empty list twice.
     """
 
     category = get_category("B")
@@ -311,11 +288,8 @@ def test_public_search_returns_something_to_count():
 
 @override_settings(FEATURE_MARKETPLACE=True)
 def test_public_search_does_not_query_per_school():
-    """The marketplace's front door (L26-RUN-07).
-
-    Not a panel list, and here on purpose: it is the one route every visitor
-    pays for before seeing anything else, and it was measured at 103 queries for
-    10 results.
+    """The marketplace's front door, here because every visitor pays for it first;
+    it once took 103 queries for 10 results.
     """
 
     _add_public_schools(BASE_ROWS)
@@ -345,10 +319,9 @@ def _add_offers(school, count, offset=0):
 
 @override_settings(FEATURE_MARKETPLACE=True)
 def test_public_school_profile_does_not_query_per_offer():
-    """QA-PERF-001. The growth dimension here is offers on one school, not
-    schools in the result set: 3 queries per offer (offers, variants,
-    theory options), each fetched once through the prefetch and again
-    through the serializer's filtered call."""
+    """The growth dimension is offers on one school: offers, variants and theory options,
+    each fetched through the prefetch and again through the serializer's filtered call.
+    """
 
     school = create_school("OSK Zapytania Profil")
     _add_offers(school, BASE_ROWS)
@@ -362,12 +335,8 @@ def test_public_school_profile_does_not_query_per_offer():
 
 
 def _add_waiting_students(school, count, offset=0):
-    """Learners queuing for an instructor of their own, on a course with no offer.
-
-    Both dimensions grow together on purpose. The row's estimate reads its
-    instructor's whole queue and workload, and the queue tiles read the same per
-    instructor, so a per-instructor query shows up here as well as a per-row one.
-    A course without an offer is the one that still costs a catalog lookup.
+    """Learners queuing for an instructor of their own, on a course with no offer: rows and
+    instructors grow together, so a per-instructor query shows up as well as a per-row one.
     """
     for index in range(offset, offset + count):
         instructor = create_membership(
@@ -388,7 +357,7 @@ def _add_waiting_students(school, count, offset=0):
 
 
 def test_waiting_instructor_queue_does_not_query_per_learner(panel):
-    """QA-92. Three queries per waiting learner (the queue, the older half of it
+    """Three queries per waiting learner (the queue, the older half of it
     and the instructor's workload), plus the catalog lookup a course without an
     offer pays for its document requirements."""
     school = panel["school"]
@@ -437,7 +406,7 @@ def _add_register_entries(school, count, offset=0):
 
 
 def test_training_register_does_not_query_per_entry(panel):
-    """QA-92. The register is the whole book rather than a page, so a query per
+    """The register is the whole book rather than a page, so a query per
     entry is paid for every course the school has ever run."""
     school = panel["school"]
     _add_register_entries(school, BASE_ROWS)
@@ -480,7 +449,7 @@ def _add_backdated_lessons(school, recorded_by, count, offset=0):
 
 
 def test_past_lessons_list_does_not_query_per_backdated_lesson(panel):
-    """QA-92. `scheduledBackdatedByName` reads a user the list never joined, so
+    """`scheduledBackdatedByName` reads a user the list never joined, so
     a school that enters lessons after the fact pays one query per row."""
     school = panel["school"]
     _add_students(school, 1)

@@ -1,10 +1,5 @@
-"""The learner's school data has to survive the row level security floor.
-
-Documents and course chat are the three tables with policies on them, and a
-learner passes those policies on `app.current_user` alone. If the export forgets
-to declare that, PostgreSQL answers with empty sections while SQLite answers
-with full ones, so the fast lane would stay green while the file handed to the
-person is missing exactly the part a school keeps about them.
+"""The learner's school data survives the row level security floor: the export must declare
+`app.current_user`, or PostgreSQL returns empty sections while SQLite stays green.
 """
 
 import json

@@ -1,9 +1,5 @@
-"""L26-KUR-03, closing a course as completed or interrupted.
-
-A course used to run forever. § 17 of the training regulation requires a
-register entry after training ends *or is interrupted*, and art. 27 ust. 1 pkt 4
-gives the school 14 days from the end to report to the starosta, both clocks
-start at a moment the product could not name.
+"""Closing a course as completed or interrupted: § 17 needs a register entry and art. 27
+ust. 1 pkt 4 a report within 14 days, both counted from that moment.
 """
 
 from datetime import date, timedelta
@@ -101,7 +97,7 @@ def test_the_manager_closes_a_finished_course_and_the_hours_are_snapshotted():
 
 
 def test_closing_snapshots_the_combined_course_and_package_hours():
-    """QA-DATA-007: driving-hour-balance lessons matched to this enrollment
+    """Driving-hour-balance lessons matched to this enrollment
     also credit `practice_done`, so the frozen closing snapshot must carry
     the combined total, not just the hours booked against the course plan."""
     school = create_school("OSK Zamkniecie Pakiet")
@@ -122,7 +118,7 @@ def test_closing_snapshots_the_combined_course_and_package_hours():
 
 
 def test_closing_snapshots_the_ordinal_name_and_instructor_too():
-    """QA-WEB-077: not only the hours freeze at closing, so does the rest of
+    """Not only the hours freeze at closing, so does the rest of
     what the register prints for the entry."""
     school = create_school("OSK Zamkniecie Migawka")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
@@ -149,7 +145,7 @@ def test_closing_snapshots_the_ordinal_name_and_instructor_too():
 
 
 def test_closing_leaves_an_already_anonymised_identity_untouched():
-    """QA-WEB-077 regression: closing must not overwrite the one copy of the
+    """Closing must not overwrite the one copy of the
     name and birth date that erasure left on the enrollment with the live
     account it deliberately cleared."""
     school = create_school("OSK Zamkniecie Po Anonimizacji")
@@ -286,7 +282,7 @@ def test_a_course_is_closed_only_once():
 
 
 def test_a_finance_only_membership_cannot_close_a_course():
-    """QA-SEC-003: ``canManageFinances`` alone used to read as ``is_manager``
+    """``canManageFinances`` alone used to read as ``is_manager``
     and close courses through it. ``canManageStudents`` reaches the endpoint's
     student-management gate; the refusal is about closing specifically."""
     school = create_school("OSK Zamkniecie Finanse")

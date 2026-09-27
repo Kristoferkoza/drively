@@ -58,7 +58,7 @@ def test_school_lesson_reschedule_returns_structured_conflicts():
     )
 
     assert response.status_code == 400
-    # QA-WEB-074: the office gets the blocking lesson's own time, student and
+    # The office gets the blocking lesson's own time, student and
     # (for the vehicle) plate, not a bare "already taken".
     blocking_time_label = build_lesson_time_label(lesson)
     blocking_student_name = f"{student.first_name} {student.last_name}"

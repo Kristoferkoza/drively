@@ -1,12 +1,5 @@
-"""Exercises the 0011 data migration on real rows.
-
-The suite migrates an empty database, so RunPython there rewrites nothing - it
-proves the field names resolve, not that any row changes. These tests build a
-question shaped the way a pre-rename database holds one and run the migration's
-own forward/backward against it.
-
-Legacy values are written with .update(), which skips choices validation the
-same way rows written before the rename did.
+"""Runs the 0011 data migration forward and backward on a row shaped like a pre-rename one,
+since migrating an empty test database rewrites nothing; `.update()` skips validation.
 """
 
 import importlib
@@ -23,13 +16,8 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def legacy_question():
-    """A yes/no question exactly as a pre-rename database stores it.
-
-    Both options carry Polish keys. That matters: QuestionOption has a
-    unique (question, key) constraint, so the rewrite is only safe because
-    TAK->YES and NIE->NO move both rows at once and never collide. A question
-    mixing "NIE" with "NO" would violate it - but no database can hold one,
-    because "NO" did not exist before this migration.
+    """A yes/no question as a pre-rename database stores it. The unique (question, key) constraint
+    holds because TAK and NIE move to YES and NO together, and "NO" did not exist before.
     """
     question = Question.objects.create(
         external_id="legacy-answer-key",

@@ -7,16 +7,9 @@ from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 
 
 def create_user(email="driver@example.com", password="StrongPass123!", **extra_fields):
-    """Create a user who could actually use the product.
-
-    The consent versions are part of that, the same way ``email_verified_at`` is
-    in the schools helper: an account that registered through the form holds
-    both, and the gate in DEFAULT_PERMISSION_CLASSES refuses everything to an
-    account that does not (L26-OPER-08). A fixture without them would not be a
-    stricter test, it would be a test of the gate five hundred times over.
-
-    ``extra_fields`` still wins, so a test about the gate itself can hand back
-    an account owing an acceptance.
+    """Create a user who could actually use the product, consents included, or the default
+    permission gate refuses everything. ``extra_fields`` wins, so a test about the gate can
+    hand back an account owing an acceptance.
     """
     defaults = {
         "terms_accepted_at": timezone.now(),
@@ -32,11 +25,8 @@ def create_user(email="driver@example.com", password="StrongPass123!", **extra_f
 
 
 def create_person(email: str, password: str = "StrongPass123!"):
-    """A user with a full name, phone and birth date, as the account screens read it.
-
-    Anonymisation and data export both need somebody whose personal data is
-    actually there to remove or to hand over, so both used to build the same
-    person side by side.
+    """A user with a full name, phone and birth date, as the account screens read it: somebody
+    whose personal data is there to remove or to hand over.
     """
     return create_user(
         email=email,

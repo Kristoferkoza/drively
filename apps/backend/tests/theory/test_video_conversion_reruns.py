@@ -1,13 +1,5 @@
-"""The catalog is reimported every few months, and that used to break video.
-
-The spreadsheet only ever names the original `.wmv`, so every reimport moves
-each video question back to a source filename. If the source was deleted after
-the previous conversion - which is the whole point of deleting it - the planner
-used to call that a missing file and leave the question pointing at a video no
-browser can play and no disk still holds.
-
-These tests pin the three states a video can be in on rerun, and the one thing
-that must never happen: ffmpeg being asked to read a file that is not there.
+"""A reimport names the original `.wmv` again, possibly deleted after conversion: the three
+states a video can be in on rerun, and ffmpeg is never asked to read a missing file.
 """
 
 from pathlib import Path

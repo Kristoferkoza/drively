@@ -1,12 +1,5 @@
-"""L26-SEC-12: a published pass rate is a statistic about a school, or nothing.
-
-At one attempt it stops being one. "0% from 1 attempt" on a school's public page
-says that the single learner who took the state exam failed it, and the same page
-lists the school, the city and often the instructor. The number of attempts leaks
-the same fact on its own, so below the threshold neither is published.
-
-The school's own panel is untouched: that is their result and their learners.
-What is withheld here is publication to a stranger.
+"""A published pass rate is a statistic about a school, or nothing: below the threshold the
+rate and the attempt count would each reveal a learner's result. The school's panel is untouched.
 """
 
 import pytest
@@ -90,7 +83,7 @@ def test_a_school_with_no_results_publishes_nothing_either(school):
 
 
 def test_the_min_pass_rate_filter_cannot_leak_a_withheld_rate(school):
-    """QA-DATA-001: filtering on the raw rate let a stranger read the withheld
+    """Filtering on the raw rate let a stranger read the withheld
     percentage back by bisecting minPassRate across the true value."""
     create_practical_exam_results(school, passed=2, failed=1)  # 67%, below threshold
 
@@ -103,7 +96,7 @@ def test_the_min_pass_rate_filter_cannot_leak_a_withheld_rate(school):
 
 
 def test_sorting_by_pass_rate_cannot_leak_a_withheld_rate():
-    """QA-DATA-001: ranking on the raw rate let a withheld 100% (from a sample
+    """Ranking on the raw rate let a withheld 100% (from a sample
     too small to publish) outrank a school with a real, published rate."""
     below_threshold = DrivingSchool.objects.create(
         name="OSK Pod Progiem",

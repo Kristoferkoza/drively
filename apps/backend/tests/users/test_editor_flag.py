@@ -1,9 +1,5 @@
-"""The client has to know it may open the editorial screen before it opens it.
-
-The moderation endpoints answer `IsAdminUser`. Without this flag the web app
-could only find out by being refused, and a refusal arriving as an error turns
-into "not found" on the screen, which tells a learner their account is broken
-rather than that the page is not for them.
+"""The client learns it may open the editorial screen before opening it: a refusal
+arriving as an error would read as "not found" and a broken account.
 """
 
 import pytest

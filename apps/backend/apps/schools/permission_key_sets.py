@@ -8,11 +8,8 @@ LESSON_VIEW_PERMISSION_KEYS = (
 LESSON_MANAGE_PERMISSION_KEYS = ("canManageLessons",)
 
 
-# ``canEditLessonDocumentation`` belongs here, and its absence was a bug: the
-# holder of the edit key alone had write access to a document they could not
-# open. Managing implies viewing everywhere else in this file; these two note
-# groups were the exceptions, and the pair control in the panel would have made
-# the contradiction visible on screen.
+# ``canEditLessonDocumentation`` belongs here: managing implies viewing everywhere in this
+# file, and without it the edit key alone wrote a document its holder could not open.
 LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS = (
     "canViewLessonDocumentation",
     "canEditLessonDocumentation",
@@ -21,10 +18,8 @@ LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS = (
 )
 
 
-# Correction, export and the audit log used to be three separate groups keyed on
-# three separate permissions. All three were also opened by canManageLessons, so
-# none of them could be withheld from anyone who managed lessons; they now share
-# this group, and the capability names they back are unchanged.
+# Correction, export and the audit log share one group, since canManageLessons opened
+# all three anyway; the capability names they back are unchanged.
 LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS = (
     "canEditLessonDocumentation",
     "canManageLessons",
@@ -62,10 +57,8 @@ STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
 CHAT_PERMISSION_KEYS = ("canManageStudents", "canTeachLessons")
 
 
-# Neither student key opens this group: a permission that shows who the students
-# are must not also open their PKK scans and medical certificates. On a screen
-# naming one group "Kursanci" and another "Dokumenty", ticking one and leaving
-# the other is a choice somebody makes on purpose.
+# Neither student key opens documents: seeing who the students are must not open their
+# PKK scans and medical certificates.
 DOCUMENT_VIEW_PERMISSION_KEYS = ("canViewDocuments", "canManageDocuments")
 
 
@@ -132,17 +125,9 @@ SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS = (
 )
 
 
-# Keys whose gate answers by school and never by the stored reach, because at
-# least one route they open resolves its rows without consulting ``data_scope``:
-# lesson documentation and the free-slot list, the training register and the
-# authority reports, the join-request queue, the access card, and the weekly
-# school report.
-#
-# Paired with the ``OWN`` scope such a key contradicts itself, so the pair is
-# refused where a membership is written
-# (``services/membership.py::reject_scope_contradiction``) rather than narrowed
-# in the selectors, which would silence notifications a school-wide member
-# rightly receives.
+# Keys whose gate answers by school, never by stored reach (a route they open ignores
+# ``data_scope``). With ``OWN`` they contradict it, so the pair is refused on write
+# (``reject_scope_contradiction``): narrowing selectors would silence rightful notifications.
 SCHOOL_REACH_KEYS = (
     "canManageLessons",
     "canManageStudents",
@@ -152,10 +137,8 @@ SCHOOL_REACH_KEYS = (
 )
 
 
-# The office half of the documentation gates. ``access.py`` reads each of these
-# as "any lesson in reach" unless ``canTeachLessons`` narrows it to the member's
-# own lessons, so with ``OWN`` they contradict the scope exactly when the member
-# teaches nothing.
+# The office half of the documentation gates: ``access.py`` reads each as any lesson in reach
+# unless ``canTeachLessons`` narrows it, so with ``OWN`` they contradict a member who teaches nothing.
 OFFICE_DOCUMENTATION_KEYS = (
     "canViewLessonDocumentation",
     "canEditLessonDocumentation",

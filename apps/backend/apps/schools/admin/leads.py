@@ -1,9 +1,5 @@
-"""Lead workflow lives here and nowhere else (§ 5).
-
-No CRM panel, no outbound e-mail, the delivery worker does not exist
-and building one is a human decision. At the scale this test runs (dozens of
-leads), the admin list with filters *is* the workflow, and anything more would
-be tooling built before the thing it tools is known to work.
+"""Lead workflow lives here and nowhere else (§ 5): at dozens of leads the admin list
+with filters is the workflow, with no CRM panel and no outbound e-mail.
 """
 
 from django.contrib import admin, messages
@@ -91,11 +87,8 @@ class SchoolLeadAdmin(admin.ModelAdmin):
 
     @admin.action(description="Załóż konto szkoły dla zaznaczonych zgłoszeń")
     def create_school_accounts(self, request, queryset):
-        """One action instead of four objects typed by hand.
-
-        Reports per lead rather than in aggregate: a run over five leads where
-        two contacts have not registered yet is the normal case, and "2 of 5
-        failed" would send someone hunting for which two.
+        """One action instead of four objects typed by hand, reported per lead so a partial
+        run names which contacts have not registered yet.
         """
         for lead in queryset:
             try:

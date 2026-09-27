@@ -1,19 +1,6 @@
-"""Learner inquiries, readable by the Drively team and writable by nobody.
-
-The funnel had no window at all: whether inquiries arrive, and whether schools
-answer them, could only be established by opening a database shell. The answer
-to both is in `status` and `handled_at`, so this is a list with two filters
-rather than a workflow. The workflow belongs to the school, in its own panel,
-where the row is answered.
-
-Read-only on purpose. A team member who edits a school's inquiry changes what
-that school sees in its queue without the school ever knowing, and a status
-moved from here would make `handled_by` name somebody who never made the call.
-
-The list column stops at "who asked, from which school, in what state". The
-phone number and the e-mail address stay in the detail view: reading them is
-answering one inquiry, not measuring the funnel, and the two should not cost
-the same click.
+"""Learner inquiries, readable by the team and writable by nobody: the funnel lives in
+`status` and `handled_at`, and an edit here would change a school's queue behind its back.
+Phone and e-mail stay in the detail view, since reading them is answering one inquiry.
 """
 
 from django.contrib import admin

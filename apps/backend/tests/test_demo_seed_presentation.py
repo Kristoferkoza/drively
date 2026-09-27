@@ -1,9 +1,5 @@
-"""A presentation profile is the school's identity, and it is swappable.
-
-Two profiles, two different shapes: one category and one address against two
-categories and two branches. Both run the same scenario, which is the whole
-claim being made here - preparing a demo for another school is a new file, not
-an edit in the seed.
+"""A presentation profile is the school's identity and swappable: two profiles of different
+shapes run the same scenario, so a demo for another school is a new file.
 """
 
 import pytest
@@ -79,12 +75,8 @@ def test_a_second_profile_of_a_different_shape_runs_the_same_scenario(seeded_que
 
 
 def test_a_single_category_school_keeps_both_courses_of_its_learner(seeded_questions):
-    """The running and the closed course collapse into one if nothing tells them apart.
-
-    Three things used to key on a category the school does not sell: the
-    enrolment upsert, the payment reference and the vehicle the closed course's
-    lessons ran on. On a one-category profile that lost a course, lost its
-    payment and asked for a bike the school has not got.
+    """The running and the closed course must stay apart on a one-category profile: the enrolment
+    upsert, the payment reference and the closed course's vehicle must not key on a category.
     """
 
     call_command("seed_demo_data", "--presentation", "latarnia")

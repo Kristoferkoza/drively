@@ -1,8 +1,5 @@
-"""L26-KAD-02, instructor scope on the staff list, card and workload.
-
-Least privilege: running the school means seeing the team, teaching in it does
-not. A member who only teaches reaches exactly one row, their own, instead of
-every colleague's contact data behind the single ``canViewStaff`` key.
+"""Instructor scope on the staff list, card and workload: a member who only teaches reaches
+one row, their own, not every colleague's contact data.
 """
 
 import pytest
@@ -53,11 +50,8 @@ def _school_with_team():
     school = create_school("OSK Scope Kadry")
     instructor_a = _member(school, "a", INSTRUCTOR_WITH_STAFF_VIEW)
     instructor_b = _member(school, "b", INSTRUCTOR_WITH_STAFF_VIEW)
-    # `MANAGER_WORK_PERMISSIONS` grants everything, including `canTeachLessons`
-    # (it is an alias of `OWNER_WORK_PERMISSIONS`). Drop that one key so this
-    # fixture stays a non-instructor: workload rows are now derived from
-    # `canTeachLessons` rather than the free-text `position` field
-    # (QA-WEB-036).
+    # Without `canTeachLessons`, which `MANAGER_WORK_PERMISSIONS` includes, so this fixture is not
+    # an instructor: workload rows follow that key.
     manager = _member(
         school,
         "manager",
@@ -142,7 +136,7 @@ def test_the_scope_helper_passes_office_through_and_narrows_an_instructor():
 
 
 def test_a_branch_scoped_instructor_sees_their_branch_not_the_whole_school():
-    """L26-KAD-03: a membership *is* in a branch through ``.branches``, and the
+    """A membership *is* in a branch through ``.branches``, and the
     roster narrows to it the same way it already does for OWN and SCHOOL."""
     school = create_school("OSK Scope Oddzialow")
     branch_a = Branch.objects.create(school=school, name="Mokotow")
@@ -188,15 +182,8 @@ def test_a_branch_scoped_instructor_with_no_branch_sees_only_themselves():
 
 
 def test_a_hand_built_view_only_membership_sees_only_itself():
-    """A hand-granted "Kadra: podgląd" reaches one row, its own.
-
-    This used to return the whole team. The rule was "narrowing belongs to a
-    role, not to the absence of one", which read reasonably while roles existed
-    and every hand-composed permission map fell outside them. It meant that the
-    single key `canViewStaff`, granted to a coordinator, handed over every
-    colleague's phone number, medical-exam dates and student list. With roles
-    gone the same rule would apply to everyone, so reach is a stored scope now
-    and this membership was never given one wider than its own.
+    """A hand-granted "Kadra: podgląd" reaches one row, its own:
+    reach is a stored scope, and this membership was given none wider.
     """
     school, _, _, _ = _school_with_team()
     viewer = _member(school, "viewer", {"canViewStaff": True})

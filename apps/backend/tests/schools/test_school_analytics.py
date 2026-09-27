@@ -1,4 +1,4 @@
-"""L26-AN-05, the handful of numbers a school owner asks about.
+"""The handful of numbers a school owner asks about.
 
 Narrowed deliberately by the owner: a few charts now. These tests pin the two
 things that matter, the series are scoped to the school, and money is gated.
@@ -100,10 +100,9 @@ def test_money_is_visible_to_finance_roles():
 
 
 def test_a_role_with_only_the_scoped_student_capability_is_denied():
-    """QA-DESIGN-031: `students:view` means "only my students" for an
-    instructor, so it cannot be the gate for a report that aggregates every
-    student in the school. This is a hand-built permission set, not the
-    standard instructor preset: see the next test for why."""
+    """`students:view` means "my students" for an instructor, so it cannot gate a whole-school
+    report; a hand-built set, see the next test.
+    """
     school = create_school("OSK Analityka Zawezenie")
     client = _client(
         school,
@@ -118,19 +117,10 @@ def test_a_role_with_only_the_scoped_student_capability_is_denied():
 
 
 def test_the_standard_instructor_preset_still_reaches_analytics_via_reviews():
-    """QA-DESIGN-031, discovered while implementing the owner's decision:
-    `INSTRUCTOR_WORK_PERMISSIONS` (and `OFFICE_WORK_PERMISSIONS`) already
-    grant `canViewReviews`, unrelated to this fix (it opens the "Opinie i
-    zdawalnosc" page, itself a whole-school concept, not an instructor-scoped
-    one). Gating analytics on `finances:view` or `reviews:view` therefore
-    does NOT close the leak for the exact persona the card evidenced: a
-    freshly created instructor membership still reaches the whole-school
-    aggregate through the reviews capability it already carries by default.
-    Pinned here rather than silently left open, so it cannot regress
-    further and is not lost; the card stays open pending an owner decision
-    (drop `canViewReviews` from these presets, or gate analytics on
-    something narrower than the reviews capability, or accept this as an
-    intentional consequence of reviews being whole-school data)."""
+    """The instructor and office presets grant `canViewReviews`, which still reaches this
+    whole-school aggregate; pinned so it cannot widen further while the owner decides between
+    dropping the key from the presets, a narrower gate, or accepting it.
+    """
     school = create_school("OSK Analityka Instruktor Domyslny")
     client = _client(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
     _enrollment(school, "f")

@@ -36,7 +36,7 @@ def test_successful_checkout_issues_demo_billing_document(user):
     assert document_data["buyerEmail"] == user.email
     assert document_data["number"].startswith("DRV/R/")
     # First-party product, no seller_account on the session: Drively really is
-    # the seller here, so naming one would be its own false claim (QA-FIN-002).
+    # the seller here, so naming one would be its own false claim.
     assert document_data["sellerName"] == ""
     assert document_data["demoDocument"] is True
 
@@ -52,7 +52,7 @@ def test_successful_checkout_issues_demo_billing_document(user):
 
 
 def test_billing_document_names_the_third_party_seller(user):
-    """QA-FIN-002: the school sold this, not Drively, so the document says so."""
+    """The school sold this, not Drively, so the document says so."""
     school = create_selling_school("OSK Rachunek Sprzedawcy")
     service = create_standalone_driving_service(school)
 

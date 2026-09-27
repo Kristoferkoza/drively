@@ -1,8 +1,5 @@
-"""L26-AN-07 - inquiry, enrolment, first lesson, state exam, and churn.
-
-Both open questions from the spec are answered by the code under test: the
-stages come from statuses the product already keeps, and churn is the closure
-reason `L26-KUR-03` already records. These cases pin the answers.
+"""Inquiry, enrolment, first lesson, state exam and churn, built from statuses the product
+already keeps, with churn as the recorded closure reason.
 """
 
 from datetime import date, timedelta

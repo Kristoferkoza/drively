@@ -1,8 +1,5 @@
-"""L26-TEO-03, the per-course theory schedule as a document.
-
-Art. 27 ust. 1 pkt 2a: for each course the school keeps a schedule of theory
-classes with their dates, place and start/end hours. It is derived from the
-attendance record, so the plan and the register cannot contradict each other.
+"""The per-course theory schedule (art. 27 ust. 1 pkt 2a): dates, place and hours, derived
+from the attendance record so the plan and the register cannot disagree.
 """
 
 from datetime import date, timedelta
@@ -82,7 +79,7 @@ def test_the_schedule_lists_every_class_the_student_was_marked_at():
 
 
 def test_the_summary_reports_attendance_without_judging_it():
-    """The 80% statutory gate lives with the certificate (DOC-07); the schedule
+    """The 80% statutory gate lives with the certificate; the schedule
     only says what happened."""
     school = create_school("OSK Harmonogram Frekwencja")
     enrollment = _enrollment(school)

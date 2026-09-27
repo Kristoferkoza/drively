@@ -1,9 +1,5 @@
-"""The managerial half of the finances page (L26-AN-10 slice 4/8, AN-010).
-
-The assertions cluster around the three ways this report could quietly say
-something false: folding refunds and complaints into one number, dividing the
-average by payments instead of by enrolments, and counting every service order
-as an extra lesson.
+"""The managerial half of the finances page: refunds and complaints kept apart, the average
+divided by enrolments, and service orders not counted as extra lessons.
 """
 
 from datetime import date
@@ -90,7 +86,7 @@ def _pay(enrollment, *, amount, refunded=0, status=CoursePaymentStatus.SUCCEEDED
 def _seller_account(school):
     # The school's one billing account, not a second one alongside it: there is a
     # unique constraint on (source_type, source_id), and the factory only ever
-    # worked because nothing had created the first row yet (L26-PAY-02).
+    # worked because nothing had created the first row yet.
     return ensure_school_seller_account(school)
 
 
@@ -420,18 +416,12 @@ def test_a_reader_without_the_finance_permission_is_refused(school):
     [SchoolStaffDataScope.BRANCHES, SchoolStaffDataScope.OWN],
 )
 def test_a_narrower_scope_is_refused_with_the_reason_named(school, scope):
-    """QA-45: `finances:view` says nothing about reach, and this report used to
-    read the whole school for anyone holding it. Half of it cannot be narrowed
-    at all, because payouts and complaints hang off the payment operator's
-    account, so the answer is a refusal that says why rather than a report whose
-    halves disagree (the QA-29 shape)."""
+    """`finances:view` says nothing about reach, and payouts and complaints cannot be narrowed,
+    so a narrower reader gets a refusal that says why.
+    """
     reader = create_user(f"mf-narrow-{scope.lower()}@example.com")
-    # An office-shaped set, not the owner's: the owner's permissions include
-    # four keys that mean "the whole school", and pairing those with a narrower
-    # scope is a contradiction the product refuses to create
-    # (`reject_scope_contradiction`). Only a permission set without them can
-    # legitimately hold `finances:view` at OWN or BRANCHES, which is exactly
-    # the membership this gate is about.
+    # An office-shaped set: the owner's school-wide keys with a narrower scope are a contradiction
+    # the product refuses (`reject_scope_contradiction`).
     create_membership(
         reader,
         school,

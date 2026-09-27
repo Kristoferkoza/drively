@@ -1,8 +1,5 @@
-"""Panel routes addressed by school slug (L26-STD-03).
-
-The slug is what the web address bar carries; the uuid is what mobile already
-stores. Both must reach the same school, and neither may reach a school the
-user is not a member of.
+"""Panel routes by slug (the web address) or uuid (what mobile stores) reach the same school,
+and neither reaches a school the user is not a member of.
 """
 
 import pytest

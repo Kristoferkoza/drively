@@ -1,9 +1,5 @@
-"""The panel side of seller onboarding (L26-PAY-02).
-
-The school reads its own billing state and submits its company data. What these
-tests really guard is the boundary: the identifier in the URL must never reach a
-school the caller does not belong to, and reading is not the same permission as
-submitting.
+"""The panel side of seller onboarding: the URL identifier never reaches a school the caller
+does not belong to, and reading is a different permission from submitting.
 """
 
 import pytest

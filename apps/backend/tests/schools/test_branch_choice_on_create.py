@@ -1,12 +1,6 @@
-"""QA-30: an office assigned to several branches chooses the branch in the form.
-
-``resolve_membership_home_branch`` files what a member with more than one
-branch creates in the school's default branch, which is often one that
-member cannot see, so a learner enrolled from the panel vanished from the
-office's list the moment it was saved, and a theory class likewise. The
-owner's ruling of 2026-09-05: the form asks for the branch, required exactly
-when the creator is assigned to more than one, refused when outside the
-creator's reach, and unchanged for a member with exactly one branch.
+"""An office assigned to several branches chooses the branch in the form: required exactly
+when the creator has more than one, refused outside their reach, unchanged with one. The
+school default branch may be one the creator cannot see.
 """
 
 import pytest
@@ -121,10 +115,9 @@ def test_a_branch_outside_the_creator_s_reach_is_refused():
 
 
 def test_a_branch_scoped_member_without_branches_is_not_filed_into_the_default_one():
-    """A membership scoped to branches with none assigned reaches nothing: an
-    empty branch set is "none", never "all". Falling back to the school's
-    default branch handed such a member a branch outside its own scope, and
-    with the class it created there, that branch's candidate list."""
+    """A membership scoped to branches with none assigned reaches nothing:
+    an empty set is "none", never "all" and never the default branch.
+    """
     school, default, _east, _west = _school()
     office = _office(school, [], "no-branches")
     client = authenticated_client(office.user)

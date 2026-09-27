@@ -111,7 +111,7 @@ def test_school_service_checkout_uses_standalone_quantity_discount(user):
 
 
 def test_school_service_checkout_requires_the_early_service_start_request(user):
-    """QA-PRAWO-002. Buying a school service can start delivery inside the
+    """Buying a school service can start delivery inside the
     14-day withdrawal window, so it needs the same explicit request the
     driver-zone material and subscription checkouts already require."""
     school = create_selling_school("OSK Brak Zgody")
@@ -135,7 +135,7 @@ def test_school_service_checkout_requires_the_early_service_start_request(user):
 
 
 def test_school_service_checkout_records_the_early_service_start_consent(user):
-    """QA-PRAWO-002. Once accepted, the request is stored the same way the
+    """Once accepted, the request is stored the same way the
     driver-zone material and subscription checkouts already store it: a
     PaymentCheckoutConsent row with its IP and user agent."""
     school = create_selling_school("OSK Zgoda Zapisana")
@@ -161,7 +161,7 @@ def test_school_service_checkout_records_the_early_service_start_consent(user):
     )
     # The stored statement has to name the service, not the generic "digital
     # content" wording written for materials and subscriptions - a school
-    # service is not digital content (QA-PRAWO-002).
+    # service is not digital content.
     assert "usługi" in service_start_consent.statement
     assert "dostępu cyfrowego" not in service_start_consent.statement
     assert service_start_consent.ip_address == "203.0.113.20"

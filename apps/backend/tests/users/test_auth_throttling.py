@@ -42,15 +42,8 @@ def test_login_throttle_is_isolated_between_accounts(user):
 
 
 def test_a_rotated_forwarded_for_does_not_reset_the_login_limit():
-    """L26-SEC-10: the address a limit counts is the socket, not a header.
-
-    With NUM_PROXIES unset, DRF identified a client by the whole X-Forwarded-For
-    value, which the client writes. Rotating it made every anonymous limit
-    unreachable: the audit of 2026-08-01 sent three requests with three invented
-    addresses and got three 200s past a bucket that was already empty.
-
-    The e-mail differs on every attempt so the per-account bucket (login_email,
-    5/min) cannot answer first - this is about the per-address one (login, 10/min).
+    """The address a limit counts is the socket, not a header the client writes. The e-mail changes
+    on every attempt, so the per-account bucket never answers before the per-address one.
     """
 
     client = APIClient()
@@ -75,27 +68,16 @@ def test_a_rotated_forwarded_for_does_not_reset_the_login_limit():
 
 
 def test_the_login_counter_is_shared_between_processes():
-    """A per-process counter multiplies every limit by the number of workers.
-
-    Four workers turn "10 per minute" into forty, and which worker answers
-    decides whether an attempt counts at all. Two processes cannot be spawned
-    from inside a test, so what is pinned here is the configuration that decides
-    it.
-
-    Read from the files rather than from `settings`, because under the test
-    settings the counters are deliberately in memory: a suite that shares a
-    counter with the running dev Redis is not hermetic, and it was not, until
-    2026-08-10. What has to hold in production is that the alias exists, points
-    at Redis, and that every container is told where Redis is.
+    """A per-process counter multiplies every limit by the workers. Read from the files, since the
+    test settings keep counters in memory: in production the alias must point at Redis and
+    every container must know where Redis is.
     """
 
     settings_py = (BACKEND_ROOT / "config" / "settings.py").read_text(encoding="utf-8")
     compose_yml = (BACKEND_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
 
-    # QA-TESTS-004: bound to the throttle alias's own assignment, not merely
-    # present somewhere in the file. `RedisCache` used for a different alias,
-    # or `throttle` left on the locmem default, used to satisfy three loose
-    # `in settings_py` checks just as well as the real wiring.
+    # Bound to the throttle alias's own assignment,
+    # so Redis configured for a different alias does not pass.
     assert 'DJANGO_THROTTLE_REDIS_URL = env("DJANGO_THROTTLE_REDIS_URL"' in settings_py
     throttle_cache_start = settings_py.index('CACHES["throttle"] = (')
     throttle_cache_block = settings_py[

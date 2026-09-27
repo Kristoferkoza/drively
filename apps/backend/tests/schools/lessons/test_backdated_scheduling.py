@@ -1,5 +1,5 @@
 """API-level tests for recording a driving lesson that already happened
-(QA-WEB-010), through `POST /lessons/backdated/`."""
+through `POST /lessons/backdated/`."""
 
 from datetime import date, datetime, time as dtime, timedelta
 
@@ -94,10 +94,9 @@ def test_backdated_lesson_can_be_recorded_by_manager():
 
 
 def test_backdated_lesson_rejects_future_starts_at():
-    """QA-WEB-011: this endpoint must refuse a future `startsAt` too, not
-    only accept a past one - it removes the ordinary "only future" bound
-    entirely, so nothing else on this path would otherwise stop a lesson
-    that has not happened yet from being marked COMPLETED."""
+    """This endpoint drops the "only future" bound, so it must refuse a future `startsAt` itself,
+    or a lesson that has not happened could be marked COMPLETED.
+    """
     manager = create_user("backdated-future-manager@example.com")
     student = create_user("backdated-future-student@example.com")
     instructor_user = create_user("backdated-future-instructor@example.com")

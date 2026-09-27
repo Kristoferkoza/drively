@@ -1,8 +1,5 @@
-"""L26-TEO-01, group theory classes and attendance.
-
-The school side of theory used to be a number somebody typed into
-``theory_done``. These tests pin the record that replaces it: a class with a
-date, a place and hours, and an attendance sheet that says who was there.
+"""Group theory classes and attendance: a class with a date, a place and hours,
+and a sheet that says who was there.
 """
 
 from datetime import date, timedelta
@@ -146,7 +143,7 @@ def test_marking_attendance_records_present_and_absent():
 
 
 def test_the_sheet_refuses_a_learner_of_another_branch():
-    """QA-43: the write resolved the submitted ids by school alone, so a
+    """The write resolved the submitted ids by school alone, so a
     lecturer could mark a learner the candidate list never offered them. The
     sheet saves what the sheet offered."""
     school = create_school("OSK Obecnosci Oddzialy")
@@ -229,10 +226,9 @@ def test_an_unknown_enrollment_is_refused_rather_than_dropped():
 
 
 def test_saving_keeps_a_record_of_a_learner_the_sheet_never_offered():
-    """The removal half of the save is bounded to the same list as the write
-    half. A record of an active learner filed in another branch is not on the
-    sheet, so the panel shows it read-only and promises the save leaves it
-    alone; before QA-43 the next save deleted it."""
+    """The save removes only from the list it writes: an active learner's record filed in another
+    branch is shown read-only and survives the save.
+    """
     school = create_school("OSK Obecnosci Zachowane")
     home = Branch.objects.create(school=school, name="Wschód")
     other = Branch.objects.create(school=school, name="Zachód")
@@ -312,12 +308,9 @@ def test_the_instructor_who_holds_the_class_marks_it():
 
 
 def test_a_branch_scoped_instructor_marks_the_class_they_teach_elsewhere():
-    """QA-42: a class takes its branch from the office that plans it, and a
-    school-wide planner may name any instructor of the school, so a lecturer is
-    routinely named on a class filed in a branch they do not reach. The scope
-    ladder says BRANCHES reaches its branches' rows *or* its own, and before
-    this only the first half was implemented: the lecturer met a 404 on the
-    sheet of the class they were about to hold."""
+    """BRANCHES reaches its branches' rows or its own, so a lecturer named on a class
+    filed in a branch they do not reach can still open its sheet.
+    """
     school = create_school("OSK Teoria Oddzialy")
     home = Branch.objects.create(school=school, name="Wschód")
     other = Branch.objects.create(school=school, name="Zachód")
@@ -405,10 +398,9 @@ def test_an_instructor_sees_only_the_classes_they_teach():
 
 
 def test_an_instructor_with_no_classes_assigned_gets_a_scoped_empty_flag():
-    """QA-WEB-055: an empty *narrowed* list is not the same statement as an
-    empty school. The panel needs the distinction to pick the right empty
-    state instead of inviting the instructor to plan a class only the office
-    may schedule."""
+    """An empty narrowed list is not an empty school,
+    so the panel can choose the right empty state.
+    """
     school = create_school("OSK Teoria Scope Pusta")
     instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS)
     for index in range(5):
@@ -440,13 +432,9 @@ def test_the_office_sees_every_class_and_its_turnout():
 
 
 def test_the_list_stays_ordered_newest_class_first_once_attendance_is_annotated():
-    """QA-WEB-056: `with_attendance_counts` annotates two `Count(..., distinct=True)`
-    aggregates onto the queryset the list endpoint slices for pagination. Django
-    drops the model's declared `Meta.ordering = ("-starts_at", "-id")` once that
-    annotation is applied, unless the selector states its own explicit
-    `order_by`. Insert the classes in an order scrambled relative to their dates
-    and assert the exact returned order: Postgres never falls back to insertion
-    order the way SQLite's heap scan sometimes appears to."""
+    """The two `Count(..., distinct=True)` annotations make Django drop `Meta.ordering`, so the
+    selector orders explicitly; classes are inserted scrambled, as PostgreSQL keeps no insert order.
+    """
     school = create_school("OSK Teoria Porzadek")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
     offsets = [10, 60, 1, 45, 5]
@@ -490,7 +478,7 @@ def test_a_school_outsider_reaches_nothing():
 
 
 def test_the_office_names_who_will_teach_the_class():
-    """QA-WEB-054: the field the panel never sent. Naming the instructor at
+    """The field the panel never sent. Naming the instructor at
     creation is what puts the class on that instructor's own scoped view."""
     school = create_school("OSK Teoria Prowadzacy")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
@@ -569,7 +557,7 @@ def test_a_role_that_cannot_plan_classes_cannot_list_instructor_options():
 
 
 def test_attendance_feeds_the_course_readiness_checklist():
-    """L26-TEO-01 slice 2/2: the checklist reports what the register says. It
+    """The checklist reports what the register says. It
     does not grade the course, the statutory gate lives with the certificate."""
     school = create_school("OSK Teoria Gotowosc")
     manager = _staff(school, "readiness-manager", MANAGER_WORK_PERMISSIONS)
@@ -594,10 +582,9 @@ def test_attendance_feeds_the_course_readiness_checklist():
 
 
 def test_a_course_without_recorded_classes_reports_no_data_not_not_required():
-    """QA-DESIGN-042: no recorded classes is a missing observation, a different
-    claim from "attendance does not apply here", so it gets its own status
-    instead of the NOT_REQUIRED a genuinely inapplicable item still uses
-    (the internal exam, for a school that does not hold one)."""
+    """No recorded classes is a missing observation with its own status,
+    not NOT_REQUIRED, which an inapplicable item uses.
+    """
     school = create_school("OSK Teoria Bez Zajec")
     manager = _staff(school, "empty-manager", MANAGER_WORK_PERMISSIONS)
     student = _enrollment(school, "empty")
@@ -620,10 +607,8 @@ def test_a_course_without_recorded_classes_reports_no_data_not_not_required():
 
 
 def test_the_attendance_sheet_lists_every_active_student_to_an_own_scoped_lecturer():
-    """QA-27: the sheet is a named exception to the data scope, see
-    ``docs/development/permissions.md``. The student list of the same
-    person stays narrowed, which is the contrast this test pins: whoever
-    narrows the candidates by the filler's scope turns the second half red.
+    """The sheet is a named exception to the data scope (``docs/development/permissions.md``),
+    while the same person's student list stays narrowed.
     """
     school = create_school("OSK Wyjatek Zakresu")
     lecturer = _staff(

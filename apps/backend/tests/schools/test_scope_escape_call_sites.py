@@ -1,19 +1,6 @@
-"""Pins every place allowed to read past the tenant floor.
-
-Three named ways out exist and each is narrow on purpose: ``scope_bootstrap``
-for the read that establishes the school scope, ``public_scope`` for data a
-school publishes itself, ``operator_scope`` for the platform-wide report. Each
-is only worth having while its list stays short and deliberate, so the lists
-live here as well as in the code: a new caller fails this test until someone
-writes it down, which turns "a policy was in the way" into a decision.
-
-A caller is found however it reaches a way out: an alias, a call through the
-module, a reference that is not a call. The raw means (the private helper,
-leaving the role, a role switch written as SQL) have no allowed caller outside
-``db_scope.py`` at all.
-
-Companion to ``test_tenant_floor_coverage.py``, which guards the other
-direction: that new tenant-scoped tables gain a floor rather than skip it.
+"""Pins every place allowed past the tenant floor: ``scope_bootstrap``, ``public_scope`` and
+``operator_scope`` callers, however they are reached, so a new one needs a written decision;
+the raw means have no caller outside ``db_scope.py``. ``test_tenant_floor_coverage.py`` pins the reverse.
 """
 
 import ast
@@ -27,7 +14,7 @@ SOURCE_ROOT = Path(__file__).resolve().parents[2] / "apps"
 DB_SCOPE = "common/db_scope.py"
 
 # Reads of data the school publishes on purpose, keyed by the module relative to
-# apps/ and the function that opens the block. Owner's ruling of 2026-08-18.
+# apps/ and the function that opens the block.
 ALLOWED_CALLERS = {
     "public_scope": {
         "schools/selectors/course_offers.py": {"attach_taken_seats", "count_taken_seats"},

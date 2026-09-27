@@ -1,16 +1,6 @@
-"""Daily cap on practical driving hours (PANEL-05, § 11 ust. 1 of the
-training regulation).
-
-Covers `validate_daily_practice_limit` (services/lesson_daily_limit.py) where
-it is wired, in `resolve_scheduled_lesson_payload`, so every planning path
-(office create, backdated entry, office reschedule, student booking and
-reschedule) is behind it:
-- 2 hours a day during the first 8 hours of training, 3 afterwards, 4 only for
-  the truck and bus categories, 4-hour introductory phase for motorcycles;
-- lessons already on the calendar before the day count as training done;
-- cancelled and no-show lessons count for nothing;
-- a lesson being moved does not count against its own new slot;
-- the refusal names the regulation, at the API boundary too.
+"""Daily cap on practical hours (§ 11 ust. 1) on every planning path: 2 h during the first
+8 h, then 3, 4 for trucks and buses; booked lessons count as training done, cancelled and
+no-show ones do not, and a moved lesson does not count against its own new slot.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -407,10 +397,8 @@ def test_student_self_booking_is_refused_over_the_daily_limit(
 def test_backdated_entry_reads_the_phase_as_of_that_day(
     school, staff_membership, enrollment, vehicle
 ):
-    # Today the learner has 12 hours: 1 before the backdated day, 2 driven on
-    # it and 9 on a later day. As of the backdated day the learner was still in
-    # the introductory phase, so a third hour on that day is refused even though
-    # the counter read today would allow three.
+    # On the backdated day the learner was still in the introductory phase,
+    # so a third hour is refused although today's counter would allow it.
     _set_practice_done(enrollment, 12)
     day_start = _past_weekday_at_ten(days_ago=7)
     for offset in range(2):

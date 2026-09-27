@@ -1,8 +1,5 @@
-"""UST-02, a school can finally see and change its own branches.
-
-The ``Branch`` model and its scope arrived with IDENT-02, but nothing let a
-school manage them: the structure was written by a migration and then frozen.
-These tests pin the door that opens it, and the two things it must refuse.
+"""A school sees and changes its own branches;
+these pin the door and the two things it must refuse.
 """
 
 import pytest
@@ -134,10 +131,9 @@ def test_assigning_a_membership_to_branches_narrows_its_scope():
 
 
 def test_editing_only_the_branch_list_is_saved():
-    """Reach is one decision made of two fields, and a request may carry only
-    the second. Gating the branch write on "did the scope change" dropped every
-    edit that added or removed a branch without touching the scope, and
-    answered 200 while doing it."""
+    """Reach is one decision made of two fields, and a request may carry only the branches,
+    which must still be written.
+    """
     client, school = _setup()
     first = Branch.objects.create(school=school, name="Praga")
     second = Branch.objects.create(school=school, name="Mokotow")
@@ -166,10 +162,9 @@ def test_editing_only_the_branch_list_is_saved():
 
 
 def test_you_cannot_widen_your_own_branch_scope():
-    """The manage-staff-permissions capability scopes colleagues, never its
-    holder. A branch-limited manager must not be able to lift their own limit
-    with a self-directed PATCH. Regression for the branch-scope
-    self-escalation."""
+    """The manage-staff-permissions capability scopes colleagues, never its holder:
+    a branch-limited manager cannot lift their own limit.
+    """
     client, school = _setup()
     branch = Branch.objects.create(school=school, name="Praga")
     manager = SchoolStaffMembership.objects.get(school=school)

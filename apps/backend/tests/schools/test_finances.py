@@ -174,7 +174,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
 
 
 def test_owed_to_school_nets_out_the_provider_fee_shown_next_to_it():
-    """QA-FIN-001: "Nalezne szkole" has to net both costs the same row shows,
+    """The "Nalezne szkole" row has to net both costs the same row shows,
     or the row does not sum to itself and an accountant reconciling the CSV
     gets a different number than the column."""
     manager = create_user("finance-provider-fee-manager@example.com")
@@ -259,7 +259,7 @@ def test_owed_to_school_nets_out_the_provider_fee_shown_next_to_it():
 
 
 def test_a_drively_promotion_code_is_visible_on_the_schools_own_row():
-    """QA-FIN-003: the school does not decide a Drively promotion code, so at
+    """The school does not decide a Drively promotion code, so at
     minimum it has to see, on its own row, that a discount happened and how
     large it was."""
     manager = create_user("finance-promo-manager@example.com")
@@ -347,7 +347,7 @@ def test_a_drively_promotion_code_is_visible_on_the_schools_own_row():
 
 
 def test_a_failed_payment_never_shows_a_promotion_discount():
-    """QA-FIN-003: a code applied to an abandoned checkout never moved any
+    """A code applied to an abandoned checkout never moved any
     money, so it must not inflate the school's Rabat total."""
     manager = create_user("finance-promo-failed-manager@example.com")
     student = create_user(
@@ -533,11 +533,8 @@ def test_school_finances_export_requires_finance_permission():
 
 
 def test_finance_csv_export_reconciles_with_overview_totals():
-    # AN-03: the export and the on-screen finance view derive from the same
-    # rows (build_school_finance_rows), so the file's numbers must add up to the
-    # overview summary. A report that disagrees with the screen is worse than no
-    # report, so the reconciliation is pinned here rather than only argued
-    # structurally.
+    # The export and the screen come from the same rows (build_school_finance_rows),
+    # so the file must add up to the overview summary.
     manager = create_user("finance-reconcile-manager@example.com")
     paid_student = create_user("finance-reconcile-paid@example.com")
     missing_student = create_user("finance-reconcile-missing@example.com")

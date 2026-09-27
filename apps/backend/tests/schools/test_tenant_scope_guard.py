@@ -1,13 +1,6 @@
-"""L26-SEC-07 slice 2/2: outside a request, a tenant-scoped read must say so.
-
-Row level security is the floor, but only where a request enters the restricted
-role. Commands, scripts and future background jobs run as the owner, where no
-floor exists, so the models refuse instead. The failure mode flips: forgetting
-the scope yields an exception at the first query rather than every school's rows.
-
-`conftest.py` declares a scope for the whole suite, because a test *is* the scope
-it builds. These tests take that back so the guard is actually exercised, and the
-declarations that production paths rely on are proved rather than assumed.
+"""Outside a request a tenant-scoped read must declare its scope, or the model raises at the
+first query instead of returning every school's rows. The suite's global scope is taken
+back here, so the guard and the production declarations are proved.
 """
 
 from contextlib import contextmanager
@@ -97,11 +90,8 @@ def test_a_related_read_is_guarded_too():
 
 
 def test_deleting_an_enrollment_still_cascades_without_a_scope():
-    """Cascades run on the base manager, and must not start needing a declaration.
-
-    Django collects related rows through `_base_manager`, so the guard does not
-    reach them. Pinning that here because the opposite, every `delete()` in the
-    codebase suddenly raising, is the way this change could go badly wrong.
+    """Cascades run on the base manager, which the guard does not reach,
+    so a `delete()` never starts needing a declaration.
     """
     enrollment = _enrollment("guard-cascade@example.com", "OSK Kaskada")
     CourseDocument.objects.create(
@@ -129,21 +119,9 @@ def test_the_demo_seed_declares_its_own_scope(seeded_questions):
 
 
 def test_the_documentation_reminder_command_escalates_without_a_scope(capsys):
-    """QA-TESTS-001: `escalation_recipients`'s `MANAGER_ESCALATION` branch reads
-    `entry.school.staff_memberships`, a reverse relation on a tenant-scoped
-    model, with no declared scope. `notify_lesson_documentation_reminders`
-    runs from the daily scheduler, outside a request, same as retention above;
-    the reminder tests run under the suite-wide declaration and never saw the
-    `TenantScopeMissing` that aborted the whole day's run in production on the
-    first entry past the escalation threshold.
-
-    Because that branch had never once executed successfully before this fix,
-    the security review that followed it caught a second, real defect: no
-    `status` filter, so a revoked or suspended office membership (permissions
-    are not cleared on revocation, `apps/schools/services/membership.py`)
-    would still resolve as a recipient and be notified with a specific
-    student's name. Both an active and a revoked office membership are in
-    this fixture on purpose, to pin that the revoked one is excluded.
+    """`escalation_recipients` reads a tenant-scoped reverse relation from the daily scheduler,
+    outside a request, so it declares its scope; it also filters on status, since revocation
+    keeps the permissions. An active and a revoked office membership pin both.
     """
     entry = LessonOfficialEntryFactory(
         status=LessonOfficialEntryStatus.COMPLETED,

@@ -1,9 +1,5 @@
-"""ONB-03, the join code is revocable.
-
-Before this the code was generated once and never rotated: a leak was permanent,
-because the only way to stop someone knocking was to hope they stopped. Two
-independent controls replace that, and these tests pin both, rotation kills the
-old code, and the switch closes the door without changing the code behind it.
+"""The join code is revocable: rotation kills the old code,
+and the switch closes the door without changing it.
 """
 
 from itertools import count
@@ -145,14 +141,8 @@ def test_closing_the_door_does_not_change_the_code_behind_it():
 
 
 def test_an_active_member_cannot_submit_a_second_join_request():
-    """The `already_member` guard predates QA-WEB-038 and had no test running
-    against real Postgres: it reads `SchoolStaffMembership`, which sits behind
-    row level security (L26-SEC-09), and without `scope_bootstrap()` that read
-    silently returns nothing before the request has proved either the school
-    or the caller's own identity to the policy. The fast SQLite lane has no
-    policies, so this exact regression was invisible there - only a Postgres
-    run catches it, which is why this test exists as well as the revoked one
-    below.
+    """The `already_member` guard reads memberships under row level security, so it needs
+    `scope_bootstrap()`; only a PostgreSQL run can catch its absence.
     """
     school = create_school()
     active_staff = create_user("active-staff@example.com")
@@ -174,11 +164,8 @@ def test_an_active_member_cannot_submit_a_second_join_request():
 
 
 def test_a_revoked_membership_is_refused_at_submission_not_left_hanging():
-    """`revoked` is a terminal membership state (services/membership.py): a
-    join request from an account already in it would sit in the pending queue
-    forever, because approving it fails deep inside the domain service with a
-    message built from the enum values themselves (QA-WEB-038). The rejection
-    happens here, at submission, before that request ever exists.
+    """`revoked` is terminal, so a join request from a revoked member is refused at submission
+    instead of sitting in the queue with an approval that cannot succeed.
     """
     school = create_school()
     former_staff = create_user("returning-staff@example.com")
@@ -200,10 +187,9 @@ def test_a_revoked_membership_is_refused_at_submission_not_left_hanging():
 
 
 def test_a_suspended_membership_can_still_send_a_new_join_request():
-    """`suspended` is not terminal (services/membership.py); only `revoked`
-    is. A suspended member's request still reaches the pending queue, where
-    approving it restores their existing membership to `active`, so the new
-    guard must not catch this status too."""
+    """`suspended` is not terminal: approving the request restores the membership,
+    so the guard must not catch it.
+    """
     school = create_school()
     suspended_staff = create_user("suspended-staff@example.com")
     create_membership(

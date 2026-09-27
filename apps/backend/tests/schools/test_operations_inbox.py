@@ -145,7 +145,7 @@ def _draft_entry_in_school(school):
 
 
 def test_operations_inbox_documentation_scoped_to_own_lessons_for_instructor():
-    """SEC-08 twin: a teach-only member (even granted canViewStaff to open the
+    """The twin case: a teach-only member (even granted canViewStaff to open the
     inbox) sees only their own lessons' documentation items, not the school's PII."""
     school = create_school("OSK Inbox Scope")
     entry_a, instructor_a = _draft_entry_in_school(school)
@@ -541,7 +541,7 @@ def test_vehicle_document_expiring_emits_two_items_for_both_dates():
 
 
 def test_vehicle_document_expiring_includes_autocasco():
-    # FLO-01: autocasco (AC) is an optional fleet deadline, but once set it
+    # Autocasco (AC) is an optional fleet deadline, but once set it
     # raises the same proactive alert as the mandatory inspection and OC dates.
     school = create_school("OSK Pojazdy Autocasco")
     manager, _ = _make_manager(school)
@@ -605,7 +605,7 @@ def test_vehicle_document_expiring_disappears_once_date_cleared():
 
 
 def test_vehicle_document_expiring_identifies_which_vehicle():
-    # QA-MOBILE-019: two vehicles due on the exact same date produce two rows
+    # Two vehicles due on the exact same date produce two rows
     # with an identical title and dueAt; only the vehicle field tells them apart.
     school = create_school("OSK Dwa Pojazdy Ten Sam Termin")
     manager, _ = _make_manager(school)
@@ -684,7 +684,7 @@ def test_operations_inbox_excludes_inactive_membership():
 
 
 def test_staff_certificate_expiring_appears_and_disappears():
-    """L26-KAD-01: an instructor may not teach the day their medical exam or
+    """An instructor may not teach the day their medical exam or
     licence lapses, and a school that hears it from an inspection hears it too
     late. An empty date means "not tracked", never "expired"."""
     school = create_school("OSK Waznosci Kadry")
@@ -733,11 +733,9 @@ def test_staff_certificates_need_the_staff_capability():
 
 
 def test_staff_certificates_are_scoped_like_the_staff_list():
-    """QA-WEB-044: before certificate dates were writable this provider always
-    returned an empty list, so the missing scope was dormant. An instructor
-    holding `canViewStaff` by hand (KAD-02's gap) must not gain every
-    colleague's health-adjacent expiry dates just because the field can now
-    hold a value."""
+    """An instructor holding `canViewStaff` by hand must not gain
+    every colleague's certificate expiry dates.
+    """
     school = create_school("OSK Waznosci Scope")
     instructor_with_view = create_membership(
         create_user("kad01-scoped-viewer@example.com"),
@@ -761,7 +759,7 @@ def test_staff_certificates_are_scoped_like_the_staff_list():
 
 
 def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice():
-    """L26-OPS-03: the row has to name the preferred instructor, or the quick
+    """The row has to name the preferred instructor, or the quick
     action would have nobody to assign in one click."""
     school = create_school("OSK Skrzynka Oczekujacy")
     manager, membership = _make_manager(school)
@@ -861,12 +859,12 @@ def test_waiting_students_are_out_of_reach_for_staff_who_cannot_manage_them():
     response = _inbox(client, school)
 
     # Refusal, not an empty inbox: 'no access' and 'nothing to do' are different
-    # answers, and the panel must not confuse them (L26-DS-04).
+    # answers, and the panel must not confuse them.
     assert response.status_code == 403
 
 
 def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
-    """L26-OPS-03 slice 2/2: practice that never started is an operational case."""
+    """Practice that never started is an operational case."""
     school = create_school("OSK Skrzynka Pierwsza Jazda")
     manager, membership = _make_manager(school)
     client = authenticated_client(manager)
@@ -902,12 +900,8 @@ def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
 
     assert item["subjectUuid"] == str(enrollment.uuid)
     assert item["instructor"]["name"] == "Adam Prowadzacy"
-    # The clock runs from the assignment: before that the case is the other row.
-    #
-    # Compared in Europe/Warsaw on both sides. The response renders the local
-    # zone, so taking `.date()` off the UTC value made this test fail whenever
-    # it ran after 22:00 UTC, the assertion was about a timezone, not about
-    # the rule it meant to pin.
+    # The clock runs from the assignment. Both sides in Europe/Warsaw,
+    # since the response renders the local zone.
     assert item["dueAt"].startswith(timezone.localdate(assigned_at).isoformat())
 
 
@@ -934,7 +928,7 @@ def test_a_student_still_waiting_for_an_instructor_is_only_one_case():
 
 
 def test_student_medical_certificate_expiring_appears_and_disappears():
-    """QA-WEB-031: mirrors `test_staff_certificate_expiring_appears_and_disappears`
+    """Mirrors `test_staff_certificate_expiring_appears_and_disappears`
     for the candidate's own medical certificate. An empty date means "not
     tracked", never "expired"."""
     school = create_school("OSK Waznosci Kursantow")
@@ -974,15 +968,12 @@ def test_student_medical_certificate_expiring_appears_and_disappears():
 
 
 def test_student_medical_certificates_need_the_students_capability():
-    """Checked at the provider rather than through the API, same reasoning as
-    the staff-certificate equivalent: the inbox route already requires
-    `students:view`, so this gate is what keeps that true if the route ever
-    widens."""
+    """Checked at the provider rather than the API: the route already requires
+    `students:view`, and this gate keeps it true if the route widens.
+    """
     school = create_school("OSK Waznosci Kursantow Bez Uprawnien")
-    # School-wide scope, no student permission: the subject is the *gate*, so
-    # the provider has to be able to find the row it then withholds. With a
-    # narrower scope the row would be missing for a second reason and the test
-    # would pass without proving anything.
+    # School-wide scope without the student permission, so the provider finds the row
+    # and must withhold it for the gate's sake alone.
     membership = create_membership(
         create_user("qawe031-no-students-view@example.com"),
         school,
@@ -1012,10 +1003,9 @@ def test_student_medical_certificates_need_the_students_capability():
 
 
 def test_student_medical_certificates_are_scoped_like_the_student_list():
-    """An instructor's `students:view` reaches only their own assigned
-    students (ABAC-02), so an unrelated colleague's candidate must not show up
-    here either, the same scope `get_scoped_enrollment_ids` already enforces
-    for the readiness endpoint and the documents list."""
+    """An instructor's `students:view` reaches only their assigned students, the scope
+    `get_scoped_enrollment_ids` enforces elsewhere.
+    """
     school = create_school("OSK Waznosci Kursantow Zasieg")
     own_instructor = create_membership(
         create_user("qawe031-own-instructor@example.com"),

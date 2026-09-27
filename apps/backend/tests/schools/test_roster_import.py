@@ -1,8 +1,5 @@
-"""Importing a school's existing roster (L26-SUPPLY-02).
-
-The subject is what makes an import safe to run on somebody's real business: it
-says what it will do before it does it, it refuses a file with a bad row rather
-than applying half of it, and running it twice does not duplicate anybody.
+"""Importing a school's existing roster safely: it says what it will do first, refuses a file
+with a bad row rather than applying half, and a second run duplicates nobody.
 """
 
 from datetime import date
@@ -73,12 +70,12 @@ def test_applying_creates_the_learner_and_marks_where_they_came_from():
     assert enrollment.practice_done == Decimal("12.5")
     assert enrollment.theory_done == 20
     # The attribution the leakage report reads, set by the server and never by
-    # the school (AN-08).
+    # the school.
     assert enrollment.source == CourseEnrollmentSource.IMPORT
 
 
 def test_an_imported_account_agrees_to_nothing_and_cannot_sign_in():
-    """The whole reason the consent gate had to land first (L26-OPER-08)."""
+    """The whole reason the consent gate had to land first."""
     school = create_school()
     plan = plan_student_import(
         school, _students("anna@example.com,Anna,Kowalska,600100200,B,2026-03-01,0,0")
@@ -333,11 +330,8 @@ def test_a_licence_category_the_system_does_not_have_names_itself():
 
 
 def test_the_dates_a_school_has_not_found_yet_do_not_block_the_car():
-    """Blank is an answer for a certificate; a wrong date is still refused.
-
-    A school migrating its fleet knows the plate and the model, and may be
-    looking for the inspection paper in a drawer. Refusing the row for that
-    sends them back to typing the fleet in by hand.
+    """Blank is an answer for a certificate, and a wrong date is still refused:
+    a school may be looking for the inspection paper in a drawer.
     """
     school = create_school()
     get_category("B")
@@ -410,12 +404,8 @@ def test_the_fleet_command_writes_when_asked(tmp_path):
 
 
 def test_a_learner_arrives_with_what_they_already_paid():
-    """The column is optional, so a file from the first slice still imports.
-
-    The amount is whole zloty, like the course price it will be read beside,
-    and it is deliberately not a payment: that money went through the system
-    the school is leaving, so recording it here as revenue would date last
-    year's income to the day of the import.
+    """The column is optional, and the amount is whole zloty and not a payment: that money went
+    through the old system, and recording it as revenue would date it to the import.
     """
     school = create_school()
 

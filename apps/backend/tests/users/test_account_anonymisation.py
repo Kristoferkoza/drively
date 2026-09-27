@@ -32,11 +32,8 @@ PASSWORD = "StrongPass123!"
 
 
 def test_deleting_an_account_frees_the_address_for_the_same_person(settings):
-    """The criterion of L26-OPER-04, stated as its own test.
-
-    Deletion used to set is_active = False, and registration refused an address
-    that already existed, so leaving was a one way door. This asserts the way
-    back rather than the internals: after erasure the same address registers.
+    """After erasure the same address can register again,
+    so leaving is not a one-way door.
     """
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     person = create_person("odchodzi@example.com")
@@ -71,13 +68,8 @@ def test_deleting_an_account_frees_the_address_for_the_same_person(settings):
     reason="Row level security does not exist on the SQLite fast lane.",
 )
 def test_deleting_the_account_through_the_api_keeps_the_name_on_the_register():
-    """QA-06. The training register reads the name off the enrollment snapshot.
-
-    Every other test here calls the service directly, which never enters the
-    restricted role, and none of them asserts the snapshot at all, so the
-    suite stayed green while a real deletion under PostgreSQL updated zero
-    rows: the account request proves no school and, before the fix, declared
-    no user either, and the policy on the enrollment table matched nothing.
+    """The training register reads the name off the enrollment snapshot, so a real deletion must
+    update it under PostgreSQL's policies, declaring the user it acts for.
     """
     person = create_person(email="rejestr@example.com")
     school = create_school("OSK Rejestr")
@@ -123,10 +115,9 @@ def test_anonymisation_strips_the_person_and_blocks_the_password():
 
 
 def test_anonymisation_strips_the_public_review_copy_but_keeps_the_review():
-    """QA-STORE-004: a review keeps its own name/avatar snapshot, made at
-    creation. Deleting the account must not leave a real name and photo public
-    on the school's page, but the rating and comment are not personal data on
-    their own and stay, per L26-OPER-04's marker-not-erasure rule."""
+    """A review's own name and avatar snapshot is cleared on deletion;
+    the rating and comment are not personal data and stay.
+    """
     person = create_person(email="recenzent@example.com")
     school = create_school("OSK Anonimizacja")
     review = SchoolReview.objects.create(
@@ -152,10 +143,9 @@ def test_anonymisation_strips_the_public_review_copy_but_keeps_the_review():
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-anonymisation")
 def test_anonymisation_deletes_the_avatar_file_not_just_the_url():
-    """QA-STORE-004: clearing avatar_url only stops the app linking to the
-    photo. The file stayed under a public, unauthenticated media URL that
-    search engines and CDNs may already have cached, so "deleting" an account
-    left the photo of the person who left still downloadable."""
+    """Clearing avatar_url only stops the link; the file under the public media URL
+    is deleted too.
+    """
     storage_path = f"{PROFILE_AVATAR_UPLOAD.folder}/anonimizacja-test.webp"
     default_storage.save(storage_path, ContentFile(b"fake-avatar-bytes"))
     person = create_person(email="zdjecie@example.com")
@@ -187,10 +177,9 @@ def test_anonymising_twice_changes_nothing():
 
 
 def test_anonymisation_deletes_the_linked_social_account():
-    """QA-STORE-007: a SocialAccount carries the provider's own email, name
-    and avatar, none of which is masked by stripping the User row. It has no
-    regulatory purpose like the enrollment snapshot does, so it must be gone
-    entirely, not just have its user marked inactive."""
+    """A SocialAccount carries the provider's e-mail, name and avatar and has no regulatory purpose,
+    so it is deleted outright.
+    """
     person = create_person(email="polaczony@example.com")
     SocialAccount.objects.create(
         user=person,
@@ -207,10 +196,9 @@ def test_anonymisation_deletes_the_linked_social_account():
 
 
 def test_anonymisation_deletes_the_persons_support_reports():
-    """L26-OPER-05: a support report carries a real contact e-mail and free
-    text the person wrote, and reporter is SET_NULL on delete, so a report
-    left in place would outlive the account by its whole retention window
-    with the address still attached. No regulatory purpose keeps it."""
+    """A support report holds a contact e-mail and free text and would outlive the account
+    (reporter is SET_NULL), so it is deleted too.
+    """
     from apps.common.models import SupportReport, SupportSurface
 
     person = create_person(email="zglaszajacy@example.com")
@@ -227,11 +215,9 @@ def test_anonymisation_deletes_the_persons_support_reports():
 
 
 def test_deleting_an_account_frees_the_social_link_for_the_same_person(settings, monkeypatch):
-    """The social counterpart of test_deleting_an_account_frees_the_address_
-    for_the_same_person: before the fix, the surviving SocialAccount row kept
-    its (provider, provider_user_id) key claimed, so the callback found it,
-    saw the anonymized user's is_active == False and returned
-    inactive_account instead of routing to onboarding."""
+    """The social counterpart of freeing the address: no surviving SocialAccount may keep the
+    provider key claimed and send the next sign-in to inactive_account.
+    """
     cache.clear()
     configure_social_auth(settings)
     person = create_person(email="wraca@example.com")

@@ -1,9 +1,5 @@
-"""Branch-scoped office members can open the outstanding-documentation list.
-
-The branch filter only runs for an office member scoped to branches, so a
-model without a ``branch`` column answers 500 to exactly those members and
-nobody else. That is the narrowest audience in the product and the one least
-likely to show up in manual testing, which is how it reached production.
+"""Branch-scoped office members can open the outstanding-documentation list: the branch filter
+runs only for them, so a model without a ``branch`` column fails for exactly that audience.
 """
 
 from datetime import date, timedelta

@@ -16,22 +16,14 @@ from apps.payments.refunds import create_refund_for_session
 from tests.helpers.api import authenticated_client
 from tests.payments.helpers import subscription_checkout_payload
 
-# serialized_rollback: the flush after a transactional test also empties what the
-# data migrations wrote, and tests/conftest.py loads it back afterwards for
-# whichever test the worker runs next. This flag keeps that restore consistent
-# by stopping the flush from re-creating content types and permissions first.
+# serialized_rollback keeps the restore in tests/conftest.py consistent, since the flush
+# after a transactional test also empties what the data migrations wrote.
 pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
 
 def test_concurrent_refunds_never_exceed_session_amount(user):
-    """Two concurrent refund requests each try to refund the full session amount.
-
-    Without locking the checkout session row (select_for_update) while computing
-    the refundable amount, both requests can read the same "nothing refunded yet"
-    snapshot and both succeed, refunding 2x the amount actually paid. With the
-    lock in place, the second request must serialize behind the first, observe
-    the already-refunded amount, and be rejected because it would exceed the
-    refundable amount.
+    """Two concurrent full refunds of one session: the checkout session lock makes the second
+    see the first and be refused, instead of both refunding from the same snapshot.
     """
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
@@ -91,20 +83,11 @@ def test_concurrent_refunds_never_exceed_session_amount(user):
 
 
 def test_concurrent_apply_refund_verdict_settles_exactly_once(user):
-    """Two concurrent poll ticks race to confirm the same PENDING refund.
-
-    Without locking the refund row (select_for_update) while checking its
-    status, both could observe PENDING and both apply the side effects (revoke
-    access, close the order, send the notification) twice. With the lock in
-    place, the second call must serialize behind the first, observe the
-    already-terminal status, and no-op.
+    """Two concurrent poll ticks confirm the same PENDING refund: the refund row lock makes the
+    second see the terminal status and do nothing, instead of applying side effects twice.
     """
-    # The previous test in this module is also transaction=True and really
-    # commits, so its teardown flushes every table, including the catalog rows
-    # a data migration seeded (0008_sync_subscription_catalog_prices). Other
-    # tests in this codebase hit the same gap and re-sync defensively
-    # (test_provider_registry.py, test_przelewy24_adapter.py); this one needs
-    # it too, being the second transaction=True test in the file.
+    # The previous transactional test's flush emptied the catalog a data migration seeded,
+    # so it is synced again here.
     sync_payment_catalog()
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",

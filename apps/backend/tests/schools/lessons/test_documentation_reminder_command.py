@@ -22,22 +22,15 @@ def test_command_runs_and_sends(capsys):
     call_command("notify_lesson_documentation_reminders")
 
     # `Created 0 ...` also contains "reminder" and used to pass this test
-    # (QA-TESTS-001), so the count has to be exact, not just present.
+    # so the count has to be exact, not just present.
     assert capsys.readouterr().out.strip() == "Created 1 lesson documentation reminder(s)."
 
 
 @pytest.mark.django_db
 def test_command_sends_a_manager_escalation_past_its_threshold(capsys):
-    """An entry past the 168-hour manager-escalation threshold produces a
-    `MANAGER_ESCALATION` reminder (QA-TESTS-001's other gap: no test ever
-    exercised this level at all). The single membership this fixture builds
-    is the lesson's own instructor, who also holds `canSignLessonDocumentation`
-    and so qualifies through the office branch of `escalation_recipients`
-    too; a second membership, an office role that is not the instructor, is
-    covered by `test_tenant_scope_guard.py`, which also proves a revoked one
-    does not qualify. This runs under the suite's ambient `global_scope()`
-    (`conftest.py`), so it does not exercise the tenant-scope guard itself;
-    that file does, the way it does for every other out-of-request command.
+    """An entry past the 168-hour threshold produces a MANAGER_ESCALATION reminder. The single
+    membership here is the lesson's instructor, who also qualifies as office; other recipients
+    and the tenant-scope guard are covered by `test_tenant_scope_guard.py`.
     """
     entry = LessonOfficialEntryFactory(
         status=LessonOfficialEntryStatus.COMPLETED,
@@ -55,11 +48,8 @@ def test_command_sends_a_manager_escalation_past_its_threshold(capsys):
 
 @pytest.mark.django_db
 def test_command_fails_loudly_when_an_entry_cannot_be_processed(monkeypatch, capsys):
-    """QA-MOBILE-006: per-entry isolation in the service must not turn into
-    per-entry silence at the command boundary. `run_scheduled_tasks._run()`
-    only logs `scheduled_task.failed` when `call_command` raises, so a pass
-    that absorbed a real failure still has to raise here, or the daily
-    scheduler would treat a broken pass exactly like an ordinary empty one.
+    """A pass that absorbed a real failure must still raise at the command boundary: the scheduler
+    logs `scheduled_task.failed` only when `call_command` raises.
     """
     LessonOfficialEntryFactory(
         status=LessonOfficialEntryStatus.COMPLETED,

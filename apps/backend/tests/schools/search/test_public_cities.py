@@ -92,7 +92,7 @@ def test_cities_endpoint_limits_featured_schools():
     # order the endpoint has to produce: 5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0.
     for index in range(7):
         school = create_school(f"OSK {index}", "Warszawa")
-        # Featured since QA-48 means "on the list this city shows", so each of
+        # Featured means "on the list this city shows", so each of
         # the seven needs a live offer. The cap at five is what this test is
         # about, and without the offers there would be nothing to cap.
         give_active_course_offer(school)
@@ -120,11 +120,8 @@ def test_cities_endpoint_empty_when_no_active_schools():
 
 
 def test_cities_endpoint_excludes_schools_with_no_active_course_offer_from_the_count():
-    # QA-WEB-081: a registry school without an active offer has a public
-    # detail page and an empty "not accepting enrollments" state, but the
-    # city landing page's header promised it as a school to compare. The city
-    # keeps its index entry, its count just stops claiming a school nobody
-    # can enroll with.
+    # A school without an active offer keeps its public page but is not counted
+    # as a school to compare on the city landing page.
     with_offer = create_school("OSK Counted", "Poznań")
     give_active_course_offer(with_offer)
     create_school("OSK No Offers", "Poznań")
@@ -136,10 +133,8 @@ def test_cities_endpoint_excludes_schools_with_no_active_course_offer_from_the_c
 
 
 def test_cities_endpoint_keeps_a_city_with_zero_countable_schools():
-    # Same class of bug at its extreme: every school in the city lacks an
-    # active offer. The landing page still has to exist (it renders the
-    # empty state), so the city stays in the index at a count of zero rather
-    # than disappearing.
+    # A city whose schools all lack an active offer stays in the index at zero,
+    # since its landing page still renders the empty state.
     create_school("OSK No Offers", "Szczecin")
 
     response = APIClient().get("/api/v1/schools/public/cities/")
@@ -149,10 +144,8 @@ def test_cities_endpoint_keeps_a_city_with_zero_countable_schools():
 
 
 def test_cities_endpoint_school_count_matches_the_citys_search_result_count():
-    # The header/title/map-pin all read `schoolCount`; the list below them
-    # reads the search endpoint the city page calls with the same citySlug.
-    # QA-WEB-081 was these two numbers coming from two different queries -
-    # asserting equality here is what keeps them from splitting again.
+    # The header count and the list below it must come from the same population,
+    # or the two numbers split again.
     with_offer = create_school("OSK Counted", "Poznań")
     give_active_course_offer(with_offer)
     create_school("OSK No Offers", "Poznań")

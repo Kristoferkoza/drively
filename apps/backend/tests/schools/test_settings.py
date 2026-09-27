@@ -280,7 +280,7 @@ def test_school_cover_upload_is_limited_to_one_change_per_12_hours():
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-school")
 def test_media_limits_report_the_same_budget_under_slug_and_uuid():
-    """L26-STD-03: the payload must not say "available" for a spelling that is
+    """The payload must not say "available" for a spelling that is
     in fact throttled, that is the reading side of the same bucket."""
     cache.clear()
     manager = create_user("settings-cover-slug@example.com")

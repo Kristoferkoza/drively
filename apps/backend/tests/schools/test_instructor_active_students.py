@@ -1,10 +1,5 @@
-"""The instructor workload number counts real assignments.
-
-It used to be a stored column nothing maintained: assigning a student did not
-touch it and closing a course did not either, so only the demo seed ever put a
-non-zero value in it. On demo data the board looked right; on a real school
-every instructor read 0 - the number the office uses to decide who gets the
-next student.
+"""The instructor workload number counts real assignments, the number the office
+uses to decide who gets the next student.
 """
 
 from datetime import date, timedelta

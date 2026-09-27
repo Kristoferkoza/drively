@@ -1,6 +1,6 @@
-"""L26-AN-04 - the discovery funnel as one school reads it.
+"""The discovery funnel as one school reads it.
 
-The owner's ruling of 2026-07-31 has two halves and both are asserted here: a
+Both halves are asserted here: a
 school sees its own funnel, and it sees nothing about anybody else's.
 """
 

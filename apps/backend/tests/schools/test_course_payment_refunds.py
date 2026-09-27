@@ -1,8 +1,5 @@
-"""FIN-01: refunds must be visible and consistent on the schools side.
-
-The refund ledger lives in apps.payments; these tests pin the mirror onto
-CoursePayment (signal + service) and the no-contradiction guarantee between
-the finance summary and the settlement in one response.
+"""Refunds are visible and consistent on the schools side: the mirror onto CoursePayment
+(signal and service), and a finance summary that agrees with the settlement.
 """
 
 from datetime import date
@@ -182,7 +179,7 @@ def test_finances_overview_has_no_summary_settlement_contradiction():
     settlement = response.data["settlement"]
 
     # The two blocks of the same response must tell one story. "Owed to
-    # school" nets both costs (QA-FIN-001), which on the settlement side is
+    # school" nets both costs, which on the settlement side is
     # providerNetAmount, not the pre-provider-fee sellerAmount.
     assert summary["totalRevenue"] == 2600
     assert summary["totalSellerAmount"] == settlement["providerNetAmount"]
@@ -235,7 +232,7 @@ def test_partial_refund_keeps_net_revenue_and_outstanding():
     row = next(item for item in response.data["payments"] if item["status"] == "PARTIALLY_REFUNDED")
     assert row["refundedAmount"] == 700
     assert row["outstandingAmount"] == 700
-    # QA-FIN-001, the refund-adjusted half of the same invariant: a partial
+    # The refund-adjusted half of the same invariant: a partial
     # refund with a non-zero provider fee must still net both costs.
     assert (
         row["amount"] - row["refundedAmount"] - row["platformFeeAmount"] - row["providerFeeAmount"]

@@ -1,10 +1,5 @@
-"""L26-DOC-08, the training register (książka ewidencji osób szkolonych).
-
-§ 6 of the training regulation has the school keep a register of the people it
-trains; § 17 requires the realised hours and the closing date once training ends
-or is interrupted. The register is derived from the enrollments rather than
-stored separately, so these tests pin what the document reports and who may read
-it.
+"""The training register (§ 6), with realised hours and the closing date once training ends or
+is interrupted (§ 17), derived from the enrollments: what it reports and who may read it.
 """
 
 from datetime import date, timedelta
@@ -148,7 +143,7 @@ def test_a_closed_course_reports_the_snapshot_not_the_live_counters():
 
 
 def test_closing_freezes_the_ordinal_name_and_instructor_the_register_prints():
-    """QA-WEB-077: the register is the document the regulation asks for, so a
+    """The register is the document the regulation asks for, so a
     closed entry may not keep following the account, the assignment or later
     insertions the way the live counters used to."""
     school = create_school("OSK Ewidencja Zamrozony Wpis")
@@ -200,7 +195,7 @@ def test_closing_freezes_the_ordinal_name_and_instructor_the_register_prints():
 
 
 def test_a_closed_courses_ordinal_does_not_move_when_an_earlier_course_is_added_later():
-    """QA-WEB-077: `Lp. 1` printed today has to stay `Lp. 1` on a re-print,
+    """`Lp. 1` printed today has to stay `Lp. 1` on a re-print,
     even once a course that started earlier is entered afterwards."""
     school = create_school("OSK Ewidencja Numer Po Zamknieciu")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
@@ -221,7 +216,7 @@ def test_a_closed_courses_ordinal_does_not_move_when_an_earlier_course_is_added_
 
 
 def test_an_open_course_reports_the_attendance_register_not_the_dead_counter():
-    """QA-DATA-002: theory_done stopped being written when L26-TEO-01 shipped
+    """theory_done stopped being written when theory attendance shipped
     the attendance register, so a full attendance sheet must not print 0."""
     school = create_school("OSK Ewidencja Otwarty")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
@@ -251,7 +246,7 @@ def test_an_open_course_reports_the_attendance_register_not_the_dead_counter():
 
 
 def test_the_register_shows_the_combined_total_of_course_and_package_hours():
-    """QA-DATA-007: a driving-hour-balance lesson matched to an open
+    """A driving-hour-balance lesson matched to an open
     enrollment now credits `practice_done` too, so the register must print
     the combined total, not just the hours booked against the course plan."""
     school = create_school("OSK Ewidencja Pakiet")
@@ -310,7 +305,7 @@ def test_the_register_never_reaches_across_schools():
 
 
 def test_an_entry_whose_profile_is_out_of_rls_scope_prints_a_blank_pkk_column():
-    """QA-DESIGN-022: a profile the reader may not see must not 500 the register.
+    """A profile the reader may not see must not 500 the register.
 
     The RLS-secured descriptor answers `DoesNotExist`, not a missing attribute,
     for a closed or suspended course whose candidate profile fell out of scope.
@@ -331,7 +326,7 @@ def test_an_entry_whose_profile_is_out_of_rls_scope_prints_a_blank_pkk_column():
 
 @pytest.mark.parametrize("scope", [SchoolStaffDataScope.BRANCHES, SchoolStaffDataScope.OWN])
 def test_the_register_refuses_a_member_whose_reach_is_narrower_than_the_school(scope):
-    """QA-29: the register is one per centre (art. 27), so a per-branch view is
+    """The register is one per centre (art. 27), so a per-branch view is
     a wrong document, not a smaller one; the refusal names that reason."""
     school = create_school("OSK Ewidencja Zakres")
     # `_staff` forwards its extras to the user, not to the membership, so the

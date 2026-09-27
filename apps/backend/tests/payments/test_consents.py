@@ -24,12 +24,9 @@ def test_ip_address_falls_back_to_remote_addr_without_a_forwarded_header():
 
 
 def test_ip_address_ignores_a_forged_non_ip_forwarded_header():
-    """QA-PRAWO-002 security review. A client can send anything as
-    X-Forwarded-For; a value that is not a real IP address must not be
-    trusted, and must not reach PaymentCheckoutConsent.ip_address, where a
-    malformed value fails the GenericIPAddressField on save(). A garbled
-    header is treated as "we don't know", not silently swapped for
-    REMOTE_ADDR (which behind a proxy is the proxy, not the buyer)."""
+    """An X-Forwarded-For that is not a real IP is "unknown", never swapped for REMOTE_ADDR (the
+    proxy, not the buyer), and never reaches the GenericIPAddressField, which would fail on save.
+    """
     request = factory.post(
         "/",
         HTTP_X_FORWARDED_FOR="not-an-address",
@@ -72,7 +69,7 @@ def test_consent_definition_overrides_the_statement_for_non_digital_products(
     product_type,
     expected_word,
 ):
-    """QA-PRAWO-002 security review. A driving course or a school service is
+    """A driving course or a school service is
     not digital content, so the stored evidence must not say it is."""
     definition = get_checkout_consent_definition(
         PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,

@@ -18,12 +18,8 @@ def local(day, clock):
 
 
 def test_the_day_ends_at_the_next_midnight_not_at_time_max():
-    """The trap this row removed (L26-HYG-02).
-
-    Three implementations shared two names and disagreed here: one returned the
-    next midnight, two returned 23:59:59.999999 of the same day. A `__lt`
-    comparison against the second one drops the last microsecond of the day, and
-    a `__lte` against the first counts 00:00 in two days at once.
+    """The day ends at the next midnight, exclusive: a `__lt` against 23:59:59.999999 drops the
+    last microsecond, and a `__lte` against midnight counts 00:00 in two days.
     """
     start, end = get_local_day_bounds(DAY)
 

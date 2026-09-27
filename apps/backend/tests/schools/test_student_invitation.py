@@ -1,9 +1,5 @@
-"""PANEL-03. From a school's invitation to a learner who can sign in.
-
-Two locks stand between a school-entered account and its owner: no usable
-password, and no verified address. A password reset removes only the first, and
-sign-in refuses on the second, which is why an invitation is its own thing
-rather than a reset with different wording.
+"""From a school's invitation to a learner who can sign in: a school-entered account has no
+usable password and no verified address, and a reset removes only the first.
 """
 
 from datetime import date
@@ -112,11 +108,8 @@ def test_an_account_used_only_through_google_is_protected_too(settings):
     school = create_school("OSK Google")
     learner, enrollment = _entered_learner(school)
     office = _office(school)
-    # Signing in with Google leaves no usable password, so the guard cannot
-    # rest on that alone. Social sign-up marks the address verified instead
-    # (`social_auth.py`), and that is the half this leans on. If the two ever
-    # come apart, a school could send a password link to somebody who has been
-    # using the account for months.
+    # Google sign-up leaves no usable password but marks the address verified (`social_auth.py`),
+    # and that is what keeps a password link from reaching an account already in use.
     learner.email_verified_at = timezone.now()
     learner.save(update_fields=["email_verified_at"])
     assert not learner.has_usable_password()

@@ -1,10 +1,5 @@
-"""AN-08 (server side), where a student came from is recorded, not inferred.
-
-The panel is free and unconditional, so a school can consume the whole platform
-and sell through its own channel for nothing. The North Star counts paid courses
-but cannot see the courses lost to the direct channel. This column is the only
-thing that can tell the two apart, and it is only worth having if the measured
-party cannot write it.
+"""Where a student came from is recorded, not inferred: it separates paid courses from ones
+sold through the school's own channel, and is worth having only if the school cannot write it.
 """
 
 import pytest
@@ -15,11 +10,8 @@ pytestmark = pytest.mark.django_db
 
 
 def test_an_enrollment_defaults_to_the_schools_own_channel():
-    """Fail-safe for measurement, not for access.
-
-    A path that forgets to say where the student came from is counted as
-    leakage rather than as a sale the platform gets to claim, the opposite
-    default would flatter the numbers exactly where they matter.
+    """Fail-safe for measurement: a path that forgets the source counts as the direct channel,
+    never as a sale the platform claims.
     """
     assert (
         CourseEnrollment._meta.get_field("source").default == CourseEnrollmentSource.SCHOOL_DIRECT

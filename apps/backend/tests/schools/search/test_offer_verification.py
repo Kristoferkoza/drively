@@ -1,12 +1,5 @@
-"""L26-SUPPLY-03, an offer says who verified it, when, and what it covers.
-
-The badge is only worth something if three things hold, and each has a test here:
-
-1. Drively awards it, not the school. A school-panel write can never set it.
-2. Editing a compared field takes it away. Otherwise "verified" quietly means
-   "was true once", which is worse than no badge because somebody acts on it.
-3. An unanswered scope question is not a "no". The discovery spec forbids
-   comparing an empty field as if it were equivalent to a declined one.
+"""An offer says who verified it, when and what it covers: the platform awards the badge,
+editing a compared field removes it, and an unanswered scope question is not a "no".
 """
 
 import pytest
@@ -231,11 +224,8 @@ def test_comparability_needs_verification_a_price_source_and_a_described_scope()
 
 
 def test_the_panel_list_tells_the_school_which_offers_are_comparable():
-    """L26-MOB-S03: the answer is sent, not re-derived by each client.
-
-    Comparability is three conditions at once. A phone or a panel recomputing them
-    from the fields drifts from the search that actually decides, and the drift is
-    silent - the badge keeps looking authoritative while it stops being true.
+    """Comparability is sent, not re-derived by each client, which would drift silently
+    from the search that decides.
     """
     school = create_school("OSK Lista")
     described = _offer(school, price_source=CourseOfferPriceSource.PRICE_LIST)

@@ -1,7 +1,5 @@
-"""QA-OPS-005: a refund starts PENDING and only apply_refund_verdict may ever
-write SUCCEEDED or FAILED onto it. create_refund_for_session must not shortcut
-that, and a repeated or conflicting verdict on a terminal refund must be a
-no-op rather than a silent overwrite of money that already moved.
+"""A refund starts PENDING and only apply_refund_verdict writes SUCCEEDED or FAILED; a repeated
+or conflicting verdict on a terminal refund is a no-op, never an overwrite.
 """
 
 import pytest

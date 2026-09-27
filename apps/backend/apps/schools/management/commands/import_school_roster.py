@@ -1,9 +1,6 @@
 """Import a school's learners or instructors from CSV.
-
-Dry run is the default and ``--apply`` is the opt-in, rather than the other way
-round. A flag you forget should leave the database as it was, and on an import
-the cost of the two mistakes is not symmetric: a preview nobody wanted costs a
-few seconds, a write nobody wanted costs an afternoon of untangling a roster.
+Dry run is the default and ``--apply`` the opt-in: a forgotten flag must leave the
+database as it was, since an unwanted write costs far more than an unwanted preview.
 """
 
 from pathlib import Path

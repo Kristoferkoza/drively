@@ -1,17 +1,6 @@
-"""Concurrency regressions for booking a lesson (L26-SEC-05).
-
-Three resources are contended when a school books: the instructor, the car, and
-the slot a learner picks for themselves. Each is locked with
-``select_for_update`` across the conflict check and the insert, so two parallel
-requests serialize: one wins, the other observes the freshly created lesson and
-is rejected with a readable conflict. Without the lock both requests read the
-same "this is free" snapshot and both succeed, double-booking the resource.
-
-One test per resource, because a lock proven for the instructor says nothing
-about the other two: they are separate rows, taken in separate queries.
-
-Requires PostgreSQL: SQLite (the fast test lane) has no row locking, so
-``select_for_update`` is a silent no-op there and the race cannot be reproduced.
+"""Booking locks each contended resource (instructor, car, the learner's slot) across the
+conflict check and the insert, so the second of two requests sees the first; one test per
+resource, since each is a separate row. PostgreSQL only.
 """
 
 import threading
@@ -43,10 +32,8 @@ from tests.helpers.schools import (
 )
 
 pytestmark = [
-    # serialized_rollback: the flush after a transactional test also empties what the
-    # data migrations wrote, and tests/conftest.py loads it back afterwards for
-    # whichever test the worker runs next. This flag keeps that restore consistent
-    # by stopping the flush from re-creating content types and permissions first.
+    # serialized_rollback keeps the restore in tests/conftest.py consistent, since the flush
+    # after a transactional test also empties what the data migrations wrote.
     pytest.mark.django_db(transaction=True, serialized_rollback=True),
     pytest.mark.skipif(
         connection.vendor != "postgresql",
@@ -56,12 +43,8 @@ pytestmark = [
 
 
 def _seed_license_category_b():
-    # transaction=True flushes the DB between tests, so when the payments refund
-    # concurrency test (also transaction=True) runs first, the licensing category
-    # that migration licensing/0001 seeds is gone by the time these tests read it
-    # through get_category. Reseed the one category they need. (Note this is
-    # licensing.LicenseCategory, distinct from the unrelated theory.LicenseCategory
-    # that ensure_license_categories() populates.)
+    # A transactional test run earlier flushes the category licensing/0001 seeds, so category B
+    # is reseeded (licensing.LicenseCategory, not theory's).
     LicenseCategory.objects.get_or_create(
         code="B",
         defaults={
@@ -134,10 +117,8 @@ def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict
     def _attempt(enrollment, vehicle):
         try:
             barrier.wait(timeout=5)
-            # These threads stand in for two requests, so they declare what a
-            # request declares. The conftest fixture cannot do it for them: it
-            # opens the scope on the main thread and the ContextVar behind it is
-            # per-thread by design (L26-SEC-09).
+            # These threads stand in for requests, so they declare the scope a request declares:
+            # the ContextVar behind it is per thread.
             with global_scope():
                 create_school_driving_lesson(membership=manager, data=_payload(enrollment, vehicle))
             with results_lock:
@@ -177,12 +158,8 @@ def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict
 
 
 def test_concurrent_lesson_creation_for_same_vehicle_yields_one_conflict():
-    """The contended resource here is the car, not the instructor.
-
-    Two office requests put two different instructors in the same slot with the
-    school's only vehicle. The instructor lock cannot help: the two requests
-    lock different membership rows, so only the lock on the vehicle keeps one
-    car off two lessons at the same hour.
+    """The contended resource is the car: two instructors lock different rows,
+    so only the vehicle lock keeps one car off two lessons.
     """
     _seed_license_category_b()
     school = create_school("OSK Wyścig Pojazd")
@@ -287,11 +264,8 @@ def test_concurrent_lesson_creation_for_same_vehicle_yields_one_conflict():
 
 
 def test_concurrent_student_bookings_of_one_slot_yield_one_conflict():
-    """Two learners of the same instructor reserve the same published slot.
-
-    Their own booking takes three locks (instructor, slot, vehicle) and the
-    winner deactivates the slot, so the loser must find it gone rather than book
-    a second lesson into the same hour.
+    """Two learners reserve the same published slot: the winner deactivates it,
+    so the loser finds it gone.
     """
     _seed_license_category_b()
     school = create_school("OSK Wyścig Slot")

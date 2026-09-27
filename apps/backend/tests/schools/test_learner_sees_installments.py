@@ -1,10 +1,6 @@
-"""PANEL-02. The learner reads the schedule their school agreed with them.
-
-``payment`` on a course is a Drively checkout transaction, so it is null for
-everybody a school entered itself, which during the pilot is everybody. Money
-that arrives in cash or by transfer is recorded by the office as an instalment,
-and the learner could not see any of it: their screens said "Brak płatności"
-while the panel showed the same course part paid.
+"""The learner reads the instalment schedule their school agreed with them: ``payment`` is a
+platform checkout and null for everybody the school entered, while cash and transfers are
+recorded as instalments.
 """
 
 from datetime import date, timedelta

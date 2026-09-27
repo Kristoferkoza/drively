@@ -1,9 +1,5 @@
-"""The anonymous discovery API exists only while the marketplace is on.
-
-SCOPE-03: the web already answers 404 for the pages above these routes, but the
-backend served them to anyone. An anonymous API listing schools' offers is
-public matchmaking, so the pilot's regulatory reason for dropping the
-marketplace covers it too.
+"""The anonymous discovery API exists only while the marketplace is on: an anonymous listing
+of offers is public matchmaking, which the pilot drops for regulatory reasons.
 """
 
 import pytest
@@ -30,11 +26,8 @@ def _school_with_offer(name):
 
 
 def marketplace_routes(school, offer):
-    """Every anonymous route that exists only to run the catalogue and the search.
-
-    Listed by address rather than by view, because what has to be shut is what a
-    stranger can type, and a route added to the tree without the flag would show
-    up here as a gap rather than as a passing test.
+    """Every anonymous route of the catalogue and search, listed by address,
+    because what must be shut is what a stranger can type.
     """
     return (
         ("get", "/api/v1/schools/search/", None),

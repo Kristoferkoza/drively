@@ -1,10 +1,5 @@
-"""L26-ABAC-02: the object-scope engine.
-
-The rule under test is that effective access is the **maximum** of what a
-subject holds, never a subtraction. The spec's own sketch chains ``if/elif``,
-which would take an instructor's own lessons away the moment they were also
-assigned to a branch, the case pinned by
-``test_instructor_in_a_branch_keeps_own_lessons_outside_it``.
+"""The object-scope engine: effective access is the maximum of what a subject holds, never a
+subtraction, so an instructor assigned to a branch keeps their own lessons outside it.
 """
 
 from datetime import date, timedelta
@@ -171,10 +166,9 @@ def test_a_roleless_membership_and_a_missing_one_reach_nothing(school):
 
 
 def test_a_finance_only_membership_no_longer_reaches_the_whole_school(school):
-    """QA-SEC-003: ``canManageFinances`` alone used to read as ``is_manager``
-    and reset the branch narrowing for the whole object-scope engine. A
-    finance-only membership is neither office nor instructor, so it now
-    reaches nothing, the same as any other roleless membership."""
+    """A finance-only membership is neither office nor instructor,
+    so it reaches nothing.
+    """
     finance_only = _membership(
         school,
         {**EMPTY_WORK_PERMISSIONS, "canManageFinances": True},
@@ -198,10 +192,8 @@ def test_a_membership_with_only_the_explicit_permission_reaches_the_whole_school
     instructor = _membership(school, INSTRUCTOR_WORK_PERMISSIONS, email="scope-i9@example.com")
     mine = _lesson(school, instructor)
 
-    # QA-SEC-003 gave this key the whole-school reach that the derived manager
-    # badge used to carry. The reach has since moved again, to the stored
-    # data scope, and the key kept only the actions it names: closing a course
-    # and the weekly report. Holding it no longer widens what you can see.
+    # Reach lives in the stored data scope; this key keeps only the actions it names
+    # (closing a course, the weekly report) and widens nothing.
     assert _scoped(school, operations_only) == set()
 
     operations_only.data_scope = SchoolStaffDataScope.SCHOOL
@@ -210,12 +202,8 @@ def test_a_membership_with_only_the_explicit_permission_reaches_the_whole_school
 
 
 def test_reach_comes_from_the_stored_scope_not_from_the_permission_map(school):
-    """There is no role left to drift, derived or stored.
-
-    Four ``is_*`` columns came first and went stale because nothing maintained
-    them. Deriving the same tiers from the permission map replaced one problem
-    with another: granting an unrelated management key silently widened who a
-    person could see. Reach is now a field somebody sets on purpose.
+    """There is no role left to drift, derived or stored:
+    reach is a field somebody sets on purpose.
     """
     manager = _membership(
         school,
@@ -256,7 +244,7 @@ def test_fixture_puts_lessons_in_the_future(school):
     assert lesson.starts_at > timezone.now()
 
 
-# QA-SEC-002 (part 2): the calendar never filters events by a `branch` column,
+# The calendar never filters events by a `branch` column,
 # it only decides which instructor ids it fetches for, so admission has to be
 # checked against the instructor picked rather than a queryset row.
 
@@ -344,7 +332,7 @@ def test_manager_reaches_every_instructor_branches_aside(school):
 
 
 def test_a_finance_only_membership_no_longer_reaches_every_instructor(school):
-    """QA-SEC-003: the same regression as the object-scope engine's other two
+    """The same regression as the object-scope engine's other two
     functions, in `instructor_within_branch_scope`. `canManageFinances` alone
     used to read as `is_manager` and reach any instructor's calendar."""
     branch = Branch.objects.create(school=school, name="Mokotów")

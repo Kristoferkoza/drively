@@ -309,11 +309,9 @@ def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
 
 
 def test_school_dashboard_scopes_lessons_to_the_instructor_own_schedule():
-    """QA-DESIGN-029: the panel tells a plain instructor "you see your own
-    lessons, the office runs the whole team's schedule" (areaDenial.ts,
-    lessons:view). The API must not hand over a colleague's lessons, or the
-    student contact details on them, just because canViewLessons is part of
-    the standard instructor preset."""
+    """A plain instructor sees their own lessons: canViewLessons in the instructor preset
+    does not hand over a colleague's lessons or the student contacts on them.
+    """
     instructor = create_user(
         "scope-instructor@example.com",
         first_name="Ja",
@@ -426,10 +424,9 @@ def test_school_dashboard_scopes_lessons_to_the_instructor_own_schedule():
 
 
 def test_school_dashboard_schedule_follows_the_stored_scope():
-    """QA-DESIGN-029 kept the whole schedule for a permission map no role
-    described, to avoid a silently empty dashboard. With roles gone that
-    exception would cover everybody, so the dashboard narrows like every other
-    surface and the scope is what widens it back."""
+    """The dashboard narrows like every other surface,
+    and the scope is what widens it back.
+    """
     viewer = create_user("scope-viewer@example.com")
     student = create_user(
         "scope-viewer-student@example.com",
@@ -565,10 +562,8 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
 
 
 def test_dashboard_waiting_count_is_the_real_total_not_the_capped_preview():
-    # AN-02: the queue KPI must be the true population size; the preview list
-    # is capped at 6, so a school with more waiting students must still see the
-    # real number, the count stalling at 6 hides exactly the backlog that
-    # needs attention.
+    # The queue KPI is the true population, while the preview list stops at 6;
+    # a count stalled at 6 would hide the backlog.
     manager = create_user("waiting-count-manager@example.com")
     school = create_school("OSK Kolejka Licznik")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -671,7 +666,7 @@ def test_school_dashboard_returns_students_without_first_lesson():
 
 
 def test_students_without_first_lesson_hides_other_branch_for_branch_scoped_office():
-    # QA-SEC-011: an office member scoped to one branch must not see contact
+    # An office member scoped to one branch must not see contact
     # data for students assigned to instructors from the school's other
     # branches, while their own branch stays visible.
     office_worker = create_user("first-lesson-office@example.com")
@@ -961,13 +956,8 @@ def test_school_dashboard_returns_instructor_today_lessons():
     today_at_10 = timezone.make_aware(
         datetime.combine(timezone.localdate(), time(hour=10)),
     )
-    # QA-WEB-011: `canComplete`/`canMarkNoShow` now also require the lesson to
-    # have started, so this fixture cannot use a fixed wall-clock hour like
-    # the other markers here - it would go from "started" to "not started
-    # yet" depending purely on what time the suite happens to run. Anchored
-    # to `timezone.now()` instead (clamped to stay inside today's own local
-    # bounds, the same window `get_instructor_today_lessons` queries), it
-    # stays in the past no matter when the test runs.
+    # Closing a lesson requires it to have started, so this marker is anchored to
+    # `timezone.now()` within today's bounds instead of a fixed hour.
     today_local_start, _today_local_end = get_local_day_bounds(timezone.localdate())
     today_at_12 = max(
         timezone.now() - timedelta(minutes=30),
@@ -1054,7 +1044,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
 
 
 def test_the_students_tile_matches_the_roster_it_links_to_for_an_instructor():
-    """QA-DESIGN-027: the tile on the school hub and the roster one click away
+    """The tile on the school hub and the roster one click away
     used to disagree, because the tile counted the whole school regardless of
     who asked."""
     instructor = create_user("tile-instructor@example.com")

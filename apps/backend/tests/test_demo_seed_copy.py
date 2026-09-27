@@ -1,14 +1,5 @@
-"""The seed never tells a user how the seed works.
-
-The public description of a real Warsaw driving school ended with "W seedzie
-zapisujemy tylko dane potwierdzone w publicznych zrodlach", which is a note to
-whoever maintains the fixtures, printed as the first paragraph a candidate reads
-and indexed by search engines. Four Driver Zone articles were worse: their body
-text explained what the seed demonstrates and what the product should support
-one day, to a reader who came for the subject.
-
-Machine-readable provenance is a different thing and stays: `metadata={"source":
-"demo_seed"}` is how AN-08 tells demo rows apart, and no user sees it.
+"""The seed never tells a user how the seed works: no fixture notes in text a reader sees.
+`metadata={"source": "demo_seed"}` stays, since it is machine-readable and never shown.
 """
 
 from __future__ import annotations

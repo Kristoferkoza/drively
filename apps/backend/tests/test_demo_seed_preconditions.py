@@ -1,12 +1,5 @@
-"""L26-RUN-06: a seed that cannot finish must not start.
-
-Without the official theory catalog the seed used to write twenty-seven schools
-and seventy-eight offers, then raise. That leaves a database which looks seeded,
-has nobody to log in as, and says nothing about why - and "clean machine" is
-exactly the scenario where somebody meets it for the first time.
-
-These tests hold the order: the precondition is read-only, it runs before the
-first write, and its message names the file and the command that produces it.
+"""A seed that cannot finish must not start: the precondition is read-only, runs before the
+first write, and names the missing file and the command that produces it.
 """
 
 import pytest
@@ -54,11 +47,8 @@ def test_the_message_names_the_file_and_the_command_that_imports_it():
 
 
 def test_a_partial_catalog_is_refused_with_a_different_reason(seeded_questions):
-    """Imported but unusable is not the same problem as not imported.
-
-    The blueprint picker gets there first and says which scope and how many
-    points fall short, which is more useful than anything this layer could add.
-    What matters here is only that the two failures do not read alike.
+    """Imported but unusable is a different failure from not imported,
+    and the blueprint picker already explains it.
     """
 
     Question.objects.update(points=1)

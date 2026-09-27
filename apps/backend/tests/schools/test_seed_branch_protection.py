@@ -1,16 +1,6 @@
-"""A branch cannot be left with a protected row nobody deletes.
-
-Reseeding a demo database is how a browser session is prepared, and twice it
-stopped working the same way: a model gained a ``PROTECT`` foreign key to
-``Branch``, nothing in the seed teardown knew about it, and the first row made
-through the product left the database unseedable until somebody deleted it by
-hand. ``TheorySession`` was the first, ``OfficeTask`` the second, and
-``StudentLead`` would have been the third: it was still missing when this test
-was written.
-
-So the list stops being maintained by memory. The first test compares it
-against Django's own relation graph, and the second proves the teardown really
-clears a row of every one of them.
+"""A branch cannot be left with a protected row nobody deletes, or the demo database becomes
+unseedable: the list of ``PROTECT`` relations to ``Branch`` is compared with Django's relation
+graph, and the teardown is proved to clear a row of each.
 """
 
 from datetime import timedelta

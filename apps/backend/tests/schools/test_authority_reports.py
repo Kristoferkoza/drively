@@ -1,13 +1,6 @@
-"""L26-LEX-04, the reports a school owes the starosta.
-
-Art. 27 ust. 1: the list of participants with the date of the first class
-(pkt 1) and the annual report on the courses run (pkt 6). The product
-generates the document; the school files it, the same decision as PKK.
-
-Pkt 3 and pkt 4 reports (internal exam dates, completed participants' data)
-were removed under QA-PRAWO-001: both provisions are repealed in the current
-consolidated text, and pkt 4 additionally disclosed a graduate's PESEL, date
-and place of birth and address to the starosta without a valid legal basis.
+"""The reports a school owes the starosta under art. 27 ust. 1: participants with the first
+class date (pkt 1) and the annual course report (pkt 6); the product generates, the school
+files. Pkt 3 and pkt 4 are repealed, and pkt 4 would disclose a graduate's PESEL.
 """
 
 from datetime import date, timedelta
@@ -45,7 +38,7 @@ def _school_with_manager(name):
 
 def _narrowed_manager(school, scope):
     """A manager whose reach is narrower than the school: refused by the staff
-    API as a contradiction (QA-26), so built directly for the wrong state."""
+    API as a contradiction, so built directly for the wrong state."""
     return create_membership(
         create_user(f"report-{scope.lower()}@example.com"),
         school,
@@ -90,7 +83,7 @@ def test_the_participants_report_lists_active_students_and_the_first_class():
 
 
 def test_the_participants_report_ignores_theory_sessions_already_in_the_past():
-    """QA-PRAWO-005: the oldest session the school ever ran is not "the first
+    """The oldest session the school ever ran is not "the first
     class" of a course starting today; the nearest upcoming one is."""
     school, client = _school_with_manager("OSK Starosta Historia")
     _enrollment(school, "a")
@@ -182,7 +175,7 @@ def test_a_course_running_over_the_new_year_is_started_but_not_finished():
 @pytest.mark.parametrize("scope", [SchoolStaffDataScope.BRANCHES, SchoolStaffDataScope.OWN])
 @pytest.mark.parametrize("url", [PARTICIPANTS_URL, ANNUAL_URL])
 def test_the_reports_refuse_a_member_whose_reach_is_narrower_than_the_school(scope, url):
-    """QA-29: both reports go to the authority for the whole centre, so a
+    """Both reports go to the authority for the whole centre, so a
     member scoped to branches or to own rows is refused with the reason named."""
     school = create_school("OSK Zgłoszenia Zakres")
     narrowed = _narrowed_manager(school, scope)

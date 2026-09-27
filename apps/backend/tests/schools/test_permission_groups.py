@@ -1,8 +1,5 @@
-"""The panel's grouping of permissions, and the invariants it depends on.
-
-The groups, the pairs and the implications are declarations, and a declaration
-that drifts from the gates it describes is worse than no declaration: it makes
-the screen confidently wrong. These tests are what keeps the three in step.
+"""The panel's permission groups, pairs and implications are declarations,
+and these tests keep them in step with the gates they describe.
 """
 
 import pytest
@@ -32,12 +29,8 @@ def test_every_pair_names_two_known_keys_in_view_then_manage_order():
 
 
 def test_every_manage_key_opens_its_own_view_gate():
-    """The invariant the three-state control rests on.
-
-    Two of these pairs failed this before the pair control existed:
-    ``canEditLessonDocumentation`` was absent from the documentation view group
-    and ``canEditTeachingNotes`` from the teaching-note one, so the holder had
-    write access to a document they could not open.
+    """The invariant the three-state control rests on:
+    every edit key sits in its own view group.
     """
     view_gate_by_pair = {
         "lessons": keys.LESSON_VIEW_PERMISSION_KEYS,
@@ -82,11 +75,8 @@ def test_declared_implications_name_a_real_key_and_a_real_group():
 
 
 def test_a_declared_implication_reaches_outside_the_group_that_grants_it():
-    """An implication is worth showing only when it crosses a group boundary.
-
-    Access a group grants to itself is already visible in that group's own
-    controls; repeating it would be noise, and hiding a cross-group grant is
-    exactly the silence this whole change removes.
+    """An implication is shown only when it crosses a group boundary;
+    within a group, its own controls already show it.
     """
     group_of_key = {}
     for group in perms.WORK_PERMISSION_GROUPS:
@@ -109,11 +99,8 @@ def test_implications_resolve_against_a_permission_map():
     assert all(entry["via"] == "Prowadzenie zajęć" for entry in teaching)
 
 
-# Frozen on purpose. Adding a key to a gate group hands that key everything the
-# group opens, which is how a checkbox quietly stops meaning what it says (the
-# office preset used to declare three documentation permissions False while
-# holding all three, because canManageLessons sat in their groups). Changing
-# this dict is allowed; changing it without noticing is not.
+# Frozen on purpose: a key added to a gate group gets everything the group opens,
+# so changing this dict is allowed, changing it without noticing is not.
 _GATE_GROUPS = {
     "AVAILABILITY_VIEW_PERMISSION_KEYS": (
         "canTeachLessons",

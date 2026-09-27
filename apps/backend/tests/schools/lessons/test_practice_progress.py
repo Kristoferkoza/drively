@@ -108,7 +108,7 @@ def test_my_course_progress_reports_used_and_reserved_practice_units():
 
 
 def test_my_course_progress_reports_theory_attendance_not_the_dead_counter():
-    """QA-DATA-002: theory_done stopped being written when L26-TEO-01 shipped
+    """theory_done stopped being written when theory attendance shipped
     the attendance register, so a student's own course card must not show 0
     hours after they sat through a full register-tracked class."""
     student = create_user("progress-theory-student@example.com")

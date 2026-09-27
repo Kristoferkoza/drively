@@ -1,10 +1,5 @@
-"""QA-WEB-043, the membership audit trail can finally be read back.
-
-``SchoolStaffMembershipAudit`` has recorded every status and permission
-change since it was introduced, and the staff card's own copy promises it
-("zostaje w historii czlonkostwa"), but nothing in ``api/``, ``selectors/``
-or ``urls/`` ever read it. These tests pin the endpoint that gives the
-existing audit trail a screen, its ordering, its school scope and its gate.
+"""The membership audit trail read back, as the staff card promises: its ordering, its school
+scope and its gate.
 """
 
 import pytest
@@ -29,7 +24,7 @@ def _setup(admin_permissions=MANAGER_WORK_PERMISSIONS):
     admin_membership = create_membership(admin, school, admin_permissions)
     # School-wide on purpose: the first test grants the office keys, which the
     # card refuses next to the "own rows" scope the helper would derive for an
-    # instructor (QA-26). The trail is the subject here, not the reach.
+    # instructor. The trail is the subject here, not the reach.
     target = create_membership(
         colleague,
         school,

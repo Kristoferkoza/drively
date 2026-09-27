@@ -37,7 +37,7 @@ def _enroll_with_promotion_code(email: str, *, base_price: int, promotion_code: 
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     school = DrivingSchool.objects.create(name="OSK Promocje Drively", city="Warszawa")
-    # A school in onboarding cannot sell (L26-PAY-02); this test is about the
+    # A school in onboarding cannot sell; this test is about the
     # commission split, not about the gate.
     approve_school_seller_account(school)
     offer = SchoolCourseOffer.objects.create(
@@ -136,11 +136,8 @@ def test_checkout_session_accepts_full_discount_code_and_grants_access(user):
 
 @override_settings(FEATURE_MARKETPLACE=True)
 def test_promotion_discount_smaller_than_commission_is_absorbed_by_platform_fee():
-    # QA-FIN-003: the commission base stays the offer price (PRODUCT.md §2),
-    # so a Drively promo code costs Drively its own commission first. Here the
-    # discount (1% of 4000 = 40) is smaller than the course-enrollment default
-    # commission (1.5% of 4000 = 60), so the school's payout is fully
-    # protected: it gets exactly what it would have without any discount.
+    # The commission base stays the offer price (PRODUCT.md §2), so a platform promo code costs
+    # the platform its commission first: 40 off is below the 60 commission and the payout is whole.
     PaymentPromotionCode.objects.create(
         code="SMALL10",
         name="Mały rabat Drively",
@@ -163,10 +160,8 @@ def test_promotion_discount_smaller_than_commission_is_absorbed_by_platform_fee(
 
 @override_settings(FEATURE_MARKETPLACE=True)
 def test_promotion_discount_larger_than_commission_floors_platform_fee_at_zero():
-    # Discount (10% of 4000 = 400) exceeds the full-price commission
-    # (1.5% of 4000 = 60): Drively's fee floors at 0 rather than going
-    # negative, and only the excess beyond Drively's own commission spills
-    # onto the seller_amount actually collected.
+    # 400 off exceeds the 60 commission: the platform fee floors at 0, and only the excess
+    # spills onto the seller amount.
     PaymentPromotionCode.objects.create(
         code="BIG10",
         name="Duży rabat Drively",

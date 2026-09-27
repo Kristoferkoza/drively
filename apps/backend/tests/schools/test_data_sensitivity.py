@@ -1,8 +1,5 @@
-"""L26-ABAC-03: classification decides reads, and it fails closed.
-
-Every test here is about the *policy*, not about a screen. The point of
-separating the tag from the check is that these rules hold identically wherever
-a tagged resource is serialized, so this is where they are pinned.
+"""Classification decides reads and fails closed; pinned at the policy,
+since the rules hold wherever a tagged resource is serialized.
 """
 
 from itertools import count
@@ -65,13 +62,8 @@ def test_financial_needs_the_finance_capability():
 
 
 def test_personal_needs_the_owning_modules_view_capability():
-    """Personal data is opened by the module that holds it, by nothing else.
-
-    An owner/office shortcut used to sit above this check, first as four stored
-    ``is_*`` columns and then as the same tiers derived from the permission map.
-    Either way one unrelated management key opened every personal field in the
-    product. The module capability was already the rule underneath; now it is
-    the only one, so asking without naming a module answers no.
+    """Personal data is opened by the module that holds it and nothing else,
+    so asking without naming a module answers no.
     """
     office = _membership({**EMPTY_WORK_PERMISSIONS, "canManageStudents": True})
     owner = _membership(MANAGER_WORK_PERMISSIONS)
@@ -99,12 +91,8 @@ def test_personal_is_closed_without_office_owner_or_that_module():
 
 
 def test_the_instructor_preset_does_reach_document_personal_data():
-    """Pins an existing product decision, not a new grant.
-
-    ``INSTRUCTOR_WORK_PERMISSIONS`` already carries ``canViewDocuments``, so an
-    instructor reads the personal data of the documents module, classification
-    inherits that, it does not widen it. Written down because it is the one
-    place where "personal" is open to someone who is neither office nor owner.
+    """The instructor preset carries ``canViewDocuments``, so an instructor reads the documents
+    module's personal data; classification inherits that grant, it does not widen it.
     """
     instructor = _membership(INSTRUCTOR_WORK_PERMISSIONS)
 

@@ -11,11 +11,8 @@ from tests.helpers.schools import create_lesson_fixture
 
 pytestmark = pytest.mark.django_db
 
-# DB tests for the lesson documentation foundation.
-# ensure_lesson_completion_documentation is called by EVERY mutation (edit,
-# signatures, lock, correction), yet its own behavior (idempotency, backfill of the
-# legacy note, default STAFF_ONLY visibility) had no dedicated test outside the API
-# path. Complements the existing test_lesson_documentation_api suite.
+# ``ensure_lesson_completion_documentation`` runs on every documentation mutation; these pin
+# its idempotency, the legacy note backfill and the default STAFF_ONLY visibility directly.
 
 
 def test_ensure_creates_official_entry_and_staff_only_teaching_note():

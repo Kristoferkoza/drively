@@ -1,4 +1,4 @@
-"""L26-OPER-05: filing a problem report from any surface."""
+"""Filing a problem report from any surface."""
 
 import logging
 

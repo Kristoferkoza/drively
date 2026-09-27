@@ -1,16 +1,6 @@
-"""Pure-function unit tests for the availability slot geometry.
-
-These cover the DB-free core of ``apps.schools.services.availability``:
-``is_lesson_within_availability_slots`` (does a lesson fit inside the
-available/blackout slots), ``validate_availability_slot_overlaps`` (reject
-overlapping ranges within the same weekday/date scope), and
-``build_resolved_availability_segments`` (QA-001: turn a weekly schedule and
-its overlapping date exceptions into one already-decided segment per range,
-instead of the calendar drawing them as two competing peers).
-
-They complement the heavier API/DB tests in ``test_availability.py`` and
-``test_calendar.py`` by exercising boundary conditions directly on slot
-dicts, so they run without touching the database.
+"""Database-free tests of the availability slot geometry: fitting a lesson, rejecting
+overlapping ranges, and resolving a weekly schedule and its date exceptions into one
+decided segment per range.
 """
 
 from datetime import datetime, time
@@ -207,7 +197,7 @@ def test_overlapping_date_exceptions_on_different_dates_are_valid():
 
 
 def test_full_day_unavailability_override_collapses_into_one_segment():
-    # QA-001's own reproduction: a weekly schedule (12:00-17:00) and a
+    # A weekly schedule (12:00-17:00) and a
     # full-day exception (00:00-23:59, unavailable) on the same day must
     # resolve into one decided segment, not two overlapping peers.
     day = _aware(2026, 8, 11, 0).date()
@@ -259,10 +249,8 @@ def test_extra_availability_exception_outside_weekly_schedule_resolves_alone():
 
 
 def test_portion_of_day_with_no_record_stays_unrendered():
-    # A day only partially covered by the weekly schedule renders only the
-    # covered portion. The uncovered rest is not defaulted to "unavailable":
-    # that default only resolves a single proposed lesson, it is not what the
-    # calendar draws for a stretch of the day nobody declared anything about.
+    # Only the covered part of a partially scheduled day is drawn; "unavailable" resolves a
+    # single proposed lesson, not a stretch nobody declared anything about.
     day = _aware(2026, 7, 6, 0).date()  # Monday
     weekly = _weekly_slot(day.weekday(), time(8, 0), time(12, 0), uuid="weekly-1")
 
@@ -285,10 +273,8 @@ def test_day_with_no_relevant_slot_yields_no_segments():
 
 
 def test_adjacent_segments_from_different_records_are_not_merged():
-    # Two back-to-back date exceptions happen to share a boundary and the
-    # same resolved state, but they are different records: the calendar must
-    # not silently fuse them into one, since dragging the merged block would
-    # then not correspond to either one's own stored range.
+    # Two touching exceptions with the same state stay two records, because dragging a fused
+    # block would match neither one's stored range.
     day = _aware(2026, 7, 6, 0).date()
     morning = _date_slot(day, time(8, 0), time(12, 0), uuid="exception-a")
     afternoon = _date_slot(day, time(12, 0), time(16, 0), uuid="exception-b")

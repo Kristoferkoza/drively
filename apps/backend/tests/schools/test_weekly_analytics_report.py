@@ -1,4 +1,4 @@
-"""L26-AN-09 slice 2/2: the panel stops waiting to be visited.
+"""The panel stops waiting to be visited.
 
 The interesting cases are all about not sending twice and not telling the wrong
 person about money. The report itself is three counts.
@@ -97,7 +97,7 @@ def test_an_instructor_speaks_for_a_room_and_gets_nothing():
 
 
 def test_a_finance_only_membership_gets_no_report():
-    """QA-SEC-003: ``canManageFinances`` alone used to read as ``is_manager``
+    """``canManageFinances`` alone used to read as ``is_manager``
     and receive the weekly report meant for whoever runs the school."""
     school = create_school("OSK Raport")
     finance_only = create_membership(
@@ -125,10 +125,9 @@ def test_a_membership_with_only_the_explicit_permission_gets_the_report():
 
 
 def test_a_revoked_managers_permissions_stay_but_the_report_stops():
-    """QA-SEC-003 (F2): revoking a membership does not clear its stored
-    ``permissions`` map, only its ``status``, so the population query has to
-    check both. Without it, a fired manager who still carries
-    ``canManageSchoolOperations`` would keep receiving the school's figures."""
+    """Revoking keeps the stored ``permissions``, so the recipient query checks the status too,
+    or a fired manager keeps receiving the school's figures.
+    """
     school = create_school("OSK Raport")
     membership = _manager(school, "report-revoked@example.com")
     membership.status = SchoolStaffMembershipStatus.REVOKED

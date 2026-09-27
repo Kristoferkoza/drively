@@ -125,11 +125,9 @@ def test_create_background_people_builds_instructors_and_students():
 
 
 def test_background_people_never_share_a_name():
-    """QA-41: the panel tells one learner from another by name, so two of them
-    carrying the same one is a defect of the demo data, not of the dialogs
-    reading it. Before this, the surname advanced with the same modulus as the
-    first name, so a roster of ninety held sixteen distinct people and five or
-    six "Natalia Kowal" among them."""
+    """Background learners get distinct names,
+    because the panel tells one learner from another by name.
+    """
     call_command("seed_school_course_offers", reset=True)
     school = _managed_school()
 

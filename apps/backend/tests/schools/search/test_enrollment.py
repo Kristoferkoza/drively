@@ -35,7 +35,7 @@ pytestmark = pytest.mark.django_db
 def _selling_school(**fields):
     """A school approved to take money, because these tests buy a course.
 
-    A school in onboarding cannot sell (L26-PAY-02), and the subject here is
+    A school in onboarding cannot sell, and the subject here is
     the enrollment checkout, not the gate in front of it.
     """
     school = DrivingSchool.objects.create(**fields)
@@ -100,7 +100,7 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     assert enrollment.assigned_instructor is None
     assert enrollment.selected_service_addons == []
     assert enrollment.total_price == 3900
-    # AN-08: this path is the paid Drively checkout, so the match belongs to the
+    # This path is the paid Drively checkout, so the match belongs to the
     # marketplace, the column has to say so, not fall back to its default.
     assert enrollment.source == CourseEnrollmentSource.MARKETPLACE
 
@@ -243,7 +243,7 @@ def test_course_offer_enrollment_forces_no_theory_for_practice_only_variant(
     enrollment = CourseEnrollment.objects.get(user=user)
     assert enrollment.theory_mode == CourseTheoryMode.NONE
     assert enrollment.theory_required == 0
-    # QA-WEB-086: B+E has no statutory theory minimum at all (§ 9 ust. 1 pkt 1
+    # B+E has no statutory theory minimum at all (§ 9 ust. 1 pkt 1
     # omits the trailer categories), so there is no first aid figure to claim.
     assert enrollment.first_aid_required == 0
 
@@ -450,7 +450,7 @@ def test_course_offer_enrollment_uses_selected_course_variant(django_user_model)
     assert enrollment.course_variant == variant
     assert enrollment.course_label == "Kurs B · Kurs B ekspresowy"
     assert enrollment.total_price == 5300
-    # QA-WEB-086: the variant's 30h theory total is 26h of lectures plus 4h of
+    # The variant's 30h theory total is 26h of lectures plus 4h of
     # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate first aid block.
     assert enrollment.theory_required == 26
     assert enrollment.first_aid_required == 4
@@ -736,7 +736,7 @@ def test_course_offer_enrollment_rejects_unmatched_service_addon_category(
 def test_course_offer_enrollment_requires_the_early_service_start_request(
     django_user_model,
 ):
-    """QA-PRAWO-002. Art. 15 ust. 3 / art. 21 ust. 2 u.p.k. require an explicit
+    """Art. 15 ust. 3 / art. 21 ust. 2 u.p.k. require an explicit
     request to start performance before the withdrawal deadline; the checkout
     must refuse to charge without it, not assume the request was made."""
     user = create_user(
@@ -771,7 +771,7 @@ def test_course_offer_enrollment_requires_the_early_service_start_request(
 def test_course_offer_enrollment_requires_the_early_service_start_field(
     django_user_model,
 ):
-    """QA-PRAWO-002. The field is required, not merely checked for truthiness:
+    """The field is required, not merely checked for truthiness:
     an old client that never sends it must 400 too, not fall back to a
     default that silently grants the request nobody made."""
     user = create_user(
@@ -805,10 +805,9 @@ def test_course_offer_enrollment_requires_the_early_service_start_field(
 def test_course_offer_enrollment_records_the_early_service_start_consent(
     django_user_model,
 ):
-    """QA-PRAWO-002. Once accepted, the request has to be stored the same way
-    the driver-zone material and subscription checkouts already store it: a
-    PaymentCheckoutConsent row with its version, statement, IP and user agent,
-    not just a boolean nobody persists."""
+    """An accepted early-start request is stored as a PaymentCheckoutConsent row with version,
+    statement, IP and user agent, as the other checkouts store it.
+    """
     user = create_user(
         email="zgoda-zapisana@example.com",
         password="testpass123",
@@ -849,10 +848,8 @@ def test_course_offer_enrollment_records_the_early_service_start_consent(
         consent_type=PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
     )
     assert service_start_consent.version
-    # The stored statement has to name the course, not the generic "digital
-    # content" wording written for materials and subscriptions - a driving
-    # course is not digital content, and the evidence has to say what the
-    # buyer actually requested (QA-PRAWO-002).
+    # The stored statement names the course, not the "digital content" wording
+    # of materials and subscriptions.
     assert "szkolenia" in service_start_consent.statement
     assert "dostępu cyfrowego" not in service_start_consent.statement
     assert service_start_consent.ip_address == "203.0.113.10"
@@ -914,7 +911,7 @@ def test_course_offer_enrollment_sets_first_aid_hours_by_category(
     assert response.status_code == 201
     enrollment = CourseEnrollment.objects.get(user=user)
     # Carving first aid out of the offer's advertised theory total keeps the
-    # sum equal to what the buyer saw before paying (QA-WEB-086).
+    # sum equal to what the buyer saw before paying.
     assert enrollment.first_aid_required == expected_first_aid_required
     assert enrollment.theory_required == expected_theory_required
     assert enrollment.theory_required + enrollment.first_aid_required == offer_theory_hours

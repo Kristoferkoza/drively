@@ -1,8 +1,5 @@
-"""L26-OPS-02, time/priority filters and paging on the operational inbox.
-
-The inbox read model itself is covered by ``test_operations_inbox.py``; this
-file pins the query layer around it: what the filters select, what the counts
-mean once a filter is on, and what a bad filter value does.
+"""The query layer around the operations inbox: what the filters select, what the counts mean
+under a filter, and what a bad value does; the read model is in ``test_operations_inbox.py``.
 """
 
 from datetime import timedelta

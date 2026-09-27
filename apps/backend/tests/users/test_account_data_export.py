@@ -67,10 +67,8 @@ def test_export_never_carries_a_credential():
 
     payload = json.loads(_export(person).content)
 
-    # Checked on the keys of the rendered file, not on the field list the
-    # service builds, so a model that starts storing a secret is caught here
-    # rather than in review. The prose of a section description may of course
-    # mention the word.
+    # Checked on the keys of the rendered file, so a model that starts storing a secret is caught
+    # here; section prose may mention the word.
     exported_keys = set(payload["konto"])
     for section in payload["sekcje"]:
         for row in section["dane"]:

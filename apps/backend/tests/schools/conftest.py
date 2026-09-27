@@ -1,10 +1,5 @@
-"""Shared fixtures for the tests/schools package.
-
-These fixtures are designed for direct-service tests (no HTTP client) that
-exercise lesson scheduling and rescheduling logic.  They mirror the setup
-used in tests/schools/lessons/ but expose named pytest fixtures instead of
-the imperative create_lesson_fixture() helper so that tests can declare only
-the pieces they actually need.
+"""Shared fixtures for direct-service tests of lesson scheduling: named pytest fixtures, so a
+test declares only the pieces it needs.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -66,11 +61,8 @@ def instructor_membership(school, instructor_user):
 
 @pytest.fixture()
 def staff_membership(school, instructor_user):
-    """Manager-level membership used as the *acting* membership in service calls.
-
-    Reuses instructor_user so that availability checks for that instructor pass
-    when we reference the same instructor in lesson payloads.  The membership
-    has both manager and instructor permissions.
+    """Manager-level membership acting in service calls, on instructor_user so availability
+    checks for that instructor pass; it holds manager and instructor permissions.
     """
     membership = create_membership(
         instructor_user,
@@ -109,11 +101,8 @@ def enrollment(school, student_user):
 
 @pytest.fixture()
 def future_available_range(school, staff_membership):
-    """A (starts_at, ends_at) tuple >25 h ahead, 90 min long, fully within
-    the instructor/school availability (Mon-Fri 08:00-20:00).
-
-    Starts at 10:00 on a weekday at least 25 hours from now so the 24-hour
-    proposal validation (validate_lesson_proposal_start) passes.
+    """A (starts_at, ends_at) pair at 10:00 on a weekday over 25 h ahead, 90 min long, inside
+    the Mon-Fri 08:00-20:00 availability, so the 24-hour proposal rule passes.
     """
     # get_next_available_lesson_start(days_ahead=2) gives us a weekday 2+ days
     # out at 10:00 local time, well beyond the 24-hour window.
@@ -124,13 +113,8 @@ def future_available_range(school, staff_membership):
 
 @pytest.fixture()
 def outside_availability_range(school, staff_membership):
-    """A (starts_at, ends_at) tuple >25 h ahead, 90 min long, OUTSIDE
-    the instructor availability (Mon-Fri 08:00-18:00).
-
-    Uses 20:00-21:30 on a weekday ≥2 days ahead so:
-    - >25 h from now (no 24-hour proposal-window collision)
-    - The weekly availability ends at 18:00, so 20:00-21:30 is not covered
-    - No date exception covers this slot (none created in these fixtures)
+    """A (starts_at, ends_at) pair 20:00-21:30 on a weekday two or more days ahead: past the
+    24-hour proposal window, after the 18:00 end of availability, with no date exception.
     """
     target_date = timezone.localdate() + timedelta(days=2)
     while target_date.weekday() >= 5:

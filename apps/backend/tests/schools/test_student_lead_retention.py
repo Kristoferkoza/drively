@@ -1,6 +1,6 @@
-"""L26-MKT-01 - inquiries are kept for two years and then deleted.
+"""Inquiries are kept for two years and then deleted.
 
-Owner's ruling of 2026-07-31. Unlike the funnel log, this table can name a
+Unlike the funnel log, this table can name a
 person, so the window is a privacy clock rather than an answer to growth.
 """
 

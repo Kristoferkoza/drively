@@ -1,9 +1,4 @@
-"""A school cannot take money until a human approved its company data.
-
-The account used to come into existence ACTIVE the first time anything looked at
-it, so nobody ever said yes and the platform was settling against numbers it had
-never been given (L26-PAY-02).
-"""
+"""A school cannot take money until a human approved its company data."""
 
 import pytest
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -124,7 +119,7 @@ def test_a_number_with_a_typo_is_refused(validator, value):
         validator(value)
 
 
-# QA-WEB-083: the public course-offer payload reads this read-only helper
+# The public course-offer payload reads this read-only helper
 # instead of calling `get_school_seller_account_for_sale`/`ensure_*`, because
 # neither raising nor writing a row belongs behind an anonymous GET request.
 def test_a_school_that_never_submitted_anything_cannot_accept_payments(school):

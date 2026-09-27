@@ -33,13 +33,8 @@ def _buy_theory_access(user):
 
 
 def test_renewing_early_adds_to_the_running_period(user):
-    """Buying again while access runs extends it instead of restarting it.
-
-    The regression this guards: the new expiry used to be counted from the
-    moment of payment, so a learner renewing with time left paid twice for the
-    overlap. Nothing revoked the old row, so access never dropped and no test
-    failed, which is exactly why this one asserts the date rather than the fact
-    of having access.
+    """Buying again while access runs extends it from the current expiry, not from the payment;
+    asserted by date, because access alone never drops and would hide the overlap.
     """
     _buy_theory_access(user)
     first_expiry = _theory_expiry(user)
@@ -55,14 +50,8 @@ def test_renewing_early_adds_to_the_running_period(user):
 
 
 def test_renewing_early_extends_the_subscription_period_too(user):
-    """QA-CODE-001: the subscription row must agree with the entitlement it
-    grants, or the period-end sweep expires an entitlement whose own
-    expires_at is still in the future.
-
-    Each renewal creates its own PaymentSubscription row (one per checkout
-    session), so this used to always start the new row's period at "now",
-    ending it before the entitlement it granted. This asserts the date, not
-    just presence, for the same reason the entitlement test above does.
+    """Each renewal's subscription row must end with the entitlement it grants, or the period-end
+    sweep expires an entitlement that is still running; asserted by date, as above.
     """
     _buy_theory_access(user)
     first_entitlement_expiry = _theory_expiry(user)

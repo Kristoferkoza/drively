@@ -1,9 +1,5 @@
-"""L26-ABAC-03 slice 2: the export ceiling.
-
-Never export a field the subject could not read on screen. The finance CSV is
-the case that makes the rule concrete: the endpoint is finance-gated, but the
-first two columns are a student's name and e-mail. Being granted the books is
-not being granted the address book.
+"""The export ceiling: never export a field the reader could not see on screen. Being granted
+the books is not being granted the address book.
 """
 
 import csv
@@ -77,7 +73,7 @@ def test_office_standing_exports_the_personal_columns_too(school_with_student):
 
 
 def test_finance_export_neutralizes_a_formula_in_a_student_name(school_with_student):
-    """CWE-1236: a student controls their own name, so a name beginning with a
+    """A student controls their own name, so a name beginning with a
     formula trigger must be quoted in the export a spreadsheet opens, never left
     as live code."""
     attacker = create_user(

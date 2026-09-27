@@ -1,10 +1,5 @@
-"""A collision the reader cannot open is a collision without a name.
-
-The school-level preview reads every branch, because a change to the school's
-hours breaks lessons wherever they sit. The gate is ``canManageAvailability``,
-which is not a school-wide reach key, so a member scoped to one branch holds it
-too: without this they could submit an empty week and read a learner's name out
-of the preview for a lesson they cannot open anywhere else in the panel.
+"""A collision the reader cannot open is a collision without a name: the school-level
+preview reads every branch, and ``canManageAvailability`` is held by branch-scoped members.
 """
 
 from datetime import datetime, time, timedelta

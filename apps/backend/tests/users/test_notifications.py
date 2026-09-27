@@ -72,7 +72,7 @@ def test_authenticated_user_can_update_notification_preferences():
 
 
 def test_giving_marketing_consent_stamps_when_and_which_version():
-    """QA-MAIL-004: a boolean alone does not demonstrate consent (art. 7 GDPR)."""
+    """A boolean alone does not demonstrate consent (art. 7 GDPR)."""
     user = create_user(email="consenting@example.com", password="StrongPass123!")
     client = authenticated_client(user)
 
@@ -91,7 +91,7 @@ def test_giving_marketing_consent_stamps_when_and_which_version():
 
 
 def test_withdrawing_marketing_consent_leaves_a_trace_and_keeps_the_original_grant():
-    """QA-MAIL-004: withdrawal must not erase when and what was originally agreed to."""
+    """Withdrawal must not erase when and what was originally agreed to."""
     user = create_user(email="withdrawing@example.com", password="StrongPass123!")
     client = authenticated_client(user)
     client.patch("/api/v1/auth/preferences/", {"marketing": True}, format="json")

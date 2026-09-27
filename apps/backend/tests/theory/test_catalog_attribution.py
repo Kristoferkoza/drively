@@ -1,8 +1,5 @@
-"""The theory screens name where the questions come from (LEGAL-06).
-
-The owner's decision is to serve the ministry's catalogue online with an
-attribution rather than a licence, so the sentence carrying that attribution is
-the product's side of the bargain and is worth a test.
+"""The theory screens name the source of the questions: the ministry's catalogue is served
+with an attribution rather than a licence, and this sentence is our side of that.
 """
 
 import pytest

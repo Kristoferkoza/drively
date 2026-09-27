@@ -4,12 +4,8 @@ from .selectors.common import get_school_id_for_reference
 
 
 def build_school_media_throttle_ident(user_pk, school_pk):
-    """The bucket identity shared by the throttle and the ``mediaLimits`` payload.
-
-    Both sides key on the school's primary key rather than on the URL segment:
-    the segment accepts the uuid and the slug alike, and two
-    spellings of one school must never mean two budgets, or, worse, a limit
-    that counts under one spelling and reports "available" under the other.
+    """The bucket identity shared by the throttle and the ``mediaLimits`` payload, keyed on
+    the school's pk because the URL accepts a uuid or a slug for the same school.
     """
 
     return f"{user_pk}:{school_pk}"

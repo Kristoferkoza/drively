@@ -1,20 +1,6 @@
-"""Whose address an address-keyed limit actually counts.
-
-Every call the web makes to this backend opens its own socket, so before the web
-forwarded the caller's address there was one address for the whole site: `login`
-at 10/min stopped meaning ten attempts per person and started meaning ten for
-everyone at once, and the sixth guest of the day could not sit the mock exam.
-
-What decides the answer is `NUM_PROXIES`, which is how many hops in front of this
-service are trusted to have appended an address. The two properties below are the
-ones that make it either a fix or a hole:
-
-* trusting one hop has to give two callers two buckets, otherwise forwarding the
-  address bought nothing;
-* trusting nothing has to ignore the header completely, because this backend is
-  reachable directly by the mobile app, and a header anyone can write is a limit
-  anyone can reset. That is the audit of 2026-08-01 in one sentence, and it is
-  why the shipped default is 0.
+"""Whose address an address-keyed limit counts, decided by `NUM_PROXIES`: trusting one hop
+must give two callers two buckets, and trusting none must ignore the header entirely,
+since the mobile app reaches this backend directly and anyone can write that header.
 """
 
 import pytest
@@ -72,11 +58,8 @@ def test_one_trusted_hop_still_counts_a_single_caller():
 @trusting(0)
 @throttle_rate("anon")
 def test_trusting_nothing_ignores_an_address_the_caller_wrote():
-    """The shipped default, and the reason it is the default.
-
-    Both requests arrive on the same socket carrying different invented
-    addresses. Honouring them would hand every anonymous caller a fresh budget
-    for the price of one header.
+    """The shipped default: invented addresses on one socket must not buy
+    every anonymous caller a fresh budget.
     """
 
     cache.clear()

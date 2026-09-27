@@ -1,8 +1,5 @@
-"""QA-OPS-005 D2: the automatic half of getting a PENDING refund to a terminal
-status. DemoProviderAdapter answers immediately, so a demo refund settles in
-one pass; Przelewy24Adapter has no real answer yet (L26-PAY-03 slice 3/3), so
-its refund must stay PENDING without blocking the demo refunds behind it in
-the same batch.
+"""Reconciliation brings PENDING refunds to a terminal status: a demo refund settles in one
+pass, and a Przelewy24 refund with no answer yet stays PENDING without blocking the batch.
 """
 
 from unittest.mock import patch

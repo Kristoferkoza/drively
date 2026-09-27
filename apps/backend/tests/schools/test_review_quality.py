@@ -1,14 +1,6 @@
-"""How the school's reviews are moving (L26-AN-10 slice 6/8, AN-012).
-
-Two things carry most of the assertions.
-
-**The average must match the one the reviews page already shows**, i.e. public
-reviews only. A trend computed over a wider set would drift from a number a
-click away, and nobody would be able to tell which of the two is wrong.
-
-**The sample travels with the average.** A month with two reviews and a month
-with sixty produce the same kind of number, so every point is checked for
-carrying its own count.
+"""How the school's reviews are moving: the average matches the reviews page (public reviews
+only), and every point carries its own count, since two reviews and sixty make the same
+kind of number.
 """
 
 from datetime import date
@@ -114,7 +106,7 @@ def test_reviews_older_than_the_window_leave_the_trend(school):
 
 
 def test_the_comment_share_counts_comments_without_reading_them(school):
-    """AN-012 rules out sentiment analysis; this only asks whether text exists."""
+    """The spec rules out sentiment analysis; this only asks whether text exists."""
     _review(school, comment="Bardzo dobry instruktor")
     _review(school, comment="")
     _review(school, comment="")
@@ -161,7 +153,7 @@ def test_a_hidden_review_does_not_drag_a_category_average_down(school):
 
 
 def test_the_two_questions_the_product_cannot_answer_are_named(school):
-    """Omitting them would imply every question AN-012 asked was answered."""
+    """Omitting them would imply every question the spec asked was answered."""
     unmeasurable = build_review_quality(school, today=TODAY)["unmeasurable"]
 
     assert [item["metric"] for item in unmeasurable] == [
@@ -191,7 +183,7 @@ def test_the_endpoint_answers_for_a_reader_of_reviews(school):
     )
     # Dated today rather than on the fixed TODAY: the endpoint counts its
     # window back from the real clock, and a review pinned to one day leaves
-    # that window when the calendar moves on (DEBT-03).
+    # that window when the calendar moves on.
     _review(school, rating=4, comment="Dobrze", when=timezone.localdate())
     client = authenticated_client(owner)
 

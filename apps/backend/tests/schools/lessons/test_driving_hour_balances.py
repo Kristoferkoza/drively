@@ -219,7 +219,7 @@ def _open_enrollment(student, school, *, practice_done="0.00", practice_required
 
 
 def test_completing_a_standalone_lesson_credits_the_open_matching_enrollment():
-    """QA-DATA-007: a package lesson counts toward this student's practical
+    """A package lesson counts toward this student's practical
     training hours when an enrollment in the same category and school is open
     at lesson time, and the surplus above the plan is not capped away."""
     manager, student, instructor, school, vehicle, category, balance = (

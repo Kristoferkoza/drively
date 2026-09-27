@@ -1,11 +1,6 @@
-"""QA-28: records without a branch column were visible to the whole school.
-
-Office tasks, learner inquiries and service orders had no branch, so a member
-scoped to branches read every one of them, and the theory instructor picker
-offered the whole staff. The owner's ruling of 2026-09-05: a branch column on
-the three models, filed at creation where the creator works, and an empty
-branch means "visible to the whole school" rather than a guessed default. The
-picker is a query fix, not a migration: staff already sit in branches.
+"""Office tasks, learner inquiries and service orders carry a branch filed where the creator
+works, and an empty branch means "the whole school". The theory instructor picker is
+narrowed by query, since staff already sit in branches.
 """
 
 import pytest
@@ -99,10 +94,9 @@ def test_office_tasks_are_filed_where_the_creator_works_and_read_by_branch():
 
 
 def test_an_office_of_two_branches_files_its_task_where_it_says():
-    """QA-44: filing by the creator's home branch answers the school default
-    once a member has more than one, which for a branch-scoped office is a
-    branch outside their own reach. They could not see the task they had just
-    created, and closing it answered 404."""
+    """A member with several branches files a task in a branch they reach, not the school default,
+    or they could not see the task they just created.
+    """
     school, _default_branch, other_branch = _school()
     # Neither branch is the school default, which is what makes the old filing
     # visible: it answered the default, a branch this office cannot reach, so
@@ -152,10 +146,9 @@ def test_an_office_of_two_branches_is_asked_which_branch():
 
 
 def test_an_office_of_two_branches_files_its_vehicle_where_it_says():
-    """QA-46: the fourth caller of the class QA-30 settled. Filing by the
-    creator's home branch answers the school default once a member has more
-    than one, so a branch-scoped office did not see on its own fleet list the
-    vehicle it had just added."""
+    """The same for vehicles: a branch-scoped office sees on its own fleet list
+    the vehicle it just added.
+    """
     school, _default_branch, other_branch = _school()
     second_branch = Branch.objects.create(school=school, name="Nowa Huta")
     both = _member(school, "vehicles-both", [other_branch, second_branch])
@@ -220,7 +213,7 @@ def test_an_office_of_two_branches_is_asked_which_branch_for_a_vehicle():
 def test_editing_a_vehicle_refuses_to_move_it_between_branches():
     """The write serializer is shared with the create, so it accepts the key.
     Accepting it here and dropping it would answer 200 to a request that did
-    not happen (QA-46 review)."""
+    not happen."""
     school, _default_branch, other_branch = _school()
     second_branch = Branch.objects.create(school=school, name="Bronowice")
     both = _member(school, "vehicles-move", [other_branch, second_branch])

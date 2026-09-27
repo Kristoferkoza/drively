@@ -47,10 +47,7 @@ def check_email_settings(
                 "be recorded as skipped and no account could be verified."
             )
         if provider == "resend" and not resend_webhook_secret:
-            # QA-MAIL-011: production on Resend without a configured webhook secret
-            # is back to the exact state the card describes, only quietly instead
-            # of loudly - "delivered" means nothing and nothing ever hears about a
-            # bounce or a complaint.
+            # Without the webhook secret, "delivered" means nothing and no bounce or complaint is ever heard.
             raise ImproperlyConfigured(
                 "RESEND_WEBHOOK_SECRET is empty while EMAIL_PROVIDER=resend. Bounces and "
                 "complaints could never be attributed, and a suppressed address would "

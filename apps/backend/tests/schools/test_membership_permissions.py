@@ -69,7 +69,7 @@ def test_permissions_no_op_when_unchanged_leaves_no_audit_entry():
 
 
 def test_stripping_the_last_full_access_member_is_refused():
-    """QA-WEB-039: full access is a permission set like any other and used to
+    """Full access is a permission set like any other and used to
     be revocable with no floor, including down to nothing, with no other
     membership left in the school to hold it."""
     membership = _membership(OWNER_WORK_PERMISSIONS)
@@ -103,13 +103,7 @@ def test_stripping_full_access_is_allowed_when_another_member_still_holds_it():
 
 
 def test_the_owner_preset_is_still_recognised_as_full_access():
-    """Pins the assumption the floor above relies on.
-
-    ``has_full_staff_access`` requires every key in ``WORK_PERMISSION_KEYS``
-    to be true. ``OWNER_WORK_PERMISSIONS`` is spelled out key by key on
-    purpose (a new permission is never auto-granted to it), so a key added to
-    one list without the other silently turns every owner into a non-full-
-    access membership and the floor above stops protecting anyone, with
-    nothing failing loudly to say so.
+    """The floor relies on ``OWNER_WORK_PERMISSIONS`` holding every key, spelled out by hand,
+    so a key added to one list alone fails here instead of silently.
     """
     assert has_full_staff_access(OWNER_WORK_PERMISSIONS) is True

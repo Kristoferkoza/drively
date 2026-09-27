@@ -1,10 +1,5 @@
-"""L26-MKT-06 - the Drively team can read learner inquiries and change nothing.
-
-The funnel had no window: whether inquiries arrive at all, and whether schools
-answer them, could only be established from a database shell. The admin list is
-that window, and read-only is the whole design. A team member who moved a status
-from here would put a school's queue in a state the school never chose and make
-`handled_by` name somebody who never made the call.
+"""The team can read learner inquiries and change nothing: a status moved from the admin would
+change a school's queue behind its back and misname `handled_by`.
 """
 
 import pytest

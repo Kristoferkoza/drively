@@ -18,11 +18,8 @@ from apps.schools.services.lesson_documentation import (
     get_lesson_entry_amendment_fields,
 )
 
-# Unit tests for the pure lesson documentation logic (no database). The module
-# is legally critical (signatures, audit trail, amendments, entry lock) yet had
-# no coverage at all - these tests protect the current behavior of the helpers
-# against regression (among others, before the planned split of the file into a
-# package).
+# Database-free tests of the lesson documentation helpers,
+# legally critical logic: signatures, audit trail, amendments, the entry lock.
 
 
 def _aware(year, month, day, hour, minute=0):

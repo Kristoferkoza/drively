@@ -87,7 +87,7 @@ def _create_student_booking_fixture(*, vehicle_kwargs=None, **enrollment_kwargs)
 
 
 def test_my_course_available_slots_include_assigned_instructor_and_vehicle():
-    # QA-WEB-069: the registration number is what tells two same-model cars
+    # The registration number is what tells two same-model cars
     # apart, so it travels in the vehicle name shown before the student picks
     # a slot, not only in the fleet table.
     student, _school, enrollment, instructor, vehicle, _category, bookable_slot = (
@@ -258,7 +258,7 @@ def test_my_course_lesson_booking_requires_assigned_instructor():
 
 
 def test_my_course_available_slots_exclude_vehicle_past_inspection():
-    """QA-WEB-070: the student never sees a vehicle picker, so a vehicle past
+    """The student never sees a vehicle picker, so a vehicle past
     its inspection date must never be the one silently offered here, unlike
     the office's own scheduling dialog, there is nowhere to put a warning."""
     today = timezone.localdate()
@@ -285,10 +285,9 @@ def test_my_course_available_slots_exclude_vehicle_past_inspection():
 
 
 def test_my_course_lesson_reservation_rejects_when_only_vehicle_past_oc():
-    """QA-WEB-070: same rule for the actual reservation, not just the
-    preview, an expired-OC vehicle is excluded from the candidates instead
-    of being silently assigned, so with no other vehicle the booking fails
-    the same clean way it already does for a genuinely double-booked one."""
+    """The reservation excludes an expired-OC vehicle instead of assigning it,
+    so with no other vehicle the booking fails cleanly.
+    """
     today = timezone.localdate()
     student, _school, enrollment, _instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture(
@@ -341,7 +340,7 @@ def test_my_course_lesson_reservation_respects_course_practice_capacity():
 
 
 def test_course_practice_capacity_error_writes_hours_with_a_polish_comma():
-    """QA-DATA-005: the course-limit message used an English decimal point
+    """The course-limit message used an English decimal point
     while the readiness card, on the same backend, already used a comma."""
     student = create_user("student-comma@example.com", first_name="Ola", last_name="Kowalska")
     school = create_school("OSK Przecinek")

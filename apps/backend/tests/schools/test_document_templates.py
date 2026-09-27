@@ -1,8 +1,5 @@
-"""L26-DOC-09, versioned document templates.
-
-A template that is only a sentence cannot be checked. These tests hold the three
-promises the row asks for: a required field set with teeth, a declared section
-order, and a published version that has to be superseded rather than edited.
+"""Versioned document templates: a required field set with teeth, a declared section order,
+and a published version that is superseded rather than edited.
 """
 
 import dataclasses

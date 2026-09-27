@@ -1,4 +1,4 @@
-"""L26-FIN-03, what the school owes its instructors for a period.
+"""What the school owes its instructors for a period.
 
 Hours come from lessons that actually happened. Money is gated: whoever runs
 lessons sees the hours, only finance roles see what a colleague earns.
@@ -81,13 +81,8 @@ def _period():
 
 
 def test_the_requested_period_is_read_and_not_silently_replaced_by_the_default():
-    """A query param nobody reads fails silently: the filter is skipped and the
-    caller gets the default period back, which looks like an answer.
-
-    So the period asked for here is deliberately wider than the default (which
-    starts on the first of the current month) and holds a lesson the default
-    would drop. If the param name on either side ever stops matching, this row
-    disappears and the test says so.
+    """An unread query param silently returns the default period, so the period here is wider
+    than the default and holds a lesson it would drop.
     """
     school = create_school("OSK Rozliczenia Okres")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
@@ -190,7 +185,7 @@ def test_an_instructor_sees_hours_but_never_the_money():
 
 
 def test_an_instructor_sees_only_their_own_row_not_the_whole_roster():
-    """QA-DESIGN-029: the panel denies an instructor the staff roster; the
+    """The panel denies an instructor the staff roster; the
     API behind it must not hand over the whole team's hours instead."""
     school = create_school("OSK Rozliczenia Sklad")
     requesting = _staff(
@@ -209,12 +204,9 @@ def test_an_instructor_sees_only_their_own_row_not_the_whole_roster():
 
 
 def test_the_settlement_roster_follows_the_stored_scope():
-    """QA-DESIGN-029 worried that emptying this roster would read as "the school
-    owes nobody anything", and answered it by letting an unclassified permission
-    map see everyone. That answer does not survive the removal of roles, because
-    then every map is unclassified. The scope answers it instead, and it answers
-    it out loud: a finance viewer scoped to the school sees the whole roster, the
-    same person scoped to their own rows sees their own."""
+    """The scope decides the roster, out loud: a finance viewer scoped to the school sees
+    everyone, the same person scoped to their own rows sees their own.
+    """
     school = create_school("OSK Rozliczenia Widok Finansow")
     viewer = create_membership(
         create_user("settle-finance-viewer@example.com"),

@@ -1,9 +1,4 @@
-"""Reusable factories for school API tests.
-
-The helpers intentionally use plain Django ORM calls instead of factory_boy so
-that the test suite keeps the same dependency footprint while avoiding repeated
-setup code in large school-related test modules.
-"""
+"""Factories for school API tests, in plain Django ORM rather than factory_boy."""
 
 import itertools
 from datetime import date, datetime, time, timedelta
@@ -32,11 +27,8 @@ from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 
 
 def create_user(email="driver@example.com", **extra_fields):
-    """Create an email-verified user who has accepted the current documents.
-
-    Both halves are the same idea: the fixture is an account somebody could
-    really be signed in as. Without the consent versions the gate in
-    DEFAULT_PERMISSION_CLASSES refuses every request (L26-OPER-08).
+    """Create an email-verified user who has accepted the current documents, an account somebody
+    could really sign in as; without the consents the default permission gate refuses everything.
     """
     defaults = {
         "email_verified_at": timezone.now(),
@@ -53,14 +45,9 @@ def create_user(email="driver@example.com", **extra_fields):
 
 
 def create_school(name="OSK AutoStart"):
-    """Create a driving school with stable default contact data.
-
-    Deliberately not approved to take money. A school reaches that state through
-    onboarding and a human (`L26-PAY-02`), and one test asserts that merely
-    reading a school's finances does not bring its billing account into
-    existence, which approving here would defeat. A test that sells calls
-    `approve_school_seller_account` itself, which also says out loud that
-    selling is what the test is about.
+    """Create a driving school with stable default contact data, not approved to take money:
+    approval comes through onboarding, and a test that sells calls
+    `approve_school_seller_account` itself.
     """
     return DrivingSchool.objects.create(
         name=name,
@@ -73,18 +60,9 @@ def create_school(name="OSK AutoStart"):
 
 
 def create_membership(user, school, permissions, **extra_fields):
-    """Put ``user`` on ``school``'s staff with exactly ``permissions``.
-
-    The permission list is positional on purpose. Nearly four hundred tests
-    wrote this call out, and in almost every one of them the role is the subject:
-    the same request answered differently for a manager, an instructor and an
-    office worker. A default would let a test ask about a role it never named.
-
-    ``data_scope`` defaults to what the migration would have derived from the
-    same permission map, so a test that only needs a working manager gets one
-    without restating a field it is not asking about. A test whose subject *is*
-    reach passes ``data_scope=`` explicitly, and should: the map no longer
-    decides it in production either.
+    """Put ``user`` on ``school``'s staff with exactly ``permissions``, positional because the role
+    is usually the subject. ``data_scope`` defaults to what the migration derived from the map;
+    a test about reach passes it explicitly.
     """
     extra_fields.setdefault("data_scope", _scope_matching_permissions(permissions))
     return SchoolStaffMembership.objects.create(
@@ -95,10 +73,8 @@ def create_membership(user, school, permissions, **extra_fields):
     )
 
 
-# The same tiers migration 0119 used to convert existing memberships, kept here
-# so fixtures land where their real counterparts did. Not imported from
-# ``apps.schools.permissions``: the functions that computed these are gone, and
-# reviving them for tests would resurrect the very coupling this removed.
+# The tiers migration 0119 used for existing memberships, so fixtures land where real ones
+# did; not imported, because the functions that computed them are gone on purpose.
 _OWNER_KEYS = (
     "canManageStaff",
     "canManageStaffPermissions",
@@ -133,11 +109,8 @@ def create_vehicle(
     year=2025,
     **extra_fields,
 ):
-    """Put a car in ``school``'s fleet.
-
-    The make defaults to the one thirty tests already used, so a fixture says
-    something only when the car itself is what the test is about (a second
-    vehicle to tell apart, an expiring document, a branch).
+    """Put a car in ``school``'s fleet; the make defaults, so a fixture says something only when
+    the car is what the test is about.
     """
     # Required and unique per school, and no test is about its value.
     extra_fields.setdefault("registration_number", f"TEST {next(_VEHICLE_PLATES)}")
@@ -152,11 +125,8 @@ def create_vehicle(
 
 
 def create_selling_school(name="OSK AutoStart"):
-    """A school that has finished onboarding and may take money.
-
-    For tests whose subject is a purchase. Without the approval the checkout
-    refuses the sale (`L26-PAY-02`) and the test would be asserting the
-    onboarding rule instead of its own subject.
+    """A school that has finished onboarding and may take money, for tests whose subject is a
+    purchase rather than the onboarding rule.
     """
     school = create_school(name)
     approve_school_seller_account(school)
@@ -164,12 +134,7 @@ def create_selling_school(name="OSK AutoStart"):
 
 
 def give_public_reviews(school, *ratings: int, category_code: str = "B"):
-    """Public reviews whose average is the school's public rating.
-
-    The rating is counted from reviews now, so a test that wants a school to
-    score 4.5 gives it a four and a five instead of writing 4.5 into a column
-    nothing maintained.
-    """
+    """Public reviews whose average is the school's public rating, which is counted from reviews."""
     category = LicenseCategory.objects.get(code=category_code)
 
     return [
@@ -243,16 +208,9 @@ def get_past_lesson_start(hours_ago=2):
 
 
 def create_lesson_fixture(*, starts_at=None):
-    """Create a complete scheduled lesson fixture.
-
-    Returns student user, instructor user, school, enrollment, instructor
-    membership and the scheduled lesson, matching the tuple shape used by the
-    existing lesson API tests.
-
-    `starts_at` defaults to a near-future slot, matching most tests that
-    schedule, reschedule or cancel a lesson. Tests that close it (complete /
-    no-show) need a lesson that has already started (QA-WEB-011) and should
-    pass `starts_at=get_past_lesson_start()`.
+    """Create a complete scheduled lesson fixture: student, instructor, school, enrollment,
+    instructor membership and lesson. `starts_at` defaults to the near future; a test that
+    closes the lesson passes `starts_at=get_past_lesson_start()`.
     """
     student = create_user(
         "lesson-student@example.com",
@@ -322,11 +280,8 @@ def create_enrollment(**fields):
 
 
 def create_driving_lesson(**fields):
-    """Put one lesson in the calendar.
-
-    Two fields nearly every call repeated are defaults here: a lesson is
-    scheduled unless the test is about another state, and it lasts the ninety
-    minutes the product books by default. Anything passed in still wins.
+    """Put one lesson in the calendar: scheduled and ninety minutes unless the test says
+    otherwise; anything passed in wins.
     """
     starts_at = fields.get("starts_at")
     defaults = {"status": DrivingLessonStatus.SCHEDULED}

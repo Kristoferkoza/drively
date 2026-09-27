@@ -1,8 +1,5 @@
-"""L26-LEX-02, the training contract between the school and the student.
-
-The act does not require it; both sides having the same piece of paper is the
-point. The document never claims to be legally verified, and its financial terms
-come from the instalment schedule so the contract and the panel cannot disagree.
+"""The training contract between the school and the student: never claimed legally verified,
+with financial terms from the instalment schedule so the two cannot disagree.
 """
 
 from datetime import date
@@ -107,11 +104,8 @@ def test_an_instructor_does_not_reach_the_contract():
 
 
 def test_the_contract_informs_about_data_processing_instead_of_asking_consent():
-    """L26-LEX-01: a school does not process this data on consent.
-
-    The obligation to keep the training register and report to the starosta is
-    the basis; asking for consent would suggest a right to withdraw it and have
-    the records erased, which art. 17 ust. 3 lit. b rules out.
+    """Not consent: the register and the reports to the starosta are the basis, and consent would
+    suggest an erasure right that art. 17 ust. 3 lit. b rules out.
     """
     school = create_school("OSK Umowa RODO")
     client = _client(school, "manager", MANAGER_WORK_PERMISSIONS)

@@ -1,10 +1,6 @@
-"""The bulk document download, reviewed as a way out for personal data.
-
-One wrong filter here puts another school's learners in somebody's archive, so
-each test asks the question from the side that would leak: two schools with
-closed courses each, one person on both, the narrower roles, and the log lines
-the request leaves behind. docs/development/document-export-security-review.md
-names what else was checked and what was not.
+"""The bulk document download as a way out for personal data: each test asks from the side
+that would leak (two schools, one shared person, narrower roles, log lines);
+docs/development/document-export-security-review.md lists the rest.
 """
 
 import logging

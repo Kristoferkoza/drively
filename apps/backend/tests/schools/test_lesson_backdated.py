@@ -1,12 +1,6 @@
-"""Tests for recording a driving lesson that already happened (QA-WEB-010).
-
-Covers `record_backdated_school_driving_lesson` (services/lesson_mutations.py)
-and the `allow_backdated` opt-in on `resolve_scheduled_lesson_payload`
-(services/lessons.py):
-- The opt-in accepts a past `startsAt`; the default keeps rejecting it.
-- The other three callers of `resolve_scheduled_lesson_payload` never opt in.
-- Permission, closed-course, capacity and collision validation still apply.
-- A successful backdated entry is marked in the model and in the audit log.
+"""Recording a lesson that already happened: only this path opts into a past `startsAt`,
+permission, closed-course, capacity and collision checks still apply, and the entry is
+marked in the model and the audit log.
 """
 
 from datetime import datetime, time as dtime, timedelta
@@ -42,14 +36,8 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture()
 def office_membership(school):
-    """A membership with `canManageLessons` and nothing else instructor-side.
-
-    `staff_membership` (conftest) merges `MANAGER_WORK_PERMISSIONS |
-    INSTRUCTOR_WORK_PERMISSIONS`; dict union keeps the *right* operand's value
-    on a shared key, so that fixture's `canManageLessons` ends up `False`
-    (`INSTRUCTOR_WORK_PERMISSIONS` sets it explicitly). It is still the right
-    fixture for the *instructor* of a backdated lesson (has categories and
-    weekly availability); this fixture is the *acting* office membership.
+    """The acting office membership with `canManageLessons`: `staff_membership` merges the presets
+    with the instructor one last, which turns that key off.
     """
     office_user = create_user("backdated-office@example.com")
     return create_membership(office_user, school, MANAGER_WORK_PERMISSIONS)
@@ -113,7 +101,7 @@ def test_resolve_scheduled_lesson_payload_allows_past_when_opted_in(
 
 def test_reschedule_still_rejects_past_date_without_opt_in(staff_membership, scheduled_lesson):
     """The opt-in never leaks into reschedule: it stays the office's only
-    entry point to a backdated entry (QA-WEB-010 scope), never a way to move
+    entry point to a backdated entry, never a way to move
     an existing lesson into the past."""
     starts_at = _past_weekday_lesson_start()
     ends_at = starts_at + timedelta(minutes=90)
@@ -157,11 +145,9 @@ def test_record_backdated_lesson_requires_can_manage_lessons(school, enrollment,
 def test_record_backdated_lesson_rejects_future_starts_at(
     office_membership, staff_membership, enrollment, vehicle
 ):
-    """QA-WEB-011: `allow_backdated=True` lifts the "only future" bound
-    entirely rather than inverting it, so a *future* `startsAt` must be
-    refused here explicitly - otherwise this endpoint could mark a lesson
-    that has not happened yet as COMPLETED, consuming practice hours and
-    writing a signed register entry for a drive that never took place."""
+    """`allow_backdated=True` drops the "only future" bound rather than inverting it, so a future
+    `startsAt` is refused here, or a drive that never happened could be COMPLETED.
+    """
     starts_at = get_next_available_lesson_start(days_ahead=2)
     ends_at = starts_at + timedelta(minutes=90)
 

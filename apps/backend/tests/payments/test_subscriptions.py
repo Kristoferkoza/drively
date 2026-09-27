@@ -181,12 +181,9 @@ def test_expire_payment_subscriptions_closes_period_and_entitlements(user):
 
 
 def test_expiring_one_subscription_does_not_cut_off_an_entitlement_another_still_extends(user):
-    """QA-CODE-001: PREMIUM_ACCESS grants a THEORY_ACCESS entitlement too
-    (grants.py), so buying premium while a theory subscription is still
-    running extends that same-code entitlement past the fresh premium
-    session's own, shorter period. The premium session's own sweep must not
-    force-expire its copy of that entitlement just because its own period
-    ended first."""
+    """PREMIUM_ACCESS also grants THEORY_ACCESS, extended past the premium session's own period by a
+    running theory subscription; the premium sweep must not expire that shared entitlement.
+    """
     client = authenticated_client(user)
     create_theory_subscription(client)
     theory_subscription = PaymentSubscription.objects.select_related("checkout_session").get(

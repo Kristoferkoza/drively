@@ -1,12 +1,5 @@
-"""L26-FRM-01, one gate for the Documents module, not two.
-
-The module was reachable through two different questions: the backend asked for
-the documents capability, the student's card asked whether you manage students.
-Someone with document permissions but not student permissions could be refused a
-button the API would have accepted, and the reverse question could show one the
-API refuses.
-
-These tests pin the backend contract the panel now mirrors.
+"""One gate for the Documents module: the panel asks the same documents capability as the
+backend, never whether the member manages students.
 """
 
 from datetime import date
@@ -76,13 +69,8 @@ def test_a_member_without_document_permissions_is_refused():
 
 
 def test_seeing_the_student_list_does_not_open_their_documents():
-    """L26-ABAC-07, `canViewStudents` is not a document permission.
-
-    A receptionist role composed by hand to see who the students are used to
-    reach their PKK scans, medical certificates and guardian consents, because
-    `canViewStudents` sat in the view group. The three built-in presets all
-    carry `canViewDocuments`, so this only ever bit hand-composed roles, which
-    is exactly the case the rule was written for.
+    """`canViewStudents` is not a document permission: a role built to see who the students are
+    must not reach their PKK scans, medical certificates and guardian consents.
     """
     assert "canViewStudents" not in DOCUMENT_VIEW_PERMISSION_KEYS
 

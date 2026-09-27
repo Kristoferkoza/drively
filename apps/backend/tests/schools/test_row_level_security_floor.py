@@ -1,21 +1,6 @@
-"""The floor is exactly the set of policies, and every policy is proved, not listed.
-
-Two tests that used to be missing, found by the audit of 2026-09-05.
-
-``test_tenant_floor_coverage.py`` counts a model as covered when it carries a
-``TenantScopedManager`` *or* a policy. The manager is inert inside a request:
-the middleware declares ``global_scope()`` for every request, so the manager
-lets every query through and only the policy decides. A table with the manager
-and no policy therefore reads as "covered" while a request reads all of it.
-The first test here makes the manager imply the policy.
-
-Five of the thirteen policies had no test reading the table under the
-restricted role. ``pg_policies`` says a policy exists; only a query says what it
-hides. A policy written as ``USING (true)`` would have passed every existing
-test. The second test builds a row in two schools for each of those tables and
-reads them the way a request does.
-
-PostgreSQL only: the fast lane has no roles and no policies.
+"""The floor is exactly the set of policies: the manager is inert inside a request, so it must
+imply a policy, and each policy is proved by reading two schools' rows under the restricted
+role. PostgreSQL only.
 """
 
 from datetime import date, timedelta
@@ -50,11 +35,8 @@ pytestmark = [
     ),
 ]
 
-# The one table allowed to carry the manager without a policy. A B2B lead is a
-# school asking to join the platform: read by the operator, written by the
-# public form, and it holds no tenant's rows, so a policy keyed on a school
-# would be wrong rather than strict. The manager still stops a command from
-# reading the whole table by forgetting.
+# The one table with the manager and no policy: a B2B lead holds no tenant's rows,
+# so a school-keyed policy would be wrong; the manager still guards commands.
 MANAGER_WITHOUT_POLICY = frozenset({"schools_schoollead"})
 
 # Named here as well as in docs/development/permissions.md, which quotes the

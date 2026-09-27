@@ -246,10 +246,8 @@ def test_cancelled_instructor_lesson_excluded():
 
 
 def test_aggregate_calendar_marks_past_unclosed_student_lesson_awaiting_school_confirmation():
-    # QA-WEB-014: the aggregate `/kalendarz` route is what a learner reads to
-    # ask "does this drive still count", so it must carry the same
-    # awaiting-school-confirmation label the per-course calendar does, not the
-    # future-tense "Zaplanowana i potwierdzona".
+    # The aggregate calendar carries the awaiting-school-confirmation label too,
+    # not the future-tense "Zaplanowana i potwierdzona".
     student = create_user("aggregate-student@example.com", first_name="Ola", last_name="Kursant")
     school = create_school("OSK Agregat")
     category = get_category("B")
@@ -294,10 +292,9 @@ def test_aggregate_calendar_marks_past_unclosed_student_lesson_awaiting_school_c
 
 
 def test_split_availability_segments_are_not_deduped_away():
-    """QA-001: a weekly schedule partially overridden by a date exception
-    resolves into more than one segment sharing the winning weekly slot's
-    uuid. The aggregate calendar's defensive (uuid, role) dedupe must not
-    collapse those distinct segments into one."""
+    """Segments of one weekly slot split by a date exception share its uuid,
+    so the (uuid, role) dedupe must not collapse them.
+    """
     instructor_user = create_user("split-segments-instructor@example.com")
     school = create_school("OSK Podzielony Grafik")
     membership = create_membership(
@@ -357,7 +354,7 @@ def _theory_session(
 
 
 def test_theory_session_event_shows_the_students_own_class():
-    # QA-WEB-059: the student needs the date and place of a scheduled theory
+    # The student needs the date and place of a scheduled theory
     # class, not only its counter towards the 30-hour requirement.
     school = create_school("OSK Teoria Kalendarz")
     enrollment = _theory_enrollment(school)
@@ -395,10 +392,9 @@ def test_theory_session_of_another_school_is_not_shown():
 
 
 def test_theory_session_scoped_to_a_different_branch_is_not_shown():
-    """A class run for one branch is not this student's other-branch class:
-    the branch is the closest thing this model has to a group (L26-TEO-01
-    keeps theory groupless by design), so mixing branches would show a
-    kursant a class for a group they are not in."""
+    """The branch is the closest thing theory has to a group,
+    so a student does not see another branch's class.
+    """
     school = create_school("OSK Teoria Oddzialy")
     own_branch = Branch.objects.create(school=school, name="Mokotów")
     other_branch = Branch.objects.create(school=school, name="Praga")
@@ -420,10 +416,9 @@ def test_theory_session_scoped_to_a_different_branch_is_not_shown():
 
 
 def test_theory_session_visible_when_enrollment_has_no_home_branch_yet():
-    """Mirrors `get_attendance_candidates`'s own fallback: a student without a
-    resolved home branch is still a candidate for a branch-scoped class, so
-    they must also see it coming rather than only being marked for it after
-    the fact."""
+    """A student without a home branch is a candidate for a branch-scoped class,
+    as in `get_attendance_candidates`, so they see it coming.
+    """
     school = create_school("OSK Teoria Brak Oddzialu")
     branch = Branch.objects.create(school=school, name="Mokotów")
     enrollment = _theory_enrollment(school, branch=None)
@@ -475,12 +470,9 @@ def test_endpoint_returns_the_students_own_theory_session():
 
 
 def test_endpoint_returns_the_named_instructor_of_the_students_theory_session():
-    """The instructor named on a theory class reaches the student's own
-    calendar through the same row-level-security path a lesson's instructor
-    already relies on (`schools_schoolstaffmembership`'s "school the caller is
-    enrolled at" clause). Run through the authenticated endpoint, not the
-    service function directly, so `RowLevelSecurityMiddleware` is actually in
-    the loop rather than assumed."""
+    """The lecturer reaches the student's calendar through the row-level-security path a lesson's
+    instructor uses; run through the endpoint so `RowLevelSecurityMiddleware` is in the loop.
+    """
     school = create_school("OSK Teoria Prowadzacy Kalendarz")
     lecturer = create_membership(
         create_user(

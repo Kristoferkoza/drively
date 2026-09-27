@@ -1,22 +1,6 @@
-"""Concurrency regression for reviewing a course document (QA-93).
-
-Two office members review the same document at the same moment, one accepting
-it, one rejecting it. The document row is locked for the write
-(``lock_scoped_course_document``), and the comment on that lock promises the
-second write waits instead of recording a stale status.
-
-Readiness is read from the document row itself, so one coherent row, status
-and reviewer together, is the whole invariant.
-
-Unlike the exam result (`test_exam_result_concurrency.py`), this endpoint takes
-no `expectedUpdatedAt`, so neither writer is told it lost: both answer 200 and
-the last commit wins. That is the current contract, so what is asserted here is
-the invariant the lock does buy, a single coherent outcome, rather than a
-conflict the API never promised.
-
-Requires PostgreSQL: SQLite (the fast test lane) has no row locking, so
-``select_for_update`` is a silent no-op there and the interleaving cannot be
-reproduced.
+"""Two office members accept and reject the same document at once. The endpoint takes no
+`expectedUpdatedAt`, so the last commit wins; the lock guarantees one coherent row, status and
+reviewer together. PostgreSQL only: SQLite has no row locking.
 """
 
 import threading
@@ -35,10 +19,8 @@ from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
 pytestmark = [
-    # serialized_rollback: the flush after a transactional test also empties what the
-    # data migrations wrote, and tests/conftest.py loads it back afterwards for
-    # whichever test the worker runs next. This flag keeps that restore consistent
-    # by stopping the flush from re-creating content types and permissions first.
+    # serialized_rollback keeps the restore in tests/conftest.py consistent, since the flush
+    # after a transactional test also empties what the data migrations wrote.
     pytest.mark.django_db(transaction=True, serialized_rollback=True),
     pytest.mark.skipif(
         connection.vendor != "postgresql",

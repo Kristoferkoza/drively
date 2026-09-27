@@ -1,21 +1,6 @@
-"""L26-SEC-09 slice 1/2: a new table that points at a school declares its floor.
-
-`L26-SEC-07` put a floor under three tables: row level security on the request
-path plus `TenantScopedManager` outside it. What it could not do is keep the
-floor under the tables that came after. Migration `0074` grants the application
-role every future table through `ALTER DEFAULT PRIVILEGES`, so a table created
-later is readable by default and **falls out** of the protection by simply
-existing. That is how `schools_studentlead` (name, phone, e-mail, message) and
-`schools_funnelevent` were born outside it, and nothing said a word.
-
-This is that word. A model with a foreign key to `DrivingSchool` either uses a
-scoped manager, or is on the list below, and the list only shrinks.
-
-Scope of the rule, stated so nobody reads it as more than it is: it follows a
-**direct** foreign key to `DrivingSchool`. A table that reaches a school through
-an enrollment (the shape `SEC-07` covered) is not seen here, because the
-criterion this closes is about tables "pointing at a school" and widening it to a
-graph walk would trade a rule people can check for one they would argue with.
+"""A new table with a direct foreign key to `DrivingSchool` declares its floor: a scoped manager
+or the list below, which only shrinks, since later tables are readable by default. Tables that
+reach a school through an enrollment are out of this rule's reach on purpose.
 """
 
 import pytest
@@ -25,22 +10,9 @@ from django.db import connection
 from apps.common.db_scope import TenantScopedManager
 from apps.schools.models import DrivingSchool
 
-# Tables that pointed at a school before this gate existed (2026-08-01). Every
-# one of them is reachable today by any query that forgets its school filter,
-# which is the debt `L26-SEC-09` slice 2/2 starts paying off, beginning with the
-# personal data: leads, enrollments, learners, staff. `schools_studentlead` left
-# the list in slice 2/3, `schools_officetask` in #582, and slice 3/3 took the
-# last two of that batch off it: `schools_courseenrollment` and
-# `schools_schoolstaffmembership`.
-#
-# `schools_funnelevent` stayed, on purpose. It was named by the same audit, but
-# it holds no personal data by construction and its writes come from anonymous
-# traffic recording several schools at once, so a policy there changes what the
-# beacon does rather than only what it may read.
-#
-# The list is allowed to get shorter and nothing else. Adding a name here means
-# a new table shipped without a floor, and that is the thing this file exists to
-# refuse.
+# Tables that pointed at a school before this gate existed; the list may only get shorter.
+# `schools_funnelevent` stays on purpose: no personal data, and its anonymous writes cover
+# several schools, so a policy would change what the beacon does.
 TABLES_WITHOUT_A_TENANT_FLOOR = frozenset(
     {
         "schools_branch",
@@ -112,11 +84,8 @@ def test_a_new_school_scoped_table_cannot_ship_without_a_floor():
 
 
 def test_the_list_shrinks_and_never_lies():
-    """A table that gained a floor has to leave the list.
-
-    Without this half the list would quietly become a description of the past:
-    entries would survive the work that made them untrue, and the next reader
-    would size the remaining debt from a number that no longer means anything.
+    """A table that gained a floor leaves the list,
+    or the list overstates the remaining debt.
     """
 
     already_protected = sorted(TABLES_WITHOUT_A_TENANT_FLOOR - unscoped_tables())

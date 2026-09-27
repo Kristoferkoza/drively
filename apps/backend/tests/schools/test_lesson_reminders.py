@@ -1,8 +1,5 @@
-"""L26-KOM-01, reminders before a scheduled driving lesson.
-
-A missed lesson costs an hour of a car and an instructor. The generator runs on
-a schedule, so what these tests really pin is that it produces one reminder per
-lesson and respects the student's own switch.
+"""Reminders before a scheduled lesson: one per lesson,
+and the student's own switch is respected.
 """
 
 from datetime import timedelta

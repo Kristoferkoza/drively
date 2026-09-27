@@ -1,8 +1,5 @@
-"""L26-KOM-03, message wording a school can edit.
-
-The rule that matters: **no free interpolation**. A template may use a closed
-list of placeholders per message type, and a typo fails when the manager writes
-it, not silently at three in the morning when a reminder goes out.
+"""Message wording a school can edit, with no free interpolation: a closed list of
+placeholders per type, so a typo fails on save, not in a reminder at night.
 """
 
 from datetime import timedelta

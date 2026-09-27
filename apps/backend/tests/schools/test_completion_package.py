@@ -1,8 +1,5 @@
-"""L26-DOC-06, the end-of-course document package.
-
-One place to see what the school hands over and what is still missing. The
-package generates nothing new; it decides, per document, whether it may be
-included and whether the reader may see it at all.
+"""The end-of-course document package: it generates nothing new, and decides per document
+whether it may be included and whether the reader may see it.
 """
 
 from datetime import date
@@ -121,7 +118,7 @@ def test_the_package_counts_what_is_ready():
 
 
 def test_the_package_remembers_the_pkk_has_to_go_back():
-    """L26-FRM-02: the profile is a physical thing the office returns."""
+    """The profile is a physical thing the office returns."""
     school = create_school("OSK Pakiet PKK")
     client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "pkk")
@@ -154,7 +151,7 @@ def test_a_returned_pkk_is_marked_done():
 
 
 def test_a_pkk_out_of_the_readers_rls_scope_reads_as_not_yet_returned():
-    """QA-DESIGN-022: 1 of 97 courses 500'd the whole package for this reason."""
+    """1 of 97 courses 500'd the whole package for this reason."""
 
     class OutOfScopeRequirements:
         candidate_profile_id = 4321

@@ -187,13 +187,8 @@ def test_the_report_refuses_an_anonymous_caller():
 
 
 def test_the_profile_says_which_version_each_document_is_at():
-    """A client that does not render the documents needs the number stated.
-
-    Mobile opens the legal documents in the browser, so it cannot know which
-    text it displayed, and the acceptance endpoint refuses a version that
-    differs from the current one. Without this field the app would have to
-    hardcode the number, which is the mistake that check exists to catch
-    (L26-MOB-A04).
+    """Mobile opens the legal documents in a browser, so the current version numbers are stated,
+    or the app would hardcode what the acceptance check exists to catch.
     """
     user = create_accepted_user(email="wersje@example.com")
 

@@ -1,14 +1,6 @@
-"""L26-ABAC-03: the student roster stops handing out amounts (regression).
-
-The roster is gated on ``students:view``, which the instructor preset grants.
-Classification is what keeps the money out of it: payment *status* stays
-operational, the *amount* is financial.
-
-The instructor here is assigned to the student on purpose. L26-KUR-01 later
-narrowed the roster to an instructor's own students, so an unassigned one now
-sees an empty list, which would make this test pass by accident, asserting
-nothing about amounts. Being the student's instructor is the case that has to
-hold: reaching the row and still not reaching the money.
+"""The roster (``students:view``, in the instructor preset) shows payment status but not amounts.
+The instructor is assigned to the student, since an unassigned one sees an empty list and
+the test would pass without proving anything.
 """
 
 from datetime import date

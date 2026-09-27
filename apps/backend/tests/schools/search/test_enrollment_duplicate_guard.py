@@ -1,9 +1,5 @@
-"""A second submit of the same checkout does not charge twice.
-
-The enrolment checkout had neither an idempotency key nor a duplicate guard, so
-a slow response plus a Back-and-submit (or a second tab) produced two SUCCEEDED
-payments and two ACTIVE courses for the same offer, each with its own document
-checklist and its own row in the training register.
+"""A second submit of the same checkout does not charge twice
+or open a second course.
 """
 
 import pytest
@@ -27,7 +23,7 @@ pytestmark = pytest.mark.django_db
 def _selling_school(**fields):
     """A school approved to take money, because these tests buy a course.
 
-    A school in onboarding cannot sell (L26-PAY-02), and the subject here is
+    A school in onboarding cannot sell, and the subject here is
     the enrollment checkout, not the gate in front of it.
     """
     school = DrivingSchool.objects.create(**fields)
@@ -92,7 +88,7 @@ def test_enrolling_again_after_the_course_closed_is_allowed(django_user_model):
     )
 
     # Closing moves the course out of ACTIVE, and resuming training is a new
-    # enrolment (L26-KUR-03) - the guard must not stand in the way of that.
+    # enrolment - the guard must not stand in the way of that.
     CourseEnrollment.objects.filter(user=user, course_offer=offer).update(
         status=CourseEnrollmentStatus.INACTIVE,
         closed_at=timezone.now(),

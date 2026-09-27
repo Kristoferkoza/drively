@@ -1,8 +1,5 @@
-"""Will the school get through its hours (L26-AN-10 slice 5/8, AN-009).
-
-The spec asks for a calculation somebody can check by hand, so these tests
-check it by hand: fixed availability, fixed outstanding hours, and an assertion
-on the exact number rather than on its sign.
+"""Will the school get through its hours: a calculation checkable by hand, so the tests fix
+availability and outstanding hours and assert the exact number.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -286,12 +283,8 @@ def test_a_category_nobody_is_waiting_for_is_not_flagged(school):
 
 
 def test_an_overloaded_instructor_is_flagged_for_relief(school):
-    """Slice 8/8 found this branch had never been entered by a test.
-
-    Every relief case here returned an empty list, so the row builder inside it
-    never ran, and it read `membership.uuid` - a field `SchoolStaffMembership`
-    does not have. The panel identifies a membership by its user's uuid, and now
-    a test walks through the code that says so.
+    """Walks the relief row builder, which identifies a membership
+    by its user's uuid.
     """
 
     owner = _owner(school)
@@ -433,10 +426,8 @@ def test_the_waste_rate_is_read_off_the_lessons_the_member_reaches(school):
         lesson.instructor = owner
         lesson.save(update_fields=["instructor", "updated_at"])
 
-    # Half of this member's own history is wasted and three quarters of the
-    # school's. Both numbers are non-zero on purpose: a rate of zero would also
-    # come back from an empty queryset, so the assertion would pass for a scope
-    # that failed closed to nothing.
+    # Both rates are non-zero on purpose: zero also comes back from an empty queryset,
+    # which would pass for a scope that failed closed.
     assert cancellation_rate(scoped, today=TODAY) == 0.5
     wide = _scoped_reader(school, "cap-wide-waste@example.com", scope=SchoolStaffDataScope.SCHOOL)
     assert cancellation_rate(wide, today=TODAY) == 0.75

@@ -37,10 +37,8 @@ def test_non_staff_user_cannot_read_driver_zone_submission_moderation_queue():
 
 
 def test_staff_user_can_read_pending_driver_zone_submission_moderation_queue():
-    # The queue counts every pending entry in the database, and since
-    # `driver_zone/0042` two of them arrive with the migrations. The assertion
-    # below has always meant "the queue holds what this test put there", so the
-    # starting state is emptied here rather than assumed.
+    # Migrations bring pending entries of their own, and the assertion means "the queue holds
+    # what this test put there", so the starting state is emptied.
     DriverZonePost.objects.all().delete()
     author = create_user(email="pending-author@example.com")
     pending_post = create_post(

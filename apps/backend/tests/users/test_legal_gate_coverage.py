@@ -1,14 +1,6 @@
-"""Keeps the consent gate reachable from every authenticated endpoint.
-
-The gate lives in ``DEFAULT_PERMISSION_CLASSES``, which means a view that sets
-``permission_classes`` at all replaces it, gate included. That is not a
-hypothetical: 205 views used to restate ``(IsAuthenticated,)``, which was a
-no-op the day it was written and became a hole the day the gate joined the
-defaults.
-
-So the rule is stated once, here, where breaking it fails rather than quietly
-widening. Two halves: nobody restates the default, and the views that opt out
-of the gate entirely are a list somebody chose rather than a list that grew.
+"""Keeps the consent gate reachable: ``DEFAULT_PERMISSION_CLASSES`` holds it, so a view setting
+``permission_classes`` replaces it. Nobody restates the default, and the views that opt out
+of the gate are a chosen list, not one that grew.
 """
 
 import ast

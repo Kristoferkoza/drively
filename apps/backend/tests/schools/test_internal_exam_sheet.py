@@ -1,8 +1,5 @@
-"""L26-EGZ-02, the internal exam sheet as a signed document.
-
-§§ 13 and 20-21 want the internal exam recorded as a sheet: what was examined,
-how it went, and the signatures of the examiner and of the person examined. The
-exam used to be a flag and a score.
+"""The internal exam as a signed sheet (§§ 13, 20-21): what was examined, how it went,
+and the signatures of the examiner and the examined.
 """
 
 from datetime import date

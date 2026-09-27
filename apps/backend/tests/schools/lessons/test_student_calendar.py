@@ -79,7 +79,7 @@ def _events_by_type(response, event_type):
 
 
 def test_my_course_calendar_returns_lessons_and_bookable_slots():
-    # QA-WEB-069: the registration number is what tells two same-model cars
+    # The registration number is what tells two same-model cars
     # apart, so it travels in the vehicle name shown on the learner's own
     # calendar, not only in the fleet table.
     student, _school, enrollment, instructor, vehicle, category, bookable_slot = (
@@ -135,7 +135,7 @@ def test_my_course_calendar_returns_lessons_and_bookable_slots():
 
 
 def test_my_course_calendar_marks_past_unclosed_lesson_as_awaiting_school_confirmation():
-    # QA-WEB-014: a SCHEDULED lesson whose slot already passed without the
+    # A SCHEDULED lesson whose slot already passed without the
     # school closing it is not "scheduled and confirmed" anymore, that label
     # describes a future the calendar no longer has.
     student, _school, enrollment, instructor, vehicle, category, _bookable_slot = (
@@ -207,7 +207,7 @@ def test_my_course_calendar_requires_course_ownership():
 
 def test_my_course_calendar_shows_own_lessons_without_assigned_instructor():
     # A course-level assigned instructor and a lesson's own instructor are two
-    # different things (QA-WEB-006): a learner without the former must still
+    # different things: a learner without the former must still
     # see a lesson that already carries the latter.
     student, _school, enrollment, instructor, vehicle, category, _slot = (
         _create_student_calendar_fixture(assigned_instructor=None, instructor_name="")

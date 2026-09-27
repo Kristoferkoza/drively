@@ -1,10 +1,5 @@
-"""The stopped throttle clock keeps a two-request test inside one window.
-
-Windows are aligned to the clock (`window_start`), so two requests either side
-of a minute boundary land in different windows and the second one is let
-through. The first test drives the throttle's clock by hand to show that race;
-the second shows `throttle_rate` closing it, with the real clock moving the
-same way underneath.
+"""The stopped throttle clock keeps a two-request test inside one clock-aligned window: the
+first test shows the boundary race, the second `throttle_rate` closing it.
 """
 
 from unittest import mock
@@ -51,13 +46,8 @@ def test_the_stopped_clock_keeps_both_requests_in_one_window():
 
 
 def test_pytest_counts_throttles_in_a_per_process_cache():
-    """Both aliases in memory, in both lanes (`tests/conftest.py`).
-
-    The base settings put the throttle counters in the dev stack's Redis and
-    the default cache in a file shared across processes; on either, clearing
-    between tests reaches every other process. Pinned so a change in the
-    settings, or in when `pytest_configure` runs against the cache handler,
-    cannot quietly hand the suite a shared backend again.
+    """Both aliases in memory, in both lanes (`tests/conftest.py`): the base settings share the
+    counters across processes, and clearing them between tests would reach every other process.
     """
     assert isinstance(get_throttle_cache(), LocMemCache)
     assert isinstance(caches["default"], LocMemCache)

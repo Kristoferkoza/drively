@@ -1,8 +1,5 @@
-"""A mail backend that behaves like a provider having a bad minute.
-
-Django ships backends that always succeed and backends that swallow errors,
-but none that fails, so the "provider is unreachable" path had no way to be
-exercised through real configuration instead of a mock.
+"""A mail backend that fails like a provider having a bad minute: Django ships none, so the
+unreachable-provider path is exercised through real configuration, not a mock.
 """
 
 from smtplib import SMTPException

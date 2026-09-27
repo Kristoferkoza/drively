@@ -1,14 +1,5 @@
-"""L26-LIFE-03, tenant-aware kill-switch on revoke/suspend.
-
-The kill-switch is the per-request membership status gate delivered by LIFE-01:
-every panel route resolves the requester's membership through
-``get_active_staff_memberships`` (``status=active``), so revoking or suspending a
-membership cuts that school's access on the very next request, no token
-lifetime window applies. A separate ``token_version`` mechanism would be
-redundant here and inconsistent with the single global identity token (one
-login), so it is intentionally not built; the deeper "even a forgotten filter
-can't leak" floor is tracked as L26-SEC-07 (ORM-level enforcement). These tests
-pin the three acceptance criteria so the guarantee cannot silently regress.
+"""Revoking or suspending a membership cuts access on the next request, because every panel
+route resolves an active membership; no token lifetime applies, so no ``token_version``.
 """
 
 import pytest

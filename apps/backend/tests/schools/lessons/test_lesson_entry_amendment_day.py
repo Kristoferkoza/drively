@@ -1,16 +1,6 @@
-"""A correction that moves a drive to another day moves all of it.
-
-The entry used to be able to claim two days at once. Approving a `startedAt`
-correction wrote the new hours and recomputed the duration but left
-`lesson_date` where it was, and a `lessonDate` correction moved the date while
-leaving the hours behind. A drive corrected across midnight then had one day in
-`lesson_date` and another in `started_at`, and the lesson record kept the
-original hours either way.
-
-The rule these pin is that the date follows the start, in both directions, with
-the lesson record agreeing with the entry about when the drive happened.
-`practice_units` stays out of it: the counter and the register are allowed to
-differ there.
+"""A correction that moves a drive to another day moves all of it: the date follows the
+start in both directions, and the lesson record agrees with the entry. `practice_units`
+stays out of it, since the counter and the register may differ.
 """
 
 from datetime import timedelta
@@ -80,12 +70,8 @@ def _manager_for(school, address):
 
 
 def _place_just_after_midnight(lesson, official_entry):
-    """Put the drive at 00:30 to 02:00, which is where the defect lives.
-
-    A `startedAt` correction cannot push the start past the end, so the way a
-    correction moves a drive to another day is backwards across midnight: the
-    instructor wrote the small hours down under the wrong date. Starting the
-    drive at 00:30 makes 23:45 the day before both valid and a different day.
+    """Put the drive at 00:30 to 02:00: a correction cannot push the start past the end, so a
+    drive moves to another day backwards across midnight, and 23:45 the day before is valid.
     """
     local_start = timezone.localtime(official_entry.started_at).replace(
         hour=0, minute=30, second=0, microsecond=0

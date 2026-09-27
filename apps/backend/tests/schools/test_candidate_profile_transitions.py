@@ -1,9 +1,5 @@
-"""The borrow-and-release cycle of a candidate profile (§ 8).
-
-One training centre blocks the profile, the candidate can have it released,
-and a passed exam ends its life. These tests pin the rules a caller must not
-be able to break: a second school cannot take a profile that is already held,
-and an archived profile refuses every further move.
+"""The borrow-and-release cycle of a candidate profile (§ 8): a second school cannot take
+a held profile, and an archived one refuses every further move.
 """
 
 import pytest
@@ -83,7 +79,7 @@ def test_releasing_frees_the_profile_for_the_next_school():
 
 @pytest.mark.django_db
 def test_a_profile_still_waiting_for_its_number_can_be_collected():
-    """The paper travels on its own schedule (L26-FRM-03).
+    """The paper travels on its own schedule.
 
     A school collects the profile from the starostwo whether or not the number
     has reached us yet, so waiting for a number is not a reason to refuse.

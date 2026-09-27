@@ -1,8 +1,5 @@
-"""L26-KUR-01, instructor scope on the school student roster.
-
-A member who only teaches sees the courses assigned to them, not the whole
-school's roster with its contact data. Managers and the office keep the school
-they already had; an office member scoped to branches keeps their branches.
+"""A member who only teaches sees the courses assigned to them; managers and the office keep
+the school, and an office member scoped to branches keeps their branches.
 """
 
 from datetime import date, timedelta
@@ -158,7 +155,7 @@ def test_office_scoped_to_a_branch_sees_only_that_branch():
 
 def test_instructor_standing_in_for_a_colleague_sees_that_student():
     """Standing in: I drive their lesson, so I reach their card, otherwise the
-    "Karta" link in the documentation queue (DOC-05) would lead to a 404."""
+    "Karta" link in the documentation queue would lead to a 404."""
     school = create_school("OSK Zastepstwo")
     instructor_a = _instructor(school, "a")
     instructor_b = _instructor(school, "b")
@@ -183,12 +180,8 @@ def test_instructor_standing_in_for_a_colleague_sees_that_student():
 
 
 def test_a_view_only_membership_sees_the_roster_its_scope_allows():
-    """The permission opens the screen; the scope decides how much of it.
-
-    "Kursanci: podgląd" used to mean the whole roster for anyone the role
-    vocabulary did not classify, which after the roles are gone would be
-    everyone. The key still works; what it shows is now a separate, stored
-    decision, so the same person reaches nothing until somebody widens them.
+    """The permission opens the screen; the stored scope decides how much of it,
+    so the same person reaches nothing until somebody widens them.
     """
     school = create_school("OSK Podglad Kursanci")
     instructor_a = _instructor(school, "a")
@@ -227,12 +220,8 @@ def test_instructor_does_not_see_the_unassigned_queue():
 
 
 def test_a_lesson_nobody_settled_stops_being_the_next_one():
-    """The column is fed by a snapshot that keeps pointing at a past lesson.
-
-    `next_lesson_at` is written when a lesson is closed, so a lesson nobody
-    settled leaves it behind: the roster read "najbliższa lekcja 13.08" on
-    16 August, which is the one thing that column must never say. An unsettled
-    lesson belongs to the "do uzupełnienia" queue, not to the future.
+    """`next_lesson_at` is written when a lesson is closed, so an unsettled past lesson must not
+    show as the next one; it belongs to the "do uzupełnienia" queue.
     """
     school = create_school("OSK Przeterminowana")
     manager = _staff(school, "manager-stale", MANAGER_WORK_PERMISSIONS)

@@ -29,10 +29,8 @@ pytestmark = pytest.mark.django_db
 
 
 def test_my_course_readiness_marks_missing_documents_and_lessons():
-    # Age is computed against the real current day (readiness -> build_eligibility
-    # uses timezone.localdate()), so the birth date must be relative to keep the
-    # candidate always <18 and guardianConsentRequired stably True. The previously
-    # hardcoded date 2008-07-01 stopped being <18 as time passed (time-bomb).
+    # Age is computed against today (build_eligibility uses timezone.localdate()),
+    # so the birth date is relative and the candidate stays under 18.
     today = timezone.localdate()
     minor_birth_date = date(today.year - 17, 1, 15)
     user = create_user("readiness-student@example.com", birth_date=minor_birth_date)
@@ -44,7 +42,7 @@ def test_my_course_readiness_marks_missing_documents_and_lessons():
         course_label="Standardowy",
         status="ACTIVE",
         started_at=date(2026, 1, 10),
-        # QA-WEB-086: cat. B's 30h theory total is 26h of lectures + 4h of
+        # Cat. B's 30h theory total is 26h of lectures + 4h of
         # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate 6h block.
         theory_done=26,
         theory_required=26,
@@ -68,11 +66,9 @@ def test_my_course_readiness_marks_missing_documents_and_lessons():
 
 
 def test_guardian_consent_stays_required_after_the_student_turns_18_mid_course():
-    """QA-WEB-032: the obligation is fixed at the day training started. A
-    student who was a minor then, and whose guardian consent was never
-    collected, must not read as "not required" just because today happens to
-    be later than their 18th birthday: that erased the unmet requirement
-    instead of recording that it once applied."""
+    """The guardian consent obligation is fixed at the day training started:
+    turning 18 later does not erase an unmet requirement.
+    """
     birth_date = date(2000, 1, 1)
     user = create_user("readiness-turned-18@example.com", birth_date=birth_date)
     school = create_school("OSK Pelnoletniosc")
@@ -105,10 +101,9 @@ def test_guardian_consent_stays_required_after_the_student_turns_18_mid_course()
 
 
 def test_guardian_consent_required_survives_a_started_at_dated_in_the_future():
-    """QA-WEB-032 hardening: a roster import can record a course start dated
-    ahead of today. Reading age at that future date would age the student
-    past 18 sooner than they actually are, and a currently-minor student's
-    unmet consent requirement must not be dodged this way."""
+    """A course start dated in the future must not age a minor past 18
+    and dodge the consent requirement.
+    """
     today = timezone.localdate()
     minor_birth_date = date(today.year - 17, 1, 15)
     user = create_user("readiness-future-start@example.com", birth_date=minor_birth_date)
@@ -133,7 +128,7 @@ def test_guardian_consent_required_survives_a_started_at_dated_in_the_future():
 
 
 def test_a_full_attendance_register_completes_theory_even_when_the_dead_counter_is_zero():
-    """QA-DATA-002: theory_done stopped being written when L26-TEO-01 shipped
+    """theory_done stopped being written when theory attendance shipped
     the attendance register, so a student present at every class must not
     read as MISSING on their own readiness checklist."""
     user = create_user("readiness-register@example.com", birth_date=date(1998, 1, 1))
@@ -216,7 +211,7 @@ def test_staff_can_update_course_readiness():
         course_label="Standardowy",
         status="ACTIVE",
         started_at=date(2026, 1, 10),
-        # QA-WEB-086: cat. B's 30h theory total is 26h of lectures + 4h of
+        # Cat. B's 30h theory total is 26h of lectures + 4h of
         # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate 6h block.
         theory_done=26,
         theory_required=26,
@@ -251,10 +246,9 @@ def test_staff_can_update_course_readiness():
 
 
 def test_my_course_readiness_hides_the_staff_only_checklist_note():
-    """QA-WEB-029: the checklist note's own placeholder promises staff-only
-    visibility ("dla pracowników szkoły"), so the student's own readiness
-    view must not leak it, even though the school's view legitimately shows
-    the same note back to staff."""
+    """The checklist note is staff-only, as its placeholder promises,
+    so the student's readiness view must not show it.
+    """
     manager = create_user("readiness-note-manager@example.com")
     student = create_user("readiness-note-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Readiness Note")
@@ -288,7 +282,7 @@ def test_my_course_readiness_hides_the_staff_only_checklist_note():
 
 
 def test_art23a_exemption_makes_the_practical_exam_ready_without_an_internal_theory_exam():
-    """L26-LEX-05: a passed state theory exam exempts the student from the
+    """A passed state theory exam exempts the student from the
     internal exam's theory part, the checklist self-corrects without a staff
     toggle."""
     manager = create_user("readiness-23a-manager@example.com")
@@ -405,12 +399,8 @@ def _returned_at(enrollment):
 
 
 def test_the_office_can_record_that_the_pkk_travelled():
-    """L26-FRM-03: the completion package asked a question nothing could answer.
-
-    The dates existed on the model and nothing
-    wrote to them, so "Zwrot profilu PKK do starostwa" was a package item no
-    school could ever tick. Both are recorded from the same form the office
-    already uses.
+    """The PKK return dates are recorded from the office's existing form,
+    so the completion package item can be ticked.
     """
 
     client, url, enrollment = _managed_enrollment("pkk-travel")
@@ -580,10 +570,9 @@ def test_guardian_consent_is_listed_when_required_or_already_delivered(minor, st
 
 
 def test_the_office_can_record_the_medical_certificate_expiry_date():
-    """QA-WEB-031: mirrors `medical_exam_valid_until` on
-    `SchoolStaffMembership` - the office records when the candidate's own
-    medical certificate stops being valid, the same signal already kept for
-    an instructor's exam and a vehicle's inspection."""
+    """The office records when the candidate's medical certificate expires, as it does for an
+    instructor's exam and a vehicle's inspection.
+    """
     client, url, enrollment = _managed_enrollment("medcert-record")
     valid_until = timezone.localdate() + timedelta(days=400)
 
@@ -658,7 +647,7 @@ def test_a_student_reads_but_cannot_write_their_medical_certificate_expiry_date(
 
 
 def test_the_medical_certificate_document_row_carries_the_recorded_expiry_date():
-    """QA-WEB-031: the date lives on `CourseRequirementStatus`, but the office
+    """The date lives on `CourseRequirementStatus`, but the office
     and the candidate both see it on the medical certificate's own row in the
     documents list, not only inside the manual checklist block."""
     client, url, enrollment = _managed_enrollment("medcert-document-row")

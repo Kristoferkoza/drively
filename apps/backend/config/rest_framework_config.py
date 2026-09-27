@@ -3,15 +3,13 @@ from config.throttle_scaling import scale_throttle_rates
 
 
 def build_rest_framework(*, num_proxies, throttle_multiplier):
-    # The rates are production's, and a local stack running the browser suite
-    # spends the tight ones by lunch. The multiplier scales only the counts, so every
-    # scope keeps its window, and `docker-compose.yml` is the only thing that sets
-    # it. Pytest always gets 1, because the throttle tests measure the real rates.
+    # Production's rates; `docker-compose.yml` scales the counts for a local browser suite,
+    # and pytest always gets 1 because the throttle tests measure the real rates.
     return {
         "DEFAULT_AUTHENTICATION_CLASSES": (
             "apps.users.authentication.EmailVerifiedJWTAuthentication",
         ),
-        # Two answers, both required. The second one is L26-OPER-08: an account
+        # Two answers, both required. The second: an account
         # owing an acceptance of the current terms reads nothing until it gives
         # one, and that is decided here rather than in a client layout.
         "DEFAULT_PERMISSION_CLASSES": (
@@ -29,22 +27,9 @@ def build_rest_framework(*, num_proxies, throttle_multiplier):
             "apps.common.throttling.AtomicAnonRateThrottle",
             "apps.common.throttling.AtomicUserRateThrottle",
         ],
-        # SEC-10: with NUM_PROXIES unset, DRF identifies a client by the whole
-        # X-Forwarded-For header, which the client writes. Rotating it turned every
-        # anonymous limit into no limit at all - the audit of 2026-08-01 sent three
-        # requests with three invented addresses and got three 200s past a bucket
-        # that was already empty. The count is the number of proxies that append a
-        # trusted address; 0 means "trust nothing but the socket", which is the only
-        # safe default for a deployment target nobody has chosen yet.
-        #
-        # It decides two things at once, and they have to agree: which bucket a rate
-        # limit counts into, and which address the sign-in journal records
-        # (`apps/users/serializers/common.py`, `get_client_ip`).
-        #
-        # Pytest always gets 0, the same way the throttle multiplier is pinned
-        # below. Two regression tests assert what an untrusted deployment does with
-        # an invented header, and a compose value reaching them would turn both
-        # green for the wrong reason.
+        # The number of proxies appending a trusted address; 0 trusts only the socket, since the
+        # client writes X-Forwarded-For. It picks both the rate-limit bucket and the sign-in journal
+        # address (`get_client_ip`); pytest always gets 0 so the forged-header tests stay honest.
         "NUM_PROXIES": num_proxies,
         "DEFAULT_THROTTLE_RATES": scale_throttle_rates(THROTTLE_RATES, throttle_multiplier),
     }

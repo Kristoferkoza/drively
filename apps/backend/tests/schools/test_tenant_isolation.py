@@ -1,15 +1,5 @@
-"""Cross-school (tenant isolation) regression tests for panel detail/mutation
-routes (L26-IDENT-01).
-
-Every panel endpoint resolves the caller's membership for the ``school_uuid`` in
-the path and then scopes the child-resource lookup by ``membership.school``. The
-class of bug these tests guard against is a detail/mutation route that looks a
-resource up by uuid without that school filter, letting a legitimate member of
-school A reach a resource that belongs to school B.
-
-Each test authenticates as a full manager of school A (so permission gates pass
-and the only thing that can produce a 404 is the tenant scope) and calls A's
-endpoint with a uuid that belongs to school B.
+"""Cross-school regression tests for panel detail and mutation routes: a full manager of
+school A calls A's endpoint with school B's uuid, so only the tenant scope can answer 404.
 """
 
 from datetime import date
@@ -58,10 +48,8 @@ def _role_client(school, email, permissions):
     return authenticated_client(user)
 
 
-# SEC-01 slice 2: the tenant scope must hold for EVERY role, not just a full
-# manager, a lower-privileged role hitting an endpoint it can read must still be
-# denied another school's resource (404, never that resource's data). Instructor
-# and office are the two non-manager tiers that can read student/vehicle detail.
+# The tenant scope holds for every role: instructor and office,
+# the non-manager tiers that read student and vehicle detail, get a 404 too.
 _OFFICE_WORK_PERMISSIONS = {
     **INSTRUCTOR_WORK_PERMISSIONS,
     "canManageStudents": True,
@@ -291,7 +279,7 @@ def test_announcement_delete_cannot_touch_other_school_announcement():
     assert SchoolAnnouncement.objects.filter(pk=announcement_b.pk).exists()
 
 
-# --- SEC-01 slice 2: per-role cross-school detail + list isolation ------------
+# --- per-role cross-school detail and list isolation ------------
 
 
 @pytest.mark.parametrize("label,permissions", _READ_ROLES)
@@ -354,7 +342,7 @@ def test_staff_list_excludes_other_school_members():
     assert str(member_b.uuid) not in str(response.data)
 
 
-# --- SEC-01 slice 3: export paths (CSV/PDF bypass the DRF serializer scope) ----
+# --- export paths (CSV/PDF bypass the DRF serializer scope) ----
 
 _NONEXISTENT_UUID = "00000000-0000-0000-0000-000000000000"
 

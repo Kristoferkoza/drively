@@ -226,11 +226,8 @@ def resolve_approval_reach(actor_membership, granted):
 
 
 def lock_active_school_memberships(school_id) -> list[SchoolStaffMembership]:
-    """Every active membership of the school, locked in one order for the rest of the transaction.
-
-    Two admins taking full access from each other at once would each still see the other
-    holding it. Taken before the target row, in ``pk`` order, the lock makes the second
-    request wait and then read the first one's write, instead of deadlocking.
+    """Every active membership of the school, locked in ``pk`` order before the target row, so
+    two admins revoking each other's full access serialize instead of deadlocking.
     """
 
     return list(

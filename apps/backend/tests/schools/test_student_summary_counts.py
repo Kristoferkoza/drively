@@ -22,7 +22,7 @@ pytestmark = pytest.mark.django_db
 
 # One page holds two rows, so anything counted from the page cannot reach the
 # numbers below. That is the whole point of the row: the tiles used to be
-# counted from whatever the page happened to show (L26-HYG-16).
+# counted from whatever the page happened to show.
 PAGE = "?limit=2&offset=0"
 
 

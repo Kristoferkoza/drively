@@ -1,10 +1,5 @@
-"""The local stack runs its rate limits scaled up, and only the counts move.
-
-QA-16: a browser suite run several times a day spent the production budgets of
-`guest_exam_create` (5/day) and `school_student_invitation` (10/hour), and every
-later run failed on 429 for reasons that were not the product's. The multiplier
-is what `docker-compose.yml` sets for the development stack; production leaves
-it at 1, which this file also pins by asserting the identity case.
+"""The local stack runs its rate limits scaled up, and only the counts move, so a browser
+suite does not spend production budgets; production keeps 1, pinned by the identity case.
 """
 
 from __future__ import annotations

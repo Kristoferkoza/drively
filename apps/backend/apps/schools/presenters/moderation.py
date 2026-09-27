@@ -7,15 +7,9 @@ from .users import get_public_author_name, get_user_display_name
 
 
 def describe_content_report_target(report) -> dict:
-    # The moderation queue is Drively-staff-only and platform-wide by design
-    # a chat message carries the same row-level-security policy
-    # as every other course-scoped table, and a moderator's request has no
-    # school in scope to satisfy it. Without lifting the role here, the
-    # GenericForeignKey silently resolves to None under Postgres (invisible,
-    # not denied) and every chat report would read as "content deleted".
-    # Everything the generic relation touches - the target itself and the
-    # enrollment/school/sender it hangs off - has to be read inside the same
-    # block, or the lazy lookups run back under the restricted role.
+    # The moderation queue is platform-wide while a chat message sits under row-level security
+    # with no school in scope, so the target resolves to None unless read inside
+    # ``operator_scope``, together with every lazy lookup it hangs off.
     with operator_scope():
         target = report.content_object
         if isinstance(target, SchoolReview):

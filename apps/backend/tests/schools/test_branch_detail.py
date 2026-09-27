@@ -1,11 +1,5 @@
-"""AUD-03, one branch, and the lists that can be narrowed to it.
-
-A branch used to be readable only as a row in the full list, and no list could
-be asked "what belongs to this branch". These tests pin the missing GET and the
-``?branch=`` filter on staff, fleet and lessons, including the two answers that
-matter more than the happy path: another school's branch is not reachable, and
-a branch uuid from another school narrows a list to nothing rather than
-widening it.
+"""One branch, and the lists that can be narrowed to it with ``?branch=`` (staff, fleet,
+lessons); another school's branch is unreachable and narrows a list to nothing.
 """
 
 from datetime import date
@@ -148,11 +142,8 @@ def test_the_fleet_list_narrows_to_one_branch():
 
 
 def test_the_staff_list_narrows_to_the_people_posted_at_a_branch():
-    """Assigned to it, not able to reach it.
-
-    A school-wide membership reaches every branch; counting it here would make
-    each branch look staffed by people nobody posted there, and would disagree
-    with the staffCount the branch list already shows.
+    """Assigned to it, not able to reach it: a school-wide membership is not counted,
+    matching the branch list's staffCount.
     """
     client, school, _, branch = _setup()
     pinned = _pinned_membership(school, branch, "branch-pinned@example.com")

@@ -1,9 +1,5 @@
-"""What paperwork is missing, and whose (L26-AN-10 slice 8/8, AN-015).
-
-The assertions concentrate on the cases a documentation report gets wrong most
-easily: a driven lesson nobody wrote anything about (there is no row to notice),
-a course counted ready for export when it is not, and the join fan-out that
-would make every count look thirty times larger than it is.
+"""What paperwork is missing, and whose: a driven lesson with no row to notice, a course
+counted ready for export too early, and a join fan-out inflating every count.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -40,10 +36,8 @@ from tests.helpers.schools import (
 
 pytestmark = pytest.mark.django_db
 
-# The wall clock rather than a fixed day: the endpoint tests below read the real
-# report, which counts its window back from today, and a date written down once
-# walked out of that window a month later (DEBT-03). Every fixture is relative
-# to TODAY, so the selector tests stay deterministic either way.
+# The wall clock, since the endpoint counts its window back from today;
+# every fixture is relative to TODAY.
 TODAY = timezone.localdate()
 _counter = {"n": 0}
 
@@ -128,12 +122,8 @@ def school():
 
 @pytest.fixture()
 def reader(school):
-    """Who the report is built for.
-
-    The selector takes a membership rather than a school, because the report
-    lists instructor names and student paperwork and therefore narrows like
-    every other surface. School-wide here: these tests are about what the
-    report counts, not about who may see it.
+    """The report narrows by membership like every other surface;
+    school-wide here, since these tests are about what it counts.
     """
     return create_membership(
         create_user("documentation-report-reader@example.com"),
@@ -311,7 +301,7 @@ def test_amendments_are_reported_by_state(school, reader):
 
 
 def test_the_gap_is_attributed_to_the_instructor_who_drove(school, reader):
-    """AN-015 asks for this and forbids publishing it; it stays in the panel."""
+    """The spec asks for this and forbids publishing it, so it stays in the panel."""
     enrollment = _enroll(school)
     busy = _instructor(school, name="Anna")
     tidy = _instructor(school, name="Piotr")

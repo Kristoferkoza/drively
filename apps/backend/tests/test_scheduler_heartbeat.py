@@ -1,9 +1,5 @@
-"""L26-RUN-02: the ticker leaves proof, and stale proof reads as stale.
-
-The container healthcheck is a shell one-liner over the same file, so what these
-tests pin is the contract that one-liner depends on: the mark exists after a
-pass, its age is what says whether the loop is still going round, and a loop
-that never completed a pass has no mark at all rather than a fresh one.
+"""The contract the container healthcheck relies on: the mark exists after a pass, its age says
+whether the loop turns, and a loop that never completed a pass has no mark at all.
 """
 
 import os

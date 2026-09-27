@@ -1,8 +1,5 @@
-"""L26-SEC-03, instructor scope on the school lesson list.
-
-A member who only teaches (canTeachLessons) must see only their own lessons and
-must not be able to PII-search students of lessons they do not teach. Mirrors the
-calendar's own-instructor scoping; managers/staff overseers still see everyone.
+"""A member who only teaches sees and searches only their own lessons,
+like the calendar; managers and overseers see everyone.
 """
 
 from datetime import date
@@ -106,7 +103,7 @@ def test_manager_sees_every_lesson():
 
 
 def test_instructor_search_does_not_leak_other_students_pii():
-    """The core SEC-03 criterion: instructor A cannot find instructor B's student
+    """The core criterion: instructor A cannot find instructor B's student
     by surname through the lesson-list search."""
     school = create_school("OSK PII")
     membership_a, _, _ = _instructor_with_lesson(school, "a", "Kowalski")
@@ -120,7 +117,7 @@ def test_instructor_search_does_not_leak_other_students_pii():
 
 
 def test_office_scoped_to_a_branch_does_not_see_another_branch_on_the_endpoint():
-    """QA-SEC-002: the branch setting was decorative for lessons, this is the
+    """The branch setting was decorative for lessons, this is the
     live-endpoint reproduction the original finding's F5 gate could not run."""
     school = create_school("OSK Oddzialy Lekcje")
     branch = Branch.objects.create(school=school, name="Mokotów")

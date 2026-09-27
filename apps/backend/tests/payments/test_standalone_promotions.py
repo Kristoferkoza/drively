@@ -54,7 +54,7 @@ def test_standalone_promotion_code_grants_short_premium_access(user):
 
 
 def test_an_unknown_code_says_unknown_not_that_it_needs_a_purchase(user):
-    """QA-DESIGN-046: a typo used to get the "requires purchase" message,
+    """A typo used to get the "requires purchase" message,
     which describes a code that exists, not the one that does not."""
     response = authenticated_client(user).post(
         "/api/v1/payments/promotion-codes/redeem/",
@@ -67,7 +67,7 @@ def test_an_unknown_code_says_unknown_not_that_it_needs_a_purchase(user):
 
 
 def test_a_code_that_requires_a_purchase_says_so_without_the_word_grant(user):
-    """QA-DESIGN-046: the old message called this "samodzielny grant", an
+    """The old message called this "samodzielny grant", an
     English loanword outside the language convention for user-facing text."""
     PaymentPromotionCode.objects.create(
         code="LINKED10",

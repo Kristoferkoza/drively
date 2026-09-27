@@ -1,14 +1,6 @@
-"""The rate limit counts every request, including the ones that arrive together.
-
-DRF's own throttle reads a list of timestamps and writes it back, so concurrent
-requests overwrite each other's entries. Measured on 2026-08-07: 360 parallel
-requests against a 300/min limit produced zero rejections and left 26 timestamps
-in the counter.
-
-These tests pin the counting itself. Atomicity is a property of Redis, not of
-Python, so it cannot be proved from a single-process test suite; what is proved
-here is that the counter never reads a value in order to write it back, that the
-window is fixed, and that nothing is forgiven inside it.
+"""The rate limit counts every request, including the ones that arrive together: DRF's own
+throttle rewrites a timestamp list and loses concurrent entries. Atomicity is Redis's; this
+pins that the counter never reads to write back, the window is fixed and nothing is forgiven.
 """
 
 from __future__ import annotations

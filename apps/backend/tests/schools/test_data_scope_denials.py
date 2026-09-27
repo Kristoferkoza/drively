@@ -1,13 +1,6 @@
-"""What each data scope refuses.
-
-Every test here reads "somebody without X does not see Y". They exist because
-the reach they check used to come from a role inferred from the permission map,
-which meant granting one unrelated key silently widened what a person could
-read, and four call sites handed the whole school to anyone the inference failed
-to describe.
-
-PostgreSQL, not the fast SQLite lane: these paths sit on top of the tenant floor
-and SQLite has no policies to enforce it.
+"""What each data scope refuses: "somebody without X does not see Y", with reach taken from
+the stored scope, never inferred from the keys. PostgreSQL only, since these sit on the
+tenant floor.
 """
 
 from datetime import timedelta
@@ -133,11 +126,8 @@ def test_own_scope_sees_one_row_of_the_roster_its_own():
 
 
 def test_a_finance_viewer_scoped_to_its_own_rows_reads_no_payments():
-    """The permission opens the screen; the scope decides how much is on it.
-
-    This is the case QA-DESIGN-029 worried about, answered the other way round:
-    an empty finance list is honest about what this person may reach, where the
-    old fallback silently showed them the whole company's payments.
+    """The permission opens the screen; the scope decides how much is on it,
+    so an empty finance list is the honest answer.
     """
     school = create_school("OSK Odmowy Finanse")
     bookkeeper = _member(school, {**EMPTY_WORK_PERMISSIONS, "canViewFinances": True})
@@ -158,11 +148,9 @@ def test_a_finance_viewer_scoped_to_its_own_rows_reads_no_payments():
 
 
 def test_a_finance_viewer_of_narrower_reach_gets_no_settlement_figures():
-    """The payouts behind the settlement block belong to the seller account at
-    the payment operator, which knows the school and not its branches. Beside
-    rows the scope narrowed they would put one reach's revenue next to the
-    whole school's payouts with nothing saying which is which, so the overview
-    drops the block and the settlement detail names its reason."""
+    """Payouts belong to the seller account, which knows the school and not its branches, so a
+    narrowed overview drops the settlement block and the detail names why.
+    """
     school = create_school("OSK Odmowy Wyplaty")
     bookkeeper = _member(school, {**EMPTY_WORK_PERMISSIONS, "canViewFinances": True})
     narrow = authenticated_client(bookkeeper.user)
@@ -275,11 +263,8 @@ def test_a_scope_change_clears_a_branch_list_that_no_longer_applies():
 
 
 def test_managing_a_key_implies_viewing_it_however_the_request_arrives():
-    """The pair invariant is closed on write, not in the form.
-
-    A client that sends "manage without view" is not attacking anything: it is
-    describing a state the system already treats as full access. Normalising it
-    is honest; rejecting it would punish a script for a payload we understand.
+    """The pair invariant is closed on write, not in the form:
+    "manage without view" is normalised, not rejected.
     """
     school = create_school("OSK Odmowy Para")
     owner = _member(school, OWNER_WORK_PERMISSIONS, scope=SchoolStaffDataScope.SCHOOL)

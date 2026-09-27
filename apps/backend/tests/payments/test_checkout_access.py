@@ -49,7 +49,7 @@ def test_course_enrollment_uses_central_checkout_session(django_user_model):
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     school = DrivingSchool.objects.create(name="OSK Centralne Platnosci", city="Warszawa")
-    # A school in onboarding cannot sell (L26-PAY-02), and this test is about the
+    # A school in onboarding cannot sell, and this test is about the
     # checkout, not about the gate.
     approve_school_seller_account(school)
     offer = SchoolCourseOffer.objects.create(

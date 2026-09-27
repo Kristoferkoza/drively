@@ -31,7 +31,7 @@ def test_student_message_notifies_assigned_instructor_with_dedup():
         user=instructor.user, type=UserNotificationType.CHAT_MESSAGE
     )
     assert notifications.count() == 1  # dedup while one stays unread
-    # Addressed by slug since 2026-08-08: the panel answers to the slug alone, so
+    # Addressed by slug: the panel answers to the slug alone, so
     # a link built from the uuid loaded the page without being able to name the
     # school. This used to assert the uuid spelling.
     action_url = notifications[0].action_url

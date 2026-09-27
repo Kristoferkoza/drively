@@ -1,9 +1,5 @@
-"""ABAC-01 slice 3 (migrate), panel gates enforce capabilities, exact parity.
-
-The gates in ``api/memberships.py`` (and the reviews/settings/exams gates that
-share the helper) now check named capabilities instead of raw permission-key
-groups. This locks each capability to the exact group it replaced, so the
-migration widens or narrows no gate.
+"""Panel gates check named capabilities, each locked to the exact key group it replaced,
+so no gate widens or narrows.
 """
 
 import pytest

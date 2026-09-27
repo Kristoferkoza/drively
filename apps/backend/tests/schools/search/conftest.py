@@ -1,9 +1,5 @@
-"""Every test in this directory exercises the marketplace, so it runs with it on.
-
-The flag is off by default in production (SCOPE-03), which is what the pair of
-tests in `tests/schools/test_marketplace_api_flag.py` asserts. These tests are
-about what the discovery API answers when it is switched on, and saying so once
-here beats repeating an override in twenty-two files.
+"""Every test here exercises the marketplace, so it runs with it on; the flag is off by
+default, which `tests/schools/test_marketplace_api_flag.py` asserts.
 """
 
 import pytest

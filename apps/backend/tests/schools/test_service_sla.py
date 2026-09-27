@@ -1,10 +1,5 @@
-"""How long the school makes people wait (L26-AN-10 slice 2/8, AN-006).
-
-The failure this file spends most of its assertions on is the flattering
-median: an SLA report that averages only the cases that finished describes the
-easy ones, because the slowest case is the one still open. So every metric is
-checked for counting open intervals too, and the chat metric - where "still
-waiting" is most common - is checked twice over.
+"""How long the school makes people wait. Every metric counts open intervals, because averaging
+only finished cases describes the easy ones; the chat metric is checked twice.
 """
 
 from datetime import date, timedelta
@@ -44,12 +39,8 @@ _reader_counter = count(1)
 
 
 def _school_wide(school):
-    """A reader of the whole school, which is what these numbers used to assume.
-
-    The reports narrow to the reader's reach now, so they take a membership
-    rather than a school. Every assertion below is about the numbers, not about
-    who may see them, so each one reads as the widest reach; the scope cases
-    live in test_analytics_data_scope.
+    """A reader of the whole school: these assertions are about the numbers,
+    and the scope cases live in test_analytics_data_scope.
     """
     return create_membership(
         create_user(f"report-reader-{next(_reader_counter)}@example.com"),
@@ -267,12 +258,8 @@ def test_first_lesson_is_measured_from_the_assignment(school):
 
 
 def test_a_lesson_driven_before_the_assignment_does_not_count_as_the_wait(school):
-    """Found on real data: reassignment made this metric report negative waits.
-
-    An instructor can be changed mid-course. `assigned_instructor_at` then
-    describes the new assignment while the earliest completed lesson describes
-    the old one, and subtracting one from the other produced a median below
-    zero, i.e. a school faster than instant.
+    """A mid-course instructor change must not produce a negative wait: `assigned_instructor_at`
+    describes the new assignment, the first completed lesson the old one.
     """
 
     enrollment = _enroll(school, created_at=NOW - timedelta(days=60))

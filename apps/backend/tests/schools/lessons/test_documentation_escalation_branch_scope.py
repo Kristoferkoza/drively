@@ -1,11 +1,6 @@
-"""QA-05. The documentation reminder does not name a learner out of scope.
-
-The manager escalation gathers every active membership of the school and keeps
-the ones allowed to lock the entry. Being allowed to lock it is a capability
-question; being allowed to read who the learner is, is a branch question, and
-the list only ever asked the first. An office member scoped to one branch was
-therefore told by name which learner of another branch had an undocumented
-drive, which is the one thing their scope exists to prevent.
+"""The documentation reminder does not name a learner out of scope: may lock the entry is a
+capability question, may read who the learner is a branch question, and the escalation
+list must ask both.
 """
 
 import pytest

@@ -1,26 +1,6 @@
-"""Pins every read of a school's rows that narrows no further.
-
-Filtering by school is the tenant floor, not the answer to "whose rows": a
-member scoped to a branch or to their own work sees less than the school does,
-and the object-scope engine is where that is decided. Code that filters by
-school and stops there is reading a model nobody owns (a price list, an
-announcement), keyed to the person the row is already about, or making a
-deliberate exception, and all three deserve to be written down rather than
-rediscovered by the next audit.
-
-Three layers are walked: the views, the services they call and the
-serializers that shape the answer. Each read is judged on its own: a queryset
-filtered by school passes when it reaches the engine inside the same
-expression or through the name it is bound to, so a function that narrows one
-of its reads does not vouch for the others. The selectors are not walked,
-because they are the engine's own home. They are read twice over: to grow the
-set of helpers that count as narrowing, so code reaching the engine through
-one of them passes, and to name the ones that never reach it, so a view
-handing ``membership.school`` to one of those is a school-wide read of its
-own.
-
-Companion to ``test_scope_escape_call_sites.py``, which pins the other
-direction: the reads allowed past the tenant floor itself.
+"""Pins every read of a school's rows that narrows no further: views, services and
+serializers are walked, each read judged on whether it reaches the scope engine, and a
+school-wide read is listed with its reason. ``test_scope_escape_call_sites.py`` pins the reverse.
 """
 
 import ast
@@ -55,10 +35,8 @@ ENGINE = frozenset(
     }
 )
 
-# The school-wide reads, each with the reason it is one. A model with no branch
-# and no owner has nothing to narrow by; the rest are rulings. A method is
-# named as ``Class.method``, because ``get`` alone would licence every view in
-# the module.
+# The school-wide reads, each with its reason: a model with no branch and no owner, or a
+# ruling. Methods are named ``Class.method``, since ``get`` alone would licence every view.
 SCHOOL_WIDE_BY_DESIGN = {
     "api/analytics.py": {
         "SchoolFunnelView.get": "a funnel about the whole centre, behind its own gate",
@@ -317,10 +295,8 @@ SCOPE_HELPERS = _selector_helpers(SELECTOR_BODIES)
 SCHOOL_WIDE_SELECTORS = frozenset(SELECTOR_BODIES) - SCOPE_HELPERS
 
 
-# What this does not see: a lookup written as
-# `get_object_or_404(Model.objects.select_related(...), school=school, ...)`
-# passes the school as a keyword to the lookup rather than to a filter, so a
-# read on that shape is outside the list and outside the count.
+# Not seen: `get_object_or_404(queryset, school=school, ...)` passes the school to the
+# lookup rather than to a filter, so that shape is outside the list and the count.
 def _filters_by_school(node) -> bool:
     """Whether this call is ``...filter(school=...)`` or the ``school_id`` form."""
 
@@ -373,13 +349,9 @@ def _bindings(function):
 
 
 def _reaches(read, function, helpers) -> bool:
-    """Whether the queryset ``read`` builds is handed to a scope helper.
-
-    Four shapes count: the read sits inside the helper's call, the helper sits
-    inside the read's own chain, the read is bound to a name (through any
-    number of reassignments) that a helper call later loads, or a helper feeds
-    a filter on that chain, the way ``get_scoped_enrollment_ids`` narrows a
-    queryset through ``enrollment__in``.
+    """Whether the queryset ``read`` builds reaches a scope helper: inside the helper's call,
+    the helper inside the read's chain, through a bound name the helper loads, or a helper
+    feeding a filter on the chain (``enrollment__in``).
     """
 
     helper_calls = [
@@ -471,7 +443,7 @@ def test_every_exception_carries_a_reason():
 
 
 def test_a_function_narrowing_one_read_does_not_vouch_for_another():
-    """The shape QA-85 had: one queryset scoped, its neighbour read school-wide."""
+    """One queryset scoped, its neighbour read school-wide."""
 
     tree = ast.parse(
         "def options(membership):\n"

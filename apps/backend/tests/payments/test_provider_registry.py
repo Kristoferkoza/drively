@@ -1,8 +1,5 @@
-"""L26-PAY-03 slice 1/3 - the checkout stops naming its operator by import.
-
-The point of the seam is not that a lookup exists; it is that the checkout reads
-the answer instead of hardcoding it, and that a code nobody implemented is
-refused rather than quietly served by the demo. These tests hold both.
+"""The checkout reads its operator from the registry instead of importing it, and a code
+nobody implemented is refused rather than served by the demo.
 """
 
 import pytest

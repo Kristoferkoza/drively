@@ -1,8 +1,5 @@
-"""Free-text search on the panel's lists matches word by word.
-
-A full name sits in two columns, so comparing the whole typed string with each
-column found "Nowak" and never "Anna Nowak". Every list that searches by name
-goes through ``filter_by_words``; the two list tests below show it end to end.
+"""Free-text search on the panel's lists matches word by word, since a full name sits in two
+columns; every list that searches by name goes through ``filter_by_words``.
 """
 
 from datetime import date

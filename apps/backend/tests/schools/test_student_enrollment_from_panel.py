@@ -1,14 +1,5 @@
-"""PANEL-01. The office puts a learner on a course without a checkout.
-
-Until now a ``CourseEnrollment`` could only be born from a paid Drively
-checkout or from the roster import command. With payments switched off for the
-pilot that left a school with no way at all to enrol anybody, which is the gap
-these tests pin down.
-
-What the tests care about is where each field comes from. The hours must come
-from the school's own price list rather than from the request, because the
-regulation ties them to the category and a number typed per learner is a number
-that will eventually be typed wrong.
+"""The office puts a learner on a course without a checkout. The hours come from the school's
+price list, not the request, since the regulation ties them to the category.
 """
 
 from datetime import date
@@ -105,7 +96,7 @@ def test_a_new_learner_gets_an_account_that_cannot_sign_in_yet():
 
     learner = get_user_model().objects.get(email="nowa.kursantka@example.com")
     # The person agreed to nothing, so the account records no acceptance and no
-    # usable password. Giving them a way in is PANEL-03, deliberately not this.
+    # usable password. Giving them a way in is the invitation, deliberately not this.
     assert not learner.has_usable_password()
 
 
@@ -141,10 +132,8 @@ def test_a_stranger_with_an_account_cannot_be_attached_to_the_school():
     school = create_school("OSK Obca")
     offer = _offer(school)
     office = _office(school)
-    # Somebody who has a Drively account and nothing to do with this school:
-    # another school's owner, a learner elsewhere, anyone whose address can be
-    # guessed. The roster reads a learner's name and phone off the account, so
-    # attaching them would hand their identity to whoever typed the address.
+    # An existing account unrelated to this school: the roster reads name and phone off the
+    # account, so attaching it would hand that identity to whoever typed the address.
     stranger = create_user("obcy@example.com", first_name="Jan", last_name="Obcy")
 
     response = authenticated_client(office.user).post(

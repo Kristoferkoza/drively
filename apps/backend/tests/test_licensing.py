@@ -85,10 +85,8 @@ def test_category_b_underage_restriction_note_covers_the_chaperone_and_transport
 
 @pytest.mark.parametrize("category_code", ["A2", "B+E", "C1", "C1+E"])
 def test_only_category_b_dropped_to_17_in_2026(category_code):
-    # The act that lowered B to 17 moved these four into art. 8(1)(3a) and left
-    # them at 18. The catalogue lowered all five together, so the product told a
-    # 17-year-old they could hold an A2 or a C1. Art. 8a covers category B
-    # alone, so the under-18 note goes with the age.
+    # Only category B dropped to 17 (art. 8a); A2, C1 and the others stay at 18 under
+    # art. 8(1)(3a), and the under-18 note goes with the age.
     category = LicenseCategory.objects.get(code=category_code)
 
     assert category.min_age_years == 18
@@ -164,10 +162,8 @@ def test_license_categories_endpoint_uses_authenticated_user_birth_date():
 
 
 def test_category_ce_can_start_course_without_holding_category_c():
-    # Integrated/combined courses (e.g. the seeded "Kurs zintegrowany C+E do C")
-    # allow training for category C+E to start before category C is obtained.
-    # Holding category C is a condition for OBTAINING the license / sitting the
-    # state exam, not for starting the course.
+    # Combined courses let C+E training start before category C is held;
+    # holding C is a condition for the licence and the state exam, not the course.
     category = LicenseCategory.objects.get(code="C+E")
 
     eligibility = build_eligibility(
@@ -217,7 +213,7 @@ def test_category_ce_can_obtain_license_when_category_c_is_held():
 
 
 def test_the_tram_permit_has_the_catalog_code_in_both_category_tables():
-    """QA-25, migration 0005: licensing follows the code the question catalog fixes."""
+    """Migration 0005: licensing follows the code the question catalog fixes."""
     from apps.theory.models import LicenseCategory as TheoryLicenseCategory
 
     assert LicenseCategory.objects.get(code="PT").name == "Tramwaj"
@@ -226,7 +222,7 @@ def test_the_tram_permit_has_the_catalog_code_in_both_category_tables():
 
 
 def test_every_theory_category_code_exists_in_the_licensing_table():
-    """The drift QA-25 found is a class, not a case: a code the theory module
+    """The drift is a class, not a case: a code the theory module
     learns from the next catalog revision has to exist here too."""
     licensing_codes = set(LicenseCategory.objects.values_list("code", flat=True))
 

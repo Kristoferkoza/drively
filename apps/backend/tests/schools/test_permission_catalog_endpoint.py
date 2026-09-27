@@ -1,8 +1,5 @@
-"""The declaration both clients draw the access card from.
-
-Emitted rather than shipped with each client: a client carrying its own copy of
-the grouping is a second statement of the policy, and a drifted copy draws a
-checkbox that does not match the gate behind it.
+"""The declaration both clients draw the access card from, emitted rather than copied:
+a drifted copy draws a checkbox that does not match its gate.
 """
 
 import pytest
@@ -90,12 +87,8 @@ def test_the_catalog_is_closed_to_somebody_who_cannot_edit_permissions():
 
 
 def test_the_catalog_carries_the_branches_the_card_can_post_someone_to():
-    """The scope option and the branches it needs arrive together.
-
-    Fetching them from the branch endpoint instead would gate them on reading
-    school settings, which is a different key: somebody who may scope a
-    colleague but not open the settings tab would see "selected branches" and
-    no branches to select, and save a scope that reaches nothing.
+    """The scope option and its branches arrive together: the branch endpoint needs the settings
+    key, and without it "selected branches" would offer none and save a scope reaching nothing.
     """
     school = create_school("OSK Katalog Oddzialy")
     admin = _admin(school)

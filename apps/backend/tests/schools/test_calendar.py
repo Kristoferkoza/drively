@@ -148,10 +148,8 @@ def test_school_calendar_range_returns_calendar_layers():
         "lesson",
     }.issubset(event_types)
 
-    # The instructor's date exception (12:00-13:00, unavailable) only partially
-    # overlaps the weekly schedule (08:00-16:00): the calendar must resolve this
-    # into three non-overlapping segments (QA-001), not two competing peers for
-    # the whole day.
+    # A date exception partly overlapping the weekly schedule resolves into three
+    # non-overlapping segments, not two competing peers.
     availability_segments = [
         event
         for event in response.data["events"]
@@ -309,7 +307,7 @@ def test_manager_calendar_scopes_events_to_default_instructor():
     assert lesson_instructor_uuids == {str(instructor.user.uuid)}
 
 
-# QA-SEC-002 (part 2): a branch-scoped office member could view and target any
+# A branch-scoped office member could view and target any
 # instructor's calendar, because `can_view_all` (a permission check) was the
 # only gate; the branch a member is actually assigned to never entered it.
 
@@ -417,10 +415,9 @@ def test_branch_scoped_office_can_target_its_own_branchs_instructor_by_uuid():
 
 
 def test_branch_scoped_office_with_no_matching_instructor_sees_no_events_not_the_whole_school():
-    """Security-review regression: an empty branch-filtered roster used to fall
-    through to `build_school_calendar_range`'s unfiltered lesson query, so a
-    clerk scoped to a branch with no teaching instructor saw every lesson in
-    the school instead of none."""
+    """An empty branch-filtered roster must show no lessons,
+    not fall through to the school's unfiltered query.
+    """
     school = create_school("OSK Kalendarz Pusty Oddzial")
     branch = Branch.objects.create(school=school, name="Mokotów")
     other_branch = Branch.objects.create(school=school, name="Praga")
@@ -553,7 +550,7 @@ def test_branch_scoped_office_can_still_create_bookable_slots_for_its_own_branch
 def test_branch_scoped_office_cannot_create_bookable_slots_for_another_branchs_instructor():
     """Security-review regression: `canManageAvailability` alone used to
     reach every instructor's slots; the branch a member is scoped to never
-    entered the check (same gap as the calendar picker, QA-SEC-002)."""
+    entered the check (same gap as the calendar picker)."""
     school, clerk_user, other_instructor, target_date = _create_branch_scoped_slot_fixture()
     client = authenticated_client(clerk_user)
 
@@ -739,10 +736,8 @@ def test_school_calendar_range_marks_school_date_exceptions():
     # Weekly school hours (08-16) are no longer emitted as a background layer.
     assert "school_availability" not in types
 
-    # The school-level pair (extra availability vs. closure) resolves through
-    # the same mechanism as the instructor pair (QA-001 F6), scoped separately
-    # by `instructorUuid: null` so it never mixes with the instructor's own
-    # segments also present in this response.
+    # The school-level pair resolves like the instructor pair, kept apart by
+    # `instructorUuid: null`.
     school_segments = [
         event
         for event in response.data["events"]

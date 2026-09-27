@@ -1,14 +1,6 @@
-"""L26-SEC-10 slice 1/2: reading the catalogue has its own budget.
-
-Every public read used to draw on the shared `anon` bucket of 100 requests a
-day, which covered about two visits from one address. After that the public site
-answered 429 to everyone until the next day - the audit of 2026-08-01 reproduced
-it with a single `curl`. The first test here walks the anonymous path five times
-against the **shipped** rates, because a limit that only passes when a test dials
-it down proves nothing about the site people will open.
-
-The remaining tests dial rates down on purpose: they are about which bucket a
-request lands in, and that is only observable when a bucket can be emptied.
+"""Reading the catalogue has its own budget. The first test walks the anonymous path against
+the shipped rates, since a limit dialled down proves nothing about the real site; the rest
+dial rates down to observe which bucket a request lands in.
 """
 
 import pytest

@@ -1,8 +1,5 @@
-"""L26-DOC-04, history of generated documents.
-
-A printout is rendered from current data, which cannot answer "which version did
-the student get". These tests pin that a version is recorded once, that an
-unchanged document does not create noise, and that a changed one does.
+"""History of generated documents: a version is recorded once,
+an unchanged document adds nothing, a changed one does.
 """
 
 from datetime import date

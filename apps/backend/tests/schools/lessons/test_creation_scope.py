@@ -1,11 +1,6 @@
-"""Booking an instructor is not the same as adding hours to their week.
-
-A lesson belongs where it is driven, so the office of one branch may schedule
-with an instructor of another: `test_branch_on_create` pins that, and the lesson
-lands in the instructor's branch. What that does not carry is the right to
-extend that instructor's schedule. `extendAvailability` writes an availability
-exception onto their week, and a member scoped elsewhere used to be able to do
-it because the instructor was looked up by school alone.
+"""Booking an instructor is not adding hours to their week: another branch's office may book
+them (the lesson lands in the instructor's branch), but `extendAvailability` writes their
+schedule and needs a reach that includes them.
 """
 
 from datetime import datetime, time, timedelta

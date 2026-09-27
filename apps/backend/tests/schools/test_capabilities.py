@@ -1,9 +1,5 @@
-"""ABAC-01 slice 2, capability schema resolved from the permission map.
-
-The resolver wraps the existing ``*_PERMISSION_KEYS`` groups, so it is exact
-parity with today's gating. These tests pin the acceptance criteria: every one
-of the 33 canX keys maps to a capability (no orphan), manage implies view, and
-documentation export stays its own irreducible action.
+"""Capabilities resolved from the permission map: every canX key maps to one, manage implies
+view, and documentation export stays its own action.
 """
 
 import pytest
@@ -65,15 +61,7 @@ def test_instructor_preset_grants_lesson_view_not_management():
 
 
 def test_documentation_export_stays_narrower_than_managing_lessons():
-    """Export is opened by documentation management, never by the lessons module.
-
-    It used to have a key of its own, ``canExportLessonDocumentation``, which
-    could not actually be withheld: ``canManageLessons`` opened the same gate,
-    so unticking the export checkbox changed nothing for anyone who managed
-    lessons, and the office preset advertised it as off while holding it. The
-    key is gone; what this test still guards is the part that mattered, that
-    export does not ride along with the broader module boolean.
-    """
+    """Export is opened by documentation management, never by the lessons module boolean."""
     doc_only = resolve_capabilities({"canEditLessonDocumentation": True})
 
     assert doc_only["actions"]["export_lesson_documentation"] is True

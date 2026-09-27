@@ -107,7 +107,7 @@ def test_school_staff_list_supports_search_filters_and_pagination():
 
 
 def test_school_staff_list_inactive_status_filter_finds_suspended_and_revoked_members():
-    """QA-WEB-041: the list row collapses `suspended` and `revoked` into the
+    """The list row collapses `suspended` and `revoked` into the
     same "Nieaktywny" label, so the "Nieaktywni" filter has to match both, not
     only the reversible one it used to."""
     manager = create_user("qa-web-041-manager@example.com")
@@ -165,10 +165,9 @@ def test_school_staff_list_inactive_status_filter_finds_suspended_and_revoked_me
 
 
 def test_school_staff_list_reports_and_filters_by_data_scope():
-    """QA-WEB-036: nothing in the panel writes the free-text `position` field,
-    so a team built the real way (join code + preset approval, no manual
-    `position`) must still have a correct "ROLA" label and a working "Rola"
-    filter, both derived from `permissions` instead."""
+    """Nothing in the panel writes `position`, so the "ROLA" label and the "Rola" filter
+    derive from `permissions`.
+    """
     owner = create_user("qa-web-036-owner@example.com")
     instructor = create_user(
         "qa-web-036-instructor@example.com",

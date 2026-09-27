@@ -1,9 +1,5 @@
-"""L26-MKT-04 slice 1 - an offer can run out of seats.
-
-Until now the concept of a seat did not exist, so "the last place" could not be
-oversold because there was no last place. These cases pin the three things that
-change: a stated capacity is visible, a full offer refuses the checkout before
-charging anybody, and an offer with no stated capacity says nothing at all.
+"""An offer can run out of seats: a stated capacity is visible, a full offer refuses the
+checkout before charging, and an offer with no capacity says nothing.
 """
 
 from datetime import date

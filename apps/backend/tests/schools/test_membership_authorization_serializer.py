@@ -1,11 +1,5 @@
-"""ABAC-01 slice 6 (expand), session serializer emits resolved authorization.
-
-``SchoolMembershipSerializer`` / ``SchoolMembershipDetailSerializer`` now emit
-``dataScope`` and ``capabilities`` alongside the raw
-``permissions`` dict. The values are derived server-side from the same
-permissions; clients keep their local derivation until the contract slice. This
-pins the emitted shape to the resolvers, and pins the absence of the inferred
-role the panel used to carry.
+"""The session serializers emit ``dataScope`` and ``capabilities`` resolved server-side next to
+``permissions``; this pins the shape to the resolvers and the absence of an inferred role.
 """
 
 import pytest
@@ -58,7 +52,7 @@ def test_membership_serializer_instructor_scoped_capabilities():
 
 @pytest.mark.django_db
 def test_membership_serializer_emits_the_module_registry():
-    """SHELL-01: the panel's tiles ride the same payload as the capabilities.
+    """The panel's tiles ride the same payload as the capabilities.
 
         The clients keep no module list of their own, so this is the whole contract
     , order included, because the tile order is the registry's answer.
@@ -91,13 +85,7 @@ def _membership(permissions, email="session-authz@example.com"):
 
 @pytest.mark.django_db
 def test_a_school_without_an_e_mail_still_serialises(settings):
-    """L26-KON-01: the model allows a blank address, so the panel must too.
-
-    `DrivingSchool.email` is `blank=True` and the settings form saves an empty
-    value, but the school centre schema required a valid address. Clearing the
-    field in settings therefore threw in the access gate of every school
-    subpage at once, and the panel that made the change could not undo it. This
-    is the serializer half of that contract; the schema half is in
+    """The model allows a blank school e-mail, so the serializer does too; the web schema half is in
     `apps/web/tests/schools/school-details-contract.test.ts`.
     """
 

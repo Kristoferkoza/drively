@@ -169,7 +169,7 @@ def test_registration_rejects_future_birth_date():
 
 
 def test_registration_fails_when_mail_provider_is_not_configured(settings):
-    """L26-KOM-06: a channel that cannot send must not answer 201."""
+    """A channel that cannot send must not answer 201."""
     settings.EMAIL_PROVIDER = "resend"
     settings.RESEND_API_KEY = ""
     client = APIClient()
@@ -195,7 +195,7 @@ def test_registration_rolls_back_the_account_when_the_provider_rejects_the_messa
 
 
 def test_registration_is_refused_for_an_address_that_already_bounced_hard():
-    """QA-MAIL-011: a previously bounced address does not deserve a fresh account."""
+    """A previously bounced address does not deserve a fresh account."""
     EmailSuppression.objects.create(
         email=REGISTRATION_PAYLOAD["email"],
         reason=EmailSuppressionReason.HARD_BOUNCE,

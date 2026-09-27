@@ -1,10 +1,5 @@
-"""Regression tests for L26-LIFE-02: training records survive every cascade.
-
-Training documentation is kept because the law requires it (§ 18 of Dz.U. 2018
-poz. 1885), not because a user consented to it. Destroying it must therefore be
-a deliberate, separately authorized act, never a side effect of removing a
-user, a school or a lesson. These tests pin the schema-level guarantee: every
-such delete raises ``ProtectedError`` and leaves the records in place.
+"""Training records survive every cascade: the law requires keeping them (§ 18, Dz.U. 2018
+poz. 1885), so deleting a user, a school or a lesson raises ``ProtectedError``.
 """
 
 import pytest

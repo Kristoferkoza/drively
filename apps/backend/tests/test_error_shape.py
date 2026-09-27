@@ -1,14 +1,6 @@
-"""One error shape leaves the backend.
-
-The default handler already turns an API exception into a body with the right status, so a view rebuilding that body by hand keeps a second copy of the same decision, and the copy is the one that drifts.
-
-A sentence about the whole request has one key, ``nonFieldErrors``, and one
-way to raise it: ``ValidationError("...")``. A serializer's ``validate()`` files
-it there through ``NON_FIELD_ERRORS_KEY``; a service raising the same thing on a
-view's behalf used to answer as a bare list, which is why the handler in
-``apps.common.exceptions`` exists. It is thin on purpose: the default handler
-still decides the status and the body, and the only thing added is the wrap
-around that list. Nobody spells the key by hand, so nobody can misspell it.
+"""One error shape leaves the backend: the default handler decides status and body, and a
+request-wide sentence is ``ValidationError("...")`` filed under ``nonFieldErrors``; the
+thin handler in ``apps.common.exceptions`` wraps a bare list a service raises.
 """
 
 import ast
@@ -87,11 +79,8 @@ def _answers_with_failure(node) -> bool:
 
 
 def _is_hand_built_error(node) -> bool:
-    """A refusal written as a body instead of raised as an exception.
-
-    A detail string taken off an exception counts, and so does any body under a
-    4xx or 5xx status that carries ``detail``: the same dict under a 200 is a success
-    message, but a failure body is the handler's to write.
+    """A refusal written as a body instead of raised: a detail string taken off an exception,
+    or any 4xx or 5xx body carrying ``detail``; the same dict under a 200 is a success message.
     """
 
     if not isinstance(node, ast.Call) or not node.args:

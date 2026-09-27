@@ -56,7 +56,7 @@ def test_user_connections_include_courses_and_staff_affiliations():
         last_lesson_at=timezone.now() - timedelta(days=1),
         next_lesson_at=next_lesson_at,
         theory_done=10,
-        # QA-WEB-086: cat. B's 30h theory total is 26h of lectures + 4h of
+        # Cat. B's 30h theory total is 26h of lectures + 4h of
         # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate 6h block.
         theory_required=26,
         first_aid_done=2,
@@ -164,11 +164,8 @@ def test_my_courses_have_blank_closure_fields_while_active():
 
 
 def test_my_courses_expose_the_closure_reason_the_school_recorded():
-    """QA-WEB-091: a course the school interrupted must not read like one the
-    student completed. The list and detail endpoints both carry the same
-    reason label and closure date the school panel already shows, so the two
-    cases are distinguishable and not just two enrollments sharing the
-    generic INACTIVE status.
+    """A course the school interrupted must not read as completed: list and detail carry the
+    closure reason label and date the school panel shows.
     """
     student = create_user("closed-course-student@example.com")
     manager = create_user("closed-course-manager@example.com")

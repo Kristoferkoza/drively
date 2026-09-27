@@ -1,10 +1,5 @@
-"""RT-01, the recurring commands finally have a clock.
-
-Fifteen management commands existed and nothing called them: a checkout sat
-``PENDING`` forever despite its 30-minute TTL, and lesson cards outlived their
-retention window. These tests pin the two properties that make the ticker worth
-having, every task really is dispatched, and one broken task does not stop the
-clock for the rest.
+"""The recurring commands have a clock: every task is really dispatched,
+and one broken task does not stop the clock for the rest.
 """
 
 import json
@@ -84,11 +79,9 @@ def test_one_failing_task_does_not_stop_the_others(failing):
 
 
 def test_a_failing_task_logs_a_countable_event():
-    """QA-OPS-003: the heartbeat is written unconditionally after every pass
-    and only ever answers "is the loop still turning", so a task failing on
-    every single tick looked identical, to the only automated signal this
-    layer has, to one that always succeeds. The failure needs a signal of its
-    own, not just a line on this process's own stderr nobody reads."""
+    """The heartbeat only says the loop turns, so a task failing on every tick
+    needs a signal of its own beyond stderr.
+    """
     failing = SCHEDULED_TASKS[0].command
 
     def explode(command, *args, **kwargs):

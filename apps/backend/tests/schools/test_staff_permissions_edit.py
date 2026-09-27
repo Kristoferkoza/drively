@@ -1,9 +1,5 @@
-"""UST-01, an admin can edit an existing membership's permissions.
-
-Until now ``canManageStaffPermissions`` guarded nothing: permissions were
-written once at approval and no endpoint could change them, so the key hid a
-feature that did not exist. These tests pin the endpoint that gives it a job,
-the audit trail it leaves, and the two things it must refuse.
+"""An admin edits an existing membership's permissions under ``canManageStaffPermissions``:
+the endpoint, the audit trail it leaves, and the two things it must refuse.
 """
 
 import pytest
@@ -38,7 +34,7 @@ def _setup(admin_permissions=MANAGER_WORK_PERMISSIONS):
     admin_membership = create_membership(admin, school, admin_permissions)
     # School-wide on purpose: these tests grant office and owner keys, which the
     # card refuses next to the "own rows" scope the helper would derive for an
-    # instructor (QA-26). Reach is not the subject here, the map is.
+    # instructor. Reach is not the subject here, the map is.
     target = create_membership(
         colleague,
         school,
@@ -108,7 +104,7 @@ def test_the_change_is_recorded_in_the_membership_audit():
 
 
 def test_the_two_new_statutory_permissions_are_editable_like_any_other():
-    """QA-SEC-003: `canSignCompletionCertificate` and `canManageSchoolOperations`
+    """`canSignCompletionCertificate` and `canManageSchoolOperations`
     are ordinary work-permission keys, granted and revoked through this same
     endpoint, the same way as the 34 keys that already existed."""
     client, school, _, target = _setup()
@@ -197,7 +193,7 @@ def test_nobody_grants_a_permission_they_do_not_hold():
 
 
 def test_escalation_denial_names_the_permission_as_the_toggle_screen_does():
-    """QA-WEB-046: the denial message and the permission toggle it refers to
+    """The denial message and the permission toggle it refers to
     must share one label, or the person asked to request the missing
     permission cannot find its name on the list."""
     without_documentation = {
@@ -256,11 +252,8 @@ def test_a_membership_from_another_school_is_not_reachable():
 
 
 def test_a_staff_uuid_from_another_school_is_not_reachable():
-    """The caller stays in their own school and names somebody else's member.
-
-    The test above puts the other school in the URL, so the shared membership
-    lookup answers before the target filter is ever consulted, and that test
-    still passes with the filter deleted. This is the request that reaches it.
+    """The caller stays in their own school and names somebody else's member,
+    the request that actually reaches the target filter.
     """
     client, school, _, _ = _setup()
     outsider = create_membership(
@@ -279,11 +272,8 @@ def test_a_staff_uuid_from_another_school_is_not_reachable():
 
 
 def test_a_named_preset_resolves_to_the_full_map_server_side():
-    """L26-MOB-S03: a screen too small for a 35-checkbox grid sends the role name.
-
-    Resolving it here keeps one statement of the policy. A client carrying its own
-    copy of the preset grants the wrong thing silently the first time the two
-    drift, instead of failing loudly.
+    """A screen too small for the checkbox grid sends the preset name, resolved here,
+    so the policy has one statement.
     """
     client, school, _, target = _setup()
 
@@ -356,12 +346,8 @@ def test_a_request_carrying_neither_is_rejected():
 
 
 def test_the_last_full_access_member_cannot_be_stripped_to_nothing():
-    """QA-WEB-039: revoking was never checked at all.
-
-    ``reject_permission_escalation`` only ever looked at the keys being
-    granted, so a colleague who could not grant a single permission above
-    their own could still zero out the owner's, and the panel gave nobody a
-    way back in afterwards.
+    """Revoking is checked too: a colleague who cannot grant above their own access
+    cannot zero out the owner's either.
     """
     school = create_school()
     owner = create_user("owner-039@example.com")

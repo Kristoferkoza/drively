@@ -1,8 +1,5 @@
-"""L26-TEO-02, the student's theory practice as a signal for the school.
-
-The theory account is global and the practice is the student's own. The school
-sees it because it trains them, never because the account exists, and nothing it
-contains moves a statutory readiness flag.
+"""The student's theory practice as a signal for the school that trains them, never for one
+that merely sees the account; nothing in it moves a statutory readiness flag.
 """
 
 from datetime import date

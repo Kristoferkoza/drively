@@ -1,15 +1,6 @@
-"""The floor under enrollments and staff memberships (L26-SEC-09, slice 3/3).
-
-Two tables, three parties, and one exception. An enrollment is reachable by the
-school training the person and by the person; a membership is reachable by the
-school employing someone, by that someone, and by a learner that school trains,
-who has to be able to read the name of their own instructor.
-
-The exception is the read that proves which school a request is in. It cannot
-pass a policy it is the input to, so it runs outside the policies through
-``scope_bootstrap``, and the last two tests are what keep that from being a hole
-somebody widens later: it exposes the caller's own memberships, never anyone
-else's.
+"""The floor under enrollments and staff memberships: an enrollment reaches its school and
+person, a membership its school, person and that school's learners. ``scope_bootstrap``
+proves the school outside the policies, exposing only the caller's own memberships.
 """
 
 from datetime import date
@@ -165,11 +156,8 @@ def test_a_learner_reads_the_staff_of_the_school_training_them(world, restricted
 
 
 def test_the_scope_bootstrap_reads_the_callers_own_memberships(world, restricted):
-    """The one read outside the policies, and the reason the panel still opens.
-
-    Nothing is set at this point - that is the whole problem it solves - so
-    under the policy this would answer with nothing and no staff member would
-    ever reach a school.
+    """The one read outside the policies: nothing is set yet at this point,
+    so under the policy no staff member would ever reach a school.
     """
     memberships = get_active_staff_memberships(world.instructor)
 

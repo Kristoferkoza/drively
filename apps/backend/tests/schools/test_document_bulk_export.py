@@ -1,9 +1,5 @@
-"""L26-DOC-09, the mass document export.
-
-Asking the end-of-course question about a hundred courses at once. The point of
-these tests is the three things a bulk path usually loses: the scope it selects
-from, the permissions inside each package, and the promise that the number shown
-before the start is the number produced at the end.
+"""The mass document export keeps what a bulk path usually loses: the scope it selects from,
+the permissions inside each package, and a start count equal to the end count.
 """
 
 from datetime import date, timedelta
@@ -81,11 +77,8 @@ def test_only_closed_courses_are_selected_by_default():
 
 
 def test_ready_only_skips_a_course_without_its_certificate_and_says_why():
-    """ "Nothing here" and "not yet earned" are different answers, in bulk too.
-
-    Asked for courses ready to archive, the export leaves out the one whose
-    certificate the school has not issued, and repeats the package's own
-    sentence rather than dropping the course from the report in silence.
+    """ "Nothing here" and "not yet earned" differ in bulk too: a course whose certificate is not
+    issued is left out with the package's own sentence, not silently.
     """
     school = create_school("OSK Eksport Pominiete")
     manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)

@@ -1,9 +1,6 @@
 """Scale every throttle rate by one factor, for a stack that is not production.
-
-Pure on purpose: `settings.py` runs this while Django is still configuring, and
-importing `apps.common.throttling` at that point would pull in DRF's
-`SimpleRateThrottle`, whose class body reads the REST settings before they
-exist. Regular expressions need nothing from Django.
+Pure on purpose: `settings.py` runs this while Django is configuring, and importing
+`apps.common.throttling` then would make DRF read the REST settings before they exist.
 """
 
 from __future__ import annotations

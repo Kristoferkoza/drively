@@ -1,12 +1,6 @@
-"""ABAC-01 slice 5, golden parity test for lesson_documentation/access.py.
-
-The access helpers were refactored from raw single-permission-key checks to
-capability (layer 1) x object-scope (own lesson). This test freezes the ORIGINAL
-logic as an oracle and sweeps the full truth table of the relevant permission
-keys x lesson ownership, asserting the refactored functions agree on every
-combination. Any drift in authorization, a widened or narrowed gate, fails here.
-
-Pure booleans over fakes: no DB, runs in the fast lane.
+"""Golden parity test for lesson_documentation/access.py: the original single-key logic is
+frozen as an oracle and the full truth table of keys and lesson ownership must agree.
+Pure booleans over fakes, so it runs in the fast lane.
 """
 
 from itertools import product
@@ -275,13 +269,8 @@ def _scope_descriptor(base, result):
 
 
 def test_outstanding_documentation_scope_follows_the_stored_scope():
-    """Reach comes from the scope field, not from which keys are held.
-
-    This replaces a test that pinned the delta against a pre-ABAC-02 oracle for
-    the owner decision of 2026-07-21 ("roles, not keys"). That decision has
-    itself been replaced: roles are gone and reach is a stored field, so the
-    old oracle now describes a policy two steps out of date. What is worth
-    pinning is that the permission map no longer moves the boundary at all.
+    """Reach comes from the stored scope field, not from which keys are held:
+    the permission map no longer moves the boundary at all.
     """
     for perms in _permission_dicts():
         for scope, expected in (

@@ -1,10 +1,8 @@
 from apps.common.brand import EVENTS_LOGGER, REQUEST_LOGGER
 
 
-# Every record carries the correlation id of its request, so a log is
-# searchable by one user's click rather than by timestamp. Plain text to stdout,
-# because that is a container's log and no collector has been chosen; the format
-# is machine-splittable, so one can arrive without this file changing.
+# Every record carries its request's correlation id. Plain text to stdout, the container
+# log, in a machine-splittable format so a collector can arrive without changes here.
 def build_logging(level):
     return {
         "version": 1,
@@ -18,7 +16,7 @@ def build_logging(level):
             },
         },
         "formatters": {
-            # One line of JSON per record (L26-OBS-02). A log a machine can read is
+            # One line of JSON per record. A log a machine can read is
             # the difference between grepping a support report and finding it.
             "structured": {
                 "()": "apps.common.observability.JsonFormatter",

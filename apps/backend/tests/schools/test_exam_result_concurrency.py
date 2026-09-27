@@ -1,18 +1,6 @@
-"""Concurrency regression for the exam-result lost update (QA-WEB-068).
-
-Two office members submit a result for the same internal exam within the same
-request window, one PASSED, one FAILED. `select_for_update` already
-serializes the two `PATCH` transactions so the row itself never ends up
-inconsistent, but before this fix neither response said whether its own write
-had actually survived: both returned `200` naming the caller's own submitted
-result, and the loser found out only by opening the exam again later. With
-`expectedUpdatedAt` compared against the row's live `updated_at`, the request
-that commits second is told its copy is stale instead of overwriting the
-first silently.
-
-Requires PostgreSQL: SQLite (the fast test lane) has no row locking, so
-`select_for_update` is a silent no-op there and the interleaving that produces
-the race cannot be reproduced.
+"""Two office members submit PASSED and FAILED for the same exam at once: `expectedUpdatedAt`
+tells the second its copy is stale instead of overwriting the first with a 200.
+PostgreSQL only: SQLite has no row locking.
 """
 
 import threading
@@ -32,10 +20,8 @@ from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
 pytestmark = [
-    # serialized_rollback: the flush after a transactional test also empties what the
-    # data migrations wrote, and tests/conftest.py loads it back afterwards for
-    # whichever test the worker runs next. This flag keeps that restore consistent
-    # by stopping the flush from re-creating content types and permissions first.
+    # serialized_rollback keeps the restore in tests/conftest.py consistent, since the flush
+    # after a transactional test also empties what the data migrations wrote.
     pytest.mark.django_db(transaction=True, serialized_rollback=True),
     pytest.mark.skipif(
         connection.vendor != "postgresql",

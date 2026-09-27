@@ -1,6 +1,5 @@
-"""L26-SUPPLY-08 - a declined or unresponsive school lead is anonymised after
-a year, closing the gap `decyzje-2026.md` left open when SUPPLY-01 shipped
-the decision without the command.
+"""A declined or unresponsive school lead is anonymised after
+a year, the command behind the decision recorded in `decyzje-2026.md`.
 """
 
 from datetime import timedelta
@@ -70,7 +69,7 @@ def test_an_unresponsive_lead_past_a_year_is_anonymised_too():
 
 
 def test_the_funnel_fields_survive_anonymisation():
-    """SUPPLY-01 §6 measures these; anonymising is about the contact channel,
+    """The funnel measures these; anonymising is about the contact channel,
     not the test the row exists to run."""
     lead = _lead(status=SchoolLeadStatus.DECLINED, status_age_days=400)
 

@@ -1,14 +1,6 @@
-"""L26-DISC-01, a district is a point of reference, not a filter.
-
-The G3 decision (2026-07-21) says the learner's district orders the results and
-does not shrink the supply. Two things follow, and neither held before:
-
-1. A reference point with no radius must not drop a school whose owner never
-   geocoded it. Excluding it hides a real school over metadata the learner
-   cannot see and did not ask about.
-2. A radius that matches nothing must not produce an empty page while the city
-   demonstrably has schools. "No schools here" is the one thing the search must
-   never say when it is false.
+"""A district orders the results and does not shrink the supply: without a radius a school
+nobody geocoded stays, and a radius that matches nothing never yields an empty page in a
+city that has schools.
 """
 
 import pytest

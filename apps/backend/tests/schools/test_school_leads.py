@@ -1,12 +1,6 @@
-"""L26-SUPPLY-01: the public B2B interest form.
-
-The endpoint is anonymous, so every guarantee has to hold server-side: consent
-is a hard stop, attribution cannot be poisoned, the response says nothing back,
-and there is no way to read a lead through the API at all.
-
-The rate-limit test lowers the rate through ``tests.helpers.throttling.throttle_rate``
-for the same reason the document-upload one does, DRF resolves that table at
-import time, so ``override_settings`` does not reliably reach it.
+"""The anonymous B2B interest form: consent is a hard stop, attribution cannot be poisoned,
+the response says nothing back and no lead is readable through the API. The rate test
+uses ``throttle_rate``, since DRF reads the rate table at import time.
 """
 
 import pytest
@@ -70,7 +64,7 @@ def test_school_can_submit_an_interest_form():
 
 
 def test_marketing_consent_stamps_which_checkbox_text_was_agreed_to():
-    """QA-MAIL-004: the moment is created_at, but the version has to survive too."""
+    """The moment is created_at, but the version has to survive too."""
     response = _post(marketingConsent=True)
 
     assert response.status_code == 201
@@ -180,7 +174,7 @@ def test_submissions_are_rate_limited_per_address():
 
 
 def test_a_refusal_without_a_reason_cannot_be_stored():
-    """The share of "because of the commission" is the PAY-01 test (§ 1)."""
+    """The share of "because of the commission" is what the commission test measures."""
     lead = SchoolLead.objects.create(
         school_name="OSK Test",
         city=SchoolLeadCity.WARSAW,

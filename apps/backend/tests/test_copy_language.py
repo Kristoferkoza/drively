@@ -1,4 +1,4 @@
-"""Copy the backend produces is Polish, the seed's copy included (QA-23).
+"""Copy the backend produces is Polish, the seed's copy included.
 
 `apps/web/tests/ui-copy-language.test.ts` guards the web app's accessible
 names and `apps/mobile/src/uiCopyLanguage.test.ts` the mobile app's

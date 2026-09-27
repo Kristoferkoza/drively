@@ -1,12 +1,6 @@
-"""L26-SEC-07: the database refuses rows the request never proved it may read.
-
-Two halves, and the second is the one that earns its keep. Row level security
-fails silently by nature, a policy that is too tight returns an empty list, not
-an error, so every test that proves the floor holds is paired with one proving
-a path that must still work still works.
-
-The fast lane is SQLite, which has no policies at all. These only run against
-PostgreSQL.
+"""The database refuses rows the request never proved it may read. A too-tight policy fails
+silently with an empty list, so each proof is paired with a path that must still work.
+PostgreSQL only.
 """
 
 from datetime import date
@@ -138,11 +132,8 @@ def restricted():
 
 
 def test_an_api_request_runs_as_the_restricted_role(rf):
-    """Everything else here proves the policies work. This proves they apply.
-
-    Without it the whole file still passes with the middleware deleted: the
-    policy tests enter the role themselves and the API tests are held up by the
-    ORM's own filtering. Losing the floor would be silent.
+    """Proves the policies apply: the policy tests enter the role themselves,
+    so without this a deleted middleware would pass silently.
     """
     seen = {}
 
@@ -184,11 +175,8 @@ def test_a_forgotten_school_filter_cannot_leak_another_school(world, restricted)
 
 
 def test_raw_sql_cannot_step_around_the_floor(world, restricted):
-    """The point of a floor below the ORM: leaving the ORM does not lift it.
-
-    L26-SEC-01 asks for this explicitly. The backend has no `raw()` today, so
-    the query here is written by hand, the claim being pinned is that adding
-    one later would not open a way out.
+    """Leaving the ORM does not lift the floor:
+    a hand-written query sees the same rows.
     """
     set_current_school(world.school_a.id)
 
@@ -291,16 +279,12 @@ def test_the_staff_chat_inbox_still_lists_its_threads(world):
     assert [thread["enrollmentUuid"] for thread in threads] == [str(world.enrollment_a.uuid)]
 
 
-# --- L26-SEC-09 slice 2/3: learner inquiries ------------------------------
+# --- learner inquiries --------------------------------------------------
 
 
 def test_a_forgotten_school_filter_cannot_leak_another_schools_inquiries(world, restricted):
-    """The finding of the 2026-08-01 audit, now with a floor under it.
-
-    The inquiry table holds a name, a phone number and free text written by
-    somebody who is not a customer of anybody yet. It was created after the
-    migration that grants the application role every future table, so it sat
-    outside the floor by existing.
+    """The inquiry table (a name, a phone and free text from somebody who is nobody's customer
+    yet) is under the floor too.
     """
     set_current_school(world.school_a.id)
 

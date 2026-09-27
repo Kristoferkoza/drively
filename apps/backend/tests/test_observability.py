@@ -1,9 +1,5 @@
-"""L26-OBS-01 slice 1/2: the id follows the request, and the log keeps no people.
-
-Two properties are worth a test each and both are easy to lose silently. An id
-that is generated but never handed back is an id nobody can quote in a bug
-report. And a structured-event helper that merely *asks* callers not to log
-personal data is a rule that lasts until the first hurried afternoon.
+"""The request id is handed back, so a bug report can quote it, and the structured-event
+helper refuses personal data rather than merely asking callers not to log it.
 """
 
 import io
@@ -121,17 +117,13 @@ def test_an_event_with_no_fields_still_writes_its_name(caplog):
     assert "provider_event.signature_rejected" in caplog.text
 
 
-# --- L26-OBS-02: one JSON line per request -------------------------------
+# --- one JSON line per request ------------------------------------------
 
 
 @contextmanager
 def captured_request_lines(logger_name=REQUEST_LOGGER):
-    """Capture what the configured pipeline would actually write.
-
-    `drively.request` and `django.request` do not propagate, so pytest's `caplog` never sees them.
-    Attaching here also means the assertions run against the real formatter and
-    the real filter rather than a hand-rolled copy of them, which is the only
-    way this test fails if the settings stop wiring them together.
+    """Capture what the configured pipeline writes: these loggers do not propagate to `caplog`,
+    and the real formatter and filter must be the ones asserted.
     """
 
     stream = io.StringIO()
@@ -164,11 +156,8 @@ def test_every_request_leaves_one_json_line_naming_route_status_and_time():
 
 
 def test_the_request_line_keeps_no_person_even_when_the_path_carries_one():
-    """The route is the pattern, so an untrusted path cannot reach the log.
-
-    A path is whatever the caller typed. This one carries all three of the
-    things a Polish driving-school log must never keep, and none of them may
-    appear in the line, in any field.
+    """The route is logged as its pattern, so an e-mail, a phone or a PESEL
+    typed into the path never reaches the log.
     """
 
     email, phone, pesel = "jan.kowalski@example.com", "601234567", "90010112345"

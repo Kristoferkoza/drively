@@ -1,9 +1,5 @@
-"""A school borrows the profile and gives it back (§ 8).
-
-The lookup is the authorisation. A profile is reachable only through an active
-course of that person, in this school, for that category, so a school teaching
-B gets a 404 for a C profile rather than a 403: it has no business learning
-that the profile exists at all.
+"""A school borrows the profile and gives it back (§ 8). The lookup is the authorisation:
+without an active course of that person, school and category it is a 404, not a 403.
 """
 
 from datetime import date

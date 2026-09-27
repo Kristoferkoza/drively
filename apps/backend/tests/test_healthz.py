@@ -1,4 +1,4 @@
-"""L26-RUN-02: what an orchestrator may ask, and what it must never be told.
+"""What an orchestrator may ask, and what it must never be told.
 
 The endpoint is small enough that the interesting tests are all about what it
 does *not* do: authenticate, leak, or drop into the tenant role.
@@ -60,12 +60,8 @@ def test_the_response_carries_nothing_but_the_three_declared_keys():
 
 
 def test_the_endpoint_does_not_enter_the_restricted_tenant_role():
-    """The middleware drops into the tenant role for /api/ only, and this is not that.
-
-    Asserted at the mechanism rather than by asking the database who it thinks
-    it is: `SET ROLE` is PostgreSQL-only and this has to hold on the fast lane
-    too. Pinned because the property comes from where the path lives, which is
-    exactly the kind of thing a later refactor breaks without noticing.
+    """The middleware enters the tenant role for /api/ only, and this path is outside it; asserted
+    at the mechanism, since `SET ROLE` exists only on PostgreSQL and this must hold on SQLite too.
     """
 
     with patch("apps.common.db_scope.enter_restricted_role") as enter_role:

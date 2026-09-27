@@ -1,13 +1,6 @@
-"""The floor under a table that has no school column.
-
-A candidate profile belongs to a person, so the tenant predicate the other
-tables use does not apply to it. The rule here is the owner, plus any school
-currently training that person **in that category**: a school teaching B has no
-business reading a C profile a competitor is running.
-
-As with the rest of L26-SEC-07, every proof that the floor holds is paired with
-one proving a path that must still work still works. The fast lane is SQLite,
-which has no policies, so these only run against PostgreSQL.
+"""The floor under a table with no school column: the owner, plus any school currently
+training the person in that category. Each proof has a paired allowed path; PostgreSQL
+only, since SQLite has no policies.
 """
 
 from datetime import date

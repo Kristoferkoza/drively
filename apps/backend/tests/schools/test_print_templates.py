@@ -3,8 +3,8 @@
 Three tests already asserted ``"układ roboczy" in ...``, which passes for any
 sentence containing those two words. That is not the guarantee this text needs: it
 is what a school hands to an inspector, and it exists to stop a draft layout from
-passing for an approved form (L26-DOC-03). The review of 2026-08-08 found the
-sentence on six documents and missing from two, so the four copies that used to
+passing for an approved form. The sentence was once on six documents and
+missing from two, so the four copies that used to
 live in three services now come from ``print_templates``; these assertions are what
 make a change to that one place deliberate instead of incidental.
 """

@@ -250,13 +250,9 @@ def test_dismissing_a_review_report_does_not_hide_the_review():
 
 
 def test_content_moderator_sees_the_real_chat_message_in_the_queue():
-    """QA-STORE-005 regression: CourseChatMessage carries row-level security
-    (schools/migrations/0074), and the moderation queue reads across every
-    school as Drively staff with no school in scope. Without lifting the role
-    (``describe_content_report_target``, ``operator_scope``) the generic
-    relation would silently resolve to None under Postgres and every chat
-    report would read back as deleted content instead of the reported
-    message."""
+    """Chat messages sit under row-level security and the moderation queue has no school in
+    scope, so without ``operator_scope`` a reported message would read back as deleted.
+    """
     student, school, enrollment, instructor, *_ = _create_student_booking_fixture()
     message = send_course_chat_message(
         enrollment=enrollment, sender=instructor.user, body="Sprośna wiadomość"

@@ -1,14 +1,6 @@
-"""QA-MAIL-011: the Resend bounce/complaint webhook and the suppression list.
-
-Three layers, tested separately:
-
-* `verify_resend_webhook_signature` (Svix HMAC) - a pinned vector and its
-  failure modes, the same shape as `test_przelewy24_adapter.py`.
-* `record_email_provider_event` - the event-to-effect mapping and the soft
-  failure escalation, called directly so a mapping case does not also have to
-  compute a valid signature to be exercised.
-* The endpoint itself (`ResendEmailWebhookView`) - wiring, idempotency across
-  a Svix retry, and that a rejected signature saves nothing at all.
+"""The Resend bounce and complaint webhook and the suppression list, in three layers: the Svix
+signature (a pinned vector), the event-to-effect mapping called directly, and the endpoint's
+wiring, retry idempotency and refusal to save on a bad signature.
 """
 
 import base64
@@ -454,10 +446,8 @@ def test_a_retried_delivery_from_the_provider_is_processed_once():
 
 
 def test_the_endpoint_is_not_capped_by_the_default_anonymous_throttle():
-    """Svix's webhook infra shares a handful of egress IPs across every
-    account it serves; the default 100/day anonymous throttle is sized for a
-    human in a browser and would silently start dropping bounce events past
-    the first hundred each day, the exact failure QA-MAIL-011 exists to fix.
+    """Svix shares a few egress IPs across every account,
+    so the anonymous daily throttle would silently drop bounce events.
     """
     assert ResendEmailWebhookView.throttle_classes == ()
 

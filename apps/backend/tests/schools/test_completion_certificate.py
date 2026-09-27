@@ -1,10 +1,6 @@
-"""L26-DOC-07, the statutory gate on the certificate of completed training.
-
-Art. 27 ust. 4-5 ustawy o kierujących pojazdami: the certificate may go only to
-someone who attended at least 80% of the theory classes, completed the practical
-training in full and passed the internal exam; the school manager signs it. The
-acceptance criterion is a **refusal gate**, the system must not issue one when
-the conditions are unmet, and the attempt must leave a trace.
+"""The statutory gate on the certificate (art. 27 ust. 4-5): 80% of theory classes, full
+practical training and a passed internal exam, signed by the manager. Unmet conditions
+refuse the issue and leave a trace.
 """
 
 from datetime import date, timedelta
@@ -135,7 +131,7 @@ def test_each_unmet_condition_refuses_and_leaves_a_trace(case, overrides, missin
 
 
 def test_certificate_snapshot_reports_practice_hours_above_the_plan():
-    """QA-DATA-007: package hours credited on top of the course plan must
+    """Package hours credited on top of the course plan must
     not be lost in the certificate's own practice snapshot."""
     school = create_school("OSK Zaświadczenia Pakiet")
     enrollment = _enrollment(
@@ -182,10 +178,9 @@ def _mark_theory_attendance(school, enrollment, *, present_sessions, hours_each=
 
 
 def test_two_recorded_theory_classes_do_not_satisfy_the_threshold_against_the_plan():
-    """QA-WEB-057: the register's own count of marked classes is not the
-    denominator. Two classes recorded, both attended, is not "100%" against a
-    thirty-hour course plan; the act's 80% is measured against
-    ``theory_required``, the course's own planned theory hours."""
+    """The act's 80% is measured against ``theory_required``, the course's planned hours,
+    not against the classes the register happens to hold.
+    """
     school = create_school("OSK Dwa Zajecia")
     enrollment = _enrollment(school, theory_done=0, theory_required=30)
     _mark_theory_attendance(school, enrollment, present_sessions=2)
@@ -271,13 +266,8 @@ def test_the_front_desk_reads_the_state_but_does_not_sign():
 
 
 def test_a_finance_only_membership_cannot_issue_a_certificate():
-    """QA-SEC-003: the ``is_manager`` badge used to derive from any one of three
-    unrelated permissions, so a colleague holding only ``canManageFinances``
-    could sign the statutory certificate. It no longer can.
-
-    ``canManageStudents`` is granted alongside it so the request reaches
-    ``_may_issue`` at all, otherwise it would be refused earlier by the
-    student-management capability gate the endpoint also enforces.
+    """Holding ``canManageFinances`` does not make a member the manager who signs;
+    ``canManageStudents`` only lets the request reach ``_may_issue``.
     """
     school = create_school("OSK Finanse Bez Zaswiadczenia")
     enrollment = _enrollment(school)
@@ -341,7 +331,7 @@ def test_the_state_lists_every_statutory_condition():
 
 
 def test_art23a_exemption_issues_a_certificate_without_theory_attendance_or_internal_theory_exam():
-    """L26-LEX-05: a passed state theory exam exempts the student from the
+    """A passed state theory exam exempts the student from the
     80% attendance condition and from the internal exam's theory part, by
     force of art. 23a, no theory hours or internal theory exam needed."""
     school = create_school("OSK Zwolnienie 23a")

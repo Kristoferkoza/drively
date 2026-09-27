@@ -151,11 +151,8 @@ def assert_nothing_was_granted(session_uuid):
 
 @override_settings(PAYMENTS_DEMO_WEBHOOK_SECRET="test-webhook-secret")
 def test_editing_one_field_of_the_body_invalidates_the_signature(user):
-    """L26-SEC-11: the signature covers the body, so the amount is covered too.
-
-    This is the whole point of the change. A header that only proves knowledge
-    of a shared secret says nothing about what arrived with it, so whoever
-    captured one request could resend it with any event they liked.
+    """The signature covers the body, so the amount is covered too: a header proving only the
+    shared secret would let a captured request be resent with any event.
     """
 
     session_uuid, reference = pending_checkout_reference(user)

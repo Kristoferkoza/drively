@@ -1,9 +1,5 @@
-"""A refunded school service stops being spendable.
-
-Refunding revoked the entitlement and nothing else: the order still read PAID
-in the school panel and the driving-hour package still had its hours ACTIVE.
-Lesson scheduling never consults entitlements, so a student refunded for a
-ten-hour package could book and drive all ten of them.
+"""A refunded school service stops being spendable: the order stops reading PAID and the
+hour package deactivates, since lesson scheduling never consults entitlements.
 """
 
 from decimal import Decimal

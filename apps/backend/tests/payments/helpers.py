@@ -27,11 +27,8 @@ def create_payment_admin_user(email="payment-admin@example.com"):
 
 
 def settle_refund(refund, *, verdict=PaymentRefundStatus.SUCCEEDED, source="poll_reconciliation"):
-    """Move a PENDING refund straight to a terminal verdict.
-
-    QA-OPS-005: create_refund_for_session only ever creates a PENDING refund
-    now; tests that only care about the settled end state call this the way
-    the reconciliation poll or a manual admin resolution would.
+    """Move a PENDING refund straight to a terminal verdict, the way the reconciliation poll or
+    an admin resolution would, for tests that care only about the settled state.
     """
     return apply_refund_verdict(refund=refund, verdict=verdict, source=source)
 
@@ -47,11 +44,8 @@ SUBSCRIPTION_CHECKOUT_CONSENTS = [
 
 
 def post_demo_webhook(payload, *, timestamp=None, body=None, signature=None):
-    """Send a demo webhook the way a provider does: signed over the exact bytes.
-
-    The body is serialised here rather than by the test client, because the
-    signature covers the bytes on the wire - re-serialising the payload to sign
-    it would sign our own formatting and pass whatever it produced.
+    """Send a demo webhook the way a provider does, signed over the exact bytes: the body is
+    serialised here, since signing a re-serialised payload would sign our own formatting.
     """
 
     sent_body = json.dumps(payload).encode() if body is None else body

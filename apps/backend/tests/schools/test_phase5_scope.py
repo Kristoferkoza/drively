@@ -1,10 +1,5 @@
-"""Intra-school scope of the Phase 5 surfaces that were still school-wide.
-
-L26-KUR-01 narrowed the roster to the students a membership actually reaches,
-but four readers kept taking a school: the starosta reports, the instalment
-schedule, the document list and the exam list. Each of them carries the same
-data the roster stopped serving, full names, categories, document numbers,
-amounts, so an instructor could page around the narrowing.
+"""The starosta reports, the instalment schedule, the document list and the exam list narrow
+like the roster, since they carry the same personal data.
 """
 
 from datetime import date, timedelta
@@ -130,7 +125,7 @@ def test_instructor_document_list_covers_only_own_students():
     _enrollment(school, "wlasny", "Kowalski", instructor=instructor)
     _enrollment(school, "obcy", "Nowak")
     # Both courses get their placeholder rows, which is what the creating path
-    # does (QA-49). Without them the list is empty for everybody and the
+    # does. Without them the list is empty for everybody and the
     # subset assertion below holds however badly the scope is resolved.
     ensure_school_course_documents(school)
 

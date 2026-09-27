@@ -1,8 +1,5 @@
-"""QA-FIN-004 / ADR D5 (finanse/adr-2026-07-21-model-prowizji.md): a refund's
-type, not just its amount, decides whether the platform commission comes back.
-Withdrawal and school-cancellation correct it proportionally to the refund;
-a late cancellation keeps it, the intermediation service was already
-delivered at enrollment.
+"""A refund's type decides whether the commission comes back (finanse/adr-2026-07-21-model-prowizji.md):
+withdrawal and school cancellation correct it proportionally, a late cancellation keeps it.
 """
 
 import pytest

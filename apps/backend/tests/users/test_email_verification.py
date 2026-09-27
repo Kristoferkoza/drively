@@ -39,7 +39,7 @@ def test_public_email_verification_request_sends_generic_message(settings, mailo
 def test_verification_request_does_not_reveal_a_suppressed_address_has_an_account(
     settings, mailoutbox
 ):
-    """QA-MAIL-011: the same enumeration-safety fix as the password reset endpoint."""
+    """The same enumeration-safety fix as the password reset endpoint."""
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     create_user(email="bounced@example.com", password="StrongPass123!")
     EmailSuppression.objects.create(
@@ -108,11 +108,8 @@ def test_verification_message_offers_the_app_link_next_to_the_web_one(
     settings,
     mailoutbox,
 ):
-    """L26-MOB-A01 slice 3/3: the journey without a browser.
-
-    The web link stays first, because it works for everybody. The app link is
-    the quiet second line that removes the browser for somebody who already has
-    the app, and it carries the same uid and token, not a second pair.
+    """The journey without a browser: the web link stays first, and the app link is a second line
+    carrying the same uid and token.
     """
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     settings.FRONTEND_APP_URL = "http://localhost:3000"

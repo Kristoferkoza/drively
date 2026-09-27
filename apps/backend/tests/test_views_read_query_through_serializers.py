@@ -1,10 +1,5 @@
-"""Views read the query string through a serializer, never by hand.
-
-A parameter read with ``query_params.get`` in a view is a filter nobody can
-find again: its name, its default and its normalisation live in the branch that
-reads it, and the OpenAPI schema never learns it exists. Every list therefore
-has one query serializer, and the api layer touches ``query_params`` only to
-hand it to one.
+"""Views read the query string through one query serializer per list, so every filter's name,
+default and normalisation is findable and in the OpenAPI schema.
 """
 
 import ast

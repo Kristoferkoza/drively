@@ -1,23 +1,6 @@
-"""L26-KON-02: an undescribed contract stops shipping unnoticed.
-
-Web and mobile both validate every response with Zod, and `/api/schema/` is what
-tells them the shape to expect. It described almost nothing: of 352 operations,
-273 had no response schema and 129 of the 158 write operations had no request
-body. `POST /schools/public/funnel-events/` said "No response body" and answered
-201 with one. Nothing compared the document with the code, so a changed response
-reached a client as a parse error rather than as a review comment.
-
-This file is the comparison. The lists in `api_schema_baseline.py` hold what is
-still undescribed, and they may only get shorter: an operation that gains a
-schema has to leave the list, and one that ships without a schema is refused here
-rather than discovered in a client's error state.
-
-**Where this runs.** The row asks for a validator in preflight, and preflight is
-a host-side Node script. Generating this schema needs Django, and the backend
-container is the only place that has it, so the gate is a backend test and
-`pnpm nx check backend` is what runs it. The same constraint put
-`verify-evidence.mjs` on the host and this one in the container: each check lives
-where it can see what it has to compare.
+"""An undescribed contract stops shipping unnoticed: the lists in `api_schema_baseline.py` may
+only shrink, and an operation without a schema is refused here. A backend test, since only the
+container can generate the schema; `pnpm nx check backend` runs it.
 """
 
 import pytest
@@ -32,10 +15,8 @@ from tests.api_schema_baseline import (
 HTTP_METHODS = ("get", "post", "put", "patch", "delete")
 WRITE_METHODS = ("post", "put", "patch")
 
-# The generator raises no warning at all: a view method without a return
-# annotation used to be described as a string, and the count of those was a
-# ratchet down to zero. It stays at zero; every warning is a contract the
-# clients cannot read.
+# The generator must raise no warning:
+# each one is a contract the clients cannot read.
 TYPE_HINT_WARNING = "unable to resolve type hint"
 TYPE_HINT_WARNINGS = 0
 
@@ -54,12 +35,8 @@ def operations():
 
 
 def describes_a_response(definition) -> bool:
-    """A 2xx that carries a media type, or a 204 that correctly carries none.
-
-    204 means "no content" and saying so *is* the description - demanding a body
-    schema there would ask twenty delete endpoints to document something they are
-    forbidden to send. Everything else answering without a declared media type is
-    a promise the client cannot check.
+    """A 2xx with a media type, or a 204 with none, which is its description;
+    anything else answering without a media type is a promise the client cannot check.
     """
 
     successful = {
@@ -136,10 +113,8 @@ def test_the_schema_still_covers_the_whole_api(operations):
 
     labels = {label for label, _ in operations}
 
-    # 352 was the surface on 2026-08-01. The Driver Zone cut removed the job
-    # offer and moderation routes it never used, so the floor came down with it
-    # rather than the check being deleted: it still catches a route disappearing
-    # by accident, which is the only thing it was ever for.
+    # A floor on the operation count, lowered with deliberate route removals,
+    # to catch a route disappearing by accident.
     assert len(labels) >= 346, len(labels)
     assert OPERATIONS_WITHOUT_RESPONSE_SCHEMA <= labels, sorted(
         OPERATIONS_WITHOUT_RESPONSE_SCHEMA - labels

@@ -118,7 +118,7 @@ def test_expired_checkout_notifies_user(user):
 
 
 def test_demo_refund_notifies_user_once_confirmed(user):
-    """QA-OPS-005: the notification follows confirmation, not the request the
+    """The notification follows confirmation, not the request the
     operator merely accepted, so create_refund_for_session alone sends nothing."""
     checkout = create_checkout(user)
 

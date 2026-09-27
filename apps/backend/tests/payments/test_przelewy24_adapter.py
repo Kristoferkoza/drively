@@ -1,11 +1,6 @@
-"""L26-PAY-03 slice 2/3 - the Przelewy24 adapter, without a single credential.
-
-Everything here runs against a stubbed HTTP layer and a locally computed
-signature. That is not a shortcut around the real operator: it is the only way
-these rules can be checked at all, because the sandbox answers about one
-account, on one day, and cannot be asked "what if this notification lied".
-
-The sandbox run is slice 3/3 and belongs to a human with credentials.
+"""The Przelewy24 adapter without a single credential: a stubbed HTTP layer and locally
+computed signatures are the only way to ask "what if this notification lied". The sandbox
+run belongs to a human with credentials.
 """
 
 import json
@@ -90,11 +85,8 @@ def _notification(*, session_id, order_id=987654, amount=4900, crc="test-crc", *
 
 
 def test_the_signature_is_sha384_over_the_declared_field_order():
-    """A pinned vector, because a reordered object hashes to something else.
-
-    The operator hashes the exact string it builds, so this test fails the moment
-    the recipe drifts - which is the only failure mode of this integration that
-    otherwise shows up as a silent rejection at the gateway.
+    """A pinned vector: the operator hashes the exact string it builds, and a drifted recipe
+    otherwise shows up only as a silent rejection at the gateway.
     """
 
     digest = build_sign(
@@ -416,12 +408,8 @@ def test_the_endpoint_accepts_a_genuine_notification_and_answers_without_a_body(
 
 @override_settings(**CREDENTIALS, FEATURE_MARKETPLACE=True)
 def test_an_operator_that_stops_answering_reaches_the_payer_as_a_message(user):
-    """The stub sits on the connection, not on `_request_json`.
-
-    Every other test here replaces that function whole, which is how its own
-    exception handling went unexercised: a read that stalls once the connection
-    is up raises TimeoutError rather than URLError, and that one used to travel
-    all the way out as a 500.
+    """The stub sits on the connection, not on `_request_json`, so that function's own handling
+    of a stalled read (TimeoutError, not URLError) is exercised.
     """
 
     sync_payment_catalog()

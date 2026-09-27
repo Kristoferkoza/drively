@@ -41,7 +41,7 @@ env = environ.Env(
     EMAIL_USE_SSL=(bool, False),
     EMAIL_TIMEOUT=(int, 10),
     # Off by default, like its counterpart in the web: an unset variable must
-    # never put a public surface live by accident (SCOPE-03).
+    # never put a public surface live by accident.
     FEATURE_MARKETPLACE=(bool, False),
     # The environment variable names keep the brand spelled out: they are set
     # in deployment configuration this repository does not own, so they change
@@ -79,7 +79,7 @@ env = environ.Env(
     AWS_S3_ENDPOINT_URL=(str, ""),
     AWS_S3_CUSTOM_DOMAIN=(str, ""),
     AWS_QUERYSTRING_AUTH=(bool, False),
-    # L26-DZ-06: the key the editorial agent presents when it files a draft.
+    # The key the editorial agent presents when it files a draft.
     # Empty by default, and empty means the intake is closed rather than open to
     # everyone - a blank shared secret must never be a valid one.
     DRIVER_ZONE_EDITORIAL_INGEST_KEY=(str, ""),
@@ -96,12 +96,8 @@ SECRET_KEY = env("DJANGO_SECRET_KEY", default="unsafe-dev-key-change-me")
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
 
-# A phone testing against this machine sends whatever LAN address it reached it
-# on, and that address changes with the network. Pinning each one in
-# DJANGO_ALLOWED_HOSTS made a new Wi-Fi mean a config edit and a 400 until
-# someone worked out why. Under DEBUG the Host check earns nothing: the same
-# server is already handing out tracebacks. It stays exact everywhere else, and
-# a production run with DEBUG on is refused below over the secret key anyway.
+# Under DEBUG any Host is allowed, so a phone on a new Wi-Fi reaches this machine without
+# a config edit; production keeps the exact list and refuses DEBUG anyway.
 if DEBUG:
     ALLOWED_HOSTS = ["*"]
 
@@ -137,7 +133,7 @@ if THEORY_MEDIA_STORAGE_BACKEND == "s3":
     INSTALLED_APPS.append("storages")
 
 MIDDLEWARE = [
-    # First, so every later line of logging carries the id (L26-OBS-01).
+    # First, so every later line of logging carries the id.
     "apps.common.observability.CorrelationIdMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
@@ -190,11 +186,9 @@ DATABASES = {
     }
 }
 
-# Rate limits are counted in the cache, so Django's per-process default would
-# make a "10 per minute" login limit forty across four workers. A file cache is
-# shared between the workers of one host without running a service.
-# ponytail: one host, no atomic counters. A second host needs
-# DJANGO_CACHE_URL=redis://... before it is added, not after.
+# Rate limits count in the cache, so a per-process cache would multiply a limit by the
+# workers; a file cache is shared within one host.
+# ponytail: one host, no atomic counters; a second host needs DJANGO_CACHE_URL=redis://... first.
 CACHES = {
     "default": env.cache_url("DJANGO_CACHE_URL", default=f"filecache:///var/tmp/{BRAND_SLUG}-cache")
 }
@@ -202,15 +196,9 @@ CACHES = {
 # 300 culls a third at random, forgiving whoever it evicts.
 CACHES["default"].setdefault("OPTIONS", {}).setdefault("MAX_ENTRIES", 20_000)
 
-# Throttle counters live apart from everything else cached, for two reasons: a
-# limit is only a limit when the counter increments atomically, which needs
-# Redis, and evicting a throttle key forgives whoever it belonged to, so these
-# must not compete with page fragments that may disappear. Without the URL the
-# alias falls back to the default cache and the guarantee drops to one process.
-#
-# Configured directly rather than through `env.cache_url`, which would map
-# `redis://` onto a package we do not need. Django's own Redis backend keeps
-# integers unpickled, so `incr` is a native `INCRBY`.
+# Throttle counters get their own cache: a limit needs atomic increments (Redis), and
+# evicting a counter forgives its owner. Without the URL this falls back to the default
+# cache; Django's Redis backend keeps integers unpickled, so `incr` is a native INCRBY.
 DJANGO_THROTTLE_REDIS_URL = env("DJANGO_THROTTLE_REDIS_URL", default="")
 CACHES["throttle"] = (
     {
@@ -246,15 +234,12 @@ THEORY_MEDIA_STORAGE_PREFIX = env("THEORY_MEDIA_STORAGE_PREFIX").strip("/")
 THEORY_GUEST_EXAM_COOKIE_NAME = env("THEORY_GUEST_EXAM_COOKIE_NAME")
 THEORY_GUEST_EXAM_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 90
 
-# L26-DZ-06. The agent that watches the legal sources lives outside the product
-# (owner's ruling E2, 2026-08-01), so it authenticates with a shared key rather
-# than as a user: it has no account, and giving it one would put a publishing
-# account in an automation's hands.
-# Set this together with NEXT_PUBLIC_FEATURE_MARKETPLACE in the web. The two
-# guard the same product surface from two sides, and only one of them being on
-# is the state this flag exists to prevent.
+# Set together with NEXT_PUBLIC_FEATURE_MARKETPLACE in the web: the two guard the same
+# surface from two sides, and only one of them on is the state this prevents.
 FEATURE_MARKETPLACE = env("FEATURE_MARKETPLACE")
 
+# The legal-sources agent lives outside the product, so it presents a shared key rather
+# than an account that would put publishing in an automation's hands.
 DRIVER_ZONE_EDITORIAL_INGEST_KEY = env("DRIVER_ZONE_EDITORIAL_INGEST_KEY")
 
 # L26-MOB-A01. The custom scheme registered by the Expo app (apps/mobile/app.json).
@@ -276,20 +261,18 @@ if THEORY_MEDIA_STORAGE_BACKEND == "s3":
 
 FRONTEND_APP_URL = env("FRONTEND_APP_URL")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
-# L26-KOM-02: no key means no sending, and the queue records why rather than
+# No key means no sending, and the queue records why rather than
 # failing. Setup lives in docs/development/email-delivery.md.
 RESEND_API_KEY = env("RESEND_API_KEY")
-# QA-MAIL-011: the shared secret (`whsec_...`) Resend signs its bounce/complaint
+# The shared secret (`whsec_...`) Resend signs its bounce/complaint
 # webhook with. Verified in apps/users/providers/resend.py.
 RESEND_WEBHOOK_SECRET = env("RESEND_WEBHOOK_SECRET")
 NOTIFICATION_EMAIL_FROM = env("NOTIFICATION_EMAIL_FROM")
 # Demo accounts live on a domain nobody reads; sending there would burn the
 # sending reputation on bounces before the first real message goes out.
 NOTIFICATION_EMAIL_BLOCKED_DOMAINS = env.list("NOTIFICATION_EMAIL_BLOCKED_DOMAINS")
-# L26-KOM-06: one road out for every message, chosen here and nowhere else.
-# `smtp` reaches whatever EMAIL_BACKEND points at, which is how every provider
-# on the shortlist is reachable without a line of code; `resend` uses the REST
-# adapter. Values mirror apps/users/services/email_delivery.py.
+# One road out for every message: `smtp` reaches whatever EMAIL_BACKEND points at and
+# `resend` uses the REST adapter. Values mirror apps/users/services/email_delivery.py.
 EMAIL_PROVIDER = env("EMAIL_PROVIDER")
 EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
@@ -314,17 +297,15 @@ check_email_settings(
     debug=DEBUG,
 )
 
-# Which operator takes the money. An unregistered code is refused at checkout
-# rather than silently falling back to the demo, because a stack that quietly
-# demo-charges real orders looks healthy and collects nothing.
-# Baked into the image at build time so /healthz can tell two deployments
-# apart. Empty means nobody baked one in, and the endpoint says so rather than
-# inventing a value (L26-RUN-02).
+# Baked into the image at build time so /healthz can tell two deployments apart; empty
+# means nobody baked one in, and the endpoint says so rather than inventing a value.
 DRIVELY_BUILD_ID = env("DRIVELY_BUILD_ID")
 # Where the ticker leaves proof that it completed a pass. Empty falls back to
 # the module default, which is what every environment except a test uses.
 SCHEDULER_HEARTBEAT_PATH = env("SCHEDULER_HEARTBEAT_PATH")
 
+# Which operator takes the money. An unregistered code is refused at checkout rather
+# than falling back to the demo, which would look healthy and collect nothing.
 PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER")
 PAYMENTS_DEMO_WEBHOOK_SECRET = env("PAYMENTS_DEMO_WEBHOOK_SECRET")
 # The address an operator can actually reach us at. Empty locally on purpose:
@@ -368,11 +349,9 @@ CORS_ALLOW_CREDENTIALS = True
 SESSION_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
-# Transport/cookie hardening only makes sense behind HTTPS, so it is enabled
-# outside local development. In production the app runs behind a TLS-terminating
-# proxy, so Django must trust the forwarded-proto header to detect HTTPS and
-# avoid a redirect loop. SSL redirect stays env-overridable for deployments that
-# already redirect at the edge.
+# Transport and cookie hardening outside local development. Behind a TLS-terminating proxy
+# Django trusts the forwarded proto to detect HTTPS without a redirect loop; SSL redirect
+# stays overridable for deployments that redirect at the edge.
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env("DJANGO_SECURE_SSL_REDIRECT", default=True)

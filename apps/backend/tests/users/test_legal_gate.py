@@ -1,8 +1,5 @@
-"""The consent gate refuses data, not just navigation (L26-OPER-08).
-
-Both clients already send somebody to the consent screen when a document moves,
-and both do it with a redirect in a layout. This is the same rule stated where
-it binds: a token plus curl used to walk past both.
+"""The consent gate refuses data, not only navigation: the clients' layout redirects
+do nothing against a token and curl.
 """
 
 import pytest
@@ -17,11 +14,8 @@ ORDINARY_ENDPOINT = "/api/v1/schools/connections/"
 
 
 def _user_owing(document="terms"):
-    """An account current on everything except the one document named.
-
-    Both versions are set explicitly: a fresh user has neither, so setting
-    only one still leaves two pending and the test would pass for the wrong
-    reason.
+    """An account current on everything but the named document; both versions are set,
+    since a fresh user owes both and the test would pass for the wrong reason.
     """
     user = create_user("anna@example.com")
     user.terms_accepted_version = "0.9" if document == "terms" else CURRENT_TERMS_VERSION

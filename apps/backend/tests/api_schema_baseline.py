@@ -1,26 +1,6 @@
-"""L26-KON-02: the operations that still do not describe themselves.
-
-Generated from the schema the backend actually produces, and allowed to get
-shorter and nothing else. An entry removed is an operation that gained a schema;
-an entry added is a contract that shipped undescribed.
-
-Where it started (2026-08-01 audit, reproduced exactly): 352 operations, 273
-without a response schema, 129 of 158 writes without a request body.
-`POST /schools/public/funnel-events/` declared "No response body" and returned
-201 with one; `GET /dashboard/nav/` declared the same and returned four fields.
-
-**The two lists are not the same promise.** The response list is meant to reach
-zero: an operation that answers with a body and does not say so is a contract no
-client can check. The request list is a ratchet only. A write that genuinely
-takes no body (marking one notification as read) produces exactly the same
-schema as one nobody annotated, so those entries stay here on purpose and the
-list is not expected to empty.
-
-**Both numbers moved on 2026-08-11.** Cutting the Driver Zone down to its final
-shape (L26-DZ-11) removed job offer and moderation routes, and two of them were
-still listed here, which read as "these gained a schema" to the test that guards
-the lists. The count in the paragraph above is where the audit started and stays
-as history; the floor the test enforces lives in the test.
+"""The operations that still do not describe themselves, generated from the real schema; a
+removed entry gained a schema, an added one shipped undescribed. The response list should
+reach zero; the request list keeps writes that genuinely take no body.
 """
 
 OPERATIONS_WITHOUT_RESPONSE_SCHEMA = frozenset()

@@ -1,13 +1,5 @@
-"""L26-RUN-03: a command is either on a clock or deliberately off it.
-
-Seven `notify_*` commands existed and not one of them was scheduled. Each
-carried a promise the product makes in its own interface - a deadline reminder,
-a job alert, a subscription ending - and none of those promises was ever kept,
-because there was no list saying which commands are supposed to run and nothing
-comparing that list to what exists.
-
-This is the comparison. It fails on a command that is on neither list, which
-means a new one cannot quietly become a promise nobody keeps.
+"""A command is either on a clock or deliberately off it: one on neither list fails,
+so a new command cannot become a promise nobody keeps.
 """
 
 from pathlib import Path

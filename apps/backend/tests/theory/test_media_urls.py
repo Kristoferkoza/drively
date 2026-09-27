@@ -7,11 +7,8 @@ from apps.theory.models import Question
 
 
 class TestBuildQuestionMediaUrl:
-    """The address of a question's picture or clip.
-
-    Both regressions pinned here shipped and neither was visible from the
-    Python side: the file existed, the row existed, and only the string joining
-    them was wrong.
+    """The address of a question's picture or clip: the file and the row can both exist
+    while only the joining string is wrong.
     """
 
     @override_settings(THEORY_MEDIA_BASE_URL="")

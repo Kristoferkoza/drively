@@ -1,8 +1,5 @@
-"""What a learner can do with their own candidate profile: read it.
-
-The profile exists before any school does: § 5 ust. 2 has the office issuing it
-on the candidate's own application, so the list works with no enrolment at all.
-The number itself is recorded by the school.
+"""A learner can read their own candidate profile, which exists before any school does
+(§ 5 ust. 2); the number itself is recorded by the school.
 """
 
 import pytest

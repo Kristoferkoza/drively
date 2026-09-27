@@ -8,15 +8,9 @@ from rest_framework.throttling import SimpleRateThrottle
 
 
 class _StoppedClock:
-    """`time` as `apps.common.throttling` sees it, stopped at its first read.
-
-    The counters live in fixed windows aligned to the clock (`window_start`),
-    so a test that lowers a rate to `1/min` and sends two requests fails
-    whenever the second one lands in the next minute: the full PostgreSQL
-    lane hit that once in 2785 tests on 2026-09-06, two DELETEs either side
-    of 00:04:00. Stopping the clock the throttle reads keeps every request
-    of a test in one window. Only that module's clock stops; the database,
-    the ORM and the rest of the process keep real time.
+    """`time` as `apps.common.throttling` sees it, stopped at its first read, so every request of
+    a test lands in one clock-aligned window. Only that module's clock stops; the database and
+    the rest of the process keep real time.
     """
 
     def __init__(self):
@@ -29,12 +23,8 @@ class _StoppedClock:
 
 
 def throttle_rate(scope, rate="1/min"):
-    """Lower one throttle scope for a test and stop the throttle clock.
-
-    The production rates are generous on purpose, so a test that wants to see
-    the limit lowers one scope to something two requests can reach. Patching
-    `THROTTLE_RATES` by hand works too, but reintroduces the window race the
-    stopped clock exists to remove, which is why the two travel together.
+    """Lower one throttle scope for a test and stop the throttle clock: the two travel together,
+    because a lowered rate without the stopped clock brings back the window race.
     """
 
     def decorate(test):

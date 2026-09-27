@@ -52,8 +52,7 @@ def test_driver_zone_glossary_returns_only_active_terms_ordered():
 
 
 def test_driver_zone_glossary_is_readable_without_an_account():
-    # Reversed by the owner's ruling of 2026-08-01 (decision A3, L26-DZ-04):
-    # this used to assert 401. A definition reads the same for everyone, and
+    # Public on purpose: a definition reads the same for everyone, and
     # the formalities guide that renders it is now a public page.
     client = APIClient()
 

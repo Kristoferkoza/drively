@@ -1,16 +1,6 @@
-"""QA-WEB-074: a lesson-slot conflict must name what is actually blocking it.
-
-`get_lesson_conflict_errors` used to answer every collision with a fixed
-sentence ("Pojazd jest już zajęty w tym terminie.") that carried no date, time
-or name, so the office could not tell which lesson to reschedule or call about.
-`include_conflict_details` switches in the blocking lesson's own time and
-counterpart; it stays off by default because the same function also runs for a
-student's self-service booking and reschedule, where naming another student
-would leak that student's identity to a peer.
-
-`viewer_membership` narrows that detail further, to QA-SEC-002: an office
-member scoped to one branch must not learn another branch's lesson identity
-just by forcing a conflict against its vehicle or instructor.
+"""A lesson-slot conflict names what blocks it for the office (`include_conflict_details`), but
+never in a learner's self-service booking, where it would reveal another learner, nor across
+branches: `viewer_membership` limits the detail to lessons the member could open.
 """
 
 import pytest
@@ -107,11 +97,8 @@ def test_conflict_errors_name_the_blocking_lesson_when_details_are_included():
 
 
 def test_conflict_details_stay_bare_without_a_real_membership():
-    # `include_conflict_details=True` alone is not enough: a caller that omits
-    # `viewer_membership` (or passes something other than a real
-    # `SchoolStaffMembership`, as the two student self-service call sites'
-    # `SimpleNamespace` would) gets the original bare message, never the
-    # enriched one.
+    # `include_conflict_details=True` alone is not enough: without a real `viewer_membership`
+    # (the self-service call sites pass a `SimpleNamespace`) the message stays bare.
     student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
 
     errors = get_lesson_conflict_errors(
@@ -143,7 +130,7 @@ def test_conflict_details_stay_bare_without_a_real_membership():
 
 
 def test_conflict_error_names_the_vehicle_plate_when_it_is_set():
-    # QA-WEB-069: two vehicles of the same brand and model must stay
+    # Two vehicles of the same brand and model must stay
     # distinguishable in the conflict message, which "brand model" alone
     # cannot do.
     student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
@@ -205,10 +192,9 @@ def test_conflict_error_names_an_unassigned_instructor():
 
 
 def test_conflict_details_stay_generic_for_an_office_member_scoped_to_another_branch():
-    """Security review of QA-WEB-074 (QA-SEC-002): the conflict check itself
-    stays school-wide (a branch-A office must still be refused a branch-B
-    vehicle that is genuinely busy), but the enriched message must not name a
-    lesson the acting membership could not open directly."""
+    """The conflict check stays school-wide (a busy vehicle of another branch is still refused),
+    but the message must not name a lesson the acting membership could not open.
+    """
     student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     own_branch = Branch.objects.create(school=school, name="Mokotów")
     other_branch = Branch.objects.create(school=school, name="Praga")
