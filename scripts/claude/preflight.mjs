@@ -1,15 +1,7 @@
 #!/usr/bin/env node
-// Capability-aware environment preflight. Each check is a small function
-// returning { id, level, capability?, ok, detail }.
-//
-// Levels:
-//   global     - failure blocks the whole run (exit 1)
-//   capability - failure blocks only tasks requiring that capability (exit 0;
-//                exit 2 with --require <capability>)
-//   warning    - reported, never blocking
-//   info       - context only
-//
-// Usage: node scripts/claude/preflight.mjs [--json] [--require <cap>] [--skip-github]
+// Capability-aware environment preflight; each check returns { id, level, capability?, ok, detail }.
+// Levels: global blocks the run (exit 1), capability blocks its tasks (exit 2 with --require),
+// warning and info never block. Usage: [--json] [--require <cap>] [--skip-github]
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -42,12 +34,8 @@ function versionCheck({ id, level, capability, command, args, minimum, pattern =
   return { id, level, capability, ok, detail: ok ? `${found} (minimum ${minimum})` : `${found} < required ${minimum}` };
 }
 
-// Check the capability, not the declaration. `gh auth status` can report an
-// error ("The token in keyring is invalid") while the API works fully, and it
-// blocked a whole session globally for no reason while `gh pr list` and
-// `gh pr view` returned real data. The agent needs to read and create PRs, so
-// the test is a real query for PRs, not gh's opinion of its own keyring.
-// The mismatch is still reported, a token can genuinely be close to expiry.
+// Checks the capability, not the declaration: `gh auth status` can complain about its keyring
+// while the API works, so the test is a real PR query; a mismatch is still reported.
 export function classifyGithubAuth({ probe, status }) {
   if (probe.status !== 0) {
     const reason = (probe.stderr || "gh pr list != 0").slice(0, 200);
@@ -64,11 +52,8 @@ export function classifyGithubAuth({ probe, status }) {
 }
 
 /**
- * A validator check: run the script, report its own last line, and on failure
- * report what it wrote to stderr instead of an empty tail of stdout.
- *
- * Six of these were written out by hand and two of them reported nothing at
- * all when they failed, which is the half of the message that matters.
+ * A validator check: run the script, report its last line,
+ * and on failure report its stderr.
  */
 const lastLine = (text) => text.split(/\r?\n/).filter(Boolean).at(-1) ?? "";
 

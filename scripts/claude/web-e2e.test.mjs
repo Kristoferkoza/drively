@@ -77,22 +77,15 @@ try {
   const response = await fetch(`http://127.0.0.1:${port}/`);
   check("the detached server outlives the call that started it", response.status === 200);
 
-  // The server left behind here is exactly what the next `next build` trips
-  // over: on Windows it holds a handle on the directory the build starts by
-  // removing, and every build then dies with `EBUSY: rmdir`. buildWeb() calls
-  // stopOwnedWeb before building, which only works because serve() registered
-  // the pid under the key that function reads.
+  // A server left behind makes the next build die with `EBUSY` on Windows,
+  // so the pid serve registered must be the one stopOwnedWeb clears.
   stopOwnedWeb(sandbox, () => {});
   check("the pid serve registered is the one stopOwnedWeb clears",
     readState(sandbox).ownedWebPid === null, JSON.stringify(readState(sandbox)));
 } finally {
   if (servedPid) { try { process.kill(servedPid); } catch { /* already gone */ } }
-  // Killing the server is the part that matters: nothing may keep listening on
-  // the port. Removing its directory is not, and cannot be made to hold. The
-  // case under test is a server that outlives the call which started it, so the
-  // process is still being reaped when we get here, and Windows keeps its cwd
-  // and its log file locked until it is. Waiting that out would be a sleep
-  // dressed up as cleanup; the temp directory is the OS's to reclaim.
+  // Killing the server is what matters; its directory may stay locked on Windows while the process
+  // is reaped, and waiting for that would be a sleep, so the OS reclaims the temp directory.
   try {
     rmSync(sandbox, { recursive: true, force: true });
   } catch (error) {

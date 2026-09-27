@@ -1,9 +1,7 @@
 #!/usr/bin/env node
-// Diagnoses the project Playwright MCP server and classifies the failure mode:
-//   no-config | no-dependency | no-browser | stdio-error | start-error |
-//   no-tools | ok
-// Approval status cannot be read outside Claude Code; the human step is
-// documented in docs/development/browser-qa.md.
+// Diagnoses the project Playwright MCP server: no-config | no-dependency | no-browser |
+// stdio-error | start-error | no-tools | ok. Approval is a human step outside Claude Code
+// (docs/development/browser-qa.md).
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";

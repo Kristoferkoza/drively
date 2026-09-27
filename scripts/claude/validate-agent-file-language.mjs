@@ -1,27 +1,8 @@
 #!/usr/bin/env node
 /**
- * Agent instruction files are written in English.
- *
- * The language table in `CLAUDE.md` puts `CLAUDE.md`, `.claude/rules/**`,
- * `.claude/skills/**` and `.claude/agents/**` on the English side, together with
- * identifiers, comments and commit messages. Thirteen of them were Polish anyway,
- * which is what happens to a convention nothing measures.
- *
- * The check is deliberately narrow: it looks for Polish diacritics in prose, and
- * prose is what is left after removing the three places where Polish is correct.
- *
- * 1. Fenced code blocks and inline code. A backlog column is called
- *    `Bez człowieka` and `validate-backlog.mjs` reads that exact string, so an
- *    instruction naming it has to spell it the way the file spells it.
- * 2. Text inside Polish quotation marks. A quoted product label („Co teraz?") is
- *    a citation of the interface, not the instruction's own words.
- * 3. Markdown link targets. A path is a path.
- *
- * A file that needs Polish prose for a reason not on that list does not exist
- * today. If one turns up, add it here with the reason rather than widening the
- * rule, because the value of this check is that it has no soft edges.
- *
- * Usage: node scripts/claude/validate-agent-file-language.mjs
+ * Agent instruction files (CLAUDE.md, .claude/rules, skills, agents) are written in English:
+ * Polish diacritics in prose fail, except in code spans (a column like `Bez człowieka`), Polish
+ * quotation marks citing the interface, and link targets. The list has no soft edges on purpose.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';

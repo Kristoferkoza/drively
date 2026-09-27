@@ -1,27 +1,7 @@
 #!/usr/bin/env node
-// Auto-checkpoint after every edit on a claude/* branch.
-//
-// "Commit a checkpoint before you verify" lived in five places across four
-// prompt files and was never once carried out: the worker on L26-LIFE-01 slice
-// 2/3 wrote 102 lines, a migration, a service and tests, then was interrupted
-// with its branch still standing on main's SHA. Asking the model is not a
-// durability mechanism; this hook is.
-//
-// The claude/* branch condition is the whole safety catch: the main checkout
-// sits on main, so a person's own work never lands here by accident.
-//
-// This hook blocks the loop, so every git call here is paid for on every edit.
-// Two decisions follow from measurement (513 runs, 1534 ms average, of which
-// ~1230 ms was git process spawns):
-//
-//  1. Stage THE FILE THAT WAS JUST WRITTEN, not the whole tree. `git add -A`
-//     walked the entire monorepo on every edit, and swept QA artefacts and a
-//     parallel session's files into the checkpoint on the way, which once ended
-//     in overwriting somebody else's work. The path arrives in `tool_input`;
-//     without it we fall back to `-A`, because a wide checkpoint beats none.
-//  2. No `status --untracked-files=all`. Once the file is known, "is there
-//     anything to commit" is a question for the index after staging, and that
-//     one does not walk the tree.
+// Auto-checkpoint after every edit on a claude/* branch, since asking the model to commit
+// never happened; the branch condition keeps a person's own work out. It blocks the loop, so
+// it stages only the written file (else `-A`) and asks the index, not a tree walk.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -53,13 +33,8 @@ function gitSucceeds(args) {
 const CHECKPOINT_MESSAGE = "wip: auto-checkpoint";
 
 /**
- * The current branch, read from `.git/HEAD` rather than asked of git.
- *
- * Every invocation pays this, including the majority that end one line later
- * because the branch is not ours, and a git process costs ~100 ms on Windows
- * while this file read costs nothing. In a worktree `.git` is a file pointing at
- * the real git dir, which is how the parallel sessions in this repo run, so both
- * shapes are handled. Anything unexpected falls back to asking git.
+ * The current branch from `.git/HEAD`, which costs nothing where a git process costs ~100 ms;
+ * a worktree's `.git` file is followed, and anything unexpected falls back to git.
  */
 function currentBranch() {
   try {
@@ -88,10 +63,8 @@ try {
   // before paying for a commit.
   if (gitSucceeds(["diff", "--cached", "--quiet"])) process.exit(0);
 
-  // One checkpoint per burst of edits, not one per edit. Without this an hour of
-  // work leaves dozens of "wip" commits that have to be squashed before the PR
-  // anyway. Amend only our own checkpoint, and only while it has not been
-  // pushed, or we would rewrite history somebody has already seen.
+  // One checkpoint per burst of edits: amend only our own checkpoint,
+  // and only while it is unpushed.
   const [subject = "", head = ""] = git(["log", "-1", "--format=%s%n%H"]).split("\n");
   const isOurCheckpoint = subject === CHECKPOINT_MESSAGE;
   // No upstream means nothing was published, so amending is safe.

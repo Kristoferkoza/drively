@@ -1,16 +1,7 @@
 #!/usr/bin/env node
-// Which course is the learner's now is one rule, and it has to live in two
-// apps because web and mobile share no module. Both wrote their own version,
-// and the two disagreed on the tie: the panel took the earliest start, the
-// feed took the nearest lesson, so one learner with two enrolments saw two
-// different courses called "your course".
-//
-// The body of `pickCurrentCourse` has to be the same text in both, whitespace
-// aside. A test inside one app cannot see the other, which is why this lives
-// here.
-//
-// Usage:
-//   node scripts/claude/validate-current-course-parity.mjs [--json]
+// Which course is the learner's now is one rule in two apps that share no module:
+// the body of `pickCurrentCourse` must be the same text in both, whitespace aside.
+// Usage: node scripts/claude/validate-current-course-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

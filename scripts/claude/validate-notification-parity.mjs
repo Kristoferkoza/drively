@@ -1,21 +1,7 @@
 #!/usr/bin/env node
-// L26-HYG-15: cross-language parity between the backend notification registry
-// and the two client mirrors of it.
-//
-// Both clients end their enum with `.catch('system')`, which is the right
-// behaviour for a type added after the app shipped: a notification with an
-// unknown type still renders instead of taking the whole list down. The cost is
-// that a type the backend already sends, but the client never listed, is
-// silently relabelled "Systemowe" with the settings cog next to it. Three of
-// them lived that way (`instructor_proposal`, `instructor_proposal_response`,
-// `chat_message`) and nothing failed anywhere: not the type-check, not pytest,
-// not Jest, because no single language sees both sides.
-//
-// This validator is the place that does. It refuses to pass when the backend
-// registry and a client mirror disagree in either direction.
-//
-// Usage:
-//   node scripts/claude/validate-notification-parity.mjs [--json]
+// The backend notification registry and both client mirrors list the same types in both
+// directions: the clients' `.catch('system')` would silently relabel a missing one.
+// Usage: node scripts/claude/validate-notification-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,12 +36,8 @@ export function backendTypes(text, file = SOURCES.backend) {
 }
 
 /**
- * The members of a client `z.enum([...])` mirror.
- *
- * Anchored on `.enum([` rather than `z.enum([`, because the two clients format
- * it differently: web breaks the line after `z`, mobile does not. Anchoring on
- * the wrong one silently ran past this enum into the next schema in the file and
- * reported its members as drift.
+ * The members of a client `z.enum([...])` mirror, anchored on `.enum([`
+ * because web breaks the line after `z` and mobile does not.
  */
 export function clientTypes(text, file) {
   const start = text.indexOf("notificationTypeSchema");

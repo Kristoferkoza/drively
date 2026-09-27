@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-// Deterministic local environment for browser QA: detects running services,
-// starts only what is missing, waits for readiness, records the PIDs it owns
-// and stops only those. Never resets data, never reads .env contents.
-//
+// Local environment for browser QA: starts only what is missing, waits for readiness and
+// stops only the PIDs it owns; never resets data or reads .env contents.
 // Commands: start [--backend-only] | status | health | stop | cleanup | diagnose
 import fs from "node:fs";
 import net from "node:net";
@@ -15,10 +13,8 @@ export const WEB_PORT = 3001;
 const BACKEND_PORT = 8000;
 const DB_PORT = 5432;
 const WEB_URL = `http://127.0.0.1:${WEB_PORT}/`;
-// "Something answers on 3001" is not the same claim as "our app is on 3001".
-// Any other Next.js dev server on the machine answers too, and its redirect is
-// an HTTP status below 500, so the plain reachability probe called it healthy.
-// The web manifest is the cheapest response only this app produces.
+// "Something answers on 3001" is not "our app is on 3001": any Next dev server answers,
+// and the web manifest is the cheapest response only this app produces.
 const WEB_IDENTITY_URL = `http://127.0.0.1:${WEB_PORT}/manifest.json`;
 const WEB_IDENTITY_NAME = "Drively";
 const BACKEND_URL = `http://127.0.0.1:${BACKEND_PORT}/api/schema/`;
@@ -98,13 +94,8 @@ async function probeAll(root = process.cwd()) {
   return { webPort, backendPort, dbPort, webHttp, webIsDrively, backendHttp, compose };
 }
 
-// Pure decision: what still needs to be started and which risks exist.
-//
-// `backendOnly` is for the exploratory QA session, which serves the production
-// bundle on 3001 itself (`web-e2e.mjs --serve-only`) because the dev server on
-// the reference machine renders without hydrating. The web branch is skipped
-// whole: a busy 3001 must not block the backend from starting, since whatever
-// holds that port is the next command's problem, not this one's.
+// What still needs to start and which risks exist. `backendOnly` serves exploratory QA, which
+// runs the production bundle on 3001 itself, so a busy 3001 must not block the backend.
 export function planStart(probe, { backendOnly = false } = {}) {
   const plan = { startBackend: false, startWeb: false, blockers: [], warnings: [] };
   if (probe.backendHttp.ok) {

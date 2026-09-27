@@ -1,17 +1,7 @@
 #!/usr/bin/env node
-// Plans a run of the drively-ux-audit skill: every live page and every overlay
-// (dialog, alert dialog, sheet, popover) of apps/web, placed in an area, given the
-// personas that walk it, and cut into chunks one auditor dispatch can finish.
-//
-// Routes come from e2e/route-audit/plan.ts, the scan the route audit already
-// trusts. Overlays are found by what a file imports and placed on the page that
-// renders them by following imports upwards, because a component folder next
-// to a list page is often rendered only on the detail page.
-//
-// Usage:
-//   node scripts/claude/ux-audit-plan.mjs                 summary; exit 1 on an unplaced view
-//   node scripts/claude/ux-audit-plan.mjs --json          the whole plan as JSON
-//   node scripts/claude/ux-audit-plan.mjs --run <id> [--pilot] [--area a,b] [--persona p,q] [--since <sha>]
+// Plans a drively-ux-audit run: every live page and overlay of apps/web, placed in an area with
+// its personas and cut into auditor-sized chunks; routes from e2e/route-audit/plan.ts, overlays
+// placed by following imports upward. Usage: [--json] | --run <id> [--pilot] [--area] [--persona] [--since]
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";

@@ -1,29 +1,12 @@
 #!/usr/bin/env node
-// Language-convention guard for code artifacts (CLAUDE.md, "Language split").
-//
-// The project document names three traps that "already cost a correction", and
-// two of them are mechanical: a Polish comment written above Polish UI copy, and
-// a Polish test name written because the product is Polish. Nothing enforced
-// them. `validate-skills.mjs` only reads instruction files, ESLint and Ruff have
-// no rule for prose, and the convention lived exclusively as a request in the
-// prompt - which is the same category of mechanism that failed for the
-// checkpoint instruction next door.
-//
-// Scope is the text the model just wrote, never the surrounding file: the
-// convention is forward-only (sweeping existing code is L26-STD-02), so reading
-// the whole file would report other people's history as this session's fault.
-//
-// Advisory by design. A heuristic over prose will produce a false positive
-// eventually, and a false positive must cost a sentence, not a blocked edit.
-// The hook always exits 0 and speaks through additionalContext.
+// Language-convention guard (CLAUDE.md, "Language split") for the text just written, never the
+// whole file, since the convention is forward-only. Advisory: a heuristic will misfire, so it
+// always exits 0 and speaks through additionalContext.
 
 const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".css", ".scss"]);
 const POLISH_LETTER = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;
-// Diacritics alone miss the exact case CLAUDE.md quotes as already corrected:
-// `it('ma tekst 12 px')` is pure ASCII. So a second signal - function words and
-// verb stems that carry no English homograph, which is why `to`, `do`, `a` and
-// `on` are absent. A Polish sentence long enough to name a test or explain a
-// line practically always contains one of these.
+// Diacritics alone miss `it('ma tekst 12 px')`, so a second signal is function words and verb
+// stems with no English homograph (no `to`, `do`, `a`, `on`).
 const POLISH_WORDS = new RegExp(
   "\\b(?:" + [
     "zwraca", "zwracaj", "tworzy", "pokazuje", "wyswietla", "ustawia", "dodaje", "usuwa",
@@ -36,11 +19,8 @@ const POLISH_WORDS = new RegExp(
   "i",
 );
 
-// A Polish product noun inside an English sentence is not a violation: the
-// repository is full of correct comments mentioning `złote`, `aktualności` or
-// `książka ewidencji osób szkolonych`. One signal is a borrowed noun, several
-// are a Polish sentence. Measured over 2691 files, the second signal removes
-// every false positive the first one produced.
+// One Polish product noun in an English sentence is fine; two signals make it a Polish
+// sentence, which removed every false positive over 2691 files.
 const COMMENT_SIGNAL_THRESHOLD = 2;
 // A test name is prose end to end and is usually short, so `it('ma tekst 12
 // px')` must still trip on its single signal.
@@ -53,10 +33,8 @@ function polishSignals(text) {
   const stripped = text
     .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, " ")
     .replace(/\S*\/\S*/g, " ")
-    // A parenthetical is how an English comment names a Polish artifact
-    // ("the training register (książka ewidencji osób szkolonych)"), and the
-    // currency is a unit, not prose. Neither counts toward the language of the
-    // sentence around it; the rest of the line still does.
+    // A parenthetical names a Polish artifact and the currency is a unit,
+    // so neither counts toward the sentence's language.
     .replace(/\([^)]*\)/g, " ")
     // The list of Polish names often wraps, leaving the parenthesis open.
     .replace(/\([^)]*$/, " ")

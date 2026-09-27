@@ -28,14 +28,8 @@ function resolves(ref) {
 if (!base || !bodyFile) fail("Usage: check-pr-content.mjs --base <pr_base> --body-file <path>");
 if (!fs.existsSync(bodyFile)) fail(`PR body file does not exist: ${bodyFile}`);
 
-// The remote branch first, the local one only as a fallback. A local `main`
-// that has not been pulled since the last merge puts commits into
-// `main..HEAD` that the pull request does not introduce, and GitHub stamps
-// every squash merge with a Co-authored-by trailer naming the human whose
-// commits it squashed. Reading the local ref therefore rejected a clean
-// branch for a trailer somebody else's merge carried, which is the opposite
-// of what this check is for. Worktrees make the lag normal rather than rare:
-// `main` is checked out somewhere else and does not move.
+// The remote base first: a local `main` not pulled since the last merge drags another
+// squash's Co-authored-by trailer into `main..HEAD`, and worktrees make that lag normal.
 const candidates = base.startsWith("origin/") ? [base] : [`origin/${base}`, base];
 const resolvedBase = candidates.find(resolves);
 if (!resolvedBase) fail(`Cannot resolve PR base: ${base}`);
@@ -51,11 +45,8 @@ const errors = [];
 if (/co-authored-by\s*:/i.test(commits)) errors.push("commit contains Co-Authored-By");
 if (/co-authored-by\s*:/i.test(body)) errors.push("PR body contains Co-Authored-By");
 
-// A backlog-slice PR carries the metadata block (Backlog-status et al.) and must
-// satisfy the full slice contract below. An infra / config / docs-tooling PR has
-// no slice to record, so it only owes the universal no-AI-attribution rule,
-// forcing it to invent a task row and its metadata would be noise. The
-// `Backlog-status:` line is the discriminator: slice PRs always include it.
+// A slice PR carries the metadata block and owes the full contract below; an infra or tooling
+// PR owes only the no-attribution rule. The `Backlog-status:` line tells them apart.
 const isSlicePr = /^Backlog-status:\s*\S/m.test(body);
 if (!isSlicePr) {
   if (errors.length) fail(errors.join("; "), 2);
@@ -93,15 +84,10 @@ if (backlogStatus === "blocked"
     && (verification === "passed" || String(nextSlice).toLowerCase() === "none")) {
   errors.push("blocked backlog requires blocked/failed verification and a concrete next slice");
 }
-// No `Slice:` line any more. The task list has no slice counter: a row is
-// delivered whole, and work that genuinely splits becomes two rows rather than
-// one row shipped in halves. A required field whose only legal value was `1/1`
-// is a field nobody reads.
+// No `Slice:` line: a row is delivered whole.
 
-// The queue is the only carrier of progress that survives a merge: once a human
-// merges the stack, its PRs leave `gh pr list --state open` and the train state
-// goes empty. A slice that does not write its own status back to the queue is
-// invisible to the next run, which then restarts it from slice 1.
+// The queue is the only progress record that survives a merge,
+// so a slice PR must touch it.
 const QUEUE = "docs/backlog/zadania.md";
 if (!changed.includes(QUEUE)) {
   errors.push(`slice must record its status in ${QUEUE} (progress must survive the merge)`);

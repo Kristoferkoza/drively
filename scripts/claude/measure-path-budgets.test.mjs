@@ -63,10 +63,8 @@ check('a leap february ends on the 29th', leapFebruary.dateTo === '2028-02-29', 
 check('every budget has an id, a label and a ceiling', PATH_BUDGETS.every(
     (entry) => entry.id && entry.label && entry.p95Ms > 0 && entry.tolerance > 1,
 ));
-// By id rather than by count: the list is the pilot's four panel screens, and a
-// count says nothing about *which* paths are in it. A marketplace route or a
-// checkout here would measure a surface the pilot never serves, which is how the
-// public search sat in this list answering 404 while the run reported success.
+// By id, not by count: a marketplace route here would measure
+// a surface the pilot never serves.
 const PILOT_PATH_IDS = [
     'school-calendar-month',
     'school-students-list',

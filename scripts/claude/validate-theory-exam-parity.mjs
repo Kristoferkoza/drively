@@ -1,11 +1,7 @@
 #!/usr/bin/env node
-// The phone scores an offline mock exam with its own copy of the backend's
-// timing and pass rules, because offline there is no server to ask. One vectors
-// file pins both copies; this checks that both test suites still read it and
-// that it still names a passing and a failing attempt.
-//
-// Usage:
-//   node scripts/claude/validate-theory-exam-parity.mjs [--json]
+// The phone scores an offline mock exam with its own copy of the backend's rules; one vectors
+// file pins both copies, and this checks both suites read it and it holds a pass and a fail.
+// Usage: node scripts/claude/validate-theory-exam-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

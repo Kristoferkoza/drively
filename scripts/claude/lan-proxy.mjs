@@ -1,30 +1,7 @@
 #!/usr/bin/env node
-// Forward a LAN-facing port to a loopback-only one, so a phone can reach a
-// service the container runtime published to 127.0.0.1 alone.
-//
-// Why this exists: `apps/mobile/.env.example` documents testing on a physical
-// phone against `http://<LAN-IP>:8000`, and on at least one Windows machine that
-// address answers nothing. Docker Desktop's `wslrelay` binds the published
-// backend port to 127.0.0.1 only, and neither `0.0.0.0:8000:8000` in compose nor
-// a daemon.json setting changes it. Metro reaches the phone from the same
-// machine because Node binds `::` by default, which is exactly what this does.
-//
-// It takes the SAME port on every interface, which Windows allows alongside the
-// existing loopback binding: the more specific 127.0.0.1 socket keeps serving
-// loopback, so nothing that worked before changes, and the wildcard catches the
-// LAN traffic that previously reached nobody. Connecting on to 127.0.0.1
-// therefore lands on the runtime's own socket rather than looping back here.
-//
-// `nx serve backend` starts it. On a machine where the runtime already publishes
-// on all interfaces the bind fails with EADDRINUSE and it exits 0, because that
-// is the state it wanted in the first place.
-//
-// Usage:
-//   node scripts/claude/lan-proxy.mjs                 # *:8000 -> 127.0.0.1:8000
-//   node scripts/claude/lan-proxy.mjs 9000 3001       # *:9000 -> 127.0.0.1:3001
-//
-// Stop it with Ctrl+C. It holds no state, forwards bytes unchanged and never
-// reads or rewrites the traffic, so it is not a place secrets can leak into.
+// Forwards a LAN-facing port to a loopback-only one, so a phone reaches a service the container
+// runtime published on 127.0.0.1 alone; the same port on every interface, bytes unchanged.
+// Usage: node scripts/claude/lan-proxy.mjs [listenPort targetPort] (default 8000 -> 8000)
 import net from "node:net";
 import { fileURLToPath } from "node:url";
 
@@ -60,11 +37,8 @@ function main() {
 
   const server = createProxy(targetPort);
   server.on("error", (error) => {
-    // Someone already serves this port on every interface, which is the state
-    // this bridge exists to produce. On a machine whose container runtime
-    // publishes correctly that is the runtime itself, so there is nothing to do
-    // and nothing to complain about: exiting non-zero here would fail a serve
-    // target that is otherwise perfectly healthy.
+    // Already served on every interface, the state this bridge exists to produce,
+    // so exiting non-zero would fail an otherwise healthy serve target.
     if (error.code === "EADDRINUSE") {
       console.log(`lan-proxy: ${listenPort} already reachable on all interfaces, nothing to bridge`);
       process.exit(0);

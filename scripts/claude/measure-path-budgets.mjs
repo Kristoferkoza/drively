@@ -1,35 +1,8 @@
 #!/usr/bin/env node
 /**
- * Measure the panel paths the pilot actually serves, against budgets.
- *
- * **Why a script and not a pytest.** A query count is a property of the code and
- * belongs in a gate that runs everywhere. A duration is a property of the
- * machine: this laptop, its disk, whatever else it was doing that minute. A
- * timing assertion in the ordinary test lane fails for reasons that have nothing
- * to do with the change under review, and a gate that cries wolf gets switched
- * off - which is how a performance budget usually dies.
- *
- * So the budget is recorded rather than enforced by default, the measurement is
- * one command, and the comparison is deliberate: it exits non-zero only when a
- * path is far outside its budget, not when it is a little slower than last week.
- *
- * **Every path here is one the pilot serves.** The public search and the
- * checkout were measured until the product turned into a single-school CRM, and
- * both then described surfaces nobody reaches: the search answers 404 whenever
- * FEATURE_MARKETPLACE is off, which is the default, and the checkout sells a
- * subscription the pilot does not offer. A budget for a route that is switched
- * off measures nothing while looking measured, which is worse than no budget.
- *
- * Usage:
- *   node scripts/claude/measure-path-budgets.mjs
- *   node scripts/claude/measure-path-budgets.mjs --samples 40
- *   node scripts/claude/measure-path-budgets.mjs --json
- *
- * Expects a backend at DRIVELY_API_URL (default http://127.0.0.1:8000) seeded
- * with `seed_demo_data --with-synthetic-school-data`.
- *
- * Every path reads; none of them writes. That is a property worth keeping, so
- * a path that needs a POST belongs behind its own flag rather than in this list.
+ * Measures the panel paths the pilot serves against budgets: timing is the machine's, so it
+ * reports rather than gates and fails only far outside a budget. Every path reads, none writes.
+ * Usage: [--samples N] [--json]; needs a seeded backend at DRIVELY_API_URL (default :8000).
  */
 
 const DEFAULT_API_URL = 'http://127.0.0.1:8000';
@@ -39,14 +12,8 @@ const DEMO_OWNER = 'owner@drively.com';
 const DEMO_SCHOOL_SLUG = 'warszawa-autowera';
 
 /**
- * The four screens the office keeps open all day, so one budget covers them: they
- * are the same kind of page, a scoped list the panel renders on every visit.
- *
- * `tolerance` is what turns "slower" into "wrong": a path may drift by that
- * factor before this complains, because a laptop that is also transcoding video
- * is not a regression. The budget is a target rather than a record of the day it
- * was measured; writing down whatever a path happened to do would turn a defect
- * into a specification.
+ * The four office screens share one budget. `tolerance` is the drift allowed before this
+ * complains, and the budget is a target, not a record of the day it was measured.
  */
 export const PATH_BUDGETS = [
     { id: 'school-calendar-month', label: 'kalendarz szkoły na miesiąc', p95Ms: 600, tolerance: 2.5 },

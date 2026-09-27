@@ -24,14 +24,12 @@ check("backend change requires fast lane", "backendFast" in result.gates && resu
 
 // A pure read/aggregate selector, no select_for_update and no tenant-scope
 // import: an actually plain backend file, unlike `lessons.py` above (see the
-// QA-TESTS-002 block below for why that one is not a safe "plain" example).
+// row-lock block below for why that one is not a safe "plain" example).
 result = requiredChecksForFiles(["apps/backend/apps/schools/selectors/review_quality.py"]);
 check("plain backend change does not force full postgres", !("backendFull" in result.gates), JSON.stringify(result.gates));
 
-// QA-TESTS-002: a filename word list cannot see row locking or the
-// tenant-scope role entry, so `lessons.py` and `db_scope.py` used to pass
-// every required gate on the SQLite fast lane, where both guarantees are
-// no-ops. The classifier now reads the changed file's own content.
+// Row locking and the tenant-scope role are invisible to a filename,
+// so the classifier reads the changed file's content.
 for (const file of [
   "apps/backend/apps/schools/services/lessons.py",
   "apps/backend/apps/schools/services/lesson_mutations.py",
@@ -72,7 +70,7 @@ check("mobile change does not require playwright", !result.capabilities.includes
 result = requiredChecksForFiles(["docs/features/courses.md"]);
 check("docs-only change has no gates", Object.keys(result.gates).length === 0 && result.notes.length === 1);
 
-// QA-DEPS-006: a dependency bump is exactly when a fresh CVE most likely
+// A dependency bump is exactly when a fresh CVE most likely
 // enters the tree, so the audit gate has to fire on the files that name the
 // version, not only when scripts/claude/** happens to be touched too.
 for (const file of ["package.json", "pnpm-lock.yaml", "apps/backend/requirements.txt", "apps/backend/requirements.lock", "apps/backend/requirements-dev.txt"]) {
@@ -115,10 +113,8 @@ check("the automation gate runs the test title language validator", result.gates
 result = requiredChecksForFiles(["apps/web/src/app/page.tsx", "apps/backend/apps/schools/api/views.py", "scripts/claude/dev-env.mjs"]);
 check("cross-cutting change accumulates all areas", ["automation", "backend", "web"].every((a) => result.areas.includes(a)));
 
-// task capability derivation: the row names its gates in the last column, so
-// nothing is guessed from the ID. The previous list inferred the gate from the
-// ID prefix and fell back to `podman`, which silently sent a web task to an
-// environment with no browser and skipped browser QA entirely.
+// The row names its gates in the last column,
+// so nothing is guessed from the ID.
 const gateRow = (gates) => `| PANEL-01 | ⬜ | Kryterium | — | — | tak | ${gates} |`;
 check("a row naming one gate resolves to it", JSON.stringify(capabilitiesForTaskRow("PANEL-01", gateRow("podman"))) === JSON.stringify(["podman"]));
 check("a row naming two gates resolves to both, sorted", JSON.stringify(capabilitiesForTaskRow("PANEL-01", gateRow("podman,playwright"))) === JSON.stringify(["playwright", "podman"]));
@@ -142,10 +138,8 @@ check("findTaskRow returns null for missing task", findTaskRow(rows, "L26-NOPE-0
 // `--task "L26-.*"` used to reach RegExp unescaped and match the first row.
 check("findTaskRow does not treat the task id as a pattern", findTaskRow(rows, "L26-.*") === null, String(findTaskRow(rows, "L26-.*")));
 
-// The gate reads its test commands off disk, so "a new tool is missing from the
-// list" cannot happen any more and asserting it would only compare a directory
-// with itself. What can still break is the reader: a wrong path or a wrong
-// suffix would quietly hand back an empty gate that passes everything.
+// The gate reads its test commands off disk, so what can break is the reader:
+// a wrong path or suffix would return an empty gate that passes everything.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const automationGate = requiredChecksForFiles(["scripts/claude/preflight.mjs"]).gates.automation;
 const toolchainTestCount = [["scripts/claude"], [".claude/hooks"]].reduce(

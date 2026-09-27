@@ -1,32 +1,7 @@
 #!/usr/bin/env node
-// Dependency vulnerability audit gate (QA-DEPS-006).
-//
-// Eleven validators in required-checks.mjs's GATES.automation checked skills,
-// subagents, the backlog, six kinds of parity, a punctuation rule and a
-// commission rate. None of them ever asked a vulnerability registry about the
-// 1479 npm packages or 53 Python packages this repository ships and runs.
-// The only place that ever did was a human ordering an audit session
-// (QA-DEPS-001 through QA-DEPS-005), so a patched CVE's exposure window was
-// bounded only by when someone next thought to ask, not by anything in the
-// repository.
-//
-// This queries the same two sources those sessions used by hand: `pnpm audit`
-// for the npm side, OSV.dev for `apps/backend/requirements.lock`'s Python
-// packages (the pinned, actually-installed versions from QA-DEPS-003, not the
-// abstract ranges in requirements.txt). Both need network access, same as
-// `pnpm audit` already does on its own; there is no offline mode; a network
-// failure is reported as an error, not a silent pass.
-//
-// Threshold: `high` and `critical` block, `moderate` and `low` are reported
-// but do not fail the gate; the four previous sessions' cards were HIGH or
-// worse every time. ACCEPTED_ADVISORIES is the escape hatch: a finding
-// reviewed and consciously accepted (a dev-only tool with no released patch,
-// a path this codebase never reaches) is listed there with a reason, and does
-// not block. It starts empty on purpose: a blanket grandfather of everything
-// already open on the day this gate landed would defeat the point of adding
-// it. New findings surface as their own QA-DEPS-* cards as they are triaged.
-//
-// Usage: node scripts/claude/validate-dependency-audit.mjs [--json]
+// Dependency vulnerability audit: `pnpm audit` for npm and OSV.dev for the pinned
+// requirements.lock; high and critical block, a network failure is an error, and
+// ACCEPTED_ADVISORIES holds reviewed exceptions with a reason. Usage: [--json]
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,10 +14,8 @@ export const REQUIREMENTS_LOCK = 'apps/backend/requirements.lock';
 export const SEVERITY_RANK = { low: 0, moderate: 1, high: 2, critical: 3 };
 export const THRESHOLD = 'high';
 
-// Reviewed and consciously accepted, keyed by the canonical advisory ID
-// (pnpm's numeric ID for npm findings, the GHSA ID for Python ones since GHSA
-// is the entry that carries a usable severity string, see dedupePythonVulns).
-// Shape: `"<id>": { reason: "<why this one does not block, for a stranger>" }`.
+// Reviewed exceptions keyed by advisory ID (pnpm's for npm, GHSA for Python):
+// `"<id>": { reason: "<why it does not block, for a stranger>" }`.
 export const ACCEPTED_ADVISORIES = new Map();
 
 export function meetsThreshold(severity, threshold = THRESHOLD) {
@@ -77,12 +50,8 @@ export function parseRequirementsLock(text) {
 }
 
 /**
- * OSV mirrors the same vulnerability under several IDs (a GHSA one, a
- * PYSEC one, sometimes more), cross-referenced through `aliases`. Grouping by
- * CVE (falling back to the vuln's own ID when it has none) collapses those
- * back into one finding per real vulnerability, and prefers the GHSA-style
- * entry because it is the one carrying a plain-string `database_specific.severity`;
- * the PYSEC mirrors leave that field undefined.
+ * OSV mirrors one vulnerability under several IDs, so they are grouped by CVE (or their own ID),
+ * preferring the GHSA entry, the one carrying a plain-string severity.
  */
 export function dedupePythonVulns(vulns, { module, version } = {}) {
     const groups = new Map();

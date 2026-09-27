@@ -1,20 +1,7 @@
 #!/usr/bin/env node
-// Structural validation of the task list (docs/backlog/zadania.md).
-//
-// The list is the only thing standing between an agent session and doing the
-// wrong work: it decides what is next and whether it is blocked. Nothing else in
-// the repository checks it, a docs-only diff clears `required-checks.mjs
-// --files` with no gate at all, so a broken Spec path, a dependency on an ID
-// that does not exist, or a status typo reaches the agent unchallenged.
-//
-// Usage:
-//   node scripts/claude/validate-backlog.mjs [--file <path>] [--json]
-//   node scripts/claude/validate-backlog.mjs --next [--autonomiczne] [--json]
-//     [--bramki podman,playwright | --bez-bramek]
-//
-// `--bramki` names the environment the session really has and `--bez-bramek`
-// says it has none. Neither flag means no filtering, which is what every caller
-// predating them gets.
+// Structural validation of docs/backlog/zadania.md, the list that decides what is next.
+// Usage: [--file <path>] [--json] | --next [--autonomiczne] [--json] [--bramki a,b | --bez-bramek]
+// `--bramki` names the environment the session has; without it or `--bez-bramek`, nothing is filtered.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -43,12 +30,8 @@ const cell = (row) => row
   .slice(1, -1)
   .map((item) => item.replace(/\\\|/g, "|").trim());
 
-// Detection is deliberately looser than validation: anything ID-shaped in the
-// first column is picked up and then judged by ID_PATTERN, so a leftover
-// `L26-PANEL-01` is reported rather than skipped for not looking canonical
-// enough. Hence the repeating group: a two-hyphen id must still be recognised.
-// Prose cells in the owner-decision table carry spaces and backticked legend
-// cells start with a backtick, so neither is mistaken for a task.
+// Detection is looser than validation: anything ID-shaped in the first column is picked up
+// and judged by ID_PATTERN, so a malformed ID is reported rather than skipped.
 const isTaskRow = (row) => /^\|\s*[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+\s*\|/.test(row);
 
 export function parseQueue(text) {
@@ -118,10 +101,8 @@ export function validateQueue(text, { specExists, file = "zadania.md" }) {
     }
   }
 
-  // A finished task is deleted, so a dependency is satisfied exactly when its ID
-  // is gone from the file. That only holds if every ID still named actually
-  // exists: otherwise a typo reads as "already done" and the selector hands out
-  // work whose groundwork was never laid.
+  // A finished task is deleted, so every ID still named must exist,
+  // or a typo reads as done and hands out work whose groundwork is missing.
   const graph = new Map();
   for (const { line, cells } of rows) {
     if (cells.length !== COLUMNS.length) continue;
@@ -157,17 +138,9 @@ export function validateQueue(text, { specExists, file = "zadania.md" }) {
 const parseGates = (cell) =>
   cell === "—" ? [] : cell.split(",").map((item) => item.trim()).filter(Boolean);
 
-// Order in the file is the priority: a second column saying the same thing only
-// drifts from it. The single exception is work already started, which outranks
-// anything untouched no matter where it sits, because a half-finished task left
-// behind is worse than a late one.
-//
-// `dostepneBramki` is what this session can actually run. `null` means the
-// question was not asked and every row stays in play, which is what every
-// caller predating the flag gets. A session without podman and without a
-// browser used to be handed the first row needing both, and its only move was
-// to report a blockage and end the loop. Two of the three sessions running
-// this list have no environment by design, so that was not an edge case.
+// Order in the file is the priority, except that started work outranks anything untouched.
+// `dostepneBramki` is what this session can run; `null` keeps every row in play, so a session
+// without an environment is not handed a row it cannot start.
 export function selectNext(text, { autonomiczne = false, dostepneBramki = null } = {}) {
   const rows = parseQueue(text).filter(({ cells }) => cells.length === COLUMNS.length);
   const warnings = [];
@@ -221,15 +194,8 @@ export function selectNext(text, { autonomiczne = false, dostepneBramki = null }
   };
 }
 
-// Both flags are Polish, like `--autonomiczne` and unlike every other flag in
-// this folder, because both of them name a column of the Polish list rather
-// than a property of the script.
-//
-// Every way of getting them wrong ends in a message, never in silence. A
-// misspelled gate would filter every row out, and `--bramki` written last with
-// nothing after it reads as "flag absent" and turns filtering off. Both hand
-// the session an answer it cannot tell from an empty queue, which is the exact
-// failure this flag exists to remove.
+// Both flags are Polish because they name columns of the Polish list. Every misuse ends in a
+// message, since a misspelled gate or a bare `--bramki` would look like an empty queue.
 export function gatesFromArgs(args) {
   const asked = args.includes("--bramki");
   const none = args.includes("--bez-bramek");

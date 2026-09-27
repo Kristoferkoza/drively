@@ -1,17 +1,7 @@
 #!/usr/bin/env node
-// The commission rate has one source, and the code has to agree with it.
-//
-// PRODUCT.md §2 and the ADR of 2026-07-21 said 5%. `payments/constants.py` said
-// 1.50. Nothing compared the two, so the gap stayed invisible for as long as
-// nobody added up a real payout - on a 4500 zł course, 225 zł against 67.50 zł
-// per enrollment (L26-PAY-10).
-//
-// This lives here rather than in the backend suite because the backend container
-// mounts `apps/backend` alone and cannot read the document it must agree with.
-// Same shape as validate-policy-parity.mjs: one fact, several files, one gate.
-//
-// Usage:
-//   node scripts/claude/validate-commission-rate.mjs [--json]
+// The commission rate has one source (PRODUCT.md §2) and the code must agree with it; this lives
+// here because the backend container sees only `apps/backend`, not the document.
+// Usage: node scripts/claude/validate-commission-rate.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

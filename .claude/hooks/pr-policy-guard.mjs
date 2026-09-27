@@ -1,20 +1,7 @@
 #!/usr/bin/env node
-// Publication guard for `git commit` and `gh pr create|edit`.
-//
-// Two policies converge on the same moment - the command that pushes text out
-// of this machine - and neither had a mechanism:
-//
-//   1. No AI attribution anywhere, and no em dash in externally visible prose.
-//      `check-pr-content.mjs` already rejects a Co-Authored-By trailer, but only
-//      when someone remembers to run it, and it never sees a commit message.
-//   2. `check-pr-content.mjs` itself. It is the gate for the PR body contract
-//      and the task row, and a documented incident had its exit code
-//      swallowed by a pipe, putting a broken queue row on main.
-//
-// So the hook runs the existing validator instead of restating it, and adds the
-// checks no validator could make from a file alone. Unlike the language guard
-// this one blocks: a commit or a PR is published state, and the cost of undoing
-// one is a rewrite of history the repository forbids.
+// Publication guard for `git commit` and `gh pr create|edit`: no AI attribution and no em dash
+// in published prose, and `check-pr-content.mjs` run on the PR body. It blocks, because
+// undoing a publication means rewriting history.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -22,14 +9,8 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const VALIDATOR = "scripts/claude/check-pr-content.mjs";
-// This hook runs before every shell command, so a hang here is a hang of the
-// whole session. The harness has its own timeout and it is not enough: one run
-// in the recorded window sat for 21 minutes against a 20 s limit, blocking the
-// loop that long before the guarded command even started. Both unbounded waits
-// this file had (the stdin read and the child validator) now carry their own
-// deadline, and a deadline that fires lets the command through: the file's
-// stance since it was written is that a guard which cannot answer must not
-// become a wall.
+// This runs before every shell command, so both waits (stdin and the validator) carry their own
+// deadline, and a deadline that fires lets the command through: a guard that cannot answer is no wall.
 const STDIN_DEADLINE_MS = 5_000;
 const VALIDATOR_DEADLINE_MS = 10_000;
 const POLISH_LETTER = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;

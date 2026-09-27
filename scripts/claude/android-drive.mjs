@@ -1,26 +1,6 @@
-// Drives the Android emulator for mobile QA: dump the screen, find an element by
-// its text or content-description, tap it, type into it, screenshot, resize.
-//
-// Playwright does not reach a native screen, so a task carrying the
-// `mobile-toolchain` gate has no browser to point at. `uiautomator dump` does
-// reach it, and it returns a
-// tree with text and pixel bounds rather than pixels alone, which is what makes
-// an assertion possible at all: "the row says 99+ but renders 9…" needs both the
-// label and the box it did not fit into.
-//
-// It is a file rather than an inline `node -e` because bash mangles the escaping
-// in these XML regexes, and a mangled regex fails as an unterminated literal
-// several calls after the mistake.
-//
-//   node scripts/claude/android-drive.mjs texts
-//   node scripts/claude/android-drive.mjs find "Zaloguj się"
-//   node scripts/claude/android-drive.mjs tap "Zaloguj się"
-//   node scripts/claude/android-drive.mjs type "jan@przyklad.pl" "student@drively.com"
-//   node scripts/claude/android-drive.mjs clear "Twoje hasło"
-//   node scripts/claude/android-drive.mjs key 66
-//   node scripts/claude/android-drive.mjs shot ekran.png
-//   node scripts/claude/android-drive.mjs size 320        (dp; "reset" restores)
-//   node scripts/claude/android-drive.mjs open "/profil/preferencje"
+// Drives the Android emulator for mobile QA through `uiautomator dump`, which returns text and
+// pixel bounds; a file because bash mangles the XML regexes in an inline `node -e`. Commands:
+// texts | find <t> | tap <t> | type <field> <text> | clear <t> | key <code> | shot <png> | size <dp|reset> | open <path>
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -57,10 +37,8 @@ export function parseNodes(xml) {
   });
 }
 
-// React Native mirrors a pressable's label into content-desc as well as text, so
-// the same button shows up twice. An exact match is tried first and across both
-// attributes, because "Zaloguj się" is also the substring of a heading that says
-// "Zaloguj się do swojego konta", and tapping the heading does nothing at all.
+// React Native mirrors a pressable's label into content-desc as well as text, so an exact
+// match is tried first across both: "Zaloguj się" is also inside a heading that does nothing.
 export function findNode(xml, needle) {
   const candidates = parseNodes(xml).filter((node) => node.bounds);
   const label = (node) => node.text || node.desc;

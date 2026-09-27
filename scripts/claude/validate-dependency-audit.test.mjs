@@ -65,8 +65,8 @@ check(
 );
 
 // OSV mirrors the same CVE under a GHSA id (clean severity string) and a
-// PYSEC id (no database_specific.severity); this is what QA-DEPS-006's card
-// found for sqlparse==0.5.5, four real CVEs surfacing as eight raw vuln ids.
+// PYSEC id (no database_specific.severity), as sqlparse==0.5.5 showed:
+// four real CVEs surfacing as eight raw vuln ids.
 const osvVulns = [
     {
         id: 'GHSA-3496-9g83-7v6x',

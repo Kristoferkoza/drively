@@ -1,18 +1,7 @@
 #!/usr/bin/env node
-// STD-46: one wire status, one word and one tone on both clients.
-//
-// Web and mobile each keep their own label map per status enum, in two
-// languages of file that no type-check compares. `SUSPENDED` read "Zawieszony"
-// on the course card and "Wstrzymany" on the learner's card of the same
-// person, and nothing failed. This validator reads the named maps on both
-// sides and refuses a key they share whose label or tone differs.
-//
-// Web is the reference (root CLAUDE.md, sources of truth). A drift the owner
-// has already queued lives in EXCEPTIONS with the row that owns it, and an
-// exception that stopped drifting is reported so the list cannot go stale.
-//
-// Usage:
-//   node scripts/claude/validate-status-label-parity.mjs [--json]
+// One wire status, one word and one tone on both clients, with web as the reference; a queued
+// drift sits in EXCEPTIONS, and an exception that stopped drifting is reported.
+// Usage: node scripts/claude/validate-status-label-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

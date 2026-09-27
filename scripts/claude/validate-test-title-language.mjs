@@ -1,15 +1,7 @@
 #!/usr/bin/env node
-// Test titles are English (`docs/development/language-convention.md`), the same
-// as identifiers and commit messages. The three language guards read only
-// interface copy, so twenty-two Polish e2e titles sat beside English ones with
-// nothing to notice. This reads every `test(`, `describe(` and `it(` title under
-// `e2e/**` and `apps/*/tests/**` with the word list of
-// `apps/backend/tests/test_copy_language.py` turned round: a Polish diacritic
-// settles it, otherwise more Polish function words than English ones. A title
-// built from a variable is out of reach, the same way it is there.
-//
-// Usage:
-//   node scripts/claude/validate-test-title-language.mjs [--json]
+// Test titles under `e2e/**` and `apps/*/tests/**` are English: a Polish diacritic, or more Polish
+// than English function words, fails. A title built from a variable is out of reach.
+// Usage: node scripts/claude/validate-test-title-language.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

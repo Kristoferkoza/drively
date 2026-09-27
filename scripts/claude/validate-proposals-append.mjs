@@ -1,9 +1,6 @@
 #!/usr/bin/env node
-// The gate that lets an analysis turn merge its own pull request: the branch may
-// only append well-formed rows to the "Do decyzji" table of the proposals file.
-// Anything else (another file, an edited or removed line, a row outside that
-// section) needs the owner, so it fails here and the pull request stays open.
-//
+// Lets an analysis turn merge its own PR only when it appends well-formed rows to the "Do decyzji"
+// table of the proposals file; anything else needs the owner.
 // Usage: node scripts/claude/validate-proposals-append.mjs [--base <ref>]
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";

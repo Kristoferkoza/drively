@@ -61,12 +61,8 @@ function listScriptReferences(markdown) {
     .map((match) => match[1].replace(/^\.[\\/]/, "").replace(/\\/g, "/"));
 }
 
-// Names Nx resolves to a built-in command before it ever looks at the project
-// (`nx --help`, Nx 23). The infix form `nx <target> <project>` is a fallback, so
-// when a project defines a target with one of these names the shorthand silently
-// runs Nx's own command instead: `pnpm nx migrate backend` runs the
-// dependency-upgrade tool, prints "No updates were applied" and applies exactly
-// zero Django migrations. Only `nx run <project>:<target>` reaches the target.
+// Names Nx resolves to its own commands before looking at a project, so `nx <target> <project>`
+// runs the built-in instead (`nx migrate backend` applies no migration); only `nx run` reaches the target.
 const NX_BUILTIN_COMMANDS = new Set([
   "add", "affected", "apply-locally", "clear-cache", "complete-ci-run",
   "completion", "configure-ai-agents", "connect", "connect-to-nx-cloud",

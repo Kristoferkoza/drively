@@ -1,19 +1,7 @@
 #!/usr/bin/env node
-// L26-KOM-04: the two preferences screens must offer the same delivery channels.
-//
-// `validate-notification-parity.mjs` next door compares notification *types*.
-// This is the other axis: the *channels* a user may switch on. They drifted for
-// three weeks and nothing noticed, because each platform was internally
-// consistent. L26-KOM-02 removed the SMS and push switches from web and pinned
-// it with an e2e; mobile kept all three and described push as "the fastest
-// channel, reminders land on your screen". Nothing drains push: there is no
-// device token on the backend and no PUSH processor in the delivery queue, so
-// the promise was to a channel that does not exist.
-//
-// A test inside one app cannot see this, which is why it lives here.
-//
-// Usage:
-//   node scripts/claude/validate-notification-channel-parity.mjs [--json]
+// The two preferences screens offer the same delivery channels; nothing drains push, so
+// neither may offer it. Neither app's tests can see the other.
+// Usage: node scripts/claude/validate-notification-channel-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,11 +24,8 @@ function requireMatches(values, what, file) {
 }
 
 /**
- * The array literal assigned to `name`, from `[` to its matching `]`.
- *
- * Anchored on the `=`, not on the name: web annotates the constant as
- * `CHANNEL_ROWS: ToggleRowConfig[]`, so the first bracket after the name belongs
- * to the *type* and the extractor read an empty array from it.
+ * The array literal assigned to `name`, anchored on the `=`, because web annotates the
+ * constant with an array type whose bracket comes first.
  */
 function arrayBody(text, name, file) {
   const start = text.indexOf(name);

@@ -121,11 +121,8 @@ try {
     infraAttributed.stderr || infraAttributed.stdout,
   );
 
-  // The remote base wins over a stale local one. GitHub stamps every squash
-  // merge with a Co-authored-by trailer naming the human it squashed, so a
-  // local `main` left behind by one merge drags that trailer into the range
-  // and rejects a branch that carries nothing of the sort. Worktrees make the
-  // lag ordinary: `main` is checked out elsewhere and simply does not move.
+  // The remote base wins over a stale local one, whose range would carry
+  // another merge's Co-authored-by trailer.
   run("git", ["switch", "-q", "main"]);
   run("git", ["switch", "-qc", "already-merged"]);
   run("git", ["commit", "--allow-empty", "-qm", "feat: cudzy squash", "-m", "Co-authored-by: Ktos <ktos@example.invalid>"]);

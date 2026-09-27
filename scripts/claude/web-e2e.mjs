@@ -1,31 +1,8 @@
 #!/usr/bin/env node
 /**
- * Build the web app, serve the production bundle and run Playwright against it.
- *
- * Why this exists: on this machine `next dev` does not hydrate and `next start`
- * refuses the `output: standalone` bundle, so a browser check took a manual
- * dance of build → copy static → pick a free port → export DRIVELY_WEB_URL.
- * Every one of those steps is a place to get it subtly wrong (a stale build
- * silently passing, a server left listening), so it lives in one script.
- *
- * Usage:
- *   node scripts/claude/web-e2e.mjs                      # all specs
- *   node scripts/claude/web-e2e.mjs e2e/foo.spec.ts      # one spec
- *   node scripts/claude/web-e2e.mjs --skip-build e2e/... # reuse last build
- *   node scripts/claude/web-e2e.mjs --serve-only         # serve on 3001, leave it up
- *   node scripts/claude/web-e2e.mjs --serve-only --port 3005
- *   node scripts/claude/web-e2e.mjs --marketplace e2e/... # rebuild with the flag on
- *   node scripts/claude/web-e2e.mjs --driver-zone e2e/...  # the other switched-off module
- *
- * `--serve-only` exists for the exploratory QA session, which drives the app
- * through Playwright MCP over many turns. The default random port cannot be
- * reached that way: `.mcp.json` allows 3001 and 8000 only, and Playwright's own
- * default baseURL is 3001 as well. So this mode pins the port, detaches the
- * server so it survives this process, and records its PID the same way
- * `dev-env.mjs` records the one it owns, `dev-env stop` then takes both down.
- *
- * The backend is expected to be up already (see .claude/rules/backend-django.md
- * on 8000); this script never starts or migrates it.
+ * Builds the web app, serves the production bundle and runs Playwright against it (`next dev`
+ * does not hydrate here). `--serve-only` pins port 3001 for MCP sessions and records the PID for
+ * `dev-env stop`. Options: [spec...] [--skip-build] [--serve-only [--port N]] [--marketplace] [--driver-zone]
  */
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -57,19 +34,12 @@ const serverEnv = {
     ...process.env,
     INTERNAL_API_URL: API_URL,
     PUBLIC_API_URL: API_URL,
-    // NEXT_PUBLIC_API_URL is deliberately NOT set. With it, media resolves to an
-    // absolute http://127.0.0.1:8000/... URL and Next 16 refuses to optimize
-    // images fetched from a private IP, so every school cover answered HTTP 400
-    // and every browser check reported a wall of failed requests that had
-    // nothing to do with the change under test. Left unset, media stays
-    // same-origin through the /media/* rewrite, which is what next.config.ts
-    // says the local setup is meant to do.
+    // NEXT_PUBLIC_API_URL stays unset, so media is same-origin through /media/*:
+    // Next 16 refuses to optimize images from a private IP.
 };
 
-// The pilot builds its two optional modules off, and Next bakes a NEXT_PUBLIC_
-// variable into the bundle, so a surface behind such a flag cannot be reached by
-// setting the variable on an existing build. These lanes rebuild with one on, for
-// the specs that check what the flag would put back.
+// Next bakes NEXT_PUBLIC_ variables into the bundle, so a flagged-off surface needs a rebuild
+// with the flag on; these lanes do that.
 export function parseArgs(argv) {
     const portIndex = argv.indexOf('--port');
     const rawPort = portIndex >= 0 ? argv[portIndex + 1] : undefined;
@@ -88,12 +58,8 @@ export function parseArgs(argv) {
         marketplace: argv.includes('--marketplace'),
         driverZone: argv.includes('--driver-zone'),
         port,
-        // The port value is a bare argument sitting right after its flag, so
-        // without excluding it by index Playwright would receive "3001" as a
-        // spec path and fail with an unreadable "no tests found". Comparing on
-        // index rather than value matters twice: `--port` absent puts the guard
-        // at -1 (never matching argv[0]), and a spec that happens to be named
-        // like the port stays in the list.
+        // The port value follows its flag and is excluded by index,
+        // or Playwright would read "3001" as a spec path.
         specs: argv.filter(
             (arg, index) =>
                 !arg.startsWith('--') &&
@@ -140,13 +106,8 @@ async function waitForServer(url, timeoutMs = 120_000) {
 }
 
 function buildWeb() {
-    // `--serve-only` leaves a detached server running inside the build output
-    // (`.next/standalone/apps/web`), by design. On Windows that server holds a
-    // handle on the directory `next build` starts by removing, so every later
-    // build dies with `EBUSY: rmdir` until someone runs `dev-env.mjs stop`.
-    // Nobody did, and four PRs in a row shipped with "browser QA not performed"
-    // written into their risks. The PID is already in the state file, so the
-    // build can simply ask.
+    // A `--serve-only` server left running holds a handle on the build output on Windows,
+    // and `next build` dies with `EBUSY`; its PID is in the state file, so stop it first.
     stopOwnedWeb(repoRoot, (message) => console.log(`[web-e2e] ${message}`));
     console.log('[web-e2e] building the production bundle');
     run('pnpm', ['build'], { cwd: webRoot, env: serverEnv });
@@ -167,10 +128,8 @@ function prepareStandalone() {
     }
 }
 
-// Detached, so the session that started it can move on to the next command and
-// the server outlives this process. The PID goes into the same state file
-// `dev-env.mjs` writes, so `dev-env stop` is still the one way to take the
-// environment down and there is no second mechanism to remember.
+// Detached, so it outlives this process; the PID goes into the state file `dev-env.mjs`
+// writes, so `dev-env stop` stays the one way down.
 export async function serve(
     baseUrl,
     port,
@@ -194,10 +153,8 @@ export async function serve(
         stdio: ['ignore', out, out],
     });
     server.unref();
-    // The child holds its own duplicate of the descriptor, so this process must
-    // let go of it. Keeping it open leaks a handle for the lifetime of the
-    // caller and, on Windows, locks the log file against any later cleanup of
-    // the directory holding it.
+    // The child has its own descriptor; keeping ours open leaks a handle
+    // and on Windows locks the log file.
     closeSync(out);
 
     const state = readState(root);

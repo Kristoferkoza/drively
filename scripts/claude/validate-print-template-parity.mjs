@@ -1,20 +1,7 @@
 #!/usr/bin/env node
 /**
- * The draft-layout notice must read identically in both runtimes.
- *
- * Every regulated printout in Drively says that its layout is a draft awaiting
- * driving school (OSK) practitioners, because the product must not let a sheet pass
- * for an approved form (L26-DOC-03). The backend composes four of those documents
- * and the web app renders three, so the sentence exists twice: once in Python, once
- * in TypeScript. A string cannot live in two runtimes at once, and this is the
- * repository's answer to that - the same shape as the token, policy and
- * notification parity checks.
- *
- * Why it is worth a check at all: the review of 2026-08-08 found the sentence on
- * six documents and missing from two, one of which titled itself "Oficjalna
- * dokumentacja lekcji jazdy". That is what copies of a sentence do. Down to two
- * copies, this file is what keeps them equal.
- *
+ * The draft-layout notice every regulated printout carries reads identically in Python and
+ * TypeScript, since no sheet may pass for an approved form.
  * Usage: node scripts/claude/validate-print-template-parity.mjs
  */
 

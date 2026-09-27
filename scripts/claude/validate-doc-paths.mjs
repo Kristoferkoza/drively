@@ -1,19 +1,7 @@
 #!/usr/bin/env node
-// STD-52: a path quoted in the agent's and the developers' documentation exists.
-//
-// `CLAUDE.md`, `.claude/**` and `docs/development/**` steer whoever reads them
-// to files by name, and a name that stopped matching steers them to nothing:
-// a link to a decision file that was never written, a module that moved. No
-// type-check or test sees prose, so this walks every backtick span that looks
-// like a path and asks the repository whether it is one.
-//
-// A path may be written from the repository root or from one of the app roots
-// (docs about the backend say `apps/schools/...`), may carry a `:line` or
-// `::name` suffix, and may end in a glob. Runtime paths and env files are
-// exceptions by design: they exist on a machine, not in Git.
-//
-// Usage:
-//   node scripts/claude/validate-doc-paths.mjs [--json]
+// A path quoted in the agent and developer docs exists: every backtick span that looks like a
+// path is checked, from the repo or an app root, with `:line`/`::name` suffixes and globs;
+// runtime paths and env files are exempt. Usage: node scripts/claude/validate-doc-paths.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,10 +25,8 @@ export const EXCEPTIONS = [/^\.claude\/runtime\//, /(^|\/)\.env/];
 
 const EXTENSIONS =
   /\.(md|py|ts|tsx|mjs|cjs|js|json|yml|yaml|toml|ini|txt|css|html|xlsx|ps1|sh|lock|cfg|example|template)$/i;
-// The first segment of a path this validator vouches for. A bare file name
-// (`actions.ts`) names a file the surrounding sentence locates, a module
-// (`next/image`), a rate (`1000/day`) or a route (`/api/v1/...`) is not a
-// file, and none of those is checked.
+// The first segment of a path this validator vouches for; a bare file name, a module,
+// a rate or a route is not checked.
 const ANCHORS = new Set([
   "apps", "docs", "scripts", ".claude", ".github", "config", "tests", "src",
   "components", "e2e", "features",

@@ -1,16 +1,7 @@
 #!/usr/bin/env node
-// The product name lives in exactly three files, one per app, and nowhere else.
-//
-// It is provisional and will change, which is the whole point: `drively.pl`
-// belongs to a reseller. A rename has to be one edit per app, so this check
-// fails on two things. First, the three files disagreeing, because three
-// sources of truth are none. Second, the name reappearing as a literal in
-// application code, because that literal is silent: after a rename it still
-// compiles, still renders and still says the old name.
-//
-// Usage:
-//   node scripts/claude/validate-brand.mjs              # the gate
-//   node scripts/claude/validate-brand.mjs --comments   # what the sweep will have to edit
+// The product name lives in one file per app, and the three must agree: it is provisional,
+// so a rename must be one edit per app, and an application literal would keep the old name.
+// Usage: node scripts/claude/validate-brand.mjs [--comments]
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -26,10 +17,8 @@ export const SOURCE_FILES = [
   "apps/mobile/src/lib/brand.js",
 ];
 
-// Application code only. Test fixtures are deliberately outside: a brand
-// literal in production code survives a rename in silence, while one in a test
-// makes that test fail the moment the value moves, which is a loud signal that
-// needs no second guard.
+// Application code only: a brand literal in a test fails loudly
+// the moment the value moves, so it needs no second guard.
 const SCANNED_PATHS = [
   "apps/web/src",
   "apps/backend/apps",
@@ -115,14 +104,8 @@ function trackedFiles() {
     .filter((file) => !SOURCE_FILES.includes(file));
 }
 
-// Comments and docstrings are out of scope, because a comment cannot read a
-// constant. They are swept by hand when the name actually changes, and
-// `--comments` prints the list that sweep will need.
-//
-// The split is a heuristic, not a parser: a line whose first characters open a
-// comment is documentation, and a triple quote or a block comment toggles the
-// state until it closes. It reads the same way a person skimming the file does,
-// and being wrong about an edge case costs a false positive, never a miss.
+// Comments are out of scope (a comment cannot read a constant) and `--comments` lists them for
+// the manual sweep. A heuristic, not a parser: an edge-case error costs a false positive, never a miss.
 export function splitCommentLines(file, content) {
   const python = file.endsWith(".py");
   const code = [];

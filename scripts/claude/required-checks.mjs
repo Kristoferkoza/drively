@@ -1,13 +1,7 @@
 #!/usr/bin/env node
-// Deterministic map: changed files -> required verification gates, and
-// backlog task -> required capabilities. The model may run MORE checks,
-// never fewer than reported here.
-//
-// Usage:
-//   node scripts/claude/required-checks.mjs --base <ref>       # gates for a diff
-//   node scripts/claude/required-checks.mjs --files a b c      # gates for files
-//   node scripts/claude/required-checks.mjs --task <L26-...>   # capabilities for a task
-//   ... [--json]
+// Deterministic map from changed files to required gates, and from a task row to the
+// capabilities it needs; the model may run more, never fewer.
+// Usage: --base <ref> | --files a b c | --task <id>, each with [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -16,11 +10,8 @@ import { fileURLToPath } from "node:url";
 import { BASELINE as COMMENT_LENGTH_BASELINE, isMeasured as isCommentMeasured } from "./validate-comment-length.mjs";
 import { BASELINE as FILE_LENGTH_BASELINE, isMeasured as isLengthMeasured } from "./validate-file-length.mjs";
 
-// The test files are read from disk rather than listed. A hand-written list
-// silently lost three of them once (preflight, sanitize-secrets and the
-// checkpoint-work hook ran nowhere while passing), and a list that can go
-// stale needs a test to catch it going stale. Reading the directory makes
-// the omission impossible instead of merely detectable.
+// Test files are read from disk rather than listed,
+// so none can silently drop out of the gate.
 const TOOLCHAIN_TEST_DIRS = ["scripts/claude", ".claude/hooks"];
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -85,32 +76,19 @@ const SENSITIVE_BACKEND = /apps\/backend\/.*(auth|permission|payment|webhook|upl
 const MIGRATION_PATH = /apps\/backend\/.*(\/migrations\/|models[/.])/i;
 const SEED_PATH = /apps\/backend\/apps\/common\/(demo_seed|management\/commands\/seed_demo_data)/i;
 // PRODUCT.md is the only source of the commission rate, the ADR is the decision
-// behind it, and the constant is what the code charges (L26-PAY-10).
+// behind it, and the constant is what the code charges.
 const COMMISSION_SOURCE =
   /^(PRODUCT\.md|apps\/backend\/apps\/payments\/constants\.py|docs\/backlog\/finanse\/adr-2026-07-21-model-prowizji\.md)$/;
-// A dependency bump is exactly the moment a fresh CVE most likely enters the
-// tree (QA-DEPS-006): the gate that would have caught it has to fire on the
-// files that name the version, not only when someone happens to touch
-// scripts/claude/** and pulls the whole automation suite along.
+// A dependency bump is when a fresh CVE most likely enters, so the audit fires on the files
+// that name versions, not only on scripts/claude/**.
 const DEPENDENCY_SOURCE = /^(package\.json|pnpm-lock\.yaml|apps\/backend\/requirements(-dev)?\.(txt|lock))$/;
 // Mirrors the `path` list of .jscpd.json, the code the copy-paste gate scans.
 const DUPLICATION_SCOPE = /^(apps\/web\/src\/|apps\/mobile\/(app|src)\/|apps\/backend\/apps\/|\.jscpd(-baseline)?\.json$)/;
 const SHARED_WEB_UI = /apps\/web\/src\/(components|ui|design-system)\//i;
 const WEB_SENSITIVE = /apps\/web\/.*(auth|logowanie|platnosci|payment)/i;
-// A filename word list cannot describe what a module does (QA-TESTS-002):
-// `db_scope.py`, `lesson_mutations.py` and dozens more carry row locking or
-// the tenant-scope role entry, guarantees that only exist on PostgreSQL, and
-// the fast SQLite lane skips their tests outright ("Row level security does
-// not exist on the SQLite fast lane"). Over three dozen files call
-// `select_for_update` (`git grep -l select_for_update apps/backend/apps`), far
-// too many to name here and always one new call site away from stale, so this
-// reads the changed file itself rather than guessing from its path.
-// Not "imports anything from db_scope": `public_scope`/`global_scope`/etc are
-// the declared, reviewed way to opt into a scope, used correctly by a dozen
-// services, and flagging every one of them would make this noisy rather than
-// useful. Only the row-locking primitive and `db_scope.py` itself (the file
-// that *defines* the role entry and the manager, so a change there is the
-// definition changing) need the full lane.
+// Row locking and the tenant-scope role exist only on PostgreSQL, and a filename cannot say who
+// uses them, so the changed file's content decides. Only `select_for_update` and the
+// `TenantScopedManager` definition count; the reviewed scope helpers do not.
 const ROW_LOCK_OR_TENANT_FLOOR_CONTENT = /select_for_update\s*\(|class TenantScopedManager\b/;
 
 function backendFileTouchesRowLockOrTenantFloor(file) {
@@ -146,10 +124,8 @@ export function requiredChecksForFiles(files) {
       add("automation");
       continue;
     }
-    // The product name is provisional and lives in one file per app, so the
-    // literal that undoes that can be typed into any screen, model or setting.
-    // The guard is a fraction of a second, which is why it hangs off every app
-    // path rather than off the three files that declare the name.
+    // The provisional product name can be typed into any app file, and the guard takes
+    // a fraction of a second, so it runs on every app path.
     if (/^apps\/(web|backend|mobile)\//.test(file)) add("brand");
     if (/^apps\/backend\//.test(file)) {
       areas.add("backend");
@@ -207,17 +183,12 @@ export function requiredChecksForFiles(files) {
   };
 }
 
-// Capability derivation for a backlog task. An explicit `cap:a,b` tag in the
-// task row overrides the ID-prefix heuristic. A task whose prefix is missing
-// here silently falls back to `podman`, so a web task would skip browser QA:
-// every gate a task needs must be named in its own row. `validate-backlog.mjs`
-// enforces that.
+// Capabilities a task needs, named in its own row's gates column; `validate-backlog.mjs`
+// enforces that every gate is named there.
 export const KNOWN_CAPABILITIES = ["git", "github", "mobile-toolchain", "playwright", "podman"];
 
-// The task list names the gates in its last column, so nothing is inferred from
-// the ID. The previous list guessed from the ID prefix and fell back to
-// `podman`, which meant an unrecognised prefix quietly sent a web task to an
-// environment with no browser and skipped browser QA entirely.
+// The gates come from the row's last column, never inferred from the ID prefix,
+// which once sent a web task to an environment with no browser.
 export function capabilitiesForTaskRow(_taskId, rowText) {
   const cells = String(rowText ?? "")
     .split(/(?<!\\)\|/)

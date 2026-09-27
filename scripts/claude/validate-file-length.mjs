@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-// File-length gate: a source file in `apps/` or `scripts/` has at most LIMIT lines,
-// and the files already longer sit in a baseline that may only shrink, per file
-// and against the base ref.
-//
+// File-length gate: a source file in `apps/` or `scripts/` has at most LIMIT lines, and the
+// longer ones sit in a baseline that may only shrink, per file and against the base ref.
 // Usage: node scripts/claude/validate-file-length.mjs [--base <ref>] [--write-baseline]
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';

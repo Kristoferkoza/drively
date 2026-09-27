@@ -1,26 +1,6 @@
-"""Copy the backend produces is Polish, the seed's copy included.
-
-`apps/web/tests/ui-copy-language.test.ts` guards the web app's accessible
-names and `apps/mobile/src/uiCopyLanguage.test.ts` the mobile app's
-accessibility labels. The backend has no attribute to read, so this walks the
-positions copy is written into: the keyword arguments that carry text a person
-reads (`detail=`, `message=`, `title=`, `notes=`...), the same names used as
-dictionary keys (which is how the seed writes), the message of an exception
-that reaches the API, under its own name or an import alias, and
-`default_error_messages`. "Demo provider settlement for school finance
-presentation" went from `demo_seed/payments.py` straight into the finances
-panel through exactly such a position.
-
-The reading starts from the web guard's word list and differs where a whole
-sentence differs from a two-word name: the list is longer by the verbs and
-adjectives of a typical error message ("Enter a valid phone number." has no
-function word), and a Polish function word is a vote, not a veto, because "You
-do not have permission" has `do` in it. A diacritic still settles it. It is a
-word list, not a language detector, and it stays quiet on one borrowed word
-(PDF, SMS, WORD). Text outside a copy position stays English by the convention
-(a log line, an assertion, `ImproperlyConfigured`, the argparse `help` of a
-management command) and is not read here at all; a value built from a variable
-is out of reach, the same way it is on web.
+"""Copy the backend produces is Polish, the seed's included: the positions copy is written into
+(text keyword arguments and dict keys, exception messages, `default_error_messages`) are read
+with a longer word list than the web guard's; a diacritic settles it, a function word votes.
 """
 
 from __future__ import annotations

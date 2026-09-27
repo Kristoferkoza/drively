@@ -1,22 +1,7 @@
 #!/usr/bin/env node
-// L26-DS-08: colour token parity between web and mobile.
-//
-// Web (`globals.css`, Tailwind v4, OKLCH) and mobile (`tokens.json`,
-// NativeWind, hex) hold the same brand blue #0E6CCA today by discipline alone,
-// with nothing watching. Web renders OKLCH and mobile hex: two colour spaces
-// and two toolchains, so drift is a matter of when, not whether. No type-check,
-// pytest run or nx test sees it, because each of them looks at one source.
-//
-// This validator is the only place that sees both. It converts the web OKLCH to
-// sRGB hex (no dependencies) and compares it with the mobile hex through an
-// explicit name map. Every (token, theme) pair must sit in exactly one bucket:
-//   a match      - equal down to the OKLCH-to-8-bit rounding
-//   a divergence - different on purpose, with the reason written down
-// A mobile pair in neither bucket is an "unknown token" error: a new token
-// forces a decision instead of quietly falling out of the gate.
-//
-// Usage:
-//   node scripts/claude/validate-token-parity.mjs [--json]
+// Colour tokens agree between web (OKLCH) and mobile (hex): each (token, theme) pair is a match
+// up to 8-bit rounding or a divergence with its reason, and an unknown pair is an error.
+// Usage: node scripts/claude/validate-token-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -135,7 +120,7 @@ const PARITY = [
   { web: "primary-foreground", mobile: "primary-foreground", light: "match", dark: "match" },
   { web: "ring", mobile: "ring", light: "match",
     dark: "web lifts the dark focus ring to the reference #549AEF, because brand blue disappeared against a dark surface (phase 6 redesign); mobile stays on brand blue until phase 8 aligns it" },
-  // Section marker (DS-03): brand blue in light, the reference ADR shade
+  // Section marker: brand blue in light, the reference ADR shade
   // (#549AEF) in dark. Both sides must agree.
   { web: "marker", mobile: "marker", light: "match", dark: "match" },
   // Brand blue as a word somebody reads: web --primary-text, mobile link.
@@ -153,11 +138,8 @@ const PARITY = [
     dark: "the web dark surface is about 33/255 darker than mobile; dark was tuned independently" },
   { web: "card", mobile: "card", light: "match",
     dark: "the web dark card equals surface (darker), mobile keeps its own; dark was tuned independently" },
-  // Mobile-only. Elevation needs two mechanisms, not one: in light a shadow
-  // reads as depth, in dark it is invisible against a near-black background, so
-  // the raised surface lightens instead. Light therefore equals card (the lift
-  // is carried by the shadow), and dark is a genuinely lighter navy. Web has no
-  // counterpart because a page does not switch mechanism between themes.
+  // Mobile-only: light lifts with a shadow, so the raised surface equals card; dark lifts
+  // with a lighter navy, since a shadow is invisible there.
   { web: "card", mobile: "surface-raised",
     light: "mobile lifts with a shadow in light, so its raised surface equals card; web has no such token",
     dark: "mobile lifts with a lighter surface in dark because a shadow carries no hierarchy there; web has no such token" },

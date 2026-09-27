@@ -1,8 +1,5 @@
-// Minimal YAML-subset frontmatter parser shared by the .claude validators.
-// Supports `key: value`, inline comma lists and block lists:
-//   paths:
-//     - "apps/web/**"
-// Values stay strings; block lists become arrays of strings.
+// Minimal YAML-subset frontmatter parser for the .claude validators: `key: value`,
+// inline comma lists and block lists; values stay strings.
 
 export function parseFrontmatter(markdown) {
   const text = String(markdown ?? "");

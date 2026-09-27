@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-// Copy-paste gate: jscpd with `.jscpd.json` rejects any clone missing from
-// `.jscpd-baseline.json`, and this script also rejects a baseline that grew
-// against the base ref, so the recorded clones can only be removed.
-//
+// Copy-paste gate: jscpd rejects a clone missing from `.jscpd-baseline.json`, and a baseline
+// that grew against the base ref is rejected too.
 // Usage: node scripts/claude/validate-code-duplication.mjs [--base <ref>]
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

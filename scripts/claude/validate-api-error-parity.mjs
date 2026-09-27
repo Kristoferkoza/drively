@@ -1,13 +1,7 @@
 #!/usr/bin/env node
-// The web and the mobile app read an API refusal the same way: the same keys
-// carry the sentence, in the same order, and a rate limit becomes the same
-// Polish sentence. The mobile copy used to read values in whatever order the
-// body listed them, so a body starting with `codes` put a raw code on screen.
-//
-// A test inside one app cannot see the other, which is why this lives here.
-//
-// Usage:
-//   node scripts/claude/validate-api-error-parity.mjs [--json]
+// Web and mobile read an API refusal the same way: the same keys in the same order, and the
+// same Polish sentence for a rate limit; neither app's tests can see the other.
+// Usage: node scripts/claude/validate-api-error-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

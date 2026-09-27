@@ -1,23 +1,7 @@
 #!/usr/bin/env node
-// SHELL-02: cross-language parity between the backend policy source and the two
-// clients that consume it.
-//
-// Since ABAC-04/SHELL-01 the backend is the only place that decides which
-// permission keys a capability needs and which modules the panel has. What the
-// clients still hold is a *vocabulary*: capability name literals and a
-// per-module presentation entry. Those are exactly the things that can drift
-// without anything failing, a renamed capability reads as denied (fail-closed,
-// so a feature silently disappears), and a module with no presentation entry is
-// silently skipped. Neither shows up in a type-check, a pytest run, or a Jest
-// run, because no single language sees both sides.
-//
-// This validator is the only place that does. It reads all three trees on the
-// host and refuses to pass on a mismatch, including a mismatch of the *icon*
-// each platform picked for a module, which is how "CarFront" and "Car" ended up
-// on the same tile before SHELL-01.
-//
-// Usage:
-//   node scripts/claude/validate-policy-parity.mjs [--json]
+// The backend decides capabilities and modules; the clients keep only a vocabulary (capability
+// names, a presentation entry and icon per module), which this compares across all three trees.
+// Usage: node scripts/claude/validate-policy-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -99,12 +83,8 @@ export function presentationIcons(text, mapName, file) {
 
 const missing = (expected, actual) => expected.filter((item) => !actual.includes(item));
 
-// The permission keys themselves, which the capability check above never sees.
-// A key the backend adds and a client does not know is silently dropped by both
-// clients (mobile's schema rebuilds the map from its own list; the web schema
-// simply has no field for it), so it can never be granted and never appears on
-// any screen: a permission that exists in the database and nowhere a person can
-// reach it. The reverse is a control that writes a key no gate reads.
+// The permission keys themselves: both clients silently drop a key they do not know, so it
+// could never be granted, and a client key no gate reads is a dead control.
 export function backendPermissionKeys(text, file = SOURCES.permissions) {
   return requireMatches(
     [...block(text, "WORK_PERMISSION_LABELS = {", file, "permission dictionary").matchAll(/^\s{4}"(can\w+)":/gm)].map(
