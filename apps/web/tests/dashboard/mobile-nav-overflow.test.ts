@@ -56,7 +56,7 @@ describe('mobile dashboard navigation with every module on', () => {
         );
     });
 
-    it('prioritizes work for users connected to a school', () => {
+    it('gives staff work and their courses, as the navigation doc does', () => {
         const nav = baseNavState({
             schools: [
                 {
@@ -72,9 +72,9 @@ describe('mobile dashboard navigation with every module on', () => {
 
         assert.deepEqual(
             primary.map((item) => item.key),
-            ['home', 'work', 'myCalendar', 'notifications'],
+            ['home', 'work', 'myCourses', 'notifications'],
         );
-        assert.ok(overflow.some((item) => item.key === 'myCourses'));
+        assert.ok(overflow.some((item) => item.key === 'myCalendar'));
         assert.ok(overflow.some((item) => item.key === 'profile'));
     });
 
@@ -95,7 +95,7 @@ describe('mobile dashboard navigation with every module on', () => {
 
         assert.deepEqual(
             primary.map((item) => item.key),
-            ['home', 'myCalendar', 'notifications', 'driverZone'],
+            ['home', 'myCalendar', 'driverZone', 'notifications'],
         );
         assert.deepEqual(
             overflow.map((item) => item.key),
@@ -147,3 +147,21 @@ describe('dashboard navigation in the pilot, with nothing enabled', () => {
     });
 });
 /* eslint-enable security/detect-object-injection */
+
+describe('bottom nav labels', () => {
+    it('calls notifications the same word everywhere', () => {
+        const notifications = getPrimaryMobileNavItems({
+            hideLearningSection: false,
+            unreadNotificationsCount: 0,
+            schools: [],
+            hasEnrollments: true,
+            hasTheoryActivity: true,
+        }).find((item) => item.key === 'notifications');
+
+        assert.equal(notifications?.label, 'Powiadomienia');
+        assert.equal(
+            notifications?.shortLabel ?? notifications?.label,
+            'Powiadomienia',
+        );
+    });
+});

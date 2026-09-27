@@ -52,9 +52,11 @@ export const BottomNavItem = ({
             )}
         </div>
 
+        {/* No width cap: an 80 px one cut "Powiadomienia" on a 390 px phone,
+            while five labels at their natural width fit the bar. */}
         <span
             className={cn(
-                'max-w-20 min-w-0 truncate text-center text-xs',
+                'min-w-0 truncate text-center text-xs',
                 isActive ? 'font-bold' : 'font-normal',
             )}
         >

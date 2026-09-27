@@ -130,7 +130,6 @@ const navItems: NavItem[] = [
         key: 'notifications',
         icon: Bell,
         label: 'Powiadomienia',
-        shortLabel: 'Alerty',
         href: dashboardRoutes.notifications.format(),
         show: () => true,
         badge: (nav) =>
@@ -210,12 +209,17 @@ const getVisibleMobileCandidates = (nav: DashboardNavState) => {
         .filter((item) => isShown(item, nav));
 };
 
+// Home, what the reader came to do, and what waits for them; the fourth seat
+// goes by bar order, so a learner gets the calendar and staff their courses
+// (docs/features/mobile-navigation.md, as the app's own bar does).
 const getPreferredPrimaryMobileKeys = (nav: DashboardNavState) => [
     'home',
     hasSchools(nav) ? 'work' : 'myCourses',
-    'myCalendar',
     'notifications',
 ];
+
+const byTabPriority = (a: NavItem, b: NavItem) =>
+    (a.tabPriority ?? 999) - (b.tabPriority ?? 999);
 
 export const getPrimaryMobileNavItems = (
     nav: DashboardNavState,
@@ -233,10 +237,12 @@ export const getPrimaryMobileNavItems = (
     const fallbackItems = visibleItems
         .filter((item) => item.mobile === 'tab')
         .filter((item) => !selectedKeys.has(item.key))
-        .sort((a, b) => (a.tabPriority ?? 999) - (b.tabPriority ?? 999));
+        .sort(byTabPriority);
 
+    // Preference decides which tabs are direct, bar order where they sit.
     return [...selected, ...fallbackItems]
         .slice(0, MOBILE_DIRECT_TABS_LIMIT)
+        .sort(byTabPriority)
         .map((item) => resolveNavItem(item, nav));
 };
 
