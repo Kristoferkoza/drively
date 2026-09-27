@@ -1,5 +1,4 @@
-const formatHourMinute = (time: string) =>
-    time.length >= 5 ? time.slice(0, 5) : time;
+import { formatHourMinute } from '@/lib/formatters/date';
 
 interface TimeRangeProps {
     startTime: string;

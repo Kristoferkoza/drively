@@ -8,7 +8,7 @@ import { StaticTable, createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import { formatDate } from '@/lib/formatters/date';
+import { formatDate, formatHourMinute } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -91,13 +91,10 @@ const vehicleColumns = [
     }),
 ];
 
-/** The API sends `HH:mm:ss`; a schedule is read in hours and minutes. */
-const toHourMinute = (time: string) => time.slice(0, 5);
-
 const lessonColumns = [
     createColumn<DrivingLesson, string>({
         accessorFn: (lesson) =>
-            `${formatDate(lesson.date)}, ${toHourMinute(lesson.startTime)}-${toHourMinute(lesson.endTime)}`,
+            `${formatDate(lesson.date)}, ${formatHourMinute(lesson.startTime)}-${formatHourMinute(lesson.endTime)}`,
         header: 'Termin',
         cell: (_lesson, value) => (
             <span className="whitespace-nowrap tabular-nums">{value}</span>

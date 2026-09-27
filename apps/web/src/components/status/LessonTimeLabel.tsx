@@ -1,5 +1,7 @@
 import { DateTime } from '@/components/time/DateTime';
 
+import { formatHourMinute } from '@/lib/formatters/date';
+
 export const LessonTimeLabel = ({
     date,
     startTime,
@@ -10,6 +12,7 @@ export const LessonTimeLabel = ({
     endTime: string;
 }) => (
     <div className="font-bold">
-        <DateTime date={date} /> · {startTime.slice(0, 5)}-{endTime.slice(0, 5)}
+        <DateTime date={date} /> · {formatHourMinute(startTime)}-
+        {formatHourMinute(endTime)}
     </div>
 );

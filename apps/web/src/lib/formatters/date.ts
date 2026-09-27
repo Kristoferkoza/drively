@@ -122,6 +122,9 @@ export const formatTime = (value: DateInput | null | undefined): string => {
     return timeFormatter.format(date);
 };
 
+/** The API sends a time of day as `HH:mm:ss`; a schedule is read in hours and minutes. */
+export const formatHourMinute = (time: string): string => time.slice(0, 5);
+
 export const formatDateTime = (
     value: DateInput | null | undefined,
     options?: FormatDateTimeOptions,

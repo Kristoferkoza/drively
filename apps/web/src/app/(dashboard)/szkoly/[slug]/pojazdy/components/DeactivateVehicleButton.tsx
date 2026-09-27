@@ -9,14 +9,14 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
-import { formatDate } from '@/lib/formatters/date';
-import { formatCountPl } from '@/utils/pluralize-pl';
+import { pluralizePl } from '@/utils/pluralize-pl';
 
 import {
     deactivateSchoolVehicle,
     getVehicleUpcomingLessons,
 } from '../lib/actions';
 import type { VehicleUpcomingLesson } from '../lib/types';
+import { formatUpcomingLessonLabel } from '../lib/upcoming-lesson-label';
 
 interface DeactivateVehicleButtonProps {
     schoolSlug: string;
@@ -30,9 +30,6 @@ type AffectedLessonsState =
     | { status: 'loading' }
     | { status: 'loaded'; lessons: VehicleUpcomingLesson[] }
     | { status: 'error' };
-
-const getLessonLabel = (lesson: VehicleUpcomingLesson) =>
-    `${formatDate(lesson.date)}, ${lesson.startTime}-${lesson.endTime} (${lesson.studentName})`;
 
 const AffectedLessonsList = ({
     scheduledLessonsCount,
@@ -53,12 +50,12 @@ const AffectedLessonsList = ({
         <div className="bg-destructive/10 text-danger-text space-y-2 rounded-md p-3">
             <p className="font-bold">
                 Na tym pojeździe{' '}
-                {formatCountPl(scheduledLessonsCount, {
-                    one: 'jest zaplanowana jazda',
-                    few: 'są zaplanowane jazdy',
-                    many: 'jest zaplanowanych jazd',
-                })}
-                . Przypisz do nich inny pojazd:
+                {pluralizePl(scheduledLessonsCount, {
+                    one: `jest zaplanowana ${scheduledLessonsCount} jazda. Przypisz do niej`,
+                    few: `są zaplanowane ${scheduledLessonsCount} jazdy. Przypisz do nich`,
+                    many: `jest zaplanowanych ${scheduledLessonsCount} jazd. Przypisz do nich`,
+                })}{' '}
+                inny pojazd:
             </p>
 
             {lessonsState.status === 'loading' && (
@@ -82,7 +79,9 @@ const AffectedLessonsList = ({
                         aria-label="Zaplanowane jazdy na tym pojeździe"
                     >
                         {lessonsState.lessons.map((lesson) => (
-                            <li key={lesson.uuid}>{getLessonLabel(lesson)}</li>
+                            <li key={lesson.uuid}>
+                                {formatUpcomingLessonLabel(lesson)}
+                            </li>
                         ))}
                     </ul>
                 )}
