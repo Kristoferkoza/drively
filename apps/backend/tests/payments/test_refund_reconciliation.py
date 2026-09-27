@@ -19,7 +19,8 @@ from apps.payments.choices import (
 )
 from apps.payments.models import PaymentProviderEvent
 from apps.payments.providers.przelewy24 import Przelewy24Adapter
-from apps.payments.refunds import create_refund_for_session, reconcile_pending_refunds
+from apps.payments.refund_resolution import reconcile_pending_refunds
+from apps.payments.refunds import create_refund_for_session
 from tests.helpers.users import create_user
 from tests.payments.helpers import create_paid_checkout
 

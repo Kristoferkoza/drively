@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from apps.common.retention import months_before
 from apps.schools.models import SchoolLead
-from apps.schools.models.choices import (
+from apps.schools.models.office_choices import (
     SchoolLeadCity,
     SchoolLeadDeclineReason,
     SchoolLeadInstructorCount,

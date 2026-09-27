@@ -12,7 +12,7 @@ from ..models import (
     CoursePaymentStatus,
     DrivingLessonStatus,
 )
-from ..selectors.students import instructor_proposal_is_active
+from ..selectors.student_instructor_queue import instructor_proposal_is_active
 from ..services.readiness import get_course_document_meta, get_required_course_document_types
 
 

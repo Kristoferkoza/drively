@@ -13,7 +13,7 @@ from ..models import (
 from ..permissions import has_school_permission
 from ..selectors.theory import get_enrollment_theory_sessions
 from .calendar import _build_base_event, _local_datetime, build_school_calendar_range
-from .lessons import get_bookable_course_practice_units
+from .lesson_practice_units import get_bookable_course_practice_units
 from .student_calendar import (
     _build_student_bookable_slot_events,
     _build_student_lesson_events,

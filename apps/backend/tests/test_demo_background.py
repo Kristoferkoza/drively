@@ -32,7 +32,7 @@ from apps.schools.models import (
     SchoolVehicle,
     SchoolVehicleStatus,
 )
-from apps.schools.services.availability import is_lesson_within_availability
+from apps.schools.services.availability_slot_fields import is_lesson_within_availability
 
 pytestmark = pytest.mark.django_db
 

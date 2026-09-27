@@ -2,7 +2,7 @@ from datetime import datetime, time
 
 from django.utils import timezone
 
-from apps.schools.services.availability import is_lesson_within_availability_slots
+from apps.schools.services.availability_slot_fields import is_lesson_within_availability_slots
 
 # Unit tests for the pure logic that matches lessons against availability windows
 # (the core of the schedule). Slots are passed as dicts (the helpers accept both a

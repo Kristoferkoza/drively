@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from apps.payments.refunds import reconcile_pending_refunds
+from apps.payments.refund_resolution import reconcile_pending_refunds
 
 
 class Command(BaseCommand):

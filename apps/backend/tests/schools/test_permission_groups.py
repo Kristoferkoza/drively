@@ -7,7 +7,7 @@ the screen confidently wrong. These tests are what keeps the three in step.
 
 import pytest
 
-from apps.schools import permissions as perms
+from apps.schools import permission_key_sets as keys, permissions as perms
 
 pytestmark = pytest.mark.django_db
 
@@ -40,18 +40,18 @@ def test_every_manage_key_opens_its_own_view_gate():
     write access to a document they could not open.
     """
     view_gate_by_pair = {
-        "lessons": perms.LESSON_VIEW_PERMISSION_KEYS,
-        "lesson_documentation": perms.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
-        "teaching_notes": perms.LESSON_TEACHING_NOTE_VIEW_PERMISSION_KEYS,
-        "students": perms.STUDENT_VIEW_PERMISSION_KEYS,
-        "exams": perms.EXAM_VIEW_PERMISSION_KEYS,
-        "documents": perms.DOCUMENT_VIEW_PERMISSION_KEYS,
-        "staff": perms.STAFF_VIEW_PERMISSION_KEYS,
-        "vehicles": perms.VEHICLE_VIEW_PERMISSION_KEYS,
-        "pricing": perms.PRICING_VIEW_PERMISSION_KEYS,
-        "reviews": perms.REVIEW_VIEW_PERMISSION_KEYS,
-        "finances": perms.FINANCE_VIEW_PERMISSION_KEYS,
-        "settings": perms.SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS,
+        "lessons": keys.LESSON_VIEW_PERMISSION_KEYS,
+        "lesson_documentation": keys.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
+        "teaching_notes": keys.LESSON_TEACHING_NOTE_VIEW_PERMISSION_KEYS,
+        "students": keys.STUDENT_VIEW_PERMISSION_KEYS,
+        "exams": keys.EXAM_VIEW_PERMISSION_KEYS,
+        "documents": keys.DOCUMENT_VIEW_PERMISSION_KEYS,
+        "staff": keys.STAFF_VIEW_PERMISSION_KEYS,
+        "vehicles": keys.VEHICLE_VIEW_PERMISSION_KEYS,
+        "pricing": keys.PRICING_VIEW_PERMISSION_KEYS,
+        "reviews": keys.REVIEW_VIEW_PERMISSION_KEYS,
+        "finances": keys.FINANCE_VIEW_PERMISSION_KEYS,
+        "settings": keys.SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS,
     }
     assert sorted(view_gate_by_pair) == sorted(perms.WORK_PERMISSION_PAIRS)
 
@@ -189,10 +189,8 @@ _GATE_GROUPS = {
 
 def test_gate_groups_match_the_frozen_snapshot():
     actual = {
-        name: tuple(getattr(perms, name))
-        for name in dir(perms)
+        name: tuple(getattr(keys, name))
+        for name in dir(keys)
         if name.endswith("_PERMISSION_KEYS") and not name.startswith("_")
-        # The flat list of every key, not a gate.
-        and name != "WORK_PERMISSION_KEYS"
     }
     assert actual == _GATE_GROUPS

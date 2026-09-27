@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from ..models import InstructorAssignmentProposal
 from ..presenters.users import get_membership_display_name, get_user_display_name
-from ..selectors.students import instructor_proposal_is_active
+from ..selectors.student_instructor_queue import instructor_proposal_is_active
 
 
 class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):

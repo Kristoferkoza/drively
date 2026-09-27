@@ -191,7 +191,7 @@ def test_the_key_is_spelled_only_in_the_setting():
         path.relative_to(backend_root).as_posix()
         for root in (APPS_ROOT, backend_root / "config")
         for path in _python_files(root)
-        if path != backend_root / "config" / "settings.py" and _spells_the_key(path)
+        if path != backend_root / "config" / "rest_framework_config.py" and _spells_the_key(path)
     )
     assert spelled == []
 

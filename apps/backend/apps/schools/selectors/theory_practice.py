@@ -4,7 +4,7 @@ The theory account is global while the permission is not, so staff reach it only
 """
 
 from apps.theory.models import ExamSession, ExamSessionStatus
-from apps.theory.services.exam_sessions import calculate_result
+from apps.theory.services.exam_session_payloads import calculate_result
 
 # Enough attempts to say something about a trend, few enough to stay readable.
 RECENT_SESSION_LIMIT = 5

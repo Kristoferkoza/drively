@@ -1,7 +1,7 @@
 import pytest
 
 from apps.schools.serializers.calendar import SchoolCalendarEventSerializer
-from apps.schools.serializers.lessons import MyCourseCalendarEventSerializer
+from apps.schools.serializers.my_course_lessons import MyCourseCalendarEventSerializer
 from apps.schools.serializers.user_calendar import UserCalendarEventSerializer
 
 SHARED_FIELDS = [

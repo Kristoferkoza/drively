@@ -2,18 +2,20 @@ from apps.theory.services.answer_evaluation import (
     get_theory_mistakes,
     submit_theory_practice_answer,
 )
-from apps.theory.services.exam_sessions import (
+from apps.theory.services.exam_session_payloads import (
     calculate_result,
+    serialize_answer,
+    serialize_exam_attempt_summary,
+    serialize_question,
+    serialize_session_payload,
+)
+from apps.theory.services.exam_sessions import (
     claim_guest_exam_sessions_for_user,
     create_exam_session,
     create_guest_exam_session,
     finish_exam_session,
     get_session_for_guest,
     get_session_for_user,
-    serialize_answer,
-    serialize_exam_attempt_summary,
-    serialize_question,
-    serialize_session_payload,
     submit_exam_answer,
 )
 from apps.theory.services.offline_exam import (

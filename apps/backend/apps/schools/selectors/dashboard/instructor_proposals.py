@@ -2,7 +2,7 @@
 
 from ...capabilities import can_manage_student_assignments
 from ...models import InstructorAssignmentProposal
-from ..students import active_instructor_proposal_q
+from ..student_instructor_queue import active_instructor_proposal_q
 
 
 def get_pending_instructor_assignment_proposals(membership):

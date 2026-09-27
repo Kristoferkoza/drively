@@ -8,15 +8,20 @@ Backend definitions live in:
 
 ```text
 apps/schools/permissions.py
+apps/schools/permission_key_sets.py
 ```
 
-This file owns:
+`permissions.py` owns:
 
 - all known permission keys,
 - default permission presets,
 - instructor and manager presets,
 - permission groups,
 - helper functions for access checks.
+
+`permission_key_sets.py` owns the key tuples each gate reads
+(`LESSON_VIEW_PERMISSION_KEYS` and the rest), `SCHOOL_REACH_KEYS` and
+`OFFICE_DOCUMENTATION_KEYS`.
 
 Use helpers instead of reading `membership.permissions` directly.
 
@@ -79,7 +84,7 @@ object-scope engine ORs the terms together for exactly this reason.
 `OWN` next to a key whose gate reaches the whole school is not a configuration,
 it is a contradiction: the lists show one person's rows while the gate behind
 the key hands over everyone's. `SCHOOL_REACH_KEYS` in
-`permissions.py` names those keys and, for each, the route that makes it so;
+`permission_key_sets.py` names those keys and, for each, the route that makes it so;
 `OFFICE_DOCUMENTATION_KEYS` join them for a member who holds no
 `canTeachLessons`, because that key is what narrows them to own lessons.
 `services/membership.py::reject_scope_contradiction` refuses the pair on the

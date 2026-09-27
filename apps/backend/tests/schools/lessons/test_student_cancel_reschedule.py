@@ -5,7 +5,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicleStatus
-from apps.schools.services.lessons import get_used_course_practice_units
+from apps.schools.services.lesson_practice_units import get_used_course_practice_units
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_bookable_lesson_slot, create_driving_lesson, create_user

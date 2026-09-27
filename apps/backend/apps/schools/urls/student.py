@@ -17,7 +17,11 @@ from ..api.courses import (
 )
 from ..api.exams import MyCourseExamDetailView, MyCourseExamListCreateView
 from ..api.join_requests import SchoolStaffJoinRequestListCreateView
-from ..api.lessons import (
+from ..api.moderation import (
+    MyCourseChatMessageReportCreateView,
+    ReviewReportCreateView,
+)
+from ..api.my_course_lessons import (
     MyCourseCalendarRangeView,
     MyCourseLessonAvailableSlotListView,
     MyCourseLessonCancelView,
@@ -27,10 +31,6 @@ from ..api.lessons import (
     MyCourseLessonReservationView,
     MyCourseLessonSignatureView,
     MyUpcomingDrivingLessonListView,
-)
-from ..api.moderation import (
-    MyCourseChatMessageReportCreateView,
-    ReviewReportCreateView,
 )
 from ..api.reviews import MyCourseReviewCreateView
 from ..api.service_orders import (

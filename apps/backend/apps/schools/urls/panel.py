@@ -2,25 +2,9 @@
 
 from django.urls import path
 
-from ..api.analytics import (
-    SchoolAnalyticsView,
-    SchoolCapacityPlanView,
-    SchoolDocumentationReportView,
-    SchoolFleetReportView,
-    SchoolFunnelView,
-    SchoolReceivablesAgingView,
-    SchoolReviewQualityView,
-    SchoolServiceSlaView,
-    SchoolStudentPipelineView,
-    SchoolTrainingFunnelView,
-)
 from ..api.announcements import (
     SchoolAnnouncementDetailView,
     SchoolAnnouncementListCreateView,
-)
-from ..api.authority_report import (
-    SchoolAuthorityAnnualReportView,
-    SchoolAuthorityParticipantsReportView,
 )
 from ..api.branches import SchoolBranchDetailView, SchoolBranchListCreateView
 from ..api.calendar import (
@@ -31,20 +15,11 @@ from ..api.calendar import (
     SchoolCalendarInstructorPreferencesView,
     SchoolCalendarRangeView,
 )
-from ..api.candidate_profiles import SchoolCandidateProfileActionView
-from ..api.completion_certificates import (
-    SchoolStudentCompletionCertificateDocumentView,
-    SchoolStudentCompletionCertificateView,
-)
-from ..api.completion_package import SchoolStudentCompletionPackageView
-from ..api.course_closure import SchoolStudentCourseClosureView
 from ..api.dashboard import (
     SchoolDashboardView,
     SchoolMembershipDetailView,
     SchoolMembershipListView,
 )
-from ..api.document_bulk_export import SchoolDocumentBulkDownloadView, SchoolDocumentBulkExportView
-from ..api.document_snapshots import SchoolStudentDocumentHistoryView
 from ..api.finances import (
     SchoolFinanceExportView,
     SchoolFinanceOverviewView,
@@ -52,21 +27,10 @@ from ..api.finances import (
     SchoolManagerialFinanceView,
     SchoolSellerAccountView,
 )
-from ..api.installments import (
-    SchoolStudentInstallmentDetailView,
-    SchoolStudentInstallmentPaymentView,
-    SchoolStudentInstallmentsView,
-)
-from ..api.instructor_settlements import SchoolInstructorSettlementsView
 from ..api.join_requests import (
     SchoolStaffJoinRequestApproveView,
     SchoolStaffJoinRequestListView,
     SchoolStaffJoinRequestRejectView,
-)
-from ..api.message_templates import SchoolMessageTemplateView
-from ..api.office_tasks import (
-    SchoolOfficeTaskDetailView,
-    SchoolOfficeTaskListView,
 )
 from ..api.operations import SchoolOperationsInboxView
 from ..api.pricing import (
@@ -91,40 +55,16 @@ from ..api.settings import (
 )
 from ..api.staff import (
     SchoolPermissionCatalogView,
-    SchoolStaffCertificatesView,
     SchoolStaffDetailView,
     SchoolStaffListView,
-    SchoolStaffMembershipAuditView,
     SchoolStaffPermissionsView,
+)
+from ..api.staff_membership import (
+    SchoolStaffCertificatesView,
+    SchoolStaffMembershipAuditView,
     SchoolStaffStatusView,
     SchoolStaffWorkloadView,
 )
-from ..api.student_contract import SchoolStudentContractView
-from ..api.student_leads import (
-    SchoolStudentLeadDetailView,
-    SchoolStudentLeadListView,
-)
-from ..api.student_theory_access import SchoolStudentTheoryAccessView
-from ..api.students import (
-    SchoolPreferredInstructorQueueView,
-    SchoolStudentDetailView,
-    SchoolStudentEnrollmentCreateView,
-    SchoolStudentInstructorAssignmentView,
-    SchoolStudentInstructorProposalCancelView,
-    SchoolStudentInstructorProposalView,
-    SchoolStudentInvitationView,
-    SchoolStudentListView,
-    SchoolStudentReadinessView,
-    SchoolStudentWaitingInstructorListView,
-)
-from ..api.theory import (
-    SchoolTheorySessionDetailView,
-    SchoolTheorySessionInstructorOptionsView,
-    SchoolTheorySessionListView,
-)
-from ..api.theory_practice import SchoolStudentTheoryPracticeView
-from ..api.theory_schedule import SchoolStudentTheoryScheduleView
-from ..api.training_register import SchoolTrainingRegisterView
 from ..api.vehicles import (
     SchoolVehicleDeactivateView,
     SchoolVehicleDetailView,
@@ -341,245 +281,6 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/staff/<uuid:staff_uuid>/membership-audit/",
         SchoolStaffMembershipAuditView.as_view(),
         name="school-staff-membership-audit",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/",
-        SchoolStudentListView.as_view(),
-        name="school-student-list",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/theory-access/",
-        SchoolStudentTheoryAccessView.as_view(),
-        name="school-student-theory-access",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/invitation/",
-        SchoolStudentInvitationView.as_view(),
-        name="school-student-invitation",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/enrollments/",
-        SchoolStudentEnrollmentCreateView.as_view(),
-        name="school-student-enrollment-create",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/waiting-instructor/",
-        SchoolStudentWaitingInstructorListView.as_view(),
-        name="school-student-waiting-instructor-list",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/preferred-instructors/<uuid:instructor_uuid>/queue/",
-        SchoolPreferredInstructorQueueView.as_view(),
-        name="school-student-preferred-instructor-queue",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/",
-        SchoolStudentDetailView.as_view(),
-        name="school-student-detail",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/instructor/",
-        SchoolStudentInstructorAssignmentView.as_view(),
-        name="school-student-instructor",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/instructor-proposals/",
-        SchoolStudentInstructorProposalView.as_view(),
-        name="school-student-instructor-proposal",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/instructor-proposals/<uuid:proposal_uuid>/cancel/",
-        SchoolStudentInstructorProposalCancelView.as_view(),
-        name="school-student-instructor-proposal-cancel",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/readiness/",
-        SchoolStudentReadinessView.as_view(),
-        name="school-student-readiness",
-    ),
-    # Keyed by the profile, not by a course: one profile serves the person, and
-    # the school reaches it through whichever course makes it theirs (§ 8).
-    path(
-        "memberships/<slug:school_uuid>/candidate-profiles/<uuid:profile_uuid>/<str:action>/",
-        SchoolCandidateProfileActionView.as_view(),
-        name="school-candidate-profile-action",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/theory-schedule/",
-        SchoolStudentTheoryScheduleView.as_view(),
-        name="school-student-theory-schedule",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/authority-reports/participants/",
-        SchoolAuthorityParticipantsReportView.as_view(),
-        name="school-authority-report-participants",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/authority-reports/annual/",
-        SchoolAuthorityAnnualReportView.as_view(),
-        name="school-authority-report-annual",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/contract/",
-        SchoolStudentContractView.as_view(),
-        name="school-student-contract",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/theory-practice/",
-        SchoolStudentTheoryPracticeView.as_view(),
-        name="school-student-theory-practice",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/document-history/",
-        SchoolStudentDocumentHistoryView.as_view(),
-        name="school-student-document-history",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/completion-package/",
-        SchoolStudentCompletionPackageView.as_view(),
-        name="school-student-completion-package",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/documents/bulk-export/",
-        SchoolDocumentBulkExportView.as_view(),
-        name="school-document-bulk-export",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/documents/bulk-export/download/",
-        SchoolDocumentBulkDownloadView.as_view(),
-        name="school-document-bulk-download",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/installments/",
-        SchoolStudentInstallmentsView.as_view(),
-        name="school-student-installments",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>"
-        "/installments/<uuid:installment_uuid>/",
-        SchoolStudentInstallmentDetailView.as_view(),
-        name="school-student-installment-detail",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>"
-        "/installments/<uuid:installment_uuid>/payment/",
-        SchoolStudentInstallmentPaymentView.as_view(),
-        name="school-student-installment-payment",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/documentation/",
-        SchoolDocumentationReportView.as_view(),
-        name="school-analytics-documentation",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/fleet/",
-        SchoolFleetReportView.as_view(),
-        name="school-analytics-fleet",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/review-quality/",
-        SchoolReviewQualityView.as_view(),
-        name="school-analytics-review-quality",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/capacity-plan/",
-        SchoolCapacityPlanView.as_view(),
-        name="school-analytics-capacity-plan",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/receivables-aging/",
-        SchoolReceivablesAgingView.as_view(),
-        name="school-analytics-receivables-aging",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/service-sla/",
-        SchoolServiceSlaView.as_view(),
-        name="school-analytics-service-sla",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/student-pipeline/",
-        SchoolStudentPipelineView.as_view(),
-        name="school-analytics-student-pipeline",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/training-funnel/",
-        SchoolTrainingFunnelView.as_view(),
-        name="school-analytics-training-funnel",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/funnel/",
-        SchoolFunnelView.as_view(),
-        name="school-analytics-funnel",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/analytics/",
-        SchoolAnalyticsView.as_view(),
-        name="school-analytics",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/message-templates/",
-        SchoolMessageTemplateView.as_view(),
-        name="school-message-templates",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/office-tasks/",
-        SchoolOfficeTaskListView.as_view(),
-        name="school-office-task-list",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/office-tasks/<uuid:task_uuid>/",
-        SchoolOfficeTaskDetailView.as_view(),
-        name="school-office-task-detail",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/student-leads/",
-        SchoolStudentLeadListView.as_view(),
-        name="school-student-lead-list",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/student-leads/<uuid:lead_uuid>/",
-        SchoolStudentLeadDetailView.as_view(),
-        name="school-student-lead-detail",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/instructor-settlements/",
-        SchoolInstructorSettlementsView.as_view(),
-        name="school-instructor-settlements",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/training-register/",
-        SchoolTrainingRegisterView.as_view(),
-        name="school-training-register",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/theory-sessions/",
-        SchoolTheorySessionListView.as_view(),
-        name="school-theory-session-list",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/theory-sessions/instructors/",
-        SchoolTheorySessionInstructorOptionsView.as_view(),
-        name="school-theory-session-instructor-options",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/theory-sessions/<uuid:session_uuid>/",
-        SchoolTheorySessionDetailView.as_view(),
-        name="school-theory-session-detail",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/closure/",
-        SchoolStudentCourseClosureView.as_view(),
-        name="school-student-course-closure",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/completion-certificate/",
-        SchoolStudentCompletionCertificateView.as_view(),
-        name="school-student-completion-certificate",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/completion-certificate/document/",
-        SchoolStudentCompletionCertificateDocumentView.as_view(),
-        name="school-student-completion-certificate-document",
     ),
     path(
         "memberships/<slug:school_uuid>/join-requests/",

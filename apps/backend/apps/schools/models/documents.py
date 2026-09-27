@@ -4,7 +4,8 @@ from django.db import models
 from apps.common.db_scope import TenantScopedManager
 from apps.common.models import TimeStampedModel, UuidModel
 
-from .choices import CourseDocumentStatus, CourseDocumentType, DataSensitivity
+from .choices import CourseDocumentStatus, CourseDocumentType
+from .office_choices import DataSensitivity
 
 
 class CourseDocument(UuidModel, TimeStampedModel):

@@ -19,8 +19,8 @@ import pytest
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.schools.services.availability import (
-    build_resolved_availability_segments,
+from apps.schools.services.availability_segments import build_resolved_availability_segments
+from apps.schools.services.availability_slot_fields import (
     is_lesson_within_availability_slots,
     validate_availability_slot_overlaps,
 )

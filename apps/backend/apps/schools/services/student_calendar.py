@@ -14,15 +14,12 @@ from .calendar import (
     _build_base_event,
     _local_datetime,
 )
-from .lesson_slots import (
+from .lesson_practice_units import MINUTES_PER_PRACTICE_UNIT, get_bookable_course_practice_units
+from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from .lessons import expire_unconfirmed_lesson_proposals
+from .student_bookable_slots import (
     iter_student_bookable_slots_for_date,
     resolve_student_bookable_slot_context,
-)
-from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
-from .lessons import (
-    MINUTES_PER_PRACTICE_UNIT,
-    expire_unconfirmed_lesson_proposals,
-    get_bookable_course_practice_units,
 )
 from .student_lesson_booking import (
     get_course_assigned_instructor_or_none,

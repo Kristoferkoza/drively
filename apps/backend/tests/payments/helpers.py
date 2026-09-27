@@ -7,7 +7,7 @@ from rest_framework.test import APIClient
 from apps.payments.choices import PaymentCheckoutConsentType, PaymentRefundStatus
 from apps.payments.demo_provider import build_demo_webhook_signature
 from apps.payments.models import PaymentCheckoutSession
-from apps.payments.refunds import apply_refund_verdict
+from apps.payments.refund_resolution import apply_refund_verdict
 from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
 

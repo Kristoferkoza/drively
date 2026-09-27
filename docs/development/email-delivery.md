@@ -21,7 +21,7 @@ Everything the product sends leaves through one channel, configured by
 | `resend` | the REST adapter in `apps/users/services/email_delivery.py` | Resend specifically, when the per-message provider id is worth a vendor client. |
 
 **The process refuses to start when the channel cannot send.** Outside `DEBUG`,
-`config/settings.py` raises `ImproperlyConfigured` for a console/dummy/locmem
+`config/startup_checks.py` raises `ImproperlyConfigured` for a console/dummy/locmem
 backend, for `EMAIL_PROVIDER=smtp` with an empty `EMAIL_HOST`, for
 `EMAIL_PROVIDER=resend` without a key, and for a provider name that is neither.
 Every one of those used to look like a working deployment that sent nothing.
@@ -129,7 +129,7 @@ Svix (`svix-id`, `svix-timestamp`, `svix-signature` headers), verified in
 (`hmac`/`hashlib`/`base64`, the same choice this module already made for the
 REST adapter itself) against `RESEND_WEBHOOK_SECRET`. A signature that does
 not check out gets `403` and nothing is saved; an unsigned or wrongly signed
-request never resurrects data. Outside `DEBUG`, `config/settings.py` refuses
+request never resurrects data. Outside `DEBUG`, `config/startup_checks.py` refuses
 to start with `EMAIL_PROVIDER=resend` and no `RESEND_WEBHOOK_SECRET`, for the
 same reason it refuses to start without `RESEND_API_KEY`: silently, bounces
 and complaints would never be attributed to anything.

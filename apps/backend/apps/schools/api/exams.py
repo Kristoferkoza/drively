@@ -27,15 +27,14 @@ from ..selectors.pass_rate import (
     get_practical_exam_attempt_queryset,
 )
 from ..selectors.students import get_scoped_enrollment_ids, get_user_course_enrollments
-from ..serializers.exams import (
+from ..serializers.exam_reads import (
     CourseExamExaminerOptionSerializer,
     CourseExamListResponseSerializer,
     CourseExamSerializer,
     CourseExamStudentOptionSerializer,
-    CourseExamUpdateSerializer,
-    CourseExamWriteSerializer,
     PracticalExamAttemptListResponseSerializer,
 )
+from ..serializers.exams import CourseExamUpdateSerializer, CourseExamWriteSerializer
 from ..serializers.queries import (
     CourseExamListQuerySerializer,
     PracticalExamAttemptListQuerySerializer,

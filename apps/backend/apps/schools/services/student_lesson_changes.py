@@ -14,8 +14,8 @@ from apps.users.models import UserNotificationType
 
 from ..models import DrivingLesson, DrivingLessonStatus, SchoolStaffMembership
 from ..presenters.users import get_user_display_name
+from .lesson_conflicts import build_lesson_time_label
 from .lessons import (
-    build_lesson_time_label,
     create_lesson_notification,
     create_staff_lesson_notification,
     update_enrollment_next_lesson,

@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -8,16 +6,12 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.day_bounds import week_start_for
-from apps.common.query_serializers import PagedQuerySerializer, read_query
+from apps.common.query_serializers import read_query
 from apps.common.search import filter_by_words
 
-from ..models import (
-    SchoolStaffMembershipStatus,
-)
 from ..models.choices import SchoolStaffDataScope
+from ..permission_key_sets import STAFF_MANAGE_PERMISSION_KEYS
 from ..permissions import (
-    STAFF_MANAGE_PERMISSION_KEYS,
     WORK_PERMISSION_GROUPS,
     WORK_PERMISSION_IMPLICATIONS,
     WORK_PERMISSION_LABELS,
@@ -30,36 +24,25 @@ from ..selectors.branches import get_active_branch_options, get_school_branches_
 from ..selectors.staff import (
     STAFF_SCOPE_VALUES,
     count_pending_staff_join_requests,
-    get_membership_audit_entries,
     get_school_staff_roster,
     get_staff_detail_queryset,
     get_staff_member_status,
     get_staff_target_queryset,
     has_full_staff_access,
 )
-from ..selectors.staff_workload import (
-    WEEK_LENGTH_DAYS,
-    build_instructor_workload_rows,
-)
-from ..serializers.queries import StaffListQuerySerializer, StaffWorkloadQuerySerializer
-from ..serializers.staff.audit import SchoolStaffMembershipAuditListSerializer
+from ..serializers.queries import StaffListQuerySerializer
 from ..serializers.staff.members import (
     SchoolPermissionCatalogSerializer,
-    SchoolStaffCertificatesUpdateSerializer,
     SchoolStaffDetailSerializer,
     SchoolStaffListResponseSerializer,
-    SchoolStaffMembershipStatusSerializer,
-    SchoolStaffMembershipStatusUpdateSerializer,
     SchoolStaffPermissionsUpdateSerializer,
 )
-from ..serializers.staff.workload import SchoolStaffWorkloadResponseSerializer
 from ..services.membership import (
     lock_active_school_memberships,
     reject_data_scope_escalation,
     reject_permission_escalation,
     reject_scope_contradiction,
     set_membership_permissions,
-    transition_membership_status,
 )
 from .memberships import (
     get_staff_list_membership,
@@ -265,135 +248,6 @@ class SchoolStaffPermissionsView(APIView):
                 "dataScope": target.data_scope,
             }
         )
-
-
-_CERTIFICATE_FIELD_MAP = {
-    "medicalExamValidUntil": "medical_exam_valid_until",
-    "psychologicalExamValidUntil": "psychological_exam_valid_until",
-    "instructorLicenceValidUntil": "instructor_licence_valid_until",
-}
-
-
-@extend_schema(
-    request=SchoolStaffCertificatesUpdateSerializer,
-    responses=SchoolStaffCertificatesUpdateSerializer,
-)
-class SchoolStaffCertificatesView(APIView):
-    """Record the teaching-eligibility deadlines the staff card alerts on.
-
-    A compliance record rather than a grant, so recording your own date is allowed and a solo owner-instructor school can keep it current.
-    """
-
-    @transaction.atomic
-    def patch(self, request, school_uuid, staff_uuid):
-        membership = get_staff_permissions_management_membership(request.user, school_uuid)
-        payload = SchoolStaffCertificatesUpdateSerializer(data=request.data)
-        payload.is_valid(raise_exception=True)
-
-        target = _get_staff_target(membership, staff_uuid, for_update=True)
-
-        update_fields = []
-        for api_field, model_field in _CERTIFICATE_FIELD_MAP.items():
-            setattr(target, model_field, payload.validated_data[api_field])
-            update_fields.append(model_field)
-        target.save(update_fields=[*update_fields, "updated_at"])
-
-        return Response(
-            {
-                api_field: getattr(target, model_field)
-                for api_field, model_field in _CERTIFICATE_FIELD_MAP.items()
-            },
-        )
-
-
-# Reason recorded on the membership audit trail for each target status, one
-# sentence a school owner reading the history can act on without also reading
-# the enum.
-_STATUS_CHANGE_REASONS = {
-    SchoolStaffMembershipStatus.ACTIVE: "Przywrócono aktywność członkostwa w panelu kadry.",
-    SchoolStaffMembershipStatus.SUSPENDED: "Zawieszono członkostwo w panelu kadry.",
-    SchoolStaffMembershipStatus.REVOKED: "Zakończono członkostwo w panelu kadry.",
-}
-
-
-@extend_schema(
-    request=SchoolStaffMembershipStatusUpdateSerializer,
-    responses=SchoolStaffMembershipStatusSerializer,
-)
-class SchoolStaffStatusView(APIView):
-    """Suspend, restore or revoke a membership from the staff card.
-
-    Same gate and self-edit guard as the permission editor: it narrows access either way.
-    """
-
-    @transaction.atomic
-    def patch(self, request, school_uuid, staff_uuid):
-        membership = get_staff_permissions_management_membership(request.user, school_uuid)
-        payload = SchoolStaffMembershipStatusUpdateSerializer(data=request.data)
-        payload.is_valid(raise_exception=True)
-        to_status = payload.validated_data["status"]
-
-        lock_active_school_memberships(membership.school_id)
-        target = _get_staff_target(membership, staff_uuid, for_update=True)
-        if target.pk == membership.pk:
-            raise PermissionDenied(
-                "Nie możesz zmienić statusu własnego członkostwa.", code="own_status_locked"
-            )
-
-        transition_membership_status(
-            target,
-            to_status,
-            actor=request.user,
-            reason=_STATUS_CHANGE_REASONS.get(to_status, ""),
-        )
-        return Response({"status": target.status})
-
-
-@extend_schema(responses=SchoolStaffMembershipAuditListSerializer)
-class SchoolStaffMembershipAuditView(APIView):
-    """Read the accountability trail behind a staff card.
-
-    Gated like the mutations it records, because they are who the question is for.
-    """
-
-    def get(self, request, school_uuid, staff_uuid):
-        membership = get_staff_permissions_management_membership(request.user, school_uuid)
-        target = _get_staff_target(membership, staff_uuid)
-        entries = get_membership_audit_entries(target)
-        total_count = entries.count()
-        query = read_query(PagedQuerySerializer, request)
-        offset, limit = query["offset"], query["limit"]
-        serializer = SchoolStaffMembershipAuditListSerializer(
-            {
-                "items": list(entries[offset : offset + limit]),
-                "totalCount": total_count,
-            }
-        )
-        return Response(serializer.data)
-
-
-@extend_schema(responses=SchoolStaffWorkloadResponseSerializer)
-class SchoolStaffWorkloadView(APIView):
-    """Weekly instructor workload: free hours, queue and categories.
-
-    See ``apps.schools.selectors.staff_workload`` for metric definitions.
-    """
-
-    def get(self, request, school_uuid):
-        membership = get_staff_list_membership(request.user, school_uuid)
-        week_start = week_start_for(
-            read_query(StaffWorkloadQuerySerializer, request).get("weekStart")
-            or timezone.localdate()
-        )
-        rows = build_instructor_workload_rows(membership=membership, week_start=week_start)
-        serializer = SchoolStaffWorkloadResponseSerializer(
-            {
-                "weekStart": week_start,
-                "weekEnd": week_start + timedelta(days=WEEK_LENGTH_DAYS - 1),
-                "items": rows,
-            }
-        )
-        return Response(serializer.data)
 
 
 @extend_schema(responses=SchoolPermissionCatalogSerializer)

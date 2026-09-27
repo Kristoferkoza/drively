@@ -13,10 +13,10 @@ from .choices import (
     CourseEnrollmentStatus,
     CourseInstructorAssignmentHistoryAction,
     CourseTheoryMode,
-    DataSensitivity,
     InstructorAssignmentProposalReason,
     InstructorAssignmentProposalStatus,
 )
+from .office_choices import DataSensitivity
 
 
 class CourseEnrollment(UuidModel, TimeStampedModel):

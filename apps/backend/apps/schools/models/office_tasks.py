@@ -9,7 +9,8 @@ from django.db import models
 from apps.common.db_scope import TenantScopedManager
 from apps.common.models import TimeStampedModel, UuidModel
 
-from .choices import DataSensitivity, OfficeTaskStatus
+from .choices import OfficeTaskStatus
+from .office_choices import DataSensitivity
 
 
 class OfficeTask(UuidModel, TimeStampedModel):

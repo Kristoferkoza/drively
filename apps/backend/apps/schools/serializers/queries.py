@@ -17,7 +17,7 @@ from apps.common.query_serializers import (
     TextField,
 )
 
-from ..models.choices import OperationsInboxBucket
+from ..models.office_choices import OperationsInboxBucket
 
 BRANCH_UUID_ERRORS = {"invalid": "Podaj poprawny identyfikator oddziału."}
 

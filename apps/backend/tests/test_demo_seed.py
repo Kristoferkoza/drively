@@ -143,11 +143,11 @@ from apps.schools.permissions import OFFICE_WORK_PERMISSIONS, WORK_PERMISSION_PR
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.schools.selectors.dashboard.students import get_enrollments_without_first_lesson
 from apps.schools.selectors.review_stats import get_public_review_stats
-from apps.schools.services.lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
-from apps.schools.services.lessons import (
+from apps.schools.services.lesson_practice_units import (
     calculate_practice_units_from_time_range,
     get_scheduled_course_practice_units,
 )
+from apps.schools.services.lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.theory.services import get_theory_summary

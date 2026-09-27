@@ -3,7 +3,8 @@ from datetime import time
 from rest_framework import serializers
 
 from ..presenters.availability import WEEKDAY_KEYS
-from .lessons import LessonSlotQuerySerializer, reject_ambiguous_lesson_source
+from .lessons import reject_ambiguous_lesson_source
+from .my_course_lessons import LessonSlotQuerySerializer
 
 
 class AvailabilityWriteSerializer(serializers.Serializer):

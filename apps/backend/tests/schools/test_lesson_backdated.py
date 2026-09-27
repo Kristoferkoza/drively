@@ -28,7 +28,7 @@ from apps.schools.services.lesson_mutations import (
     record_backdated_school_driving_lesson,
     reschedule_school_driving_lesson,
 )
-from apps.schools.services.lessons import resolve_scheduled_lesson_payload
+from apps.schools.services.lesson_scheduling import resolve_scheduled_lesson_payload
 from tests.helpers.schools import (
     create_driving_lesson,
     create_membership,

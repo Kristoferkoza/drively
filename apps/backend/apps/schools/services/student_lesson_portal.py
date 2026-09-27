@@ -10,14 +10,16 @@ from apps.common.db_scope import set_current_user
 
 from ..permissions import has_school_permission
 from ..selectors.lessons import get_driving_lesson_queryset
-from .lesson_slots import build_student_course_lesson_slot_days
-from .lessons import (
+from .lesson_practice_units import (
     calculate_practice_units_from_time_range,
-    expire_unconfirmed_lesson_proposals,
     get_bookable_course_practice_units,
+)
+from .lessons import (
+    expire_unconfirmed_lesson_proposals,
     get_student_response_lesson_statuses,
     respond_to_lesson_proposal,
 )
+from .student_bookable_slots import build_student_course_lesson_slot_days
 from .student_lesson_booking import (
     get_course_assigned_instructor,
     get_course_category,

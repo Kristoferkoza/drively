@@ -25,7 +25,7 @@ The rules:
 """
 
 from .capabilities import has_capability
-from .models.choices import DataSensitivity
+from .models.office_choices import DataSensitivity
 
 FINANCE_CAPABILITY = "finances:view"
 

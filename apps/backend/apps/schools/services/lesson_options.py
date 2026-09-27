@@ -16,7 +16,7 @@ from ..selectors.object_scope import visible_to
 from ..selectors.service_orders import get_scoped_active_hour_balances
 from ..selectors.staff import apply_staff_scope
 from ..selectors.vehicles import get_scoped_bookable_vehicles
-from .lessons import get_bookable_driving_hour_units
+from .lesson_practice_units import get_bookable_driving_hour_units
 
 
 def build_school_driving_lesson_options(membership, category=None):

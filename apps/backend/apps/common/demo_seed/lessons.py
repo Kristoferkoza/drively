@@ -18,7 +18,7 @@ from apps.schools.models import (
     VehicleTransmission,
 )
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
-from apps.schools.services.lessons import calculate_practice_units_from_time_range
+from apps.schools.services.lesson_practice_units import calculate_practice_units_from_time_range
 
 from .availability import get_demo_lesson_proposal_slot_date
 from .time_helpers import demo_datetime_at, demo_datetime_on_date

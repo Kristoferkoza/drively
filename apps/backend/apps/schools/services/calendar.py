@@ -10,7 +10,7 @@ from ..models import (
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
 from ..selectors.staff import get_school_teaching_instructors
-from .availability import build_resolved_availability_segments
+from .availability_segments import build_resolved_availability_segments
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 
 CALENDAR_LESSON_STATUS_LABELS = {

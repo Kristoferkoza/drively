@@ -7,7 +7,8 @@ from ...capabilities import can_manage_student_assignments, has_any_capability, 
 from ...models import CourseEnrollment, CourseEnrollmentStatus
 from ...permissions import has_work_permission
 from ..enrollment_state import without_instructor_q
-from ..students import apply_student_scope, get_school_waiting_instructor_enrollments
+from ..student_instructor_queue import get_school_waiting_instructor_enrollments
+from ..students import apply_student_scope
 
 
 def get_school_dashboard_students(membership):

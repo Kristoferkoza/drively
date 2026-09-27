@@ -23,7 +23,7 @@ from apps.users.serializers.auth import (
     LogoutSerializer,
     RegisterSerializer,
 )
-from apps.users.services.email_delivery import EmailDeliveryError
+from apps.users.services.email_adapters import EmailDeliveryError
 from apps.users.throttling import LoginEmailRateThrottle
 
 User = get_user_model()

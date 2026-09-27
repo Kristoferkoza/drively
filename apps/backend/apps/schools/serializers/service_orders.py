@@ -8,7 +8,7 @@ from ..models import (
     SchoolServiceOrderFulfillmentStatus,
     SchoolServiceOrderStatus,
 )
-from ..services.lessons import get_bookable_driving_hour_units
+from ..services.lesson_practice_units import get_bookable_driving_hour_units
 
 
 class DrivingHourBalanceSerializer(serializers.ModelSerializer):

@@ -10,7 +10,7 @@ original groups so a wrong-but-valid capability name cannot slip through.
 
 import pytest
 
-from apps.schools import permissions as perms
+from apps.schools import permission_key_sets as keys, permissions as perms
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -26,12 +26,14 @@ from apps.schools.selectors.dashboard.reviews import (
 from apps.schools.selectors.dashboard.staff import get_school_dashboard_staff
 from apps.schools.selectors.dashboard.students import get_school_dashboard_students
 from apps.schools.selectors.dashboard.vehicles import get_school_dashboard_vehicles
-from apps.schools.selectors.operations_inbox import (
-    _has_documentation_permission,
+from apps.schools.selectors.operations_inbox_expiries import (
     _has_exam_permission,
+    _has_vehicle_permission,
+)
+from apps.schools.selectors.operations_inbox_lessons import (
+    _has_documentation_permission,
     _has_instructor_proposal_permission,
     _has_school_lesson_permission,
-    _has_vehicle_permission,
 )
 
 _PRESETS = [EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS]
@@ -46,10 +48,10 @@ class _Membership:
 # _has_instructor_proposal_permission is a composite (students:view AND :manage),
 # checked separately below.
 _INBOX_GATE_PARITY = {
-    _has_documentation_permission: perms.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
-    _has_school_lesson_permission: perms.LESSON_VIEW_PERMISSION_KEYS,
-    _has_exam_permission: perms.EXAM_VIEW_PERMISSION_KEYS,
-    _has_vehicle_permission: perms.VEHICLE_VIEW_PERMISSION_KEYS,
+    _has_documentation_permission: keys.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
+    _has_school_lesson_permission: keys.LESSON_VIEW_PERMISSION_KEYS,
+    _has_exam_permission: keys.EXAM_VIEW_PERMISSION_KEYS,
+    _has_vehicle_permission: keys.VEHICLE_VIEW_PERMISSION_KEYS,
 }
 
 
@@ -66,15 +68,15 @@ def test_inbox_gate_predicates_match_original_groups(preset):
 def test_instructor_proposal_gate_matches_students_view_and_manage(preset):
     membership = _Membership(preset)
     expected = perms.has_any_work_permission(
-        preset, perms.STUDENT_VIEW_PERMISSION_KEYS
-    ) and perms.has_any_work_permission(preset, perms.STUDENT_MANAGE_PERMISSION_KEYS)
+        preset, keys.STUDENT_VIEW_PERMISSION_KEYS
+    ) and perms.has_any_work_permission(preset, keys.STUDENT_MANAGE_PERMISSION_KEYS)
     assert _has_instructor_proposal_permission(membership) == expected
 
 
 @pytest.mark.parametrize("preset", _PRESETS)
 def test_dashboard_lessons_view_gate_matches_original_group(preset):
     assert can_view_dashboard_lessons(preset) == perms.has_any_work_permission(
-        preset, perms.LESSON_VIEW_PERMISSION_KEYS
+        preset, keys.LESSON_VIEW_PERMISSION_KEYS
     )
 
 

@@ -9,7 +9,7 @@ from apps.common.db_scope import global_scope
 from apps.common.retention import months_before
 
 from ..models import SchoolLead
-from ..models.choices import SchoolLeadStatus
+from ..models.office_choices import SchoolLeadStatus
 
 SCHOOL_LEAD_RETENTION_MONTHS = 12
 

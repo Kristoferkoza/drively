@@ -14,10 +14,9 @@ from ..models.choices import (
     SchoolStaffMembershipStatus,
 )
 from ..models.staff import SchoolStaffMembership, SchoolStaffMembershipAudit
+from ..permission_key_sets import OFFICE_DOCUMENTATION_KEYS, SCHOOL_REACH_KEYS
 from ..permissions import (
     EMPTY_WORK_PERMISSIONS,
-    OFFICE_DOCUMENTATION_KEYS,
-    SCHOOL_REACH_KEYS,
     WORK_PERMISSION_LABELS,
     has_work_permission,
     normalize_work_permissions,

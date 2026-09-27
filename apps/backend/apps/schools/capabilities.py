@@ -24,22 +24,22 @@ from typing import Any
 
 from rest_framework.exceptions import PermissionDenied
 
-from . import permissions as perms
+from . import permission_key_sets as keys, permissions as perms
 from .models.choices import SchoolStaffDataScope
 
 # module -> (view key group, manage key group). Empty manage group = the module
 # has no manage capability (e.g. availability, chat); its export/use lives in actions.
 _MODULE_KEYS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
-    "lessons": (perms.LESSON_VIEW_PERMISSION_KEYS, perms.LESSON_MANAGE_PERMISSION_KEYS),
-    "students": (perms.STUDENT_VIEW_PERMISSION_KEYS, perms.STUDENT_MANAGE_PERMISSION_KEYS),
-    "documents": (perms.DOCUMENT_VIEW_PERMISSION_KEYS, perms.DOCUMENT_MANAGE_PERMISSION_KEYS),
-    "exams": (perms.EXAM_VIEW_PERMISSION_KEYS, perms.EXAM_MANAGE_PERMISSION_KEYS),
-    "staff": (perms.STAFF_VIEW_PERMISSION_KEYS, perms.STAFF_MANAGE_PERMISSION_KEYS),
-    "vehicles": (perms.VEHICLE_VIEW_PERMISSION_KEYS, perms.VEHICLE_MANAGE_PERMISSION_KEYS),
-    "pricing": (perms.PRICING_VIEW_PERMISSION_KEYS, perms.PRICING_MANAGE_PERMISSION_KEYS),
-    "reviews": (perms.REVIEW_VIEW_PERMISSION_KEYS, ("canManageReviews",)),
-    "finances": (perms.FINANCE_VIEW_PERMISSION_KEYS, ("canManageFinances",)),
-    "settings": (perms.SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS, ("canEditSchoolSettings",)),
+    "lessons": (keys.LESSON_VIEW_PERMISSION_KEYS, keys.LESSON_MANAGE_PERMISSION_KEYS),
+    "students": (keys.STUDENT_VIEW_PERMISSION_KEYS, keys.STUDENT_MANAGE_PERMISSION_KEYS),
+    "documents": (keys.DOCUMENT_VIEW_PERMISSION_KEYS, keys.DOCUMENT_MANAGE_PERMISSION_KEYS),
+    "exams": (keys.EXAM_VIEW_PERMISSION_KEYS, keys.EXAM_MANAGE_PERMISSION_KEYS),
+    "staff": (keys.STAFF_VIEW_PERMISSION_KEYS, keys.STAFF_MANAGE_PERMISSION_KEYS),
+    "vehicles": (keys.VEHICLE_VIEW_PERMISSION_KEYS, keys.VEHICLE_MANAGE_PERMISSION_KEYS),
+    "pricing": (keys.PRICING_VIEW_PERMISSION_KEYS, keys.PRICING_MANAGE_PERMISSION_KEYS),
+    "reviews": (keys.REVIEW_VIEW_PERMISSION_KEYS, ("canManageReviews",)),
+    "finances": (keys.FINANCE_VIEW_PERMISSION_KEYS, ("canManageFinances",)),
+    "settings": (keys.SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS, ("canEditSchoolSettings",)),
     # NOTE (parity): the live announcement *view* gate is membership-only (every
     # active member, get_school_announcement_membership), not permission-gated.
     # Modeled here as manage-gated, so this capability's view is STRICTER than the
@@ -49,30 +49,30 @@ _MODULE_KEYS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     # availability has TWO distinct live management gates (instructor-own vs
     # school-wide), so it has no single module-level manage, the two contexts
     # are actions below, each matching its live gate group exactly.
-    "availability": (perms.AVAILABILITY_VIEW_PERMISSION_KEYS, ()),
-    "chat": (perms.CHAT_PERMISSION_KEYS, ()),
+    "availability": (keys.AVAILABILITY_VIEW_PERMISSION_KEYS, ()),
+    "chat": (keys.CHAT_PERMISSION_KEYS, ()),
 }
 
 # Irreducible actions (object x verb), the places silent over-grants hide.
 # Documentation export and report export are deliberately distinct.
 _ACTION_KEYS: dict[str, tuple[str, ...]] = {
-    "view_lesson_documentation": perms.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
-    "edit_lesson_documentation": perms.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
-    "sign_lesson_documentation": perms.LESSON_DOCUMENTATION_SIGN_PERMISSION_KEYS,
+    "view_lesson_documentation": keys.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
+    "edit_lesson_documentation": keys.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
+    "sign_lesson_documentation": keys.LESSON_DOCUMENTATION_SIGN_PERMISSION_KEYS,
     # These three keep their capability names, which clients reference, but no
     # longer have a permission of their own: correction, export and the audit
     # log were all opened by canManageLessons as well, so the separate keys
     # could not be withheld from anyone who managed lessons. They now travel
     # with editing the documentation.
-    "correct_lesson_documentation": perms.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
-    "view_lesson_documentation_audit": perms.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
-    "export_lesson_documentation": perms.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
-    "view_teaching_notes": perms.LESSON_TEACHING_NOTE_VIEW_PERMISSION_KEYS,
-    "edit_teaching_notes": perms.LESSON_TEACHING_NOTE_EDIT_PERMISSION_KEYS,
+    "correct_lesson_documentation": keys.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
+    "view_lesson_documentation_audit": keys.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
+    "export_lesson_documentation": keys.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
+    "view_teaching_notes": keys.LESSON_TEACHING_NOTE_VIEW_PERMISSION_KEYS,
+    "edit_teaching_notes": keys.LESSON_TEACHING_NOTE_EDIT_PERMISSION_KEYS,
     "manage_staff_permissions": ("canManageStaffPermissions",),
     # Two distinct availability management gates, each = its live gate group.
-    "manage_own_availability": perms.INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
-    "manage_school_availability": perms.SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+    "manage_own_availability": keys.INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+    "manage_school_availability": keys.SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
     # the two statutory / whole-school-operations keys, each its own
     # irreducible action for the same reason `manage_staff_permissions` is one -
     # the live gates (completion_certificates.py, course_closure.py,

@@ -3,11 +3,8 @@ from rest_framework import serializers
 from ..checkout_lifecycle import manually_resolve_checkout_session
 from ..choices import CheckoutSessionStatus, PaymentRefundStatus, PaymentRefundType
 from ..models import PaymentOrder, PaymentTransaction
-from ..refunds import (
-    create_refund_for_session,
-    get_refundable_amount_for_session,
-    manually_resolve_refund,
-)
+from ..refund_resolution import manually_resolve_refund
+from ..refunds import create_refund_for_session, get_refundable_amount_for_session
 from .base import PaymentOrderLineSerializer
 
 

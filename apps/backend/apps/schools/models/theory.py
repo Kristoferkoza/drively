@@ -9,7 +9,7 @@ from django.db import models
 from apps.common.db_scope import TenantScopedManager
 from apps.common.models import TimeStampedModel, UuidModel
 
-from .choices import DataSensitivity, TheoryAttendanceStatus
+from .office_choices import DataSensitivity, TheoryAttendanceStatus
 
 
 class TheorySession(UuidModel, TimeStampedModel):

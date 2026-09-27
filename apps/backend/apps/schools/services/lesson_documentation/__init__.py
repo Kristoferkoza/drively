@@ -8,15 +8,14 @@ from .access import (
     can_lock_lesson_official_entry,
     can_view_lesson_documentation,
 )
+from .amendment_resolution import approve_lesson_entry_amendment, reject_lesson_entry_amendment
 from .amendments import (
     _hash_old_value,
     _normalize_value_for_hash,
     _parse_amendment_value,
-    approve_lesson_entry_amendment,
     get_lesson_entry_amendment_fields,
     get_lesson_entry_amendments_queryset,
     get_lesson_status_amendment_options,
-    reject_lesson_entry_amendment,
     request_lesson_entry_amendment,
 )
 from .audit import (

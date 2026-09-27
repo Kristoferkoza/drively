@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from rest_framework import serializers
 
-from ..services.bookable_slot_generation import SLOT_GENERATION_BLOCK_SOURCE_CHOICES
+from ..services.bookable_slot_diagnostics import SLOT_GENERATION_BLOCK_SOURCE_CHOICES
 from ..slot_rules import SLOT_DURATION_CHOICES, SLOT_GENERATION_MAX_RANGE_DAYS
 
 

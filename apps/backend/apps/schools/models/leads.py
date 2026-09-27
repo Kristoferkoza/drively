@@ -9,7 +9,7 @@ from django.db import models
 from apps.common.db_scope import TenantScopedManager
 from apps.common.models import TimeStampedModel, UuidModel
 
-from .choices import (
+from .office_choices import (
     SchoolLeadCity,
     SchoolLeadDeclineReason,
     SchoolLeadInstructorCount,

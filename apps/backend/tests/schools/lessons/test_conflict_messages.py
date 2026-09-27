@@ -18,7 +18,10 @@ import pytest
 from apps.schools.models import Branch
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
-from apps.schools.services.lessons import build_lesson_time_label, get_lesson_conflict_errors
+from apps.schools.services.lesson_conflicts import (
+    build_lesson_time_label,
+    get_lesson_conflict_errors,
+)
 from tests.helpers.schools import create_lesson_fixture, create_membership, create_user
 
 pytestmark = pytest.mark.django_db

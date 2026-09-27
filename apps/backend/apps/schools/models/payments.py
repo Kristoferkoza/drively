@@ -3,7 +3,8 @@ from django.db import models
 
 from apps.common.models import UuidModel
 
-from .choices import CoursePaymentProvider, CoursePaymentStatus, DataSensitivity
+from .choices import CoursePaymentProvider, CoursePaymentStatus
+from .office_choices import DataSensitivity
 
 
 class CoursePayment(UuidModel):

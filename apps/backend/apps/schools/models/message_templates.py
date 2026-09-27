@@ -4,7 +4,8 @@ from django.db import models
 
 from apps.common.models import TimeStampedModel, UuidModel
 
-from .choices import DataSensitivity, SchoolMessageTemplateKind
+from .choices import SchoolMessageTemplateKind
+from .office_choices import DataSensitivity
 
 
 class SchoolMessageTemplate(UuidModel, TimeStampedModel):

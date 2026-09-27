@@ -2,7 +2,7 @@
 
 What the limits defend, what they cannot defend, and the one measurement that
 decides where the next change goes. Rates live in
-`apps/backend/config/settings.py`, `DEFAULT_THROTTLE_RATES`, each with its reason
+`apps/backend/config/throttle_rates.py`, `THROTTLE_RATES`, each with its reason
 in a comment next to it; this file holds only what does not fit there.
 
 ## Four jobs, one implementation

@@ -5,7 +5,7 @@ from rest_framework import serializers
 from ..models import CourseEnrollment, InstructorAssignmentProposal
 from ..presenters.users import get_user_display_name
 from .lessons import DrivingLessonSerializer
-from .students import SchoolStudentWaitingInstructorItemSerializer
+from .student_instructors import SchoolStudentWaitingInstructorItemSerializer
 
 
 class InstructorDashboardStudentSerializer(serializers.ModelSerializer):

@@ -19,7 +19,8 @@ from apps.payments.models import (
     PaymentSubscription,
 )
 from apps.payments.notifications import notify_payment_subscriptions_ending_soon
-from apps.payments.refunds import apply_refund_verdict, create_refund_for_session
+from apps.payments.refund_resolution import apply_refund_verdict
+from apps.payments.refunds import create_refund_for_session
 from apps.payments.subscriptions import expire_payment_subscriptions
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client

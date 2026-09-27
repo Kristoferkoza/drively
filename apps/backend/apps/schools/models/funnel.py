@@ -7,7 +7,7 @@ from django.db import models
 
 from apps.common.models import UuidModel
 
-from .choices import FunnelEventType
+from .office_choices import FunnelEventType
 
 
 class FunnelEvent(UuidModel):

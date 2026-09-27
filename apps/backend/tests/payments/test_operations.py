@@ -19,7 +19,8 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentSubscription,
 )
-from apps.payments.refunds import apply_refund_verdict, create_refund_for_session
+from apps.payments.refund_resolution import apply_refund_verdict
+from apps.payments.refunds import create_refund_for_session
 from tests.helpers.api import authenticated_client
 from tests.payments.helpers import (
     SUBSCRIPTION_CHECKOUT_CONSENTS,

@@ -16,11 +16,11 @@ from ..serializers.availability import (
 )
 from ..serializers.schedule_responses import AvailabilityChangePreviewSerializer
 from ..services.availability import (
-    build_availability_change_preview,
     create_availability_date_exception,
     delete_availability_date_exception,
     replace_availability_slots,
 )
+from ..services.availability_previews import build_availability_change_preview
 from .memberships import (
     get_instructor_availability_management_membership,
     get_school_availability_management_membership,

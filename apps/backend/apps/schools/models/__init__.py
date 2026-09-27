@@ -25,17 +25,13 @@ from .choices import (
     CourseExamStatus,
     CourseExamType,
     CourseInstructorAssignmentHistoryAction,
-    CourseOfferPriceSource,
-    CourseOfferScopeItem,
     CourseOfferVariantType,
     CoursePaymentProvider,
     CoursePaymentStatus,
     CourseTheoryMode,
-    DataSensitivity,
     DrivingHourBalanceStatus,
     DrivingLessonStatus,
     DrivingLessonTopic,
-    FunnelEventType,
     InstructorAssignmentProposalReason,
     InstructorAssignmentProposalStatus,
     LessonDocumentationAuditAction,
@@ -46,12 +42,6 @@ from .choices import (
     LessonTeachingNoteVisibility,
     OfficeTaskStatus,
     SchoolAnnouncementVisibility,
-    SchoolLeadCity,
-    SchoolLeadDeclineReason,
-    SchoolLeadInstructorCount,
-    SchoolLeadInterest,
-    SchoolLeadSource,
-    SchoolLeadStatus,
     SchoolMessageTemplateKind,
     SchoolReviewStatus,
     SchoolServiceFulfillmentType,
@@ -63,12 +53,11 @@ from .choices import (
     SchoolStaffMembershipAuditAction,
     SchoolStaffMembershipStatus,
     SchoolVehicleStatus,
-    StudentLeadStatus,
-    TheoryAttendanceStatus,
     VehicleTransmission,
 )
 from .document_snapshots import GeneratedDocumentSnapshot
 from .documents import CourseDocument
+from .driving_hour_balances import DrivingHourBalance
 from .enrollments import (
     CourseEnrollment,
     CourseInstructorAssignmentHistory,
@@ -81,11 +70,10 @@ from .installments import CourseInstallment
 from .leads import SchoolLead
 from .lesson_documentation import (
     LessonDocumentationAuditLog,
-    LessonDocumentationReminder,
-    LessonEntryAmendment,
     LessonOfficialEntry,
     LessonTeachingNote,
 )
+from .lesson_documentation_amendments import LessonDocumentationReminder, LessonEntryAmendment
 from .lessons import DrivingLesson, find_active_enrollment_for_balance
 from .message_templates import SchoolMessageTemplate
 from .moderation import ContentReport, ContentReportReason, ContentReportStatus
@@ -95,11 +83,25 @@ from .offers import (
     SchoolCourseTheoryOption,
     SchoolCourseVariant,
 )
+from .office_choices import (
+    CourseOfferPriceSource,
+    CourseOfferScopeItem,
+    DataSensitivity,
+    FunnelEventType,
+    SchoolLeadCity,
+    SchoolLeadDeclineReason,
+    SchoolLeadInstructorCount,
+    SchoolLeadInterest,
+    SchoolLeadSource,
+    SchoolLeadStatus,
+    StudentLeadStatus,
+    TheoryAttendanceStatus,
+)
 from .office_tasks import OfficeTask
 from .payments import CoursePayment
 from .reviews import SchoolReview
 from .schools import DrivingSchool
-from .services import DrivingHourBalance, SchoolService, SchoolServiceOrder
+from .services import SchoolService, SchoolServiceOrder
 from .staff import (
     SchoolStaffJoinRequest,
     SchoolStaffMembership,

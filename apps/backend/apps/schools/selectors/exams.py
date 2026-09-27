@@ -11,7 +11,8 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ..permissions import EXAM_MANAGE_PERMISSION_KEYS, has_any_school_permission
+from ..permission_key_sets import EXAM_MANAGE_PERMISSION_KEYS
+from ..permissions import has_any_school_permission
 
 
 def get_course_exam_queryset():

@@ -7,7 +7,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
-from apps.schools.services.lessons import build_lesson_time_label
+from apps.schools.services.lesson_conflicts import build_lesson_time_label
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (

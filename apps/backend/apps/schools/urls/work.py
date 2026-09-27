@@ -34,26 +34,30 @@ from ..api.exams import (
     SchoolPracticalExamAttemptListView,
 )
 from ..api.internal_exam_sheet import SchoolInternalExamSheetView
+from ..api.lesson_documentation import (
+    SchoolDrivingLessonDocumentationAuditLogView,
+    SchoolDrivingLessonDocumentationExportView,
+    SchoolDrivingLessonDocumentationLockView,
+    SchoolDrivingLessonDocumentationView,
+    SchoolDrivingLessonInstructorSignatureView,
+    SchoolDrivingLessonStudentSignatureView,
+    SchoolLessonDocumentationOutstandingListView,
+    SchoolStudentDocumentationCardView,
+)
+from ..api.lesson_documentation_amendments import (
+    SchoolDrivingLessonDocumentationAmendmentApproveView,
+    SchoolDrivingLessonDocumentationAmendmentRejectView,
+    SchoolDrivingLessonDocumentationAmendmentView,
+)
 from ..api.lesson_slots import SchoolDrivingLessonAvailableSlotListView
 from ..api.lessons import (
     SchoolDrivingLessonBackdatedCreateView,
     SchoolDrivingLessonCancelView,
     SchoolDrivingLessonCompleteView,
     SchoolDrivingLessonDetailView,
-    SchoolDrivingLessonDocumentationAmendmentApproveView,
-    SchoolDrivingLessonDocumentationAmendmentRejectView,
-    SchoolDrivingLessonDocumentationAmendmentView,
-    SchoolDrivingLessonDocumentationAuditLogView,
-    SchoolDrivingLessonDocumentationExportView,
-    SchoolDrivingLessonDocumentationLockView,
-    SchoolDrivingLessonDocumentationView,
-    SchoolDrivingLessonInstructorSignatureView,
     SchoolDrivingLessonListView,
     SchoolDrivingLessonNoShowView,
     SchoolDrivingLessonOptionsView,
-    SchoolDrivingLessonStudentSignatureView,
-    SchoolLessonDocumentationOutstandingListView,
-    SchoolStudentDocumentationCardView,
 )
 from ..api.moderation import SchoolCourseChatMessageReportCreateView
 from ..api.reviews import SchoolReviewListView

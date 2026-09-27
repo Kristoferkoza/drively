@@ -35,7 +35,8 @@ from apps.payments.models import (
     PaymentSellerAccount,
     PaymentSubscription,
 )
-from apps.payments.refunds import apply_refund_verdict, create_refund_for_session
+from apps.payments.refund_resolution import apply_refund_verdict
+from apps.payments.refunds import create_refund_for_session
 from apps.payments.subscriptions import (
     cancel_subscription_at_period_end,
     expire_payment_subscriptions,

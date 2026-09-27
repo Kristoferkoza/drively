@@ -22,12 +22,12 @@ from ..models import (
 )
 from ..presenters.users import get_user_display_name
 from ..selectors.vehicles import exclude_vehicles_with_expired_documents
+from .lesson_conflicts import build_lesson_time_label
+from .lesson_scheduling import resolve_scheduled_lesson_payload
 from .lessons import (
-    build_lesson_time_label,
     create_lesson_notification,
     create_staff_lesson_notification,
     get_student_response_lesson_statuses,
-    resolve_scheduled_lesson_payload,
     update_enrollment_next_lesson,
 )
 

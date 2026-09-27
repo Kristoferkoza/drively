@@ -18,7 +18,7 @@ from apps.theory.constants import (
     PASS_SCORE,
     SPECIALIST_TOTAL_SECONDS,
 )
-from apps.theory.services.exam_sessions import calculate_result
+from apps.theory.services.exam_session_payloads import calculate_result
 from apps.theory.services.question_selection import get_question_timing
 
 VECTORS = json.loads(

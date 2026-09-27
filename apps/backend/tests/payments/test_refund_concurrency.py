@@ -11,7 +11,8 @@ from apps.payments.choices import (
 )
 from apps.payments.exceptions import PaymentCheckoutError
 from apps.payments.models import PaymentCheckoutSession, PaymentProviderEvent, PaymentRefund
-from apps.payments.refunds import apply_refund_verdict, create_refund_for_session
+from apps.payments.refund_resolution import apply_refund_verdict
+from apps.payments.refunds import create_refund_for_session
 from tests.helpers.api import authenticated_client
 from tests.payments.helpers import subscription_checkout_payload
 

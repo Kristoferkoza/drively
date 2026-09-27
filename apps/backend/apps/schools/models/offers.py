@@ -3,12 +3,8 @@ from django.db.models import Q
 
 from apps.common.models import TimeStampedModel, UuidModel
 
-from .choices import (
-    CourseOfferPriceSource,
-    CourseOfferScopeItem,
-    CourseOfferVariantType,
-    CourseTheoryMode,
-)
+from .choices import CourseOfferVariantType, CourseTheoryMode
+from .office_choices import CourseOfferPriceSource, CourseOfferScopeItem
 
 
 class SchoolCourseOffer(UuidModel, TimeStampedModel):

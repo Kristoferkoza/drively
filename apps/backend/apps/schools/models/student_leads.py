@@ -9,7 +9,7 @@ from django.db import models
 from apps.common.db_scope import TenantScopedManager
 from apps.common.models import TimeStampedModel, UuidModel
 
-from .choices import StudentLeadStatus
+from .office_choices import StudentLeadStatus
 
 
 class StudentLead(UuidModel, TimeStampedModel):

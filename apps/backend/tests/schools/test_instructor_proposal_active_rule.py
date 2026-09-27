@@ -12,11 +12,13 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_P
 from apps.schools.selectors.dashboard.instructor_proposals import (
     get_pending_instructor_assignment_proposals,
 )
-from apps.schools.selectors.students import (
+from apps.schools.selectors.student_instructor_queue import (
     get_school_waiting_instructor_enrollments,
     get_school_waiting_queue_summary_counts,
 )
-from apps.schools.serializers.students import SchoolStudentWaitingInstructorItemSerializer
+from apps.schools.serializers.student_instructors import (
+    SchoolStudentWaitingInstructorItemSerializer,
+)
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 

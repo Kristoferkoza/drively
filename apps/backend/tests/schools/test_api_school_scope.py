@@ -105,8 +105,8 @@ SCHOOL_WIDE_BY_DESIGN = {
     "api/training_register.py": {
         "SchoolTrainingRegisterView.get": "a statutory report about the whole centre, behind a school-wide gate",
     },
-    "serializers/enrollments/create.py": {
-        "CourseEnrollmentCreateSerializer._build_selected_service_addons": "the buyer has no membership, so the offer's own school is the only scope there is",
+    "serializers/enrollments/selection.py": {
+        "CourseEnrollmentSelectionMixin._build_selected_service_addons": "the buyer has no membership, so the offer's own school is the only scope there is",
     },
     "serializers/exams.py": {
         "CourseExamWriteSerializer._resolve_examiner": "keyed to the examiner the sheet names, offered from the same population the write accepts",
@@ -143,19 +143,25 @@ SCHOOL_WIDE_BY_DESIGN = {
         "build_participants_report": "a statutory report about the whole centre, behind a school-wide gate",
     },
     "services/availability.py": {
-        "_build_conflict_windows_for_validated_data": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
         "_build_proposed_slots_with_created_date_exception": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
-        "_get_current_availability_slots": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
-        "build_proposed_availability_slots": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
         "delete_availability_date_exception": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
-        "get_availability_conflicting_lessons": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
-        "is_lesson_within_availability": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
         "replace_availability_slots": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
+    },
+    "services/availability_conflicts.py": {
+        "_build_conflict_windows_for_validated_data": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
+        "get_availability_conflicting_lessons": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
+    },
+    "services/availability_previews.py": {
+        "_get_current_availability_slots": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
+    },
+    "services/availability_slot_fields.py": {
+        "build_proposed_availability_slots": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
+        "is_lesson_within_availability": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
     },
     "services/bookable_slot_generation.py": {
         "generate_instructor_bookable_slot_preview": "keyed to one instructor, resolved inside the caller's reach first",
     },
-    "services/bookable_slots.py": {
+    "services/bookable_slot_validation.py": {
         "_get_available_ranges_for_slot_window": "keyed to one instructor, resolved inside the caller's reach first",
         "_get_existing_slots_for_commit": "keyed to one instructor, resolved inside the caller's reach first",
     },
@@ -178,8 +184,10 @@ SCHOOL_WIDE_BY_DESIGN = {
         "describe_documented_daily_practice_excess": "the daily cap counts the learner's whole day, and a narrowed count would let them exceed it",
         "validate_daily_practice_limit": "the daily cap counts the learner's whole day, and a narrowed count would let them exceed it",
     },
-    "services/lesson_documentation/amendments.py": {
+    "services/lesson_documentation/amendment_resolution.py": {
         "_get_lesson_entry_amendment_for_resolution": "the caller proves reach through can_view_lesson_documentation",
+    },
+    "services/lesson_documentation/amendments.py": {
         "get_lesson_entry_amendments_queryset": "the caller proves reach through can_view_lesson_documentation",
     },
     "services/lesson_documentation/audit.py": {
@@ -189,13 +197,11 @@ SCHOOL_WIDE_BY_DESIGN = {
         "build_enrollment_documentation_card_payload": "the caller proves reach through can_view_lesson_documentation",
     },
     "services/lesson_slots.py": {
-        "_get_active_bookable_lesson_slots": "keyed to one instructor, resolved inside the caller's reach first",
         "_get_active_vehicles_for_category": "keyed to one instructor, resolved inside the caller's reach first",
         "_get_scheduled_instructor_lessons": "keyed to one instructor, resolved inside the caller's reach first",
         "_get_scheduled_lessons_for_vehicles": "keyed to one instructor, resolved inside the caller's reach first",
         "_get_scheduled_student_lessons": "keyed to one instructor, resolved inside the caller's reach first",
         "build_instructor_lesson_slot_days": "keyed to one instructor, resolved inside the caller's reach first",
-        "resolve_student_bookable_slot_context": "keyed to one instructor, resolved inside the caller's reach first",
     },
     "services/membership.py": {
         "lock_active_school_memberships": "the school's own staff structure, which a narrower reach cannot weaken",
@@ -217,6 +223,10 @@ SCHOOL_WIDE_BY_DESIGN = {
     },
     "services/seed_school_reviews.py": {
         "delete_generated_school_reviews": "a seed path with no request to scope by",
+    },
+    "services/student_bookable_slots.py": {
+        "_get_active_bookable_lesson_slots": "keyed to one instructor, resolved inside the caller's reach first",
+        "resolve_student_bookable_slot_context": "keyed to one instructor, resolved inside the caller's reach first",
     },
     "services/student_enrollment.py": {
         "resolve_panel_learner_account": "a known address is usable only for somebody already tied to this school, which is the check itself",

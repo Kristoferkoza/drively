@@ -11,7 +11,7 @@ from apps.schools.models import (
     InstructorAvailabilitySlot,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
-from apps.schools.services.lessons import validate_course_practice_capacity
+from apps.schools.services.lesson_practice_units import validate_course_practice_capacity
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (

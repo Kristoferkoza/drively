@@ -8,7 +8,7 @@ migration widens or narrows no gate.
 
 import pytest
 
-from apps.schools import permissions as perms
+from apps.schools import permission_key_sets as keys, permissions as perms
 from apps.schools.capabilities import _capability_keys, has_capability
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -19,31 +19,31 @@ from apps.schools.permissions import (
 # Capability the panel gate now enforces -> the permission-key group it replaced.
 # Mirrors api/memberships.py + api/{exams,reviews,settings}.py.
 _GATE_PARITY = {
-    "staff:view": perms.STAFF_VIEW_PERMISSION_KEYS,
-    "staff:manage": perms.STAFF_MANAGE_PERMISSION_KEYS,
-    "vehicles:view": perms.VEHICLE_VIEW_PERMISSION_KEYS,
-    "vehicles:manage": perms.VEHICLE_MANAGE_PERMISSION_KEYS,
-    "pricing:view": perms.PRICING_VIEW_PERMISSION_KEYS,
-    "pricing:manage": perms.PRICING_MANAGE_PERMISSION_KEYS,
-    "finances:view": perms.FINANCE_VIEW_PERMISSION_KEYS,
+    "staff:view": keys.STAFF_VIEW_PERMISSION_KEYS,
+    "staff:manage": keys.STAFF_MANAGE_PERMISSION_KEYS,
+    "vehicles:view": keys.VEHICLE_VIEW_PERMISSION_KEYS,
+    "vehicles:manage": keys.VEHICLE_MANAGE_PERMISSION_KEYS,
+    "pricing:view": keys.PRICING_VIEW_PERMISSION_KEYS,
+    "pricing:manage": keys.PRICING_MANAGE_PERMISSION_KEYS,
+    "finances:view": keys.FINANCE_VIEW_PERMISSION_KEYS,
     "finances:manage": ("canManageFinances",),
-    "students:view": perms.STUDENT_VIEW_PERMISSION_KEYS,
-    "students:manage": perms.STUDENT_MANAGE_PERMISSION_KEYS,
-    "documents:view": perms.DOCUMENT_VIEW_PERMISSION_KEYS,
-    "documents:manage": perms.DOCUMENT_MANAGE_PERMISSION_KEYS,
-    "exams:view": perms.EXAM_VIEW_PERMISSION_KEYS,
-    "exams:manage": perms.EXAM_MANAGE_PERMISSION_KEYS,
-    "lessons:view": perms.LESSON_VIEW_PERMISSION_KEYS,
-    "lessons:manage": perms.LESSON_MANAGE_PERMISSION_KEYS,
-    "reviews:view": perms.REVIEW_VIEW_PERMISSION_KEYS,
-    "settings:view": perms.SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS,
+    "students:view": keys.STUDENT_VIEW_PERMISSION_KEYS,
+    "students:manage": keys.STUDENT_MANAGE_PERMISSION_KEYS,
+    "documents:view": keys.DOCUMENT_VIEW_PERMISSION_KEYS,
+    "documents:manage": keys.DOCUMENT_MANAGE_PERMISSION_KEYS,
+    "exams:view": keys.EXAM_VIEW_PERMISSION_KEYS,
+    "exams:manage": keys.EXAM_MANAGE_PERMISSION_KEYS,
+    "lessons:view": keys.LESSON_VIEW_PERMISSION_KEYS,
+    "lessons:manage": keys.LESSON_MANAGE_PERMISSION_KEYS,
+    "reviews:view": keys.REVIEW_VIEW_PERMISSION_KEYS,
+    "settings:view": keys.SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS,
     "settings:manage": ("canEditSchoolSettings",),
     "announcements:manage": ("canManageAnnouncements",),
-    "availability:view": perms.AVAILABILITY_VIEW_PERMISSION_KEYS,
-    "chat:view": perms.CHAT_PERMISSION_KEYS,
-    "action:view_lesson_documentation": perms.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
-    "action:manage_own_availability": perms.INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
-    "action:manage_school_availability": perms.SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+    "availability:view": keys.AVAILABILITY_VIEW_PERMISSION_KEYS,
+    "chat:view": keys.CHAT_PERMISSION_KEYS,
+    "action:view_lesson_documentation": keys.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
+    "action:manage_own_availability": keys.INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+    "action:manage_school_availability": keys.SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
 }
 
 

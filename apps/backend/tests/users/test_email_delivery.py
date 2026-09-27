@@ -26,10 +26,7 @@ from apps.users.models.notifications import (
     UserNotificationDeliveryChannel,
     UserNotificationDeliveryStatus,
 )
-from apps.users.services.email_content import OPEN_IN_APP_LABEL
-from apps.users.services.email_delivery import (
-    MAX_DELIVERY_ATTEMPTS,
-    RATE_LIMIT_RETRY_DELAY_MINUTES,
+from apps.users.services.email_adapters import (
     DeliveryOutcome,
     DisabledEmailAdapter,
     EmailAdapter,
@@ -37,9 +34,14 @@ from apps.users.services.email_delivery import (
     EmailSuppressedError,
     ResendEmailAdapter,
     SmtpEmailAdapter,
+    is_retryable_status,
+)
+from apps.users.services.email_content import OPEN_IN_APP_LABEL
+from apps.users.services.email_delivery import (
+    MAX_DELIVERY_ATTEMPTS,
+    RATE_LIMIT_RETRY_DELAY_MINUTES,
     delivery_attempts,
     get_email_adapter,
-    is_retryable_status,
     process_pending_email_deliveries,
     send_account_email,
 )
@@ -184,7 +186,7 @@ def test_a_rejected_message_explains_what_to_check():
     """ "HTTP 403" alone does not tell a school what to fix."""
     from urllib.error import HTTPError
 
-    from apps.users.services.email_delivery import _describe_http_error
+    from apps.users.services.email_adapters import _describe_http_error
 
     message = _describe_http_error(
         HTTPError("https://api.resend.com/emails", 403, "Forbidden", {}, None)
@@ -328,7 +330,7 @@ def test_a_resend_429_marks_the_outcome_as_rate_limited(monkeypatch):
     def _raise_429(*args, **kwargs):
         raise HTTPError("https://api.resend.com/emails", 429, "Too Many Requests", {}, None)
 
-    monkeypatch.setattr("apps.users.services.email_delivery.urllib.request.urlopen", _raise_429)
+    monkeypatch.setattr("apps.users.services.email_adapters.urllib.request.urlopen", _raise_429)
 
     outcome = ResendEmailAdapter("re_test_key", "no-reply@drively.pl").send(
         to="student@example.com", subject="Przypomnienie", body="tresc"
@@ -464,7 +466,7 @@ def test_a_transport_failure_waits_for_another_try_instead_of_failing(
         raise failure
 
     if provider == "resend":
-        monkeypatch.setattr("apps.users.services.email_delivery.urllib.request.urlopen", _fail)
+        monkeypatch.setattr("apps.users.services.email_adapters.urllib.request.urlopen", _fail)
         adapter = ResendEmailAdapter("re_test_key", "no-reply@drively.pl")
     else:
         monkeypatch.setattr(EmailMultiAlternatives, "send", _fail)
@@ -680,7 +682,7 @@ def test_the_resend_message_id_is_minted_on_the_sender_s_domain(monkeypatch):
         requests.append(request)
         return nullcontext(BytesIO(b'{"id": "re_1"}'))
 
-    monkeypatch.setattr("apps.users.services.email_delivery.urllib.request.urlopen", _accept)
+    monkeypatch.setattr("apps.users.services.email_adapters.urllib.request.urlopen", _accept)
 
     outcome = ResendEmailAdapter("re_test_key", "Drively <no-reply@drively.pl>").send(
         to="student@example.com", subject="Przypomnienie", body="tresc", html="<p>tresc</p>"
@@ -695,7 +697,7 @@ def test_the_resend_message_id_is_minted_on_the_sender_s_domain(monkeypatch):
 def test_a_sender_without_an_address_falls_back_to_the_host_name():
     from django.core.mail.utils import DNS_NAME
 
-    from apps.users.services.email_delivery import message_id_domain
+    from apps.users.services.email_adapters import message_id_domain
 
     assert message_id_domain("Drively <no-reply@drively.pl>") == "drively.pl"
     assert message_id_domain("Drively") == str(DNS_NAME)

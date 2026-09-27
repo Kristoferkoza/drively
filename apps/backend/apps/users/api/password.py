@@ -16,7 +16,7 @@ from apps.users.serializers.auth import (
     PasswordResetRequestSerializer,
     SchoolInvitationAcceptSerializer,
 )
-from apps.users.services.email_delivery import EmailDeliveryError, EmailSuppressedError
+from apps.users.services.email_adapters import EmailDeliveryError, EmailSuppressedError
 from apps.users.services.sessions import revoke_user_refresh_tokens
 from apps.users.throttling import (
     PasswordResetConfirmUidRateThrottle,

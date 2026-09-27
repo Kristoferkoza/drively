@@ -13,7 +13,7 @@ from apps.users.serializers.auth import (
     EmailVerificationConfirmSerializer,
     EmailVerificationRequestSerializer,
 )
-from apps.users.services.email_delivery import EmailDeliveryError, EmailSuppressedError
+from apps.users.services.email_adapters import EmailDeliveryError, EmailSuppressedError
 
 
 @extend_schema(

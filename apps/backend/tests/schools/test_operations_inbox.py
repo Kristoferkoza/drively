@@ -20,13 +20,15 @@ from apps.schools.models import (
     LessonOfficialEntryStatus,
     SchoolStaffMembershipStatus,
 )
-from apps.schools.models.choices import OperationsInboxEventType, SchoolStaffDataScope
+from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models.office_choices import OperationsInboxEventType
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
-from apps.schools.selectors.operations_inbox import PROVIDERS, bucket_for_due_at
+from apps.schools.selectors.operations_inbox import PROVIDERS
+from apps.schools.selectors.operations_inbox_items import bucket_for_due_at
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (

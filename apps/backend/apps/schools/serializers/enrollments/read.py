@@ -19,11 +19,11 @@ from ...selectors.lessons import lesson_awaits_settlement
 from ...selectors.theory import get_theory_attendance_summary
 from ...services.course_chat import _get_last_read_at, _unread_filter
 from ...services.installments import build_installment_summary
-from ...services.lessons import (
+from ...services.lesson_practice_units import (
     get_scheduled_course_practice_units,
     get_used_course_practice_units,
 )
-from ..exams import CourseExamSerializer
+from ..exam_reads import CourseExamSerializer
 from ..instructor_proposals import InstructorAssignmentProposalSerializer
 from ..lessons import DrivingLessonSerializer
 from ..reviews import SchoolReviewSerializer

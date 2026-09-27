@@ -13,7 +13,7 @@ from datetime import date
 
 import pytest
 
-from apps.schools.permissions import (
+from apps.schools.permission_key_sets import (
     DOCUMENT_MANAGE_PERMISSION_KEYS,
     DOCUMENT_VIEW_PERMISSION_KEYS,
 )
