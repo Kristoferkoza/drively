@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { InputFormField, TextareaFormField } from '@/components/form-fields';
@@ -15,10 +16,12 @@ import { Form } from '@/components/ui/form';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
-import { submitSupportReportAction } from '@/lib/support/actions';
 import {
-    createPublicSupportReportSchema,
-    createSupportReportSchema,
+    getSupportReportContactAction,
+    submitSupportReportAction,
+} from '@/lib/support/actions';
+import {
+    getSupportReportSchema,
     type SupportSurface,
 } from '@/lib/support/schemas';
 
@@ -27,28 +30,39 @@ interface SupportReportDialogContentProps {
     onClose: () => void;
 }
 
-/** WEB_APP has the account as the contact channel; WEB_PUBLIC cannot, so it also asks for an e-mail. */
+// The session, not the screen, decides the e-mail field: a public page can have
+// a signed-in reader and the sign-in page a guest. `undefined` while it is asked.
 export const SupportReportDialogContent = ({
     surface,
     onClose,
 }: SupportReportDialogContentProps) => {
     const pathname = usePathname();
-    const isPublic = surface === 'WEB_PUBLIC';
-    const schema = isPublic
-        ? createPublicSupportReportSchema
-        : createSupportReportSchema;
+    const [accountEmail, setAccountEmail] = useState<string | null>();
+    const signedIn = Boolean(accountEmail);
 
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: (prev, formData) =>
                 submitSupportReportAction(surface, pathname, prev, formData),
-            schema,
+            schema: getSupportReportSchema(signedIn),
             defaultFormValues: { subject: '', message: '', contactEmail: '' },
         });
 
+    useEffect(() => {
+        void getSupportReportContactAction().then((email) => {
+            setAccountEmail(email);
+            // The reply goes to the account unless the reader types another address.
+            if (email) form.setValue('contactEmail', email);
+        });
+    }, [form]);
+
     useFormStateToast(state, {
         onSuccess: () => {
-            form.reset();
+            form.reset({
+                subject: '',
+                message: '',
+                contactEmail: accountEmail ?? '',
+            });
             onClose();
         },
     });
@@ -88,13 +102,21 @@ export const SupportReportDialogContent = ({
                         disabled={pending}
                     />
 
-                    {isPublic && (
+                    {accountEmail !== undefined && (
                         <InputFormField
                             control={form.control}
                             name="contactEmail"
                             type="email"
-                            label="Twój e-mail"
-                            description="Żebyśmy mogli odpowiedzieć."
+                            label={
+                                signedIn
+                                    ? 'E-mail do odpowiedzi (opcjonalnie)'
+                                    : 'Twój e-mail'
+                            }
+                            description={
+                                signedIn
+                                    ? 'Domyślnie adres Twojego konta.'
+                                    : 'Żebyśmy mogli odpowiedzieć.'
+                            }
                             disabled={pending}
                         />
                     )}
@@ -108,7 +130,11 @@ export const SupportReportDialogContent = ({
                         >
                             Anuluj
                         </Button>
-                        <Button type="submit" loading={pending}>
+                        <Button
+                            type="submit"
+                            loading={pending}
+                            disabled={accountEmail === undefined}
+                        >
                             Wyślij zgłoszenie
                         </Button>
                     </DialogFooter>

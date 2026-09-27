@@ -10,9 +10,14 @@ tych informacji.
 ## Kto może zgłosić
 
 - Zalogowany użytkownik webu i aplikacji mobilnej: konto jest przypisane
-  automatycznie, adres kontaktowy jest opcjonalny.
-- Gość na publicznej stronie webu: adres e-mail jest wymagany, bo bez niego
-  nie da się odpowiedzieć.
+  automatycznie, adres kontaktowy jest opcjonalny. W webie pole „E-mail do
+  odpowiedzi (opcjonalnie)” jest wypełnione adresem konta i można go zmienić.
+- Gość: adres e-mail jest wymagany, bo bez niego nie da się odpowiedzieć.
+
+O tym, czy formularz pyta o e-mail, decyduje sesja, a nie ekran: zalogowana
+osoba na publicznej stronie nie musi go podawać, a gość na stronie logowania
+musi. Na telefonie, gdzie stopki panelu nie ma, „Zgłoś problem” jest w arkuszu
+„Więcej” dolnego paska.
 
 Zgłoszenie działa niezależnie od bramki akceptacji regulaminu: osoba, którą ta
 bramka blokuje, musi mieć jak zgłosić właśnie tę blokadę.

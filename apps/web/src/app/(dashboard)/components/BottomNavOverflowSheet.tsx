@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { SupportReportDialog } from '@/components/support/SupportReportDialog';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -148,6 +149,12 @@ export const BottomNavOverflowSheet = ({
                                     Polityka prywatności
                                 </Link>
                             </SheetClose>
+                            {/* The footer that carries it is hidden below 768 px, so the
+                                phone reaches the report here. */}
+                            <SupportReportDialog
+                                surface="WEB_APP"
+                                triggerClassName="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
+                            />
                         </nav>
                     </div>
                 </div>
