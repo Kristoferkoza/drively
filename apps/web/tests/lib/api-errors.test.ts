@@ -225,6 +225,44 @@ describe('api error helpers', () => {
         });
     });
 
+    it('maps the field errors a DRF validation body keys at the top level', () => {
+        const fieldErrors = parseApiFieldErrors(
+            {
+                registrationNumber: [
+                    'Pojazd o tym numerze rejestracyjnym już istnieje w szkole.',
+                ],
+                nonFieldErrors: ['Popraw dane pojazdu.'],
+                codes: {
+                    registrationNumber: ['duplicate_registration'],
+                    nonFieldErrors: ['invalid'],
+                },
+            },
+            { registrationNumber: 'registrationNumber' },
+        );
+
+        assert.deepEqual(fieldErrors, {
+            registrationNumber:
+                'Pojazd o tym numerze rejestracyjnym już istnieje w szkole.',
+        });
+    });
+
+    it('reads no field out of a detail refusal or its codes twin', () => {
+        assert.deepEqual(
+            parseApiFieldErrors({
+                detail: 'Nie znaleziono.',
+                codes: 'not_found',
+            }),
+            {},
+        );
+        assert.deepEqual(
+            parseApiFieldErrors({
+                nonFieldErrors: ['Ten termin jest zajęty.'],
+                codes: { nonFieldErrors: ['slot_taken'] },
+            }),
+            {},
+        );
+    });
+
     it('returns an empty object for an unexpected response shape', () => {
         assert.deepEqual(parseApiFieldErrors(null), {});
         assert.deepEqual(parseApiFieldErrors('string'), {});

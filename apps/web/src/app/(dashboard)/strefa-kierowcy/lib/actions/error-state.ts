@@ -7,9 +7,6 @@ interface DriverZoneFieldErrorFormState<
     fieldErrors?: Partial<Record<TField, string>>;
 }
 
-// The driver_zone backend (DRF) returns field errors flat ({"title": ["..."]}),
-// while parseApiFieldErrors reads fields/errors/conflicts containers - hence
-// the raw body is wrapped in { errors: ... } before mapping.
 export const getDriverZoneErrorFormState = <TField extends string>(
     error: unknown,
     fallback: string,
@@ -19,10 +16,7 @@ export const getDriverZoneErrorFormState = <TField extends string>(
         return { success: false, message: fallback };
     }
 
-    const fieldErrors = parseApiFieldErrors<TField>(
-        { errors: error.error.raw },
-        fieldMap,
-    );
+    const fieldErrors = parseApiFieldErrors<TField>(error.error.raw, fieldMap);
 
     return {
         success: false,

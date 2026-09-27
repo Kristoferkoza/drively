@@ -56,9 +56,7 @@ export const submitSellerCompanyDataAction = createMutationAction<
     // field it is about rather than in a generic box under the form.
     failure: async ({ result }) => {
         const raw = await result.json().catch(() => ({}));
-        const fieldErrors = parseApiFieldErrors<SellerCompanyDataField>({
-            errors: raw,
-        });
+        const fieldErrors = parseApiFieldErrors<SellerCompanyDataField>(raw);
 
         return {
             success: false,

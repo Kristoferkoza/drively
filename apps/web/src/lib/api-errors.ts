@@ -256,6 +256,15 @@ const addConflictFieldErrors = <TField extends string>(
     });
 };
 
+// A DRF validation body keys its field errors at the top level, beside these.
+const NOT_FIELD_KEYS = new Set([
+    'detail',
+    'codes',
+    'nonFieldErrors',
+    'fields',
+    'conflicts',
+]);
+
 export const parseApiFieldErrors = <TField extends string>(
     raw: unknown,
     fieldMap?: FieldErrorMap<TField>,
@@ -266,6 +275,14 @@ export const parseApiFieldErrors = <TField extends string>(
     const hasFieldMap = Boolean(fieldMap);
     const fieldErrors = new Map<TField, string>();
 
+    addFieldErrorContainer(
+        fieldErrors,
+        Object.fromEntries(
+            Object.entries(raw).filter(([key]) => !NOT_FIELD_KEYS.has(key)),
+        ),
+        fieldMapEntries,
+        hasFieldMap,
+    );
     addFieldErrorContainer(
         fieldErrors,
         raw.fields,

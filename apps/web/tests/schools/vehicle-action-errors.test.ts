@@ -17,9 +17,8 @@ describe('getVehicleErrorState', () => {
     it('maps the branch error to the branch field', () => {
         const state = getVehicleErrorState(
             makeError({
-                fields: {
-                    branchUuid: ['Ten oddział jest poza Twoim zasięgiem.'],
-                },
+                branchUuid: ['Ten oddział jest poza Twoim zasięgiem.'],
+                codes: { branchUuid: ['branch_out_of_reach'] },
             }),
             'fallback',
         );
@@ -30,10 +29,12 @@ describe('getVehicleErrorState', () => {
         );
     });
 
+    // The body the vehicle serializer sends for a duplicate registration number.
     it('maps backend field errors to the registration field', () => {
         const state = getVehicleErrorState(
             makeError({
-                fields: { registrationNumber: ['Ten numer już istnieje.'] },
+                registrationNumber: ['Ten numer już istnieje.'],
+                codes: { registrationNumber: ['duplicate_registration'] },
             }),
             'fallback',
         );
@@ -47,7 +48,7 @@ describe('getVehicleErrorState', () => {
 
     it('maps snake_case backend keys to camelCase form fields', () => {
         const state = getVehicleErrorState(
-            makeError({ fields: { registration_number: ['Zajęty.'] } }),
+            makeError({ registration_number: ['Zajęty.'] }),
             'fallback',
         );
 

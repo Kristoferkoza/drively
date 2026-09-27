@@ -406,7 +406,10 @@ Parse errors with `src/lib/api-errors.ts` instead of route-local schemas:
 - `parseApiErrorResponse(response, fallback)` for the status, all messages
   or the raw payload.
 - `parseApiFieldErrors(raw, fieldMap)` to map backend field names to form
-  fields before `applyFieldErrors`.
+  fields before `applyFieldErrors`. It reads the top-level field keys of a
+  validation body (everything but `detail`, `codes` and `nonFieldErrors`) and
+  the `fields` and `conflicts` containers; pass the body as it arrived, not
+  wrapped in another object.
 
 A route may still pick a custom message for a known status, but response-body
 parsing stays centralized.
