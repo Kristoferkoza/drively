@@ -75,11 +75,8 @@ describe('buildSchoolLocalBusinessJsonLd', () => {
     });
 
     it('publishes no telephone and no e-mail address', () => {
-        // L26-MKT-05. Structured data is the loudest publication there is: a
-        // number here reaches the search result page, with a call button next
-        // to it, before anyone opens the profile.
-        // Deliberately handed the fields anyway, because the guard has to hold
-        // against the caller, not against a fixture that already tidied up.
+        // Structured data reaches the search result, call button and all, before anyone opens
+        // the profile. Handed the fields anyway: the guard holds against the caller, not a tidy fixture.
         const withContact = {
             ...schoolFixture,
             phone: '+48 123 123 123',
@@ -126,9 +123,8 @@ describe('buildCourseJsonLd', () => {
 });
 
 describe('buildSchoolMetaDescription', () => {
-    // QA-SEO-004. "ocena 0.0/5 (0 opinii)" in a search result reads as the
-    // worst possible score, not as "no reviews yet"; the rest of the page
-    // already refuses to render a bare zero in three other places.
+    // "ocena 0.0/5 (0 opinii)" in a search result reads as the worst score, not as "no reviews
+    // yet", so a bare zero is never rendered.
     it('mentions both the rating and the pass rate when both exist', () => {
         const description = buildSchoolMetaDescription({
             name: 'Auto Szkoła Łódzka',

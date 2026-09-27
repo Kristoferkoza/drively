@@ -4,16 +4,8 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * Every top-level public route family says what is coming while it loads
- * (QA-DESIGN-055): (public)/(landing) had zero `loading.tsx` anywhere, so a
- * click on a slow connection left the previous page on screen for three
- * seconds with nothing confirming it landed.
- *
- * One file per route family, not per page: `loading.tsx` wraps its segment
- * and every child below it in a Suspense boundary, so `szkoly-jazdy/loading.tsx`
- * already covers the city, school profile and course offer steps beneath it,
- * the same way `strefa-kierowcy/loading.tsx` already covers its own nested
- * guide and post pages.
+ * Every top-level public route family says what is coming while it loads. One file per
+ * family, not per page: `loading.tsx` wraps every child segment in a Suspense boundary.
  */
 const APP = join(process.cwd(), 'src', 'app');
 

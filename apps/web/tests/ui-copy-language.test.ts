@@ -6,35 +6,13 @@ import { describe, it } from 'node:test';
 import { polishCalendarLabels } from '@/components/ui/calendar-labels';
 
 /**
- * Copy a user reads is Polish, including the copy only a screen reader reads.
- *
- * The sibling guard in `ui-copy-jargon.test.ts` catches an English word inside
- * a Polish sentence. This one catches the other shape: a string that is
- * English end to end, which is what an untranslated accessible name looks
- * like. Both were real. "Go to the Next Month" came out of react-day-picker's
- * defaults and sat on the calendar's arrows on every screen with a date field.
- *
- * Only positions a person can perceive are read: the accessible-name
- * attributes. Visible sentences are the jargon guard's half, and reading them
- * here would mean reading every quoted string in the app, which is mostly
- * class lists, route segments and identifiers, all of them legitimately
- * English.
- *
- * This app only. `apps/mobile` writes its names into `accessibilityLabel`,
- * guarded by `apps/mobile/src/uiCopyLanguage.test.ts`; the copy the backend
- * produces is guarded by `apps/backend/tests/test_copy_language.py` (QA-23).
- * The mobile guard uses this word list, kept in step by hand; the backend
- * reads whole sentences with a longer one.
+ * Copy a user perceives is Polish, accessible names included: this catches a string that is
+ * English end to end, the jargon guard an English word in a Polish sentence. Mobile and the
+ * backend have their own guards; the mobile one mirrors this word list by hand.
  */
 /**
- * A braced value counts too, and it has to. Most accessible names in this app
- * are built from a template literal, so a guard that only reads `attr="..."`
- * would watch the minority and call the job done.
- *
- * What a name interpolates is out of reach here, the same way it is in the
- * jargon guard: `${...}` is replaced by a space and the words around it are
- * what gets judged. A value that is a bare identifier or a ternary is out of
- * reach entirely, and stays that way.
+ * A braced value counts too, since most accessible names are template literals; `${...}`
+ * becomes a space, and a bare identifier or a ternary stays out of reach.
  */
 const COPY_ATTRIBUTE =
     /\b(?:aria-label|aria-description|alt|title|placeholder)=(?:"([^"\n]+)"|'([^'\n]+)'|\{\s*`([^`]+)`\s*\}|\{\s*'([^'\n]+)'\s*\}|\{\s*"([^"\n]+)"\s*\})/g;
@@ -61,10 +39,8 @@ const sourceFiles = (): string[] =>
         );
 
 /**
- * ponytail: a word list, not a language detector. It answers "does this read
- * as an English sentence" well enough for accessible names, which are short
- * and formulaic, and it stays quiet on the single English words the product
- * legitimately uses (PDF, SMS, WORD, PKK), because one word is not a sentence.
+ * ponytail: a word list, not a language detector; enough for short accessible names, and
+ * quiet on single English words the product uses (PDF, SMS, WORD, PKK).
  */
 const readsAsEnglish = (text: string): boolean =>
     text.includes(' ') && ENGLISH.test(text) && !LOOKS_POLISH.test(text);

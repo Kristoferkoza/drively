@@ -5,11 +5,9 @@ import { backendFetch } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { getRequestHeaders } from '@/server/headers';
 
-// The browser cannot call the backend directly: only `/media/*` is rewritten,
-// so `/api/v1/...` would resolve against the web origin and 404. This does not
-// use the shared `api` client, which answers a synthetic 401 without calling
-// the backend whenever nobody is signed in, and anonymous traffic is exactly
-// the half of the funnel this log exists to count. The body is dropped.
+// The browser cannot reach the backend (only `/media/*` is rewritten), and the shared
+// `api` client answers 401 without calling it when nobody is signed in, while anonymous
+// traffic is half of what this log counts. The body is dropped.
 
 export const dynamic = 'force-dynamic';
 

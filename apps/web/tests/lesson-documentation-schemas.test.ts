@@ -288,8 +288,7 @@ describe('rawLessonEntryAmendmentListResponseSchema', () => {
         assert.equal(item?.fieldName, 'kilometers');
         assert.equal(item?.resolutionNote, 'Zatwierdzono po weryfikacji.');
         assert.ok(item?.createdAt instanceof Date);
-        // Absent (as here, an older or minimal response) defaults to empty
-        // rather than failing to parse (QA-WEB-019).
+        // Absent (an older or minimal response) defaults to empty rather than failing to parse.
         assert.deepEqual(parsed.statusOptions, []);
     });
 
@@ -327,11 +326,8 @@ describe('lessonEntryAmendmentCreatePayloadSchema', () => {
         assert.equal(parsed.reason, 'Literówka w oficjalnym temacie.');
     });
 
-    // The reversal is deliberate (L26-HYG-07). The list of correctable fields
-    // lives on the server, which sends it with the amendment list and checks
-    // the name again on POST. A second copy on this side is the thing that
-    // drifts: it either refuses a field the server accepts, or offers one the
-    // server rejects after the form is filled in.
+    // The server owns the list of correctable fields and checks the name on POST; a second
+    // copy here would refuse a field it accepts or offer one it rejects.
     it('sends a field name the server will judge, rather than judging it here', () => {
         const parsed = lessonEntryAmendmentCreatePayloadSchema.safeParse({
             fieldName: 'someFieldAddedLater',

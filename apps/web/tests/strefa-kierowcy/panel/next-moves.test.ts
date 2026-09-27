@@ -59,9 +59,8 @@ describe('getDriverZoneMoves', () => {
         );
     });
 
-    // QA-WEB-090: the panel picks the most recently closed course when
-    // nothing is active, so it still has something to show, but that course
-    // is not a source of tasks.
+    // With nothing active the panel shows the most recently closed course,
+    // but that course is not a source of tasks.
     it('has nothing to say once the picked course is closed', () => {
         const moves = getDriverZoneMoves({
             readiness: readiness([document()]),

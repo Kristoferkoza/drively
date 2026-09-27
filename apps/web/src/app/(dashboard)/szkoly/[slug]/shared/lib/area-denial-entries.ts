@@ -1,11 +1,9 @@
 import { BRAND_NAME } from '@/lib/brand';
 import { type PermissionKey } from '@/lib/work-permissions';
 
-// What a person is told when a section is outside their role. The permission name
-// is read from `PERMISSION_META`, never retyped, so the sentence names the switch
-// the owner sees. Titles are written out: Polish will not template one verb.
-// A reason never names the office as the one running a section: the reader
-// may be the office, and would be told to ask themselves.
+// What a person is told when a section is outside their role. The permission name comes
+// from `PERMISSION_META`, and titles are written out because Polish will not template one
+// verb. A reason never names the office: the reader may be the office.
 
 export interface AreaDenial {
     title: string;

@@ -6,10 +6,8 @@ import {
     rawCourseDocumentSchema,
 } from '@/lib/course-readiness/schemas';
 
-// QA-WEB-031: the office's medical-certificate expiry date follows the
-// vehicle-inspection pattern - the date-picker adapter sends the wire string
-// ("yyyy-MM-dd") or an empty string when cleared, and only the API layer
-// turns the empty string into null before it reaches the backend's DateField.
+// The date picker sends "yyyy-MM-dd" or an empty string when cleared, and only the API
+// layer turns the empty string into null for the backend's DateField.
 const buildManualInput = (medicalCertificateValidUntil: string) => ({
     pkkDownloaded: false,
     pkkReturned: false,

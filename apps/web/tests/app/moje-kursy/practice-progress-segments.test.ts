@@ -4,9 +4,8 @@ import { describe, it } from 'node:test';
 import { getPracticeProgressSegments } from '@/app/(dashboard)/moje-kursy/lib/utils';
 
 describe('getPracticeProgressSegments', () => {
-    // QA-WEB-021: at practice_done = 1.5 with nothing reserved, the used and
-    // used+reserved terms collapse to the same number, which is exactly the
-    // case that used to read as "1,5 out of 1,5", i.e. course finished.
+    // With nothing reserved the used and used+reserved terms are equal, the case that must
+    // not read as a finished course.
     it('collapses used and used+reserved to the same value when nothing is reserved', () => {
         const segments = getPracticeProgressSegments({
             done: 1.5,

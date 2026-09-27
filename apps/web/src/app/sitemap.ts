@@ -12,11 +12,9 @@ import { absoluteUrl } from '@/lib/site-origin';
 // grows past this, paging the feed is the fix, not a bigger number.
 const SITEMAP_ARTICLE_LIMIT = 100;
 
-// The guides are listed one by one rather than generated: they are hand-written
-// pages, and a sitemap that guesses which exist would start advertising a 404
-// the moment one is renamed. One step of the journey, one address, because each
-// is a question somebody types into a search engine. Then every published
-// article by uuid. A backend outage degrades to the static pages.
+// Guides are listed by hand, not guessed, so a renamed one never becomes an advertised
+// 404; one step of the journey, one address. Then every published article by uuid;
+// a backend outage degrades to the static pages.
 const driverZoneEntries = async (): Promise<MetadataRoute.Sitemap> => {
     const [legalUpdates, materials] = await Promise.all([
         getPublicDriverZonePosts({
@@ -131,13 +129,9 @@ const marketplaceEntries = async (): Promise<MetadataRoute.Sitemap> => {
 };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    // What the pilot keeps public: the landing, the mock exam, the page for
-    // schools and the legal documents. The two module trees join only while
-    // their flag is on, which is how a route the proxy answers 404 for never
-    // reaches a search engine (SCOPE-01). Every legal document comes straight
-    // from the registry: a document a buyer must accept is one a search engine
-    // should be able to reach, and listing them by hand is how one of them
-    // stayed unwritten.
+    // What the pilot keeps public: the landing, the mock exam, the page for schools and the
+    // legal documents. Module trees join only while their flag is on, so a route the proxy
+    // answers 404 for never reaches a search engine; legal documents come from the registry.
     const entries: MetadataRoute.Sitemap = [
         { url: absoluteUrl('/'), changeFrequency: 'weekly', priority: 1 },
         {
@@ -145,9 +139,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: 'weekly',
             priority: 0.9,
         },
-        // The pilot's own sales page, which the sitemap had never listed: the
-        // one public address that has to be findable while the catalogue is
-        // off (SCOPE-01).
+        // The pilot's sales page: the one public address that has to be findable
+        // while the catalogue is off.
         {
             url: absoluteUrl(publicRoutes.forSchools.format()),
             changeFrequency: 'monthly',

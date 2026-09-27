@@ -21,12 +21,8 @@ const CourseEnrollmentPage = async ({
 
     return (
         <>
-            {/*
-             * The public offer page records this step
-             * and this one never did, so OFFER_OPENED counted strangers and
-             * missed everyone signed in: the half of the funnel closest to
-             * paying was the half nobody measured.
-             */}
+            {/* Recorded here as on the public offer page, so OFFER_OPENED counts signed-in
+                learners too, the half of the funnel closest to paying. */}
             <FunnelStep
                 event="OFFER_OPENED"
                 stepKey={uuid}

@@ -55,10 +55,8 @@ export const grantStudentTheoryAccess = async (
 };
 
 /**
- * Takes back only what this school opened. A learner may hold the same access
- * from a purchase or a promotion, and those are not the school's to touch, so
- * the count decides which sentence comes back: nothing to take back is a
- * success too, and saying otherwise would send the office looking for a fault.
+ * Takes back only what this school opened; access from a purchase or a promotion stays.
+ * Nothing to take back is a success too, so the office does not go looking for a fault.
  */
 export const revokeStudentTheoryAccess = async (
     schoolSlug: string,

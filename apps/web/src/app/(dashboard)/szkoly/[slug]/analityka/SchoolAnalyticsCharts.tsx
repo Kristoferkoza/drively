@@ -60,13 +60,8 @@ const CategoryChart = <TPoint extends { count: number }>({
             <p className="text-muted-foreground text-sm">{emptyLabel}</p>
         ) : (
             <>
-                {/* `tabIndex={-1}` is the fix, and it is not optional. Recharts
-                    puts `tabindex="0"` and `role="application"` on the svg by
-                    default, the container hides the outline the browser would draw
-                    on it, and `ChartContainer` marks the picture `aria-hidden`. A
-                    focusable node inside an aria-hidden subtree is a stop a
-                    keyboard reaches and a screen reader cannot name, which is
-                    exactly what the review of 2026-08-08 found three times here.
+                {/* `tabIndex={-1}` is required: Recharts makes the svg focusable and `ChartContainer`
+                    marks it aria-hidden, a stop a keyboard reaches and a screen reader cannot name.
                     The numbers are in the table below. */}
                 <ChartContainer config={config} className="h-56 w-full">
                     <BarChart data={data} tabIndex={-1}>

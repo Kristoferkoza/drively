@@ -39,10 +39,8 @@ const course = (overrides: Partial<SchoolCourse> = {}): SchoolCourse => ({
     ...overrides,
 });
 
-// QA-WEB-083: the seller-account-active check used to live only inside the
-// final enrollment call, so this reason had no branch for it at all before
-// the fix, letting a visitor configure a whole checkout for a school that
-// cannot take money.
+// A school that cannot take money is refused before the checkout is configured,
+// not at the final enrollment call.
 describe('getCoursePurchaseUnavailableReason', () => {
     it('leaves a purchasable offer alone', () => {
         assert.equal(getCoursePurchaseUnavailableReason(course()), null);
@@ -80,10 +78,8 @@ describe('getCoursePurchaseUnavailableReason', () => {
     });
 });
 
-// QA-WEB-083: the anonymous public offer page (no account, no known profile)
-// reads only this narrower reason, not the full purchase-unavailable one,
-// because an eligibility requirement depends on knowing who is asking and
-// must not block someone the backend has not actually evaluated yet.
+// The anonymous offer page reads only this narrower reason: an eligibility requirement
+// depends on who is asking, which the backend has not evaluated yet.
 describe('getCourseSaleBlockedReason', () => {
     it('leaves a purchasable offer alone', () => {
         assert.equal(getCourseSaleBlockedReason(course()), null);

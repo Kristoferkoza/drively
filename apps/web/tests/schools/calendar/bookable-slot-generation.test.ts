@@ -21,11 +21,7 @@ import {
     validateBookableSlotDrafts,
 } from '@/app/(dashboard)/szkoly/[slug]/calendar/lib/bookable-slot-generation';
 
-/**
- * The five range arrays are required by the schema, so a fixture that cares
- * about one of them still had to spell out the other four as empty. This fills
- * them in, and a case states only what it is about (L26-HYG-34).
- */
+/** Fills in the five range arrays the schema requires, so a case states only what it is about. */
 const diagnostics = (overrides: Record<string, unknown> = {}) => ({
     message: '',
     warnings: [],
@@ -921,8 +917,8 @@ describe('bookable slot generation helpers', () => {
                         isBlocking: false,
                     },
                     {
-                        // QA-001: a blocking segment for the same instructor
-                        // must not count as an availability range either.
+                        // A blocking segment for the same instructor
+                        // is not an availability range either.
                         type: 'availability_segment',
                         date: '2026-07-14',
                         startTime: '11:00',

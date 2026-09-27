@@ -85,12 +85,8 @@ describe('groupNotificationsByDate', () => {
     });
 });
 
-// The clock moves twice a year, and on those two days the distance between two
-// Warsaw midnights is 23 or 25 hours. Deriving yesterday by subtracting a fixed
-// 24 hours therefore missed by an hour, the equality test for "yesterday" never
-// matched, and the whole section fell through into "last 7 days". A differential
-// run over both change windows put the damage at 1978 classifications, none of
-// them outside those two days.
+// On a clock-change day two Warsaw midnights are 23 or 25 hours apart,
+// so yesterday cannot be derived by subtracting 24 hours.
 describe('groupNotificationsByDate around a clock change', () => {
     it('keeps yesterday as yesterday when the clock springs forward', () => {
         // DST starts on 2026-03-29. The notification is 23:30 Warsaw on the 28th.

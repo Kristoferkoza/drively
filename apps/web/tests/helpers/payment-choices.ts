@@ -2,15 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 /**
- * The stored values of a `TextChoices` enum in the payments app, read from the
- * backend source rather than retyped.
- *
- * Every list on this side that mirrors one of those enums drifts the moment
- * somebody adds a member, and the two ways that drift has already shown up
- * were both silent until a user hit them: a status map fell back to a wrong
- * label, and a product list failed validation as a whole and took the pricing
- * page down with it.
- *
+ * The stored values of a payments `TextChoices` enum, read from the backend source so a
+ * mirrored list here cannot silently drift when a member is added.
  * Path literal against the runner cwd (`apps/web`).
  */
 const choicesPy = readFileSync('../backend/apps/payments/choices.py', 'utf8');

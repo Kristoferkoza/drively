@@ -4,17 +4,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * A hand-assembled control plus label must carry its own touch height.
- *
- * `CheckboxFormField` and `SwitchFormField` put `max-sm:min-h-11` on the label,
- * which is the real target: `htmlFor` already makes the label toggle the box,
- * and the box itself is 16px and cannot grow without overlapping the neighbour
- * 12px below it. A pair written out by hand inherits none of that. Eleven of
- * them were sitting at 20px until this guard existed, and every one of them
- * read fine in review, because the missing thing is a class that is not there.
- *
- * The way out is one of two, and the failure message names both: render the
- * pair through the shared form field, or write the height on the label.
+ * A hand-assembled control plus label carries its own touch height, as the shared form
+ * fields put `max-sm:min-h-11` on the label; the 16px box cannot grow without overlapping
+ * its neighbour. Fix: render through the shared field, or put the height on the label.
  */
 const CONTROL = /<(Checkbox|Switch|Radio)\b/;
 
@@ -35,21 +27,9 @@ const sourceFiles = (): string[] =>
         .map((entry) => toRelative(path.join(entry.parentPath, entry.name)));
 
 /**
- * Text search over a whole file, so three things get past it on purpose.
- *
- * A file holding two pairs passes on one height class. The class only has to
- * appear somewhere in the file, not on the label that `htmlFor` points at, so
- * a leftover in a comment or on an unrelated element counts. And only these
- * three component names are known: a fourth small control, or one re-exported
- * under another name, walks straight through. A native `input type="checkbox"`
- * does not, `no-restricted-syntax` in `eslint.config.mjs` already bans it.
- *
- * ponytail: all three want a JSX parser, and the parser is worth adding the
- * day one of them actually lets a broken pair through. Measured on 2026-09-05
- * (QA-19): sixteen files hold a control, and the only one with more controls
- * than height classes is `StaffAccessCard` (four to three), whose fourth is a
- * `<Switch checked disabled />` shown as a read-only fact, not a target. So
- * nothing has slipped through yet, and the scan stays.
+ * Text search over a whole file: one height class passes a file of two pairs, a class
+ * anywhere counts, and only these three components are known.
+ * ponytail: all three want a JSX parser, worth adding the day one lets a broken pair through.
  */
 const lacksTouchHeight = (source: string): boolean =>
     CONTROL.test(source) && !TOUCH_HEIGHT.test(source);

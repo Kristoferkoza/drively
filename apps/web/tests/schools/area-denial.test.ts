@@ -26,11 +26,8 @@ const walk = (dir: string): string[] =>
     });
 
 /**
- * Every requirement the panel actually gates on.
- *
- * Read out of the source rather than listed here, because a list would be the
- * thing that goes stale: adding a page with a new capability and forgetting the
- * copy is exactly how 42 sections ended up answering "Nie znaleziono strony".
+ * Every requirement the panel gates on, read from the source: a hand-written list goes
+ * stale, and a section without copy answers "Nie znaleziono strony".
  */
 const gatedRequirements = (): { requirement: string; file: string }[] => {
     const found: { requirement: string; file: string }[] = [];
@@ -71,10 +68,8 @@ const gatedRequirements = (): { requirement: string; file: string }[] => {
             found.push({ requirement: literal[1], file });
         }
 
-        // The fourth family: `SchoolAreaDenied` built directly rather than
-        // through `getSchoolAccessOrForbidden`'s options, the way the
-        // no-membership case in `lib/access.ts` does. Widening the walk to
-        // `.ts` files is what makes this one findable at all.
+        // The fourth family: `SchoolAreaDenied` built directly, as the no-membership case in
+        // `lib/access.ts` does, found only because the walk includes `.ts` files.
         for (const literal of source.matchAll(
             /kind:\s*'school-area-denied',\s*requirement:\s*'([^']+)'/g,
         )) {
@@ -137,9 +132,8 @@ describe('the denial names the permission and the way back', () => {
     });
 
     it('joins three with commas, not with two "lub"', () => {
-        // QA-DESIGN-031 dropped section:analytics to two keys, so no live
-        // denial entry has three any more; the join grammar is still real
-        // production code, tested directly instead of through the registry.
+        // No live denial entry has three keys any more, but the join grammar is production code,
+        // so it is tested directly.
         const sentence = formatAskSentence([
             'canViewStudents',
             'canViewFinances',

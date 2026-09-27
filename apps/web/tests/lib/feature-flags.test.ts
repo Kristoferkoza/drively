@@ -26,9 +26,8 @@ describe('isModuleEnabled', () => {
         ModuleId,
         string,
     ][]) {
-        // Two of the modules are off by a product decision (SCOPE-01) and the
-        // third by deferral (QA-DOCS-003); none may go live because a
-        // deployment forgot a variable.
+        // Two modules are off by a product decision and the third by deferral;
+        // none may go live because a deployment forgot a variable.
         it(`keeps ${moduleId} off while ${envVar} is unset`, () => {
             delete process.env[envVar];
             assert.equal(isModuleEnabled(moduleId), false);
@@ -57,16 +56,9 @@ describe('isModuleEnabled', () => {
     });
 });
 
-// Everything above passes whether or not the flags work in a browser, because
-// Node reads `process.env` live and never inlines anything. The bug this guards
-// against lived under exactly that blind spot: resolving the variable *name*
-// from a registry and reading `process.env[name]` left the name in the client
-// bundle as a string, so every module came back enabled however the deployment
-// was configured, with the whole suite green.
-//
-// So this asserts on the source instead of on behavior. The literal read is the
-// single property that makes Next substitute a value at build time, and it
-// cannot be observed from inside the test process.
+// Node reads `process.env` live, so behaviour tests pass even when the browser bundle
+// keeps a variable name instead of its value. Only a literal `process.env.NAME` read is
+// inlined by Next, so this asserts on the source.
 describe('isModuleEnabled reads its variables in a form the bundler can inline', () => {
     const source = readFileSync('src/lib/feature-flags/resolve.ts', 'utf8');
 

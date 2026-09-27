@@ -47,10 +47,8 @@ export const PublicSiteMobileNav = ({
 
             <SheetContent side="right" className="w-72">
                 <SheetHeader>
-                    {/* Not `navLabel`: that one names the region for a screen
-                        reader and says things like "Nawigacja landing page",
-                        which is an implementation name and never belongs in
-                        visible copy (DESIGN.md §9). */}
+                    {/* Not `navLabel`: that names the region for a screen reader
+                        and never belongs in visible copy (DESIGN.md §9). */}
                     <SheetTitle>Menu</SheetTitle>
                 </SheetHeader>
 

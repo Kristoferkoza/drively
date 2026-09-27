@@ -262,12 +262,7 @@ export const StaffAccessCard = ({
                                                                     option.value
                                                                 }
                                                                 className={cn(
-                                                                    // A thumb's
-                                                                    // height on
-                                                                    // a phone,
-                                                                    // the drawn
-                                                                    // one above
-                                                                    // it.
+                                                                    // A thumb's height on a phone.
                                                                     'px-3 py-1 text-xs max-sm:min-h-11',
                                                                     level ===
                                                                         option.value
@@ -322,10 +317,8 @@ export const StaffAccessCard = ({
                                         </div>
                                     ))}
 
-                                    {/* Access this group grants through a key
-                                        from another one. Shown, not hidden: the
-                                        control above would otherwise read as
-                                        the whole truth about this area. */}
+                                    {/* Access granted through a key from another group, shown so the control above
+                                        does not read as the whole truth about this area. */}
                                     {granted.map((item) => (
                                         <div
                                             key={`${item.when}-${item.label}`}

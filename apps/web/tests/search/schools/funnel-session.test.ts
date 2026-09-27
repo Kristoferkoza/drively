@@ -5,8 +5,8 @@ import { BRAND_SLUG } from '@/lib/brand';
 import { getFunnelSessionKey } from '@/lib/funnel/session';
 
 /**
- * The session token groups one visit's steps and identifies nobody
- * (L26-FUNNEL-01). These cases pin the two properties that make that true.
+ * The session token groups one visit's steps and identifies nobody;
+ * these cases pin the two properties that make that true.
  */
 
 type StorageStub = {

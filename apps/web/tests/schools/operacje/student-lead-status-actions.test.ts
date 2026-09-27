@@ -7,11 +7,8 @@ import {
 } from '@/app/(dashboard)/szkoly/[slug]/operacje/zapytania/lead-status-actions';
 
 /**
- * QA-WEB-048: marking an inquiry "Skontaktowano się" must be a round trip,
- * the same way closing one already is. Before this fix, the button that
- * moves a row to "Skontaktowano się" simply disappeared once the row got
- * there, leaving the front desk with no way back to "Nowe" from this button
- * and forcing a detour through "Zamknij" then "Przywróć".
+ * Marking an inquiry "Skontaktowano się" is a round trip, like closing one: the button
+ * stays and leads back to "Nowe".
  */
 
 describe('resolveContactedButton', () => {

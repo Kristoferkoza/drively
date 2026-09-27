@@ -8,16 +8,9 @@ import { headers } from 'next/headers';
 const CLIENT_ADDRESS_HEADER = 'x-forwarded-for';
 
 /**
- * The address the backend should count this request against.
- *
- * What arrives here is what Next put on the request, and Next fills the header
- * from the socket only when the client did not send one of its own
- * (`x-forwarded-for'] ??=` in `next/dist/server/base-server.js`). So the value
- * is trustworthy exactly as far as the proxy in front of this server makes it
- * trustworthy, which is why the backend decides separately whether to believe
- * it. See `DJANGO_NUM_PROXIES` and `docs/development/rate-limiting.md`.
- *
- * Null outside a request: a page being prerendered has no client to count.
+ * The address the backend counts this request against. Next fills the header from the
+ * socket only when the client sent none, so the backend decides whether to trust it
+ * (`docs/development/rate-limiting.md`). Null outside a request, as in a prerender.
  */
 const getClientAddress = async (): Promise<string | null> => {
     try {

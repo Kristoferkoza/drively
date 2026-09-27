@@ -37,11 +37,8 @@ const templates: [string, string][] = Object.entries({
     ]),
 );
 
-// This file used to assert that thirty-one templates equal the string standing
-// next to them in the source, which meant every address had to be edited twice
-// and no test could ever disagree with the code (L26-HYG-34). What it asks now
-// is what a wrong path actually does to the product, across all of them rather
-// than the thirty-one someone remembered.
+// What a wrong path does to the product, across every template,
+// rather than each template restating its own literal.
 describe('api path templates', () => {
     it('covers every declared path', () => {
         assert.ok(

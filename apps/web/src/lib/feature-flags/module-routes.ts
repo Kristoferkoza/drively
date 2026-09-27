@@ -33,11 +33,9 @@ const MODULE_ROUTE_PREFIXES: ReadonlyArray<readonly [string, ModuleId]> = [
     [editorialRoutes.root.format(), 'driverZone'],
 ];
 
-// The payments tree goes off as a whole (SCOPE-02): the price list sells access
-// the pilot does not sell, and the checkout result sits on a dynamic segment
-// that no prefix can name. What stays are the two back-office surfaces for
-// money already taken, and they are listed rather than pattern-matched so a
-// route added here later is off by default, the same way an unset flag is.
+// Payments go off as a whole, since the checkout result sits on a dynamic segment no
+// prefix names. The two back-office surfaces for money already taken are listed, not
+// matched, so a route added here later is off by default.
 const ALWAYS_ON_ROUTES: readonly string[] = [
     paymentRoutes.operationsAdmin.format(),
     paymentRoutes.complaintAdmin.format(),

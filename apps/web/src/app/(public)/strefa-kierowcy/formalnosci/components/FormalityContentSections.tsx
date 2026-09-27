@@ -26,12 +26,8 @@ export const FormalityContentSections = ({
             emptyDescription="Po dodaniu checklist dotyczących dokumentów i terminów pojawią się tutaj jako szybkie listy kontrolne."
         />
 
-        {/* One grid, not two side by side. Both feeds hide their header and
-            render the same card, so the split was invisible to a reader while
-            being very visible as a hole: the shorter feed still reserved its
-            second column, so three articles came out as four columns with a
-            gap in the middle of the row. Fetching stays split, because the two
-            tags are what keeps the mix balanced. */}
+        {/* One grid, not two side by side: a shorter feed still reserved its second column and
+            left a gap mid-row. Fetching stays split, because the two tags keep the mix balanced. */}
         <DriverZoneSection
             section={legalSection}
             posts={[...pkkUpdates, ...resultUpdates]}

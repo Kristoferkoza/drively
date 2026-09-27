@@ -4,18 +4,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * Developer vocabulary must not reach a user.
- *
- * "Backend zapisze Twoją odpowiedź jako postęp nauki" told a learner about our
- * deployment topology while they were trying to answer a question about road
- * signs. Five strings said backend or payload before this guard existed; the
- * words are invisible to a reviewer because they sit mid-sentence in copy that
- * otherwise reads fine.
- *
- * Telling copy from code is the whole trick: `'payload' in payload` is a
- * property check, while "Przygotuj bezpieczny payload..." is a sentence. A
- * string counts as copy only when it contains a space and looks Polish, which
- * over 1759 files produced no false positives.
+ * Developer vocabulary (backend, payload) must not reach a user. A string counts as copy
+ * only when it contains a space and looks Polish, which tells a sentence from a property
+ * check like `'payload' in payload`.
  */
 // `placeholder` is deliberately absent: it is a Tailwind variant
 // (`placeholder:text-muted-foreground`) long before it is a word in a sentence,
@@ -40,12 +31,8 @@ const findJargon = (file: string): string[] => {
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above, not from input.
     const source = readFileSync(file, 'utf8');
 
-    // Imports go first, whole lines at a time, so a module path never reads as
-    // a sentence. Everything after that is searched as one string rather than
-    // line by line: a paragraph of JSX wraps, and a guard that reads one line
-    // at a time cannot see a sentence that does. That blind spot let
-    // "oficjalny payload dokumentacji" sit in front of users unnoticed until
-    // the same words moved into a prop (L26-HYG-27).
+    // Imports go first, whole lines, so a module path never reads as a sentence; the rest is
+    // searched as one string, because a JSX paragraph wraps across lines.
     const body = stripComments(source)
         .split('\n')
         .filter((line) => !/^\s*import\b|from '/.test(line))
@@ -60,10 +47,7 @@ const findJargon = (file: string): string[] => {
     return (
         [...quoted, ...jsxText]
             .map((raw) => raw.slice(1, -1).trim())
-            // What a template literal interpolates is code, not copy. Without this
-            // `na ${formatDaysPl(preview.bonusDurationDays)}` reads as a Polish
-            // sentence about a preview, and the identifier inside the braces is
-            // the only thing that made it one.
+            // What a template literal interpolates is code, not copy, so `${...}` becomes a space.
             .map((text) => text.replace(/\$\{[^}]*\}/g, ' '))
             .filter(
                 (text) =>

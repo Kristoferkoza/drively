@@ -7,9 +7,8 @@ import {
     guardBranch,
 } from '../../helpers/source-branches';
 
-// L26-DOC-05 s1: karta „Dokumentacja szkolenia" na karcie kursanta, trzy
-// uczciwe gałęzie (brak dostępu / brak zapisu / dane) i wejście do wydruku.
-// Ścieżka literalna względem cwd runnera (`apps/web`).
+// The training documentation card on the student card: three honest branches (no access,
+// no enrollment, data) and the way into the printout. Path literal against the runner cwd.
 const cardSource = readFileSync(
     'src/app/(dashboard)/szkoly/[slug]/kursanci/components/StudentDocumentationCard.tsx',
     'utf8',
@@ -21,9 +20,8 @@ const pageSource = readFileSync(
 
 describe('training documentation card', () => {
     it('tells no access from no enrolment (DS-04)', () => {
-        // QA-TESTS-004: sliced to each guard's own branch, so swapping the
-        // AreaDenialState and EmptyState bodies breaks this instead of
-        // leaving both checks green.
+        // Sliced to each guard's branch, so swapping the AreaDenialState and EmptyState
+        // bodies fails.
         const forbiddenBranch = guardBranch(
             cardSource,
             /if\s*\(\s*isForbidden\(card\)/,

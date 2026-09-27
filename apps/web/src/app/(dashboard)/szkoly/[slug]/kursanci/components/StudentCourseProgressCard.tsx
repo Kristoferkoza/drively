@@ -70,11 +70,8 @@ export const StudentCourseProgressCard = ({
             />
             <ProgressSummary label="Praktyka" value={progress.practice} />
 
-            {/* The squares only ever count the hours the course requires, so a
-            student with extra hours bought or a lesson lost to a no-show reads
-            as "30/30 and nothing else happened". Both are already tracked and
-            both change what the office should do next, so the summary names
-            them instead of leaving them one tab away. */}
+            {/* The squares count only required hours, so extra hours and no-shows are named here:
+                both change what the office does next. */}
             {footnotes.length > 0 && (
                 <p className="text-muted-foreground border-border border-t pt-3 text-xs">
                     {footnotes.join(' · ')}

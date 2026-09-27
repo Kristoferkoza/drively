@@ -78,10 +78,7 @@ export const ProfileSubscriptionsCard = ({
                                 {formatDate(subscription.currentPeriodStart)} -{' '}
                                 {formatDate(subscription.currentPeriodEnd)}
                             </p>
-                            {/* A rule, not a third box. The card draws one
-                                border, the subscription row draws another, and
-                                a full border here made every level look equally
-                                important (DESIGN.md, one container per level). */}
+                            {/* A rule, not a third box: one container per level (DESIGN.md). */}
                             {subscription.cancelAtPeriodEnd && (
                                 <div className="border-border space-y-1 border-l-2 pl-3 text-sm">
                                     <p className="text-warning-text font-bold">

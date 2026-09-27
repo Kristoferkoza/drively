@@ -20,13 +20,8 @@ interface SchoolsMapProps {
 export const SchoolsMap = forwardRef<LeafletMap, SchoolsMapProps>(
     ({ markerCities, selectedCity, onSelectCity, onActivateCity }, ref) => (
         <div className="relative h-95 overflow-hidden rounded-md border sm:h-115 lg:h-140">
-            {/*
-             * A `background-color` alone is not an LCP candidate (the spec
-             * counts images, video posters and text), so on a slow mobile
-             * profile the browser kept waiting for the map's own third-party
-             * tile image, over 4s just to start the request. The static SVG is
-             * the size of the map, so the paint never grows past it.
-             */}
+            {/* A background colour is no LCP candidate, so a slow phone waited for a third-party tile;
+                the static SVG is the size of the map, so the paint never grows past it. */}
             <div className="bg-muted/40 absolute inset-0 animate-pulse bg-[url('/map-placeholder.svg')] bg-cover" />
             <Map
                 ref={ref}

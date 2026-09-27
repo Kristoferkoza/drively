@@ -3,11 +3,8 @@ import { describe, it } from 'node:test';
 
 import { examSessionPayloadSchema } from '@/app/(dashboard)/teoria/lib/schemas';
 
-// L26-HYG-07 slice 2/2. `examSessionClient` used to read every exam response as
-// `(await response.json()) as ExamSessionPayload`. Both payloads below were
-// captured from the running route on 2026-08-04, trimmed to one question and one
-// answer with every field name and type left exactly as produced. They are not
-// invented: the second one is the reason this slice exists.
+// Both payloads were captured from the running route, trimmed to one question and one
+// answer with every field name and type left as produced.
 
 const IN_PROGRESS = {
     sessionId: '63e01ee4-d52e-4204-a4d8-d9b1ed33308f',

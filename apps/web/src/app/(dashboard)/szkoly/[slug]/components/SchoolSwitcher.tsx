@@ -18,10 +18,8 @@ import { DATA_SCOPE_LABELS } from '@/lib/work-permissions';
 import type { DashboardNavState } from '../../../lib/schemas';
 
 interface SchoolSwitcherProps {
-    // The nav state's own list, not the fuller membership one: this control
-    // needs a name, a slug and the reach label, and the nav state is already
-    // fetched for the layout above. Asking for the membership list here meant a
-    // panel route pulled the same schools from two endpoints.
+    // The nav state's own list: it has the name, slug and reach label this needs and is
+    // already fetched for the layout.
     memberships: DashboardNavState['schools'];
     activeSchoolSlug: string;
 }

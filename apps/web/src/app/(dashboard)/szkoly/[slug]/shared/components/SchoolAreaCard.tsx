@@ -178,10 +178,8 @@ export const SchoolAreaCard = ({
     >
         {/* No marker in the hub: the "Wymaga uwagi" band already says which
             cards are waiting, and the rule allows one marker per view. */}
-        {/* Cards in one row share a height: a tile with no numbers standing
-            shorter than its neighbours read as broken rather than as empty.
-            The content still starts at the top, so the spare room falls at the
-            bottom instead of opening a hole in the middle. */}
+        {/* Cards in one row share a height, or a tile with no numbers reads as broken; the
+            content starts at the top, so the spare room falls at the bottom. */}
         <Card
             variant={priority === 'attention' ? 'summary' : 'interactive'}
             className="h-full"

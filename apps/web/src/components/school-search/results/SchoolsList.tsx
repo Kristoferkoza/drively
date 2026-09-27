@@ -160,10 +160,8 @@ export const SchoolsList = ({
                 />
             ) : (
                 <div className="space-y-4">
-                    {/* The backend widened the radius rather than claim the
-                        area has no schools. Saying so is the other half of that
-                        decision: results quietly outside the radius the learner
-                        set would be a different kind of wrong. */}
+                    {/* The backend widened the radius rather than report no schools;
+                        results outside the radius the learner set must say so. */}
                     {locationWidened && (
                         <p
                             role="status"

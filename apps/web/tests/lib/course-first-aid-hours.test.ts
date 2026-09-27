@@ -4,10 +4,8 @@ import { describe, it } from 'node:test';
 import { formatTheoryHoursWithFirstAid } from '@/lib/course-first-aid-hours';
 
 describe('formatTheoryHoursWithFirstAid', () => {
-    // QA-WEB-086: the offer and checkout screens name the first aid hours
-    // already folded into the advertised theory total (§ 9 ust. 1 pkt 1), so
-    // a buyer sees the full scope before paying instead of meeting it for the
-    // first time on a post-purchase progress bar.
+    // The offer and checkout name the first aid hours inside the theory total
+    // (§ 9 ust. 1 pkt 1), so a buyer sees the full scope before paying.
     it('names the first aid hours folded into the theory total', () => {
         assert.equal(
             formatTheoryHoursWithFirstAid(30, 4),

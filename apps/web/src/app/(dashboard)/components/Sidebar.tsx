@@ -77,11 +77,8 @@ export const Sidebar = ({
                 collapsed ? 'w-16' : 'w-64',
             )}
         >
-            {/* The row is exactly as tall as the mark in both states. Left to
-                itself it took the height of the wordmark's line box, which is
-                taller than the 34px logo, so the logo centred against the text
-                and sat lower than the same logo on the collapsed rail: the mark
-                jumped every time the sidebar opened. */}
+            {/* Exactly as tall as the mark in both states, or the logo centres on the taller
+                wordmark line box and jumps when the sidebar opens. */}
             <div
                 className={cn(
                     'box-content flex h-9 shrink-0 items-center py-6',
@@ -101,11 +98,8 @@ export const Sidebar = ({
                             <BrandLogo size={34} />
                         </Link>
 
-                        {/* Opacity, not conditional rendering: the button stays
-                            in the tab order and in the accessibility tree, so a
-                            keyboard user reaches it and `focus-within` reveals
-                            it. The last variant covers screens with no hover at
-                            all, where a hover-only control would be a trap. */}
+                        {/* Opacity, not conditional rendering: the button stays in the tab order, so a keyboard
+                            user reaches it and `focus-within` reveals it; the last variant covers no-hover screens. */}
                         <SidebarCollapseButton
                             collapsed
                             onClick={toggle}

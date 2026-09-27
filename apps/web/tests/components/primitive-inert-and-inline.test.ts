@@ -6,11 +6,8 @@ import { buttonVariants } from '@/components/ui/button';
 
 describe('badge stays in the inline flow', () => {
     it('is inline-flex, so text-align on its parent reaches it', () => {
-        // Reported on 2026-08-31 on /profil/platnosci: the status chip sat on
-        // the left of a right-aligned column while the date under it obeyed.
-        // A block box ignores `text-align`; a chip belongs in the line of
-        // content it annotates. Inside a flex container the browser blockifies
-        // this back to `flex` on its own, so nothing else changes.
+        // A block box ignores `text-align`, so a chip is inline, part of the line it annotates;
+        // inside a flex container the browser blockifies it back on its own.
         const className = badgeVariants();
 
         assert.match(className, /(^|\s)inline-flex(\s|$)/);

@@ -11,10 +11,10 @@ export const EXAM_SHEET_PRINT_STYLES = `
   line-height: 1.5;
 }
 
-/* The paper declares its own ink above, but a utility class beats an element
-   rule, so the theme's muted grey painted itself onto white paper: a shade
-   picked to sit on a dark page reads at 3.6:1 here. Secondary ink on paper is
-   a lighter black, not a theme colour. */
+/*
+ * A utility class beats an element rule, so the theme's muted grey reached the paper
+ * (3.6:1 on white); secondary ink on paper is a lighter black.
+ */
 [data-exam-sheet-root] .text-muted-foreground {
   color: #555;
 }

@@ -14,9 +14,8 @@ interface PaymentComplaintInfoGridProps {
 export const PaymentComplaintInfoGrid = ({
     complaint,
 }: PaymentComplaintInfoGridProps) => {
-    // SCOPE-02: the checkout result went behind the marketplace flag, and this
-    // screen stays on because it settles money already taken. Without the page
-    // the identifier is what the operator has to work with.
+    // The checkout result page is behind the marketplace flag while this screen settles money
+    // already taken, so without the page the identifier is what the operator works with.
     const checkoutHref = paymentRoutes.checkoutResult.format({
         sessionUuid: complaint.checkoutSessionUuid,
     });

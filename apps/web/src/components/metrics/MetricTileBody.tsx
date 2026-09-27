@@ -100,10 +100,8 @@ export const MetricTileBody = ({ variant, ...props }: MetricTileBodyProps) => {
                         />
                     </div>
                 )}
-                {/* min-w-0: the value is often a formatted amount, which Intl
-                    builds as one unbreakable token. Without this the text
-                    block cannot shrink inside the flex row and long values run
-                    out of the tile. */}
+                {/* min-w-0: Intl formats an amount as one unbreakable token,
+                    and without it a long value runs out of the tile. */}
                 <div className="min-w-0">
                     <MetricLabel
                         {...props}

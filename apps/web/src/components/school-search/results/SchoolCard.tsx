@@ -49,12 +49,8 @@ interface SchoolCardProps {
     /** Absent where a surface only lists schools; the card then omits the compare control. */
     onCompareChange?: () => void;
     /**
-     * Preloads this card's cover instead of waiting for hydration.
-     *
-     * True for the first card of a list and nowhere else: on the school index
-     * that cover is the largest element on the page, and left to the ordinary
-     * lazy path it painted at 2.8 s against a 2.5 s budget. A second preloaded
-     * image would take bandwidth from the one that decides the measurement.
+     * Preloads this card's cover instead of waiting for hydration. Only for the first card:
+     * there it is the largest element, and a second preload would take bandwidth from it.
      */
     coverPriority?: boolean;
 }
@@ -90,12 +86,8 @@ export const SchoolCard = ({
                         src={imageSrc}
                         alt={`Zdjęcie szkoły: ${school.name}`}
                         fill
-                        // Measured, not guessed: the list is one column, so
-                        // the cover is the content width and caps with the
-                        // container at 1150 px (356 at 390 px, 686 at 768,
-                        // 894 at 1024, 1150 from 1280 up). The old hint said
-                        // 600 px and the browser upscaled a 640 px variant
-                        // across 1150 px of screen.
+                        // Measured: one column, so the cover is the content width,
+                        // capped with the container at 1150 px.
                         sizes="(max-width: 767px) 100vw, (max-width: 1279px) 90vw, 1150px"
                         className="object-cover"
                         priority={coverPriority}

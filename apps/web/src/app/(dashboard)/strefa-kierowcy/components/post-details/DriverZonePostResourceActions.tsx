@@ -78,13 +78,7 @@ export const DriverZonePostResourceActions = async ({
                 />
             )}
 
-            {/*
-             * Straight to the source, not through a counting redirect. This is
-             * the one external link a post still offers and the feature
-             * documentation promises it. The redirect endpoint that used to
-             * wrap it had no route in the web app, so it answered 404, and
-             * wrapping the survivor would be machinery for one link.
-             */}
+            {/* Straight to the source, not through a counting redirect, which has no web route. */}
             {post.sourceUrl && (
                 <DriverZoneResourceActionLink
                     href={post.sourceUrl}

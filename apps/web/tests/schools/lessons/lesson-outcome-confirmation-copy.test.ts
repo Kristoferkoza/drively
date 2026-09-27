@@ -4,13 +4,8 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * QA-WEB-013: closing a lesson from the school panel cannot be undone from
- * that screen, the same rule the mobile app already states in its
- * confirmation ("Godziny praktyki zostaną zaliczone kursantowi ... Tego nie
- * cofniesz z aplikacji", apps/mobile/src/features/lessons/LessonCloseCard.tsx).
- * The panel's dialog used to talk only about note visibility and never named
- * the effect or the fact that the action is final
- * (docs/features/school-lessons.md, "Potwierdzenie zamknięcia").
+ * Closing a lesson cannot be undone from the panel, and its confirmation says so, as the
+ * mobile one does (docs/features/school-lessons.md, "Potwierdzenie zamknięcia").
  */
 const COMPONENTS_DIR = join(
     process.cwd(),

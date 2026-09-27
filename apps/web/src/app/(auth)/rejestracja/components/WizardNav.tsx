@@ -35,11 +35,9 @@ export const WizardNav = ({
                     {isFirst ? 'Powrót' : 'Wstecz'}
                 </Button>
 
-                {/* Distinct keys, so React mounts a new node instead of
-                    flipping type="button" to type="submit" on the one that was
-                    just clicked: the browser applies the default action after
-                    propagation, reading the type it has by then, and the last
-                    "Dalej" click would submit the form it just turned into. */}
+                {/* Distinct keys, so React mounts a new node instead of flipping this one to submit:
+                    the browser runs the default action with the type the button has after the click,
+                    and the last "Dalej" would submit the form. */}
                 {!isLast ? (
                     <Button
                         key="next"

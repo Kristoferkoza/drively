@@ -58,12 +58,8 @@ const CityPage = async ({ params }: CityPageProps) => {
 
     return (
         <div className="space-y-8">
-            {/*
-             * The city page is where a stranger first sees a list of schools,
-             * and until now nothing counted it: every funnel step lived behind
-             * the login redirect, so a school could learn how many signed-in
-             * users saw it and nothing at all about the rest.
-             */}
+            {/* The city page is where a stranger first sees a list of schools, and every other
+                funnel step sits behind the login, so this is the only count of anonymous visitors. */}
             <FunnelImpressions
                 event="SCHOOL_LISTED"
                 stepKey={citySlug}

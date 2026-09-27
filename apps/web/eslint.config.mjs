@@ -57,11 +57,8 @@ const restrictedNativeSelectControls = [
     },
 ];
 
-// Matches both the literal <input> tag and the shared <Input> wrapper: the
-// wrapper forwards `type` verbatim, so a restricted value passed through it
-// is exactly as native as writing <input> directly, and once slipped through
-// undetected (a real declaration-form date field) because the selector only
-// checked the lowercase tag name.
+// Matches the shared <Input> wrapper too: it forwards `type` verbatim, and a date
+// field once slipped past a selector that checked only the lowercase tag.
 const restrictedNativeChoiceInputs = [
     {
         selector:
@@ -97,10 +94,9 @@ const restrictedNativeDateTimeInputs = [
     },
 ];
 
-// One name per file kind, so a module is found by the same spelling it is
-// imported by: components PascalCase, everything else kebab-case, and the
-// module roles of a `lib/` folder under their fixed names. Next's own route
-// files are already kebab-case, `*.module.css` is left to CSS modules.
+// One name per file kind, so a module is found by the spelling it is imported by:
+// components PascalCase, everything else kebab-case, `lib/` roles under fixed names.
+// Next's route files and `*.module.css` keep their own conventions.
 const NEXT_ROUTE_FILES = new Set([
     'default',
     'error',
@@ -228,10 +224,8 @@ export default defineConfig([
         },
     },
 
-    // Next.js rules, previously provided by eslint-config-next/core-web-vitals.
-    // eslint-config-next was dropped for eslint 10: its bundled eslint-plugin-react
-    // and jsx-a11y have no eslint-10-compatible release. We keep the Next rules and
-    // react-hooks directly; typescript-eslint provides the TS rules below.
+    // Next.js rules without eslint-config-next, whose bundled react and jsx-a11y plugins
+    // have no eslint 10 release; typescript-eslint provides the TS rules below.
     {
         name: 'next/rules',
         plugins: { '@next/next': next },

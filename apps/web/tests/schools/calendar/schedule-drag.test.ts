@@ -108,9 +108,8 @@ describe('isOwnWeeklyScheduleEditable', () => {
     });
 
     it('is false for a school-level segment even if its hours match the weekly range', () => {
-        // instructorUuid: null marks a school-scoped segment (QA-001 F6); it
-        // must never be treated as this instructor's own schedule, even when
-        // its hours happen to coincide with one of their weekly ranges.
+        // instructorUuid: null marks a school-scoped segment, never this instructor's own
+        // schedule, even when its hours coincide with one of their weekly ranges.
         assert.equal(
             isOwnWeeklyScheduleEditable(
                 {
@@ -165,11 +164,8 @@ describe('buildScheduleDragSubmission', () => {
         ]);
     });
 
-    // oneTime uses DELTA semantics: closures for the vacated part (original − new)
-    // and extras for the gained part (new − original). These are disjoint by
-    // construction, so the backend's overlap validation accepts them, unlike a
-    // full-original-closure + full-new-extra pair, which overlaps whenever the
-    // ranges overlap (the normal move/resize case).
+    // oneTime uses delta semantics: closures for the vacated part and extras for the gained
+    // part, disjoint by construction, so the backend's overlap validation accepts them.
 
     it('oneTime move closes the vacated part and opens the gained part (both disjoint)', () => {
         const result = buildScheduleDragSubmission({
@@ -361,10 +357,8 @@ describe('isOwnDateExceptionEditable', () => {
     });
 
     it('is false when the segment is narrower than the exception it came from', () => {
-        // A partial override (QA-001) can shrink the drawn segment below the
-        // exception's own stored range. Dragging that fragment would delete
-        // the whole exception and only recreate the dragged slice, silently
-        // losing the rest - so the fragment must not be offered as editable.
+        // A partial override can draw less than the exception's stored range, and dragging that
+        // fragment would lose the rest, so it is not editable.
         assert.equal(
             isOwnDateExceptionEditable(
                 exceptionEvent({ startTime: '10:00', endTime: '11:00' }),

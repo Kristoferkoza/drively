@@ -22,8 +22,8 @@ interface TheoryAccessCardProps {
 export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
     const isUnlocked = access.hasTheoryAccess;
     const premiumEnabled = isModuleEnabled('premium');
-    // SCOPE-02: with the marketplace off there is nothing to buy, so the block
-    // names the only way in that exists, the school opening it from its panel.
+    // With the marketplace off there is nothing to buy, so the block names the only way in:
+    // the school opening access from its panel.
     const canBuyAccess = isModuleEnabled('marketplace');
 
     if (isUnlocked) {
@@ -38,11 +38,8 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                     <p className="text-muted-foreground text-sm">
                         Masz odblokowane ćwiczenia, szybką powtórkę, pracę na
                         błędach i egzaminy próbne.
-                        {/* a school can open theory for a while, and
-                            for that grant the end date is the point. The card
-                            knew the date all along and said "Subskrypcja"
-                            instead, which is the one thing a temporary access
-                            is not. */}
+                        {/* Access a school opened for a while is not a subscription,
+                            and for that grant the end date is the point. */}
                         {access.theoryAccessExpiresAt && (
                             <>
                                 {' '}

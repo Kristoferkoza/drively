@@ -7,8 +7,8 @@ import {
     parseOperationsInboxUrgentFilter,
 } from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/operations-inbox-params';
 
-// L26-OPS-02: a Polish URL ("termin", "priorytet") on one side of the
-// boundary, the English API contract ("bucket", "urgent") on the other.
+// A Polish URL ("termin", "priorytet") on one side of the boundary,
+// the English API contract ("bucket", "urgent") on the other.
 describe('buildOperationsInboxParams', () => {
     it('maps the filters onto the names the backend reads', () => {
         assert.deepEqual(

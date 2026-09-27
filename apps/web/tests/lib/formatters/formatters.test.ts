@@ -45,10 +45,8 @@ describe('date formatters', () => {
         assert.equal(formatDate('not-a-date'), EMPTY_DATE_LABEL);
     });
 
-    // QA-07 rule 2. Four call sites built their own `Intl.DateTimeFormat`, none
-    // of them naming a timezone, so the same lesson read one day earlier for
-    // anyone west of Warsaw. The long form is a second format, not a second
-    // spelling: both come from here.
+    // Every written date comes from here, pinned to Warsaw: a format without a timezone
+    // reads a lesson a day early west of it.
     it('offers exactly two written date formats, both pinned to Warsaw', () => {
         const value = '2026-01-05T23:34:00.000Z';
 
@@ -119,9 +117,8 @@ describe('number formatters', () => {
         );
     });
 
-    // QA-07 rule 1. Six call sites spelled a count of hours their own way, one
-    // of them through `toFixed`, which prints the decimal point Polish does not
-    // use. The separator and the unit both belong to the shared formatter.
+    // Hours are spelled one way, with a comma and "godz.":
+    // `toFixed` would print a decimal point Polish does not use.
     it('spells a count of hours one way, with a comma and "godz."', () => {
         assert.equal(formatPracticeHours(2), '2 godz.');
         assert.equal(formatPracticeHours(1.5), '1,5 godz.');
@@ -131,9 +128,8 @@ describe('number formatters', () => {
 });
 
 describe('numeral inflection', () => {
-    // QA-07 rule 4. The hand-written form was `n < 5 ? 'few' : 'many'`, which
-    // is right for 2-4 and wrong from 22 on, where Polish returns to the `few`
-    // form. ICU knows the rule; a ternary cannot.
+    // `n < 5 ? 'few' : 'many'` is wrong from 22 on, where Polish returns to the few form;
+    // ICU knows the rule, a ternary cannot.
     it('picks the few form for 22, where a "below five" rule fails', () => {
         const forms = { one: 'godzinę', few: 'godziny', many: 'godzin' };
 

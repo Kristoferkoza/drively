@@ -35,10 +35,8 @@ export const BooleanFilters = ({ actions, flags }: BooleanFiltersProps) => (
                 onCheckedChange={actions.setAvailableNow}
             />
 
-            {/* Opublikowane terminy, nie deklaracja: filtr trafia w szkoły, które
-            faktycznie wystawiły sobotnie lub niedzielne godziny do rezerwacji.
-            Etykieta mówi to wprost, bo szkoła ucząca w weekendy bez grafiku w
-            Drively tu nie wejdzie i nie chcemy, żeby to wyglądało na jej brak. */}
+            {/* Published slots, not a declaration: the filter finds schools that opened weekend hours
+                for booking, and the label says so, so a school without a schedule here is not misread. */}
             <CheckboxFilterOption
                 id="weekend-filter"
                 checked={flags.hasWeekendFilter}

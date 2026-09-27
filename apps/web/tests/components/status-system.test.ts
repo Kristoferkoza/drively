@@ -10,9 +10,8 @@ import {
 
 import { BADGE_VARIANT_ICON, badgeVariants } from '@/components/ui/badge';
 
-// L26-DS-07: the status system. The same tone carries the same glyph on web
-// and mobile, so this guard pins the glyph semantics (warning is a triangle,
-// not an "i" in a circle) and the badge typography.
+// The same tone carries the same glyph on web and mobile: this pins the glyph semantics
+// (warning is a triangle, not an "i" in a circle) and the badge typography.
 
 describe('status tone glyph map', () => {
     it('gives every status tone a glyph with the right semantics', () => {

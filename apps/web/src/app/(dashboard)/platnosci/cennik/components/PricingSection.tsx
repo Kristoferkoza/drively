@@ -41,12 +41,7 @@ export const PricingSection = ({
                         <p className="text-muted-foreground text-sm">
                             {description}
                         </p>
-                        {/*
-                         * A learner with time left used to see a buy button and
-                         * not one word about the period already running. Saying
-                         * that the next period is added is the whole point of
-                         * counting it from the current expiry.
-                         */}
+                        {/* The next period is added to the current expiry, so a learner with time left is told so. */}
                         {isActive && activeUntil && (
                             <p className="text-muted-foreground text-sm">
                                 Kolejny zakup <strong>doliczy się</strong> do

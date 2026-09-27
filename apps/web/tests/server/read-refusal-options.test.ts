@@ -4,13 +4,8 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * A refusal never travels as data.
- *
- * `query()` takes two lists of statuses it may absorb: `nullableStatuses` for
- * an expected missing row and `fallbackStatuses` for a list that may be empty.
- * Neither may hold 401. A session that has died is not a screen with nothing
- * on it, and rendering it as one tells the user their data is gone while the
- * one action that fixes it, signing in again, is never offered.
+ * A refusal never travels as data: neither status list of `query()` may hold 401, or a
+ * dead session renders as missing data and signing in again is never offered.
  */
 const SRC = path.join(process.cwd(), 'src');
 

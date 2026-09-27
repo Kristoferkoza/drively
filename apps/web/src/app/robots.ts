@@ -28,11 +28,8 @@ export default function robots(): MetadataRoute.Robots {
                 dashboardRoutes.profile.format(),
                 dashboardRoutes.notifications.format(),
                 paymentRoutes.root.format(),
-                // Blocking the bare "/strefa-kierowcy" prefix used to cover the
-                // public content tree under the same segment, the same
-                // trailing-slash mistake the comment above warns about. Only
-                // the personalised routes are disallowed, one entry each, and
-                // the `$` anchors the hub match to that exact URL.
+                // Only the personalised routes, one entry each: a bare "/strefa-kierowcy" prefix would
+                // also block the public content tree, and `$` anchors the hub to that exact URL.
                 `${driverZoneRoutes.hub.format()}$`,
                 driverZoneRoutes.moderation.format(),
                 driverZoneRoutes.savedEducationalMaterials.format(),

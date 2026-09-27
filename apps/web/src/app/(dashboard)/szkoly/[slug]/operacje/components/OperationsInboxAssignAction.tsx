@@ -69,10 +69,8 @@ export const OperationsInboxAssignAction = ({
         );
     }
 
-    // One of these renders per inbox row, so the id carries the course: a shared
-    // name would point every confirm button at the first form on the list and
-    // seat an instructor on somebody else's course. The form stays outside the
-    // dialog so `useActionState` survives the close.
+    // One per inbox row, so the id carries the course or every confirm button would submit
+    // the first form. The form stays outside the dialog so `useActionState` survives the close.
     const formId = `inbox-assign-instructor-${item.subjectUuid}`;
 
     return (

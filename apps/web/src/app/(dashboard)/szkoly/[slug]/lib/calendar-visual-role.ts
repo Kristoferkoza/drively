@@ -29,7 +29,6 @@ export const getSchoolScheduleCalendarVisualRole = (
         ? 'background-overlay'
         : 'event';
 
-/** Returns a short text label that helps distinguish calendar event kinds. */
 export const getSchoolScheduleCalendarKindLabel = (
     event: Pick<SchoolCalendarEvent, 'type' | 'isBlocking'>,
 ): string =>

@@ -4,18 +4,9 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * A button's glyph belongs to the button, not to the call site.
- *
- * `Button` takes `icon` as a component reference and renders it through
- * ButtonGlyph, which is the single place that decides the size, `shrink-0`,
- * `text-current` and `aria-hidden`. Passing the icon as a child instead means
- * every call site repeats those four decisions and, in practice, gets one of them
- * wrong: of the 229 sites this rule was written against, 87 had no `shrink-0`, so
- * the glyph squeezed as soon as the label needed the room.
- *
- * The same prop is also what makes `loading` work, because the spinner takes the
- * glyph's place. A glyph passed as a child cannot be swapped for it, which is why
- * 43 of those call sites had hand-written `{pending ? <Spinner /> : <Icon />}`.
+ * A button's glyph belongs to the button: `icon` renders through ButtonGlyph, which alone
+ * decides size, `shrink-0`, `text-current` and `aria-hidden`, and lets `loading` swap
+ * the glyph for the spinner. A glyph passed as a child gets one of those wrong.
  */
 const SRC = join(process.cwd(), 'src');
 
@@ -142,12 +133,8 @@ describe('the pending state is announced, not just spun', () => {
     );
 
     /**
-     * The 43 buttons that used to write `{pending ? <Spinner /> : <Icon />}` by
-     * hand were passing `Spinner`, which carries `role="status"` and the Polish
-     * name "Ładowanie". Moving them onto the `loading` prop is only
-     * behaviour-preserving while the prop's own spinner says the same thing:
-     * `aria-busy` does not cover it, because a loading button is disabled and its
-     * state is never read.
+     * The `loading` prop replaced hand-written `Spinner` swaps, which carry `role="status"`
+     * and "Ładowanie"; `aria-busy` is no substitute, since a loading button is disabled.
      */
     it('gives the button spinner the same announcement the standalone one has', () => {
         const glyph = button.slice(

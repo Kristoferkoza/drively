@@ -4,15 +4,8 @@ import { describe, it } from 'node:test';
 import { courseReadinessUpdateSchema } from '@/lib/course-readiness/schemas';
 
 /**
- * L26-FRM-03: the completion package listed "Zwrot profilu PKK do starostwa" as
- * an item, and nothing in the product could ever tick it - the two timestamps
- * existed on the model and no write path reached them. A package item that is
- * permanently unsatisfiable is worse than no item: it tells every school their
- * paperwork is incomplete and offers no way to finish it.
- *
- * The form ticks a box and the server writes the date. This pins that shape:
- * the payload carries the ticks and must not carry the dates, because a client
- * that sends a timestamp can backdate the record the starostwo cares about.
+ * The form ticks the PKK boxes and the server writes the dates, so the payload carries
+ * ticks and never timestamps a client could backdate.
  */
 
 const payload = (overrides: Record<string, unknown> = {}) => ({

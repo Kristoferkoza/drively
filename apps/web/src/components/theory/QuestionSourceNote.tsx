@@ -6,12 +6,9 @@ import { publicQuery } from '@/server/public-api';
 const attributionSchema = z.object({ attribution: z.string().min(1) });
 
 /**
- * Names the source of the questions on every screen that shows them (LEGAL-06).
- *
- * The sentence is built by the backend so the web and the mobile app say the
- * same thing, and it carries the catalogue version the ministry publishes.
- * Renders nothing when no release is published: a deployment without questions
- * has nothing to attribute.
+ * Names the source of the questions on every screen that shows them. The backend builds
+ * the sentence, with the ministry's catalogue version, so web and mobile say the same;
+ * nothing renders when no release is published.
  */
 export const QuestionSourceNote = async () => {
     const source = await publicQuery(

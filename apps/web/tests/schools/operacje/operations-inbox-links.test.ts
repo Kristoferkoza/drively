@@ -12,8 +12,8 @@ const SUBJECT = '11111111-2222-3333-4444-555555555555';
 const href = (eventType: string, subjectUuid = SUBJECT) =>
     getOperationsInboxItemHref({ eventType, subjectUuid }, slug);
 
-// L26-OPS-01 s4: every case leads to the work context that closes it; an
-// unknown type does not guess a route.
+// Every case leads to the work context that closes it;
+// an unknown type does not guess a route.
 describe('getOperationsInboxItemHref', () => {
     it('routes documentation cases to the documentation centre', () => {
         for (const eventType of [

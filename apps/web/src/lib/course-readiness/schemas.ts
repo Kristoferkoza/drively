@@ -95,10 +95,8 @@ const courseReadinessManualSchema = z.object({
 });
 
 export const courseReadinessUpdateSchema = courseReadinessManualSchema
-    // The form ticks a box; the server writes the date. A client that sent the
-    // timestamp could backdate the record the starostwo cares about, so the two
-    // read-only dates leave the payload and two ticks take their place.
-    // The PKK number is recorded on the document, not on this checklist.
+    // The form ticks a box and the server writes the date, so a client cannot backdate what
+    // the starostwo reads. The PKK number is recorded on the document, not here.
     .omit({
         pkkNumber: true,
         pkkDownloadedAt: true,

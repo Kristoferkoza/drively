@@ -42,14 +42,9 @@ export const currentUserSchema = z.object({
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;
 
-// `null` means exactly one thing: the backend said the caller is not
-// authenticated. Collapsing every other failure into it told the dashboard layout
-// logged out, so one backend outage signed everybody out.
-//
-// Cached per request: the layout, the page and several sections all ask who is
-// signed in, and `fetch` memoization cannot collapse those calls here because
-// every outgoing request carries a freshly minted correlation id, which makes
-// each one a different cache key (`server/correlation.ts`).
+// `null` means only that the backend called the caller unauthenticated; any other failure
+// throws, so an outage does not sign everybody out. Cached per request: every request
+// carries a fresh correlation id, so `fetch` memoization cannot collapse the calls.
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     const response = await api.get(authApiPaths.me.format());
     if (response.status === 401 || response.status === 403) return null;

@@ -55,13 +55,8 @@ export const SchoolDetails = ({
 
                 <SchoolLocationCard school={school} />
 
-                {/*
-                 * A school with nothing buyable has one action left, so the inquiry
-                 * is it: full card, above everything else. Without the
-                 * form this route would be the one place a learner can read
-                 * everything about a school and have no way to ask it anything,
-                 * because the contact details left with the phone number.
-                 */}
+                {/* With nothing to buy the inquiry is the one action left, so it comes first, full width:
+                    without it a learner could read everything about the school and ask it nothing. */}
                 {canInquire && !hasBuyableCourses && (
                     <SchoolInquiryCard
                         schoolUuid={school.uuid}
@@ -94,12 +89,8 @@ export const SchoolDetails = ({
                     services={school.standaloneServices}
                 />
 
-                {/*
-                 * Below the price list on purpose. A school with courses to sell
-                 * has a better first answer than "leave your number", and putting
-                 * the two side by side made the cheaper path the obvious one: the
-                 * inquiry costs four fields, the enrolment costs an account.
-                 */}
+                {/* Below the price list on purpose: side by side, four fields beat an account and the
+                    cheaper path became the obvious one. */}
                 {canInquire && hasBuyableCourses && (
                     <SchoolInquiryCard
                         schoolUuid={school.uuid}

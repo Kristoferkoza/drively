@@ -176,12 +176,8 @@ export const ScheduleCalendarEventDisclosure = ({
                             hideInlineContent && 'sr-only',
                         )}
                     >
-                        {/* Time and kind are plain text, not chips (mockup
-                            `docs/design/02-kalendarz.html`). The chips were
-                            built for solid cards with white text; on the wash
-                            surface the card uses now, a white-on-white pill was
-                            unreadable in the light theme and a boxed label
-                            inside a boxed card was noise in the dark one. */}
+                        {/* Plain text, not chips (`docs/design/02-kalendarz.html`): on the wash surface a
+                            white pill is unreadable in the light theme and a box in a box is noise in the dark one. */}
                         <span className="flex min-w-0 items-center gap-1.5">
                             <span
                                 className={cn(

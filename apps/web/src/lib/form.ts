@@ -6,7 +6,6 @@ const getField = (formData: FormData, field: string): string | null => {
     return value.replace(/\r\n/g, '\n');
 };
 
-/** Creates a field getter for a FormData object. */
 export const createFieldGetter = (formData: FormData) => {
     return (field: string): string | null => getField(formData, field);
 };

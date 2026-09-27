@@ -32,11 +32,8 @@ export const SchoolLogo = ({
     return (
         <Avatar className={cn('size-11 shrink-0 rounded-md', className)}>
             {resolvedLogoUrl && (
-                // Through the image pipeline rather than as a bare tag: the
-                // stored logo is whatever the school uploaded, and at 44 px
-                // square a full-size original is the download nobody needs.
-                // `asChild` keeps Radix's load tracking, so a logo that fails
-                // still falls back to the initials below.
+                // Through the image pipeline: the stored logo is the full upload, far more than 44 px
+                // needs. `asChild` keeps Radix's load tracking, so a failed logo falls back to initials.
                 <AvatarImage asChild>
                     <Image
                         src={resolvedLogoUrl}

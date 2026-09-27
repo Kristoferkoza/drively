@@ -9,10 +9,8 @@ import { safeGet } from '@/utils/safe-get';
 
 export type SelectOptionRowSize = 'sm' | 'default';
 
-// Height, padding, text size and the fill under the cursor for every option row
-// in the panel. The three lists render three different elements and three
-// different selection marks, but a reader comparing a list with a search box to
-// one without sees the same row, which is what this file is for.
+// Height, padding, text size and hover fill for every option row: three lists render
+// different elements and marks, but read as the same row.
 const sizeClasses: Record<SelectOptionRowSize, string> = {
     default: 'gap-2 px-4 py-3 text-base [&_svg:not([class*="size-"])]:size-4',
     sm: 'gap-1.5 px-3 py-2 text-sm [&_svg:not([class*="size-"])]:size-3.5',

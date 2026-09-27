@@ -19,11 +19,9 @@ const manrope = Manrope({
     subsets: ['latin', 'latin-ext'],
 });
 
-// Display face for headlines. The variable is named after the family, not after
-// the role, exactly like Manrope above: `globals.css` owns the role mapping and
-// reads `--font-heading: var(--font-archivo)`. Publishing the face directly as
-// `--font-heading` overwrote that line with an undefined value, so every
-// heading fell back to Manrope while the font was still downloading.
+// Named after the family, like Manrope: `globals.css` maps the role with
+// `--font-heading: var(--font-archivo)`, and publishing `--font-heading` here would
+// overwrite that line with an undefined value.
 const archivo = Archivo({
     variable: '--font-archivo',
     weight: ['400', '700'],

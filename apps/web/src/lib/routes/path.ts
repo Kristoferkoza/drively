@@ -38,10 +38,7 @@ class RoutePath<
 
             if (!value) throw new Error('Missing value for route param');
 
-            // A token is one path segment. Percent-encoding a slash inside it
-            // used to produce an address matching no route at all, which the
-            // completion package shipped as two dead links until an audit
-            // found one of them.
+            // A token is one path segment: a percent-encoded slash matches no route at all.
             if (!this.allowSlashInParams && value.includes('/')) {
                 throw new Error(
                     `Route param "${rawKey}" must be a single segment, got "${value}"`,

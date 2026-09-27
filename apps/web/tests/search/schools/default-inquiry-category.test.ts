@@ -4,11 +4,8 @@ import { describe, it } from 'node:test';
 import { resolveDefaultInquiryCategory } from '@/components/school-profile/inquiry/default-category';
 
 /**
- * QA-WEB-047: a school with more than one category must not have its inquiry
- * form silently preselect the first one, the way a native `<select>` would
- * without an empty option. Preselecting is only safe when there is exactly
- * one category to choose, which is also what the price list's category
- * picker (`CoursePricingSection.tsx`) already does for the same choice.
+ * With more than one category nothing is preselected, as a native `<select>` without an
+ * empty option would do; one category is preselected, like the price list's picker.
  */
 
 describe('resolveDefaultInquiryCategory', () => {

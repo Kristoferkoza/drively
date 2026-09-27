@@ -40,8 +40,8 @@ const makeTheorySessionEvent = (
 
 describe('toGlobalScheduleCalendarEvents (student_theory_session)', () => {
     it('renders a theory session as a concrete foreground event, not a background layer', () => {
-        // QA-WEB-059: a theory class must draw exactly like a lesson, not fade
-        // into the quiet availability layer `availability_segment` uses.
+        // A theory class draws like a lesson, not like the quiet availability layer
+        // `availability_segment` uses.
         const [event] = toGlobalScheduleCalendarEvents([
             makeTheorySessionEvent(),
         ]);

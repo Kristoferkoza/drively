@@ -183,10 +183,8 @@ export const StudentCompletionCertificateCard = ({
             {!certificate &&
                 (canIssue ? (
                     <>
-                        {/* The form stays outside the dialog so `useActionState`
-                            survives the close, and the id carries the course
-                            because a shared name would point the confirm button
-                            at the first form on the page. */}
+                        {/* Outside the dialog so `useActionState` survives the close; the id carries the course
+                            so the confirm button submits this form, not the first one on the page. */}
                         <form
                             id={`issue-completion-certificate-${courseUuid}`}
                             action={formAction}

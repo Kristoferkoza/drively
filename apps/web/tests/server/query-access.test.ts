@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 
 import { FORBIDDEN, isForbidden } from '@/server/query-access';
 
-// L26-DS-04: brak uprawnienia nie jest pustym stanem. Sentinel musi być
-// rozpoznawalny po kształcie, bo na granicy RSC traci tożsamość referencji.
+// A missing permission is not an empty state. The sentinel is recognised by its shape,
+// because it loses its reference identity at the RSC boundary.
 describe('the FORBIDDEN sentinel', () => {
     it('the guard recognises the sentinel by its shape', () => {
         assert.equal(isForbidden(FORBIDDEN), true);

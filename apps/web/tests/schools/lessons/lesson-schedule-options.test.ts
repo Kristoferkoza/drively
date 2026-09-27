@@ -84,9 +84,8 @@ describe('getLessonSourceSelectOptions', () => {
         );
     });
 
-    // QA-40: before the start date joined the label, these two rows read
-    // "Kurs · Piotr Kursant · kat. B" both, and the office picked between them
-    // blind. Same fix the exam dialog took in QA-11.
+    // The start date tells apart two enrolments of one student in one category,
+    // as in the exam dialog.
     it('tells apart two enrolments of one student in the same category', () => {
         const options = getLessonSourceSelectOptions(
             getOptions({

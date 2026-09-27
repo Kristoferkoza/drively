@@ -4,18 +4,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * A day counter always goes through `formatDaysPl`.
- *
- * Polish needs "1 dzień" and "2 dni", and four separate places had written the
- * plural by hand, so every school with a single overdue day read "1 dni". The
- * helper existed the whole time; nothing pointed at it.
- *
- * Only the day noun is guarded. Every other counter needs three forms chosen by
- * hand, and a scan for those produces more argument than signal: "z 3 dni" and
- * "5 z 10 usług" are correct exactly as written, because a preposition that
- * governs the genitive freezes the noun. This test carries the same exception
- * for the same reason, looking back three words for such a preposition, which is
- * as far as one can sit from the number it governs in this codebase.
+ * A day counter always goes through `formatDaysPl` ("1 dzień", "2 dni"). Only the day noun
+ * is guarded, and a governing preposition up to three words back freezes the genitive,
+ * so "z 3 dni" stays correct.
  */
 const GENITIVE_GOVERNING = new Set([
     'z',
@@ -54,10 +45,8 @@ const sourceFiles = (directory: string): string[] =>
     });
 
 /*
- * Whitespace is collapsed before matching, because JSX wraps and the words a
- * scan needs to see sit on different lines: "z ostatnich{' '}" then
- * "{fleet.windowDays} dni". A line-by-line scan reports that correct sentence
- * as a defect.
+ * Whitespace is collapsed before matching, because JSX wraps a sentence across lines:
+ * "z ostatnich{' '}" then "{fleet.windowDays} dni".
  */
 const collapsedSource = (file: string): string =>
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above, not from input.
@@ -97,14 +86,8 @@ describe('day counters', () => {
 });
 
 /**
- * QA-07 rule 1. An hour count is spelled "godz." everywhere. Thirty-seven
- * places wrote "h" instead, an abbreviation Polish does not use for the hour,
- * and a unit test on `formatPracticeHours` cannot see a call site that never
- * calls it, so the guard has to read the source.
- *
- * Both spacings are matched. The first version of this guard required a space
- * and so could not see the glued `{offer.theoryHours}h`, which is how the same
- * two fields kept reading "30 godz." on one screen and "30h" on the next.
+ * An hour count is spelled "godz." everywhere, never "h"; a unit test cannot see a call
+ * site that skips the formatter, so this reads the source, with or without the space.
  */
 const findHandWrittenHours = (file: string): string[] => {
     const text = collapsedSource(file);
@@ -115,10 +98,8 @@ const findHandWrittenHours = (file: string): string[] => {
 };
 
 /**
- * QA-07 rule 3. Both abbreviations are already uppercase everywhere, which is
- * the state worth keeping rather than a defect to fix: "Pkk" reads as a word
- * and "Word" reads as the text editor. Identifiers are not copy, so only
- * quoted strings are read.
+ * PKK and WORD stay uppercase: "Pkk" reads as a word and "Word" as the text editor.
+ * Identifiers are not copy, so only quoted strings are read.
  */
 const findMisspelledAbbreviations = (file: string): string[] => {
     const text = collapsedSource(file);

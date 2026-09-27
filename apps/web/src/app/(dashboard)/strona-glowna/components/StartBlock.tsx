@@ -49,8 +49,7 @@ const START_ENTRIES: StartEntry[] = [
     },
 ];
 
-// The pilot switches the search and the driver zone off (SCOPE-01), and an
-// entry that opens on a 404 is worse than no entry, so those go with them.
+// An entry that opens on a switched-off route's 404 is worse than no entry.
 const startEntries = START_ENTRIES.filter(
     (entry) => !isRouteDisabled(entry.href),
 );

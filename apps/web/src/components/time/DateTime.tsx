@@ -32,9 +32,7 @@ interface DateTimeProps extends React.TimeHTMLAttributes<HTMLTimeElement> {
     children?: React.ReactNode;
 }
 
-// Renders an accessible <time> element with locale-aware formatting. `format`
-// is 'date', 'time', 'datetime' or 'custom'; with 'custom' the children are the
-// rendered content.
+// With format 'custom' the children are the rendered content.
 export const DateTime = ({
     date,
     format = 'date',

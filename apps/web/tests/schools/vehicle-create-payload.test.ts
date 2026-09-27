@@ -21,10 +21,8 @@ const baseInput: SchoolVehicleFormInput = {
 };
 
 describe('buildVehiclePayload', () => {
-    // QA-46: the dialog asks an office of several branches which one the
-    // vehicle belongs to, and the backend refuses the request without it. The
-    // field reached the form and stopped there, so the office could no longer
-    // add a vehicle at all: worse than the wrong branch it used to get.
+    // The backend refuses a vehicle without the branch an office of several branches picks,
+    // so the chosen branch must reach the payload.
     it('sends the chosen branch', () => {
         const payload = buildVehiclePayload({
             ...baseInput,

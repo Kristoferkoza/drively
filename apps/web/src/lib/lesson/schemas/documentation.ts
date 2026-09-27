@@ -167,10 +167,8 @@ const lessonDocumentationSchema = z.object({
     permissions: lessonDocumentationPermissionsSchema,
 });
 
-// Open on purpose, unlike the other lowercased enums here. The panel reads this
-// only to pick a badge colour and shows `actionLabel`, which the backend sends,
-// so a closed list would take the whole log down for one entry whose action the
-// backend added first.
+// Open on purpose: the panel only picks a badge colour and shows the backend's
+// `actionLabel`, so a closed list would drop the whole log over one new action.
 export const lessonDocumentationAuditActionSchema = z.preprocess(
     (value: unknown) =>
         typeof value === 'string' ? value.toLowerCase() : value,

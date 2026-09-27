@@ -35,16 +35,14 @@ describe('buildLessonParams', () => {
     });
 
     it('forwards the branch filter under the name the backend reads', () => {
-        // The branch screen (AUD-03) narrows this list; a dropped or renamed
-        // key here would answer with the whole school instead, which looks like
-        // data rather than like a bug.
+        // The branch screen narrows this list; a dropped or renamed key would answer with the
+        // whole school, which looks like data rather than like a bug.
         assert.equal(buildLessonParams({ branch: 'a4b1' }).branch, 'a4b1');
     });
 
     it('forwards the vehicle filter under the name the backend reads', () => {
-        // QA-WEB-007: the vehicle deactivation dialog asks for exactly the
-        // lessons booked on one vehicle; a dropped or renamed key here would
-        // silently answer with the whole school's lessons instead.
+        // The vehicle deactivation dialog asks for the lessons on one vehicle; a dropped or
+        // renamed key would silently answer with the whole school's lessons.
         assert.equal(
             buildLessonParams({ vehicleUuid: 'a4b1' }).vehicleUuid,
             'a4b1',

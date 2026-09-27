@@ -6,12 +6,8 @@ import {
     dataScopeSchema,
 } from '@/lib/work-permissions/schemas';
 
-// The role label is no longer derived on the client (ABAC-01 slice 7 removed
-// getMembershipAccessLabel): the backend emits `roleLabel` on the session
-// membership endpoints and the UI renders it verbatim. Label-value parity is
-// now pinned solely by the backend test
-// tests/schools/test_membership_authorization_serializer.py. What the client
-// still owns is the shape contract of the emitted fields, tested below.
+// The backend emits `roleLabel` and the UI renders it verbatim; label parity is tested
+// in the backend. The client owns only the shape of the emitted fields.
 describe('resolved authorization schemas accept the backend shape', () => {
     it('dataScopeSchema parses the emitted attributes', () => {
         const parsed = dataScopeSchema.parse('school');

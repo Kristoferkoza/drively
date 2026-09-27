@@ -9,14 +9,8 @@ import {
 import { paymentChoiceMembers as membersOf } from '../helpers/payment-choices';
 
 /**
- * The settlements page names the seller account in Polish, and the names have
- * to cover every value the backend can send.
- *
- * The page used to print the enum itself (`onboarding: ACTIVE`) next to a raw
- * provider key, and an absent status fell back to the literal 'ACTIVE', so an
- * unconfirmed school read as confirmed. Both maps are mirrors of
- * `choices.py`, and a mirror nobody checks drifts, so the choices are read from
- * the backend source here rather than retyped.
+ * The settlements page names every seller account value the backend can send in Polish;
+ * the choices are read from the backend source, so the mirror cannot drift.
  */
 
 describe('seller onboarding status', () => {

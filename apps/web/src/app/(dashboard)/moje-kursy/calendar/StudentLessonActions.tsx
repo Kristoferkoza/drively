@@ -37,11 +37,9 @@ const formatPolicyLine = (policyHours: number): string =>
         ? 'Możesz odwołać lub przełożyć jazdę do jej startu.'
         : `Możesz odwołać lub przełożyć jazdę najpóźniej ${policyHours} godz. przed startem.`;
 
-// Three states, each decided by the backend and carried on the event: outside
-// the window (cancel and reschedule), inside it but before the start (cancel
-// only, hours forfeited), after the start (nothing). The policy hours only
-// word the rule. The cancel action state lives in the parent, which
-// revalidation does not unmount.
+// The backend decides the state on the event: before the window cancel and reschedule,
+// inside it cancel only (hours forfeited), after the start nothing. The cancel action
+// state lives in the parent, which revalidation does not unmount.
 export const StudentLessonActions = ({
     courseUuid,
     lessonUuid,

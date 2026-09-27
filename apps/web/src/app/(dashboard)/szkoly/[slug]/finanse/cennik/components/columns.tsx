@@ -76,11 +76,8 @@ export const getCourseOfferColumns = ({
         // have to spell it out twice in a column narrower than the sentence.
         // The card at 360 px takes its field label from here as well.
         header: 'Teoria / praktyka',
-        // Table headers are `whitespace-nowrap`, and two words held on one line
-        // made this column 174 px for a label that needs 94, which pushed the
-        // last column off the edge. The header may take two lines; the label
-        // underneath is the one that has to stay on one, and `fit` keeps the
-        // column at what that label measures instead of a share of the table.
+        // The header may wrap; the label below must not, and `fit` sizes the column to that
+        // label instead of a nowrap header twice as wide.
         headerClassName: 'whitespace-normal',
         cellClassName: 'whitespace-nowrap',
         width: 'fit',

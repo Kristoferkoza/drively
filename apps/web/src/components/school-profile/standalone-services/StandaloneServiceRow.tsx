@@ -56,14 +56,9 @@ export const StandaloneServiceRow = ({
                     }
                 />
                 <div className="min-w-0 flex-1 space-y-2">
-                    {/* Name, tags and description share one label, so the
-                        whole text block toggles the checkbox. A minimum height
-                        on the name alone stretched a single line to 44 px and
-                        put 26 px between it and the description at 375 px; the
-                        thumb-sized reach belongs to the checkbox, which carries
-                        its own. The checkbox is named by the service and takes
-                        the description as a description, not as part of that
-                        name. */}
+                    {/* Name, tags and description share one label, so the whole text toggles the checkbox,
+                        which carries its own thumb-sized reach. The checkbox is named by the service and
+                        takes the description as a description. */}
                     <Label
                         htmlFor={selectionInputId}
                         className="text-foreground cursor-pointer flex-col items-start gap-2 font-normal max-sm:min-h-11"

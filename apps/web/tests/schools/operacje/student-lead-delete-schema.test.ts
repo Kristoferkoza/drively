@@ -4,10 +4,8 @@ import { describe, it } from 'node:test';
 import { studentLeadDeleteSchema } from '@/app/(dashboard)/szkoly/[slug]/operacje/zapytania/student-lead-schemas';
 
 /**
- * QA-WEB-052: deleting an inquiry at the request of the person who left it,
- * independent of the school's status buttons and of the 24-month retention
- * job. The delete action parses exactly the two fields that identify the row
- * to erase, nothing about a status.
+ * Deleting an inquiry at its author's request is separate from statuses and retention:
+ * the action parses only the two fields that identify the row.
  */
 
 describe('studentLeadDeleteSchema', () => {

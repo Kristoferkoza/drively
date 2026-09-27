@@ -29,13 +29,8 @@ const CheckEmailPage = async ({ searchParams }: CheckEmailPageProps) => {
 
     return (
         <AuthScreen>
-            {/*
-             * ACCOUNT_CREATED was in the event vocabulary and nothing ever sent
-             * it, so the funnel could watch a visit reach an offer and never
-             * see it end in an account. It is recorded here because the happy
-             * path never reaches the client: the action redirects on the
-             * server, so this page is what a completed registration lands on.
-             */}
+            {/* Recorded here because a completed registration redirects on the server and lands on
+                this page; nothing else sends ACCOUNT_CREATED. */}
             <FunnelStep event="ACCOUNT_CREATED" stepKey="registered" />
 
             <AuthTopBar loginHref={loginHref} />

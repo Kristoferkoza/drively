@@ -99,11 +99,8 @@ describe('formatDayAvailability', () => {
     });
 });
 
-// camelcaseKeys runs over raw Django responses before Zod sees them and turns
-// MONDAY into monday, so the schema accepts both spellings and settles on the
-// uppercase one. Two properties of that normalization carry weight and neither
-// was covered before: it must not touch an object that is not a week, and when
-// both spellings are present the uppercase one wins.
+// camelcaseKeys lowercases MONDAY before Zod runs, so the schema accepts both spellings.
+// It must leave a non-week object alone, and the uppercase key wins when both are present.
 describe('weeklyAvailabilitySchema normalization', () => {
     const closed = { enabled: false, ranges: [] };
     const open = { enabled: true, ranges: [{ from: '09:00', to: '17:00' }] };
@@ -170,11 +167,8 @@ describe('weeklyAvailabilitySchema normalization', () => {
         );
     });
 
-    // A week missing a day must read as missing, not as null. Both are rejected
-    // either way, but Zod words them differently and that wording reaches the
-    // form, so a helper that answers null for an absent key would change the
-    // message under every partial payload without failing a single assertion
-    // about full ones.
+    // A missing day must read as missing, not null: Zod words the two differently
+    // and that wording reaches the form.
     it('reports a missing day as missing rather than as null', () => {
         const { sunday: _sunday, ...withoutSunday } = lowercaseWeek;
         const result = weeklyAvailabilitySchema.safeParse(withoutSunday);

@@ -21,9 +21,8 @@ const issue = (
     ...overrides,
 });
 
-// Karta zbiorcza pokazuje etykiete "Wersja robocza" dokladnie wtedy, gdy
-// walidator kompletnosci (DOC-002) nie zwrocil statusu "ready" - to ten sam
-// warunek, ktory steruje renderowaniem odznaki w komponencie podgladu.
+// The card shows "Wersja robocza" exactly when the completeness validator did not return
+// "ready", the same condition that renders the badge in the preview.
 describe('isEnrollmentDocumentationCardDraft', () => {
     it('does not mark the card as a draft when the documentation is complete', () => {
         assert.equal(isEnrollmentDocumentationCardDraft('ready'), false);

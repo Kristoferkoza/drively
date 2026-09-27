@@ -50,10 +50,8 @@ export const PublicSiteFooter = () => (
 
             <div className="mt-6 space-y-3 text-sm">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    {/* 40% white is quiet enough to fail AA, and axe only caught it
-                    on some page heights because the alpha makes the computed
-                    background depend on which ancestor it lands over. 70% reads
-                    just as secondary and stops depending on the layout. */}
+                    {/* 70%, not 40%: 40% fails AA, and the alpha made the contrast depend on which
+                        ancestor the text lands over. */}
                     <small className="text-white/70">
                         © {new Date().getFullYear()} {BRAND_NAME}. Wszelkie
                         prawa zastrzeżone.

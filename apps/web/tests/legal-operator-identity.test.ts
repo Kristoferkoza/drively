@@ -6,18 +6,9 @@ import { describe, it } from 'node:test';
 import { OPERATOR_ADDRESS, OPERATOR_NAME } from '@/lib/brand';
 
 /**
- * A legal document names the operator, and it names them from one place.
- *
- * Both the terms and the privacy policy shipped for months rendering the string
- * `[ pełna nazwa podmiotu, adres siedziby, NIP ]` to every reader, next to a
- * sentence promising the details before the production launch. Nobody noticed,
- * because a placeholder reads like prose until you look for it (LEGAL-01).
- *
- * Two guards, and the second is the one that lasts. The first fails on a blank
- * left to fill in. The second fails on a document that spells the name or the
- * address out itself: the day this becomes a company, one edit to `brand.ts`
- * has to be the whole change, and a hard-coded copy somewhere else is how a
- * document ends up naming a person who no longer operates anything.
+ * A legal document names the operator from one place: one guard fails on a blank left to
+ * fill in, the other on a document that spells the name or address itself, so a change of
+ * operator stays one edit to `brand.ts`.
  */
 const LEGAL_ROOT = path.join(process.cwd(), 'src', 'app', '(landing)');
 

@@ -8,13 +8,9 @@ import { getCurrentUser } from '@/server/auth/user';
 
 export const dynamic = 'force-dynamic';
 
-// Nominatim is the OpenStreetMap geocoder. It is called from the server, not
-// the browser: a browser cannot set `User-Agent`, which the usage policy
-// requires, and going through the server keeps the school's IP out of a third
-// party's logs. The policy also caps this at one request per second, which a
-// button press in a settings form cannot exceed.
-//
-// Production note: the policy asks for a contact address in the agent string.
+// Nominatim, called from the server: the usage policy requires a `User-Agent` a browser
+// cannot set, and the school's IP stays out of a third party's logs. One button press
+// stays under the one-request-per-second cap; production must add a contact address.
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 const USER_AGENT = `${BRAND_NAME}/1.0 (panel szkoly jazdy)`;
 

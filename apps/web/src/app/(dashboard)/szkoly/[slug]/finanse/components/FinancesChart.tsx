@@ -43,10 +43,8 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
 
     return (
         <div className="space-y-3">
-            {/* `tabIndex={-1}` because Recharts makes the svg focusable by default
-                and `ChartContainer` hides both the outline and the picture itself.
-                The numbers are reachable as text below, in the summary line and in
-                "Dane wykresu (tabela)". */}
+            {/* `tabIndex={-1}`: Recharts makes the svg focusable while `ChartContainer` hides it;
+                the numbers are in the summary line and the data table below. */}
             <ChartContainer config={chartConfig} className="mt-2 h-60 w-full">
                 <BarChart
                     data={measured}

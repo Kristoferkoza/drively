@@ -88,17 +88,12 @@ const SchoolAnalyticsPage = async ({
         quality,
         aging,
     ] = await Promise.all([
-        // This one counts steps taken in the catalogue and the search, which the
-        // pilot does not have (SCOPE-04), so without the marketplace there is
-        // nothing to count and the section drops out along with its heading.
-        // Not fetched rather than fetched and hidden: a report nobody will read
-        // is a request nobody should make.
+        // Counts steps in the catalogue and search, which the pilot does not have, so without
+        // the marketplace the section is not fetched at all.
         isModuleEnabled('marketplace')
             ? // The one report here that refuses a narrowed reader instead of
-              // narrowing: it counts sessions on the public profile, which
-              // belong to no branch. A refusal drops this section and leaves the
-              // rest of the page, which is the honest shape for a number that
-              // cannot be stated at that reach.
+              // narrowing: sessions on the public profile belong to no branch, so a refusal drops
+              // only this section.
               queryOrForbidden(
                   schoolsApiPaths.membershipAnalyticsFunnel.format({
                       schoolSlug: slug,

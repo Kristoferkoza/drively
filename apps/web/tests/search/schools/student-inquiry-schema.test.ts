@@ -4,9 +4,8 @@ import { describe, it } from 'node:test';
 import { studentInquirySchema } from '@/components/school-profile/inquiry/schemas';
 
 /**
- * L26-MKT-01: a learner asks one school a question without enrolling. The
- * ruling of 2026-07-31 is "minimum data, one contact channel", and the channel
- * rule is the only part of it a form can get wrong silently.
+ * A learner asks one school a question without enrolling: minimum data and one contact
+ * channel, and the channel rule is the part a form can get wrong silently.
  */
 
 const inquiry = (overrides: Record<string, string> = {}) => ({

@@ -24,11 +24,9 @@ const FALLBACK: AreaDenial = {
     ask: [],
 };
 
-// Three reasons a place needs its own name instead of a capability: its door is
-// wider than any single one, it is one tab of an area whose capability would
-// name the whole area, or the rule is a local predicate over the policy or the
-// data scope rather than a capability at all. Spelled out so a typo is a type
-// error.
+// A place gets its own name when its door is wider than one capability, it is one tab
+// of a larger area, or its rule is a local predicate rather than a capability.
+// Spelled out so a typo is a type error.
 type SectionName =
     | 'section:analytics'
     | 'section:document-export'

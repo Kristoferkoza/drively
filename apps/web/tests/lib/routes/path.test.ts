@@ -3,10 +3,7 @@ import { describe, it } from 'node:test';
 
 import { apiPath, routePath } from '@/lib/routes/path';
 
-// These cases came from tests/server/path.test.ts, which covered the second,
-// byte-identical implementation of this formatter (L26-HYG-08). They are kept
-// verbatim in intent because they exercise the backend-API shape of a template:
-// a trailing slash and two params in one path.
+// The backend-API shape of a template: a trailing slash and two params in one path.
 describe('apiPath on backend API templates', () => {
     it('formats paths without parameters', () => {
         assert.equal(apiPath('/api/v1/auth/me/').format(), '/api/v1/auth/me/');

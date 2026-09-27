@@ -4,14 +4,9 @@ import { clientAddressHeader } from './client-address';
 import { backendUrl, getBackendTimeoutMs } from './env';
 
 /**
- * One way out of this server to the backend, for the calls that build their own
- * request instead of going through `api`.
- *
- * Those are the sign-in, registration, password reset and guest exam paths, and
- * they are exactly the ones the backend rate-limits per address. Eleven call
- * sites each remembering to attach the caller's address is eleven chances to
- * forget, and the one that forgets is a limit that counts this server instead
- * of a person.
+ * The one way to the backend for calls that build their own request (sign-in, sign-up,
+ * password reset, guest exam). The backend rate-limits those per address, so the
+ * caller's address is attached here once instead of at every call site.
  */
 export const backendFetch = async (
     path: string,

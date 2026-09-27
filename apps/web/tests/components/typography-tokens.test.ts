@@ -46,13 +46,8 @@ describe('font roles (name parity with mobile)', () => {
     });
 
     /*
-     * The alias above is half a contract, and the half that was checked was the
-     * half that was right. `--font-heading: var(--font-archivo)` passed for
-     * months while `next/font` published the face as `--font-heading` instead,
-     * so the alias overwrote the real value with an undefined one and Archivo
-     * rendered nowhere in the product. Both halves are read from the source
-     * now: whatever a role points at has to be a variable `layout.tsx` really
-     * declares.
+     * Both halves of the alias are read from source: whatever a role points at must be a
+     * variable `layout.tsx` really declares, or the face renders nowhere.
      */
     it('every face a role points at is published by next/font', () => {
         const declared = new Set(

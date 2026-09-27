@@ -4,12 +4,8 @@ import { afterEach, describe, it } from 'node:test';
 import { publicExamSessionClient } from '@/app/(dashboard)/teoria/egzamin-probny/api/exam-session-client';
 
 /**
- * An exam that cannot start says so in Polish.
- *
- * `fetch` rejects with the browser's own English sentence when the request
- * never reaches the server, and the exam screen puts the message straight on
- * the page. A message from the API is a different thing: somebody wrote it for
- * this reader, so it passes through untouched.
+ * An exam that cannot start says so in Polish: a network failure replaces the browser's
+ * English sentence, while a message from the API passes through untouched.
  */
 const originalFetch = globalThis.fetch;
 

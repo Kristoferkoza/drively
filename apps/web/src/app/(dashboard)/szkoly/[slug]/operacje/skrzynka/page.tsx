@@ -58,10 +58,7 @@ const SchoolOperationsInboxPage = async ({
 
     return (
         <div className="space-y-4">
-            {/* The sibling tabs (zadania, zgloszenia, ksiazka ewidencji) all
-                open with a title and a line of context; this one opened
-                straight into the list, so the heading outline had a hole in
-                it and the tab never named itself. */}
+            {/* A title and a line of context like the sibling tabs, so the heading outline has no hole. */}
             <div className="space-y-1">
                 <Heading level={2}>Skrzynka spraw</Heading>
                 <p className="text-muted-foreground text-sm">

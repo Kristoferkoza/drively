@@ -75,10 +75,8 @@ describe('getExamStudentOptions', () => {
     });
 
     it('still offers the currently assigned student, with their own start date, when they left the active roster (QA-WEB-061)', () => {
-        // The panel's office corrects an exam that was recorded against a
-        // student whose course has since finished, so that student no
-        // longer shows up in the active roster passed as `students`. The
-        // exam carries the date itself, so the row reads like every other.
+        // A corrected exam may belong to a student no longer on the active roster;
+        // the exam carries the name itself, so the row reads like every other.
         const exam = {
             enrollmentUuid: 'enrollment-inactive',
             studentName: 'Ala Absolwentka',

@@ -8,9 +8,8 @@ const course = (status: MyCourse['status']): MyCourse =>
     ({ status }) as MyCourse;
 
 describe('hasActiveCourse', () => {
-    // QA-WEB-090: "Masz aktywny kurs" used to fire off `courses.length > 0`,
-    // so an account whose only course was closed (completed or interrupted)
-    // still heard it had an active one.
+    // "Masz aktywny kurs" needs an open course: an account whose only course was closed
+    // (completed or interrupted) has none.
     it('is false for an account without any course', () => {
         assert.equal(hasActiveCourse([]), false);
     });

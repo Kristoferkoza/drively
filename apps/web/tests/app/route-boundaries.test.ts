@@ -4,14 +4,8 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * Every page has somewhere to land when it fails or waits.
- *
- * An `error.tsx` or `loading.tsx` covers the whole subtree under it, so this
- * does not ask for a file next to every page: it walks up from each page to
- * `app/` and fails only where nothing above answers. A segment that renders a
- * throw with no boundary above it blanks the screen, and one that waits with
- * none shows nothing at all while it does.
- *
+ * Every page has somewhere to land when it fails or waits: an `error.tsx` and a
+ * `loading.tsx` cover their subtree, so this walks up from each page to `app/`.
  * Paths literal against the runner cwd (`apps/web`).
  */
 const APP = path.join(process.cwd(), 'src', 'app');

@@ -2,9 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-// QA-WEB-088: the "email can't be changed" message must name a real path
-// forward (a contact channel that actually exists), not just state the
-// restriction. Path is literal, relative to the runner cwd (`apps/web`).
+// The "email can't be changed" message names a contact channel that exists, not only the
+// restriction. Path literal against the runner cwd (`apps/web`).
 const noticeSource = readFileSync(
     'src/app/(dashboard)/profil/dane/components/EmailChangeNotice.tsx',
     'utf8',

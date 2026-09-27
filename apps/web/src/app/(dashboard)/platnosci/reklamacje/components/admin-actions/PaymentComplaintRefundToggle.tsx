@@ -41,10 +41,8 @@ export const PaymentComplaintRefundToggle = ({
                 clearError();
             }}
         />
-        {/* One label for the title and the amount below it, for the same
-            reason as PreferenceSwitchRow: the 44 px floor then rests
-            on two lines of text instead of pushing the amount away from the
-            title on a phone. */}
+        {/* One label for the title and the amount, as in PreferenceSwitchRow: the 44 px floor
+            rests on two lines of text instead of pushing the amount away on a phone. */}
         <Label
             htmlFor={`payment-complaint-create-refund-${complaintUuid}`}
             className="flex-col items-start gap-1 max-sm:min-h-11"

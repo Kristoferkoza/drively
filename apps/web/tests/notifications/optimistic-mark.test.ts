@@ -9,14 +9,9 @@ import {
 } from '@/app/(dashboard)/powiadomienia/components/notifications-list/optimistic-mark';
 
 /**
- * Marking a notification read is the one place in the product that shows a result
- * before the server confirms it, and until 2026-08-09 it was hand-rolled and had
- * no failure path at all: the undo ran only when the action *returned* an error,
- * so a dropped connection left a tile saying "read" over a row whose `read_at` was
- * still null, with its retry button unmounted and the sidebar badge disagreeing.
- *
- * It is `useOptimistic` now, which drops the layer below whatever the outcome, so
- * there is no undo to forget. These tests pin the layer itself.
+ * Marking a notification read is the one result shown before the server confirms it.
+ * `useOptimistic` drops the layer whatever the outcome, so there is no undo to forget;
+ * these tests pin the layer.
  */
 const view = (): NotificationsView => ({
     unreadCount: 2,

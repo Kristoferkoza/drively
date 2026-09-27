@@ -12,9 +12,8 @@ const makeError = (
 });
 
 describe('getVehicleErrorState', () => {
-    // QA-46: the backend answers under this key both when it asks for a branch
-    // and when it refuses one outside the office's reach. Without the mapping
-    // the message is dropped and the select shows nothing.
+    // The backend answers under this key when it asks for a branch and when it refuses one
+    // outside the office's reach; unmapped, the message is dropped.
     it('maps the branch error to the branch field', () => {
         const state = getVehicleErrorState(
             makeError({

@@ -4,9 +4,8 @@ import { describe, it } from 'node:test';
 import { describeSeatsLeft } from '@/lib/course-seats';
 
 /**
- * L26-MKT-04: seats left, said in words. The load-bearing case is the null one:
- * a school that never stated a capacity must not read as a school with room,
- * and must not read as one without it either.
+ * Seats left, said in words. A school that never stated a capacity reads
+ * neither as a school with room nor as one without it.
  */
 describe('describeSeatsLeft', () => {
     it('says nothing when the school stated no capacity', () => {

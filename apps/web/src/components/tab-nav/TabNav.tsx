@@ -288,11 +288,8 @@ const TabNavContent = ({
     // panel here produced three nested frames on one screen (panel, card,
     // hand-rolled row) on every module of the product.
     <div className={className} aria-busy={pending || undefined}>
-        {/* A tab body is a page body: blocks placed one after another need air
-            between them. Without it, a page that passes two siblings (summary
-            tiles and a list) glued them together, and every such page had to
-            remember its own wrapper. Pages that already pass a single wrapper
-            with its own spacing are unaffected. */}
+        {/* A tab body is a page body, so its blocks get air between them here instead of
+            each page remembering its own wrapper. */}
         <div
             className={cn(
                 'space-y-6 transition-opacity',

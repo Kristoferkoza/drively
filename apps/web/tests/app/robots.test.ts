@@ -3,13 +3,8 @@ import { describe, it } from 'node:test';
 
 import robots from '@/app/robots';
 
-// QA-SEO-001. A bare "/strefa-kierowcy" disallow entry is a prefix rule, so it
-// blocked the whole public content tree that sits under the same segment as
-// the private, personalised routes. This mirrors the standard robots.txt
-// matching a search engine actually applies (`Disallow: /foo` blocks `/foo`
-// and everything under it; `$` anchors to the exact URL), rather than only
-// checking the raw string list, which is exactly what let the prefix
-// collision through unnoticed.
+// Mirrors the matching a search engine applies (`Disallow: /foo` blocks everything under
+// it, `$` anchors the exact URL), since a bare "/strefa-kierowcy" hid the public tree.
 function isDisallowed(rules: string[], path: string): boolean {
     return rules.some((rule) => {
         if (rule.endsWith('$')) return path === rule.slice(0, -1);

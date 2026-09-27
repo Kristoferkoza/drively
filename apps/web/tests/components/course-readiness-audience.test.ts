@@ -2,13 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-// QA-WEB-034: the readiness card's second-person copy ("czego brakuje Ci")
-// used to be chosen by `editable`, the permission to manage the checklist.
-// A staff member with view-only access (e.g. an instructor with
-// `students:view` but not `students:manage`) got `editable=false` and was
-// told, wrongly, that the checklist tracked their own exam readiness. The
-// audience (learner vs. staff) is a separate signal from the permission to
-// edit, so the two must not share a prop.
+// The card's second-person copy follows the audience (learner or staff), not the
+// permission to edit, so a view-only instructor is not told the checklist is theirs.
 const cardSource = readFileSync(
     'src/components/course-readiness/CourseReadinessCard.tsx',
     'utf8',

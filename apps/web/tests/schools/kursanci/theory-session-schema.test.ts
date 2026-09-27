@@ -8,8 +8,8 @@ import {
     theorySessionFormSchema,
 } from '@/app/(dashboard)/szkoly/[slug]/kursanci/teoria/lib/schemas';
 
-// L26-TEO-01: a theory class carries what the schedule needs (day, place,
-// hours) and the attendance sheet says who was there.
+// A theory class carries what the schedule needs (day, place, hours),
+// and the attendance sheet says who was there.
 const buildRawSession = (overrides: Record<string, unknown> = {}) => ({
     uuid: '11111111-1111-1111-1111-111111111111',
     topic: 'Znaki drogowe',

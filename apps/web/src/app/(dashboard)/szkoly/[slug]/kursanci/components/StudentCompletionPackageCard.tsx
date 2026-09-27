@@ -112,12 +112,8 @@ export const StudentCompletionPackageCard = ({
                                 icon={FileText}
                             >
                                 <Link
-                                    // Appended rather than passed as a route
-                                    // param: `format` percent-encodes each
-                                    // value, and the backend sends two routes
-                                    // that are two segments long
-                                    // (`dokumentacja/wydruk`, `egzamin/<uuid>`),
-                                    // whose slash then stopped matching any route.
+                                    // Appended, not a route param: `format` percent-encodes
+                                    // the slash in two-segment routes (`egzamin/<uuid>`).
                                     href={`${courseHref}/${document.route}`}
                                 >
                                     Otwórz

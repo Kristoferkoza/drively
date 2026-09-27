@@ -5,12 +5,8 @@ import { describe, it } from 'node:test';
 
 import { legalRoutes } from '@/lib/routes/legal';
 
-// The checkout asked buyers to accept `/warunki-kursu` for months while no such
-// page existed, so the consent linked to a 404 on the only path money flows
-// through (L26-OPER-02). Nothing caught it because the href was a string
-// literal. This test is the cheap half of the fix: the registry is the only
-// place a legal document is named, and every name here has to have a page.
-// The e2e counterpart clicks the links as rendered.
+// The registry is the only place a legal document is named, and every name must have a
+// page, or a checkout consent links to a 404. The e2e counterpart clicks the links.
 
 const LANDING_DIR = path.join(process.cwd(), 'src', 'app', '(landing)');
 

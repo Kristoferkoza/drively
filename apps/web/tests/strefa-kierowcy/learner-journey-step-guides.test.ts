@@ -9,13 +9,8 @@ import {
 } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/step-guides';
 
 /**
- * L26-DZ-05: a guide that exists is a guide that answers all three questions.
- *
- * The row's criterion is "no dead step", and a dead step is not only a missing
- * page: a guide with an empty "what do I need" section is a page that opens and
- * says nothing. Both halves are asserted here, and the first one is the reason
- * the file exists: a step added to the journey without a guide fails this suite
- * rather than shipping as a card that leads nowhere.
+ * No dead step: every step of the journey has a guide, and every guide answers all three
+ * questions, so a new step without one fails here instead of leading nowhere.
  */
 
 describe('learner journey step guides', () => {

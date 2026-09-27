@@ -106,9 +106,8 @@ describe('reconcileTypedPhoneInput', () => {
         });
     });
 
-    // QA-WEB-082: typing "+48 601 234 567" into the national-digits box used
-    // to have the picked code (48) glued onto the "48" already in the text,
-    // storing "+48 486 012 345 67", a number nobody could dial.
+    // A typed "+48 601 234 567" is reparsed, not glued onto the picked code as
+    // "+48 486 012 345 67".
     it('reparses a typed international number instead of gluing the picked code onto it', () => {
         assert.deepEqual(reconcileTypedPhoneInput('+48 601 234 567', '48'), {
             dialCode: '48',

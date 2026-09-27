@@ -47,10 +47,8 @@ class SessionExpired extends Error {
 interface BaseOptions<TFallback = never> {
     params?: QueryParams;
     next?: NextFetchRequestConfig;
-    // Statuses that mean "expected missing" and return `null` rather than
-    // reaching the error boundary. 401 cannot be one of them: it is answered
-    // above with a redirect to the login form, and a guard test keeps it out
-    // of both lists.
+    // Statuses that mean "expected missing" and return `null`. Never 401, which redirects
+    // to the login form above; a guard test keeps it out of both lists.
     nullableStatuses?: readonly number[];
     fallbackStatuses?: readonly number[];
     // The value an expected empty state returns, such as `[]`.
@@ -130,11 +128,8 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
 
             const body = await readErrorBody(response);
 
-            // Before every other reading of a refusal, including the FORBIDDEN
-            // sentinel and the nullable statuses: an account owing an
-            // acceptance must reach the consent screen from any address, and
-            // rendering a refusal or an empty state would hide the one action
-            // that fixes it.
+            // Before every other reading of a refusal: an account owing an acceptance must reach the
+            // consent screen, and a refusal or an empty state would hide the one action that fixes it.
             if (namesPendingLegalAcceptance(body)) {
                 throw new PendingLegalAcceptance();
             }

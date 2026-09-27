@@ -47,7 +47,6 @@ export const formatScheduleCalendarMinutes = (minutes: number): string => {
     )}`;
 };
 
-/** Returns a top offset percentage for a minute value in the visible day. */
 export const getScheduleCalendarMinuteTop = (minutes: number): number => {
     const clampedMinutes = Math.max(
         SCHEDULE_CALENDAR_DAY_START_MINUTES,
@@ -84,12 +83,10 @@ export const getScheduleCalendarEventHeight = (
     return (durationMinutes / SCHEDULE_CALENDAR_DAY_MINUTES) * 100;
 };
 
-/** Returns the fixed body height used by the full schedule timeline. */
 export const getScheduleCalendarBodyHeight = (): number =>
     (SCHEDULE_CALENDAR_DAY_END_HOUR - SCHEDULE_CALENDAR_DAY_START_HOUR) *
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;
 
-/** Returns the initial vertical scroll offset for the default visible range. */
 export const getScheduleCalendarInitialScrollTop = (): number =>
     (SCHEDULE_CALENDAR_DEFAULT_VISIBLE_START_HOUR -
         SCHEDULE_CALENDAR_DAY_START_HOUR) *

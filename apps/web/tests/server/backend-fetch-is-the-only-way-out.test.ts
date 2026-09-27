@@ -4,20 +4,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * Every call to the backend goes out through one door, so the caller's address
- * travels with it.
- *
- * The backend counts an address-keyed rate limit against whoever opened the
- * socket, and that is this server, not the person. `login` at 10/min was ten
- * attempts for the whole site until the address started being forwarded
- * (`server/client-address.ts`). Two helpers attach it: `api` for the
- * authenticated layer and `backendFetch` for the calls that build their own
- * request, which are the sign-in, registration, password reset and guest exam
- * paths, and therefore exactly the throttled ones.
- *
- * A fresh `fetch(backendUrl(...))` beside them compiles, passes review and
- * quietly hands the backend one address for everybody again. That is what this
- * fails on.
+ * Every backend call goes through `api` or `backendFetch`, which forward the caller's
+ * address: the backend rate-limits per address, and a bare `fetch(backendUrl(...))` would
+ * hand it this server's address for everybody.
  */
 
 const SOURCE_ROOT = path.join(process.cwd(), 'src');

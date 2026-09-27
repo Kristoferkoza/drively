@@ -12,11 +12,9 @@ import {
     type SchoolMemberships,
 } from './schemas';
 
-// Cached per request: a panel route renders the school layout and the page that
-// sits in it, and both ask which schools this person works at. `fetch`
-// memoization cannot collapse those calls, because every outgoing request
-// carries a freshly minted correlation id (`server/correlation.ts`), so each one
-// is a different cache key.
+// Cached per request: the school layout and its page both ask for the memberships, and
+// `fetch` memoization cannot collapse them because every request carries a fresh
+// correlation id (`server/correlation.ts`).
 export const getSchoolMemberships = cache(
     async (): Promise<SchoolMemberships> =>
         query(schoolsApiPaths.memberships.format(), schoolMembershipsSchema, {

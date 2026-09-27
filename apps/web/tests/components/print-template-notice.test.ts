@@ -9,16 +9,8 @@ import {
 } from '@/lib/print/template-version';
 
 /**
- * Every printed document says which template it follows and that the layout is a
- * draft.
- *
- * The product must not let a sheet pass for an approved form: compliance needs
- * acceptance from driving school (OSK) practitioners, and that gate is open
- * (L26-DOC-03). The review of 2026-08-08 found the sentence on six of eight
- * printouts. The two without it were the internal exam sheet and the lesson
- * documentation, and the second one titled itself "Oficjalna dokumentacja lekcji
- * jazdy" - the strongest claim of the eight, on the only sheet that did not admit
- * what it was.
+ * Every printed document names its template and says the layout is a draft: no sheet may
+ * pass for an approved form before OSK practitioners accept it.
  */
 const SRC = join(process.cwd(), 'src');
 

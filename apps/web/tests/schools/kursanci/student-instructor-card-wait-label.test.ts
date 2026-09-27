@@ -7,12 +7,9 @@ import {
     guardBranch,
 } from '../../helpers/source-branches';
 
-// QA-WEB-050: the queue list's "OCZEKUJĄCY" tile counts active students with
-// no assigned instructor, school-wide. This card's row counts students
-// waiting for the same preferred instructor as this one, a different measure
-// that the backend hardcodes to 0 once an instructor is assigned or while the
-// student has not indicated a preferred instructor. Ścieżka literalna
-// względem cwd runnera (`apps/web`).
+// This card counts students waiting for the same preferred instructor, which the backend
+// reports as 0 once one is assigned; the queue tile counts all without one.
+// Path literal against the runner cwd (`apps/web`).
 const cardSource = readFileSync(
     'src/app/(dashboard)/szkoly/[slug]/kursanci/components/StudentInstructorCard.tsx',
     'utf8',
@@ -25,9 +22,8 @@ describe('student instructor card, preferred-instructor wait row', () => {
     });
 
     it('says the figure does not apply once an instructor is assigned', () => {
-        // QA-TESTS-004: sliced to the ASSIGNED guard's own branch, so
-        // swapping the ASSIGNED and UNKNOWN return values breaks this
-        // instead of leaving both checks green.
+        // Sliced to the ASSIGNED guard's branch, so swapping the ASSIGNED and UNKNOWN
+        // return values fails.
         const assignedBranch = guardBranch(
             cardSource,
             /if\s*\(\s*waitEstimate\.level === 'ASSIGNED'\s*\)/,

@@ -4,16 +4,9 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * Every panel module says what is coming while it loads.
- *
- * There used to be one `loading.tsx` for the whole dashboard: a full-page
- * illustration of a car. Measured on 2026-08-09, it appeared on 3 of 3
- * navigations to every module and was then replaced by a dense layout that
- * resembled it in nothing, which is the jump `DESIGN.md` forbids ("loading bez
- * skakania layoutu").
- *
- * A module without its own `loading.tsx` falls back to that illustration, so the
- * list below is the guard: add a module, add its skeleton.
+ * Every panel module says what is coming while it loads; without its own `loading.tsx`
+ * a module falls back to a full-page illustration and the layout jumps (DESIGN.md).
+ * Add a module, add its skeleton.
  */
 const PANEL = join(
     process.cwd(),

@@ -8,12 +8,8 @@ import {
     getReadinessItemStatusVariant,
 } from '@/lib/status/readiness';
 
-// QA-DESIGN-042: the "Obecność na zajęciach teoretycznych" item used to read
-// "Niewymagane" whenever the school had recorded zero theory classes, the
-// same label a genuinely inapplicable requirement (e.g. guardian consent for
-// an adult learner) gets elsewhere on the same checklist. NO_DATA is the
-// third state that separates "the school has not recorded anything yet"
-// from "this does not apply here".
+// NO_DATA separates "the school has recorded nothing yet" from "this does not apply",
+// which "Niewymagane" says elsewhere on the same checklist.
 
 const buildReadinessPayload = (theoryAttendanceStatus: string) => ({
     status: 'IN_PROGRESS',

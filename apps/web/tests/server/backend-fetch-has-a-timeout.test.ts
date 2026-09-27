@@ -4,15 +4,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * Every request this server sends gives up after a bound.
- *
- * A `fetch` without a signal holds a panel render or a form action for as long
- * as the backend does not answer, which is until gunicorn kills its worker a
- * minute later. With `AbortSignal.timeout` the read reaches the route error
- * boundary and the mutation its generic form error instead. The call compiles
- * and passes review either way, so the shape is asserted from the source.
- *
- * Paths literal against the runner cwd (`apps/web`).
+ * Every request this server sends gives up after a bound, so a silent backend reaches the
+ * error boundary or the form error instead of holding the render until gunicorn kills
+ * the worker. Asserted from the source; paths literal against the runner cwd (`apps/web`).
  */
 
 const SERVER_ROOT = path.join(process.cwd(), 'src', 'server');

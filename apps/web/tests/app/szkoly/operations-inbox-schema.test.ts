@@ -39,9 +39,8 @@ const vehicleDocumentItem = {
     subjectType: 'school_vehicle',
     subjectUuid: 'a930a748-3e7b-476e-bae5-eed5b9621010',
     student: null,
-    // QA-MOBILE-019: the vehicle is the row's only identity, since it has no
-    // student, instructor or owner - several vehicles due the same day would
-    // otherwise render as identical, indistinguishable rows.
+    // The vehicle is the row's only identity (no student, instructor or owner), or several
+    // vehicles due the same day would render as identical rows.
     vehicle: {
         uuid: 'a930a748-3e7b-476e-bae5-eed5b9621010',
         brand: 'Skoda',

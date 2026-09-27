@@ -4,12 +4,8 @@ import { describe, it } from 'node:test';
 import { drivingSchoolDetailsSchema } from '@/components/school-profile/schemas';
 
 /**
- * L26-MKT-05: the second net under the public profile.
- *
- * The backend stopped sending the school's phone number and e-mail address, and
- * a test there guards that. This one guards the direction that test cannot: if
- * the fields ever come back, the boundary drops them, so no component can print
- * what somebody decided not to publish.
+ * The second net under the public profile: the backend no longer sends the phone and
+ * e-mail, and if they ever come back the boundary drops them.
  */
 
 const payload = (overrides: Record<string, unknown> = {}) => ({

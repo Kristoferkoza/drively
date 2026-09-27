@@ -106,10 +106,8 @@ describe('bookable slot availability status', () => {
     });
 
     it('reports collisions with a blocking availability segment (QA-001 resolved state)', () => {
-        // The calendar now resolves a weekly schedule and an overlapping
-        // unavailability into one segment per range instead of drawing them
-        // as competing peers; the blocking one must still read as a collision
-        // here exactly like the old dedicated "unavailable" type did.
+        // A schedule and an overlapping unavailability resolve into one segment per range,
+        // and the blocking one must still read as a collision.
         const status = getBookableSlotAvailabilityStatus({
             calendarInstructorUuid: instructorUuid,
             selectedInstructorUuid: instructorUuid,

@@ -5,10 +5,8 @@ import { describe, it } from 'node:test';
 import { signTileVariants } from '@/components/brand/SignTile';
 import { cardVariants } from '@/components/ui/card';
 
-// L26-DS-03: the signature motif. This guard pins the card grammar (radius
-// shrinking inward, no shadow, marker colour from tokens) and the fact that the
-// accent carries colour rather than glow. Path is literal, relative to the
-// runner cwd (`apps/web`).
+// The signature motif: the card grammar (radius shrinking inward, no shadow, marker
+// colour from tokens) and an accent that carries colour, not glow.
 const globalsCss = readFileSync('src/app/globals.css', 'utf8');
 
 describe('card grammar', () => {
@@ -32,7 +30,7 @@ describe('card grammar', () => {
         const marked = cardVariants({ marker: true });
         assert.match(marked, /before:bg-marker/);
         assert.doesNotMatch(cardVariants({}), /before:bg-marker/);
-        // Owner decision of 2026-07-27: no glow around the accent.
+        // No glow around the accent.
         assert.doesNotMatch(marked, /accent-glow/);
     });
 
@@ -78,9 +76,8 @@ describe('theme tokens in globals.css', () => {
     });
 
     it('leaves no glow token in any theme or component', () => {
-        // Owner decision of 2026-07-27: the accent carries colour and
-        // contrast, not blurred light. The token is gone, so no component has
-        // anything to reference.
+        // The accent carries colour and contrast, not blurred light,
+        // and the glow token is gone.
         assert.doesNotMatch(globalsCss, /--accent-glow/);
     });
 

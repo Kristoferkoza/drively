@@ -4,27 +4,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * A form that submits through JavaScript still declares `method="post"`.
- *
- * An HTML form with no `method` submits with GET, and the browser does that on
- * its own whenever the client handler does not run: no JavaScript, a bundle that
- * failed to load, an Enter pressed before hydration. Every field then travels in
- * the query string.
- *
- * On the sign-in form that meant the password. Reproduced with JavaScript
- * disabled before this guard existed:
- *
- *   /logowanie?email=ktos%40example.com&password=SekretneHaslo123
- *
- * A password in an address is a password in the browser history, in the log of
- * every proxy on the way, and in the `Referer` header of the next request. Fifty
- * five forms had the same shape and five of them carried a password field.
- *
- * Forms that pass a server action to `action` are not checked: React submits
- * those with POST already. The rule is about the ones that drive submission from
- * `onSubmit`.
- *
- * Paths literal against the runner cwd (`apps/web`).
+ * A form that submits through JavaScript still declares `method="post"`: without the
+ * handler (no JavaScript, an Enter before hydration) the browser sends GET, and every
+ * field, a password included, lands in the URL. Server-action forms are POST already.
  */
 const sourceFiles = (directory: string): string[] =>
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- Walks `src`, a repo-local tree, never a user-supplied path.

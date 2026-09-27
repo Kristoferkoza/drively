@@ -94,15 +94,10 @@ export const ScheduleCalendarNavigation = ({
         // date is context the user reads off the grid underneath, so it sits as
         // quiet text beside the controls instead of a heading over a tinted box.
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {/* Below `sm` the range takes its own line: four controls plus a
-                date label do not fit 390px, and squeezing them truncated the
-                range to "27 lip - …", which is the one thing the row exists to
-                say. */}
-            {/* In the day view the headline is the day, because that is what
-                the grid shows. The swap follows the URL param, not the media
-                query: the viewport is unknown during the server render, and a
-                label that rewrites itself on mount is worse than one that
-                keeps the week range on a narrow screen. */}
+            {/* Below `sm` the range takes its own line: four controls and a date label do not fit
+                390px, and truncating the range loses what the row exists to say. */}
+            {/* The day view headlines the day. The swap follows the URL param, not the media query:
+                the viewport is unknown on the server, and a label rewriting itself on mount is worse. */}
             <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                 <p className="truncate text-base font-bold tabular-nums">
                     {view === 'dzien' ? selectedDayLabel : weekRangeLabel}

@@ -64,10 +64,8 @@ export const NotificationItem = ({
                 !notification.read && 'border-l-primary border-l-4',
             )}
         >
-            {/* Clicking the tile marks the notification as read. The stretched,
-                positioned button sits above the non-positioned content, so it
-                catches clicks on the whole tile without nesting interactive
-                elements (the action below has z-10). */}
+            {/* The stretched button marks the notification read on a click anywhere on the tile
+                without nesting interactive elements; the action below sits above it with z-10. */}
             {!notification.read && (
                 <button
                     type="button"

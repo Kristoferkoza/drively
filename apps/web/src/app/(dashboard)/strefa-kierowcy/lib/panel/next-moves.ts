@@ -8,10 +8,8 @@ import { formatDateTime } from '@/lib/formatters/date';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
-// A move is something the learner alone can finish today, or an exam they have to
-// be ready for. Anything held by the school, the office or the WORD belongs to the
-// waiting track: telling somebody to act on a case they do not hold is worse than
-// saying nothing.
+// A move is something the learner alone can finish today, or an exam to be ready for.
+// Anything held by the school, the office or the WORD belongs to the waiting track.
 export interface DriverZoneMove {
     key: string;
     /** What to do, phrased as the action itself. */

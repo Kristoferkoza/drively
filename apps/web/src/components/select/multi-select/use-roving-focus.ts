@@ -58,7 +58,6 @@ export const useRovingFocus = <T extends RovingFocusItem>({
         }
     }, [focusedIndex]);
 
-    // Container Key Down Handler
     const handleContainerKeyDown = useCallback(
         (e: React.KeyboardEvent) => {
             if (!open) return;
@@ -125,7 +124,6 @@ export const useRovingFocus = <T extends RovingFocusItem>({
         [open, focusedIndex, enabledIndices, items, onSelect, setFocusedIndex],
     );
 
-    // Trigger Key Down Handler
     const handleTriggerKeyDown = useCallback(
         (e: React.KeyboardEvent) => {
             if (open) return;

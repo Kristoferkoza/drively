@@ -1,9 +1,7 @@
 import { routePath } from './path';
 
-// The web's own route handlers, which a browser may call. They exist because a
-// bearer token kept in an httpOnly cookie cannot be added by client code, so
-// these forward to the backend; the backend's own addresses live in
-// `src/server/api-paths`.
+// The web's own route handlers a browser may call: client code cannot attach a token
+// kept in an httpOnly cookie, so these forward to the backend (`src/server/api-paths`).
 export const webApiRoutes = {
     /** The prefix robots.txt keeps crawlers out of. */
     root: routePath('/api'),

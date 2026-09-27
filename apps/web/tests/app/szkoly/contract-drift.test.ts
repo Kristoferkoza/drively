@@ -4,9 +4,8 @@ import { describe, it } from 'node:test';
 import { instructorDashboardStudentSchema } from '@/app/(dashboard)/szkoly/[slug]/(students)/lib/schemas';
 import { lessonEntryAmendmentFieldNameSchema } from '@/lib/lesson/schemas/documentation-amendments';
 
-// Each case below is a payload the backend really produces and the schema used
-// to refuse (L26-HYG-07). They are written from the serializer side, not from
-// the shape the panel wished for.
+// Each case is a payload the backend really produces, written from the serializer side,
+// not from the shape the panel wished for.
 
 const student = {
     uuid: '11111111-1111-4111-8111-111111111111',
@@ -56,10 +55,8 @@ describe('instructorDashboardStudentSchema', () => {
 
 describe('lessonEntryAmendmentFieldNameSchema', () => {
     it('accepts a correctable field the panel has never heard of', () => {
-        // The backend sends the correctable fields with the list and validates
-        // the name on POST. A closed enum here meant that a field added on the
-        // server made the whole amendment list fail to parse, so the reader lost
-        // the corrections they already had.
+        // The backend sends the correctable fields and validates the name on POST, so a field
+        // added there must not fail the whole amendment list here.
         assert.equal(
             lessonEntryAmendmentFieldNameSchema.parse('someFieldAddedLater'),
             'someFieldAddedLater',

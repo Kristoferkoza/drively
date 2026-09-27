@@ -24,10 +24,8 @@ describe('course payment refund statuses', () => {
         assert.equal(getPaymentStatusVariant('PARTIALLY_REFUNDED'), 'warning');
     });
 
-    // The masculine set is rendered next to a masculine subject ("kurs"), so
-    // every adjectival status has to agree with it. FAILED shipped reading
-    // "Odrzucona" between "Opłacony" and "Zwrócony"; these two cases pin both
-    // sets so a future edit cannot quietly collapse one into the other.
+    // The masculine set sits next to "kurs", so every adjectival status agrees with it;
+    // both sets are pinned so one cannot collapse into the other.
     it('the masculine label set agrees with a masculine subject', () => {
         assert.equal(getCoursePaymentStatusLabel('SUCCEEDED'), 'Opłacony');
         assert.equal(getCoursePaymentStatusLabel('REFUNDED'), 'Zwrócony');
@@ -38,10 +36,8 @@ describe('course payment refund statuses', () => {
         assert.equal(getCoursePaymentStatusLabel('FAILED'), 'Odrzucony');
     });
 
-    // Two selects filter the same payment domain, one on the finance list and
-    // one on the student list. They drifted apart once, with the student list
-    // reaching for the masculine set under a "Płatność" heading, so pinning
-    // them to each other is cheaper than noticing a second time.
+    // The finance list and the student list filter the same payment domain,
+    // so their options are pinned to each other.
     it('both payment filters word the domain the same way', () => {
         assert.deepEqual(
             studentPaymentOptions.map((option) => option.label),

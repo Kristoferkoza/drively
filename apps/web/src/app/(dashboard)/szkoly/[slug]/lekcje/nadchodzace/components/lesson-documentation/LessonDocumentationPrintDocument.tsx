@@ -32,13 +32,8 @@ export const LessonDocumentationPrintDocument = ({
         className={cn('lesson-documentation-print-root', className)}
     >
         <header className="print-header">
-            {/*
-             * "Oficjalna" is gone from the title on purpose. The sheet carries the
-             * official entry - that is what the note below says - but the layout
-             * itself is a draft awaiting OSK practitioners, exactly like the other
-             * seven. Titling it "official" made it the boldest claim of the eight
-             * on the only sheet that did not disclose it.
-             */}
+            {/* Not "official" in the title: the sheet carries the official entry, but the layout is
+                a draft awaiting OSK practitioners like the other seven. */}
             <h2 data-lesson-documentation-title>Dokumentacja lekcji jazdy</h2>
             <p>
                 Wygenerowano: {formatDateTime(payload.generatedAt)} ·

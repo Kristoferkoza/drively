@@ -109,10 +109,8 @@ export const SchoolHeaderCard = ({
                 rather than a number has a shorter line box, and centring the
                 columns would leave the two captions on different lines. */}
             <div className="border-border flex items-end gap-4 border-y py-3">
-                {/* Below the k-anonymity threshold the backend sends nothing,
-                    and the placeholder phrase was rendering at the size and in
-                    the green of a real result. Missing data is not a value and
-                    not a success (DESIGN.md, loading/empty/error/data). */}
+                {/* Below the k-anonymity threshold the backend sends nothing, and missing data is shown
+                    as neither a value nor a success (DESIGN.md, loading/empty/error/data). */}
                 <Metric
                     label="Zdawalność"
                     value={formatPassRate(school.passRate)}

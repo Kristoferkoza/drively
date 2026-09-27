@@ -3,12 +3,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 /**
- * The public school tree already computed the exact breadcrumb path for
- * search engines (BreadcrumbList JSON-LD) without rendering it for a reader
- * (QA-DESIGN-062): a course offer had no way back to the school or the city
- * other than the browser's own back button. This guards that the visible
- * Breadcrumbs component is actually wired to the same items array the
- * JSON-LD builder receives, on all three levels the card measured.
+ * The visible Breadcrumbs get the same items as the BreadcrumbList JSON-LD on all
+ * three public levels, so an offer has a way back besides the browser's.
  */
 const ROUTES = [
     'src/app/(public)/szkoly-jazdy/[citySlug]/page.tsx',

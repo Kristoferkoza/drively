@@ -6,18 +6,9 @@ import { formatPracticeHours } from '@/lib/formatters/number';
 import { workPermissionsSchema } from '@/lib/work-permissions/schemas';
 
 /**
- * L26-KON-01: two contract bugs that turned a correct backend answer into a
- * broken screen.
- *
- * The school centre required `z.email()` while the backend keeps the field
- * blank-able and its own settings form saves an empty value. Clearing the
- * address in settings therefore threw in the access gate of *every* school
- * subpage, so the change could not be undone from the panel that made it.
- *
- * The second one is quieter: the same number of practice hours was printed by
- * five separate functions, and two cards of one learner on one screen showed
- * "1,3 godz." next to "1.25 godz." - a rounded value beside a decimal point
- * Polish does not use, in visible text and in an aria-label.
+ * The backend keeps the school email blank-able, so the schema must accept an empty value
+ * or every school subpage fails; practice hours print through one formatter so two cards
+ * of one learner never disagree.
  */
 
 // Built from the schemas' own keys rather than spelled out: the point of this

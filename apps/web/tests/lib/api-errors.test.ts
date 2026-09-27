@@ -50,10 +50,8 @@ describe('api error helpers', () => {
     });
 
     it('strips the technical field name from a lesson conflict message', async () => {
-        // QA-WEB-004: the backend pairs each conflict with the field it names
-        // ({"field": "enrollmentUuid", "message": "..."}), and "field" is a
-        // value here, not a key, so the generic collector used to sweep it up
-        // alongside the message the user is meant to read.
+        // "field" is a value inside each conflict, not a key,
+        // so it must not be collected next to the message.
         const message = await parseApiErrorMessage(
             jsonResponse({
                 conflicts: [
@@ -79,11 +77,7 @@ describe('api error helpers', () => {
     });
 
     it('strips the technical field name from a three-way lesson conflict message', async () => {
-        // QA-WEB-072: the same defect as QA-WEB-004 above, reported again with
-        // a three-way conflict (enrollment + instructor + vehicle). Already
-        // fixed by the same collectConflictMessages() path; this pins the
-        // exact reproduction from that card, including the vehicle field the
-        // QA-WEB-004 test above does not cover.
+        // The same rule with a three-way conflict, including the vehicle field.
         const message = await parseApiErrorMessage(
             jsonResponse({
                 conflicts: [

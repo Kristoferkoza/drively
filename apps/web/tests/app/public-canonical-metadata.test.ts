@@ -3,12 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-// QA-SEO-002. Two article page types called `publicPageMetadata({ ... })`
-// without a `canonical` field, the one field that is optional in
-// `lib/seo/metadata.ts` and therefore the one nothing forces a caller to
-// remember. This is the cheap half of the fix: it scans every public page
-// for the same omission the audit found by hand, so a new page cannot bring
-// it back unnoticed. The e2e counterpart reads the served `<head>`.
+// `canonical` is the one optional field of `publicPageMetadata`, so every public page
+// is scanned for it; the e2e counterpart reads the served `<head>`.
 
 const APP_DIR = join(process.cwd(), 'src', 'app');
 const CALL_PATTERN = /publicPageMetadata\((\{)/g;

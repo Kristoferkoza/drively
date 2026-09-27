@@ -5,10 +5,9 @@ import type { z } from 'zod';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/form-state';
 
-// Signing in and signing up end in a `redirect()`, which Next performs by
-// throwing, so these actions cannot use `createMutationAction`: its catch would
-// swallow the redirect. No 'use server' here, or each helper would be exposed
-// as an action endpoint.
+// Signing in and up end in `redirect()`, which Next throws, so these cannot use
+// `createMutationAction`: its catch would swallow the redirect. No 'use server' here,
+// or each helper would become an action endpoint.
 export const runRedirectingAction = async (
     run: () => Promise<void>,
     mapError: (error: unknown) => FormState | undefined,

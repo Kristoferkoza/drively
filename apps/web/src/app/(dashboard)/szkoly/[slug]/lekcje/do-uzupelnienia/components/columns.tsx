@@ -72,10 +72,8 @@ export const getOutstandingDocsColumns = ({
         cellClassName: 'text-right',
         cell: (item) => (
             <div className="flex items-center justify-end gap-1">
-                {/* Documentation center (s2): the row also links to
-                    the student card with its documentation tab; lessons
-                    drawn from the hour balance have no course enrollment, so
-                    the link is sometimes absent. */}
+                {/* Links to the student card's documentation tab; lessons from the hour balance have
+                    no enrollment, so the link is sometimes absent. */}
                 {item.enrollmentUuid && (
                     <Button asChild size="xs" variant="ghost" icon={UserRound}>
                         <Link

@@ -24,9 +24,8 @@ describe('return from a payment', () => {
         ]) {
             assert.ok(pageSource.includes(state), `brak stanu ${state}`);
         }
-        // QA-TESTS-004: bound to the state's own key, so swapping which
-        // message belongs to which state breaks this instead of leaving both
-        // checks green (both strings would still be present somewhere).
+        // Bound to each state's key, so swapping the two messages fails
+        // even though both strings stay in the file.
         assert.match(pageSource, /processing:\s*'Płatność w przetwarzaniu/);
         assert.match(pageSource, /failed:\s*'Płatność nie powiodła się/);
     });

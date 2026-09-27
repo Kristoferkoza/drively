@@ -34,11 +34,8 @@ describe('lesson documentation work permissions', () => {
     });
 
     it('keeps documentation access separate from generic lesson management', () => {
-        // WHICH keys resolve each documentation action is backend-owned since
-        // ABAC-04 (apps/schools/capabilities.py, tests/schools/test_capabilities.py
-        //, including the instructor preset reaching view/sign but not correct).
-        // What the web still owns, and what breaks silently if it regresses, is
-        // that lessons:manage never stands in for a documentation action.
+        // Which keys resolve each documentation action is the backend's (apps/schools/capabilities.py);
+        // the web owns that lessons:manage never stands in for a documentation action.
         const lessonManager = buildSchoolPolicy(['lessons:manage']);
 
         assert.equal(

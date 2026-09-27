@@ -41,10 +41,8 @@ export const CourseCardHeader = ({
 
         <div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                {/* The link covers the card through the pseudo element, so
-                    the whole card is clickable while assistive technology gets
-                    one link named by the course rather than a clickable div.
-                    Same recipe as the school card in search results. */}
+                {/* The link covers the card through its pseudo element: the whole card is clickable and
+                    assistive technology gets one link named by the course. Same recipe as the search card. */}
                 <h3 className="font-bold">
                     <Link
                         href={href}

@@ -4,9 +4,8 @@ import { describe, it } from 'node:test';
 import { getCombinedTheoryProgress } from '@/app/(dashboard)/moje-kursy/lib/utils';
 
 describe('getCombinedTheoryProgress', () => {
-    // QA-WEB-086: first aid is a legal subset of the theory total (§ 9 ust. 1
-    // pkt 1), so the course card shows one "Teoria" bar covering both instead
-    // of a third, sibling block that would double-count the same hours.
+    // First aid is a legal subset of the theory total (§ 9 ust. 1 pkt 1), so the course card
+    // shows one "Teoria" bar covering both instead of double-counting the hours.
     it('sums theory and first aid done/required into a single progress part', () => {
         const combined = getCombinedTheoryProgress(
             { done: 10, required: 26 },

@@ -9,9 +9,8 @@ import {
     courseInstallmentUpdateSchema,
 } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/schemas/installment';
 
-// QA-WEB-026: a thousands-separator space typed the way money looks on
-// paper ("1 200") must reach the same result as "1200", on both the field
-// the office types into and the schema the server action parses.
+// A thousands-separator space ("1 200") must give the same result as "1200", in the field
+// the office types into and in the schema the server action parses.
 const buildFormInput = (amount: string) => ({
     schoolSlug: 'auto-szkola',
     courseUuid: '11111111-1111-1111-1111-111111111111',
@@ -162,8 +161,8 @@ describe('courseInstallmentCreateSchema amount', () => {
     });
 });
 
-// QA-WEB-025: correcting an instalment reuses the same amount rules as
-// agreeing one, plus the identity of the row being corrected.
+// Correcting an instalment reuses the amount rules of agreeing one,
+// plus the identity of the row being corrected.
 describe('courseInstallmentUpdateFormSchema', () => {
     const buildUpdateFormInput = (
         overrides: Partial<{ amount: string }> = {},

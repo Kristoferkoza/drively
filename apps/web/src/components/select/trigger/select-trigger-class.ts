@@ -2,13 +2,9 @@ import { cn } from '@/lib/cn';
 
 import type { SelectOptionRowSize } from '../option-row';
 
-// The closed state of every control that opens a list: the plain select, the one
-// with a search box, the multi-select and the date picker. Four implementations
-// carried three different heights, and two of them replaced the shared focus
-// ring with something of their own or with nothing.
-//
-// Width is deliberately absent: the plain select sizes to its value, everything
-// else fills its column, and that is the caller's business.
+// The closed state of every control that opens a list: select, searchable select,
+// multi-select and date picker share one height and one focus ring. Width is the
+// caller's: the plain select sizes to its value, the rest fill their column.
 export const selectTriggerClassName = (
     size: SelectOptionRowSize = 'default',
     className?: string,

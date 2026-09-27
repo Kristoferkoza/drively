@@ -10,9 +10,8 @@ import {
     parseRefundAmount,
 } from '@/app/(dashboard)/platnosci/reklamacje/components/admin-actions/admin-complaint-action-helpers';
 
-// Kwoty reklamacji/zwrotow sa w calych PLN (nie w groszach) - spojnie z
-// backendem i z formatMoney. Te testy pilnuja, ze parsery NIE skaluja x100
-// (regresja bledu wykrytego w code review 2026-07-01).
+// Complaint and refund amounts are whole PLN, not grosze, as in the backend and
+// formatMoney, so the parsers must not scale by 100.
 
 describe('parseRefundAmount (admin)', () => {
     it('parses whole PLN without x100 scaling', () => {

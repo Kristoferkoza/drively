@@ -7,7 +7,6 @@ export const PAGE_SIZE_OPTIONS = [10, 20, 30] as const;
 export const DEFAULT_PAGE_SIZE = PAGE_SIZE_OPTIONS[0];
 export type PageSize = (typeof PAGE_SIZE_OPTIONS)[number];
 
-/** Check if a number is a valid page size option */
 export const isValidPageSize = (size: number): size is PageSize =>
     (PAGE_SIZE_OPTIONS as readonly number[]).includes(size);
 

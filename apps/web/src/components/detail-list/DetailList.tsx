@@ -2,10 +2,8 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
-// The one label-and-value list. Sixteen screens wrote `<dl>` by hand with a
-// muted `text-xs` label and drifted on the details; `StaticTable` kept its
-// own. Layout stays with the caller: `columns` covers the common grid, and
-// `className` the wrapping row of a metric strip or a print document.
+// The one label-and-value list. Layout stays with the caller: `columns` covers the
+// common grid, `className` the wrapping row of a metric strip or a print document.
 interface DetailListProps extends ComponentProps<'dl'> {
     /** Grid columns from the `sm` breakpoint; below it every item is one row. */
     columns?: 2 | 3;

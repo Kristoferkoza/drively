@@ -3,26 +3,9 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 /**
- * Who is signed in, and which schools they work at, are read once per render.
- *
- * A panel route renders the dashboard layout, the school layout and the page
- * inside them, and several of those ask the same two questions. Without
- * memoization each one spends its own backend request: `/auth/me/` went twice on
- * the home screen and on a staff card, and the membership list went twice on
- * every school route.
- *
- * Next's own `fetch` memoization does not collapse them, which is the part worth
- * remembering: every outgoing request carries a correlation id minted per call
- * (`src/server/correlation.ts`), so two identical reads are two different cache
- * keys. `React.cache` keys on the call instead, and stores the promise, so the
- * second caller awaits the first.
- *
- * Asserted from the source, like `token-refresh-dedupe`: `React.cache` needs a
- * request scope to key on and cannot be exercised from `node:test`. The
- * behavioural half of this lives in the browser run, which counts the requests
- * a real panel route actually makes.
- *
- * Paths are literal against the runner cwd (`apps/web`).
+ * Who is signed in and which schools they work at are read once per render. `fetch`
+ * memoization cannot collapse the reads (a fresh correlation id per call), so `React.cache`
+ * does; asserted from the source, since it needs a request scope `node:test` lacks.
  */
 const withoutComments = (source: string): string =>
     source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -65,15 +48,9 @@ describe('getSchoolMemberships', () => {
 });
 
 /**
- * The school detail behind a panel route, read once per render.
- *
- * The school layout and the page inside it both need it, through
- * `getSchoolAccessOrForbidden` and `getSchoolAccessOrNotFound`. A single server
- * render was measured at one request, not three: an earlier three-request
- * reading had counted the router prefetching sibling areas while the browser
- * settled, and a prefetched route is its own render with its own cache scope,
- * so nothing was there to collapse. Keep the memoization and the single call
- * site, or that reading becomes true.
+ * The school detail behind a panel route, read once per render by the layout and the page
+ * (`getSchoolAccessOrForbidden`, `getSchoolAccessOrNotFound`); keep the memoization and
+ * the single call site.
  */
 describe('getWorkSchoolDetails', () => {
     it('is memoized per request', () => {

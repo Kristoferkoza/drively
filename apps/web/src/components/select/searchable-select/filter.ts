@@ -6,10 +6,8 @@ import type { SearchableOption } from './types';
 const fold = (text: string) =>
     text.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-// The label and the hidden search text match anywhere, so a surname finds a
-// person listed by full name and an address finds one nobody remembers the
-// spelling of; the hint matches from the start and only on digits, because a
-// hint is an identifier and its beginning is what people know.
+// Label and search text match anywhere, so a surname finds a full name; the hint
+// matches only digits from the start, because its beginning is what people know.
 export const filterSearchableOptions = <T extends SearchableOption>(
     options: readonly T[],
     query: string,

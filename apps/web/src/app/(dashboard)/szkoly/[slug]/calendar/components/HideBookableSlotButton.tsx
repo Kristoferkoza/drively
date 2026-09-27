@@ -32,10 +32,8 @@ export const HideBookableSlotButton = ({
 
     useFormStateToast(state);
 
-    // One of these renders per slot, so the id carries the slot: a shared name
-    // would point every confirm button at the first form on the page and hide
-    // somebody else's term. The form stays outside the dialog so
-    // `useActionState` survives the close.
+    // One per slot, so the id carries the slot or every confirm button would submit the first
+    // form on the page. The form stays outside the dialog so `useActionState` survives the close.
     const formId = `hide-bookable-slot-${slotUuid}`;
 
     return (

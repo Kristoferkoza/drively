@@ -6,10 +6,8 @@ import {
 } from '@/lib/work-permissions';
 import { safeGet } from '@/utils/safe-get';
 
-// Builds the policy payload the backend emits, stated in the vocabulary the web
-// now speaks (ABAC-04). Tests grant capabilities directly instead of guessing
-// which permission keys resolve to them, that mapping lives only in
-// apps/backend/apps/schools/capabilities.py and is tested there.
+// The policy payload the backend emits, in capabilities: tests grant them directly, since
+// the key-to-capability mapping lives and is tested in `apps/schools/capabilities.py`.
 export const buildSchoolPolicy = (
     granted: readonly CapabilityName[] = [],
     permissions: Partial<WorkPermissions> = {},

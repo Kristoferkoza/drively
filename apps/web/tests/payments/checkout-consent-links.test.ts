@@ -9,12 +9,8 @@ import {
 import { legalRoutes } from '@/lib/routes';
 
 /**
- * The consent at checkout has to be readable, in every kind of purchase.
- *
- * The defect: the sentence was one string in a Label, so a learner was asked to
- * accept a regulamin they could not open from the only screen where money leaves
- * their account. Asserting the shape rather than the copy means the sentence can
- * be reworded without the link quietly falling out of it.
+ * The checkout consent links its documents in every kind of purchase. Asserting the shape,
+ * not the copy, lets the sentence be reworded without the link falling out.
  */
 const SOURCE_TYPES = [undefined, 'school_service'] as const;
 
@@ -62,8 +58,7 @@ describe('checkout consent', () => {
 
 describe('checkout consents', () => {
     it('requires the early service-start request for school service purchases', () => {
-        // QA-PRAWO-002. Signing up for a school service can start delivery
-        // inside the 14-day withdrawal window, exactly like a subscription,
+        // A school service can start inside the 14-day withdrawal window, like a subscription,
         // so it needs the same explicit request.
         assert.ok(
             getCheckoutConsents('school_service').includes(

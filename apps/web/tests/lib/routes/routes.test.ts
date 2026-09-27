@@ -15,12 +15,8 @@ afterEach(() => {
     else process.env[MARKETPLACE_VAR] = ORIGINAL_MARKETPLACE;
 });
 
-// What is worth asserting about a route is what the code decides, not what a
-// template already says. Six cases here used to restate the literal each
-// builder holds, so changing an address meant editing it twice and the test
-// could never disagree with the source (L26-HYG-34). The formatter itself,
-// including encoding and the throw on a missing param, is covered by
-// `path.test.ts`; what is left are the two helpers that add something.
+// Only what the code decides, not what a template already says; the formatter itself,
+// encoding and the missing-param throw included, is covered by `path.test.ts`.
 describe('route helpers that decide something', () => {
     it('appends a query string only when there is one', () => {
         assert.equal(

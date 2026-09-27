@@ -12,9 +12,7 @@ const BIRTH_DATE_VALIDATION_MESSAGES = {
     tooOld: `Podaj datę urodzenia nie starszą niż ${MAX_BIRTH_AGE_YEARS} lat`,
 } as const;
 
-// Returns a precise validation message for a birth date in ISO format
-// (YYYY-MM-DD). The messages are in Polish because they go straight into
-// the user's forms.
+// Polish, because the message goes straight into the user's form.
 export const getBirthDateValidationError = (iso: string): string | null => {
     if (!ISO_DATE_PATTERN.test(iso)) {
         return BIRTH_DATE_VALIDATION_MESSAGES.invalidFormat;

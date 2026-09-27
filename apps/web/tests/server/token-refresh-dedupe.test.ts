@@ -3,19 +3,9 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 /**
- * The token refresh is shared per request.
- *
- * Every fetch that saw a 401 used to call the refresh endpoint on its own. With
- * `ROTATE_REFRESH_TOKENS` and `BLACKLIST_AFTER_ROTATION` on the backend, two
- * such calls in one request invalidate each other's refresh token, which ends
- * the session in the middle of someone's work.
- *
- * `React.cache` stores the promise, so the second caller awaits the first
- * call. It cannot be exercised from `node:test`, because it needs a request
- * scope to key on, so the shape is asserted from the source instead: the export
- * is wrapped, and nothing reaches around it to the unwrapped request.
- *
- * Paths literal against the runner cwd (`apps/web`).
+ * The token refresh is shared per request: with rotation and blacklisting on the backend,
+ * two refreshes in one request invalidate each other. `React.cache` needs a request scope,
+ * so the shape is asserted from the source; paths literal against the runner cwd.
  */
 const withoutComments = (source: string): string =>
     source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -31,10 +21,8 @@ describe('refreshAuthTokens', () => {
     });
 
     it('refuses to rotate where the result cannot be stored', () => {
-        // The backend blacklists the previous refresh token, so a rotation a
-        // render cannot persist ends the session on the next navigation. The
-        // guard runs before the request, and the write that follows it is no
-        // longer allowed to fail quietly.
+        // The backend blacklists the previous refresh token, so a rotation a render cannot persist
+        // ends the session; the guard runs before the request and the write may not fail quietly.
         assert.match(
             client,
             /if \(!\(await canPersistAuthCookies\(\)\)\) return null;/,

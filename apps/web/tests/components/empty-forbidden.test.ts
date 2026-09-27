@@ -18,8 +18,7 @@ const forbiddenStateSource = readFileSync(
 
 describe('EmptyState in the theme grammar', () => {
     it('the icon tile is a SignTile (DS-03 theme), not a grey square', () => {
-        // QA-TESTS-004: `/SignTile/` alone is satisfied by the import line;
-        // the opening tag is what proves it is actually rendered.
+        // The opening tag, since `/SignTile/` alone is satisfied by the import line.
         assert.match(emptyStateSource, /<SignTile\b/);
         assert.doesNotMatch(emptyStateSource, /bg-muted text-muted-foreground/);
     });
@@ -32,8 +31,7 @@ describe('EmptyState in the theme grammar', () => {
 
     it('the title speaks in the heading role and has an action slot', () => {
         assert.match(emptyStateSource, /font-heading/);
-        // QA-TESTS-004: `/action/` alone is satisfied by the prop's own doc
-        // comment; the conditional render is what proves the slot exists.
+        // The conditional render, since `/action/` alone is satisfied by the prop's doc comment.
         assert.match(emptyStateSource, /\{action\s*&&/);
     });
 });
@@ -44,7 +42,7 @@ describe('ForbiddenState: a pattern of its own for a missing permission', () => 
     });
 
     it('a warning-toned tile with a padlock, distinguishable from an empty state', () => {
-        // QA-TESTS-004: the opening tag, not the lucide-react import line.
+        // The opening tag, not the lucide-react import line.
         assert.match(forbiddenStateSource, /<Lock\b/);
         assert.match(forbiddenStateSource, /warning-text/);
         assert.doesNotMatch(forbiddenStateSource, /SignTile/);
@@ -83,9 +81,8 @@ describe('the operations inbox does not lie on a 403', () => {
     });
 
     it('the inbox card renders the area denial when the permission is missing', () => {
-        // QA-TESTS-004: one regex binding the ternary's condition to its
-        // truthy branch, so swapping AreaDenialState and EmptyState between
-        // the two arms breaks this instead of leaving both checks green.
+        // One regex binds the ternary's condition to its truthy branch, so swapping
+        // AreaDenialState and EmptyState between the arms fails.
         assert.match(
             inboxCardSource,
             /forbidden\s*\?\s*\(\s*<AreaDenialState\b/,
@@ -119,10 +116,8 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
     });
 
     it('both pages have an area denial branch and a separate 404 message', () => {
-        // QA-TESTS-004: sliced to each guard's own branch, so AreaDenialState
-        // and "nie istnieje" each have to be in the branch they claim, not
-        // merely somewhere in the file (swapping the two bodies used to leave
-        // this green).
+        // Sliced to each guard's branch, so AreaDenialState and "nie istnieje" must sit in
+        // the branch they claim; swapping the two bodies must fail.
         for (const source of [enrollmentPrintSource, lessonPrintSource]) {
             const forbiddenBranch = guardBranch(
                 source,
@@ -171,8 +166,7 @@ describe('the lesson documentation page does not blend a missing permission into
     });
 
     it('each section answers a missing permission with an area denial, not an empty list', () => {
-        // QA-TESTS-004: the condition and its truthy arm in one regex, so
-        // swapping the two arms breaks this instead of leaving it green.
+        // The condition and its truthy arm in one regex, so swapping the arms fails.
         assert.match(
             pageSource,
             /isForbidden\(auditLog\)\s*\?\s*\(\s*<AreaDenialState/,

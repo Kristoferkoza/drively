@@ -29,13 +29,9 @@ export const PreferenceSwitchRow = ({
                 />
             )}
 
-            {/* Title and description share one label, so the whole text block
-                toggles the switch and the 44 px floor covers text that is
-                already there. Stretching a one-line title alone put 26 px
-                between it and its description at 375 px and left the switch
-                33 px below the title. The switch keeps the title as its
-                name through aria-labelledby; the description reaches assistive
-                technology as a description, not as part of the name. */}
+            {/* Title and description share one label, so the whole text toggles the switch and the
+                44 px floor covers text already there. The switch is named by the title
+                (aria-labelledby); the description stays a description. */}
             <Label
                 htmlFor={id}
                 className="cursor-pointer flex-col items-start gap-0.5 text-sm max-sm:min-h-11"

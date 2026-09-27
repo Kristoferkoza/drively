@@ -76,9 +76,8 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
     });
     const saleBlockedReason = getCourseSaleBlockedReason(offer);
     const isSoldOut = offer.seatsLeft === 0;
-    // Where signing up returns them: the panel offer, because that is where
-    // the checkout lives. The account is required to enrol (owner's decision of
-    // 2026-08-22), so the gate stands at the end of the offer, not before it.
+    // Signing up returns to the panel offer, where the checkout lives. Enrolling needs an
+    // account, so the gate stands at the end of the offer, not before it.
     const enrollmentNextTarget = searchRoutes.course.format({
         courseUuid: uuid,
     });
@@ -100,12 +99,8 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
 
     return (
         <div className="space-y-8">
-            {/*
-             * Opening one offer is the step where browsing turns into buying,
-             * and on the public tree nothing recorded it. The
-             * school travels with the step: without it the row lands with no
-             * subject and no school can see it in its own funnel.
-             */}
+            {/* Opening one offer is where browsing turns into buying. The school travels with the
+                step, or the row has no subject and no school sees it in its funnel. */}
             <FunnelStep
                 event="OFFER_OPENED"
                 stepKey={uuid}
@@ -137,11 +132,8 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
 
             <PublicOfferPriceSummary offer={offer} />
 
-            {/* A full offer, or a school that cannot yet take money, says so
-                here and drops the sign-up button.
-                Sending somebody to create an account for a course they cannot
-                buy is the dead end the demo gate forbids, and it is also the
-                worst place to learn that: after signing up, not before. */}
+            {/* A full offer, or a school that cannot yet take money, says so here and drops the
+                sign-up button: learning it after creating an account is the dead end the demo gate forbids. */}
             {saleBlockedReason ? (
                 <div className="space-y-4">
                     <div className="border-border bg-muted/40 space-y-1 rounded-lg border p-6">

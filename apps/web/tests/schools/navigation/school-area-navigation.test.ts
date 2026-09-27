@@ -164,7 +164,7 @@ describe('school area navigation', () => {
     });
 
     it('draws the tiles the backend sent, in the order it sent them', () => {
-        // SHELL-01: composition and order are the backend registry's answer;
+        // Composition and order are the backend registry's answer;
         // the web only adds the icon and the route.
         const policy = buildSchoolPolicy([], {}, [
             'school',
@@ -180,9 +180,8 @@ describe('school area navigation', () => {
     });
 
     it('draws every module the backend sent, however many there are', () => {
-        // A hardcoded cap in the grid silently swallowed the tenth module when
-        // SHELL-03 added it, while every test and the parity validator stayed
-        // green. Nothing between the payload and the tiles may drop entries.
+        // Nothing between the payload and the tiles may drop entries:
+        // a hardcoded cap once swallowed a module with every test green.
         const keys = [
             'school',
             'operations',
@@ -203,8 +202,8 @@ describe('school area navigation', () => {
     });
 
     it('skips a module this build has no presentation for', () => {
-        // A newer backend module must not render as a broken tile; the parity
-        // test (SHELL-02) is what makes the gap loud.
+        // A newer backend module must not render as a broken tile;
+        // the parity test is what makes the gap loud.
         const policy = buildSchoolPolicy([], {}, ['lessons', 'teoria']);
 
         assert.deepEqual(

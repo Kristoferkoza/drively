@@ -154,10 +154,8 @@ export const ContractDocument = ({
                 <h3 className="text-sm font-bold">
                     § 5. Informacja o przetwarzaniu danych osobowych
                 </h3>
-                {/* a notice, not a consent. The school processes data
-                on the basis of a legal obligation and the contract, and a
-                consent would imply a right to erasure that does not exist
-                for this documentation. */}
+                {/* A notice, not a consent: the school processes this data under a legal obligation and
+                    the contract, and a consent would imply a right to erasure that does not exist. */}
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                     {contract.privacyNoticePoints.map((point) => (
                         <li key={point}>{point}</li>

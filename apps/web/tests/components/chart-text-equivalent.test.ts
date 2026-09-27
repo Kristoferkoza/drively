@@ -4,22 +4,9 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * A chart is a picture, so its numbers have to exist as text somewhere else.
- *
- * `ChartContainer` carries `aria-hidden`, which is the honest thing for an svg
- * whose accessible name would otherwise be every axis tick glued together. That
- * only holds while each chart is paired with a table or a written summary, so this
- * file is the other half of that bargain: hide the picture, keep the data.
- *
- * The review of 2026-08-08 measured what happens without it. Three charts on
- * `/analityka` took keyboard focus, showed no focus ring, and announced themselves
- * as "2026-052026-062026-072026-08050100150200".
- *
- * Two causes, and the first guess was wrong. Removing `accessibilityLayer` changed
- * nothing: Recharts puts `tabindex="0"` and `role="application"` on the svg by
- * default, so each chart has to opt out with `tabIndex={-1}`. The invisible half
- * came from `ChartContainer` itself, whose class list sets `outline-hidden` on
- * `.recharts-surface`, which is precisely the element receiving the focus.
+ * A chart is a picture, so its numbers must exist as text too: `ChartContainer` is
+ * aria-hidden, which holds only while each chart has a table or a summary. Recharts also
+ * makes the svg focusable, and the container hides its outline, hence `tabIndex={-1}`.
  */
 const SRC = join(process.cwd(), 'src');
 
@@ -72,20 +59,13 @@ describe('a chart never carries the data on its own', () => {
         });
 
         /*
-         * Recharts puts `tabindex="0"` and `role="application"` on the svg by
-         * default, so opting out is explicit work at every call site. Measured, not
-         * assumed: dropping `accessibilityLayer` changed nothing, the stop stayed.
-         * And since the container is `aria-hidden`, leaving it focusable is worse
-         * than untidy, it is a stop the keyboard reaches and the screen reader
-         * cannot name.
+         * Recharts makes the svg focusable by default, and dropping `accessibilityLayer` does not
+         * change that; inside an aria-hidden container it is a stop a screen reader cannot name.
          */
         it(`${name} takes every chart out of the tab order`, () => {
             const source = withoutComments(read(file));
 
-            // Counted, not merely present. The first version of this assertion
-            // only asked whether the file mentioned `tabIndex={-1}` anywhere, so
-            // it passed while a third chart in the same file, "Gdzie stoją
-            // kursanci", was still focusable.
+            // Counted, not merely present: one `tabIndex={-1}` in a file with three charts proves nothing.
             const charts = (
                 source.match(/<(?:Bar|Line|Area|Pie|Radar)Chart\b/g) ?? []
             ).length;

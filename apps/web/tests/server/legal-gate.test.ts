@@ -10,13 +10,8 @@ import {
 } from '@/server/legal-gate';
 
 /**
- * An account owing an acceptance reaches the consent screen from anywhere.
- *
- * The dashboard layout redirects on the same state, but a layout and its page
- * render in parallel, so the page's own read can answer first. When it did, the
- * refusal reached the error boundary and the reader saw a crash instead of the
- * one screen that fixes it.
- *
+ * An account owing an acceptance reaches the consent screen from anywhere, even when the
+ * page's read answers before the layout's redirect.
  * Paths are literal against the runner cwd (`apps/web`).
  */
 

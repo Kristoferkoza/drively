@@ -104,8 +104,8 @@ describe('mobile dashboard navigation with every module on', () => {
     });
 });
 
-// The pilot deployment sets neither variable (SCOPE-01): the proxy answers 404
-// for the search and the driver zone, and no menu may still point there.
+// The pilot sets neither variable, so the proxy answers 404 for the search and the driver
+// zone, and no menu may point there.
 describe('dashboard navigation in the pilot, with nothing enabled', () => {
     beforeEach(() => {
         delete process.env[MARKETPLACE_VAR];

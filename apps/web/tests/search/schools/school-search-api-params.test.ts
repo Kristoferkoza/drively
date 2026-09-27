@@ -5,10 +5,8 @@ import { toSchoolSearchApiParams } from '@/components/school-search/api-params';
 import { resolveCityFilter } from '@/components/school-search/city-filter';
 import type { SchoolSearchFilters } from '@/components/school-search/filter-types';
 
-// One sentinel per filter, so the assertion below shows which URL param landed
-// on which API name instead of just "true !== false". Typing it as the full
-// SchoolSearchFilters is deliberate: adding a filter breaks compilation here
-// until the mapping is taught about it.
+// One sentinel per filter shows which URL param landed on which API name; the full
+// SchoolSearchFilters type makes a new filter break compilation until it is mapped.
 const filters: SchoolSearchFilters = {
     nazwa: 'from-nazwa',
     kategoria: 'from-kategoria',
@@ -56,15 +54,9 @@ describe('toSchoolSearchApiParams', () => {
     });
 
     it('carries every filter to the API, dropping none', () => {
-        // A dropped filter is the failure this whole boundary exists to stop:
-        // the backend reads a param it never got as None, skips that filter and
-        // answers with unfiltered results rather than an error. Nothing else
-        // catches it - the API params are untyped (QueryParams).
-        //
-        // The city travels through its own resolver, because choosing between
-        // the exact `citySlug` and the loose `city` needs the city index. The
-        // guard covers both mappers rather than one, or splitting the mapping
-        // would have been a way to fall out of it.
+        // The backend reads a missing param as None and silently skips that filter, and the API
+        // params are untyped. The city goes through its own resolver (it needs the city index),
+        // so the guard covers both mappers.
         const apiParams = {
             ...toSchoolSearchApiParams(filters),
             ...resolveCityFilter(filters.miasto, []),

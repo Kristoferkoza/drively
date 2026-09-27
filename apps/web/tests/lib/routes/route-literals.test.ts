@@ -4,16 +4,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 /**
- * An address is written once, in the registry that owns it.
- *
- * A hardcoded href cannot be checked, and the consent that linked to a page
- * nobody had written proved it on the only path money flows through. The two
- * registries (`src/lib/routes` for pages and the web's own handlers,
- * `src/server/api-paths` for the backend) are the single place an address is
- * spelled, and this fails the moment a literal comes back somewhere else.
- *
- * The list of guarded prefixes is read out of the registries themselves, so a
- * new route is guarded the day it is added and nothing here needs updating.
+ * An address is written once, in the registry that owns it (`src/lib/routes` for pages
+ * and web handlers, `src/server/api-paths` for the backend); a literal elsewhere fails.
+ * The guarded prefixes are read from the registries, so a new route is guarded at once.
  */
 const SRC = path.join(process.cwd(), 'src');
 const ROUTES_DIR = path.join(SRC, 'lib', 'routes');

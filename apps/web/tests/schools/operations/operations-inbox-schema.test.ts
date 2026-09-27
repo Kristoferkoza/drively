@@ -52,9 +52,8 @@ describe('operations inbox schema', () => {
     });
 
     it('keeps bucket and type values despite camel-cased keys', () => {
-        // L26-OPS-02: the counts are a list because `camelcaseKeys(deep)`
-        // would rewrite dictionary keys (`OVERDUE` → `overdue`) and the filter
-        // labels would read zero over a non-empty inbox.
+        // The counts are a list because `camelcaseKeys(deep)` would rewrite dictionary keys
+        // (`OVERDUE` to `overdue`) and the filter labels would read zero.
         const parsed = rawOperationsInboxResponseSchema.parse({
             items: [],
             counts: {
@@ -127,10 +126,7 @@ describe('operations inbox schema', () => {
         }
     });
 
-    // The fallback used to echo the event type, which is how a Polish inbox
-    // ended up showing badges reading STAFF_CERTIFICATE_EXPIRING when the
-    // backend gained an event the label map had not caught up with. An unknown
-    // type is now named generically: still non-crashing, but never an enum.
+    // An unknown event type is named generically, never echoed as an enum.
     it('names an unknown event type generically instead of echoing it', () => {
         assert.equal(
             getOperationsInboxEventTypeLabel('UNKNOWN_EVENT'),

@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import { summarizeInstallmentSchedule } from '@/app/(dashboard)/szkoly/[slug]/kursanci/[courseuuid]/umowa/contract-helpers';
 
 describe('summarizeInstallmentSchedule', () => {
-    // QA-WEB-023: a course priced at 4200 zł with instalments summing to 3700
-    // zł used to print both numbers with nothing that named the 500 zł gap.
+    // Instalments summing below the price must name the gap,
+    // not print two numbers side by side.
     it('names a positive difference when the schedule falls short of the price', () => {
         const summary = summarizeInstallmentSchedule(4200, [
             { amount: 1500 },

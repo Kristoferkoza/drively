@@ -82,11 +82,8 @@ const setResponseAuthCookies = (
 const DISABLED_ROUTE_REWRITE = '/404';
 
 export async function proxy(request: NextRequest) {
-    // Expose the current path to server components as `x-pathname`. The App
-    // Router hides the pathname from layouts, but the dashboard auth guard needs
-    // it: redirecting an expired visitor to `/logowanie?next=...` has to remember
-    // where they were heading. Set once here and carried on every pass-through
-    // below, so it reaches the render whichever branch answers.
+    // Exposes the path as `x-pathname`, which the App Router hides from layouts and the auth
+    // guard needs for `/logowanie?next=...`; carried on every pass-through below.
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set(
         'x-pathname',
@@ -95,11 +92,8 @@ export async function proxy(request: NextRequest) {
     const passThrough = () =>
         NextResponse.next({ request: { headers: requestHeaders } });
 
-    // The pilot switches whole route trees off (SCOPE-01): a typed or shared
-    // link answers 404, the same as an address that never existed, and the
-    // navigation drops the same routes through the same predicate. Rewriting
-    // to a path no route owns renders the site's own not-found page with that
-    // status, where a bare 404 response would be a blank tab.
+    // A switched-off route tree answers 404 like an address that never existed. Rewriting to
+    // a path no route owns renders the site's not-found page, where a bare 404 is a blank tab.
     if (isRouteDisabled(request.nextUrl.pathname)) {
         const target = request.nextUrl.clone();
         target.pathname = DISABLED_ROUTE_REWRITE;
@@ -122,10 +116,8 @@ export async function proxy(request: NextRequest) {
         return passThrough();
     }
 
-    // The render below has to see the fresh tokens, so they go onto the request,
-    // not only onto the response. `request.cookies.set` rewrites the request's own
-    // `Cookie` header; `requestHeaders` is a copy taken before that, so it gets the
-    // rewritten header copied back rather than a hand-assembled one.
+    // The render below must see the fresh tokens, so they go onto the request too, and
+    // `requestHeaders` (copied earlier) takes the rewritten `Cookie` header back.
     request.cookies.set(ACCESS_TOKEN_COOKIE, tokens.access);
     if (tokens.refresh) {
         request.cookies.set(REFRESH_TOKEN_COOKIE, tokens.refresh);
@@ -143,11 +135,9 @@ export async function proxy(request: NextRequest) {
     return response;
 }
 
-// Every segment of the (dashboard) route group belongs here. A page render
-// cannot write cookies, so a route the middleware does not cover never gets its
-// token pair refreshed, and the user is signed out the moment the access token
-// expires. Every prefix `module-routes.ts` can switch off belongs here as well,
-// public ones included: a route the matcher skips is one the pilot cannot close.
+// Every (dashboard) segment belongs here: a page render cannot write cookies, so an
+// uncovered route never refreshes its tokens. So does every prefix `module-routes.ts`
+// can switch off, or the pilot could not close it.
 export const config = {
     matcher: [
         '/',

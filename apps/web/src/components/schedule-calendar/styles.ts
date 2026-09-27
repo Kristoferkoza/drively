@@ -51,7 +51,6 @@ export const getScheduleCalendarEventClassName = (
         ? backgroundToneClasses[event.tone]
         : eventToneClasses[event.tone];
 
-/** Returns the left-border colour that carries the tone on a foreground card. */
 export const getScheduleCalendarEventAccentClassName = (
     event: ScheduleCalendarEvent,
 ): string => eventAccentClasses[event.tone];
