@@ -8,6 +8,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { baseRefFrom, readBaseBaseline } from './shrink-only-baseline.mjs';
+
 export const BASELINE = '.jscpd-baseline.json';
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -19,15 +21,8 @@ export function baselineGrowth(base, current) {
         .map(([fingerprint]) => fingerprint);
 }
 
-function readBaseBaseline(ref) {
-    const result = spawnSync('git', ['show', `${ref}:${BASELINE}`], { cwd: repoRoot, encoding: 'utf8' });
-    // The base ref predates the gate, so there is nothing for the baseline to grow against.
-    return result.status === 0 ? JSON.parse(result.stdout) : null;
-}
-
 function main(argv) {
-    const baseIndex = argv.indexOf('--base');
-    const baseRef = baseIndex >= 0 ? argv[baseIndex + 1] : 'origin/main';
+    const baseRef = baseRefFrom(argv);
 
     const scan = spawnSync('pnpm', ['exec', 'jscpd', '--fail-on-new-clones', '--no-colors'], {
         cwd: repoRoot,
@@ -39,7 +34,7 @@ function main(argv) {
         console.error('\nNEW CLONE: extract the repeated code into one shared place instead of copying it.');
     }
 
-    const base = readBaseBaseline(baseRef);
+    const base = readBaseBaseline(baseRef, BASELINE);
     if (base) {
         const current = JSON.parse(readFileSync(new URL(`../../${BASELINE}`, import.meta.url), 'utf8'));
         const grown = baselineGrowth(base, current);

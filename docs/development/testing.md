@@ -228,6 +228,32 @@ with the change:
 node scripts/claude/validate-file-length.mjs --write-baseline
 ```
 
+## Comment gate
+
+`node scripts/claude/validate-comment-length.mjs` holds the rule "a comment says
+why, in one line" (`CLAUDE.md`) to at most three lines of text per block. A
+block is a run of full-line `//` or `#` comments, a `/* */` or JSX comment, or a
+Python docstring; delimiter-only and empty comment lines do not count. It reads
+every TS, TSX, MJS and PY file under `apps/`, `scripts/` and `.claude/hooks/`,
+tests included, except migrations and the generated `components/ui` primitives.
+Three things stay whole: a block holding or directly above an `eslint-disable`,
+a block holding `@knipignore`, and any file a `scripts/claude/validate-*.mjs`
+names by path, since that validator may be reading its comments.
+
+The blocks already longer are recorded by fingerprint of their text, per file,
+in `scripts/claude/comment-length-baseline.json`. A block missing from it fails
+with its file and line, so does a baseline that gained an entry against
+`origin/main`, and a recorded block that is gone must leave the baseline in the
+same change. Rewording a recorded block changes its fingerprint, which makes it
+new: shorten it rather than recording it again.
+
+```bash
+node scripts/claude/validate-comment-length.mjs --write-baseline
+```
+
+The three shrink-only gates (copy-paste, file length, comments) read their
+baseline on the base ref through `scripts/claude/shrink-only-baseline.mjs`.
+
 ## Optional local hooks
 
 `apps/web/.pre-commit-config.yaml` carries checks the Nx gates do not run,

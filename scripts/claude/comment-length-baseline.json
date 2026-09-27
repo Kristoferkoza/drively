@@ -1,0 +1,2160 @@
+{
+  "limit": 3,
+  "files": {
+    ".claude/hooks/checkpoint-work.mjs": [
+      "48efeac765ad",
+      "f0580640467f",
+      "f8638f9c8b20"
+    ],
+    ".claude/hooks/language-guard.mjs": [
+      "1541e00736d1",
+      "6c6c820ea486",
+      "c152968bc9e1",
+      "cda7f594a1a7"
+    ],
+    ".claude/hooks/pr-policy-guard.mjs": [
+      "87d2f531fe15",
+      "a5e250e67206"
+    ],
+    "apps/backend/apps/common/search.py": [
+      "22a548a4b83d"
+    ],
+    "apps/backend/apps/licensing/serializers.py": [
+      "b860a763a7ff"
+    ],
+    "apps/backend/apps/licensing/services.py": [
+      "3e12c0bccd36",
+      "e751478445f1"
+    ],
+    "apps/backend/apps/payments/providers/przelewy24.py": [
+      "a51b0174e673"
+    ],
+    "apps/backend/apps/schools/admin/leads.py": [
+      "b170d63aa183",
+      "fe7cae012fde"
+    ],
+    "apps/backend/apps/schools/admin/student_leads.py": [
+      "fe9a2d606c3f"
+    ],
+    "apps/backend/apps/schools/analytics_cache_signals.py": [
+      "dc9beb7c1ed0"
+    ],
+    "apps/backend/apps/schools/api/document_bulk_export.py": [
+      "d339a6aecc6d"
+    ],
+    "apps/backend/apps/schools/api/student_instructors.py": [
+      "5896e8594b7f"
+    ],
+    "apps/backend/apps/schools/management/commands/find_scope_contradictions.py": [
+      "0b137c015be0"
+    ],
+    "apps/backend/apps/schools/management/commands/import_school_roster.py": [
+      "1e3132cec8c7"
+    ],
+    "apps/backend/apps/schools/models/utils.py": [
+      "dda953313794"
+    ],
+    "apps/backend/apps/schools/permission_key_sets.py": [
+      "1dadc9ddf751",
+      "3ce23cae743e",
+      "81ec322b824b",
+      "8974f28817c2",
+      "da8fb1c07a57"
+    ],
+    "apps/backend/apps/schools/presenters/exams.py": [
+      "79427da17da9",
+      "d64126383b79"
+    ],
+    "apps/backend/apps/schools/presenters/moderation.py": [
+      "dc12aff9b4a9"
+    ],
+    "apps/backend/apps/schools/presenters/users.py": [
+      "261065fe51d0",
+      "b5e393bc5f1b",
+      "fb3979fcb206"
+    ],
+    "apps/backend/apps/schools/presenters/vehicles.py": [
+      "5f854071bfc5"
+    ],
+    "apps/backend/apps/schools/sensitivity.py": [
+      "1301963c443b",
+      "4708e86fe4d3",
+      "6f35fe168230",
+      "ada7eb291a46",
+      "cda787035a8b",
+      "d849f3932497"
+    ],
+    "apps/backend/apps/schools/serializers/membership.py": [
+      "07a01545f24b"
+    ],
+    "apps/backend/apps/schools/serializers/queries.py": [
+      "9039eeb1b65d"
+    ],
+    "apps/backend/apps/schools/services/lesson_mutations.py": [
+      "6cafe0886e80"
+    ],
+    "apps/backend/apps/schools/services/lesson_scheduling.py": [
+      "fa3430138024"
+    ],
+    "apps/backend/apps/schools/services/membership.py": [
+      "daa6b8ba91c5"
+    ],
+    "apps/backend/apps/schools/signals.py": [
+      "6770bf3ca221",
+      "75254b2e4451",
+      "a3b29c597ff6"
+    ],
+    "apps/backend/apps/schools/slot_rules.py": [
+      "b4a54a74e1a1"
+    ],
+    "apps/backend/apps/schools/throttling.py": [
+      "3b3f61b3c0c4"
+    ],
+    "apps/backend/config/logging_config.py": [
+      "82293bb58ef1"
+    ],
+    "apps/backend/config/rest_framework_config.py": [
+      "aa2e15f0474f",
+      "f4222323a887"
+    ],
+    "apps/backend/config/settings.py": [
+      "04856fc5ed97",
+      "19f6cf65ea56",
+      "41f0a6b29061",
+      "61e386454cc4",
+      "88ab9cc20649",
+      "9f1cb426739b",
+      "d1bf47d1030a"
+    ],
+    "apps/backend/config/startup_checks.py": [
+      "54a6d8c5bc88"
+    ],
+    "apps/backend/config/throttle_rates.py": [
+      "16be2dacb299",
+      "5fd875b57b46",
+      "7dbd6135e868",
+      "a1250cb696f4",
+      "e3de26f9a681",
+      "ffa4ec1bf01c"
+    ],
+    "apps/backend/config/throttle_scaling.py": [
+      "7e6bf036f6a7"
+    ],
+    "apps/backend/tests/api_schema_baseline.py": [
+      "9ca07ae0637d"
+    ],
+    "apps/backend/tests/common/test_atomic_throttling.py": [
+      "3d71f05932fe"
+    ],
+    "apps/backend/tests/common/test_aware_datetimes.py": [
+      "f89051b54f87"
+    ],
+    "apps/backend/tests/common/test_client_address_throttling.py": [
+      "0e3efe56ee62",
+      "f35299160937"
+    ],
+    "apps/backend/tests/common/test_day_bounds.py": [
+      "c37c11974277"
+    ],
+    "apps/backend/tests/common/test_panel_urls.py": [
+      "b180f68565a4"
+    ],
+    "apps/backend/tests/common/test_search_words.py": [
+      "d221a9c7fe98"
+    ],
+    "apps/backend/tests/common/test_throttle_rate_multiplier.py": [
+      "8c5d6e56c4f8"
+    ],
+    "apps/backend/tests/common/test_throttle_window_race.py": [
+      "96e4971d1329",
+      "cc80e0819de2"
+    ],
+    "apps/backend/tests/common/test_user_burst_rate_limit.py": [
+      "08ce1a200a75"
+    ],
+    "apps/backend/tests/conftest.py": [
+      "413144375fa1",
+      "c06e93635d99",
+      "e40cec2f6b93",
+      "f3c1e0a8e7f9"
+    ],
+    "apps/backend/tests/driver_zone/test_author_stats.py": [
+      "4fa1c9681712"
+    ],
+    "apps/backend/tests/driver_zone/test_editorial_drafts.py": [
+      "3c3719bb7a72",
+      "5046f65c9e16"
+    ],
+    "apps/backend/tests/driver_zone/test_learner_declarations.py": [
+      "dcd69c35d9b5",
+      "e80bcc746a6e"
+    ],
+    "apps/backend/tests/driver_zone/test_moderation_submissions.py": [
+      "24bdac366845"
+    ],
+    "apps/backend/tests/driver_zone/test_public_content_reads.py": [
+      "86d018990871",
+      "f9fb0a4203fd"
+    ],
+    "apps/backend/tests/helpers/api.py": [
+      "b1d1be6e1e7b"
+    ],
+    "apps/backend/tests/helpers/email.py": [
+      "1da191f31829"
+    ],
+    "apps/backend/tests/helpers/schools.py": [
+      "0c90db5ebc8f",
+      "31ad8afa1866",
+      "320ab88c0159",
+      "325f4a05ab81",
+      "512958c58ff8",
+      "751b3596ba99",
+      "b8ae284733a7",
+      "bc21f02538fc",
+      "cb66f6803a78",
+      "d779f7c3c3d7"
+    ],
+    "apps/backend/tests/helpers/throttling.py": [
+      "532149466ee1",
+      "a6d0518a131b"
+    ],
+    "apps/backend/tests/helpers/users.py": [
+      "6ca59b82c923",
+      "8cfbac70b54a"
+    ],
+    "apps/backend/tests/payments/helpers.py": [
+      "42c5dd287e31",
+      "91c6ed6dfd60"
+    ],
+    "apps/backend/tests/payments/test_checkout_promotion_discounts.py": [
+      "00789cdec1d6",
+      "6ec450166762"
+    ],
+    "apps/backend/tests/payments/test_checkout_webhooks.py": [
+      "10266ffe70f8"
+    ],
+    "apps/backend/tests/payments/test_checkout.py": [
+      "2807c3b960f6"
+    ],
+    "apps/backend/tests/payments/test_commission_rate_matches_the_product.py": [
+      "196ce4351869",
+      "c2381134f970"
+    ],
+    "apps/backend/tests/payments/test_consents.py": [
+      "8a367b4d00c1"
+    ],
+    "apps/backend/tests/payments/test_demo_payment_admin_access.py": [
+      "cbc5788186ec"
+    ],
+    "apps/backend/tests/payments/test_entitlement_renewal.py": [
+      "b0599140cf6f",
+      "e98a9468abfc"
+    ],
+    "apps/backend/tests/payments/test_provider_registry.py": [
+      "8dec8562c379"
+    ],
+    "apps/backend/tests/payments/test_przelewy24_adapter.py": [
+      "8da4f582c1cb",
+      "9488e1b32641",
+      "c73d54227fba"
+    ],
+    "apps/backend/tests/payments/test_refund_concurrency.py": [
+      "032118ce0ec4",
+      "5dede0884d73",
+      "8aff6cfb9049",
+      "8bd5dd116a36"
+    ],
+    "apps/backend/tests/payments/test_refund_lifecycle.py": [
+      "806298fe79c6"
+    ],
+    "apps/backend/tests/payments/test_refund_reconciliation.py": [
+      "4ad14bccef14"
+    ],
+    "apps/backend/tests/payments/test_refund_types.py": [
+      "e6d6776e5238"
+    ],
+    "apps/backend/tests/payments/test_school_service_refund_unwind.py": [
+      "64fd9cdf4a32"
+    ],
+    "apps/backend/tests/payments/test_seller_onboarding.py": [
+      "8683eba92729"
+    ],
+    "apps/backend/tests/payments/test_subscriptions.py": [
+      "dbec6cacc7e3"
+    ],
+    "apps/backend/tests/schools/conftest.py": [
+      "23bf62506684",
+      "2aefcbbf45c1",
+      "9bdf48b56274",
+      "a4ba47f85066"
+    ],
+    "apps/backend/tests/schools/lessons/test_backdated_scheduling.py": [
+      "f405ec53c08e"
+    ],
+    "apps/backend/tests/schools/lessons/test_branch_scoped_sources.py": [
+      "df5425dd2a3d"
+    ],
+    "apps/backend/tests/schools/lessons/test_completion.py": [
+      "5eca3878f501",
+      "f268e418bc6f"
+    ],
+    "apps/backend/tests/schools/lessons/test_conflict_messages.py": [
+      "93519b1940bc",
+      "b534bd64519a",
+      "f1191050f2f3"
+    ],
+    "apps/backend/tests/schools/lessons/test_creation_scope.py": [
+      "0c204ca1c634"
+    ],
+    "apps/backend/tests/schools/lessons/test_detail.py": [
+      "332f245f8f5a"
+    ],
+    "apps/backend/tests/schools/lessons/test_documentation_access_parity.py": [
+      "09ce749c11d9",
+      "4c227b3abffa"
+    ],
+    "apps/backend/tests/schools/lessons/test_documentation_card.py": [
+      "2b85a1c158cf",
+      "3e41dd7d8115",
+      "fae0948c2c5a"
+    ],
+    "apps/backend/tests/schools/lessons/test_documentation_completion_service.py": [
+      "41d124ff0b3a"
+    ],
+    "apps/backend/tests/schools/lessons/test_documentation_escalation_branch_scope.py": [
+      "b78251c15162"
+    ],
+    "apps/backend/tests/schools/lessons/test_documentation_outstanding_api.py": [
+      "45fd2c3461c2",
+      "60cf20796c21",
+      "d7c4ffdfdf1c"
+    ],
+    "apps/backend/tests/schools/lessons/test_documentation_reminder_command.py": [
+      "7aabd67b0cad",
+      "a28f4a94abd4"
+    ],
+    "apps/backend/tests/schools/lessons/test_documentation_reminder_service.py": [
+      "71a7d7a343c3"
+    ],
+    "apps/backend/tests/schools/lessons/test_lesson_documentation_api.py": [
+      "1c424fa1dc04",
+      "40b6473c54d8"
+    ],
+    "apps/backend/tests/schools/lessons/test_lesson_entry_amendment_daily_limit.py": [
+      "20bed32e9bdb",
+      "5b8bde28705f"
+    ],
+    "apps/backend/tests/schools/lessons/test_lesson_entry_amendment_day.py": [
+      "5a30c6f8cad6",
+      "76252b4fec8b"
+    ],
+    "apps/backend/tests/schools/lessons/test_lesson_entry_amendment_practice_units.py": [
+      "1bb07bf3c88d",
+      "b7aa03ba7f51",
+      "fbba3f677cd8"
+    ],
+    "apps/backend/tests/schools/lessons/test_lesson_entry_edit_daily_limit.py": [
+      "1ebac4dabd58"
+    ],
+    "apps/backend/tests/schools/lessons/test_lesson_status_amendment.py": [
+      "0abfb3f23f96",
+      "8ff476495097",
+      "9c48f1be4436",
+      "ae0f220c3dce",
+      "b848564c2fea",
+      "f6a5a8d5e68a",
+      "fdf25321cc34"
+    ],
+    "apps/backend/tests/schools/lessons/test_listing.py": [
+      "9ac44e996e4f",
+      "c87366d3c894"
+    ],
+    "apps/backend/tests/schools/lessons/test_next_lesson_awaiting_confirmation.py": [
+      "8e3b2e377d99"
+    ],
+    "apps/backend/tests/schools/lessons/test_scheduling.py": [
+      "b04e269d17be",
+      "c58b596a3f97",
+      "f5972b720be9"
+    ],
+    "apps/backend/tests/schools/lessons/test_student_booking.py": [
+      "bd8ec0d7f112"
+    ],
+    "apps/backend/tests/schools/lessons/test_student_cancel_reschedule.py": [
+      "79d7b4166919"
+    ],
+    "apps/backend/tests/schools/search/conftest.py": [
+      "b070fc0c2425"
+    ],
+    "apps/backend/tests/schools/search/test_city_slug_filter.py": [
+      "85eaf515a937"
+    ],
+    "apps/backend/tests/schools/search/test_course_offers.py": [
+      "c026fa7a6a33"
+    ],
+    "apps/backend/tests/schools/search/test_enrollment_duplicate_guard.py": [
+      "701bcf3d59c1"
+    ],
+    "apps/backend/tests/schools/search/test_enrollment.py": [
+      "3b90d8de29f1",
+      "6e3aede1bbd1"
+    ],
+    "apps/backend/tests/schools/search/test_funnel_events.py": [
+      "a519b4208774"
+    ],
+    "apps/backend/tests/schools/search/test_local_filters.py": [
+      "65ea5876448c"
+    ],
+    "apps/backend/tests/schools/search/test_location_reference_point.py": [
+      "d97b9c88ef47"
+    ],
+    "apps/backend/tests/schools/search/test_offer_seat_capacity.py": [
+      "dcd04f7a0d4c"
+    ],
+    "apps/backend/tests/schools/search/test_offer_verification.py": [
+      "64e23ac57f75",
+      "a7d27f14da09"
+    ],
+    "apps/backend/tests/schools/search/test_public_cities.py": [
+      "12cb148fd839",
+      "63360da25cda",
+      "d03ac0b16df0"
+    ],
+    "apps/backend/tests/schools/search/test_public_contact_privacy.py": [
+      "077b10232064",
+      "51797d956835"
+    ],
+    "apps/backend/tests/schools/search/test_public_discovery_throttling.py": [
+      "1fa692c977ae"
+    ],
+    "apps/backend/tests/schools/search/test_public_funnel_steps.py": [
+      "6688d468d715"
+    ],
+    "apps/backend/tests/schools/search/test_public_pass_rate_privacy.py": [
+      "2d45426a04f9"
+    ],
+    "apps/backend/tests/schools/search/test_public_sitemap.py": [
+      "ab4a8dadaf5c",
+      "bc8fff1b879c",
+      "ff1e5b4b0efc"
+    ],
+    "apps/backend/tests/schools/test_analytics_cache.py": [
+      "77d701a5be05"
+    ],
+    "apps/backend/tests/schools/test_analytics_data_scope.py": [
+      "619c4f30b43d",
+      "a13f9c9c0b76",
+      "ba11ecd00909"
+    ],
+    "apps/backend/tests/schools/test_api_school_scope.py": [
+      "34774089121a",
+      "379b84888f77",
+      "d1661b55f925",
+      "fd94593aca97"
+    ],
+    "apps/backend/tests/schools/test_authority_reports.py": [
+      "22d645841fa2"
+    ],
+    "apps/backend/tests/schools/test_availability_preview_scope.py": [
+      "3a230f75b535"
+    ],
+    "apps/backend/tests/schools/test_availability_slot_logic.py": [
+      "406c21ccb1a8",
+      "a9457e4980b9",
+      "cf378d36e76e"
+    ],
+    "apps/backend/tests/schools/test_branch_choice_on_create.py": [
+      "2097aa9a91c1",
+      "f9635288374a"
+    ],
+    "apps/backend/tests/schools/test_branch_detail.py": [
+      "22d0dca60c46",
+      "520ffb89bd9d"
+    ],
+    "apps/backend/tests/schools/test_branch_management.py": [
+      "3515ac5e44bb",
+      "86b784fb47d4",
+      "8df16ca91cbb"
+    ],
+    "apps/backend/tests/schools/test_branch_on_create.py": [
+      "c15b835ace0b"
+    ],
+    "apps/backend/tests/schools/test_branch_on_unfiled_records.py": [
+      "6c27c63b310e",
+      "95248fa4deea",
+      "97da31d8de56"
+    ],
+    "apps/backend/tests/schools/test_branch_scoped_documentation.py": [
+      "1862a235f4e8"
+    ],
+    "apps/backend/tests/schools/test_calendar.py": [
+      "0c1a3489902e",
+      "3325a46d66e1",
+      "44c79b16fa0c"
+    ],
+    "apps/backend/tests/schools/test_candidate_profile_api.py": [
+      "a7d75dd073da"
+    ],
+    "apps/backend/tests/schools/test_candidate_profile_archiving.py": [
+      "11c83b1f6b19"
+    ],
+    "apps/backend/tests/schools/test_candidate_profile_row_level_security.py": [
+      "5726e2ec9aae"
+    ],
+    "apps/backend/tests/schools/test_candidate_profile_school_api.py": [
+      "f72754e3c9cf"
+    ],
+    "apps/backend/tests/schools/test_candidate_profile_transitions.py": [
+      "b3bf2e9f380a"
+    ],
+    "apps/backend/tests/schools/test_candidate_profile.py": [
+      "28d6d009b817",
+      "f119e1c62b66"
+    ],
+    "apps/backend/tests/schools/test_capabilities.py": [
+      "316e96199440",
+      "721a680d6bec"
+    ],
+    "apps/backend/tests/schools/test_capability_gates.py": [
+      "0017070e4d8b"
+    ],
+    "apps/backend/tests/schools/test_capacity_planning.py": [
+      "3d23f6e871ca",
+      "618636b90378",
+      "e16000db1c1a"
+    ],
+    "apps/backend/tests/schools/test_completion_certificate.py": [
+      "60d9c56bee91",
+      "7caba4bb641c",
+      "d8d1492fb8e1"
+    ],
+    "apps/backend/tests/schools/test_completion_package.py": [
+      "74f05944d716"
+    ],
+    "apps/backend/tests/schools/test_connections.py": [
+      "501999677523"
+    ],
+    "apps/backend/tests/schools/test_content_reports.py": [
+      "764a3382f00a"
+    ],
+    "apps/backend/tests/schools/test_course_closure.py": [
+      "475ecb84fae7"
+    ],
+    "apps/backend/tests/schools/test_course_document_placeholders.py": [
+      "90aeec147603",
+      "f647da875857"
+    ],
+    "apps/backend/tests/schools/test_course_installments.py": [
+      "65ab531a8138"
+    ],
+    "apps/backend/tests/schools/test_course_payment_refunds.py": [
+      "8b4995822545"
+    ],
+    "apps/backend/tests/schools/test_dashboard.py": [
+      "0c9554836877",
+      "8d73d42e1937",
+      "a31d11e72b8f",
+      "cd56a946a4c4"
+    ],
+    "apps/backend/tests/schools/test_data_export_under_row_level_security.py": [
+      "ac36fa0c9b71"
+    ],
+    "apps/backend/tests/schools/test_data_scope_denials.py": [
+      "56b2f6c15093",
+      "99d0cfcd3f6b",
+      "cde3c7751e76",
+      "fd5682a4e0af"
+    ],
+    "apps/backend/tests/schools/test_data_scope_on_direct_lookups.py": [
+      "75f2801edf01"
+    ],
+    "apps/backend/tests/schools/test_data_sensitivity.py": [
+      "0f8948e0dc5c",
+      "1e518300d23a",
+      "fe1003391f5b"
+    ],
+    "apps/backend/tests/schools/test_document_bulk_export_rate_limit.py": [
+      "1807e2e91029",
+      "1be4e9689603"
+    ],
+    "apps/backend/tests/schools/test_document_bulk_export_security.py": [
+      "f7fa06892382"
+    ],
+    "apps/backend/tests/schools/test_document_bulk_export.py": [
+      "7f92fbfdbac5",
+      "fc642f986532"
+    ],
+    "apps/backend/tests/schools/test_document_permissions_consistency.py": [
+      "2f39fd455077",
+      "b841be76fc04"
+    ],
+    "apps/backend/tests/schools/test_document_snapshots.py": [
+      "95186e97839d"
+    ],
+    "apps/backend/tests/schools/test_document_status_concurrency.py": [
+      "5dede0884d73",
+      "9efd6c72e40f"
+    ],
+    "apps/backend/tests/schools/test_document_templates.py": [
+      "c43a6d6bb779"
+    ],
+    "apps/backend/tests/schools/test_documentation_hard_delete_protection.py": [
+      "cdd7011694e0"
+    ],
+    "apps/backend/tests/schools/test_documentation_report.py": [
+      "26ea6a806e26",
+      "2cf8f72c0f24",
+      "6a17f89bc428"
+    ],
+    "apps/backend/tests/schools/test_enrollment_source.py": [
+      "56c61c1755db",
+      "c952ad4325dc"
+    ],
+    "apps/backend/tests/schools/test_exam_result_concurrency.py": [
+      "5dede0884d73",
+      "88378f9b5e7d"
+    ],
+    "apps/backend/tests/schools/test_exams.py": [
+      "0d22ca4868f8",
+      "3197daf84366",
+      "3ceace667449",
+      "499b191f8d3d",
+      "5d6e1e228b8e",
+      "9d56b9438de0",
+      "9fc4b7b7f17d",
+      "b493c39babbf",
+      "c1e5ce42f8b9",
+      "db40f10293b4"
+    ],
+    "apps/backend/tests/schools/test_finance_export_ceiling.py": [
+      "f56fb3b2b4ea"
+    ],
+    "apps/backend/tests/schools/test_finances.py": [
+      "90ac5b24d9ed"
+    ],
+    "apps/backend/tests/schools/test_fleet_report.py": [
+      "26ea6a806e26",
+      "2e0a35ff20a9"
+    ],
+    "apps/backend/tests/schools/test_instructor_active_students.py": [
+      "bc28499ba6d8"
+    ],
+    "apps/backend/tests/schools/test_instructor_settlements.py": [
+      "9f8e482f08ce",
+      "ba577756d0db"
+    ],
+    "apps/backend/tests/schools/test_internal_exam_sheet.py": [
+      "e1f22a899f7e"
+    ],
+    "apps/backend/tests/schools/test_join_request_visibility.py": [
+      "cc183bcaf36d"
+    ],
+    "apps/backend/tests/schools/test_last_full_access_concurrency.py": [
+      "8f73cd181759"
+    ],
+    "apps/backend/tests/schools/test_leakage_report.py": [
+      "4b8e37267152"
+    ],
+    "apps/backend/tests/schools/test_learner_sees_installments.py": [
+      "61c4d287844c"
+    ],
+    "apps/backend/tests/schools/test_lesson_backdated.py": [
+      "42adadade309",
+      "8438179ac113",
+      "b3fac35fca39"
+    ],
+    "apps/backend/tests/schools/test_lesson_booking_concurrency.py": [
+      "3ceb28e39319",
+      "5dede0884d73",
+      "8523da7cc019",
+      "bb1e9128a265",
+      "f4eaff743b56",
+      "f75da7e1669b"
+    ],
+    "apps/backend/tests/schools/test_lesson_daily_practice_limit.py": [
+      "01cbb7f62f84",
+      "a5ae6c842e55"
+    ],
+    "apps/backend/tests/schools/test_lesson_direct_manipulation.py": [
+      "616ab598068e",
+      "fa65868901ee"
+    ],
+    "apps/backend/tests/schools/test_lesson_documentation_helpers.py": [
+      "1006d09cb30d"
+    ],
+    "apps/backend/tests/schools/test_lesson_documentation_retention.py": [
+      "e3316851c2fa"
+    ],
+    "apps/backend/tests/schools/test_lesson_list_scope.py": [
+      "16e6185bab36"
+    ],
+    "apps/backend/tests/schools/test_lesson_reminders.py": [
+      "f88f90f60aec"
+    ],
+    "apps/backend/tests/schools/test_lesson_scheduling_dst_fold.py": [
+      "db9d032dffe4"
+    ],
+    "apps/backend/tests/schools/test_managerial_finance.py": [
+      "a10a6e7d1d68",
+      "ec0ce2794276",
+      "f79f6891d6ff"
+    ],
+    "apps/backend/tests/schools/test_marketplace_api_flag.py": [
+      "83c50bdb4515",
+      "d63152dcb36b"
+    ],
+    "apps/backend/tests/schools/test_membership_authorization_serializer.py": [
+      "7ff591359314",
+      "d95a758619f6"
+    ],
+    "apps/backend/tests/schools/test_membership_kill_switch.py": [
+      "fabfd7a2fcc9"
+    ],
+    "apps/backend/tests/schools/test_membership_permissions.py": [
+      "4812fe1a450d"
+    ],
+    "apps/backend/tests/schools/test_message_templates.py": [
+      "869f447c101d"
+    ],
+    "apps/backend/tests/schools/test_object_scope.py": [
+      "194865c23daa",
+      "1cc90fcc8bf6",
+      "40e77b0ae360",
+      "8142a862c965"
+    ],
+    "apps/backend/tests/schools/test_operations_inbox_filters.py": [
+      "7b75d252d17d"
+    ],
+    "apps/backend/tests/schools/test_operations_inbox.py": [
+      "0d9fc6e3b1b6",
+      "5deecb38eb45",
+      "7a776d6c2701",
+      "be8887446b7c",
+      "d02ac6502001"
+    ],
+    "apps/backend/tests/schools/test_panel_list_query_counts.py": [
+      "29425fbf2e0f",
+      "619a9ca711b7",
+      "92dfefbc06a3",
+      "bc2ba3bcf192",
+      "c2822d90304e",
+      "c563254cf203",
+      "dbc3a0bd6b26",
+      "e29f32f223df"
+    ],
+    "apps/backend/tests/schools/test_pass_rate_breakdown.py": [
+      "2ad3703b8eb8"
+    ],
+    "apps/backend/tests/schools/test_permission_catalog_endpoint.py": [
+      "0860c02244ec",
+      "150616961b49"
+    ],
+    "apps/backend/tests/schools/test_permission_groups.py": [
+      "0d8e5d173576",
+      "93545045db05",
+      "a456bc972f12",
+      "aacb9a57e5e6"
+    ],
+    "apps/backend/tests/schools/test_phase5_scope.py": [
+      "62b59bdfe09e"
+    ],
+    "apps/backend/tests/schools/test_preferred_instructor_queue_scope.py": [
+      "41e95df938c0"
+    ],
+    "apps/backend/tests/schools/test_readiness.py": [
+      "17a7738d743f",
+      "80c6ee80365b",
+      "9422ac028e73",
+      "a84b9891fc4b",
+      "cf6db3aeb29f",
+      "fb46131e4b75"
+    ],
+    "apps/backend/tests/schools/test_receivables_aging.py": [
+      "0e83c586913a",
+      "3003b6efec12",
+      "412108f13229"
+    ],
+    "apps/backend/tests/schools/test_review_author_privacy.py": [
+      "6bd0c4fc5aff"
+    ],
+    "apps/backend/tests/schools/test_review_quality.py": [
+      "7b7479022951"
+    ],
+    "apps/backend/tests/schools/test_roster_import.py": [
+      "256a534434a8",
+      "627ce7defc68",
+      "950617c86685"
+    ],
+    "apps/backend/tests/schools/test_row_level_security_floor.py": [
+      "3df19f912d27",
+      "70da6e16333a"
+    ],
+    "apps/backend/tests/schools/test_row_level_security_more.py": [
+      "7c940189e632"
+    ],
+    "apps/backend/tests/schools/test_row_level_security_personal_data.py": [
+      "cdff55ee217f",
+      "f0b35c0a4046"
+    ],
+    "apps/backend/tests/schools/test_row_level_security.py": [
+      "508b90682c30",
+      "b5b74f3ecf40",
+      "c723d5edb914",
+      "dd295d10b86d"
+    ],
+    "apps/backend/tests/schools/test_school_analytics.py": [
+      "14b5e61fab73",
+      "19604715531f"
+    ],
+    "apps/backend/tests/schools/test_school_join_code.py": [
+      "03f5ba727f64",
+      "7d39982346c4",
+      "a88283df47a5",
+      "dbd85733a8e7"
+    ],
+    "apps/backend/tests/schools/test_school_leads.py": [
+      "f7c8c17d55b6"
+    ],
+    "apps/backend/tests/schools/test_school_modules.py": [
+      "2aa4796e46cd",
+      "3c750883c9e2",
+      "51118380d6b6",
+      "a489507ce098",
+      "baba21d44baa"
+    ],
+    "apps/backend/tests/schools/test_school_onboarding.py": [
+      "33728655cd53",
+      "e18f956746d8"
+    ],
+    "apps/backend/tests/schools/test_school_slug_routes.py": [
+      "b721ec378e3d"
+    ],
+    "apps/backend/tests/schools/test_scope_contradiction.py": [
+      "d4c4579fdeb1"
+    ],
+    "apps/backend/tests/schools/test_scope_escape_call_sites.py": [
+      "f845654ffd4d"
+    ],
+    "apps/backend/tests/schools/test_seed_branch_protection.py": [
+      "62c1e09e4313"
+    ],
+    "apps/backend/tests/schools/test_selector_capability_parity.py": [
+      "1f9f0e2242af",
+      "eadac0e402f9"
+    ],
+    "apps/backend/tests/schools/test_seller_account_endpoint.py": [
+      "21ec0560f63b"
+    ],
+    "apps/backend/tests/schools/test_service_sla.py": [
+      "412108f13229",
+      "62e68b4c7202",
+      "c96190b09775"
+    ],
+    "apps/backend/tests/schools/test_staff_certificates_edit.py": [
+      "4f055fb13063",
+      "8b2853851218",
+      "db05951f6738"
+    ],
+    "apps/backend/tests/schools/test_staff_join_request_grant.py": [
+      "273a7186b752",
+      "545b6533c875",
+      "ed207c80412d"
+    ],
+    "apps/backend/tests/schools/test_staff_list_scope.py": [
+      "8423fbf4ff25",
+      "8dbaad69e0e6",
+      "b217496d91a4"
+    ],
+    "apps/backend/tests/schools/test_staff_membership_audit_history.py": [
+      "dc26695f5381"
+    ],
+    "apps/backend/tests/schools/test_staff_permissions_edit.py": [
+      "270b7a85f657",
+      "7b1ae614d50e",
+      "d0110e364809",
+      "e10d6d45e3f7"
+    ],
+    "apps/backend/tests/schools/test_staff_status_update.py": [
+      "380aeb5be2d3",
+      "b756467b2df6"
+    ],
+    "apps/backend/tests/schools/test_staff_workload.py": [
+      "6054a7441326",
+      "e3b58c1d9e67"
+    ],
+    "apps/backend/tests/schools/test_staff.py": [
+      "28e73439b714"
+    ],
+    "apps/backend/tests/schools/test_student_contract.py": [
+      "1c73c596df2f",
+      "39b454d7ce6d"
+    ],
+    "apps/backend/tests/schools/test_student_enrollment_from_panel.py": [
+      "7d7f4edb3f55",
+      "b40ffd57523f"
+    ],
+    "apps/backend/tests/schools/test_student_invitation.py": [
+      "6f730681cc61",
+      "88cec27b3ca8"
+    ],
+    "apps/backend/tests/schools/test_student_lead_admin.py": [
+      "6e2c909a798a"
+    ],
+    "apps/backend/tests/schools/test_student_leads.py": [
+      "a22840e5bf7f"
+    ],
+    "apps/backend/tests/schools/test_student_list_scope.py": [
+      "0afa8b1f4a5e",
+      "4533d489ea99",
+      "ebbae2b42c95"
+    ],
+    "apps/backend/tests/schools/test_student_money_classification.py": [
+      "fa71a494c033"
+    ],
+    "apps/backend/tests/schools/test_student_pipeline.py": [
+      "412108f13229",
+      "ce1555402470"
+    ],
+    "apps/backend/tests/schools/test_student_theory_access.py": [
+      "ae389b9d4fba"
+    ],
+    "apps/backend/tests/schools/test_students.py": [
+      "ed1daf5d4119"
+    ],
+    "apps/backend/tests/schools/test_tenant_floor_coverage.py": [
+      "290f084e2a2b",
+      "49f45b59b9c9",
+      "f8eca436af44"
+    ],
+    "apps/backend/tests/schools/test_tenant_isolation.py": [
+      "958a4d8cec07",
+      "d10d21806506"
+    ],
+    "apps/backend/tests/schools/test_tenant_scope_guard.py": [
+      "4209959053dd",
+      "46ddb0a1de04",
+      "95059266d0b2"
+    ],
+    "apps/backend/tests/schools/test_theory_practice_signal.py": [
+      "a5348e70c46c"
+    ],
+    "apps/backend/tests/schools/test_theory_schedule.py": [
+      "122cc781ef38"
+    ],
+    "apps/backend/tests/schools/test_theory_sessions.py": [
+      "4e67e1cc12cd",
+      "4e75b15a45aa",
+      "4f0dbd6d0b45",
+      "9f7e6d15b139",
+      "a161a9859575",
+      "dce3334397ac",
+      "f3700bd6efc2"
+    ],
+    "apps/backend/tests/schools/test_training_funnel.py": [
+      "b47fe988a815"
+    ],
+    "apps/backend/tests/schools/test_training_register.py": [
+      "ad863c77090d"
+    ],
+    "apps/backend/tests/schools/test_user_calendar.py": [
+      "12ce64ad53ac",
+      "54a76fe4c548",
+      "77b053578481",
+      "a2d4e33ab949",
+      "c6e583599a41"
+    ],
+    "apps/backend/tests/schools/test_weekly_analytics_report.py": [
+      "939dce6c6e99"
+    ],
+    "apps/backend/tests/schools/test_work_permission_presets.py": [
+      "846275d5d643"
+    ],
+    "apps/backend/tests/test_api_schema_coverage.py": [
+      "3bf999ead4e4",
+      "66a2124f36f2",
+      "7ca988637452",
+      "eca32570c090"
+    ],
+    "apps/backend/tests/test_api_schema_matches_responses.py": [
+      "228dcb66d62a",
+      "bb5fa00e4a09",
+      "cb3fc05bda66",
+      "f1d61bf5fec3"
+    ],
+    "apps/backend/tests/test_cache_startup_signal.py": [
+      "d8c9bfca99ea"
+    ],
+    "apps/backend/tests/test_demo_background.py": [
+      "d4b52b3d0e9a"
+    ],
+    "apps/backend/tests/test_demo_seed_copy.py": [
+      "6ee40b3a5dfc"
+    ],
+    "apps/backend/tests/test_demo_seed_preconditions.py": [
+      "46f972b004d3",
+      "a93355d6dddf"
+    ],
+    "apps/backend/tests/test_demo_seed_presentation.py": [
+      "9dc6eb3529f8",
+      "a92450833578"
+    ],
+    "apps/backend/tests/test_demo_seed_synthetic_reviews.py": [
+      "82536fdfd11e",
+      "cc09cc7f00e1"
+    ],
+    "apps/backend/tests/test_demo_seed_volume.py": [
+      "4b4b839004ae",
+      "50f48d1d6845"
+    ],
+    "apps/backend/tests/test_demo_seed.py": [
+      "02799d51e475",
+      "178920bf7d39",
+      "1a46fc69e911",
+      "2aa1ab13b341",
+      "39a42fa9e5e1",
+      "62115c0c4990",
+      "7ba1885a5b71",
+      "931c6dde0088",
+      "a98cd8a3cce3",
+      "eac324300203",
+      "f74ddc5a9062"
+    ],
+    "apps/backend/tests/test_error_shape.py": [
+      "7ed2be918221",
+      "de885fe5838e"
+    ],
+    "apps/backend/tests/test_healthz.py": [
+      "f831f97a921d"
+    ],
+    "apps/backend/tests/test_licensing.py": [
+      "4e4d41a086b3",
+      "52d72662ff46"
+    ],
+    "apps/backend/tests/test_observability.py": [
+      "045aad952f25",
+      "420275b01f2e",
+      "c8be7e176457"
+    ],
+    "apps/backend/tests/test_scheduled_commands.py": [
+      "95d0c083dc34"
+    ],
+    "apps/backend/tests/test_scheduled_tasks.py": [
+      "84aa608a9b6a",
+      "adae7a6100be"
+    ],
+    "apps/backend/tests/test_scheduler_heartbeat.py": [
+      "faaf821ca022"
+    ],
+    "apps/backend/tests/test_school_seed.py": [
+      "356b476749d2",
+      "d3577993102b"
+    ],
+    "apps/backend/tests/test_views_read_query_through_serializers.py": [
+      "9094ea8145fb"
+    ],
+    "apps/backend/tests/theory/test_answer_key_migration.py": [
+      "7391e329dd43",
+      "eeabbb3a131a"
+    ],
+    "apps/backend/tests/theory/test_catalog_attribution.py": [
+      "24bcced5637c"
+    ],
+    "apps/backend/tests/theory/test_catalog_release.py": [
+      "164f02990bd2"
+    ],
+    "apps/backend/tests/theory/test_media_urls.py": [
+      "5aee543a5159"
+    ],
+    "apps/backend/tests/theory/test_video_conversion_reruns.py": [
+      "a3f6088abf0a"
+    ],
+    "apps/backend/tests/users/test_account_anonymisation.py": [
+      "189f0b51d136",
+      "29d2cd6444cd",
+      "99b3cd2e3608",
+      "a1561c380d29",
+      "a845810b9901",
+      "b54a43c5c2fc",
+      "dfa2f3509a82"
+    ],
+    "apps/backend/tests/users/test_account_data_export.py": [
+      "0172d22fd870"
+    ],
+    "apps/backend/tests/users/test_auth_throttling.py": [
+      "78def4a30ce4",
+      "8284bc7f5d4f",
+      "b9598b9a5ebc"
+    ],
+    "apps/backend/tests/users/test_editor_flag.py": [
+      "4a0d1742bdc7"
+    ],
+    "apps/backend/tests/users/test_email_delivery.py": [
+      "3c548776d264",
+      "5e9aa87f1792",
+      "7189ee1bf076",
+      "a705498e7a5b"
+    ],
+    "apps/backend/tests/users/test_email_suppression.py": [
+      "631b0f86c633",
+      "8eb1a04e6c80"
+    ],
+    "apps/backend/tests/users/test_email_verification.py": [
+      "91b1a5fd3c6b"
+    ],
+    "apps/backend/tests/users/test_legal_consent.py": [
+      "a8950fb044bb"
+    ],
+    "apps/backend/tests/users/test_legal_gate_coverage.py": [
+      "e94d24725750"
+    ],
+    "apps/backend/tests/users/test_legal_gate.py": [
+      "2cdde4a6d281",
+      "7de2c0d1cfd0"
+    ],
+    "apps/backend/tests/users/test_password_session_revocation.py": [
+      "35053c367b41"
+    ],
+    "apps/backend/tests/users/test_password.py": [
+      "b875351d50a4"
+    ],
+    "apps/backend/tests/users/test_profile.py": [
+      "dd12ed5cb5a8",
+      "f4f5474fa020"
+    ],
+    "apps/backend/tests/users/test_school_entered_account_can_sign_in.py": [
+      "5a74cf8ee86f",
+      "e4969e914721"
+    ],
+    "apps/mobile/app/_layout.tsx": [
+      "e718393a2ebf"
+    ],
+    "apps/mobile/app/(app)/_layout.tsx": [
+      "2a79e1d7652b"
+    ],
+    "apps/mobile/app/(app)/(tabs)/index.tsx": [
+      "769899fe583e"
+    ],
+    "apps/mobile/app/(app)/(tabs)/kalendarz.tsx": [
+      "20459d93e873",
+      "823a5da8b001"
+    ],
+    "apps/mobile/app/(app)/(tabs)/powiadomienia.tsx": [
+      "0873d8a50d34",
+      "c862c2e0f49a"
+    ],
+    "apps/mobile/app/(app)/(tabs)/praca.tsx": [
+      "684ce7dbb895",
+      "93619d79e2e8",
+      "9a63abd282bb",
+      "cb52f33093d0",
+      "e8412e932b50"
+    ],
+    "apps/mobile/app/(app)/(tabs)/profil.tsx": [
+      "8cc300df02ee"
+    ],
+    "apps/mobile/app/(app)/(tabs)/strefa-kierowcy.tsx": [
+      "166ffdf8ec7c"
+    ],
+    "apps/mobile/app/(app)/(tabs)/teoria/_layout.tsx": [
+      "8b4510d091e7"
+    ],
+    "apps/mobile/app/(app)/(tabs)/teoria/egzamin.tsx": [
+      "add663288452",
+      "d6fdea870db6",
+      "e690f08c21c6"
+    ],
+    "apps/mobile/app/(app)/(tabs)/teoria/historia.tsx": [
+      "2aabb2e24659"
+    ],
+    "apps/mobile/app/(app)/(tabs)/teoria/index.tsx": [
+      "26f9d9550bb8",
+      "740a4321adf1",
+      "99ff479e3e23",
+      "ca1e762901f9"
+    ],
+    "apps/mobile/app/(app)/(tabs)/teoria/offline.tsx": [
+      "36b6f599a559",
+      "af418f5b9b18",
+      "c341be486fc2"
+    ],
+    "apps/mobile/app/(app)/(tabs)/wyszukiwarka.tsx": [
+      "093543d44a04"
+    ],
+    "apps/mobile/app/(app)/kurs/[uuid]/egzaminy.tsx": [
+      "66bc3dc8a54a",
+      "e597419a5045",
+      "f76c992e4d30"
+    ],
+    "apps/mobile/app/(app)/kurs/[uuid]/formalnosci.tsx": [
+      "2ad501e0627b"
+    ],
+    "apps/mobile/app/(app)/kurs/[uuid]/index.tsx": [
+      "70be0f9b6647",
+      "e86d83416e91"
+    ],
+    "apps/mobile/app/(app)/kurs/[uuid]/jazdy.tsx": [
+      "421243ac1793",
+      "6a3fbe0ce00e"
+    ],
+    "apps/mobile/app/(app)/kurs/[uuid]/umow.tsx": [
+      "080be22ed565",
+      "0a6a3cc7e123",
+      "f31b811d43c2"
+    ],
+    "apps/mobile/app/(app)/kurs/[uuid]/wiadomosci.tsx": [
+      "24886b200b71"
+    ],
+    "apps/mobile/app/(app)/platnosc/[uuid].tsx": [
+      "5f77cee01dcf"
+    ],
+    "apps/mobile/app/(app)/profil/bezpieczenstwo.tsx": [
+      "94a2584dc1d3"
+    ],
+    "apps/mobile/app/(app)/profil/platnosci.tsx": [
+      "7b1175580b44"
+    ],
+    "apps/mobile/app/(app)/profil/preferencje.tsx": [
+      "3d56e0b918ac",
+      "ecb0f04eeed4",
+      "f05668c2fa53"
+    ],
+    "apps/mobile/app/(app)/profil/reklamacja/[uuid].tsx": [
+      "0df3cb7bee7f",
+      "b537e0131f5b"
+    ],
+    "apps/mobile/app/(app)/profil/uslugi.tsx": [
+      "4608f33e7f9d",
+      "b39448556d38"
+    ],
+    "apps/mobile/app/(app)/profil/usun-konto.tsx": [
+      "37239fd92387"
+    ],
+    "apps/mobile/app/(app)/strefa-kierowcy/[uuid].tsx": [
+      "48373b8c567f"
+    ],
+    "apps/mobile/app/(app)/strefa-kierowcy/zapisane.tsx": [
+      "60be90526cb2"
+    ],
+    "apps/mobile/app/(app)/szkola-jazdy/[uuid].tsx": [
+      "3842a3e8bc22",
+      "429b2bf1ef95",
+      "6bfdfcad343a",
+      "6cb486a86042",
+      "80b879bee9c6",
+      "9d7d51c2ede5"
+    ],
+    "apps/mobile/app/(app)/szkola/[section].tsx": [
+      "e12b57c1d59c"
+    ],
+    "apps/mobile/app/(app)/szkola/dostepnosc.tsx": [
+      "42d38de0eb2a",
+      "7cacef6fba90",
+      "a266f6fceb4a",
+      "a76f26f5a309",
+      "fd00bc6a617e"
+    ],
+    "apps/mobile/app/(app)/szkola/finanse.tsx": [
+      "168904ac3d08",
+      "d29a4927625d"
+    ],
+    "apps/mobile/app/(app)/szkola/jazda/[uuid].tsx": [
+      "4f7cfb5b904f",
+      "51aa13bc1f6f",
+      "d681cc3993c2"
+    ],
+    "apps/mobile/app/(app)/szkola/jazdy.tsx": [
+      "3a4c4de7d861"
+    ],
+    "apps/mobile/app/(app)/szkola/kursanci.tsx": [
+      "54c1ee4ce364",
+      "d526943791ff"
+    ],
+    "apps/mobile/app/(app)/szkola/pojazdy/[uuid].tsx": [
+      "146538f5cd55",
+      "c925dae7561c"
+    ],
+    "apps/mobile/app/(app)/szkola/pojazdy/index.tsx": [
+      "0c1b41e1f432"
+    ],
+    "apps/mobile/app/(app)/szkola/skrzynka.tsx": [
+      "20dc396415f2",
+      "9b92e6f4641e",
+      "c38de35164ce"
+    ],
+    "apps/mobile/app/(app)/szkola/sloty.tsx": [
+      "7e024851dbe9",
+      "a7fdbb7779e4",
+      "f32af6f861af"
+    ],
+    "apps/mobile/app/(app)/szkola/wiadomosci/[uuid].tsx": [
+      "cdfb038ebb7d"
+    ],
+    "apps/mobile/app/(app)/szkola/zadania.tsx": [
+      "a06efb44e977"
+    ],
+    "apps/mobile/app/(app)/szkola/zapytania.tsx": [
+      "72bff8ea7d15",
+      "8c477ca9e971"
+    ],
+    "apps/mobile/app/(auth)/login.tsx": [
+      "265bcb36d0fc",
+      "333a0ab9155b",
+      "636d42d09c11"
+    ],
+    "apps/mobile/app/(auth)/rejestracja.tsx": [
+      "ee22a0eb10ce"
+    ],
+    "apps/mobile/app/(auth)/reset-hasla/[uid]/[token].tsx": [
+      "05f35ef698e5",
+      "47d5282ea334",
+      "db7b44d0bb3a",
+      "e1cc588caac9",
+      "f7594e79d98f"
+    ],
+    "apps/mobile/app/(auth)/reset-hasla/index.tsx": [
+      "b1e5eb44e881",
+      "fb858238c579"
+    ],
+    "apps/mobile/jest.setup.ts": [
+      "55dd6931d9be",
+      "6b47d69bd007"
+    ],
+    "apps/mobile/src/components/ui/Group.tsx": [
+      "93a5072275c7"
+    ],
+    "apps/mobile/src/components/ui/NavRow.tsx": [
+      "87040db1e2a3"
+    ],
+    "apps/mobile/src/features/driverZone/PostList.tsx": [
+      "4c51281e736e",
+      "9fb68dcc6a71"
+    ],
+    "apps/mobile/src/features/schoolOffers/OfferCard.tsx": [
+      "86cdcdebae46"
+    ],
+    "apps/mobile/src/features/schoolWork/SchoolSwitcher.tsx": [
+      "d2de7b65e919"
+    ],
+    "apps/mobile/src/features/staff/StaffAccessPanel.tsx": [
+      "369051912b6f",
+      "5c311c8fb621",
+      "84c4016399de",
+      "8658b45f57d5",
+      "8930bb16c38e"
+    ],
+    "apps/mobile/src/features/staff/status.ts": [
+      "4359930dfa7b"
+    ],
+    "apps/mobile/src/features/theory/api.ts": [
+      "381800ca2a22"
+    ],
+    "apps/mobile/src/features/theory/PracticeScreen.tsx": [
+      "a992fc2468f7"
+    ],
+    "apps/mobile/src/features/theory/QuestionSourceNote.tsx": [
+      "59585d684706"
+    ],
+    "apps/mobile/src/features/vehicles/VehicleEditForm.tsx": [
+      "376d8553764f"
+    ],
+    "apps/mobile/src/lib/api/client.test.ts": [
+      "5e6c4fb8064c"
+    ],
+    "apps/mobile/src/lib/api/client.ts": [
+      "5b1266d61876",
+      "ad6bccd6fa63"
+    ],
+    "apps/mobile/src/lib/query/keys.ts": [
+      "4a1a97fc32f2"
+    ],
+    "apps/mobile/tests/app/app-layout.test.tsx": [
+      "040be309a2f2"
+    ],
+    "apps/mobile/tests/app/feed-screen.test.tsx": [
+      "2ed514b1f0d9"
+    ],
+    "apps/mobile/tests/app/kurs-egzaminy.test.tsx": [
+      "273dbb6658b1"
+    ],
+    "apps/mobile/tests/app/kurs-index.test.tsx": [
+      "474831c7363c",
+      "e86e4c871eb5"
+    ],
+    "apps/mobile/tests/app/kurs-umow.test.tsx": [
+      "7a0dc5593739",
+      "9e73a206fcd2"
+    ],
+    "apps/mobile/tests/app/kurs-wiadomosci.test.tsx": [
+      "7df8805315c0",
+      "a83f8b099ec3"
+    ],
+    "apps/mobile/tests/app/platnosc-handoff.test.tsx": [
+      "1377e80dab0e",
+      "6e9c4b1b783e",
+      "78715b3edaa2"
+    ],
+    "apps/mobile/tests/app/praca.test.tsx": [
+      "2612024c51fe",
+      "2aee86304960",
+      "a2e7d0ded28c"
+    ],
+    "apps/mobile/tests/app/profil-platnosci.test.tsx": [
+      "9cb5c0cb214a"
+    ],
+    "apps/mobile/tests/app/profil-preferencje.test.tsx": [
+      "09a335976c01",
+      "4dcca7b3c895",
+      "ff01f2b9f14c"
+    ],
+    "apps/mobile/tests/app/profil-reklamacja.test.tsx": [
+      "13a212085060",
+      "5562e0e886fa"
+    ],
+    "apps/mobile/tests/app/profil-usun-konto.test.tsx": [
+      "4b3fdb6131a8",
+      "4efc6fd0648b",
+      "85843763ca53"
+    ],
+    "apps/mobile/tests/app/route-tree-has-no-tests.test.ts": [
+      "451e08f33070"
+    ],
+    "apps/mobile/tests/app/school-lesson-screen.test.tsx": [
+      "3538e9d98672",
+      "7997ae63f401",
+      "de3734bcd8c0"
+    ],
+    "apps/mobile/tests/app/school-settings-screen.test.tsx": [
+      "0adca6095aaf"
+    ],
+    "apps/mobile/tests/app/school-student-screen.test.tsx": [
+      "318c8984f5a4",
+      "5a7765ce40ff",
+      "efcc6a2d621b"
+    ],
+    "apps/mobile/tests/app/staff-member-screen.test.tsx": [
+      "603fb093a626"
+    ],
+    "apps/mobile/tests/app/szkola-dokumentacja.test.tsx": [
+      "f831b38f6ee4"
+    ],
+    "apps/mobile/tests/app/szkola-finanse.test.tsx": [
+      "641323797a54"
+    ],
+    "apps/mobile/tests/app/szkola-jazdy-detail.test.tsx": [
+      "b6b7a89d4048",
+      "d35c4fbe97a6"
+    ],
+    "apps/mobile/tests/app/szkola-listy.test.tsx": [
+      "fc111d5e6df1"
+    ],
+    "apps/mobile/tests/app/szkola-pojazd-detail.test.tsx": [
+      "ad6fe16c5744"
+    ],
+    "apps/mobile/tests/app/szkola-sekcja.test.tsx": [
+      "1a0c2def31eb"
+    ],
+    "apps/mobile/tests/app/szkola-sloty.test.tsx": [
+      "c7744c58fd4e"
+    ],
+    "apps/mobile/tests/app/szkola-zajecia.test.tsx": [
+      "8287297e892d"
+    ],
+    "apps/mobile/tests/app/teoria-historia.test.tsx": [
+      "745226149f1a"
+    ],
+    "apps/mobile/tests/app/teoria-layout.test.tsx": [
+      "aed7c7106189"
+    ],
+    "apps/mobile/tests/app/teoria-offline.test.tsx": [
+      "2b75d15b7d0c",
+      "9e133f6169b5"
+    ],
+    "apps/mobile/tests/app/wyszukiwarka.test.tsx": [
+      "da083e082eb9"
+    ],
+    "apps/web/eslint.config.mjs": [
+      "536d1b0d17a2",
+      "cde99ba08cd8",
+      "eab7a9537fc7"
+    ],
+    "apps/web/next.config.ts": [
+      "445ab3f90cbc",
+      "62f157bb9c54",
+      "767599095ecc",
+      "f9e26bea6e5c"
+    ],
+    "apps/web/src/app/(auth)/lib/actions.ts": [
+      "5338abce08c5"
+    ],
+    "apps/web/src/app/(auth)/rejestracja/components/WizardNav.tsx": [
+      "4b8e236a34b6"
+    ],
+    "apps/web/src/app/(auth)/sprawdz-email/page.tsx": [
+      "7c7ffd425645"
+    ],
+    "apps/web/src/app/(dashboard)/components/Sidebar.tsx": [
+      "57f5bb285d16",
+      "7f6669ec5349"
+    ],
+    "apps/web/src/app/(dashboard)/moje-kursy/calendar/StudentLessonActions.tsx": [
+      "66b49ecf3411"
+    ],
+    "apps/web/src/app/(dashboard)/moje-kursy/components/CoursePracticeProgressRow.tsx": [
+      "44a652db6467"
+    ],
+    "apps/web/src/app/(dashboard)/platnosci/cennik/components/PricingSection.tsx": [
+      "1b0df46f3ee7"
+    ],
+    "apps/web/src/app/(dashboard)/platnosci/reklamacje/components/admin-actions/PaymentComplaintRefundToggle.tsx": [
+      "5cb63c882992"
+    ],
+    "apps/web/src/app/(dashboard)/powiadomienia/components/NotificationItem.tsx": [
+      "cb5c8c7d0acc"
+    ],
+    "apps/web/src/app/(dashboard)/profil/platnosci/components/ProfileSubscriptionsCard.tsx": [
+      "6660f7c41a50"
+    ],
+    "apps/web/src/app/(dashboard)/profil/powiazania/components/student/CourseCardHeader.tsx": [
+      "d65e96d6b54d"
+    ],
+    "apps/web/src/app/(dashboard)/profil/preferencje/components/PreferenceSwitchRow.tsx": [
+      "4a126fb93cda"
+    ],
+    "apps/web/src/app/(dashboard)/strefa-kierowcy/components/post-details/DriverZonePostResourceActions.tsx": [
+      "909cfde7c69e"
+    ],
+    "apps/web/src/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves.ts": [
+      "63dc1a9af63b"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/analityka/page.tsx": [
+      "1a52481a1aac",
+      "e04a0e35dd8c"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/analityka/SchoolAnalyticsCharts.tsx": [
+      "328610f70b31"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/calendar/components/HideBookableSlotButton.tsx": [
+      "ccd6a9c07e12"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/components/SchoolSwitcher.tsx": [
+      "85e1d26b4a5c"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/finanse/cennik/components/columns.tsx": [
+      "206a317b4524"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/finanse/cennik/lib/offer-hours-label.ts": [
+      "9d91130cc50b"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/finanse/components/FinancesChart.tsx": [
+      "5a68f32261c1"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/finanse/lib/api.ts": [
+      "b4c11e0fc8b3"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/[courseuuid]/egzamin/[examuuid]/exam-sheet-print-styles.ts": [
+      "702805e4cdc7"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/[courseuuid]/umowa/ContractDocument.tsx": [
+      "af4e258abc9d"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/components/StudentCompletionCertificateCard.tsx": [
+      "cf75e9395853"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/components/StudentCompletionPackageCard.tsx": [
+      "01f00da06455"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/components/StudentCourseProgressCard.tsx": [
+      "f9a9ff3faa00"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/components/WaitingInstructorQueue.tsx": [
+      "4a2c2f32dd88"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/eksport/components/DocumentExportSection.tsx": [
+      "63ebfee18306"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/lib/actions/theory-access.ts": [
+      "0187c98fc013"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/lekcje/do-uzupelnienia/components/columns.tsx": [
+      "f6811212eea3"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/lekcje/nadchodzace/components/lesson-documentation/LessonDocumentationPrintDocument.tsx": [
+      "5c3e3b338776"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/operacje/components/OperationsInboxAssignAction.tsx": [
+      "ba202fe2059b"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/operacje/components/OperationsInboxRow.tsx": [
+      "e2f6d4a5a1d2"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/operacje/skrzynka/page.tsx": [
+      "a5a7bd7eb7d7"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/pracownicy/components/StaffAccessCard.tsx": [
+      "14c60ba54e1f",
+      "b0d670aecbbe"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/shared/components/SchoolAreaCard.tsx": [
+      "c7cdbdd07716"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/shared/lib/area-denial-entries.ts": [
+      "fd01540d9dba"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/shared/lib/area-denial.ts": [
+      "e60e2615f753"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/szkola/components/settings/SchoolPreferencesSettingsForm.tsx": [
+      "401d38b46466"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/[slug]/szkola/ogloszenia/components/AnnouncementsListItem.tsx": [
+      "9669facb7c62"
+    ],
+    "apps/web/src/app/(dashboard)/szkoly/lib/api.ts": [
+      "979b8ac50505"
+    ],
+    "apps/web/src/app/(dashboard)/teoria/components/payments/TheoryAccessCard.tsx": [
+      "f9f2223ae638"
+    ],
+    "apps/web/src/app/(dashboard)/wyszukiwarka/kursy/[uuid]/page.tsx": [
+      "fa2c07c7fe6f"
+    ],
+    "apps/web/src/app/(public)/strefa-kierowcy/formalnosci/components/FormalityContentSections.tsx": [
+      "133c171f79ac"
+    ],
+    "apps/web/src/app/(public)/szkoly-jazdy/[citySlug]/[slug]/kursy/[uuid]/page.tsx": [
+      "245e0032905d",
+      "6813db01dbc3"
+    ],
+    "apps/web/src/app/(public)/szkoly-jazdy/[citySlug]/page.tsx": [
+      "70d683f47072"
+    ],
+    "apps/web/src/app/api/funnel/route.ts": [
+      "8a61cd18fd8e"
+    ],
+    "apps/web/src/app/api/geokodowanie/route.ts": [
+      "40a26499c618"
+    ],
+    "apps/web/src/app/layout.tsx": [
+      "3495a5171f63"
+    ],
+    "apps/web/src/app/robots.ts": [
+      "0ebd0bb66ddc"
+    ],
+    "apps/web/src/app/sitemap.ts": [
+      "24bc71ea2316",
+      "acf8670e2c2b"
+    ],
+    "apps/web/src/components/detail-list/DetailList.tsx": [
+      "7c0b88a9e9bd"
+    ],
+    "apps/web/src/components/metrics/MetricTileBody.tsx": [
+      "0a124294cdbe"
+    ],
+    "apps/web/src/components/payments/checkout-button/PaymentCheckoutConsent.tsx": [
+      "b0da80cffa1d",
+      "ff95f049a5a9"
+    ],
+    "apps/web/src/components/public-site/PublicSiteFooter.tsx": [
+      "7e3262c01e1f"
+    ],
+    "apps/web/src/components/public-site/PublicSiteMobileNav.tsx": [
+      "2495280bbe91"
+    ],
+    "apps/web/src/components/reviews/RatingDistributionChart.tsx": [
+      "bbe6a4c808e6"
+    ],
+    "apps/web/src/components/schedule-calendar/components/ScheduleCalendarEventDisclosure.tsx": [
+      "f72186e42dac"
+    ],
+    "apps/web/src/components/schedule-calendar/components/ScheduleCalendarNavigation.tsx": [
+      "86c8d0a2bd6f",
+      "d2c92432c4b1"
+    ],
+    "apps/web/src/components/school-profile/SchoolDetails.tsx": [
+      "6c799a6e70df",
+      "7d029a3aefef"
+    ],
+    "apps/web/src/components/school-profile/SchoolHeaderCard.tsx": [
+      "6bd74fa1d18f"
+    ],
+    "apps/web/src/components/school-profile/standalone-services/StandaloneServiceRow.tsx": [
+      "a45039338644"
+    ],
+    "apps/web/src/components/school-search/filters/advanced/BooleanFilters.tsx": [
+      "6a647ac5dff0"
+    ],
+    "apps/web/src/components/school-search/map/SchoolsMap.tsx": [
+      "9eec4a5173d4"
+    ],
+    "apps/web/src/components/school-search/results/SchoolCard.tsx": [
+      "3079d6011e54",
+      "f52e5bcff852"
+    ],
+    "apps/web/src/components/school-search/results/SchoolsList.tsx": [
+      "5067f5bef0de"
+    ],
+    "apps/web/src/components/SchoolLogo.tsx": [
+      "afb986d4a853"
+    ],
+    "apps/web/src/components/select/option-row/SelectOptionRow.tsx": [
+      "aaa492e5533c"
+    ],
+    "apps/web/src/components/select/searchable-select/filter.ts": [
+      "65960fc37d64"
+    ],
+    "apps/web/src/components/select/trigger/select-trigger-class.ts": [
+      "7d3c6646e7c3"
+    ],
+    "apps/web/src/components/tab-nav/TabNav.tsx": [
+      "9c0d8ec3f7a2"
+    ],
+    "apps/web/src/components/theory/QuestionSourceNote.tsx": [
+      "5cf3dd96c64e"
+    ],
+    "apps/web/src/lib/course-readiness/schemas.ts": [
+      "3fe4215442be"
+    ],
+    "apps/web/src/lib/feature-flags/module-routes.ts": [
+      "e3e3574a35db"
+    ],
+    "apps/web/src/lib/lesson/schemas/documentation.ts": [
+      "00a35a842cbd"
+    ],
+    "apps/web/src/lib/routes/path.ts": [
+      "f8a2169cdce2"
+    ],
+    "apps/web/src/lib/routes/theory-unlock.ts": [
+      "0a34b2e1f6c1"
+    ],
+    "apps/web/src/lib/routes/web-api.ts": [
+      "dffe9f8a97a6"
+    ],
+    "apps/web/src/proxy.ts": [
+      "56266d132835",
+      "b42aab61d232",
+      "cf1419f55bea",
+      "de960d7eafc2"
+    ],
+    "apps/web/src/server/auth/user.ts": [
+      "eac7dd181bd6"
+    ],
+    "apps/web/src/server/backend-fetch.ts": [
+      "b20d5eb32022"
+    ],
+    "apps/web/src/server/client-address.ts": [
+      "e6d669d5ecd4"
+    ],
+    "apps/web/src/server/legal-gate.ts": [
+      "35bbda646f69",
+      "4ce998755884"
+    ],
+    "apps/web/src/server/query.ts": [
+      "4950298f04e0",
+      "b84f3f6f1448"
+    ],
+    "apps/web/src/server/session-expired.ts": [
+      "7f03a5e09c9e"
+    ],
+    "apps/web/tests/app/public-breadcrumbs.test.ts": [
+      "bb5d64815696"
+    ],
+    "apps/web/tests/app/public-canonical-metadata.test.ts": [
+      "918e1d990be9"
+    ],
+    "apps/web/tests/app/public-loading.test.ts": [
+      "0781d2fd988f"
+    ],
+    "apps/web/tests/app/robots.test.ts": [
+      "3d43eb94734e"
+    ],
+    "apps/web/tests/app/route-boundaries.test.ts": [
+      "b28d4462fb06"
+    ],
+    "apps/web/tests/app/szkoly-jazdy/seo.test.ts": [
+      "b4c6885309ff"
+    ],
+    "apps/web/tests/app/szkoly/contract-drift.test.ts": [
+      "07e70ae8f3d0"
+    ],
+    "apps/web/tests/app/szkoly/offer-hours-label.test.ts": [
+      "268cd84250ec"
+    ],
+    "apps/web/tests/components/button-icon-prop.test.ts": [
+      "7cd5cc943769",
+      "9f26d05d0317"
+    ],
+    "apps/web/tests/components/chart-text-equivalent.test.ts": [
+      "10115cd45cb5",
+      "6ac3ae477e94",
+      "cc92126443b1"
+    ],
+    "apps/web/tests/components/course-readiness-audience.test.ts": [
+      "eb24e636e1ca"
+    ],
+    "apps/web/tests/components/course-readiness-no-data-status.test.ts": [
+      "bb9b99a6796b"
+    ],
+    "apps/web/tests/components/empty-forbidden.test.ts": [
+      "e5e9abba05c8"
+    ],
+    "apps/web/tests/components/form-method.test.ts": [
+      "7557c07c7902"
+    ],
+    "apps/web/tests/components/identity-signature.test.ts": [
+      "35fbbdf937b5"
+    ],
+    "apps/web/tests/components/panel-loading.test.ts": [
+      "8ff3e27e7019"
+    ],
+    "apps/web/tests/components/primitive-inert-and-inline.test.ts": [
+      "20e67c8089d9"
+    ],
+    "apps/web/tests/components/print-template-notice.test.ts": [
+      "708d8f67b577"
+    ],
+    "apps/web/tests/components/typography-tokens.test.ts": [
+      "01e77185d7df"
+    ],
+    "apps/web/tests/helpers/payment-choices.ts": [
+      "5848464d51f0"
+    ],
+    "apps/web/tests/helpers/school-policy.ts": [
+      "5ff3f185e2bf"
+    ],
+    "apps/web/tests/helpers/source-branches.ts": [
+      "436d9e0e4dfe",
+      "c1aab79a73d0"
+    ],
+    "apps/web/tests/legal-operator-identity.test.ts": [
+      "7854cb66c105"
+    ],
+    "apps/web/tests/lesson-documentation-schemas-extended.test.ts": [
+      "4b310f405a4c"
+    ],
+    "apps/web/tests/lesson-documentation-schemas.test.ts": [
+      "7c254c714a26"
+    ],
+    "apps/web/tests/lib/api-errors.test.ts": [
+      "2d841ea9d93b",
+      "d6fc58ad2259"
+    ],
+    "apps/web/tests/lib/course-first-aid-hours.test.ts": [
+      "ff37482fd4c7"
+    ],
+    "apps/web/tests/lib/feature-flags.test.ts": [
+      "a8b8d579b7ec"
+    ],
+    "apps/web/tests/lib/formatters/formatters.test.ts": [
+      "782dc646d128"
+    ],
+    "apps/web/tests/lib/routes/legal-routes.test.ts": [
+      "7123d8957608"
+    ],
+    "apps/web/tests/lib/routes/path.test.ts": [
+      "dc09591660c8"
+    ],
+    "apps/web/tests/lib/routes/route-literals.test.ts": [
+      "998d57c42d76"
+    ],
+    "apps/web/tests/lib/routes/routes.test.ts": [
+      "fadd3712be35"
+    ],
+    "apps/web/tests/lib/time/time.test.ts": [
+      "9f8142b63f4a",
+      "b4d38df735da"
+    ],
+    "apps/web/tests/lib/work-permissions/membership-authorization.test.ts": [
+      "7042fc134707"
+    ],
+    "apps/web/tests/next-ambient-types.d.ts": [
+      "73a4c4e64d71"
+    ],
+    "apps/web/tests/notifications/optimistic-mark.test.ts": [
+      "0eaf7b0dc42f"
+    ],
+    "apps/web/tests/payments/checkout-consent-links.test.ts": [
+      "31f7a6b3fac5"
+    ],
+    "apps/web/tests/payments/course-payment-status.test.ts": [
+      "6105d33692ab",
+      "d0b7eb853e32"
+    ],
+    "apps/web/tests/payments/product-types-match-backend.test.ts": [
+      "d2e17611e257"
+    ],
+    "apps/web/tests/payments/seller-account-labels.test.ts": [
+      "1bd7ff957186"
+    ],
+    "apps/web/tests/powiadomienia/grouping.test.ts": [
+      "19683e693624"
+    ],
+    "apps/web/tests/schools/area-denial.test.ts": [
+      "c04c93bf8d48",
+      "db2c4ed48238"
+    ],
+    "apps/web/tests/schools/calendar/bookable-slot-availability.test.ts": [
+      "43796f286697"
+    ],
+    "apps/web/tests/schools/calendar/schedule-drag.test.ts": [
+      "50f973120169",
+      "fe3c2735302d"
+    ],
+    "apps/web/tests/schools/kursanci/course-readiness-medical-certificate.test.ts": [
+      "b820d89289e5"
+    ],
+    "apps/web/tests/schools/kursanci/exam-student-options.test.ts": [
+      "b7cbf2ad2ef8"
+    ],
+    "apps/web/tests/schools/kursanci/pkk-profile-cycle.test.ts": [
+      "b7c96f852d96"
+    ],
+    "apps/web/tests/schools/kursanci/student-instructor-card-wait-label.test.ts": [
+      "a6c4a966e89c"
+    ],
+    "apps/web/tests/schools/lessons/lesson-documentation-formatters.test.ts": [
+      "a135dbeac3aa"
+    ],
+    "apps/web/tests/schools/lessons/lesson-outcome-confirmation-copy.test.ts": [
+      "a71429eb934c"
+    ],
+    "apps/web/tests/schools/operacje/student-lead-delete-schema.test.ts": [
+      "051bb77af2f1"
+    ],
+    "apps/web/tests/schools/operacje/student-lead-status-actions.test.ts": [
+      "d071a011387a"
+    ],
+    "apps/web/tests/schools/operations/operations-inbox-schema.test.ts": [
+      "bec360209737"
+    ],
+    "apps/web/tests/schools/school-address-spelling.test.ts": [
+      "6cea3cec29ce"
+    ],
+    "apps/web/tests/schools/school-details-contract.test.ts": [
+      "0af342e86ca0"
+    ],
+    "apps/web/tests/schools/vehicle-create-payload.test.ts": [
+      "ad94ac1e4b6b"
+    ],
+    "apps/web/tests/search/course-checkout/course-checkout-schema.test.ts": [
+      "32d47c42cc95"
+    ],
+    "apps/web/tests/search/course-checkout/course-purchase-availability.test.ts": [
+      "7077813d0a71",
+      "981d88146835"
+    ],
+    "apps/web/tests/search/schools/default-inquiry-category.test.ts": [
+      "2ead5e6c5d33"
+    ],
+    "apps/web/tests/search/schools/school-comparison.test.ts": [
+      "b021d2310bf0"
+    ],
+    "apps/web/tests/search/schools/school-detail-contact.test.ts": [
+      "ad65a2e134f8"
+    ],
+    "apps/web/tests/search/schools/school-search-api-params.test.ts": [
+      "5db44a046227",
+      "66a9e6a1fc86"
+    ],
+    "apps/web/tests/server/api-paths/api-paths.test.ts": [
+      "8ecde468f04f"
+    ],
+    "apps/web/tests/server/backend-fetch-has-a-timeout.test.ts": [
+      "255df6823523"
+    ],
+    "apps/web/tests/server/backend-fetch-is-the-only-way-out.test.ts": [
+      "78f80d9c9e91"
+    ],
+    "apps/web/tests/server/legal-gate.test.ts": [
+      "8716a725bcd7"
+    ],
+    "apps/web/tests/server/panel-request-dedupe.test.ts": [
+      "862be9c1c91e",
+      "eb7e250af91a"
+    ],
+    "apps/web/tests/server/read-refusal-options.test.ts": [
+      "11b406b0185b"
+    ],
+    "apps/web/tests/server/token-refresh-dedupe.test.ts": [
+      "144a0958b24d",
+      "663f8b6d1ce3"
+    ],
+    "apps/web/tests/strefa-kierowcy/learner-journey-step-guides.test.ts": [
+      "c5b0c6ac76f8"
+    ],
+    "apps/web/tests/strefa-kierowcy/probation-schedule.test.ts": [
+      "ba5612bebfee"
+    ],
+    "apps/web/tests/teoria/exam-session-client.test.ts": [
+      "a2d5642e5a85"
+    ],
+    "apps/web/tests/theory/exam-session-contract.test.ts": [
+      "73c2e68433a9"
+    ],
+    "apps/web/tests/touch-target-pairs.test.ts": [
+      "011dcb26a236",
+      "b3f0c4bc90f8"
+    ],
+    "apps/web/tests/ui-copy-conventions.test.ts": [
+      "8da1b02a2991",
+      "9e592ac163c6",
+      "b95b332a8732",
+      "f2149c33d19e"
+    ],
+    "apps/web/tests/ui-copy-jargon.test.ts": [
+      "bbfa70a522ca",
+      "c3c3e13f9f32",
+      "e07e7e3ab171"
+    ],
+    "apps/web/tests/ui-copy-language.test.ts": [
+      "867376442c2b",
+      "f375782705a2",
+      "fb4a2471fc3e"
+    ],
+    "apps/web/tests/work-permissions-lesson-documentation.test.ts": [
+      "ed3a222e62e1"
+    ],
+    "scripts/claude/android-drive.mjs": [
+      "11189ee3f8e1",
+      "ddef59d4c8d4"
+    ],
+    "scripts/claude/check-pr-content.mjs": [
+      "06f29b249008",
+      "7506067ef832",
+      "aaee0aac1d57",
+      "d2408c4d48fe"
+    ],
+    "scripts/claude/check-pr-content.test.mjs": [
+      "f75724bdfc93"
+    ],
+    "scripts/claude/dev-env.mjs": [
+      "46a5ae8300a1",
+      "a08efecea49a",
+      "b6cbcf664f83"
+    ],
+    "scripts/claude/diagnose-playwright-mcp.mjs": [
+      "d839e1d9490d"
+    ],
+    "scripts/claude/lan-proxy.mjs": [
+      "26240f9d9e01",
+      "c268bfedd8e8"
+    ],
+    "scripts/claude/md-frontmatter.mjs": [
+      "998cd87480f5"
+    ],
+    "scripts/claude/measure-path-budgets.mjs": [
+      "1ae5282ab5e0",
+      "f9b6ae5019ce"
+    ],
+    "scripts/claude/measure-path-budgets.test.mjs": [
+      "a035ce3f6751"
+    ],
+    "scripts/claude/preflight.mjs": [
+      "106c7b8c419a",
+      "130ce5d9c502",
+      "8402cbbefb89"
+    ],
+    "scripts/claude/required-checks.mjs": [
+      "058b20ae77dc",
+      "2986e0dbd1fe",
+      "41a08df74142",
+      "b94982ac8d1a",
+      "cd824f2e3959",
+      "d5dff8f04e53",
+      "fec787060c75"
+    ],
+    "scripts/claude/required-checks.test.mjs": [
+      "73ce809420ab",
+      "7586692a6662",
+      "d13ada1c5fad"
+    ],
+    "scripts/claude/ux-audit-plan.mjs": [
+      "c90550b922ff"
+    ],
+    "scripts/claude/validate-agent-file-language.mjs": [
+      "229bcd60a1e2"
+    ],
+    "scripts/claude/validate-api-error-parity.mjs": [
+      "d78649d6127a"
+    ],
+    "scripts/claude/validate-backlog.mjs": [
+      "1e373143343a",
+      "862c693cf276",
+      "cfde0680897a",
+      "d7d172f8a790",
+      "f6d3ebbdfa95"
+    ],
+    "scripts/claude/validate-brand.mjs": [
+      "6ad72631adbe",
+      "9c4b8f3f85ca",
+      "cf5d2375f86e"
+    ],
+    "scripts/claude/validate-code-duplication.mjs": [
+      "1d5cc3efe303"
+    ],
+    "scripts/claude/validate-commission-rate.mjs": [
+      "aeb7bb19a707"
+    ],
+    "scripts/claude/validate-current-course-parity.mjs": [
+      "fb97645c0f73"
+    ],
+    "scripts/claude/validate-dependency-audit.mjs": [
+      "5e1932d6e4a2",
+      "8559d35f5515",
+      "ec85bb9317da"
+    ],
+    "scripts/claude/validate-doc-paths.mjs": [
+      "032b8d14ecf7",
+      "65e8cd4943b5"
+    ],
+    "scripts/claude/validate-file-length.mjs": [
+      "598a0160e4fd"
+    ],
+    "scripts/claude/validate-notification-channel-parity.mjs": [
+      "63adb751fc89",
+      "79e6d4e12e2f"
+    ],
+    "scripts/claude/validate-notification-parity.mjs": [
+      "64833dd95b7a",
+      "7e62cd486709"
+    ],
+    "scripts/claude/validate-policy-parity.mjs": [
+      "3f48052f7740",
+      "6907bba894b7"
+    ],
+    "scripts/claude/validate-print-template-parity.mjs": [
+      "d76edefedf3f"
+    ],
+    "scripts/claude/validate-proposals-append.mjs": [
+      "13d11f70b91d"
+    ],
+    "scripts/claude/validate-skills.mjs": [
+      "3ae509a60a10"
+    ],
+    "scripts/claude/validate-status-label-parity.mjs": [
+      "37e32ec35b6a"
+    ],
+    "scripts/claude/validate-test-title-language.mjs": [
+      "eaf004a8b8d6"
+    ],
+    "scripts/claude/validate-theory-exam-parity.mjs": [
+      "d996e5144709"
+    ],
+    "scripts/claude/validate-token-parity.mjs": [
+      "5848edf4e8f3",
+      "e35400f6b6dd"
+    ],
+    "scripts/claude/web-e2e.mjs": [
+      "05234c260a48",
+      "426dfcdf0324",
+      "46289cb4611a",
+      "5ad9ee4932f2",
+      "740a0060b566",
+      "e2de17667e35",
+      "f5c7112fe205"
+    ],
+    "scripts/claude/web-e2e.test.mjs": [
+      "0c19ceb93fb8",
+      "91fcaddf14ed"
+    ]
+  }
+}

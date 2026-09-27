@@ -13,6 +13,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { BASELINE as COMMENT_LENGTH_BASELINE, isMeasured as isCommentMeasured } from "./validate-comment-length.mjs";
 import { BASELINE as FILE_LENGTH_BASELINE, isMeasured as isLengthMeasured } from "./validate-file-length.mjs";
 
 // The test files are read from disk rather than listed. A hand-written list
@@ -57,6 +58,7 @@ const GATES = {
     "node scripts/claude/validate-brand.mjs",
     "node scripts/claude/validate-code-duplication.mjs",
     "node scripts/claude/validate-file-length.mjs",
+    "node scripts/claude/validate-comment-length.mjs",
   ],
   brand: ["node scripts/claude/validate-brand.mjs"],
   backendFast: ["scripts/claude/backend-worktree-check.ps1 test-fast <touched tests>", "scripts/claude/backend-worktree-check.ps1 check"],
@@ -71,6 +73,7 @@ const GATES = {
   dependencyAudit: ["node scripts/claude/validate-dependency-audit.mjs"],
   duplication: ["node scripts/claude/validate-code-duplication.mjs"],
   fileLength: ["node scripts/claude/validate-file-length.mjs"],
+  commentLength: ["node scripts/claude/validate-comment-length.mjs"],
   security: ["Agent(drively-security-reviewer) before the PR is published"],
 };
 
@@ -137,6 +140,7 @@ export function requiredChecksForFiles(files) {
     if (DEPENDENCY_SOURCE.test(file)) add("dependencyAudit");
     if (DUPLICATION_SCOPE.test(file)) add("duplication");
     if (isLengthMeasured(file) || file === FILE_LENGTH_BASELINE) add("fileLength");
+    if (isCommentMeasured(file) || file === COMMENT_LENGTH_BASELINE) add("commentLength");
     if (AUTOMATION_PATH.test(file)) {
       areas.add("automation");
       add("automation");

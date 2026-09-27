@@ -8,6 +8,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { baseRefFrom, readBaseBaseline, reportShrinkOnly } from './shrink-only-baseline.mjs';
+
 export const LIMIT = 400;
 export const BASELINE = 'scripts/claude/file-length-baseline.json';
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
@@ -79,15 +81,8 @@ function measure() {
     return lengths;
 }
 
-function readBaseBaseline(ref) {
-    const result = spawnSync('git', ['show', `${ref}:${BASELINE}`], { cwd: repoRoot, encoding: 'utf8' });
-    // The base ref predates the gate, so there is nothing to grow against.
-    return result.status === 0 ? JSON.parse(result.stdout).files : null;
-}
-
 function main(argv) {
-    const baseIndex = argv.indexOf('--base');
-    const baseRef = baseIndex >= 0 ? argv[baseIndex + 1] : 'origin/main';
+    const baseRef = baseRefFrom(argv);
     const lengths = measure();
     const baselineUrl = new URL(`../../${BASELINE}`, import.meta.url);
 
@@ -104,18 +99,17 @@ function main(argv) {
 
     const baseline = JSON.parse(readFileSync(baselineUrl, 'utf8')).files;
     const problems = lengthViolations(lengths, baseline);
-    const base = readBaseBaseline(baseRef);
-    const grown = base ? baselineGrowth(base, baseline) : [];
-    for (const problem of problems) console.error(`FILE LENGTH ${problem}`);
-    if (grown.length) {
-        console.error(`BASELINE GREW against ${baseRef}: ${grown.join(', ')}`);
-        console.error(`${BASELINE} may only shrink; split the file along its responsibilities instead.`);
-    }
-    const failed = problems.length > 0 || grown.length > 0;
-    console.log(
-        `FILE_LENGTH ${failed ? 'FAIL' : 'OK'} measured=${Object.keys(lengths).length} baseline=${Object.keys(baseline).length} base=${baseRef}${base ? '' : ' (no baseline on base)'}`,
-    );
-    return failed ? 1 : 0;
+    const base = readBaseBaseline(baseRef, BASELINE)?.files ?? null;
+    return reportShrinkOnly({
+        gate: 'FILE_LENGTH',
+        problems,
+        grown: base ? baselineGrowth(base, baseline) : [],
+        baseRef,
+        base,
+        baseline: BASELINE,
+        remedy: 'split the file along its responsibilities instead.',
+        counts: `measured=${Object.keys(lengths).length} baseline=${Object.keys(baseline).length}`,
+    });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
