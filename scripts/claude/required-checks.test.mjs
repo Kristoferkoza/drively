@@ -90,6 +90,15 @@ for (const file of ["apps/web/src/app/page.tsx", "apps/mobile/src/lib/api.ts", "
 }
 result = requiredChecksForFiles(["docs/features/README.md"]);
 check("a documentation change does not require the copy-paste gate", !("duplication" in result.gates));
+check("a documentation change does not require the file-length gate", !("fileLength" in result.gates));
+for (const file of ["apps/web/src/app/page.tsx", "apps/backend/apps/schools/services/lessons.py", "scripts/claude/preflight.mjs", "scripts/claude/file-length-baseline.json"]) {
+  result = requiredChecksForFiles([file]);
+  check(`${file} requires the file-length gate`, "fileLength" in result.gates, JSON.stringify(result.gates));
+}
+result = requiredChecksForFiles(["apps/backend/tests/schools/test_services.py"]);
+check("a test file does not require the file-length gate", !("fileLength" in result.gates));
+result = requiredChecksForFiles(["scripts/claude/preflight.mjs"]);
+check("the automation gate runs the file-length validator", result.gates.automation.some((c) => c.includes("validate-file-length.mjs")));
 result = requiredChecksForFiles(["scripts/claude/preflight.mjs"]);
 check("the automation gate runs the status label parity validator", result.gates.automation.some((c) => c.includes("validate-status-label-parity.mjs")));
 check("the automation gate runs the documentation path validator", result.gates.automation.some((c) => c.includes("validate-doc-paths.mjs")));

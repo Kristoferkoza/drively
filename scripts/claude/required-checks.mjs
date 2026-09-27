@@ -13,6 +13,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { BASELINE as FILE_LENGTH_BASELINE, isMeasured as isLengthMeasured } from "./validate-file-length.mjs";
+
 // The test files are read from disk rather than listed. A hand-written list
 // silently lost three of them once (preflight, sanitize-secrets and the
 // checkpoint-work hook ran nowhere while passing), and a list that can go
@@ -54,6 +56,7 @@ const GATES = {
     "node scripts/claude/validate-dependency-audit.mjs",
     "node scripts/claude/validate-brand.mjs",
     "node scripts/claude/validate-code-duplication.mjs",
+    "node scripts/claude/validate-file-length.mjs",
   ],
   brand: ["node scripts/claude/validate-brand.mjs"],
   backendFast: ["scripts/claude/backend-worktree-check.ps1 test-fast <touched tests>", "scripts/claude/backend-worktree-check.ps1 check"],
@@ -67,6 +70,7 @@ const GATES = {
   commission: ["node scripts/claude/validate-commission-rate.mjs"],
   dependencyAudit: ["node scripts/claude/validate-dependency-audit.mjs"],
   duplication: ["node scripts/claude/validate-code-duplication.mjs"],
+  fileLength: ["node scripts/claude/validate-file-length.mjs"],
   security: ["Agent(drively-security-reviewer) before the PR is published"],
 };
 
@@ -132,6 +136,7 @@ export function requiredChecksForFiles(files) {
     if (COMMISSION_SOURCE.test(file)) add("commission");
     if (DEPENDENCY_SOURCE.test(file)) add("dependencyAudit");
     if (DUPLICATION_SCOPE.test(file)) add("duplication");
+    if (isLengthMeasured(file) || file === FILE_LENGTH_BASELINE) add("fileLength");
     if (AUTOMATION_PATH.test(file)) {
       areas.add("automation");
       add("automation");

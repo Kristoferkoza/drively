@@ -207,6 +207,27 @@ change:
 pnpm exec jscpd --update-baseline
 ```
 
+## File-length gate
+
+`node scripts/claude/validate-file-length.mjs` measures every TS, TSX, MJS and
+PY file under `apps/` and `scripts/`, tracked or new, with the same exclusions
+as the copy-paste gate: tests, migrations, the generated `components/ui`
+primitives and the demo seed. A file has at most 400 lines. The files that were
+already longer are listed with their length in
+`scripts/claude/file-length-baseline.json`, which can only shrink: a listed file
+may not grow past its entry, an entry may not be added or raised against
+`origin/main` (`--base <ref>` compares against another ref), and a listed file
+that got shorter must have its entry lowered, or removed once it is within the
+limit, in the same change. The error names the file and its line count.
+
+A long file is fixed by splitting it along its responsibilities, never by
+recording it. After shortening a listed file, rewrite the baseline and commit it
+with the change:
+
+```bash
+node scripts/claude/validate-file-length.mjs --write-baseline
+```
+
 ## Optional local hooks
 
 `apps/web/.pre-commit-config.yaml` carries checks the Nx gates do not run,
