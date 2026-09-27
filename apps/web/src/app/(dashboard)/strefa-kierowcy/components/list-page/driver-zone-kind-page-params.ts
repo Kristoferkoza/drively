@@ -1,70 +1,30 @@
+import { safeGet } from '@/utils/safe-get';
+
 import type { DriverZonePostsParams } from '../../lib/api';
 import type { DriverZonePostKind } from '../../lib/schemas';
+import { driverZoneFilterParsers } from '../../lib/searchParams';
+import type { DriverZoneFilterValues } from '../filters/types';
 
-export interface DriverZoneListSearchParams {
+export type DriverZoneListSearchParams = DriverZoneFilterValues & {
     szukaj: string;
-    kategoria: string;
-    aktualnoscTresci: string;
-    tag: string;
-    miasto: string;
-    typMaterialu: string;
-    tematNauki: string;
-    etapKursu: string;
-    poziomMaterialu: string;
-    czasMaterialu: string;
-    statusAutora: string;
-    dataPublikacji: string;
-    dataObowiazywania: string;
-    dataWeryfikacji: string;
-    zakres: string;
-    poziomWplywu: string;
-    alerty: string;
-    sortowanie: string;
     limit: number;
     offset: number;
-}
-
-export const hasActiveDriverZoneListFilters = ({
-    szukaj,
-    kategoria,
-    aktualnoscTresci,
-    tag,
-    miasto,
-    typMaterialu,
-    tematNauki,
-    etapKursu,
-    poziomMaterialu,
-    czasMaterialu,
-    statusAutora,
-    dataPublikacji,
-    dataObowiazywania,
-    dataWeryfikacji,
-    zakres,
-    poziomWplywu,
-    alerty,
-    sortowanie,
-}: DriverZoneListSearchParams) => {
-    return Boolean(
-        szukaj ||
-        kategoria ||
-        aktualnoscTresci ||
-        tag ||
-        miasto ||
-        typMaterialu ||
-        tematNauki ||
-        etapKursu ||
-        poziomMaterialu ||
-        czasMaterialu ||
-        statusAutora ||
-        dataPublikacji ||
-        dataObowiazywania ||
-        dataWeryfikacji ||
-        zakres ||
-        poziomWplywu ||
-        alerty ||
-        sortowanie !== 'NEWEST',
-    );
 };
+
+const FILTER_KEYS = Object.keys(driverZoneFilterParsers) as Array<
+    keyof typeof driverZoneFilterParsers
+>;
+
+// Over the parser keys, not the whole object: the loader also hands over the
+// page and its size, which are never empty and are not filters.
+export const hasActiveDriverZoneListFilters = (
+    params: DriverZoneListSearchParams,
+) =>
+    FILTER_KEYS.some((key) =>
+        key === 'sortowanie'
+            ? params.sortowanie !== 'NEWEST'
+            : Boolean(safeGet(params, key)),
+    );
 
 export const buildDriverZoneListRequestParams = (
     kind: DriverZonePostKind,

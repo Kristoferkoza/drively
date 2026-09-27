@@ -1,26 +1,15 @@
+import type { inferParserType } from 'nuqs/server';
+
 import type { DriverZoneFilterOption } from '../../lib/schemas';
+import type { driverZoneFilterParsers } from '../../lib/searchParams';
 
 export type DriverZoneFilterSetter = (value: string | null) => void;
 
-export interface DriverZoneFilterValues {
-    kategoria: string;
-    aktualnoscTresci: string;
-    tag: string;
-    miasto: string;
-    typMaterialu: string;
-    tematNauki: string;
-    etapKursu: string;
-    poziomMaterialu: string;
-    czasMaterialu: string;
-    statusAutora: string;
-    dataPublikacji: string;
-    dataObowiazywania: string;
-    dataWeryfikacji: string;
-    zakres: string;
-    poziomWplywu: string;
-    alerty: string;
-    sortowanie: string;
-}
+// The names are the URL's, so they come from its parsers, not from a second list.
+export type DriverZoneFilterValues = Omit<
+    inferParserType<typeof driverZoneFilterParsers>,
+    'szukaj'
+>;
 
 export interface DriverZoneFilterActions {
     onLicenseCategoryChange: DriverZoneFilterSetter;
