@@ -64,10 +64,12 @@ const appendFullName = <T extends { firstName: string; lastName: string }>(
     fullName: formatFullName(profile),
 });
 
-// What an account holds rather than what the form demands: a learner enrolled
-// by the school has no birth date or phone yet, and this page is where they add them.
+// What an account holds rather than what the form demands: the backend keeps the
+// name, birth date and phone blank-able, and this page is where they get filled in.
 export const userProfileSchema = userProfileFieldsSchema
     .extend({
+        firstName: z.string().trim(),
+        lastName: z.string().trim(),
         birthDate: z.string().trim(),
         phone: z.string().trim(),
     })
