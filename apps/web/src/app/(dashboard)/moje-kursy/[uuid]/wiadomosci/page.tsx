@@ -1,6 +1,6 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getMyCourseChat } from '../../lib/api';
+import { getMyCourseChat } from '../../lib/api/chat';
 import { CourseChatPanel } from './CourseChatPanel';
 
 export const metadata = privatePageMetadata(

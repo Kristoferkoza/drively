@@ -15,7 +15,7 @@ import { Form } from '@/components/ui/form';
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
-import { updateStudentInstructor } from '../lib/actions';
+import { updateStudentInstructor } from '../lib/actions/instructor';
 import { getInstructorAssignmentConfirmation } from '../lib/instructor-assignment-confirmation';
 import {
     studentInstructorAssignmentSchema,

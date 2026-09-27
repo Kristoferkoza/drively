@@ -21,7 +21,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
-import { closeStudentCourse } from '../lib/actions';
+import { closeStudentCourse } from '../lib/actions/course';
 import {
     getUnmetRequirementLabels,
     type CompletionCertificateState,

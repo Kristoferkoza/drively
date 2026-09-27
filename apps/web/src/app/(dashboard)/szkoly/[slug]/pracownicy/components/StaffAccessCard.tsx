@@ -20,16 +20,24 @@ import { Switch } from '@/components/ui/switch';
 
 import { cn } from '@/lib/cn';
 import {
-    DATA_SCOPE_LABELS,
     getPermissionLabel,
     type DataScope,
     type PermissionKey,
     type WorkPermissions,
 } from '@/lib/work-permissions';
-import { safeGet } from '@/utils/safe-get';
 
 import { updateStaffAccessAction } from '../lib/actions/permission';
-import type { PermissionCatalog, PermissionGroup } from '../lib/types';
+import type { PermissionCatalog } from '../lib/types';
+import {
+    PAIR_LEVELS,
+    SCOPES,
+    applyLevel,
+    groupCounts,
+    groupKeys,
+    held,
+    levelOf,
+    scopeLabel,
+} from './staff-access-levels';
 
 interface StaffAccessCardProps {
     branchUuids: string[];
@@ -41,78 +49,6 @@ interface StaffAccessCardProps {
     canEdit: boolean;
     isSelf: boolean;
 }
-
-/** The single place a catalog key narrows to a permission key; an unknown one reads as false. */
-const held = (permissions: WorkPermissions, key: string) =>
-    safeGet(permissions, key as PermissionKey) === true;
-
-type PairLevel = 'none' | 'view' | 'manage';
-
-const PAIR_LEVELS: { value: PairLevel; label: string }[] = [
-    { value: 'none', label: 'Brak' },
-    { value: 'view', label: 'Podgląd' },
-    { value: 'manage', label: 'Zarządzanie' },
-];
-
-/** Triples, not two lookup maps: a variable index into a map is what the linter rightly flags. */
-const SCOPES: readonly [DataScope, string, string][] = [
-    [
-        'own',
-        DATA_SCOPE_LABELS.own,
-        'Widzi kursantów, których prowadzi, i własne jazdy.',
-    ],
-    [
-        'branches',
-        DATA_SCOPE_LABELS.branches,
-        'Widzi rekordy przypisanych oddziałów oraz swoje własne.',
-    ],
-    [
-        'school',
-        DATA_SCOPE_LABELS.school,
-        'Widzi wszystkie rekordy szkoły, niezależnie od oddziału.',
-    ],
-];
-
-const scopeLabel = (scope: DataScope) =>
-    SCOPES.find(([value]) => value === scope)?.[1] ?? '';
-
-/** Which of the three states a pair of keys currently spells out. */
-const levelOf = (
-    permissions: WorkPermissions,
-    viewKey: string,
-    manageKey: string,
-): PairLevel => {
-    if (held(permissions, manageKey)) return 'manage';
-    if (held(permissions, viewKey)) return 'view';
-    return 'none';
-};
-
-/** Managing implies viewing, so the control cannot show a state the server would rewrite. */
-const applyLevel = (
-    permissions: WorkPermissions,
-    viewKey: string,
-    manageKey: string,
-    level: PairLevel,
-): WorkPermissions => ({
-    ...permissions,
-    [viewKey]: level !== 'none',
-    [manageKey]: level === 'manage',
-});
-
-const groupKeys = (group: PermissionGroup) => [
-    ...group.pairs.flatMap((pair) => [pair.viewKey, pair.manageKey]),
-    ...group.flags.map((flag) => flag.key),
-];
-
-const groupCounts = (permissions: WorkPermissions, group: PermissionGroup) => {
-    const set =
-        group.pairs.filter(
-            (pair) =>
-                levelOf(permissions, pair.viewKey, pair.manageKey) !== 'none',
-        ).length +
-        group.flags.filter((flag) => held(permissions, flag.key)).length;
-    return { set, total: group.pairs.length + group.flags.length };
-};
 
 export const StaffAccessCard = ({
     schoolSlug,

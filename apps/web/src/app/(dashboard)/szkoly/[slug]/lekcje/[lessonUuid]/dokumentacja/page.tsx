@@ -15,7 +15,7 @@ import {
     getSchoolLessonDocumentation,
     getSchoolLessonDocumentationAmendments,
     getSchoolLessonDocumentationAuditLog,
-} from '../../../lib/api';
+} from '../../../lib/api/lesson-documentation';
 import { AreaDenialState } from '../../../shared/components/AreaDenialState';
 import {
     LessonDocumentationAmendmentsSection,

@@ -10,7 +10,7 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
-import { getSchoolLessonSchedulingOptions } from '../../lib/api';
+import { getSchoolLessonSchedulingOptions } from '../../lib/api/school';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StaffMemberDetails } from '../components/StaffMemberDetails';
 import {

@@ -4,7 +4,10 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
-import { getSchoolDashboard, getSchoolOperationsInbox } from '../lib/api';
+import {
+    getSchoolDashboard,
+    getSchoolOperationsInbox,
+} from '../lib/api/school';
 import { OperationsOverview } from './components/OperationsOverview';
 
 export const metadata = privatePageMetadata(

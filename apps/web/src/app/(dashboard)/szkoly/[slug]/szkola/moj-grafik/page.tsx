@@ -23,7 +23,7 @@ import {
     getSchoolCalendarInstructorPreferences,
     getSchoolLessonSchedulingOptions,
     getSchoolLessons,
-} from '../../lib/api';
+} from '../../lib/api/school';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { ExtraAvailabilityEditor } from '../dodatkowa-dostepnosc/components/ExtraAvailabilityEditor';

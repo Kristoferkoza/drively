@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-import { getSchoolStudentCompletionPackage } from '../../lib/api';
+import { getSchoolStudentCompletionPackage } from '../../lib/api/students';
 import {
     buildCoursePackageArchive,
     printableDocuments,

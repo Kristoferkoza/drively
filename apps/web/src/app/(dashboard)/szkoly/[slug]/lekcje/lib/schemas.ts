@@ -169,3 +169,8 @@ export type BackdatedLessonScheduleFormInput = z.input<
 export type BackdatedLessonScheduleFormData = z.output<
     typeof backdatedLessonScheduleSchema
 >;
+
+export const lessonDocumentationActionSchema = z.object({
+    schoolSlug: schoolSlugSchema,
+    lessonUuid: z.uuid(),
+});

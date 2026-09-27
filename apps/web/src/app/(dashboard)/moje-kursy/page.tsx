@@ -10,7 +10,7 @@ import { myCourseRoutes } from '@/lib/routes';
 
 import { CourseList } from './components/CourseList';
 import { NextLessonBanner } from './components/NextLessonBanner';
-import { getMyCourses } from './lib/api';
+import { getMyCourses } from './lib/api/courses';
 import { getNoLessonEmptyState } from './lib/empty-states';
 import {
     getNextLessonBanner,

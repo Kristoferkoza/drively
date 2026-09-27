@@ -15,7 +15,7 @@ import { StudentEnrollmentDialog } from './components/StudentEnrollmentDialog';
 import { StudentsAreaShell } from './components/StudentsAreaShell';
 import { StudentsList } from './components/StudentsList';
 import { StudentsSummaryCards } from './components/StudentsSummaryCards';
-import { getSchoolStudents } from './lib/api';
+import { getSchoolStudents } from './lib/api/students';
 import { loadSchoolStudentsSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(

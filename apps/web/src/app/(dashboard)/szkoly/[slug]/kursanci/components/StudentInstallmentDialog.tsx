@@ -14,7 +14,7 @@ import { useDialogForm } from '@/hooks/use-dialog-form';
 import {
     addStudentInstallment,
     updateStudentInstallment,
-} from '../lib/actions';
+} from '../lib/actions/installments';
 import {
     courseInstallmentFormSchema,
     courseInstallmentUpdateFormSchema,

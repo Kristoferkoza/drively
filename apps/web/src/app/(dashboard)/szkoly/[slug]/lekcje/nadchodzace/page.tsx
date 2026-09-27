@@ -10,7 +10,7 @@ import {
 import {
     getSchoolLessonSchedulingOptions,
     getSchoolLessons,
-} from '../../lib/api';
+} from '../../lib/api/school';
 import { getUpcomingLessonsEmptyState } from '../../shared/lib/empty-states';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from './components/UpcomingLessons';

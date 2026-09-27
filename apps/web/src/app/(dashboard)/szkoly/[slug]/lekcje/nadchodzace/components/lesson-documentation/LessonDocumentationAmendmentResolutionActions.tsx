@@ -21,7 +21,7 @@ import { Textarea } from '@/components/ui/textarea';
 import {
     lessonEntryAmendmentResolutionPayloadSchema,
     type LessonEntryAmendmentResolutionPayload,
-} from '@/lib/lesson/schemas/documentation';
+} from '@/lib/lesson/schemas/documentation-amendments';
 
 type ResolutionKind = 'approve' | 'reject';
 

@@ -5,7 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from './lib/access';
-import { getSchoolDashboard } from './lib/api';
+import { getSchoolDashboard } from './lib/api/school';
 import { SchoolAreaGrid } from './shared/components/SchoolAreaGrid';
 import { SchoolFirstSteps } from './shared/components/SchoolFirstSteps';
 import { getFirstSteps } from './shared/lib/first-steps';

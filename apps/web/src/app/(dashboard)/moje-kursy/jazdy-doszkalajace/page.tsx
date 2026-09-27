@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BRAND_NAME } from '@/lib/brand';
 import { myCourseRoutes } from '@/lib/routes';
 
-import { getMyDrivingHourBalances } from '../lib/api';
+import { getMyDrivingHourBalances } from '../lib/api/courses';
 import { DrivingHourBalanceList } from './components/DrivingHourBalanceList';
 
 export const metadata: Metadata = {

@@ -11,7 +11,7 @@ import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
-import { getSchoolEnrollmentDocumentationCard } from '../../../../lib/api';
+import { getSchoolEnrollmentDocumentationCard } from '../../../../lib/api/lesson-documentation';
 import { AreaDenialState } from '../../../../shared/components/AreaDenialState';
 import { EnrollmentDocumentationCardDocument } from './EnrollmentDocumentationCardDocument';
 import { ENROLLMENT_DOCUMENTATION_CARD_PRINT_ROUTE_STYLES } from './enrollment-documentation-card-print-route-styles';

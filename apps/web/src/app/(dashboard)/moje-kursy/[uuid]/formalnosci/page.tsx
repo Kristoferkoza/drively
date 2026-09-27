@@ -4,7 +4,7 @@ import { CourseReadinessCard } from '@/components/course-readiness/CourseReadine
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getMyCourseReadiness } from '../../lib/api';
+import { getMyCourseReadiness } from '../../lib/api/courses';
 
 export const metadata = privatePageMetadata(
     'Formalności kursu',

@@ -1,8 +1,5 @@
 'use client';
 
-import { startTransition, useActionState, useState } from 'react';
-import { useRouter } from 'next/navigation';
-
 import {
     AlertTriangle,
     CalendarDays,
@@ -22,116 +19,18 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import type { AvailabilityChangePreview } from '@/lib/availability';
-import { formatDate } from '@/lib/formatters/date';
-import type { FormState } from '@/types/form-state';
-import { formatCountPl, formatDaysPl } from '@/utils/pluralize-pl';
-
-import type { EditableAvailabilityDateException } from './date-exception-helpers';
 import {
-    buildDateExceptionsFormData,
-    removeDateExceptionsByUuid,
-    type PlannedDateExceptionSummary,
-} from './date-exception-planning';
-
-/** "2 dni kalendarzowe", "5 dni kalendarzowych" - the adjective inflects too. */
-const formatCalendarDays = (daysCount: number): string =>
-    formatCountPl(daysCount, {
-        one: 'dzień kalendarzowy',
-        few: 'dni kalendarzowe',
-        many: 'dni kalendarzowych',
-    });
-
-type AvailabilityPreviewAction = (
-    formData: FormData,
-) => Promise<
-    | { success: true; preview: AvailabilityChangePreview }
-    | { success: false; message: string }
->;
-
-interface PlannedDateExceptionsListProps {
-    title: string;
-    description?: string;
-    emptyMessage: string;
-    exceptions: PlannedDateExceptionSummary[];
-    badgeLabel: string;
-    schoolSlug?: string;
-    deleteAction?: (state: FormState, formData: FormData) => Promise<FormState>;
-    previewAction?: AvailabilityPreviewAction;
-    allDateExceptions?: EditableAvailabilityDateException[];
-    summaryLabel?: (itemsCount: number) => string;
-    singleDeleteLabel?: string;
-    rangeDeleteLabel?: (daysCount: number) => string;
-}
-
-interface DeleteConfirmation {
-    exception: PlannedDateExceptionSummary;
-    label: string;
-    preview: AvailabilityChangePreview;
-}
-
-const initialState: FormState = {
-    success: false,
-};
-
-const getExceptionDateLabel = (exception: PlannedDateExceptionSummary) => {
-    if (!exception.dateTo || exception.dateTo === exception.date) {
-        return formatDate(exception.date, { long: true });
-    }
-
-    return `${formatDate(exception.date, { long: true })} - ${formatDate(
-        exception.dateTo,
-        { long: true },
-    )}`;
-};
-
-const getExceptionTimeLabel = (exception: PlannedDateExceptionSummary) => {
-    if (exception.from === '00:00' && exception.to === '23:59') {
-        return 'Cały dzień';
-    }
-
-    return `${exception.from} - ${exception.to}`;
-};
-
-const getDefaultSummaryLabel = (itemsCount: number) =>
-    formatCountPl(itemsCount, { one: 'wpis', few: 'wpisy', many: 'wpisów' });
-
-const getDeleteLabel = ({
-    exception,
-    singleDeleteLabel,
-    rangeDeleteLabel,
-}: {
-    exception: PlannedDateExceptionSummary;
-    singleDeleteLabel?: string;
-    rangeDeleteLabel?: (daysCount: number) => string;
-}) => {
-    if (exception.daysCount > 1) {
-        return rangeDeleteLabel
-            ? rangeDeleteLabel(exception.daysCount)
-            : `Usuń ${formatDaysPl(exception.daysCount)}`;
-    }
-
-    return singleDeleteLabel ?? 'Usuń wpis';
-};
-
-const getExceptionKey = (
-    exception: PlannedDateExceptionSummary,
-    index: number,
-) =>
-    exception.uuids.join('|') ||
-    `${exception.date}-${exception.dateTo ?? ''}-${exception.from}-${exception.to}-${index}`;
-
-const buildDeleteFormData = (
-    schoolSlug: string,
-    exceptionUuids: string[],
-): FormData => {
-    const formData = new FormData();
-    formData.set('schoolSlug', schoolSlug);
-    exceptionUuids.forEach((uuid) => formData.append('exceptionUuids', uuid));
-
-    return formData;
-};
+    formatCalendarDays,
+    getDefaultSummaryLabel,
+    getDeleteLabel,
+    getExceptionDateLabel,
+    getExceptionKey,
+    getExceptionTimeLabel,
+} from './planned-date-exception-labels';
+import {
+    usePlannedDateExceptionsDelete,
+    type PlannedDateExceptionsListProps,
+} from './use-planned-date-exceptions-delete';
 
 export const PlannedDateExceptionsList = ({
     title,
@@ -147,76 +46,25 @@ export const PlannedDateExceptionsList = ({
     singleDeleteLabel,
     rangeDeleteLabel,
 }: PlannedDateExceptionsListProps) => {
-    const router = useRouter();
-    const [state, formAction, pending] = useActionState(
-        deleteAction ?? (async () => initialState),
-        initialState,
-    );
-    const [previewPendingKey, setPreviewPendingKey] = useState<string | null>(
-        null,
-    );
-    const [previewError, setPreviewError] = useState<string | null>(null);
-    const [deleteConfirmation, setDeleteConfirmation] =
-        useState<DeleteConfirmation | null>(null);
-    const canDelete = Boolean(deleteAction && schoolSlug);
-    const shouldPreviewDelete = Boolean(
-        previewAction && schoolSlug && allDateExceptions,
-    );
-
-    useFormStateToast(state, {
-        onSuccess: () => {
-            setDeleteConfirmation(null);
-            router.refresh();
-        },
+    const {
+        formAction,
+        pending,
+        previewPendingKey,
+        previewError,
+        deleteConfirmation,
+        setDeleteConfirmation,
+        canDelete,
+        shouldPreviewDelete,
+        prepareDelete,
+        confirmDelete,
+    } = usePlannedDateExceptionsDelete({
+        schoolSlug,
+        deleteAction,
+        previewAction,
+        allDateExceptions,
+        singleDeleteLabel,
+        rangeDeleteLabel,
     });
-
-    const prepareDelete = async (
-        exception: PlannedDateExceptionSummary,
-        key: string,
-    ) => {
-        if (!schoolSlug || !previewAction || !allDateExceptions) return;
-
-        setPreviewError(null);
-        setPreviewPendingKey(key);
-
-        const previewResult = await previewAction(
-            buildDateExceptionsFormData(
-                schoolSlug,
-                removeDateExceptionsByUuid(allDateExceptions, exception.uuids),
-            ),
-        );
-
-        setPreviewPendingKey(null);
-
-        if (!previewResult.success) {
-            setPreviewError(previewResult.message);
-            return;
-        }
-
-        setDeleteConfirmation({
-            exception,
-            label: getDeleteLabel({
-                exception,
-                singleDeleteLabel,
-                rangeDeleteLabel,
-            }),
-            preview: previewResult.preview,
-        });
-    };
-
-    const confirmDelete = () => {
-        if (!schoolSlug || !deleteConfirmation) return;
-
-        const formData = buildDeleteFormData(
-            schoolSlug,
-            deleteConfirmation.exception.uuids,
-        );
-
-        startTransition(() => {
-            formAction(formData);
-        });
-    };
-
     return (
         <>
             <Card>

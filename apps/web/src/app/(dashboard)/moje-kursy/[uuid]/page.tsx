@@ -20,16 +20,13 @@ import { CoursePaymentCard } from '../components/CoursePaymentCard';
 import { CourseReviewCard } from '../components/CourseReviewCard';
 import { CourseSchoolContactCard } from '../components/CourseSchoolContactCard';
 import {
-    createMyCourseReviewAction,
     respondToMyCourseInstructorProposalAction,
     respondToMyCourseLessonProposalAction,
     signMyCourseLessonCardAction,
-} from '../lib/actions';
-import {
-    getMyCourse,
-    getMyCourseLessonCards,
-    getMyCourseReadiness,
-} from '../lib/api';
+} from '../lib/actions/lessons';
+import { createMyCourseReviewAction } from '../lib/actions/review';
+import { getMyCourse, getMyCourseReadiness } from '../lib/api/courses';
+import { getMyCourseLessonCards } from '../lib/api/lessons';
 
 export const metadata = privatePageMetadata(
     'Szczegóły kursu',

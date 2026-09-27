@@ -8,23 +8,21 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
-import {
-    getSchoolEnrollmentDocumentationCard,
-    getSchoolLessonSchedulingOptions,
-} from '../../lib/api';
+import { getSchoolEnrollmentDocumentationCard } from '../../lib/api/lesson-documentation';
+import { getSchoolLessonSchedulingOptions } from '../../lib/api/school';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
-import { updateStudentReadiness } from '../lib/actions';
+import { updateStudentReadiness } from '../lib/actions/course';
+import { getSchoolStudentInstallments } from '../lib/api/installments';
+import { getSchoolStudentInstructorOptions } from '../lib/api/instructor';
 import {
     getSchoolStudent,
     getSchoolStudentCompletionCertificate,
     getSchoolStudentCompletionPackage,
     getSchoolStudentCourseClosure,
-    getSchoolStudentInstallments,
-    getSchoolStudentInstructorOptions,
     getSchoolStudentReadiness,
     getSchoolStudentTheoryPractice,
-} from '../lib/api';
+} from '../lib/api/students';
 import type { StudentDetailTabValue } from '../lib/constants';
 
 interface StudentDetailsPageContentProps {

@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import type { FormState } from '@/types/form-state';
 
-import { reserveMyCourseLessonAction } from '../lib/actions';
+import { reserveMyCourseLessonAction } from '../lib/actions/lessons';
 
 const initialState: FormState = { success: false };
 

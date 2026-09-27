@@ -26,7 +26,7 @@ import { reportMyCourseChatMessageAction } from '@/lib/moderation/actions';
 import {
     markMyCourseChatReadAction,
     sendMyCourseChatMessageAction,
-} from '../../lib/actions';
+} from '../../lib/actions/chat';
 
 const REPORT_MESSAGE_DESCRIPTION = [
     'Opisz, dlaczego ta wiadomość narusza zasady.',

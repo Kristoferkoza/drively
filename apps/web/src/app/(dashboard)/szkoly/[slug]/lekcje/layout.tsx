@@ -4,7 +4,7 @@ import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
-import { getSchoolLessonSchedulingOptions } from '../lib/api';
+import { getSchoolLessonSchedulingOptions } from '../lib/api/school';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolLessonsTabs } from '../shared/components/SchoolAreaTabs';
 import { LessonBackdatedScheduleDialog } from './nadchodzace/components/LessonBackdatedScheduleDialog';

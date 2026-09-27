@@ -18,7 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { myCourseRoutes, searchRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getMyCourse } from '../../../../../moje-kursy/lib/api';
+import { getMyCourse } from '../../../../../moje-kursy/lib/api/courses';
 import { StepRow } from './components/StepRow';
 import { SuccessActions } from './components/SuccessActions';
 

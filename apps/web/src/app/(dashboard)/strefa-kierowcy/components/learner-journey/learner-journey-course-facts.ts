@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { getMyCourses } from '@/app/(dashboard)/moje-kursy/lib/api';
+import { getMyCourses } from '@/app/(dashboard)/moje-kursy/lib/api/courses';
 
 import { pickCurrentCourse } from '../../lib/panel/panel-course';
 import type { LearnerJourneyCourseFacts } from './learner-journey-profile';

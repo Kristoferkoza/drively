@@ -9,7 +9,7 @@ import {
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
-import { getSchoolDocumentBulkExport } from '../lib/api';
+import { getSchoolDocumentBulkExport } from '../lib/api/documents';
 import { DocumentExportSection } from './components/DocumentExportSection';
 import { loadDocumentExportSearchParams } from './lib/searchParams';
 

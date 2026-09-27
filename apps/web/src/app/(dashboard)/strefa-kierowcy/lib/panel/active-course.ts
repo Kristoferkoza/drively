@@ -3,7 +3,7 @@ import { cache } from 'react';
 import {
     getMyCourseReadiness,
     getMyCourses,
-} from '@/app/(dashboard)/moje-kursy/lib/api';
+} from '@/app/(dashboard)/moje-kursy/lib/api/courses';
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 

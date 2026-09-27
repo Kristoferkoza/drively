@@ -3,7 +3,7 @@ import type { SearchParams } from 'nuqs/server';
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolLessons } from '../../lib/api';
+import { getSchoolLessons } from '../../lib/api/school';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from '../nadchodzace/components/UpcomingLessons';
 import { groupPastLessonsByDay } from '../nadchodzace/lib/utils';

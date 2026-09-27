@@ -26,7 +26,7 @@ import type { FormState } from '@/types/form-state';
 import {
     cancelMyCourseLessonAction,
     rescheduleMyCourseLessonAction,
-} from '../lib/actions';
+} from '../lib/actions/lessons';
 import { StudentLessonActions } from './StudentLessonActions';
 import { StudentSlotRescheduleAction } from './StudentSlotRescheduleAction';
 import { StudentSlotReserveAction } from './StudentSlotReserveAction';

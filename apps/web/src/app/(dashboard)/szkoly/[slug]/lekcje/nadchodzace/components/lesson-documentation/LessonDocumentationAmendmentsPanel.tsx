@@ -4,12 +4,12 @@ import { FilePenLine } from 'lucide-react';
 
 import { Spinner } from '@/components/ui/spinner';
 
+import type { LessonOfficialEntry } from '@/lib/lesson/schemas/documentation';
 import type {
     LessonEntryAmendmentCreatePayload,
     LessonEntryAmendmentListResponse,
     LessonEntryAmendmentResolutionPayload,
-    LessonOfficialEntry,
-} from '@/lib/lesson/schemas/documentation';
+} from '@/lib/lesson/schemas/documentation-amendments';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { LessonDocumentationAmendmentForm } from './LessonDocumentationAmendmentForm';

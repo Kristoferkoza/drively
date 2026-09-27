@@ -7,7 +7,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { getSchoolOperationsInbox } from '../../lib/api';
+import { getSchoolOperationsInbox } from '../../lib/api/school';
 import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import { OperationsInboxList } from '../components/OperationsInboxList';
 import {

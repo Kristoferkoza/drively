@@ -15,12 +15,9 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { StudentCourseCalendar } from '../../calendar/StudentCourseCalendar';
 import { CourseLessonBookingCard } from '../../components/CourseLessonBookingCard';
 import { CourseLessonCardsToSignCard } from '../../components/CourseLessonCardsToSignCard';
-import { signMyCourseLessonCardAction } from '../../lib/actions';
-import {
-    getMyCourse,
-    getMyCourseCalendarRange,
-    getMyCourseLessonCards,
-} from '../../lib/api';
+import { signMyCourseLessonCardAction } from '../../lib/actions/lessons';
+import { getMyCourse, getMyCourseCalendarRange } from '../../lib/api/courses';
+import { getMyCourseLessonCards } from '../../lib/api/lessons';
 
 export const metadata = privatePageMetadata(
     'Jazdy kursu',

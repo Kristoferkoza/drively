@@ -2,7 +2,7 @@ import { formatMinutesDuration, formatNumber } from '@/lib/formatters/number';
 import type {
     EnrollmentDocumentationCompletenessIssue,
     EnrollmentDocumentationCompletenessStatus,
-} from '@/lib/lesson/schemas/documentation';
+} from '@/lib/lesson/schemas/documentation-export';
 import { EMPTY_VALUE } from '@/lib/print/text';
 import { safeGet } from '@/utils/safe-get';
 

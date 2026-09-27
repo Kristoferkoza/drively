@@ -3,18 +3,18 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
+import type { LessonOfficialEntry } from '@/lib/lesson/schemas/documentation';
 import type {
     LessonEntryAmendmentCreatePayload,
     LessonEntryAmendmentListResponse,
     LessonEntryAmendmentResolutionPayload,
-    LessonOfficialEntry,
-} from '@/lib/lesson/schemas/documentation';
+} from '@/lib/lesson/schemas/documentation-amendments';
 
 import {
     approveLessonDocumentationAmendmentAction,
     rejectLessonDocumentationAmendmentAction,
     requestLessonDocumentationAmendmentAction,
-} from '../../../lib/actions';
+} from '../../../lib/actions/documentation-amendments';
 import { LessonDocumentationAmendmentsPanel } from './LessonDocumentationAmendmentsPanel';
 
 // The page renders the list on the server; this island owns only the three

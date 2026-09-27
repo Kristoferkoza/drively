@@ -23,7 +23,7 @@ import type {
     LessonAvailableSlotDay,
 } from '@/lib/lesson/schemas';
 
-import { getLessonAvailableSlotsAction } from '../../lib/actions';
+import { getLessonAvailableSlotsAction } from '../../lib/actions/slots';
 import { parseLessonSourceKey } from '../../lib/lesson-source';
 import type {
     LessonScheduleFormData,

@@ -6,7 +6,7 @@ import { myCourseRoutes } from '@/lib/routes';
 
 import { CourseHero } from '../components/CourseHero';
 import { CourseTabs } from '../components/CourseTabs';
-import { getMyCourse } from '../lib/api';
+import { getMyCourse } from '../lib/api/courses';
 
 const MyCourseDetailsLayout = async ({
     params,

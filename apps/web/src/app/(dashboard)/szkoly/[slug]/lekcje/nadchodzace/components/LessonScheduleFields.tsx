@@ -26,7 +26,7 @@ import type {
 } from '@/lib/lesson/schemas';
 import { drivingLessonTopicOptions } from '@/lib/lesson/topics';
 
-import { getSchoolHoursAction } from '../../lib/actions';
+import { getSchoolHoursAction } from '../../lib/actions/slots';
 import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,

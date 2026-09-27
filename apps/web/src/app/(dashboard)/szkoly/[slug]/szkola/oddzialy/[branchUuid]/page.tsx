@@ -22,7 +22,7 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../../lib/access';
-import { getSchoolLessons } from '../../../lib/api';
+import { getSchoolLessons } from '../../../lib/api/school';
 import { getSchoolVehicles } from '../../../pojazdy/lib/api';
 import type { SchoolVehicle } from '../../../pojazdy/lib/schemas';
 import { getSchoolStaff } from '../../../pracownicy/lib/api';

@@ -33,7 +33,7 @@ const read = (path: string): string =>
 
 const user = read('src/server/auth/user.ts');
 const schools = read('src/app/(dashboard)/szkoly/lib/api.ts');
-const workSchool = read('src/app/(dashboard)/szkoly/[slug]/lib/api.ts');
+const workSchool = read('src/app/(dashboard)/szkoly/[slug]/lib/api/school.ts');
 
 describe('getCurrentUser', () => {
     it('is memoized per request', () => {

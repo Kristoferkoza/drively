@@ -23,7 +23,7 @@ import {
     getMyInstructorAvailability,
     getSchoolCalendarRange,
     getSchoolLessonSchedulingOptions,
-} from '../../lib/api';
+} from '../../lib/api/school';
 import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
 import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';

@@ -10,7 +10,7 @@ import { CourseClosureNote } from '@/app/(dashboard)/moje-kursy/components/Cours
 import { CourseReviewForm } from '@/app/(dashboard)/moje-kursy/components/CourseReviewForm';
 import { CourseReviewPreview } from '@/app/(dashboard)/moje-kursy/components/CourseReviewPreview';
 import { ShareSchoolButton } from '@/app/(dashboard)/moje-kursy/components/ShareSchoolButton';
-import { createMyCourseReviewAction } from '@/app/(dashboard)/moje-kursy/lib/actions';
+import { createMyCourseReviewAction } from '@/app/(dashboard)/moje-kursy/lib/actions/review';
 import {
     buildAskSchoolHref,
     buildSchoolRecommendation,

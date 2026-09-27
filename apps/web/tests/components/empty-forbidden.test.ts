@@ -71,7 +71,7 @@ describe('the operations inbox does not lie on a 403', () => {
         'utf8',
     );
     const schoolApiSource = readFileSync(
-        'src/app/(dashboard)/szkoly/[slug]/lib/api.ts',
+        'src/app/(dashboard)/szkoly/[slug]/lib/api/school.ts',
         'utf8',
     );
 
@@ -103,7 +103,7 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
         'utf8',
     );
     const schoolApiSource = readFileSync(
-        'src/app/(dashboard)/szkoly/[slug]/lib/api.ts',
+        'src/app/(dashboard)/szkoly/[slug]/lib/api/lesson-documentation.ts',
         'utf8',
     );
 
@@ -151,7 +151,7 @@ describe('the lesson documentation page does not blend a missing permission into
         'utf8',
     );
     const schoolApiSource = readFileSync(
-        'src/app/(dashboard)/szkoly/[slug]/lib/api.ts',
+        'src/app/(dashboard)/szkoly/[slug]/lib/api/lesson-documentation.ts',
         'utf8',
     );
     const amendmentsPanelSource = readFileSync(

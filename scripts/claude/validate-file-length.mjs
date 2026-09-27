@@ -14,8 +14,9 @@ const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 const SOURCE = /^(apps|scripts)\/.*\.(ts|tsx|mjs|py)$/;
 // Owner's exclusions: tests, migrations, the generated `components/ui`
-// primitives and the seed's data.
+// primitives and the seed's data; a nested `.claude/` is agent tooling, not app code.
 const EXCLUDED = [
+    /(^|\/)\.claude\//,
     /(^|\/)(tests?|__tests__|e2e|migrations)\//,
     /\.(test|spec)\.(ts|tsx|mjs)$/,
     /(^|\/)(test_[^/]*|conftest)\.py$/,

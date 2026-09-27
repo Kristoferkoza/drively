@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { getSchoolDashboard } from '../../lib/api';
+import { getSchoolDashboard } from '../../lib/api/school';
 import type { SchoolDashboardData } from '../../lib/schemas/dashboard';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import type { DeniedRequirement } from '../../shared/lib/area-denial';

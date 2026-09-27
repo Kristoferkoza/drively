@@ -9,7 +9,7 @@ import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
-import { getSchoolLessons } from '../../lib/api';
+import { getSchoolLessons } from '../../lib/api/school';
 import {
     createSchoolVehicleService,
     deactivateSchoolVehicleService,

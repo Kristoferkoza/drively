@@ -21,7 +21,7 @@ import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
-import { issueStudentCompletionCertificate } from '../lib/actions';
+import { issueStudentCompletionCertificate } from '../lib/actions/course';
 import type { CompletionCertificateState } from '../lib/schemas/completion-certificate';
 
 const INITIAL_STATE: FormState = { success: false };

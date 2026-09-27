@@ -6,7 +6,7 @@ import { getSchoolAccessOrNotFound } from '../../lib/access';
 import {
     getSchoolLessonSchedulingOptions,
     getSchoolLessons,
-} from '../../lib/api';
+} from '../../lib/api/school';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessLessonTab } from '../../shared/lib/school-area-navigation';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';

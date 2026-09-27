@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation';
+import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation-export';
 import { schoolRoutes } from '@/lib/routes';
 import { isForbidden, type Forbidden } from '@/server';
 

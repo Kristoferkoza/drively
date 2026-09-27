@@ -2,7 +2,7 @@ import { getWorkDay } from '@/app/(dashboard)/strona-glowna/lib/work-day-api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
-import { getSchoolLessons } from '../lib/api';
+import { getSchoolLessons } from '../lib/api/school';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import {
     canAccessLessonSettlements,

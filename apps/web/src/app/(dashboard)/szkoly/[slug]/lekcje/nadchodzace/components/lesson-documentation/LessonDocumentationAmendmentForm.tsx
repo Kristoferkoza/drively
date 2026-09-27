@@ -11,7 +11,7 @@ import {
     lessonEntryAmendmentCreatePayloadSchema,
     type LessonEntryAmendmentCreatePayload,
     type LessonEntryAmendmentFieldName,
-} from '@/lib/lesson/schemas/documentation';
+} from '@/lib/lesson/schemas/documentation-amendments';
 
 import { getAmendmentFieldDescription } from './lesson-documentation-amendment-fields';
 

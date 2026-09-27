@@ -3,7 +3,7 @@ import { CourseReadinessCard } from '@/components/course-readiness/CourseReadine
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { formatDate } from '@/lib/formatters/date';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
-import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation';
+import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation-export';
 import { schoolRoutes } from '@/lib/routes';
 import type { Forbidden } from '@/server';
 import type { FormState } from '@/types/form-state';

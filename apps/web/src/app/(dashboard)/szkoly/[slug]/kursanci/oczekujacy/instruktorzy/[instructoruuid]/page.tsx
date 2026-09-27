@@ -15,7 +15,7 @@ import {
 import { SchoolAreaForbidden } from '../../../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../../../components/StudentsAreaShell';
 import { WaitingInstructorQueue } from '../../../components/WaitingInstructorQueue';
-import { getSchoolPreferredInstructorQueue } from '../../../lib/api';
+import { getSchoolPreferredInstructorQueue } from '../../../lib/api/students';
 
 export const metadata = privatePageMetadata(
     'Kolejka instruktora',

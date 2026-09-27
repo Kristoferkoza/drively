@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { parseApiErrorMessage } from '@/lib/api-errors';
 
-import { getSchoolDocumentBulkDownload } from '../../lib/api';
+import { getSchoolDocumentBulkDownload } from '../../lib/api/documents';
 import { buildBulkExportArchive } from '../../lib/course-package-archive';
 import {
     archiveResponse,

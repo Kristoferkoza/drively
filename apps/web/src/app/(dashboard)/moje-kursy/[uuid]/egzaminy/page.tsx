@@ -7,8 +7,8 @@ import { CourseExamsCard } from '../../components/CourseExamsCard';
 import {
     createMyCourseStateExamAction,
     recordMyCourseTheoryResultAction,
-} from '../../lib/actions';
-import { getMyCourse } from '../../lib/api';
+} from '../../lib/actions/exams';
+import { getMyCourse } from '../../lib/api/courses';
 
 export const metadata = privatePageMetadata(
     'Egzaminy kursu',

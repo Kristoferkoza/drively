@@ -33,17 +33,23 @@ export {
     countBookableSlotDraftsByDate,
     duplicateBookableSlotDraft,
     flattenBookableSlotGenerationPreview,
-    getBookableSlotDraftAvailabilityRangesFromEvents,
-    getBookableSlotDraftGapWarnings,
     getBookableSlotGenerationSlotLabel,
     groupBookableSlotDraftsByDate,
     sortBookableSlotDraftsChronologically,
-    validateBookableSlotDrafts,
 } from './bookable-slot-generation-drafts';
+
+export {
+    getBookableSlotDraftAvailabilityRangesFromEvents,
+    getBookableSlotDraftGapWarnings,
+    validateBookableSlotDrafts,
+} from './bookable-slot-draft-validation';
 
 export type {
     BookableSlotDraft,
-    BookableSlotDraftGapWarning,
     BookableSlotDraftGroup,
-    BookableSlotDraftValidationResult,
 } from './bookable-slot-generation-drafts';
+
+export type {
+    BookableSlotDraftGapWarning,
+    BookableSlotDraftValidationResult,
+} from './bookable-slot-draft-validation';

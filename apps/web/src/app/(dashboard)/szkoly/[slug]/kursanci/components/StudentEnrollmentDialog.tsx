@@ -13,7 +13,7 @@ import {
 import { useDialogForm } from '@/hooks/use-dialog-form';
 
 import type { SchoolDetails } from '../../lib/schemas';
-import { createStudentEnrollment } from '../lib/actions';
+import { createStudentEnrollment } from '../lib/actions/course';
 import { studentEnrollmentCreateFormSchema } from '../lib/schemas/enrollment';
 
 export interface EnrollableCourseOption {

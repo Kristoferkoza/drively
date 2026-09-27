@@ -18,7 +18,7 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
-import { getSchoolCalendarRange } from '../../lib/api';
+import { getSchoolCalendarRange } from '../../lib/api/school';
 import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
 import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';

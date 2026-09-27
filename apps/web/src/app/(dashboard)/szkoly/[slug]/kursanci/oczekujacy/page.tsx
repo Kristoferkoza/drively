@@ -12,7 +12,7 @@ import {
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { WaitingInstructorQueue } from '../components/WaitingInstructorQueue';
-import { getSchoolStudentsWaitingInstructor } from '../lib/api';
+import { getSchoolStudentsWaitingInstructor } from '../lib/api/students';
 
 export const metadata = privatePageMetadata(
     'Oczekujący kursanci',

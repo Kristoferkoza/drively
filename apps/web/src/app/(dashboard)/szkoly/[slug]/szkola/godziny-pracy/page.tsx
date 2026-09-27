@@ -15,7 +15,7 @@ import {
     updateSchoolAvailabilityAction,
     updateSchoolAvailabilityDateExceptionsAction,
 } from '../../lib/actions';
-import { getSchoolAvailability } from '../../lib/api';
+import { getSchoolAvailability } from '../../lib/api/school';
 import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';

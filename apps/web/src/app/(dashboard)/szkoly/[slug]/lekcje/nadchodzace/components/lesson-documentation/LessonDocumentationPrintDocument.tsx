@@ -2,7 +2,7 @@ import { PrintRows, PrintSection } from '@/components/print/PrintSection';
 
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
-import type { LessonDocumentationExportPayload } from '@/lib/lesson/schemas/documentation';
+import type { LessonDocumentationExportPayload } from '@/lib/lesson/schemas/documentation-export';
 import { printTemplateLine } from '@/lib/print/template-version';
 
 import {

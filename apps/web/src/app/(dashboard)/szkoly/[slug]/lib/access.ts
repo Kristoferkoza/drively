@@ -12,7 +12,7 @@ import {
 } from '@/lib/work-permissions';
 
 import type { DeniedRequirement } from '../shared/lib/area-denial';
-import { getWorkSchoolDetails } from './api';
+import { getWorkSchoolDetails } from './api/school';
 import type { SchoolDetails } from './schemas';
 
 type SchoolAccessFlags = WorkPermissions;

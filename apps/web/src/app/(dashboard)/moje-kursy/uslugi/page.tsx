@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 
 import { myCourseRoutes } from '@/lib/routes';
 
-import { getMyServiceOrders } from '../lib/api';
+import { getMyServiceOrders } from '../lib/api/courses';
 import { MyServiceOrdersSection } from './components/MyServiceOrdersSection';
 import { loadMyServiceOrdersSearchParams } from './lib/searchParams';
 

@@ -29,6 +29,7 @@ for (const file of [
     'scripts/claude/validate-backlog.test.mjs',
     'apps/web/src/app/globals.css',
     'docs/backlog/zadania.md',
+    'apps/web/.claude/skills/ui-ux-pro-max/scripts/design_system.py',
 ]) {
     check(`${file} is not measured`, !isMeasured(file));
 }

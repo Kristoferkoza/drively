@@ -4,17 +4,7 @@ import { isRouteDisabled } from '@/lib/feature-flags';
 import type { SchoolPolicy } from '@/lib/work-permissions';
 import { safeGet } from '@/utils/safe-get';
 
-import {
-    schoolAreaPresentation,
-    schoolFinanceTabDefinitions,
-    schoolLessonTabDefinitions,
-    schoolOperationTabDefinitions,
-    schoolProfileTabDefinitions,
-    schoolQualityTabDefinitions,
-    schoolStaffTabDefinitions,
-    schoolStudentTabDefinitions,
-    schoolVehicleTabDefinitions,
-} from './school-area-navigation-definitions';
+import { schoolAreaPresentation } from './school-area-navigation-definitions';
 import type {
     SchoolAreaDefinition,
     SchoolAreaKey,
@@ -22,6 +12,18 @@ import type {
     SchoolOperationTabKey,
     SchoolTabDefinition,
 } from './school-area-navigation-types';
+import {
+    schoolProfileTabDefinitions,
+    schoolQualityTabDefinitions,
+    schoolStaffTabDefinitions,
+    schoolVehicleTabDefinitions,
+} from './school-area-tabs-school';
+import {
+    schoolFinanceTabDefinitions,
+    schoolLessonTabDefinitions,
+    schoolOperationTabDefinitions,
+    schoolStudentTabDefinitions,
+} from './school-area-tabs-work';
 
 export {
     canAccessFirstLessonPlanning,

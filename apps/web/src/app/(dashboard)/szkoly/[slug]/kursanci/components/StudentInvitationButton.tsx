@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 
-import { sendStudentInvitation } from '../lib/actions';
+import { sendStudentInvitation } from '../lib/actions/course';
 
 // Only while nobody has used the account the school made. Once a password is set
 // the account is theirs, and a school able to trigger a password link for it

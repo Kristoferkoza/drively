@@ -1,0 +1,260 @@
+'use server';
+
+import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import {
+    courseReadinessUpdateSchema,
+    type CourseReadinessUpdateInput,
+} from '@/lib/course-readiness/schemas';
+import { createFieldGetter } from '@/lib/form';
+import { getBooleanValue } from '@/lib/forms/form-data';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
+import { schoolRoutes } from '@/lib/routes';
+import type { FormState } from '@/types/form-state';
+
+import {
+    closeSchoolStudentCourse,
+    createSchoolStudentEnrollment,
+    issueSchoolStudentCompletionCertificate,
+    sendSchoolStudentInvitation,
+    updateSchoolStudentReadiness,
+} from '../api/students';
+import {
+    studentEnrollmentCreateFormSchema,
+    type StudentEnrollmentCreateInput,
+} from '../schemas/enrollment';
+
+const READINESS_UPDATE_ERROR_MESSAGE = 'Nie udało się zapisać checklisty.';
+
+const getReadinessInput = (
+    formData: FormData,
+): ValidationResult<CourseReadinessUpdateInput> => {
+    const getField = createFieldGetter(formData);
+    const parsed = courseReadinessUpdateSchema.safeParse({
+        notes: getField('notes') ?? '',
+        pkkDownloaded: getBooleanValue(formData, 'pkkDownloaded'),
+        pkkReturned: getBooleanValue(formData, 'pkkReturned'),
+        medicalCertificateValidUntil:
+            getField('medicalCertificateValidUntil') ?? '',
+        theoryCompleted: getBooleanValue(formData, 'theoryCompleted'),
+        theoryPassedInWord: getBooleanValue(formData, 'theoryPassedInWord'),
+        firstAidCompleted: getBooleanValue(formData, 'firstAidCompleted'),
+        internalExamRequired: getBooleanValue(formData, 'internalExamRequired'),
+        internalTheoryExamPassed: getBooleanValue(
+            formData,
+            'internalTheoryExamPassed',
+        ),
+        internalPracticalExamPassed: getBooleanValue(
+            formData,
+            'internalPracticalExamPassed',
+        ),
+    });
+
+    return toValidationResult(parsed);
+};
+
+export const updateStudentReadiness = async (
+    schoolSlug: string,
+    courseUuid: string,
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getReadinessInput,
+        mutate: (input) =>
+            updateSchoolStudentReadiness(schoolSlug, courseUuid, input),
+        isSuccess: Boolean,
+        revalidate: () => [
+            schoolRoutes.dashboard.format({ schoolSlug }),
+            schoolRoutes.students.format({ schoolSlug }),
+            schoolRoutes.student.format({ schoolSlug, courseUuid }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Checklista została zapisana.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane checklisty.',
+        errorMessage: READINESS_UPDATE_ERROR_MESSAGE,
+        logLabel: 'updateStudentReadiness',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/** The statutory gate lives in the backend; this passes the refusal through with its unmet conditions. */
+export const issueStudentCompletionCertificate = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<{ schoolSlug: string; courseUuid: string }> => {
+            const getField = createFieldGetter(data);
+            const schoolSlug = getField('schoolSlug');
+            const courseUuid = getField('courseUuid');
+            if (!schoolSlug || !courseUuid) return { success: false };
+            return { success: true, data: { schoolSlug, courseUuid } };
+        },
+        mutate: ({ schoolSlug, courseUuid }) =>
+            issueSchoolStudentCompletionCertificate(schoolSlug, courseUuid),
+        isSuccess: (result) => Boolean(result.issued),
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
+        success: () => ({
+            success: true,
+            message: 'Zaświadczenie o ukończeniu szkolenia zostało wydane.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane wydania zaświadczenia.',
+        errorMessage:
+            'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
+        logLabel: 'issueStudentCompletionCertificate',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/** One-way: closing starts the 14-day clock towards the starosta, so a course that resumes is new. */
+export const closeStudentCourse = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<{
+            schoolSlug: string;
+            courseUuid: string;
+            reason: string;
+            note: string;
+        }> => {
+            const getField = createFieldGetter(data);
+            const schoolSlug = getField('schoolSlug');
+            const courseUuid = getField('courseUuid');
+            const reason = getField('reason');
+            if (!schoolSlug || !courseUuid || !reason) {
+                return { success: false };
+            }
+            return {
+                success: true,
+                data: {
+                    schoolSlug,
+                    courseUuid,
+                    reason,
+                    note: getField('note') ?? '',
+                },
+            };
+        },
+        mutate: ({ schoolSlug, courseUuid, reason, note }) =>
+            closeSchoolStudentCourse(schoolSlug, courseUuid, { reason, note }),
+        isSuccess: (result) => Boolean(result.closed),
+        revalidate: ({ input }) => [
+            schoolRoutes.students.format({ schoolSlug: input.schoolSlug }),
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Kurs został zamknięty.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? 'Nie udało się zamknąć kursu.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane zamknięcia kursu.',
+        errorMessage: 'Nie udało się zamknąć kursu.',
+        logLabel: 'closeStudentCourse',
+    });
+
+    return mutation(_prev, formData);
+};
+
+export const createStudentEnrollment = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<StudentEnrollmentCreateInput> => {
+            const getField = createFieldGetter(data);
+            const parsed = studentEnrollmentCreateFormSchema.safeParse({
+                schoolSlug: getField('schoolSlug'),
+                email: getField('email') ?? '',
+                firstName: getField('firstName') ?? '',
+                lastName: getField('lastName') ?? '',
+                phone: getField('phone') ?? '',
+                offerUuid: getField('offerUuid'),
+                totalPrice: getField('totalPrice') ?? '',
+                startedAt: getField('startedAt') ?? '',
+                branchUuid: getField('branchUuid') ?? '',
+            });
+            return toValidationResult(parsed);
+        },
+        mutate: (input) => createSchoolStudentEnrollment(input),
+        isSuccess: (result) => Boolean(result.enrolled),
+        // The roster changed, so the list is refetched. This stops at creating
+        // the enrolment: the schedule stays with the card that can already edit one.
+        revalidate: ({ input }) => [
+            schoolRoutes.students.format({ schoolSlug: input.schoolSlug }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Kursant został zapisany na kurs.',
+            description: 'Otwórz jego kartę, żeby uzgodnić harmonogram wpłat.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? 'Nie udało się zapisać kursanta.',
+        }),
+        invalidMessage:
+            'Wskaż kursanta albo podaj dane nowej osoby, wybierz kurs i podaj cenę.',
+        errorMessage: 'Nie udało się zapisać kursanta.',
+        logLabel: 'createStudentEnrollment',
+    });
+
+    return mutation(_prev, formData);
+};
+
+export const sendStudentInvitation = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<{ schoolSlug: string; courseUuid: string }> => {
+            const getField = createFieldGetter(data);
+            const schoolSlug = getField('schoolSlug');
+            const courseUuid = getField('courseUuid');
+            if (!schoolSlug || !courseUuid) return { success: false };
+            return { success: true, data: { schoolSlug, courseUuid } };
+        },
+        mutate: ({ schoolSlug, courseUuid }) =>
+            sendSchoolStudentInvitation(schoolSlug, courseUuid),
+        isSuccess: (result) => Boolean(result.sent),
+        // The card stops offering the invitation once the learner uses the
+        // account, and that state is read on this page.
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
+        success: () => ({
+            success: true,
+            message: 'Zaproszenie zostało wysłane.',
+            description: 'Kursant ustawi hasło z linku w wiadomości.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.errorMessage ?? 'Nie udało się wysłać zaproszenia.',
+        }),
+        invalidMessage: 'Nie udało się wysłać zaproszenia.',
+        errorMessage: 'Nie udało się wysłać zaproszenia.',
+        logLabel: 'sendStudentInvitation',
+    });
+
+    return mutation(_prev, formData);
+};

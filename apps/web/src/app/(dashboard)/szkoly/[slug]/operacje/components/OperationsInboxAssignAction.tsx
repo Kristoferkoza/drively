@@ -13,7 +13,7 @@ import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
-import { updateStudentInstructor } from '../../kursanci/lib/actions';
+import { updateStudentInstructor } from '../../kursanci/lib/actions/instructor';
 import type { OperationsInboxItem } from '../lib/schemas';
 
 const INITIAL_STATE: FormState = { success: false };

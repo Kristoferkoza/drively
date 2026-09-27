@@ -9,14 +9,14 @@ import {
 
 import { drivingLessonSchema } from '../schemas';
 
-const decimalNumberSchema = z.preprocess((value) => {
+export const decimalNumberSchema = z.preprocess((value) => {
     if (typeof value === 'string' && value.trim() !== '') {
         return Number(value);
     }
     return value;
 }, z.number());
 
-const nullableDecimalNumberSchema = z.preprocess((value) => {
+export const nullableDecimalNumberSchema = z.preprocess((value) => {
     if (value === '' || value == null) return null;
     if (typeof value === 'string') return Number(value);
     return value;
@@ -90,7 +90,7 @@ export const lessonSignatureMethodSchema = z.preprocess(
     ]),
 );
 
-const lessonDocumentationLessonSchema = drivingLessonSchema.pick({
+export const lessonDocumentationLessonSchema = drivingLessonSchema.pick({
     uuid: true,
     status: true,
     date: true,
@@ -104,7 +104,7 @@ const lessonDocumentationLessonSchema = drivingLessonSchema.pick({
     schoolName: true,
 });
 
-const lessonOfficialEntrySchema = z.object({
+export const lessonOfficialEntrySchema = z.object({
     uuid: z.uuid(),
     status: lessonOfficialEntryStatusSchema,
     statusLabel: z.string().min(1),
@@ -202,179 +202,6 @@ export const rawLessonDocumentationAuditLogResponseSchema = createRawSchema(
     lessonDocumentationAuditLogResponseSchema,
 );
 
-export const lessonEntryAmendmentStatusSchema = z.preprocess(
-    (value: unknown) =>
-        typeof value === 'string' ? value.toLowerCase() : value,
-    z.enum(['pending', 'approved', 'rejected']),
-);
-
-// Not a closed list on this side: the backend sends the correctable fields with
-// the amendment list and validates the name on POST anyway. A local enum meant a
-// field added on the server made the whole list fail to parse.
-export const lessonEntryAmendmentFieldNameSchema = z.string().min(1);
-
-const lessonEntryAmendmentSchema = z.object({
-    uuid: z.uuid(),
-    status: lessonEntryAmendmentStatusSchema,
-    statusLabel: z.string().min(1),
-    fieldName: lessonEntryAmendmentFieldNameSchema,
-    fieldLabel: z.string().min(1),
-    oldValueHash: z.string().min(1),
-    newValue: z.string().min(1),
-    reason: z.string().min(1),
-    resolutionNote: z.string().default(''),
-    requestedByName: z.string().default(''),
-    resolvedByName: z.string().default(''),
-    resolvedAt: dateTimeSchema.nullable().optional(),
-    createdAt: dateTimeSchema,
-    updatedAt: dateTimeSchema,
-});
-
-const lessonEntryAmendmentListResponseSchema = paginatedSchema(
-    lessonEntryAmendmentSchema,
-).extend({
-    // The correctable fields, the same map the POST validates against. The schema
-    // used to drop it and the form kept a hardcoded copy, so the panel could offer
-    // a field the write would refuse.
-    fields: z.record(z.string(), z.string()).default({}),
-    // A list, not a dict keyed by status: `createRawSchema` camelCases keys
-    // recursively, so a dict would arrive as `{cancelled, noShow}` and stop
-    // matching the raw status values the write expects.
-    statusOptions: z
-        .array(z.object({ status: z.string(), label: z.string() }))
-        .default([]),
-});
-
-export const rawLessonEntryAmendmentSchema = createRawSchema(
-    lessonEntryAmendmentSchema,
-);
-
-export const rawLessonEntryAmendmentListResponseSchema = createRawSchema(
-    lessonEntryAmendmentListResponseSchema,
-);
-
-const lessonDocumentationExportSchoolSchema = z.object({
-    uuid: z.uuid(),
-    name: z.string().min(1),
-    city: z.string().default(''),
-    street: z.string().default(''),
-    postalCode: z.string().default(''),
-    registryNumber: z.string().default(''),
-    registryAuthority: z.string().default(''),
-});
-
-const lessonDocumentationExportCourseSchema = z.object({
-    enrollmentUuid: z.uuid().nullable(),
-    courseLabel: z.string().default(''),
-    category: z.string().default(''),
-    startedAt: dateSchema.nullable(),
-    practiceDone: nullableDecimalNumberSchema,
-    practiceRequired: nullableDecimalNumberSchema,
-});
-
-const lessonDocumentationExportSignaturesSchema = z.object({
-    instructorSignedAt: dateTimeSchema.nullable(),
-    instructorSignatureMethod: z.string().default(''),
-    studentSignedAt: dateTimeSchema.nullable(),
-    studentSignatureMethod: z.string().default(''),
-    lockedAt: dateTimeSchema.nullable(),
-    lockedByName: z.string().default(''),
-});
-
-const lessonDocumentationExportAuditMetadataSchema = z.object({
-    containsTeachingNotes: z.boolean(),
-    containsPrivateNotes: z.boolean(),
-    amendmentCount: z.number().int().min(0),
-    source: z.string().default(''),
-});
-
-const lessonDocumentationExportPayloadSchema = z.object({
-    generatedAt: dateTimeSchema,
-    exportedByName: z.string().default(''),
-    exportFormat: z.enum(['print_payload']),
-    school: lessonDocumentationExportSchoolSchema,
-    course: lessonDocumentationExportCourseSchema,
-    lesson: lessonDocumentationLessonSchema,
-    officialEntry: lessonOfficialEntrySchema,
-    signatures: lessonDocumentationExportSignaturesSchema,
-    amendments: z.array(lessonEntryAmendmentSchema),
-    auditMetadata: lessonDocumentationExportAuditMetadataSchema,
-});
-
-export const rawLessonDocumentationExportPayloadSchema = createRawSchema(
-    lessonDocumentationExportPayloadSchema,
-);
-
-const enrollmentDocumentationCardCourseSchema =
-    lessonDocumentationExportCourseSchema.extend({
-        studentName: z.string().default(''),
-    });
-
-const enrollmentDocumentationCardTotalsSchema = z.object({
-    entryCount: z.number().int().min(0),
-    totalDurationMinutes: z.number().int().min(0),
-    totalPracticeUnits: decimalNumberSchema,
-    totalKilometers: nullableDecimalNumberSchema,
-    practiceHoursReconciled: z.boolean(),
-});
-
-const enrollmentDocumentationCompletenessStatusSchema = z.preprocess(
-    (value: unknown) =>
-        typeof value === 'string' ? value.toLowerCase() : value,
-    z.enum(['ready', 'warning', 'blocked']),
-);
-
-const enrollmentDocumentationCompletenessIssueSchema = z.object({
-    code: z.string().min(1),
-    severity: z.string().min(1),
-    recordType: z.string().default(''),
-    recordId: z.string().default(''),
-    message: z.string().min(1),
-});
-
-const enrollmentDocumentationCompletenessSchema = z.object({
-    status: enrollmentDocumentationCompletenessStatusSchema,
-    issues: z.array(enrollmentDocumentationCompletenessIssueSchema),
-});
-
-const enrollmentDocumentationCardResponseSchema = z.object({
-    school: lessonDocumentationExportSchoolSchema,
-    course: enrollmentDocumentationCardCourseSchema,
-    items: z.array(lessonOfficialEntrySchema),
-    totals: enrollmentDocumentationCardTotalsSchema,
-    completeness: enrollmentDocumentationCompletenessSchema,
-});
-
-export const rawEnrollmentDocumentationCardResponseSchema = createRawSchema(
-    enrollmentDocumentationCardResponseSchema,
-);
-
-export const lessonEntryAmendmentResolutionPayloadSchema = z.object({
-    resolutionNote: z
-        .string()
-        .max(2000)
-        .transform((value) => value.trim())
-        .optional(),
-});
-
-export const lessonEntryAmendmentCreatePayloadSchema = z.object({
-    fieldName: lessonEntryAmendmentFieldNameSchema,
-    newValue: z
-        .string()
-        .max(2000)
-        .transform((value) => value.trim())
-        .refine((value) => value.length > 0, {
-            message: 'Podaj nową wartość korekty.',
-        }),
-    reason: z
-        .string()
-        .max(2000)
-        .transform((value) => value.trim())
-        .refine((value) => value.length > 0, {
-            message: 'Podaj powód korekty.',
-        }),
-});
-
 export const lessonOfficialEntryUpdatePayloadSchema = z.object({
     durationMinutes: optionalIntegerUpdateSchema(1, 600),
     practiceUnits: optionalDecimalUpdateSchema(0.25, 10),
@@ -468,34 +295,6 @@ export type LessonDocumentationPermissions = z.infer<
 export type LessonDocumentation = z.infer<typeof lessonDocumentationSchema>;
 export type LessonDocumentationAuditLogResponse = z.infer<
     typeof lessonDocumentationAuditLogResponseSchema
->;
-export type LessonDocumentationExportPayload = z.infer<
-    typeof lessonDocumentationExportPayloadSchema
->;
-export type EnrollmentDocumentationCompletenessStatus = z.infer<
-    typeof enrollmentDocumentationCompletenessStatusSchema
->;
-export type EnrollmentDocumentationCompletenessIssue = z.infer<
-    typeof enrollmentDocumentationCompletenessIssueSchema
->;
-export type EnrollmentDocumentationCardResponse = z.infer<
-    typeof enrollmentDocumentationCardResponseSchema
->;
-export type LessonEntryAmendmentStatus = z.infer<
-    typeof lessonEntryAmendmentStatusSchema
->;
-export type LessonEntryAmendmentFieldName = z.infer<
-    typeof lessonEntryAmendmentFieldNameSchema
->;
-export type LessonEntryAmendment = z.infer<typeof lessonEntryAmendmentSchema>;
-export type LessonEntryAmendmentListResponse = z.infer<
-    typeof lessonEntryAmendmentListResponseSchema
->;
-export type LessonEntryAmendmentResolutionPayload = z.output<
-    typeof lessonEntryAmendmentResolutionPayloadSchema
->;
-export type LessonEntryAmendmentCreatePayload = z.output<
-    typeof lessonEntryAmendmentCreatePayloadSchema
 >;
 export type LessonDocumentationUpdateInput = z.input<
     typeof lessonDocumentationUpdatePayloadSchema

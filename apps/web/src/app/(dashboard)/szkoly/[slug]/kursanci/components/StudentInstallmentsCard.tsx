@@ -28,7 +28,7 @@ import {
     deleteStudentInstallment,
     markStudentInstallmentPaid,
     unmarkStudentInstallmentPaid,
-} from '../lib/actions';
+} from '../lib/actions/installments';
 import type { CourseInstallmentSummary } from '../lib/schemas/installment';
 import { StudentInstallmentDialog } from './StudentInstallmentDialog';
 

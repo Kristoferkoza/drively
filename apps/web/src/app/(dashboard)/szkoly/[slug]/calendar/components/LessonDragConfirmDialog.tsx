@@ -17,7 +17,7 @@ import {
 } from '@/lib/availability';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
 
-import { getSchoolHoursAction } from '../../lekcje/lib/actions';
+import { getSchoolHoursAction } from '../../lekcje/lib/actions/slots';
 import { rescheduleLessonByDrag } from '../lib/drag-reschedule-action';
 import { DragConfirmDialog } from './DragConfirmDialog';
 

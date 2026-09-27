@@ -6,15 +6,17 @@ import {
     lessonDocumentationAuditMetadataSchema,
     lessonDocumentationDueLevelSchema,
     lessonDocumentationOutstandingListResponseSchema,
-    lessonEntryAmendmentFieldNameSchema,
-    lessonEntryAmendmentStatusSchema,
     lessonOfficialEntryStatusSchema,
     lessonOfficialEntryUpdatePayloadSchema,
     lessonSignatureMethodSchema,
     lessonTeachingNoteUpdatePayloadSchema,
     lessonTeachingNoteVisibilitySchema,
-    rawLessonEntryAmendmentSchema,
 } from '@/lib/lesson/schemas/documentation';
+import {
+    lessonEntryAmendmentFieldNameSchema,
+    lessonEntryAmendmentStatusSchema,
+    rawLessonEntryAmendmentSchema,
+} from '@/lib/lesson/schemas/documentation-amendments';
 
 // The panel receives these values screaming from the backend and stores them
 // lowercase. Four schemas answered the same two questions, so they answer them

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { ODTJ_CENTERS } from '@/app/(public)/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach/lib/odtj-center-list';
 import {
-    ODTJ_CENTERS,
-    ODTJ_REGISTERS,
-    ODTJ_TOWNS,
     VOIVODESHIP_NAMES,
     getOdtjCoverage,
     getOdtjMapPoints,
 } from '@/app/(public)/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach/lib/odtj-centers';
+import { ODTJ_REGISTERS } from '@/app/(public)/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach/lib/odtj-registers';
+import { ODTJ_TOWNS } from '@/app/(public)/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach/lib/odtj-towns';
 
 // Poland's bounding box, the same one the school search map clamps to.
 const POLAND_LAT = [48.8, 55.2] as const;

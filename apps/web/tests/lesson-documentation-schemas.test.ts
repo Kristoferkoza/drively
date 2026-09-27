@@ -3,14 +3,16 @@ import { describe, it } from 'node:test';
 
 import {
     lessonDocumentationUpdatePayloadSchema,
-    lessonEntryAmendmentCreatePayloadSchema,
-    lessonEntryAmendmentResolutionPayloadSchema,
     lessonOfficialEntrySignaturePayloadSchema,
     rawLessonDocumentationAuditLogResponseSchema,
-    rawLessonDocumentationExportPayloadSchema,
     rawLessonDocumentationSchema,
-    rawLessonEntryAmendmentListResponseSchema,
 } from '@/lib/lesson/schemas/documentation';
+import {
+    lessonEntryAmendmentCreatePayloadSchema,
+    lessonEntryAmendmentResolutionPayloadSchema,
+    rawLessonEntryAmendmentListResponseSchema,
+} from '@/lib/lesson/schemas/documentation-amendments';
+import { rawLessonDocumentationExportPayloadSchema } from '@/lib/lesson/schemas/documentation-export';
 
 describe('rawLessonDocumentationSchema', () => {
     it('parses official entry decimal fields and preserves scoped permissions', () => {

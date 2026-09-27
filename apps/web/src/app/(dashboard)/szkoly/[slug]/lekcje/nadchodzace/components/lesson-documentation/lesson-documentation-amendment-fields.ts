@@ -1,10 +1,10 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
+import type { LessonOfficialEntry } from '@/lib/lesson/schemas/documentation';
 import type {
     LessonEntryAmendmentFieldName,
     LessonEntryAmendmentStatus,
-    LessonOfficialEntry,
-} from '@/lib/lesson/schemas/documentation';
+} from '@/lib/lesson/schemas/documentation-amendments';
 
 // The set of correctable fields comes from the backend, so a field added there
 // and not described here renders without a hint rather than disappearing.

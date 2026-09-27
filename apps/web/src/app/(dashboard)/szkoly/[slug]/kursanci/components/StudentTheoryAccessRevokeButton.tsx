@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
-import { revokeStudentTheoryAccess } from '../lib/actions';
+import { revokeStudentTheoryAccess } from '../lib/actions/theory-access';
 
 // Confirmed rather than immediate: the learner loses the theory the moment this
 // runs, and the office cannot see from here what it is about to take away.

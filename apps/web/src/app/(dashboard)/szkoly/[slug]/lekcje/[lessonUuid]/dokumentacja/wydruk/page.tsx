@@ -11,7 +11,7 @@ import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
-import { getSchoolLessonDocumentationExportPayload } from '../../../../lib/api';
+import { getSchoolLessonDocumentationExportPayload } from '../../../../lib/api/lesson-documentation';
 import { AreaDenialState } from '../../../../shared/components/AreaDenialState';
 import { LessonDocumentationPrintDocument } from '../../../nadchodzace/components/lesson-documentation/LessonDocumentationPrintDocument';
 import { LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES } from './lesson-documentation-print-route-styles';
