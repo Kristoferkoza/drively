@@ -8,6 +8,16 @@ import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
 import { dataScopeSchema, workPermissionsSchema } from '@/lib/work-permissions';
 
+// The raw transition-matrix value, not the collapsed `isActive` flag: the
+// list and the card both tell a suspension from an ended membership.
+const membershipStatusSchema = z.enum([
+    'invited',
+    'pending',
+    'active',
+    'suspended',
+    'revoked',
+]);
+
 // No school identifier on the row: a staff list is single-school and the pages
 // linking out of it hold the slug already. `position` is still sent for the
 // mobile card, but the panel derives `roleLabel` from permissions instead.
@@ -18,6 +28,7 @@ const staffMemberBaseSchema = z.object({
     email: z.email(),
     dataScope: dataScopeSchema,
     isActive: z.boolean(),
+    membershipStatus: membershipStatusSchema,
     permissions: workPermissionsSchema,
     joinDate: dateSchema,
 });
@@ -42,16 +53,6 @@ const staffStudentSummarySchema = z.object({
     nextLessonAt: dateTimeSchema.nullable(),
 });
 
-// The raw transition-matrix value, not the collapsed `isActive` flag: the
-// card ending a membership has to tell suspended from revoked.
-const membershipStatusSchema = z.enum([
-    'invited',
-    'pending',
-    'active',
-    'suspended',
-    'revoked',
-]);
-
 export const staffMemberDetailsSchema = staffMemberBaseSchema
     .extend({
         phoneNumber: z.string(),
@@ -66,7 +67,6 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
         lessonHistory: z.array(drivingLessonSchema),
         weeklyAvailability: weeklyAvailabilitySchema,
         dateExceptions: z.array(availabilityDateExceptionSchema),
-        membershipStatus: membershipStatusSchema,
     })
     .transform(appendFullName);
 

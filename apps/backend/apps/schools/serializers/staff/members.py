@@ -24,9 +24,13 @@ class SchoolStaffMemberSerializer(
     firstName = serializers.CharField(source="user.first_name", allow_blank=True)
     lastName = serializers.CharField(source="user.last_name", allow_blank=True)
     email = serializers.EmailField(source="user.email")
-    # A boolean, not a two-value enum posing as the five-state status: the
-    # roster asks only who is on it, and the status card reads the real value.
+    # A yes/no the mobile roster and the list filter still read; the panel
+    # shows membershipStatus, so a suspension and an ended membership differ.
     isActive = serializers.SerializerMethodField()
+    # The raw transition-matrix value rather than a collapsed label: the status
+    # card offers different actions for a reversible suspension and a terminal
+    # revocation, and the list names the same state with the same word.
+    membershipStatus = serializers.CharField(source="status")
     joinDate = serializers.SerializerMethodField()
     schoolUuid = serializers.UUIDField(source="school.uuid")
     preferredLessonDurationMinutes = serializers.IntegerField(
@@ -46,6 +50,7 @@ class SchoolStaffMemberSerializer(
             "dataScope",
             "preferredLessonDurationMinutes",
             "isActive",
+            "membershipStatus",
             "joinDate",
             "permissions",
             "schoolUuid",
@@ -86,10 +91,6 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     lessonHistory = serializers.SerializerMethodField()
     weeklyAvailability = serializers.SerializerMethodField()
     dateExceptions = serializers.SerializerMethodField()
-    # The raw transition-matrix value rather than the collapsed label, because
-    # the card ending a membership offers different actions for a reversible
-    # suspension and a terminal revocation.
-    membershipStatus = serializers.CharField(source="status")
 
     class Meta(SchoolStaffMemberSerializer.Meta):
         fields = SchoolStaffMemberSerializer.Meta.fields + (
@@ -104,7 +105,6 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             "lessonHistory",
             "weeklyAvailability",
             "dateExceptions",
-            "membershipStatus",
         )
 
     def get_branchUuids(self, membership) -> list[str]:

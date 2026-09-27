@@ -4,9 +4,9 @@ import { Badge } from '@/components/ui/badge';
 import { PermissionsSummary } from '@/components/work-permissions/PermissionsSummary';
 
 import { schoolRoutes } from '@/lib/routes';
-import { getStaffStatusLabel, getStaffStatusVariant } from '@/lib/status/staff';
 import { DATA_SCOPE_LABELS } from '@/lib/work-permissions';
 
+import { getMembershipStatusPresentation } from '../lib/membership-status';
 import type { StaffMember } from '../lib/schemas';
 
 // The detail link takes the school slug from the list's own route rather than
@@ -22,11 +22,13 @@ export const buildStaffColumns = (schoolSlug: string) => [
     }),
     createColumn<StaffMember>({
         header: 'Status',
-        cell: (row) => (
-            <Badge variant={getStaffStatusVariant(row.isActive)}>
-                {getStaffStatusLabel(row.isActive)}
-            </Badge>
-        ),
+        // The same word and tone the membership card shows for this value.
+        cell: (row) => {
+            const status = getMembershipStatusPresentation(
+                row.membershipStatus,
+            );
+            return <Badge variant={status.variant}>{status.label}</Badge>;
+        },
     }),
     createColumn<StaffMember>({
         header: 'Uprawnienia',

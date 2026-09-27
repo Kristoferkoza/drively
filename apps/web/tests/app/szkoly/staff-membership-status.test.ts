@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import {
@@ -96,5 +97,33 @@ describe('staff membership status transitions (QA-WEB-037)', () => {
             getMembershipStatusDescription('revoked', false),
             /nie da się go przywrócić/,
         );
+    });
+});
+
+describe('staff list status column', () => {
+    it('shows the five membership states apart, as the card does', () => {
+        const labels = (
+            ['invited', 'pending', 'active', 'suspended', 'revoked'] as const
+        ).map((status) => getMembershipStatusPresentation(status).label);
+
+        assert.deepEqual(labels, [
+            'Zaproszony',
+            'Oczekujący',
+            'Aktywny',
+            'Zawieszony',
+            'Dostęp zakończony',
+        ]);
+    });
+
+    it('reads membershipStatus, not the collapsed isActive flag', () => {
+        const columns = readFileSync(
+            'src/app/(dashboard)/szkoly/[slug]/pracownicy/components/columns.tsx',
+            'utf8',
+        );
+        assert.match(
+            columns,
+            /getMembershipStatusPresentation\(\s*row\.membershipStatus,?\s*\)/,
+        );
+        assert.doesNotMatch(columns, /row\.isActive/);
     });
 });

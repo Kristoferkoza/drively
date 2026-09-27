@@ -25,7 +25,7 @@ STAFF_SCOPE_VALUES = frozenset(SchoolStaffDataScope.values)
 def get_staff_member_status(value):
     """The set of membership statuses the "status" query param resolves to.
 
-    A set, because the badge collapses ``suspended`` and ``revoked`` into one label and the filter has to match both.
+    A set, because the "Nieaktywni" filter groups a suspension and an ended membership, which the list names apart.
     """
     if value in {"active", "ACTIVE"}:
         return {SchoolStaffMembershipStatus.ACTIVE}

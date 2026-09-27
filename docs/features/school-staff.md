@@ -38,7 +38,14 @@ zgloszen czeka na rozpatrzenie. Wyniki mozna zawezac i uporzadkowac:
 - **sortowanie** listy.
 
 Kazdy wiersz pokazuje pracownika w skrocie: imie i nazwisko, role, status, dane
-kontaktowe i date dolaczenia do szkoly. Jesli sa oczekujace zgloszenia, a
+kontaktowe i date dolaczenia do szkoly.
+
+Kolumna **Status** pokazuje pełny status członkostwa tym samym słowem i kolorem
+co karta członkostwa w szczegółach pracownika: „Zaproszony”, „Oczekujący”,
+„Aktywny”, „Zawieszony” albo „Dostęp zakończony”. Zawieszenie, które da się
+cofnąć, nie wygląda więc jak trwałe zakończenie. Filtr „Nieaktywni” nadal zbiera
+oba te stany. Aplikacja mobilna pokazuje na liście kadry na razie jedno
+„Nieaktywny”. Jesli sa oczekujace zgloszenia, a
 uzytkownik moze je rozpatrywac, nad lista pojawia sie przypomnienie z przejsciem
 do zakladki **Zgloszenia**.
 

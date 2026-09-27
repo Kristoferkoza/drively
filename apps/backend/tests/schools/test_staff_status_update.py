@@ -262,3 +262,23 @@ def test_a_suspended_full_access_member_does_not_block_suspending_the_active_one
     assert response.status_code == 403
     owner_membership.refresh_from_db()
     assert owner_membership.status == SchoolStaffMembershipStatus.ACTIVE
+
+
+def test_the_staff_list_names_each_membership_status():
+    """The roster names a suspension and an ended membership apart, with the
+    same raw value the status card reads."""
+    client, school, _, target = _setup()
+    ended = create_membership(
+        create_user("status-ended@example.com"), school, INSTRUCTOR_WORK_PERMISSIONS
+    )
+    client.patch(_url(school, target), {"status": "suspended"}, format="json")
+    client.patch(_url(school, ended), {"status": "revoked"}, format="json")
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
+
+    assert response.status_code == 200
+    assert {item["email"]: item["membershipStatus"] for item in response.data["items"]} == {
+        "status-admin@example.com": "active",
+        "status-colleague@example.com": "suspended",
+        "status-ended@example.com": "revoked",
+    }
