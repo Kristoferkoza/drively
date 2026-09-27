@@ -51,3 +51,20 @@ export const getTabRailScrollDelta = ({
 
     return 0;
 };
+
+interface TabRailScrollState {
+    scrollLeft: number;
+    scrollWidth: number;
+    clientWidth: number;
+}
+
+// Which edges hide tabs. A pixel of slack, because a fractional layout leaves
+// scrollWidth a hair over clientWidth on a rail that fits.
+export const getTabRailOverflow = ({
+    scrollLeft,
+    scrollWidth,
+    clientWidth,
+}: TabRailScrollState): { start: boolean; end: boolean } => ({
+    start: scrollLeft > 1,
+    end: scrollLeft + clientWidth < scrollWidth - 1,
+});

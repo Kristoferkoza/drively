@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getTabRailScrollDelta } from '@/components/tab-nav/utils';
+import {
+    getTabRailOverflow,
+    getTabRailScrollDelta,
+} from '@/components/tab-nav/utils';
 
 // A rail 300 wide starting at 0, the way a phone sees it.
 const rail = { railLeft: 0, railRight: 300 };
@@ -43,6 +46,47 @@ describe('tab rail scrolling', () => {
                 gutter: 0,
             }),
             0,
+        );
+    });
+});
+
+describe('tab rail overflow signal', () => {
+    it('marks the edge that still hides tabs', () => {
+        // The school section at 1440 px: 1195 px of tabs in a 1056 px rail.
+        assert.deepEqual(
+            getTabRailOverflow({
+                scrollLeft: 0,
+                scrollWidth: 1195,
+                clientWidth: 1056,
+            }),
+            { start: false, end: true },
+        );
+        assert.deepEqual(
+            getTabRailOverflow({
+                scrollLeft: 139,
+                scrollWidth: 1195,
+                clientWidth: 1056,
+            }),
+            { start: true, end: false },
+        );
+        assert.deepEqual(
+            getTabRailOverflow({
+                scrollLeft: 60,
+                scrollWidth: 1195,
+                clientWidth: 1056,
+            }),
+            { start: true, end: true },
+        );
+    });
+
+    it('stays quiet when every tab fits, a fractional pixel included', () => {
+        assert.deepEqual(
+            getTabRailOverflow({
+                scrollLeft: 0,
+                scrollWidth: 1057,
+                clientWidth: 1056,
+            }),
+            { start: false, end: false },
         );
     });
 });

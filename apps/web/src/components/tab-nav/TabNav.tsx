@@ -4,13 +4,14 @@ import {
     useEffect,
     useMemo,
     useRef,
+    useState,
     useTransition,
     type TransitionStartFunction,
 } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import type { LucideIcon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 import { NavigationMenu as NavigationMenuPrimitive } from 'radix-ui';
 
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +20,7 @@ import { cn } from '@/lib/cn';
 
 import type { TabOption } from './types';
 import {
+    getTabRailOverflow,
     getTabRailScrollDelta,
     isHrefActive,
     isHrefExactActive,
@@ -106,6 +108,7 @@ interface TabNavListProps {
 // scrolling instead of shrinking the labels to icons.
 const TabNavList = ({ disabled, activeHref, children }: TabNavListProps) => {
     const railRef = useRef<HTMLUListElement>(null);
+    const [overflow, setOverflow] = useState({ start: false, end: false });
 
     // The rail only scrolls itself, never the page: `scrollIntoView` would also
     // move whatever the reader was looking at further down.
@@ -122,14 +125,45 @@ const TabNavList = ({ disabled, activeHref, children }: TabNavListProps) => {
             railRight: railEdges.right,
             tabLeft: tabEdges.left,
             tabRight: tabEdges.right,
+            // Clears the edge arrow (w-12), which would otherwise cover the tab.
+            gutter: 48,
         });
     }, [activeHref]);
+
+    // A tab cut at the edge read as an unlabelled icon; the arrow says the rail
+    // goes on, and follows the rail as it scrolls or the window resizes.
+    useEffect(() => {
+        const rail = railRef.current;
+        if (!rail) return;
+
+        const update = () => setOverflow(getTabRailOverflow(rail));
+        update();
+        rail.addEventListener('scroll', update, { passive: true });
+        const observer = new ResizeObserver(update);
+        observer.observe(rail);
+        return () => {
+            rail.removeEventListener('scroll', update);
+            observer.disconnect();
+        };
+    }, []);
+
+    const scrollRail = (direction: 1 | -1) => {
+        const rail = railRef.current;
+        if (!rail) return;
+        const reduceMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
+        rail.scrollBy({
+            left: direction * rail.clientWidth * 0.8,
+            behavior: reduceMotion ? 'auto' : 'smooth',
+        });
+    };
 
     return (
         // The rail is drawn by the wrapper, not the list: with the border on the
         // list the active tab hung a pixel below the scroll box, and `overflow-x:
         // auto` computes `overflow-y` to auto, so the browser offered a scrollbar.
-        <div className="border-border border-b">
+        <div className="border-border relative border-b">
             <NavigationMenuPrimitive.List
                 ref={railRef}
                 className={cn(
@@ -139,7 +173,45 @@ const TabNavList = ({ disabled, activeHref, children }: TabNavListProps) => {
             >
                 {children}
             </NavigationMenuPrimitive.List>
+            {overflow.start && (
+                <TabRailScrollButton
+                    edge="start"
+                    onClick={() => scrollRail(-1)}
+                />
+            )}
+            {overflow.end && (
+                <TabRailScrollButton edge="end" onClick={() => scrollRail(1)} />
+            )}
         </div>
+    );
+};
+
+// Pointer-only on purpose: a keyboard reader tabs onto the next link and the
+// rail scrolls to it, so the arrow would be a stop that repeats the same move.
+const TabRailScrollButton = ({
+    edge,
+    onClick,
+}: {
+    edge: 'start' | 'end';
+    onClick: () => void;
+}) => {
+    const Icon = edge === 'start' ? ChevronLeft : ChevronRight;
+    return (
+        <button
+            type="button"
+            aria-hidden="true"
+            tabIndex={-1}
+            data-tab-rail-scroll={edge}
+            onClick={onClick}
+            className={cn(
+                'text-muted-foreground hover:text-foreground from-background via-background absolute inset-y-0 flex w-12 items-center to-transparent',
+                edge === 'start'
+                    ? 'left-0 justify-start bg-linear-to-r'
+                    : 'right-0 justify-end bg-linear-to-l',
+            )}
+        >
+            <Icon className="size-4" />
+        </button>
     );
 };
 
