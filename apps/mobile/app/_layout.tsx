@@ -9,33 +9,16 @@ import {
     Manrope_700Bold,
     useFonts,
 } from '@expo-google-fonts/manrope';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/lib/api/client';
 import { SessionProvider } from '@/lib/auth/session';
+import { listenToNetworkState } from '@/lib/query/listenToNetworkState';
+import { queryClient } from '@/lib/query/queryClient';
 import { useAppStateFocus } from '@/lib/query/useAppStateFocus';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
-const queryClient = new QueryClient({
-    defaultOptions: {
-        queries: {
-            // A 4xx is the server's answer and repeating it only delays the message;
-            // a network failure (status 0) and a 5xx get their one retry.
-            retry: (failureCount, error) => {
-                if (
-                    error instanceof ApiError &&
-                    error.status >= 400 &&
-                    error.status < 500
-                ) {
-                    return false;
-                }
-                return failureCount < 1;
-            },
-            staleTime: 30_000,
-        },
-    },
-});
+listenToNetworkState();
 
 export default function RootLayout() {
     // Tells React Query when the app comes back from the background, so every
