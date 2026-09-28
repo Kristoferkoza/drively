@@ -8,53 +8,24 @@ interface BrandLogoProps {
     className?: string;
 }
 
-// A steering wheel in the blue road-sign square, the same wheel that forms the
-// "o" in the wordmark.
+// The gear gate with the knob in first gear, white on the blue square of the L-plate.
 export const BrandLogo = ({ size = 36, className }: BrandLogoProps) => (
     <svg
         width={size}
         height={size}
-        viewBox="0 0 64 64"
-        fill="none"
+        viewBox="0 0 256 256"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className={className}
     >
-        <rect width="64" height="64" rx="16" fill="#0E6CCA" />
-        {/* Steering wheel - rim, hub and three spokes */}
-        <circle
-            cx="32"
-            cy="32"
-            r="18"
-            fill="none"
-            stroke="white"
-            strokeWidth="5.5"
-        />
-        <circle cx="32" cy="32" r="5.6" fill="white" />
-        <rect
-            x="19.5"
-            y="29.2"
-            width="8.1"
-            height="5.6"
-            rx="2.8"
-            fill="white"
-        />
-        <rect
-            x="36.4"
-            y="29.2"
-            width="8.1"
-            height="5.6"
-            rx="2.8"
-            fill="white"
-        />
-        <rect
-            x="29.2"
-            y="36.4"
-            width="5.6"
-            height="8.1"
-            rx="2.8"
-            fill="white"
-        />
+        <rect width="256" height="256" rx="64" fill="#0E6CCA" />
+        <g transform="translate(19.97 19.97) scale(0.844)" fill="white">
+            <rect x="50" y="58" width="36" height="164" rx="18" />
+            <rect x="118" y="58" width="36" height="164" rx="18" />
+            <rect x="186" y="58" width="36" height="164" rx="18" />
+            <rect x="68" y="122" width="136" height="36" />
+            <circle cx="68" cy="68" r="34" />
+        </g>
     </svg>
 );
 

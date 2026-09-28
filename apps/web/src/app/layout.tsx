@@ -68,10 +68,7 @@ export const metadata: Metadata = {
         title: `${BRAND_NAME} - prawo jazdy, teoria i szkoły jazdy`,
         description: `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy w jednym miejscu.`,
     },
-    icons: {
-        icon: '/favicon.ico',
-        shortcut: '/favicon.ico',
-    },
+    // No `icons` field: while it exists, Next drops the icon0, icon1 and apple-icon files in this folder.
 };
 
 const RootLayout = ({
