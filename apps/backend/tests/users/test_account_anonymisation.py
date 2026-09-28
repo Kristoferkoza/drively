@@ -214,6 +214,24 @@ def test_anonymisation_deletes_the_persons_support_reports():
     assert not SupportReport.objects.filter(reporter=person).exists()
 
 
+def test_anonymisation_deletes_anonymous_reports_sent_from_the_persons_address():
+    """The public page files a report with no reporter, only the address, so the account link alone misses it."""
+    from apps.common.models import SupportReport, SupportSurface
+
+    person = create_person(email="zglaszajacy@example.com")
+    report = {
+        "surface": SupportSurface.WEB_PUBLIC,
+        "subject": "Brak odpowiedzi",
+        "message": "Formularz nie działa.",
+    }
+    SupportReport.objects.create(contact_email="Zglaszajacy@Example.com", **report)
+    other = SupportReport.objects.create(contact_email="ktos-inny@example.com", **report)
+
+    anonymize_user(person)
+
+    assert list(SupportReport.objects.values_list("pk", flat=True)) == [other.pk]
+
+
 def test_deleting_an_account_frees_the_social_link_for_the_same_person(settings, monkeypatch):
     """The social counterpart of freeing the address: no surviving SocialAccount may keep the
     provider key claimed and send the next sign-in to inactive_account.

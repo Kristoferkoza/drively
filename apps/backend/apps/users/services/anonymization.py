@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.common.db_scope import set_current_user
@@ -54,11 +55,15 @@ def _delete_social_accounts(user: User) -> None:
 def _delete_support_reports(user: User) -> None:
     """Removes the person's problem reports entirely.
 
-    A report carries no regulatory purpose and ``reporter`` is ``SET_NULL``, so leaving the row lets it outlive the account with the real address attached.
+    A report carries no regulatory purpose and ``reporter`` is ``SET_NULL``, so leaving the row lets it outlive the account with the real address attached. One filed from the public page has no reporter, only the address, so it is matched by that; the caller runs this before overwriting it.
     """
     from apps.common.models import SupportReport
 
-    SupportReport.objects.filter(reporter=user).delete()
+    sent_by_person = Q(reporter=user)
+    # A blank address would match every report that has none.
+    if user.email:
+        sent_by_person |= Q(contact_email__iexact=user.email)
+    SupportReport.objects.filter(sent_by_person).delete()
 
 
 @transaction.atomic
