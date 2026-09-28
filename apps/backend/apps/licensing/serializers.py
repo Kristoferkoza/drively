@@ -2,6 +2,8 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
+
 from .models import LicenseCategory
 from .services import ExistingLicenseInfo, build_eligibility
 
@@ -77,9 +79,9 @@ class LicenseCategorySerializer(serializers.ModelSerializer):
 
 
 class LicenseEligibilityQuerySerializer(serializers.Serializer):
-    birthDate = serializers.DateField(required=False)
+    birthDate = BoundedDateField(required=False)
     existingCategory = serializers.CharField(required=False, allow_blank=True)
-    existingIssuedAt = serializers.DateField(required=False)
+    existingIssuedAt = BoundedDateField(required=False)
 
     def get_existing_license(self) -> ExistingLicenseInfo | None:
         category = self.validated_data.get("existingCategory")

@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from django.utils import timezone
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
 from apps.driver_zone.choices import DriverZoneReminderType
 from apps.driver_zone.models import DriverZoneReminder
 
@@ -24,7 +25,7 @@ class DriverZoneReminderSerializer(serializers.ModelSerializer):
         choices=DriverZoneReminderType.choices,
         required=False,
     )
-    dueDate = serializers.DateField(source="due_date")
+    dueDate = BoundedDateField(source="due_date")
     notifyDaysBefore = serializers.IntegerField(
         source="notify_days_before",
         min_value=0,

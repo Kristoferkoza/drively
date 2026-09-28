@@ -1,13 +1,14 @@
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
 from apps.common.query_serializers import resolve_date_range
 
 from .calendar import CalendarEventSerializer
 
 
 class UserCalendarRangeQuerySerializer(serializers.Serializer):
-    dateFrom = serializers.DateField(required=False)
-    dateTo = serializers.DateField(required=False)
+    dateFrom = BoundedDateField(required=False)
+    dateTo = BoundedDateField(required=False)
 
     def validate(self, attrs):
         return resolve_date_range(

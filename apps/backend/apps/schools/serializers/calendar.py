@@ -2,6 +2,8 @@ from datetime import timedelta
 
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
+
 from ..services.bookable_slot_diagnostics import SLOT_GENERATION_BLOCK_SOURCE_CHOICES
 from ..slot_rules import SLOT_DURATION_CHOICES, SLOT_GENERATION_MAX_RANGE_DAYS
 
@@ -13,8 +15,8 @@ def validate_slot_duration_choice(value, message):
 
 
 class SchoolCalendarRangeQuerySerializer(serializers.Serializer):
-    dateFrom = serializers.DateField()
-    dateTo = serializers.DateField()
+    dateFrom = BoundedDateField()
+    dateTo = BoundedDateField()
     instructorUuid = serializers.UUIDField(required=False)
 
     def validate(self, attrs):
@@ -104,8 +106,8 @@ class SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
     serializers.Serializer,
 ):
     instructorUuid = serializers.UUIDField(required=False)
-    dateFrom = serializers.DateField()
-    dateTo = serializers.DateField()
+    dateFrom = BoundedDateField()
+    dateTo = BoundedDateField()
     preferredDurationMinutes = serializers.IntegerField(required=False)
     replaceExistingFreeSlots = serializers.BooleanField(required=False, default=False)
 

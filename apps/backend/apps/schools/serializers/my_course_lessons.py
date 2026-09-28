@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
 from apps.common.query_serializers import resolve_date_range
 
 from .calendar import CalendarEventSerializer
@@ -12,8 +13,8 @@ class MyCourseLessonProposalResponseSerializer(serializers.Serializer):
 class LessonSlotQuerySerializer(serializers.Serializer):
     """The window and the lesson shape a free-slot search takes, for a learner or an instructor."""
 
-    dateFrom = serializers.DateField(required=False)
-    dateTo = serializers.DateField(required=False)
+    dateFrom = BoundedDateField(required=False)
+    dateTo = BoundedDateField(required=False)
     durationMinutes = serializers.IntegerField(
         min_value=30,
         max_value=240,
@@ -92,8 +93,8 @@ class MyCourseLessonRescheduleSerializer(serializers.Serializer):
 
 
 class MyCourseCalendarRangeQuerySerializer(serializers.Serializer):
-    dateFrom = serializers.DateField(required=False)
-    dateTo = serializers.DateField(required=False)
+    dateFrom = BoundedDateField(required=False)
+    dateTo = BoundedDateField(required=False)
 
     def validate(self, attrs):
         return resolve_date_range(

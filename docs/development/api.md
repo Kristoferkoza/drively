@@ -252,6 +252,9 @@ has it. `pnpm nx check backend` runs it.
 - Check permissions through helpers in `apps/schools/permissions.py`, not
   ad hoc reads of membership permission dictionaries.
 - Import the concrete classes a module uses; avoid broad API barrel imports.
+- A date the client sends is a `BoundedDateField` (`apps/common/date_fields.py`),
+  not a bare `DateField`: any year up to 9999 parses, and the arithmetic after it
+  (plus eighteen years, plus a day) then answers 500 instead of 400.
 
 ## Frontend integration
 
