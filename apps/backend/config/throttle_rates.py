@@ -38,6 +38,9 @@ THROTTLE_RATES = {
     "password_reset_email": "3/hour",
     "password_reset_confirm": "10/min",
     "password_reset_confirm_uid": "10/min",
+    # Changing the password and deleting the account both check the current one, so they share
+    # one budget per account: forgiving for typos, too slow to guess through with a stolen session.
+    "current_password_check": "10/hour",
     # Every send is a fresh sign-in link into somebody's account; the global bucket would let a
     # compromised office account mail-bomb a learner and burn the sender reputation.
     "school_student_invitation": "10/hour",

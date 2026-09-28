@@ -4,6 +4,10 @@ import pytest
 from django.conf import settings
 from rest_framework.test import APIClient
 
+from tests.helpers.api import authenticated_client
+from tests.helpers.throttling import throttle_rate
+from tests.helpers.users import create_user
+
 pytestmark = pytest.mark.django_db
 
 LOGIN_URL = "/api/v1/auth/token/"
@@ -154,3 +158,31 @@ def test_a_malformed_body_gets_a_client_error_not_a_throttle_crash(url, body, ex
     response = APIClient().post(url, body, format="json")
 
     assert response.status_code == expected
+
+
+PASSWORD_CHANGE_URL = "/api/v1/auth/password/change/"
+ACCOUNT_URL = "/api/v1/auth/account/"
+WRONG_PASSWORD_CHANGE = {
+    "currentPassword": "WrongPass123!",
+    "newPassword": "NewStrongPass123!",
+    "confirmPassword": "NewStrongPass123!",
+}
+WRONG_ACCOUNT_DELETION = {"confirmation": "USUŃ KONTO", "currentPassword": "WrongPass123!"}
+
+
+@throttle_rate("current_password_check", "2/hour")
+def test_guessing_the_current_password_is_limited_per_account_across_both_paths():
+    client = authenticated_client(
+        create_user(email="zgadywany@example.com", password="StrongPass123!")
+    )
+
+    assert client.post(PASSWORD_CHANGE_URL, WRONG_PASSWORD_CHANGE, format="json").status_code == 400
+    assert client.delete(ACCOUNT_URL, WRONG_ACCOUNT_DELETION, format="json").status_code == 400
+    # A failed guess counts, and changing the password and deleting the account share one budget.
+    assert client.post(PASSWORD_CHANGE_URL, WRONG_PASSWORD_CHANGE, format="json").status_code == 429
+    assert client.delete(ACCOUNT_URL, WRONG_ACCOUNT_DELETION, format="json").status_code == 429
+
+    # Reading the account is not a guess, and another account has its own budget.
+    assert client.get(ACCOUNT_URL).status_code == 200
+    other = authenticated_client(create_user(email="inny@example.com", password="StrongPass123!"))
+    assert other.post(PASSWORD_CHANGE_URL, WRONG_PASSWORD_CHANGE, format="json").status_code == 400

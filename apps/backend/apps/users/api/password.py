@@ -80,6 +80,8 @@ class PasswordResetConfirmView(APIView):
 
 @extend_schema(request=PasswordChangeSerializer, responses={204: None})
 class PasswordChangeView(APIView):
+    throttle_classes = (AtomicScopedRateThrottle,)
+    throttle_scope = "current_password_check"
 
     def post(self, request):
         serializer = PasswordChangeSerializer(

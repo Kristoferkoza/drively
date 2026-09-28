@@ -15,7 +15,11 @@ from apps.common.image_uploads import (
     save_normalized_image,
     validate_content_length,
 )
-from apps.common.throttling import MediaUploadThrottled, UserScopedRateThrottle
+from apps.common.throttling import (
+    AtomicScopedRateThrottle,
+    MediaUploadThrottled,
+    UserScopedRateThrottle,
+)
 from apps.users.exceptions import InvalidRefreshToken
 from apps.users.selectors.accounts import get_recent_login_events
 from apps.users.serializers.api_responses import (
@@ -98,6 +102,13 @@ class ProfileAvatarView(APIView):
 
 class AccountOverviewView(generics.RetrieveAPIView):
     serializer_class = AccountOverviewSerializer
+    throttle_scope = "current_password_check"
+
+    def get_throttles(self):
+        # Only the deletion checks the password; reading the overview keeps the defaults.
+        if self.request.method == "DELETE":
+            return [AtomicScopedRateThrottle()]
+        return super().get_throttles()
 
     def get_object(self):
         return self.request.user
