@@ -48,10 +48,14 @@ Backend in the main checkout:
   (no `--no-deps` = PostgreSQL; `--ds=config.test_settings` = fast SQLite).
 - The full PostgreSQL lane takes about 10 to 11 minutes and **does finish**, in
   the background with its output redirected to a file:
-  `podman compose run --rm backend pytest -q -p no:cacheprovider > "$TEMP/pytest.log" 2>&1`.
+  `podman compose run --rm backend pytest -q -p no:cacheprovider > "$TEMP/pytest.log" 2>&1; echo "EXIT=$?" >> "$TEMP/pytest.log"`.
   The foreground cap is 10 minutes, which is why it goes to the background, not
   because the suite cannot complete. Two PostgreSQL runs at once collide on the
   per-worker database names, so start the second only after the first ends.
+- Wait for that run inside the turn, never by ending the response:
+  `until grep -q "EXIT=" "$TEMP/pytest.log"; do sleep 10; done` in the
+  foreground, repeated if it hits the cap. Under `/loop` an idle session takes
+  the next loop prompt, and it lands on your branch in the middle of the slice.
 - Skipping the full lane is a judgement, not a default: confirm the blast radius
   with a `git grep` for importers of the changed code, and say in the pull
   request which suite stood in for it. Authorization, queries and migrations

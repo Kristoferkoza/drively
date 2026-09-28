@@ -55,6 +55,11 @@ Stop, **end the loop**, report, and select nothing if any of these holds:
   `docs/backlog/propozycje.md`, which this loop never reads, so its open PR is
   no base for a slice.
 
+These describe a turn that ended without landing. A loop prompt that arrives
+while this conversation is still inside its own turn (its own branch, its own
+open PR, a gate still running) is not one: finish that turn, and let §1 judge
+the prompt after it.
+
 ## 2. Select
 
 ```bash
