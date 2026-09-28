@@ -83,14 +83,14 @@ export async function fetchTheorySummary(
     }
 }
 
-// GET /api/v1/payments/access/ -> the single field the client reads to decide
-// whether to show the theory paywall. Body is { theory: {...} }.
+// GET /api/v1/payments/access/, body { theory: {...} }: what the theory screens unlock.
 const theoryAccessSchema = z.object({
     hasTheoryAccess: z.boolean(),
     hasPremiumAccess: z.boolean(),
     freeExamAttemptsPerDay: z.number().int().nonnegative(),
     freeExamAttemptsRemainingToday: z.number().int().nonnegative(),
     canCreateExamSession: z.boolean(),
+    canUseAcceleratedExam: z.boolean(),
 });
 
 export type TheoryAccess = z.infer<typeof theoryAccessSchema>;
@@ -103,6 +103,7 @@ const LOCKED_THEORY_ACCESS: TheoryAccess = {
     freeExamAttemptsPerDay: 1,
     freeExamAttemptsRemainingToday: 0,
     canCreateExamSession: false,
+    canUseAcceleratedExam: false,
 };
 
 export async function fetchTheoryAccess(): Promise<TheoryAccess> {
@@ -121,6 +122,7 @@ export async function fetchTheoryAccess(): Promise<TheoryAccess> {
 const examAttemptSchema = z.object({
     sessionId: z.string(),
     licenseCategory: z.string().min(1).optional(),
+    accelerated: z.boolean(),
     status: z.enum(['finished', 'expired']),
     startedAt: z.string(),
     finishedAt: z.string().nullable(),
@@ -167,8 +169,6 @@ function isGateStatus(error: unknown): boolean {
 // so the screens check access before fetching rather than swallowing the error here.
 
 // Answer options are keyed by the WORD answer enum.
-// A plain union, not a Zod enum: nothing ever parsed with it, so the schema
-// was a type written the long way and shipped an object to the bundle for it.
 export type AnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
 
 // The backend answers a root-relative media path because the web app proxies it. A
@@ -181,8 +181,7 @@ export const toAbsoluteMediaUrl = (
     return url.startsWith('/') ? `${API_URL}${url}` : url;
 };
 
-// Question media (road-sign image / clip). Backend sends `url`; we render images
-// and note video as web-only for now (see QuestionMedia).
+// Question media (road-sign image or clip); the backend sends `url`.
 export const practiceMediaSchema = z.object({
     type: z.enum(['image', 'video']),
     url: z.string().nullish().transform(toAbsoluteMediaUrl),
@@ -330,9 +329,8 @@ export function submitCategoryAnswer(
     ).then(parseAnswerResult);
 }
 
-// The exam clock is server-authoritative: every payload carries ISO timestamps, the
-// client renders a countdown off them and force-submits on timeout so the session
-// never stalls. Creation is quota-gated rather than subscription-gated.
+// The exam clock is the server's: the client counts down from its timestamps and
+// force-submits on timeout. Creation is quota-gated, not subscription-gated.
 
 const examQuestionSchema = z.object({
     id: z.string(), // ExamSessionQuestion UUID, the questionId when submitting
@@ -378,6 +376,7 @@ const examResultSchema = z.object({
 const examSessionSchema = z.object({
     sessionId: z.string(),
     licenseCategory: z.string().nullish(),
+    accelerated: z.boolean(),
     status: z.enum(['in-progress', 'finished', 'expired']),
     currentIndex: z.number(),
     totalQuestions: z.number(),
@@ -395,10 +394,11 @@ const parseSession = (data: unknown) => examSessionSchema.parse(data);
 
 export function createExamSession(
     licenseCategory: string,
+    accelerated: boolean,
 ): Promise<ExamSession> {
     return apiFetch('/api/v1/theory/exam-sessions/', {
         method: 'POST',
-        body: { licenseCategory },
+        body: { licenseCategory, accelerated },
     }).then(parseSession);
 }
 

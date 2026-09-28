@@ -236,3 +236,17 @@ def test_the_same_question_answered_twice_counts_once(user, seeded_questions):
     assert response.status_code == 201
     assert response.data["totalAnswers"] == 2
     assert response.data["score"] == sum(question.points for question in questions)
+
+
+def test_offline_exam_keeps_its_accelerated_mode(user, seeded_questions):
+    grant_theory_access(user)
+    questions = list(seeded_questions.prefetch_related("options")[:4])
+
+    response = authenticated_client(user).post(
+        UPLOAD_URL, build_payload(questions, accelerated=True), format="json"
+    )
+
+    assert response.status_code == 201
+    assert response.data["accelerated"] is True
+    session = ExamSession.objects.get(user=user, client_session_id="offline-1")
+    assert {question.read_seconds for question in session.session_questions.all()} == {0}

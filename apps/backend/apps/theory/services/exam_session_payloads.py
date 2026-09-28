@@ -29,6 +29,7 @@ def serialize_exam_attempt_summary(session: ExamSession) -> dict[str, Any]:
     return {
         "sessionId": str(session.id),
         "licenseCategory": session.license_category_id,
+        "accelerated": session.accelerated,
         "status": session.status,
         "startedAt": session.started_at.isoformat(),
         "finishedAt": session.finished_at.isoformat() if session.finished_at else None,
@@ -134,6 +135,7 @@ def serialize_session_payload(session: ExamSession) -> dict[str, Any]:
     return {
         "sessionId": str(session.id),
         "licenseCategory": session.license_category_id,
+        "accelerated": session.accelerated,
         "status": session.status,
         "currentIndex": session.current_index,
         "totalQuestions": session.total_questions,

@@ -75,6 +75,7 @@ export const examSessionPayloadSchema = z.object({
         .string()
         .nullish()
         .transform((value) => value ?? undefined),
+    accelerated: z.boolean(),
     status: z.enum(['in-progress', 'finished', 'expired']),
     currentIndex: z.number(),
     totalQuestions: z.number(),

@@ -9,6 +9,7 @@ class PaymentAccessSummarySerializer(serializers.Serializer):
     freeExamAttemptsPerDay = serializers.IntegerField()
     freeExamAttemptsRemainingToday = serializers.IntegerField()
     canCreateExamSession = serializers.BooleanField()
+    canUseAcceleratedExam = serializers.BooleanField()
     theoryAccessExpiresAt = serializers.DateTimeField(allow_null=True)
     premiumAccessExpiresAt = serializers.DateTimeField(allow_null=True)
 

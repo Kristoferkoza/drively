@@ -9,6 +9,7 @@ import { examSessionPayloadSchema } from '@/app/(dashboard)/teoria/lib/schemas';
 const IN_PROGRESS = {
     sessionId: '63e01ee4-d52e-4204-a4d8-d9b1ed33308f',
     licenseCategory: 'B',
+    accelerated: false,
     status: 'in-progress',
     currentIndex: 0,
     totalQuestions: 32,
@@ -39,6 +40,7 @@ const IN_PROGRESS = {
 const DJANGO_SHAPE_ON_FINISH = {
     sessionId: '63e01ee4-d52e-4204-a4d8-d9b1ed33308f',
     licenseCategory: 'B',
+    accelerated: false,
     status: 'finished',
     currentIndex: 32,
     totalQuestions: 32,

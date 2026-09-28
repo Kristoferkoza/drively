@@ -30,6 +30,7 @@ const EMPTY_ACCESS: PaymentAccessSummary = {
         freeExamAttemptsPerDay: 1,
         freeExamAttemptsRemainingToday: 0,
         canCreateExamSession: false,
+        canUseAcceleratedExam: false,
         theoryAccessExpiresAt: null,
         premiumAccessExpiresAt: null,
     },

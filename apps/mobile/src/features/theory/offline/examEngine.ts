@@ -63,7 +63,8 @@ export function offlineExamEngine(
             const stored = load();
             return stored ? store(stored) : null;
         },
-        start: async () => store(drawOfflineExam(catalog, { now: now() })),
+        start: async (accelerated) =>
+            store(drawOfflineExam(catalog, { now: now(), accelerated })),
         submit: async (session, answer) => {
             const stored = load();
             if (!stored) {

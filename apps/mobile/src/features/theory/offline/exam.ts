@@ -36,6 +36,8 @@ export type OfflineExamSession = {
     questions: OfflineQuestion[];
     answers: OfflineExamAnswer[];
     rules: ExamRules;
+    // Absent from an exam file written before the mode existed, which reads as off.
+    accelerated?: boolean;
 };
 
 const ms = (iso: string) => Date.parse(iso);
@@ -43,9 +45,16 @@ const ms = (iso: string) => Date.parse(iso);
 function questionSeconds(
     scope: OfflineQuestion['scope'],
     rules: ExamRules,
+    accelerated = false,
 ): { readSeconds: number; answerSeconds: number } {
     // Mirrors get_question_timing: a basic question is read then answered, a
     // specialist one gets a single stretch of time. Pinned by examParity.test.ts.
+    if (scope === 'basic' && accelerated) {
+        return {
+            readSeconds: 0,
+            answerSeconds: rules.basicReadSeconds + rules.basicAnswerSeconds,
+        };
+    }
     return scope === 'basic'
         ? {
               readSeconds: rules.basicReadSeconds,
@@ -66,6 +75,7 @@ function questionDeadline(session: OfflineExamSession): number {
     const { readSeconds, answerSeconds } = questionSeconds(
         question.scope,
         session.rules,
+        session.accelerated,
     );
     const own =
         ms(session.currentQuestionStartedAt) +
@@ -88,7 +98,8 @@ export function drawOfflineExam(
     {
         now = new Date(),
         random = Math.random,
-    }: { now?: Date; random?: () => number } = {},
+        accelerated = false,
+    }: { now?: Date; random?: () => number; accelerated?: boolean } = {},
 ): OfflineExamSession {
     const drawn: OfflineQuestion[] = [];
 
@@ -134,6 +145,7 @@ export function drawOfflineExam(
         questions,
         answers: [],
         rules: catalog.exam,
+        accelerated,
     };
 }
 
@@ -301,12 +313,13 @@ export function toExamSession(
     const finished = session.status !== 'in-progress';
     const question = session.questions[session.currentIndex];
     const timing = question
-        ? questionSeconds(question.scope, session.rules)
+        ? questionSeconds(question.scope, session.rules, session.accelerated)
         : null;
 
     return {
         sessionId: session.sessionId,
         licenseCategory: session.licenseCategory,
+        accelerated: session.accelerated === true,
         status: session.status,
         currentIndex: session.currentIndex,
         totalQuestions: session.questions.length,
@@ -365,6 +378,7 @@ export function toUploadBody(
         licenseCategory: session.licenseCategory,
         startedAt: session.startedAt,
         finishedAt: session.finishedAt ?? session.startedAt,
+        accelerated: session.accelerated === true,
         answers: session.answers.map((answer) => ({
             sourceQuestionId: answer.questionId,
             selectedAnswer: answer.selectedAnswer,

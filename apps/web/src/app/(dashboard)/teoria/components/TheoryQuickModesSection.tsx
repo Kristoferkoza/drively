@@ -48,6 +48,8 @@ export const TheoryQuickModesSection = ({
                         : 'Darmowy limit na dziś został wykorzystany'
                 }
                 canStart={canCreateExamSession}
+                canUseAcceleratedExam={access.canUseAcceleratedExam}
+                acceleratedUnavailableHint={LOCKED_DESCRIPTION}
             />
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">

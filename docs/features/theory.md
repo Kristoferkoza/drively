@@ -86,6 +86,31 @@ etapy. Gdy czas na pytanie albo na cały egzamin się skończy, odpowiedź zosta
 zamknięta automatycznie i przechodzisz dalej. Po zakończeniu widzisz wynik, a
 każde podejście trafia do historii egzaminów.
 
+Pytanie podstawowe ma, jak na egzaminie państwowym, **20 s na zapoznanie się z
+treścią i 15 s na odpowiedź**; odpowiedzi odblokowują się dopiero po fazie
+czytania. Pytanie specjalistyczne ma 50 s w jednym ciągu, a cały egzamin 25 minut.
+
+### Tryb przyspieszony
+
+Przy przycisku startu jest przełącznik **Tryb przyspieszony**. Włączony usuwa
+fazę czytania pytania podstawowego: odpowiedź można zaznaczyć od razu, a czas na
+pytanie jest ten sam, **35 s** w jednym ciągu (suma 20 i 15). Pytanie
+specjalistyczne i cały egzamin się nie zmieniają, a wynik liczy się tak samo.
+Tryb jest dla kogoś, kto robi kilka egzaminów z rzędu i nie chce za każdym razem
+czekać na odblokowanie odpowiedzi; nie odwzorowuje fazy czytania z prawdziwego
+egzaminu.
+
+- **Kto może:** tylko osoba z pełnym dostępem do teorii. Gość i darmowy egzamin
+  dzienny go nie mają: przełącznik jest wtedy wyłączony, a wyjaśnienie pod
+  przyciskiem „i” mówi, skąd wziąć dostęp. Serwer odrzuca próbę rozpoczęcia
+  takiego egzaminu bez dostępu, zamiast po cichu uruchomić zwykły.
+- **Na stałe dla podejścia:** tryb ustala się przy rozpoczęciu i nie zmienia się
+  w trakcie, także po wznowieniu przerwanego egzaminu.
+- **Zapamiętany na urządzeniu:** wybór zostaje na tym komputerze albo telefonie,
+  domyślnie wyłączony.
+- Działa też w egzaminie bez internetu na telefonie, a historia i wynik mówią,
+  że podejście było w trybie przyspieszonym.
+
 ## Szybka powtórka
 
 Szybka powtórka to krótki, dopasowany zestaw do przypomnienia materiału. Działa

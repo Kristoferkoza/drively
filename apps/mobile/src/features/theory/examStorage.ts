@@ -25,3 +25,13 @@ export function clearStoredExamSession(licenseCategory: string): void {
     // getStoredExamSessionId treats empty as absent.
     SecureStore.setItem(keyFor(licenseCategory), '');
 }
+
+const ACCELERATED_KEY = `${BRAND_SLUG}_accelerated_exam`;
+
+export function getAcceleratedExamPreference(): boolean {
+    return SecureStore.getItem(ACCELERATED_KEY) === '1';
+}
+
+export function storeAcceleratedExamPreference(enabled: boolean): void {
+    SecureStore.setItem(ACCELERATED_KEY, enabled ? '1' : '');
+}

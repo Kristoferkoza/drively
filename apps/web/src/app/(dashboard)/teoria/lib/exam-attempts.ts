@@ -8,6 +8,7 @@ import { theoryApiPaths } from '@/server/api-paths/theory';
 const examAttemptSchema = z.object({
     sessionId: z.uuid(),
     licenseCategory: z.string().min(1).optional(),
+    accelerated: z.boolean(),
     status: z.enum(['finished', 'expired']),
     startedAt: z.string().min(1),
     finishedAt: z.string().min(1).nullable(),

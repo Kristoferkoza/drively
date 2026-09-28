@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from apps.common.throttling import AtomicScopedRateThrottle
 
+from ..exceptions import AcceleratedExamAccessRequiredError
 from ..models import ExamSession, TranslationLanguage
 from ..response_serializers import (
     ExamSessionSerializer,
@@ -84,6 +85,8 @@ class GuestExamSessionCreateView(APIView):
     def post(self, request):
         serializer = CreateExamSessionSerializer(data=request.data or {})
         serializer.is_valid(raise_exception=True)
+        if serializer.validated_data["accelerated"]:
+            raise AcceleratedExamAccessRequiredError
 
         token, guest_key_hash, cookie_created = get_or_create_guest_exam_identity(request)
         raw_language = serializer.validated_data.get("language") or ""

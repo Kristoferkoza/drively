@@ -6,6 +6,7 @@ import type { OfflineQuestion } from './catalog';
 import {
     offlineExamResult,
     syncOfflineExam,
+    toExamSession,
     type OfflineExamSession,
 } from './exam';
 
@@ -17,6 +18,7 @@ jest.mock('expo-file-system', () => ({
 
 type ParityVectors = {
     rules: ExamRules;
+    acceleratedReadSeconds: Record<OfflineQuestion['scope'], number>;
     questionSeconds: Record<OfflineQuestion['scope'], number>;
     maxScore: number;
     results: {
@@ -116,6 +118,35 @@ describe('offline exam parity with the backend', () => {
             expect(justBefore.answers).toHaveLength(0);
             expect(onTime.answers).toHaveLength(1);
             expect(onTime.answers[0].timedOut).toBe(true);
+        },
+    );
+
+    it.each(['basic', 'specialist'] as const)(
+        'drops the reading of a %s question in the accelerated mode and keeps its total',
+        (scope) => {
+            const exam = {
+                ...session([
+                    question('first', scope),
+                    question('second', scope),
+                ]),
+                accelerated: true,
+            };
+
+            const current = toExamSession(exam, START).currentQuestion;
+            const onTime = syncOfflineExam(
+                exam,
+                new Date(
+                    START.getTime() + VECTORS.questionSeconds[scope] * 1000,
+                ),
+            );
+
+            expect(current?.readSeconds).toBe(
+                VECTORS.acceleratedReadSeconds[scope],
+            );
+            expect(
+                (current?.readSeconds ?? 0) + (current?.answerSeconds ?? 0),
+            ).toBe(VECTORS.questionSeconds[scope]);
+            expect(onTime.answers).toHaveLength(1);
         },
     );
 

@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 
 const createExamSessionRequestSchema = z.object({
     licenseCategory: z.string().min(1),
+    accelerated: z.boolean().optional(),
 });
 
 export async function POST(request: Request) {
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
         licenseCategory: parsedBody.success
             ? parsedBody.data.licenseCategory
             : 'B',
+        accelerated: parsedBody.success && parsedBody.data.accelerated === true,
     });
 
     return proxyExamSessionResponse(

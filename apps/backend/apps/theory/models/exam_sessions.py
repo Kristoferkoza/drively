@@ -58,6 +58,8 @@ class ExamSession(TimeStampedModel):
     pass_score = models.PositiveSmallIntegerField(default=68)
     max_score = models.PositiveSmallIntegerField(default=74)
     finished_at = models.DateTimeField(null=True, blank=True)
+    # Fixed at creation: a basic question has no reading phase, same total time.
+    accelerated = models.BooleanField(default=False)
 
     # The phone's own identifier for a session solved offline, so a repeated
     # upload finds the attempt already recorded, and scoped to the user by the

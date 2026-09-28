@@ -36,6 +36,7 @@ def get_theory_access_status(user) -> dict:
         "freeExamAttemptsPerDay": FREE_THEORY_EXAM_ATTEMPTS_PER_DAY,
         "freeExamAttemptsRemainingToday": remaining if not has_access else 999,
         "canCreateExamSession": has_access or remaining > 0,
+        "canUseAcceleratedExam": has_access,
         # Null covers both "no access" and "access without an end", so the
         # client reads it together with the two booleans above.
         "theoryAccessExpiresAt": get_furthest_entitlement_expiry(

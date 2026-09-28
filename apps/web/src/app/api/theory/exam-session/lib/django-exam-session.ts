@@ -56,6 +56,7 @@ type DjangoAnswerRecord = {
 type DjangoExamSessionPayload = {
     sessionId: string;
     licenseCategory?: string;
+    accelerated: boolean;
     status: 'in-progress' | 'finished' | 'expired';
     currentIndex: number;
     totalQuestions: number;
@@ -157,6 +158,7 @@ const toFrontendExamSessionPayload = (
     return {
         sessionId: payload.sessionId,
         licenseCategory: payload.licenseCategory,
+        accelerated: payload.accelerated,
         status: payload.status,
         currentIndex: payload.currentIndex,
         totalQuestions: payload.totalQuestions,

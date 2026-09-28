@@ -117,6 +117,7 @@ class ExamResultSerializer(serializers.Serializer):
 class ExamSessionSerializer(serializers.Serializer):
     sessionId = serializers.CharField()
     licenseCategory = serializers.CharField()
+    accelerated = serializers.BooleanField()
     status = serializers.CharField()
     currentIndex = serializers.IntegerField()
     totalQuestions = serializers.IntegerField()
@@ -132,6 +133,7 @@ class ExamSessionSerializer(serializers.Serializer):
 class ExamAttemptSummarySerializer(serializers.Serializer):
     sessionId = serializers.CharField()
     licenseCategory = serializers.CharField()
+    accelerated = serializers.BooleanField()
     status = serializers.CharField()
     startedAt = serializers.DateTimeField()
     finishedAt = serializers.DateTimeField(allow_null=True)

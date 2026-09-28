@@ -14,6 +14,12 @@ class TheoryAccessRequiredError(APIException):
     default_code = "theory_access_required"
 
 
+class AcceleratedExamAccessRequiredError(APIException):
+    status_code = status.HTTP_403_FORBIDDEN
+    default_detail = "Tryb przyspieszony wymaga pełnego dostępu do teorii."
+    default_code = "accelerated_exam_requires_theory_access"
+
+
 class TheoryCatalogNotPublishedError(APIException):
     status_code = status.HTTP_404_NOT_FOUND
     default_detail = "Baza pytań nie ma jeszcze opublikowanej wersji."

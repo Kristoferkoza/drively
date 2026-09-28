@@ -38,6 +38,10 @@
     "specialistTotalSeconds": 50,
     "passScore": 68
   },
+  "acceleratedReadSeconds": {
+    "basic": 0,
+    "specialist": 0
+  },
   "questionSeconds": {
     "basic": 35,
     "specialist": 50

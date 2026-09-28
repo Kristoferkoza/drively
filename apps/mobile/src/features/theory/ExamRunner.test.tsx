@@ -20,6 +20,7 @@ jest.mock('expo-video', () => ({
 const session = (overrides: Partial<ExamSession> = {}): ExamSession => ({
     sessionId: 'session-1',
     licenseCategory: 'B',
+    accelerated: false,
     status: 'in-progress',
     currentIndex: 1,
     totalQuestions: 32,

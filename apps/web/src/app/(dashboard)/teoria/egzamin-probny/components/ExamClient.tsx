@@ -15,9 +15,13 @@ import { ExamSessionHeader } from './ExamSessionHeader';
 
 interface ExamClientProps {
     licenseCategoryCode: string;
+    accelerated: boolean;
 }
 
-export const ExamClient = ({ licenseCategoryCode }: ExamClientProps) => {
+export const ExamClient = ({
+    licenseCategoryCode,
+    accelerated,
+}: ExamClientProps) => {
     const router = useRouter();
 
     const {
@@ -37,7 +41,7 @@ export const ExamClient = ({ licenseCategoryCode }: ExamClientProps) => {
         clearSelectedAnswer,
         startNewSession,
         submitAnswer,
-    } = useExamSession({ licenseCategoryCode });
+    } = useExamSession({ licenseCategoryCode, accelerated });
 
     if (loading) {
         return (

@@ -11,12 +11,14 @@ import {
 
 interface UseExamSessionLifecycleOptions {
     licenseCategoryCode: string;
+    accelerated: boolean;
     storageScope: string;
     apiClient: ExamSessionApiClient;
 }
 
 export const useExamSessionLifecycle = ({
     licenseCategoryCode,
+    accelerated,
     storageScope,
     apiClient,
 }: UseExamSessionLifecycleOptions) => {
@@ -49,8 +51,10 @@ export const useExamSessionLifecycle = ({
         setError(null);
 
         try {
-            const nextSession =
-                await apiClient.createExamSession(licenseCategoryCode);
+            const nextSession = await apiClient.createExamSession(
+                licenseCategoryCode,
+                accelerated,
+            );
             applySession(nextSession);
         } catch (err) {
             setError(
@@ -59,7 +63,7 @@ export const useExamSessionLifecycle = ({
         } finally {
             setLoading(false);
         }
-    }, [apiClient, applySession, licenseCategoryCode]);
+    }, [accelerated, apiClient, applySession, licenseCategoryCode]);
 
     const restoreOrCreateSession = useCallback(async () => {
         setLoading(true);

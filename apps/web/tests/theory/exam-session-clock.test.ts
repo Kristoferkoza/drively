@@ -2,154 +2,75 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-    getEffectiveQuestionDeadlineAtMs,
-    getGlobalDeadlineAtMs,
     getGlobalRemainingMs,
     getPhaseRemainingMs,
-    getQuestionDeadlineAtMs,
     getQuestionPhase,
     getQuestionRemainingMs,
-    getQuestionTiming,
-    getReadDeadlineAtMs,
-    getReadRemainingMs,
-    toQuestionState,
+    getQuestionTimingLabel,
 } from '@/app/(dashboard)/teoria/lib/exam-session-clock';
-import {
-    BASIC_ANSWER_SECONDS,
-    BASIC_READ_SECONDS,
-    EXAM_TOTAL_SECONDS,
-    SPECIALIST_TOTAL_SECONDS,
-} from '@/app/(dashboard)/teoria/lib/exam-session-constants';
-import type {
-    ExamQuestion,
-    ExamQuestionState,
-} from '@/app/(dashboard)/teoria/lib/exam-session-types';
+import type { ExamQuestionState } from '@/app/(dashboard)/teoria/lib/exam-session-types';
 
 const SECOND_IN_MS = 1000;
+const START_MS = 1_000_000;
 
-const basicQuestion: ExamQuestion = {
+// The timing a question carries is the server's; these are the values it sends.
+const serverQuestion = (
+    readSeconds: number,
+    answerSeconds: number,
+): ExamQuestionState => ({
     id: 'q-basic',
     scope: 'basic',
     points: 2,
-    text: 'Czy wolno przekroczyc linie ciagla?',
+    text: 'Czy wolno przekroczyć linię ciągłą?',
     options: [
         { key: 'YES', label: 'Tak' },
         { key: 'NO', label: 'Nie' },
     ],
-    correctAnswer: 'NO',
-};
-
-const specialistQuestion: ExamQuestion = {
-    id: 'q-specialist',
-    scope: 'specialist',
-    points: 3,
-    text: 'Jaka jest maksymalna predkosc na autostradzie?',
-    options: [
-        { key: 'A', label: '120 km/h' },
-        { key: 'B', label: '140 km/h' },
-        { key: 'C', label: '100 km/h' },
-    ],
-    correctAnswer: 'A',
-};
-
-const START_MS = 1_000_000;
-
-const makeQuestionState = (
-    question: ExamQuestion,
-    startedAtMs = START_MS,
-): ExamQuestionState => toQuestionState(question, startedAtMs);
-
-describe('getQuestionTiming', () => {
-    it('splits read/answer time for basic scope questions', () => {
-        const timing = getQuestionTiming({ scope: 'basic' });
-
-        assert.equal(timing.readSeconds, BASIC_READ_SECONDS);
-        assert.equal(timing.answerSeconds, BASIC_ANSWER_SECONDS);
-        assert.equal(
-            timing.totalSeconds,
-            BASIC_READ_SECONDS + BASIC_ANSWER_SECONDS,
-        );
-    });
-
-    it('gives specialist scope questions zero read time and all time in answer', () => {
-        const timing = getQuestionTiming({ scope: 'specialist' });
-
-        assert.equal(timing.readSeconds, 0);
-        assert.equal(timing.answerSeconds, SPECIALIST_TOTAL_SECONDS);
-        assert.equal(timing.totalSeconds, SPECIALIST_TOTAL_SECONDS);
-    });
+    startedAtMs: START_MS,
+    readSeconds,
+    answerSeconds,
+    deadlineAtMs: START_MS + (readSeconds + answerSeconds) * SECOND_IN_MS,
 });
 
-describe('getQuestionDeadlineAtMs', () => {
-    it('adds the full basic timing window to the start time', () => {
-        const deadline = getQuestionDeadlineAtMs({ scope: 'basic' }, START_MS);
+const basic = serverQuestion(20, 15);
+const accelerated = serverQuestion(0, 35);
+const specialist = { ...serverQuestion(0, 50), scope: 'specialist' as const };
 
+describe('getQuestionTimingLabel', () => {
+    it('describes the timing the server gave the question', () => {
         assert.equal(
-            deadline,
-            START_MS +
-                (BASIC_READ_SECONDS + BASIC_ANSWER_SECONDS) * SECOND_IN_MS,
+            getQuestionTimingLabel(basic),
+            '20 s na zapoznanie + 15 s na odpowiedź',
         );
-    });
-
-    it('adds the full specialist timing window to the start time', () => {
-        const deadline = getQuestionDeadlineAtMs(
-            { scope: 'specialist' },
-            START_MS,
-        );
-
         assert.equal(
-            deadline,
-            START_MS + SPECIALIST_TOTAL_SECONDS * SECOND_IN_MS,
+            getQuestionTimingLabel(specialist),
+            '50 s na przeczytanie i odpowiedź',
         );
     });
-});
 
-describe('getReadDeadlineAtMs', () => {
-    it('adds readSeconds to startedAtMs', () => {
-        const deadline = getReadDeadlineAtMs({
-            startedAtMs: START_MS,
-            readSeconds: BASIC_READ_SECONDS,
-        });
-
-        assert.equal(deadline, START_MS + BASIC_READ_SECONDS * SECOND_IN_MS);
-    });
-
-    it('equals startedAtMs when readSeconds is zero (specialist)', () => {
-        const deadline = getReadDeadlineAtMs({
-            startedAtMs: START_MS,
-            readSeconds: 0,
-        });
-
-        assert.equal(deadline, START_MS);
-    });
-});
-
-describe('getGlobalDeadlineAtMs', () => {
-    it('adds the full exam duration to the session start time', () => {
-        const deadline = getGlobalDeadlineAtMs({ startedAtMs: START_MS });
-
-        assert.equal(deadline, START_MS + EXAM_TOTAL_SECONDS * SECOND_IN_MS);
+    it('drops the reading phase from the label in the accelerated mode', () => {
+        assert.equal(
+            getQuestionTimingLabel(accelerated),
+            '35 s na przeczytanie i odpowiedź',
+        );
     });
 });
 
 describe('getGlobalRemainingMs', () => {
-    const globalDeadlineAtMs = START_MS + EXAM_TOTAL_SECONDS * SECOND_IN_MS;
+    const globalDeadlineAtMs = START_MS + 1500 * SECOND_IN_MS;
 
-    it('returns positive remaining time before the deadline', () => {
+    it('returns the time left before the deadline', () => {
         assert.equal(
             getGlobalRemainingMs({ globalDeadlineAtMs }, START_MS),
-            EXAM_TOTAL_SECONDS * SECOND_IN_MS,
+            1500 * SECOND_IN_MS,
         );
     });
 
-    it('returns exactly 0 at the exact deadline instant', () => {
+    it('never goes below 0 at or past the deadline', () => {
         assert.equal(
             getGlobalRemainingMs({ globalDeadlineAtMs }, globalDeadlineAtMs),
             0,
         );
-    });
-
-    it('clamps to 0 (never negative) past the deadline', () => {
         assert.equal(
             getGlobalRemainingMs(
                 { globalDeadlineAtMs },
@@ -161,274 +82,91 @@ describe('getGlobalRemainingMs', () => {
 });
 
 describe('getQuestionRemainingMs', () => {
-    const deadlineAtMs = START_MS + 10_000;
-
-    it('returns 0 when the question is null', () => {
+    it('returns 0 when there is no question', () => {
         assert.equal(getQuestionRemainingMs(null, START_MS), 0);
     });
 
-    it('returns positive remaining time before the deadline', () => {
+    it('counts down to the deadline the server gave and stops at 0', () => {
         assert.equal(
-            getQuestionRemainingMs({ deadlineAtMs }, START_MS),
-            10_000,
+            getQuestionRemainingMs(basic, START_MS),
+            35 * SECOND_IN_MS,
         );
-    });
-
-    it('returns exactly 0 at the exact deadline instant', () => {
-        assert.equal(getQuestionRemainingMs({ deadlineAtMs }, deadlineAtMs), 0);
-    });
-
-    it('clamps to 0 (never negative) past the deadline', () => {
+        assert.equal(getQuestionRemainingMs(basic, basic.deadlineAtMs), 0);
         assert.equal(
-            getQuestionRemainingMs({ deadlineAtMs }, deadlineAtMs + 5000),
-            0,
-        );
-    });
-});
-
-describe('getReadRemainingMs', () => {
-    const startedAtMs = START_MS;
-    const readSeconds = BASIC_READ_SECONDS;
-    const readDeadlineAtMs = startedAtMs + readSeconds * SECOND_IN_MS;
-
-    it('returns 0 when the question is null', () => {
-        assert.equal(getReadRemainingMs(null, START_MS), 0);
-    });
-
-    it('returns positive remaining time before the read deadline', () => {
-        assert.equal(
-            getReadRemainingMs({ startedAtMs, readSeconds }, startedAtMs),
-            readSeconds * SECOND_IN_MS,
-        );
-    });
-
-    it('returns exactly 0 at the exact read deadline instant', () => {
-        assert.equal(
-            getReadRemainingMs({ startedAtMs, readSeconds }, readDeadlineAtMs),
-            0,
-        );
-    });
-
-    it('clamps to 0 (never negative) past the read deadline', () => {
-        assert.equal(
-            getReadRemainingMs(
-                { startedAtMs, readSeconds },
-                readDeadlineAtMs + 5000,
-            ),
-            0,
-        );
-    });
-
-    it('returns 0 immediately for specialist scope (readSeconds = 0)', () => {
-        assert.equal(
-            getReadRemainingMs({ startedAtMs, readSeconds: 0 }, startedAtMs),
+            getQuestionRemainingMs(basic, basic.deadlineAtMs + 5000),
             0,
         );
     });
 });
 
 describe('getQuestionPhase', () => {
-    it('returns "expired" when the question is null', () => {
+    it('returns "expired" when there is no question', () => {
         assert.equal(getQuestionPhase(null, START_MS), 'expired');
     });
 
-    it('returns "read" while within the read window for a basic question', () => {
-        const state = makeQuestionState(basicQuestion);
-
-        assert.equal(getQuestionPhase(state, state.startedAtMs), 'read');
+    it('reads a basic question first, then opens the answers', () => {
+        assert.equal(getQuestionPhase(basic, START_MS), 'read');
         assert.equal(
-            getQuestionPhase(
-                state,
-                state.startedAtMs + (BASIC_READ_SECONDS - 1) * SECOND_IN_MS,
-            ),
+            getQuestionPhase(basic, START_MS + 19 * SECOND_IN_MS),
             'read',
         );
-    });
-
-    it('transitions to "answer" at the exact read-deadline instant', () => {
-        const state = makeQuestionState(basicQuestion);
-        const readDeadlineAtMs = getReadDeadlineAtMs(state);
-
-        assert.equal(getQuestionPhase(state, readDeadlineAtMs), 'answer');
-    });
-
-    it('stays "answer" until the overall deadline', () => {
-        const state = makeQuestionState(basicQuestion);
-
-        assert.equal(getQuestionPhase(state, state.deadlineAtMs - 1), 'answer');
-    });
-
-    it('transitions to "expired" at the exact overall deadline instant', () => {
-        const state = makeQuestionState(basicQuestion);
-
-        assert.equal(getQuestionPhase(state, state.deadlineAtMs), 'expired');
-    });
-
-    it('is "expired" past the overall deadline', () => {
-        const state = makeQuestionState(basicQuestion);
-
         assert.equal(
-            getQuestionPhase(state, state.deadlineAtMs + 5000),
-            'expired',
+            getQuestionPhase(basic, START_MS + 20 * SECOND_IN_MS),
+            'answer',
+        );
+        assert.equal(getQuestionPhase(basic, basic.deadlineAtMs - 1), 'answer');
+    });
+
+    it('opens the answers at once in the accelerated mode', () => {
+        assert.equal(getQuestionPhase(accelerated, START_MS), 'answer');
+        assert.equal(
+            getQuestionPhase(accelerated, accelerated.deadlineAtMs - 1),
+            'answer',
         );
     });
 
-    it('goes straight to "answer" for specialist scope (readSeconds === 0)', () => {
-        const state = makeQuestionState(specialistQuestion);
+    it('opens the answers at once for a specialist question', () => {
+        assert.equal(getQuestionPhase(specialist, START_MS), 'answer');
+    });
 
-        assert.equal(getQuestionPhase(state, state.startedAtMs), 'answer');
+    it('expires at the deadline and stays expired', () => {
+        assert.equal(getQuestionPhase(basic, basic.deadlineAtMs), 'expired');
+        assert.equal(
+            getQuestionPhase(basic, basic.deadlineAtMs + 5000),
+            'expired',
+        );
     });
 });
 
 describe('getPhaseRemainingMs', () => {
-    it('delegates to read-remaining for the "read" phase', () => {
-        const state = makeQuestionState(basicQuestion);
-        const nowMs = state.startedAtMs + 5 * SECOND_IN_MS;
+    it('counts the reading phase down to its own end', () => {
+        const nowMs = START_MS + 5 * SECOND_IN_MS;
 
         assert.equal(
-            getPhaseRemainingMs(state, 'read', nowMs),
-            getReadRemainingMs(state, nowMs),
-        );
-        assert.equal(
-            getPhaseRemainingMs(state, 'read', nowMs),
-            (BASIC_READ_SECONDS - 5) * SECOND_IN_MS,
+            getPhaseRemainingMs(basic, 'read', nowMs),
+            15 * SECOND_IN_MS,
         );
     });
 
-    it('delegates to question-remaining for the "answer" phase', () => {
-        const state = makeQuestionState(basicQuestion);
-        const nowMs =
-            state.startedAtMs + (BASIC_READ_SECONDS + 5) * SECOND_IN_MS;
+    it('counts the answer phase down to the question deadline', () => {
+        const nowMs = START_MS + 25 * SECOND_IN_MS;
 
         assert.equal(
-            getPhaseRemainingMs(state, 'answer', nowMs),
-            getQuestionRemainingMs(state, nowMs),
+            getPhaseRemainingMs(basic, 'answer', nowMs),
+            10 * SECOND_IN_MS,
+        );
+        assert.equal(
+            getPhaseRemainingMs(accelerated, 'answer', START_MS),
+            35 * SECOND_IN_MS,
         );
     });
 
-    it('delegates to question-remaining for the "expired" phase', () => {
-        const state = makeQuestionState(basicQuestion);
-        const nowMs = state.deadlineAtMs + 1000;
-
+    it('returns 0 once expired or without a question', () => {
         assert.equal(
-            getPhaseRemainingMs(state, 'expired', nowMs),
-            getQuestionRemainingMs(state, nowMs),
+            getPhaseRemainingMs(basic, 'expired', basic.deadlineAtMs + 1000),
+            0,
         );
-        assert.equal(getPhaseRemainingMs(state, 'expired', nowMs), 0);
-    });
-
-    it('handles a null question by returning 0 for any phase', () => {
         assert.equal(getPhaseRemainingMs(null, 'read', START_MS), 0);
         assert.equal(getPhaseRemainingMs(null, 'answer', START_MS), 0);
-        assert.equal(getPhaseRemainingMs(null, 'expired', START_MS), 0);
-    });
-});
-
-describe('getEffectiveQuestionDeadlineAtMs', () => {
-    it('uses the per-question deadline when it is earlier than the global one', () => {
-        const questionStartedAtMs = START_MS;
-        const globalDeadlineAtMs = START_MS + EXAM_TOTAL_SECONDS * SECOND_IN_MS;
-
-        const effective = getEffectiveQuestionDeadlineAtMs({
-            question: { scope: 'basic' },
-            questionStartedAtMs,
-            globalDeadlineAtMs,
-        });
-
-        assert.equal(
-            effective,
-            getQuestionDeadlineAtMs({ scope: 'basic' }, questionStartedAtMs),
-        );
-        assert.ok(effective < globalDeadlineAtMs);
-    });
-
-    it('caps the deadline at the global deadline when the question window would exceed it', () => {
-        // Global deadline arrives just 5 seconds after the question starts,
-        // well before the basic question's full 35s timing window.
-        const questionStartedAtMs = START_MS;
-        const globalDeadlineAtMs = START_MS + 5 * SECOND_IN_MS;
-
-        const effective = getEffectiveQuestionDeadlineAtMs({
-            question: { scope: 'basic' },
-            questionStartedAtMs,
-            globalDeadlineAtMs,
-        });
-
-        assert.equal(effective, globalDeadlineAtMs);
-    });
-
-    it('returns the same value when both deadlines coincide exactly', () => {
-        const questionStartedAtMs = START_MS;
-        const globalDeadlineAtMs = getQuestionDeadlineAtMs(
-            { scope: 'specialist' },
-            questionStartedAtMs,
-        );
-
-        const effective = getEffectiveQuestionDeadlineAtMs({
-            question: { scope: 'specialist' },
-            questionStartedAtMs,
-            globalDeadlineAtMs,
-        });
-
-        assert.equal(effective, globalDeadlineAtMs);
-    });
-});
-
-describe('toQuestionState', () => {
-    it('spreads the source question and attaches basic-scope timing fields', () => {
-        const state = toQuestionState(basicQuestion, START_MS);
-
-        assert.deepEqual(
-            {
-                ...state,
-                startedAtMs: undefined,
-                readSeconds: undefined,
-                answerSeconds: undefined,
-                deadlineAtMs: undefined,
-            },
-            {
-                ...basicQuestion,
-                startedAtMs: undefined,
-                readSeconds: undefined,
-                answerSeconds: undefined,
-                deadlineAtMs: undefined,
-            },
-        );
-        assert.equal(state.startedAtMs, START_MS);
-        assert.equal(state.readSeconds, BASIC_READ_SECONDS);
-        assert.equal(state.answerSeconds, BASIC_ANSWER_SECONDS);
-        assert.equal(
-            state.deadlineAtMs,
-            START_MS +
-                (BASIC_READ_SECONDS + BASIC_ANSWER_SECONDS) * SECOND_IN_MS,
-        );
-    });
-
-    it('spreads the source question and attaches specialist-scope timing fields', () => {
-        const state = toQuestionState(specialistQuestion, START_MS);
-
-        assert.equal(state.id, specialistQuestion.id);
-        assert.equal(state.scope, 'specialist');
-        assert.equal(state.startedAtMs, START_MS);
-        assert.equal(state.readSeconds, 0);
-        assert.equal(state.answerSeconds, SPECIALIST_TOTAL_SECONDS);
-        assert.equal(
-            state.deadlineAtMs,
-            START_MS + SPECIALIST_TOTAL_SECONDS * SECOND_IN_MS,
-        );
-    });
-
-    it('is consistent with getQuestionTiming and getQuestionDeadlineAtMs', () => {
-        for (const question of [basicQuestion, specialistQuestion]) {
-            const state = toQuestionState(question, START_MS);
-            const timing = getQuestionTiming(question);
-
-            assert.equal(state.readSeconds, timing.readSeconds);
-            assert.equal(state.answerSeconds, timing.answerSeconds);
-            assert.equal(
-                state.deadlineAtMs,
-                getQuestionDeadlineAtMs(question, START_MS),
-            );
-        }
     });
 });

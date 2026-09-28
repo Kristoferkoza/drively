@@ -171,6 +171,7 @@ export type OfflineExamUploadBody = {
     licenseCategory: string;
     startedAt: string;
     finishedAt: string;
+    accelerated: boolean;
     answers: {
         sourceQuestionId: string;
         selectedAnswer: string | null;

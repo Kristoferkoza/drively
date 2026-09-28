@@ -110,17 +110,20 @@ export function useExamSession(engine: ExamEngine) {
         if (questionOver || examOver) void submitAnswer(null);
     }, [now, offset, state, session, submitAnswer]);
 
-    const start = useCallback(async () => {
-        setStarting(true);
-        setError(null);
-        try {
-            applySession(await engine.start());
-        } catch (e) {
-            setError(startErrorMessage(e));
-        } finally {
-            setStarting(false);
-        }
-    }, [engine, applySession]);
+    const start = useCallback(
+        async (accelerated: boolean) => {
+            setStarting(true);
+            setError(null);
+            try {
+                applySession(await engine.start(accelerated));
+            } catch (e) {
+                setError(startErrorMessage(e));
+            } finally {
+                setStarting(false);
+            }
+        },
+        [engine, applySession],
+    );
 
     const finish = useCallback(async () => {
         if (!session || submitLock.current) return;

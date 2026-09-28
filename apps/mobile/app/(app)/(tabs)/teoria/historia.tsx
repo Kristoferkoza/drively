@@ -172,6 +172,7 @@ function AttemptRow({
         attempt.durationSeconds != null
             ? `Czas: ${formatDuration(attempt.durationSeconds)}`
             : '',
+        attempt.accelerated ? 'Tryb przyspieszony' : '',
     ].filter(Boolean);
 
     const startedAt = formatDateTime(attempt.startedAt);

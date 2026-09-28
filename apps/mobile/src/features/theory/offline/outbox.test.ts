@@ -48,6 +48,7 @@ function examItem(clientSessionId: string): OutboxItem {
             licenseCategory: CODE,
             startedAt: '2026-08-26T10:00:00.000Z',
             finishedAt: '2026-08-26T10:20:00.000Z',
+            accelerated: false,
             answers: [],
         },
     };

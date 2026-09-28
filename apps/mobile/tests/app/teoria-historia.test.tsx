@@ -24,6 +24,7 @@ const mockedFetchExamAttempts = fetchExamAttempts as jest.MockedFunction<
 const attempt = (overrides: Partial<ExamAttempt> = {}): ExamAttempt => ({
     sessionId: 'session-1',
     licenseCategory: 'B',
+    accelerated: false,
     status: 'finished',
     startedAt: '2026-08-20T09:00:00+02:00',
     finishedAt: '2026-08-20T09:21:00+02:00',

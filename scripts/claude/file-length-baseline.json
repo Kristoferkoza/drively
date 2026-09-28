@@ -4,7 +4,7 @@
     "apps/mobile/app/(app)/(tabs)/kalendarz.tsx": 465,
     "apps/mobile/app/(app)/(tabs)/powiadomienia.tsx": 413,
     "apps/mobile/app/(app)/(tabs)/praca.tsx": 577,
-    "apps/mobile/app/(app)/(tabs)/teoria/egzamin.tsx": 414,
+    "apps/mobile/app/(app)/(tabs)/teoria/egzamin.tsx": 404,
     "apps/mobile/app/(app)/(tabs)/teoria/index.tsx": 590,
     "apps/mobile/app/(app)/(tabs)/teoria/offline.tsx": 636,
     "apps/mobile/app/(app)/kurs/[uuid]/egzaminy.tsx": 674,

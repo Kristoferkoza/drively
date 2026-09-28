@@ -52,7 +52,7 @@ def build_session_questions(
 ) -> list[ExamSessionQuestion]:
     session_questions = []
     for index, question in enumerate(questions):
-        timing = get_question_timing(question.scope)
+        timing = get_question_timing(question.scope, accelerated=session.accelerated)
         session_questions.append(
             ExamSessionQuestion(
                 session=session,
@@ -78,6 +78,7 @@ def create_exam_session(
     *,
     license_category_code: str | None = None,
     language: str | None = None,
+    accelerated: bool = False,
 ) -> ExamSession:
     now = timezone.now()
     normalized_license_category = normalize_license_category_code(license_category_code)
@@ -88,6 +89,7 @@ def create_exam_session(
         session = ExamSession.objects.create(
             user=user,
             access_mode=ExamSessionAccessMode.USER,
+            accelerated=accelerated,
             license_category_id=normalized_license_category,
             started_at=now,
             started_local_date=timezone.localdate(now),

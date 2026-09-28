@@ -43,7 +43,11 @@ def get_license_categories() -> list[dict[str, Any]]:
 
 
 # The phone mirrors this offline; tests/theory/exam_parity_vectors.json pins both.
-def get_question_timing(scope: str) -> QuestionTiming:
+def get_question_timing(scope: str, *, accelerated: bool = False) -> QuestionTiming:
+    if scope == QuestionScope.BASIC and accelerated:
+        return QuestionTiming(
+            read_seconds=0, answer_seconds=BASIC_READ_SECONDS + BASIC_ANSWER_SECONDS
+        )
     if scope == QuestionScope.BASIC:
         return QuestionTiming(read_seconds=BASIC_READ_SECONDS, answer_seconds=BASIC_ANSWER_SECONDS)
     return QuestionTiming(read_seconds=0, answer_seconds=SPECIALIST_TOTAL_SECONDS)

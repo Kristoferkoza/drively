@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -16,6 +16,7 @@ import {
     ScreenHeader,
     Text,
 } from '@/components/ui';
+import { AcceleratedExamToggle } from '@/features/theory/AcceleratedExamToggle';
 import { ExamResultView } from '@/features/theory/ExamResultView';
 import { ExamRunner } from '@/features/theory/ExamRunner';
 import { QuestionSourceNote } from '@/features/theory/QuestionSourceNote';
@@ -23,8 +24,12 @@ import {
     DEFAULT_LICENSE_CATEGORY,
     fetchTheoryAccess,
 } from '@/features/theory/api';
+import { examBlueprint } from '@/features/theory/examBlueprint';
 import { onlineExamEngine } from '@/features/theory/examEngine';
-import { type OfflineCatalog } from '@/features/theory/offline/catalog';
+import {
+    getAcceleratedExamPreference,
+    storeAcceleratedExamPreference,
+} from '@/features/theory/examStorage';
 import {
     offlineExamEngine,
     salvageOfflineExam,
@@ -37,16 +42,6 @@ import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { theoryRoutes } from '@/lib/routes';
 import { useThemeColors } from '@/theme/useThemeColors';
-
-// The exam the state sets (`apps/theory/constants.py`). These stand in until a
-// session exists; offline the downloaded package carries its own rules. What an
-// attempt is scored against arrives on the result and is never recomputed here.
-const WORD_EXAM = {
-    questions: 32,
-    minutes: 25,
-    passScore: 68,
-    maxScore: 74,
-};
 
 // Four faces, only one of which is the start screen. The exam and the result
 // drop the blue header, because there the object is the question in hand and the
@@ -88,6 +83,14 @@ export default function ExamScreen() {
     );
     const offline = offlineCatalog !== null;
     const canStart = offline ? true : (access?.canCreateExamSession ?? false);
+    // A usable package already means paid access, as it does for starting at all.
+    const canUseAcceleratedExam = offline
+        ? true
+        : (access?.canUseAcceleratedExam ?? false);
+    const [preferAccelerated, setPreferAccelerated] = useState(
+        getAcceleratedExamPreference,
+    );
+    const accelerated = canUseAcceleratedExam && preferAccelerated;
 
     const exam = useExamSession(engine);
 
@@ -199,7 +202,7 @@ export default function ExamScreen() {
                         session={exam.session}
                         canStart={canStart}
                         starting={exam.starting}
-                        onRestart={exam.start}
+                        onRestart={() => void exam.start(accelerated)}
                     />
                 </View>
             );
@@ -294,8 +297,16 @@ export default function ExamScreen() {
                             {exam.error}
                         </Note>
                     )}
+                    <AcceleratedExamToggle
+                        value={accelerated}
+                        canUseAcceleratedExam={canUseAcceleratedExam}
+                        onChange={(next) => {
+                            setPreferAccelerated(next);
+                            storeAcceleratedExamPreference(next);
+                        }}
+                    />
                     <Button
-                        onPress={exam.start}
+                        onPress={() => void exam.start(accelerated)}
                         loading={exam.starting || accessQuery.isLoading}
                         disabled={!canStart}
                     >
@@ -344,27 +355,6 @@ export default function ExamScreen() {
             />
         );
     }
-}
-
-// Offline the rules come from the downloaded package: one drawn against a
-// different blueprint would otherwise be described by numbers that are not its.
-function examBlueprint(catalog: OfflineCatalog | null) {
-    const rules = catalog?.exam;
-    if (!rules) {
-        return WORD_EXAM;
-    }
-    return {
-        questions: rules.blueprint.reduce(
-            (total, entry) => total + entry.count,
-            0,
-        ),
-        minutes: Math.round(rules.totalSeconds / 60),
-        passScore: rules.passScore,
-        maxScore: rules.blueprint.reduce(
-            (total, entry) => total + entry.count * entry.points,
-            0,
-        ),
-    };
 }
 
 // Local on purpose: `teoria/offline.tsx` grew the same shape, and lifting one

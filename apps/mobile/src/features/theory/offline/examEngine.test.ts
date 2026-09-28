@@ -73,7 +73,7 @@ beforeEach(() => files.clear());
 describe('offlineExamEngine', () => {
     it('hands a finished exam to the outbox and stops reopening it', async () => {
         const engine = offlineExamEngine(CATALOG, () => START);
-        const started = await engine.start();
+        const started = await engine.start(false);
         const finished = await engine.finish(started);
 
         engine.release(finished);
@@ -84,7 +84,7 @@ describe('offlineExamEngine', () => {
 
     it('files nothing for an exam still being taken', async () => {
         const engine = offlineExamEngine(CATALOG, () => START);
-        const started = await engine.start();
+        const started = await engine.start(false);
 
         // Leaving the screen mid-exam must not put half an attempt in history.
         engine.release(started);
@@ -95,7 +95,7 @@ describe('offlineExamEngine', () => {
     it('brings back an exam left running, with the answers already given', async () => {
         let now = START;
         const engine = offlineExamEngine(CATALOG, () => now);
-        const started = await engine.start();
+        const started = await engine.start(false);
         now = new Date(START.getTime() + 10_000);
         await engine.submit(started, 'YES');
 
@@ -112,7 +112,7 @@ describe('salvageOfflineExam', () => {
     it('sends an interrupted exam to the queue instead of losing its answers', async () => {
         let now = START;
         const engine = offlineExamEngine(CATALOG, () => now);
-        const started = await engine.start();
+        const started = await engine.start(false);
         now = new Date(START.getTime() + 10_000);
         await engine.submit(started, 'YES');
 
@@ -143,7 +143,7 @@ describe('salvageOfflineExam', () => {
 
     it('keeps the identifier the draw generated, so a resend records one attempt', async () => {
         const engine = offlineExamEngine(CATALOG, () => START);
-        const started = await engine.start();
+        const started = await engine.start(false);
         const stored = files.get(`${CODE}/exam.json`) as OfflineExamSession;
 
         salvageOfflineExam(CODE, new Date(START.getTime() + 30_000));

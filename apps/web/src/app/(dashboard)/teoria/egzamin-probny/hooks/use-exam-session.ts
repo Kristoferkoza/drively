@@ -11,12 +11,14 @@ import { useNow } from './use-now';
 
 interface UseExamSessionOptions {
     licenseCategoryCode: string;
+    accelerated?: boolean;
     apiClient?: ExamSessionApiClient;
     storageScope?: string;
 }
 
 export const useExamSession = ({
     licenseCategoryCode,
+    accelerated = false,
     apiClient = authenticatedExamSessionClient,
     storageScope = 'authenticated',
 }: UseExamSessionOptions) => {
@@ -25,6 +27,7 @@ export const useExamSession = ({
     const { session, loading, error, setError, applySession, startNewSession } =
         useExamSessionLifecycle({
             licenseCategoryCode,
+            accelerated,
             apiClient,
             storageScope,
         });

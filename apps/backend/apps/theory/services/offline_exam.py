@@ -35,6 +35,7 @@ def record_offline_exam_session(
     started_at,
     finished_at,
     answers: list[dict],
+    accelerated: bool = False,
 ) -> OfflineExamUpload:
     """Record an exam solved with no network, once, and score it from our own data.
 
@@ -88,6 +89,7 @@ def record_offline_exam_session(
                 access_mode=ExamSessionAccessMode.USER,
                 license_category_id=normalized_license_category,
                 client_session_id=client_session_id,
+                accelerated=accelerated,
                 status=ExamSessionStatus.FINISHED,
                 started_at=started,
                 started_local_date=timezone.localdate(started),

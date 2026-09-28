@@ -54,6 +54,11 @@ export function ExamResultView({
                         Czas egzaminu minął.
                     </Text>
                 )}
+                {session.accelerated && (
+                    <Text className="text-dense text-muted-foreground">
+                        Tryb przyspieszony
+                    </Text>
+                )}
             </Card>
 
             {review.length ? (

@@ -72,6 +72,7 @@ class CreateExamSessionSerializer(serializers.Serializer):
         default=DEFAULT_LICENSE_CATEGORY_CODE,
     )
     language = serializers.CharField(required=False, allow_blank=True, default="")
+    accelerated = serializers.BooleanField(required=False, default=False)
 
 
 class SubmitMistakeAnswerSerializer(serializers.Serializer):
@@ -115,6 +116,7 @@ class UploadOfflineExamSessionSerializer(serializers.Serializer):
     )
     startedAt = serializers.DateTimeField()
     finishedAt = serializers.DateTimeField()
+    accelerated = serializers.BooleanField(required=False, default=False)
     answers = OfflineExamAnswerSerializer(many=True, allow_empty=False)
 
     def validate_answers(self, value):

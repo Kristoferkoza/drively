@@ -15,6 +15,7 @@ interface SubmitExamAnswerParams {
 export interface ExamSessionApiClient {
     createExamSession: (
         licenseCategoryCode: string,
+        accelerated?: boolean,
     ) => Promise<ExamSessionPayload>;
     getExamSession: (sessionId: string) => Promise<ExamSessionPayload>;
     submitExamAnswer: (
@@ -79,9 +80,16 @@ const createExamSessionClient = ({
     createFailureMessage: string;
     restoreFailureMessage: string;
 }): ExamSessionApiClient => ({
-    createExamSession: async (licenseCategoryCode: string) =>
+    createExamSession: async (
+        licenseCategoryCode: string,
+        accelerated = false,
+    ) =>
         requestExamSession(
-            () => postJson(basePath, { licenseCategory: licenseCategoryCode }),
+            () =>
+                postJson(basePath, {
+                    licenseCategory: licenseCategoryCode,
+                    accelerated,
+                }),
             createFailureMessage,
         ),
 

@@ -7,6 +7,7 @@ import {
     offlineExamResult,
     syncOfflineExam,
     toExamSession,
+    toUploadBody,
 } from './exam';
 
 jest.mock('expo-file-system', () => ({
@@ -90,6 +91,22 @@ describe('drawOfflineExam', () => {
         ]);
         expect(session.status).toBe('in-progress');
         expect(session.currentIndex).toBe(0);
+    });
+
+    it('carries the accelerated mode into the timing, the session and the upload', () => {
+        const session = drawOfflineExam(FULL_CATALOG, {
+            now: START,
+            random: firstEveryTime,
+            accelerated: true,
+        });
+
+        const exam = toExamSession(session, START);
+        expect(exam.accelerated).toBe(true);
+        expect(exam.currentQuestion).toMatchObject({
+            readSeconds: 0,
+            answerSeconds: 35,
+        });
+        expect(toUploadBody(session).accelerated).toBe(true);
     });
 
     it('refuses to draw when the download cannot fill the blueprint', () => {

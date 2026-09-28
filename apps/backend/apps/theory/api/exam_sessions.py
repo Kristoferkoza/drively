@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 
 from apps.payments.entitlements import get_theory_access_status
 
-from ..exceptions import FreeExamLimitReachedError
+from ..exceptions import AcceleratedExamAccessRequiredError, FreeExamLimitReachedError
 from ..models import ExamSession, TranslationLanguage
 from ..response_serializers import (
     ExamAttemptSummarySerializer,
@@ -48,6 +48,9 @@ class ExamSessionCreateView(APIView):
 
         serializer = CreateExamSessionSerializer(data=request.data or {})
         serializer.is_valid(raise_exception=True)
+        accelerated = serializer.validated_data["accelerated"]
+        if accelerated and not access_status["canUseAcceleratedExam"]:
+            raise AcceleratedExamAccessRequiredError
 
         raw_language = serializer.validated_data.get("language") or ""
         language = raw_language if raw_language in TranslationLanguage.values else None
@@ -55,6 +58,7 @@ class ExamSessionCreateView(APIView):
             request.user,
             license_category_code=serializer.validated_data["licenseCategory"],
             language=language,
+            accelerated=accelerated,
         )
         return Response(serialize_session_payload(session), status=status.HTTP_201_CREATED)
 
@@ -141,6 +145,7 @@ class OfflineExamSessionUploadView(APIView):
             started_at=data["startedAt"],
             finished_at=data["finishedAt"],
             answers=data["answers"],
+            accelerated=data["accelerated"],
         )
 
         return Response(

@@ -98,6 +98,7 @@ const theoryAccess = (hasTheoryAccess: boolean): TheoryAccess => ({
     freeExamAttemptsPerDay: 1,
     freeExamAttemptsRemainingToday: 1,
     canCreateExamSession: true,
+    canUseAcceleratedExam: hasTheoryAccess,
 });
 
 const renderScreen = (

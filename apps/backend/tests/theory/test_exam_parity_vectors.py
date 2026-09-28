@@ -45,6 +45,14 @@ def test_a_question_lasts_as_long_as_the_vectors_say(scope):
     assert timing.read_seconds + timing.answer_seconds == VECTORS["questionSeconds"][scope]
 
 
+@pytest.mark.parametrize("scope", ["basic", "specialist"])
+def test_the_accelerated_mode_drops_reading_and_keeps_the_total(scope):
+    timing = get_question_timing(scope, accelerated=True)
+
+    assert timing.read_seconds == VECTORS["acceleratedReadSeconds"][scope]
+    assert timing.read_seconds + timing.answer_seconds == VECTORS["questionSeconds"][scope]
+
+
 @pytest.mark.parametrize("case", VECTORS["results"], ids=lambda case: case["name"])
 def test_the_result_matches_the_vectors(case):
     answers = [

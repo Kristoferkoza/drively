@@ -5,6 +5,7 @@ import { QuestionSourceNote } from '@/components/theory/QuestionSourceNote';
 
 import { getTheoryDashboardPath } from '@/lib/routes';
 
+import { isAcceleratedExamRequested } from '../lib/accelerated-exam';
 import {
     getTheoryLicenseCategories,
     resolveTheoryLicenseCategoryCodeFromSearchParams,
@@ -43,6 +44,7 @@ const ExamSessionPage = async ({ searchParams }: ExamSessionPageProps) => {
             <ExamClient
                 key={selectedLicenseCategoryCode}
                 licenseCategoryCode={selectedLicenseCategoryCode}
+                accelerated={isAcceleratedExamRequested(resolvedSearchParams)}
             />
 
             <QuestionSourceNote />

@@ -73,11 +73,18 @@ export const ExamResultSummary = ({
                         />
 
                         <div className="min-w-0 space-y-2">
-                            <Badge variant={passed ? 'success' : 'destructive'}>
-                                {passed
-                                    ? 'Egzamin zaliczony'
-                                    : 'Egzamin niezaliczony'}
-                            </Badge>
+                            <div className="flex flex-wrap gap-2">
+                                <Badge
+                                    variant={passed ? 'success' : 'destructive'}
+                                >
+                                    {passed
+                                        ? 'Egzamin zaliczony'
+                                        : 'Egzamin niezaliczony'}
+                                </Badge>
+                                {session.accelerated && (
+                                    <Badge>Tryb przyspieszony</Badge>
+                                )}
+                            </div>
 
                             <div className="space-y-2">
                                 <Heading

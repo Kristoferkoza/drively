@@ -57,6 +57,9 @@ const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
                             >
                                 {attempt.passed ? 'Zdany' : 'Niezdany'}
                             </Badge>
+                            {attempt.accelerated && (
+                                <Badge>Tryb przyspieszony</Badge>
+                            )}
                         </div>
 
                         <p className="text-muted-foreground text-sm">

@@ -7,6 +7,7 @@ import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
 import { Card, CardContent } from '@/components/ui/card';
 import { RadioGroup } from '@/components/ui/radio';
 
+import { getQuestionTimingLabel } from '@/app/(dashboard)/teoria/lib/exam-session-clock';
 import type {
     ExamAnswerKey,
     ExamQuestionPhase,
@@ -30,11 +31,6 @@ interface ExamQuestionCardProps {
     onClearAnswer: () => void;
     onSubmit: () => void;
 }
-
-const getTimingLabel = (question: ExamQuestionState) =>
-    question.scope === 'basic'
-        ? '20 s na zapoznanie + 15 s na odpowiedź'
-        : '50 s na przeczytanie i odpowiedź';
 
 export const ExamQuestionCard = ({
     question,
@@ -104,7 +100,7 @@ export const ExamQuestionCard = ({
                                 iconClassName="size-4 text-muted-foreground"
                                 className="text-muted-foreground text-sm"
                             >
-                                <span>{getTimingLabel(question)}</span>
+                                <span>{getQuestionTimingLabel(question)}</span>
                             </IconText>
 
                             <Heading level={2} className="leading-tight">

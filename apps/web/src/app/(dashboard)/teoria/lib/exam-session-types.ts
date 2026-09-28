@@ -53,6 +53,7 @@ interface ExamResult {
 export interface ExamSessionPayload {
     sessionId: string;
     licenseCategory?: string;
+    accelerated: boolean;
     status: ExamSessionStatus;
     currentIndex: number;
     totalQuestions: number;

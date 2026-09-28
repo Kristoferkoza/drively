@@ -52,6 +52,7 @@ export const paymentAccessSummarySchema = z.object({
         freeExamAttemptsPerDay: z.number().int().nonnegative(),
         freeExamAttemptsRemainingToday: z.number().int().nonnegative(),
         canCreateExamSession: z.boolean(),
+        canUseAcceleratedExam: z.boolean(),
         // Null means either no access or access without an end, so it is read
         // together with the two booleans above, never on its own.
         theoryAccessExpiresAt: dateTimeSchema.nullable(),

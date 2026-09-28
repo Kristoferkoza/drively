@@ -20,7 +20,7 @@ import {
 export type ExamEngine = {
     /** A session already under way on this device, or null if there is none. */
     restore: () => Promise<ExamSession | null>;
-    start: () => Promise<ExamSession>;
+    start: (accelerated: boolean) => Promise<ExamSession>;
     submit: (
         session: ExamSession,
         answer: AnswerKey | null,
@@ -50,8 +50,11 @@ export function onlineExamEngine(licenseCategory: string): ExamEngine {
                 throw error;
             }
         },
-        start: async () => {
-            const session = await createExamSession(licenseCategory);
+        start: async (accelerated) => {
+            const session = await createExamSession(
+                licenseCategory,
+                accelerated,
+            );
             storeExamSessionId(licenseCategory, session.sessionId);
             return session;
         },
