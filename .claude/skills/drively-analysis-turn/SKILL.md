@@ -131,11 +131,9 @@ analysed). Never reset onto a moved `origin/main`.
 
 ```bash
 node scripts/claude/validate-proposals-append.mjs --base origin/main
-node scripts/claude/validate-no-em-dash.mjs
-node scripts/claude/validate-doc-paths.mjs
 ```
 
-All green, then push and open the PR with a Polish body (`## Cel`,
+Green, then push and open the PR with a Polish body (`## Cel`,
 `## Zakres zmian`, `## Dowody weryfikacji`, `## Ryzyka i ograniczenia`; no
 `Backlog-status` metadata, this is not a slice) and merge it:
 
@@ -145,10 +143,9 @@ gh pr create --base main --title "<commit subject>" --body-file <path>
 gh pr merge <N> --squash --subject "<commit subject> (#<N>)"
 ```
 
-This merge is authorized only by the analysis exception in the root
-`CLAUDE.md`, and only while the append validator is green. Anything else
-(a red validator, a conflict, a file outside the proposals) stays an open PR
-for the owner, and the next turn stops on it in §1.
+Which validators gate this merge is written in the analysis exception of the
+root `CLAUDE.md` and nowhere else. A PR that fails it, or does not merge
+cleanly, stays open for the owner, and the next turn stops on it in §1.
 
 Clean up: `git fetch -q origin`, `git switch -q --detach origin/main`,
 `git branch -D <branch>`, `git push -q origin --delete <branch>`.

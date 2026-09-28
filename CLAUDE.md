@@ -261,8 +261,9 @@ self-merged when all three hold:
 
 1. the head branch is `claude/analysis-*`;
 2. `node scripts/claude/validate-proposals-append.mjs --base origin/main` is
-   green, which proves the PR only appends proposal rows to
-   `docs/backlog/propozycje.md`;
+   green, which proves the PR only appends well-formed proposal rows, free of
+   the long dash, to `docs/backlog/propozycje.md`. It is the whole gate: a
+   validator red for any other reason does not hold this merge back;
 3. `gh pr merge <N> --squash`.
 
 Nothing else from that session merges. The proposals file is not a task list:

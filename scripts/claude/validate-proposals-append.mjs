@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Lets an analysis turn merge its own PR only when it appends well-formed rows to the "Do decyzji"
-// table of the proposals file; anything else needs the owner.
+// Lets an analysis turn merge its own PR only when it appends well-formed rows, with no long dash, to
+// the "Do decyzji" table of the proposals file; anything else needs the owner.
 // Usage: node scripts/claude/validate-proposals-append.mjs [--base <ref>]
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+
+import { EM_DASH } from "./validate-no-em-dash.mjs";
 
 export const PROPOSALS = "docs/backlog/propozycje.md";
 export const OPEN_SECTION = "## Do decyzji";
@@ -61,6 +63,7 @@ export function checkProposalsAppend({ changedFiles, patch, text }) {
     } else if (range && (number < range.first || number > range.last)) {
       errors.push(`line ${number} is outside "${OPEN_SECTION}"`);
     }
+    if (line.includes(EM_DASH)) errors.push(`line ${number} has a long dash; use a comma, a colon or a full stop`);
   }
 
   const numbers = String(text)

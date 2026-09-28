@@ -2,6 +2,7 @@
 // Tests for the proposals append gate. A plain Node script, non-zero exit on failure.
 import assert from "node:assert/strict";
 
+import { EM_DASH } from "./validate-no-em-dash.mjs";
 import { PROPOSALS, checkProposalsAppend, openSectionRange, readPatch } from "./validate-proposals-append.mjs";
 
 let failures = 0;
@@ -67,6 +68,12 @@ test("rejects a malformed row and an unknown kind", () => {
   const bad = "| P-20260925-1 | pomysł | coś | `a.py:1` | WZOR | 2026-09-25 |";
   const errors = checkProposalsAppend({ changedFiles: [PROPOSALS], patch: appendPatch(7, bad), text: fileWith(bad) });
   assert.match(errors.join("\n"), /not a proposal row/);
+});
+
+test("rejects a long dash in an appended row", () => {
+  const dashed = ROW_A.replace("Jeden pomocnik.", `Jeden pomocnik ${EM_DASH} wspólny.`);
+  const errors = checkProposalsAppend({ changedFiles: [PROPOSALS], patch: appendPatch(7, dashed), text: fileWith(dashed) });
+  assert.deepEqual(errors, ["line 7 has a long dash; use a comma, a colon or a full stop"]);
 });
 
 test("rejects a Nr used twice", () => {
