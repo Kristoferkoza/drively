@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// A path quoted in the agent and developer docs exists: every backtick span that looks like a
-// path is checked, from the repo or an app root, with `:line`/`::name` suffixes and globs;
-// runtime paths and env files are exempt. Usage: node scripts/claude/validate-doc-paths.mjs [--json]
+// A backtick path in the agent and developer docs exists, from the repo or an app root, with
+// `:line`/`::name` suffixes and globs; a path git ignores is exempt, a fresh checkout lacks it.
+// Usage: node scripts/claude/validate-doc-paths.mjs [--json]
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +22,6 @@ export const ROOTS = [
   "apps/mobile",
   "apps/mobile/src",
 ];
-export const EXCEPTIONS = [/^\.claude\/runtime\//, /(^|\/)\.env/];
 
 const EXTENSIONS =
   /\.(md|py|ts|tsx|mjs|cjs|js|json|yml|yaml|toml|ini|txt|css|html|xlsx|ps1|sh|lock|cfg|example|template)$/i;
@@ -76,9 +76,22 @@ function* markdownFiles(root, relative) {
   }
 }
 
-export function validateDocPaths({ root = process.cwd(), exists, read, files } = {}) {
+// A directory pattern such as `.next/` matches a path that is not on disk only through a child; a trailing
+// slash instead matches the blank lines of `apps/web/.gitignore` for anything under `apps/web`.
+function gitIgnored(root) {
+  return (paths) => {
+    const result = spawnSync("git", ["check-ignore", "--stdin"], {
+      cwd: root,
+      input: paths.flatMap((relative) => [relative, `${relative}/_`]).join("\n"),
+    });
+    return new Set((result.stdout?.toString() ?? "").split(/\r?\n/).filter(Boolean).map((line) => line.replace(/\/_$/, "")));
+  };
+}
+
+export function validateDocPaths({ root = process.cwd(), exists, read, files, ignored } = {}) {
   const has = exists ?? ((relative) => fs.existsSync(path.join(root, relative)));
   const load = read ?? ((relative) => fs.readFileSync(path.join(root, relative), "utf8"));
+  const ignoredOf = ignored ?? gitIgnored(root);
   const scanned = files ?? SCANNED.flatMap((entry) => (has(entry) ? [...markdownFiles(root, entry)] : []));
   const errors = [];
   let checked = 0;
@@ -88,16 +101,18 @@ export function validateDocPaths({ root = process.cwd(), exists, read, files } =
     for (const span of backtickSpans(load(file))) {
       if (!looksLikePath(span)) continue;
       const target = normalise(span);
-      if (EXCEPTIONS.some((pattern) => pattern.test(target))) continue;
       checked += 1;
-      const bases = [...ROOTS, path.posix.dirname(file)];
-      const found = bases.some((base) => has(base && base !== "." ? path.posix.join(base, target) : target));
-      if (found) continue;
-      const key = `${file}: \`${span}\``;
-      if (!missing.has(key)) missing.set(key, true);
+      const candidates = [...ROOTS, path.posix.dirname(file)].map((base) =>
+        base && base !== "." ? path.posix.join(base, target) : target,
+      );
+      if (candidates.some((candidate) => has(candidate))) continue;
+      missing.set(`${file}: \`${span}\``, candidates);
     }
   }
-  for (const key of missing.keys()) errors.push(`${key} does not exist in the repository`);
+  const skipped = missing.size ? ignoredOf([...new Set([...missing.values()].flat())]) : new Set();
+  for (const [key, candidates] of missing) {
+    if (!candidates.some((candidate) => skipped.has(candidate))) errors.push(`${key} does not exist in the repository`);
+  }
   return { errors, files: scanned.length, checked };
 }
 

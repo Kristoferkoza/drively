@@ -14,11 +14,12 @@ const REPO = new Set([
   "apps/backend/config/settings.py",
 ]);
 
-function run(docs, repo = REPO) {
+function run(docs, repo = REPO, ignored = new Set()) {
   return validateDocPaths({
     exists: (relative) => repo.has(relative),
     read: (file) => docs[file],
     files: Object.keys(docs),
+    ignored: (paths) => new Set(paths.filter((relative) => ignored.has(relative))),
   });
 }
 
@@ -66,12 +67,27 @@ function check(name, condition) {
   check("a root-relative path beside the document resolves", result.errors.length === 0 && result.checked === 1);
 }
 
-// the two exceptions by design
+// a path git ignores is exempt whether or not it is on disk, any other missing path is not
 {
-  const result = run({
-    "docs/development/api.md": "Touch `.claude/runtime/stop-loop` and copy `.env.example` to `apps/backend/.env`.",
+  const result = run(
+    { "docs/development/api.md": "Delete `apps/web/.next`, touch `.claude/runtime/stop-loop`, read `docs/nope.md`." },
+    REPO,
+    new Set(["apps/web/.next", ".claude/runtime/stop-loop"]),
+  );
+  check("ignored paths pass while missing", result.errors.length === 1 && result.errors[0].includes("docs/nope.md"));
+}
+
+// the real .gitignore: a directory pattern such as `.next/` matches a missing path
+{
+  const result = validateDocPaths({
+    exists: () => false,
+    read: () => "`apps/web/.next`, `.claude/runtime/stop-loop`, `apps/backend/.env` and `docs/nope.md`",
+    files: ["docs/development/api.md"],
   });
-  check("runtime files and env files are not checked", result.errors.length === 0 && result.checked === 0);
+  check(
+    "git-ignored build, runtime and env paths pass in a checkout without them",
+    result.errors.length === 1 && result.errors[0].includes("docs/nope.md"),
+  );
 }
 
 // spans that are not paths are ignored rather than reported
