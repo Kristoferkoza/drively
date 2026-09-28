@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from ..models import CourseEnrollment, CourseEnrollmentStatus
 from ..presenters.users import get_user_display_name
-from ..selectors.enrollment_state import without_instructor_q
+from ..selectors.enrollment_state import has_instructor, without_instructor_q
 
 
 @dataclass(frozen=True)
@@ -127,7 +127,7 @@ def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
     preferred_instructor = getattr(enrollment, "preferred_instructor", None)
     waiting_days = get_enrollment_waiting_days(enrollment)
 
-    if enrollment.assigned_instructor_id or enrollment.instructor_name:
+    if has_instructor(enrollment):
         return SchoolStudentWaitEstimate(
             level="ASSIGNED",
             label="Instruktor przypisany",
@@ -220,8 +220,7 @@ def build_school_student_wait_estimates(enrollments) -> dict[int, SchoolStudentW
     queued = [
         enrollment
         for enrollment in enrollments
-        if enrollment.preferred_instructor_id
-        and not (enrollment.assigned_instructor_id or enrollment.instructor_name)
+        if enrollment.preferred_instructor_id and not has_instructor(enrollment)
     ]
     queued_ids = {enrollment.id for enrollment in queued}
     # Everything else answers from the course alone, so the single builder costs

@@ -12,6 +12,7 @@ from ..models import (
     CoursePaymentStatus,
     DrivingLessonStatus,
 )
+from ..selectors.enrollment_state import has_instructor
 from ..selectors.student_instructor_queue import instructor_proposal_is_active
 from ..services.readiness import get_course_document_meta, get_required_course_document_types
 
@@ -61,7 +62,7 @@ def _append_risk(
 
 def _append_instructor_risks(risks, enrollment):
     active_proposal = _get_active_instructor_proposal(enrollment)
-    has_assigned_instructor = bool(enrollment.assigned_instructor_id or enrollment.instructor_name)
+    has_assigned_instructor = has_instructor(enrollment)
 
     if active_proposal is not None:
         _append_risk(
@@ -230,7 +231,7 @@ def _append_lesson_risks(risks, enrollment):
         "no_show_lessons_count",
         DrivingLessonStatus.NO_SHOW,
     )
-    has_assigned_instructor = bool(enrollment.assigned_instructor_id or enrollment.instructor_name)
+    has_assigned_instructor = has_instructor(enrollment)
 
     if has_assigned_instructor and scheduled_count == 0 and completed_count == 0:
         _append_risk(

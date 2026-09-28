@@ -15,6 +15,7 @@ from ..models import (
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
+from ..selectors.enrollment_state import has_completed_practice
 from ..selectors.theory import get_theory_attendance_summary
 from ..services.readiness.requirements import get_or_create_requirement_status
 
@@ -56,12 +57,11 @@ def evaluate_completion_eligibility(enrollment) -> dict:
         # No register for this student, online theory, or a school still
         # keeping the declared count. Fall back to what it declares.
         theory_ratio = _ratio(enrollment.theory_done, enrollment.theory_required)
-    practice_ratio = _ratio(enrollment.practice_done, enrollment.practice_required)
 
     checks = {
         "theory_attendance": theory_exempt_state_exam
         or theory_ratio >= THEORY_ATTENDANCE_THRESHOLD,
-        "practice_completed": practice_ratio >= Decimal(1),
+        "practice_completed": has_completed_practice(enrollment),
         "internal_exam_passed": (
             (theory_exempt_state_exam or requirement_status.internal_theory_exam_passed)
             and requirement_status.internal_practical_exam_passed
