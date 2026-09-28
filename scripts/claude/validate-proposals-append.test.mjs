@@ -76,6 +76,21 @@ test("rejects a long dash in an appended row", () => {
   assert.deepEqual(errors, ["line 7 has a long dash; use a comma, a colon or a full stop"]);
 });
 
+test("checks an added line that starts with ++ instead of skipping it as a header", () => {
+  const errors = checkProposalsAppend({
+    changedFiles: [PROPOSALS],
+    patch: appendPatch(7, ROW_A, "++tekst"),
+    text: fileWith(ROW_A, "++tekst"),
+  });
+  assert.match(errors.join("\n"), /line 8 is not a proposal row: \+\+tekst/);
+});
+
+test("counts a removed line that starts with -- instead of skipping it as a header", () => {
+  const patch = [`--- a/${PROPOSALS}`, `+++ b/${PROPOSALS}`, "@@ -7 +7 @@", "---tekst", `+${ROW_A}`].join("\n");
+  const errors = checkProposalsAppend({ changedFiles: [PROPOSALS], patch, text: fileWith(ROW_A) });
+  assert.match(errors.join("\n"), /1 existing line\(s\) removed or edited/);
+});
+
 test("rejects a Nr used twice", () => {
   const twin = ROW_B.replace("P-20260925-2", "P-20260925-1");
   const errors = checkProposalsAppend({

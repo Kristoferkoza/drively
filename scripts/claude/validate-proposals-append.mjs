@@ -19,12 +19,13 @@ const ROW = new RegExp(
 export function readPatch(patch) {
   const added = [];
   let removed = 0;
-  let next = 0;
+  let next = null;
   for (const line of String(patch).split("\n")) {
     const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
     if (hunk) {
       next = Number(hunk[1]);
-    } else if (line.startsWith("+++") || line.startsWith("---")) {
+    } else if (next === null) {
+      // File headers (`+++ b/...`, `--- a/...`) exist only before the first hunk; inside one, `+++x` is added text.
       continue;
     } else if (line.startsWith("+")) {
       added.push({ number: next, text: line.slice(1) });
