@@ -58,4 +58,4 @@ class ManagerialFinanceSerializer(serializers.Serializer):
     revenueByOffer = ManagerialOfferRevenueSerializer(many=True)
     economics = ManagerialEconomicsSerializer()
     services = ManagerialServicesSerializer()
-    settlements = ManagerialSettlementsSerializer()
+    settlements = ManagerialSettlementsSerializer(allow_null=True)

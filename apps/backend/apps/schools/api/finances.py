@@ -3,6 +3,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.feature_flags import MarketplaceOnlyMixin
 from apps.common.query_serializers import read_query
 from apps.payments.seller_accounts import submit_school_company_data
 
@@ -53,7 +54,7 @@ class SchoolFinanceExportView(APIView):
 
 
 @extend_schema(responses=SchoolFinanceSettlementDetailSerializer)
-class SchoolFinanceSettlementView(APIView):
+class SchoolFinanceSettlementView(MarketplaceOnlyMixin, APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_wide_finance_membership(

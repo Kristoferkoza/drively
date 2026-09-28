@@ -42,13 +42,15 @@ const managerialFinanceSchema = z.object({
         otherServicesAmount: z.number(),
         otherServicesCount: z.number(),
     }),
-    settlements: z.object({
-        inProgressAmount: z.number(),
-        inProgressCount: z.number(),
-        paidAmount: z.number(),
-        paidCount: z.number(),
-        lastPaidAt: dateTimeSchema.nullable(),
-    }),
+    settlements: z
+        .object({
+            inProgressAmount: z.number(),
+            inProgressCount: z.number(),
+            paidAmount: z.number(),
+            paidCount: z.number(),
+            lastPaidAt: dateTimeSchema.nullable(),
+        })
+        .nullable(),
 });
 
 export const rawManagerialFinanceSchema = createRawSchema(

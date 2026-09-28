@@ -1,9 +1,10 @@
+from django.conf import settings
 from django.db.models import Sum
 from django.utils import timezone
 
 from apps.payments.choices import PaymentRefundStatus, PaymentSellerAccountStatus
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
-from apps.payments.seller_accounts import ensure_school_seller_account
+from apps.payments.seller_accounts import ensure_school_seller_account, find_school_seller_account
 from apps.payments.settlements import (
     build_seller_settlement_details,
     build_seller_settlement_summary,
@@ -290,16 +291,17 @@ def build_school_finance_overview_payload(membership, params):
         "categoryTotals": build_finance_category_totals(rows),
         "payments": rows[offset : offset + limit],
         "paymentsTotalCount": total_count,
+        # Off with the marketplace, like the settlement tab: payouts from the platform do not exist then.
         "settlement": (
-            build_seller_settlement_summary(ensure_school_seller_account(membership.school))
-            if school_wide
+            build_seller_settlement_summary(find_school_seller_account(membership.school))
+            if school_wide and settings.FEATURE_MARKETPLACE
             else None
         ),
     }
 
 
 def build_school_finance_settlement_payload(school):
-    seller_account = ensure_school_seller_account(school)
+    seller_account = find_school_seller_account(school)
     return build_seller_settlement_details(seller_account)
 
 

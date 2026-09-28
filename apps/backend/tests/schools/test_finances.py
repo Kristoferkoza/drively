@@ -3,6 +3,7 @@ import io
 from datetime import date
 
 import pytest
+from django.test import override_settings
 from django.utils import timezone
 
 from apps.payments.choices import (
@@ -19,6 +20,7 @@ from apps.payments.models import (
     PaymentPayout,
     PaymentProduct,
     PaymentPromotionCode,
+    PaymentSellerAccount,
 )
 from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import (
@@ -674,3 +676,44 @@ def test_school_finance_does_not_accept_drively_payout_requests():
     )
 
     assert response.status_code == 404
+
+
+def _school_wide_finance_client(email, school_name):
+    manager = create_user(email)
+    school = create_school(school_name)
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+    return authenticated_client(manager), school
+
+
+@override_settings(FEATURE_MARKETPLACE=False)
+def test_with_the_marketplace_off_no_finance_read_hands_out_settlements():
+    client, school = _school_wide_finance_client(
+        "bez-marketplace@example.com", "OSK Bez Marketplace"
+    )
+    base = f"/api/v1/schools/memberships/{school.uuid}/finances"
+
+    assert client.get(f"{base}/settlement/").status_code == 404
+    assert client.get(f"{base}/").data["settlement"] is None
+    assert client.get(f"{base}/managerial/").data["settlements"] is None
+    assert not PaymentSellerAccount.objects.exists()
+
+
+@override_settings(FEATURE_MARKETPLACE=True)
+def test_reading_settlements_does_not_create_a_seller_account():
+    client, school = _school_wide_finance_client("tylko-odczyt@example.com", "OSK Tylko Odczyt")
+    base = f"/api/v1/schools/memberships/{school.uuid}/finances"
+
+    settlement = client.get(f"{base}/settlement/")
+    overview = client.get(f"{base}/")
+    managerial = client.get(f"{base}/managerial/")
+
+    assert settlement.status_code == 200
+    assert settlement.data["providerPayouts"] == []
+    assert overview.data["settlement"]["sellerAccountUuid"] is None
+    assert managerial.data["settlements"]["paidAmount"] == 0
+    assert not PaymentSellerAccount.objects.exists()

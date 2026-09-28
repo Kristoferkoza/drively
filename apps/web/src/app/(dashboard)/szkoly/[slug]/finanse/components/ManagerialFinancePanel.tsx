@@ -6,7 +6,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
@@ -113,7 +112,8 @@ export const ManagerialFinancePanel = ({
                             many: 'zamówień',
                         })}
                     />
-                    {isModuleEnabled('marketplace') && (
+                    {/* The backend sends no settlements with the marketplace off. */}
+                    {settlements && (
                         <>
                             <Figure
                                 label="Rozliczenia w toku"

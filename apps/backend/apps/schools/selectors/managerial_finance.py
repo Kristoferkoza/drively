@@ -3,10 +3,12 @@
 Only the missing numbers, because re-delivering the summary, the category totals and the monthly chart would give the school two places that answer one question. Refunds and complaints stay two numbers, the average enrolment value divides by the enrolments that actually paid, and "jazdy dodatkowe" is the driving-hours service alone.
 """
 
+from django.conf import settings
 from django.db.models import Count, Sum
 
 from apps.payments.choices import PaymentComplaintStatus, PaymentPayoutStatus
-from apps.payments.models import PaymentComplaint, PaymentPayout, PaymentSellerAccount
+from apps.payments.models import PaymentComplaint, PaymentPayout
+from apps.payments.seller_accounts import find_school_seller_account
 from apps.payments.settlements import get_seller_payout_totals
 
 from ..models import (
@@ -38,18 +40,6 @@ OPEN_COMPLAINT_STATUSES = (
 )
 
 
-def _school_seller_account(school):
-    """Read-only lookup, deliberately not `ensure_school_seller_account`.
-
-    That helper creates the account, and a report must not write rows as a side effect of being opened.
-    """
-
-    return PaymentSellerAccount.objects.filter(
-        source_type="school",
-        source_id=str(school.uuid),
-    ).first()
-
-
 def _refunds(school) -> dict:
     """Money that went back out, from the mirror the course payment keeps."""
 
@@ -69,7 +59,7 @@ def _complaints(school) -> dict:
     Scoped through the seller account, because a complaint hangs off the checkout session rather than off an enrolment.
     """
 
-    seller_account = _school_seller_account(school)
+    seller_account = find_school_seller_account(school)
     if seller_account is None:
         return {"total": 0, "open": 0, "resolved": 0, "rejected": 0}
 
@@ -180,7 +170,7 @@ def _service_revenue(school) -> dict:
 def _settlements(school) -> dict:
     """What the operator still owes the school, and what it has already sent."""
 
-    seller_account = _school_seller_account(school)
+    seller_account = find_school_seller_account(school)
     if seller_account is None:
         return {
             "inProgressAmount": 0,
@@ -214,5 +204,6 @@ def build_managerial_finance(school) -> dict:
         "revenueByOffer": _revenue_by_offer(school),
         "economics": _enrollment_economics(school),
         "services": _service_revenue(school),
-        "settlements": _settlements(school),
+        # Payouts from the platform exist only with the marketplace; off, the block is absent, not zero.
+        "settlements": _settlements(school) if settings.FEATURE_MARKETPLACE else None,
     }

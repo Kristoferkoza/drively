@@ -38,6 +38,14 @@ def _ensure(*, source_type: str, source_id: str, display_name: str, defaults: di
     return seller_account
 
 
+def find_school_seller_account(school) -> PaymentSellerAccount | None:
+    """The school's account if one exists; a read must not create it as a side effect of being opened."""
+    return PaymentSellerAccount.objects.filter(
+        source_type=SCHOOL_SELLER_SOURCE_TYPE,
+        source_id=str(school.uuid),
+    ).first()
+
+
 def ensure_school_seller_account(school) -> PaymentSellerAccount:
     return _ensure(
         source_type=SCHOOL_SELLER_SOURCE_TYPE,
