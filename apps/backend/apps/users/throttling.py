@@ -1,6 +1,6 @@
 from rest_framework.throttling import SimpleRateThrottle
 
-from apps.common.throttling import AtomicRateThrottleMixin
+from apps.common.throttling import AtomicRateThrottleMixin, body_string
 
 
 class EmailScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
@@ -10,7 +10,7 @@ class EmailScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
     """
 
     def get_cache_key(self, request, view):
-        email = (request.data.get("email") or "").strip().lower()
+        email = (body_string(request, "email") or "").strip().lower()
         if not email:
             return None
         return self.cache_format % {"scope": self.scope, "ident": email}
@@ -31,7 +31,7 @@ class UidScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
     """
 
     def get_cache_key(self, request, view):
-        uid = (request.data.get("uid") or "").strip()
+        uid = (body_string(request, "uid") or "").strip()
         if not uid:
             return None
         return self.cache_format % {"scope": self.scope, "ident": uid}

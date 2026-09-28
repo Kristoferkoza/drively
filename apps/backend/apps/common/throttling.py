@@ -150,6 +150,17 @@ def get_throttle_status(scope, ident):
     }
 
 
+def body_string(request, field):
+    """The string under ``field`` in the request body, or ``None`` for any other type or shape.
+
+    Throttles run before the serializer, so a list body or a number in the field is not an error yet.
+    """
+
+    data = request.data
+    value = data.get(field) if isinstance(data, dict) else None
+    return value if isinstance(value, str) else None
+
+
 class AtomicRateThrottleMixin:
     """Counts with `incr` instead of rewriting a list of timestamps.
 
@@ -259,10 +270,8 @@ class SupportReportEmailRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle
     scope = "support_report_email"
 
     def get_cache_key(self, request, view):
-        data = request.data if isinstance(request.data, dict) else {}
-        # Capped rather than trusted with length: this becomes a Redis key,
-        # and nothing has validated the request body yet at throttle time.
-        email = (data.get("contactEmail") or "").strip().lower()[:254]
+        # Capped rather than trusted with length: this becomes a Redis key.
+        email = (body_string(request, "contactEmail") or "").strip().lower()[:254]
         if not email:
             return None
         return self.cache_format % {"scope": self.scope, "ident": email}

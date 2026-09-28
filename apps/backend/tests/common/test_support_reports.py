@@ -149,3 +149,14 @@ def test_a_non_dict_body_does_not_crash_the_email_throttle():
     response = client.post(REPORTS, [], format="json")
 
     assert response.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "contact_email",
+    [123, True, ["gosc@example.com"], {"a": 1}],
+    ids=["number", "bool", "list", "object"],
+)
+def test_a_non_string_contact_email_does_not_crash_the_email_throttle(contact_email):
+    response = APIClient().post(REPORTS, _payload(contactEmail=contact_email), format="json")
+
+    assert response.status_code == 400

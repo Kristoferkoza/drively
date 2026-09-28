@@ -111,3 +111,46 @@ def test_password_reset_request_is_rate_limited_per_account():
         assert client.post(PASSWORD_RESET_URL, {"email": email}, format="json").status_code == 200
 
     assert client.post(PASSWORD_RESET_URL, {"email": email}, format="json").status_code == 429
+
+
+PASSWORD_RESET_CONFIRM_URL = "/api/v1/auth/password/reset/confirm/"
+
+
+@pytest.mark.parametrize(
+    ("url", "body", "expected"),
+    [
+        (LOGIN_URL, [], 400),
+        # DRF's CharField reads a number as its digits, so this is an unknown account.
+        (LOGIN_URL, {"email": 123, "password": "wrong-password"}, 401),
+        (LOGIN_URL, {"email": ["a@example.com"], "password": "wrong-password"}, 400),
+        (PASSWORD_RESET_URL, [], 400),
+        (PASSWORD_RESET_URL, {"email": True}, 400),
+        (PASSWORD_RESET_CONFIRM_URL, [], 400),
+        (
+            PASSWORD_RESET_CONFIRM_URL,
+            {"uid": 123, "token": "x", "newPassword": "NewStrongPass123!"},
+            400,
+        ),
+        (
+            PASSWORD_RESET_CONFIRM_URL,
+            {"uid": {"a": 1}, "token": "x", "newPassword": "NewStrongPass123!"},
+            400,
+        ),
+    ],
+    ids=[
+        "login-list",
+        "login-number",
+        "login-list-field",
+        "reset-list",
+        "reset-bool",
+        "confirm-list",
+        "confirm-number",
+        "confirm-object",
+    ],
+)
+def test_a_malformed_body_gets_a_client_error_not_a_throttle_crash(url, body, expected):
+    """The per-account throttles key on the body before the serializer has validated it."""
+
+    response = APIClient().post(url, body, format="json")
+
+    assert response.status_code == expected
