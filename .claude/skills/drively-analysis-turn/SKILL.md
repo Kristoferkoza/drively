@@ -48,8 +48,10 @@ State lives in `.claude/runtime/analysis-state.json` inside the worktree
 ```
 
 Rotation, one step per turn: `duplicates` → `loop-review` → `isolation` →
-`hygiene` → `duplicates`. Write the state back at the end of every turn,
-whether or not anything was proposed.
+`hygiene` → `duplicates`. Write the state back as soon as the analysis has
+run, before anything is published, whether or not anything was proposed: a
+refused call around the merge must not strand the cursor, and an unmerged PR
+already stops the next turn in §1.
 
 ## 3. Run it, statically
 
@@ -142,6 +144,11 @@ git push -q -u origin HEAD
 gh pr create --base main --title "<commit subject>" --body-file <path>
 gh pr merge <N> --squash --subject "<commit subject> (#<N>)"
 ```
+
+`<N>` is the number `gh pr create` printed: read it, then merge in a separate
+call. Creating and merging in one batch merges a guessed number, and the
+permission classifier then refuses the rest of the turn as a merge without
+review.
 
 Which validators gate this merge is written in the analysis exception of the
 root `CLAUDE.md` and nowhere else. A PR that fails it, or does not merge
