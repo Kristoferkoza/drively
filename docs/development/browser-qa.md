@@ -53,12 +53,6 @@ so a higher count buys failures, not minutes. Below it the result is the same
 as with one worker. Measure again before changing the number; the comment in
 the config says what was measured.
 
-Four specs submit a form whose server action revalidates the current route
-through `submitRevalidatingAction` in `e2e/helpers.ts`, which hands the
-action's response to the page in one piece. That is QA-33, a React defect in
-Next 16 that sometimes leaves the dialog on its spinner after a successful
-write; the helper's comment says when to delete it.
-
 The backend it starts runs its rate limits at a hundred times production
 (`DJANGO_THROTTLE_RATE_MULTIPLIER` in `docker-compose.yml`, see
 `docs/development/rate-limiting.md`), so repeated suite runs never spend a daily
@@ -182,21 +176,24 @@ regresses to an h3 would otherwise stop nothing. The collector lives in
 
 ## Smoke suites
 
-- `pnpm exec playwright test e2e/public-smoke.spec.ts`, landing and school
-  search: console errors, failed requests, horizontal overflow at
-  390/768/1024/1440, critical axe violations.
+- `pnpm exec playwright test e2e/public-smoke.spec.ts`, the landing: console
+  errors, failed requests, horizontal overflow at 390/768/1024/1440, critical
+  axe violations. School search is switched off in the pilot and asserted gone
+  by `e2e/pilot-scope.spec.ts`.
 - `pnpm exec playwright test e2e/logged-in-smoke.spec.ts`, demo student login
   (`student@drively.com`, committed seed credentials) through `/logowanie` to
   `/strona-glowna`. Requires a seeded backend.
 - `pnpm exec playwright test e2e/a11y-keyboard-semantics.spec.ts`, a11y
-  regressions from the 2026-07-15 audit wave: skip link, calendar timeline
-  semantics, `aria-invalid` on switches, scrollable-table focusability, and
-  the message log on the demo student's running course, which the seed gives
-  a two-message thread so the log actually renders (QA-34). Requires a seeded
-  backend (student, instructor and owner demo accounts).
+  regressions: skip link, `aria-invalid` on switches, scrollable-table
+  focusability, the sidebar's close button, focus ring and unread counter, the
+  landing's `aria-labelledby` targets, and the message log on the demo
+  student's running course, which the seed gives a two-message thread so the
+  log actually renders (QA-34). Calendar semantics belong to the accessibility
+  gate above. Requires a seeded backend (student, instructor and owner demo
+  accounts).
 - `pnpm exec playwright test e2e/empty-states-name-the-real-cause.spec.ts`,
-  an empty list blames the cause it has (QA-02): with no filter set, the five
-  panel lists of the seed's fresh school (`owner-new@drively.com`, slug
+  an empty list blames the cause it has (QA-02): with no filter set, every
+  panel list the office opens on the seed's fresh school (`owner-new@drively.com`, slug
   `warszawa-czysta-karta`, an owner and nothing else) show a "nothing here
   yet" state, and a search that matches nothing on the AUTOWERA owner's lists
   blames the filter. Requires a seeded backend.
@@ -207,8 +204,9 @@ regresses to an h3 would otherwise stop nothing. The collector lives in
   lesson, nothing scheduled), pinned by a seed test so the spec does not go
   quiet when the seed changes (QA-34). Requires a seeded backend.
 - `pnpm exec playwright test e2e/theme-contrast.spec.ts`, axe
-  `color-contrast` regressions on `/logowanie` (light + dark) and the school
-  owner dashboard (dark). Requires a seeded backend.
+  `color-contrast` regressions in the dark theme on the school owner dashboard
+  and the public mock exam start page. `/logowanie` in both themes belongs to
+  the accessibility gate above. Requires a seeded backend.
 - `pnpm nx perf web` (or `pnpm exec playwright test
   e2e/public-pages-performance-budget.spec.ts` against a served build), the
   public pages against the audit budget (QA-03): Largest Contentful Paint

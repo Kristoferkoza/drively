@@ -54,6 +54,10 @@ check("payment change requires security review", "security" in result.gates);
 result = requiredChecksForFiles(["apps/web/src/app/(dashboard)/kalendarz/page.tsx"]);
 check("web change requires web gate and browser QA", "web" in result.gates && "browserQa" in result.gates);
 check("web change requires playwright capability", result.capabilities.includes("playwright"));
+check(
+  "the browser gate serves the production build, not next dev",
+  result.gates.browserQa[0].startsWith("node scripts/claude/web-e2e.mjs") && !result.gates.browserQa.some((c) => c.includes("dev-env.mjs start")),
+);
 check("plain route change has no wide smoke", !("browserSmokeWide" in result.gates));
 
 result = requiredChecksForFiles(["apps/web/src/components/Button.tsx"]);

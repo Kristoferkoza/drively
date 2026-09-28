@@ -57,7 +57,10 @@ const GATES = {
   migrations: ["makemigrations --check --dry-run (in the container through the wrapper)", "scripts/claude/backend-worktree-check.ps1 test-fast <tests of the touched area>"],
   seed: ["scripts/claude/backend-worktree-check.ps1 test-fast tests/ -k seed", "pnpm nx test backend (idempotencja i timezone na PostgreSQL)"],
   web: ["pnpm nx check web", "pnpm nx test web", "pnpm nx build web"],
-  browserQa: ["node scripts/claude/dev-env.mjs start", "pnpm exec playwright test", "browser QA zmienionych tras (skill drively-browser-qa)"],
+  browserQa: [
+    "node scripts/claude/web-e2e.mjs [spec] (next dev only where docs/development/browser-qa.md allows it)",
+    "browser QA of the changed routes (skill drively-browser-qa)",
+  ],
   browserSmokeWide: ["browser QA on the extra viewports (360/768/1920) for shared UI"],
   mobile: ["pnpm nx check mobile", "pnpm --dir apps/mobile test"],
   commission: ["node scripts/claude/validate-commission-rate.mjs"],
