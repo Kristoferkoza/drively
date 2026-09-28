@@ -2,9 +2,7 @@
 // Web and mobile read an API refusal the same way: the same keys in the same order, and the
 // same Polish sentence for a rate limit; neither app's tests can see the other.
 // Usage: node scripts/claude/validate-api-error-parity.mjs [--json]
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readRepoFile, runValidator } from "./validator-cli.mjs";
 
 const SOURCES = {
   web: "apps/web/src/lib/api-errors.ts",
@@ -53,24 +51,8 @@ export function validateApiErrorParity({ web, mobile }) {
   return { ok: errors.length === 0, errors, keys: webKeys };
 }
 
-function main() {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-  const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-  const result = validateApiErrorParity({
-    web: read(SOURCES.web),
-    mobile: read(SOURCES.mobile),
-  });
-
-  if (process.argv.includes("--json")) {
-    console.log(JSON.stringify(result));
-  } else if (result.ok) {
-    console.log(`API error parity OK (${result.keys.length} keys)`);
-  } else {
-    for (const error of result.errors) console.error(error);
-  }
-  process.exitCode = result.ok ? 0 : 1;
-}
-
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  main();
-}
+runValidator(
+  import.meta.url,
+  () => validateApiErrorParity({ web: readRepoFile(SOURCES.web), mobile: readRepoFile(SOURCES.mobile) }),
+  (result) => `API_ERROR_PARITY keys=${result.keys.length} errors=${result.errors.length}`,
+);

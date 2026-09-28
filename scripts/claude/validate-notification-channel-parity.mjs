@@ -4,7 +4,8 @@
 // Usage: node scripts/claude/validate-notification-channel-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+
+import { REPO_ROOT, runValidator } from "./validator-cli.mjs";
 
 const SOURCES = {
   backend: "apps/backend/apps/users/models/notifications.py",
@@ -111,26 +112,8 @@ export function validateChannelParity({ root = process.cwd(), read } = {}) {
   return { errors, web, mobile, backend };
 }
 
-function main() {
-  const json = process.argv.includes("--json");
-  let result;
-  try {
-    result = validateChannelParity({ root: process.cwd() });
-  } catch (error) {
-    console.error(`ERROR: ${error.message}`);
-    process.exitCode = 1;
-    return;
-  }
-
-  if (json) {
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    for (const error of result.errors) console.error(`ERROR: ${error}`);
-    console.log(
-      `CHANNEL_PARITY offered=${result.web.join(",")} errors=${result.errors.length}`,
-    );
-  }
-  if (result.errors.length) process.exitCode = 1;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+runValidator(
+  import.meta.url,
+  () => validateChannelParity({ root: REPO_ROOT }),
+  (result) => `CHANNEL_PARITY offered=${result.web.join(",")} errors=${result.errors.length}`,
+);

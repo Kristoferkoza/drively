@@ -2,9 +2,7 @@
 // Which course is the learner's now is one rule in two apps that share no module:
 // the body of `pickCurrentCourse` must be the same text in both, whitespace aside.
 // Usage: node scripts/claude/validate-current-course-parity.mjs [--json]
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readRepoFile, runValidator } from "./validator-cli.mjs";
 
 const SOURCES = {
   web: "apps/web/src/app/(dashboard)/strefa-kierowcy/lib/panel/panel-course.ts",
@@ -47,31 +45,8 @@ export function validateCurrentCourseParity({ web, mobile }) {
   return { ok: errors.length === 0, errors, rule: webRule };
 }
 
-function main() {
-  const root = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "..",
-    "..",
-  );
-  const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-  const result = validateCurrentCourseParity({
-    web: read(SOURCES.web),
-    mobile: read(SOURCES.mobile),
-  });
-
-  if (process.argv.includes("--json")) {
-    console.log(JSON.stringify(result));
-  } else if (result.ok) {
-    console.log("Current course parity OK");
-  } else {
-    for (const error of result.errors) console.error(error);
-  }
-  process.exitCode = result.ok ? 0 : 1;
-}
-
-if (
-  process.argv[1] &&
-  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
-) {
-  main();
-}
+runValidator(
+  import.meta.url,
+  () => validateCurrentCourseParity({ web: readRepoFile(SOURCES.web), mobile: readRepoFile(SOURCES.mobile) }),
+  (result) => `CURRENT_COURSE_PARITY errors=${result.errors.length}`,
+);

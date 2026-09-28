@@ -4,7 +4,8 @@
 // Usage: node scripts/claude/validate-policy-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+
+import { REPO_ROOT, runValidator } from "./validator-cli.mjs";
 
 const SOURCES = {
   permissions: "apps/backend/apps/schools/permissions.py",
@@ -188,24 +189,8 @@ export function validatePolicyParity({ root = process.cwd(), read } = {}) {
   };
 }
 
-function main() {
-  const json = process.argv.includes("--json");
-  let result;
-  try {
-    result = validatePolicyParity({ root: process.cwd() });
-  } catch (error) {
-    console.error(`ERROR: ${error.message}`);
-    process.exitCode = 1;
-    return;
-  }
-
-  if (json) {
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    for (const error of result.errors) console.error(`ERROR: ${error}`);
-    console.log(`POLICY_PARITY permissions=${result.permissions} capabilities=${result.capabilities} modules=${result.modules} errors=${result.errors.length}`);
-  }
-  if (result.errors.length) process.exitCode = 1;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+runValidator(
+  import.meta.url,
+  () => validatePolicyParity({ root: REPO_ROOT }),
+  (result) => `POLICY_PARITY permissions=${result.permissions} capabilities=${result.capabilities} modules=${result.modules} errors=${result.errors.length}`,
+);

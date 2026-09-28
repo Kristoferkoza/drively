@@ -4,7 +4,8 @@
 // Usage: node scripts/claude/validate-status-label-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+
+import { REPO_ROOT, runValidator } from "./validator-cli.mjs";
 
 /** A named map on each side; keys are compared case-insensitively because lessons are lower-case on the wire. */
 export const PAIRS = [
@@ -139,24 +140,8 @@ export function validateStatusLabelParity({ root = process.cwd(), read, pairs = 
   return { errors, pairs: pairs.length, keys };
 }
 
-function main() {
-  const json = process.argv.includes("--json");
-  let result;
-  try {
-    result = validateStatusLabelParity({ root: process.cwd() });
-  } catch (error) {
-    console.error(`ERROR: ${error.message}`);
-    process.exitCode = 1;
-    return;
-  }
-
-  if (json) {
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    for (const error of result.errors) console.error(`ERROR: ${error}`);
-    console.log(`STATUS_LABEL_PARITY pairs=${result.pairs} keys=${result.keys} errors=${result.errors.length}`);
-  }
-  if (result.errors.length) process.exitCode = 1;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+runValidator(
+  import.meta.url,
+  () => validateStatusLabelParity({ root: REPO_ROOT }),
+  (result) => `STATUS_LABEL_PARITY pairs=${result.pairs} keys=${result.keys} errors=${result.errors.length}`,
+);

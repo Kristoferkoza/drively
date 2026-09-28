@@ -5,7 +5,8 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+
+import { REPO_ROOT, runValidator } from "./validator-cli.mjs";
 
 export const SCANNED = ["CLAUDE.md", ".claude", "docs/development"];
 // Where a quoted path may be rooted: the repository, an app, its source tree,
@@ -116,23 +117,8 @@ export function validateDocPaths({ root = process.cwd(), exists, read, files, ig
   return { errors, files: scanned.length, checked };
 }
 
-function main() {
-  const json = process.argv.includes("--json");
-  let result;
-  try {
-    result = validateDocPaths({ root: process.cwd() });
-  } catch (error) {
-    console.error(`ERROR: ${error.message}`);
-    process.exitCode = 1;
-    return;
-  }
-  if (json) {
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    for (const error of result.errors) console.error(`ERROR: ${error}`);
-    console.log(`DOC_PATHS files=${result.files} checked=${result.checked} errors=${result.errors.length}`);
-  }
-  if (result.errors.length) process.exitCode = 1;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+runValidator(
+  import.meta.url,
+  () => validateDocPaths({ root: REPO_ROOT }),
+  (result) => `DOC_PATHS files=${result.files} checked=${result.checked} errors=${result.errors.length}`,
+);

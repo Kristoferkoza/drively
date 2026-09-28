@@ -4,9 +4,9 @@
 // Usage: node scripts/claude/validate-token-parity.mjs [--json]
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(fileURLToPath(import.meta.url), "../../..");
+import { REPO_ROOT, runValidator } from "./validator-cli.mjs";
+
 const SOURCES = {
   web: "apps/web/src/app/globals.css",
   mobile: "apps/mobile/src/theme/tokens.json",
@@ -177,7 +177,7 @@ const PARITY = [
     dark: "web keeps navy-700 in dark, mobile lightens to #3A6BB0; the difference is deliberate" },
 ];
 
-export function loadSources(root = ROOT) {
+export function loadSources(root = REPO_ROOT) {
   return {
     css: fs.readFileSync(path.join(root, SOURCES.web), "utf8"),
     mobile: JSON.parse(fs.readFileSync(path.join(root, SOURCES.mobile), "utf8")),
@@ -236,29 +236,12 @@ export function checkParity({ css, mobile }) {
   return { errors, divergences, matched };
 }
 
-function main() {
-  const json = process.argv.includes("--json");
-  let result;
-  try {
-    result = checkParity(loadSources());
-  } catch (err) {
-    console.error(`TOKEN_PARITY parser error: ${err.message}`);
-    process.exit(1);
-  }
-  if (json) {
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    for (const d of result.divergences) {
-      console.log(`  exception ${d.mode}: ${d.web} against ${d.mobile}: ${d.reason}`);
-    }
-    for (const e of result.errors) console.error(`TOKEN_PARITY ${e}`);
-    console.log(
+runValidator(
+  import.meta.url,
+  () => checkParity(loadSources()),
+  (result) =>
+    [
+      ...result.divergences.map((d) => `  exception ${d.mode}: ${d.web} against ${d.mobile}: ${d.reason}`),
       `TOKEN_PARITY matched=${result.matched} divergences=${result.divergences.length} errors=${result.errors.length}`,
-    );
-  }
-  process.exit(result.errors.length ? 1 : 0);
-}
-
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("validate-token-parity.mjs")) {
-  main();
-}
+    ].join("\n"),
+);

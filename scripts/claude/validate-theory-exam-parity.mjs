@@ -2,9 +2,7 @@
 // The phone scores an offline mock exam with its own copy of the backend's rules; one vectors
 // file pins both copies, and this checks both suites read it and it holds a pass and a fail.
 // Usage: node scripts/claude/validate-theory-exam-parity.mjs [--json]
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readRepoFile, runValidator } from "./validator-cli.mjs";
 
 const VECTORS_NAME = "exam_parity_vectors.json";
 
@@ -49,32 +47,12 @@ export function validateTheoryExamParity({ vectors, backendTest, mobileTest }) {
   return { ok: errors.length === 0, errors };
 }
 
-function main() {
-  const root = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "..",
-    "..",
-  );
-  const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-  const result = validateTheoryExamParity({
-    vectors: read(SOURCES.vectors),
-    backendTest: read(SOURCES.backendTest),
-    mobileTest: read(SOURCES.mobileTest),
-  });
-
-  if (process.argv.includes("--json")) {
-    console.log(JSON.stringify(result));
-  } else if (result.ok) {
-    console.log("Theory exam parity OK");
-  } else {
-    for (const error of result.errors) console.error(error);
-  }
-  process.exitCode = result.ok ? 0 : 1;
-}
-
-if (
-  process.argv[1] &&
-  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
-) {
-  main();
-}
+runValidator(
+  import.meta.url,
+  () => validateTheoryExamParity({
+    vectors: readRepoFile(SOURCES.vectors),
+    backendTest: readRepoFile(SOURCES.backendTest),
+    mobileTest: readRepoFile(SOURCES.mobileTest),
+  }),
+  (result) => `THEORY_EXAM_PARITY errors=${result.errors.length}`,
+);

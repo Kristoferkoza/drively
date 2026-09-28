@@ -2,12 +2,10 @@
 /**
  * The draft-layout notice every regulated printout carries reads identically in Python and
  * TypeScript, since no sheet may pass for an approved form.
- * Usage: node scripts/claude/validate-print-template-parity.mjs
+ * Usage: node scripts/claude/validate-print-template-parity.mjs [--json]
  */
 
-import { readFileSync } from 'node:fs';
-import process from 'node:process';
-import { pathToFileURL } from 'node:url';
+import { readRepoFile, runValidator } from './validator-cli.mjs';
 
 export const PYTHON_SOURCE =
     'apps/backend/apps/schools/services/print_templates.py';
@@ -75,34 +73,8 @@ export const checkParity = (python, typescript) => {
     return errors;
 };
 
-const invokedDirectly =
-    process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-
-if (invokedDirectly) {
-    const read = (file) => {
-        try {
-            return readFileSync(file, 'utf8');
-        } catch {
-            return null;
-        }
-    };
-
-    const python = read(PYTHON_SOURCE);
-    const typescript = read(TYPESCRIPT_SOURCE);
-    const missing = [
-        python === null ? PYTHON_SOURCE : null,
-        typescript === null ? TYPESCRIPT_SOURCE : null,
-    ].filter(Boolean);
-
-    const errors = missing.length
-        ? missing.map((file) => `cannot read ${file}`)
-        : checkParity(python, typescript);
-
-    if (errors.length) {
-        console.error('PRINT_TEMPLATE_PARITY: FAIL');
-        for (const error of errors) console.error(`  - ${error}`);
-        process.exit(1);
-    }
-
-    console.log("PRINT_TEMPLATE_PARITY: OK (one sentence, two runtimes)");
-}
+runValidator(
+    import.meta.url,
+    () => ({ errors: checkParity(readRepoFile(PYTHON_SOURCE), readRepoFile(TYPESCRIPT_SOURCE)) }),
+    (result) => `PRINT_TEMPLATE_PARITY errors=${result.errors.length}`,
+);
