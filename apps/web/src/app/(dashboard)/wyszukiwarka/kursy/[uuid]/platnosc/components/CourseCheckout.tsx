@@ -131,7 +131,7 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
     );
 
     const promotionCodeField = form.register('promotionCode', {
-        setValueAs: (value) =>
+        setValueAs: (value: unknown) =>
             typeof value === 'string' ? value.trim().toUpperCase() : value,
         onChange: clearPromotionPreview,
     });

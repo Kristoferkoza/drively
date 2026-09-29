@@ -181,7 +181,7 @@ const revalidateSchoolMediaPaths = (schoolSlug: string) => {
 };
 
 const parseSchoolSettingsResponse = async (response: Response) => {
-    const raw = await response.json();
+    const raw: unknown = await response.json();
     return rawSchoolSettingsSchema.parse(raw);
 };
 

@@ -166,7 +166,7 @@ export const generateBookableSlotsPreviewAction = createMutationAction<
         ),
     }),
     success: async ({ result }) => {
-        const raw = await result.json();
+        const raw: unknown = await result.json();
         const preview = rawBookableSlotGenerationPreviewSchema.parse(raw);
         const slotCount = preview.days.reduce(
             (count, day) => count + day.slots.length,
@@ -218,7 +218,7 @@ export const commitGeneratedBookableSlotsAction = createMutationAction<
     },
     revalidate: ({ input }) => getCalendarPaths(input.schoolSlug),
     success: async ({ result }) => {
-        const raw = await result.json();
+        const raw: unknown = await result.json();
         const parsed = rawGeneratedBookableSlotCommitResponseSchema.parse(raw);
         const createdLabel = `Dodano ${formatCountPl(parsed.createdCount, {
             one: 'slot',

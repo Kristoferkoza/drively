@@ -49,7 +49,7 @@ const requestTokenRefresh = async (refresh: string): Promise<Response> => {
 export const readAuthTokens = async (
     response: Response,
 ): Promise<AuthTokens> => {
-    const raw = await response.json();
+    const raw: unknown = await response.json();
     return authTokenSchema.parse(raw);
 };
 

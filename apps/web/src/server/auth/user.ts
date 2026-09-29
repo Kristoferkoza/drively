@@ -58,7 +58,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
         throw new Error(`CURRENT_USER_REQUEST_FAILED_${response.status}`);
     }
 
-    const raw = await response.json();
+    const raw: unknown = await response.json();
     return currentUserSchema.parse(raw);
 });
 

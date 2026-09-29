@@ -33,7 +33,7 @@ const parseSelection = (value: unknown): SelectedCourseServiceAddon[] => {
     if (!Array.isArray(value)) return [];
 
     return value
-        .map((item) => {
+        .map((item: unknown) => {
             if (
                 typeof item !== 'object' ||
                 item === null ||

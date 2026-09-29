@@ -11,7 +11,7 @@ const createGuestExamSessionRequestSchema = z.object({
 });
 
 export async function POST(request: Request) {
-    const body = await request.json().catch(() => ({}));
+    const body: unknown = await request.json().catch(() => ({}));
     const parsedBody = createGuestExamSessionRequestSchema.safeParse(body);
 
     return forwardGuestExamSession(

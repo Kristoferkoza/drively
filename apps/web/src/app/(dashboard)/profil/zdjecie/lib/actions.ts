@@ -27,7 +27,7 @@ export async function uploadUserAvatarAction(
         );
     }
 
-    const raw = await response.json();
+    const raw: unknown = await response.json();
     const profile = toUserProfile(currentUserSchema.parse(raw));
     return {
         imageUrl: profile.avatarUrl,
@@ -50,6 +50,6 @@ export async function deleteUserAvatarAction(): Promise<
         );
     }
 
-    const raw = await response.json();
+    const raw: unknown = await response.json();
     return toUserProfile(currentUserSchema.parse(raw)).mediaLimits.avatar;
 }

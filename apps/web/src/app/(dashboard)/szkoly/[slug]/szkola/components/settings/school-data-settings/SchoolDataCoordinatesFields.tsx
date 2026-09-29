@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { MapPin } from 'lucide-react';
 import { useFormContext, type Control } from 'react-hook-form';
+import { z } from 'zod';
 
 import { InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,14 @@ type LookupState =
     | { status: 'pending' }
     | { status: 'found'; label: string }
     | { status: 'error'; message: string };
+
+// The two shapes `/api/geokodowanie` answers with.
+const geocodingResultSchema = z.object({
+    latitude: z.number(),
+    longitude: z.number(),
+    label: z.string(),
+});
+const geocodingErrorSchema = z.object({ detail: z.string() });
 
 const buildAddressParams = (values: {
     street?: string;
@@ -61,28 +70,29 @@ export const SchoolDataCoordinatesFields = ({
             const response = await fetch(
                 appendQueryString(webApiRoutes.geocoding.format(), params),
             );
-            const payload = await response.json();
+            const payload: unknown = await response.json();
 
-            if (!response.ok) {
+            const found = geocodingResultSchema.safeParse(payload);
+            if (!response.ok || !found.success) {
+                const failure = geocodingErrorSchema.safeParse(payload);
                 setLookup({
                     status: 'error',
-                    message:
-                        typeof payload?.detail === 'string'
-                            ? payload.detail
-                            : 'Nie udało się ustalić współrzędnych.',
+                    message: failure.success
+                        ? failure.data.detail
+                        : 'Nie udało się ustalić współrzędnych.',
                 });
                 return;
             }
 
             // `shouldDirty` so the form knows there is something to save, and
             // the submit button stops looking like nothing happened.
-            setValue('latitude', String(payload.latitude), {
+            setValue('latitude', String(found.data.latitude), {
                 shouldDirty: true,
             });
-            setValue('longitude', String(payload.longitude), {
+            setValue('longitude', String(found.data.longitude), {
                 shouldDirty: true,
             });
-            setLookup({ status: 'found', label: String(payload.label) });
+            setLookup({ status: 'found', label: found.data.label });
         } catch {
             setLookup({
                 status: 'error',

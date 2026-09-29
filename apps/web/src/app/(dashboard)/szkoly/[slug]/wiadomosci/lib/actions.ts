@@ -5,6 +5,7 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/form-data';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
@@ -27,9 +28,9 @@ const getSendChatMessageInput = (
     formData: FormData,
 ): ValidationResult<SendSchoolChatMessage> => {
     const parsed = sendSchoolChatMessageSchema.safeParse({
-        schoolSlug: String(formData.get('schoolSlug') ?? ''),
-        enrollmentUuid: String(formData.get('enrollmentUuid') ?? ''),
-        body: String(formData.get('body') ?? ''),
+        schoolSlug: getStringValue(formData, 'schoolSlug'),
+        enrollmentUuid: getStringValue(formData, 'enrollmentUuid'),
+        body: getStringValue(formData, 'body'),
     });
 
     return toValidationResult(parsed, CHAT_MESSAGE_INVALID_MESSAGE);

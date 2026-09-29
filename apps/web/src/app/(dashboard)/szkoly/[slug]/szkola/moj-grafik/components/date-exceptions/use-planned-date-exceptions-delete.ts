@@ -34,7 +34,7 @@ export const usePlannedDateExceptionsDelete = ({
 >) => {
     const router = useRouter();
     const [state, formAction, pending] = useActionState(
-        deleteAction ?? (async () => initialState),
+        deleteAction ?? (() => initialState),
         initialState,
     );
     const [previewPendingKey, setPreviewPendingKey] = useState<string | null>(

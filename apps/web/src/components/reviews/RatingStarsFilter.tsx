@@ -11,7 +11,7 @@ import { StarRatingInput, type StarRatingValue } from './StarRatingInput';
 
 interface RatingStarsFilterProps {
     value: string;
-    onValueChange(value: string | null): void;
+    onValueChange: (value: string | null) => void;
     label?: string;
     className?: string;
 }

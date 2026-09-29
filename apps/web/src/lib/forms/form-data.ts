@@ -8,6 +8,10 @@ export const getOptionalStringValue = (
     name: string,
 ): string | undefined => getStringValue(formData, name) || undefined;
 
+// A field hidden from humans; its sender gets a success, since a bot told about a failure retries without it.
+export const isHoneypotFilled = (formData: FormData): boolean =>
+    getStringValue(formData, 'website') !== '';
+
 export const getStringArrayValue = (
     formData: FormData,
     name: string,

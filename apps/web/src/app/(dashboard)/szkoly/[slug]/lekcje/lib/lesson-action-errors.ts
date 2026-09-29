@@ -137,7 +137,7 @@ export const getLessonErrorState = async (
 ): Promise<LessonFormState> => {
     // Read a clone first: this code drives a confirmation step rather than a
     // message, and a Response body can only be read once.
-    const body = await response
+    const body: unknown = await response
         .clone()
         .json()
         .catch(() => null);

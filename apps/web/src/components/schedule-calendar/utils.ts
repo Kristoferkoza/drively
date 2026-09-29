@@ -124,7 +124,7 @@ const getScheduleCalendarLegendItemEventTypes = (
 const getScheduleCalendarFilterParamValues = (
     value: string | readonly string[] | undefined,
 ): string[] => {
-    const rawValues = Array.isArray(value) ? value : value ? [value] : [];
+    const rawValues = typeof value === 'string' ? [value] : (value ?? []);
 
     return rawValues
         .flatMap((rawValue) => rawValue.split(','))

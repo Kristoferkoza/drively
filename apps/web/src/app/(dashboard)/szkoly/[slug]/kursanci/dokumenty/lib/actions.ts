@@ -2,6 +2,7 @@
 
 import { createMutationAction } from '@/lib/actions';
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
+import { getStringValue } from '@/lib/forms/form-data';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -18,8 +19,8 @@ const getDocumentUpdateInput = (formData: FormData) =>
         schoolSlug: formData.get('schoolSlug'),
         documentUuid: formData.get('documentUuid'),
         status: formData.get('status'),
-        documentNumber: String(formData.get('documentNumber') ?? ''),
-        note: String(formData.get('note') ?? ''),
+        documentNumber: getStringValue(formData, 'documentNumber'),
+        note: getStringValue(formData, 'note'),
     });
 
 const getDocumentPaths = (

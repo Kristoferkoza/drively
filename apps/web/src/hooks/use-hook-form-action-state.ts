@@ -44,10 +44,12 @@ const mergeValidatedValuesIntoFormData = (
     Object.entries(values).forEach(([name, value]) => {
         if (Array.isArray(value)) {
             formData.delete(name);
-            value.forEach((item) => {
+            value.forEach((item: unknown) => {
                 if (
                     item instanceof Blob ||
-                    ['boolean', 'number', 'string'].includes(typeof item)
+                    typeof item === 'boolean' ||
+                    typeof item === 'number' ||
+                    typeof item === 'string'
                 ) {
                     appendFormDataValue(formData, name, item);
                 }

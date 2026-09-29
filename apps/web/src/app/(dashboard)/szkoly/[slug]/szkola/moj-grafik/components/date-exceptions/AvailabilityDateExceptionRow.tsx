@@ -62,8 +62,12 @@ export const AvailabilityDateExceptionRow = ({
     };
 
     const date = form.watch(`exceptions.${index}.date`);
-    const from = String(form.watch(`exceptions.${index}.from`) ?? '');
-    const to = String(form.watch(`exceptions.${index}.to`) ?? '');
+    const from = form.watch(`exceptions.${index}.from`);
+    const to = form.watch(`exceptions.${index}.to`);
+    const hours =
+        typeof from === 'string' && typeof to === 'string' && from && to
+            ? ` · ${from} - ${to}`
+            : '';
     const isAvailable = form.watch(`exceptions.${index}.isAvailable`) === true;
     const panelId = `wyjatek-${index}`;
 
@@ -83,7 +87,7 @@ export const AvailabilityDateExceptionRow = ({
                 </span>
                 <span className="text-muted-foreground min-w-0 flex-1 text-sm tabular-nums">
                     {isAvailable ? labels.available : labels.unavailable}
-                    {from && to ? ` · ${from} - ${to}` : ''}
+                    {hours}
                 </span>
 
                 <RowExpandToggle

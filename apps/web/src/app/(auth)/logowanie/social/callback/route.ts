@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
 
     if (!response.ok) return redirectToLoginError(request);
 
-    const payload = await response.json().catch(() => null);
+    const payload: unknown = await response.json().catch(() => null);
     const tokens = authTokensSchema.safeParse(payload);
     if (!tokens.success) return redirectToLoginError(request);
 

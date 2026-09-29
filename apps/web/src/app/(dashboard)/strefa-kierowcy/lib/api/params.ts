@@ -1,6 +1,6 @@
 import type { QueryParams } from '@/server';
 
-import type { DriverZonePostKind, DriverZonePostSort } from '../schemas';
+import type { DriverZonePostKind } from '../schemas';
 
 export type DriverZonePaginationParams = {
     limit: number;
@@ -27,7 +27,7 @@ export type DriverZonePostsParams = DriverZonePaginationParams & {
     legalScope?: string;
     legalImpactLevel?: string;
     legalAlertOnly?: boolean;
-    sort?: DriverZonePostSort | string;
+    sort?: string;
 };
 
 export const buildDriverZonePostsParams = ({

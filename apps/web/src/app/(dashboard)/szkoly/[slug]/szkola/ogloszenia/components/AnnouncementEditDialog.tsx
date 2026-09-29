@@ -43,8 +43,8 @@ export const AnnouncementEditDialog = ({
     schoolSlug: string;
     item: Announcement;
     open: boolean;
-    onOpenChange(open: boolean): void;
-    onSuccess(updatedAnnouncement: Announcement): void;
+    onOpenChange: (open: boolean) => void;
+    onSuccess: (updatedAnnouncement: Announcement) => void;
 }) => {
     const [pending, startTransition] = useTransition();
     const defaultFormValues = useMemo(

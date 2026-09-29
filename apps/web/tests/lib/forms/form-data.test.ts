@@ -7,6 +7,7 @@ import {
     getOptionalStringValue,
     getStringArrayValue,
     getStringValue,
+    isHoneypotFilled,
 } from '@/lib/forms/form-data';
 
 describe('FormData helpers', () => {
@@ -21,6 +22,17 @@ describe('FormData helpers', () => {
         assert.equal(getStringValue(formData, 'file'), '');
         assert.equal(getOptionalStringValue(formData, 'name'), 'Anna');
         assert.equal(getOptionalStringValue(formData, 'empty'), undefined);
+    });
+
+    it('treats only a non-blank website field as a bot submission', () => {
+        const human = new FormData();
+        human.set('website', '  ');
+        const bot = new FormData();
+        bot.set('website', 'https://spam.example');
+
+        assert.equal(isHoneypotFilled(new FormData()), false);
+        assert.equal(isHoneypotFilled(human), false);
+        assert.equal(isHoneypotFilled(bot), true);
     });
 
     it('returns trimmed non-empty string arrays', () => {

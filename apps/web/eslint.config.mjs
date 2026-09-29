@@ -225,7 +225,24 @@ export default defineConfig([
         },
     },
 
-    ...tseslint.configs.recommended,
+    ...tseslint.configs.recommendedTypeChecked,
+
+    {
+        files: ['**/*.{ts,tsx}'],
+        languageOptions: {
+            parserOptions: {
+                projectService: {
+                    allowDefaultProject: ['next.config.ts'],
+                },
+                tsconfigRootDir: __dirname,
+            },
+        },
+    },
+
+    {
+        ...tseslint.configs.disableTypeChecked,
+        files: ['**/*.{js,jsx,mjs,cjs}'],
+    },
 
     reactHooks.configs.flat.recommended,
 
@@ -327,26 +344,11 @@ export default defineConfig([
             'src/app/(auth)/logowanie/components/social-login-button-styles.ts',
             'src/components/inputs/TimeInput.tsx',
         ],
-        languageOptions: {
-            parser: tseslint.parser,
-            parserOptions: {
-                projectService: {
-                    allowDefaultProject: ['next.config.ts'],
-                },
-                tsconfigRootDir: __dirname,
-            },
-        },
         rules: {
             '@typescript-eslint/consistent-type-exports': [
                 'error',
                 {
                     fixMixedExportsWithInlineTypeSpecifier: true,
-                },
-            ],
-            '@typescript-eslint/no-floating-promises': [
-                'error',
-                {
-                    ignoreVoid: true,
                 },
             ],
             '@typescript-eslint/no-misused-promises': [
@@ -357,16 +359,7 @@ export default defineConfig([
                     },
                 },
             ],
-            '@typescript-eslint/no-unnecessary-type-assertion': ['error'],
             '@typescript-eslint/switch-exhaustiveness-check': ['error'],
-            '@typescript-eslint/restrict-template-expressions': [
-                'error',
-                {
-                    allowNumber: true,
-                    allowBoolean: true,
-                    allowNullish: true,
-                },
-            ],
             'no-restricted-syntax': [
                 'error',
                 ...restrictedExportAllDeclarations,
@@ -383,6 +376,8 @@ export default defineConfig([
         files: ['**/*.{test,spec}.{ts,tsx}', '**/__tests__/**/*.{ts,tsx}'],
         rules: {
             '@typescript-eslint/no-floating-promises': 'off',
+            // Fakes satisfy async signatures without anything to await.
+            '@typescript-eslint/require-await': 'off',
         },
     },
 

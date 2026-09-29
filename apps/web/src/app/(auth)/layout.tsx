@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     },
 };
 
-const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
+const AuthLayout = ({ children }: { children: React.ReactNode }) => {
     return (
         <div className="[&_h1]:font-heading [&_h2]:font-heading relative flex h-dvh w-full flex-col overflow-hidden [&_h1]:tracking-tight [&_h2]:tracking-tight">
             <ThemeToggle

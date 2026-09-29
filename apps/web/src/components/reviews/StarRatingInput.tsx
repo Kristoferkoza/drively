@@ -28,8 +28,8 @@ interface StarRatingInputProps extends Omit<
     disabled?: boolean;
     submitOnSelect?: boolean;
     onBlur?: RadioGroupProps['onBlur'];
-    onValueChange?(value: StarRatingValue): void;
-    getRatingLabel?(rating: StarRatingValue, selected: boolean): string;
+    onValueChange?: (value: StarRatingValue) => void;
+    getRatingLabel?: (rating: StarRatingValue, selected: boolean) => string;
     size?: 'sm' | 'md';
     radioClassName?: string;
     starClassName?: string;

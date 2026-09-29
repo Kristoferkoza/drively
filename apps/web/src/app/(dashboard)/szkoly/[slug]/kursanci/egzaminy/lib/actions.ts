@@ -7,6 +7,7 @@ import {
 } from '@/lib/actions';
 import { courseExamWriteSchema } from '@/lib/course-exams/schemas';
 import type { CourseExamWriteInput } from '@/lib/course-exams/schemas';
+import { getStringValue } from '@/lib/forms/form-data';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -29,13 +30,13 @@ const getExamInput = (formData: FormData) =>
         examKind: formData.get('examKind'),
         examType: formData.get('examType'),
         status: formData.get('status'),
-        scheduledDate: String(formData.get('scheduledDate') ?? ''),
-        scheduledTime: String(formData.get('scheduledTime') ?? ''),
+        scheduledDate: getStringValue(formData, 'scheduledDate'),
+        scheduledTime: getStringValue(formData, 'scheduledTime'),
         theoryPoints: formData.get('theoryPoints'),
         practicePassed: formData.get('practicePassed'),
-        resultNote: String(formData.get('resultNote') ?? ''),
+        resultNote: getStringValue(formData, 'resultNote'),
         examinerUuid: formData.get('examinerUuid') || undefined,
-        courseScope: String(formData.get('courseScope') ?? ''),
+        courseScope: getStringValue(formData, 'courseScope'),
         expectedUpdatedAt: formData.get('expectedUpdatedAt') || undefined,
     });
 

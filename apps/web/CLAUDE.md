@@ -36,6 +36,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   `src/lib/forms/to-validation-result.ts`, with a fallback message when the
   first issue's wording should reach the user; never a hand-written success
   and failure branch.
+- A text field comes out of `FormData` through `getStringValue` in
+  `src/lib/forms/form-data.ts`, which trims and answers `''` for a file; never
+  `String(formData.get(...))`, which turns a file into `[object File]`.
 - A feature's `lib/api.ts` reads a write's response only through `readMutation`
   (`src/server/read-mutation.ts`), never a local `toXMutationResult` or a
   `response.ok` branch. Driver Zone's `ensureDriverZoneMutationResponse` and the

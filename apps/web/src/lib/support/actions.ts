@@ -4,6 +4,7 @@ import {
     createReportMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/form-data';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { getCurrentUserOptional } from '@/server/auth/user';
 import type { FormState } from '@/types/form-state';
@@ -26,9 +27,9 @@ const getSupportReportInput = (
     formData: FormData,
 ): ValidationResult<SupportReportFormInput> => {
     const parsed = getSupportReportSchema(signedIn).safeParse({
-        subject: String(formData.get('subject') ?? ''),
-        message: String(formData.get('message') ?? ''),
-        contactEmail: String(formData.get('contactEmail') ?? ''),
+        subject: getStringValue(formData, 'subject'),
+        message: getStringValue(formData, 'message'),
+        contactEmail: getStringValue(formData, 'contactEmail'),
     });
 
     return toValidationResult(parsed, REPORT_INVALID_MESSAGE);

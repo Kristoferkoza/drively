@@ -1,6 +1,7 @@
 'use server';
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/form-data';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import type { FormState } from '@/types/form-state';
 
@@ -34,9 +35,9 @@ const getInstructorProposalResponseInput = (
     formData: FormData,
 ): ValidationResult<MyCourseInstructorProposalResponse> => {
     const parsed = myCourseInstructorProposalResponseSchema.safeParse({
-        courseUuid: String(formData.get('courseUuid') ?? ''),
-        proposalUuid: String(formData.get('proposalUuid') ?? ''),
-        accepted: String(formData.get('accepted') ?? ''),
+        courseUuid: getStringValue(formData, 'courseUuid'),
+        proposalUuid: getStringValue(formData, 'proposalUuid'),
+        accepted: getStringValue(formData, 'accepted'),
     });
 
     return toValidationResult(parsed);
@@ -46,8 +47,8 @@ const getLessonReservationInput = (
     formData: FormData,
 ): ValidationResult<ReserveMyCourseLesson> => {
     const parsed = reserveMyCourseLessonSchema.safeParse({
-        courseUuid: String(formData.get('courseUuid') ?? ''),
-        bookableSlotUuid: String(formData.get('bookableSlotUuid') ?? ''),
+        courseUuid: getStringValue(formData, 'courseUuid'),
+        bookableSlotUuid: getStringValue(formData, 'bookableSlotUuid'),
     });
 
     return toValidationResult(parsed);
@@ -57,9 +58,9 @@ const getLessonProposalResponseInput = (
     formData: FormData,
 ): ValidationResult<MyCourseLessonProposalResponse> => {
     const parsed = myCourseLessonProposalResponseSchema.safeParse({
-        courseUuid: String(formData.get('courseUuid') ?? ''),
-        lessonUuid: String(formData.get('lessonUuid') ?? ''),
-        accepted: String(formData.get('accepted') ?? ''),
+        courseUuid: getStringValue(formData, 'courseUuid'),
+        lessonUuid: getStringValue(formData, 'lessonUuid'),
+        accepted: getStringValue(formData, 'accepted'),
     });
 
     return toValidationResult(parsed);
@@ -96,9 +97,9 @@ const getLessonCancelInput = (
     formData: FormData,
 ): ValidationResult<CancelMyCourseLesson> => {
     const parsed = cancelMyCourseLessonSchema.safeParse({
-        courseUuid: String(formData.get('courseUuid') ?? ''),
-        lessonUuid: String(formData.get('lessonUuid') ?? ''),
-        reason: String(formData.get('reason') ?? ''),
+        courseUuid: getStringValue(formData, 'courseUuid'),
+        lessonUuid: getStringValue(formData, 'lessonUuid'),
+        reason: getStringValue(formData, 'reason'),
     });
 
     return toValidationResult(parsed);
@@ -108,8 +109,8 @@ const getLessonCardSignInput = (
     formData: FormData,
 ): ValidationResult<SignMyCourseLessonCard> => {
     const parsed = signMyCourseLessonCardSchema.safeParse({
-        courseUuid: String(formData.get('courseUuid') ?? ''),
-        lessonUuid: String(formData.get('lessonUuid') ?? ''),
+        courseUuid: getStringValue(formData, 'courseUuid'),
+        lessonUuid: getStringValue(formData, 'lessonUuid'),
     });
 
     return toValidationResult(parsed);
@@ -171,9 +172,9 @@ const getLessonRescheduleInput = (
     formData: FormData,
 ): ValidationResult<RescheduleMyCourseLesson> => {
     const parsed = rescheduleMyCourseLessonSchema.safeParse({
-        courseUuid: String(formData.get('courseUuid') ?? ''),
-        lessonUuid: String(formData.get('lessonUuid') ?? ''),
-        bookableSlotUuid: String(formData.get('bookableSlotUuid') ?? ''),
+        courseUuid: getStringValue(formData, 'courseUuid'),
+        lessonUuid: getStringValue(formData, 'lessonUuid'),
+        bookableSlotUuid: getStringValue(formData, 'bookableSlotUuid'),
     });
 
     return toValidationResult(parsed);

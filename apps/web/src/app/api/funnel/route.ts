@@ -21,7 +21,7 @@ const funnelEventSchema = z.object({
 });
 
 export async function POST(request: Request) {
-    const body = await request.json().catch(() => null);
+    const body: unknown = await request.json().catch(() => null);
     const parsed = funnelEventSchema.safeParse(body);
 
     // A malformed event is dropped rather than answered with a validation

@@ -10,9 +10,9 @@ export const AnnouncementViewDialogActions = ({
     onDelete,
 }: {
     pinned: boolean;
-    onTogglePin(): void;
-    onEdit(): void;
-    onDelete(): void;
+    onTogglePin: () => void;
+    onEdit: () => void;
+    onDelete: () => void;
 }) => (
     <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
         <div className="flex gap-2">

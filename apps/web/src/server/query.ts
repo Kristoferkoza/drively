@@ -163,7 +163,7 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
             );
         }
 
-        const raw = await response.json();
+        const raw: unknown = await response.json();
         const parsed = schema.parse(raw);
 
         return select ? select(parsed) : parsed;

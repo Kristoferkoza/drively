@@ -47,11 +47,19 @@ const getApiMediaRemotePatterns = (): RemotePattern[] =>
 
 // Proxied so uploaded `/media/...` is same-origin: it works without `NEXT_PUBLIC_API_URL`,
 // and `next/image` treats it as local (Next 16 refuses to optimize images from private IPs).
-const getMediaRewrites = async () => {
+const getMediaRewrites = () => {
     const target = (process.env.INTERNAL_API_URL || '').replace(/\/$/, '');
-    if (!target) return [];
 
-    return [{ source: '/media/:path*', destination: `${target}/media/:path*` }];
+    return Promise.resolve(
+        target
+            ? [
+                  {
+                      source: '/media/:path*',
+                      destination: `${target}/media/:path*`,
+                  },
+              ]
+            : [],
+    );
 };
 
 /**

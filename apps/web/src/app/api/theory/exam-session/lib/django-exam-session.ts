@@ -190,7 +190,7 @@ export const proxyExamSessionResponse = async (
         );
     }
 
-    const body = await response.json().catch(() => null);
+    const body: unknown = await response.json().catch(() => null);
 
     return NextResponse.json(
         toFrontendExamSessionPayload(body as DjangoExamSessionPayload),

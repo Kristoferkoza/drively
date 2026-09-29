@@ -55,7 +55,7 @@ export const submitSellerCompanyDataAction = createMutationAction<
     // The checksum message is the point of the whole check, so it lands on the
     // field it is about rather than in a generic box under the form.
     failure: async ({ result }) => {
-        const raw = await result.json().catch(() => ({}));
+        const raw: unknown = await result.json().catch(() => ({}));
         const fieldErrors = parseApiFieldErrors<SellerCompanyDataField>(raw);
 
         return {

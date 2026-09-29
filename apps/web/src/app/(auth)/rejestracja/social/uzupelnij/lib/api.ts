@@ -29,7 +29,7 @@ export const getSocialOnboardingPreview = async (
 
     if (!response.ok) return null;
 
-    const payload = await response.json().catch(() => null);
+    const payload: unknown = await response.json().catch(() => null);
     const parsed = socialOnboardingPreviewSchema.safeParse(payload);
     if (!parsed.success) {
         console.error('[getSocialOnboardingPreview] invalid API payload');

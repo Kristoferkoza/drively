@@ -1,6 +1,7 @@
 'use server';
 
 import { createMutationAction, runMutationAction } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/form-data';
 import { driverZoneRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -19,7 +20,7 @@ export const saveLearnerDeclarationAction = createMutationAction({
         const kind = learnerDeclarationKindSchema.safeParse(
             formData.get('kind'),
         );
-        const happenedOn = String(formData.get('happenedOn') ?? '').trim();
+        const happenedOn = getStringValue(formData, 'happenedOn');
 
         if (!kind.success || !happenedOn) {
             return { success: false, message: 'Wybierz krok i podaj datę.' };
@@ -30,7 +31,7 @@ export const saveLearnerDeclarationAction = createMutationAction({
             data: {
                 kind: kind.data,
                 happenedOn,
-                note: String(formData.get('note') ?? '').trim(),
+                note: getStringValue(formData, 'note'),
             },
         };
     },

@@ -29,7 +29,7 @@ export async function POST(
     { params }: PaymentComplaintAdminResolveRouteContext,
 ) {
     const { complaintUuid } = await params;
-    const body = await request.json().catch(() => null);
+    const body: unknown = await request.json().catch(() => null);
     const parsedBody =
         paymentComplaintAdminResolveRequestSchema.safeParse(body);
 
@@ -57,6 +57,6 @@ export async function POST(
         );
     }
 
-    const data = await response.json();
+    const data: unknown = await response.json();
     return NextResponse.json(paymentComplaintSchema.parse(data));
 }

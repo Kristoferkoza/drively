@@ -27,11 +27,11 @@ export const AnnouncementViewDialog = ({
 }: {
     item: Announcement;
     open: boolean;
-    onOpenChange(open: boolean): void;
+    onOpenChange: (open: boolean) => void;
     canManageAnnouncements: boolean;
-    onTogglePin(): void;
-    onEdit(): void;
-    onDelete(): void;
+    onTogglePin: () => void;
+    onEdit: () => void;
+    onDelete: () => void;
 }) => (
     <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>

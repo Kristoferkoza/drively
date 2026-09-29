@@ -13,7 +13,7 @@ import {
 
 interface FiltersSheetProps {
     open: boolean;
-    onOpenChange(open: boolean): void;
+    onOpenChange: (open: boolean) => void;
     title?: string;
     activeFiltersCount: number;
     onClear: () => void;

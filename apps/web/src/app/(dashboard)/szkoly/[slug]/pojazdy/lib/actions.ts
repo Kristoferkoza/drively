@@ -6,6 +6,7 @@ import {
     type ValidationResult,
 } from '@/lib/actions';
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
+import { getStringValue } from '@/lib/forms/form-data';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -38,12 +39,12 @@ const getVehicleFormInput = (formData: FormData) =>
     schoolVehicleFormSchema.safeParse({
         schoolSlug: formData.get('schoolSlug'),
         vehicleUuid: formData.get('vehicleUuid') || undefined,
-        brand: String(formData.get('brand') ?? ''),
-        model: String(formData.get('model') ?? ''),
+        brand: getStringValue(formData, 'brand'),
+        model: getStringValue(formData, 'model'),
         year: formData.get('year'),
-        registrationNumber: String(formData.get('registrationNumber') ?? ''),
+        registrationNumber: getStringValue(formData, 'registrationNumber'),
         licenseCategory: formData.get('licenseCategory'),
-        branchUuid: String(formData.get('branchUuid') ?? ''),
+        branchUuid: getStringValue(formData, 'branchUuid'),
         transmission: formData.get('transmission'),
         status: formData.get('status'),
         inspectionValidUntil: toNullableDate(
@@ -55,7 +56,7 @@ const getVehicleFormInput = (formData: FormData) =>
         autocascoValidUntil: toNullableDate(
             formData.get('autocascoValidUntil'),
         ),
-        serviceNotes: String(formData.get('serviceNotes') ?? ''),
+        serviceNotes: getStringValue(formData, 'serviceNotes'),
     });
 
 const getVehicleUpdateInput = (

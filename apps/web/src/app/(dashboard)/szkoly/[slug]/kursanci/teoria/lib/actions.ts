@@ -2,6 +2,7 @@
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { createFieldGetter } from '@/lib/form';
+import { getStringArrayValue, getStringValue } from '@/lib/forms/form-data';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -101,15 +102,13 @@ export const saveTheoryAttendance = async (
             const sessionUuid = getField('sessionUuid');
             if (!schoolSlug || !sessionUuid) return { success: false };
 
-            const entries = data
-                .getAll('enrollmentUuid')
-                .map((value) => String(value))
+            const entries = getStringArrayValue(data, 'enrollmentUuid')
                 .map((enrollmentUuid) => ({
                     enrollmentUuid,
-                    status: String(
-                        data.get(`status:${enrollmentUuid}`) ?? 'PRESENT',
-                    ),
-                    note: String(data.get(`note:${enrollmentUuid}`) ?? ''),
+                    status: data.has(`status:${enrollmentUuid}`)
+                        ? getStringValue(data, `status:${enrollmentUuid}`)
+                        : 'PRESENT',
+                    note: getStringValue(data, `note:${enrollmentUuid}`),
                 }))
                 .filter((entry) => entry.status !== 'UNMARKED');
 

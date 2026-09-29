@@ -93,7 +93,7 @@ type SchoolLeadFormValues = z.infer<typeof schoolLeadSchema>;
 
 /** Source from the inbound link; unknown falls back to organic. */
 export const normalizeLeadSource = (value: unknown): string => {
-    const candidate = String(value ?? '').toUpperCase();
+    const candidate = typeof value === 'string' ? value.toUpperCase() : '';
     return LEAD_SOURCES.includes(candidate) ? candidate : 'ORGANIC';
 };
 

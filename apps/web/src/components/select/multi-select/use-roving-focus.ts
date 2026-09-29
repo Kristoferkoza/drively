@@ -10,7 +10,7 @@ interface RovingFocusItem {
 interface UseRovingFocusProps<T extends RovingFocusItem> {
     items: T[];
     open: boolean;
-    onOpenChange(open: boolean): void;
+    onOpenChange: (open: boolean) => void;
     onSelect?: (item: T) => void;
 }
 

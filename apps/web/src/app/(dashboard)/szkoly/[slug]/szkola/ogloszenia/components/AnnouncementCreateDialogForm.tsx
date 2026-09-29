@@ -22,7 +22,7 @@ import { createAnnouncementSchema } from '../lib/schemas';
 
 interface AnnouncementCreateDialogFormProps {
     schoolSlug: string;
-    setOpen(open: boolean): void;
+    setOpen: (open: boolean) => void;
 }
 
 const getTrimmedLength = (value: unknown) =>

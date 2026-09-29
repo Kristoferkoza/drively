@@ -39,7 +39,7 @@ export const rescheduleLessonByDrag = async (
         },
     );
 
-    const body = await response.json().catch(() => null);
+    const body: unknown = await response.json().catch(() => null);
     const result = mapDragRescheduleResponse(response.ok, body);
 
     if (result.status === 'success') {

@@ -1,6 +1,7 @@
 'use server';
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/form-data';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import type { FormState } from '@/types/form-state';
 
@@ -17,8 +18,8 @@ const getReviewInput = (
     formData: FormData,
 ): ValidationResult<CreateMyCourseReview> => {
     const parsed = createMyCourseReviewSchema.safeParse({
-        rating: String(formData.get('rating') ?? ''),
-        comment: String(formData.get('comment') ?? ''),
+        rating: getStringValue(formData, 'rating'),
+        comment: getStringValue(formData, 'comment'),
     });
 
     return toValidationResult(parsed);

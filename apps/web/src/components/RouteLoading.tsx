@@ -133,7 +133,7 @@ const useWaitLabel = (initialLabel: string) => {
             window.setTimeout(() => setLabel(stage.label), stage.after),
         );
 
-        return () => timers.forEach(window.clearTimeout);
+        return () => timers.forEach((timer) => window.clearTimeout(timer));
     }, [initialLabel]);
 
     return label;

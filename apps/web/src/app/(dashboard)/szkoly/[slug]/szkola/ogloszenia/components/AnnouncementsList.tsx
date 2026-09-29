@@ -11,7 +11,7 @@ export const AnnouncementsList = ({
     canManage = false,
 }: {
     announcements: Announcement[];
-    onSelect(announcement: Announcement): void;
+    onSelect: (announcement: Announcement) => void;
     canManage?: boolean;
 }) => {
     if (announcements.length === 0) {

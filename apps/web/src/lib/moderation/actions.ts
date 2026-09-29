@@ -4,6 +4,7 @@ import {
     createReportMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/form-data';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import type { FormState } from '@/types/form-state';
 
@@ -22,8 +23,8 @@ const getReportInput = (
     formData: FormData,
 ): ValidationResult<CreateContentReport> => {
     const parsed = createContentReportSchema.safeParse({
-        reason: String(formData.get('reason') ?? ''),
-        note: String(formData.get('note') ?? ''),
+        reason: getStringValue(formData, 'reason'),
+        note: getStringValue(formData, 'note'),
     });
 
     return toValidationResult(parsed, REPORT_INVALID_MESSAGE);

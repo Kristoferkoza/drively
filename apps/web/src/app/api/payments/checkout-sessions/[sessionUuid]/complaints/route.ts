@@ -32,7 +32,7 @@ export async function POST(
     { params }: PaymentComplaintRouteContext,
 ) {
     const { sessionUuid } = await params;
-    const body = await request.json().catch(() => null);
+    const body: unknown = await request.json().catch(() => null);
     const parsedBody = paymentComplaintRequestSchema.safeParse(body);
 
     if (!parsedBody.success) {
@@ -59,6 +59,6 @@ export async function POST(
         );
     }
 
-    const data = await response.json();
+    const data: unknown = await response.json();
     return NextResponse.json(paymentComplaintSchema.parse(data));
 }

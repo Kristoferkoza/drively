@@ -2,6 +2,7 @@
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
+import { isHoneypotFilled } from '@/lib/forms/form-data';
 import type { FormState } from '@/types/form-state';
 
 import { schoolLeadGateway } from './gateway';
@@ -17,6 +18,10 @@ export const submitSchoolLead = async (
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
+    if (isHoneypotFilled(formData)) {
+        return { success: true };
+    }
+
     const parsed = schoolLeadSchema.safeParse({
         schoolName: formData.get('schoolName') ?? '',
         city: formData.get('city') ?? '',
@@ -39,12 +44,6 @@ export const submitSchoolLead = async (
             success: false,
             message: parsed.error.issues[0]?.message ?? INVALID_DATA_MESSAGE,
         };
-    }
-
-    // Bot honeypot: a field hidden from humans. We respond with success
-    // because a bot told about a failure would simply retry without this field.
-    if (String(formData.get('website') ?? '').trim()) {
-        return { success: true };
     }
 
     return runMutationAction({

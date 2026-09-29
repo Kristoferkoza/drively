@@ -2,6 +2,6 @@ import { redirect } from 'next/navigation';
 
 import { searchRoutes } from '@/lib/routes';
 
-export async function GET() {
+export function GET() {
     redirect(searchRoutes.categoryPicker.format());
 }

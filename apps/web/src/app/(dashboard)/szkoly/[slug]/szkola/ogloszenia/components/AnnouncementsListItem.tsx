@@ -14,7 +14,7 @@ export const AnnouncementsListItem = ({
     onClick,
 }: {
     item: Announcement;
-    onClick(): void;
+    onClick: () => void;
 }) => (
     // The click target stays a button; the surface comes from the shared Card,
     // so the announcement gets the card radius and the border-only hover

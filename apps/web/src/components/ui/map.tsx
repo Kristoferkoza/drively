@@ -92,7 +92,7 @@ const LeafletTooltip = createLazyComponent(() =>
 );
 const LeafletMarkerClusterGroup = createLazyComponent(async () =>
     import('react-leaflet-markercluster').then((mod) => ({
-        default: mod.default,
+        default: mod.default as ComponentType<MarkerClusterGroupProps>,
     })),
 );
 

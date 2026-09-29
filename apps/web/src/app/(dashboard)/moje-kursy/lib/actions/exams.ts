@@ -1,6 +1,7 @@
 'use server';
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import { getStringValue } from '@/lib/forms/form-data';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import type { FormState } from '@/types/form-state';
 
@@ -24,10 +25,10 @@ const getStateExamInput = (
     formData: FormData,
 ): ValidationResult<CreateMyCourseStateExam> => {
     const parsed = createMyCourseStateExamSchema.safeParse({
-        examType: String(formData.get('examType') ?? ''),
-        scheduledDate: String(formData.get('scheduledDate') ?? ''),
-        scheduledTime: String(formData.get('scheduledTime') ?? ''),
-        resultNote: String(formData.get('resultNote') ?? ''),
+        examType: getStringValue(formData, 'examType'),
+        scheduledDate: getStringValue(formData, 'scheduledDate'),
+        scheduledTime: getStringValue(formData, 'scheduledTime'),
+        resultNote: getStringValue(formData, 'resultNote'),
     });
 
     return toValidationResult(parsed);
@@ -39,9 +40,9 @@ const getTheoryResultInput = (
     formData: FormData,
 ): ValidationResult<RecordMyCourseTheoryResult> => {
     const parsed = recordMyCourseTheoryResultSchema.safeParse({
-        examUuid: String(formData.get('examUuid') ?? ''),
-        result: String(formData.get('result') ?? ''),
-        expectedUpdatedAt: String(formData.get('expectedUpdatedAt') ?? ''),
+        examUuid: getStringValue(formData, 'examUuid'),
+        result: getStringValue(formData, 'result'),
+        expectedUpdatedAt: getStringValue(formData, 'expectedUpdatedAt'),
     });
 
     return toValidationResult(parsed);

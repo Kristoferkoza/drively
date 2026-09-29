@@ -137,7 +137,9 @@ const ChartTooltipContent = ({
                             item,
                             key,
                         );
-                        const indicatorColor = item.payload.fill || item.color;
+                        const indicatorColor =
+                            (item.payload as { fill?: string }).fill ||
+                            item.color;
 
                         return (
                             <div

@@ -14,8 +14,8 @@ interface EntitySearchFiltersProps {
     searchLabel: string;
     searchPlaceholder: string;
     searchValue: string;
-    onSearchChange(value: string): void;
-    onSearchClear(): void;
+    onSearchChange: (value: string) => void;
+    onSearchClear: () => void;
     children?: ReactNode;
     sheetFilters?: ReactNode;
     activeFiltersCount?: number;

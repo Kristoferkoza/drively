@@ -32,7 +32,7 @@ export const jsonPostProxy =
         failureMessage,
     }: JsonPostProxyOptions<TRequest, TResponse>) =>
     async (request: Request) => {
-        const body = await request.json().catch(() => null);
+        const body: unknown = await request.json().catch(() => null);
         const parsedBody = requestSchema.safeParse(body);
 
         if (!parsedBody.success) {
