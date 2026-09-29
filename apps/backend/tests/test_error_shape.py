@@ -4,6 +4,7 @@ thin handler in ``apps.common.exceptions`` wraps a bare list a service raises.
 """
 
 import ast
+import json
 import re
 
 from rest_framework import serializers
@@ -166,6 +167,30 @@ def test_a_field_keyed_refusal_passes_through_the_handler_untouched():
 
     response = FieldView.as_view()(APIRequestFactory().post("/", {}, format="json"))
     assert response.data == {"name": ["Zajęte."], "codes": {"name": ["invalid"]}}
+
+
+class _ItemSerializer(serializers.Serializer):
+    quantity = serializers.IntegerField(min_value=1)
+
+
+class _ItemListSerializer(serializers.Serializer):
+    items = _ItemSerializer(many=True)
+
+
+def test_a_list_refusal_names_only_the_failing_items_by_index():
+    class ListView(_RefusingView):
+        def post(self, request):
+            _ItemListSerializer(data=request.data).is_valid(raise_exception=True)
+            return Response({})
+
+    payload = {"items": [{"quantity": 1}, {"quantity": 0}, {"quantity": 2}]}
+    response = ListView.as_view()(APIRequestFactory().post("/", payload, format="json"))
+    response.render()
+
+    assert response.status_code == 400
+    body = json.loads(response.content)
+    assert list(body["items"]) == ["1"]
+    assert body["codes"] == {"items": {"1": {"quantity": ["min_value"]}}}
 
 
 def _spells_the_key(path) -> bool:

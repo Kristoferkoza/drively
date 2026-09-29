@@ -172,7 +172,9 @@ these:
 
 - `{"detail": "..."}` for a permission, lookup or throttle refusal;
 - `{"<field>": ["..."]}` for a field the serializer rejected, plus the
-  `conflicts` and `fields` containers a few lesson writes add;
+  `conflicts` and `fields` containers a few lesson writes add. A list of objects
+  (`many=True`) answers `{"<field>": {"<index>": {...}}}`: only the failing
+  items, keyed by their position, and `codes` has the same shape;
 - `{"nonFieldErrors": ["..."]}` for a sentence about the whole request,
   whether `validate()` raised it (`NON_FIELD_ERRORS_KEY`) or a service raised
   `ValidationError("...")` on a view's behalf. The default handler answered

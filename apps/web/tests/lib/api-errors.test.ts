@@ -246,6 +246,28 @@ describe('api error helpers', () => {
         });
     });
 
+    it('reads a list field whose failing items are keyed by index', async () => {
+        const body = {
+            entries: {
+                '1': { status: ['Wybierz obecność.'] },
+                '3': { note: ['Notatka jest za długa.'] },
+            },
+            codes: { entries: { '1': { status: ['invalid_choice'] } } },
+        };
+
+        const error = await parseApiErrorResponse(
+            jsonResponse(body),
+            'Błąd walidacji.',
+        );
+        assert.deepEqual(error.messages, [
+            'Wybierz obecność.',
+            'Notatka jest za długa.',
+        ]);
+        assert.deepEqual(parseApiFieldErrors(body, { entries: 'entries' }), {
+            entries: 'Wybierz obecność. Notatka jest za długa.',
+        });
+    });
+
     it('reads no field out of a detail refusal or its codes twin', () => {
         assert.deepEqual(
             parseApiFieldErrors({

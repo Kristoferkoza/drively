@@ -83,6 +83,20 @@ describe('apiErrorMessages', () => {
         ).toBe('Termin minął. Koniec przed początkiem.');
     });
 
+    it('reads a list field whose failing items are keyed by index', () => {
+        expect(
+            apiErrorMessages({
+                answers: {
+                    '0': { selectedAnswer: ['Wybierz odpowiedź.'] },
+                    '2': { questionId: ['Nieznane pytanie.'] },
+                },
+                codes: {
+                    answers: { '0': { selectedAnswer: ['invalid_choice'] } },
+                },
+            }),
+        ).toEqual(['Wybierz odpowiedź.', 'Nieznane pytanie.']);
+    });
+
     it('has nothing to say about an empty body', () => {
         expect(apiErrorMessages({})).toEqual([]);
         expect(apiErrorMessages(null)).toEqual([]);
