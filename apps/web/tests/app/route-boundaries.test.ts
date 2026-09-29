@@ -13,7 +13,6 @@ const APP = path.join(process.cwd(), 'src', 'app');
 const BOUNDARIES = ['error.tsx', 'loading.tsx'] as const;
 
 const pageFiles = (dir: string): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the directory is a constant under the app's own src
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
 
@@ -23,7 +22,6 @@ const pageFiles = (dir: string): string[] =>
     });
 
 const exists = (file: string): boolean =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the path is built from the walk above
     statSync(file, { throwIfNoEntry: false }) !== undefined;
 
 const isCovered = (page: string, boundary: string): boolean => {

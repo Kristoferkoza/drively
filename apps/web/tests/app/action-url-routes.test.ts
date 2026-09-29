@@ -10,7 +10,6 @@ const APP_DIR = 'src/app';
 
 const DYNAMIC = '*';
 
-/* eslint-disable security/detect-non-literal-fs-filename -- The test walks repo-local paths it builds from a literal root. */
 const collectPages = (dir: string, segments: string[], pages: string[][]) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
         if (entry.isDirectory()) {
@@ -29,8 +28,6 @@ const collectPages = (dir: string, segments: string[], pages: string[][]) => {
     }
     return pages;
 };
-
-/* eslint-enable security/detect-non-literal-fs-filename */
 
 const PAGES = collectPages(APP_DIR, [], []);
 

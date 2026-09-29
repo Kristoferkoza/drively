@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEventHandler, ReactNode, RefObject } from 'react';
+import type { ReactNode, RefObject, SubmitEventHandler } from 'react';
 
 import { Edit, Plus } from 'lucide-react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
@@ -40,7 +40,7 @@ interface EntityFormDialogProps<TFieldValues extends FieldValues> {
         pending: boolean;
         form: UseFormReturn<TFieldValues>;
         formRef: RefObject<HTMLFormElement | null>;
-        handleSubmit: FormEventHandler<HTMLFormElement>;
+        handleSubmit: SubmitEventHandler<HTMLFormElement>;
     };
     contentClassName?: string;
     /** Dropped for a dialog whose only way out is the close button. */

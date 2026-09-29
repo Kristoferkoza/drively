@@ -11,7 +11,6 @@ const withoutComments = (source: string): string =>
     source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 const read = (path: string): string =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Literals from the call sites below, not input.
     withoutComments(readFileSync(path, 'utf8'));
 
 const user = read('src/server/auth/user.ts');

@@ -38,7 +38,6 @@ describe('hand-assembled control and label pairs', () => {
     it('always carry a touch height a thumb can hit', () => {
         const offenders = sourceFiles()
             .filter((file) => !(file in EXEMPT))
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above, not from input.
             .filter((file) => lacksTouchHeight(readFileSync(file, 'utf8')));
 
         assert.deepEqual(

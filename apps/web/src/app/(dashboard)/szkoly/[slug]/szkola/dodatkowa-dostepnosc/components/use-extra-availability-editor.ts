@@ -5,7 +5,7 @@ import {
     useRef,
     useState,
 } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
@@ -104,7 +104,7 @@ export const useExtraAvailabilityEditor = ({
         },
     });
 
-    const prepareSubmission = async (event: FormEvent<HTMLFormElement>) => {
+    const prepareSubmission = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError(null);
 

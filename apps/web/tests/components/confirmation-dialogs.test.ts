@@ -5,9 +5,7 @@ import { describe, it } from 'node:test';
 import { getRenewalCancelDescription } from '@/app/(dashboard)/profil/platnosci/lib/subscription-renewal';
 
 // Paths are literal against the runner's cwd (`apps/web`).
-const read = (path: string) =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Only the repo-local source paths written below.
-    readFileSync(path, 'utf8');
+const read = (path: string) => readFileSync(path, 'utf8');
 const SCHOOL = 'src/app/(dashboard)/szkoly/[slug]/';
 
 describe('confirmation dialogs name their effect and behave like their neighbours', () => {

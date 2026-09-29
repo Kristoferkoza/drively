@@ -37,7 +37,6 @@ const stripComments = (source: string): string =>
     source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 const sourceFiles = (directory: string): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Walks `src`, a repo-local tree, never a user-supplied path.
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(directory, entry.name);
         if (entry.isDirectory()) return sourceFiles(full);
@@ -49,7 +48,6 @@ const sourceFiles = (directory: string): string[] =>
  * "z ostatnich{' '}" then "{fleet.windowDays} dni".
  */
 const collapsedSource = (file: string): string =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above, not from input.
     stripComments(readFileSync(file, 'utf8')).replace(/\s+/g, ' ');
 
 const findHandWrittenDays = (file: string): string[] => {

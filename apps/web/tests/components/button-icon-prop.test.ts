@@ -11,7 +11,6 @@ import { describe, it } from 'node:test';
 const SRC = join(process.cwd(), 'src');
 
 const walk = (dir: string): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Walks `src`, a repo-local tree, never a user-supplied path.
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = join(dir, entry.name);
         return entry.isDirectory() ? walk(full) : [full];
@@ -68,7 +67,6 @@ const offenders = (): string[] => {
 
     for (const file of walk(SRC)) {
         if (!file.endsWith('.tsx')) continue;
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `walk` above, not from input.
         const source = readFileSync(file, 'utf8');
         if (!source.includes('<Button')) continue;
 
@@ -104,7 +102,6 @@ describe('a button gets its glyph through the icon prop', () => {
         const buttons = walk(SRC).filter(
             (file) =>
                 file.endsWith('.tsx') &&
-                // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path from `walk`.
                 readFileSync(file, 'utf8').includes('<Button'),
         );
 
@@ -124,9 +121,7 @@ describe('a button gets its glyph through the icon prop', () => {
 });
 
 describe('the pending state is announced, not just spun', () => {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Two fixed repo paths.
     const button = readFileSync(join(SRC, 'components/ui/button.tsx'), 'utf8');
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Two fixed repo paths.
     const spinner = readFileSync(
         join(SRC, 'components/ui/spinner.tsx'),
         'utf8',

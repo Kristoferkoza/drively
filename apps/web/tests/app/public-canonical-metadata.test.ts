@@ -10,7 +10,6 @@ const APP_DIR = join(process.cwd(), 'src', 'app');
 const CALL_PATTERN = /publicPageMetadata\((\{)/g;
 
 function findPageFiles(dir: string): string[] {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- dir walks from APP_DIR, a compile-time constant, never from a request
     return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = join(dir, entry.name);
         if (entry.isDirectory()) return findPageFiles(full);
@@ -51,7 +50,6 @@ function callSitesMissingCanonical(source: string): number[] {
 }
 
 function readPage(file: string): string {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- file comes from findPageFiles' own directory walk under APP_DIR, never from a request
     return readFileSync(file, 'utf8');
 }
 

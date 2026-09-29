@@ -22,7 +22,6 @@ const DEFERRAL =
     /(dane rejestrowe|dane Operatora)[\s\S]{0,60}(zostaną uzupełnione|uzupełnimy)/i;
 
 const legalContentFiles = (): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- LEGAL_ROOT is a constant under this repository, not input.
     readdirSync(LEGAL_ROOT, { withFileTypes: true, recursive: true })
         .filter((entry) => entry.isFile() && entry.name === 'content.tsx')
         .map((entry) => path.join(entry.parentPath, entry.name));
@@ -42,7 +41,6 @@ describe('legal documents name the operator from one place', () => {
 
     it('leaves no blank for somebody to fill in later', () => {
         for (const file of legalContentFiles()) {
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- the path is this repository's own tree, not input.
             const source = readFileSync(file, 'utf8');
             assert.ok(
                 !PLACEHOLDER.test(source),
@@ -57,7 +55,6 @@ describe('legal documents name the operator from one place', () => {
 
     it('spells the operator out nowhere but brand.ts', () => {
         for (const file of legalContentFiles()) {
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- the path is this repository's own tree, not input.
             const source = readFileSync(file, 'utf8');
             for (const literal of [OPERATOR_NAME, OPERATOR_ADDRESS]) {
                 assert.ok(

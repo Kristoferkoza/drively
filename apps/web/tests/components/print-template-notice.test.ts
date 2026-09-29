@@ -15,15 +15,12 @@ import {
 const SRC = join(process.cwd(), 'src');
 
 const walk = (dir: string): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Walks `src`, a repo-local tree, never a user-supplied path.
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = join(dir, entry.name);
         return entry.isDirectory() ? walk(full) : [full];
     });
 
-const read = (file: string): string =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path.
-    readFileSync(file, 'utf8');
+const read = (file: string): string => readFileSync(file, 'utf8');
 
 describe('the printed sheet names its template', () => {
     it('builds the line the same way for every document', () => {

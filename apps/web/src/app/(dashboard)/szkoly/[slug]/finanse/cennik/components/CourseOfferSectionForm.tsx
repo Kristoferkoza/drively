@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEventHandler, ReactNode, RefObject } from 'react';
+import type { ReactNode, RefObject, SubmitEventHandler } from 'react';
 
 import { Save } from 'lucide-react';
 import type { FieldPath, FieldValues, UseFormReturn } from 'react-hook-form';
@@ -31,7 +31,7 @@ interface CourseOfferSectionFormProps<
     submitLabel: string;
     form: UseFormReturn<TFieldValues, unknown, TTransformed>;
     formRef: RefObject<HTMLFormElement | null>;
-    handleSubmit: FormEventHandler<HTMLFormElement>;
+    handleSubmit: SubmitEventHandler<HTMLFormElement>;
     children: ReactNode;
 }
 

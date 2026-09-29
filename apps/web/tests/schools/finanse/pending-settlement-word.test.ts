@@ -5,8 +5,6 @@ import { describe, it } from 'node:test';
 
 import { getFinancePayoutStatusLabel } from '@/app/(dashboard)/szkoly/[slug]/finanse/lib/settlement-labels';
 
-/* eslint-disable security/detect-non-literal-fs-filename -- The test walks repo-local paths it builds from a literal root. */
-
 // Literal path relative to the runner's cwd (`apps/web`).
 const FINANCE_DIR = 'src/app/(dashboard)/szkoly/[slug]/finanse';
 
@@ -38,5 +36,3 @@ describe('"oczekujące" on the finance screens', () => {
         assert.equal(getFinancePayoutStatusLabel('PENDING'), 'Zaplanowana');
     });
 });
-
-/* eslint-enable security/detect-non-literal-fs-filename */

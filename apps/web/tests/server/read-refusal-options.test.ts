@@ -17,7 +17,6 @@ const OPTION_LIST_PATTERN =
 const UNAUTHORIZED_IN_LIST = /\b401\b/;
 
 const sourceFiles = (dir: string): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the directory is a constant under the app's own src
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
 
@@ -26,9 +25,7 @@ const sourceFiles = (dir: string): string[] =>
         return /\.tsx?$/.test(entry.name) ? [full] : [];
     });
 
-const readFile = (file: string): string =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the path comes from the recursive walk above
-    readFileSync(file, 'utf8');
+const readFile = (file: string): string => readFileSync(file, 'utf8');
 
 const offenders = (option: string): string[] =>
     sourceFiles(SRC)

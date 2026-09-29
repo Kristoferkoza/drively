@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under the two local constant keys. */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
@@ -121,4 +120,3 @@ describe('isRouteDisabled', () => {
         assert.equal(isRouteDisabled('/strefa-kierowcy/egzamin'), false);
     });
 });
-/* eslint-enable security/detect-object-injection */

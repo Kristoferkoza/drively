@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, type FormEvent } from 'react';
+import { useState, useTransition, type SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -28,7 +28,7 @@ export const PromotionCodeRedeemCard = () => {
         useState<PaymentPromotionRedemption | null>(null);
     const [isPending, startTransition] = useTransition();
 
-    const redeemCode = (event: FormEvent<HTMLFormElement>) => {
+    const redeemCode = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         const normalizedCode = code.trim().toUpperCase();

@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under the two local constant keys. */
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
@@ -146,7 +145,6 @@ describe('dashboard navigation in the pilot, with nothing enabled', () => {
         assert.deepEqual(getOverflowMobileNavItems(nav), []);
     });
 });
-/* eslint-enable security/detect-object-injection */
 
 describe('bottom nav labels', () => {
     it('calls notifications the same word everywhere', () => {

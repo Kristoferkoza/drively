@@ -27,7 +27,7 @@ export const dateTimeSchema = z.iso
     .datetime({ offset: true })
     .transform((date: string) => new Date(date));
 
-export const createRawSchema = <S extends z.ZodTypeAny>(schema: S) =>
+export const createRawSchema = <S extends z.ZodType>(schema: S) =>
     z.preprocess(
         (raw: unknown) =>
             camelcaseKeys(raw as Record<string, unknown>, { deep: true }),

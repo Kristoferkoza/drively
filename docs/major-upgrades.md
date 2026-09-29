@@ -61,7 +61,7 @@ je pakuje). Pod eslint 10 `eslint-plugin-react` wywala sie w runtime
 **Jak zrobione:** usuniety `eslint-config-next`, a `eslint.config.mjs` przepisany
 na bezposrednie pluginy:
 - `@next/eslint-plugin-next` - reguly Next (`recommended` + `core-web-vitals`),
-- `eslint-plugin-react-hooks@7` (`configs.flat.recommended`),
+- `eslint-plugin-react-hooks@7` (`configs.flat['recommended-latest']`),
 - `typescript-eslint@8` (`configs.recommendedTypeChecked` + parser z `projectService`) - **wszystkie reguly TS-aware zostaja**,
 - `eslint-plugin-security@4` (v3 wolal usuniete `context.getSourceCode()`),
 - `eslint` / `@eslint/js` -> 10.

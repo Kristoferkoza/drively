@@ -1,4 +1,4 @@
-import type { FormEventHandler, RefObject } from 'react';
+import type { RefObject, SubmitEventHandler } from 'react';
 
 import { Trash2 } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
@@ -28,7 +28,7 @@ interface DeleteAccountDialogProps {
     formRef: RefObject<HTMLFormElement | null>;
     hasPassword: boolean;
     onOpenChange: (open: boolean) => void;
-    onSubmit: FormEventHandler<HTMLFormElement>;
+    onSubmit: SubmitEventHandler<HTMLFormElement>;
     open: boolean;
     pending: boolean;
 }

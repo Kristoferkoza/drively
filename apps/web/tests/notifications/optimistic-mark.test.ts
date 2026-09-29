@@ -98,7 +98,6 @@ const withoutComments = (source: string): string =>
 
 describe('the failure path exists at all', () => {
     const source = withoutComments(
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- One fixed repo path, built from constants.
         readFileSync(
             join(
                 process.cwd(),

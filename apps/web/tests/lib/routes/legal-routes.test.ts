@@ -20,7 +20,6 @@ describe('legalRoutes', () => {
                 `${name}: legal documents are single segments under (landing), got "${route.format()}"`,
             );
             assert.ok(
-                // eslint-disable-next-line security/detect-non-literal-fs-filename -- segment comes from the route registry, a compile-time constant, never from a request
                 existsSync(path.join(LANDING_DIR, segment, 'page.tsx')),
                 `${name}: no page behind ${route.format()} - a consent cannot link to it`,
             );

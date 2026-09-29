@@ -15,7 +15,7 @@ interface PublicQueryOptions {
     nullableStatuses?: readonly number[];
 }
 
-export const publicQuery = async <S extends z.ZodTypeAny>(
+export const publicQuery = async <S extends z.ZodType>(
     path: string,
     schema: S,
     {

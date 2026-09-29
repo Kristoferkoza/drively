@@ -6,12 +6,9 @@ import { describe, it } from 'node:test';
 import { pickOpener, restoreFocus } from '@/components/restore-focus';
 
 // Paths are literal against the runner's cwd (`apps/web`).
-const read = (path: string) =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Only repo-local paths from this file and the walk below.
-    readFileSync(path, 'utf8');
+const read = (path: string) => readFileSync(path, 'utf8');
 
 const walk = (dir: string): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Walks `src`, never a user-supplied path.
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = join(dir, entry.name);
         return entry.isDirectory() ? walk(full) : [full];

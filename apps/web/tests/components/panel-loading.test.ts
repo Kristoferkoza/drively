@@ -20,19 +20,15 @@ const PANEL = join(
 // Directories under the school panel that are modules rather than plumbing.
 const NOT_A_MODULE = new Set(['components', 'lib', 'shared', 'calendar']);
 
-const read = (file: string): string =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path built from the panel directory.
-    readFileSync(file, 'utf8');
+const read = (file: string): string => readFileSync(file, 'utf8');
 
 const modules = (): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Reads one fixed repo directory.
     readdirSync(PANEL, { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
         .map((entry) => entry.name)
         .filter((name) => !name.startsWith('(') && !name.startsWith('['))
         .filter((name) => !NOT_A_MODULE.has(name))
         // A module is a directory that renders a page of its own.
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path.
         .filter((name) => existsSync(join(PANEL, name, 'page.tsx')));
 
 describe('the panel tells you what is loading', () => {
@@ -49,7 +45,6 @@ describe('the panel tells you what is loading', () => {
         it(`${name} has its own loading screen`, () => {
             const file = join(PANEL, name, 'loading.tsx');
             assert.ok(
-                // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path.
                 existsSync(file),
                 `${name} falls back to the shared illustration; give it a skeleton`,
             );
@@ -57,7 +52,6 @@ describe('the panel tells you what is loading', () => {
 
         it(`${name} names the wait in text, not only in shapes`, () => {
             const file = join(PANEL, name, 'loading.tsx');
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path.
             if (!existsSync(file)) return;
             const source = read(file);
 
@@ -80,7 +74,6 @@ describe('the panel tells you what is loading', () => {
             '(dashboard)',
             'loading.tsx',
         );
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path.
         assert.ok(existsSync(shared), 'the dashboard fallback is still needed');
     });
 });

@@ -9,7 +9,6 @@ import { describe, it } from 'node:test';
  * field, a password included, lands in the URL. Server-action forms are POST already.
  */
 const sourceFiles = (directory: string): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Walks `src`, a repo-local tree, never a user-supplied path.
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(directory, entry.name);
         if (entry.isDirectory()) return sourceFiles(full);
@@ -58,7 +57,6 @@ const formTags = (source: string): string[] => {
 describe('every form that submits through JavaScript', () => {
     it('declares method="post", so the browser fallback cannot be a GET', () => {
         const offenders = sourceFiles('src').flatMap((file) => {
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above, not from input.
             const source = readFileSync(file, 'utf8');
 
             return formTags(source)
@@ -75,7 +73,6 @@ describe('every form that submits through JavaScript', () => {
         // dozens of these; if this drops to zero the detection broke, not the
         // problem.
         const checked = sourceFiles('src')
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above, not from input.
             .flatMap((file) => formTags(readFileSync(file, 'utf8')))
             .filter((tag) => tag.includes('onSubmit'));
 

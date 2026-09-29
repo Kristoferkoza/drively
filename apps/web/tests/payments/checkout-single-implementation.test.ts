@@ -3,8 +3,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-/* eslint-disable security/detect-non-literal-fs-filename -- The test walks repo-local paths it builds from a literal root. */
-
 // Literal path relative to the runner's cwd (`apps/web`).
 const SOURCE_ROOT = 'src';
 const COURSE_LIB = 'src/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib';
@@ -45,5 +43,3 @@ describe('every way into checkout shares one implementation', () => {
         ]);
     });
 });
-
-/* eslint-enable security/detect-non-literal-fs-filename */

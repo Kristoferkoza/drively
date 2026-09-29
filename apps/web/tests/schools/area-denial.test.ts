@@ -19,7 +19,6 @@ const PANEL = join(
 );
 
 const walk = (dir: string): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Walks the panel tree under `src`, never a user-supplied path.
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = join(dir, entry.name);
         return entry.isDirectory() ? walk(full) : [full];
@@ -34,7 +33,6 @@ const gatedRequirements = (): { requirement: string; file: string }[] => {
 
     for (const file of walk(PANEL)) {
         if (!file.endsWith('.tsx') && !file.endsWith('.ts')) continue;
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `walk` above, not from input.
         const source = readFileSync(file, 'utf8');
 
         for (const call of source.matchAll(

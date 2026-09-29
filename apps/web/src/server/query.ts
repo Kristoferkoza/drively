@@ -55,7 +55,7 @@ interface BaseOptions<TFallback = never> {
     fallback?: TFallback;
 }
 
-interface SelectOptions<S extends z.ZodTypeAny, O> {
+interface SelectOptions<S extends z.ZodType, O> {
     select?: (parsed: z.output<S>) => O;
 }
 
@@ -103,7 +103,7 @@ const logReadError = (path: string, error: unknown) => {
 // Shared implementation of query/queryOrForbidden, outside the overloads so
 // that queryOrForbidden can pass forbiddenStatuses without breaking the
 // public signatures.
-async function queryImpl<S extends z.ZodTypeAny, O>(
+async function queryImpl<S extends z.ZodType, O>(
     path: string,
     schema: S,
     {
@@ -190,14 +190,14 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
 // `query` with `fallback` for a list that may legitimately be empty.
 
 // Overload 1: No `select` and no fallback.
-export async function query<S extends z.ZodTypeAny>(
+export async function query<S extends z.ZodType>(
     path: string,
     schema: S,
     options?: BaseOptions,
 ): Promise<z.output<S> | null>;
 
 // Overload 2: No `select`, explicit fallback.
-export async function query<S extends z.ZodTypeAny>(
+export async function query<S extends z.ZodType>(
     path: string,
     schema: S,
     options: BaseOptions<z.output<S>> & {
@@ -206,21 +206,21 @@ export async function query<S extends z.ZodTypeAny>(
 ): Promise<z.output<S>>;
 
 // Overload 3: With `select`, no fallback.
-export async function query<S extends z.ZodTypeAny, O>(
+export async function query<S extends z.ZodType, O>(
     path: string,
     schema: S,
     options: BaseOptions & Required<SelectOptions<S, O>>,
 ): Promise<O | null>;
 
 // Overload 4: With `select`, explicit fallback.
-export async function query<S extends z.ZodTypeAny, O>(
+export async function query<S extends z.ZodType, O>(
     path: string,
     schema: S,
     options: BaseOptions<O> & Required<SelectOptions<S, O>> & { fallback: O },
 ): Promise<O>;
 
 // Implementation.
-export async function query<S extends z.ZodTypeAny, O>(
+export async function query<S extends z.ZodType, O>(
     path: string,
     schema: S,
     options: BaseOptions<z.output<S> | O> & SelectOptions<S, O> = {},
@@ -231,7 +231,7 @@ export async function query<S extends z.ZodTypeAny, O>(
 // A 403 comes back as the FORBIDDEN sentinel rather than dissolving into null,
 // so the screen can render a refusal instead of an empty state. 404 stays with
 // `nullableStatuses`, and 401 never gets this far: it redirects to the login form.
-export async function queryOrForbidden<S extends z.ZodTypeAny>(
+export async function queryOrForbidden<S extends z.ZodType>(
     path: string,
     schema: S,
     options: BaseOptions<z.output<S>> = {},
@@ -243,21 +243,21 @@ export async function queryOrForbidden<S extends z.ZodTypeAny>(
 }
 
 // Overload 1: No `select` option.
-export async function queryRequired<S extends z.ZodTypeAny>(
+export async function queryRequired<S extends z.ZodType>(
     path: string,
     schema: S,
     options?: RequiredOptions,
 ): Promise<z.output<S>>;
 
 // Overload 2: With `select` option.
-export async function queryRequired<S extends z.ZodTypeAny, O>(
+export async function queryRequired<S extends z.ZodType, O>(
     path: string,
     schema: S,
     options: RequiredOptions & Required<SelectOptions<S, O>>,
 ): Promise<O>;
 
 // Implementation.
-export async function queryRequired<S extends z.ZodTypeAny, O>(
+export async function queryRequired<S extends z.ZodType, O>(
     path: string,
     schema: S,
     options: RequiredOptions & SelectOptions<S, O> = {},

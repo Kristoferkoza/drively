@@ -18,7 +18,6 @@ const withoutComments = (source: string): string =>
     source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 function sourceFiles(directory: string): string[] {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- SERVER_ROOT is this repository own tree, not input.
     return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(directory, entry.name);
         if (entry.isDirectory()) return sourceFiles(full);
@@ -51,7 +50,6 @@ function fetchCalls(source: string): string[] {
 
 const callsByFile = sourceFiles(SERVER_ROOT).map((file) => ({
     file: path.relative(SERVER_ROOT, file),
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the path comes from the scan above, not from input.
     calls: fetchCalls(withoutComments(readFileSync(file, 'utf8'))),
 }));
 

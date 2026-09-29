@@ -7,7 +7,7 @@ import {
     useRef,
     useState,
 } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { CalendarOff } from 'lucide-react';
@@ -132,7 +132,7 @@ export const VacationLeaveEditor = ({
         },
     });
 
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError(null);
 

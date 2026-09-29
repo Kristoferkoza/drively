@@ -307,7 +307,7 @@ const previewAvailabilityChange = async (
         if (!parsed.success) {
             console.error(
                 `[${logLabel}] Invalid preview response:`,
-                parsed.error.flatten(),
+                parsed.error,
             );
             return {
                 success: false,

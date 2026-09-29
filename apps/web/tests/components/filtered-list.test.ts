@@ -18,7 +18,6 @@ describe('filtered lists share one shell', () => {
 
     it('leaves the students and staff lists no transition or pagination of their own', () => {
         for (const path of LISTS) {
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- One of the literal paths above.
             const source = readFileSync(path, 'utf8');
 
             assert.match(source, /<FilteredList\b/, path);

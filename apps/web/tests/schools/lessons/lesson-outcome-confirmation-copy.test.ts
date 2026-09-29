@@ -20,7 +20,6 @@ const COMPONENTS_DIR = join(
 );
 
 const read = (file: string): string =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Fixed component directory, not a user-supplied path.
     readFileSync(join(COMPONENTS_DIR, file), 'utf8');
 
 describe('lesson outcome confirmation names the effect and that it is final', () => {

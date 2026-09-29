@@ -38,10 +38,10 @@ const examQuestionPublicSchema = z.object({
 });
 
 const examQuestionStateSchema = examQuestionPublicSchema.extend({
-    startedAtMs: z.number().finite(),
+    startedAtMs: z.number(),
     readSeconds: z.number(),
     answerSeconds: z.number(),
-    deadlineAtMs: z.number().finite(),
+    deadlineAtMs: z.number(),
 });
 
 const examQuestionSchema = examQuestionPublicSchema.extend({
@@ -79,9 +79,9 @@ export const examSessionPayloadSchema = z.object({
     status: z.enum(['in-progress', 'finished', 'expired']),
     currentIndex: z.number(),
     totalQuestions: z.number(),
-    startedAtMs: z.number().finite(),
-    serverNowMs: z.number().finite().optional(),
-    globalDeadlineAtMs: z.number().finite(),
+    startedAtMs: z.number(),
+    serverNowMs: z.number().optional(),
+    globalDeadlineAtMs: z.number(),
     currentQuestion: examQuestionStateSchema.nullable(),
     answers: z.array(examAnswerRecordSchema),
     reviewQuestions: z.array(examQuestionSchema).nullish(),

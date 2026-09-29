@@ -66,14 +66,8 @@ describe('schedule calendar styles', () => {
     });
 
     it('keeps event kind chips visible at every width', () => {
-        // `md:hidden 2xl:inline-flex` used to blank the label between 768 and
-        // 1536 px, so on an ordinary laptop the kind of entry was carried by
-        // colour alone (WCAG 2.2 SC 1.4.1).
-        //
-        // The rule used to live in a helper that took a mode and ignored it.
-        // The class now sits in the component, so the guard reads the source:
-        // there is nothing left to call.
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- Reads one file under `src`, joined from a literal, never from input.
+        // Colour alone must never carry the kind of entry (WCAG 2.2 SC 1.4.1); the
+        // class lives in the component, so the guard reads its source.
         const source = readFileSync(
             join(
                 process.cwd(),
@@ -142,13 +136,8 @@ describe('schedule calendar styles', () => {
     });
 
     it('keeps the sticky day header opaque', () => {
-        // The header used to read
-        // `cn('bg-card ...', isSelected && 'bg-blue-600/10')`. twMerge treats
-        // two bg-* utilities as a conflict and keeps only the last one, so the
-        // selected column's header lost its background entirely and events
-        // scrolled visibly through it. One ternary keeps the two backgrounds
-        // mutually exclusive, so neither can drop the other.
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- Reads one file under `src`, joined from a literal, never from input.
+        // twMerge keeps only the last of two bg-* utilities, so a conditional second
+        // one strips the header and events show through; one ternary picks exactly one.
         const source = readFileSync(
             join(
                 process.cwd(),
@@ -165,7 +154,6 @@ describe('schedule calendar styles', () => {
 
         // The class only paints if the token exists: the Tailwind namespace is
         // zeroed, so an unknown name silently means no background at all.
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- Reads one file under `src`, joined from a literal, never from input.
         const theme = readFileSync(
             join(process.cwd(), 'src/app/globals.css'),
             'utf8',

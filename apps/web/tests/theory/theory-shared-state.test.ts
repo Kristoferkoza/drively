@@ -14,7 +14,6 @@ import { getExamStartLabel } from '@/app/(dashboard)/teoria/lib/exam-start';
 const THEORY_DIR = 'src/app/(dashboard)/teoria';
 
 const sourceFiles = (directory: string): string[] =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Walks the theory route, a repo-local tree.
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(directory, entry.name);
         if (entry.isDirectory()) return sourceFiles(full);
@@ -68,7 +67,6 @@ describe('exam start control', () => {
 
     it('is the one place in the theory route that names the start', () => {
         const owners = sourceFiles(THEORY_DIR).filter((file) =>
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above.
             readFileSync(file, 'utf8').includes('Rozpocznij egzamin'),
         );
 
@@ -84,7 +82,6 @@ describe('exam start control', () => {
             'components/TheoryExamHeroCard.tsx',
             'twoje-bledy/MistakesQuizClient.tsx',
         ]) {
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- A fixed list of route files.
             const source = readFileSync(path.join(THEORY_DIR, file), 'utf8');
             assert.match(
                 source,

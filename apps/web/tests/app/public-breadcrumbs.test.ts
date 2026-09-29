@@ -15,7 +15,6 @@ const ROUTES = [
 describe('public school tree renders its own breadcrumb path (QA-DESIGN-062)', () => {
     for (const route of ROUTES) {
         it(`${route} renders Breadcrumbs from the same items it hands to JSON-LD`, () => {
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path from the fixed list above.
             const source = readFileSync(route, 'utf8');
 
             assert.match(

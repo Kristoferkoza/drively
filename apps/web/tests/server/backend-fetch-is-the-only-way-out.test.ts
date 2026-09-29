@@ -15,7 +15,6 @@ const SOURCE_ROOT = path.join(process.cwd(), 'src');
 const THE_DOOR = path.join('server', 'backend-fetch.ts');
 
 function sourceFiles(directory: string): string[] {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- SOURCE_ROOT is this repository own tree, not input.
     return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(directory, entry.name);
         if (entry.isDirectory()) return sourceFiles(full);
@@ -24,7 +23,6 @@ function sourceFiles(directory: string): string[] {
 }
 
 function buildsItsOwnBackendUrl(file: string): boolean {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the path comes from the scan above, not from input.
     return /fetch\(\s*backendUrl\(/.test(readFileSync(file, 'utf8'));
 }
 

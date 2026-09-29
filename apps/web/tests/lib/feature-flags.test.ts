@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under the local constant keys. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
@@ -78,4 +77,3 @@ describe('isModuleEnabled reads its variables in a form the bundler can inline',
         );
     });
 });
-/* eslint-enable security/detect-object-injection */

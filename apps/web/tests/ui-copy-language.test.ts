@@ -46,7 +46,6 @@ const readsAsEnglish = (text: string): boolean =>
     text.includes(' ') && ENGLISH.test(text) && !LOOKS_POLISH.test(text);
 
 const findEnglishCopy = (file: string): string[] => {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above, not from input.
     const body = stripComments(readFileSync(file, 'utf8'));
 
     return [...body.matchAll(COPY_ATTRIBUTE)]

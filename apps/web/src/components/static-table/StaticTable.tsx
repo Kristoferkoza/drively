@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/table';
 
 import { cn } from '@/lib/cn';
+import { safeGet } from '@/utils/safe-get';
 
 import {
     isAccessorFnColumn,
@@ -68,9 +69,10 @@ const getCellData = <TData, TValue>(
     return null;
 };
 
-const getWidthClassName = (width: ColumnWidth = 'auto'): string | undefined => {
-    if (width === 'fit') return 'w-[1%] whitespace-nowrap';
-    if (width === 'full') return 'w-full';
+const WIDTH_CLASS_NAMES: Record<ColumnWidth, string | null> = {
+    auto: null,
+    fit: 'w-[1%] whitespace-nowrap',
+    full: 'w-full',
 };
 
 // The pinned edge is drawn with a border, not a drop shadow: the raw slate
@@ -126,7 +128,7 @@ const StaticTableBody = <TData,>({
                 {columns.map((col, colIdx) => {
                     const cellClassName = cn(
                         classNames?.cell,
-                        getWidthClassName(col.width),
+                        safeGet(WIDTH_CLASS_NAMES, col.width),
                         getStickyClassName('cell', col.sticky),
                         col.cellClassName,
                     );

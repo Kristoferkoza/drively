@@ -45,7 +45,6 @@ describe('refreshAuthTokens', () => {
 
     it('has no caller left that asks for its own refresh', () => {
         for (const file of ['src/server/api.ts', 'src/server/headers.ts']) {
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- Two literals from the array above, not input.
             const source = withoutComments(readFileSync(file, 'utf8'));
 
             assert.match(

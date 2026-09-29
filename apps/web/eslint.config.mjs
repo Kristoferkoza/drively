@@ -181,15 +181,6 @@ const fileNameRule = {
     },
 };
 
-const restrictedZodStringFormats = [
-    {
-        selector:
-            "CallExpression[callee.property.name=/^(email|url|uuid)$/][callee.object.callee.property.name='string'][callee.object.callee.object.name='z']",
-        message:
-            'W Zod v4 użyj top-level validatora, np. z.email(), z.url() albo z.uuid().',
-    },
-];
-
 export default defineConfig([
     {
         ignores: [
@@ -244,7 +235,7 @@ export default defineConfig([
         files: ['**/*.{js,jsx,mjs,cjs}'],
     },
 
-    reactHooks.configs.flat.recommended,
+    reactHooks.configs.flat['recommended-latest'],
 
     // The maintained fork: eslint-plugin-jsx-a11y has no eslint 10 release.
     {
@@ -331,7 +322,6 @@ export default defineConfig([
                 'error',
                 ...restrictedExportAllDeclarations,
                 ...restrictedNativeSelectControls,
-                ...restrictedZodStringFormats,
             ],
         },
     },
@@ -351,6 +341,7 @@ export default defineConfig([
                     fixMixedExportsWithInlineTypeSpecifier: true,
                 },
             ],
+            '@typescript-eslint/no-deprecated': ['error'],
             '@typescript-eslint/no-misused-promises': [
                 'error',
                 {
@@ -367,7 +358,6 @@ export default defineConfig([
                 ...restrictedNativeSelectControls,
                 ...restrictedNativeChoiceInputs,
                 ...restrictedNativeDateTimeInputs,
-                ...restrictedZodStringFormats,
             ],
         },
     },
@@ -387,6 +377,15 @@ export default defineConfig([
         },
         rules: {
             ...security.configs.recommended.rules,
+        },
+    },
+
+    {
+        // Paths and keys here come from the repository and the test itself, never from a request.
+        files: ['tests/**', 'scripts/**'],
+        rules: {
+            'security/detect-non-literal-fs-filename': 'off',
+            'security/detect-object-injection': 'off',
         },
     },
 

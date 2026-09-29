@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under one local constant key. */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
@@ -59,4 +58,3 @@ describe('route helpers that decide something', () => {
         assert.equal(getTheoryUnlockPath(), '/teoria');
     });
 });
-/* eslint-enable security/detect-object-injection */

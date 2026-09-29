@@ -17,9 +17,7 @@ const PUBLIC_ROUTE_FAMILIES = [
     ['(public)', 'szkoly-jazdy'],
 ];
 
-const read = (file: string): string =>
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path built from the fixed list above.
-    readFileSync(file, 'utf8');
+const read = (file: string): string => readFileSync(file, 'utf8');
 
 describe('the public site tells you what is loading', () => {
     for (const segments of PUBLIC_ROUTE_FAMILIES) {
@@ -28,14 +26,12 @@ describe('the public site tells you what is loading', () => {
 
         it(`${name} has its own loading screen`, () => {
             assert.ok(
-                // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path built from the fixed list above.
                 existsSync(file),
                 `${name} has nothing to show while it streams in`,
             );
         });
 
         it(`${name} names the wait in text, not silence`, () => {
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- Repo-local path built from the fixed list above.
             if (!existsSync(file)) return;
 
             assert.match(

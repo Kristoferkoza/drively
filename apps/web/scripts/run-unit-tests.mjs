@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-fs-filename -- Test runner walks repo-local paths derived from this script. */
 import { execFileSync } from 'node:child_process';
 import {
     mkdirSync,
@@ -108,5 +107,3 @@ execFileSync(process.execPath, ['--test', testGlob], {
     cwd: rootDir,
     stdio: 'inherit',
 });
-
-/* eslint-enable security/detect-non-literal-fs-filename */
