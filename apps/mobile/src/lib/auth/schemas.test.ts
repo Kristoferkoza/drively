@@ -1,4 +1,4 @@
-import { registerSchema } from './schemas';
+import { loginSchema, registerSchema } from './schemas';
 
 // The backend validates all of this again. These rules exist to tell somebody
 // on a phone what is wrong before they wait for a round trip.
@@ -36,6 +36,15 @@ describe('registerSchema', () => {
         );
         expect(errorFor('phone', { ...VALID, phone: '12' })).toBe(
             'Podaj poprawny numer telefonu',
+        );
+    });
+
+    it('asks for a missing e-mail before judging its format', () => {
+        expect(errorFor('email', { ...VALID, email: '  ' })).toBe(
+            'Podaj adres e-mail',
+        );
+        expect(errorFor('email', { ...VALID, email: 'jan@' })).toBe(
+            'Nieprawidłowy adres e-mail',
         );
     });
 
@@ -95,5 +104,20 @@ describe('registerSchema', () => {
                 confirmPassword: 'Krotkie1',
             }),
         ).toBe('Hasło musi mieć minimum 10 znaków');
+    });
+});
+
+describe('loginSchema', () => {
+    const emailError = (email: string) => {
+        const result = loginSchema.safeParse({ email, password: 'haslo' });
+        return result.success
+            ? null
+            : (result.error.issues[0]?.message ?? null);
+    };
+
+    it('asks for a missing e-mail before judging its format', () => {
+        expect(emailError('')).toBe('Podaj adres e-mail');
+        expect(emailError('jan@')).toBe('Nieprawidłowy adres e-mail');
+        expect(emailError('jan@przyklad.pl')).toBeNull();
     });
 });

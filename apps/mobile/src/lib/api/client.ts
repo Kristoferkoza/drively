@@ -161,7 +161,7 @@ async function sendWithAuth<T>(
 
     if (!res.ok) {
         if (res.status === 401) throw new AuthError();
-        const data = await res.json().catch(() => null);
+        const data: unknown = await res.json().catch(() => null);
         throw new ApiError(
             res.status,
             res.status === TOO_MANY_REQUESTS_STATUS
@@ -237,7 +237,7 @@ export async function login(email: string, password: string): Promise<void> {
         body: JSON.stringify({ email, password }),
     });
 
-    const data = await res.json().catch(() => null);
+    const data: unknown = await res.json().catch(() => null);
     if (!res.ok) {
         // Unverified accounts get a specific code + a Polish message worth keeping.
         const isUnverified = apiErrorCodes(data).includes('email_not_verified');

@@ -55,16 +55,15 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument => ({
     ...overrides,
 });
 
-const readiness = (documents: CourseDocument[]): CourseReadiness =>
-    ({
-        status: 'IN_PROGRESS',
-        badgeLabel: 'W trakcie',
-        theoryExamReady: false,
-        practicalExamReady: false,
-        pkkNumber: '',
-        items: [],
-        documents,
-    }) as CourseReadiness;
+const readiness = (documents: CourseDocument[]): CourseReadiness => ({
+    status: 'IN_PROGRESS',
+    badgeLabel: 'W trakcie',
+    theoryExamReady: false,
+    practicalExamReady: false,
+    pkkNumber: '',
+    items: [],
+    documents,
+});
 
 // Every case names only the inputs it is about; the rest default to absent.
 const build = (input: Partial<FeedInput> = {}) =>

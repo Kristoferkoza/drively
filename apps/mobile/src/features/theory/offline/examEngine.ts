@@ -1,3 +1,5 @@
+import { asPromise } from '@/lib/asPromise';
+
 import type { ExamEngine } from '../examEngine';
 import type { OfflineCatalog } from './catalog';
 import {
@@ -59,33 +61,38 @@ export function offlineExamEngine(
     };
 
     return {
-        restore: async () => {
-            const stored = load();
-            return stored ? store(stored) : null;
-        },
-        start: async (accelerated) =>
-            store(drawOfflineExam(catalog, { now: now(), accelerated })),
-        submit: async (session, answer) => {
-            const stored = load();
-            if (!stored) {
-                return session;
-            }
-            return store(
-                answerOfflineExam(
-                    stored,
-                    session.currentQuestion?.id ?? '',
-                    answer,
-                    now(),
-                ),
-            );
-        },
-        finish: async (session) => {
-            const stored = load();
-            if (!stored) {
-                return session;
-            }
-            return store(finishOfflineExam(stored, now()));
-        },
+        restore: () =>
+            asPromise(() => {
+                const stored = load();
+                return stored ? store(stored) : null;
+            }),
+        start: (accelerated) =>
+            asPromise(() =>
+                store(drawOfflineExam(catalog, { now: now(), accelerated })),
+            ),
+        submit: (session, answer) =>
+            asPromise(() => {
+                const stored = load();
+                if (!stored) {
+                    return session;
+                }
+                return store(
+                    answerOfflineExam(
+                        stored,
+                        session.currentQuestion?.id ?? '',
+                        answer,
+                        now(),
+                    ),
+                );
+            }),
+        finish: (session) =>
+            asPromise(() => {
+                const stored = load();
+                if (!stored) {
+                    return session;
+                }
+                return store(finishOfflineExam(stored, now()));
+            }),
         // A finished attempt leaves the exam file for the outbox, which is the only
         // thing between the learner's work and a history that never hears about it.
         // Keeping the file would reopen a finished exam on the next visit.

@@ -48,12 +48,10 @@ describe('the palette written in two files', () => {
             const declared = readBlock(selector);
 
             const drifted = Object.entries(palette)
-                .filter(
-                    ([key, hex]) => declared[key] !== toChannels(hex as string),
-                )
+                .filter(([key, hex]) => declared[key] !== toChannels(hex))
                 .map(
                     ([key, hex]) =>
-                        `--color-${key}: ${declared[key] ?? '<missing>'} but tokens.json says ${hex} (${toChannels(hex as string)})`,
+                        `--color-${key}: ${declared[key] ?? '<missing>'} but tokens.json says ${hex} (${toChannels(hex)})`,
                 );
 
             expect(drifted).toEqual([]);

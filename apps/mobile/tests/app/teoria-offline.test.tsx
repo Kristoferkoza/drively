@@ -35,7 +35,7 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('@/features/theory/api', () => ({
-    ...jest.requireActual('@/features/theory/api'),
+    ...jest.requireActual<object>('@/features/theory/api'),
     fetchLicenseCategories: jest.fn(),
 }));
 

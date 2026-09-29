@@ -17,13 +17,10 @@ import {
 } from '@/components/ui';
 import { LessonActionRow } from '@/features/courses/LessonActionRow';
 import { MonthSwitch } from '@/features/courses/MonthSwitch';
-import {
-    fetchCourseLessons,
-    fetchMyCourse,
-    type CourseLesson,
-} from '@/features/courses/api';
+import { fetchCourseLessons, type CourseLesson } from '@/features/courses/api';
 import { monthOf, shiftMonth } from '@/features/courses/lessonMonths';
 import { describeNextLesson } from '@/features/courses/nextLesson';
+import { useMyCourse } from '@/features/courses/useMyCourse';
 import {
     formatPracticeAmount,
     formatPracticeUnits,
@@ -64,11 +61,7 @@ export default function CourseLessonsScreen() {
     // The same key and fetcher the course screen uses, so arriving from there costs
     // no request and a cancellation refreshes the header too. It enriches the
     // header rather than gating the screen: if it fails, the month still renders.
-    const courseQuery = useQuery({
-        queryKey: keys.courses.detail(uuid),
-        queryFn: () => fetchMyCourse(uuid),
-        enabled: Boolean(uuid),
-    });
+    const courseQuery = useMyCourse(uuid);
     const course = courseQuery.data;
 
     const policyHours = calendar?.cancellationPolicyHours ?? 0;

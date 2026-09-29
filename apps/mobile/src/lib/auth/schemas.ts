@@ -4,7 +4,7 @@ export const loginSchema = z.object({
     email: z
         .string()
         .min(1, 'Podaj adres e-mail')
-        .email('Nieprawidłowy adres e-mail'),
+        .pipe(z.email('Nieprawidłowy adres e-mail')),
     password: z.string().min(1, 'Podaj hasło'),
 });
 
@@ -70,7 +70,7 @@ export const registerSchema = z
             .string()
             .trim()
             .min(1, 'Podaj adres e-mail')
-            .email('Nieprawidłowy adres e-mail'),
+            .pipe(z.email('Nieprawidłowy adres e-mail')),
         phone: z
             .string()
             .trim()
@@ -102,7 +102,7 @@ export const passwordResetRequestSchema = z.object({
     email: z
         .string()
         .min(1, 'Podaj adres e-mail')
-        .email('Nieprawidłowy adres e-mail'),
+        .pipe(z.email('Nieprawidłowy adres e-mail')),
 });
 
 export type PasswordResetRequestValues = z.infer<

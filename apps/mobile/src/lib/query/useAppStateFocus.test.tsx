@@ -12,10 +12,8 @@ describe('useAppStateFocus', () => {
         const remove = jest.fn();
         jest.spyOn(AppState, 'addEventListener').mockImplementation(
             (_event, handler) => {
-                notify = handler as (status: AppStateStatus) => void;
-                return { remove } as ReturnType<
-                    typeof AppState.addEventListener
-                >;
+                notify = handler;
+                return { remove };
             },
         );
 

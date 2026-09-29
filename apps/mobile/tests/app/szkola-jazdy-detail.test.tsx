@@ -5,7 +5,7 @@ import PublicSchoolScreen from '../../app/(app)/szkola-jazdy/[uuid]';
 
 // The public profile shows `basePrice` unconditionally, as the web profile does: the
 // `priceSource` gate belongs to the comparator only (docs/features/public-school-search.md).
-const mockRouterReplace = jest.fn();
+const mockRouterReplace = jest.fn<void, unknown[]>();
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => ({ uuid: 'school-1' }),
     Stack: { Screen: () => null },
@@ -20,38 +20,37 @@ const mockedFetchSchoolDetail = fetchSchoolDetail as jest.MockedFunction<
     typeof fetchSchoolDetail
 >;
 
-const school = (overrides: Partial<SchoolDetail> = {}): SchoolDetail =>
-    ({
-        uuid: 'school-1',
-        name: 'OSK Testowa',
-        city: 'Warszawa',
-        address: '',
-        description: '',
-        imageUrl: '',
-        logoUrl: '',
-        rating: 4.5,
-        reviewCount: 0,
-        passRate: null,
-        categories: ['B'],
-        courses: [
-            {
-                uuid: 'offer-1',
-                category: 'B',
-                basePrice: 4800,
-                practiceHours: 30,
-                installmentsAvailable: false,
-                isVerified: false,
-                priceSource: '',
-                priceSourceLabel: '',
-                nextCourseStart: null,
-                isComparable: false,
-            },
-        ],
-        reviews: [],
-        isRegistryVerified: false,
-        location: null,
-        ...overrides,
-    }) as SchoolDetail;
+const school = (overrides: Partial<SchoolDetail> = {}): SchoolDetail => ({
+    uuid: 'school-1',
+    name: 'OSK Testowa',
+    city: 'Warszawa',
+    address: '',
+    description: '',
+    imageUrl: '',
+    logoUrl: '',
+    rating: 4.5,
+    reviewCount: 0,
+    passRate: null,
+    categories: ['B'],
+    courses: [
+        {
+            uuid: 'offer-1',
+            category: 'B',
+            basePrice: 4800,
+            practiceHours: 30,
+            installmentsAvailable: false,
+            isVerified: false,
+            priceSource: '',
+            priceSourceLabel: '',
+            nextCourseStart: null,
+            isComparable: false,
+        },
+    ],
+    reviews: [],
+    isRegistryVerified: false,
+    location: null,
+    ...overrides,
+});
 
 describe('PublicSchoolScreen', () => {
     beforeEach(() => {

@@ -6,8 +6,11 @@ import { passwordResetConfirmSchema } from './schemas';
 /** Recovering access from the phone, by the deep link mechanism that confirms an address. */
 
 const lastRequest = () => {
-    const [url, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
-    return { url: String(url), body: JSON.parse(init.body as string) };
+    const [url, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+    return {
+        url: url as string,
+        body: JSON.parse(init?.body as string) as Record<string, unknown>,
+    };
 };
 
 describe('requestPasswordReset', () => {
@@ -53,8 +56,8 @@ describe('confirmPasswordReset', () => {
             confirmPassword: 'BardzoDlugieHaslo1',
         });
 
-        const [, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
-        expect(init.headers).not.toHaveProperty('Authorization');
+        const [, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+        expect(init?.headers).not.toHaveProperty('Authorization');
     });
 
     it('carries an expired link back with the field the screen reads', async () => {

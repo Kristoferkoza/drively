@@ -26,9 +26,9 @@ jest.mock('./storage', () => {
 
 jest.mock('./catalog', () => ({ forgetCachedCatalog: jest.fn() }));
 
-const storage = jest.requireMock('./storage') as {
+const storage = jest.requireMock<{
     __state: { bundle: CatalogBundle | null };
-};
+}>('./storage');
 
 const CODE = 'B';
 

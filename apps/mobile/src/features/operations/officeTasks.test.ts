@@ -25,8 +25,8 @@ const LIVE_TASK = {
 const LIVE_LIST = { tasks: [LIVE_TASK], openCount: 1, overdueCount: 0 };
 
 const lastRequest = () => {
-    const [url, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
-    return { url: String(url), init: init as RequestInit };
+    const [url, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+    return { url: url as string, init: init as RequestInit };
 };
 
 describe('officeTaskSchema', () => {

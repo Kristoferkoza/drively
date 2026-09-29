@@ -14,7 +14,7 @@
         "test": "jest",
         "knip": "knip",
         "check": "pnpm typecheck && pnpm lint && pnpm format:check",
-        "lint": "eslint .",
+        "lint": "eslint . --max-warnings=0",
         "lint:fix": "eslint . --fix"
     },
     "expo": {

@@ -13,7 +13,7 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('@/features/discovery/api', () => ({
-    ...jest.requireActual('@/features/discovery/api'),
+    ...jest.requireActual<object>('@/features/discovery/api'),
     fetchSchoolSearch: jest.fn(),
 }));
 

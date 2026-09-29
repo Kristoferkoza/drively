@@ -29,5 +29,5 @@ export function useElevation(level: ElevationLevel): ViewStyle {
         };
     }
 
-    return { boxShadow: SHADOW[level] } as ViewStyle;
+    return { boxShadow: SHADOW[level] };
 }

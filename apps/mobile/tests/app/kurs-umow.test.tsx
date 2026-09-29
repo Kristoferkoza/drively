@@ -13,7 +13,7 @@ import CourseBookingScreen from '../../app/(app)/kurs/[uuid]/umow';
 // An opening is a time and nothing else, with the vehicle in the accessibility label. The
 // states have a fixed height now, so the last test checks the empty state's action is reachable.
 let mockParams: { uuid: string; przeloz?: string } = { uuid: 'course-1' };
-const mockRouterPush = jest.fn();
+const mockRouterPush = jest.fn<void, unknown[]>();
 
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => mockParams,

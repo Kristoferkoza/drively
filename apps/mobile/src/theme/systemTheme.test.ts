@@ -16,7 +16,9 @@ describe('system theme configuration', () => {
 
     it('tells knip the dependency is load-bearing, not dead', () => {
         // The package has no import site, so knip can only be told, never shown.
-        const knipConfig = require('../../knip.json');
+        const knipConfig = require('../../knip.json') as {
+            ignoreDependencies: string[];
+        };
         expect(knipConfig.ignoreDependencies).toContain('expo-system-ui');
     });
 });

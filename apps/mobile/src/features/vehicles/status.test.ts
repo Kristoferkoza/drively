@@ -62,7 +62,7 @@ describe('getVehicleNotice', () => {
             label: 'Brak terminu',
             description: expect.stringContaining(
                 'Nikt nie wpisał daty ubezpieczenia OC.',
-            ),
+            ) as unknown,
         });
     });
 
@@ -75,7 +75,9 @@ describe('getVehicleNotice', () => {
         ).toMatchObject({
             variant: 'destructive',
             label: 'Termin minął',
-            description: expect.stringContaining('Termin przeglądu już minął.'),
+            description: expect.stringContaining(
+                'Termin przeglądu już minął.',
+            ) as unknown,
         });
     });
 

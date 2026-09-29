@@ -84,7 +84,7 @@ export function FeedTaskRow({ task }: { task: FeedTask }) {
             accessibilityRole="button"
             accessibilityLabel={`${task.title}. ${task.meta}`}
             accessibilityHint={action.label}
-            onPress={() => router.push(action.href as never)}
+            onPress={() => router.push(action.href)}
         >
             {body}
         </Pressable>

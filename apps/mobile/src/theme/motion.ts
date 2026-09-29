@@ -14,7 +14,7 @@ export function useMotion() {
     useEffect(() => {
         let active = true;
 
-        AccessibilityInfo.isReduceMotionEnabled().then((value) => {
+        void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
             // The screen can unmount before the OS answers.
             if (active) setReduced(value);
         });

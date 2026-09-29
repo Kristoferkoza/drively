@@ -12,7 +12,7 @@ describe('queryClient', () => {
         const queryFn = jest.fn().mockRejectedValue(new NetworkError());
 
         await expect(
-            queryClient.fetchQuery({
+            queryClient.query({
                 queryKey: ['offline-probe'],
                 queryFn,
                 retry: false,

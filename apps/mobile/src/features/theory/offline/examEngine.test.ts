@@ -26,8 +26,8 @@ jest.mock('./storage', () => {
     };
 });
 
-const files = (
-    jest.requireMock('./storage') as { __files: Map<string, unknown> }
+const files = jest.requireMock<{ __files: Map<string, unknown> }>(
+    './storage',
 ).__files;
 
 const CODE = 'B';

@@ -27,7 +27,9 @@ const screenAddresses = new Set(
 );
 
 const templates = Object.values(registry).flatMap((group) =>
-    Object.values(group).map((route) => route.template),
+    (Object.values(group) as { template: string }[]).map(
+        (route) => route.template,
+    ),
 );
 
 describe('route registry', () => {

@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { router } from 'expo-router';
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 
 import { ApiError } from '@/lib/api/client';
 import { keys } from '@/lib/query/keys';
@@ -102,7 +102,7 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
     const isFetchingMemberships = membershipsQuery.isFetching;
     useEffect(() => {
         return queryClient.getQueryCache().subscribe((event) => {
-            if (event.query.queryKey[0] === 'memberships') return;
+            if ((event.query.queryKey as QueryKey)[0] === 'memberships') return;
             if (!looksLikeLostAccess(event.query.state.error)) return;
             if (isFetchingMemberships) return;
             void queryClient.refetchQueries({ queryKey: keys.memberships.all });

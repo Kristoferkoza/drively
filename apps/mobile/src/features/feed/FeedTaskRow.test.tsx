@@ -7,16 +7,15 @@ import { type FeedTask } from './tasks';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-const task = (overrides: Partial<FeedTask> = {}): FeedTask =>
-    ({
-        id: 'lesson-proposal',
-        tone: 'warning',
-        title: 'Szkoła proponuje termin jazdy',
-        meta: 'czwartek, 3 września, 14:00 do 16:00',
-        action: { label: 'Potwierdź', href: '/kurs/1' },
-        settled: false,
-        ...overrides,
-    }) as FeedTask;
+const task = (overrides: Partial<FeedTask> = {}): FeedTask => ({
+    id: 'lesson-proposal',
+    tone: 'warning',
+    title: 'Szkoła proponuje termin jazdy',
+    meta: 'czwartek, 3 września, 14:00 do 16:00',
+    action: { label: 'Potwierdź', href: '/kurs/1' },
+    settled: false,
+    ...overrides,
+});
 
 describe('FeedTaskRow', () => {
     it('names the task and its detail', () => {

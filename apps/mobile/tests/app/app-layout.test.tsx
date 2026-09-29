@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import type * as ReactNative from 'react-native';
 
 import { fetchMe } from '@/features/account/api';
 import { saveTokens } from '@/lib/auth/storage';
@@ -12,7 +13,7 @@ jest.mock('expo-router', () => {
     // require, not import: jest hoists this factory above the import block,
     // so a value imported at the top is not in scope when it runs.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { Text } = require('react-native') as typeof import('react-native');
+    const { Text } = require('react-native') as typeof ReactNative;
 
     function MockStack({ children }: { children?: ReactNode }) {
         return <>{children}</>;
@@ -57,14 +58,14 @@ describe('AppLayout', () => {
             email: 'kursant@example.com',
             pendingLegalDocuments: [],
             currentLegalVersions: {},
-        } as unknown as Awaited<ReturnType<typeof fetchMe>>);
+        });
     });
 
     it('hides the Stack header for the (tabs) group instead of leaking its route segment name', async () => {
         renderWithProviders(<AppLayout />);
 
         const tabsScreen = await screen.findByTestId('stack-screen:(tabs)');
-        expect(JSON.parse(tabsScreen.props.children)).toEqual({
+        expect(JSON.parse(String(tabsScreen.props.children))).toEqual({
             headerShown: false,
         });
     });

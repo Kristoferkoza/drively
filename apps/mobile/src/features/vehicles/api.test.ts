@@ -98,7 +98,7 @@ describe('updateSchoolVehicle', () => {
         );
         const init = fetchMock.mock.calls[0][1] as RequestInit;
         expect(init.method).toBe('PATCH');
-        const body = JSON.parse(init.body as string);
+        const body = JSON.parse(init.body as string) as unknown;
         expect(body).toEqual({
             brand: 'Toyota',
             model: 'Yaris',

@@ -9,44 +9,41 @@ import {
     type CourseReadinessItem,
 } from './readiness';
 
-const document = (overrides: Partial<CourseDocument>): CourseDocument =>
-    ({
-        uuid: 'doc-1',
-        type: 'PKK',
-        typeLabel: 'Profil kandydata na kierowcę',
-        typeDescription: '',
-        state: 'MISSING',
-        required: true,
-        documentNumber: '',
-        note: '',
-        verifiedAt: null,
-        ...overrides,
-    }) as CourseDocument;
+const document = (overrides: Partial<CourseDocument>): CourseDocument => ({
+    uuid: 'doc-1',
+    type: 'PKK',
+    typeLabel: 'Profil kandydata na kierowcę',
+    typeDescription: '',
+    state: 'MISSING',
+    required: true,
+    documentNumber: '',
+    note: '',
+    verifiedAt: null,
+    ...overrides,
+});
 
 const readinessItem = (
     overrides: Partial<CourseReadinessItem>,
-): CourseReadinessItem =>
-    ({
-        key: 'item',
-        label: 'Pozycja',
-        description: '',
-        status: 'MISSING',
-        required: true,
-        automatic: true,
-        ...overrides,
-    }) as CourseReadinessItem;
+): CourseReadinessItem => ({
+    key: 'item',
+    label: 'Pozycja',
+    description: '',
+    status: 'MISSING',
+    required: true,
+    automatic: true,
+    ...overrides,
+});
 
-const readiness = (overrides: Partial<CourseReadiness>): CourseReadiness =>
-    ({
-        status: 'IN_PROGRESS',
-        badgeLabel: 'W trakcie',
-        theoryExamReady: false,
-        practicalExamReady: false,
-        pkkNumber: '',
-        items: [],
-        documents: [],
-        ...overrides,
-    }) as CourseReadiness;
+const readiness = (overrides: Partial<CourseReadiness>): CourseReadiness => ({
+    status: 'IN_PROGRESS',
+    badgeLabel: 'W trakcie',
+    theoryExamReady: false,
+    practicalExamReady: false,
+    pkkNumber: '',
+    items: [],
+    documents: [],
+    ...overrides,
+});
 
 describe('document statuses', () => {
     it('separates "we are looking at it" from "we are waiting for you"', () => {

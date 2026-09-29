@@ -10,7 +10,7 @@ import { updateSchoolVehicle, type Vehicle } from './api';
 // backend write serializer replaces any field it does not receive with that field's
 // own default. The last three tests pin what the redesign of this card got wrong.
 jest.mock('./api', () => ({
-    ...jest.requireActual('./api'),
+    ...jest.requireActual<object>('./api'),
     updateSchoolVehicle: jest.fn(),
 }));
 

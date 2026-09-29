@@ -32,8 +32,8 @@ jest.mock('./storage', () => {
 jest.mock('./api', () => ({ uploadOfflineExam: jest.fn() }));
 jest.mock('../api', () => ({ submitQuickReviewAnswer: jest.fn() }));
 
-const files = (
-    jest.requireMock('./storage') as { __files: Map<string, unknown> }
+const files = jest.requireMock<{ __files: Map<string, unknown> }>(
+    './storage',
 ).__files;
 const upload = uploadOfflineExam as jest.Mock;
 const submit = submitQuickReviewAnswer as jest.Mock;

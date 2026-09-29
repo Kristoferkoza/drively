@@ -471,6 +471,6 @@ function getFirstEmailError(data: unknown): string | null {
     if (!data || typeof data !== 'object') return null;
     const emailErrors = (data as { email?: unknown }).email;
     if (!Array.isArray(emailErrors)) return null;
-    const first = emailErrors[0];
+    const first: unknown = emailErrors[0];
     return typeof first === 'string' ? first : null;
 }

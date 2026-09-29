@@ -30,7 +30,7 @@ type ParityVectors = {
 };
 
 // The same file the backend tests read, so a rule changed on one side fails the other.
-const VECTORS: ParityVectors = JSON.parse(
+const VECTORS = JSON.parse(
     readFileSync(
         join(
             __dirname,
@@ -46,7 +46,7 @@ const VECTORS: ParityVectors = JSON.parse(
         ),
         'utf8',
     ),
-);
+) as ParityVectors;
 
 const START = new Date('2026-08-21T10:00:00.000Z');
 

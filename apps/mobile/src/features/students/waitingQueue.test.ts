@@ -65,11 +65,11 @@ describe('fetchSchoolStudentsWaitingInstructor', () => {
 
         await fetchSchoolStudentsWaitingInstructor('s-1');
 
-        const [url] = (globalThis.fetch as jest.Mock).mock.calls[0];
-        expect(String(url)).toContain(
+        const url = jest.mocked(globalThis.fetch).mock.calls[0][0] as string;
+        expect(url).toContain(
             '/api/v1/schools/memberships/s-1/students/waiting-instructor/',
         );
-        expect(String(url)).toContain('limit=100');
+        expect(url).toContain('limit=100');
     });
 
     it('keeps the total, so a truncated queue can say how much it cut', async () => {

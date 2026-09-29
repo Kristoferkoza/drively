@@ -26,6 +26,7 @@ import {
 } from '@/components/ui';
 import { NetworkError } from '@/lib/api/client';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
+import { asPromise } from '@/lib/asPromise';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
@@ -152,22 +153,21 @@ export function PracticeScreen({
         }
         return {
             offline: true,
-            fetch: async () => drawOffline(offlineCatalog),
-            // The question carries its own correct answer once it comes from the
-            // download, so grading is the object in hand. Queueing happens in the
-            // same step: a result shown but never recorded is the bug this replaces.
-            submit: async (question, answer) => {
-                if (!isFromDownload(question)) {
-                    throw new Error(
-                        `Question ${question.sourceQuestionId} did not come from the download.`,
+            fetch: () => asPromise(() => drawOffline(offlineCatalog)),
+            // A downloaded question carries its own answer: grade and queue it in one step.
+            submit: (question, answer) =>
+                asPromise(() => {
+                    if (!isFromDownload(question)) {
+                        throw new Error(
+                            `Question ${question.sourceQuestionId} did not come from the download.`,
+                        );
+                    }
+                    return recordOfflineAnswer(
+                        offlineCatalog.licenseCategory,
+                        question,
+                        answer,
                     );
-                }
-                return recordOfflineAnswer(
-                    offlineCatalog.licenseCategory,
-                    question,
-                    answer,
-                );
-            },
+                }),
         };
     }, [offlineCatalog, drawOffline, fetchQuestions, submitAnswer]);
 

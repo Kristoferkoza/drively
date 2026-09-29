@@ -29,7 +29,7 @@ jest.mock('@/features/lessons/listApi', () => ({
 }));
 
 jest.mock('@/features/documentation/backlog', () => ({
-    ...jest.requireActual('@/features/documentation/backlog'),
+    ...jest.requireActual<object>('@/features/documentation/backlog'),
     fetchDocumentationBacklog: jest.fn(),
 }));
 

@@ -21,9 +21,7 @@ describe('apiFetch', () => {
         await saveTokens('access-1', 'refresh-1');
         globalThis.fetch = jest
             .fn()
-            .mockRejectedValue(
-                new TypeError('Network request failed'),
-            ) as unknown as typeof fetch;
+            .mockRejectedValue(new TypeError('Network request failed'));
 
         await expect(apiFetch('/api/v1/courses/')).rejects.toBeInstanceOf(
             NetworkError,
@@ -185,7 +183,7 @@ describe('fetchValidated', () => {
             fetchValidated(schema, '/api/v1/courses/1/'),
         ).rejects.toBeInstanceOf(z.ZodError);
 
-        const [message, issues] = logged.mock.calls[0];
+        const [message, issues] = logged.mock.calls[0] as unknown[];
         expect(message).toContain('/api/v1/courses/1/');
         expect(issues).toEqual(
             expect.arrayContaining([

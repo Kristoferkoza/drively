@@ -19,15 +19,15 @@ export function fakeResponse(body: unknown, status = 200): Response {
 }
 
 // Install a handler as global.fetch and return the jest mock for call assertions.
-export function mockFetch(handler: FetchHandler): jest.Mock {
+export function mockFetch(handler: FetchHandler) {
     const fn = jest.fn((input: unknown, init?: RequestInit) =>
         Promise.resolve(handler(String(input), init)),
     );
-    global.fetch = fn as unknown as typeof fetch;
+    global.fetch = fn;
     return fn;
 }
 
 // Shorthand: every request resolves to the same JSON body/status.
-export function mockFetchJson(body: unknown, status = 200): jest.Mock {
+export function mockFetchJson(body: unknown, status = 200) {
     return mockFetch(() => fakeResponse(body, status));
 }

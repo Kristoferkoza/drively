@@ -21,8 +21,8 @@ const VALUES = {
 };
 
 const lastRequestBody = () => {
-    const [, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
-    return JSON.parse(init.body as string);
+    const [, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+    return JSON.parse(init?.body as string) as Record<string, unknown>;
 };
 
 describe('register', () => {
@@ -50,8 +50,8 @@ describe('register', () => {
 
         await register(VALUES);
 
-        const [, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
-        expect(init.headers).not.toHaveProperty('Authorization');
+        const [, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+        expect(init?.headers).not.toHaveProperty('Authorization');
     });
 
     it('surfaces a backend field error rather than a generic failure', async () => {

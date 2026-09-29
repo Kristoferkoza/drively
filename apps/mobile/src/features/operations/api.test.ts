@@ -34,7 +34,7 @@ const LIVE_RESPONSE = {
 };
 
 const lastRequestUrl = () =>
-    String((globalThis.fetch as jest.Mock).mock.calls[0][0]);
+    jest.mocked(globalThis.fetch).mock.calls[0][0] as string;
 
 describe('inboxSchema', () => {
     it('accepts the response the backend really sends', () => {

@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import type * as ReactNative from 'react-native';
 
 import { render } from '@testing-library/react-native';
 
@@ -18,7 +19,7 @@ jest.mock('expo-router', () => {
     // require, not import: jest hoists this factory above the import block,
     // so a value imported at the top is not in scope when it runs.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { Text } = require('react-native') as typeof import('react-native');
+    const { Text } = require('react-native') as typeof ReactNative;
 
     function MockStack({
         children,
@@ -108,7 +109,7 @@ describe('TheoryLayout', () => {
             email: 'kursant@example.com',
             pendingLegalDocuments: [],
             currentLegalVersions: {},
-        } as unknown as Awaited<ReturnType<typeof fetchMe>>);
+        });
 
         const app = renderWithProviders(<AppLayout />);
         const appOptions = optionsOf(await app.findByTestId('stack-options'));

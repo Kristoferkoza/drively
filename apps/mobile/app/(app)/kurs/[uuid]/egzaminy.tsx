@@ -25,7 +25,6 @@ import {
 import {
     createStateExam,
     fetchCourseExams,
-    fetchMyCourse,
     updateStateExam,
     type CourseExam,
 } from '@/features/courses/api';
@@ -38,6 +37,7 @@ import {
     type StateExamDraft,
 } from '@/features/courses/stateExamDraft';
 import { EXAM_STATUS } from '@/features/courses/status';
+import { useMyCourse } from '@/features/courses/useMyCourse';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import {
@@ -90,11 +90,7 @@ export default function CourseExamsScreen() {
     // The exams payload carries no licence category, which the header plate
     // needs. Same key as the course screen, so arriving from there is free, and
     // a failure leaves the exams rendered rather than gating the screen.
-    const { data: course } = useQuery({
-        queryKey: keys.courses.detail(uuid),
-        queryFn: () => fetchMyCourse(uuid),
-        enabled: Boolean(uuid),
-    });
+    const { data: course } = useMyCourse(uuid);
 
     const { scheduled, finished, passedCount } = useMemo(() => {
         const all = exams ?? [];

@@ -7,8 +7,8 @@ import SchoolLessonDetailScreen from '../../app/(app)/szkola/jazda/[uuid]';
 
 // The "Tablica" header over row groups: the licence category stays reachable by a screen
 // reader, and a lesson that cannot be loaded offers a way out.
-const mockPush = jest.fn();
-const mockReplace = jest.fn();
+const mockPush = jest.fn<void, unknown[]>();
+const mockReplace = jest.fn<void, unknown[]>();
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => ({ uuid: 'lesson-1' }),
     Stack: { Screen: () => null },

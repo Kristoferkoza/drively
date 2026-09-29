@@ -426,7 +426,7 @@ function InboxRow({
                 accessible
                 accessibilityRole="button"
                 accessibilityLabel={spoken}
-                onPress={() => router.push(href as never)}
+                onPress={() => router.push(href)}
                 className={cn(rowClassName, 'active:bg-muted')}
             >
                 {content}

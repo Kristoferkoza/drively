@@ -218,9 +218,7 @@ export default function NotificationsScreen() {
                                                       );
                                                   }
                                                   if (route) {
-                                                      router.push(
-                                                          route as never,
-                                                      );
+                                                      router.push(route);
                                                   }
                                               }
                                             : undefined

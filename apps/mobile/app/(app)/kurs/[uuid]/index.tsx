@@ -1,7 +1,6 @@
 import { Linking, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 
-import { useQuery } from '@tanstack/react-query';
 import {
     BookOpen,
     CalendarClock,
@@ -27,9 +26,10 @@ import {
     ScreenHeader,
     Text,
 } from '@/components/ui';
-import { fetchMyCourse, type MyCourseDetail } from '@/features/courses/api';
+import { type MyCourseDetail } from '@/features/courses/api';
 import { describeNextLesson } from '@/features/courses/nextLesson';
 import { COURSE_STATUS } from '@/features/courses/status';
+import { useMyCourse } from '@/features/courses/useMyCourse';
 import {
     formatPracticeAmount,
     formatPracticeUnits,
@@ -37,7 +37,6 @@ import {
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
-import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { courseRoutes, tabRoutes } from '@/lib/routes';
 
@@ -71,16 +70,7 @@ const NO_INSTRUCTOR =
 export default function CourseDetailScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
 
-    const {
-        data: course,
-        isLoading,
-        error,
-        refetch,
-    } = useQuery({
-        queryKey: keys.courses.detail(uuid),
-        queryFn: () => fetchMyCourse(uuid),
-        enabled: Boolean(uuid),
-    });
+    const { data: course, isLoading, error, refetch } = useMyCourse(uuid);
 
     useAuthErrorSignOut(error);
 

@@ -18,12 +18,12 @@ import {
 } from '@/components/ui';
 import {
     fetchCourseChat,
-    fetchMyCourse,
     markCourseChatRead,
     sendCourseChatMessage,
     type ChatMessage,
     type CourseChat,
 } from '@/features/courses/api';
+import { useMyCourse } from '@/features/courses/useMyCourse';
 import { ReportButton } from '@/features/moderation/ReportButton';
 import { reportCourseChatMessage } from '@/features/moderation/api';
 import {
@@ -76,18 +76,14 @@ export default function CourseChatScreen() {
     // The chat payload carries no licence category, which the header plate
     // needs. Same key as the course screen, so arriving from there is free, and
     // a failure leaves the thread rendered rather than gating it.
-    const { data: course } = useQuery({
-        queryKey: keys.courses.detail(uuid),
-        queryFn: () => fetchMyCourse(uuid),
-        enabled: Boolean(uuid),
-    });
+    const { data: course } = useMyCourse(uuid);
 
-    // Read the unread boundary, then clear it. `fetchQuery` rather than the query
+    // Read the unread boundary, then clear it. `query` rather than the one
     // above, whose cache may hold the previous visit's zero. The answer lives in
     // the mutation, because nothing invalidates a mutation result.
     const opening = useMutation({
         mutationFn: async () => {
-            const opened = await queryClient.fetchQuery({
+            const opened = await queryClient.query({
                 queryKey: chatKey,
                 queryFn: () => fetchCourseChat(uuid),
                 staleTime: 0,

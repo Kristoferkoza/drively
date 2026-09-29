@@ -26,7 +26,7 @@ jest.mock('@/features/account/api', () => ({
 }));
 
 jest.mock('@/features/account/security', () => ({
-    ...jest.requireActual('@/features/account/security'),
+    ...jest.requireActual<object>('@/features/account/security'),
     deleteAccount: jest.fn(),
 }));
 

@@ -1,3 +1,4 @@
+import { type ReactElement } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
 
 import { render, screen } from '@testing-library/react-native';
@@ -46,6 +47,8 @@ describe('Screen', () => {
             </Screen>,
         );
         const scrollView = screen.UNSAFE_getByType(ScrollView);
-        expect(scrollView.props.refreshControl.type).toBe(RefreshControl);
+        expect((scrollView.props.refreshControl as ReactElement).type).toBe(
+            RefreshControl,
+        );
     });
 });

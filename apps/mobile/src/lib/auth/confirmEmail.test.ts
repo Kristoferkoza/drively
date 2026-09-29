@@ -7,8 +7,11 @@ import { confirmEmailVerification } from './api';
  */
 
 const lastRequest = () => {
-    const [url, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
-    return { url: String(url), body: JSON.parse(init.body as string) };
+    const [url, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+    return {
+        url: url as string,
+        body: JSON.parse(init?.body as string) as Record<string, unknown>,
+    };
 };
 
 describe('confirmEmailVerification', () => {
@@ -27,8 +30,8 @@ describe('confirmEmailVerification', () => {
 
         await confirmEmailVerification('MQ', 'abc-123');
 
-        const [, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
-        expect(init.headers).not.toHaveProperty('Authorization');
+        const [, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+        expect(init?.headers).not.toHaveProperty('Authorization');
     });
 
     it('surfaces an expired link as an error the screen can name', async () => {
