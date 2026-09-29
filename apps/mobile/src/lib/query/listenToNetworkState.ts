@@ -20,7 +20,7 @@ export function listenToNetworkState(): void {
         // connected, so the state is read again once the switch has settled.
         const subscription = Network.addNetworkStateListener(() => {
             clearTimeout(settle);
-            settle = setTimeout(read, 1000);
+            settle = setTimeout(() => void read(), 1000);
         });
         void read();
 

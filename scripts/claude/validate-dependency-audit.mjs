@@ -16,7 +16,12 @@ export const THRESHOLD = 'high';
 
 // Reviewed exceptions keyed by advisory ID (pnpm's for npm, GHSA for Python):
 // `"<id>": { reason: "<why it does not block, for a stranger>" }`.
-export const ACCEPTED_ADVISORIES = new Map();
+const EXPO_METRO_IMAGE_SIZE =
+    'image-size 1.x reaches the app only through @expo/metro, which reads the dimensions of our own bundled images at build time; the fix is 2.x, which Expo SDK 54 does not accept';
+export const ACCEPTED_ADVISORIES = new Map([
+    ['1239765', { reason: EXPO_METRO_IMAGE_SIZE }],
+    ['1239766', { reason: EXPO_METRO_IMAGE_SIZE }],
+]);
 
 export function meetsThreshold(severity, threshold = THRESHOLD) {
     const rank = SEVERITY_RANK[severity];

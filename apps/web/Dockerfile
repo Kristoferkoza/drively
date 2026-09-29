@@ -12,12 +12,12 @@
 # runtime image holds a server and its dependencies instead of a workspace.
 # Nothing here names a hosting provider (owner's decision C3, 2026-08-01).
 
-FROM node:22-alpine AS base
+FROM node:24-alpine AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 # The version the repository pins in packageManager. Pinning it here too keeps
 # the image from installing with whatever pnpm ships next.
-RUN corepack enable && corepack prepare pnpm@10.11.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
 WORKDIR /repo
 
 # --- dependencies -----------------------------------------------------------
@@ -63,7 +63,7 @@ ENV INTERNAL_API_URL=$INTERNAL_API_URL
 RUN cd apps/web && pnpm exec next build
 
 # --- runtime ----------------------------------------------------------------
-FROM node:22-alpine AS runtime
+FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000

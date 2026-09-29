@@ -14,7 +14,7 @@ All project documentation lives in [`docs/`](docs/README.md); the app directorie
 
 ## Requirements
 
-- Node.js >= 20.9 and pnpm 10 (`packageManager` is pinned in `package.json`)
+- Node.js 24 (`.node-version`) and pnpm 10 (`packageManager` is pinned in `package.json`)
 - Podman with `podman compose` for the backend containers
 
 ## Common commands

@@ -66,7 +66,7 @@ na bezposrednie pluginy:
 - `eslint-plugin-security@4` (v3 wolal usuniete `context.getSourceCode()`),
 - `eslint` / `@eslint/js` -> 10.
 
-**Utracone reguly:** `eslint-plugin-react` (uzywana byla tylko `react/function-component-definition`) i `eslint-plugin-jsx-a11y` (dostepnosc) - brak wersji pod eslint 10. Do przywrocenia, gdy wtyczki dogonia eslint 10.
+**Utracone reguly:** `eslint-plugin-react` (uzywana byla tylko `react/function-component-definition`) - brak wersji pod eslint 10. Dostępność wróciła 2026-09-29 przez `eslint-plugin-jsx-a11y-x`, utrzymywany fork z obsługą eslint 10. Ta sama wtyczka `eslint-plugin-react` trzyma `apps/mobile` na eslint 9: `eslint-config-expo` ją pakuje, a pod eslint 10 pada na `context.getFilename`.
 
 - **Rollback:** trywialny (devDeps + `eslint.config.mjs`).
 

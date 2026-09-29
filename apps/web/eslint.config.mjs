@@ -1,11 +1,12 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import comments from '@eslint-community/eslint-plugin-eslint-comments';
+import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import js from '@eslint/js';
 import next from '@next/eslint-plugin-next';
 import prettier from 'eslint-config-prettier';
 import tailwindcss from 'eslint-plugin-better-tailwindcss';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import security from 'eslint-plugin-security';
 import { defineConfig } from 'eslint/config';
@@ -211,18 +212,7 @@ export default defineConfig([
         },
     },
 
-    {
-        plugins: {
-            '@eslint-community/eslint-comments': comments,
-        },
-        rules: {
-            '@eslint-community/eslint-comments/disable-enable-pair': 'error',
-            '@eslint-community/eslint-comments/no-aggregating-enable': 'error',
-            '@eslint-community/eslint-comments/no-duplicate-disable': 'error',
-            '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
-            '@eslint-community/eslint-comments/no-unused-enable': 'error',
-        },
-    },
+    comments.recommended,
 
     // Next.js rules without eslint-config-next, whose bundled react and jsx-a11y plugins
     // have no eslint 10 release; typescript-eslint provides the TS rules below.
@@ -238,6 +228,22 @@ export default defineConfig([
     ...tseslint.configs.recommended,
 
     reactHooks.configs.flat.recommended,
+
+    // The maintained fork: eslint-plugin-jsx-a11y has no eslint 10 release.
+    {
+        ...jsxA11y.configs.recommended,
+        files: ['**/*.{jsx,tsx}'],
+        rules: {
+            ...jsxA11y.configs.recommended.rules,
+            // Off until their current violations are fixed.
+            'jsx-a11y-x/alt-text': 'off',
+            'jsx-a11y-x/click-events-have-key-events': 'off',
+            'jsx-a11y-x/no-autofocus': 'off',
+            'jsx-a11y-x/no-noninteractive-element-interactions': 'off',
+            'jsx-a11y-x/no-noninteractive-tabindex': 'off',
+            'jsx-a11y-x/no-static-element-interactions': 'off',
+        },
+    },
 
     {
         files: ['**/*.{js,jsx,ts,tsx}'],

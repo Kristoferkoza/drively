@@ -92,7 +92,8 @@ export const useHookFormActionState = <
     );
 
     const form = useForm<z.input<S>, unknown, z.output<S>>({
-        resolver: zodResolver(schema),
+        // Naming `S` picks the Zod 4 overload; inferred, a generic schema matches the Zod 3 one.
+        resolver: zodResolver<FieldValues, unknown, unknown, S>(schema),
         defaultValues: defaultFormValues,
     });
 

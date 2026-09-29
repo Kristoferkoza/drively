@@ -3,5 +3,8 @@
     "entry": ["tests/**/*.test.ts"],
     "project": ["src/**/*.{ts,tsx}", "src/**/*.css"],
     "ignoreDependencies": ["server-only"],
-    "tags": ["-knipignore"]
+    "tags": ["-knipignore"],
+    "rules": {
+        "catalogReferences": "off"
+    }
 }
