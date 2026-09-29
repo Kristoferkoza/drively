@@ -42,6 +42,7 @@ const glyph = cva('shrink-0', {
 interface SignTileProps extends VariantProps<typeof signTile> {
     icon: LucideIcon;
     className?: string;
+    iconClassName?: string;
 }
 
 // A rounded blue square echoing the L-plate, used for features and steps.
@@ -50,12 +51,13 @@ export const SignTile = ({
     variant,
     size,
     className,
+    iconClassName,
 }: SignTileProps) => (
     <div
         className={cn(signTile({ variant, size }), className)}
         aria-hidden="true"
     >
-        <Icon className={glyph({ size })} />
+        <Icon className={cn(glyph({ size }), iconClassName)} />
     </div>
 );
 

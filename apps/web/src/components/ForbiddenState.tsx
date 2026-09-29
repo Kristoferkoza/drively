@@ -1,82 +1,21 @@
 import type { ReactNode } from 'react';
 
-import { cva, type VariantProps } from 'class-variance-authority';
 import { Lock } from 'lucide-react';
 
-import { cn } from '@/lib/cn';
+import { StateFrame, type StateFrameProps } from '@/components/StateFrame';
 
 // A missing permission is not an empty state: the section exists and the role
 // does not cover it, so this says so and points at asking for access.
-const forbiddenStateVariants = cva(
-    'flex w-full flex-col items-center justify-center text-center',
-    {
-        variants: {
-            variant: {
-                default:
-                    'bg-background gap-4 overflow-hidden rounded-lg border px-6 py-10',
-                card: 'bg-card gap-4 overflow-hidden rounded-lg border p-6',
-                inline: 'gap-3 px-2 py-4',
-            },
-        },
-        defaultVariants: {
-            variant: 'default',
-        },
+export const ForbiddenState = (
+    props: StateFrameProps & {
+        /** Why, and whom to ask. In the school panel it comes from `area-denial.ts`. */
+        description: ReactNode;
     },
-);
-
-type ForbiddenStateProps = {
-    title: string;
-    /** Why, and whom to ask. In the school panel it comes from `area-denial.ts`. */
-    description: ReactNode;
-    variant?: VariantProps<typeof forbiddenStateVariants>['variant'];
-    /** Heading level, as in EmptyState, to keep the page outline correct. */
-    titleAs?: 'h1' | 'h2' | 'h3' | 'h4' | 'p';
-    /** Optional action, usually EmptyStateAction with a link back. */
-    action?: ReactNode;
-    className?: string;
-};
-
-export const ForbiddenState = ({
-    title,
-    description,
-    variant = 'default',
-    titleAs: TitleTag = 'h2',
-    action,
-    className,
-}: ForbiddenStateProps) => (
-    <div
+) => (
+    <StateFrame
         data-slot="forbidden-state"
-        className={cn(forbiddenStateVariants({ variant }), className)}
-    >
-        <div
-            className={cn(
-                'text-warning-text flex items-center justify-center bg-yellow-500/12',
-                variant === 'inline'
-                    ? 'size-10 rounded-lg'
-                    : 'size-14 rounded-md',
-            )}
-            aria-hidden="true"
-        >
-            <Lock className={variant === 'inline' ? 'size-5' : 'size-7'} />
-        </div>
-
-        <div className="space-y-2">
-            <TitleTag
-                className={cn(
-                    'font-heading font-bold',
-                    variant === 'inline' ? 'text-base' : 'text-xl',
-                )}
-            >
-                {title}
-            </TitleTag>
-
-            {description && (
-                <p className="text-muted-foreground max-w-prose text-sm text-balance">
-                    {description}
-                </p>
-            )}
-        </div>
-
-        {action && <div>{action}</div>}
-    </div>
+        icon={Lock}
+        tone="text-warning-text bg-yellow-500/12"
+        {...props}
+    />
 );

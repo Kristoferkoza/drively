@@ -10,29 +10,43 @@ import {
 // An empty state leads to an action; a missing permission is a separate
 // pattern. This guard reads the primitives' sources, with paths literal
 // against the runner's cwd (`apps/web`).
+const stateFrameSource = readFileSync('src/components/StateFrame.tsx', 'utf8');
 const emptyStateSource = readFileSync('src/components/EmptyState.tsx', 'utf8');
 const forbiddenStateSource = readFileSync(
     'src/components/ForbiddenState.tsx',
     'utf8',
 );
+const sectionStateSources = {
+    EmptyState: emptyStateSource,
+    ErrorState: readFileSync('src/components/ErrorState.tsx', 'utf8'),
+    ForbiddenState: forbiddenStateSource,
+    LoadingState: readFileSync('src/components/LoadingState.tsx', 'utf8'),
+};
 
-describe('EmptyState in the theme grammar', () => {
+describe('the section state frame in the theme grammar', () => {
     it('the icon tile is a SignTile (DS-03 theme), not a grey square', () => {
         // The opening tag, since `/SignTile/` alone is satisfied by the import line.
-        assert.match(emptyStateSource, /<SignTile\b/);
-        assert.doesNotMatch(emptyStateSource, /bg-muted text-muted-foreground/);
+        assert.match(stateFrameSource, /<SignTile\b/);
+        assert.doesNotMatch(stateFrameSource, /bg-muted text-muted-foreground/);
     });
 
     it('surfaces use the section radius and no shadow', () => {
-        assert.match(emptyStateSource, /rounded-lg/);
-        assert.doesNotMatch(emptyStateSource, /rounded-2xl|rounded-xl/);
-        assert.doesNotMatch(emptyStateSource, /shadow-sm/);
+        assert.match(stateFrameSource, /rounded-lg/);
+        assert.doesNotMatch(stateFrameSource, /rounded-2xl|rounded-xl/);
+        assert.doesNotMatch(stateFrameSource, /shadow-sm/);
     });
 
     it('the title speaks in the heading role and has an action slot', () => {
-        assert.match(emptyStateSource, /font-heading/);
-        // The conditional render, since `/action/` alone is satisfied by the prop's doc comment.
-        assert.match(emptyStateSource, /\{action\s*&&/);
+        assert.match(stateFrameSource, /font-heading/);
+        // The conditional render, since `/action/` alone is satisfied by the prop's type.
+        assert.match(stateFrameSource, /\{action\s*&&/);
+    });
+
+    it('every section state renders through it and keeps no frame of its own', () => {
+        for (const [name, source] of Object.entries(sectionStateSources)) {
+            assert.match(source, /<StateFrame\b/, name);
+            assert.doesNotMatch(source, /cva\(|font-heading|max-w-prose/, name);
+        }
     });
 });
 
@@ -42,24 +56,21 @@ describe('ForbiddenState: a pattern of its own for a missing permission', () => 
     });
 
     it('a warning-toned tile with a padlock, distinguishable from an empty state', () => {
-        // The opening tag, not the lucide-react import line.
-        assert.match(forbiddenStateSource, /<Lock\b/);
-        assert.match(forbiddenStateSource, /warning-text/);
-        assert.doesNotMatch(forbiddenStateSource, /SignTile/);
+        assert.match(forbiddenStateSource, /icon=\{Lock\}/);
+        assert.match(forbiddenStateSource, /tone="[^"]*warning-text/);
+        // The empty state keeps the sign's own blue.
+        assert.doesNotMatch(emptyStateSource, /tone=/);
     });
 
     it('has no copy of its own, so every refusal names its section', () => {
         // A default once told the office to ask the office; the school panel
         // takes its sentence from area-denial.ts instead.
-        assert.match(forbiddenStateSource, /title: string;/);
+        assert.match(stateFrameSource, /title: string;/);
         assert.match(forbiddenStateSource, /description: ReactNode;/);
-        assert.doesNotMatch(forbiddenStateSource, /(title|description) = '/);
-    });
-
-    it('speaks the same surface grammar as the rest of the system', () => {
-        assert.match(forbiddenStateSource, /rounded-lg/);
-        assert.match(forbiddenStateSource, /font-heading/);
-        assert.doesNotMatch(forbiddenStateSource, /shadow-sm/);
+        assert.doesNotMatch(
+            forbiddenStateSource,
+            /title\?:|(title|description) = '/,
+        );
     });
 });
 
