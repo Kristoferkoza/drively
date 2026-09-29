@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from rest_framework import serializers
 
 from ..choices import (
@@ -43,7 +41,7 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PaymentComplaint
-        fields = (
+        fields: tuple[str, ...] = (
             "uuid",
             "checkoutSessionUuid",
             "complaintType",
@@ -63,7 +61,7 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
             "updatedAt",
         )
 
-    def get_refundableAmount(self, complaint) -> Decimal:
+    def get_refundableAmount(self, complaint) -> int:
         return get_refundable_amount_for_session(complaint.checkout_session)
 
     def get_canBeCancelledByUser(self, complaint) -> bool:

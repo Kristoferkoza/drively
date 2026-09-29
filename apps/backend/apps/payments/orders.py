@@ -58,7 +58,7 @@ def ensure_order_for_session(session: PaymentCheckoutSession) -> PaymentOrder:
                 "checkoutSessionUuid": str(session.uuid),
                 "providerReference": session.provider_reference,
                 "sellerAccountUuid": (
-                    str(session.seller_account.uuid) if session.seller_account_id else None
+                    str(session.seller_account.uuid) if session.seller_account else None
                 ),
             },
         },
@@ -127,7 +127,7 @@ def ensure_primary_order_line_for_session(
     session: PaymentCheckoutSession,
 ) -> PaymentOrderLine:
     line_label = session.source_label or (
-        session.price.label if session.price_id else session.product.name
+        session.price.label if session.price else session.product.name
     )
     line_quantity = 1
     unit_amount = session.amount
@@ -149,7 +149,7 @@ def ensure_primary_order_line_for_session(
             "source_type": session.source_type,
             "source_id": session.source_id,
             "metadata": {
-                "priceCode": session.price.code if session.price_id else "",
+                "priceCode": session.price.code if session.price else "",
                 "productCode": session.product.code,
                 "sourceLabel": session.source_label,
                 "quantity": line_quantity,
@@ -260,7 +260,7 @@ def ensure_course_enrollment_order_lines(
             "source_type": session.source_type,
             "source_id": session.source_id,
             "metadata": {
-                "priceCode": session.price.code if session.price_id else "",
+                "priceCode": session.price.code if session.price else "",
                 "productCode": session.product.code,
                 "sourceLabel": session.source_label,
                 "lineType": "course_enrollment",

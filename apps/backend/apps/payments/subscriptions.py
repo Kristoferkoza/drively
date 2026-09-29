@@ -20,7 +20,7 @@ def create_subscription_for_session(
 ) -> PaymentSubscription | None:
     if session.product.access_mode != PaymentAccessMode.SUBSCRIPTION:
         return None
-    if not session.price_id or not expires_at:
+    if not session.price or not expires_at:
         return None
 
     subscription, created = PaymentSubscription.objects.update_or_create(
@@ -53,7 +53,7 @@ def create_subscription_for_session(
             checkout_session=session,
             payload={
                 "subscriptionUuid": str(subscription.uuid),
-                "priceCode": session.price.code if session.price_id else "",
+                "priceCode": session.price.code if session.price else "",
                 "currentPeriodEnd": subscription.current_period_end.isoformat(),
             },
         )

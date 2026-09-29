@@ -30,10 +30,10 @@ pnpm nx build web
 pnpm nx knip web         # unused files, exports, types and dependencies
 
 pnpm nx serve backend    # podman compose up (API on port 8000) + the LAN bridge
-pnpm nx check backend    # ruff + black + migration drift + fast tests (SQLite, no db service); this is the backend gate
+pnpm nx check backend    # ruff + black + mypy + migration drift + fast tests (SQLite, no db service); this is the backend gate
 pnpm nx test:fast backend  # the SQLite lane on its own
 pnpm nx test backend     # full pytest suite (PostgreSQL); see backend-django rule for the targeted lane
-pnpm nx typecheck backend  # mypy with the Django and DRF plugins; not yet part of check
+pnpm nx typecheck backend  # mypy with the Django and DRF plugins on its own; `check` already runs it
 
 pnpm --dir apps/mobile start   # expo start; use this one to get the QR code
 pnpm nx serve mobile     # same server, but no QR code (see Local environment)

@@ -26,7 +26,7 @@ from ..selectors.staff import has_full_staff_access
 
 # `revoked` is terminal and no state moves backwards into `invited`/`pending`.
 # Same-state calls never reach here: they are a no-op before the matrix.
-_ALLOWED_TRANSITIONS = {
+_ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     SchoolStaffMembershipStatus.INVITED: {
         SchoolStaffMembershipStatus.ACTIVE,
         SchoolStaffMembershipStatus.REVOKED,

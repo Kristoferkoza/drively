@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Any
 
 from django.db import models
 from django.utils import timezone
@@ -68,7 +69,7 @@ def _resolve_fee_policy(model, *, product, source_type, source_id, at, provider=
         policies = policies.filter(models.Q(provider="") | models.Q(provider=provider))
 
     def policy_score(policy) -> tuple[int, ...]:
-        score = (
+        score: tuple[int, ...] = (
             1 if policy.source_id and policy.source_id == source_id else 0,
             1 if policy.source_type and policy.source_type == source_type else 0,
             1 if policy.product_type == product.product_type else 0,
@@ -82,7 +83,7 @@ def _resolve_fee_policy(model, *, product, source_type, source_id, at, provider=
 
 def _apply_fee_policy(policy, amount: int, fallback_rate: Decimal) -> tuple[dict, int]:
     """The policy's terms and the fee they give on ``amount``, never more than the amount."""
-    terms = {
+    terms: dict[str, Any] = {
         "rate": policy.rate if policy is not None else fallback_rate,
         "fixed_fee_amount": policy.fixed_fee_amount if policy is not None else 0,
         "min_fee_amount": policy.min_fee_amount if policy is not None else 0,

@@ -5,7 +5,7 @@ from rest_framework import serializers
 
 class SchoolFunnelStepSerializer(serializers.Serializer):
     step = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     people = serializers.IntegerField()
     # null on the first step, and null rather than zero when the step above had
     # nobody: "0%" would claim a measured failure where there was no attempt.

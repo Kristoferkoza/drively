@@ -1,3 +1,5 @@
+from typing import Any
+
 from apps.driver_zone.choices import DriverZonePostKind
 
 
@@ -6,6 +8,8 @@ class DriverZonePostUserStateMixin:
 
     Prefetched ids mean "this reader" and no ids mean the caller is not asking about one, which is what the moderation queues do.
     """
+
+    context: dict[str, Any]
 
     def get_isSaved(self, post) -> bool:
         if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:

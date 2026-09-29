@@ -19,7 +19,7 @@ def _clamped(value: str, max_length: int) -> str:
 
 class ResendWebhookEventSerializer(serializers.Serializer):
     type = serializers.CharField(max_length=40)
-    data = serializers.DictField(required=False, default=dict)
+    data = serializers.DictField(required=False, default=dict)  # type: ignore[assignment]
 
     def validate(self, attrs):
         event_type = attrs["type"]

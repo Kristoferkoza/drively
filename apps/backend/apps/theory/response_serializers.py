@@ -14,7 +14,7 @@ class TheoryLicenseCategorySerializer(serializers.Serializer):
 
 class TheoryQuestionOptionSerializer(serializers.Serializer):
     key = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
 
 
 class TheoryQuestionMediaSerializer(serializers.Serializer):

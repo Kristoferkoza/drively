@@ -69,5 +69,10 @@ python_version = "3.13"
 plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
 exclude = ["/migrations/"]
 
+# django-environ ships no type information.
+[[tool.mypy.overrides]]
+module = ["environ"]
+ignore_missing_imports = true
+
 [tool.django-stubs]
 django_settings_module = "config.settings"

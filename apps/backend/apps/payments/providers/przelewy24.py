@@ -129,7 +129,7 @@ def _request_json(url: str, *, payload: dict, config: Przelewy24Config, method: 
 
 
 class Przelewy24Adapter:
-    code = PaymentProvider.PRZELEWY24
+    code: str = PaymentProvider.PRZELEWY24
 
     def register_checkout(self, intent: CheckoutIntent) -> CheckoutRegistration:
         config = Przelewy24Config()

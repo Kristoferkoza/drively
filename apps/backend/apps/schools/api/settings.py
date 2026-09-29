@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from apps.common.image_uploads import (
     SCHOOL_COVER_UPLOAD,
     SCHOOL_LOGO_UPLOAD,
+    ImageUploadSpec,
     delete_owned_media_url,
     save_normalized_image,
     validate_content_length,
@@ -105,7 +106,7 @@ class SchoolJoinCodeRotateView(APIView):
 class SchoolMediaUploadView(APIView):
     parser_classes = (MultiPartParser,)
     throttle_classes = (SchoolUserScopedRateThrottle,)
-    media_spec = None
+    media_spec: ImageUploadSpec | None = None
     model_field = ""
     upload_throttle_scope = ""
     delete_throttle_scope = ""

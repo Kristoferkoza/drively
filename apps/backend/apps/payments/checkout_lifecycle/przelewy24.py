@@ -4,6 +4,7 @@ The signature is checked at the view, a message we cannot attribute not being wo
 """
 
 import logging
+from typing import Any
 
 from django.db import transaction
 from django.utils import timezone
@@ -92,7 +93,7 @@ def process_przelewy24_notification(payload: dict) -> PaymentProviderEvent:
         order_id=order_id,
         amount=session.amount,
     )
-    provider_status = dict(CONFIRMED_STATUS if confirmed else REJECTED_STATUS)
+    provider_status: dict[str, Any] = dict(CONFIRMED_STATUS if confirmed else REJECTED_STATUS)
     now = timezone.now()
     provider_status["completed_at"] = now if confirmed else None
     provider_status["processed_at"] = now

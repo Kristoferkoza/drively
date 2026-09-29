@@ -19,7 +19,7 @@ def normalize_promotion_code(value) -> str:
 def promotion_code_matches_checkout(
     *,
     promotion_code: PaymentPromotionCode,
-    product: PaymentProduct,
+    product: PaymentProduct | None,
     price: PaymentPrice | None,
     amount: int,
     currency: str,
@@ -42,10 +42,12 @@ def promotion_code_matches_checkout(
     if promotion_code.minimum_amount and amount < promotion_code.minimum_amount:
         return False
     if promotion_code.applies_to_product_type and (
-        promotion_code.applies_to_product_type != product.product_type
+        product is None or promotion_code.applies_to_product_type != product.product_type
     ):
         return False
-    if promotion_code.applies_to_product_id and promotion_code.applies_to_product_id != product.id:
+    if promotion_code.applies_to_product_id and (
+        product is None or promotion_code.applies_to_product_id != product.id
+    ):
         return False
     if (
         price is not None
@@ -91,7 +93,7 @@ def validate_promotion_code_usage(
     *,
     promotion_code: PaymentPromotionCode,
     user,
-    product: PaymentProduct,
+    product: PaymentProduct | None,
     price: PaymentPrice | None,
     amount: int,
     currency: str,

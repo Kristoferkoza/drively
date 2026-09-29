@@ -10,10 +10,10 @@ from .documents import CourseDocumentSerializer
 
 class CourseReadinessItemSerializer(serializers.Serializer):
     key = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     description = serializers.CharField(allow_blank=True)
     status = serializers.ChoiceField(choices=("COMPLETED", "MISSING", "NOT_REQUIRED", "NO_DATA"))
-    required = serializers.BooleanField()
+    required = serializers.BooleanField()  # type: ignore[assignment]
     automatic = serializers.BooleanField()
 
 

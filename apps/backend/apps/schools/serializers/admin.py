@@ -5,7 +5,7 @@ class LeakageReportWaitingMetricSerializer(serializers.Serializer):
     """A metric the schema cannot measure yet, named rather than omitted."""
 
     key = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     blockedBy = serializers.CharField()
     reason = serializers.CharField()
 

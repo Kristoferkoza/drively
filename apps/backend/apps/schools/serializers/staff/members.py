@@ -42,7 +42,7 @@ class SchoolStaffMemberSerializer(
 
     class Meta:
         model = SchoolStaffMembership
-        fields = (
+        fields: tuple[str, ...] = (
             "uuid",
             "firstName",
             "lastName",
@@ -300,7 +300,7 @@ class PermissionPairSerializer(serializers.Serializer):
     """One view/manage pair, drawn as a single three-state control."""
 
     key = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     viewKey = serializers.CharField()
     manageKey = serializers.CharField()
 
@@ -309,12 +309,12 @@ class PermissionFlagSerializer(serializers.Serializer):
     """A permission with no counterpart, drawn as a plain checkbox."""
 
     key = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
 
 
 class PermissionGroupSerializer(serializers.Serializer):
     key = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     pairs = PermissionPairSerializer(many=True)
     flags = PermissionFlagSerializer(many=True)
 
@@ -324,7 +324,7 @@ class PermissionImplicationSerializer(serializers.Serializer):
 
     when = serializers.CharField()
     group = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     via = serializers.CharField()
 
 

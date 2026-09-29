@@ -43,7 +43,7 @@ def create_promotion_redemption_for_session(
             "metadata": {
                 "checkoutSessionUuid": str(session.uuid),
                 "providerReference": session.provider_reference,
-                "priceCode": session.price.code if session.price_id else "",
+                "priceCode": session.price.code if session.price else "",
                 "productCode": session.product.code,
                 "promotionSnapshot": promotion.snapshot,
             },

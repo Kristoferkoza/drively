@@ -131,7 +131,7 @@ def build_options(values: dict[str, str], correct_answer: str) -> list[dict[str,
         (AnswerKey.B, ANSWER_B_HEADER),
         (AnswerKey.C, ANSWER_C_HEADER),
     )
-    options = [
+    options: list[dict[str, str | int]] = [
         {"key": key, "label": normalize_text(values.get(header)), "order": order}
         for order, (key, header) in enumerate(option_headers)
         if normalize_text(values.get(header))
@@ -156,6 +156,7 @@ def build_translations(
         if not text:
             continue
 
+        translated_options: dict[str, str]
         if is_yes_no:
             translated_options = dict(YES_NO_OPTIONS_BY_LANGUAGE[language])
         else:

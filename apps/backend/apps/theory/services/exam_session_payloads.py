@@ -58,7 +58,7 @@ def calculate_result(session: ExamSession) -> dict[str, Any]:
 
 
 def serialize_answer(answer: ExamAnswer, *, include_correctness: bool) -> dict[str, Any]:
-    data = {
+    data: dict[str, Any] = {
         "questionId": str(answer.session_question_id),
         "selectedAnswer": answer.selected_answer,
         "timedOut": answer.timed_out,

@@ -82,7 +82,7 @@ def build_review_seed_data(
 def get_generated_review_rating(index: int, school_rating: str) -> int:
     rating_value = float(school_rating)
     if rating_value >= 4.8:
-        pattern = (
+        pattern: tuple[int, ...] = (
             5,
             5,
             5,

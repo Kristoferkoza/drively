@@ -59,7 +59,7 @@ class CalendarEventSerializer(serializers.Serializer):
     tone = serializers.CharField()
     note = serializers.CharField(allow_blank=True)
     isBlocking = serializers.BooleanField()
-    source = serializers.CharField(allow_blank=True)
+    source = serializers.CharField(allow_blank=True)  # type: ignore[assignment]
     instructorUuid = serializers.UUIDField(allow_null=True)
     instructorName = serializers.CharField()
 
@@ -74,7 +74,7 @@ class SchoolCalendarEventSerializer(CalendarEventSerializer):
 
 class SchoolCalendarLegendItemSerializer(serializers.Serializer):
     type = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
 
 
 class SchoolCalendarRangeResponseSerializer(serializers.Serializer):
@@ -147,9 +147,9 @@ class SchoolCalendarBookableSlotGenerationRangeSerializer(serializers.Serializer
 class SchoolCalendarBookableSlotGenerationBlockedRangeSerializer(
     SchoolCalendarBookableSlotGenerationRangeSerializer,
 ):
-    source = serializers.ChoiceField(choices=SLOT_GENERATION_BLOCK_SOURCE_CHOICES)
+    source = serializers.ChoiceField(choices=SLOT_GENERATION_BLOCK_SOURCE_CHOICES)  # type: ignore[assignment]
     sourceLabel = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     description = serializers.CharField()
 
 
@@ -157,7 +157,7 @@ class SchoolCalendarBookableSlotGenerationReplacementRangeSerializer(
     SchoolCalendarBookableSlotGenerationRangeSerializer,
 ):
     uuid = serializers.UUIDField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     description = serializers.CharField()
 
 

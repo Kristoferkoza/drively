@@ -14,7 +14,7 @@ class MarketplaceOnlyMixin:
     """
 
     # None closes every method; a view whose reads outlive the marketplace names only its writes.
-    marketplace_only_methods = None
+    marketplace_only_methods: tuple[str, ...] | None = None
 
     def initial(self, request, *args, **kwargs):
         closed = (

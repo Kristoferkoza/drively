@@ -44,7 +44,7 @@ class PaymentAdminListMixin:
     A bare capped list told nobody how much it left out, so a screen built on it could not say whether page one was the whole story.
     """
 
-    query_serializer_class = None
+    query_serializer_class: type[serializers.Serializer] | None = None
 
     @cached_property
     def query(self):

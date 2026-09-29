@@ -98,6 +98,12 @@ part that belongs here.
 `check backend` is the quick local gate on SQLite with no database service;
 the full suite runs against PostgreSQL and must pass before merge.
 
+`pnpm nx typecheck backend` runs mypy (`mypy apps config` in the container) with
+the Django and DRF plugins, in the default mode that checks annotated functions
+only, and `check` depends on it. An error is fixed by narrowing, not silenced by
+turning its code off; the few `# type: ignore[code]` lines each name the code and
+stand where the stubs cannot express what Django does at runtime.
+
 Both lanes run on six pytest-xdist workers with work stealing: `pytest.ini`
 carries `-n 6 --dist worksteal`, so every entry point gets it, and `-n 0`
 turns it off for a single file. Measured on the reference machine on

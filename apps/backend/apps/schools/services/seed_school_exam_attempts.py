@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from django.utils import timezone
@@ -80,7 +80,9 @@ def upsert_practical_exam_attempts(
                 "selected_service_addons": [],
                 "total_price": offer.base_price,
                 "started_at": date(2025, 1, 1) + timedelta(days=index % 180),
-                "last_lesson_at": timezone.make_aware(timezone.datetime(2026, 1, 1, 12, 0))
+                "last_lesson_at": datetime(
+                    2026, 1, 1, 12, 0, tzinfo=timezone.get_current_timezone()
+                )
                 + timedelta(days=index),
                 "next_lesson_at": None,
                 "theory_done": theory_required,
@@ -91,13 +93,13 @@ def upsert_practical_exam_attempts(
                 "practice_required": 30,
             },
         )
-        scheduled_at = timezone.make_aware(timezone.datetime(2026, 1, 15, 9, 0)) + timedelta(
-            days=index * 3, hours=index % 5
-        )
+        scheduled_at = datetime(
+            2026, 1, 15, 9, 0, tzinfo=timezone.get_current_timezone()
+        ) + timedelta(days=index * 3, hours=index % 5)
         if status == CourseExamStatus.SCHEDULED:
-            scheduled_at = timezone.make_aware(timezone.datetime(2026, 9, 1, 9, 0)) + timedelta(
-                days=index, hours=index % 5
-            )
+            scheduled_at = datetime(
+                2026, 9, 1, 9, 0, tzinfo=timezone.get_current_timezone()
+            ) + timedelta(days=index, hours=index % 5)
 
         CourseExam.objects.update_or_create(
             enrollment=enrollment,

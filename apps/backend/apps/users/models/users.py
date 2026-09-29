@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
@@ -8,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.common.models import TimeStampedModel, UuidModel
 
 
-class UserManager(BaseUserManager):
+class UserManager(BaseUserManager["User"]):
     """User manager that uses e-mail as the unique identifier."""
 
     use_in_migrations = True
@@ -42,7 +44,8 @@ UserManager.__module__ = "apps.users.models"
 class User(AbstractUser, UuidModel):
     """Application user authenticated with e-mail and password."""
 
-    username = None
+    # The e-mail signs in; AbstractUser types the dropped field as a string.
+    username = None  # type: ignore[assignment]
     email = models.EmailField(_("email address"), unique=True)
     birth_date = models.DateField(null=True, blank=True)
     phone = models.CharField(
@@ -71,9 +74,10 @@ class User(AbstractUser, UuidModel):
     anonymized_at = models.DateTimeField(null=True, blank=True)
 
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS: list[str] = []
+    REQUIRED_FIELDS: ClassVar[list[str]] = []
 
-    objects = UserManager()
+    # Signs people up by e-mail, so it is not the username-based manager AbstractUser declares.
+    objects: ClassVar[UserManager] = UserManager()  # type: ignore[assignment]
 
     class Meta(AbstractUser.Meta):
         constraints = [

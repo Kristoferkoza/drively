@@ -6,7 +6,7 @@ from rest_framework import serializers
 from apps.common.aware_datetimes import to_real_utc
 from apps.schools.lesson_rules import get_lesson_confirmation_deadline
 
-from ..models import DrivingLesson, DrivingLessonStatus
+from ..models import DrivingLesson, DrivingLessonStatus, DrivingLessonTopic
 from ..presenters.users import get_user_display_name
 from .lesson_fields import LessonDisplayFieldsMixin
 
@@ -243,7 +243,7 @@ class DrivingLessonFieldsSerializer(serializers.Serializer):
     startsAt = serializers.DateTimeField(required=False)
     endsAt = serializers.DateTimeField(required=False)
     topic = serializers.ChoiceField(
-        choices=DrivingLesson._meta.get_field("topic").choices,
+        choices=DrivingLessonTopic.choices,
         required=False,
     )
     startLocation = serializers.CharField(

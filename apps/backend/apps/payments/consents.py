@@ -13,7 +13,7 @@ from .models import PaymentCheckoutConsent, PaymentCheckoutSession, PaymentProdu
 CHECKOUT_CONSENT_VERSION = "2026-08"
 
 
-CHECKOUT_CONSENT_DEFINITIONS = {
+CHECKOUT_CONSENT_DEFINITIONS: dict[str, dict[str, str]] = {
     PaymentCheckoutConsentType.TERMS_AND_CONDITIONS: {
         "label": "Regulamin i polityka prywatności",
         "statement": f"Akceptuję regulamin {BRAND_NAME} oraz politykę prywatności.",
@@ -67,7 +67,7 @@ def get_checkout_request_user_agent(request) -> str:
 # A driving course is not digital content, so the stored sentence would
 # misdescribe what the buyer agreed to. The consent type stays the same gate,
 # and only the label and statement are overridden per product type.
-CHECKOUT_CONSENT_DEFINITION_OVERRIDES = {
+CHECKOUT_CONSENT_DEFINITION_OVERRIDES: dict[tuple[str, str], dict[str, str]] = {
     (PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS, PaymentProductType.COURSE_ENROLLMENT): {
         "label": "Rozpoczęcie szkolenia przed terminem odstąpienia",
         "statement": (
@@ -177,7 +177,7 @@ def record_checkout_consents(
                 "user_agent": user_agent[:255],
                 "metadata": {
                     "productCode": session.product.code,
-                    "priceCode": session.price.code if session.price_id else "",
+                    "priceCode": session.price.code if session.price else "",
                     "sourceType": session.source_type,
                     "sourceId": session.source_id,
                 },

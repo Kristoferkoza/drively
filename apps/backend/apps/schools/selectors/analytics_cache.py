@@ -3,6 +3,8 @@
 It buys about 20 ms and a dozen queries today, so correctness is the whole game: the reader's capability is part of the key rather than a check afterwards (otherwise the cache leaks the money block), invalidation is a `post_save`/`post_delete` signal rather than a convention, and the TTL is only a backstop for a write path nobody wired up.
 """
 
+from typing import cast
+
 from django.core.cache import cache
 
 from ..models.choices import SchoolStaffDataScope
@@ -21,7 +23,7 @@ def version_key(school_id: int) -> str:
 def get_analytics_version(school_id: int) -> int:
     """The stamp every cached payload for this school is keyed by."""
 
-    return cache.get_or_set(version_key(school_id), 1, VERSION_TTL_SECONDS)
+    return cast(int, cache.get_or_set(version_key(school_id), 1, VERSION_TTL_SECONDS))
 
 
 def bump_analytics_version(school_id: int) -> int:

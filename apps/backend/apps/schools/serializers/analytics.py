@@ -7,7 +7,7 @@ class AnalyticsMonthPointSerializer(serializers.Serializer):
 
 
 class AnalyticsBandSerializer(serializers.Serializer):
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     count = serializers.IntegerField()
 
 

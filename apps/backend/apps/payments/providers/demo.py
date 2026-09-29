@@ -12,7 +12,7 @@ from .base import CheckoutIntent, CheckoutRegistration, RefundIntent, RefundStat
 
 
 class DemoProviderAdapter:
-    code = PaymentProvider.DEMO
+    code: str = PaymentProvider.DEMO
 
     def register_checkout(self, intent: CheckoutIntent) -> CheckoutRegistration:
         # No remote call: the demo has no operator to ask, so the requested

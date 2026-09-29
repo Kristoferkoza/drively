@@ -168,7 +168,7 @@ class AtomicRateThrottleMixin:
     """
 
     # The view attribute naming the scope, for a throttle that learns it per request.
-    view_scope_attr = None
+    view_scope_attr: str | None = None
 
     def allow_request(self, request, view):
         if self.view_scope_attr is not None:

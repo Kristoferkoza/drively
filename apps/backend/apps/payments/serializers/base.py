@@ -43,7 +43,7 @@ class PaymentPriceSerializer(serializers.ModelSerializer):
 class PaymentCheckoutConsentDefinitionSerializer(serializers.Serializer):
     consentType = serializers.CharField()
     version = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     statement = serializers.CharField()
 
 
@@ -177,7 +177,7 @@ class PaymentPromotionRedemptionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PaymentPromotionRedemption
-        fields = (
+        fields: tuple[str, ...] = (
             "uuid",
             "promotionCode",
             "promotionName",

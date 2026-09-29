@@ -82,8 +82,9 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
     )
     minQuantity = serializers.IntegerField(required=False, min_value=1, max_value=100, default=1)
     maxQuantity = serializers.IntegerField(required=False, min_value=1, max_value=100, default=1)
-    courseAddonDiscountRules = serializers.JSONField(required=False, default=list)
-    standaloneDiscountRules = serializers.JSONField(required=False, default=list)
+    # JSON arrays; the stubs only allow an object as a JSONField default.
+    courseAddonDiscountRules = serializers.JSONField(required=False, default=list)  # type: ignore[arg-type]
+    standaloneDiscountRules = serializers.JSONField(required=False, default=list)  # type: ignore[arg-type]
     availableAsCourseAddon = serializers.BooleanField(required=False, default=False)
     availableStandalone = serializers.BooleanField(required=False, default=True)
     isActive = serializers.BooleanField(required=False, default=True)

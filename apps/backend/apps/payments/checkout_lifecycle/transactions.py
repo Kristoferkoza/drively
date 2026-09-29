@@ -2,7 +2,7 @@ from ..choices import CheckoutSessionStatus, PaymentProvider, PaymentTransaction
 from ..demo_provider import get_latest_transaction_for_session
 from ..models import PaymentCheckoutSession, PaymentTransaction
 
-MANUAL_CHECKOUT_TRANSACTION_STATUSES = {
+MANUAL_CHECKOUT_TRANSACTION_STATUSES: dict[str, str] = {
     CheckoutSessionStatus.SUCCEEDED: PaymentTransactionStatus.SUCCEEDED,
     CheckoutSessionStatus.FAILED: PaymentTransactionStatus.FAILED,
     CheckoutSessionStatus.CANCELLED: PaymentTransactionStatus.CANCELLED,

@@ -19,7 +19,7 @@ class TrainingCompletionCertificateSerializer(serializers.Serializer):
 
 class TrainingCompletionRequirementSerializer(serializers.Serializer):
     key = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     met = serializers.BooleanField()
 
 

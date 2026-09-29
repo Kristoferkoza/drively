@@ -5,7 +5,7 @@ from rest_framework import serializers
 
 class StudentPipelineStageSerializer(serializers.Serializer):
     stage = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     count = serializers.IntegerField()
     # Null rather than zero when nothing here carries a start date: "we do not
     # know" and "they all arrived today" are different answers.

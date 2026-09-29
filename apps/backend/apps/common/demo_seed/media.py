@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from io import BytesIO
+from typing import cast
 
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -61,8 +62,8 @@ def save_demo_image(
 
 def palette(seed: str) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
     digest = hashlib.sha256(seed.encode("utf-8")).digest()
-    base = tuple(64 + channel % 96 for channel in digest[:3])
-    accent = tuple(128 + channel % 96 for channel in digest[3:6])
+    base = cast("tuple[int, int, int]", tuple(64 + channel % 96 for channel in digest[:3]))
+    accent = cast("tuple[int, int, int]", tuple(128 + channel % 96 for channel in digest[3:6]))
     return base, accent
 
 
@@ -129,4 +130,7 @@ def blend(
     second: tuple[int, int, int],
     ratio: float,
 ) -> tuple[int, int, int]:
-    return tuple(int(a * (1 - ratio) + b * ratio) for a, b in zip(first, second, strict=False))
+    return cast(
+        "tuple[int, int, int]",
+        tuple(int(a * (1 - ratio) + b * ratio) for a, b in zip(first, second, strict=False)),
+    )

@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from rest_framework import serializers
 
 from ...models import (
@@ -7,8 +9,13 @@ from ...models import (
     SchoolServicePurchaseContext,
 )
 
+if TYPE_CHECKING:
+    from django_stubs_ext import StrOrPromise
+
 
 class CourseEnrollmentSelectionMixin:
+    error_messages: "dict[str, StrOrPromise]"
+
     def _resolve_selected_theory_option(
         self,
         offer,

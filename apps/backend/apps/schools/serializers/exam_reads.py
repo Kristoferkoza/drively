@@ -46,7 +46,7 @@ class CourseExamSerializer(serializers.ModelSerializer):
     # start date, and the exam's own row must carry it even when that enrolment
     # has left the active roster the dialog lists.
     startedAt = serializers.DateField(source="enrollment.started_at")
-    label = serializers.SerializerMethodField()
+    label = serializers.SerializerMethodField()  # type: ignore[assignment]
     examinerUuid = serializers.SerializerMethodField()
     # The picker only offers staff eligible today, so the recorded examiner's
     # name travels with the exam: deactivated, they would otherwise vanish from

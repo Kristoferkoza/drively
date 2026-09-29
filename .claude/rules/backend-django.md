@@ -53,6 +53,12 @@ paths:
   comment above it: black moves a trailing reason onto the closing line of a
   call it wraps, and the `noqa` stops applying. An `S` finding is reviewed, not
   silenced: the reason says why the input cannot come from a request.
+- mypy runs inside `check`. A serializer field named like a `Field` or
+  `Serializer` attribute (`label`, `source`, `required`, `data`, `fields`) takes
+  `# type: ignore[assignment]`: DRF lifts declared fields off the class, which
+  the stubs cannot see. A value set by `annotate` or `Prefetch(to_attr=...)` takes
+  `# type: ignore[attr-defined]` where it is read, with the reason above it.
+  Anything else is narrowed, and `fk_id` checks become `fk` checks, which narrow.
 - The formatting gate is **`pnpm nx check backend`** (it runs the
   `backend:format:check` target, which is `black --check` in the container). Do
   NOT use `pnpm nx format:check backend`: that resolves to Nx's own built-in

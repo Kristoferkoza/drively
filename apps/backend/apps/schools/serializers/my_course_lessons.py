@@ -121,7 +121,7 @@ class MyCourseCalendarEventSerializer(CalendarEventSerializer):
 
 class MyCourseCalendarLegendItemSerializer(serializers.Serializer):
     type = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
 
 
 class MyCourseCalendarRangeResponseSerializer(serializers.Serializer):

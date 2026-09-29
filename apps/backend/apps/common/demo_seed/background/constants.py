@@ -1,5 +1,6 @@
 import os
 from datetime import date
+from typing import TypedDict
 
 from apps.common.brand import DEMO_EMAIL_DOMAIN
 from apps.schools.models import VehicleTransmission
@@ -159,9 +160,18 @@ BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS = [
     {1: [("08:00", "12:00"), ("13:00", "17:00")], 3: [("14:00", "18:00")], 5: [("08:00", "12:00")]},
 ]
 
+
 # Extra active category-B fleet dedicated to the background layer. Registration
 # numbers continue after the curated WAB 0001-0005 set.
-BACKGROUND_FLEET = [
+class BackgroundVehicle(TypedDict):
+    registration_number: str
+    brand: str
+    model: str
+    year: int
+    transmission: str
+
+
+BACKGROUND_FLEET: list[BackgroundVehicle] = [
     {
         "registration_number": "WAB 0006",
         "brand": "Toyota",

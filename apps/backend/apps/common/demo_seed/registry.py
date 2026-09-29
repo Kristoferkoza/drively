@@ -36,7 +36,7 @@ def count_scenario(scenario_key: str) -> int:
         model = ContentType.objects.get_for_id(content_type_id).model_class()
         if model is None:
             continue
-        live += model.objects.filter(pk__in=object_ids).count()
+        live += model._default_manager.filter(pk__in=object_ids).count()
     return live
 
 

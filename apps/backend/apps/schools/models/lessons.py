@@ -9,6 +9,7 @@ from django.utils import timezone
 from apps.common.models import TimeStampedModel, UuidModel
 
 from .choices import DrivingLessonStatus, DrivingLessonTopic
+from .driving_hour_balances import DrivingHourBalance
 from .enrollments import CourseEnrollment
 
 
@@ -212,7 +213,7 @@ class DrivingLesson(UuidModel, TimeStampedModel):
 
         now = timezone.now()
         if self.driving_hour_balance_id:
-            balance = self.driving_hour_balance.__class__.objects.select_for_update().get(
+            balance = DrivingHourBalance.objects.select_for_update().get(
                 pk=self.driving_hour_balance_id,
             )
             if balance.available_units < self.practice_units:

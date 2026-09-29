@@ -75,6 +75,9 @@ def generate_lesson_reminders() -> dict:
 
     counts = {"created": 0, "skipped": 0}
     for lesson in lessons:
+        # The query excludes lessons without one; the type cannot know that.
+        if lesson.enrollment is None:
+            continue
         student = lesson.enrollment.user
         preferences = _preferences(student)
         if preferences is not None and not preferences.lesson_reminders:

@@ -3,12 +3,12 @@ from rest_framework import serializers
 
 class DriverZoneFilterOptionSerializer(serializers.Serializer):
     value = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
 
 
 class DriverZoneTagSerializer(serializers.Serializer):
     value = serializers.CharField(source="slug")
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
 
 
 def get_material_duration_range_label(minutes):

@@ -107,7 +107,7 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
     product = session.product
     entitlements = []
     now = timezone.now()
-    duration_days = session.price.duration_days if session.price_id else None
+    duration_days = session.price.duration_days if session.price else None
 
     if product.product_type == PaymentProductType.THEORY_ACCESS:
         entitlements.append(_grant_theory_access(session, now=now, duration_days=duration_days))

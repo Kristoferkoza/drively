@@ -58,7 +58,7 @@ class LessonEntryAmendmentSerializer(serializers.ModelSerializer):
 
 class LessonStatusAmendmentOptionSerializer(serializers.Serializer):
     status = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
 
 
 class LessonEntryAmendmentListSerializer(serializers.Serializer):
@@ -67,7 +67,7 @@ class LessonEntryAmendmentListSerializer(serializers.Serializer):
     # Which fields may be corrected at all, sent with the list so the form does
     # not keep a second copy: a field offered there and refused on POST is a
     # form that fails after it is filled.
-    fields = serializers.DictField(child=serializers.CharField())
+    fields = serializers.DictField(child=serializers.CharField())  # type: ignore[assignment]
     # Valid targets for the `status` correction, as a list rather than a dict
     # keyed by status: the client camelCases keys recursively, which would stop
     # them matching `DrivingLessonStatus`. Empty when there is no target.

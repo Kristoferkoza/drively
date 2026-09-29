@@ -306,13 +306,13 @@ def create_checkout_session(
             "idempotencyKey": session.idempotency_key,
             "acceptedConsents": sorted(normalized_consents),
             "commissionPolicyCode": (
-                session.commission_policy.code if session.commission_policy_id else ""
+                session.commission_policy.code if session.commission_policy else ""
             ),
             "providerFeePolicyCode": (
-                session.provider_fee_policy.code if session.provider_fee_policy_id else ""
+                session.provider_fee_policy.code if session.provider_fee_policy else ""
             ),
             "providerFeeAmount": session.provider_fee_amount,
-            "promotionCode": session.promotion_code.code if session.promotion_code_id else "",
+            "promotionCode": session.promotion_code.code if session.promotion_code else "",
             "promotionDiscountAmount": session.promotion_discount_amount,
         },
     )

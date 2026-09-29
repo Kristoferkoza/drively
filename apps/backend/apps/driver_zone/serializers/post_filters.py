@@ -7,7 +7,7 @@ from .common import DriverZoneFilterOptionSerializer
 
 class DriverZonePostKindSerializer(serializers.Serializer):
     value = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
 
 
 class DriverZonePostKindListSerializer(serializers.Serializer):

@@ -44,7 +44,7 @@ def has_posts_in_material_duration_range(
 
 # Both callers ask the same five questions; only the point they count from
 # differs, so the offsets live in one table instead of two switch statements.
-_RANGE_OFFSETS = {
+_RANGE_OFFSETS: dict[str, tuple[int, int]] = {
     DriverZoneDateRange.LAST_7_DAYS: (-7, 0),
     DriverZoneDateRange.LAST_30_DAYS: (-30, 0),
     DriverZoneDateRange.LAST_90_DAYS: (-90, 0),

@@ -1,4 +1,5 @@
 from collections import defaultdict
+from typing import Any
 
 from django.db.models import Avg, Count, Q
 
@@ -10,11 +11,12 @@ CITY_FEATURED_SCHOOLS_LIMIT = 5
 
 
 def _serialize_featured_school(school: DrivingSchool) -> dict:
+    # `rating` and `review_count` are annotated onto the row by the query above.
     return {
         "name": school.name,
         "slug": school.slug,
-        "rating": float(school.rating),
-        "reviewCount": school.review_count,
+        "rating": float(school.rating),  # type: ignore[attr-defined]
+        "reviewCount": school.review_count,  # type: ignore[attr-defined]
         "isRegistryVerified": school.is_registry_verified,
     }
 
@@ -88,7 +90,7 @@ def get_public_city_index() -> list[dict]:
 
     # Every active-school city keeps its entry even at a count of zero: the
     # landing page and its empty state still deserve the internal link.
-    entries = [
+    entries: list[dict[str, Any]] = [
         {
             "city": row["city"],
             "citySlug": polish_slugify(row["city"]),

@@ -23,7 +23,7 @@ class ReviewCategoryQualitySerializer(serializers.Serializer):
 
 class ReviewUnmeasurableSerializer(serializers.Serializer):
     metric = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     reason = serializers.CharField()
 
 

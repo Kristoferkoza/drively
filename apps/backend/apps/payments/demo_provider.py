@@ -1,6 +1,8 @@
 import hashlib
 import hmac
 import time
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
 from django.core.cache import cache
@@ -16,6 +18,9 @@ from .constants import DEMO_WEBHOOK_TOLERANCE_SECONDS
 from .events import build_provider_event_id, record_provider_event
 from .exceptions import PaymentCheckoutError
 from .models import PaymentCheckoutSession, PaymentTransaction
+
+if TYPE_CHECKING:
+    from .providers.base import CheckoutRegistration
 
 
 def get_demo_webhook_secret() -> str:
@@ -140,7 +145,7 @@ def get_latest_transaction_for_session(
 def update_latest_transaction_for_webhook(
     *,
     session: PaymentCheckoutSession,
-    provider_status: dict,
+    provider_status: Mapping[str, Any],
 ) -> PaymentTransaction:
     payment_transaction = get_latest_transaction_for_session(session)
     if payment_transaction is None:
@@ -204,7 +209,7 @@ def update_latest_transaction_for_expired_checkout(
     return payment_transaction
 
 
-def get_demo_provider_status_for_scenario(scenario: str) -> dict:
+def get_demo_provider_status_for_scenario(scenario: str) -> "CheckoutRegistration":
     now = timezone.now()
     if scenario == PaymentScenario.FAILURE:
         return {
@@ -259,7 +264,7 @@ def get_demo_provider_status_for_scenario(scenario: str) -> dict:
 def create_transaction_for_session(
     session: PaymentCheckoutSession,
     *,
-    provider_status: dict,
+    provider_status: Mapping[str, Any],
 ) -> PaymentTransaction:
     payment_transaction = _create_session_transaction(
         session,

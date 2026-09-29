@@ -18,7 +18,7 @@ from .enrollments.instructors import get_enrollment_instructor_payload
 
 class SchoolStudentWaitEstimateSerializer(serializers.Serializer):
     level = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     description = serializers.CharField()
     queuePosition = serializers.IntegerField(allow_null=True)
     waitingStudentsCount = serializers.IntegerField(min_value=0)
@@ -63,7 +63,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CourseEnrollment
-        fields = (
+        fields: tuple[str, ...] = (
             "uuid",
             "studentUuid",
             "firstName",

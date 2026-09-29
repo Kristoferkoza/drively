@@ -106,6 +106,7 @@
       "dependsOn": [
         "lint",
         "format:check",
+        "typecheck",
         "migrations:check",
         "test:fast"
       ],

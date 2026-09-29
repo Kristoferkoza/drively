@@ -5,7 +5,7 @@ from rest_framework import serializers
 
 class TrainingFunnelStepSerializer(serializers.Serializer):
     step = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     people = serializers.IntegerField()
     # Whether this step follows the same people as the one below it. The inquiry
     # step does not - a lead has no account - and the panel has to be able to

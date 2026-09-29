@@ -17,7 +17,7 @@ from .transactions import (
     update_latest_transaction_for_manual_checkout_resolution,
 )
 
-MANUAL_CHECKOUT_STATUS_EVENT_TYPES = {
+MANUAL_CHECKOUT_STATUS_EVENT_TYPES: dict[str, str] = {
     CheckoutSessionStatus.SUCCEEDED: PaymentProviderEventType.CHECKOUT_SUCCEEDED,
     CheckoutSessionStatus.FAILED: PaymentProviderEventType.CHECKOUT_FAILED,
     CheckoutSessionStatus.CANCELLED: PaymentProviderEventType.CHECKOUT_CANCELLED,

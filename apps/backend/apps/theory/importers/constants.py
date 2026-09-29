@@ -31,7 +31,7 @@ REQUIRED_HEADERS = (
     LICENSE_CATEGORIES_HEADER,
 )
 
-YES_NO_OPTIONS = (
+YES_NO_OPTIONS: tuple[dict[str, str | int], ...] = (
     {"key": AnswerKey.YES, "label": "Tak", "order": 0},
     {"key": AnswerKey.NO, "label": "Nie", "order": 1},
 )
@@ -57,7 +57,7 @@ TRANSLATION_COLUMN_HEADERS = {
     language: _translation_headers(suffix) for suffix, language in TRANSLATION_HEADER_SUFFIXES
 }
 
-YES_NO_OPTIONS_BY_LANGUAGE = {
+YES_NO_OPTIONS_BY_LANGUAGE: dict[str, dict[str, str]] = {
     "en": {AnswerKey.YES: "Yes", AnswerKey.NO: "No"},
     "de": {AnswerKey.YES: "Ja", AnswerKey.NO: "Nein"},
     "uk": {AnswerKey.YES: "Так", AnswerKey.NO: "Ні"},

@@ -119,7 +119,7 @@ def build_training_register(school, *, enrollments, year=None) -> dict:
     theory_summaries = get_theory_attendance_summaries(ordered)
 
     entries = []
-    ordinals = {}
+    ordinals: dict[int | None, int] = {}
     for enrollment in ordered:
         entry_year = enrollment.started_at.year if enrollment.started_at else None
         ordinals[entry_year] = ordinals.get(entry_year, 0) + 1

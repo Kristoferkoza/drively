@@ -29,7 +29,7 @@ class UserCalendarEventSerializer(CalendarEventSerializer):
 
 class UserCalendarLegendItemSerializer(serializers.Serializer):
     type = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     defaultHidden = serializers.BooleanField()
 
 

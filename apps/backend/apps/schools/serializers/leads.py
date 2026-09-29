@@ -51,7 +51,7 @@ class SchoolLeadCreateSerializer(serializers.ModelSerializer):
     marketingConsent = serializers.BooleanField(
         source="marketing_consent", required=False, default=False
     )
-    source = serializers.CharField(required=False, allow_blank=True)
+    source = serializers.CharField(required=False, allow_blank=True)  # type: ignore[assignment]
 
     class Meta:
         model = SchoolLead

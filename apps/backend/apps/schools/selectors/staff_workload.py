@@ -84,8 +84,9 @@ def scheduled_hours_for_lessons(lessons) -> float:
 
 
 def _build_row(membership: SchoolStaffMembership, week_start: date) -> dict:
-    slots = membership.prefetched_workload_availability_slots
-    lessons = membership.prefetched_workload_lessons
+    # The prefetches and the count are attached by the workload queryset.
+    slots = membership.prefetched_workload_availability_slots  # type: ignore[attr-defined]
+    lessons = membership.prefetched_workload_lessons  # type: ignore[attr-defined]
 
     available_hours = available_hours_for_week(slots, week_start)
     scheduled_hours = scheduled_hours_for_lessons(lessons)
@@ -94,7 +95,7 @@ def _build_row(membership: SchoolStaffMembership, week_start: date) -> dict:
         "availableHours": available_hours,
         "scheduledHours": scheduled_hours,
         "freeHours": max(round(available_hours - scheduled_hours, 2), 0),
-        "queueCount": membership.active_students_count,
+        "queueCount": membership.active_students_count,  # type: ignore[attr-defined]
         "categories": membership.categories or [],
     }
 

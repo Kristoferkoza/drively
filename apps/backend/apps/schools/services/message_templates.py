@@ -22,7 +22,7 @@ ALLOWED_PLACEHOLDERS = {
     ),
 }
 
-DEFAULT_TEMPLATES = {
+DEFAULT_TEMPLATES: dict[str, tuple[str, str]] = {
     SchoolMessageTemplateKind.LESSON_REMINDER: (
         "Przypomnienie o jeździe",
         "Twoja jazda odbędzie się {data} o {godzina} z instruktorem {instruktor}.",

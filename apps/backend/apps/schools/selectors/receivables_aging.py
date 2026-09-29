@@ -5,6 +5,7 @@ Read only from the agreed instalment schedule and its `paid_at`, so a declined c
 
 from dataclasses import dataclass
 from datetime import date, timedelta
+from typing import Any
 
 from django.db.models import Q
 from django.utils import timezone
@@ -128,7 +129,7 @@ def build_receivables_aging(membership, *, today=None) -> dict:
         installment_counts[bucket.code] += 1
         students[bucket.code].add(enrollment_id)
 
-    buckets = [
+    buckets: list[dict[str, Any]] = [
         {
             "bucket": bucket.code,
             "label": bucket.label,

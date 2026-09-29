@@ -26,6 +26,7 @@ def create_inactive_offer_variant(
         .select_related("category")
         .first()
     )
+    inactive_category: LicenseCategory | None
     if existing_inactive_offer is not None:
         inactive_category = existing_inactive_offer.category
     else:

@@ -169,7 +169,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             return []
         return PaymentOrderLineSerializer(order.lines.all(), many=True).data
 
-    def get_refundedAmount(self, session) -> Decimal:
+    def get_refundedAmount(self, session) -> int:
         return get_refunded_amount_for_session(session)
 
     @extend_schema_field(PaymentRefundSerializer(many=True))

@@ -91,7 +91,8 @@ def import_theory_questions(
                     ),
                 },
             )
-            question.license_categories.set(imported_question.license_categories)
+            # The category code is the primary key; the stubs assume an integer one.
+            question.license_categories.set(imported_question.license_categories)  # type: ignore[arg-type]
             question.options.all().delete()
             QuestionOption.objects.bulk_create(
                 QuestionOption(question=question, **option_data)

@@ -6,6 +6,7 @@ Immutable once published, with the fingerprint pinned by the test suite, so edit
 import hashlib
 import json
 from dataclasses import dataclass
+from typing import Any
 
 from .print_templates import legal_review_label, working_layout_label
 
@@ -99,7 +100,7 @@ def get_template(key: str) -> DocumentTemplate:
 
 
 def _read_path(payload: dict, path: str):
-    value = payload
+    value: Any = payload
     for part in path.split("."):
         if not isinstance(value, dict):
             return None

@@ -65,8 +65,8 @@ def record_payment_complaint_event(
             "status": complaint.status,
             "requestedAmount": complaint.requested_amount,
             "currency": complaint.currency,
-            "refundUuid": str(complaint.refund.uuid) if complaint.refund_id else "",
-            "refundAmount": complaint.refund.amount if complaint.refund_id else None,
+            "refundUuid": str(complaint.refund.uuid) if complaint.refund else "",
+            "refundAmount": complaint.refund.amount if complaint.refund else None,
             "actorEmail": getattr(actor, "email", "") or "",
             "note": note,
         },
@@ -127,7 +127,7 @@ def update_payment_complaint_status(
             raise PaymentCheckoutError("To zgłoszenie ma już powiązany zwrot.")
         refund = create_refund_for_session(
             session=complaint.checkout_session,
-            refund_type=refund_type,
+            refund_type=refund_type or "",
             amount=refund_amount,
             reason=complaint.resolution_note,
         )

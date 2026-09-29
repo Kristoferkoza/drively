@@ -112,7 +112,7 @@ class SchoolSettingsPreferencesSerializer(serializers.ModelSerializer):
 
 
 class SchoolSettingsSerializer(serializers.Serializer):
-    data = serializers.SerializerMethodField()
+    data = serializers.SerializerMethodField()  # type: ignore[assignment]
     organization = serializers.SerializerMethodField()
     preferences = serializers.SerializerMethodField()
 
@@ -200,7 +200,7 @@ class SchoolSettingsPreferencesWriteSerializer(serializers.Serializer):
 
 
 class SchoolSettingsUpdateSerializer(serializers.Serializer):
-    data = SchoolSettingsDataWriteSerializer(required=False)
+    data = SchoolSettingsDataWriteSerializer(required=False)  # type: ignore[assignment]
     organization = SchoolSettingsOrganizationWriteSerializer(required=False)
     preferences = SchoolSettingsPreferencesWriteSerializer(required=False)
 

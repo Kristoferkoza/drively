@@ -1,6 +1,21 @@
+from typing import TypedDict
+
+
+class LicenseCategoryConfig(TypedDict):
+    code: str
+    name: str
+    order: int
+
+
+class ExamBlueprintEntry(TypedDict):
+    scope: str
+    points: int
+    count: int
+
+
 DEFAULT_LICENSE_CATEGORY_CODE = "B"
 
-LICENSE_CATEGORY_CONFIG = (
+LICENSE_CATEGORY_CONFIG: tuple[LicenseCategoryConfig, ...] = (
     {"code": "AM", "name": "Kategoria AM", "order": 1},
     {"code": "A1", "name": "Kategoria A1", "order": 2},
     {"code": "A2", "name": "Kategoria A2", "order": 3},
@@ -23,7 +38,7 @@ BASIC_READ_SECONDS = 20
 BASIC_ANSWER_SECONDS = 15
 SPECIALIST_TOTAL_SECONDS = 50
 
-EXAM_SESSION_BLUEPRINT = (
+EXAM_SESSION_BLUEPRINT: tuple[ExamBlueprintEntry, ...] = (
     {"scope": "basic", "points": 3, "count": 10},
     {"scope": "basic", "points": 2, "count": 6},
     {"scope": "basic", "points": 1, "count": 4},

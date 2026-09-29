@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from apps.common.brand import BRAND_NAME
 from apps.schools.selectors.services import user_has_school_course
@@ -14,10 +14,13 @@ from ..seller_accounts import get_school_seller_account_for_sale
 from .creation import create_dynamic_checkout_session
 from .types import CheckoutResult
 
+if TYPE_CHECKING:
+    from apps.schools.models import DrivingSchool, SchoolService
+
 
 @dataclass(frozen=True)
 class SchoolServiceCheckoutItemDetails:
-    service: object
+    service: "SchoolService"
     quantity: int
     unit_price: int
     total_amount: int
@@ -27,7 +30,7 @@ class SchoolServiceCheckoutItemDetails:
 
 @dataclass(frozen=True)
 class SchoolServiceCheckoutDetails:
-    service: object
+    service: "SchoolService"
     quantity: int
     unit_price: int
     total_amount: int
@@ -37,7 +40,7 @@ class SchoolServiceCheckoutDetails:
 
 @dataclass(frozen=True)
 class SchoolServiceBundleCheckoutDetails:
-    school: object
+    school: "DrivingSchool"
     items: list[SchoolServiceCheckoutItemDetails]
     total_amount: int
     source_label: str

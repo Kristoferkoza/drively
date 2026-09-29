@@ -5,7 +5,7 @@ from rest_framework import serializers
 
 class SlaMetricSerializer(serializers.Serializer):
     metric = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]
     startLabel = serializers.CharField()
     endLabel = serializers.CharField()
     # False for a wait the spec asks about that the product does not record. The

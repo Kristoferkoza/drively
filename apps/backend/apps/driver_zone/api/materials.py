@@ -1,3 +1,6 @@
+from collections.abc import Callable
+from typing import Any
+
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.response import Response
@@ -27,7 +30,7 @@ from .helpers import (
 
 
 class _MaterialListView(APIView):
-    get_page = None
+    get_page: Callable[..., Any] | None = None
 
     def get(self, request):
         query = read_query(DriverZonePagedQuerySerializer, request)
@@ -40,8 +43,8 @@ class _MaterialListView(APIView):
 
 
 class _MaterialToggleView(APIView):
-    mark = None
-    unmark = None
+    mark: Callable[..., Any] | None = None
+    unmark: Callable[..., Any] | None = None
 
     def post(self, request, post_uuid):
         post = get_published_educational_material_or_404(post_uuid)

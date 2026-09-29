@@ -18,7 +18,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
     documentNumber = serializers.CharField(source="document_number", allow_blank=True)
     verifiedAt = serializers.DateTimeField(source="verified_at", allow_null=True)
     verifiedByName = serializers.SerializerMethodField()
-    required = serializers.SerializerMethodField()
+    required = serializers.SerializerMethodField()  # type: ignore[assignment]
     # When the office last moved this row. For paperwork it has recorded but not
     # yet judged, that is when it arrived, which is what the learner's waiting
     # view counts from.
@@ -29,7 +29,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CourseDocument
-        fields = (
+        fields: tuple[str, ...] = (
             "uuid",
             "type",
             "typeLabel",

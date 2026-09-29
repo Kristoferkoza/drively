@@ -1,3 +1,6 @@
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
 from django.conf import settings
 from django.core import signing
 from django.shortcuts import redirect
@@ -5,11 +8,16 @@ from django.urls import reverse
 from django.utils.crypto import get_random_string
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
+from rest_framework.authentication import BaseAuthentication
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import BaseThrottle
 from rest_framework.views import APIView
 
 from apps.common.brand import BRAND_SLUG
+
+if TYPE_CHECKING:
+    from rest_framework.permissions import _PermissionClass
 from apps.common.frontend_urls import build_frontend_url
 from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
@@ -43,10 +51,10 @@ SOCIAL_OAUTH_STATE_SALT = f"{BRAND_SLUG}.social-oauth-state"
 
 
 class SocialOAuthMixin:
-    permission_classes = (AllowAny,)
-    throttle_classes = (AtomicScopedRateThrottle,)
+    permission_classes: "Sequence[_PermissionClass]" = (AllowAny,)
+    throttle_classes: Sequence[type[BaseThrottle]] = (AtomicScopedRateThrottle,)
     throttle_scope = "oauth"
-    authentication_classes = ()
+    authentication_classes: Sequence[type[BaseAuthentication]] = ()
 
     def get_callback_uri(self, request, provider: str) -> str:
         fallback_uri = request.build_absolute_uri(
