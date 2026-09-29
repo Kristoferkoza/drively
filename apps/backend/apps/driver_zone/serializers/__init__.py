@@ -50,8 +50,9 @@ from .submission_moderation import (
 from .submission_tags import DriverZoneSubmissionTagMixin
 
 __all__ = [
-    "LearnerDeclarationListSerializer",
-    "LearnerDeclarationSerializer",
+    "DriverZoneDraftRevisionSerializer",
+    "DriverZoneEditorialDraftResponseSerializer",
+    "DriverZoneEditorialDraftSerializer",
     "DriverZoneExamMistakeListSerializer",
     "DriverZoneExamMistakeSerializer",
     "DriverZoneFilterOptionSerializer",
@@ -60,9 +61,6 @@ __all__ = [
     "DriverZoneLegalUpdateSubscriptionListSerializer",
     "DriverZoneLegalUpdateSubscriptionSerializer",
     "DriverZoneModerationStatsBreakdownItemSerializer",
-    "DriverZoneDraftRevisionSerializer",
-    "DriverZoneEditorialDraftResponseSerializer",
-    "DriverZoneEditorialDraftSerializer",
     "DriverZoneModerationStatsSerializer",
     "DriverZoneModerationSubmissionQueueResponseSerializer",
     "DriverZoneModerationSubmissionSerializer",
@@ -77,6 +75,8 @@ __all__ = [
     "DriverZoneSubmissionModerationSerializer",
     "DriverZoneSubmissionTagMixin",
     "DriverZoneTagSerializer",
+    "LearnerDeclarationListSerializer",
+    "LearnerDeclarationSerializer",
     "get_driver_zone_kind_payload",
     "get_material_duration_range_label",
 ]

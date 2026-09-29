@@ -244,12 +244,12 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
-        if "ends_at" in attrs and "starts_at" in attrs:
-            if attrs["ends_at"] is not None and attrs["ends_at"] <= attrs["starts_at"]:
-                raise serializers.ValidationError(
-                    {"endsAt": ["Data końca musi być późniejsza niż data startu."]},
-                    code="ends_before_starts",
-                )
+        ends_at = attrs.get("ends_at")
+        if "starts_at" in attrs and ends_at is not None and ends_at <= attrs["starts_at"]:
+            raise serializers.ValidationError(
+                {"endsAt": ["Data końca musi być późniejsza niż data startu."]},
+                code="ends_before_starts",
+            )
 
         product_code = str(self.initial_data.get("appliesToProductCode", "") or "").strip()
         price_code = str(self.initial_data.get("appliesToPriceCode", "") or "").strip()

@@ -121,7 +121,7 @@ def _clean_date(value, *, column):
 def _clean_decimal(value, *, column):
     raw = (value or "").strip().replace(",", ".")
     if not raw:
-        return Decimal("0")
+        return Decimal(0)
     try:
         return Decimal(raw)
     except InvalidOperation as error:

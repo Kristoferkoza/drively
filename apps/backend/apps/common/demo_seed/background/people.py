@@ -158,7 +158,8 @@ def _create_student_enrollment(*, school, offer, user, instructor, week_plan, no
 def create_background_people(
     *, school, offer, now, scenario_key: str = ""
 ) -> list[BackgroundInstructor]:
-    rng = random.Random(DEMO_BACKGROUND_RNG_SEED)
+    # Seeded demo data, not a secret.
+    rng = random.Random(DEMO_BACKGROUND_RNG_SEED)  # noqa: S311
     student_count = background_student_count()
     instructor_count = background_instructor_count()
     week_plans = build_student_week_plans(rng, student_count, BACKGROUND_TOTAL_WEEKS)

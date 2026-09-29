@@ -15,6 +15,11 @@ from apps.theory.importers.dtos import SpreadsheetQuestionRow
 from apps.theory.importers.parsing import normalize_text
 
 
+def _parse_xml(data: bytes) -> ET.Element:
+    # ElementTree resolves no external entities, and expat caps entity expansion.
+    return ET.fromstring(data)  # noqa: S314
+
+
 def normalize_sheet_target(target: str) -> str:
     target = target.lstrip("/")
     if target.startswith("xl/"):
@@ -26,7 +31,7 @@ def get_shared_strings(workbook: ZipFile) -> list[str]:
     if "xl/sharedStrings.xml" not in workbook.namelist():
         return []
 
-    root = ET.fromstring(workbook.read("xl/sharedStrings.xml"))
+    root = _parse_xml(workbook.read("xl/sharedStrings.xml"))
     return [
         "".join(node.text or "" for node in item.findall(".//m:t", SPREADSHEET_NS))
         for item in root.findall("m:si", SPREADSHEET_NS)
@@ -34,8 +39,8 @@ def get_shared_strings(workbook: ZipFile) -> list[str]:
 
 
 def get_sheet_paths_by_name(workbook: ZipFile) -> dict[str, str]:
-    workbook_root = ET.fromstring(workbook.read("xl/workbook.xml"))
-    rels_root = ET.fromstring(workbook.read("xl/_rels/workbook.xml.rels"))
+    workbook_root = _parse_xml(workbook.read("xl/workbook.xml"))
+    rels_root = _parse_xml(workbook.read("xl/_rels/workbook.xml.rels"))
     targets_by_id = {rel.attrib["Id"]: rel.attrib["Target"] for rel in rels_root}
 
     sheet_paths = {}
@@ -83,7 +88,7 @@ def iter_sheet_rows(
     sheet_path: str,
     shared_strings: list[str],
 ) -> Iterable[SpreadsheetQuestionRow]:
-    root = ET.fromstring(workbook.read(sheet_path))
+    root = _parse_xml(workbook.read(sheet_path))
     raw_rows = root.findall("m:sheetData/m:row", SPREADSHEET_NS)
     if not raw_rows:
         return

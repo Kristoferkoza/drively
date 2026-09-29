@@ -25,7 +25,7 @@ MONTHS_BACK = 12
 # Progress bands. Four buckets, because "just started", "halfway", "nearly done"
 # and "done" are the four things an owner does something different about.
 PROGRESS_BANDS = (
-    ("0-25%", Decimal("0"), Decimal("0.25")),
+    ("0-25%", Decimal(0), Decimal("0.25")),
     ("26-50%", Decimal("0.25"), Decimal("0.5")),
     ("51-75%", Decimal("0.5"), Decimal("0.75")),
     ("76-100%", Decimal("0.75"), Decimal("1.01")),

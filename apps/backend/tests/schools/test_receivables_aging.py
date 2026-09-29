@@ -3,6 +3,7 @@ off-by-one keeps the totals right, and a reader of the roster but not the financ
 refused, since the analytics gate is otherwise the wider student one.
 """
 
+import itertools
 from datetime import date, timedelta
 from decimal import Decimal
 from itertools import count
@@ -82,7 +83,7 @@ def _buckets(school):
     return {item["bucket"]: item for item in payload["buckets"]}
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     return create_school("OSK Należności")
 
@@ -93,7 +94,7 @@ def test_the_buckets_tile_the_whole_line_with_no_gap_and_no_overlap():
 
     assert edges[0][0] is None, "the youngest bucket must be open at the bottom"
     assert edges[-1][1] is None, "the oldest bucket must be open at the top"
-    for (_, previous_max), (next_min, _) in zip(edges, edges[1:], strict=False):
+    for (_, previous_max), (next_min, _) in itertools.pairwise(edges):
         assert next_min == previous_max + 1
 
 

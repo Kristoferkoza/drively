@@ -110,7 +110,7 @@ def undeclared_keys(payload, schema):
             undeclared_keys(value, properties.get(key, {}))
 
 
-@pytest.fixture()
+@pytest.fixture
 def catalogue():
     school = DrivingSchool.objects.create(
         name="OSK Kontraktowa",

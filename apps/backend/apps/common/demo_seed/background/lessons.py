@@ -45,7 +45,8 @@ def create_background_lessons(
     *, school, background_instructors, vehicles, now, scenario_key: str = ""
 ) -> list[DrivingLesson]:
     category_b = LicenseCategory.objects.get(code="B")
-    rng = random.Random(DEMO_BACKGROUND_LESSON_SEED)
+    # Seeded demo data, not a secret.
+    rng = random.Random(DEMO_BACKGROUND_LESSON_SEED)  # noqa: S311
     allocator = VehicleAllocator([vehicle.id for vehicle in vehicles])
     vehicles_by_id = {vehicle.id: vehicle for vehicle in vehicles}
     window_start = background_window_start_date(now)

@@ -66,7 +66,7 @@ def _complete_via_service(lesson, user):
 def test_status_amendment_can_be_requested_for_an_unsigned_entry():
     """Unlike every other field, `status` has no frozen-entry requirement:
     there is no plain-edit alternative for it to fall back to."""
-    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-request-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -87,7 +87,7 @@ def test_status_amendment_can_be_requested_for_an_unsigned_entry():
 
 
 def test_status_amendment_cannot_be_requested_for_a_scheduled_lesson():
-    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("status-amend-scheduled-manager@example.com")
     manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
@@ -101,7 +101,7 @@ def test_status_amendment_cannot_be_requested_for_a_scheduled_lesson():
 
 
 def test_status_amendment_offers_only_cancelled_and_no_show_from_completed():
-    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-options-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -120,7 +120,7 @@ def test_only_status_is_offered_for_an_unsigned_entry():
     """Every other field needs a frozen entry, so an unsigned entry offers status only;
     `_complete_via_service` never signs.
     """
-    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-unsigned-fields-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -144,7 +144,7 @@ def test_status_is_not_offered_for_a_scheduled_lesson():
 
 
 def test_correcting_to_cancelled_releases_enrollment_hours():
-    _student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     enrollment.refresh_from_db()
     assert enrollment.practice_done == Decimal("7.00")  # 5 seeded + 2 credited
@@ -185,7 +185,7 @@ def test_correcting_to_cancelled_releases_enrollment_hours():
 
 
 def test_correcting_to_no_show_also_releases_hours():
-    _student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
 
     manager = create_user("status-amend-noshow-manager@example.com")
@@ -215,7 +215,7 @@ def test_correcting_to_no_show_also_releases_hours():
 
 
 def test_correcting_a_balance_sourced_lesson_releases_units():
-    manager, student, instructor, school, vehicle, category, balance = (
+    manager, _student, instructor, school, vehicle, category, balance = (
         create_standalone_balance_fixture(quantity=4)
     )
     starts_at = get_next_available_lesson_start()
@@ -272,7 +272,7 @@ def test_a_refunded_balance_refuses_the_hours_back():
     """A balance refunded before its hours were used is clamped to `used_units` and CANCELLED;
     releasing units would return hours the school already refunded.
     """
-    manager, student, instructor, school, vehicle, category, balance = (
+    manager, _student, instructor, school, vehicle, category, balance = (
         create_standalone_balance_fixture(quantity=4)
     )
     starts_at = get_next_available_lesson_start()
@@ -314,7 +314,7 @@ def test_a_fully_used_refunded_balance_refuses_the_hours_back():
     """A balance fully used before a full refund is `USED_UP` when the unwind runs, so a guard on
     the balance's own status alone would let the hours come back after the refund.
     """
-    manager, student, instructor, school, vehicle, category, balance = (
+    manager, _student, instructor, school, vehicle, category, balance = (
         create_standalone_balance_fixture(quantity=2)
     )
     starts_at = get_next_available_lesson_start()
@@ -362,7 +362,7 @@ def test_a_closed_course_refuses_a_status_amendment_request():
     """D2: `assert_enrollment_open` already refuses scheduling and progress
     changes on a closed course; a status correction is the same kind of
     change to the same live counters."""
-    _student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=instructor_user)
 
@@ -379,7 +379,7 @@ def test_a_closed_course_refuses_a_status_amendment_request():
 
 
 def test_approval_is_refused_when_the_status_changed_since_the_request():
-    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-race-manager@example.com")
     manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -406,7 +406,7 @@ def test_approval_is_refused_when_the_status_changed_since_the_request():
 
 
 def test_a_second_pending_status_amendment_is_refused():
-    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-dup-manager@example.com")
     manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -430,7 +430,7 @@ def test_a_lesson_corrected_away_from_completed_leaves_the_outstanding_queue():
     """With status amendments an entry may belong to a lesson that is no longer COMPLETED,
     so `outstanding_official_entries` must filter on it.
     """
-    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     school.documentation_workflow_enabled = True
     school.save(update_fields=["documentation_workflow_enabled", "updated_at"])
     _complete_via_service(lesson, instructor_user)
@@ -460,7 +460,7 @@ def test_a_membership_without_correction_permission_cannot_request_status_amendm
     """`INSTRUCTOR_WORK_PERMISSIONS` does not grant
     `canCorrectLessonDocumentation` - the standard instructor preset cannot
     request any correction, status included, own lesson or not."""
-    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, _school, _enrollment, instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
 
     with pytest.raises(PermissionDenied):

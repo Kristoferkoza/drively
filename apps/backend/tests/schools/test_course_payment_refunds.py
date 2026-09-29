@@ -132,7 +132,7 @@ def create_finance_fixture():
 
 
 def test_refund_service_mirrors_course_payment_state():
-    _manager, _school, (enrollment, payment, session), _kept = create_finance_fixture()
+    _manager, _school, (_enrollment, payment, session), _kept = create_finance_fixture()
 
     settle_refund(
         create_refund_for_session(
@@ -162,7 +162,7 @@ def test_refund_service_mirrors_course_payment_state():
 
 
 def test_finances_overview_has_no_summary_settlement_contradiction():
-    manager, school, (enrollment, payment, session), _kept = create_finance_fixture()
+    manager, school, (_enrollment, _payment, session), _kept = create_finance_fixture()
     settle_refund(
         create_refund_for_session(
             session=session,
@@ -210,7 +210,7 @@ def test_finances_overview_has_no_summary_settlement_contradiction():
 
 
 def test_partial_refund_keeps_net_revenue_and_outstanding():
-    manager, school, (enrollment, payment, session), _kept = create_finance_fixture()
+    manager, school, (_enrollment, _payment, session), _kept = create_finance_fixture()
     settle_refund(
         create_refund_for_session(
             session=session,
@@ -241,7 +241,7 @@ def test_partial_refund_keeps_net_revenue_and_outstanding():
 
 
 def test_students_roster_filters_and_reports_refunded_payment():
-    manager, school, (enrollment, payment, session), _kept = create_finance_fixture()
+    manager, school, (enrollment, _payment, session), _kept = create_finance_fixture()
     settle_refund(
         create_refund_for_session(
             session=session,
@@ -257,7 +257,7 @@ def test_students_roster_filters_and_reports_refunded_payment():
         {"paymentStatus": "REFUNDED"},
     )
     assert filtered.status_code == 200
-    items = filtered.data["items"] if "items" in filtered.data else filtered.data
+    items = filtered.data["items"]
     assert len(items) == 1
     roster_payment = items[0]["payment"]
     assert roster_payment["status"] == "REFUNDED"
@@ -276,7 +276,7 @@ def test_students_roster_filters_and_reports_refunded_payment():
 
 
 def test_my_courses_shows_refund_to_student():
-    _manager, _school, (enrollment, payment, session), _kept = create_finance_fixture()
+    _manager, _school, (enrollment, _payment, session), _kept = create_finance_fixture()
     settle_refund(
         create_refund_for_session(
             session=session,

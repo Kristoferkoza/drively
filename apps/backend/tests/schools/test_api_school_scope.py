@@ -343,9 +343,12 @@ def _bindings(function):
     for node in _own_nodes(function):
         if isinstance(node, ast.Assign):
             yield [target.id for target in node.targets if isinstance(target, ast.Name)], node.value
-        elif isinstance(node, ast.AnnAssign | ast.AugAssign | ast.NamedExpr):
-            if isinstance(node.target, ast.Name) and node.value is not None:
-                yield [node.target.id], node.value
+        elif (
+            isinstance(node, ast.AnnAssign | ast.AugAssign | ast.NamedExpr)
+            and isinstance(node.target, ast.Name)
+            and node.value is not None
+        ):
+            yield [node.target.id], node.value
 
 
 def _reaches(read, function, helpers) -> bool:

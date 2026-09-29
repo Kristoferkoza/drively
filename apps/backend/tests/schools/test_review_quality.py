@@ -50,7 +50,7 @@ def _review(
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     return create_school("OSK Opinie")
 

@@ -57,7 +57,7 @@ class InstructorAvailabilitySlot(UuidModel, TimeStampedModel):
 
     def __str__(self) -> str:
         owner = self.instructor or self.school
-        day = self.date if self.date else self.get_weekday_display()
+        day = self.date or self.get_weekday_display()
         availability = "dostępny" if self.is_available else "niedostępny"
         return f"{owner} - {day} {self.starts_at:%H:%M}-{self.ends_at:%H:%M} ({availability})"
 

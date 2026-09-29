@@ -48,14 +48,11 @@ def manually_resolve_checkout_session(
         session.status == CheckoutSessionStatus.EXPIRED
         and target_status == CheckoutSessionStatus.SUCCEEDED
     )
-    if is_terminal_checkout_status(session.status):
-        # Our own clock can close a session before a provider that settles in
-        # hours confirms it, which is a race with the timer rather than a real
-        # terminal state: the one way out of one this tool allows.
-        if not late_operator_confirmation:
-            raise PaymentCheckoutError(
-                "Checkout ma już status końcowy.", code="checkout_already_final"
-            )
+    # Our own clock can close a session before a provider that settles in
+    # hours confirms it, which is a race with the timer rather than a real
+    # terminal state: the one way out of one this tool allows.
+    if is_terminal_checkout_status(session.status) and not late_operator_confirmation:
+        raise PaymentCheckoutError("Checkout ma już status końcowy.", code="checkout_already_final")
 
     resolved_at = timezone.now()
     previous_status = session.status

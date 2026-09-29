@@ -28,7 +28,7 @@ from tests.helpers.schools import (
 # ---------------------------------------------------------------------------
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     """A driving school with school-wide Monday-Friday availability."""
     s = create_school("OSK Fixture")
@@ -36,17 +36,17 @@ def school():
     return s
 
 
-@pytest.fixture()
+@pytest.fixture
 def student_user():
     return create_user("fixture-student@example.com", first_name="Anna", last_name="Kursantka")
 
 
-@pytest.fixture()
+@pytest.fixture
 def instructor_user():
     return create_user("fixture-instructor@example.com", first_name="Marek", last_name="Instruktor")
 
 
-@pytest.fixture()
+@pytest.fixture
 def instructor_membership(school, instructor_user):
     """Instructor membership with individual availability Mon-Fri 08:00-20:00."""
     membership = create_membership(
@@ -59,7 +59,7 @@ def instructor_membership(school, instructor_user):
     return membership
 
 
-@pytest.fixture()
+@pytest.fixture
 def staff_membership(school, instructor_user):
     """Manager-level membership acting in service calls, on instructor_user so availability
     checks for that instructor pass; it holds manager and instructor permissions.
@@ -74,13 +74,13 @@ def staff_membership(school, instructor_user):
     return membership
 
 
-@pytest.fixture()
+@pytest.fixture
 def vehicle(school):
     category = get_category("B")
     return create_vehicle(school, category)
 
 
-@pytest.fixture()
+@pytest.fixture
 def enrollment(school, student_user):
     return create_enrollment(
         user=student_user,
@@ -99,7 +99,7 @@ def enrollment(school, student_user):
 # ---------------------------------------------------------------------------
 
 
-@pytest.fixture()
+@pytest.fixture
 def future_available_range(school, staff_membership):
     """A (starts_at, ends_at) pair at 10:00 on a weekday over 25 h ahead, 90 min long, inside
     the Mon-Fri 08:00-20:00 availability, so the 24-hour proposal rule passes.
@@ -111,7 +111,7 @@ def future_available_range(school, staff_membership):
     return starts_at, ends_at
 
 
-@pytest.fixture()
+@pytest.fixture
 def outside_availability_range(school, staff_membership):
     """A (starts_at, ends_at) pair 20:00-21:30 on a weekday two or more days ahead: past the
     24-hour proposal window, after the 18:00 end of availability, with no date exception.
@@ -129,7 +129,7 @@ def outside_availability_range(school, staff_membership):
 # ---------------------------------------------------------------------------
 
 
-@pytest.fixture()
+@pytest.fixture
 def scheduled_lesson(school, enrollment, staff_membership, vehicle):
     """A SCHEDULED lesson 1 day ahead using the staff_membership instructor."""
     category = get_category("B")
@@ -145,7 +145,7 @@ def scheduled_lesson(school, enrollment, staff_membership, vehicle):
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def proposed_lesson(school, enrollment, staff_membership, vehicle):
     """A PROPOSED lesson >24 h ahead using the staff_membership instructor."""
     category = get_category("B")

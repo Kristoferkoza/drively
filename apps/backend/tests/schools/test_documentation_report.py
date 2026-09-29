@@ -110,7 +110,7 @@ def _entry(
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     school = create_school("OSK Dokumentacja")
     # The card header needs the registry data, and "ready for export" is the card's verdict.
@@ -120,7 +120,7 @@ def school():
     return school
 
 
-@pytest.fixture()
+@pytest.fixture
 def reader(school):
     """The report narrows by membership like every other surface;
     school-wide here, since these tests are about what it counts.

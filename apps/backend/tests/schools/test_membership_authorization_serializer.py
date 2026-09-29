@@ -71,7 +71,9 @@ def test_membership_serializer_emits_the_module_registry():
     assert "staff" not in keys
     # Every entry carries what a client needs to draw it and nothing it decides.
     for module in instructor["modules"]:
-        assert module["label"] and module["icon"] and module["platforms"]
+        assert module["label"]
+        assert module["icon"]
+        assert module["platforms"]
 
 
 def _membership(permissions, email="session-authz@example.com"):

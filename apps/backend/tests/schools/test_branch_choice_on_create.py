@@ -132,9 +132,12 @@ def test_a_branch_scoped_member_without_branches_is_not_filed_into_the_default_o
         ENROLLMENTS_URL.format(uuid=school.uuid), _enrollment_payload(school), format="json"
     )
 
-    assert implied.status_code == 400 and "branchUuid" in implied.data
-    assert named.status_code == 400 and "branchUuid" in named.data
-    assert enrolment.status_code == 400 and "branchUuid" in enrolment.data
+    assert implied.status_code == 400
+    assert "branchUuid" in implied.data
+    assert named.status_code == 400
+    assert "branchUuid" in named.data
+    assert enrolment.status_code == 400
+    assert "branchUuid" in enrolment.data
     assert not TheorySession.objects.filter(school=school).exists()
     assert not CourseEnrollment.objects.filter(school=school).exists()
 
@@ -180,8 +183,10 @@ def test_a_theory_class_takes_the_named_branch_and_asks_when_there_is_a_choice()
         format="json",
     )
 
-    assert asked.status_code == 400 and "branchUuid" in asked.data
-    assert outside.status_code == 400 and "branchUuid" in outside.data
+    assert asked.status_code == 400
+    assert "branchUuid" in asked.data
+    assert outside.status_code == 400
+    assert "branchUuid" in outside.data
     assert created.status_code == 201
     assert TheorySession.objects.get(uuid=created.data["uuid"]).branch == west
 

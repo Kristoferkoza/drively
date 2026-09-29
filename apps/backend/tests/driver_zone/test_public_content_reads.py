@@ -24,7 +24,7 @@ def _empty_throttle_bucket():
     cache.clear()
 
 
-@pytest.fixture()
+@pytest.fixture
 def article():
     return create_post(
         title="Jak przygotować PKK",

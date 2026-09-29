@@ -57,7 +57,7 @@ def test_option_input_order_does_not_matter_when_order_field_matches():
 
 
 @pytest.mark.parametrize(
-    "field,value",
+    ("field", "value"),
     [
         ("text", "Inne pytanie"),
         ("correct_answer", "NO"),

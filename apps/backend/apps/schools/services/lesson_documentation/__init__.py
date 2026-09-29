@@ -53,7 +53,6 @@ from .student_signature import (
 )
 
 __all__ = [
-    "require_lesson_documentation_access",
     "CompletenessStatus",
     "_build_signature_readiness_errors",
     "_get_duration_minutes_from_times",
@@ -81,6 +80,7 @@ __all__ = [
     "record_lesson_documentation_audit_event",
     "reject_lesson_entry_amendment",
     "request_lesson_entry_amendment",
+    "require_lesson_documentation_access",
     "sign_lesson_official_entry_as_instructor",
     "sign_lesson_official_entry_as_student",
     "update_lesson_documentation",

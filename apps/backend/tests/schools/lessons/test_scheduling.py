@@ -197,7 +197,7 @@ def test_school_lesson_schedule_allows_manager_to_pick_expired_vehicle():
 
 
 def test_school_lesson_schedule_blocks_student_conflict():
-    student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-conflict-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     category = get_category("B")

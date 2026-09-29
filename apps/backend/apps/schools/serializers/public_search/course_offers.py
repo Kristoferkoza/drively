@@ -111,7 +111,7 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
 
 
 __all__ = [
+    "PublicCourseOfferDetailSerializer",
     "PublicCourseTheoryOptionSerializer",
     "PublicSchoolServiceSerializer",
-    "PublicCourseOfferDetailSerializer",
 ]

@@ -117,7 +117,7 @@ def test_instructor_cannot_read_a_colleagues_lesson():
 
 
 def test_lesson_of_another_school_is_not_reachable():
-    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, _school, _enrollment, _instructor, lesson = create_lesson_fixture()
     other_school = create_school("OSK Obca")
     outsider = _manager(other_school, email="lesson-detail-outsider@example.com")
 

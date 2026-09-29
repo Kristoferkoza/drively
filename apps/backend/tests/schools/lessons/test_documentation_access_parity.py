@@ -174,7 +174,7 @@ def _permission_dicts():
         yield dict(zip(_KEYS, bits, strict=True))
 
 
-@pytest.mark.parametrize("new_fn,oracle_fn", _LESSON_FUNCTIONS)
+@pytest.mark.parametrize(("new_fn", "oracle_fn"), _LESSON_FUNCTIONS)
 def test_lesson_access_helpers_match_frozen_oracle(new_fn, oracle_fn):
     for perms in _permission_dicts():
         membership = _Membership(perms)

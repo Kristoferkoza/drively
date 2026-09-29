@@ -44,7 +44,7 @@ def test_student_reservation_links_lesson_to_booked_slot():
 
 
 def test_student_can_cancel_scheduled_lesson_and_slot_returns_to_pool():
-    student, school, enrollment, instructor, _vehicle, _category, bookable_slot = (
+    student, _school, enrollment, instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture()
     )
     client = authenticated_client(student)

@@ -128,17 +128,19 @@ def test_refund_calls_the_operator_and_records_it_on_acceptance(user):
 def test_a_rejected_operator_refund_records_nothing(user):
     session = _succeeded_przelewy24_session(user)
 
-    with patch.object(
-        Przelewy24Adapter,
-        "refund",
-        side_effect=PaymentCheckoutError("Operator odrzucił zwrot."),
+    with (
+        patch.object(
+            Przelewy24Adapter,
+            "refund",
+            side_effect=PaymentCheckoutError("Operator odrzucił zwrot."),
+        ),
+        pytest.raises(PaymentCheckoutError),
     ):
-        with pytest.raises(PaymentCheckoutError):
-            create_refund_for_session(
-                session=session,
-                refund_type=PaymentRefundType.WITHDRAWAL,
-                amount=session.amount,
-                reason="Zwrot operatora.",
-            )
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            amount=session.amount,
+            reason="Zwrot operatora.",
+        )
 
     assert PaymentRefund.objects.filter(checkout_session=session).count() == 0

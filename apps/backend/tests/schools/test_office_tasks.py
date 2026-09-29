@@ -80,7 +80,7 @@ def test_a_task_can_point_at_a_student_of_this_school_only():
 
 def test_closing_a_task_takes_it_off_the_list_and_reopening_brings_it_back():
     school = create_school("OSK Zadania Zamkniecie")
-    client, membership = _client(school, "office", MANAGER_WORK_PERMISSIONS)
+    client, _membership = _client(school, "office", MANAGER_WORK_PERMISSIONS)
     task = OfficeTask.objects.create(school=school, title="Zadzwonić do WORD")
 
     closed = client.patch(

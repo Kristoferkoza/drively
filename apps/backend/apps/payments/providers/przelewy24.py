@@ -94,7 +94,8 @@ def build_sign(fields: tuple[str, ...], values: dict) -> str:
 def _request_json(url: str, *, payload: dict, config: Przelewy24Config, method: str) -> dict:
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     credentials = f"{config.pos_id}:{config.api_key}".encode()
-    request = Request(
+    # The URL is built on the configured Przelewy24 host, never on request input.
+    request = Request(  # noqa: S310
         url,
         data=body,
         method=method,
@@ -106,7 +107,7 @@ def _request_json(url: str, *, payload: dict, config: Przelewy24Config, method: 
     )
 
     try:
-        with urlopen(request, timeout=config.timeout) as response:
+        with urlopen(request, timeout=config.timeout) as response:  # noqa: S310
             raw = response.read().decode("utf-8")
     except HTTPError as exc:
         # The operator's own error text is developer-facing and may quote the

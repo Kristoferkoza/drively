@@ -25,7 +25,7 @@ from apps.schools.models import DrivingSchool
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     return DrivingSchool.objects.create(name="OSK Rozliczenia", city="Warszawa")
 

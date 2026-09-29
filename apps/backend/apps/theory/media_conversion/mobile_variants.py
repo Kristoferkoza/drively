@@ -109,7 +109,8 @@ def build_video_variant(source_path: Path, target_path: Path, *, ffmpeg_binary: 
     ]
 
     try:
-        subprocess.run(command, check=True, capture_output=True, text=True)
+        # An argv list with no shell; the binary comes from settings.
+        subprocess.run(command, check=True, capture_output=True, text=True)  # noqa: S603
     except subprocess.CalledProcessError as exc:
         temporary_path.unlink(missing_ok=True)
         msg = (

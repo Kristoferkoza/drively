@@ -63,7 +63,7 @@ def test_backward_restores_the_polish_values(legacy_question):
 
 
 def test_forward_leaves_letter_answers_alone(legacy_question):
-    question, _, no_option = legacy_question
+    _question, _, no_option = legacy_question
     QuestionOption.objects.filter(pk=no_option.pk).update(key="C")
 
     migration.forward(django_apps, None)

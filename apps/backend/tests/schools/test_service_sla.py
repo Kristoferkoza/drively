@@ -91,7 +91,7 @@ def _say(enrollment, *, by_student: bool, at):
     return message
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     return create_school("OSK SLA")
 

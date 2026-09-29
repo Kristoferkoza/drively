@@ -94,7 +94,7 @@ def _pipeline_total(payload):
     return sum(stage["count"] for stage in payload["stages"])
 
 
-@pytest.fixture()
+@pytest.fixture
 def two_branches():
     school = create_school("OSK Zasięg")
     here = Branch.objects.create(school=school, name="Kazimierz")

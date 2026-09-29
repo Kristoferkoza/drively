@@ -27,10 +27,11 @@ from apps.users.models import (
 )
 
 GOOGLE_AUTHORIZATION_URL = "https://accounts.google.com/o/oauth2/v2/auth"
-GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+# Public OAuth endpoints; "TOKEN" names what they return, not a secret.
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"  # noqa: S105
 GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
 FACEBOOK_AUTHORIZATION_URL = "https://www.facebook.com/{version}/dialog/oauth"
-FACEBOOK_TOKEN_URL = "https://graph.facebook.com/{version}/oauth/access_token"
+FACEBOOK_TOKEN_URL = "https://graph.facebook.com/{version}/oauth/access_token"  # noqa: S105
 FACEBOOK_PROFILE_URL = "https://graph.facebook.com/{version}/me"
 
 
@@ -148,10 +149,13 @@ def request_json(
     if body is not None:
         request_headers["Content-Type"] = "application/x-www-form-urlencoded"
 
-    request = Request(url, data=body, headers=request_headers, method=method)
+    # Callers pass the fixed provider endpoints above.
+    request = Request(url, data=body, headers=request_headers, method=method)  # noqa: S310
 
     try:
-        with urlopen(request, timeout=settings.OAUTH_HTTP_TIMEOUT_SECONDS) as response:
+        with urlopen(  # noqa: S310
+            request, timeout=settings.OAUTH_HTTP_TIMEOUT_SECONDS
+        ) as response:
             payload = response.read().decode("utf-8")
     except Exception as exc:
         raise SocialOAuthError("Nie udało się pobrać danych od dostawcy logowania.") from exc

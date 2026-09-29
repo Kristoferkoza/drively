@@ -45,9 +45,8 @@ def test_school_cannot_have_two_default_branches():
     school = create_school("OSK Dwa domyślne")
     ensure_default_branch(school)
 
-    with pytest.raises(IntegrityError):
-        with transaction.atomic():
-            Branch.objects.create(school=school, name="Drugi domyślny", is_default=True)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Branch.objects.create(school=school, name="Drugi domyślny", is_default=True)
 
 
 def test_membership_defaults_to_the_narrowest_scope():
@@ -97,12 +96,10 @@ def test_membership_cannot_be_scoped_to_another_schools_branch():
 
     # The reject fires inside the m2m atomic block, so wrap each attempt in a
     # savepoint to keep the surrounding test transaction usable afterwards.
-    with pytest.raises(ValidationError):
-        with transaction.atomic():
-            membership.branches.add(other_branch)
+    with pytest.raises(ValidationError), transaction.atomic():
+        membership.branches.add(other_branch)
 
-    with pytest.raises(ValidationError):
-        with transaction.atomic():
-            other_branch.staff_memberships.add(membership)
+    with pytest.raises(ValidationError), transaction.atomic():
+        other_branch.staff_memberships.add(membership)
 
     assert membership.branches.count() == 0

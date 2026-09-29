@@ -91,7 +91,8 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     theoryAccessUntil = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
-        fields = SchoolStudentListItemSerializer.Meta.fields + (
+        fields = (
+            *SchoolStudentListItemSerializer.Meta.fields,
             "documents",
             "payments",
             "recentLessons",

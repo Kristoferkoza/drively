@@ -25,9 +25,9 @@ __all__ = [
     "create_course_enrollment_checkout",
     "create_dynamic_checkout_session",
     "create_school_service_checkout",
-    "resolve_school_service_checkout_bundle_details",
-    "resolve_school_service_checkout_details",
     "ensure_idempotent_checkout_matches_request",
     "normalize_idempotency_key",
     "normalize_payment_scenario",
+    "resolve_school_service_checkout_bundle_details",
+    "resolve_school_service_checkout_details",
 ]

@@ -19,7 +19,7 @@ CATEGORIES = "/api/v1/licensing/categories/"
 FUNNEL = "/api/v1/schools/public/funnel-events/"
 
 
-@pytest.fixture()
+@pytest.fixture
 def catalogue():
     """Two schools, because comparing is one of the five steps of the path."""
 

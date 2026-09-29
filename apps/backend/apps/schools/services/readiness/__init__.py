@@ -20,10 +20,10 @@ __all__ = (
     "get_exam_display_label",
     "get_required_course_document_types",
     "get_required_course_document_types_for",
+    "sync_documents_after_birth_date_change",
     "sync_readiness_from_document",
     "sync_readiness_from_exam",
     "sync_readiness_from_exams",
-    "sync_documents_after_birth_date_change",
     "sync_required_course_documents",
     "update_manual_readiness",
 )

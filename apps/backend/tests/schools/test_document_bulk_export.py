@@ -218,7 +218,8 @@ def test_the_file_name_carries_no_student_data_and_is_filesystem_safe():
     name = build_export_file_name(school, closed_from=date(2026, 6, 1), closed_to=date(2026, 6, 30))
 
     assert name.startswith("dokumenty-")
-    assert "2026-06-01" in name and "2026-06-30" in name
+    assert "2026-06-01" in name
+    assert "2026-06-30" in name
     assert all(character.isalnum() or character == "-" for character in name)
     assert name.isascii()
 

@@ -100,9 +100,12 @@ def _is_hand_built_error(node) -> bool:
     )
     if detail is None:
         return False
-    if len(body.keys) == 1 and isinstance(detail, ast.Call):
-        if getattr(detail.func, "id", "") == "str":
-            return True
+    if (
+        len(body.keys) == 1
+        and isinstance(detail, ast.Call)
+        and getattr(detail.func, "id", "") == "str"
+    ):
+        return True
     return _answers_with_failure(node)
 
 

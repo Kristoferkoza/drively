@@ -73,12 +73,12 @@ def _lesson(school, vehicle, *, days_ago=5, hours=2, status=DrivingLessonStatus.
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     return create_school("OSK Flota")
 
 
-@pytest.fixture()
+@pytest.fixture
 def reader(school):
     """An owner reading the whole school, the reach every count below assumes."""
 

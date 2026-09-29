@@ -37,7 +37,7 @@ def _empty_throttle_bucket():
     cache.clear()
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     school = create_school("OSK Anonimowa")
     SchoolCourseOffer.objects.create(

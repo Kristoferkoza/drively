@@ -113,7 +113,7 @@ def _car(school, *, category="B", status=SchoolVehicleStatus.ACTIVE):
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     return create_school("OSK Pojemność")
 

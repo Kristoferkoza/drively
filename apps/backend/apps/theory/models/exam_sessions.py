@@ -132,12 +132,12 @@ class ExamSessionQuestion(models.Model):
             ),
         ]
 
+    def __str__(self) -> str:
+        return f"{self.session_id}: #{self.order + 1}"
+
     @property
     def total_seconds(self) -> int:
         return self.read_seconds + self.answer_seconds
-
-    def __str__(self) -> str:
-        return f"{self.session_id}: #{self.order + 1}"
 
 
 class ExamAnswer(models.Model):
@@ -147,7 +147,8 @@ class ExamAnswer(models.Model):
         related_name="answer",
         on_delete=models.CASCADE,
     )
-    selected_answer = models.CharField(
+    # NULL is the timed-out question with no answer, which the API returns as null.
+    selected_answer = models.CharField(  # noqa: DJ001
         max_length=3, choices=AnswerKey.choices, null=True, blank=True
     )
     is_correct = models.BooleanField(default=False)

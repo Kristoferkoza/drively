@@ -1,3 +1,4 @@
+import contextlib
 from datetime import timedelta
 
 from django.core.management.base import CommandError
@@ -560,11 +561,9 @@ def _issue_demo_completion_certificate(enrollment, manager):
 
     if enrollment is None or manager is None:
         return
-    try:
+    # The gate may refuse; the refusal record is itself demo-worthy.
+    with contextlib.suppress(DRFValidationError):
         issue_training_completion_certificate(enrollment, issued_by=manager)
-    except DRFValidationError:
-        # The gate refused; the refusal record is itself demo-worthy.
-        pass
 
 
 def _grant_demo_school_theory_access(*, enrollment, school, granted_by, now):

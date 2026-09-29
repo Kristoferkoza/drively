@@ -32,7 +32,7 @@ def LessonOfficialEntryFactory(
     tests can call this multiple times without unique-constraint violations.
     """
     n = next(_counter)
-    _student, instructor_user, school, _enrollment, _instructor, lesson = _make_fixture(n)
+    _student, instructor_user, _school, _enrollment, _instructor, lesson = _make_fixture(n)
 
     lesson.status = "COMPLETED"
     lesson.completion_note = "Test."

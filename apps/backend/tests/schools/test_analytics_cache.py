@@ -47,7 +47,7 @@ def _enroll(school, email="analytics-student@example.com"):
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def school_with_owner():
     school = create_school("OSK Analityka")
     owner = create_user("analytics-owner@example.com")

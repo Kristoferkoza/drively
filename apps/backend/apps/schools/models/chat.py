@@ -57,3 +57,6 @@ class CourseChatReadState(models.Model):
                 name="course_chat_read_state_unique",
             )
         ]
+
+    def __str__(self) -> str:
+        return f"{self.enrollment_id}: {self.user_id}"

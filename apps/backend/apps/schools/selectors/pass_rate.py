@@ -16,8 +16,9 @@ PRACTICAL_STATE_EXAM_RESULT_STATUSES = (
     CourseExamStatus.FAILED,
 )
 
-PASS_RATE_TOTAL_ATTR = "practical_exam_results_count"
-PASS_RATE_PASSED_ATTR = "practical_exam_passed_count"
+# Annotation names; "PASS" is the exam, not a password.
+PASS_RATE_TOTAL_ATTR = "practical_exam_results_count"  # noqa: S105
+PASS_RATE_PASSED_ATTR = "practical_exam_passed_count"  # noqa: S105
 
 
 # The one definition of the WORD practical population. `prefix` names the relation

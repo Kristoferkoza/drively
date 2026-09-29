@@ -48,9 +48,9 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
     entries = list(enrollment_official_entries(enrollment=enrollment))
 
     total_duration_minutes = sum(entry.duration_minutes for entry in entries)
-    total_practice_units = sum((entry.practice_units for entry in entries), Decimal("0"))
+    total_practice_units = sum((entry.practice_units for entry in entries), Decimal(0))
     kilometers_present = [entry.kilometers for entry in entries if entry.kilometers is not None]
-    total_kilometers = sum(kilometers_present, Decimal("0")) if kilometers_present else None
+    total_kilometers = sum(kilometers_present, Decimal(0)) if kilometers_present else None
 
     completeness = evaluate_enrollment_documentation(enrollment, entries=entries)
 

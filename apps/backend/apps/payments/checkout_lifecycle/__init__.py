@@ -9,7 +9,6 @@ from .transactions import (
 from .webhooks import process_demo_checkout_webhook_event
 
 __all__ = [
-    "process_przelewy24_notification",
     "MANUAL_CHECKOUT_STATUS_EVENT_TYPES",
     "MANUAL_CHECKOUT_TRANSACTION_STATUSES",
     "expire_checkout_session",
@@ -17,5 +16,6 @@ __all__ = [
     "get_manual_checkout_failure_reason",
     "manually_resolve_checkout_session",
     "process_demo_checkout_webhook_event",
+    "process_przelewy24_notification",
     "update_latest_transaction_for_manual_checkout_resolution",
 ]

@@ -260,6 +260,4 @@ def _build_preview_diagnostics(
 def _slot_matches_date(slot, date_value):
     if slot.date is None and slot.weekday != date_value.weekday():
         return False
-    if slot.date is not None and slot.date != date_value:
-        return False
-    return True
+    return slot.date is None or slot.date == date_value

@@ -406,7 +406,7 @@ def test_lesson_requires_settlement_handles_missing_instructor():
 
 def test_lesson_requires_settlement_hidden_without_permission():
     school = create_school("OSK Rozliczenia Bez Uprawnien")
-    manager, _ = _make_manager(school)
+    _manager, _ = _make_manager(school)
     _create_lesson(
         school, status=DrivingLessonStatus.SCHEDULED, ends_at=timezone.now() - timedelta(hours=1)
     )
@@ -472,7 +472,7 @@ def test_exam_upcoming_appears_and_vanishes_once_passed():
 
 def test_exam_upcoming_hidden_without_permission():
     school = create_school("OSK Egzaminy Bez Uprawnien")
-    manager, _ = _make_manager(school)
+    _manager, _ = _make_manager(school)
     _create_exam(
         school, status=CourseExamStatus.SCHEDULED, scheduled_at=timezone.now() + timedelta(days=2)
     )
@@ -654,7 +654,7 @@ def test_vehicle_document_expiring_identifies_which_vehicle():
 
 def test_vehicle_document_expiring_hidden_without_permission():
     school = create_school("OSK Pojazdy Bez Uprawnien")
-    manager, _ = _make_manager(school)
+    _manager, _ = _make_manager(school)
     _create_vehicle(school, inspection_valid_until=timezone.localdate() - timedelta(days=1))
     user = create_user("inbox-no-vehicle-access@example.com")
     create_membership(user, school, {"canViewStaff": True})
@@ -762,7 +762,7 @@ def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice
     """The row has to name the preferred instructor, or the quick
     action would have nobody to assign in one click."""
     school = create_school("OSK Skrzynka Oczekujacy")
-    manager, membership = _make_manager(school)
+    manager, _membership = _make_manager(school)
     client = authenticated_client(manager)
 
     instructor_user = create_user(
@@ -801,7 +801,7 @@ def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice
 
 def test_the_waiting_row_vanishes_once_someone_teaches_the_student():
     school = create_school("OSK Skrzynka Przypisany")
-    manager, membership = _make_manager(school)
+    manager, _membership = _make_manager(school)
     client = authenticated_client(manager)
 
     instructor = create_membership(
@@ -866,7 +866,7 @@ def test_waiting_students_are_out_of_reach_for_staff_who_cannot_manage_them():
 def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
     """Practice that never started is an operational case."""
     school = create_school("OSK Skrzynka Pierwsza Jazda")
-    manager, membership = _make_manager(school)
+    manager, _membership = _make_manager(school)
     client = authenticated_client(manager)
 
     instructor = create_membership(
@@ -908,7 +908,7 @@ def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
 def test_a_student_still_waiting_for_an_instructor_is_only_one_case():
     """Two rows for one problem would double-count the office's work."""
     school = create_school("OSK Skrzynka Bez Dublowania")
-    manager, membership = _make_manager(school)
+    manager, _membership = _make_manager(school)
     client = authenticated_client(manager)
 
     create_enrollment(

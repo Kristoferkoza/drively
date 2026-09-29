@@ -51,7 +51,7 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
         hours = entry["hours"].quantize(Decimal("0.01"))
         rate = instructor.hourly_rate
         amount = (
-            int((hours * Decimal(rate)).quantize(Decimal("1"))) if show_amounts and rate else None
+            int((hours * Decimal(rate)).quantize(Decimal(1))) if show_amounts and rate else None
         )
         rows.append(
             {

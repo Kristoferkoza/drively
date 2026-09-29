@@ -1,6 +1,7 @@
 from apps.common.brand import DEMO_EMAIL_DOMAIN
 
-DEMO_PASSWORD = "StrongPass123!"
+# The documented password of the local demo accounts.
+DEMO_PASSWORD = "StrongPass123!"  # noqa: S105
 DEMO_DOMAIN = DEMO_EMAIL_DOMAIN
 
 NEW_USER_EMAIL = f"new@{DEMO_DOMAIN}"

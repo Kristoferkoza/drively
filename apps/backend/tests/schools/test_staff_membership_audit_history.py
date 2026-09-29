@@ -43,7 +43,7 @@ def _url(school, membership):
 
 
 def test_a_permission_change_shows_up_in_the_history():
-    client, school, admin_membership, target = _setup()
+    client, school, _admin_membership, target = _setup()
 
     client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/staff/{target.user.uuid}/permissions/",

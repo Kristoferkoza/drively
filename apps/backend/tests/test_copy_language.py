@@ -185,19 +185,18 @@ def test_reads_as_english_names_an_english_sentence_and_leaves_polish_alone() ->
 
 
 def test_the_scan_reads_keyword_arguments_dictionary_keys_and_exception_messages() -> None:
-    source = "\n".join(
-        [
-            "from rest_framework.exceptions import ValidationError as DRFValidationError",
-            'raise serializers.ValidationError("The date is in the past.")',
-            'raise DRFValidationError({"startsAt": ["Termin jest w przeszłości.", "Choose another day."]})',
-            'raise ValidationError({"detail": "Only one entry per day."})',
-            'raise ImproperlyConfigured("EMAIL_PROVIDER is not one of the known providers.")',
-            'notify(user, title=f"Payment of {amount} is overdue", message="Zaległość w opłacie.")',
-            'rows = [{"notes": "Demo provider settlement for the presentation.", "label": "Rata"}]',
-            'default_error_messages = {"invalid": "Enter a valid value."}',
-            'parser.add_argument("--dry-run", help="Report what is due without deleting anything.")',
-        ]
-    )
+    lines = [
+        "from rest_framework.exceptions import ValidationError as DRFValidationError",
+        'raise serializers.ValidationError("The date is in the past.")',
+        'raise DRFValidationError({"startsAt": ["Termin jest w przeszłości.", "Choose another day."]})',
+        'raise ValidationError({"detail": "Only one entry per day."})',
+        'raise ImproperlyConfigured("EMAIL_PROVIDER is not one of the known providers.")',
+        'notify(user, title=f"Payment of {amount} is overdue", message="Zaległość w opłacie.")',
+        'rows = [{"notes": "Demo provider settlement for the presentation.", "label": "Rata"}]',
+        'default_error_messages = {"invalid": "Enter a valid value."}',
+        'parser.add_argument("--dry-run", help="Report what is due without deleting anything.")',
+    ]
+    source = "\n".join(lines)
 
     # `ast.walk` is breadth first, so the order is the tree's, not the file's.
     assert sorted(text for text in copy_literals(source) if reads_as_english(text)) == sorted(

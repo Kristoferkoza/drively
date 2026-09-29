@@ -116,7 +116,7 @@ def test_the_schema_still_covers_the_whole_api(operations):
     # A floor on the operation count, lowered with deliberate route removals,
     # to catch a route disappearing by accident.
     assert len(labels) >= 346, len(labels)
-    assert OPERATIONS_WITHOUT_RESPONSE_SCHEMA <= labels, sorted(
+    assert labels >= OPERATIONS_WITHOUT_RESPONSE_SCHEMA, sorted(
         OPERATIONS_WITHOUT_RESPONSE_SCHEMA - labels
     )
 

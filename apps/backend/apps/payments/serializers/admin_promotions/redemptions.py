@@ -8,7 +8,8 @@ class PaymentAdminPromotionRedemptionSerializer(PaymentPromotionRedemptionSerial
     checkoutProviderReference = serializers.SerializerMethodField()
 
     class Meta(PaymentPromotionRedemptionSerializer.Meta):
-        fields = PaymentPromotionRedemptionSerializer.Meta.fields + (
+        fields = (
+            *PaymentPromotionRedemptionSerializer.Meta.fields,
             "userEmail",
             "checkoutProviderReference",
         )

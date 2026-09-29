@@ -85,7 +85,7 @@ def test_school_lesson_completion_does_not_cap_practice_done_at_the_plan():
     """A course above 100% of its plan (roster import, demo
     data) must keep growing past `practice_required`, not lose the hours
     completed above the ceiling."""
-    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
         starts_at=get_past_lesson_start()
     )
     enrollment.practice_done = enrollment.practice_required
@@ -188,7 +188,7 @@ def test_school_lesson_cannot_be_completed_before_it_starts():
 def test_school_lesson_cannot_be_marked_no_show_before_it_starts():
     """Matching gap in `no-show`, reproduced independently of
     `complete` because it is a separate service function with its own check."""
-    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-noshow-early-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)

@@ -1,3 +1,4 @@
+import itertools
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -99,7 +100,7 @@ def _merge_adjacent_availability_segments(segments):
 def _build_resolved_availability_segments_for_day(day, day_slots):
     boundaries = _availability_segment_boundaries(day_slots)
     segments = []
-    for segment_start, segment_end in zip(boundaries, boundaries[1:], strict=False):
+    for segment_start, segment_end in itertools.pairwise(boundaries):
         winning_slot = _resolve_availability_segment_slot(day_slots, segment_start, segment_end)
         if winning_slot is None:
             continue

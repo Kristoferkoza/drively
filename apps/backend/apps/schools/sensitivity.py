@@ -9,8 +9,8 @@ from .models.office_choices import DataSensitivity
 FINANCE_CAPABILITY = "finances:view"
 
 __all__ = [
-    "DataSensitivity",
     "FINANCE_CAPABILITY",
+    "DataSensitivity",
     "can_read_sensitivity",
     "get_model_sensitivity",
     "readable_fields",

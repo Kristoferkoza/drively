@@ -71,7 +71,6 @@ __all__ = [
     "PaymentComplaintSerializer",
     "PaymentComplaintStatusUpdateSerializer",
     "PaymentDemoWebhookSerializer",
-    "Przelewy24NotificationSerializer",
     "PaymentEntitlementSerializer",
     "PaymentOperationsSectionSerializer",
     "PaymentOperationsSummarySerializer",
@@ -88,6 +87,7 @@ __all__ = [
     "PaymentRefundSerializer",
     "PaymentSubscriptionCancelSerializer",
     "PaymentSubscriptionSerializer",
+    "Przelewy24NotificationSerializer",
     "serialize_payment_access_summary",
     "serialize_payment_operations_summary",
 ]

@@ -256,7 +256,7 @@ def test_card_aggregates_multiple_instructors_and_vehicles_without_duplicates():
 
 
 def test_card_reflects_approved_amendment_without_double_counting_entry():
-    _student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     client, manager = _authorized_manager_client(school)
     _complete(lesson, instructor_user, kilometers=Decimal("5.0"), sign=True)
 
@@ -388,7 +388,7 @@ def test_card_includes_a_matched_package_lesson_alongside_course_lessons():
 def test_card_reconciled_is_true_when_the_entry_sum_matches_practice_done():
     """The card flags whether the record book's sum and the
     course's `practice_done` counter agree."""
-    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     enrollment.practice_done = Decimal("0.00")
     enrollment.save(update_fields=["practice_done"])
     manager = create_user("doc-card-reconciled-manager@example.com")
@@ -409,7 +409,7 @@ def test_card_reconciled_is_false_when_a_completed_lesson_has_no_official_entry(
     """D5: the credit already landed on `practice_done` via `.complete()`, but
     the record book has no entry yet for it - a normal in-progress state that
     the card must name, not hide behind a single number."""
-    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     enrollment.practice_done = Decimal("0.00")
     enrollment.save(update_fields=["practice_done"])
     manager = create_user("doc-card-not-reconciled-manager@example.com")

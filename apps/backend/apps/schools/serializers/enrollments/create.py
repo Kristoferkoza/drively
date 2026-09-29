@@ -228,11 +228,14 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
             # behind a lock on the offer row, so the second buyer of the last
             # seat is refused before the provider is called, never refunded.
             locked_offer = SchoolCourseOffer.objects.select_for_update().filter(pk=offer.pk).first()
-            if locked_offer is not None and locked_offer.seat_capacity is not None:
-                if count_taken_seats(locked_offer) >= locked_offer.seat_capacity:
-                    raise serializers.ValidationError(
-                        {"detail": self.error_messages["no_seats_left"]}, code="no_seats_left"
-                    )
+            if (
+                locked_offer is not None
+                and locked_offer.seat_capacity is not None
+                and count_taken_seats(locked_offer) >= locked_offer.seat_capacity
+            ):
+                raise serializers.ValidationError(
+                    {"detail": self.error_messages["no_seats_left"]}, code="no_seats_left"
+                )
 
             try:
                 checkout = create_course_enrollment_checkout(

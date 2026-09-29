@@ -6,7 +6,7 @@ PERCENTAGE_BASE = Decimal("100.00")
 def calculate_platform_fee(amount: int, commission_rate: Decimal) -> int:
     return int(
         (Decimal(amount) * commission_rate / PERCENTAGE_BASE).quantize(
-            Decimal("1"),
+            Decimal(1),
             rounding=ROUND_HALF_UP,
         )
     )
@@ -17,7 +17,7 @@ def calculate_proportional_amount(*, base_amount: int, amount: int, total_amount
         return 0
     return int(
         (Decimal(base_amount) * Decimal(amount) / Decimal(total_amount)).quantize(
-            Decimal("1"),
+            Decimal(1),
             rounding=ROUND_HALF_UP,
         )
     )
@@ -30,7 +30,7 @@ def calculate_percentage_discount(amount: int, discount_percent: Decimal) -> int
         amount,
         int(
             (Decimal(amount) * discount_percent / PERCENTAGE_BASE).quantize(
-                Decimal("1"),
+                Decimal(1),
                 rounding=ROUND_HALF_UP,
             )
         ),

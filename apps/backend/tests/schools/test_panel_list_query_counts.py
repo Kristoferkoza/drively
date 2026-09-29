@@ -46,7 +46,7 @@ BASE_ROWS = 3
 DOUBLED_ROWS = 6
 
 
-@pytest.fixture()
+@pytest.fixture
 def panel():
     """A school, an owner who can see everything, and a client acting as them."""
     school = create_school("OSK Zapytania")

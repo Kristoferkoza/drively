@@ -178,7 +178,10 @@ class ResendEmailAdapter(EmailAdapter):
         )
 
         try:
-            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            # The request goes to the fixed Resend endpoint.
+            with urllib.request.urlopen(  # noqa: S310
+                request, timeout=REQUEST_TIMEOUT_SECONDS
+            ) as response:
                 data = json.loads(response.read().decode("utf-8") or "{}")
             return DeliveryOutcome(delivered=True, message_id=str(data.get("id", "")))
         except urllib.error.HTTPError as error:

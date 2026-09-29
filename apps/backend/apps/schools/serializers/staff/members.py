@@ -93,7 +93,8 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     dateExceptions = serializers.SerializerMethodField()
 
     class Meta(SchoolStaffMemberSerializer.Meta):
-        fields = SchoolStaffMemberSerializer.Meta.fields + (
+        fields = (
+            *SchoolStaffMemberSerializer.Meta.fields,
             "phoneNumber",
             "categories",
             "medicalExamValidUntil",

@@ -25,7 +25,7 @@ def _local(iso_utc):
     return serializers.DateTimeField().to_internal_value(iso_utc)
 
 
-@pytest.fixture()
+@pytest.fixture
 def fold_night_availability(staff_membership):
     """A wide one-off availability window covering both fold occurrences."""
     return InstructorAvailabilitySlot.objects.create(

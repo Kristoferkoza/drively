@@ -7,7 +7,7 @@ SCHOOLS = [
 ]
 
 __all__ = [
-    "SCHOOLS",
-    "REAL_WARSAW_SCHOOLS",
     "REAL_TORUN_SCHOOLS",
+    "REAL_WARSAW_SCHOOLS",
+    "SCHOOLS",
 ]

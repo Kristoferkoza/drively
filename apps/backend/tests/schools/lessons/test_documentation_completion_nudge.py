@@ -18,7 +18,7 @@ pytestmark = pytest.mark.django_db
 
 def test_completion_creates_instructor_nudge():
     """Completing a lesson fires an INSTRUCTOR_NUDGE reminder for the official entry."""
-    student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
         starts_at=get_past_lesson_start()
     )
     manager = create_user("nudge-completion-manager@example.com")

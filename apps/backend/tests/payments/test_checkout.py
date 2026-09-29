@@ -124,11 +124,11 @@ def test_checkout_session_pending_scenario_keeps_access_locked(user):
 
 @pytest.mark.parametrize(
     ("scenario", "checkout_status", "transaction_status"),
-    (
+    [
         ("requires_action", "REQUIRES_ACTION", PaymentTransactionStatus.REQUIRES_ACTION),
         ("cancelled", "CANCELLED", PaymentTransactionStatus.CANCELLED),
         ("expired", "EXPIRED", PaymentTransactionStatus.EXPIRED),
-    ),
+    ],
 )
 def test_non_success_checkout_scenarios_create_transaction_without_access(
     user,

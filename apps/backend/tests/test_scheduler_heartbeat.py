@@ -4,6 +4,7 @@ whether the loop turns, and a loop that never completed a pass has no mark at al
 
 import os
 import time
+from pathlib import Path
 
 import pytest
 from django.core.management import call_command
@@ -68,7 +69,7 @@ def test_the_mark_is_written_after_the_pass_not_before(tmp_path, settings, monke
     original_tick = module.Command._tick
 
     def recording_tick(self, last_run, stopping):
-        seen["mark_existed_during_tick"] = os.path.exists(settings.SCHEDULER_HEARTBEAT_PATH)
+        seen["mark_existed_during_tick"] = Path(settings.SCHEDULER_HEARTBEAT_PATH).exists()
         return original_tick(self, last_run, stopping)
 
     monkeypatch.setattr(module.Command, "_tick", recording_tick)

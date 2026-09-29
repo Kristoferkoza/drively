@@ -25,8 +25,6 @@ from .social_auth import (
 from .users import User, UserManager, UserNotificationPreferences
 
 __all__ = [
-    "User",
-    "UserLoginEvent",
     "EmailProvider",
     "EmailProviderEvent",
     "EmailSuppression",
@@ -36,6 +34,8 @@ __all__ = [
     "SocialAuthProvider",
     "SocialAuthToken",
     "SocialAuthTokenKind",
+    "User",
+    "UserLoginEvent",
     "UserManager",
     "UserNotification",
     "UserNotificationDelivery",

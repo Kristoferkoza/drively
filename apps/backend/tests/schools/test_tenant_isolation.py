@@ -282,7 +282,7 @@ def test_announcement_delete_cannot_touch_other_school_announcement():
 # --- per-role cross-school detail and list isolation ------------
 
 
-@pytest.mark.parametrize("label,permissions", _READ_ROLES)
+@pytest.mark.parametrize(("label", "permissions"), _READ_ROLES)
 def test_student_detail_cross_school_denied_for_every_role(label, permissions):
     school_a = create_school("OSK A students")
     school_b = create_school("OSK B students")
@@ -294,7 +294,7 @@ def test_student_detail_cross_school_denied_for_every_role(label, permissions):
     assert response.status_code == 404
 
 
-@pytest.mark.parametrize("label,permissions", _READ_ROLES)
+@pytest.mark.parametrize(("label", "permissions"), _READ_ROLES)
 def test_vehicle_detail_cross_school_denied_for_every_role(label, permissions):
     school_a = create_school("OSK A vehicles")
     school_b = create_school("OSK B vehicles")

@@ -43,4 +43,4 @@ class Command(BaseCommand):
         self.stdout.write("Use --reset when you want to recreate the dataset from scratch.")
 
 
-__all__ = ["Command", "SEED_REGISTRY_PREFIX"]
+__all__ = ["SEED_REGISTRY_PREFIX", "Command"]

@@ -122,14 +122,16 @@ def test_reschedule_confirmed_within_24h_rejected(staff_membership, scheduled_le
     # starts_at <= now guard) but inside the 24-hour proposal window.
     fake_now = near_starts_at - timedelta(hours=23)
 
-    with mock.patch("apps.schools.services.lessons.timezone.now", return_value=fake_now):
-        with pytest.raises(ValidationError) as exc:
-            reschedule_school_driving_lesson(
-                membership=staff_membership,
-                lesson_uuid=scheduled_lesson.uuid,
-                data=_payload(near_starts_at, near_ends_at, requiresStudentConfirmation=True),
-                cancelled_by=staff_membership.user,
-            )
+    with (
+        mock.patch("apps.schools.services.lessons.timezone.now", return_value=fake_now),
+        pytest.raises(ValidationError) as exc,
+    ):
+        reschedule_school_driving_lesson(
+            membership=staff_membership,
+            lesson_uuid=scheduled_lesson.uuid,
+            data=_payload(near_starts_at, near_ends_at, requiresStudentConfirmation=True),
+            cancelled_by=staff_membership.user,
+        )
 
     # Confirm the rejection is due to the 24-hour window, not availability
     assert "24 godzin" in str(exc.value.detail)

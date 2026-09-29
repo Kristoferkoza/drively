@@ -60,10 +60,10 @@ def test_consent_definition_uses_the_generic_digital_content_text_by_default():
 
 @pytest.mark.parametrize(
     ("product_type", "expected_word"),
-    (
+    [
         (PaymentProductType.COURSE_ENROLLMENT, "szkolenia"),
         (PaymentProductType.SCHOOL_SERVICE, "usługi"),
-    ),
+    ],
 )
 def test_consent_definition_overrides_the_statement_for_non_digital_products(
     product_type,

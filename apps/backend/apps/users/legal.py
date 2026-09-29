@@ -6,9 +6,8 @@ Art. 7(1) GDPR asks the controller to demonstrate what was consented to and a ti
 TERMS_DOCUMENT = "terms"
 PRIVACY_DOCUMENT = "privacy"
 
-# Keep in step with the documents themselves:
-# apps/web/src/app/(landing)/regulamin/lib/content.tsx (termsMeta.version)
-# apps/web/src/app/(landing)/polityka-prywatnosci/lib/content.tsx
+# Keep in step with the documents themselves: `termsMeta.version` in the web
+# terms page (`app/(landing)/regulamin/lib/content.tsx`) and its privacy twin.
 CURRENT_TERMS_VERSION = "1.0"
 CURRENT_PRIVACY_VERSION = "1.1"
 
@@ -21,8 +20,8 @@ CURRENT_VERSIONS = {
 # raised by hand when the checkbox copy changes. Two surfaces, two audiences,
 # two texts: bumping one must not invalidate consent given on the other.
 CURRENT_ACCOUNT_MARKETING_CONSENT_VERSION = "1.0"
-# apps/web/src/app/(public)/dla-szkol-jazdy/components/SchoolLeadForm.tsx
-# ("Chcę dostawać informacje o nowościach dla szkół (opcjonalnie)")
+# The checkbox in the web `SchoolLeadForm.tsx` reads: Chcę dostawać informacje o
+# nowościach dla szkół (opcjonalnie).
 CURRENT_SCHOOL_LEAD_MARKETING_CONSENT_VERSION = "1.0"
 
 

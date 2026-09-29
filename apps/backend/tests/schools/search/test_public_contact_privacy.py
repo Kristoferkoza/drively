@@ -29,7 +29,7 @@ def _empty_throttle_bucket():
     cache.clear()
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     school = DrivingSchool.objects.create(
         name="OSK Kontaktowa",

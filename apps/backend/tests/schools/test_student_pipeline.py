@@ -111,7 +111,7 @@ def _accept(enrollment, document_type):
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     return create_school("OSK Pipeline")
 

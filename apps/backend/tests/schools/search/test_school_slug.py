@@ -47,9 +47,8 @@ def test_explicit_slug_is_preserved():
 
 def test_slug_unique_constraint_enforced_by_db():
     create_school("Szkoła A", slug="zajety-slug")
-    with pytest.raises(IntegrityError):
-        with transaction.atomic():
-            create_school("Szkoła B", slug="zajety-slug")
+    with pytest.raises(IntegrityError), transaction.atomic():
+        create_school("Szkoła B", slug="zajety-slug")
 
 
 def test_blank_name_falls_back_to_default_slug():

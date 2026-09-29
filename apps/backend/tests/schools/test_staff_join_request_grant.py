@@ -124,7 +124,7 @@ def test_an_approver_cannot_grant_permissions_they_lack():
 def test_an_approver_can_grant_a_subset_of_their_own_access():
     """The rule bounds the grant, it does not freeze it: everything the approver
     holds stays grantable."""
-    client, school, candidate, join_request = _setup()
+    client, school, _candidate, join_request = _setup()
 
     assert _approve(client, school, join_request, {"preset": "OWNER"}).status_code == 200
 

@@ -219,7 +219,8 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     newPassword = serializers.CharField(write_only=True, trim_whitespace=False)
     confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
 
-    invalid_token_message = "Link resetowania hasła jest nieprawidłowy albo wygasł."
+    # User-facing copy, not a secret.
+    invalid_token_message = "Link resetowania hasła jest nieprawidłowy albo wygasł."  # noqa: S105
 
     def validate(self, attrs):
         if attrs["newPassword"] != attrs["confirmPassword"]:
@@ -250,9 +251,7 @@ class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
     """
 
     # The learner followed an invitation, not a reset they asked for.
-    invalid_token_message = (
-        "Link zaproszenia jest nieprawidłowy albo wygasł. Poproś szkołę o nowe zaproszenie."
-    )
+    invalid_token_message = "Link zaproszenia jest nieprawidłowy albo wygasł. Poproś szkołę o nowe zaproszenie."  # noqa: S105
 
     def validate(self, attrs):
         attrs = super().validate(attrs)

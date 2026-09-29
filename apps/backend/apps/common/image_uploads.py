@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import secrets
 import warnings
 from dataclasses import dataclass
@@ -95,10 +96,8 @@ def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFil
         )
 
     try:
-        try:
+        with contextlib.suppress(AttributeError, OSError):
             uploaded_file.seek(0)
-        except (AttributeError, OSError):
-            pass
 
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)

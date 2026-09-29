@@ -132,7 +132,7 @@ def test_notification_dedup_resets_after_previous_is_read():
 
 
 def test_school_chat_threads_scope_by_permission():
-    student, school, enrollment, instructor, *_ = _create_student_booking_fixture()
+    student, school, enrollment, _instructor, *_ = _create_student_booking_fixture()
     send_course_chat_message(enrollment=enrollment, sender=student, body="Pytanie")
 
     other_instructor_user = create_user(

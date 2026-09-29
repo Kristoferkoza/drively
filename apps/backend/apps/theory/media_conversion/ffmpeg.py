@@ -10,7 +10,8 @@ class FFmpegConversionError(RuntimeError):
 
 def check_ffmpeg_available(ffmpeg_binary: str) -> None:
     try:
-        subprocess.run(
+        # An argv list with no shell; the binary comes from settings.
+        subprocess.run(  # noqa: S603
             [ffmpeg_binary, "-version"],
             check=True,
             capture_output=True,
@@ -69,7 +70,8 @@ def convert_video(
     ]
 
     try:
-        subprocess.run(command, check=True, capture_output=True, text=True)
+        # An argv list with no shell; the binary comes from settings.
+        subprocess.run(command, check=True, capture_output=True, text=True)  # noqa: S603
     except subprocess.CalledProcessError as exc:
         temporary_target_path.unlink(missing_ok=True)
         msg = f"Failed to convert {source_path.name}: {exc.stderr or exc.stdout}"

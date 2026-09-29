@@ -57,9 +57,7 @@ def promotion_code_matches_checkout(
         return False
     if promotion_code.source_type and promotion_code.source_type != source_type:
         return False
-    if promotion_code.source_id and promotion_code.source_id != source_id:
-        return False
-    return True
+    return not promotion_code.source_id or promotion_code.source_id == source_id
 
 
 def get_promotion_code_or_none(raw_code: str) -> PaymentPromotionCode | None:

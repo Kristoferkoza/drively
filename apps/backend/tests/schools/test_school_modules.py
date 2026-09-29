@@ -41,7 +41,8 @@ def test_registry_order_is_the_panel_order():
 
 def test_every_module_is_named_and_placed():
     for module in SCHOOL_MODULES:
-        assert module.label and module.description, module.key
+        assert module.label, module.key
+        assert module.description, module.key
         assert module.icon, module.key
         assert module.platforms, module.key
         assert set(module.platforms) <= {WEB, MOBILE}, module.key

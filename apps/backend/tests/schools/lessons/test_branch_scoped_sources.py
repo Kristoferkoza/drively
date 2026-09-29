@@ -22,7 +22,7 @@ from tests.schools.lessons.test_driving_hour_balances import create_standalone_b
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture()
+@pytest.fixture
 def sources():
     _manager, _student, instructor, school, _vehicle, category, unfiled_balance = (
         create_standalone_balance_fixture(quantity=4)

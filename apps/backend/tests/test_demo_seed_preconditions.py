@@ -58,7 +58,8 @@ def test_a_partial_catalog_is_refused_with_a_different_reason(seeded_questions):
 
     message = str(error.value)
     assert message != CATALOG_MISSING_MESSAGE
-    assert "Required" in message and "found" in message
+    assert "Required" in message
+    assert "found" in message
 
 
 def test_a_usable_catalog_returns_the_questions_it_checked(seeded_questions):

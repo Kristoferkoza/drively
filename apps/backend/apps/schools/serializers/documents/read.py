@@ -88,7 +88,8 @@ class SchoolCourseDocumentSerializer(CourseDocumentSerializer):
     courseLabel = serializers.CharField(source="enrollment.course_label", allow_blank=True)
 
     class Meta(CourseDocumentSerializer.Meta):
-        fields = CourseDocumentSerializer.Meta.fields + (
+        fields = (
+            *CourseDocumentSerializer.Meta.fields,
             "studentName",
             "studentEmail",
             "enrollmentUuid",

@@ -24,7 +24,7 @@ def _manager(school):
 
 
 def test_conflict_errors_default_to_the_bare_messages():
-    student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
 
     errors = get_lesson_conflict_errors(
         school=school,
@@ -195,7 +195,7 @@ def test_conflict_details_stay_generic_for_an_office_member_scoped_to_another_br
     """The conflict check stays school-wide (a busy vehicle of another branch is still refused),
     but the message must not name a lesson the acting membership could not open.
     """
-    student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     own_branch = Branch.objects.create(school=school, name="Mokotów")
     other_branch = Branch.objects.create(school=school, name="Praga")
     lesson.branch = other_branch

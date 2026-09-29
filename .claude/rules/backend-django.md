@@ -49,6 +49,10 @@ paths:
   covered by a test file that passes, the full suite adds nothing. Ruff and
   black separately: `podman compose run --rm --no-deps backend sh -c "ruff check
   <files> && black --check <files>"`.
+- A ruff exception is `# noqa: CODE` on the flagged line with the reason in a
+  comment above it: black moves a trailing reason onto the closing line of a
+  call it wraps, and the `noqa` stops applying. An `S` finding is reviewed, not
+  silenced: the reason says why the input cannot come from a request.
 - The formatting gate is **`pnpm nx check backend`** (it runs the
   `backend:format:check` target, which is `black --check` in the container). Do
   NOT use `pnpm nx format:check backend`: that resolves to Nx's own built-in

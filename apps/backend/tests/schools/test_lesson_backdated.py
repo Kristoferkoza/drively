@@ -34,7 +34,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture()
+@pytest.fixture
 def office_membership(school):
     """The acting office membership with `canManageLessons`: `staff_membership` merges the presets
     with the instructor one last, which turns that key off.

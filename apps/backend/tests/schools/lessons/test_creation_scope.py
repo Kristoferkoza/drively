@@ -46,17 +46,17 @@ def _payload(instructor, vehicle, enrollment, starts_at, **extra):
     }
 
 
-@pytest.fixture()
+@pytest.fixture
 def other_branch(school):
     return Branch.objects.create(school=school, name="Mokotów", is_default=False)
 
 
-@pytest.fixture()
+@pytest.fixture
 def own_branch(school):
     return Branch.objects.create(school=school, name="Wola", is_default=False)
 
 
-@pytest.fixture()
+@pytest.fixture
 def branch_office(school, own_branch):
     """An office member posted to a branch the other instructor is not in."""
 
@@ -70,14 +70,14 @@ def branch_office(school, own_branch):
     return membership
 
 
-@pytest.fixture()
+@pytest.fixture
 def vehicle(school, own_branch):
     """A car of the office's own branch: the fleet it books from is its own."""
 
     return create_vehicle(school, get_category("B"), branch=own_branch)
 
 
-@pytest.fixture()
+@pytest.fixture
 def other_branch_instructor(school, other_branch):
     membership = create_membership(
         create_user("other-branch-instructor@example.com"),

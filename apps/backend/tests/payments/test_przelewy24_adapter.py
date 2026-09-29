@@ -178,12 +178,14 @@ def test_the_sandbox_switch_moves_both_the_api_host_and_the_redirect():
 
 @override_settings(**CREDENTIALS)
 def test_a_registration_without_a_token_is_an_error_not_an_empty_redirect():
-    with patch(
-        "apps.payments.providers.przelewy24._request_json",
-        lambda url, *, payload, config, method: {"data": {}},
+    with (
+        patch(
+            "apps.payments.providers.przelewy24._request_json",
+            lambda url, *, payload, config, method: {"data": {}},
+        ),
+        pytest.raises(PaymentCheckoutError),
     ):
-        with pytest.raises(PaymentCheckoutError):
-            Przelewy24Adapter().register_checkout(_intent())
+        Przelewy24Adapter().register_checkout(_intent())
 
 
 @override_settings(PAYMENTS_PROVIDER="PRZELEWY24", PRZELEWY24_CRC="", PRZELEWY24_API_KEY="")

@@ -3,7 +3,6 @@
 The failure this guards is the quiet one, a live process whose loop has stopped, whose first symptom is a checkout that never expires; a file rather than a database row, so an outage does not report a sick scheduler, and written after the tick, a mark written on entry staying fresh through a pass that hangs.
 """
 
-import os
 import time
 from pathlib import Path
 
@@ -11,7 +10,8 @@ from django.conf import settings
 
 from apps.common.brand import BRAND_SLUG
 
-DEFAULT_HEARTBEAT_PATH = f"/tmp/{BRAND_SLUG}-scheduler-heartbeat"
+# A container-local marker file whose age is all it carries.
+DEFAULT_HEARTBEAT_PATH = f"/tmp/{BRAND_SLUG}-scheduler-heartbeat"  # noqa: S108
 
 
 def heartbeat_path() -> Path:
@@ -33,7 +33,7 @@ def heartbeat_age_seconds(*, path: Path | None = None) -> float | None:
 
     target = path or heartbeat_path()
     try:
-        return max(0.0, time.time() - os.stat(target).st_mtime)
+        return max(0.0, time.time() - target.stat().st_mtime)
     except OSError:
         return None
 

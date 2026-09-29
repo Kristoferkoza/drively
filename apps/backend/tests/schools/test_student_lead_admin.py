@@ -16,7 +16,7 @@ pytestmark = pytest.mark.django_db
 CHANGELIST_URL = "/admin/schools/studentlead/"
 
 
-@pytest.fixture()
+@pytest.fixture
 def staff_client():
     user = get_user_model().objects.create_superuser(
         email="zespol@drively.com",
@@ -27,7 +27,7 @@ def staff_client():
     return client
 
 
-@pytest.fixture()
+@pytest.fixture
 def lead():
     school = create_school(name="OSK Zapytania")
     return StudentLead.objects.create(

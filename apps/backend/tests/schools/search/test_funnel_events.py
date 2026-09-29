@@ -18,7 +18,7 @@ ENDPOINT = "/api/v1/schools/public/funnel-events/"
 SESSION = "sesja-testowa-1234"
 
 
-@pytest.fixture()
+@pytest.fixture
 def school() -> DrivingSchool:
     school = DrivingSchool.objects.create(
         name="OSK Lejek",

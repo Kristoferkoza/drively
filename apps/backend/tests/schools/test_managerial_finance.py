@@ -147,7 +147,7 @@ def _service_order(school, *, service_type, amount):
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     return create_school("OSK Zarządcza")
 

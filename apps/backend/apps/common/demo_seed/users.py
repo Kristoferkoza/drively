@@ -228,7 +228,7 @@ def create_demo_user(
         is_staff=is_staff,
     )
     user.avatar_url = save_demo_avatar(
-        user_key=email.split("@")[0],
+        user_key=email.split("@", maxsplit=1)[0],
         first_name=first_name,
         last_name=last_name,
     )

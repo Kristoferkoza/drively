@@ -23,7 +23,7 @@ THEORY_ENDPOINTS = [
 ]
 
 
-@pytest.mark.parametrize("method,url", THEORY_ENDPOINTS)
+@pytest.mark.parametrize(("method", "url"), THEORY_ENDPOINTS)
 def test_unauthenticated_request_is_rejected(method, url):
     response = getattr(UNAUTHENTICATED_CLIENT, method.lower())(url)
     assert response.status_code == 401

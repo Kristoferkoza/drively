@@ -755,7 +755,7 @@ def test_weekly_availability_change_ignores_lesson_already_outside_grafik():
 def test_weekly_availability_change_still_flags_lesson_it_breaks():
     from tests.helpers.schools import create_lesson_fixture
 
-    _student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, _enrollment, instructor, _lesson = create_lesson_fixture()
     # The fixture lesson falls within the schedule (Mon-Fri 08-18, next day 10:00).
     # Disabling the whole schedule pushes it outside availability -> conflict.
     weekly = _empty_weekly_availability()

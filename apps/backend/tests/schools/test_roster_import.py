@@ -102,7 +102,7 @@ def test_a_file_with_one_bad_row_writes_nothing_at_all():
 
     assert not plan.is_applicable
     assert [problem.line for problem in plan.problems] == [3]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Plik ma błędy"):
         apply_student_import(school, plan)
     assert CourseEnrollment.objects.count() == 0
 

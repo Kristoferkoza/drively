@@ -15,7 +15,7 @@ pytestmark = pytest.mark.django_db
 SEARCH = "/api/v1/schools/search/?city=warszawa"
 
 
-@pytest.fixture()
+@pytest.fixture
 def school():
     school = DrivingSchool.objects.create(
         name="OSK Progowa",

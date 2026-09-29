@@ -22,7 +22,7 @@ def _membership(status):
 
 
 @pytest.mark.parametrize(
-    "from_status,to_status",
+    ("from_status", "to_status"),
     [
         (SchoolStaffMembershipStatus.INVITED, SchoolStaffMembershipStatus.ACTIVE),
         (SchoolStaffMembershipStatus.PENDING, SchoolStaffMembershipStatus.ACTIVE),
@@ -48,7 +48,7 @@ def test_allowed_transitions_apply_and_write_audit_entry(from_status, to_status)
 
 
 @pytest.mark.parametrize(
-    "from_status,to_status",
+    ("from_status", "to_status"),
     [
         (SchoolStaffMembershipStatus.REVOKED, SchoolStaffMembershipStatus.ACTIVE),
         (SchoolStaffMembershipStatus.REVOKED, SchoolStaffMembershipStatus.SUSPENDED),
