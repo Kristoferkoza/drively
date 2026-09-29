@@ -25,6 +25,7 @@ pnpm install
 pnpm nx serve web        # frontend dev server (port 3001, fixed)
 pnpm nx check web        # typecheck + lint + prettier
 pnpm nx test web
+pnpm nx coverage web     # the same suite with a coverage report, no threshold
 pnpm nx build web
 pnpm nx knip web         # unused files, exports, types and dependencies
 
@@ -38,6 +39,7 @@ pnpm --dir apps/mobile start   # expo start; use this one to get the QR code
 pnpm nx serve mobile     # same server, but no QR code (see Local environment)
 pnpm nx check mobile     # typecheck + ESLint + prettier
 pnpm nx test mobile      # Jest
+pnpm nx coverage mobile  # Jest with a coverage summary, no threshold
 pnpm nx lint mobile      # ESLint on its own; `check` already runs it
 pnpm nx knip mobile      # same as web; see apps/mobile/CLAUDE.md for the two silenced entries
 

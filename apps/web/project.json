@@ -68,6 +68,13 @@
                 "cwd": "apps/web"
             }
         },
+        "coverage": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "pnpm test:coverage",
+                "cwd": "apps/web"
+            }
+        },
         "check": {
             "executor": "nx:run-commands",
             "options": {

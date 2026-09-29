@@ -74,6 +74,13 @@
         "cwd": "apps/mobile"
       }
     },
+    "coverage": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm test:coverage",
+        "cwd": "apps/mobile"
+      }
+    },
     "knip": {
       "executor": "nx:run-commands",
       "options": {

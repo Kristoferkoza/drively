@@ -103,7 +103,12 @@ if (findTestFiles().length === 0) {
 // A glob, not the file list: the list outgrows the Windows command line limit.
 const testGlob = `${toPosixPath(path.relative(rootDir, outDir))}/**/*.test.js`;
 
-execFileSync(process.execPath, ['--test', testGlob], {
+// Source maps turn the report's compiled `.tmp` paths back into `src/**/*.ts`.
+const coverageArgs = process.argv.includes('--coverage')
+    ? ['--enable-source-maps', '--experimental-test-coverage']
+    : [];
+
+execFileSync(process.execPath, [...coverageArgs, '--test', testGlob], {
     cwd: rootDir,
     stdio: 'inherit',
 });

@@ -207,6 +207,28 @@ change:
 pnpm exec jscpd --update-baseline
 ```
 
+## Coverage
+
+`pnpm nx coverage web` and `pnpm nx coverage mobile` run the same suites as
+`test` and print how much of the code they execute. Nothing fails on a low
+number: there is no threshold until the owner sets one, and the target sits
+outside `check`.
+
+- **What is counted.** Only modules some test imports. A file no test reaches is
+  missing from the report rather than listed at 0 %, so the totals describe the
+  tested part of the code, not all of it.
+- **Web** (`node --test --experimental-test-coverage`) prints one row per file
+  with line, branch and function percentages and the uncovered line ranges,
+  then an `all files` row. `tsconfig.test.json` emits source maps, so most
+  rows name `src/**/*.ts` and their own line numbers. Modules under a
+  `[param]` route folder are the exception: Node does not load a source map for
+  a path containing `[`, and they appear under `.tmp/unit-tests/src/**` as the
+  compiled `.js`, with the compiled line numbers. `tests/helpers` shows up too,
+  test files themselves do not.
+- **Mobile** (`jest --coverage`) prints only the summary: statements, branches,
+  functions and lines, and writes no `coverage/` folder. For the per-file
+  table run `pnpm --dir apps/mobile exec jest --coverage` directly.
+
 ## File-length gate
 
 `node scripts/claude/validate-file-length.mjs` measures every TS, TSX, MJS and

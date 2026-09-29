@@ -10,6 +10,7 @@
         "format": "prettier --write .",
         "typecheck": "next typegen && tsc --noEmit",
         "test": "node scripts/run-unit-tests.mjs",
+        "test:coverage": "node scripts/run-unit-tests.mjs --coverage",
         "lint:fix": "eslint src tests scripts eslint.config.mjs next.config.ts --fix",
         "format:check": "prettier --check .",
         "check": "pnpm typecheck && pnpm lint && pnpm format:check",
