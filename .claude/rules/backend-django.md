@@ -27,7 +27,7 @@ paths:
   and the generated components (`SchemaGenerator().get_schema(...)`) before
   and after.
 - Tests: pytest in the Podman Compose container. From the main checkout,
-  `pnpm nx check backend` (ruff + black + the fast SQLite tests) and
+  `pnpm nx check backend` (ruff, black, migration drift, the fast SQLite tests) and
   `pnpm nx test backend` (full PostgreSQL). From an isolated worktree, only the
   `scripts/claude/backend-worktree-check.ps1` / `.sh` wrapper.
 - **Time and the 10-minute foreground cap:** `pytest.ini` runs every lane on

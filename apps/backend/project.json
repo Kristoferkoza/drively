@@ -91,11 +91,22 @@
         "backendDefault"
       ]
     },
+    "migrations:check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "podman compose run --rm --no-deps backend python manage.py makemigrations --check --dry-run --settings=config.test_settings",
+        "cwd": "apps/backend"
+      },
+      "inputs": [
+        "backendDefault"
+      ]
+    },
     "check": {
       "executor": "nx:run-commands",
       "dependsOn": [
         "lint",
         "format:check",
+        "migrations:check",
         "test:fast"
       ],
       "options": {

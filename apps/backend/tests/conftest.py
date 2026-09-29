@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core.cache import caches
 from django.core.management import call_command
 from django.db import connections
+from django.test import override_settings
 
 from apps.common.db_scope import global_scope
 from apps.theory.constants import DEFAULT_LICENSE_CATEGORY_CODE
@@ -12,6 +13,8 @@ from apps.theory.importers import ensure_license_categories
 from apps.theory.models import Question, QuestionOption
 from tests.helpers.users import create_user
 from tests.theory_question_seed import QUESTIONS
+
+TEST_JWT_SIGNING_KEY = "drively-tests-sign-their-jwts-with-a-key-of-at-least-32-bytes"
 
 
 def pytest_configure():
@@ -28,6 +31,10 @@ def pytest_configure():
     }
     settings.CACHES["throttle"] = settings.CACHES["default"]
     settings.MEDIA_ROOT = tempfile.mkdtemp(prefix="drively-test-media-")
+    # The dev key is 22 bytes; HS256 wants 32 (RFC 7518 3.2). The signal rebuilds simplejwt's settings.
+    override_settings(
+        SIMPLE_JWT={**settings.SIMPLE_JWT, "SIGNING_KEY": TEST_JWT_SIGNING_KEY}
+    ).enable()
 
 
 @pytest.hookimpl(hookwrapper=True)
