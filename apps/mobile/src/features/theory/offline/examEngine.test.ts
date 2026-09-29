@@ -124,12 +124,12 @@ describe('salvageOfflineExam', () => {
 
         expect(rescued).toBe(true);
         const [queued] = readOutbox(CODE);
-        expect(queued.kind).toBe('exam');
-        if (queued.kind === 'exam') {
+        expect(queued?.kind).toBe('exam');
+        if (queued?.kind === 'exam') {
             // Every question is accounted for, and the one answered is the
             // answer the learner actually gave.
-            expect(queued.body.answers).toHaveLength(3);
-            expect(queued.body.answers[0]).toMatchObject({
+            expect(queued?.body.answers).toHaveLength(3);
+            expect(queued?.body.answers[0]).toMatchObject({
                 selectedAnswer: 'YES',
             });
         }
@@ -149,9 +149,9 @@ describe('salvageOfflineExam', () => {
         salvageOfflineExam(CODE, new Date(START.getTime() + 30_000));
 
         const [queued] = readOutbox(CODE);
-        if (queued.kind === 'exam') {
-            expect(queued.body.clientSessionId).toBe(stored.sessionId);
-            expect(queued.body.clientSessionId).toBe(started.sessionId);
+        if (queued?.kind === 'exam') {
+            expect(queued?.body.clientSessionId).toBe(stored.sessionId);
+            expect(queued?.body.clientSessionId).toBe(started.sessionId);
         }
     });
 });

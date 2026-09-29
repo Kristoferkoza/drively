@@ -48,11 +48,11 @@ describe('fetchSchoolVehicles', () => {
 
         const result = await fetchSchoolVehicles('s-1');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/schools/memberships/s-1/vehicles/',
         );
         expect(result).toHaveLength(2);
-        expect(result[1].status).toBe('SERVICE');
+        expect(result[1]?.status).toBe('SERVICE');
     });
 });
 
@@ -63,7 +63,7 @@ describe('fetchSchoolVehicle', () => {
 
         const result = await fetchSchoolVehicle('s-1', 'v-1');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/schools/memberships/s-1/vehicles/v-1/',
         );
         expect(result.brand).toBe('Toyota');
@@ -93,10 +93,10 @@ describe('updateSchoolVehicle', () => {
             serviceNotes: 'Wymiana opon',
         });
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/schools/memberships/s-1/vehicles/v-1/',
         );
-        const init = fetchMock.mock.calls[0][1] as RequestInit;
+        const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
         expect(init.method).toBe('PATCH');
         const body = JSON.parse(init.body as string) as unknown;
         expect(body).toEqual({

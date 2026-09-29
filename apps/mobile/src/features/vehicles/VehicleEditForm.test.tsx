@@ -76,7 +76,7 @@ describe('VehicleEditForm', () => {
         );
 
         expect(screen.getAllByText('Usuń datę')).toHaveLength(1);
-        fireEvent.press(screen.getAllByText('Usuń datę')[0]);
+        fireEvent.press(screen.getByText('Usuń datę'));
         expect(screen.queryByText('Usuń datę')).toBeNull();
 
         fireEvent.press(screen.getByText('Zapisz zmiany'));
@@ -128,7 +128,7 @@ describe('VehicleEditForm', () => {
         );
         expect(mockedUpdate).not.toHaveBeenCalled();
 
-        const buttons = alertSpy.mock.calls[0][2];
+        const buttons = alertSpy.mock.calls[0]?.[2];
         const confirm = buttons?.find((button) => button.text === 'Wycofuję');
         confirm?.onPress?.();
 

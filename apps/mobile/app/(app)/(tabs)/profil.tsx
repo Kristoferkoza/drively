@@ -23,7 +23,10 @@ import {
     Text,
 } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
-import { LEGAL_DOCUMENT_LINKS } from '@/features/account/legal';
+import {
+    LEGAL_DOCUMENT_LINKS,
+    type LegalDocumentKey,
+} from '@/features/account/legal';
 import { useSession } from '@/lib/auth/session';
 import { cn } from '@/lib/cn';
 import { fullName } from '@/lib/fullName';
@@ -179,7 +182,7 @@ const ACCOUNT_LOAD_ERROR =
 
 // `legal.ts` keeps the titles lowercase for mid-sentence use ("Akceptuję
 // regulamin..."); a settings row needs its own capitalized label.
-const LEGAL_DOCUMENT_LABELS: Record<string, string> = {
+const LEGAL_DOCUMENT_LABELS: Record<LegalDocumentKey, string> = {
     terms: 'Regulamin',
     privacy: 'Polityka prywatności',
 };

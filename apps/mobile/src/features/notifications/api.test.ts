@@ -51,7 +51,7 @@ describe('fetchNotifications', () => {
 
         expect(result.unreadCount).toBe(1);
         expect(result.items).toHaveLength(1);
-        expect(result.items[0].title).toBe('Przypomnienie o jeździe');
+        expect(result.items[0]?.title).toBe('Przypomnienie o jeździe');
     });
 
     it('omits the status query for the default (all) filter', async () => {
@@ -64,7 +64,7 @@ describe('fetchNotifications', () => {
 
         await fetchNotifications();
 
-        expect(fetchMock.mock.calls[0][0]).toMatch(
+        expect(fetchMock.mock.calls[0]?.[0]).toMatch(
             /\/api\/v1\/auth\/notifications\/$/,
         );
     });
@@ -79,7 +79,7 @@ describe('fetchNotifications', () => {
 
         await fetchNotifications('unread');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/auth/notifications/?status=unread',
         );
     });
@@ -97,10 +97,10 @@ describe('markNotificationRead', () => {
 
         const result = await markNotificationRead('n-1');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/auth/notifications/n-1/read/',
         );
-        expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+        expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST');
         expect(result.unreadCount).toBe(2);
     });
 });
@@ -112,10 +112,10 @@ describe('markAllNotificationsRead', () => {
 
         const result = await markAllNotificationsRead();
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/auth/notifications/read-all/',
         );
-        expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+        expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST');
         expect(result.unreadCount).toBe(0);
     });
 });

@@ -51,7 +51,7 @@ describe('fetchSchoolStudents', () => {
 
         const result = await fetchSchoolStudents('s-1');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/schools/memberships/s-1/students/',
         );
         expect(result.items).toHaveLength(1);
@@ -118,11 +118,11 @@ describe('fetchSchoolStudent', () => {
 
         const student = await fetchSchoolStudent('s-1', 'e-1');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/schools/memberships/s-1/students/e-1/',
         );
-        expect(student.documents[0].typeLabel).toBe('Orzeczenie lekarskie');
-        expect(student.documents[0].required).toBe(true);
+        expect(student.documents[0]?.typeLabel).toBe('Orzeczenie lekarskie');
+        expect(student.documents[0]?.required).toBe(true);
         expect(student.payment?.amount).toBe(4800);
         expect(student.practiceBalance?.remainingUnits).toBe(6);
         // The two remainders differ once something is booked, and the screen

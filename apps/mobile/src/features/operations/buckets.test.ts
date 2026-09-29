@@ -49,7 +49,7 @@ describe('groupByBucket', () => {
         const groups = groupByBucket([item({ bucket: 'TODAY' })]);
 
         expect(groups).toHaveLength(1);
-        expect(groups[0].label).toBe('Dziś');
+        expect(groups[0]?.label).toBe('Dziś');
     });
 
     it('says nothing about an inbox with nothing in it', () => {

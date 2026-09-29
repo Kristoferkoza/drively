@@ -10,6 +10,7 @@ import {
     type SlotPreview,
 } from '@/features/slots/api';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
+import { firstCall } from '@/test/firstCall';
 
 import SchoolSlotsScreen from '../../app/(app)/szkola/sloty';
 
@@ -91,7 +92,7 @@ describe('SchoolSlotsScreen', () => {
 
         fireEvent.press(screen.getByText('Wystaw 1 termin'));
 
-        const [, message] = alert.mock.calls[0];
+        const [, message] = firstCall(alert);
         expect(message).toContain('1 wolny termin stanie się widoczny');
         expect(message).toContain('będzie można go od razu rezerwować');
 
@@ -116,7 +117,7 @@ describe('SchoolSlotsScreen', () => {
 
         fireEvent.press(screen.getByText('Wystaw 2 terminy'));
 
-        const [, message] = alert.mock.calls[0];
+        const [, message] = firstCall(alert);
         expect(message).toContain('2 wolne terminy staną się widoczne');
         expect(message).toContain('będzie można je od razu rezerwować');
 
@@ -208,7 +209,7 @@ describe('SchoolSlotsScreen', () => {
         fireEvent.press(await screen.findByLabelText('10:00 do 11:30'));
         fireEvent.press(screen.getByText('Wystaw 1 termin'));
 
-        const [, , buttons] = alert.mock.calls[0];
+        const [, , buttons] = firstCall(alert);
         buttons?.[1]?.onPress?.();
 
         await waitFor(() => {

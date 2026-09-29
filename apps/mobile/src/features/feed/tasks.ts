@@ -136,8 +136,8 @@ export function buildFeedTasks({
     const outstanding = readiness
         ? outstandingDocuments(readiness.documents)
         : [];
-    if (outstanding.length > 0) {
-        const first = outstanding[0];
+    const [first] = outstanding;
+    if (first) {
         tasks.push({
             id: 'documents-outstanding',
             tone: 'warning',

@@ -1,4 +1,5 @@
 import { mockFetchJson } from '@/test';
+import { firstCall } from '@/test/firstCall';
 
 import { confirmEmailVerification } from './api';
 
@@ -7,7 +8,7 @@ import { confirmEmailVerification } from './api';
  */
 
 const lastRequest = () => {
-    const [url, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+    const [url, init] = firstCall(jest.mocked(globalThis.fetch));
     return {
         url: url as string,
         body: JSON.parse(init?.body as string) as Record<string, unknown>,
@@ -30,7 +31,7 @@ describe('confirmEmailVerification', () => {
 
         await confirmEmailVerification('MQ', 'abc-123');
 
-        const [, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+        const [, init] = firstCall(jest.mocked(globalThis.fetch));
         expect(init?.headers).not.toHaveProperty('Authorization');
     });
 

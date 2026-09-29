@@ -128,7 +128,7 @@ describe('manifest media addresses', () => {
             ]),
         );
 
-        expect(parsed.questions[0].mediaUrl).toBe(
+        expect(parsed.questions[0]?.mediaUrl).toBe(
             `${API_URL}/media/theory/questions/a-mobile.webp`,
         );
     });
@@ -140,7 +140,7 @@ describe('manifest media addresses', () => {
             ]),
         );
 
-        expect(parsed.questions[0].mediaUrl).toBe(
+        expect(parsed.questions[0]?.mediaUrl).toBe(
             'https://cdn.example.com/a-mobile.webp',
         );
     });
@@ -150,7 +150,7 @@ describe('manifest media addresses', () => {
             rawManifest([rawQuestion('a', '')]),
         );
 
-        expect(parsed.questions[0].mediaUrl).toBe('');
+        expect(parsed.questions[0]?.mediaUrl).toBe('');
     });
 });
 

@@ -31,7 +31,7 @@ function readBlock(selector: string): Record<string, string> {
 
     return Object.fromEntries(
         [...body.matchAll(/--color-([\w-]+):\s*([^;]+);/g)].map(
-            ([, key, value]) => [key, value.trim()],
+            ([, key = '', value = '']) => [key, value.trim()] as const,
         ),
     );
 }

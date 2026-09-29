@@ -51,7 +51,7 @@ type NotificationFilter = {
 };
 
 /** A segmented control, not chips: chips read as three switches and this is one choice. */
-const FILTERS: NotificationFilter[] = [
+const FILTERS: [NotificationFilter, ...NotificationFilter[]] = [
     {
         value: 'all',
         label: 'Wszystkie',

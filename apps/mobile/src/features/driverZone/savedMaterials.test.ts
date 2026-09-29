@@ -37,11 +37,11 @@ describe('fetchSavedMaterials', () => {
 
         const result = await fetchSavedMaterials();
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/driver-zone/saved-materials/?limit=100',
         );
-        expect(result.items[0].title).toBe(LIVE_SAVED_MATERIAL.title);
-        expect(result.items[0].isSaved).toBe(true);
+        expect(result.items[0]?.title).toBe(LIVE_SAVED_MATERIAL.title);
+        expect(result.items[0]?.isSaved).toBe(true);
     });
 });
 
@@ -52,10 +52,10 @@ describe('saveMaterial and unsaveMaterial', () => {
 
         await saveMaterial(POST_UUID);
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             `/api/v1/driver-zone/posts/${POST_UUID}/saved-material/`,
         );
-        expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+        expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST');
     });
 
     it('DELETEs the same path to take it off the list', async () => {
@@ -65,10 +65,10 @@ describe('saveMaterial and unsaveMaterial', () => {
 
         await unsaveMaterial(POST_UUID);
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             `/api/v1/driver-zone/posts/${POST_UUID}/saved-material/`,
         );
-        expect(fetchMock.mock.calls[0][1]?.method).toBe('DELETE');
+        expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('DELETE');
     });
 });
 

@@ -70,7 +70,7 @@ const capabilitiesFrom = (granted: string[]) => {
     const actions: Record<string, boolean> = {};
 
     for (const entry of granted) {
-        const [scope, name] = entry.split(':');
+        const [scope = '', name = ''] = entry.split(':');
         if (scope === 'action') {
             actions[name] = true;
             continue;

@@ -24,8 +24,8 @@ describe('describePendingLegalDocuments', () => {
     it('carries the version the backend reported, never a hardcoded one', () => {
         const [terms] = describePendingLegalDocuments(['terms'], versions);
 
-        expect(terms.version).toBe('2.0');
-        expect(terms.url).toMatch(/\/regulamin$/);
+        expect(terms?.version).toBe('2.0');
+        expect(terms?.url).toMatch(/\/regulamin$/);
     });
 
     it('drops a document with no current version', () => {
@@ -64,7 +64,7 @@ describe('LEGAL_DOCUMENT_LINKS', () => {
     it('points each document at its own web page', () => {
         const [terms, privacy] = LEGAL_DOCUMENT_LINKS;
 
-        expect(terms.url).toMatch(/\/regulamin$/);
-        expect(privacy.url).toMatch(/\/polityka-prywatnosci$/);
+        expect(terms?.url).toMatch(/\/regulamin$/);
+        expect(privacy?.url).toMatch(/\/polityka-prywatnosci$/);
     });
 });

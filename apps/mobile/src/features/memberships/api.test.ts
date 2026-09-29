@@ -54,7 +54,7 @@ describe('fetchMyMemberships', () => {
         const memberships = await fetchMyMemberships();
 
         expect(memberships).toHaveLength(2);
-        expect(memberships[1].permissions.canViewStudents).toBe(false);
+        expect(memberships[1]?.permissions.canViewStudents).toBe(false);
         // Round-trips through the array schema too.
         expect(() => schoolMembershipsSchema.parse(memberships)).not.toThrow();
     });
@@ -124,7 +124,7 @@ describe('fetchSchoolMembershipDetail', () => {
 
         const detail = await fetchSchoolMembershipDetail('school-1');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/schools/memberships/school-1/',
         );
         expect(detail.rating).toBe(4.75);

@@ -34,7 +34,7 @@ const LIVE_RESPONSE = {
 };
 
 const lastRequestUrl = () =>
-    jest.mocked(globalThis.fetch).mock.calls[0][0] as string;
+    jest.mocked(globalThis.fetch).mock.calls[0]?.[0] as string;
 
 describe('inboxSchema', () => {
     it('accepts the response the backend really sends', () => {
@@ -68,7 +68,7 @@ describe('inboxSchema', () => {
         });
 
         expect(result.success).toBe(true);
-        expect(result.data?.items[0].vehicle?.brand).toBe('Skoda');
+        expect(result.data?.items[0]?.vehicle?.brand).toBe('Skoda');
     });
 
     it('keeps every bucket count, not just the urgent one', () => {

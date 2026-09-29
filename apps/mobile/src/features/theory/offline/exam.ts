@@ -164,7 +164,8 @@ export function syncOfflineExam(
     const limit = globalDeadline(session);
 
     while (current.status === 'in-progress') {
-        if (current.currentIndex >= current.questions.length) {
+        const question = current.questions[current.currentIndex];
+        if (!question) {
             current = markFinished(current, 'finished', now);
             break;
         }
@@ -174,7 +175,6 @@ export function syncOfflineExam(
             break;
         }
 
-        const question = current.questions[current.currentIndex];
         current = {
             ...current,
             answers: [

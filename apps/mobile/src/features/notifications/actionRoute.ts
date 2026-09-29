@@ -8,7 +8,8 @@ export function resolveNotificationRoute(
 ): string | null {
     if (!actionUrl) return null;
 
-    const path = actionUrl.split('?')[0].split('#')[0].replace(/\/+$/, '');
+    const [rawPath = ''] = actionUrl.split(/[?#]/, 1);
+    const path = rawPath.replace(/\/+$/, '');
 
     // /moje-kursy/{uuid}            -> /kurs/{uuid}
     // /moje-kursy/{uuid}/jazdy      -> /kurs/{uuid}/jazdy
@@ -16,10 +17,11 @@ export function resolveNotificationRoute(
     const course = path.match(
         /^\/moje-kursy\/([^/]+)(?:\/(jazdy|wiadomosci))?$/,
     );
-    if (course) {
-        const uuid = course[1];
-        if (course[2] === 'jazdy') return courseRoutes.lessons.format({ uuid });
-        if (course[2] === 'wiadomosci') {
+    const uuid = course?.[1];
+    if (uuid) {
+        if (course?.[2] === 'jazdy')
+            return courseRoutes.lessons.format({ uuid });
+        if (course?.[2] === 'wiadomosci') {
             return courseRoutes.messages.format({ uuid });
         }
         return courseRoutes.detail.format({ uuid });
@@ -27,7 +29,7 @@ export function resolveNotificationRoute(
 
     // /platnosci/{uuid} -> /platnosc/{uuid}
     const payment = path.match(/^\/platnosci\/([^/]+)$/);
-    if (payment) return paymentRoutes.detail.format({ uuid: payment[1] });
+    if (payment?.[1]) return paymentRoutes.detail.format({ uuid: payment[1] });
 
     // Profile payments exist natively at the same address.
     if (path === '/profil/platnosci') return profileRoutes.payments.format();

@@ -401,7 +401,7 @@ function Drill({
             setError('Wybierz odpowiedź, aby kontynuować.');
             return;
         }
-        if (submitting) return;
+        if (submitting || !current) return;
         setSubmitting(true);
         setError(null);
         try {
@@ -427,7 +427,7 @@ function Drill({
         }
     };
 
-    if (finished) {
+    if (finished || !current) {
         return (
             <Review
                 header={header}

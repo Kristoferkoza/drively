@@ -7,6 +7,7 @@ import {
     type BookableSlots,
 } from '@/features/booking/api';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
+import { firstCall } from '@/test/firstCall';
 
 import CourseBookingScreen from '../../app/(app)/kurs/[uuid]/umow';
 
@@ -174,7 +175,7 @@ describe('CourseBookingScreen', () => {
         fireEvent.press(
             await screen.findByLabelText('09:00 do 10:30, Toyota Yaris'),
         );
-        const [, , buttons] = alert.mock.calls[0];
+        const [, , buttons] = firstCall(alert);
         buttons?.[1]?.onPress?.();
 
         expect(await screen.findByRole('alert')).toHaveTextContent(

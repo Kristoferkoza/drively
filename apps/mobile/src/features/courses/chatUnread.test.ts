@@ -24,7 +24,7 @@ describe('fetchMyCourses', () => {
 
         const [course] = await fetchMyCourses();
 
-        expect(course.chatUnreadCount).toBe(3);
+        expect(course?.chatUnreadCount).toBe(3);
     });
 
     it('treats a missing count as nothing to read, not as a broken course', async () => {
@@ -35,7 +35,7 @@ describe('fetchMyCourses', () => {
 
         const [course] = await fetchMyCourses();
 
-        expect(course.chatUnreadCount).toBe(0);
+        expect(course?.chatUnreadCount).toBe(0);
     });
 });
 

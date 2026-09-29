@@ -27,17 +27,14 @@ export function nearestValidity(
     const dated = papers.filter(
         (paper): paper is ValidityPaper & { iso: string } => Boolean(paper.iso),
     );
-    if (dated.length === 0) return null;
-
     const expired = dated
         .filter((paper) => isValidityExpired(paper.iso, today))
         .sort((a, b) => a.iso.localeCompare(b.iso));
-    if (expired.length > 0) {
-        return { ...expired[0], expired: true };
-    }
+    const [firstExpired] = expired;
+    if (firstExpired) return { ...firstExpired, expired: true };
 
-    const soonest = [...dated].sort((a, b) => a.iso.localeCompare(b.iso))[0];
-    return { ...soonest, expired: false };
+    const [soonest] = [...dated].sort((a, b) => a.iso.localeCompare(b.iso));
+    return soonest ? { ...soonest, expired: false } : null;
 }
 
 // A required paper with no date at all outranks any date, because `nearestValidity`

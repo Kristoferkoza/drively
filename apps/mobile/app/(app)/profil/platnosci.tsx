@@ -285,7 +285,6 @@ function chargeRank(subscription: PaymentSubscription): number {
 // a monthly plan and a yearly one share no denominator, so a sum would print a
 // number nobody sent.
 function recurringSummary(renewing: PaymentSubscription[]): string {
-    if (renewing.length === 0) return 'brak';
     if (renewing.length > 1) {
         return `${renewing.length} ${plural(
             renewing.length,
@@ -295,7 +294,8 @@ function recurringSummary(renewing: PaymentSubscription[]): string {
         )}`;
     }
 
-    const only = renewing[0];
+    const [only] = renewing;
+    if (!only) return 'brak';
     return `${formatAmount(only.amount, only.currency)} ${getBillingPeriodLabel(
         only.billingPeriod,
     )}`;

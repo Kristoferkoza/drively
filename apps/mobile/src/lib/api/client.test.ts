@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { getTokens, saveTokens } from '@/lib/auth/storage';
 import { fakeResponse, mockFetch, mockFetchJson } from '@/test';
+import { firstCall } from '@/test/firstCall';
 
 import {
     ApiError,
@@ -75,14 +76,14 @@ describe('apiFetch', () => {
 
         await apiFetch('/api/v1/courses/');
 
-        const headers = fetchMock.mock.calls[0][1]?.headers as Record<
+        const headers = fetchMock.mock.calls[0]?.[1]?.headers as Record<
             string,
             string
         >;
         // The value itself is meaningless on its own; what matters is that one
         // travels, so a learner reporting a problem has something to quote.
         expect(headers['X-Request-Id']).toEqual(expect.any(String));
-        expect(headers['X-Request-Id'].length).toBeGreaterThan(0);
+        expect(headers['X-Request-Id']?.length).toBeGreaterThan(0);
     });
 
     it('returns parsed JSON and attaches the Bearer token', async () => {
@@ -94,7 +95,7 @@ describe('apiFetch', () => {
         );
 
         expect(data).toEqual({ id: 7, name: 'Kurs' });
-        const [, init] = fetchMock.mock.calls[0];
+        const [, init] = firstCall(fetchMock);
         expect((init as RequestInit).headers).toMatchObject({
             Authorization: 'Bearer access-1',
         });

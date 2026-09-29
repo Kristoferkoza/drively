@@ -506,7 +506,7 @@ function isOpenDrive(event: CalendarEvent): boolean {
 /** Minutes between two "HH:MM" wall-clock times, never negative, never NaN. */
 function durationMinutes(event: CalendarEvent): number {
     const minutes = (value: string) => {
-        const [hours, rest] = value.split(':').map(Number);
+        const [hours = NaN, rest = NaN] = value.split(':').map(Number);
         return hours * 60 + rest;
     };
     const span = minutes(event.endTime) - minutes(event.startTime);

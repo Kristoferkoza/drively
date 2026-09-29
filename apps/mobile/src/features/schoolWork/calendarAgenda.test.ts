@@ -60,7 +60,7 @@ describe('groupEventsByDay', () => {
             '2026-01-06',
         ]);
         // Within a day, ascending by start time.
-        expect(days[1].events.map((e) => e.uuid)).toEqual(['c', 'a']);
+        expect(days[1]?.events.map((e) => e.uuid)).toEqual(['c', 'a']);
     });
 
     it('returns an empty list for no events', () => {

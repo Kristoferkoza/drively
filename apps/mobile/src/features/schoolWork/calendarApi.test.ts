@@ -52,7 +52,7 @@ describe('fetchSchoolCalendarRange', () => {
             '2026-01-11',
         );
 
-        const url = fetchMock.mock.calls[0][0] as string;
+        const url = fetchMock.mock.calls[0]?.[0] as string;
         expect(url).toContain(
             '/api/v1/schools/memberships/school-1/calendar/range/',
         );

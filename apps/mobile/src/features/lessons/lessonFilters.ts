@@ -14,7 +14,7 @@ export type LessonFilterOption = {
 // The settlement filter comes first and is the reason the screen exists: a lesson
 // that happened but is still scheduled is unfinished work. The backend owns that
 // rule, so the query names the queue rather than rebuilding it from a status.
-export const LESSON_FILTERS: LessonFilterOption[] = [
+export const LESSON_FILTERS: [LessonFilterOption, ...LessonFilterOption[]] = [
     {
         key: 'settlement',
         label: 'Do rozliczenia',

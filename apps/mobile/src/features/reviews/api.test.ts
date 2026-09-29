@@ -41,7 +41,7 @@ describe('reviewSchema / reviewSummarySchema', () => {
         const summary = parseFixture(reviewSummarySchema, RAW_SUMMARY);
         expect(summary.averageRating).toBe(4.6);
         expect(summary.ratingCounts).toHaveLength(2);
-        expect(summary.categoryCounts[0].code).toBe('B');
+        expect(summary.categoryCounts[0]?.code).toBe('B');
     });
 });
 
@@ -56,7 +56,7 @@ describe('fetchSchoolReviews', () => {
 
         const result = await fetchSchoolReviews('s-1');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/schools/memberships/s-1/reviews/',
         );
         expect(result.items).toHaveLength(1);

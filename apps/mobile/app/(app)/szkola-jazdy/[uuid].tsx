@@ -118,7 +118,7 @@ export default function PublicSchoolScreen() {
                                 </View>
                             )}
 
-                            {courses.length > 0 ? (
+                            {course ? (
                                 <>
                                     <View className="gap-3 px-5 pt-5">
                                         <Label>Oferta</Label>

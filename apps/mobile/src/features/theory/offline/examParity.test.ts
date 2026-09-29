@@ -85,7 +85,7 @@ function session(
         currentQuestionStartedAt: START.toISOString(),
         questions,
         answers: awardedPoints.map((points, index) => ({
-            questionId: questions[index].sourceQuestionId,
+            questionId: questions[index]?.sourceQuestionId ?? '',
             selectedAnswer: points > 0 ? 'YES' : null,
             timedOut: false,
             isCorrect: points > 0,
@@ -117,7 +117,7 @@ describe('offline exam parity with the backend', () => {
 
             expect(justBefore.answers).toHaveLength(0);
             expect(onTime.answers).toHaveLength(1);
-            expect(onTime.answers[0].timedOut).toBe(true);
+            expect(onTime.answers[0]?.timedOut).toBe(true);
         },
     );
 

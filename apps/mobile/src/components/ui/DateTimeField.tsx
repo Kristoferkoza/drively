@@ -84,7 +84,7 @@ function parse(value: string, mode: Mode): Date {
         return new Date(year, month - 1, day);
     }
 
-    const [hours, minutes] = value.split(':').map(Number);
+    const [hours = NaN, minutes = NaN] = value.split(':').map(Number);
     if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return now;
     now.setHours(hours, minutes, 0, 0);
     return now;

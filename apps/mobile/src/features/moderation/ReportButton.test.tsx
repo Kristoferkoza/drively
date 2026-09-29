@@ -16,7 +16,7 @@ describe('ReportButton. QA-STORE-005: reporting a review or a chat message', () 
             expect.any(String),
             expect.any(Array),
         );
-        const buttons = alertSpy.mock.calls[0][2];
+        const buttons = alertSpy.mock.calls[0]?.[2];
         const labels = buttons?.map((button) => button.text);
         expect(labels).toEqual([
             'Obraźliwa treść',
@@ -33,7 +33,7 @@ describe('ReportButton. QA-STORE-005: reporting a review or a chat message', () 
         renderWithProviders(<ReportButton onReport={onReport} />);
 
         fireEvent.press(screen.getByText('Zgłoś'));
-        const buttons = alertSpy.mock.calls[0][2];
+        const buttons = alertSpy.mock.calls[0]?.[2];
         const spam = buttons?.find(
             (button) => button.text === 'Spam lub reklama',
         );
@@ -59,7 +59,7 @@ describe('ReportButton. QA-STORE-005: reporting a review or a chat message', () 
         renderWithProviders(<ReportButton onReport={onReport} />);
 
         fireEvent.press(screen.getByText('Zgłoś'));
-        const buttons = alertSpy.mock.calls[0][2];
+        const buttons = alertSpy.mock.calls[0]?.[2];
         const offensive = buttons?.find(
             (button) => button.text === 'Obraźliwa treść',
         );

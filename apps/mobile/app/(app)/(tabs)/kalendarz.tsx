@@ -460,6 +460,6 @@ function whenLabel(
 
 /** The day after an ISO date, by calendar fields, so no offset can shift it. */
 function nextDay(iso: string): string {
-    const [year, month, day] = iso.split('-').map(Number);
+    const [year = 0, month = 1, day = 1] = iso.split('-').map(Number);
     return toISODate(new Date(year, month - 1, day + 1));
 }

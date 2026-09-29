@@ -179,7 +179,7 @@ describe('call sites', () => {
             return [...text.matchAll(/fallback:\s*'([^']+)'/g)].map(
                 (match) => ({
                     file: path.relative(ROOT, file).replace(/\\/g, '/'),
-                    message: match[1],
+                    message: match[1] ?? '',
                 }),
             );
         });

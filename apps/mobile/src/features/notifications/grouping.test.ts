@@ -40,8 +40,8 @@ describe('groupNotificationsByDate', () => {
             'Ostatnie 30 dni',
             'Starsze',
         ]);
-        expect(sections[0].data[0].uuid).toBe('today');
-        expect(sections[4].data[0].uuid).toBe('old');
+        expect(sections[0]?.data[0]?.uuid).toBe('today');
+        expect(sections[4]?.data[0]?.uuid).toBe('old');
     });
 
     it('omits sections with no notifications', () => {
@@ -51,8 +51,8 @@ describe('groupNotificationsByDate', () => {
         );
 
         expect(sections).toHaveLength(1);
-        expect(sections[0].title).toBe('Dziś');
+        expect(sections[0]?.title).toBe('Dziś');
         // Newest first within a section.
-        expect(sections[0].data.map((n) => n.uuid)).toEqual(['a', 'b']);
+        expect(sections[0]?.data.map((n) => n.uuid)).toEqual(['a', 'b']);
     });
 });

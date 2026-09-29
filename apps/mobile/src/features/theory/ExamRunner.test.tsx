@@ -2,6 +2,8 @@ import { Alert } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { firstCall } from '@/test/firstCall';
+
 import { ExamRunner } from './ExamRunner';
 import { type ExamSession } from './api';
 
@@ -94,7 +96,7 @@ describe('ExamRunner', () => {
             screen.getByRole('button', { name: 'Zakończ egzamin' }),
         );
 
-        const [title, message] = alertSpy.mock.calls[0];
+        const [title, message] = firstCall(alertSpy);
         expect(title).toBe('Zakończyć egzamin?');
         expect(message).toContain('31 z 32 pytań');
         expect(message).toContain('policzą się jako błędne');

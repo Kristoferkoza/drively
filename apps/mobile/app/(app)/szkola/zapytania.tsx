@@ -303,15 +303,14 @@ function buildSections(leads: StudentLead[], view: LeadView): LeadSection[] {
     const order: StudentLeadStatus[] =
         view === 'closed' ? ['CLOSED'] : ['NEW', 'CONTACTED'];
 
-    return order
-        .map((status) => leads.filter((lead) => lead.status === status))
-        .filter((group) => group.length > 0)
-        .map((group) => ({
-            key: group[0].status,
-            title: group[0].statusLabel,
-            // Safe to sort in place: `filter` already handed back a new array.
-            data: group.sort(compareLeads),
-        }));
+    return order.flatMap((status) => {
+        // Safe to sort in place: `filter` already handed back a new array.
+        const data = leads
+            .filter((lead) => lead.status === status)
+            .sort(compareLeads);
+        const [sample] = data;
+        return sample ? { key: status, title: sample.statusLabel, data } : [];
+    });
 }
 
 // Oldest first while somebody is waiting, so the day column counts down. Closed

@@ -52,11 +52,11 @@ describe('fetchSchoolStaff', () => {
 
         const result = await fetchSchoolStaff('s-1');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/schools/memberships/s-1/staff/',
         );
         expect(result.items).toHaveLength(2);
         expect(result.pendingRequestsCount).toBe(1);
-        expect(result.items[1].permissions.canTeachLessons).toBe(false);
+        expect(result.items[1]?.permissions.canTeachLessons).toBe(false);
     });
 });

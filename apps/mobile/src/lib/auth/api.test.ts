@@ -1,5 +1,6 @@
 import { saveTokens } from '@/lib/auth/storage';
 import { mockFetchJson } from '@/test';
+import { firstCall } from '@/test/firstCall';
 
 import { register, requestEmailVerification } from './api';
 
@@ -21,7 +22,7 @@ const VALUES = {
 };
 
 const lastRequestBody = () => {
-    const [, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+    const [, init] = firstCall(jest.mocked(globalThis.fetch));
     return JSON.parse(init?.body as string) as Record<string, unknown>;
 };
 
@@ -50,7 +51,7 @@ describe('register', () => {
 
         await register(VALUES);
 
-        const [, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+        const [, init] = firstCall(jest.mocked(globalThis.fetch));
         expect(init?.headers).not.toHaveProperty('Authorization');
     });
 

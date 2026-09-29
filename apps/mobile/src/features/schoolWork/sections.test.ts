@@ -148,6 +148,6 @@ describe('getAccessibleSchoolWorkSections', () => {
         const sections = getAccessibleSchoolWorkSections(policy);
 
         expect(sections.map((s) => s.key)).toEqual(['lessons', 'operations']);
-        expect(sections[1].slug).toBe('skrzynka');
+        expect(sections[1]?.slug).toBe('skrzynka');
     });
 });

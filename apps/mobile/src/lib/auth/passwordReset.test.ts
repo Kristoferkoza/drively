@@ -1,4 +1,5 @@
 import { mockFetchJson } from '@/test';
+import { firstCall } from '@/test/firstCall';
 
 import { confirmPasswordReset, requestPasswordReset } from './api';
 import { passwordResetConfirmSchema } from './schemas';
@@ -6,7 +7,7 @@ import { passwordResetConfirmSchema } from './schemas';
 /** Recovering access from the phone, by the deep link mechanism that confirms an address. */
 
 const lastRequest = () => {
-    const [url, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+    const [url, init] = firstCall(jest.mocked(globalThis.fetch));
     return {
         url: url as string,
         body: JSON.parse(init?.body as string) as Record<string, unknown>,
@@ -56,7 +57,7 @@ describe('confirmPasswordReset', () => {
             confirmPassword: 'BardzoDlugieHaslo1',
         });
 
-        const [, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+        const [, init] = firstCall(jest.mocked(globalThis.fetch));
         expect(init?.headers).not.toHaveProperty('Authorization');
     });
 

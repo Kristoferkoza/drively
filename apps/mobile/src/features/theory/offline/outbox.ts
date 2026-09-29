@@ -110,9 +110,9 @@ export async function flushOutbox(
     let discarded = 0;
     let index = 0;
 
-    for (; index < queued.length; index += 1) {
+    for (const item of queued) {
         try {
-            await send(licenseCategory, queued[index]);
+            await send(licenseCategory, item);
             sent += 1;
         } catch (error) {
             if (isWorthRetrying(error)) {
@@ -122,6 +122,7 @@ export async function flushOutbox(
             // behind it, so it is dropped rather than retried forever.
             discarded += 1;
         }
+        index += 1;
     }
 
     // Re-read rather than write back the list this flush started from: sending

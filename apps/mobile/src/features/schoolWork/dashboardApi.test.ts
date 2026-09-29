@@ -67,8 +67,8 @@ describe('schoolDashboardSchema', () => {
         expect('upcomingLessons' in parsed).toBe(false);
         // Instructor lessons keep only the compact fields; action flags stripped.
         expect(parsed.myTodayLessons).toHaveLength(1);
-        expect(parsed.myTodayLessons[0].studentName).toBe('Jan Kowalski');
-        expect('canComplete' in parsed.myTodayLessons[0]).toBe(false);
+        expect(parsed.myTodayLessons[0]?.studentName).toBe('Jan Kowalski');
+        expect('canComplete' in (parsed.myTodayLessons[0] ?? {})).toBe(false);
     });
 });
 
@@ -79,7 +79,7 @@ describe('fetchSchoolDashboard', () => {
 
         const dashboard = await fetchSchoolDashboard('school-1');
 
-        expect(fetchMock.mock.calls[0][0]).toContain(
+        expect(fetchMock.mock.calls[0]?.[0]).toContain(
             '/api/v1/schools/memberships/school-1/dashboard/',
         );
         expect(dashboard.staff.totalCount).toBe(8);

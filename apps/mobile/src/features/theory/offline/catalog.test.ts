@@ -103,7 +103,7 @@ describe('buildOfflineCatalog', () => {
             () => 'file:///documents/theory-offline/B/media/sign.webp',
         );
 
-        expect(catalog.questions[0].media).toEqual({
+        expect(catalog.questions[0]?.media).toEqual({
             type: 'image',
             url: 'file:///documents/theory-offline/B/media/sign.webp',
             alt: 'Materiał do pytania with-picture',
@@ -124,7 +124,7 @@ describe('buildOfflineCatalog', () => {
         const catalog = buildOfflineCatalog(bundle, STATE, () => null);
 
         expect(
-            catalog.questions[0].options.map((option) => option.key),
+            catalog.questions[0]?.options.map((option) => option.key),
         ).toEqual(['A', 'B', 'C']);
     });
 
@@ -147,6 +147,7 @@ describe('gradeOfflineAnswer', () => {
         STATE,
         () => null,
     ).questions;
+    if (!question) throw new Error('the fixture builds one question');
 
     it('marks the catalog answer correct and explains it', () => {
         const result = gradeOfflineAnswer(

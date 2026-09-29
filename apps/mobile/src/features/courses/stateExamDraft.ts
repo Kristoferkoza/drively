@@ -33,7 +33,7 @@ export type StateExamPayload = {
 export function toScheduledAt(date: string, time: string): string | null {
     if (!DATE_PATTERN.test(date) || !TIME_PATTERN.test(time)) return null;
 
-    const [year, month, day] = date.split('-').map(Number);
+    const [year = 0, month = 0, day = 0] = date.split('-').map(Number);
     // Rejects 2026-02-30 and friends: the regex only proves the shape.
     const asUtc = new Date(Date.UTC(year, month - 1, day));
     if (
@@ -61,7 +61,8 @@ export function fromScheduledAt(iso: string | null): {
     // zone the phone is in, so it is read as text instead.
     const naive = iso.match(/^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d)/);
     if (naive && !/(Z|[+-]\d{2}:?\d{2})$/.test(iso)) {
-        return { date: naive[1], time: `${naive[2]}:${naive[3]}` };
+        const [, day = '', hours = '', minutes = ''] = naive;
+        return { date: day, time: `${hours}:${minutes}` };
     }
 
     const at = new Date(iso);

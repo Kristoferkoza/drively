@@ -65,7 +65,7 @@ describe('fetchSchoolStudentsWaitingInstructor', () => {
 
         await fetchSchoolStudentsWaitingInstructor('s-1');
 
-        const url = jest.mocked(globalThis.fetch).mock.calls[0][0] as string;
+        const url = jest.mocked(globalThis.fetch).mock.calls[0]?.[0] as string;
         expect(url).toContain(
             '/api/v1/schools/memberships/s-1/students/waiting-instructor/',
         );

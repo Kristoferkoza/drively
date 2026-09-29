@@ -94,7 +94,7 @@ describe('groupByDay', () => {
             '2026-08-03',
             '2026-08-04',
         ]);
-        expect(days[0].events.map((event) => event.startTime)).toEqual([
+        expect(days[0]?.events.map((event) => event.startTime)).toEqual([
             '08:00',
             '16:00',
         ]);

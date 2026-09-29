@@ -286,7 +286,7 @@ describe('toExamSession', () => {
             new Date('2026-08-21T10:00:11.000Z'),
         );
 
-        expect(view.answers[0].isCorrect).toBeUndefined();
+        expect(view.answers[0]?.isCorrect).toBeUndefined();
         expect(view.reviewQuestions).toBeNull();
         expect(view.result).toBeNull();
     });
@@ -309,7 +309,7 @@ describe('toExamSession', () => {
             correctAnswer: 'YES',
         });
         expect(view.result).toMatchObject({ score: 0, passed: false });
-        expect(view.answers[0].isCorrect).toBe(false);
+        expect(view.answers[0]?.isCorrect).toBe(false);
     });
 
     it('ends the whole exam at the total time the rules allow', () => {

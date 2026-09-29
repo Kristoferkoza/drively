@@ -81,8 +81,8 @@ describe('buildTranscript', () => {
         );
         const row = rows[0];
 
-        expect(row.kind).toBe('message');
-        if (row.kind === 'message') expect(row.message.isOwn).toBe(true);
+        expect(row?.kind).toBe('message');
+        if (row?.kind === 'message') expect(row?.message.isOwn).toBe(true);
     });
 });
 

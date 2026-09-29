@@ -98,7 +98,7 @@ describe('toCommitPayload', () => {
         const selected = new Set([slotKey('2026-08-04', '09:00')]);
 
         expect(toCommitPayload(days, selected)).toHaveLength(1);
-        expect(toCommitPayload(days, selected)[0].date).toBe('2026-08-04');
+        expect(toCommitPayload(days, selected)[0]?.date).toBe('2026-08-04');
     });
 });
 

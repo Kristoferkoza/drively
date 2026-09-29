@@ -14,7 +14,7 @@ export function formatPlnAmount(
     // receipt states what was charged, and a column of amounts has to line up.
     { grosze = 'auto' }: { grosze?: 'auto' | 'always' } = {},
 ): string {
-    const [whole, fraction] = amount.toFixed(2).split('.');
+    const [whole = '0', fraction = '00'] = amount.toFixed(2).split('.');
     // Grouped from the right, so a school's turnover reads as "417 460 zł"
     // rather than as one nine-digit run nobody can scan.
     const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);

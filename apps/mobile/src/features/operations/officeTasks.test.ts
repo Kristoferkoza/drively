@@ -1,4 +1,5 @@
 import { mockFetchJson } from '@/test';
+import { firstCall } from '@/test/firstCall';
 
 import {
     createOfficeTask,
@@ -25,7 +26,7 @@ const LIVE_TASK = {
 const LIVE_LIST = { tasks: [LIVE_TASK], openCount: 1, overdueCount: 0 };
 
 const lastRequest = () => {
-    const [url, init] = jest.mocked(globalThis.fetch).mock.calls[0];
+    const [url, init] = firstCall(jest.mocked(globalThis.fetch));
     return { url: url as string, init: init as RequestInit };
 };
 
