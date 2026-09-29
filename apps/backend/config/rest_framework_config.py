@@ -20,6 +20,8 @@ def build_rest_framework(*, num_proxies, throttle_multiplier):
         # One key for a sentence about the whole request, whether `validate()`
         # raised it or a service did; the handler folds the second into the first.
         "NON_FIELD_ERRORS_KEY": "nonFieldErrors",
+        # DRF 3.18 turned `many=True` errors into an index-keyed dict; clients still read the list.
+        "LIST_SERIALIZER_ERRORS_AS_DICT": False,
         "EXCEPTION_HANDLER": "apps.common.exceptions.api_exception_handler",
         # Not DRF's own classes: theirs rewrite a list of timestamps and lose most
         # of a burst. See apps/common/throttling.py and docs/development/rate-limiting.md.

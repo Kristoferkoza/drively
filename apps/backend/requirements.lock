@@ -1,67 +1,79 @@
 # QA-DEPS-003: pinned output of `pip install -r requirements.txt -r
 # requirements-dev.txt` (QA-DEPS-004 split the test/lint/format tools into the
-# second file), captured from a running container with `pip freeze`, so the
+# second file), captured with `pip freeze`, so the
 # exact same commit produces the exact same image every time it is built.
 # `requirements.txt`/`requirements-dev.txt` still state what the backend
 # directly depends on and the ranges each tolerates; this file is what
 # actually gets installed.
 #
-# Regenerate after touching either source file:
-#   podman compose run --rm backend pip install --upgrade pip -r requirements.txt -r requirements-dev.txt
-#   podman compose run --rm backend pip freeze > requirements.lock
-# then review the diff like any other dependency bump before committing it.
+# Regenerate after touching either source file, in a clean venv so nothing an
+# older container picked up leaks in, and without releases younger than three
+# days (the rule pnpm applies through minimumReleaseAge):
+#   podman compose run --rm --no-deps backend sh -c "python -m venv /tmp/v &&
+#     /tmp/v/bin/pip install -q --uploaded-prior-to <UTC date three days ago>
+#     -r requirements.txt -r requirements-dev.txt && /tmp/v/bin/pip freeze"
+# then keep this header above the output and review the diff like any other
+# dependency bump before committing it.
 asgiref==3.12.1
+ast_serialize==0.11.2
 attrs==26.1.0
-black==25.1.0
-boto3==1.43.67
-botocore==1.43.67
+black==26.5.1
+boto3==1.43.103
+botocore==1.43.103
 certifi==2026.7.22
 cffi==2.1.1
-charset-normalizer==3.4.9
-click==8.4.2
-cryptography==50.0.0
+charset-normalizer==3.5.1
+click==8.5.0
+cryptography==50.0.1
 Django==5.2.17
-django-cors-headers==4.7.0
-django-environ==0.12.1
+django-cors-headers==4.9.0
+django-environ==0.14.0
 django-storages==1.14.6
-djangorestframework==3.16.1
+django-stubs==6.1.1
+django-stubs-ext==6.1.1
+djangorestframework==3.18.1
+djangorestframework-stubs==3.18.1
 djangorestframework_simplejwt==5.5.1
-drf-spectacular==0.28.0
+drf-spectacular==0.29.0
 execnet==2.1.2
-factory_boy==3.3.3
-Faker==40.36.0
-google-auth==2.56.3
-gunicorn==23.0.0
-idna==3.18
+google-auth==2.58.1
+gunicorn==26.2.0
+idna==3.20
 inflection==0.5.1
 iniconfig==2.3.0
 jmespath==1.1.0
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
+librt==0.15.0
+mypy==2.3.1
 mypy_extensions==1.1.0
 packaging==26.3
 pathspec==1.1.1
 pillow==12.3.0
-platformdirs==4.11.1
+platformdirs==4.11.14
 pluggy==1.6.0
-psycopg==3.2.13
-psycopg-binary==3.2.13
+psycopg==3.3.6
+psycopg-binary==3.3.6
 pyasn1==0.6.4
 pyasn1_modules==0.4.2
 pycparser==3.0
-PyJWT==2.13.0
-pytest==8.3.5
-pytest-django==4.10.0
+Pygments==2.21.0
+PyJWT==2.15.0
+pytest==9.1.1
+pytest-django==4.14.0
 pytest-xdist==3.8.0
 python-dateutil==2.9.0.post0
+pytokens==0.4.1
 PyYAML==6.0.3
 redis==8.1.0
 referencing==0.37.0
 requests==2.34.2
 rpds-py==2026.6.3
-ruff==0.11.13
+ruff==0.16.9
 s3transfer==0.19.2
 six==1.17.0
-sqlparse==0.5.5
+sqlparse==0.6.0
+types-PyYAML==6.0.12.20260906
+typing_extensions==4.16.0
 uritemplate==4.2.0
-urllib3==2.7.0
+urllib3==2.8.0

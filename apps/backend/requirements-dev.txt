@@ -5,13 +5,17 @@
 # GHSA-6w46-j5rx-g56g) out of reach: both fixes landed in the next major, not
 # the next minor. The wider ceilings here exist so the next patch does not
 # repeat that.
-pytest>=8.3,<10.0
-pytest-django>=4.10,<5.0
+pytest>=9.0.3,<10.0
+pytest-django>=4.14,<5.0
 # QA-36: the full PostgreSQL suite ran 25 minutes in one process, over the ten
 # minute ceiling on a single command, so nobody ran it and six failures sat in
 # it unseen. Most of that time is 61 rebuilds of the whole demo world, and 36
 # of those tests exist to check seeding itself (flags, reset, idempotency), so
 # they cannot share a seeded module and only parallelism reaches them.
 pytest-xdist>=3.6,<4.0
-ruff>=0.11,<1.0
-black>=25.1,<27.0
+ruff>=0.16,<1.0
+black>=26.3.1,<27.0
+# Type checking with the Django and DRF plugins; `nx typecheck backend` runs it.
+mypy>=2.3,<3.0
+django-stubs>=6.1,<7.0
+djangorestframework-stubs>=3.18,<4.0

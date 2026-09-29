@@ -51,6 +51,16 @@
         "backendDefault"
       ]
     },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "podman compose run --rm --no-deps backend mypy apps config",
+        "cwd": "apps/backend"
+      },
+      "inputs": [
+        "backendDefault"
+      ]
+    },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
