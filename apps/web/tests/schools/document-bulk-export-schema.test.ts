@@ -33,7 +33,7 @@ describe('document bulk export contract', () => {
 
         assert.equal(parsed.courses[0]?.documents, undefined);
         assert.equal(parsed.documentCount, 2);
-        assert.equal(parsed.skipped[0]?.reason.length > 0, true);
+        assert.equal((parsed.skipped[0]?.reason.length ?? 0) > 0, true);
     });
 
     it('accepts the full export, which carries the documents per course', () => {

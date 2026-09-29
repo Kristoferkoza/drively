@@ -38,32 +38,32 @@ const gatedRequirements = (): { requirement: string; file: string }[] => {
         for (const call of source.matchAll(
             /getSchoolAccessOrForbidden\(\s*slug\s*,\s*\{([\s\S]*?)\}\s*\)/g,
         )) {
-            const options = call[1];
+            const options = call[1] ?? '';
             const named = options.match(/denyAs:\s*'([^']+)'/);
             if (named) {
-                found.push({ requirement: named[1], file });
+                found.push({ requirement: named[1] ?? '', file });
                 continue;
             }
             const list = options.match(
                 /require(?:Capabilities)?Any:\s*\[([\s\S]*?)\]/,
             );
             assert.ok(list, `no requirement in the gate at ${file}`);
-            const first = list[1].match(/'([^']+)'/);
+            const first = (list[1] ?? '').match(/'([^']+)'/);
             assert.ok(first, `empty requirement list at ${file}`);
-            found.push({ requirement: first[1], file });
+            found.push({ requirement: first[1] ?? '', file });
         }
 
         // The second family: a check inside the page, over the resolved policy
         // rather than a capability, naming its own section.
         for (const literal of source.matchAll(/denied="([^"]+)"/g)) {
-            found.push({ requirement: literal[1], file });
+            found.push({ requirement: literal[1] ?? '', file });
         }
 
         // The third family: the same check, hoisted into the options object of
         // a page factory. The gate did not move out of the panel, only out of
         // the JSX, so the finder follows it rather than the copy going unused.
         for (const literal of source.matchAll(/denied:\s*'([^']+)'/g)) {
-            found.push({ requirement: literal[1], file });
+            found.push({ requirement: literal[1] ?? '', file });
         }
 
         // The fourth family: `SchoolAreaDenied` built directly, as the no-membership case in
@@ -71,7 +71,7 @@ const gatedRequirements = (): { requirement: string; file: string }[] => {
         for (const literal of source.matchAll(
             /kind:\s*'school-area-denied',\s*requirement:\s*'([^']+)'/g,
         )) {
-            found.push({ requirement: literal[1], file });
+            found.push({ requirement: literal[1] ?? '', file });
         }
     }
 

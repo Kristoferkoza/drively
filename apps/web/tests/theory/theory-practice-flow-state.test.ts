@@ -11,7 +11,7 @@ interface TestQuestion extends TheoryPracticeFlowQuestion {
     text: string;
 }
 
-const questions: TestQuestion[] = [
+const questions: [TestQuestion, TestQuestion, TestQuestion] = [
     { sourceQuestionId: 'q1', text: 'Pierwsze pytanie' },
     { sourceQuestionId: 'q2', text: 'Drugie pytanie' },
     { sourceQuestionId: 'q3', text: 'Trzecie pytanie' },

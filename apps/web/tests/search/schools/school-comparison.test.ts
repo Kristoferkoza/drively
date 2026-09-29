@@ -84,7 +84,7 @@ describe('buildComparison', () => {
                 'verification',
             ],
         );
-        assert.equal(rows[0].cells.length, 2);
+        assert.equal(rows[0]?.cells.length, 2);
     });
 
     it('refuses to show a price whose source nobody stated', () => {

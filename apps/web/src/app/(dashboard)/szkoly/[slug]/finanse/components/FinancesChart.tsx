@@ -37,7 +37,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
     const measured = income.slice(0, new Date().getMonth() + 1);
     const total = measured.reduce((sum, month) => sum + month.revenue, 0);
     const best = measured.reduce(
-        (top, month) => (month.revenue > top.revenue ? month : top),
+        (top, month) => (top && top.revenue >= month.revenue ? top : month),
         measured[0],
     );
 

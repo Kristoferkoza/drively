@@ -50,7 +50,7 @@ const lucideImports = (source: string): string[] => {
     for (const statement of source.matchAll(
         /import\s*\{([^}]*)\}\s*from\s*'lucide-react'/g,
     )) {
-        for (const entry of statement[1].split(',')) {
+        for (const entry of (statement[1] ?? '').split(',')) {
             const local = entry
                 .trim()
                 .split(/\s+as\s+/)

@@ -268,6 +268,7 @@ export const toGroupedVacationDateExceptionSummary = (
 
     for (const exception of sortDateExceptions(exceptions)) {
         const [summary] = toPlannedDateExceptionSummary([exception]);
+        if (!summary) continue;
         const lastSummary = grouped.at(-1);
         const lastDate = lastSummary?.dateTo ?? lastSummary?.date;
         const canMerge =

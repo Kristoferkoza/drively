@@ -40,7 +40,7 @@ describe('setFiltersWithPageReset', () => {
 
         setFiltersWithPageReset(setFilters, { strona: 5 });
 
-        assert.equal(calls[0]['strona'], 0);
+        assert.equal(calls[0]?.['strona'], 0);
     });
 });
 

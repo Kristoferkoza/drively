@@ -67,7 +67,8 @@ export const useRovingFocus = <T extends RovingFocusItem>({
                 return;
             }
 
-            if (enabledIndices.length === 0) return;
+            const [firstEnabled] = enabledIndices;
+            if (firstEnabled === undefined) return;
             const currentEnabledIndex = enabledIndices.indexOf(focusedIndex);
             const lastEnabledIndex = enabledIndices.length - 1;
 
@@ -77,11 +78,11 @@ export const useRovingFocus = <T extends RovingFocusItem>({
 
                     if (focusedIndex === -1) {
                         // Move to first
-                        setFocusedIndex(enabledIndices[0]);
+                        setFocusedIndex(firstEnabled);
                     } else if (currentEnabledIndex < lastEnabledIndex) {
                         // Move to next
                         const next = enabledIndices[currentEnabledIndex + 1];
-                        setFocusedIndex(next);
+                        if (next !== undefined) setFocusedIndex(next);
                     }
                     break;
 
@@ -90,23 +91,23 @@ export const useRovingFocus = <T extends RovingFocusItem>({
 
                     if (focusedIndex === -1) {
                         // Move to first
-                        setFocusedIndex(enabledIndices[0]);
+                        setFocusedIndex(firstEnabled);
                     } else if (currentEnabledIndex > 0) {
                         // Move to prev
                         const prev = enabledIndices[currentEnabledIndex - 1];
-                        setFocusedIndex(prev);
+                        if (prev !== undefined) setFocusedIndex(prev);
                     }
                     break;
 
                 case 'Home':
                     e.preventDefault();
-                    setFocusedIndex(enabledIndices[0]);
+                    setFocusedIndex(firstEnabled);
                     break;
 
                 case 'End':
                     e.preventDefault();
                     const last = enabledIndices.at(lastEnabledIndex);
-                    if (last) setFocusedIndex(last);
+                    if (last !== undefined) setFocusedIndex(last);
                     break;
 
                 case ' ':

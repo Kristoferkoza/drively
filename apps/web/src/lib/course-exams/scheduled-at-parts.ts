@@ -11,7 +11,7 @@ const normalizeTextValue = (value: unknown) =>
 const isDatePartValid = (value: string): boolean => {
     if (!DATE_PART_PATTERN.test(value)) return false;
 
-    const [year, month, day] = value.split('-').map(Number);
+    const [year = 0, month = 0, day = 0] = value.split('-').map(Number);
     const date = new Date(year, month - 1, day);
 
     return (

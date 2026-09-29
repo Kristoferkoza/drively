@@ -48,7 +48,7 @@ describe('completion certificate state schema', () => {
         assert.equal(parsed.eligible, false);
         assert.equal(parsed.certificate, null);
         assert.equal(parsed.requirements.length, 3);
-        assert.equal(parsed.requirements[0].met, false);
+        assert.equal(parsed.requirements[0]?.met, false);
         assert.equal(parsed.snapshot.theoryAttendancePercent, 33);
         assert.equal(parsed.snapshot.theoryExemptStateExam, false);
     });

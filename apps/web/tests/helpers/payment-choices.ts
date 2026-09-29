@@ -15,9 +15,9 @@ export const paymentChoiceMembers = (enumName: string): string[] => {
     // A blank line ends the class body; the header itself is not indented, so
     // the member pattern skips it. Digits belong in both halves of a member:
     // `PRZELEWY24 = "PRZELEWY24"`.
-    const block = choicesPy.slice(start).split('\n\n')[0];
+    const [block = ''] = choicesPy.slice(start).split('\n\n');
 
     return [...block.matchAll(/^ {4}[A-Z0-9_]+ = "([A-Z0-9_]+)"/gm)].map(
-        (match) => match[1],
+        (match) => match[1] ?? '',
     );
 };

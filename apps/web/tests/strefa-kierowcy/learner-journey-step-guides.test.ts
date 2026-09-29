@@ -64,6 +64,7 @@ describe('learner journey step guides', () => {
 
     it('finds a guide by its slug and by its step', () => {
         const [first] = learnerJourneyStepGuides;
+        assert.ok(first);
 
         assert.equal(
             getLearnerJourneyStepGuide(first.slug)?.stepId,

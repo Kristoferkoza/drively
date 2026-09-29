@@ -39,8 +39,8 @@ describe('miasto filter setter (map city picker)', () => {
 
         setCity(null);
 
-        assert.deepEqual(Object.keys(calls[0]), ['miasto', 'strona']);
-        assert.equal(calls[0]['miasto'], null);
+        assert.deepEqual(Object.keys(calls[0] ?? {}), ['miasto', 'strona']);
+        assert.equal(calls[0]?.['miasto'], null);
     });
 
     it('switching between two seeded cities updates miasto to the newly selected one', () => {

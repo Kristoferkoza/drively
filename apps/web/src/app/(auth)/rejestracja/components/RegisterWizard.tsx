@@ -127,7 +127,8 @@ export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
             firstPerField.forEach((message, name) =>
                 form.setError(name, { type: 'manual', message }),
             );
-            form.setFocus(fieldOf(result.error.issues[0]));
+            const [firstIssue] = result.error.issues;
+            if (firstIssue) form.setFocus(fieldOf(firstIssue));
             return;
         }
 

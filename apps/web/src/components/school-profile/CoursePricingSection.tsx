@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { onlyItem } from '@/utils/only-item';
 
 import { CategoryFilter } from './CategoryFilter';
 import { CourseList } from './CourseList';
@@ -70,9 +71,7 @@ const CoursePricingSectionContent = ({
             return selectedCategoryFromUrl;
         }
 
-        if (categories.length === 1) return categories[0];
-
-        return null;
+        return onlyItem(categories) ?? null;
     }, [categories, selectedCategoryFromUrl]);
 
     const [selectedCategory, setSelectedCategory] =

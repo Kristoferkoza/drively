@@ -588,7 +588,7 @@ describe('bookable slot generation helpers', () => {
     });
 
     it('groups diagnostic blocked ranges by stable source order', () => {
-        const blockedRanges = rawBookableSlotGenerationPreviewSchema.parse({
+        const [previewDay] = rawBookableSlotGenerationPreviewSchema.parse({
             instructorUuid: '11111111-1111-4111-8111-111111111111',
             dateFrom: '2026-07-06',
             dateTo: '2026-07-06',
@@ -643,7 +643,9 @@ describe('bookable slot generation helpers', () => {
                     }),
                 },
             ],
-        }).days[0].diagnostics.blockedRanges;
+        }).days;
+        assert.ok(previewDay);
+        const blockedRanges = previewDay.diagnostics.blockedRanges;
 
         assert.deepEqual(
             getBookableSlotGenerationBlockedRangeGroups(blockedRanges).map(
@@ -747,35 +749,34 @@ describe('bookable slot generation helpers', () => {
             ],
         });
 
-        assert.deepEqual(
-            getGeneratedBookableSlotPreviewDayBadges(preview.days[0]),
-            [
-                { type: 'no_slots', count: 0, tone: 'danger' },
-                { type: 'no_availability', count: 1, tone: 'danger' },
-                { type: 'fully_blocked', count: 1, tone: 'danger' },
-                {
-                    type: 'too_short_remaining_range',
-                    count: 1,
-                    tone: 'warning',
-                },
-                {
-                    type: 'blocked_scheduled_lesson',
-                    count: 1,
-                    tone: 'default',
-                },
-                {
-                    type: 'blocked_instructor_unavailability',
-                    count: 1,
-                    tone: 'default',
-                },
-                {
-                    type: 'blocked_existing_bookable_slot',
-                    count: 1,
-                    tone: 'default',
-                },
-                { type: 'replacement', count: 1, tone: 'default' },
-            ],
-        );
+        const [firstDay] = preview.days;
+        assert.ok(firstDay);
+        assert.deepEqual(getGeneratedBookableSlotPreviewDayBadges(firstDay), [
+            { type: 'no_slots', count: 0, tone: 'danger' },
+            { type: 'no_availability', count: 1, tone: 'danger' },
+            { type: 'fully_blocked', count: 1, tone: 'danger' },
+            {
+                type: 'too_short_remaining_range',
+                count: 1,
+                tone: 'warning',
+            },
+            {
+                type: 'blocked_scheduled_lesson',
+                count: 1,
+                tone: 'default',
+            },
+            {
+                type: 'blocked_instructor_unavailability',
+                count: 1,
+                tone: 'default',
+            },
+            {
+                type: 'blocked_existing_bookable_slot',
+                count: 1,
+                tone: 'default',
+            },
+            { type: 'replacement', count: 1, tone: 'default' },
+        ]);
     });
 
     it('filters preview days by typed attention reasons', () => {

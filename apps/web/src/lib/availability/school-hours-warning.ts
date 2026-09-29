@@ -1,5 +1,6 @@
 import type { WeeklyAvailability } from '@/lib/time';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
+import { safeGet } from '@/utils/safe-get';
 
 import type { AvailabilityDateException } from './schemas';
 
@@ -68,7 +69,10 @@ export const getSchoolHoursWarning = ({
     const start = timeToMinutes(startTime);
     const end = start + durationMinutes;
 
-    const day = weekly[DAY_KEYS[new Date(`${date}T00:00:00`).getDay()]];
+    const day = safeGet(
+        weekly,
+        DAY_KEYS[new Date(`${date}T00:00:00`).getDay()],
+    );
     const weeklyRanges: Range[] = day?.enabled
         ? day.ranges.map((range) => ({
               start: timeToMinutes(range.from),

@@ -64,6 +64,7 @@ const makeLessonEvent = (
 describe('toStudentScheduleCalendarEvents', () => {
     it('maps a bookable slot to a foreground calendar event keeping reservation metadata', () => {
         const [event] = toStudentScheduleCalendarEvents([makeSlotEvent()]);
+        assert.ok(event);
 
         assert.equal(event.type, 'bookable_slot');
         assert.equal(event.kindLabel, 'Wolny termin');
@@ -78,12 +79,14 @@ describe('toStudentScheduleCalendarEvents', () => {
         const [event] = toStudentScheduleCalendarEvents([
             makeSlotEvent({ note: '' }),
         ]);
+        assert.ok(event);
 
         assert.equal(event.note, undefined);
     });
 
     it('labels lessons with the lesson kind', () => {
         const [event] = toStudentScheduleCalendarEvents([makeLessonEvent()]);
+        assert.ok(event);
 
         assert.equal(event.kindLabel, 'Jazda');
         assert.equal(event.note, 'Plac manewrowy');
@@ -91,6 +94,7 @@ describe('toStudentScheduleCalendarEvents', () => {
 
     it('computes durationMinutes for a lesson from its duration', () => {
         const [event] = toStudentScheduleCalendarEvents([makeLessonEvent()]);
+        assert.ok(event);
 
         assert.equal(event.durationMinutes, 60);
         assert.equal(event.isOwnLesson, true);
@@ -100,6 +104,7 @@ describe('toStudentScheduleCalendarEvents', () => {
 describe('getStudentScheduleCalendarEventDetails', () => {
     it('lists instructor, vehicle and duration for a bookable slot', () => {
         const [event] = toStudentScheduleCalendarEvents([makeSlotEvent()]);
+        assert.ok(event);
         const details = getStudentScheduleCalendarEventDetails(event);
 
         assert.deepEqual(details, [
@@ -113,7 +118,9 @@ describe('getStudentScheduleCalendarEventDetails', () => {
         const [event] = toStudentScheduleCalendarEvents([
             makeSlotEvent({ durationMinutes: 120 }),
         ]);
+        assert.ok(event);
         const [, , duration] = getStudentScheduleCalendarEventDetails(event);
+        assert.ok(duration);
 
         assert.equal(duration.value, '2 godz.');
     });

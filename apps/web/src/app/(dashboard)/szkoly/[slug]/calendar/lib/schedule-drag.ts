@@ -36,8 +36,9 @@ const JS_DAY_TO_WEEKDAY: readonly DayOfWeek[] = [
     'SATURDAY',
 ];
 
+// `getDay()` is 0-6 and the table has seven entries.
 const weekdayOf = (date: string): DayOfWeek =>
-    JS_DAY_TO_WEEKDAY[new Date(`${date}T00:00:00`).getDay()];
+    JS_DAY_TO_WEEKDAY[new Date(`${date}T00:00:00`).getDay()]!;
 
 interface TimeSpan {
     from: string;

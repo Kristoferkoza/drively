@@ -3,6 +3,7 @@
 import { Briefcase, ChevronDown } from 'lucide-react';
 
 import { schoolRoutes } from '@/lib/routes';
+import { onlyItem } from '@/utils/only-item';
 
 import { getWorkSchoolSubItems } from '../lib/constants';
 import type { DashboardNavState } from '../lib/schemas';
@@ -28,11 +29,7 @@ export const WorkNavSection = ({
         return (
             <SidebarItem
                 label="Praca"
-                href={
-                    workSchools.length === 1
-                        ? workSchools[0].href
-                        : schoolRoutes.list.format()
-                }
+                href={onlyItem(workSchools)?.href ?? schoolRoutes.list.format()}
                 icon={Briefcase}
                 // The item stands for the whole work area, not for one route:
                 // matching only the school link left the sidebar unmarked on

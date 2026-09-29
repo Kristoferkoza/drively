@@ -144,7 +144,7 @@ describe('the failure path exists at all', () => {
     it('never writes a locally computed number into the shared badge', () => {
         // The badge is cross-page state; a guessed count there outlives the page.
         const badgeCalls = [...source.matchAll(/updateUnreadBadge\(([^)]*)\)/g)]
-            .map((match) => match[1].trim())
+            .map((match) => (match[1] ?? '').trim())
             .filter((argument) => argument.length > 0);
 
         assert.ok(

@@ -97,7 +97,7 @@ const SceneryLane = ({
     size,
     children,
 }: {
-    lane: string;
+    lane: string | undefined;
     bottom: string;
     size: string;
     children: React.ReactNode;

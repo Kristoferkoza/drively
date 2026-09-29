@@ -1,4 +1,5 @@
 import { schoolRoutes } from '@/lib/routes';
+import { onlyItem } from '@/utils/only-item';
 
 import type { DashboardNavState } from './schemas';
 
@@ -10,9 +11,10 @@ export const resolveHref = (
 export const hasSchools = (nav: DashboardNavState) => nav.schools.length > 0;
 
 export const workHref = (nav: DashboardNavState) => {
-    if (nav.schools.length === 1)
+    const onlySchool = onlyItem(nav.schools);
+    if (onlySchool)
         return schoolRoutes.dashboard.format({
-            schoolSlug: nav.schools[0].slug,
+            schoolSlug: onlySchool.slug,
         });
     return schoolRoutes.list.format();
 };

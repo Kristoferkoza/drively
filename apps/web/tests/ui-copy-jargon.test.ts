@@ -79,9 +79,11 @@ describe('user-facing copy', () => {
             raw.slice(1, -1).replace(/\s+/g, ' ').trim(),
         );
 
+        const [sentence] = found;
         assert.equal(found.length, 1);
-        assert.match(found[0], /payload/);
-        assert.ok(LOOKS_POLISH.test(found[0]) && JARGON.test(found[0]));
+        assert.ok(sentence);
+        assert.match(sentence, /payload/);
+        assert.ok(LOOKS_POLISH.test(sentence) && JARGON.test(sentence));
         // The same sentence read one line at a time says nothing at all.
         assert.deepEqual(
             wrapped

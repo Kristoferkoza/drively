@@ -11,7 +11,7 @@ import {
 
 import type { TabOption } from '@/components/tab-nav';
 
-export const tabOptions: TabOption[] = [
+export const tabOptions: [TabOption, ...TabOption[]] = [
     { value: 'dane', label: 'Dane osobowe', icon: User },
     { value: 'zdjecie', label: 'Zdjęcie profilowe', icon: Camera },
     { value: 'konto', label: 'Konto', icon: UserCircle },

@@ -29,8 +29,8 @@ describe('the text-label role (an all-caps label)', () => {
 
     it('has size parity in the mobile tokens.json', () => {
         // 0.625rem × 16 = 10px
-        assert.equal(mobileTokens.fontSize.label[0], '10px');
-        assert.equal(mobileTokens.fontSize.label[1].lineHeight, '15px');
+        assert.equal(mobileTokens.fontSize.label?.[0], '10px');
+        assert.equal(mobileTokens.fontSize.label?.[1].lineHeight, '15px');
     });
 });
 
@@ -41,8 +41,8 @@ describe('font roles (name parity with mobile)', () => {
     });
 
     it('mobile carries the same roles in tokens.json', () => {
-        assert.ok(mobileTokens.fontFamily.heading[0].startsWith('Archivo'));
-        assert.ok(mobileTokens.fontFamily.body[0].startsWith('Manrope'));
+        assert.ok(mobileTokens.fontFamily.heading?.[0]?.startsWith('Archivo'));
+        assert.ok(mobileTokens.fontFamily.body?.[0]?.startsWith('Manrope'));
     });
 
     /*

@@ -19,6 +19,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
 import { dashboardRoutes } from '@/lib/routes';
+import { onlyItem } from '@/utils/only-item';
 
 import { LogoutButton } from '../../wyloguj/components/LogoutButton';
 import { acceptLegalDocumentsAction } from '../actions';
@@ -33,6 +34,7 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
     const [accepted, setAccepted] = useState<string[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
+    const onlyDocument = onlyItem(documents);
 
     const everythingAccepted = documents.every((document) =>
         accepted.includes(document.key),
@@ -70,9 +72,9 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
                     so its title is the h1. */}
                 <CardTitle as="h1">
                     <ScrollText className="size-5" aria-hidden="true" />
-                    {documents.length > 1
-                        ? 'Zmieniliśmy nasze dokumenty'
-                        : `Zmieniliśmy ${documents[0].accusativeTitle}`}
+                    {onlyDocument
+                        ? `Zmieniliśmy ${onlyDocument.accusativeTitle}`
+                        : 'Zmieniliśmy nasze dokumenty'}
                 </CardTitle>
                 <CardDescription>
                     Przeczytaj i zaakceptuj, żeby dalej korzystać z konta.

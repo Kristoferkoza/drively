@@ -12,7 +12,7 @@ const messageFor = (schema: z.ZodType, value: unknown): string => {
         false,
         'this value was supposed to be rejected',
     );
-    return result.error.issues[0].message;
+    return result.error.issues[0]?.message ?? '';
 };
 
 describe('the exact messages the audit found on screen', () => {

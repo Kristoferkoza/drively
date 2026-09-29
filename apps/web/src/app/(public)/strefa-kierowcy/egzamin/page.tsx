@@ -87,9 +87,9 @@ const DriverZoneExamPage = async () => {
     ]);
 
     const [
-        checklistMaterialsDeduped,
-        theoryMaterialsDeduped,
-        practicalMaterialsDeduped,
+        checklistMaterialsDeduped = [],
+        theoryMaterialsDeduped = [],
+        practicalMaterialsDeduped = [],
     ] = dedupeDriverZonePostsAcrossSections(
         [
             checklistMaterials.items,

@@ -66,9 +66,10 @@ export const orderHomeBlocks = (
 export const pickHomeMove = (
     moves: readonly DriverZoneMove[],
 ): { move: DriverZoneMove | null; remaining: number } => {
-    if (moves.length === 0) return { move: null, remaining: 0 };
+    const [first] = moves;
+    if (!first) return { move: null, remaining: 0 };
 
     const pressing = moves.find(isPressingMove);
 
-    return { move: pressing ?? moves[0], remaining: moves.length - 1 };
+    return { move: pressing ?? first, remaining: moves.length - 1 };
 };

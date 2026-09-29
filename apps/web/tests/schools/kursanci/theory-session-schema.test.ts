@@ -35,11 +35,11 @@ describe('theory session schemas', () => {
             scoped_to_own_sessions: false,
         });
 
-        assert.equal(parsed.items[0].topic, 'Znaki drogowe');
-        assert.equal(parsed.items[0].location, 'Sala 2, ul. Prosta 5');
-        assert.ok(parsed.items[0].startsAt instanceof Date);
-        assert.equal(parsed.items[0].presentCount, 3);
-        assert.equal(parsed.items[0].markedCount, 4);
+        assert.equal(parsed.items[0]?.topic, 'Znaki drogowe');
+        assert.equal(parsed.items[0]?.location, 'Sala 2, ul. Prosta 5');
+        assert.ok(parsed.items[0]?.startsAt instanceof Date);
+        assert.equal(parsed.items[0]?.presentCount, 3);
+        assert.equal(parsed.items[0]?.markedCount, 4);
         assert.equal(parsed.scopedToOwnSessions, false);
     });
 
@@ -50,7 +50,7 @@ describe('theory session schemas', () => {
             scoped_to_own_sessions: false,
         });
 
-        assert.equal(parsed.items[0].instructor, null);
+        assert.equal(parsed.items[0]?.instructor, null);
     });
 
     it('parses an empty list narrowed to the instructor own classes (QA-WEB-055)', () => {
@@ -85,8 +85,8 @@ describe('theory session schemas', () => {
             can_manage: true,
         });
 
-        assert.equal(parsed.attendance[0].status, 'PRESENT');
-        assert.equal(parsed.candidates[0].category, 'B');
+        assert.equal(parsed.attendance[0]?.status, 'PRESENT');
+        assert.equal(parsed.candidates[0]?.category, 'B');
         assert.equal(parsed.canManage, true);
     });
 
@@ -99,7 +99,7 @@ describe('theory session schemas', () => {
         ]);
 
         assert.equal(parsed.length, 1);
-        assert.equal(parsed[0].name, 'Adam Instruktor');
+        assert.equal(parsed[0]?.name, 'Adam Instruktor');
     });
 });
 

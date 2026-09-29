@@ -57,7 +57,7 @@ describe('the register split into books', () => {
 
         assert.equal(groups.length, 2);
         assert.deepEqual(
-            groups.map((group) => group.entries[0].ordinal),
+            groups.map((group) => group.entries[0]?.ordinal),
             [1, 1],
         );
     });

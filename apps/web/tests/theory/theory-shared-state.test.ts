@@ -32,10 +32,12 @@ describe('mistakes quiz heading', () => {
             'Quiz z błędów (3)',
         );
 
+        const [firstQuestion] = questions;
+        assert.ok(firstQuestion);
         const next = getNextFeedbackQuestions({
             questions,
             currentIndex: 0,
-            currentQuestion: questions[0],
+            currentQuestion: firstQuestion,
             result: { isCorrect: true },
             shouldRemoveQuestion: (result) => result.isCorrect,
         });
@@ -44,9 +46,11 @@ describe('mistakes quiz heading', () => {
             getMistakesQuizHeading(next.questions.length),
             'Quiz z błędów (2)',
         );
+        const current = next.questions[next.currentIndex];
+        assert.ok(current);
         assert.equal(
             getPracticeProgressLabel({
-                currentQuestion: next.questions[next.currentIndex],
+                currentQuestion: current,
                 currentIndex: next.currentIndex,
                 totalQuestions: next.questions.length,
             }),

@@ -60,19 +60,19 @@ describe('groupChatMessagesByDay', () => {
         const groups = groupChatMessagesByDay(messages, now);
 
         assert.equal(groups.length, 3);
-        assert.equal(groups[0].dayLabel, '1 lipca 2026');
+        assert.equal(groups[0]?.dayLabel, '1 lipca 2026');
         assert.deepEqual(
-            groups[0].messages.map((m: TestMessage) => m.id),
+            groups[0]?.messages.map((m: TestMessage) => m.id),
             [1, 2],
         );
-        assert.equal(groups[1].dayLabel, 'Wczoraj');
+        assert.equal(groups[1]?.dayLabel, 'Wczoraj');
         assert.deepEqual(
-            groups[1].messages.map((m: TestMessage) => m.id),
+            groups[1]?.messages.map((m: TestMessage) => m.id),
             [3],
         );
-        assert.equal(groups[2].dayLabel, 'Dzisiaj');
+        assert.equal(groups[2]?.dayLabel, 'Dzisiaj');
         assert.deepEqual(
-            groups[2].messages.map((m: TestMessage) => m.id),
+            groups[2]?.messages.map((m: TestMessage) => m.id),
             [4],
         );
     });

@@ -59,11 +59,13 @@ describe('course theory selection', () => {
 
     it('keeps available options before unavailable options', () => {
         assert.deepEqual(
-            getCourseTheoryOptionChoices([options[0]], 30).map((option) => ({
-                mode: option.mode,
-                isAvailable: option.isAvailable,
-                unavailableReason: option.unavailableReason,
-            })),
+            getCourseTheoryOptionChoices(options.slice(0, 1), 30).map(
+                (option) => ({
+                    mode: option.mode,
+                    isAvailable: option.isAvailable,
+                    unavailableReason: option.unavailableReason,
+                }),
+            ),
             [
                 {
                     mode: 'ONLINE',

@@ -15,6 +15,7 @@ function isDisallowed(rules: string[], path: string): boolean {
 function disallowRules(): string[] {
     const { rules } = robots();
     const rule = Array.isArray(rules) ? rules[0] : rules;
+    assert.ok(rule);
     const disallow = rule.disallow;
     return Array.isArray(disallow) ? disallow : disallow ? [disallow] : [];
 }

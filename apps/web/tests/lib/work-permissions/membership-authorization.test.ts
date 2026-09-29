@@ -19,7 +19,7 @@ describe('resolved authorization schemas accept the backend shape', () => {
             modules: { lessons: { view: true, manage: false } },
             actions: { view_lesson_documentation: true },
         });
-        assert.equal(parsed.modules.lessons.view, true);
+        assert.equal(parsed.modules.lessons?.view, true);
         assert.equal(parsed.actions.view_lesson_documentation, true);
     });
 

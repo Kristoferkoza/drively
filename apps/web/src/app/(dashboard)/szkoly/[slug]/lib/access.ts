@@ -156,7 +156,7 @@ const deniedRequirement = (
             hasCapability(access.capabilities, capability),
         )
     ) {
-        return options.denyAs ?? options.requireCapabilitiesAny[0];
+        return options.denyAs ?? options.requireCapabilitiesAny[0] ?? null;
     }
 
     if (
@@ -165,7 +165,7 @@ const deniedRequirement = (
             hasSchoolAccessRequirement(access, requirement),
         )
     ) {
-        return options.denyAs ?? options.requireAny[0];
+        return options.denyAs ?? options.requireAny[0] ?? null;
     }
 
     return null;

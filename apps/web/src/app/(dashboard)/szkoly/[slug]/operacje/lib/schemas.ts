@@ -241,7 +241,8 @@ export const groupOperationsInboxItemsByBucket = (
     const otherItems = items.filter(
         (item) => !OPERATIONS_INBOX_BUCKET_ORDER.includes(item.bucket),
     );
-    if (otherItems.length > 0) {
+    const [firstOther] = otherItems;
+    if (firstOther) {
         const otherTotal = totalByBucket
             .filter(
                 (entry) =>
@@ -249,8 +250,8 @@ export const groupOperationsInboxItemsByBucket = (
             )
             .reduce((sum, entry) => sum + entry.count, 0);
         groups.push({
-            bucket: otherItems[0].bucket,
-            label: otherItems[0].bucket || FALLBACK_BUCKET_LABEL,
+            bucket: firstOther.bucket,
+            label: firstOther.bucket || FALLBACK_BUCKET_LABEL,
             items: otherItems,
             count: otherTotal || otherItems.length,
         });

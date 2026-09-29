@@ -57,7 +57,7 @@ export const formatMinutesAsTime = (minutes: number) => {
 const addDaysToIsoDate = (date: string, days: number) => {
     if (!dateSchema.safeParse(date).success) return null;
 
-    const [year, month, day] = date.split('-').map(Number);
+    const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
     const nextDate = new Date(Date.UTC(year, month - 1, day + days));
 
     return [

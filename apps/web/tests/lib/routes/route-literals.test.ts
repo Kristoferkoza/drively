@@ -47,7 +47,7 @@ const registeredPrefixes = (): Set<string> => {
         ...sourceFiles(API_PATHS_DIR),
     ]) {
         for (const [, template] of readFile(file).matchAll(TEMPLATE)) {
-            const [segment] = template.split('/').filter(Boolean);
+            const [segment] = (template ?? '').split('/').filter(Boolean);
 
             if (segment && !segment.includes('{')) prefixes.add(`/${segment}`);
         }
@@ -84,7 +84,7 @@ describe('route literals', () => {
             for (const [match, , value] of withoutComments(
                 readFile(file),
             ).matchAll(LITERAL)) {
-                if (!isGuarded(value, prefixes)) continue;
+                if (!isGuarded(value ?? '', prefixes)) continue;
 
                 offenders.push(`${path.relative(SRC, file)}: ${match.trim()}`);
             }

@@ -11,6 +11,7 @@ import {
 } from '@/components/form-fields';
 
 import { useDialogForm } from '@/hooks/use-dialog-form';
+import { onlyItem } from '@/utils/only-item';
 
 import type { SchoolDetails } from '../../lib/schemas';
 import { createStudentEnrollment } from '../lib/actions/course';
@@ -50,20 +51,20 @@ export const StudentEnrollmentDialog = ({
                 : studentEnrollmentCreateFormSchema,
         [branchChoices.length],
     );
-    const defaultFormValues = useMemo(
-        () => ({
+    const defaultFormValues = useMemo(() => {
+        const onlyOffer = onlyItem(offers);
+        return {
             schoolSlug,
             email: '',
             firstName: '',
             lastName: '',
             phone: '',
-            offerUuid: offers.length === 1 ? offers[0].uuid : '',
-            totalPrice: offers.length === 1 ? String(offers[0].basePrice) : '',
+            offerUuid: onlyOffer?.uuid ?? '',
+            totalPrice: onlyOffer ? String(onlyOffer.basePrice) : '',
             startedAt: '',
             branchUuid: '',
-        }),
-        [offers, schoolSlug],
-    );
+        };
+    }, [offers, schoolSlug]);
 
     const formState = useDialogForm({
         action: createStudentEnrollment,

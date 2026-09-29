@@ -52,6 +52,7 @@ const packageState: CompletionPackage = {
 const pdf = new Uint8Array([37, 80, 68, 70]);
 
 const [certificate, theorySchedule, , trainingRecord] = packageState.documents;
+assert.ok(certificate && theorySchedule && trainingRecord);
 
 const course = {
     uuid: COURSE_UUID,
@@ -101,9 +102,11 @@ describe('course package archive', () => {
         assert.ok(archive);
         // Only the page that failed counts as skipped; the rest were never PDFs.
         assert.equal(archive.failedCount, 1);
-        const manifest = strFromU8(
-            unzipSync(archive.body)['2026-06-30-01d7c091/spis.txt'],
-        );
+        const manifestFile = unzipSync(archive.body)[
+            '2026-06-30-01d7c091/spis.txt'
+        ];
+        assert.ok(manifestFile);
+        const manifest = strFromU8(manifestFile);
         assert.match(
             manifest,
             /Harmonogram zajęć teoretycznych: Kursant nie ma odnotowanych zajęć teoretycznych\./,
@@ -126,10 +129,11 @@ describe('course package archive', () => {
     });
 
     it('packs every course under its own folder and names whose it is in one manifest', () => {
+        const copiedCertificate = { ...certificate };
         const second = {
             uuid: 'a2b3c4d5-0000-4000-8000-000000000000',
             closedAt: null,
-            documents: [theorySchedule, { ...certificate }],
+            documents: [theorySchedule, copiedCertificate],
         };
         const archive = buildBulkExportArchive({
             fileName: 'dokumenty-osk-2026-06-01-2026-06-30',
@@ -146,7 +150,7 @@ describe('course package archive', () => {
             pdfs: new Map([
                 [certificate, pdf],
                 [trainingRecord, pdf],
-                [second.documents[1], null],
+                [copiedCertificate, null],
             ]),
         });
 
@@ -164,7 +168,9 @@ describe('course package archive', () => {
             '2026-06-30-01d7c091/02-dokumentacja.pdf',
             'spis.txt',
         ]);
-        const manifest = strFromU8(entries['spis.txt']);
+        const manifestFile = entries['spis.txt'];
+        assert.ok(manifestFile);
+        const manifest = strFromU8(manifestFile);
         assert.match(manifest, /2026-06-30-01d7c091 {2}Anna Nowak/);
         assert.match(manifest, /w-toku-a2b3c4d5 {2}Jan Kowalski/);
         assert.match(manifest, /Ewa Zielińska: Kurs nie ma ani jednego/);

@@ -64,6 +64,7 @@ describe('getLessonSourceSelectOptions', () => {
                 students: [buildStudent({ overdueInstallmentAmount: 1500 })],
             }),
         );
+        assert.ok(option);
 
         assert.equal(
             normalizeSpaces(option.label),
@@ -77,6 +78,7 @@ describe('getLessonSourceSelectOptions', () => {
                 students: [buildStudent()],
             }),
         );
+        assert.ok(option);
 
         assert.equal(
             option.label,
@@ -106,7 +108,7 @@ describe('getLessonSourceSelectOptions', () => {
                 'Kurs · Piotr Kursant · kat. B · od 10.01.2026',
             ],
         );
-        assert.notEqual(options[0].value, options[1].value);
+        assert.notEqual(options[0]?.value, options[1]?.value);
     });
 
     it('does not carry an overdue instalment warning onto a driving-hour balance option', () => {

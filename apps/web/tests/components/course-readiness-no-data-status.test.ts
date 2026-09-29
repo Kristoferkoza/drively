@@ -55,7 +55,7 @@ describe('course readiness item status accepts the NO_DATA state', () => {
 
         assert.equal(parsed.success, true);
         if (!parsed.success) return;
-        assert.equal(parsed.data.items[0].status, 'NO_DATA');
+        assert.equal(parsed.data.items[0]?.status, 'NO_DATA');
     });
 
     it('still rejects a status value outside the closed enum', () => {
@@ -100,6 +100,7 @@ describe('ReadinessStatusIcon renders a distinct glyph for NO_DATA', () => {
 
         assert.ok(match, "expected a `case 'NO_DATA'` branch");
         const [, branchBody] = match;
+        assert.ok(branchBody);
         // In a switch a fallthrough is a case with no return of its own.
         assert.match(branchBody, /return/);
         // The dashed-circle glyph belongs to NOT_REQUIRED and the X-circle to

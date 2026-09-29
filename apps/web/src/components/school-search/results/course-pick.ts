@@ -6,7 +6,8 @@ export const pickCourse = (
     courses: Course[],
     selectedCategory: LicenseCategoryCode | null,
 ): Course | null => {
-    if (!courses?.length) return null;
+    const [firstCourse] = courses ?? [];
+    if (!firstCourse) return null;
 
     if (selectedCategory) {
         return courses.find((c) => c.category === selectedCategory) ?? null;
@@ -17,7 +18,7 @@ export const pickCourse = (
         const minPrice = getCourseLowestPrice(min);
 
         return coursePrice < minPrice ? c : min;
-    }, courses[0]);
+    }, firstCourse);
 };
 
 export const getDefaultCourseVariant = (
@@ -27,7 +28,8 @@ export const getDefaultCourseVariant = (
 
     return (
         course.variants.find((variant) => variant.isDefault) ??
-        course.variants[0]
+        course.variants[0] ??
+        null
     );
 };
 

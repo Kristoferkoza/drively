@@ -52,6 +52,7 @@ describe('what comes next in the school', () => {
 
     it('opens this course chat with the question ready to send', () => {
         const [, categoryA] = getSchoolQuestions(course({}));
+        assert.ok(categoryA);
 
         assert.equal(
             buildAskSchoolHref(

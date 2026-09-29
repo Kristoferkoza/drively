@@ -42,6 +42,7 @@ describe('school cover pattern', () => {
         // carried by geometry; a hard-coded colour would smuggle the hue back.
         for (const name of ['a', 'bb', 'ccc', 'dddd', 'eeeee']) {
             const pattern = getSchoolCoverPattern(name);
+            assert.ok(pattern);
 
             assert.match(pattern, /currentColor/);
             assert.doesNotMatch(pattern, /#|rgb|oklch|hsl/);

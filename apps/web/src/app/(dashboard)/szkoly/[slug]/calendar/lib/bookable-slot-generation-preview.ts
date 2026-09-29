@@ -47,9 +47,8 @@ export const getBookableSlotGenerationBlockedRangeGroups = (
     const addGroup = (source: BookableSlotGenerationBlockedRangeSource) => {
         const sourceRanges = ranges.filter((range) => range.source === source);
 
-        if (sourceRanges.length === 0) return;
-
         const [firstRange] = sourceRanges;
+        if (!firstRange) return;
 
         groups.push({
             source,

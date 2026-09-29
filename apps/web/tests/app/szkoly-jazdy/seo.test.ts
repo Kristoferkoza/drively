@@ -35,9 +35,9 @@ describe('buildBreadcrumbJsonLd', () => {
 
         assert.equal(jsonLd['@type'], 'BreadcrumbList');
         assert.equal(jsonLd.itemListElement.length, 2);
-        assert.equal(jsonLd.itemListElement[0].position, 1);
+        assert.equal(jsonLd.itemListElement[0]?.position, 1);
         assert.equal(
-            jsonLd.itemListElement[1].item,
+            jsonLd.itemListElement[1]?.item,
             `${BRAND_ORIGIN}/szkoly-jazdy/lodz`,
         );
     });
@@ -52,7 +52,7 @@ describe('buildCityItemListJsonLd', () => {
         assert.equal(jsonLd['@type'], 'ItemList');
         assert.equal(jsonLd.name, 'Szkoły jazdy Łódź');
         assert.equal(
-            jsonLd.itemListElement[0].url,
+            jsonLd.itemListElement[0]?.url,
             `${BRAND_ORIGIN}/szkoly-jazdy/lodz/osk-1`,
         );
     });

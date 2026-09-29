@@ -33,6 +33,7 @@ describe('describePendingDocuments', () => {
 
     it('carries the version and the link of the rendered document', () => {
         const [terms] = describePendingDocuments(['terms']);
+        assert.ok(terms);
 
         assert.equal(terms.href, '/regulamin');
         assert.match(terms.version, /^\d+\.\d+$/);
@@ -40,6 +41,8 @@ describe('describePendingDocuments', () => {
 
     it('carries an accusative title the reconsent sentences can actually say (QA-DESIGN-063)', () => {
         const [terms, privacy] = describePendingDocuments(['terms', 'privacy']);
+        assert.ok(privacy);
+        assert.ok(terms);
 
         assert.equal(terms.accusativeTitle, 'regulamin');
         assert.equal(privacy.accusativeTitle, 'politykę prywatności');

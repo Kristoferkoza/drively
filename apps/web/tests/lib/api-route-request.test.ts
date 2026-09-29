@@ -28,8 +28,8 @@ describe('postToApiRoute', () => {
             ok: true,
             data: { checkoutUrl: 'https://pay' },
         });
-        assert.equal(calls[0].init?.body, '{"a":1}');
-        assert.equal(calls[0].init?.method, 'POST');
+        assert.equal(calls[0]?.init?.body, '{"a":1}');
+        assert.equal(calls[0]?.init?.method, 'POST');
     });
 
     it("returns the route's message on a refusal and the fallback otherwise", async () => {
@@ -50,6 +50,6 @@ describe('postToApiRoute', () => {
         answer(Response.json({}));
         await postToApiRoute('/api/x', undefined, 'fallback');
 
-        assert.equal(calls[0].init?.body, undefined);
+        assert.equal(calls[0]?.init?.body, undefined);
     });
 });

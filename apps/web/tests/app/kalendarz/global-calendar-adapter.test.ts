@@ -45,6 +45,7 @@ describe('toGlobalScheduleCalendarEvents (student_theory_session)', () => {
         const [event] = toGlobalScheduleCalendarEvents([
             makeTheorySessionEvent(),
         ]);
+        assert.ok(event);
 
         assert.equal(event.type, 'student_theory_session');
         assert.equal(event.visualRole, 'event');
@@ -56,6 +57,7 @@ describe('toGlobalScheduleCalendarEvents (student_theory_session)', () => {
         const [event] = toGlobalScheduleCalendarEvents([
             makeTheorySessionEvent({ sourceContextUuid: 'course-42' }),
         ]);
+        assert.ok(event);
 
         const href = getGlobalCalendarEventHref(event);
 
@@ -68,6 +70,7 @@ describe('getGlobalScheduleCalendarEventDetails (student_theory_session)', () =>
         const [event] = toGlobalScheduleCalendarEvents([
             makeTheorySessionEvent(),
         ]);
+        assert.ok(event);
 
         const details = getGlobalScheduleCalendarEventDetails(event);
 

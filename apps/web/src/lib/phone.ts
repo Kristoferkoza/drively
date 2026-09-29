@@ -19,7 +19,7 @@ const MAX_E164_DIGITS = 15;
 // Every country, because a missing one is a person who cannot finish signing up,
 // and Poland first because that is who the product is for. A country whose numbers
 // carry a sub-prefix keeps it, which is what makes parsing land on the right one.
-export const PHONE_COUNTRIES: readonly PhoneCountry[] = [
+export const PHONE_COUNTRIES: readonly [PhoneCountry, ...PhoneCountry[]] = [
     { code: 'PL', dial: '48', name: 'Polska' },
     { code: 'AF', dial: '93', name: 'Afganistan' },
     { code: 'AL', dial: '355', name: 'Albania' },

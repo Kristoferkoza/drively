@@ -50,7 +50,7 @@ describe('clearing the filters that emptied a list', () => {
     it('clears exactly the review filters the page counts as active', () => {
         const counted = /hasActiveFilters=\{Boolean\(([^)]*)\)\}/
             .exec(reviewsPage)?.[1]
-            .split('||')
+            ?.split('||')
             .map((name) => name.trim())
             .sort();
 

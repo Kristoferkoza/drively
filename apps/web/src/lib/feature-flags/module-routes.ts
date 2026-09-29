@@ -43,7 +43,7 @@ const ALWAYS_ON_ROUTES: readonly string[] = [
 
 // A nav href may carry a query or a hash; only the path decides ownership.
 const pathOf = (href: string): string => {
-    const [pathname] = href.split(/[?#]/, 1);
+    const [pathname = ''] = href.split(/[?#]/, 1);
 
     return pathname.length > 1 && pathname.endsWith('/')
         ? pathname.slice(0, -1)

@@ -47,7 +47,10 @@ describe('operations inbox schema', () => {
         });
 
         assert.equal(parsed.items.length, 1);
-        assert.equal(parsed.items[0].eventType, 'LESSON_DOCUMENTATION_MISSING');
+        assert.equal(
+            parsed.items[0]?.eventType,
+            'LESSON_DOCUMENTATION_MISSING',
+        );
         assert.equal(parsed.counts.total, 1);
     });
 
@@ -70,7 +73,7 @@ describe('operations inbox schema', () => {
             { bucket: 'OVERDUE', count: 7 },
         ]);
         assert.equal(
-            parsed.counts.byType[0].eventType,
+            parsed.counts.byType[0]?.eventType,
             'LESSON_SIGNATURE_MISSING',
         );
         assert.equal(parsed.counts.urgent, 5);
@@ -97,8 +100,8 @@ describe('operations inbox schema', () => {
             total_count: 1,
         });
 
-        assert.equal(parsed.items[0].vehicle?.brand, 'Skoda');
-        assert.equal(parsed.items[0].vehicle?.registrationNumber, 'WA12345');
+        assert.equal(parsed.items[0]?.vehicle?.brand, 'Skoda');
+        assert.equal(parsed.items[0]?.vehicle?.registrationNumber, 'WA12345');
     });
 
     it('parses an item with an unrecognized eventType/bucket instead of throwing', () => {
@@ -114,8 +117,8 @@ describe('operations inbox schema', () => {
             total_count: 1,
         });
 
-        assert.equal(parsed.items[0].eventType, 'SOME_FUTURE_EVENT');
-        assert.equal(parsed.items[0].bucket, 'someday');
+        assert.equal(parsed.items[0]?.eventType, 'SOME_FUTURE_EVENT');
+        assert.equal(parsed.items[0]?.bucket, 'someday');
     });
 
     it('returns the correct Polish label for each known event type', () => {
@@ -195,9 +198,9 @@ describe('groupOperationsInboxItemsByBucket', () => {
         const groups = groupOperationsInboxItemsByBucket(items, []);
 
         assert.equal(groups.length, 2);
-        assert.equal(groups[1].bucket, 'SOME_FUTURE_BUCKET');
-        assert.equal(groups[1].items.length, 1);
-        assert.equal(groups[1].items[0].id, 'b');
+        assert.equal(groups[1]?.bucket, 'SOME_FUTURE_BUCKET');
+        assert.equal(groups[1]?.items.length, 1);
+        assert.equal(groups[1]?.items[0]?.id, 'b');
     });
 
     it('heads a bucket with its backend total, not with the rows on this page', () => {
@@ -207,6 +210,7 @@ describe('groupOperationsInboxItemsByBucket', () => {
         const [group] = groupOperationsInboxItemsByBucket(items, [
             { bucket: 'OVERDUE', count: 12 },
         ]);
+        assert.ok(group);
 
         assert.equal(group.items.length, 2);
         assert.equal(group.count, 12);
@@ -217,6 +221,7 @@ describe('groupOperationsInboxItemsByBucket', () => {
             [buildItem('a', 'TODAY')],
             [],
         );
+        assert.ok(group);
 
         assert.equal(group.count, 1);
     });
@@ -227,6 +232,6 @@ describe('groupOperationsInboxItemsByBucket', () => {
         const groups = groupOperationsInboxItemsByBucket(items, []);
 
         assert.equal(groups.length, 1);
-        assert.equal(groups[0].bucket, 'TODAY');
+        assert.equal(groups[0]?.bucket, 'TODAY');
     });
 });
