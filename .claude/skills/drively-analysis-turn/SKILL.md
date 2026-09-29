@@ -1,6 +1,6 @@
 ---
 name: drively-analysis-turn
-description: One turn of the parallel analysis session, run one static analysis from a fixed rotation (duplicates, review of what the delivery loop merged, school isolation, docs and dead code), append confirmed findings to docs/backlog/propozycje.md and self-merge that append. Use under /loop in a second session that works in its own git worktree beside drively-next-slice. Never touches the task queue.
+description: One turn of the parallel analysis session, run one static analysis from a fixed rotation (duplicates, review of what the delivery loop merged, school isolation, docs and dead code, dependency vulnerabilities), append confirmed findings to docs/backlog/propozycje.md and self-merge that append. Use under /loop in a second session that works in its own git worktree beside drively-next-slice. Never touches the task queue.
 allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Agent, Skill
 ---
 # Drively analysis turn
@@ -48,14 +48,15 @@ State lives in `.claude/runtime/analysis-state.json` inside the worktree
 ```
 
 Rotation, one step per turn: `duplicates` → `loop-review` → `isolation` →
-`hygiene` → `duplicates`. Write the state back as soon as the analysis has
+`hygiene` → `dependencies` → `duplicates`. Write the state back as soon as the analysis has
 run, before anything is published, whether or not anything was proposed: a
 refused call around the merge must not strand the cursor, and an unmerged PR
 already stops the next turn in §1.
 
 ## 3. Run it, statically
 
-Allowed: reading files, `git`, `gh`, grep, and `pnpm exec jscpd`. Not allowed:
+Allowed: reading files, `git`, `gh`, grep, `pnpm exec jscpd` and
+`node scripts/claude/validate-dependency-audit.mjs`. Not allowed:
 podman or any test lane, dev servers, browsers, installing anything, `npx`.
 Those belong to the delivery loop or need the owner. If `node_modules` is
 missing in the worktree, link the main checkout's once, from PowerShell
@@ -95,6 +96,17 @@ return yourself before it becomes a proposal.
   against the code, and in the code it names look for symbols nothing
   references and modules no test imports. Prefix `DOC` for a false sentence,
   `DEBT` for dead code or a missing test.
+- **dependencies**: `node scripts/claude/validate-dependency-audit.mjs --json`,
+  which runs `pnpm audit` and asks OSV.dev about `requirements.lock`; a network
+  failure is a turn that could not finish (§7). The delivery loop runs it only
+  when a PR touches dependencies, so an advisory published for a package
+  nobody changed surfaces here or nowhere. Take `blocking` (high and critical,
+  not in `ACCEPTED_ADVISORIES`), drop every advisory whose ID or CVE already
+  appears in `zadania.md` or either section of `propozycje.md`, and write one
+  row per package: the advisory IDs as evidence, the pinned or installed
+  version, and a criterion of either the fixed version or an accepted exception
+  with a reason. The fix is an install, so it waits for the owner. Kind
+  `zależność`, prefix `NARZ`.
 
 ## 4. Keep only what earns a row
 
@@ -114,7 +126,7 @@ Nothing left: skip §5 and §6, write the state, report, end the turn.
 Row format (one line each, appended after the last row of "Do decyzji"):
 
 ```text
-| P-<YYYYMMDD>-<n> | <duplikat|usterka|izolacja|higiena> | **<Objaw.>** <co zrobić, kryterium> | `<path:line>`, `<path:line>` | <PREFIKS> | <YYYY-MM-DD> |
+| P-<YYYYMMDD>-<n> | <duplikat|usterka|izolacja|higiena|zależność> | **<Objaw.>** <co zrobić, kryterium> | `<path:line>`, `<path:line>` | <PREFIKS> | <YYYY-MM-DD> |
 ```
 
 `<n>` continues from the highest number already used for that date.

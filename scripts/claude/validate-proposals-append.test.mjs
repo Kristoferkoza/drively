@@ -43,6 +43,16 @@ test("accepts rows appended to the open section", () => {
   assert.deepEqual(errors, []);
 });
 
+test("accepts a dependency finding, whose evidence is an advisory", () => {
+  const row = "| P-20260929-1 | zależność | **Podatność w X.** Podnieść do 1.2.3. | `GHSA-aaaa-bbbb-cccc` | NARZ | 2026-09-29 |";
+  const errors = checkProposalsAppend({
+    changedFiles: [PROPOSALS],
+    patch: appendPatch(7, row),
+    text: fileWith(row),
+  });
+  assert.deepEqual(errors, []);
+});
+
 test("rejects a change to any other file", () => {
   const errors = checkProposalsAppend({
     changedFiles: [PROPOSALS, "docs/backlog/zadania.md"],

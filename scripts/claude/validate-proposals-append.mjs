@@ -10,7 +10,7 @@ import { EM_DASH } from "./validate-no-em-dash.mjs";
 
 export const PROPOSALS = "docs/backlog/propozycje.md";
 export const OPEN_SECTION = "## Do decyzji";
-export const KINDS = ["duplikat", "usterka", "izolacja", "higiena"];
+export const KINDS = ["duplikat", "usterka", "izolacja", "higiena", "zależność"];
 const ROW = new RegExp(
   `^\\| (P-\\d{8}-\\d+) \\| (?:${KINDS.join("|")}) \\| [^|]+ \\| [^|]+ \\| [A-Z]+ \\| \\d{4}-\\d{2}-\\d{2} \\|$`,
 );
