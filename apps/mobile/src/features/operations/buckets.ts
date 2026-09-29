@@ -54,19 +54,44 @@ export function groupByBucket(items: readonly InboxItem[]): BucketGroup[] {
     })).filter((group) => group.items.length > 0);
 }
 
+const studentHref = (uuid: string | null) =>
+    uuid ? schoolRoutes.student.format({ uuid }) : null;
+
+// Keyed by event type like the web panel: a subject type cannot tell a lesson to settle
+// from one whose correction waits in its documentation. `null` means no screen here;
+// buckets.test.ts pins the keys to the backend's inbox registry.
+export const ITEM_ROUTES: Record<
+    string,
+    ((item: InboxItem) => string | null) | null
+> = {
+    STUDENT_WAITING_FOR_INSTRUCTOR: (item) => studentHref(item.subjectUuid),
+    STUDENT_WITHOUT_FIRST_LESSON: (item) => studentHref(item.subjectUuid),
+    STUDENT_MEDICAL_CERTIFICATE_EXPIRING: (item) =>
+        studentHref(item.subjectUuid),
+    // The subject is the proposal, which has no screen; the learner deciding on it does.
+    INSTRUCTOR_PROPOSAL_PENDING: (item) => studentHref(item.enrollmentUuid),
+    LESSON_REQUIRES_SETTLEMENT: (item) =>
+        schoolRoutes.lesson.format({ uuid: item.subjectUuid }),
+    LESSON_AMENDMENT_PENDING: (item) =>
+        schoolRoutes.documentation.format({ uuid: item.subjectUuid }),
+    // The subject is the official entry, not the lesson the documentation screen takes.
+    LESSON_DOCUMENTATION_MISSING: () =>
+        schoolRoutes.overdueDocumentation.format(),
+    LESSON_SIGNATURE_MISSING: () => schoolRoutes.overdueDocumentation.format(),
+    VEHICLE_DOCUMENT_EXPIRING: (item) =>
+        schoolRoutes.vehicle.format({ uuid: item.subjectUuid }),
+    STAFF_CERTIFICATE_EXPIRING: (item) =>
+        schoolRoutes.staffMember.format({ uuid: item.subjectUuid }),
+    EXAM_UPCOMING: null,
+};
+
 // A row that goes nowhere is better than a row that goes to a blank screen, so
-// an unknown subject type stays unlinked rather than guessing a route.
+// an unknown event type stays unlinked rather than guessing a route.
 export function getItemHref(item: InboxItem): string | null {
-    if (item.subjectType === 'enrollment' && item.subjectUuid) {
-        return schoolRoutes.student.format({ uuid: item.subjectUuid });
+    if (!item.subjectUuid || !Object.hasOwn(ITEM_ROUTES, item.eventType)) {
+        return null;
     }
-    if (item.subjectType === 'lesson' && item.subjectUuid) {
-        return schoolRoutes.lesson.format({ uuid: item.subjectUuid });
-    }
-    if (item.subjectType === 'vehicle' && item.subjectUuid) {
-        return schoolRoutes.vehicle.format({ uuid: item.subjectUuid });
-    }
-    return null;
+    return ITEM_ROUTES[item.eventType]?.(item) ?? null;
 }
 
 /** "Marka Model (numer rejestracyjny)", or without the parens when there is none. */

@@ -341,6 +341,23 @@ Wiersz prowadzi tam, gdzie sprawę da się załatwić, **jeśli ten build ma tak
 ekran**. Reszta zostaje nieklikalna: wiersz, który nigdzie nie prowadzi, jest
 lepszy niż wiersz prowadzący na pusty ekran.
 
+Cel wynika z **typu zdarzenia**, tak jak w panelu web, bo sam typ obiektu nie
+odróżnia jazdy do rozliczenia od jazdy, której korekta czeka w dokumentacji:
+
+| Zdarzenie | Ekran |
+|---|---|
+| kursant czeka na instruktora, kurs bez pierwszej jazdy, kończy się orzeczenie lekarskie | karta kursanta |
+| propozycja instruktora bez odpowiedzi | karta kursanta, którego dotyczy |
+| jazda do rozliczenia | jazda |
+| korekta wpisu do rozpatrzenia | dokumentacja tej jazdy |
+| brak dokumentacji albo podpisu | lista zaległej dokumentacji |
+| kończy się dokument pojazdu | pojazd |
+| kończą się uprawnienia instruktora | karta pracownika |
+| zbliżający się egzamin | brak, aplikacja nie ma ekranu egzaminów szkoły |
+
+Test mapy w aplikacji czyta rejestr dostawców skrzynki z backendu, więc nowe
+zdarzenie bez decyzji o ekranie (albo o jego braku) nie przejdzie.
+
 ### Kolejki i szybkie akcje
 
 Kubełki odpowiadają na pytanie „jak bardzo się spóźniło". **Kolejki**

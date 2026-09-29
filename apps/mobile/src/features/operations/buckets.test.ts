@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { type InboxItem } from './api';
 import {
+    ITEM_ROUTES,
     QUEUES,
     buildBucketFilterOptions,
     describeHiddenBucketsNotice,
@@ -17,8 +21,7 @@ const item = (overrides: Partial<InboxItem> = {}): InboxItem => ({
     urgent: false,
     dueAt: null,
     title: 'Brakujący wpis do karty zajęć',
-    subjectType: 'lesson',
-    subjectUuid: 'lesson-1',
+    subjectUuid: 'entry-1',
     enrollmentUuid: null,
     student: null,
     instructor: null,
@@ -111,22 +114,133 @@ describe('describeHiddenBucketsNotice', () => {
     });
 });
 
+// The backend's provider registry, the only list of event types the inbox can send.
+function backendInboxEventTypes(): string[] {
+    const source = readFileSync(
+        join(
+            __dirname,
+            '..',
+            '..',
+            '..',
+            '..',
+            'backend',
+            'apps',
+            'schools',
+            'selectors',
+            'operations_inbox.py',
+        ),
+        'utf8',
+    );
+    const registry = source.slice(source.indexOf('PROVIDERS = {'));
+    const body = registry.slice(0, registry.indexOf('\n}\n'));
+    return [...body.matchAll(/OperationsInboxEventType\.([A-Z_]+):/g)]
+        .map((match) => match[1] as string)
+        .sort();
+}
+
 describe('getItemHref', () => {
-    it('routes the subjects this build actually has screens for', () => {
-        expect(getItemHref(item({ subjectType: 'lesson' }))).toBe(
-            '/szkola/jazda/lesson-1',
-        );
-        expect(
-            getItemHref(
-                item({ subjectType: 'enrollment', subjectUuid: 'course-1' }),
-            ),
-        ).toBe('/szkola/kursant/course-1');
+    it('names a route or a deliberate absence for every event type the backend sends', () => {
+        const eventTypes = backendInboxEventTypes();
+
+        // An empty list would make the comparison below pass for nothing.
+        expect(eventTypes.length).toBeGreaterThan(0);
+        expect(Object.keys(ITEM_ROUTES).sort()).toEqual(eventTypes);
     });
 
-    it('leaves an unknown subject unlinked rather than guessing a route', () => {
+    it.each([
+        [
+            'STUDENT_WAITING_FOR_INSTRUCTOR',
+            'course-1',
+            null,
+            '/szkola/kursant/course-1',
+        ],
+        [
+            'STUDENT_WITHOUT_FIRST_LESSON',
+            'course-1',
+            null,
+            '/szkola/kursant/course-1',
+        ],
+        [
+            'STUDENT_MEDICAL_CERTIFICATE_EXPIRING',
+            'course-1',
+            'course-1',
+            '/szkola/kursant/course-1',
+        ],
+        [
+            'INSTRUCTOR_PROPOSAL_PENDING',
+            'proposal-1',
+            'course-1',
+            '/szkola/kursant/course-1',
+        ],
+        [
+            'LESSON_REQUIRES_SETTLEMENT',
+            'lesson-1',
+            null,
+            '/szkola/jazda/lesson-1',
+        ],
+        [
+            'LESSON_AMENDMENT_PENDING',
+            'lesson-1',
+            'course-1',
+            '/szkola/dokumentacja/lesson-1',
+        ],
+        [
+            'LESSON_DOCUMENTATION_MISSING',
+            'entry-1',
+            null,
+            '/szkola/dokumentacja-zalegla',
+        ],
+        [
+            'LESSON_SIGNATURE_MISSING',
+            'entry-1',
+            null,
+            '/szkola/dokumentacja-zalegla',
+        ],
+        [
+            'VEHICLE_DOCUMENT_EXPIRING',
+            'vehicle-1',
+            null,
+            '/szkola/pojazdy/vehicle-1',
+        ],
+        [
+            'STAFF_CERTIFICATE_EXPIRING',
+            'user-1',
+            null,
+            '/szkola/pracownik/user-1',
+        ],
+    ])(
+        'routes %s to the screen that holds the work',
+        (eventType, subjectUuid, enrollmentUuid, href) => {
+            expect(
+                getItemHref(item({ eventType, subjectUuid, enrollmentUuid })),
+            ).toBe(href);
+        },
+    );
+
+    it('leaves an exam unlinked, since the app has no school exam screen', () => {
+        expect(
+            getItemHref(
+                item({ eventType: 'EXAM_UPCOMING', subjectUuid: 'exam-1' }),
+            ),
+        ).toBeNull();
+    });
+
+    it('leaves an unknown event type unlinked rather than guessing a route', () => {
         // A row that goes nowhere beats a row that opens a blank screen.
-        expect(getItemHref(item({ subjectType: 'payout' }))).toBeNull();
+        expect(getItemHref(item({ eventType: 'PAYMENT_OVERDUE' }))).toBeNull();
+        expect(getItemHref(item({ eventType: 'constructor' }))).toBeNull();
         expect(getItemHref(item({ subjectUuid: '' }))).toBeNull();
+    });
+
+    it('leaves a proposal without its enrolment unlinked', () => {
+        expect(
+            getItemHref(
+                item({
+                    eventType: 'INSTRUCTOR_PROPOSAL_PENDING',
+                    enrollmentUuid: null,
+                }),
+            ),
+        ).toBeNull();
     });
 });
 

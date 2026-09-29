@@ -13,7 +13,6 @@ const inboxItemSchema = z.object({
     urgent: z.boolean(),
     dueAt: z.string().nullable(),
     title: z.string(),
-    subjectType: z.string(),
     subjectUuid: z.string(),
     // Null on items that hang off no enrolment; every write in this domain is
     // addressed through one, so its absence means the row can be read but not
