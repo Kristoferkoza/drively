@@ -17,6 +17,7 @@ import {
     Button,
     Card,
     EmptyState,
+    FormError,
     Group,
     Label,
     QueryState,
@@ -519,14 +520,7 @@ function Drill({
                     </Card>
                 )}
 
-                {error && (
-                    <Text
-                        accessibilityRole="alert"
-                        className="text-dense text-destructive"
-                    >
-                        {error}
-                    </Text>
-                )}
+                {error && <FormError>{error}</FormError>}
 
                 {reviewing && result ? (
                     <Button

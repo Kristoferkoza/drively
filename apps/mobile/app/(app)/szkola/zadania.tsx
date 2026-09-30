@@ -8,6 +8,7 @@ import { Check, ClipboardList } from 'lucide-react-native';
 import {
     Badge,
     EmptyState,
+    FormError,
     QueryState,
     Screen,
     ScreenHeader,
@@ -124,14 +125,7 @@ export default function SchoolOfficeTasksScreen() {
                     />
                 </View>
 
-                {error && (
-                    <Text
-                        className="px-5 pt-4 text-dense text-destructive"
-                        accessibilityRole="alert"
-                    >
-                        {error}
-                    </Text>
-                )}
+                {error && <FormError className="px-5 pt-4">{error}</FormError>}
 
                 {schoolUuid && (
                     <View className="px-5 pt-4">

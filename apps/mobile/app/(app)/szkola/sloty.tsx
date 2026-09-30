@@ -10,6 +10,7 @@ import {
     DateTimeField,
     EmptyState,
     Field,
+    FormError,
     Group,
     QueryState,
     Screen,
@@ -231,14 +232,7 @@ export default function SchoolSlotsScreen() {
                 <View className="gap-4 px-5 pt-5">
                     {/* Unconditional: an error visible inside
                         only one branch is a message waiting to be lost. */}
-                    {error && (
-                        <Text
-                            className="text-dense text-destructive"
-                            accessibilityRole="alert"
-                        >
-                            {error}
-                        </Text>
-                    )}
+                    {error && <FormError>{error}</FormError>}
 
                     <QueryState
                         skeleton="list"

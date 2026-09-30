@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 
 import {
     Button,
+    FormError,
     FormField,
     Heading,
     KeyboardAvoiding,
@@ -100,14 +101,7 @@ export default function LoginScreen() {
                             autoComplete="current-password"
                         />
 
-                        {formError && (
-                            <Text
-                                className="text-dense text-destructive"
-                                accessibilityRole="alert"
-                            >
-                                {formError}
-                            </Text>
-                        )}
+                        {formError && <FormError>{formError}</FormError>}
 
                         {unverifiedEmail && !resent && (
                             <Button

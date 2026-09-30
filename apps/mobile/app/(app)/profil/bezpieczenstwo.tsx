@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 
 import {
     Button,
+    FormError,
     FormField,
     Group,
     KeyboardAvoiding,
@@ -189,14 +190,7 @@ export default function SecurityScreen() {
                         {/* Directly above the button that produced them, the
                             one place on a phone still certain to be on screen
                             after the tap. */}
-                        {formError && (
-                            <Text
-                                className="text-dense text-destructive"
-                                accessibilityRole="alert"
-                            >
-                                {formError}
-                            </Text>
-                        )}
+                        {formError && <FormError>{formError}</FormError>}
                         {successNote && (
                             <Text
                                 className="text-dense text-success"

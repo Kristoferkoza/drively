@@ -9,6 +9,7 @@ import {
     Button,
     Checkbox,
     EmptyState,
+    FormError,
     Group,
     Screen,
     ScreenHeader,
@@ -160,12 +161,7 @@ export default function LegalConsentScreen() {
             </Group>
 
             {formError && (
-                <Text
-                    className="px-5 pt-4 text-dense text-destructive"
-                    accessibilityRole="alert"
-                >
-                    {formError}
-                </Text>
+                <FormError className="px-5 pt-4">{formError}</FormError>
             )}
 
             <View className="px-5 pt-6">

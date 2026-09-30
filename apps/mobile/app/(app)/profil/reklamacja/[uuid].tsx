@@ -8,6 +8,7 @@ import { Check } from 'lucide-react-native';
 import {
     Button,
     Field,
+    FormError,
     Group,
     Input,
     KeyboardAvoiding,
@@ -183,13 +184,10 @@ export default function PaymentComplaintScreen() {
                 offers the retry instead of replacing the screen. */}
             {payment.isError && (
                 <View className="gap-2 px-5 pt-5">
-                    <Text
-                        className="text-dense text-destructive"
-                        accessibilityRole="alert"
-                    >
+                    <FormError>
                         Nie udało się wczytać danych płatności. Zgłoszenie
                         wyślesz mimo to.
-                    </Text>
+                    </FormError>
                     <Button
                         variant="outline"
                         size="sm"
@@ -298,14 +296,7 @@ export default function PaymentComplaintScreen() {
                                     />
                                 </Field>
 
-                                {error && (
-                                    <Text
-                                        className="text-dense text-destructive"
-                                        accessibilityRole="alert"
-                                    >
-                                        {error}
-                                    </Text>
-                                )}
+                                {error && <FormError>{error}</FormError>}
 
                                 {missing && (
                                     <Text className="text-dense text-muted-foreground">

@@ -7,6 +7,7 @@ import { KeyRound } from 'lucide-react-native';
 import {
     Button,
     Checkbox,
+    FormError,
     Group,
     Label,
     QueryState,
@@ -252,13 +253,10 @@ export function StaffAccessPanel({
                             </Text>
                         )}
                         {branches.length > 0 && branchUuids.length === 0 && (
-                            <Text
-                                accessibilityRole="alert"
-                                className="text-dense text-destructive"
-                            >
+                            <FormError>
                                 Bez wybranego oddziału ta osoba nie zobaczy
                                 żadnych danych.
-                            </Text>
+                            </FormError>
                         )}
                     </View>
                 )}
@@ -316,14 +314,7 @@ export function StaffAccessPanel({
             </View>
 
             <View className="gap-2">
-                {error && (
-                    <Text
-                        accessibilityRole="alert"
-                        className="text-dense text-destructive"
-                    >
-                        {error}
-                    </Text>
-                )}
+                {error && <FormError>{error}</FormError>}
                 {unsaved && (
                     <Text className="text-caption text-muted-foreground">
                         Zmiany nie są jeszcze zapisane.

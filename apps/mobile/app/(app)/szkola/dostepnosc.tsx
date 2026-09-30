@@ -10,6 +10,7 @@ import {
     Card,
     DateTimeField,
     Field,
+    FormError,
     Group,
     Heading,
     Input,
@@ -263,14 +264,7 @@ export default function MyAvailabilityScreen() {
                                 />
                             </Field>
 
-                            {error ? (
-                                <Text
-                                    className="text-dense text-destructive"
-                                    accessibilityRole="alert"
-                                >
-                                    {error}
-                                </Text>
-                            ) : null}
+                            {error ? <FormError>{error}</FormError> : null}
 
                             <Button loading={create.isPending} onPress={submit}>
                                 Zapisz wpis

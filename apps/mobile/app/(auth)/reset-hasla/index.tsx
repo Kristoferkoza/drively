@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import {
     Button,
     Card,
+    FormError,
     FormField,
     Group,
     KeyboardAvoiding,
@@ -201,14 +202,7 @@ export default function PasswordResetRequestScreen() {
                             inputMode="email"
                         />
 
-                        {formError && (
-                            <Text
-                                className="text-dense text-destructive"
-                                accessibilityRole="alert"
-                            >
-                                {formError}
-                            </Text>
-                        )}
+                        {formError && <FormError>{formError}</FormError>}
 
                         <Button
                             onPress={handleSubmit(onSubmit)}

@@ -7,6 +7,7 @@ import { CalendarOff } from 'lucide-react-native';
 
 import {
     EmptyState,
+    FormError,
     Group,
     Label,
     QueryState,
@@ -138,12 +139,7 @@ export default function CourseLessonsScreen() {
             </View>
 
             {actionError && (
-                <Text
-                    className="px-5 pb-2 text-dense text-destructive"
-                    accessibilityRole="alert"
-                >
-                    {actionError}
-                </Text>
+                <FormError className="px-5 pb-2">{actionError}</FormError>
             )}
 
             {/* The list is full bleed, so the Screen has no page inset;

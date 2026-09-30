@@ -10,6 +10,7 @@ import {
     Button,
     Card,
     Field,
+    FormError,
     Group,
     Heading,
     Input,
@@ -295,14 +296,7 @@ function NextStepCard({
                 </Text>
             </View>
 
-            {error && (
-                <Text
-                    className="text-dense text-destructive"
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
+            {error && <FormError>{error}</FormError>}
 
             {step === 'awaiting-instructor' && canSign && (
                 <Button
@@ -647,14 +641,7 @@ function CorrectionRequest({
                     />
                 </Field>
 
-                {error && (
-                    <Text
-                        className="text-dense text-destructive"
-                        accessibilityRole="alert"
-                    >
-                        {error}
-                    </Text>
-                )}
+                {error && <FormError>{error}</FormError>}
 
                 <Button loading={submit.isPending} onPress={send}>
                     Zgłoś korektę

@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     Button,
     Field,
+    FormError,
     Group,
     Input,
     KeyboardAvoiding,
@@ -203,12 +204,7 @@ export default function SchoolSettingsScreen() {
                                         </Field>
 
                                         {error && (
-                                            <Text
-                                                className="text-caption text-destructive"
-                                                accessibilityRole="alert"
-                                            >
-                                                {error}
-                                            </Text>
+                                            <FormError>{error}</FormError>
                                         )}
                                         {saved && (
                                             <Text

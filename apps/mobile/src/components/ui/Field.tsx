@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { FormError } from './FormError';
 import { Text } from './Text';
 
 // Label + optional error wrapper for a form control (mirrors the web Field).
@@ -20,14 +21,7 @@ export function Field({
                 {label}
             </Text>
             {children}
-            {error && (
-                <Text
-                    className="text-dense text-destructive"
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
+            {error && <FormError>{error}</FormError>}
         </View>
     );
 }

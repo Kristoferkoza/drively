@@ -11,6 +11,7 @@ import {
     DateTimeField,
     EmptyState,
     Field,
+    FormError,
     Group,
     Heading,
     Input,
@@ -595,14 +596,7 @@ function StateExamDateForm({
                 />
             </Field>
 
-            {error !== null && (
-                <Text
-                    className="text-dense text-destructive"
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
+            {error !== null && <FormError>{error}</FormError>}
 
             <Button loading={save.isPending} onPress={submit}>
                 {exam ? 'Zapisz nowy termin' : 'Zapisz termin'}

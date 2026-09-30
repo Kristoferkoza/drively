@@ -7,6 +7,7 @@ import { useMutation } from '@tanstack/react-query';
 import {
     Button,
     Field,
+    FormError,
     Group,
     Input,
     KeyboardAvoiding,
@@ -91,14 +92,7 @@ export default function SupportReportScreen() {
                             />
                         </Field>
 
-                        {error && (
-                            <Text
-                                className="text-dense text-destructive"
-                                accessibilityRole="alert"
-                            >
-                                {error}
-                            </Text>
-                        )}
+                        {error && <FormError>{error}</FormError>}
 
                         {missing && (
                             <Text className="text-dense text-muted-foreground">

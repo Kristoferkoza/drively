@@ -79,6 +79,10 @@ Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration 
 - A failed API call reaches the screen through `apiErrorMessage(cause, { fallback })`
   (`src/lib/api/errorMessage.ts`), so the backend's own refusal wins; a fixed
   sentence in `setError` after an API error is a regression.
+- A failure line (a field, a mutation or a screen) renders through `FormError`
+  (`src/components/ui/FormError.tsx`), with the spacing passed as `className`;
+  a hand-written `Text` with `accessibilityRole="alert"` in `text-destructive`
+  is a regression.
 - A person's name outside a learner's payload (staff, the account) comes from
   `fullName(person, fallback)` in `src/lib/fullName.ts`; a learner's already
   arrives as `fullName` from the backend.

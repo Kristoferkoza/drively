@@ -5,6 +5,7 @@ export { Checkbox } from './Checkbox';
 export { DateTimeField } from './DateTimeField';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
+export { FormError } from './FormError';
 export { FormField } from './FormField';
 export { Group, listHairlines, Row } from './Group';
 export { Input } from './Input';

@@ -9,6 +9,7 @@ import {
     Button,
     Card,
     Checkbox,
+    FormError,
     FormField,
     KeyboardAvoiding,
     Label,
@@ -170,14 +171,7 @@ function VerificationPending({
                     </Text>
                 )}
 
-                {error && (
-                    <Text
-                        className="text-dense text-destructive"
-                        accessibilityRole="alert"
-                    >
-                        {error}
-                    </Text>
-                )}
+                {error && <FormError>{error}</FormError>}
 
                 <Button
                     variant="outline"
@@ -428,23 +422,13 @@ export default function RegisterScreen() {
                     </FormSection>
 
                     <View className="mt-8 gap-3 px-5">
-                        {formError && (
-                            <Text
-                                className="text-dense text-destructive"
-                                accessibilityRole="alert"
-                            >
-                                {formError}
-                            </Text>
-                        )}
+                        {formError && <FormError>{formError}</FormError>}
 
                         {hasFieldErrors && (
-                            <Text
-                                className="text-dense text-destructive"
-                                accessibilityRole="alert"
-                            >
+                            <FormError>
                                 Sprawdź pola wyżej, przy każdym jest
                                 wyjaśnienie.
-                            </Text>
+                            </FormError>
                         )}
 
                         <Button

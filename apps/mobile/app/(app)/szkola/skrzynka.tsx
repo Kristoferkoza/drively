@@ -13,6 +13,7 @@ import {
 import {
     Button,
     EmptyState,
+    FormError,
     Group,
     Label,
     NavRow,
@@ -222,14 +223,7 @@ export default function SchoolInboxScreen() {
                     </Text>
                 )}
 
-                {error && (
-                    <Text
-                        className="px-5 pt-4 text-dense text-destructive"
-                        accessibilityRole="alert"
-                    >
-                        {error}
-                    </Text>
-                )}
+                {error && <FormError className="px-5 pt-4">{error}</FormError>}
 
                 <View className="pt-2">
                     <QueryState

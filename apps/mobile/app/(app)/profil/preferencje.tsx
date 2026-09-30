@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
     Card,
+    FormError,
     Group,
     QueryState,
     Screen,
@@ -294,14 +295,7 @@ function ToggleRow({
                 <Text className="text-dense text-muted-foreground">
                     {description}
                 </Text>
-                {error && (
-                    <Text
-                        className="text-dense text-destructive"
-                        accessibilityRole="alert"
-                    >
-                        {error}
-                    </Text>
-                )}
+                {error && <FormError>{error}</FormError>}
             </View>
             {/* Switch is a native control, so its colors come from tokens as
                 raw values rather than classes. */}

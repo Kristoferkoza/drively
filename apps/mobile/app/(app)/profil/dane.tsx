@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 
 import {
     Button,
+    FormError,
     FormField,
     Group,
     KeyboardAvoiding,
@@ -206,14 +207,7 @@ export default function PersonalDataScreen() {
                             place on a phone still certain to be on screen after
                             the tap. */}
                         <View className="gap-3 px-5 pt-5">
-                            {formError && (
-                                <Text
-                                    className="text-dense text-destructive"
-                                    accessibilityRole="alert"
-                                >
-                                    {formError}
-                                </Text>
-                            )}
+                            {formError && <FormError>{formError}</FormError>}
 
                             <Button
                                 onPress={handleSubmit(onSubmit)}

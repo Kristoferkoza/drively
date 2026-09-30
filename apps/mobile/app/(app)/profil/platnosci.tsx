@@ -10,6 +10,7 @@ import {
     Button,
     Card,
     EmptyState,
+    FormError,
     Group,
     Heading,
     Label,
@@ -637,14 +638,7 @@ function SubscriptionItem({
                     >
                         Anuluj subskrypcję
                     </Button>
-                    {error && (
-                        <Text
-                            className="text-dense text-destructive"
-                            accessibilityRole="alert"
-                        >
-                            {error}
-                        </Text>
-                    )}
+                    {error && <FormError>{error}</FormError>}
                 </>
             ) : (
                 <>

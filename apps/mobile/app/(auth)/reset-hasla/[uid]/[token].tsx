@@ -7,6 +7,7 @@ import { useForm, useWatch, type Control } from 'react-hook-form';
 
 import {
     Button,
+    FormError,
     FormField,
     Group,
     Heading,
@@ -229,14 +230,7 @@ export default function PasswordResetConfirmScreen() {
                     <PasswordRequirements control={control} />
 
                     <View className="mt-6 gap-3 px-5">
-                        {formError && (
-                            <Text
-                                className="text-dense text-destructive"
-                                accessibilityRole="alert"
-                            >
-                                {formError}
-                            </Text>
-                        )}
+                        {formError && <FormError>{formError}</FormError>}
 
                         <Button
                             onPress={handleSubmit(onSubmit)}

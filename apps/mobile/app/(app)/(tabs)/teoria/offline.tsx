@@ -21,6 +21,7 @@ import {
 import {
     Button,
     Card,
+    FormError,
     Group,
     ProgressBar,
     QueryState,
@@ -412,12 +413,7 @@ export default function TheoryOfflineScreen() {
                                 ) : null}
 
                                 {failure ? (
-                                    <Text
-                                        accessibilityRole="alert"
-                                        className="text-dense text-destructive"
-                                    >
-                                        {failure}
-                                    </Text>
+                                    <FormError>{failure}</FormError>
                                 ) : null}
 
                                 {progress && handle ? (

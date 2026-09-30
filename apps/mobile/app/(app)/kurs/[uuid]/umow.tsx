@@ -16,6 +16,7 @@ import {
     Button,
     EmptyState,
     Field,
+    FormError,
     Input,
     Label,
     QueryState,
@@ -233,14 +234,7 @@ export default function CourseBookingScreen() {
 
             {/* The reservation's own failure, in the server's sentence, inline like every other screen
                 here rather than a floating bar over the state below. */}
-            {error && (
-                <Text
-                    className="px-5 pb-2 text-dense text-destructive"
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
+            {error && <FormError className="px-5 pb-2">{error}</FormError>}
 
             {showList ? (
                 <SectionList

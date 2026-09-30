@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
     Button,
     Field,
+    FormError,
     Group,
     Input,
     KeyboardAvoiding,
@@ -113,13 +114,10 @@ export default function DeleteAccountScreen() {
 
                 {me.error && (
                     <>
-                        <Text
-                            className="text-dense text-destructive"
-                            accessibilityRole="alert"
-                        >
+                        <FormError>
                             Nie udało się wczytać adresu tego konta, więc ekran
                             nie pokazuje, które konto usuwasz.
-                        </Text>
+                        </FormError>
                         <Button
                             variant="outline"
                             size="sm"
@@ -188,14 +186,7 @@ export default function DeleteAccountScreen() {
                     </Text>
                 </Field>
 
-                {formError && (
-                    <Text
-                        className="text-dense text-destructive"
-                        accessibilityRole="alert"
-                    >
-                        {formError}
-                    </Text>
-                )}
+                {formError && <FormError>{formError}</FormError>}
 
                 <Button
                     variant="destructive"

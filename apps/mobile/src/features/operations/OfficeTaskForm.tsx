@@ -7,6 +7,7 @@ import {
     Card,
     DateTimeField,
     Field,
+    FormError,
     Input,
     SegmentedControl,
     Text,
@@ -143,14 +144,7 @@ export function OfficeTaskForm({
                 </Button>
             )}
 
-            {error && (
-                <Text
-                    className="text-dense text-destructive"
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
+            {error && <FormError>{error}</FormError>}
 
             <Button loading={create.isPending} onPress={submit}>
                 Zapisz zadanie

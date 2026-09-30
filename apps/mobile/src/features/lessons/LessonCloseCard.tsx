@@ -3,7 +3,7 @@ import { Alert, View } from 'react-native';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { Button, Card, Field, Input, Text } from '@/components/ui';
+import { Button, Card, Field, FormError, Input, Text } from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { keys } from '@/lib/query/keys';
 
@@ -98,14 +98,7 @@ export function LessonCloseCard({
                 />
             </Field>
 
-            {error && (
-                <Text
-                    className="text-dense text-destructive"
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
+            {error && <FormError>{error}</FormError>}
 
             <View className="gap-2">
                 {lesson.canComplete && (

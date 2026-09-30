@@ -2,6 +2,7 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { Check, ExternalLink } from 'lucide-react-native';
 
+import { FormError } from './FormError';
 import { Text } from './Text';
 
 // The whole row is the target, not the 20 px box. `document` renders its link
@@ -62,14 +63,7 @@ export function Checkbox({
                 </Pressable>
             )}
 
-            {error && (
-                <Text
-                    className="text-dense text-destructive"
-                    accessibilityRole="alert"
-                >
-                    {error}
-                </Text>
-            )}
+            {error && <FormError>{error}</FormError>}
         </View>
     );
 }

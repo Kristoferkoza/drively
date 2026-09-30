@@ -18,6 +18,7 @@ import Animated, {
 import {
     Button,
     EmptyState,
+    FormError,
     Label,
     QueryState,
     Screen,
@@ -227,12 +228,7 @@ export default function SchoolStudentLeadsScreen() {
                     at the top of a list the desk has already scrolled past. */}
                 {error && (
                     <View className="border-t border-border bg-card px-5 py-3">
-                        <Text
-                            className="text-dense text-destructive"
-                            accessibilityRole="alert"
-                        >
-                            {error}
-                        </Text>
+                        <FormError>{error}</FormError>
                     </View>
                 )}
             </SchoolGate>
