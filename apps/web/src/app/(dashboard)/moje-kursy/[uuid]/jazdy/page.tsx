@@ -3,14 +3,11 @@ import { notFound } from 'next/navigation';
 import { CalendarOff } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
-import {
-    formatScheduleCalendarDateParam,
-    getScheduleCalendarWeekDays,
-    parseScheduleCalendarDate,
-} from '@/components/schedule-calendar';
+import { getScheduleCalendarWeek } from '@/components/schedule-calendar';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { firstSearchParam } from '@/utils/first-search-param';
 
 import { StudentCourseCalendar } from '../../calendar/StudentCourseCalendar';
 import { CourseLessonBookingCard } from '../../components/CourseLessonBookingCard';
@@ -23,10 +20,6 @@ export const metadata = privatePageMetadata(
     'Jazdy kursu',
     'Rezerwuj jazdy, sprawdzaj grafik i kontroluj postęp praktyki w wybranym kursie.',
 );
-const getSearchParam = (
-    value: string | string[] | undefined,
-): string | undefined => (Array.isArray(value) ? value.at(0) : value);
-
 interface MyCourseBookingSearchParams {
     dzien?: string | string[];
     ukryteTypyKalendarza?: string | string[];
@@ -42,22 +35,12 @@ const MyCourseBookingPage = async ({
     const { uuid } = await params;
     const resolvedSearchParams = searchParams ? await searchParams : {};
 
-    const selectedDay = parseScheduleCalendarDate(
-        getSearchParam(resolvedSearchParams.dzien),
-    );
-    const selectedDate = formatScheduleCalendarDateParam(selectedDay);
-    const weekDays = getScheduleCalendarWeekDays(selectedDay);
-    const [weekStart] = weekDays;
-    const weekEnd = weekDays.at(-1);
-
-    if (!weekStart || !weekEnd) notFound();
+    const { selectedDay, selectedDate, weekDays, range } =
+        getScheduleCalendarWeek(firstSearchParam(resolvedSearchParams.dzien));
 
     const [course, calendar, lessonCards] = await Promise.all([
         getMyCourse(uuid),
-        getMyCourseCalendarRange(uuid, {
-            dateFrom: formatScheduleCalendarDateParam(weekStart),
-            dateTo: formatScheduleCalendarDateParam(weekEnd),
-        }),
+        getMyCourseCalendarRange(uuid, range),
         getMyCourseLessonCards(uuid),
     ]);
     if (!course) notFound();

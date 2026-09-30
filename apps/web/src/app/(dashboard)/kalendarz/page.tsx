@@ -1,11 +1,8 @@
 import { DashboardHeader } from '@/components/DashboardHeader';
-import {
-    formatScheduleCalendarDateParam,
-    getScheduleCalendarWeekDays,
-    parseScheduleCalendarDate,
-} from '@/components/schedule-calendar';
+import { getScheduleCalendarWeek } from '@/components/schedule-calendar';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { firstSearchParam } from '@/utils/first-search-param';
 
 import { GlobalUserCalendar } from './calendar/GlobalUserCalendar';
 import { getUserCalendarRange } from './lib/api';
@@ -14,10 +11,6 @@ export const metadata = privatePageMetadata(
     'Kalendarz',
     'Sprawdzaj zaplanowane jazdy, zajęcia teoretyczne i ważne wydarzenia kursu w jednym widoku.',
 );
-const getSearchParam = (
-    value: string | string[] | undefined,
-): string | undefined => (Array.isArray(value) ? value.at(0) : value);
-
 interface CalendarSearchParams {
     dzien?: string | string[];
     ukryteTypyKalendarza?: string | string[];
@@ -29,18 +22,10 @@ const CalendarPage = async ({
     searchParams?: Promise<CalendarSearchParams>;
 }) => {
     const resolvedSearchParams = searchParams ? await searchParams : {};
-    const selectedDay = parseScheduleCalendarDate(
-        getSearchParam(resolvedSearchParams.dzien),
-    );
-    const selectedDate = formatScheduleCalendarDateParam(selectedDay);
-    const weekDays = getScheduleCalendarWeekDays(selectedDay);
-    const [weekStart] = weekDays;
-    const weekEnd = weekDays.at(-1);
+    const { selectedDay, selectedDate, weekDays, range } =
+        getScheduleCalendarWeek(firstSearchParam(resolvedSearchParams.dzien));
 
-    const calendar = await getUserCalendarRange({
-        dateFrom: formatScheduleCalendarDateParam(weekStart ?? selectedDay),
-        dateTo: formatScheduleCalendarDateParam(weekEnd ?? selectedDay),
-    });
+    const calendar = await getUserCalendarRange(range);
 
     return (
         <div className="space-y-6">

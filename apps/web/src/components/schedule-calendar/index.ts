@@ -6,8 +6,7 @@ export {
 } from './constants';
 export {
     formatScheduleCalendarDateParam,
-    getScheduleCalendarWeekDays,
-    parseScheduleCalendarDate,
+    getScheduleCalendarWeek,
 } from './date';
 export { parseScheduleTimeToMinutes } from './time';
 export { isScheduleCalendarEventEditable } from './drag';

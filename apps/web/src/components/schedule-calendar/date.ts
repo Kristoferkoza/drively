@@ -31,9 +31,32 @@ const getScheduleCalendarWeekStart = (date: Date): Date =>
     startOfWeek(date, { weekStartsOn: 1 });
 
 /** Returns all seven days for the week containing the provided date. */
-export const getScheduleCalendarWeekDays = (date: Date): Date[] => {
+const getScheduleCalendarWeekDays = (date: Date): Date[] => {
     const weekStart = getScheduleCalendarWeekStart(date);
     return Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
+};
+
+/**
+ * The week a calendar page shows for its `dzien` parameter: the chosen day, its
+ * seven days and the range the page asks the API for.
+ */
+export const getScheduleCalendarWeek = (dayParam?: string) => {
+    const selectedDay = parseScheduleCalendarDate(dayParam);
+    const weekDays = getScheduleCalendarWeekDays(selectedDay);
+
+    return {
+        selectedDay,
+        selectedDate: formatScheduleCalendarDateParam(selectedDay),
+        weekDays,
+        range: {
+            dateFrom: formatScheduleCalendarDateParam(
+                weekDays[0] ?? selectedDay,
+            ),
+            dateTo: formatScheduleCalendarDateParam(
+                weekDays.at(-1) ?? selectedDay,
+            ),
+        },
+    };
 };
 
 /** Adds a relative number of days while preserving the local calendar date. */

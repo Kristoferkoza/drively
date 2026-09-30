@@ -1,16 +1,13 @@
 import { notFound } from 'next/navigation';
 
 import { Heading } from '@/components/Heading';
-import {
-    formatScheduleCalendarDateParam,
-    getScheduleCalendarWeekDays,
-    parseScheduleCalendarDate,
-} from '@/components/schedule-calendar';
+import { getScheduleCalendarWeek } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 
 import { lessonCalendarPatternLegend } from '@/lib/lesson/calendar-pattern';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
+import { firstSearchParam } from '@/utils/first-search-param';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { InstructorCalendarToolbar } from '../../calendar/components/InstructorCalendarToolbar';
@@ -42,10 +39,6 @@ interface LessonCalendarPageProps {
     params: Promise<{ slug: string }>;
     searchParams: Promise<LessonCalendarSearchParams>;
 }
-
-const getSearchParam = (
-    value: string | string[] | undefined,
-): string | undefined => (Array.isArray(value) ? value.at(0) : value);
 
 const lessonCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
     'lesson',
@@ -83,41 +76,28 @@ const LessonCalendarPage = async ({
     params,
     searchParams,
 }: LessonCalendarPageProps) => {
-    const { slug } = await params;
-    const resolvedSearchParams = await searchParams;
+    const [{ slug }, resolvedSearchParams] = await Promise.all([
+        params,
+        searchParams,
+    ]);
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['lessons:view'],
     });
-    if (isSchoolAreaDenied(access)) {
-        return (
-            <SchoolAreaForbidden
-                titleAs="h2"
-                schoolSlug={slug}
-                denied={access.requirement}
-            />
-        );
-    }
+    // The lessons layout renders the named refusal for every tab; this only narrows.
+    if (isSchoolAreaDenied(access)) return null;
 
-    const requestedInstructorUuid = getSearchParam(
+    const requestedInstructorUuid = firstSearchParam(
         resolvedSearchParams.instruktor,
     );
-    const selectedDay = parseScheduleCalendarDate(
-        getSearchParam(resolvedSearchParams.dzien),
-    );
-    const selectedDate = formatScheduleCalendarDateParam(selectedDay);
-    const weekDays = getScheduleCalendarWeekDays(selectedDay);
-    const [weekStart] = weekDays;
-    const weekEnd = weekDays.at(-1);
-
-    if (!weekStart || !weekEnd) notFound();
+    const { selectedDay, selectedDate, weekDays, range } =
+        getScheduleCalendarWeek(firstSearchParam(resolvedSearchParams.dzien));
 
     const canManageBookableSlots =
         access.permissions.canManageAvailability || access.canTeachLessons;
     const canProposeLessons = access.canManageLessons || access.canTeachLessons;
     const [calendar, lessonSchedulingOptions] = await Promise.all([
         getSchoolCalendarRange(slug, {
-            dateFrom: formatScheduleCalendarDateParam(weekStart),
-            dateTo: formatScheduleCalendarDateParam(weekEnd),
+            ...range,
             instructorUuid: requestedInstructorUuid,
         }),
         canProposeLessons
@@ -187,8 +167,8 @@ const LessonCalendarPage = async ({
             <InstructorCalendarToolbar
                 schoolSlug={slug}
                 selectedInstructorUuid={selectedInstructorUuid}
-                selectedDateFrom={formatScheduleCalendarDateParam(weekStart)}
-                selectedDateTo={formatScheduleCalendarDateParam(weekEnd)}
+                selectedDateFrom={range.dateFrom}
+                selectedDateTo={range.dateTo}
                 instructors={calendar.instructors}
                 calendarEvents={events}
                 canManageBookableSlots={canManageBookableSlots}

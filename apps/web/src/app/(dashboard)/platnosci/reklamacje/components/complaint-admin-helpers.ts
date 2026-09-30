@@ -1,5 +1,6 @@
 import type { PaymentComplaint } from '@/lib/payments/schemas';
 import { paymentRoutes } from '@/lib/routes';
+import { firstSearchParam } from '@/utils/first-search-param';
 
 export interface PaymentComplaintAdminStats {
     totalComplaints: number;
@@ -25,7 +26,7 @@ export const complaintStatusFilters = [
 export const resolveComplaintStatusFilter = (
     value: string | string[] | undefined,
 ): PaymentComplaint['status'] | undefined => {
-    const rawValue = Array.isArray(value) ? value[0] : value;
+    const rawValue = firstSearchParam(value);
     if (
         rawValue === 'NEW' ||
         rawValue === 'IN_REVIEW' ||

@@ -6,6 +6,7 @@ import { StaticTable } from '@/components/static-table';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { firstSearchParam } from '@/utils/first-search-param';
 
 import {
     getSchoolAccessOrForbidden,
@@ -22,10 +23,6 @@ export const metadata = privatePageMetadata(
     'Obciążenie instruktorów',
     'Sprawdź dostępność, zaplanowane godziny i kolejkę kursantów instruktorów w wybranym tygodniu.',
 );
-
-const getWeekStartParam = (
-    value: string | string[] | undefined,
-): string | undefined => (Array.isArray(value) ? value.at(0) : value);
 
 const StaffWorkloadPage = async ({
     params,
@@ -50,7 +47,7 @@ const StaffWorkloadPage = async ({
     const { schoolDetails } = access;
 
     const workload = await getStaffWorkload(slug, {
-        weekStart: getWeekStartParam(resolvedSearchParams.weekStart),
+        weekStart: firstSearchParam(resolvedSearchParams.weekStart),
     });
     const weekRangeLabel = formatWeekRangeLabel(
         workload.weekStart,

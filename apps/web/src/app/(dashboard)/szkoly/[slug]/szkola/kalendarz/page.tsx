@@ -3,15 +3,14 @@ import { notFound } from 'next/navigation';
 import { Heading } from '@/components/Heading';
 import {
     ScheduleCalendar,
-    formatScheduleCalendarDateParam,
-    getScheduleCalendarWeekDays,
-    parseScheduleCalendarDate,
+    getScheduleCalendarWeek,
 } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 import { isForbidden } from '@/server';
+import { firstSearchParam } from '@/utils/first-search-param';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import {
@@ -37,10 +36,6 @@ interface SchoolCalendarPageProps {
     params: Promise<{ slug: string }>;
     searchParams: Promise<SchoolCalendarSearchParams>;
 }
-
-const getSearchParam = (
-    value: string | string[] | undefined,
-): string | undefined => (Array.isArray(value) ? value.at(0) : value);
 
 const schoolLegendTypes = new Set(['availability_segment']);
 
@@ -68,20 +63,10 @@ const SchoolCalendarPage = async ({
         );
     }
 
-    const selectedDay = parseScheduleCalendarDate(
-        getSearchParam(resolvedSearchParams.dzien),
-    );
-    const selectedDate = formatScheduleCalendarDateParam(selectedDay);
-    const weekDays = getScheduleCalendarWeekDays(selectedDay);
-    const [weekStart] = weekDays;
-    const weekEnd = weekDays.at(-1);
+    const { selectedDay, selectedDate, weekDays, range } =
+        getScheduleCalendarWeek(firstSearchParam(resolvedSearchParams.dzien));
 
-    if (!weekStart || !weekEnd) notFound();
-
-    const calendar = await getSchoolCalendarRange(slug, {
-        dateFrom: formatScheduleCalendarDateParam(weekStart),
-        dateTo: formatScheduleCalendarDateParam(weekEnd),
-    });
+    const calendar = await getSchoolCalendarRange(slug, range);
 
     // A reader whose access reaches no instructor's calendar is refused, not
     // shown an absence: the backend says so and the page says which access is

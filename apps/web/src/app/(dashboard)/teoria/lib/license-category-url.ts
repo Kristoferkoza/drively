@@ -1,3 +1,5 @@
+import { firstSearchParam } from '@/utils/first-search-param';
+
 export const DEFAULT_THEORY_LICENSE_CATEGORY = 'B';
 export const THEORY_LICENSE_CATEGORY_SEARCH_PARAM = 'licenseCategory';
 
@@ -16,6 +18,5 @@ export const getTheoryHrefWithLicenseCategory = (
 export const readTheoryLicenseCategoryFromSearchParams = (
     searchParams: Record<string, string | string[] | undefined>,
 ): string | undefined => {
-    const value = searchParams.licenseCategory;
-    return Array.isArray(value) ? value[0] : value;
+    return firstSearchParam(searchParams.licenseCategory);
 };
