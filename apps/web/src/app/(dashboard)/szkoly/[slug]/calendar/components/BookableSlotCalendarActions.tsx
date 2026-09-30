@@ -11,6 +11,7 @@ import type {
 } from '../../lib/schemas/calendar';
 import { BookableSlotEmptyCellAction } from './BookableSlotEmptyCellAction';
 import { HideBookableSlotButton } from './HideBookableSlotButton';
+import { canAddCalendarEntry } from './calendar-instructor-context';
 
 interface BookableSlotCalendarActionsProps {
     schoolSlug: string;
@@ -85,5 +86,16 @@ export const createBookableSlotCalendarRenderers = ({
         );
     };
 
-    return { renderEventActions, renderEmptySlotAction };
+    // The views arm Alt+N and its hint whenever a renderer is passed, so none is
+    // passed when no cell would have anything to add.
+    return {
+        renderEventActions,
+        renderEmptySlotAction: canAddCalendarEntry({
+            canManageBookableSlots,
+            lessonSchedulingOptions,
+            selectedInstructorUuid,
+        })
+            ? renderEmptySlotAction
+            : undefined,
+    };
 };

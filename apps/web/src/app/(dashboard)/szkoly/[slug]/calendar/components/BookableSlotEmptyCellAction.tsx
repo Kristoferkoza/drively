@@ -69,8 +69,6 @@ export const BookableSlotEmptyCellAction = ({
         setOpen: setIsOpen,
     });
 
-    if (!canManageBookableSlots && !canProposeLesson) return null;
-
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <ScheduleCalendarEmptySlotTrigger

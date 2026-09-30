@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    canAddCalendarEntry,
     getCalendarInstructorName,
     getCalendarInstructorPreferredLessonDuration,
     getLessonSchedulingOptionsForCalendarInstructor,
@@ -112,5 +113,42 @@ describe('calendar instructor context', () => {
         );
 
         assert.equal(hasCalendarLessonProposalOptions(lockedOptions), false);
+    });
+
+    it('offers nothing to add without the slot permission or a proposal to make', () => {
+        assert.equal(
+            canAddCalendarEntry({
+                canManageBookableSlots: false,
+                lessonSchedulingOptions: null,
+                selectedInstructorUuid: instructorUuid,
+            }),
+            false,
+        );
+        assert.equal(
+            canAddCalendarEntry({
+                canManageBookableSlots: false,
+                lessonSchedulingOptions: { ...options, vehicles: [] },
+                selectedInstructorUuid: instructorUuid,
+            }),
+            false,
+        );
+    });
+
+    it('offers adding with the slot permission or a proposal to make', () => {
+        assert.equal(
+            canAddCalendarEntry({
+                canManageBookableSlots: true,
+                lessonSchedulingOptions: null,
+            }),
+            true,
+        );
+        assert.equal(
+            canAddCalendarEntry({
+                canManageBookableSlots: false,
+                lessonSchedulingOptions: options,
+                selectedInstructorUuid: instructorUuid,
+            }),
+            true,
+        );
     });
 });

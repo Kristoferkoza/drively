@@ -115,7 +115,11 @@ dla całego tygodnia, bez drugiego pustego stanu pod widokiem dnia.
 **Klawiatura:** strzałki przechodzą po wpisach, Home i End po dniu. Skrót
 **Alt+N** (dodaj wpis w najbliższym wolnym terminie) działa i jest podpowiadany
 tylko w kalendarzu, który ma akcję dodawania, czyli w grafiku instruktora; w
-kalendarzu szkoły, kursanta i w kalendarzu zbiorczym go nie ma.
+kalendarzu szkoły, kursanta i w kalendarzu zbiorczym go nie ma. Także w grafiku
+instruktora znika, gdy nie ma czego dodać: bez uprawnienia do slotów
+rezerwacyjnych i bez możliwości zaproponowania jazdy (brak kursantów,
+instruktora albo pojazdu) puste pola nic nie otwierają, więc skrót i
+podpowiedź też się nie pojawiają.
 
 **Przełącznik Dzień / Tydzień** zmienia zakres, który widać. Wybór zapisuje się
 w adresie, więc da się go przesłać razem z resztą filtrów, a strzałki przesuwają

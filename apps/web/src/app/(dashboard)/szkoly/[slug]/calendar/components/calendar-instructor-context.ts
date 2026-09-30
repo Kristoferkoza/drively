@@ -54,3 +54,21 @@ export const hasCalendarLessonProposalOptions = (
         options.instructors.length > 0 &&
         options.vehicles.length > 0,
     );
+
+/** The one gate for adding to the calendar: the empty cell, the Alt+N hint and the shortcut. */
+export const canAddCalendarEntry = ({
+    canManageBookableSlots,
+    lessonSchedulingOptions,
+    selectedInstructorUuid,
+}: {
+    canManageBookableSlots: boolean;
+    lessonSchedulingOptions?: LessonSchedulingOptions | null;
+    selectedInstructorUuid?: string;
+}): boolean =>
+    canManageBookableSlots ||
+    hasCalendarLessonProposalOptions(
+        getLessonSchedulingOptionsForCalendarInstructor(
+            lessonSchedulingOptions,
+            selectedInstructorUuid,
+        ),
+    );
