@@ -38,6 +38,8 @@ DELETE /api/v1/driver-zone/declarations/{uuid}/             (IsAuthenticated)
 
 Four kinds, a closed enum: `MEDICAL_BOOKED`, `PKK_APPLIED`, `WORD_BOOKED`,
 `DOCUMENT_COLLECTED`.
+The optional `note` holds at most 500 characters after trimming; the
+serializer refuses a longer one, so the web form is not the only guard.
 
 Two properties are load-bearing and both are tested:
 

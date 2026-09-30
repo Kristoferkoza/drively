@@ -7,6 +7,13 @@ from apps.driver_zone.models import LearnerDeclaration
 class LearnerDeclarationSerializer(serializers.ModelSerializer):
     kindLabel = serializers.CharField(source="get_kind_display", read_only=True)
     happenedOn = serializers.DateField(source="happened_on")
+    # The web form's limit, held here too because the column itself has none.
+    note = serializers.CharField(
+        max_length=500,
+        allow_blank=True,
+        required=False,
+        error_messages={"max_length": "Notatka może mieć maksymalnie 500 znaków."},
+    )
 
     class Meta:
         model = LearnerDeclaration

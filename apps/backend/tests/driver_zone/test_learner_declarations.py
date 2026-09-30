@@ -78,6 +78,33 @@ def test_repeating_a_step_corrects_the_date_instead_of_duplicating_it():
     assert str(declarations.first().happened_on) == "2026-08-12"
 
 
+def test_a_note_longer_than_the_form_allows_is_refused():
+    user = create_user()
+
+    response = authenticated_client(user).post(
+        LIST_URL,
+        {"kind": "PKK_APPLIED", "happenedOn": "2026-08-10", "note": "x" * 501},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "Notatka może mieć maksymalnie 500 znaków." in str(response.data)
+    assert not LearnerDeclaration.objects.filter(user=user).exists()
+
+
+def test_a_note_of_exactly_the_limit_is_kept():
+    user = create_user()
+
+    response = authenticated_client(user).post(
+        LIST_URL,
+        {"kind": "PKK_APPLIED", "happenedOn": "2026-08-10", "note": "x" * 500},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert len(LearnerDeclaration.objects.get(user=user).note) == 500
+
+
 def test_an_unknown_step_is_refused():
     user = create_user()
 
