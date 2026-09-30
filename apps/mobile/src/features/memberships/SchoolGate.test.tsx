@@ -72,7 +72,11 @@ describe('SchoolGate', () => {
         renderWithProviders(<Probe />);
 
         expect(screen.getByText('Brak dostępu')).toBeTruthy();
-        expect(screen.getByText('Nie ta sekcja.')).toBeTruthy();
+        expect(
+            screen.getByText(
+                'Nie ta sekcja. Poproś właściciela szkoły o to uprawnienie.',
+            ),
+        ).toBeTruthy();
     });
 
     it('separates a failed membership load from working nowhere', () => {

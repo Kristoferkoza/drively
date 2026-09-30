@@ -13,6 +13,7 @@ import {
     rowPosition,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { staffEmptyDescription } from '@/features/memberships/emptyStates';
 import { StaffRow } from '@/features/staff/StaffRow';
 import { fetchSchoolStaff } from '@/features/staff/api';
 import { cn } from '@/lib/cn';
@@ -23,6 +24,7 @@ import { schoolRoutes } from '@/lib/routes';
 /** The waiting count has no screen, so it is a fact rather than a row pretending to be a door. */
 export default function SchoolStaffScreen() {
     const access = useSchoolAccess('staff:view');
+    const manage = useSchoolAccess('staff:manage');
     const schoolUuid = access.schoolUuid;
 
     const staff = useQuery({
@@ -139,7 +141,9 @@ export default function SchoolStaffScreen() {
                                     <EmptyState
                                         icon={UserCog}
                                         title="Brak pracowników"
-                                        description="Ta szkoła nie ma jeszcze żadnych pracowników."
+                                        description={staffEmptyDescription(
+                                            manage.allowed,
+                                        )}
                                     />
                                 </View>
                             }

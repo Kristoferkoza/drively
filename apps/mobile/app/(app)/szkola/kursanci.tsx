@@ -18,6 +18,7 @@ import {
     Tabs,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { studentsEmptyDescription } from '@/features/memberships/emptyStates';
 import { StudentRow } from '@/features/students/StudentRow';
 import {
     fetchSchoolStudents,
@@ -242,7 +243,15 @@ export default function SchoolStudentsScreen() {
                                     description={
                                         hasFilters
                                             ? 'Żaden kursant nie pasuje do wyszukiwania. Zmień frazę albo wybierz „Wszyscy".'
-                                            : 'Ta szkoła nie ma jeszcze żadnych kursantów.'
+                                            : studentsEmptyDescription({
+                                                  canManageStudents:
+                                                      manageAccess.allowed,
+                                                  canTeachLessons:
+                                                      access.activeSchool
+                                                          ?.permissions
+                                                          .canTeachLessons ??
+                                                      false,
+                                              })
                                     }
                                 />
                             }

@@ -11,6 +11,7 @@ import {
 
 import { useActiveSchool } from './ActiveSchoolProvider';
 import { type SchoolMembership } from './api';
+import { NO_SCHOOL_DESCRIPTION, deniedWithOwnerRequest } from './emptyStates';
 
 export type SchoolAccess = {
     activeSchool: SchoolMembership | null;
@@ -36,6 +37,17 @@ export function useSchoolAccess(capability: CapabilityName): SchoolAccess {
         status,
         refetch,
     };
+}
+
+// Also the work hub's answer, so a staff member with no school reads one sentence.
+export function NoSchoolState() {
+    return (
+        <EmptyState
+            icon={ShieldOff}
+            title="Brak szkoły"
+            description={NO_SCHOOL_DESCRIPTION}
+        />
+    );
 }
 
 // The four answers that come before a school screen has data of its own. "No
@@ -68,22 +80,14 @@ export function SchoolGate({
         );
     }
 
-    if (!access.activeSchool) {
-        return (
-            <EmptyState
-                icon={ShieldOff}
-                title="Brak szkoły"
-                description="Nie pracujesz obecnie w żadnej szkole."
-            />
-        );
-    }
+    if (!access.activeSchool) return <NoSchoolState />;
 
     if (!access.allowed) {
         return (
             <EmptyState
                 icon={ShieldOff}
                 title="Brak dostępu"
-                description={deniedDescription}
+                description={deniedWithOwnerRequest(deniedDescription)}
             />
         );
     }

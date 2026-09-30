@@ -12,6 +12,7 @@ import {
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { offersEmptyDescription } from '@/features/memberships/emptyStates';
 import { OfferCard } from '@/features/schoolOffers/OfferCard';
 import { fetchSchoolOffers } from '@/features/schoolOffers/api';
 import { BRAND_NAME } from '@/lib/brand';
@@ -21,6 +22,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 /** Offers stay cards: each is an object with a decision attached, a price somebody defends. */
 export default function SchoolOffersScreen() {
     const access = useSchoolAccess('pricing:view');
+    const manage = useSchoolAccess('pricing:manage');
     const schoolUuid = access.schoolUuid;
 
     const offers = useQuery({
@@ -100,7 +102,9 @@ export default function SchoolOffersScreen() {
                             <EmptyState
                                 icon={Tags}
                                 title="Brak ofert"
-                                description="Ta szkoła nie ma jeszcze żadnej oferty kursu."
+                                description={offersEmptyDescription(
+                                    manage.allowed,
+                                )}
                             />
                         </View>
                     )}

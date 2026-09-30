@@ -13,6 +13,7 @@ import {
     rowPosition,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { vehiclesEmptyDescription } from '@/features/memberships/emptyStates';
 import { VehicleRow } from '@/features/vehicles/VehicleRow';
 import { fetchSchoolVehicles } from '@/features/vehicles/api';
 import { cn } from '@/lib/cn';
@@ -124,7 +125,9 @@ export default function SchoolVehiclesScreen() {
                                     <EmptyState
                                         icon={Car}
                                         title="Brak pojazdów"
-                                        description="Ta szkoła nie ma jeszcze żadnych pojazdów."
+                                        description={vehiclesEmptyDescription(
+                                            manage.allowed,
+                                        )}
                                     />
                                 </View>
                             }

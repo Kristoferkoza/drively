@@ -30,7 +30,7 @@ export default function CategoryQuizScreen() {
             }
             emptyIcon={BookOpen}
             emptyTitle="Brak pytań"
-            emptyDescription="Ta kategoria nie ma teraz pytań do nauki."
+            emptyDescription="Pytania tego tematu pochodzą z oficjalnej bazy i pojawią się po jej najbliższej aktualizacji. Do tego czasu wybierz inny temat."
         />
     );
 }

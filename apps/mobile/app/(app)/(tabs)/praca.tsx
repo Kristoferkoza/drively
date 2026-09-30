@@ -18,6 +18,7 @@ import {
     mapRows,
 } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { NoSchoolState } from '@/features/memberships/SchoolGate';
 import {
     fetchSchoolMembershipDetail,
     type SchoolMembershipDetail,
@@ -126,11 +127,7 @@ export default function SchoolWorkHubScreen() {
                     </Button>
                 </View>
             ) : !activeSchool ? (
-                <EmptyState
-                    icon={ShieldOff}
-                    title="Brak szkoły"
-                    description="Nie pracujesz obecnie w żadnej szkole."
-                />
+                <NoSchoolState />
             ) : (
                 <>
                     <ScreenHeader

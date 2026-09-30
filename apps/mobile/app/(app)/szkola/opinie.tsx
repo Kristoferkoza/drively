@@ -13,6 +13,7 @@ import {
     rowPosition,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { REVIEWS_EMPTY_DESCRIPTION } from '@/features/memberships/emptyStates';
 import { ReviewRow } from '@/features/reviews/ReviewRow';
 import { fetchSchoolReviews } from '@/features/reviews/api';
 import { cn } from '@/lib/cn';
@@ -130,7 +131,7 @@ export default function SchoolReviewsScreen() {
                                     <EmptyState
                                         icon={Star}
                                         title="Brak opinii"
-                                        description="Ta szkoła nie ma jeszcze żadnych opinii."
+                                        description={REVIEWS_EMPTY_DESCRIPTION}
                                     />
                                 </View>
                             }

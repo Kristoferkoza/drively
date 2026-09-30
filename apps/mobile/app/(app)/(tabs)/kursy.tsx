@@ -89,7 +89,7 @@ export default function CoursesScreen() {
                         <EmptyState
                             icon={BookOpen}
                             title="Brak kursów"
-                            description="Nie masz jeszcze zapisanych kursów."
+                            description="Kurs pojawi się tutaj, gdy szkoła wpisze Twój zapis. Jeśli zapis już był, a kursu nie widzisz, odezwij się do swojej szkoły."
                         />
                     </View>
                 )}

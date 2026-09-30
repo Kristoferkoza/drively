@@ -187,7 +187,7 @@ export default function CategoriesScreen() {
                             <EmptyState
                                 icon={Search}
                                 title="Brak kategorii"
-                                description="Dla tej kategorii prawa jazdy nie ma jeszcze tematów."
+                                description="Tematy pojawią się, gdy oficjalna baza pytań obejmie tę kategorię prawa jazdy. Do tego czasu wybierz inną kategorię."
                             />
                         </View>
                     )}
