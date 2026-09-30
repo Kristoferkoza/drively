@@ -6,7 +6,7 @@
     "apps/mobile/app/(app)/(tabs)/teoria/egzamin.tsx": 404,
     "apps/mobile/app/(app)/(tabs)/teoria/index.tsx": 590,
     "apps/mobile/app/(app)/(tabs)/teoria/offline.tsx": 632,
-    "apps/mobile/app/(app)/kurs/[uuid]/egzaminy.tsx": 664,
+    "apps/mobile/app/(app)/kurs/[uuid]/egzaminy.tsx": 662,
     "apps/mobile/app/(app)/kurs/[uuid]/index.tsx": 408,
     "apps/mobile/app/(app)/profil/platnosci.tsx": 676,
     "apps/mobile/app/(app)/profil/uslugi.tsx": 415,

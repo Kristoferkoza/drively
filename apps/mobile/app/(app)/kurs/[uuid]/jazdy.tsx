@@ -59,9 +59,7 @@ export default function CourseLessonsScreen() {
 
     useAuthErrorSignOut(error);
 
-    // The same key and fetcher the course screen uses, so arriving from there costs
-    // no request and a cancellation refreshes the header too. It enriches the
-    // header rather than gating the screen: if it fails, the month still renders.
+    // Only the header, which a cancellation refreshes too: a failure leaves the month rendered.
     const courseQuery = useMyCourse(uuid);
     const course = courseQuery.data;
 

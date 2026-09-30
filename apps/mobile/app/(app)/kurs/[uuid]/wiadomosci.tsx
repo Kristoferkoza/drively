@@ -51,9 +51,7 @@ export default function CourseChatScreen() {
 
     useAuthErrorSignOut(error);
 
-    // The chat payload carries no licence category, which the header plate
-    // needs. Same key as the course screen, so arriving from there is free, and
-    // a failure leaves the thread rendered rather than gating it.
+    // Only the header plate's licence category: a failure leaves the thread rendered.
     const { data: course } = useMyCourse(uuid);
 
     // Read the unread boundary, then clear it. `query` rather than the one

@@ -95,6 +95,9 @@ Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration 
 - A list of rows is mapped with `mapRows` (`src/components/ui/rows.ts`), which
   hands each row its `first`/`last`; a `FlatList` asks `rowPosition` in
   `renderItem`. A new call site counting `length - 1` itself is a regression.
+- A screen under `kurs/[uuid]` reads the course through `useMyCourse(uuid)`
+  (`src/features/courses/useMyCourse.ts`), so every one of them shares the
+  cache entry; a screen-local query calling `fetchMyCourse` is a regression.
 - A person's name outside a learner's payload (staff, the account) comes from
   `fullName(person, fallback)` in `src/lib/fullName.ts`; a learner's already
   arrives as `fullName` from the backend.
