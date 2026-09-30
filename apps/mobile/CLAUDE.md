@@ -83,6 +83,9 @@ Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration 
   (`src/components/ui/FormError.tsx`), with the spacing passed as `className`;
   a hand-written `Text` with `accessibilityRole="alert"` in `text-destructive`
   is a regression.
+- A chat thread screen composes `ChatThread` (`src/features/chat/ChatThread.tsx`)
+  and passes only what differs: the data, the send, who may be reported, the
+  unread landmark and a gate; a screen-local transcript or composer is a regression.
 - A person's name outside a learner's payload (staff, the account) comes from
   `fullName(person, fallback)` in `src/lib/fullName.ts`; a learner's already
   arrives as `fullName` from the backend.
