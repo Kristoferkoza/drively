@@ -85,6 +85,9 @@ Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration 
   (`src/components/ui/FormError.tsx`), with the spacing passed as `className`;
   a hand-written `Text` with `accessibilityRole="alert"` in `text-destructive`
   is a regression.
+- A control that is only an icon is `IconButton`
+  (`src/components/ui/IconButton.tsx`), 44x44 with the label the screen reader
+  reads; `Button` carries text. A hand-built icon-only `Pressable` is a regression.
 - A chat thread screen composes `ChatThread` (`src/features/chat/ChatThread.tsx`)
   and passes only what differs: the data, the send, who may be reported, the
   unread landmark and a gate; a screen-local transcript or composer is a regression.

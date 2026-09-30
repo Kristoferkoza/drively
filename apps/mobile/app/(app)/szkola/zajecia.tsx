@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, SectionList, View, type TextStyle } from 'react-native';
+import { SectionList, View, type TextStyle } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
@@ -16,6 +16,7 @@ import {
     EmptyState,
     Group,
     HoursColumn,
+    IconButton,
     Label,
     NavRow,
     QueryState,
@@ -46,7 +47,6 @@ import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 // Times and counters are scanned down a column, so the digits must not shift.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
@@ -157,10 +157,8 @@ export default function SchoolLessonsCalendarScreen() {
                         stats={stats}
                     />
 
-                    {/* 44 dp in pixels: NativeWind resolves `rem` against 14 on
-                        native, so `h-11` would land at 38.5 dp. */}
                     <View className="flex-row items-center justify-between gap-3 border-b border-border px-5 py-2">
-                        <WeekButton
+                        <IconButton
                             label="Poprzedni tydzień"
                             icon={ChevronLeft}
                             onPress={() => setOffset((current) => current - 1)}
@@ -176,7 +174,7 @@ export default function SchoolLessonsCalendarScreen() {
                                 Wróć do bieżącego tygodnia
                             </Button>
                         )}
-                        <WeekButton
+                        <IconButton
                             label="Następny tydzień"
                             icon={ChevronRight}
                             onPress={() => setOffset((current) => current + 1)}
@@ -254,30 +252,6 @@ function useMinuteClock(): Date {
     }, []);
 
     return now;
-}
-
-function WeekButton({
-    label,
-    icon: Icon,
-    onPress,
-}: {
-    label: string;
-    icon: typeof ChevronLeft;
-    onPress: () => void;
-}) {
-    const colors = useThemeColors();
-
-    return (
-        <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            onPress={onPress}
-            // `md`, not `lg`: a control standing on a surface is not a surface.
-            className="h-[44px] w-[44px] items-center justify-center rounded-md border border-border active:bg-muted"
-        >
-            <Icon size={20} color={colors.foreground} />
-        </Pressable>
-    );
 }
 
 // The count is drives, not rows, because a day also holds availability blocks

@@ -16,7 +16,7 @@
     "apps/mobile/app/(app)/szkola/kursant/[uuid].tsx": 459,
     "apps/mobile/app/(app)/szkola/skrzynka.tsx": 403,
     "apps/mobile/app/(app)/szkola/sloty.tsx": 418,
-    "apps/mobile/app/(app)/szkola/zajecia.tsx": 520,
+    "apps/mobile/app/(app)/szkola/zajecia.tsx": 494,
     "apps/mobile/app/(app)/szkola/zapytania.tsx": 577,
     "apps/mobile/app/(auth)/rejestracja.tsx": 460,
     "apps/mobile/src/features/staff/StaffAccessPanel.tsx": 441,
