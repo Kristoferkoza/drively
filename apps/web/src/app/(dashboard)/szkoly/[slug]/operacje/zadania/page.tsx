@@ -4,12 +4,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import {
-    getSchoolAccessOrForbidden,
-    isSchoolAreaDenied,
-} from '../../lib/access';
-import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { canAccessStudentOperations } from '../../shared/lib/school-area-navigation';
+import { getStudentOperationsAccess } from '../../lib/student-operations-access';
 import { OfficeTasksBoard } from './OfficeTasksBoard';
 import { rawOfficeTaskListSchema } from './office-task-schemas';
 
@@ -28,28 +23,12 @@ const SchoolOfficeTasksPage = async ({
     const { slug } = await params;
     const { zrobione } = await searchParams;
     const showDone = zrobione === '1';
-    const access = await getSchoolAccessOrForbidden(slug, {
-        requireCapabilitiesAny: ['students:view'],
-    });
-    if (isSchoolAreaDenied(access)) {
-        return (
-            <SchoolAreaForbidden
-                titleAs="h2"
-                schoolSlug={slug}
-                denied={access.requirement}
-            />
-        );
-    }
+    const { access, denial } = await getStudentOperationsAccess(
+        slug,
+        'tab:operations:tasks',
+    );
+    if (!access) return denial;
     const { schoolDetails } = access;
-    if (!canAccessStudentOperations(schoolDetails)) {
-        return (
-            <SchoolAreaForbidden
-                titleAs="h2"
-                schoolSlug={slug}
-                denied="tab:operations:tasks"
-            />
-        );
-    }
 
     const tasks = await query(
         schoolsApiPaths.membershipOfficeTasks.format({ schoolSlug: slug }),

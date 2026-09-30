@@ -4,12 +4,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import {
-    getSchoolAccessOrForbidden,
-    isSchoolAreaDenied,
-} from '../../lib/access';
-import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { canAccessStudentOperations } from '../../shared/lib/school-area-navigation';
+import { getStudentOperationsAccess } from '../../lib/student-operations-access';
 import { StudentLeadsBoard } from './StudentLeadsBoard';
 import { rawStudentLeadListSchema } from './student-lead-schemas';
 
@@ -28,28 +23,11 @@ const SchoolStudentLeadsPage = async ({
     const { slug } = await params;
     const { zamkniete } = await searchParams;
     const showClosed = zamkniete === '1';
-    const access = await getSchoolAccessOrForbidden(slug, {
-        requireCapabilitiesAny: ['students:view'],
-    });
-    if (isSchoolAreaDenied(access)) {
-        return (
-            <SchoolAreaForbidden
-                titleAs="h2"
-                schoolSlug={slug}
-                denied={access.requirement}
-            />
-        );
-    }
-    const { schoolDetails } = access;
-    if (!canAccessStudentOperations(schoolDetails)) {
-        return (
-            <SchoolAreaForbidden
-                titleAs="h2"
-                schoolSlug={slug}
-                denied="tab:operations:inquiries"
-            />
-        );
-    }
+    const { access, denial } = await getStudentOperationsAccess(
+        slug,
+        'tab:operations:inquiries',
+    );
+    if (!access) return denial;
 
     const leads = await query(
         schoolsApiPaths.membershipStudentLeads.format({ schoolSlug: slug }),

@@ -23,15 +23,8 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import {
-    getSchoolAccessOrForbidden,
-    isSchoolAreaDenied,
-} from '../../lib/access';
+import { getStudentOperationsAccess } from '../../lib/student-operations-access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import {
-    canAccessSchoolWideDocuments,
-    canAccessStudentOperations,
-} from '../../shared/lib/school-area-navigation';
 import { AuthorityReportPrintButton } from '../zgloszenia/AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from '../zgloszenia/authority-report-print-styles';
 import type { TrainingRegister } from './training-register-schemas';
@@ -149,40 +142,12 @@ const SchoolTrainingRegisterPage = async ({
 }) => {
     const { slug } = await params;
     const { rok } = await searchParams;
-    const access = await getSchoolAccessOrForbidden(slug, {
-        requireCapabilitiesAny: ['students:view'],
-    });
-    if (isSchoolAreaDenied(access)) {
-        return (
-            <SchoolAreaForbidden
-                titleAs="h2"
-                schoolSlug={slug}
-                denied={access.requirement}
-            />
-        );
-    }
-    const { schoolDetails } = access;
-    if (!canAccessStudentOperations(schoolDetails)) {
-        return (
-            <SchoolAreaForbidden
-                titleAs="h2"
-                schoolSlug={slug}
-                denied="tab:operations:register"
-            />
-        );
-    }
-    // The register is one per centre, so the backend refuses a reach
-    // narrower than the school with the reason named; the page asks the same
-    // question first and keeps the backend's 403 as a denial, not a 404.
-    if (!canAccessSchoolWideDocuments(schoolDetails)) {
-        return (
-            <SchoolAreaForbidden
-                titleAs="h2"
-                schoolSlug={slug}
-                denied="tab:operations:school-wide"
-            />
-        );
-    }
+    const { access, denial } = await getStudentOperationsAccess(
+        slug,
+        'tab:operations:register',
+        { schoolWide: true },
+    );
+    if (!access) return denial;
 
     const register = await queryOrForbidden(
         schoolsApiPaths.membershipTrainingRegister.format({ schoolSlug: slug }),

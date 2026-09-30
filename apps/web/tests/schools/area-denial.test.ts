@@ -73,6 +73,14 @@ const gatedRequirements = (): { requirement: string; file: string }[] => {
         )) {
             found.push({ requirement: literal[1] ?? '', file });
         }
+
+        // The fifth family: a student operations tab, named to the shared gate
+        // in `lib/student-operations-access.tsx`.
+        for (const call of source.matchAll(
+            /getStudentOperationsAccess\(\s*slug\s*,\s*'([^']+)'/g,
+        )) {
+            found.push({ requirement: call[1] ?? '', file });
+        }
     }
 
     return found;
