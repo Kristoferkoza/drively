@@ -4,14 +4,19 @@ import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { MOCK_EXAM_FORMS } from '@/lib/theory-exam-facts';
+import { formatCountPl } from '@/utils/pluralize-pl';
+
 interface TheoryAccessHeaderProps {
     isUnlocked: boolean;
     canBuyAccess: boolean;
+    freeExamAttemptsPerDay: number;
 }
 
 export const TheoryAccessHeader = ({
     isUnlocked,
     canBuyAccess,
+    freeExamAttemptsPerDay,
 }: TheoryAccessHeaderProps) => {
     const Icon = isUnlocked ? CheckCircle2 : LockKeyhole;
 
@@ -25,7 +30,9 @@ export const TheoryAccessHeader = ({
                         </IconText>
                     </CardTitle>
                     <CardDescription>
-                        Darmowo możesz wykonać 1 egzamin próbny dziennie.{' '}
+                        Darmowo możesz wykonać{' '}
+                        {formatCountPl(freeExamAttemptsPerDay, MOCK_EXAM_FORMS)}{' '}
+                        dziennie.{' '}
                         {canBuyAccess
                             ? 'Ćwiczenia, szybka powtórka, błędy i kolejne egzaminy odblokujesz na dedykowanej stronie cennika.'
                             : 'Ćwiczenia, szybką powtórkę, błędy i kolejne egzaminy otwiera pełny dostęp od szkoły jazdy.'}

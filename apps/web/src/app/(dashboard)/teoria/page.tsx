@@ -81,6 +81,9 @@ const TheoryPage = async ({ searchParams }: TheoryPageProps) => {
                 modules={categories}
                 licenseCategoryCode={selectedLicenseCategoryCode}
                 hasTheoryAccess={paymentAccess.theory.hasTheoryAccess}
+                freeExamAttemptsPerDay={
+                    paymentAccess.theory.freeExamAttemptsPerDay
+                }
             />
 
             <QuestionSourceNote />

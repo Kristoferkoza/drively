@@ -1,3 +1,5 @@
+import { formatCountPl, type PluralForms } from '@/utils/pluralize-pl';
+
 // Format of the Polish state theory exam, identical for every category: only the
 // 12 specialist questions differ. Mirrors the backend blueprint. Stable legal
 // constants, so nothing fetches them at runtime.
@@ -7,6 +9,28 @@ export const theoryExamFacts = {
     passScore: 68,
     maxScore: 74,
 } as const;
+
+// Mirrors FREE_THEORY_EXAM_ATTEMPTS_PER_DAY in the backend's payments constants,
+// pinned by a test; a signed-in page reads the live value from the access summary.
+export const FREE_EXAM_ATTEMPTS_PER_DAY = 1;
+
+export const MOCK_EXAM_FORMS: PluralForms = {
+    one: 'egzamin próbny',
+    few: 'egzaminy próbne',
+    many: 'egzaminów próbnych',
+};
+
+export const FULL_MOCK_EXAM_FORMS: PluralForms = {
+    one: 'pełny egzamin próbny',
+    few: 'pełne egzaminy próbne',
+    many: 'pełnych egzaminów próbnych',
+};
+
+/** Public copy spells the usual one out: "jeden pełny egzamin próbny". */
+export const formatFreeExamAttempts = (forms: PluralForms): string =>
+    FREE_EXAM_ATTEMPTS_PER_DAY === 1
+        ? `jeden ${forms.one}`
+        : formatCountPl(FREE_EXAM_ATTEMPTS_PER_DAY, forms);
 
 /** Prose that counts questions stays literal: Polish inflects nouns after a numeral. */
 export const theoryExamPreviewFacts = [

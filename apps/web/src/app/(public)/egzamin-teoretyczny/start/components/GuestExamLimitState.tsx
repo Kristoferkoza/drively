@@ -9,6 +9,10 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
 import { authRoutes, getTheoryUnlockPath, publicRoutes } from '@/lib/routes';
+import {
+    MOCK_EXAM_FORMS,
+    formatFreeExamAttempts,
+} from '@/lib/theory-exam-facts';
 
 const theoryUnlockPath = getTheoryUnlockPath();
 
@@ -22,9 +26,10 @@ export const GuestExamLimitState = () => (
                         Dzisiejsze darmowe podejście jest już wykorzystane
                     </Heading>
                     <p className="text-muted-foreground text-sm text-pretty sm:text-base">
-                        Bez logowania możesz wykonać jeden egzamin próbny
-                        dziennie. Załóż konto, aby wrócić do nauki, odblokować
-                        pełną teorię i przejść do planu z kolejnymi funkcjami.
+                        Bez logowania możesz wykonać{' '}
+                        {formatFreeExamAttempts(MOCK_EXAM_FORMS)} dziennie.
+                        Załóż konto, aby wrócić do nauki, odblokować pełną
+                        teorię i przejść do planu z kolejnymi funkcjami.
                     </p>
                 </div>
             </div>

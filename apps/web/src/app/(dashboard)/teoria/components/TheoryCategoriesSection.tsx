@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/card';
 
 import { isModuleEnabled } from '@/lib/feature-flags';
+import { MOCK_EXAM_FORMS } from '@/lib/theory-exam-facts';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { getTheoryCategoryHref } from '../lib/categories';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
@@ -26,12 +28,14 @@ interface TheoryCategoriesSectionProps {
     modules: TheoryModule[];
     licenseCategoryCode: string;
     hasTheoryAccess: boolean;
+    freeExamAttemptsPerDay: number;
 }
 
 export const TheoryCategoriesSection = ({
     modules,
     licenseCategoryCode,
     hasTheoryAccess,
+    freeExamAttemptsPerDay,
 }: TheoryCategoriesSectionProps) => (
     <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -54,9 +58,10 @@ export const TheoryCategoriesSection = ({
                         </IconText>
                     </CardTitle>
                     <CardDescription>
-                        Darmowy plan zostawia 1 egzamin próbny dziennie. Nauka
-                        po kategoriach, szybka powtórka i praca na błędach
-                        wymagają{' '}
+                        Darmowy plan zostawia{' '}
+                        {formatCountPl(freeExamAttemptsPerDay, MOCK_EXAM_FORMS)}{' '}
+                        dziennie. Nauka po kategoriach, szybka powtórka i praca
+                        na błędach wymagają{' '}
                         {canBuyAccess
                             ? 'aktywnej subskrypcji.'
                             : 'pełnego dostępu do teorii.'}

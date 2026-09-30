@@ -10,6 +10,11 @@ import {
 
 import { FeatureCard, SectionIntro } from '@/components/marketing';
 
+import {
+    FULL_MOCK_EXAM_FORMS,
+    formatFreeExamAttempts,
+} from '@/lib/theory-exam-facts';
+
 interface Feature {
     icon: LucideIcon;
     title: string;
@@ -27,10 +32,9 @@ const features: Feature[] = [
         icon: Shield,
         title: 'Symulacje egzaminu',
         description:
-            // An account without theory access gets one exam a day
-            // (payments/entitlements/theory.py). A sentence about price has to be
-            // true for the person reading it, who does not have an account yet.
-            'Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD. Jeden pełny egzamin próbny dziennie masz bez opłat.',
+            // A sentence about price has to be true for the person reading it,
+            // who does not have an account yet.
+            `Testy identyczne z prawdziwym egzaminem: 32 pytania, 25 minut, oficjalna punktacja WORD. Bez opłat masz ${formatFreeExamAttempts(FULL_MOCK_EXAM_FORMS)} dziennie.`,
     },
     {
         icon: BarChart3,

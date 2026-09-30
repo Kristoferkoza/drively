@@ -9,13 +9,13 @@ import { QuestionSourceNote } from '@/components/theory/QuestionSourceNote';
 import { Badge } from '@/components/ui/badge';
 
 import { publicRoutes } from '@/lib/routes';
+import { formatFreeExamAttempts } from '@/lib/theory-exam-facts';
 
 import { GuestTheoryExamClient } from './components/GuestTheoryExamClient';
 
 export const metadata: Metadata = {
     title: 'Darmowy egzamin próbny na prawo jazdy',
-    description:
-        'Rozwiąż jeden darmowy egzamin teoretyczny na prawo jazdy bez logowania.',
+    description: `Rozwiąż ${formatFreeExamAttempts({ one: 'darmowy egzamin teoretyczny', few: 'darmowe egzaminy teoretyczne', many: 'darmowych egzaminów teoretycznych' })} na prawo jazdy bez logowania.`,
     robots: {
         index: false,
         follow: false,

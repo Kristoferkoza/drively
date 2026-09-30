@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { FREE_EXAM_ATTEMPTS_PER_DAY } from '@/lib/theory-exam-facts';
 import { query } from '@/server';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
 
@@ -27,7 +28,7 @@ const EMPTY_ACCESS: PaymentAccessSummary = {
     theory: {
         hasTheoryAccess: false,
         hasPremiumAccess: false,
-        freeExamAttemptsPerDay: 1,
+        freeExamAttemptsPerDay: FREE_EXAM_ATTEMPTS_PER_DAY,
         freeExamAttemptsRemainingToday: 0,
         canCreateExamSession: false,
         canUseAcceleratedExam: false,

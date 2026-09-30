@@ -64,6 +64,7 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
             <TheoryAccessHeader
                 isUnlocked={false}
                 canBuyAccess={canBuyAccess}
+                freeExamAttemptsPerDay={access.freeExamAttemptsPerDay}
             />
 
             <CardContent className="space-y-5">
