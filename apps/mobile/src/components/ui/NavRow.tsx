@@ -14,6 +14,8 @@ const STRIPES = {
     primary: 'bg-primary',
     warning: 'bg-warning',
     destructive: 'bg-destructive',
+    info: 'bg-info',
+    success: 'bg-success',
 } as const;
 
 type NavRowProps = {

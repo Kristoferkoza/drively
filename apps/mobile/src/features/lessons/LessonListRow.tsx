@@ -1,13 +1,10 @@
-import { Pressable, View, type TextStyle } from 'react-native';
+import { View, type TextStyle } from 'react-native';
 import { router } from 'expo-router';
 
-import { ChevronRight } from 'lucide-react-native';
-
-import { Text } from '@/components/ui';
+import { NavRow, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { schoolRoutes } from '@/lib/routes';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 import { type SchoolLessonRow } from './listApi';
 import { formatLessonTime, getLessonStatusBadge } from './status';
@@ -32,60 +29,50 @@ export function LessonListRow({
     lesson: SchoolLessonRow;
     last?: boolean;
 }) {
-    const colors = useThemeColors();
     const badge = getLessonStatusBadge(lesson.status);
 
     return (
-        <Pressable
-            accessibilityRole="button"
+        <NavRow
+            label={lesson.studentName}
+            description={`kat. ${lesson.category} · ${lesson.topicLabel}`}
             accessibilityLabel={`Jazda ${formatDate(lesson.date)}, ${
                 lesson.studentName
             }. ${badge.label}`}
             onPress={() =>
                 router.push(schoolRoutes.lesson.format({ uuid: lesson.uuid }))
             }
-            className={cn(
-                'flex-row items-center gap-3 px-5 py-3 active:bg-muted',
-                !last && 'border-b border-border',
-            )}
+            last={last}
+            leading={
+                // Dates and times are scanned down a column rather than read
+                // (DESIGN.md §5), and fontVariant is a text style: on the View
+                // it would apply to nothing.
+                <View className="items-end self-center">
+                    <Text
+                        className="text-caption text-muted-foreground"
+                        style={TABULAR}
+                    >
+                        {formatDate(lesson.date)}
+                    </Text>
+                    <Text weight="bold" className="text-dense" style={TABULAR}>
+                        {formatLessonTime(lesson.startTime)}
+                    </Text>
+                    <Text
+                        className="text-caption text-muted-foreground"
+                        style={TABULAR}
+                    >
+                        {formatLessonTime(lesson.endTime)}
+                    </Text>
+                </View>
+            }
         >
-            {/* Dates and times are scanned down a column rather than read
-                (DESIGN.md §5), and fontVariant is a text style: on the View it
-                would apply to nothing. */}
-            <View className="items-end">
-                <Text
-                    className="text-caption text-muted-foreground"
-                    style={TABULAR}
-                >
-                    {formatDate(lesson.date)}
-                </Text>
-                <Text weight="bold" className="text-dense" style={TABULAR}>
-                    {formatLessonTime(lesson.startTime)}
-                </Text>
-                <Text
-                    className="text-caption text-muted-foreground"
-                    style={TABULAR}
-                >
-                    {formatLessonTime(lesson.endTime)}
-                </Text>
-            </View>
-
-            <View className="flex-1 gap-0.5">
-                <Text weight="bold">{lesson.studentName}</Text>
-                <Text className="text-dense text-muted-foreground">
-                    {`kat. ${lesson.category} · ${lesson.topicLabel}`}
-                </Text>
-                <Text
-                    className={cn(
-                        'text-caption',
-                        STATUS_TEXT[badge.variant] ?? 'text-muted-foreground',
-                    )}
-                >
-                    {badge.label}
-                </Text>
-            </View>
-
-            <ChevronRight size={20} color={colors['muted-foreground']} />
-        </Pressable>
+            <Text
+                className={cn(
+                    'text-caption',
+                    STATUS_TEXT[badge.variant] ?? 'text-muted-foreground',
+                )}
+            >
+                {badge.label}
+            </Text>
+        </NavRow>
     );
 }

@@ -66,7 +66,7 @@ describe('FeedTaskRow', () => {
         // task is, the stripe only ranks it.
         render(<FeedTaskRow task={task()} />);
         expect(
-            screen.getByTestId('feed-task-tone', {
+            screen.getByTestId('nav-row-stripe', {
                 includeHiddenElements: true,
             }),
         ).toBeTruthy();

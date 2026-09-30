@@ -14,7 +14,7 @@ import { courseRoutes, tabRoutes } from '@/lib/routes';
 
 // The same four tones the design system uses elsewhere, so a row here means the
 // same thing as a badge on a course screen.
-export type FeedTaskTone = 'primary' | 'warning' | 'info' | 'success';
+type FeedTaskTone = 'primary' | 'warning' | 'info' | 'success';
 
 interface FeedTaskAction {
     label: string;

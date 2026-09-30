@@ -1,9 +1,6 @@
-import { Pressable, View, type TextStyle } from 'react-native';
+import { View, type TextStyle } from 'react-native';
 
-import { ChevronRight } from 'lucide-react-native';
-
-import { ProgressBar, Text } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { NavRow, ProgressBar, Text } from '@/components/ui';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
 import { type TheoryCategory } from './api';
@@ -37,43 +34,37 @@ export function CategoryRow({
     const accent = colors[ACCENT[category.iconColor ?? 'navy'] ?? 'secondary'];
 
     return (
-        <Pressable
-            onPress={onPress}
-            accessibilityRole="button"
+        <NavRow
+            label={category.name}
+            description={category.description}
             accessibilityLabel={`${category.name}, ${category.completedQuestions} z ${category.totalQuestions} pytań`}
-            className={cn(
-                'gap-2 px-5 py-3 active:bg-muted',
-                !last && 'border-b border-border',
-            )}
-        >
-            <View className="flex-row items-center gap-3">
+            onPress={onPress}
+            last={last}
+            // The nudge centres the 12 px dot on the name's line.
+            leading={
                 <View
                     aria-hidden
-                    className="h-3 w-3 rounded-full"
+                    className="mt-1.5 h-3 w-3 rounded-full"
                     style={{ backgroundColor: accent }}
                 />
-                <Text weight="bold" className="flex-1">
-                    {category.name}
-                </Text>
+            }
+            trailing={
                 <Text
                     className="text-caption text-muted-foreground"
                     style={TABULAR}
                 >
                     {`${category.completedQuestions}/${category.totalQuestions}`}
                 </Text>
-                <ChevronRight size={18} color={colors['muted-foreground']} />
+            }
+        >
+            <View className="pt-1.5">
+                <ProgressBar
+                    done={category.completedQuestions}
+                    total={category.totalQuestions}
+                    size="sm"
+                    color={accent}
+                />
             </View>
-
-            <Text className="text-dense text-muted-foreground">
-                {category.description}
-            </Text>
-
-            <ProgressBar
-                done={category.completedQuestions}
-                total={category.totalQuestions}
-                size="sm"
-                color={accent}
-            />
-        </Pressable>
+        </NavRow>
     );
 }
