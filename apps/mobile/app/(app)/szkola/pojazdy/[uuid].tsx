@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 
+import { ValidityRow } from '@/components/ValidityRow';
 import {
     Badge,
     Card,
@@ -20,8 +21,6 @@ import {
     VEHICLE_TRANSMISSION,
     getVehicleNotice,
 } from '@/features/vehicles/status';
-import { isValidityExpired } from '@/features/vehicles/validity';
-import { formatDate } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
@@ -132,16 +131,19 @@ export default function VehicleDetailScreen() {
                                     label="Przegląd"
                                     iso={data.inspectionValidUntil}
                                     today={today}
+                                    expiredHint="wygasł"
                                 />
                                 <ValidityRow
                                     label="OC"
                                     iso={data.insuranceValidUntil}
                                     today={today}
+                                    expiredHint="wygasł"
                                 />
                                 <ValidityRow
                                     label="AC"
                                     iso={data.autocascoValidUntil}
                                     today={today}
+                                    expiredHint="wygasł"
                                     last
                                 />
                             </Group>
@@ -169,29 +171,5 @@ export default function VehicleDetailScreen() {
                 </QueryState>
             </SchoolGate>
         </Screen>
-    );
-}
-
-/** The phrase carries the state as well as the colour, because colour is never the only signal. */
-function ValidityRow({
-    label,
-    iso,
-    today,
-    last = false,
-}: {
-    label: string;
-    iso: string | null;
-    today: Date;
-    last?: boolean;
-}) {
-    const expired = isValidityExpired(iso, today);
-    return (
-        <Row
-            label={label}
-            value={iso ? formatDate(iso) : 'brak'}
-            hint={expired ? 'wygasł' : undefined}
-            danger={expired}
-            last={last}
-        />
     );
 }

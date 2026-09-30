@@ -3,12 +3,12 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 
+import { ValidityRow } from '@/components/ValidityRow';
 import { Group, QueryState, Row, Screen, ScreenHeader } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StaffAccessPanel } from '@/features/staff/StaffAccessPanel';
 import { fetchStaffMember } from '@/features/staff/api';
-import { isValidityExpired } from '@/features/vehicles/validity';
 import { formatDate } from '@/lib/date';
 import { fullName } from '@/lib/fullName';
 import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
@@ -94,16 +94,19 @@ export default function StaffMemberScreen() {
                                     label="Badanie lekarskie"
                                     iso={data.medicalExamValidUntil}
                                     today={today}
+                                    expiredHint="po terminie"
                                 />
                                 <ValidityRow
                                     label="Badanie psychologiczne"
                                     iso={data.psychologicalExamValidUntil}
                                     today={today}
+                                    expiredHint="po terminie"
                                 />
                                 <ValidityRow
                                     label="Legitymacja instruktora"
                                     iso={data.instructorLicenceValidUntil}
                                     today={today}
+                                    expiredHint="po terminie"
                                     last
                                 />
                             </Group>
@@ -146,29 +149,5 @@ export default function StaffMemberScreen() {
                 </QueryState>
             </SchoolGate>
         </Screen>
-    );
-}
-
-/** One neutral phrase beats three inflected copies; a separate hint, so it survives without colour. */
-function ValidityRow({
-    label,
-    iso,
-    today,
-    last = false,
-}: {
-    label: string;
-    iso: string | null;
-    today: Date;
-    last?: boolean;
-}) {
-    const expired = isValidityExpired(iso, today);
-    return (
-        <Row
-            label={label}
-            value={iso ? formatDate(iso) : 'brak'}
-            hint={expired ? 'po terminie' : undefined}
-            danger={expired}
-            last={last}
-        />
     );
 }

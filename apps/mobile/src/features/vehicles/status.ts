@@ -1,5 +1,6 @@
+import { isValidityExpired } from '@/lib/date';
+
 import { type Vehicle } from './api';
-import { isValidityExpired } from './validity';
 
 // One status, one label, one glyph on both platforms. Mobile used to keep its copy
 // inside `VehicleRow` where nothing could import it, so the next screen that needed

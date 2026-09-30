@@ -1,12 +1,4 @@
-import { formatDate, toISODate } from '@/lib/date';
-
-// String compare of `YYYY-MM-DD` is timezone-safe: parsing to `Date` first is how a
-// car goes out of service a day early for somebody in another zone. Its own module,
-// because the fleet list, the vehicle detail and the staff profile all ask it.
-export function isValidityExpired(iso: string | null, today: Date): boolean {
-    if (!iso) return false;
-    return iso.slice(0, 10) < toISODate(today);
-}
+import { formatDate, isValidityExpired } from '@/lib/date';
 
 export type ValidityPaper = {
     label: string;

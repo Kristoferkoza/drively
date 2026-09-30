@@ -2,11 +2,7 @@ import { vehicleSchema } from '@/features/vehicles/api';
 import { fireEvent, renderWithProviders, screen } from '@/test';
 
 import { VehicleRow } from './VehicleRow';
-import {
-    describeValidity,
-    isValidityExpired,
-    nearestValidity,
-} from './validity';
+import { describeValidity, nearestValidity } from './validity';
 
 const noop = () => {};
 
@@ -30,20 +26,6 @@ const makeVehicle = (overrides: Record<string, unknown>) =>
         completedLessonsCount: 0,
         ...overrides,
     });
-
-describe('isValidityExpired', () => {
-    const today = new Date(2026, 0, 10); // 2026-01-10
-
-    it('is false for a null date', () => {
-        expect(isValidityExpired(null, today)).toBe(false);
-    });
-
-    it('is true strictly before today, false on/after today', () => {
-        expect(isValidityExpired('2026-01-05', today)).toBe(true);
-        expect(isValidityExpired('2026-01-10', today)).toBe(false); // equal
-        expect(isValidityExpired('2026-02-01', today)).toBe(false);
-    });
-});
 
 describe('nearestValidity', () => {
     const today = new Date(2026, 0, 10);

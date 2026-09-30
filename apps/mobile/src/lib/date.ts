@@ -76,6 +76,13 @@ export function toISODate(date: Date): string {
     )}`;
 }
 
+// String compare of `YYYY-MM-DD` is timezone-safe: parsing to `Date` first is how a
+// paper expires a day early for somebody in another zone.
+export function isValidityExpired(iso: string | null, today: Date): boolean {
+    if (!iso) return false;
+    return iso.slice(0, 10) < toISODate(today);
+}
+
 // "HH:MM" for a Date, the clock format every picker and form sends back.
 export function toClockTime(date: Date): string {
     return `${pad(date.getHours())}:${pad(date.getMinutes())}`;

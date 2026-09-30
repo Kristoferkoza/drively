@@ -89,6 +89,18 @@ describe('VehicleDetailScreen', () => {
         expect(await screen.findByText('Kategoria')).toBeTruthy();
         expect(screen.queryByText('Brak terminów')).toBeNull();
         expect(screen.queryByText('Termin minął')).toBeNull();
+        expect(screen.queryByText('wygasł')).toBeNull();
+    });
+
+    it('marks only the lapsed paper as expired in the validity group', async () => {
+        mockedFetchSchoolVehicle.mockResolvedValue(
+            vehicle({ inspectionValidUntil: '2020-01-01' }),
+        );
+
+        renderWithProviders(<VehicleDetailScreen />);
+
+        expect(await screen.findByText('01.01.2020')).toBeTruthy();
+        expect(screen.getAllByText('wygasł')).toHaveLength(1);
     });
 
     it('keeps the licence category readable when the plate is the only other place it appears', async () => {
