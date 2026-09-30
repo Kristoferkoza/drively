@@ -2,48 +2,13 @@
 
 import { CheckCircle2, LockKeyhole, UserCheck } from 'lucide-react';
 
-import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ConfirmActionButton } from '@/components/ConfirmActionButton';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 
 import {
     type LessonDocumentationPermissions,
     type LessonOfficialEntry,
 } from '@/lib/lesson/schemas/documentation';
-
-const ActionConfirmButton = ({
-    title,
-    description,
-    confirmLabel,
-    icon: Icon,
-    pending,
-    onConfirm,
-}: {
-    title: string;
-    description: string;
-    confirmLabel: string;
-    icon: typeof CheckCircle2;
-    pending?: boolean;
-    onConfirm: () => void;
-}) => (
-    <ConfirmDialog
-        trigger={
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                icon={Icon}
-                loading={pending}
-            >
-                {confirmLabel}
-            </Button>
-        }
-        title={title}
-        description={description}
-        confirmLabel={confirmLabel}
-        onConfirm={onConfirm}
-    />
-);
 
 export const OfficialEntryActions = ({
     entry,
@@ -118,7 +83,7 @@ export const OfficialEntryActions = ({
 
                     <div className="flex flex-col gap-2 sm:flex-row">
                         {canSignInstructor && (
-                            <ActionConfirmButton
+                            <ConfirmActionButton
                                 title="Podpisać wpis jako instruktor?"
                                 description="Potwierdzasz, że dane we wpisie oficjalnym są kompletne i zgodne z przeprowadzoną lekcją. Po podpisie wpis jest zamknięty i każda zmiana wymaga zgłoszenia korekty."
                                 confirmLabel="Podpisz jako instruktor"
@@ -128,7 +93,7 @@ export const OfficialEntryActions = ({
                             />
                         )}
                         {canConfirmStudent && (
-                            <ActionConfirmButton
+                            <ConfirmActionButton
                                 title="Odnotować podpis papierowy kursanta?"
                                 description="Odnotowujesz podpis, który kursant złożył na papierze. Podpis w systemie kursant składa sam, w swoim panelu kursu, i tamta ścieżka jest domyślna."
                                 confirmLabel="Odnotuj podpis papierowy"
@@ -138,7 +103,7 @@ export const OfficialEntryActions = ({
                             />
                         )}
                         {canLock && (
-                            <ActionConfirmButton
+                            <ConfirmActionButton
                                 title="Zablokować wpis oficjalny?"
                                 description="Po zablokowaniu wpisu dalsze zmiany będą wymagały osobnego procesu korekty. Upewnij się, że podpis instruktora i kursanta są poprawne."
                                 confirmLabel="Zablokuj wpis"

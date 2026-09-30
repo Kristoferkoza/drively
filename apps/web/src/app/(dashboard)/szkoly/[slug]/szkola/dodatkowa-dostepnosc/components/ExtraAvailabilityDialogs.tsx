@@ -11,12 +11,68 @@ import { schoolRoutes } from '@/lib/routes';
 import type { TimeRange } from '@/lib/time';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
+import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/date-exception-helpers';
 import type {
     ExtraAvailabilityConfirmation,
     ExtraAvailabilityExistingTermConflict,
     ExtraAvailabilityVacationConflict,
 } from './extra-availability-editor-helpers';
 import { getSuggestedHours } from './extra-availability-editor-helpers';
+
+// Both refusals show the day asked for and the entries standing in its way;
+// only the heading and the advice differ.
+const ConflictSummary = ({
+    conflict,
+    entries,
+    heading,
+    explanation,
+}: {
+    conflict: { date: string; from: string; to: string };
+    entries: EditableAvailabilityDateException[];
+    heading: string;
+    explanation: string;
+}) => (
+    <div className="w-full space-y-4 text-left text-sm">
+        <div className="w-full rounded-md border p-4">
+            <p className="font-bold">
+                {formatDate(conflict.date, { long: true })}
+            </p>
+            <p className="text-muted-foreground mt-1">
+                Wybrany zakres: {conflict.from} - {conflict.to}
+            </p>
+        </div>
+
+        <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
+            <div className="flex gap-3">
+                <AlertTriangle
+                    className="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                />
+                <div className="space-y-1">
+                    <p className="font-bold">{heading}</p>
+                    <p>{explanation}</p>
+                </div>
+            </div>
+
+            <div className="space-y-2">
+                {entries.map((entry) => (
+                    <div
+                        key={`${entry.date}-${entry.from}-${entry.to}-${entry.note}`}
+                        className="bg-background/80 w-full rounded-lg p-3"
+                    >
+                        <p className="font-bold">
+                            {formatDate(entry.date, { long: true })}
+                        </p>
+                        <p className="text-xs">
+                            {entry.from} - {entry.to}
+                            {entry.note ? ` · ${entry.note}` : ''}
+                        </p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    </div>
+);
 
 interface ExtraAvailabilityVacationConflictDialogProps {
     schoolSlug: string;
@@ -38,63 +94,14 @@ export const ExtraAvailabilityVacationConflictDialog = ({
         contentClassName="sm:max-w-2xl"
         title="Najpierw usuń urlop"
         description={
-            <div className="w-full space-y-4 text-left text-sm">
-                {conflict && (
-                    <>
-                        <div className="w-full rounded-md border p-4">
-                            <p className="font-bold">
-                                {formatDate(conflict.date, {
-                                    long: true,
-                                })}
-                            </p>
-                            <p className="text-muted-foreground mt-1">
-                                Wybrany zakres: {conflict.from} - {conflict.to}
-                            </p>
-                        </div>
-
-                        <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
-                            <div className="flex gap-3">
-                                <AlertTriangle
-                                    className="mt-0.5 size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                <div className="space-y-1">
-                                    <p className="font-bold">
-                                        Ten termin wypada w czasie zaplanowanego
-                                        urlopu.
-                                    </p>
-                                    <p>
-                                        Usuń najpierw urlop albo niedostępność z
-                                        tego dnia, a potem dodaj dodatkowy
-                                        termin pracy.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="space-y-2">
-                                {conflict.vacations.map((vacation) => (
-                                    <div
-                                        key={`${vacation.date}-${vacation.from}-${vacation.to}-${vacation.note}`}
-                                        className="bg-background/80 w-full rounded-lg p-3"
-                                    >
-                                        <p className="font-bold">
-                                            {formatDate(vacation.date, {
-                                                long: true,
-                                            })}
-                                        </p>
-                                        <p className="text-xs">
-                                            {vacation.from} - {vacation.to}
-                                            {vacation.note
-                                                ? ` · ${vacation.note}`
-                                                : ''}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </>
-                )}
-            </div>
+            conflict && (
+                <ConflictSummary
+                    conflict={conflict}
+                    entries={conflict.vacations}
+                    heading="Ten termin wypada w czasie zaplanowanego urlopu."
+                    explanation="Usuń najpierw urlop albo niedostępność z tego dnia, a potem dodaj dodatkowy termin pracy."
+                />
+            )
         }
         cancelLabel="Wróć"
         confirmLabel="Przejdź do urlopów"
@@ -120,62 +127,14 @@ export const ExtraAvailabilityExistingTermConflictDialog = ({
         contentClassName="sm:max-w-2xl"
         title="Ten termin już częściowo istnieje"
         description={
-            <div className="w-full space-y-4 text-left text-sm">
-                {conflict && (
-                    <>
-                        <div className="w-full rounded-md border p-4">
-                            <p className="font-bold">
-                                {formatDate(conflict.date, {
-                                    long: true,
-                                })}
-                            </p>
-                            <p className="text-muted-foreground mt-1">
-                                Wybrany zakres: {conflict.from} - {conflict.to}
-                            </p>
-                        </div>
-
-                        <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">
-                            <div className="flex gap-3">
-                                <AlertTriangle
-                                    className="mt-0.5 size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                <div className="space-y-1">
-                                    <p className="font-bold">
-                                        Wybrany zakres pokrywa się z innym
-                                        dodatkowym terminem.
-                                    </p>
-                                    <p>
-                                        Zmień godziny albo usuń wcześniejszy
-                                        wpis z listy dodatkowych terminów.
-                                        Dzięki temu w grafiku nie pojawią się
-                                        zdublowane zakresy.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="space-y-2">
-                                {conflict.existingTerms.map((term) => (
-                                    <div
-                                        key={`${term.date}-${term.from}-${term.to}-${term.note}`}
-                                        className="bg-background/80 w-full rounded-lg p-3"
-                                    >
-                                        <p className="font-bold">
-                                            {formatDate(term.date, {
-                                                long: true,
-                                            })}
-                                        </p>
-                                        <p className="text-xs">
-                                            {term.from} - {term.to}
-                                            {term.note ? ` · ${term.note}` : ''}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </>
-                )}
-            </div>
+            conflict && (
+                <ConflictSummary
+                    conflict={conflict}
+                    entries={conflict.existingTerms}
+                    heading="Wybrany zakres pokrywa się z innym dodatkowym terminem."
+                    explanation="Zmień godziny albo usuń wcześniejszy wpis z listy dodatkowych terminów. Dzięki temu w grafiku nie pojawią się zdublowane zakresy."
+                />
+            )
         }
         cancelLabel="Wróć"
     />

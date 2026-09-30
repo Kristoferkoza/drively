@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, UserCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { Button } from '@/components/ui/button';
+import { ConfirmActionButton } from '@/components/ConfirmActionButton';
 
 import type { FormState } from '@/types/form-state';
 
@@ -27,40 +26,6 @@ interface ExamSheetSignatureActionsProps {
     studentSignedAt: Date | null;
     canSign: boolean;
 }
-
-const SignConfirmButton = ({
-    title,
-    description,
-    confirmLabel,
-    icon: Icon,
-    pending,
-    onConfirm,
-}: {
-    title: string;
-    description: string;
-    confirmLabel: string;
-    icon: typeof CheckCircle2;
-    pending: boolean;
-    onConfirm: () => void;
-}) => (
-    <ConfirmDialog
-        trigger={
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                icon={Icon}
-                loading={pending}
-            >
-                {confirmLabel}
-            </Button>
-        }
-        title={title}
-        description={description}
-        confirmLabel={confirmLabel}
-        onConfirm={onConfirm}
-    />
-);
 
 /** Both signatures are confirmed in person by staff, one action each, examiner first. */
 export const ExamSheetSignatureActions = ({
@@ -114,7 +79,7 @@ export const ExamSheetSignatureActions = ({
     return (
         <div data-exam-sheet-print-chrome className="flex flex-wrap gap-2 pt-2">
             {canSignAsExaminer && (
-                <SignConfirmButton
+                <ConfirmActionButton
                     title="Podpisać arkusz jako egzaminator?"
                     description="Potwierdzasz, że zakres i wynik na arkuszu są zgodne z przeprowadzonym egzaminem. Po podpisie kursant może potwierdzić swój podpis."
                     confirmLabel="Podpisz jako egzaminator"
@@ -132,7 +97,7 @@ export const ExamSheetSignatureActions = ({
                 />
             )}
             {canConfirmStudent && (
-                <SignConfirmButton
+                <ConfirmActionButton
                     title="Potwierdzić podpis kursanta?"
                     description="Użyj tej akcji po uzyskaniu potwierdzenia kursanta, obecnego przy egzaminie, że zapoznał się z arkuszem."
                     confirmLabel="Potwierdź podpis kursanta"
