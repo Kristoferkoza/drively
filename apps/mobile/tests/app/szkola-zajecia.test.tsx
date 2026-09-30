@@ -147,9 +147,7 @@ describe('SchoolLessonsCalendarScreen', () => {
         // is not, because "why is Tuesday empty" needs the row that answers it.
         expect(screen.getByText('Odwołana')).toBeTruthy();
 
-        expect(
-            screen.getAllByTestId('school-agenda-marker', HIDDEN),
-        ).toHaveLength(1);
+        expect(screen.getAllByTestId('nav-row-stripe', HIDDEN)).toHaveLength(1);
         expect(
             screen.getByLabelText(/Anna Nowak/).props.accessibilityLabel,
         ).toContain('Najbliższa');
@@ -170,16 +168,16 @@ describe('SchoolLessonsCalendarScreen', () => {
 
     it('drops the next-drive claim once another week is displayed', async () => {
         renderWithProviders(<SchoolLessonsCalendarScreen />);
-        await screen.findByTestId('school-agenda-marker', HIDDEN);
+        await screen.findByTestId('nav-row-stripe', HIDDEN);
 
         fireEvent.press(screen.getByLabelText('Następny tydzień'));
 
         expect(await screen.findByText('Ewa Zielińska')).toBeTruthy();
         // The query only ever returns the week on screen, so the first drive of
         // week +1 is not the next drive: the real one is still this week.
-        expect(
-            screen.queryAllByTestId('school-agenda-marker', HIDDEN),
-        ).toHaveLength(0);
+        expect(screen.queryAllByTestId('nav-row-stripe', HIDDEN)).toHaveLength(
+            0,
+        );
         expect(
             within(screen.getByTestId('screen-header-stats')).queryByText(
                 '08.09, 08:00',
@@ -190,7 +188,7 @@ describe('SchoolLessonsCalendarScreen', () => {
         fireEvent.press(screen.getByText('Wróć do bieżącego tygodnia'));
 
         expect(
-            await screen.findByTestId('school-agenda-marker', HIDDEN),
+            await screen.findByTestId('nav-row-stripe', HIDDEN),
         ).toBeTruthy();
     });
 

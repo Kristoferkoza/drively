@@ -1,13 +1,14 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, ChevronRight } from 'lucide-react-native';
+import { BookOpen } from 'lucide-react-native';
 
 import {
     Badge,
     EmptyState,
     Group,
+    NavRow,
     ProgressBar,
     QueryState,
     Screen,
@@ -18,12 +19,10 @@ import { fetchMyCourses, type MyCourse } from '@/features/courses/api';
 import { describeNextLesson } from '@/features/courses/nextLesson';
 import { COURSE_STATUS } from '@/features/courses/status';
 import { formatPracticeAmount } from '@/features/lessons/status';
-import { cn } from '@/lib/cn';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { courseRoutes } from '@/lib/routes';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 /** Rows, not cards: they make a second course comparable, which is why this screen exists. */
 export default function CoursesScreen() {
@@ -100,16 +99,30 @@ export default function CoursesScreen() {
 
 /** A chip on every row carries no information: the same status everywhere is the rule, and it recedes. */
 function CourseRow({ course, last }: { course: MyCourse; last: boolean }) {
-    const colors = useThemeColors();
     const title = course.courseLabel?.trim() || `Kategoria ${course.category}`;
     const { done, required } = course.progress.practice;
     const status = COURSE_STATUS[course.status];
     const unread = course.chatUnreadCount;
     const nextLesson = describeNextLesson(course);
+    const badges = (
+        <>
+            {course.status !== 'ACTIVE' && (
+                <Badge variant={status.variant}>{status.label}</Badge>
+            )}
+            {unread > 0 && (
+                <Badge variant="warning">
+                    {`${unread} ${plural(unread, 'nowa', 'nowe', 'nowych')}`}
+                </Badge>
+            )}
+        </>
+    );
 
     return (
-        <Pressable
-            accessibilityRole="button"
+        <NavRow
+            label={title}
+            badge={
+                course.status !== 'ACTIVE' || unread > 0 ? badges : undefined
+            }
             accessibilityLabel={
                 unread > 0
                     ? `Otwórz kurs ${title}, nieprzeczytane wiadomości: ${unread}`
@@ -118,56 +131,35 @@ function CourseRow({ course, last }: { course: MyCourse; last: boolean }) {
             onPress={() =>
                 router.push(courseRoutes.detail.format({ uuid: course.uuid }))
             }
-            className={cn(
-                'flex-row items-center gap-3 px-5 py-4 active:bg-muted',
-                !last && 'border-b border-border',
-            )}
+            last={last}
         >
-            <View className="flex-1 gap-1">
-                <View className="flex-row items-center gap-2">
-                    <Text weight="bold" className="shrink">
-                        {title}
-                    </Text>
-                    {course.status !== 'ACTIVE' && (
-                        <Badge variant={status.variant}>{status.label}</Badge>
-                    )}
-                    {unread > 0 && (
-                        <Badge variant="warning">
-                            {`${unread} ${plural(unread, 'nowa', 'nowe', 'nowych')}`}
-                        </Badge>
-                    )}
-                </View>
+            <Text className="text-caption text-muted-foreground">
+                {`${course.school.name}, ${course.school.city}`}
+            </Text>
 
-                <Text className="text-caption text-muted-foreground">
-                    {`${course.school.name}, ${course.school.city}`}
+            <View className="gap-1 pt-1">
+                <Text
+                    className="text-caption text-muted-foreground"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                >
+                    {/* Half-hour steps are the norm, and a raw JS number
+                        writes them with a decimal point in the middle of
+                        Polish copy. */}
+                    {`Jazdy: ${formatPracticeAmount(done)} z ${formatPracticeAmount(
+                        required,
+                    )} godzin`}
                 </Text>
-
-                <View className="gap-1 pt-1">
-                    <Text
-                        className="text-caption text-muted-foreground"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                    >
-                        {/* Half-hour steps are the norm, and a raw JS number
-                            writes them with a decimal point in the middle of
-                            Polish copy. */}
-                        {`Jazdy: ${formatPracticeAmount(done)} z ${formatPracticeAmount(
-                            required,
-                        )} godzin`}
-                    </Text>
-                    <ProgressBar done={done} total={required} />
-                </View>
-
-                {nextLesson && (
-                    <Text
-                        className="text-caption text-muted-foreground"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                    >
-                        {`Najbliższa jazda: ${nextLesson}`}
-                    </Text>
-                )}
+                <ProgressBar done={done} total={required} />
             </View>
 
-            <ChevronRight size={20} color={colors['muted-foreground']} />
-        </Pressable>
+            {nextLesson && (
+                <Text
+                    className="text-caption text-muted-foreground"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                >
+                    {`Najbliższa jazda: ${nextLesson}`}
+                </Text>
+            )}
+        </NavRow>
     );
 }

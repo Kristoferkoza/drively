@@ -15,6 +15,7 @@ import {
     Button,
     EmptyState,
     Group,
+    HoursColumn,
     Label,
     NavRow,
     QueryState,
@@ -62,7 +63,6 @@ const CLOCK_TICK_MS = 60_000;
 // The backend answers with the caller's own calendar, or a default instructor's
 // for a manager who may view all.
 export default function SchoolLessonsCalendarScreen() {
-    const colors = useThemeColors();
     const access = useSchoolAccess('lessons:view');
     // Weeks away from the current one, so "current week" is a comparison with
     // zero rather than a date match that midnight or new year could break.
@@ -217,9 +217,6 @@ export default function SchoolLessonsCalendarScreen() {
                                                 ? markerWord
                                                 : ''
                                         }
-                                        chevronColor={
-                                            colors['muted-foreground']
-                                        }
                                     />
                                 )}
                                 showsVerticalScrollIndicator={false}
@@ -317,12 +314,10 @@ function DayHeading({
 function AgendaRow({
     event,
     marker,
-    chevronColor,
 }: {
     event: CalendarEvent;
     /** The one word this row is marked with, or '' for every other row. */
     marker: string;
-    chevronColor: string;
 }) {
     // Only a lesson has a detail screen; slots and availability are background.
     const lessonUuid =
@@ -342,81 +337,49 @@ function AgendaRow({
         .filter(Boolean)
         .join('. ');
 
-    const row = (
-        <View
-            // The stripe sits inside the gutter, so a marked row keeps the same
-            // time column as its neighbours.
-            className="relative min-h-[56px] flex-row items-center gap-3 border-b border-border px-5 py-3"
-            accessible={lessonUuid === null}
-            accessibilityLabel={lessonUuid === null ? spoken : undefined}
-        >
-            {marker !== '' && (
-                <View
-                    testID="school-agenda-marker"
-                    aria-hidden
-                    // `--primary`, not `--marker`: the marker token belongs to
-                    // the `Card` primitive, and this is a row.
-                    className="absolute bottom-0 left-0 top-0 w-1 bg-primary"
-                />
-            )}
-
-            <View className="items-end">
-                <Text weight="bold" className="text-dense" style={TABULAR}>
-                    {event.startTime}
-                </Text>
-                <Text
-                    className="text-caption text-muted-foreground"
-                    style={TABULAR}
-                >
-                    {event.endTime}
-                </Text>
-            </View>
-
-            <View className="flex-1 gap-0.5">
-                <Text weight="bold" numberOfLines={1} className="text-dense">
-                    {event.title}
-                </Text>
-
-                {event.statusLabel !== '' && (
-                    <Text
-                        numberOfLines={1}
-                        className={cn('text-dense', statusColour(event))}
-                    >
-                        {event.statusLabel}
-                    </Text>
-                )}
-
-                {event.subtitle !== '' && (
-                    <Text
-                        numberOfLines={1}
-                        className="text-caption text-muted-foreground"
-                    >
-                        {event.subtitle}
-                    </Text>
-                )}
-            </View>
-
-            {marker !== '' && <Label className="text-link">{marker}</Label>}
-
-            {lessonUuid !== null && (
-                <ChevronRight size={18} color={chevronColor} />
-            )}
-        </View>
-    );
-
-    if (lessonUuid === null) return row;
-
     return (
-        <Pressable
-            accessibilityRole="button"
+        <NavRow
             accessibilityLabel={spoken}
-            onPress={() =>
-                router.push(schoolRoutes.lesson.format({ uuid: lessonUuid }))
+            stripe={marker !== '' ? 'primary' : undefined}
+            leading={
+                <HoursColumn start={event.startTime} end={event.endTime} />
             }
-            className="active:bg-muted"
+            trailing={
+                marker !== '' ? (
+                    <Label className="text-link">{marker}</Label>
+                ) : undefined
+            }
+            onPress={
+                lessonUuid === null
+                    ? undefined
+                    : () =>
+                          router.push(
+                              schoolRoutes.lesson.format({ uuid: lessonUuid }),
+                          )
+            }
         >
-            {row}
-        </Pressable>
+            <Text weight="bold" numberOfLines={1} className="text-dense">
+                {event.title}
+            </Text>
+
+            {event.statusLabel !== '' && (
+                <Text
+                    numberOfLines={1}
+                    className={cn('text-dense', statusColour(event))}
+                >
+                    {event.statusLabel}
+                </Text>
+            )}
+
+            {event.subtitle !== '' && (
+                <Text
+                    numberOfLines={1}
+                    className="text-caption text-muted-foreground"
+                >
+                    {event.subtitle}
+                </Text>
+            )}
+        </NavRow>
     );
 }
 

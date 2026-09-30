@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, SectionList, View } from 'react-native';
+import { SectionList, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,7 +7,6 @@ import {
     AlertTriangle,
     CheckCheck,
     CheckCircle2,
-    ChevronRight,
     Inbox,
     Info,
     MailOpen,
@@ -19,6 +18,7 @@ import {
     Button,
     EmptyState,
     Label,
+    NavRow,
     QueryState,
     Screen,
     ScreenHeader,
@@ -316,96 +316,57 @@ function NotificationRow({
         .filter(Boolean)
         .join('. ');
 
-    const body = (
-        <View
-            className={cn(
-                'min-h-[44px] flex-row gap-3 border-b border-border px-5 py-3',
-                // Unread sits on the card surface, read recedes into the page.
-                // The rank is carried by the row, so nothing has to be repeated
-                // as a badge on each one.
-                unread ? 'bg-card' : 'bg-background',
-                first && 'border-t',
-            )}
-        >
-            {/* Aligned to the title's line rather than centred on the row: the
-                status belongs to what the notification says, and a fixed glyph
-                width keeps every title on the same vertical line. */}
-            <View aria-hidden className="pt-0.5">
-                <StatusIcon size={20} color={colors[mark.tone]} />
-            </View>
-
-            <View className="flex-1 gap-0.5">
-                <Text
-                    weight={unread ? 'bold' : 'regular'}
-                    className={cn(
-                        'text-dense',
-                        !unread && 'text-muted-foreground',
-                    )}
-                >
-                    {notification.title}
-                </Text>
-
-                {/* Clipped only when the row opens a screen that shows it all:
-                    many notifications lead nowhere, and there is no detail screen. */}
-                <Text
-                    numberOfLines={opensScreen ? 2 : undefined}
-                    className="text-caption text-muted-foreground"
-                >
-                    {notification.message}
-                </Text>
-
-                {meta !== '' && (
-                    <Text
-                        className="text-caption text-muted-foreground"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                    >
-                        {meta}
-                    </Text>
-                )}
-
-                {/* The backend names the action in its own words ("Opłać ratę")
-                    and nobody ever read it: the card was tappable and silent
-                    about where it led. */}
-                {opensScreen && notification.actionLabel ? (
-                    <Text
-                        weight="bold"
-                        className="pt-0.5 text-caption text-link"
-                    >
-                        {notification.actionLabel}
-                    </Text>
-                ) : null}
-            </View>
-
-            {opensScreen && (
-                // Centred on the row, not on its first line: the chevron
-                // belongs to the whole target, which is the whole row.
-                <View className="self-center">
-                    <ChevronRight
-                        size={20}
-                        color={colors['muted-foreground']}
-                    />
-                </View>
-            )}
-        </View>
-    );
-
-    if (!onPress) {
-        return (
-            <View accessible accessibilityLabel={label}>
-                {body}
-            </View>
-        );
-    }
-
     return (
-        <Pressable
-            accessibilityRole="button"
+        <NavRow
             accessibilityLabel={label}
-            accessibilityHint={accessibilityHint}
+            accessibilityHint={onPress ? accessibilityHint : undefined}
             onPress={onPress}
-            className="active:opacity-70"
+            chevron={opensScreen}
+            first={first}
+            // Unread sits on the card surface, read recedes into the page. The
+            // rank is carried by the row, so no badge repeats it on each one.
+            className={unread ? 'bg-card' : 'bg-background'}
+            leading={
+                // Aligned to the title's line rather than centred on the row: the
+                // status belongs to what the notification says.
+                <View aria-hidden className="pt-0.5">
+                    <StatusIcon size={20} color={colors[mark.tone]} />
+                </View>
+            }
         >
-            {body}
-        </Pressable>
+            <Text
+                weight={unread ? 'bold' : 'regular'}
+                className={cn('text-dense', !unread && 'text-muted-foreground')}
+            >
+                {notification.title}
+            </Text>
+
+            {/* Clipped only when the row opens a screen that shows it all:
+                many notifications lead nowhere, and there is no detail screen. */}
+            <Text
+                numberOfLines={opensScreen ? 2 : undefined}
+                className="text-caption text-muted-foreground"
+            >
+                {notification.message}
+            </Text>
+
+            {meta !== '' && (
+                <Text
+                    className="text-caption text-muted-foreground"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                >
+                    {meta}
+                </Text>
+            )}
+
+            {/* The backend names the action in its own words ("Opłać ratę")
+                and nobody ever read it: the card was tappable and silent
+                about where it led. */}
+            {opensScreen && notification.actionLabel ? (
+                <Text weight="bold" className="pt-0.5 text-caption text-link">
+                    {notification.actionLabel}
+                </Text>
+            ) : null}
+        </NavRow>
     );
 }

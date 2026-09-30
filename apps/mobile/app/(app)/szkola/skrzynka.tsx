@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     CheckCircle2,
-    ChevronRight,
     ClipboardList,
     MessageSquare,
 } from 'lucide-react-native';
@@ -47,7 +46,6 @@ import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 // The buckets and the urgency are the backend's answer, not a sort applied here.
 // Picking a bucket refetches under a new key, so the previous answer stays on
@@ -340,7 +338,6 @@ function InboxRow({
     busy: boolean;
     onCancelProposal: () => void;
 }) {
-    const colors = useThemeColors();
     const href = getItemHref(item);
     const parties = describeParties(item);
     const quickAction = getQuickAction(item);
@@ -355,89 +352,52 @@ function InboxRow({
     // announced the name twice and the deadline not at all.
     const spoken = [item.title, parties, meta].filter(Boolean).join('. ');
 
-    const content = (
-        <>
-            <View
-                aria-hidden
-                className="w-1 self-stretch rounded-sm"
-                style={{
-                    backgroundColor: item.urgent
-                        ? colors.destructive
-                        : 'transparent',
-                }}
-            />
-            <View className="flex-1 gap-0.5">
-                <Text weight="bold" className="text-dense">
-                    {item.title}
-                </Text>
-                {parties && (
-                    <Text className="text-caption text-muted-foreground">
-                        {parties}
-                    </Text>
-                )}
-                {meta && (
-                    <Text
-                        className={cn(
-                            'text-caption',
-                            item.urgent
-                                ? 'text-destructive'
-                                : 'text-muted-foreground',
-                        )}
-                        // A deadline is scanned down a column, not read
-                        // (DESIGN.md §5 point 4).
-                        style={{ fontVariant: ['tabular-nums'] }}
-                    >
-                        {meta}
-                    </Text>
-                )}
-                {/* The only one-tap action the queue offers: the row already
-                    carries the whole decision and withdrawing is reversible. */}
-                {quickAction === 'cancel-proposal' && (
-                    <View className="pt-2">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={busy}
-                            onPress={onCancelProposal}
-                        >
-                            Wycofaj propozycję
-                        </Button>
-                    </View>
-                )}
-            </View>
-            {href && (
-                <ChevronRight size={20} color={colors['muted-foreground']} />
-            )}
-        </>
-    );
-
-    const rowClassName =
-        'min-h-[44px] flex-row items-center gap-3 border-b border-border px-5 py-3';
-
-    if (href) {
-        return (
-            <Pressable
-                accessible
-                accessibilityRole="button"
-                accessibilityLabel={spoken}
-                onPress={() => router.push(href)}
-                className={cn(rowClassName, 'active:bg-muted')}
-            >
-                {content}
-            </Pressable>
-        );
-    }
-
     return (
-        <View
+        <NavRow
+            accessibilityLabel={spoken}
             // A row holding a button keeps its children reachable one by one:
-            // merging them into a single element would hide the button from a
-            // screen reader.
+            // merging them into a single element would hide the button.
             accessible={!quickAction}
-            accessibilityLabel={quickAction ? undefined : spoken}
-            className={rowClassName}
+            stripe={item.urgent ? 'destructive' : undefined}
+            onPress={href ? () => router.push(href) : undefined}
         >
-            {content}
-        </View>
+            <Text weight="bold" className="text-dense">
+                {item.title}
+            </Text>
+            {parties && (
+                <Text className="text-caption text-muted-foreground">
+                    {parties}
+                </Text>
+            )}
+            {meta && (
+                <Text
+                    className={cn(
+                        'text-caption',
+                        item.urgent
+                            ? 'text-destructive'
+                            : 'text-muted-foreground',
+                    )}
+                    // A deadline is scanned down a column, not read
+                    // (DESIGN.md §5 point 4).
+                    style={{ fontVariant: ['tabular-nums'] }}
+                >
+                    {meta}
+                </Text>
+            )}
+            {/* The only one-tap action the queue offers: the row already
+                carries the whole decision and withdrawing is reversible. */}
+            {quickAction === 'cancel-proposal' && (
+                <View className="pt-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onPress={onCancelProposal}
+                    >
+                        Wycofaj propozycję
+                    </Button>
+                </View>
+            )}
+        </NavRow>
     );
 }

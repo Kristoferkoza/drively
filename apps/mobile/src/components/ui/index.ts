@@ -8,6 +8,7 @@ export { Field } from './Field';
 export { FormError } from './FormError';
 export { FormField } from './FormField';
 export { Group, listHairlines, Row } from './Group';
+export { HoursColumn } from './HoursColumn';
 export { Input } from './Input';
 export { KeyboardAvoiding } from './KeyboardAvoiding';
 export { ListTruncationNotice } from './ListTruncationNotice';

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
-import { GraduationCap } from 'lucide-react-native';
+import { ChevronRight, GraduationCap } from 'lucide-react-native';
 
+import { Button } from './Button';
 import { NavRow } from './NavRow';
 import { Text } from './Text';
 
@@ -75,5 +76,62 @@ describe('NavRow', () => {
         expect(
             screen.getByText('Strefa kierowcy').props.numberOfLines,
         ).toBeUndefined();
+    });
+
+    it('reads a row with nowhere to go as one element, not a button', () => {
+        // A free slot in the agenda is not a door: no role that promises one.
+        render(
+            <NavRow
+                accessibilityLabel="Wolny termin, 10:00"
+                leading={<Text>10:00</Text>}
+            >
+                <Text>Wolny termin</Text>
+            </NavRow>,
+        );
+
+        expect(screen.queryByRole('button')).toBeNull();
+        expect(screen.getByLabelText('Wolny termin, 10:00')).toBeTruthy();
+        expect(screen.getByText('10:00')).toBeTruthy();
+        expect(screen.UNSAFE_queryAllByType(ChevronRight)).toHaveLength(0);
+    });
+
+    it('marks one row with a stripe and keeps a button inside it reachable', () => {
+        render(
+            <NavRow
+                accessibilityLabel="Propozycja instruktora"
+                accessible={false}
+                stripe="destructive"
+                onPress={noop}
+            >
+                <Text>Propozycja instruktora</Text>
+                <Button onPress={noop}>Wycofaj propozycję</Button>
+            </NavRow>,
+        );
+
+        expect(
+            screen.getByTestId('nav-row-stripe', {
+                includeHiddenElements: true,
+            }),
+        ).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: 'Wycofaj propozycję' }),
+        ).toBeTruthy();
+    });
+
+    it('acts in place without promising a destination when told so', () => {
+        render(
+            <NavRow
+                accessibilityLabel="Nieprzeczytane. Rata opłacona"
+                accessibilityHint="Oznacz jako przeczytane"
+                chevron={false}
+                onPress={noop}
+            >
+                <Text>Rata opłacona</Text>
+            </NavRow>,
+        );
+
+        const row = screen.getByRole('button');
+        expect(row.props.accessibilityHint).toBe('Oznacz jako przeczytane');
+        expect(screen.UNSAFE_queryAllByType(ChevronRight)).toHaveLength(0);
     });
 });

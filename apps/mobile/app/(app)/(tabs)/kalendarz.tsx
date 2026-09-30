@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Pressable, SectionList, View, type TextStyle } from 'react-native';
+import { SectionList, View, type TextStyle } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { CalendarDays, ChevronRight, ListFilter } from 'lucide-react-native';
+import { CalendarDays, ListFilter } from 'lucide-react-native';
 
 import {
     Button,
     EmptyState,
+    HoursColumn,
     Label,
+    NavRow,
     QueryState,
     Screen,
     ScreenHeader,
@@ -38,7 +40,6 @@ import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { courseRoutes } from '@/lib/routes';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 // Clock times and counters are scanned down a column rather than read
 // (DESIGN.md §5 point 4).
@@ -58,7 +59,6 @@ type CalendarView = 'plan' | 'all';
 // list, not a wall calendar. A lesson opens its course rather than growing a
 // second place to cancel, which would be a second place to word it wrong.
 export default function LearnerCalendarScreen() {
-    const colors = useThemeColors();
     const [showAll, setShowAll] = useState(false);
 
     const { dateFrom, dateTo } = useMemo(() => {
@@ -221,11 +221,7 @@ export default function LearnerCalendarScreen() {
                         // which day the rows under the thumb belong to.
                         stickySectionHeadersEnabled
                         renderItem={({ item }) => (
-                            <AgendaRow
-                                event={item}
-                                showSchool={manySchools}
-                                chevronColor={colors['muted-foreground']}
-                            />
+                            <AgendaRow event={item} showSchool={manySchools} />
                         )}
                         showsVerticalScrollIndicator={false}
                         onRefresh={calendar.refetch}
@@ -274,12 +270,10 @@ export default function LearnerCalendarScreen() {
 function AgendaRow({
     event,
     showSchool,
-    chevronColor,
 }: {
     event: CalendarEvent;
     /** Only when the timeline actually spans more than one school. */
     showSchool: boolean;
-    chevronColor: string;
 }) {
     const courseUuid = getEventCourseUuid(event);
     const awaiting = isAwaitingAnswer(event);
@@ -298,95 +292,60 @@ function AgendaRow({
         .filter(Boolean)
         .join('. ');
 
-    const row = (
-        <View
-            // The stripe sits inside the gutter rather than pushing the text
-            // across, so the time column stays a column even when the row above
-            // it is a proposal and this one is not.
-            className="relative min-h-[56px] flex-row items-center gap-3 border-b border-border px-5 py-3"
-            accessible={courseUuid === null}
-            accessibilityLabel={courseUuid === null ? spoken : undefined}
-        >
-            {awaiting && (
-                <View
-                    testID="calendar-row-awaiting"
-                    aria-hidden
-                    // The one exception this list marks, and never the only
-                    // signal: the status underneath says the same thing in
-                    // Polish (DESIGN.md §5).
-                    className="absolute bottom-0 left-0 top-0 w-1 bg-warning"
-                />
-            )}
-
-            <View className="items-end">
-                <Text weight="bold" className="text-dense" style={TABULAR}>
-                    {event.startTime}
-                </Text>
-                <Text
-                    className="text-caption text-muted-foreground"
-                    style={TABULAR}
-                >
-                    {event.endTime}
-                </Text>
-            </View>
-
-            <View className="flex-1 gap-0.5">
-                <Text weight="bold" numberOfLines={1} className="text-dense">
-                    {event.title}
-                </Text>
-
-                {event.statusLabel !== '' && (
-                    <Text
-                        weight={awaiting ? 'bold' : 'regular'}
-                        numberOfLines={1}
-                        className={cn('text-dense', statusColour(event.tone))}
-                    >
-                        {event.statusLabel}
-                    </Text>
-                )}
-
-                {meta !== '' && (
-                    <Text
-                        numberOfLines={1}
-                        className="text-caption text-muted-foreground"
-                    >
-                        {meta}
-                    </Text>
-                )}
-
-                {/* The school keeps a line of its own: the timeline spans every school,
-                    and on the meta line it was the first thing the ellipsis ate. */}
-                {school !== '' && (
-                    <Text
-                        numberOfLines={1}
-                        className="text-caption text-muted-foreground"
-                    >
-                        {school}
-                    </Text>
-                )}
-            </View>
-
-            {courseUuid !== null && (
-                <ChevronRight size={18} color={chevronColor} />
-            )}
-        </View>
-    );
-
-    // A row with no course is not a door. Making it look tappable would promise
-    // a screen that does not exist for a free slot or somebody's own schedule.
-    if (courseUuid === null) return row;
-
     return (
-        <Pressable
-            accessibilityRole="button"
+        <NavRow
             accessibilityLabel={spoken}
-            onPress={() =>
-                router.push(courseRoutes.detail.format({ uuid: courseUuid }))
+            // The one exception this list marks, and never the only signal: the
+            // status underneath says the same thing in Polish (DESIGN.md §5).
+            stripe={awaiting ? 'warning' : undefined}
+            leading={
+                <HoursColumn start={event.startTime} end={event.endTime} />
             }
-            className="active:bg-muted"
+            // A row with no course is not a door. Making it look tappable would
+            // promise a screen that does not exist for a free slot.
+            onPress={
+                courseUuid === null
+                    ? undefined
+                    : () =>
+                          router.push(
+                              courseRoutes.detail.format({ uuid: courseUuid }),
+                          )
+            }
         >
-            {row}
-        </Pressable>
+            <Text weight="bold" numberOfLines={1} className="text-dense">
+                {event.title}
+            </Text>
+
+            {event.statusLabel !== '' && (
+                <Text
+                    weight={awaiting ? 'bold' : 'regular'}
+                    numberOfLines={1}
+                    className={cn('text-dense', statusColour(event.tone))}
+                >
+                    {event.statusLabel}
+                </Text>
+            )}
+
+            {meta !== '' && (
+                <Text
+                    numberOfLines={1}
+                    className="text-caption text-muted-foreground"
+                >
+                    {meta}
+                </Text>
+            )}
+
+            {/* The school keeps a line of its own: the timeline spans every school,
+                and on the meta line it was the first thing the ellipsis ate. */}
+            {school !== '' && (
+                <Text
+                    numberOfLines={1}
+                    className="text-caption text-muted-foreground"
+                >
+                    {school}
+                </Text>
+            )}
+        </NavRow>
     );
 }
 

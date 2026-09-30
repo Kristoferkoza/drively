@@ -1,9 +1,8 @@
 {
   "limit": 400,
   "files": {
-    "apps/mobile/app/(app)/(tabs)/kalendarz.tsx": 465,
-    "apps/mobile/app/(app)/(tabs)/powiadomienia.tsx": 411,
-    "apps/mobile/app/(app)/(tabs)/praca.tsx": 577,
+    "apps/mobile/app/(app)/(tabs)/kalendarz.tsx": 424,
+    "apps/mobile/app/(app)/(tabs)/praca.tsx": 553,
     "apps/mobile/app/(app)/(tabs)/teoria/egzamin.tsx": 404,
     "apps/mobile/app/(app)/(tabs)/teoria/index.tsx": 590,
     "apps/mobile/app/(app)/(tabs)/teoria/offline.tsx": 632,
@@ -15,9 +14,9 @@
     "apps/mobile/app/(app)/szkola/dokumentacja/[uuid].tsx": 829,
     "apps/mobile/app/(app)/szkola/dostepnosc.tsx": 481,
     "apps/mobile/app/(app)/szkola/kursant/[uuid].tsx": 468,
-    "apps/mobile/app/(app)/szkola/skrzynka.tsx": 443,
+    "apps/mobile/app/(app)/szkola/skrzynka.tsx": 403,
     "apps/mobile/app/(app)/szkola/sloty.tsx": 418,
-    "apps/mobile/app/(app)/szkola/zajecia.tsx": 557,
+    "apps/mobile/app/(app)/szkola/zajecia.tsx": 520,
     "apps/mobile/app/(app)/szkola/zapytania.tsx": 577,
     "apps/mobile/app/(auth)/rejestracja.tsx": 460,
     "apps/mobile/src/features/staff/StaffAccessPanel.tsx": 441,

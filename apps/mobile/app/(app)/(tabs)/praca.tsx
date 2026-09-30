@@ -1,8 +1,8 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, ClipboardList, ShieldOff } from 'lucide-react-native';
+import { ClipboardList, ShieldOff } from 'lucide-react-native';
 
 import {
     Button,
@@ -33,7 +33,6 @@ import {
     getAccessibleSchoolWorkSections,
     type SchoolWorkSection,
 } from '@/features/schoolWork/sections';
-import { cn } from '@/lib/cn';
 import { formatDate, formatDayHeader, toWarsawISODate } from '@/lib/date';
 import { hasCapability } from '@/lib/permissions/capabilities';
 import { type Capabilities } from '@/lib/permissions/workPermissions';
@@ -41,7 +40,6 @@ import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 // Rows ordered by what expires first. The revoked-access notice sits outside the
 // state branch on purpose: losing the last school leaves no header to hang it
@@ -433,7 +431,6 @@ function LessonRow({
     showDate?: boolean;
     last?: boolean;
 }) {
-    const colors = useThemeColors();
     // "HH:MM:SS" -> "HH:MM".
     const start = lesson.startTime.slice(0, 5);
     const end = lesson.endTime.slice(0, 5);
@@ -446,91 +443,70 @@ function LessonRow({
         .join(' · ');
 
     return (
-        <Pressable
-            accessibilityRole="button"
+        <NavRow
             accessibilityLabel={`Jazda ${start}, ${lesson.studentName}`}
             onPress={() =>
                 router.push(schoolRoutes.lesson.format({ uuid: lesson.uuid }))
             }
-            className={cn(
-                'min-h-[44px] flex-row items-center gap-3 px-5 py-3 active:bg-muted',
-                !last && 'border-b border-border',
-            )}
+            last={last}
+            leading={
+                // A fixed column, so the hours line up down the group instead
+                // of shifting with the length of a name.
+                <View className="w-12 self-center">
+                    <Text
+                        weight="bold"
+                        className="text-dense"
+                        style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                        {start}
+                    </Text>
+                    <Text
+                        className="text-caption text-muted-foreground"
+                        style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                        {end}
+                    </Text>
+                </View>
+            }
         >
-            {/* A fixed column, so the hours line up down the group instead of
-                shifting with the length of a name. */}
-            <View className="w-12">
-                <Text
-                    weight="bold"
-                    className="text-dense"
-                    style={{ fontVariant: ['tabular-nums'] }}
-                >
-                    {start}
-                </Text>
-                <Text
-                    className="text-caption text-muted-foreground"
-                    style={{ fontVariant: ['tabular-nums'] }}
-                >
-                    {end}
-                </Text>
-            </View>
-
-            <View className="flex-1 gap-0.5">
-                <Text weight="bold" className="text-dense">
-                    {lesson.studentName}
-                </Text>
-                <Text
-                    className="text-caption text-muted-foreground"
-                    style={{ fontVariant: ['tabular-nums'] }}
-                >
-                    {meta}
-                </Text>
-            </View>
-
-            <ChevronRight size={20} color={colors['muted-foreground']} />
-        </Pressable>
+            <Text weight="bold" className="text-dense">
+                {lesson.studentName}
+            </Text>
+            <Text
+                className="text-caption text-muted-foreground"
+                style={{ fontVariant: ['tabular-nums'] }}
+            >
+                {meta}
+            </Text>
+        </NavRow>
     );
 }
 
 // The count leads the sentence rather than sitting in a badge: it decides
 // whether the row is worth a tap, and it gives the group a column to scan.
 function AttentionRow({ item, last }: { item: AttentionItem; last: boolean }) {
-    const colors = useThemeColors();
-
     return (
-        <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={item.title}
-            accessibilityHint={item.meta}
+        <NavRow
+            accessibilityLabel={`${item.title}. ${item.meta}`}
             onPress={() =>
                 router.push(schoolRoutes.section.format({ section: item.slug }))
             }
-            className={cn(
-                'min-h-[44px] flex-row items-center gap-3 px-5 py-3 active:bg-muted',
-                !last && 'border-b border-border',
-            )}
+            last={last}
         >
-            <View className="flex-1 gap-0.5">
-                <Text
-                    weight="bold"
-                    className="text-dense"
-                    style={{ fontVariant: ['tabular-nums'] }}
-                >
-                    {item.title}
-                </Text>
-                <Text className="text-caption text-muted-foreground">
-                    {item.meta}
-                </Text>
-            </View>
-
-            <ChevronRight size={20} color={colors['muted-foreground']} />
-        </Pressable>
+            <Text
+                weight="bold"
+                className="text-dense"
+                style={{ fontVariant: ['tabular-nums'] }}
+            >
+                {item.title}
+            </Text>
+            <Text className="text-caption text-muted-foreground">
+                {item.meta}
+            </Text>
+        </NavRow>
     );
 }
 
-// Reference facts: true every day, needed rarely, so they go last and as rows.
-// `passRate` is absent on purpose: the payload carries the percentage but not its
-// sample, and a school with no results gets a 0 that reads as a verdict.
 function SchoolFacts({ school }: { school: SchoolMembershipDetail }) {
     // city is always present; street/postalCode may be blank.
     const address = [
