@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -32,17 +32,21 @@ import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { theoryRoutes } from '@/lib/routes';
 import { feedback } from '@/theme/haptics';
 import { useThemeColors } from '@/theme/useThemeColors';
 
+import { Review } from './PracticeReview';
 import { QuestionMedia } from './QuestionMedia';
 import {
     DEFAULT_LICENSE_CATEGORY,
     fetchLicenseCategories,
     fetchTheoryAccess,
+    fetchTheorySummary,
     type AnswerKey,
     type PracticeAnswerResult,
     type PracticeQuestion,
+    type TheorySummary,
 } from './api';
 import type { OfflineCatalog, OfflineQuestion } from './offline/catalog';
 import { recordOfflineAnswer } from './offline/outbox';
@@ -59,10 +63,10 @@ type PracticeSource = {
     ) => Promise<PracticeAnswerResult>;
 };
 
-type PracticeMode = 'summary' | 'feedback';
+export type PracticeMode = 'summary' | 'feedback';
 
 /** Resolved once and handed down, so the header does not change shape between states. */
-type HeaderIdentity = {
+export type HeaderIdentity = {
     plate?: string;
     eyebrow?: string;
     title: string;
@@ -86,6 +90,8 @@ export function PracticeScreen({
     emptyIcon,
     emptyTitle,
     emptyDescription,
+    offerMistakes = false,
+    queueTotal,
 }: {
     title: string;
     mode: PracticeMode;
@@ -101,6 +107,10 @@ export function PracticeScreen({
     emptyIcon: LucideIcon;
     emptyTitle: string;
     emptyDescription: string;
+    /** A wrong answer in the result leads on to "Twoje błędy". */
+    offerMistakes?: boolean;
+    /** The full count when the server trims the queue it sends. */
+    queueTotal?: (summary: TheorySummary) => number;
 }) {
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
     // The code is a cache key and what the request carries, and the backend
@@ -186,6 +196,19 @@ export function PracticeScreen({
         queryFn: () => source.fetch(code),
         enabled: questionsEnabled,
     });
+
+    const totalQuery = useQuery({
+        queryKey: keys.theory.summary(code),
+        queryFn: () => fetchTheorySummary(code),
+        enabled: !!queueTotal && questionsEnabled,
+    });
+    const beyond =
+        queueTotal && totalQuery.data && questionsQuery.data
+            ? Math.max(
+                  0,
+                  queueTotal(totalQuery.data) - questionsQuery.data.length,
+              )
+            : 0;
 
     // The app-wide session rule. A 401 is re-thrown by `fetchTheoryAccess`, so
     // without this an expired session landed in the no-access branch and was sold
@@ -290,7 +313,24 @@ export function PracticeScreen({
                 submit={(question, answer) =>
                     source.submit(question, answer, code)
                 }
-                onRestart={() => setAttempt((value) => value + 1)}
+                onRestart={() => {
+                    setAttempt((value) => value + 1);
+                    // The total fetched on the way in still counts what this run cleared.
+                    void queryClient.invalidateQueries({
+                        queryKey: keys.theory.summary(code),
+                    });
+                }}
+                beyond={beyond}
+                // Offline answers are still in the outbox, so the list would not hold them yet.
+                onFixMistakes={
+                    offerMistakes && !source.offline
+                        ? () =>
+                              router.push({
+                                  pathname: theoryRoutes.mistakes.format(),
+                                  params: { licenseCategory: code },
+                              })
+                        : undefined
+                }
             />
         );
     }
@@ -357,6 +397,8 @@ function Drill({
     offline,
     submit,
     onRestart,
+    beyond,
+    onFixMistakes,
 }: {
     header: HeaderIdentity;
     questions: PracticeQuestion[];
@@ -368,6 +410,9 @@ function Drill({
         answer: AnswerKey,
     ) => Promise<PracticeAnswerResult>;
     onRestart: () => void;
+    /** Questions the server held back, so the count can name the whole list. */
+    beyond: number;
+    onFixMistakes?: () => void;
 }) {
     const [queue, setQueue] = useState(questions);
     const [pos, setPos] = useState(0);
@@ -436,6 +481,7 @@ function Drill({
                 questions={questions}
                 answered={answered}
                 onRestart={onRestart}
+                onFixMistakes={onFixMistakes}
             />
         );
     }
@@ -448,7 +494,14 @@ function Drill({
     // be a fraction of; what it can say is how many are still in front.
     const stats =
         mode === 'feedback'
-            ? [{ label: 'Pozostało', value: `${queue.length - pos}` }]
+            ? [
+                  {
+                      label: 'Pozostało',
+                      value: beyond
+                          ? `${queue.length - pos} z ${queue.length - pos + beyond}`
+                          : `${queue.length - pos}`,
+                  },
+              ]
             : [{ label: 'Pytanie', value: `${pos + 1} z ${queue.length}` }];
 
     return (
@@ -651,118 +704,4 @@ function AnswerGlyph({
     if (correct) return <Check size={18} color={colors.success} aria-hidden />;
     if (selected) return <X size={18} color={colors.destructive} aria-hidden />;
     return null;
-}
-
-// The score counts the results the grader called correct and states them against
-// the answers actually given, never against the size of the batch. Only summary
-// mode lists the run afterwards, because it is the mode that said nothing at the time.
-function Review({
-    header,
-    mode,
-    questions,
-    answered,
-    onRestart,
-}: {
-    header: HeaderIdentity;
-    mode: PracticeMode;
-    questions: PracticeQuestion[];
-    answered: PracticeAnswerResult[];
-    onRestart: () => void;
-}) {
-    const correct = answered.filter((answer) => answer.isCorrect).length;
-
-    return (
-        <>
-            <ScreenHeader
-                {...header}
-                // The state the screen is in, said before its name, because
-                // "Szybka powtórka" alone does not tell you it is over.
-                eyebrow="Ukończono"
-                stats={[
-                    {
-                        label: 'Poprawne',
-                        value: `${correct} z ${answered.length}`,
-                    },
-                ]}
-            />
-
-            {mode === 'summary' && answered.length > 0 && (
-                <Group title="Twoje odpowiedzi">
-                    {answered.map((answer, index) => (
-                        <ReviewRow
-                            key={`${answer.sourceQuestionId}-${index}`}
-                            index={index}
-                            answer={answer}
-                            question={questions.find(
-                                (item) =>
-                                    item.sourceQuestionId ===
-                                    answer.sourceQuestionId,
-                            )}
-                            last={index === answered.length - 1}
-                        />
-                    ))}
-                </Group>
-            )}
-
-            <View className="px-5 pt-5">
-                <Button variant="outline" onPress={onRestart}>
-                    Jeszcze raz
-                </Button>
-            </View>
-        </>
-    );
-}
-
-// With the question text and both option labels, because a bare verdict asks
-// the reader to remember what question three was, and which of four answers
-// they picked, ten questions later.
-function ReviewRow({
-    index,
-    answer,
-    question,
-    last,
-}: {
-    index: number;
-    answer: PracticeAnswerResult;
-    question?: PracticeQuestion;
-    last: boolean;
-}) {
-    const optionLabel = (key: string) =>
-        question?.options.find((option) => option.key === key)?.label ?? key;
-
-    return (
-        <View
-            className={cn('gap-1 px-5 py-3', !last && 'border-b border-border')}
-        >
-            <View className="flex-row items-start justify-between gap-3">
-                <Text className="flex-1 text-dense">
-                    {question
-                        ? `${index + 1}. ${question.text}`
-                        : `Pytanie ${index + 1}`}
-                </Text>
-                <Text
-                    weight="bold"
-                    className={cn(
-                        'text-dense',
-                        answer.isCorrect ? 'text-success' : 'text-destructive',
-                    )}
-                >
-                    {answer.isCorrect ? 'Dobrze' : 'Źle'}
-                </Text>
-            </View>
-            <Text className="text-caption text-muted-foreground">
-                {`Twoja odpowiedź: ${optionLabel(answer.selectedAnswer)}`}
-            </Text>
-            {!answer.isCorrect && (
-                <Text className="text-caption text-muted-foreground">
-                    {`Poprawna: ${optionLabel(answer.correctAnswer)}`}
-                </Text>
-            )}
-            {answer.explanation && (
-                <Text className="text-caption text-muted-foreground">
-                    {answer.explanation}
-                </Text>
-            )}
-        </View>
-    );
 }

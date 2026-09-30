@@ -21,7 +21,7 @@
     "apps/mobile/app/(auth)/rejestracja.tsx": 448,
     "apps/mobile/src/features/staff/StaffAccessPanel.tsx": 441,
     "apps/mobile/src/features/theory/api.ts": 445,
-    "apps/mobile/src/features/theory/PracticeScreen.tsx": 768,
+    "apps/mobile/src/features/theory/PracticeScreen.tsx": 707,
     "scripts/claude/ux-audit-plan.mjs": 482
   }
 }

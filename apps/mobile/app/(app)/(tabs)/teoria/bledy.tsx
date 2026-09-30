@@ -17,6 +17,7 @@ export default function MistakesScreen() {
             queryKeyPart="mistakes"
             fetchQuestions={fetchMistakeQuestions}
             submitAnswer={submitMistakeAnswer}
+            queueTotal={(summary) => summary.mistakesCount}
             emptyIcon={CircleCheck}
             emptyTitle="Brak błędów"
             emptyDescription="Nie masz teraz błędów do powtórki. Świetna robota!"

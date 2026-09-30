@@ -1,10 +1,12 @@
 import { type ComponentProps } from 'react';
+import { router } from 'expo-router';
 
 import { Zap } from 'lucide-react-native';
 
 import {
     fetchLicenseCategories,
     fetchTheoryAccess,
+    fetchTheorySummary,
     type AnswerKey,
     type PracticeAnswerResult,
     type PracticeQuestion,
@@ -23,6 +25,7 @@ let mockParams: { licenseCategory?: string } = { licenseCategory: 'B' };
 
 jest.mock('expo-router', () => ({
     Stack: { Screen: () => null },
+    router: { push: jest.fn() },
     useLocalSearchParams: () => mockParams,
 }));
 
@@ -30,6 +33,7 @@ jest.mock('@/features/theory/api', () => ({
     ...jest.requireActual<object>('@/features/theory/api'),
     fetchLicenseCategories: jest.fn(),
     fetchTheoryAccess: jest.fn(),
+    fetchTheorySummary: jest.fn(),
 }));
 
 // `useOfflineStudy` reads the download state on every render. Nothing is
@@ -52,6 +56,9 @@ const mockedCategories = fetchLicenseCategories as jest.MockedFunction<
 >;
 const mockedAccess = fetchTheoryAccess as jest.MockedFunction<
     typeof fetchTheoryAccess
+>;
+const mockedSummary = fetchTheorySummary as jest.MockedFunction<
+    typeof fetchTheorySummary
 >;
 const mockedFeedback = feedback as jest.MockedFunction<typeof feedback>;
 
@@ -231,6 +238,65 @@ describe('PracticeScreen', () => {
         expect(submitAnswer).toHaveBeenCalledTimes(3);
         // Feedback mode said all of this at the time, so it does not repeat it.
         expect(screen.queryByText('Twoje odpowiedzi')).toBeNull();
+    });
+
+    it('offers the mistakes list after a wrong answer, and only then', async () => {
+        fetchQuestions.mockResolvedValue([question('q1', 'Pytanie pierwsze')]);
+        submitAnswer.mockResolvedValue(
+            answerResult({ isCorrect: false, correctAnswer: 'NO' }),
+        );
+
+        renderScreen({ offerMistakes: true });
+
+        fireEvent.press(await screen.findByRole('button', { name: 'Tak' }));
+        fireEvent.press(screen.getByRole('button', { name: 'Zakończ' }));
+        fireEvent.press(
+            await screen.findByRole('button', { name: 'Popraw błędy' }),
+        );
+
+        expect(router.push).toHaveBeenCalledWith({
+            pathname: '/teoria/bledy',
+            params: { licenseCategory: 'B' },
+        });
+    });
+
+    it('offers no mistakes list after a run with none', async () => {
+        fetchQuestions.mockResolvedValue([question('q1', 'Pytanie pierwsze')]);
+
+        renderScreen({ offerMistakes: true });
+
+        fireEvent.press(await screen.findByRole('button', { name: 'Tak' }));
+        fireEvent.press(screen.getByRole('button', { name: 'Zakończ' }));
+
+        expect(await screen.findByText('Poprawne')).toBeTruthy();
+        expect(
+            screen.queryByRole('button', { name: 'Popraw błędy' }),
+        ).toBeNull();
+    });
+
+    it('counts the mistakes the server held back beyond this batch', async () => {
+        fetchQuestions.mockResolvedValue(
+            Array.from({ length: 50 }, (_, index) =>
+                question(`q${index}`, `Pytanie ${index + 1}`),
+            ),
+        );
+        mockedSummary.mockResolvedValue({
+            totalQuestions: 1000,
+            answeredQuestions: 200,
+            accuracy: 70,
+            mistakesCount: 51,
+            examAttemptsCount: 0,
+            bestExamScore: null,
+            lastExamScore: null,
+        });
+
+        renderScreen({
+            mode: 'feedback',
+            shouldDrop: (result) => result.resolved,
+            queueTotal: (summary) => summary.mistakesCount,
+        });
+
+        expect(await screen.findByText('50 z 51')).toBeTruthy();
     });
 
     it('names the graded options in words, not only in colour', async () => {

@@ -125,7 +125,9 @@ Szybka powtórka to krótki, dopasowany zestaw do przypomnienia materiału. Dzia
 jak mały egzamin bez czasu: odpowiadasz na **5 pytań** po kolei, a wynik i
 przegląd odpowiedzi widzisz dopiero po ostatnim pytaniu. Wynik nazywa tryb
 „Szybka powtórka”, a nie egzaminem. Gdy któraś odpowiedź była błędna, pod wynikiem
-stoi przycisk **Popraw błędy**, który otwiera pracę nad błędami (web).
+stoi przycisk **Popraw błędy**, który otwiera pracę nad błędami. W aplikacji
+przycisku nie ma przy nauce bez internetu: takie odpowiedzi czekają na telefonie
+i nie trafiły jeszcze na listę błędów.
 
 ## Praca nad błędami
 
@@ -136,7 +138,8 @@ rozwiązanie takiego pytania sprawia, że znów liczy się ono do postępu.
 Nagłówek „Quiz z błędów (N)" liczy pytania, które zostały w quizie: po poprawnej
 odpowiedzi maleje razem z licznikiem pytania, bez odświeżania strony. Quiz bierze
 najwyżej **50** najnowszych błędów; gdy jest ich więcej, nagłówek mówi to wprost,
-np. „Quiz z błędów (50 z 51)”, a pełną liczbę bierze z podsumowania teorii. Po
+np. „Quiz z błędów (50 z 51)”, a pełną liczbę bierze z podsumowania teorii. W
+aplikacji ten sam licznik stoi przy „Pozostało” („50 z 51”). Po
 przejściu zestawu kolejne błędy pojawią się przy następnym wejściu.
 
 ## Nauka bez internetu (telefon)

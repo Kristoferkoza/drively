@@ -27,6 +27,7 @@ export default function QuickReviewScreen() {
             fetchQuestions={fetchQuickReviewQuestions}
             submitAnswer={submitQuickReviewAnswer}
             drawOffline={drawOffline}
+            offerMistakes
             emptyIcon={Zap}
             emptyTitle="Brak pytań"
             emptyDescription="Nie mamy teraz pytań do powtórki. Wróć później."
