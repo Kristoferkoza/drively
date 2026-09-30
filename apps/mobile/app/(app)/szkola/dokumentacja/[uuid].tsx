@@ -19,6 +19,8 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    listHairlines,
+    mapRows,
 } from '@/components/ui';
 import {
     canRequestFor,
@@ -443,7 +445,7 @@ function CorrectionsGroup({
 
     return (
         <Group title="Zgłoszone korekty">
-            {ordered.map((amendment, index) => {
+            {mapRows(ordered, (amendment, { last }) => {
                 const resolved = settledLine(amendment);
 
                 return (
@@ -451,8 +453,7 @@ function CorrectionsGroup({
                         key={amendment.uuid}
                         className={cn(
                             'gap-1.5 px-5 py-3',
-                            index < ordered.length - 1 &&
-                                'border-b border-border',
+                            listHairlines({ last }),
                         )}
                     >
                         <View className="flex-row items-center justify-between gap-3">
@@ -666,7 +667,7 @@ function AuditGroup({
 
     return (
         <Group title="Dziennik dostępów">
-            {entries.map((entry, index) => {
+            {mapRows(entries, (entry, { last }) => {
                 const who = [entry.actorName, entry.membershipPosition]
                     .filter(Boolean)
                     .join(' · ');
@@ -676,8 +677,7 @@ function AuditGroup({
                         key={entry.uuid}
                         className={cn(
                             'flex-row items-start justify-between gap-3 px-5 py-3',
-                            (truncated || index < entries.length - 1) &&
-                                'border-b border-border',
+                            listHairlines({ last: last && !truncated }),
                         )}
                     >
                         <View className="flex-1 gap-0.5">

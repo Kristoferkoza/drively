@@ -2,7 +2,7 @@
   "limit": 400,
   "files": {
     "apps/mobile/app/(app)/(tabs)/kalendarz.tsx": 424,
-    "apps/mobile/app/(app)/(tabs)/praca.tsx": 549,
+    "apps/mobile/app/(app)/(tabs)/praca.tsx": 544,
     "apps/mobile/app/(app)/(tabs)/teoria/egzamin.tsx": 404,
     "apps/mobile/app/(app)/(tabs)/teoria/index.tsx": 590,
     "apps/mobile/app/(app)/(tabs)/teoria/offline.tsx": 632,

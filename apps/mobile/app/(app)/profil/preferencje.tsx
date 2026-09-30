@@ -12,6 +12,8 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    listHairlines,
+    mapRows,
 } from '@/components/ui';
 import {
     fetchMe,
@@ -143,6 +145,34 @@ export default function PreferencesScreen() {
 
     const isError = !!error;
 
+    // One switch per preference, the same in the channel card and in the topic group.
+    const toggle = (
+        item: {
+            key: keyof NotificationPreferences;
+            label: string;
+            description: string;
+        },
+        className?: string,
+    ) =>
+        preferences && (
+            <ToggleRow
+                key={item.key}
+                label={item.label}
+                description={item.description}
+                value={preferences[item.key]}
+                error={
+                    saveError?.key === item.key ? saveError.message : undefined
+                }
+                onChange={(value) =>
+                    mutation.mutate({
+                        key: item.key,
+                        value,
+                    })
+                }
+                className={className}
+            />
+        );
+
     return (
         <Screen
             scroll
@@ -195,53 +225,22 @@ export default function PreferencesScreen() {
                                     {/* Driven by the shared list, never a literal: mobile offers
                                         only the channel the backend drains
                                         (notificationChannels.test.ts pins it). */}
-                                    {NOTIFICATION_CHANNELS.map((item) => (
-                                        <ToggleRow
-                                            key={item.key}
-                                            label={item.label}
-                                            description={item.description}
-                                            value={preferences[item.key]}
-                                            error={
-                                                saveError?.key === item.key
-                                                    ? saveError.message
-                                                    : undefined
-                                            }
-                                            onChange={(value) =>
-                                                mutation.mutate({
-                                                    key: item.key,
-                                                    value,
-                                                })
-                                            }
-                                        />
-                                    ))}
+                                    {NOTIFICATION_CHANNELS.map((item) =>
+                                        toggle(item),
+                                    )}
                                 </Card>
                             </View>
 
                             <Group title="O czym powiadamiać">
-                                {TOPICS.map((item, index) => (
-                                    <ToggleRow
-                                        key={item.key}
-                                        label={item.label}
-                                        description={item.description}
-                                        value={preferences[item.key]}
-                                        error={
-                                            saveError?.key === item.key
-                                                ? saveError.message
-                                                : undefined
-                                        }
-                                        onChange={(value) =>
-                                            mutation.mutate({
-                                                key: item.key,
-                                                value,
-                                            })
-                                        }
-                                        className={cn(
+                                {mapRows(TOPICS, (item, { last }) =>
+                                    toggle(
+                                        item,
+                                        cn(
                                             'px-5 py-3',
-                                            index < TOPICS.length - 1 &&
-                                                'border-b border-border',
-                                        )}
-                                    />
-                                ))}
+                                            listHairlines({ last }),
+                                        ),
+                                    ),
+                                )}
                             </Group>
 
                             {/* Its own block under a heading: next to a switchable

@@ -255,17 +255,13 @@ export default function SchoolWorkHubScreen() {
                         />
                     ) : (
                         <Group title="Sekcje">
-                            {sections.map((section, index) => (
+                            {mapRows(sections, (section, { last }) => (
                                 <NavRow
                                     key={section.slug}
                                     icon={section.icon}
                                     label={section.label}
                                     description={section.description}
-                                    className={
-                                        index < sections.length - 1
-                                            ? 'border-b border-border'
-                                            : undefined
-                                    }
+                                    last={last}
                                     onPress={() =>
                                         router.push(
                                             schoolRoutes.section.format({
@@ -273,7 +269,6 @@ export default function SchoolWorkHubScreen() {
                                             }),
                                         )
                                     }
-                                    last
                                 />
                             ))}
                         </Group>

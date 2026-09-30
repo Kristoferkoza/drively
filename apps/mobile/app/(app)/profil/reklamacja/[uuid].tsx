@@ -16,6 +16,7 @@ import {
     ScreenHeader,
     Skeleton,
     Text,
+    listHairlines,
     mapRows,
 } from '@/components/ui';
 import {
@@ -205,13 +206,12 @@ export default function PaymentComplaintScreen() {
                 // can open on a payment with an open ticket, and calling those
                 // earlier would put a live thread in the past tense.
                 <Group title="Zgłoszenia do tej płatności">
-                    {data.complaints.map((complaint, index) => (
+                    {mapRows(data.complaints, (complaint, { last }) => (
                         <View
                             key={complaint.uuid}
                             className={cn(
                                 'gap-1 px-5 py-3',
-                                index < data.complaints.length - 1 &&
-                                    'border-b border-border',
+                                listHairlines({ last }),
                             )}
                         >
                             <Text className="text-dense">

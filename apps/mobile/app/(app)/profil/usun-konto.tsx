@@ -14,6 +14,8 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    listHairlines,
+    mapRows,
 } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
 import {
@@ -131,13 +133,12 @@ export default function DeleteAccountScreen() {
             </View>
 
             <Group title="Zanim usuniesz konto">
-                {CONSEQUENCES.map(({ verdict, reason }, index) => (
+                {mapRows(CONSEQUENCES, ({ verdict, reason }, { last }) => (
                     <View
                         key={verdict}
                         className={cn(
                             'gap-0.5 px-5 py-3',
-                            index < CONSEQUENCES.length - 1 &&
-                                'border-b border-border',
+                            listHairlines({ last }),
                         )}
                     >
                         <Text weight="bold" className="text-dense">

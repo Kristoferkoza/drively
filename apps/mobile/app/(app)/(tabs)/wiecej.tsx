@@ -2,7 +2,14 @@ import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 
-import { Group, NavRow, Screen, ScreenHeader, Text } from '@/components/ui';
+import {
+    Group,
+    NavRow,
+    Screen,
+    ScreenHeader,
+    Text,
+    mapRows,
+} from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import {
@@ -41,7 +48,7 @@ export default function MoreScreen() {
             />
 
             <Group>
-                {items.map((item, index) => {
+                {mapRows(items, (item, { last }) => {
                     const count = item.badge?.(nav) ?? null;
                     return (
                         <NavRow
@@ -51,13 +58,9 @@ export default function MoreScreen() {
                             description={
                                 count ? `Nieprzeczytane: ${count}` : undefined
                             }
-                            className={
-                                index < items.length - 1
-                                    ? 'border-b border-border'
-                                    : undefined
-                            }
+
                             onPress={() => router.push(tabHref(item))}
-                            last
+                            last={last}
                         />
                     );
                 })}
