@@ -22,7 +22,6 @@ export { SegmentedControl } from './SegmentedControl';
 export { Tabs } from './Tabs';
 export { Plate } from './Plate';
 export { ScreenHeader } from './ScreenHeader';
-export { Skeleton } from './Skeleton';
 export { Spinner } from './Spinner';
 export { SessionLoading, SessionStorageNotice } from './SessionStatus';
 export { Heading, Label, Text } from './Text';

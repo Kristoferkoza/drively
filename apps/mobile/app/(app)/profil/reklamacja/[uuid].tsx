@@ -14,7 +14,6 @@ import {
     KeyboardAvoiding,
     Screen,
     ScreenHeader,
-    Skeleton,
     Text,
     listHairlines,
     mapRows,
@@ -165,21 +164,10 @@ export default function PaymentComplaintScreen() {
                 eyebrow="Reklamacja"
                 title={data?.productName ?? 'Płatność'}
                 stats={data ? paymentStats(data) : []}
-            >
-                {payment.isLoading && (
-                    // The stats row, reserved: without it the header is one line
-                    // in flight and three when it lands, pushing the form down
-                    // under the thumb already typing.
-                    <View
-                        accessibilityRole="progressbar"
-                        accessibilityLabel="Wczytuję dane płatności"
-                        className="gap-2 border-t border-primary-foreground/25 pt-4"
-                    >
-                        <Skeleton className="h-3 w-1/3" />
-                        <Skeleton className="h-4 w-2/3" />
-                    </View>
-                )}
-            </ScreenHeader>
+                statsLoading={
+                    payment.isLoading ? 'Wczytuję dane płatności' : undefined
+                }
+            />
 
             {/* A failed read costs the learner context, not the complaint: the
                 form below still sends, so this names what is missing and

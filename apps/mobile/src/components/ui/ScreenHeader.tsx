@@ -4,6 +4,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Plate } from './Plate';
+import { Skeleton } from './Skeleton';
 import { Heading, Text } from './Text';
 
 // The header plate a training car carries on its roof, naming the object of the
@@ -14,6 +15,7 @@ export function ScreenHeader({
     eyebrow,
     title,
     stats = [],
+    statsLoading,
     children,
     style,
     statsStyle,
@@ -26,6 +28,9 @@ export function ScreenHeader({
     title: string;
     /** At most three: a fourth column is narrower than the shortest label this app uses. */
     stats?: { label: string; value: string }[];
+    // The wait, named for the screen reader. While set, a skeleton holds the stats
+    // row, so the header does not grow and shove the screen down when they land.
+    statsLoading?: string;
     /** Anything the screen needs on the plate itself, such as a progress bar. */
     children?: ReactNode;
     // A screen animating the plate passes a `useAnimatedStyle` result here.
@@ -59,6 +64,17 @@ export function ScreenHeader({
                     </Heading>
                 </View>
             </View>
+
+            {statsLoading && (
+                <View
+                    accessibilityRole="progressbar"
+                    accessibilityLabel={statsLoading}
+                    className="gap-2 border-t border-primary-foreground/25 pt-4"
+                >
+                    <Skeleton className="h-3 w-1/3" />
+                    <Skeleton className="h-4 w-2/3" />
+                </View>
+            )}
 
             {stats.length > 0 && (
                 <Animated.View

@@ -45,6 +45,19 @@ describe('ScreenHeader', () => {
         ).toBeNull();
     });
 
+    it('holds the stats row with a named placeholder while the stats load', () => {
+        render(
+            <ScreenHeader
+                title="Płatność"
+                statsLoading="Wczytuję dane płatności"
+            />,
+        );
+        expect(
+            screen.getByLabelText('Wczytuję dane płatności').props
+                .accessibilityRole,
+        ).toBe('progressbar');
+    });
+
     it('carries whatever the screen needs below the stats', () => {
         // The learner feed puts a progress bar here: one number that belongs to
         // the object of the screen, not to a section below it.

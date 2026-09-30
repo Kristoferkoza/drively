@@ -14,7 +14,6 @@ import {
     Row,
     Screen,
     ScreenHeader,
-    Skeleton,
     Text,
     mapRows,
 } from '@/components/ui';
@@ -150,21 +149,10 @@ export default function CheckoutHandoffScreen() {
                           ]
                         : []
                 }
-            >
-                {payment.isLoading && (
-                    // The stats row, reserved: `ScreenHeader` draws it only when
-                    // it has content, so without this the header grows by roughly
-                    // 69 dp the moment the answer lands and shoves the outcome down.
-                    <View
-                        accessibilityRole="progressbar"
-                        accessibilityLabel="Wczytuję dane płatności"
-                        className="gap-2 border-t border-primary-foreground/25 pt-4"
-                    >
-                        <Skeleton className="h-3 w-1/3" />
-                        <Skeleton className="h-4 w-2/3" />
-                    </View>
-                )}
-            </ScreenHeader>
+                statsLoading={
+                    payment.isLoading ? 'Wczytuję dane płatności' : undefined
+                }
+            />
 
             {/* Sections run edge to edge and pay for their own inset, so the
                 two states QueryState does not pad get it back here. */}
