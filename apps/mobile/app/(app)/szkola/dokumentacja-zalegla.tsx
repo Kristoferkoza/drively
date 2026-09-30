@@ -12,6 +12,7 @@ import {
     Screen,
     ScreenHeader,
     Tabs,
+    rowPosition,
 } from '@/components/ui';
 import { OutstandingDocumentationRow } from '@/features/documentation/OutstandingDocumentationRow';
 import {
@@ -116,7 +117,7 @@ export default function OutstandingDocumentationScreen() {
                                 <OutstandingDocumentationRow
                                     entry={item}
                                     first={index === 0}
-                                    last={index === items.length - 1}
+                                    last={rowPosition(index, items).last}
                                     onPress={() =>
                                         router.push(
                                             schoolRoutes.documentation.format({

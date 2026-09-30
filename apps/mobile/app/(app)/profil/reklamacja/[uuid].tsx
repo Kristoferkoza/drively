@@ -16,6 +16,7 @@ import {
     ScreenHeader,
     Skeleton,
     Text,
+    mapRows,
 } from '@/components/ui';
 import {
     createComplaint,
@@ -253,13 +254,13 @@ export default function PaymentComplaintScreen() {
                             // radios belonging to nothing.
                             accessibilityLabel="Czego dotyczy zgłoszenie"
                         >
-                            {TYPES.map((option, index) => (
+                            {mapRows(TYPES, (option, { last }) => (
                                 <KindRow
                                     key={option.value}
                                     label={option.label}
                                     selected={option.value === type}
                                     disabled={submit.isPending}
-                                    last={index === TYPES.length - 1}
+                                    last={last}
                                     onPress={() => setType(option.value)}
                                 />
                             ))}

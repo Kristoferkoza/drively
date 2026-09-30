@@ -15,6 +15,7 @@ import {
     ScreenHeader,
     Spinner,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { acceptLegalDocuments, fetchMe } from '@/features/account/api';
 import {
@@ -149,13 +150,13 @@ export default function LegalConsentScreen() {
             </Text>
 
             <Group title="Do akceptacji">
-                {documents.map((document, index) => (
+                {mapRows(documents, (document, { last }) => (
                     <ConsentRow
                         key={document.key}
                         document={document}
                         checked={accepted.includes(document.key)}
                         onChange={(checked) => toggle(document.key, checked)}
-                        last={index === documents.length - 1}
+                        last={last}
                     />
                 ))}
             </Group>

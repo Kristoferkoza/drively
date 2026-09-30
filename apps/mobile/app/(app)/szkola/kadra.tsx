@@ -10,6 +10,7 @@ import {
     QueryState,
     Screen,
     ScreenHeader,
+    rowPosition,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StaffRow } from '@/features/staff/StaffRow';
@@ -106,7 +107,7 @@ export default function SchoolStaffScreen() {
                                 <StaffRow
                                     member={item}
                                     first={index === 0}
-                                    last={index === items.length - 1}
+                                    last={rowPosition(index, items).last}
                                     onPress={() =>
                                         router.push(
                                             schoolRoutes.staffMember.format({

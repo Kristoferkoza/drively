@@ -10,6 +10,7 @@ import {
     QueryState,
     Screen,
     ScreenHeader,
+    rowPosition,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { ReviewRow } from '@/features/reviews/ReviewRow';
@@ -104,7 +105,7 @@ export default function SchoolReviewsScreen() {
                                 <ReviewRow
                                     review={item}
                                     first={index === 0}
-                                    last={index === items.length - 1}
+                                    last={rowPosition(index, items).last}
                                 />
                             )}
                             showsVerticalScrollIndicator={false}

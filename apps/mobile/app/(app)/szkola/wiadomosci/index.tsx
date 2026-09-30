@@ -12,6 +12,7 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import {
@@ -122,11 +123,11 @@ export default function SchoolThreadsScreen() {
 function Section({ title, threads }: { title: string; threads: ChatThread[] }) {
     return (
         <Group title={title}>
-            {threads.map((thread, index) => (
+            {mapRows(threads, (thread, { last }) => (
                 <ThreadRow
                     key={thread.enrollmentUuid}
                     thread={thread}
-                    last={index === threads.length - 1}
+                    last={last}
                 />
             ))}
         </Group>

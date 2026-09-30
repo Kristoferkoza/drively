@@ -14,6 +14,7 @@ import {
     ScreenHeader,
     SegmentedControl,
     Text,
+    rowPosition,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { fetchSchoolMembershipDetail } from '@/features/memberships/api';
@@ -164,8 +165,10 @@ export default function SchoolOfficeTasksScreen() {
                                     busy={toggle.isPending}
                                     first={index === 0}
                                     last={
-                                        index ===
-                                        (tasks.data?.tasks.length ?? 0) - 1
+                                        rowPosition(
+                                            index,
+                                            tasks.data?.tasks ?? [],
+                                        ).last
                                     }
                                     onToggle={(done) =>
                                         toggle.mutate({ task: item, done })

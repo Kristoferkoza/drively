@@ -15,6 +15,7 @@ export { ListTruncationNotice } from './ListTruncationNotice';
 export { NavRow } from './NavRow';
 export { ProgressBar } from './ProgressBar';
 export { QueryState } from './QueryState';
+export { mapRows, rowPosition } from './rows';
 export { Screen } from './Screen';
 export { SegmentedControl } from './SegmentedControl';
 export { Tabs } from './Tabs';

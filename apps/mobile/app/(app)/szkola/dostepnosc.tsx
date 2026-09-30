@@ -21,6 +21,7 @@ import {
     ScreenHeader,
     SegmentedControl,
     Text,
+    mapRows,
 } from '@/components/ui';
 import {
     createAvailabilityException,
@@ -133,13 +134,13 @@ export default function MyAvailabilityScreen() {
     };
 
     const today = toISODate(new Date());
-    const groups = availability.data
+    const { upcoming, past } = availability.data
         ? splitByDate(availability.data.dateExceptions, today)
         : { upcoming: [], past: [] };
     const busy = create.isPending || remove.isPending;
     // `splitByDate` sorts ascending, so the first upcoming entry is the next
     // one to happen: the fact the header exists to carry.
-    const next = groups.upcoming.length > 0 ? groups.upcoming[0] : null;
+    const next = upcoming.length > 0 ? upcoming[0] : null;
 
     return (
         <KeyboardAvoiding className="flex-1">
@@ -160,7 +161,7 @@ export default function MyAvailabilityScreen() {
                     <ScreenHeader
                         eyebrow={access.activeSchool?.schoolName}
                         title={describeUpcoming(
-                            availability.data ? groups.upcoming.length : null,
+                            availability.data ? upcoming.length : null,
                         )}
                         stats={
                             next
@@ -295,7 +296,7 @@ export default function MyAvailabilityScreen() {
                             onRetry={availability.refetch}
                             errorText="Nie udało się wczytać dostępności."
                         >
-                            {groups.upcoming.length === 0 ? (
+                            {upcoming.length === 0 ? (
                                 // One quiet line, not a screen-sized empty state
                                 // for a subsection: the header already states the
                                 // fact, this says what to do about it.
@@ -306,19 +307,16 @@ export default function MyAvailabilityScreen() {
                                 </Text>
                             ) : (
                                 <Group
-                                    title={`Nadchodzące (${groups.upcoming.length})`}
+                                    title={`Nadchodzące (${upcoming.length})`}
                                 >
-                                    {groups.upcoming.map((exception, index) => (
+                                    {mapRows(upcoming, (item, { last }) => (
                                         <ExceptionRow
-                                            key={exception.uuid}
-                                            exception={exception}
+                                            key={item.uuid}
+                                            exception={item}
                                             busy={busy}
-                                            last={
-                                                index ===
-                                                groups.upcoming.length - 1
-                                            }
+                                            last={last}
                                             onRemove={() =>
-                                                remove.mutate(exception.uuid)
+                                                remove.mutate(item.uuid)
                                             }
                                         />
                                     ))}
@@ -328,17 +326,13 @@ export default function MyAvailabilityScreen() {
                             {/* Kept: an instructor asking why a Tuesday
                                 had no lessons needs the day off they booked.
                                 Past entries cannot be removed, so they are not pressable. */}
-                            {groups.past.length > 0 && (
-                                <Group
-                                    title={`Minione (${groups.past.length})`}
-                                >
-                                    {groups.past.map((exception, index) => (
+                            {past.length > 0 && (
+                                <Group title={`Minione (${past.length})`}>
+                                    {mapRows(past, (item, { last }) => (
                                         <ExceptionRow
-                                            key={exception.uuid}
-                                            exception={exception}
-                                            last={
-                                                index === groups.past.length - 1
-                                            }
+                                            key={item.uuid}
+                                            exception={item}
+                                            last={last}
                                         />
                                     ))}
                                 </Group>

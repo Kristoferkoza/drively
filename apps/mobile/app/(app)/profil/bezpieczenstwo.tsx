@@ -18,6 +18,7 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
 import {
@@ -242,11 +243,11 @@ export default function SecurityScreen() {
                             }
                         >
                             {otherEvents.length ? (
-                                otherEvents.map((event, index) => (
+                                mapRows(otherEvents, (event, { last }) => (
                                     <SignInRow
                                         key={event.id}
                                         event={event}
-                                        last={index === otherEvents.length - 1}
+                                        last={last}
                                     />
                                 ))
                             ) : (

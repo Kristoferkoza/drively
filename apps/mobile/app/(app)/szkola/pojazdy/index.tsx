@@ -10,6 +10,7 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    rowPosition,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { VehicleRow } from '@/features/vehicles/VehicleRow';
@@ -93,7 +94,7 @@ export default function SchoolVehiclesScreen() {
                                 <VehicleRow
                                     vehicle={item}
                                     first={index === 0}
-                                    last={index === items.length - 1}
+                                    last={rowPosition(index, items).last}
                                     onPress={() =>
                                         router.push(
                                             schoolRoutes.vehicle.format({

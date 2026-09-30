@@ -13,6 +13,7 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { ContactGroup } from '@/features/students/ContactGroup';
@@ -270,13 +271,8 @@ function HoursGroup({ student }: { student: Student }) {
 
     return (
         <Group title="Godziny">
-            {rows.map((row, index) => (
-                <Row
-                    key={row.label}
-                    label={row.label}
-                    value={row.value}
-                    last={index === rows.length - 1}
-                />
+            {mapRows(rows, (row, { last }) => (
+                <Row key={row.label} {...row} last={last} />
             ))}
         </Group>
     );
@@ -312,7 +308,7 @@ function FormalitiesGroup({ documents }: { documents: Document[] }) {
                     }
                 />
 
-                {sorted.map((doc, index) => {
+                {mapRows(sorted, (doc, { last }) => {
                     const status = documentStatus(doc.status);
                     return (
                         <Row
@@ -329,7 +325,7 @@ function FormalitiesGroup({ documents }: { documents: Document[] }) {
                                 status.tone !== 'success' &&
                                 status.tone !== 'pending'
                             }
-                            last={index === sorted.length - 1}
+                            last={last}
                         />
                     );
                 })}
@@ -407,13 +403,8 @@ function PaymentGroup({ payment }: { payment: Student['payment'] }) {
                 </View>
             )}
 
-            {rows.map((row, index) => (
-                <Row
-                    key={row.label}
-                    label={row.label}
-                    value={row.value}
-                    last={index === rows.length - 1}
-                />
+            {mapRows(rows, (row, { last }) => (
+                <Row key={row.label} {...row} last={last} />
             ))}
         </Group>
     );

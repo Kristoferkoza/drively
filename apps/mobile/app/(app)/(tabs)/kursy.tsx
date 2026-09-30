@@ -14,6 +14,7 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { fetchMyCourses, type MyCourse } from '@/features/courses/api';
 import { describeNextLesson } from '@/features/courses/nextLesson';
@@ -75,11 +76,11 @@ export default function CoursesScreen() {
             >
                 {list.length > 0 ? (
                     <Group>
-                        {list.map((course, index) => (
+                        {mapRows(list, (course, { last }) => (
                             <CourseRow
                                 key={course.uuid}
                                 course={course}
-                                last={index === list.length - 1}
+                                last={last}
                             />
                         ))}
                     </Group>

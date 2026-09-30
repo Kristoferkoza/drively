@@ -90,6 +90,9 @@ Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration 
   hours column or a status glyph, `stripe` for the one marked row, no `onPress`
   for a row that leads nowhere, and its own title lines as children. A new
   hand-built `Pressable` row with a `ChevronRight` is a regression.
+- A list of rows is mapped with `mapRows` (`src/components/ui/rows.ts`), which
+  hands each row its `first`/`last`; a `FlatList` asks `rowPosition` in
+  `renderItem`. A new call site counting `length - 1` itself is a regression.
 - A person's name outside a learner's payload (staff, the account) comes from
   `fullName(person, fallback)` in `src/lib/fullName.ts`; a learner's already
   arrives as `fullName` from the backend.

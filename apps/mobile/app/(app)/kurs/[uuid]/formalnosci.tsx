@@ -12,6 +12,7 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    mapRows,
 } from '@/components/ui';
 import {
     DOCUMENT_STATE,
@@ -91,16 +92,13 @@ export default function CourseFormalitiesScreen() {
                                 {outstanding.length > 0 && (
                                     <>
                                         <Group title="Twoja kolej">
-                                            {outstanding.map(
-                                                (document, index) => (
+                                            {mapRows(
+                                                outstanding,
+                                                (document, { last }) => (
                                                     <DocumentRow
                                                         key={document.uuid}
                                                         document={document}
-                                                        last={
-                                                            index ===
-                                                            outstanding.length -
-                                                                1
-                                                        }
+                                                        last={last}
                                                     />
                                                 ),
                                             )}
@@ -116,15 +114,16 @@ export default function CourseFormalitiesScreen() {
 
                                 {settled.length > 0 && (
                                     <Group title="Pozostałe dokumenty">
-                                        {settled.map((document, index) => (
-                                            <DocumentRow
-                                                key={document.uuid}
-                                                document={document}
-                                                last={
-                                                    index === settled.length - 1
-                                                }
-                                            />
-                                        ))}
+                                        {mapRows(
+                                            settled,
+                                            (document, { last }) => (
+                                                <DocumentRow
+                                                    key={document.uuid}
+                                                    document={document}
+                                                    last={last}
+                                                />
+                                            ),
+                                        )}
                                     </Group>
                                 )}
                             </>
@@ -150,11 +149,11 @@ export default function CourseFormalitiesScreen() {
 
                         {checklist.length > 0 && (
                             <Group title="Lista gotowości">
-                                {checklist.map((item, index) => (
+                                {mapRows(checklist, (item, { last }) => (
                                     <ChecklistRow
                                         key={item.key}
                                         item={item}
-                                        last={index === checklist.length - 1}
+                                        last={last}
                                     />
                                 ))}
                             </Group>

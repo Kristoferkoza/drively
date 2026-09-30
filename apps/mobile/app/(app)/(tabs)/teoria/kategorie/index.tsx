@@ -17,6 +17,7 @@ import {
     QueryState,
     Screen,
     ScreenHeader,
+    mapRows,
 } from '@/components/ui';
 import { CategoryRow } from '@/features/theory/CategoryRow';
 import {
@@ -161,11 +162,11 @@ export default function CategoriesScreen() {
                 >
                     {categories.length > 0 ? (
                         <Group>
-                            {categories.map((category, index) => (
+                            {mapRows(categories, (category, { last }) => (
                                 <CategoryRow
                                     key={category.id}
                                     category={category}
-                                    last={index === categories.length - 1}
+                                    last={last}
                                     onPress={() =>
                                         router.push({
                                             pathname:

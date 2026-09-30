@@ -16,6 +16,7 @@ import {
     ScreenHeader,
     Skeleton,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { fetchPayment, type Payment } from '@/features/payments/api';
 import {
@@ -196,12 +197,12 @@ export default function CheckoutHandoffScreen() {
 
                             {facts.length > 0 && (
                                 <Group title="Szczegóły">
-                                    {facts.map((fact, index) => (
+                                    {mapRows(facts, (fact, { last }) => (
                                         <Row
                                             key={fact.label}
                                             label={fact.label}
                                             value={fact.value}
-                                            last={index === facts.length - 1}
+                                            last={last}
                                         />
                                     ))}
                                 </Group>

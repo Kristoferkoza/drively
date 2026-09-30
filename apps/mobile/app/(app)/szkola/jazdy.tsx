@@ -14,6 +14,7 @@ import {
     ScreenHeader,
     Tabs,
     Text,
+    mapRows,
 } from '@/components/ui';
 import {
     describeDocumentationBacklog,
@@ -104,11 +105,11 @@ export default function SchoolLessonListScreen() {
                             <TotalCount shown={items.length} total={total} />
 
                             <Group>
-                                {items.map((lesson, index) => (
+                                {mapRows(items, (lesson, { last }) => (
                                     <LessonListRow
                                         key={lesson.uuid}
                                         lesson={lesson}
-                                        last={index === items.length - 1}
+                                        last={last}
                                     />
                                 ))}
                             </Group>

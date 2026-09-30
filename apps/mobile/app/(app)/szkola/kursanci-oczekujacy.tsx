@@ -11,6 +11,7 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    rowPosition,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { WaitingStudentRow } from '@/features/students/WaitingStudentRow';
@@ -99,7 +100,7 @@ export default function SchoolWaitingStudentsScreen() {
                                 <WaitingStudentRow
                                     student={item}
                                     first={index === 0}
-                                    last={index === items.length - 1}
+                                    last={rowPosition(index, items).last}
                                     onPress={() =>
                                         router.push(
                                             schoolRoutes.student.format({

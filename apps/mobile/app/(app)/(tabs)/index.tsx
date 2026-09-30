@@ -21,6 +21,7 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { fetchMe, type User } from '@/features/account/api';
 import { fetchMyCourses } from '@/features/courses/api';
@@ -321,14 +322,14 @@ function WorkSignpost({
 }) {
     return (
         <Group title="Twoja praca" className="mt-2">
-            {memberships.map((school, index) => (
+            {mapRows(memberships, (school, { last }) => (
                 <NavRow
                     key={school.uuid}
                     icon={Briefcase}
                     label={school.schoolName}
                     description="Otwórz panel pracy"
                     onPress={() => router.push(tabRoutes.work.format())}
-                    last={index === memberships.length - 1}
+                    last={last}
                 />
             ))}
         </Group>

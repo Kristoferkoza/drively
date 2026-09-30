@@ -10,6 +10,7 @@ import {
     QueryState,
     Screen,
     ScreenHeader,
+    rowPosition,
 } from '@/components/ui';
 import { PostColumnHeader, PostRow } from '@/features/driverZone/PostEntry';
 import { fetchSavedMaterials } from '@/features/driverZone/api';
@@ -68,7 +69,7 @@ export default function SavedMaterialsScreen() {
                                 <PostRow
                                     post={item}
                                     showSaved={false}
-                                    last={index === items.length - 1}
+                                    last={rowPosition(index, items).last}
                                     onPress={() =>
                                         router.push(
                                             driverZoneRoutes.post.format({

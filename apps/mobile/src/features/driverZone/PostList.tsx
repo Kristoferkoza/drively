@@ -11,6 +11,7 @@ import {
     Input,
     ListTruncationNotice,
     QueryState,
+    rowPosition,
 } from '@/components/ui';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -118,7 +119,7 @@ export function PostList({
                         renderItem={({ item, index }) => (
                             <PostRow
                                 post={item}
-                                last={index === rows.length - 1}
+                                last={rowPosition(index, rows).last}
                                 onPress={() =>
                                     router.push(
                                         driverZoneRoutes.post.format({

@@ -15,6 +15,7 @@ import {
     ScreenHeader,
     Spinner,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import {
@@ -167,8 +168,12 @@ export default function SchoolWorkHubScreen() {
                                                 {summary.myPendingLessons
                                                     .length > 0 && (
                                                     <Group title="Do rozliczenia">
-                                                        {summary.myPendingLessons.map(
-                                                            (lesson, index) => (
+                                                        {mapRows(
+                                                            summary.myPendingLessons,
+                                                            (
+                                                                lesson,
+                                                                { last },
+                                                            ) => (
                                                                 <LessonRow
                                                                     key={
                                                                         lesson.uuid
@@ -177,13 +182,7 @@ export default function SchoolWorkHubScreen() {
                                                                         lesson
                                                                     }
                                                                     showDate
-                                                                    last={
-                                                                        index ===
-                                                                        summary
-                                                                            .myPendingLessons
-                                                                            .length -
-                                                                            1
-                                                                    }
+                                                                    last={last}
                                                                 />
                                                             ),
                                                         )}
@@ -230,16 +229,13 @@ export default function SchoolWorkHubScreen() {
 
                                         {attention.length > 0 && (
                                             <Group title="Wymaga uwagi">
-                                                {attention.map(
-                                                    (item, index) => (
+                                                {mapRows(
+                                                    attention,
+                                                    (item, { last }) => (
                                                         <AttentionRow
                                                             key={item.key}
                                                             item={item}
-                                                            last={
-                                                                index ===
-                                                                attention.length -
-                                                                    1
-                                                            }
+                                                            last={last}
                                                         />
                                                     ),
                                                 )}

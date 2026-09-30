@@ -12,6 +12,7 @@ import {
     Screen,
     ScreenHeader,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { formatAmount } from '@/features/payments/presentation';
 import {
@@ -157,12 +158,12 @@ export default function ServicesScreen() {
                         <>
                             {active.length > 0 && (
                                 <Group title="Godziny do umówienia">
-                                    {active.map((balance, index) => (
+                                    {mapRows(active, (balance, { last }) => (
                                         <BalanceRow
                                             key={balance.uuid}
                                             balance={balance}
                                             showSchool={!school}
-                                            last={index === active.length - 1}
+                                            last={last}
                                         />
                                     ))}
                                 </Group>
@@ -170,14 +171,12 @@ export default function ServicesScreen() {
 
                             {orderList.length > 0 && (
                                 <Group title="Zamówione usługi">
-                                    {orderList.map((order, index) => (
+                                    {mapRows(orderList, (order, { last }) => (
                                         <OrderRow
                                             key={order.uuid}
                                             order={order}
                                             showSchool={!school}
-                                            last={
-                                                index === orderList.length - 1
-                                            }
+                                            last={last}
                                         />
                                     ))}
                                 </Group>

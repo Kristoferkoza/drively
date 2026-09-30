@@ -21,6 +21,7 @@ import {
     ScreenHeader,
     SegmentedControl,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
 import {
@@ -156,12 +157,12 @@ export default function ProfileScreen() {
             </Group>
 
             <Group title="Informacje prawne">
-                {LEGAL_DOCUMENT_LINKS.map((document, index) => (
+                {mapRows(LEGAL_DOCUMENT_LINKS, (document, { last }) => (
                     <DocumentRow
                         key={document.key}
                         label={LEGAL_DOCUMENT_LABELS[document.key]}
                         url={document.url}
-                        last={index === LEGAL_DOCUMENT_LINKS.length - 1}
+                        last={last}
                     />
                 ))}
             </Group>
