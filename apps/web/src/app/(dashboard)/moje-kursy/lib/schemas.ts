@@ -290,7 +290,6 @@ export type SignMyCourseLessonCard = z.output<
 export type MyCourseLessonProposalResponse = z.output<
     typeof myCourseLessonProposalResponseSchema
 >;
-export type CourseStatus = z.output<typeof courseStatusSchema>;
 export type InstructorAssignmentProposal = z.output<
     typeof instructorAssignmentProposalSchema
 >;

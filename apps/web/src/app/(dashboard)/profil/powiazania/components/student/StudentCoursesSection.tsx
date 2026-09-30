@@ -7,9 +7,9 @@ import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { NO_COURSES_DESCRIPTION } from '@/app/(dashboard)/moje-kursy/lib/empty-states';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
+import { sortCoursesByStatus } from '@/lib/status/courses';
 
 import type { StudentCourse } from '../../lib/schemas';
-import { sortStudentCourses } from '../../lib/utils';
 import { CourseCard } from './CourseCard';
 
 export const StudentCoursesSection = ({
@@ -17,7 +17,7 @@ export const StudentCoursesSection = ({
 }: {
     courses: StudentCourse[];
 }) => {
-    const sorted = sortStudentCourses(courses);
+    const sorted = sortCoursesByStatus(courses);
 
     if (sorted.length === 0) {
         return (

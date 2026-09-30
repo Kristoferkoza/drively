@@ -23,3 +23,24 @@ export const getCourseStatusVariant = (status: CourseStatus): BadgeVariant =>
 
 export const isActiveCourseStatus = (status: CourseStatus): boolean =>
     status === 'ACTIVE';
+
+const COURSE_STATUS_ORDER: Record<CourseStatus, number> = {
+    ACTIVE: 0,
+    SUSPENDED: 1,
+    INACTIVE: 2,
+};
+
+// A learner's courses, the running one first and then the newest start, the
+// same on "Moje kursy" and on the profile's links.
+export const sortCoursesByStatus = <
+    TCourse extends { status: CourseStatus; startedAt: Date },
+>(
+    courses: readonly TCourse[],
+): TCourse[] =>
+    [...courses].sort((a, b) => {
+        const byStatus =
+            COURSE_STATUS_ORDER[a.status] - COURSE_STATUS_ORDER[b.status];
+        if (byStatus !== 0) return byStatus;
+
+        return b.startedAt.getTime() - a.startedAt.getTime();
+    });

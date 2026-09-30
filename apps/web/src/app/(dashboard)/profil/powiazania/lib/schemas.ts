@@ -77,4 +77,3 @@ export type InstructorAffiliation = z.output<
 >;
 export type PendingJoinRequest = z.output<typeof pendingJoinRequestSchema>;
 export type UserConnections = z.output<typeof userConnectionsSchema>;
-export type CourseStatus = z.output<typeof courseStatusSchema>;

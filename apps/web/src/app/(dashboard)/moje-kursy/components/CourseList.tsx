@@ -5,14 +5,14 @@ import { Heading } from '@/components/Heading';
 
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
+import { sortCoursesByStatus } from '@/lib/status/courses';
 
 import { NO_COURSES_DESCRIPTION } from '../lib/empty-states';
 import type { MyCourse } from '../lib/schemas';
-import { sortMyCourses } from '../lib/utils';
 import { CourseCard } from './CourseCard';
 
 export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
-    const sortedCourses = sortMyCourses(courses);
+    const sortedCourses = sortCoursesByStatus(courses);
 
     if (sortedCourses.length === 0) {
         return (

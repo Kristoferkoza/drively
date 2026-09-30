@@ -5,7 +5,6 @@ import type { DrivingLesson } from '@/lib/lesson/schemas';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
-import { COURSE_STATUS_ORDER } from './constants';
 import type { MyCourse, PracticeProgress, ProgressPart } from './schemas';
 
 // Only the WORD theory result is the learner's to enter, once the exam has
@@ -102,15 +101,6 @@ export const describeIssuedCertificate = (course: MyCourse): string | null =>
     course.completionCertificateIssuedAt
         ? `Zaświadczenie o ukończeniu szkolenia wydane ${formatDate(course.completionCertificateIssuedAt)}. Dokument otrzymujesz w szkole.`
         : null;
-
-export const sortMyCourses = (courses: MyCourse[]): MyCourse[] =>
-    [...courses].sort((a, b) => {
-        const byStatus =
-            COURSE_STATUS_ORDER[a.status] - COURSE_STATUS_ORDER[b.status];
-        if (byStatus !== 0) return byStatus;
-
-        return b.startedAt.getTime() - a.startedAt.getTime();
-    });
 
 // The "you have an active course" banner used to fire off `courses.length > 0`,
 // so a school that closed the only course kept hearing they had an active one
