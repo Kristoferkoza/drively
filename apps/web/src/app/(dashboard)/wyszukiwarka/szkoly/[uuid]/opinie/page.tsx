@@ -2,6 +2,7 @@ import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
+import { ReviewsSection } from '@/components/reviews/ReviewsSection';
 import {
     getPublicSchoolReviews,
     getSchoolDetails,
@@ -10,7 +11,8 @@ import {
 import { searchRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { PublicReviewsSection } from './components/PublicReviewsSection';
+import { PublicReviewsFilters } from './components/PublicReviewsFilters';
+import { PUBLIC_REVIEW_FILTERS_RESET } from './lib/constants';
 import { loadPublicReviewListSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
@@ -68,10 +70,23 @@ const PublicSchoolReviewsPage = async ({
                 backLinkText="Wróć do profilu szkoły"
             />
 
-            <PublicReviewsSection
+            <ReviewsSection
                 reviews={reviews.items}
                 totalCount={reviews.totalCount}
                 summary={reviews.summary}
+                filters={<PublicReviewsFilters summary={reviews.summary} />}
+                chart={{
+                    description:
+                        'Kliknij ocenę, aby przefiltrować publiczne opinie.',
+                    averageLabel: 'Średnia',
+                }}
+                empty={{
+                    description:
+                        'Opinie wystawiają kursanci po zakończeniu kursu w tej szkole. Ta szkoła nie ma jeszcze żadnej opublikowanej.',
+                    filteredDescription:
+                        'Żadna opinia nie pasuje do wybranych filtrów.',
+                }}
+                filterReset={PUBLIC_REVIEW_FILTERS_RESET}
                 // `sortowanie` reorders, it never removes a row, and it always
                 // carries a value, so counting it would mark every visit as
                 // filtered.

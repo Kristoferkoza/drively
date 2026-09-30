@@ -1,9 +1,8 @@
 'use client';
 
-import type { TransitionStartFunction } from 'react';
-
 import { EntitySearchFilters } from '@/components/entity/filters';
 import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
+import { useReviewsTransition } from '@/components/reviews/ReviewsSection';
 import { useReviewFilters } from '@/components/reviews/use-review-filters';
 import type { PublicReviewsSummary } from '@/components/school-profile/schemas';
 import { SingleSelect, type SelectOption } from '@/components/select';
@@ -12,12 +11,10 @@ import { publicReviewSortOptions } from '../lib/constants';
 
 interface PublicReviewsFiltersProps {
     summary: PublicReviewsSummary;
-    startTransition: TransitionStartFunction;
 }
 
 export const PublicReviewsFilters = ({
     summary,
-    startTransition,
 }: PublicReviewsFiltersProps) => {
     const {
         filters: { szukaj, ocena, kategoria, sortowanie },
@@ -25,7 +22,7 @@ export const PublicReviewsFilters = ({
         setRating,
         setCategory,
         setSortBy,
-    } = useReviewFilters(startTransition);
+    } = useReviewFilters(useReviewsTransition());
 
     const categoryOptions: SelectOption[] = summary.categoryCounts.map(
         (category) => ({

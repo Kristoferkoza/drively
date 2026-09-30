@@ -1,25 +1,38 @@
 'use client';
 
-import type { TransitionStartFunction } from 'react';
+import type { ComponentProps, TransitionStartFunction } from 'react';
 
 import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { setNullableFilter } from '@/components/entity/filters';
-import { RatingDistributionChart } from '@/components/reviews/RatingDistributionChart';
-import type { PublicReviewsSummary } from '@/components/school-profile/schemas';
 
 import { formatRating } from '@/lib/formatters/number';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
-interface PublicReviewsRatingChartProps {
-    summary: PublicReviewsSummary;
+import { RatingDistributionChart } from './RatingDistributionChart';
+
+export interface ReviewsRatingSummary {
+    averageRating: number;
+    publicCount: number;
+    ratingCounts: ComponentProps<
+        typeof RatingDistributionChart
+    >['ratingCounts'];
+}
+
+interface ReviewsRatingChartProps {
+    summary: ReviewsRatingSummary;
+    description: string;
+    averageLabel: string;
     startTransition: TransitionStartFunction;
 }
 
-export const PublicReviewsRatingChart = ({
+// A bar is a filter: clicking the active rating again clears it.
+export const ReviewsRatingChart = ({
     summary,
+    description,
+    averageLabel,
     startTransition,
-}: PublicReviewsRatingChartProps) => {
+}: ReviewsRatingChartProps) => {
     const [{ ocena }, setFilters] = useQueryStates(
         {
             ocena: parseAsString.withDefault(''),
@@ -40,8 +53,8 @@ export const PublicReviewsRatingChart = ({
         <RatingDistributionChart
             ratingCounts={summary.ratingCounts}
             activeRating={ocena}
-            description="Kliknij ocenę, aby przefiltrować publiczne opinie."
-            summaryLabel={`Średnia ${formatRating(summary.averageRating, { fractionDigits: 2 })} z ${formatCountPl(summary.publicCount, { one: 'opinia', few: 'opinie', many: 'opinii' })}`}
+            description={description}
+            summaryLabel={`${averageLabel} ${formatRating(summary.averageRating, { fractionDigits: 2 })} z ${formatCountPl(summary.publicCount, { one: 'opinia', few: 'opinie', many: 'opinii' })}`}
             onRatingClick={handleRatingClick}
         />
     );

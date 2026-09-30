@@ -1,10 +1,12 @@
 import type { SearchParams } from 'nuqs/server';
 
+import { ReviewsSection } from '@/components/reviews/ReviewsSection';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
-import { ReviewsSection } from './components/ReviewsSection';
+import { ReviewsFilters } from './components/ReviewsFilters';
 import { ReviewsSummaryCards } from './components/ReviewsSummaryCards';
 import { getSchoolReviews } from './lib/api';
 import { loadReviewListSearchParams } from './lib/searchParams';
@@ -53,6 +55,19 @@ const ReviewsPage = async ({
                 reviews={reviews.items}
                 totalCount={reviews.totalCount}
                 summary={reviews.summary}
+                filters={<ReviewsFilters summary={reviews.summary} />}
+                chart={{
+                    description:
+                        'Wykres obejmuje wszystkie opinie szkoły: publiczne, oczekujące i ukryte.',
+                    averageLabel: 'Średnia publicznych',
+                }}
+                empty={{
+                    description:
+                        'Opinie pojawią się tutaj, gdy pierwszy kursant oceni szkołę po zakończonym kursie.',
+                    filteredDescription:
+                        'Żadna opinia nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć wszystkie.',
+                }}
+                showStatus
                 // `sortowanie` is deliberately absent: it reorders the list,
                 // it never removes a row, and it always carries a value, so
                 // counting it would mark every visit as filtered.

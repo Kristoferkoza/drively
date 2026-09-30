@@ -31,6 +31,5 @@ export const schoolReviewsResponseSchema = paginatedSchema(reviewSchema).extend(
     },
 );
 
-export type SchoolReview = z.infer<typeof reviewSchema>;
 export type SchoolReviewsSummary = z.infer<typeof schoolReviewsSummarySchema>;
 export type SchoolReviewsResponse = z.infer<typeof schoolReviewsResponseSchema>;

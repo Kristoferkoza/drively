@@ -1,7 +1,5 @@
 'use client';
 
-import type { TransitionStartFunction } from 'react';
-
 import { parseAsString } from 'nuqs';
 
 import {
@@ -10,6 +8,7 @@ import {
     createNullableFilterSetter,
 } from '@/components/entity/filters';
 import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
+import { useReviewsTransition } from '@/components/reviews/ReviewsSection';
 import { useReviewFilters } from '@/components/reviews/use-review-filters';
 import { SingleSelect, type SelectOption } from '@/components/select';
 
@@ -18,13 +17,9 @@ import type { SchoolReviewsSummary } from '../lib/schemas';
 
 interface ReviewsFiltersProps {
     summary: SchoolReviewsSummary;
-    startTransition: TransitionStartFunction;
 }
 
-export const ReviewsFilters = ({
-    summary,
-    startTransition,
-}: ReviewsFiltersProps) => {
+export const ReviewsFilters = ({ summary }: ReviewsFiltersProps) => {
     const {
         filters: { szukaj, status, ocena, kategoria, sortowanie },
         setFilters,
@@ -32,7 +27,7 @@ export const ReviewsFilters = ({
         setRating,
         setCategory,
         setSortBy,
-    } = useReviewFilters(startTransition, {
+    } = useReviewFilters(useReviewsTransition(), {
         status: parseAsString.withDefault(''),
     });
 
