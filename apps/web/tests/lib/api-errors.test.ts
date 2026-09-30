@@ -7,6 +7,7 @@ import {
     parseApiErrorMessageFromUnknown,
     parseApiErrorResponse,
     parseApiFieldErrors,
+    parseApiSuccessMessage,
     throwApiErrorResponse,
 } from '@/lib/api-errors';
 
@@ -300,5 +301,30 @@ describe('api error helpers', () => {
 
         assert.equal(fieldErrors['name'], 'Wymagane.');
         assert.equal(fieldErrors['category'], 'Wybierz kategorię.');
+    });
+});
+
+describe('parseApiSuccessMessage', () => {
+    it('reads the sentence the backend sent with a success', async () => {
+        const message = await parseApiSuccessMessage(
+            jsonResponse({ detail: 'Wysłaliśmy link.' }, 200),
+            'Zapasowy tekst.',
+        );
+
+        assert.equal(message, 'Wysłaliśmy link.');
+    });
+
+    it('falls back for an empty, unreadable or detail-less body', async () => {
+        for (const response of [
+            new Response(null, { status: 204 }),
+            new Response('not json', { status: 200 }),
+            jsonResponse({ detail: 42 }, 200),
+            jsonResponse(['Wysłaliśmy link.'], 200),
+        ]) {
+            assert.equal(
+                await parseApiSuccessMessage(response, 'Zapasowy tekst.'),
+                'Zapasowy tekst.',
+            );
+        }
     });
 });

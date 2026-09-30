@@ -1,18 +1,12 @@
 'use server';
 
-import { z } from 'zod';
-
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
-import { parseApiErrorMessage } from '@/lib/api-errors';
+import { parseApiErrorMessage, parseApiSuccessMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { backendFetch } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { passwordResetRequestSchema } from './schemas';
-
-const passwordResetResponseSchema = z.object({
-    detail: z.string().optional(),
-});
 
 export const requestPasswordReset = async (
     email: string,
@@ -37,21 +31,13 @@ export const requestPasswordReset = async (
             success: false,
             message: await parseApiErrorMessage(response, INVALID_DATA_MESSAGE),
         }),
-        success: async (response) => {
-            const parsed = passwordResetResponseSchema.safeParse(
-                await response.json(),
-            );
-            if (!parsed.success) {
-                return { success: false, message: UNEXPECTED_SERVER_ERROR };
-            }
-
-            return {
-                success: true,
-                message:
-                    parsed.data.detail ??
-                    'Jeśli konto istnieje, wysłaliśmy link do resetowania hasła.',
-            };
-        },
+        success: async (response) => ({
+            success: true,
+            message: await parseApiSuccessMessage(
+                response,
+                'Jeśli konto istnieje, wysłaliśmy link do resetowania hasła.',
+            ),
+        }),
         errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'requestPasswordReset',
     });
