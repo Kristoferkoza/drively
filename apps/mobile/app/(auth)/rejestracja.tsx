@@ -17,6 +17,7 @@ import {
     ScreenHeader,
     Text,
 } from '@/components/ui';
+import { EmailSentActions } from '@/features/auth/EmailSentActions';
 import { ApiError } from '@/lib/api/client';
 import { register, requestEmailVerification } from '@/lib/auth/api';
 import { registerSchema, type RegisterValues } from '@/lib/auth/schemas';
@@ -181,20 +182,7 @@ function VerificationPending({
                     Wyślij link jeszcze raz
                 </Button>
 
-                {/* Two peers side by side rather than a third full-width
-                    button: neither is why anybody is looking at this screen,
-                    and stacking them would say otherwise. */}
-                <View className="flex-row justify-center gap-2">
-                    <Button variant="ghost" size="sm" onPress={onEditAddress}>
-                        Popraw adres
-                    </Button>
-
-                    <Link href={authRoutes.login.format()} asChild>
-                        <Button variant="ghost" size="sm">
-                            Wróć do logowania
-                        </Button>
-                    </Link>
-                </View>
+                <EmailSentActions onEditAddress={onEditAddress} />
             </View>
         </Screen>
     );

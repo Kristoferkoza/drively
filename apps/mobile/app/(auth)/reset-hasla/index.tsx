@@ -17,6 +17,7 @@ import {
     ScreenHeader,
     Text,
 } from '@/components/ui';
+import { EmailSentActions } from '@/features/auth/EmailSentActions';
 import { ApiError } from '@/lib/api/client';
 import { requestPasswordReset } from '@/lib/auth/api';
 import {
@@ -109,20 +110,7 @@ function ResetLinkSent({
                     literówka, popraw go i wyślij jeszcze raz.
                 </Text>
 
-                {/* Two peers side by side rather than a full-width button:
-                    after the send there is no action here worth shouting
-                    about, because the next one happens in a mailbox. */}
-                <View className="flex-row justify-center gap-2">
-                    <Button variant="ghost" size="sm" onPress={onEditAddress}>
-                        Popraw adres
-                    </Button>
-
-                    <Link href={authRoutes.login.format()} asChild>
-                        <Button variant="ghost" size="sm">
-                            Wróć do logowania
-                        </Button>
-                    </Link>
-                </View>
+                <EmailSentActions onEditAddress={onEditAddress} />
             </View>
         </Screen>
     );
