@@ -391,11 +391,11 @@ function buildAttentionItems(
         });
     }
 
-    // The reviews module is registered as `quality`; the capability keeps the
-    // backend's own name.
-    const quality = slugOf('quality');
+    // Waiting reviews (module `quality`) are work only for whoever may act on them.
+    const quality =
+        hasCapability(capabilities, 'reviews:manage') && slugOf('quality');
     const unread = data.reviews.pendingCount;
-    if (quality && unread > 0 && hasCapability(capabilities, 'reviews:view')) {
+    if (quality && unread > 0) {
         items.push({
             key: 'quality',
             slug: quality,

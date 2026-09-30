@@ -240,6 +240,33 @@ describe('the rows that ask for a decision follow the same rule', () => {
         ).toBeTruthy();
     });
 
+    it('does not ask a reader who may only view reviews to check them', async () => {
+        dashboard.mockResolvedValue({
+            ...DASHBOARD,
+            reviews: { ...DASHBOARD.reviews, pendingCount: 2 },
+        });
+        // `staff:view` alongside, so the settled header proves the dashboard
+        // arrived before the absence is read.
+        mockSchool(['reviews:view', 'staff:view']);
+
+        renderWithProviders(<SchoolWorkScreen />);
+
+        expect(await screen.findByText('8 z 10')).toBeTruthy();
+        expect(screen.queryByText('2 opinie do sprawdzenia')).toBeNull();
+    });
+
+    it('asks whoever manages reviews to check the waiting ones', async () => {
+        dashboard.mockResolvedValue({
+            ...DASHBOARD,
+            reviews: { ...DASHBOARD.reviews, pendingCount: 2 },
+        });
+        mockSchool(['reviews:manage']);
+
+        renderWithProviders(<SchoolWorkScreen />);
+
+        expect(await screen.findByText('2 opinie do sprawdzenia')).toBeTruthy();
+    });
+
     it('leaves out a row whose count is zero', async () => {
         mockSchool(['students:view', 'staff:view', 'vehicles:view']);
 
