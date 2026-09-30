@@ -15,13 +15,15 @@ from ...selectors.lesson_documentation import (
     enrollment_lessons_missing_official_entry,
     enrollment_official_entries,
     entry_uuids_with_pending_amendment,
+    lessons_missing_official_entry_by_enrollment,
+    official_entries_by_enrollment,
 )
 from .access import can_view_enrollment_documentation
 from .completeness import evaluate_enrollment_documentation_completeness
 
 
 def evaluate_enrollment_documentation(enrollment, *, entries=None):
-    """The card's completeness verdict, loading what the validator needs; the export report reads it too."""
+    """The card's completeness verdict, loading what the validator needs."""
     if entries is None:
         entries = list(enrollment_official_entries(enrollment=enrollment))
     return evaluate_enrollment_documentation_completeness(
@@ -34,6 +36,29 @@ def evaluate_enrollment_documentation(enrollment, *, entries=None):
         # so it is queried directly here rather than left as a documented gap.
         entries_with_pending_amendment=entry_uuids_with_pending_amendment(entries=entries),
     )
+
+
+def evaluate_enrollments_documentation(enrollments):
+    """``evaluate_enrollment_documentation`` for many enrollments in three queries, keyed by id.
+
+    The export report runs it over every closed course without a certificate, a set that grows with the school's history.
+    """
+    enrollment_ids = [enrollment.id for enrollment in enrollments]
+    entries = official_entries_by_enrollment(enrollment_ids)
+    missing = lessons_missing_official_entry_by_enrollment(enrollment_ids)
+    # One set for all: the validator only asks whether an entry's uuid is in it.
+    pending = entry_uuids_with_pending_amendment(
+        entries=[entry for group in entries.values() for entry in group]
+    )
+    return {
+        enrollment.id: evaluate_enrollment_documentation_completeness(
+            enrollment=enrollment,
+            entries=entries.get(enrollment.id, []),
+            lessons_missing_official_entry=missing.get(enrollment.id, []),
+            entries_with_pending_amendment=pending,
+        )
+        for enrollment in enrollments
+    }
 
 
 def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):

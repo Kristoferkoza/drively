@@ -19,7 +19,7 @@ from ..models import (
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
-from ..services.lesson_documentation.card import evaluate_enrollment_documentation
+from ..services.lesson_documentation.card import evaluate_enrollments_documentation
 from ..services.lesson_documentation.completeness import CompletenessStatus
 from .analytics_scope import enrollment_reach, visible_enrollments
 from .object_scope import visible_to
@@ -121,10 +121,12 @@ def _courses_ready_for_export(membership):
         .order_by("closed_at")
     )
     # The card's own verdict, so this count never includes a card that prints as a draft.
+    rows = list(rows)
+    verdicts = evaluate_enrollments_documentation(rows)
     rows = [
         enrollment
         for enrollment in rows
-        if evaluate_enrollment_documentation(enrollment).status == CompletenessStatus.READY
+        if verdicts[enrollment.id].status == CompletenessStatus.READY
     ]
     return [
         {

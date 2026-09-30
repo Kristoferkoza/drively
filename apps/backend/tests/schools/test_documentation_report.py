@@ -6,6 +6,8 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from apps.schools.models import (
@@ -215,6 +217,52 @@ def test_the_lesson_count_is_not_multiplied_by_the_join(school, reader):
     ready = build_documentation_report(reader, today=TODAY)["coursesReadyForExport"]
 
     assert ready[0]["lessonCount"] == 3
+
+
+def _ready_course(school):
+    enrollment = _enroll(school, closed=True)
+    _entry(school, _lesson(school, enrollment, days_ago=5))
+    return enrollment
+
+
+def test_one_ready_course_among_blocked_ones_is_the_only_one_listed(school, reader):
+    """The verdicts are read in one pass, so each course must still get its own."""
+    ready = _ready_course(school)
+    pending = _ready_course(school)
+    entry = LessonOfficialEntry.objects.get(enrollment=pending)
+    LessonEntryAmendment.objects.create(
+        official_entry=entry,
+        lesson=entry.lesson,
+        school=school,
+        status=LessonEntryAmendmentStatus.PENDING,
+        reason="Korekta przebiegu",
+    )
+    driven_without_entry = _ready_course(school)
+    _lesson(school, driven_without_entry, days_ago=6)
+
+    listed = build_documentation_report(reader, today=TODAY)["coursesReadyForExport"]
+
+    assert [row["enrollmentUuid"] for row in listed] == [str(ready.uuid)]
+
+
+def _report_queries(reader):
+    with CaptureQueriesContext(connection) as captured:
+        build_documentation_report(reader, today=TODAY)
+    return len(captured.captured_queries)
+
+
+def test_the_export_check_costs_the_same_for_any_number_of_closed_courses(school, reader):
+    """Every closed course without a certificate stays a candidate for good, so a
+    query per course would make the report slower with each year of the school."""
+    for _ in range(2):
+        _ready_course(school)
+    first = _report_queries(reader)
+
+    for _ in range(4):
+        _ready_course(school)
+    second = _report_queries(reader)
+
+    assert second <= first, f"{first} queries over 2 closed courses, {second} over 6"
 
 
 def test_a_course_with_an_unsigned_entry_is_not_ready(school, reader):

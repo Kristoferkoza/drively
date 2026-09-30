@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import timedelta
 
+from django.db.models import F
 from django.utils import timezone
 
 from apps.schools.models import DrivingLesson, LessonEntryAmendment, LessonOfficialEntry
@@ -35,34 +37,45 @@ def outstanding_official_entries(*, now=None):
     )
 
 
-def enrollment_official_entries(*, enrollment):
-    """Return qualifying ``LessonOfficialEntry`` rows for one enrollment's card.
+def _official_entries(**filters):
+    """Qualifying ``LessonOfficialEntry`` rows for the card.
 
     The one-to-one relation keeps a lesson from appearing twice after an amendment, and the status filter defends against legacy rows.
     """
 
     return (
-        LessonOfficialEntry.objects.filter(
-            enrollment=enrollment,
-            school_id=enrollment.school_id,
-            lesson__status=DrivingLessonStatus.COMPLETED,
-        )
+        LessonOfficialEntry.objects.filter(lesson__status=DrivingLessonStatus.COMPLETED, **filters)
         .select_related("lesson", "locked_by")
         .order_by("lesson_date", "started_at", "id")
     )
 
 
-def enrollment_lessons_missing_official_entry(*, enrollment):
-    """Completed lessons of one enrollment that have no ``LessonOfficialEntry`` yet.
+def enrollment_official_entries(*, enrollment):
+    return _official_entries(enrollment=enrollment, school_id=enrollment.school_id)
+
+
+def official_entries_by_enrollment(enrollment_ids) -> dict[int, list]:
+    """``enrollment_official_entries`` for many enrollments in one query, keyed by enrollment id."""
+
+    grouped = defaultdict(list)
+    for entry in _official_entries(
+        enrollment_id__in=enrollment_ids, school_id=F("enrollment__school_id")
+    ):
+        grouped[entry.enrollment_id].append(entry)
+    return grouped
+
+
+def _lessons_missing_official_entry(**filters):
+    """Completed lessons that have no ``LessonOfficialEntry`` yet.
 
     A blocking gap for the completeness validator, except a card destroyed under the retention rules: that entry is missing lawfully and cannot be rebuilt.
     """
 
     return (
         DrivingLesson.objects.filter(
-            enrollment=enrollment,
             status=DrivingLessonStatus.COMPLETED,
             official_entry__isnull=True,
+            **filters,
         )
         .exclude(
             documentation_audit_logs__action=(
@@ -72,6 +85,19 @@ def enrollment_lessons_missing_official_entry(*, enrollment):
         .select_related("school")
         .order_by("starts_at")
     )
+
+
+def enrollment_lessons_missing_official_entry(*, enrollment):
+    return _lessons_missing_official_entry(enrollment=enrollment)
+
+
+def lessons_missing_official_entry_by_enrollment(enrollment_ids) -> dict[int, list]:
+    """``enrollment_lessons_missing_official_entry`` for many enrollments in one query."""
+
+    grouped = defaultdict(list)
+    for lesson in _lessons_missing_official_entry(enrollment_id__in=enrollment_ids):
+        grouped[lesson.enrollment_id].append(lesson)
+    return grouped
 
 
 def entry_uuids_with_pending_amendment(*, entries):

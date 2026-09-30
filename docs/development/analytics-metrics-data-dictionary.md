@@ -578,9 +578,9 @@ training register that can be filed and one that cannot.
 
 ### kursy gotowe do eksportu
 
-- Closed courses with at least one completed lesson, no `TrainingCompletionCertificate` yet, and a card the completeness validator rates `ready`: the same verdict the documentation card shows (`evaluate_enrollment_documentation` in `services/lesson_documentation/card.py`). A locked card with a pending amendment, a missing vehicle or instructor record number, an inconsistent duration, missing kilometres or missing school registry data is therefore not counted, because it prints as a draft. Locking is not required: an entry both parties signed is already frozen.
+- Closed courses with at least one completed lesson, no `TrainingCompletionCertificate` yet, and a card the completeness validator rates `ready`: the same verdict the documentation card shows (`evaluate_enrollments_documentation`, the batched form of `evaluate_enrollment_documentation` in `services/lesson_documentation/card.py`). A locked card with a pending amendment, a missing vehicle or instructor record number, an inconsistent duration, missing kilometres or missing school registry data is therefore not counted, because it prints as a draft. Locking is not required: an entry both parties signed is already frozen.
 - `distinct=True` on the lesson count is load-bearing, because the reach filter joins lessons as well. A test pins it.
-- The validator runs once per candidate course (closed, uncertified, with lessons), a few queries each.
+- The candidates (closed, uncertified, with lessons) never leave the set, so their entries, lessons without an entry and pending amendments are read in three queries for all of them, and a test pins that the report costs the same over two closed courses and over six.
 
 ### poprawki, zaswiadczenia, obciazenie
 
