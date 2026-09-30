@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 
 import type { UseFormReturn } from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
@@ -15,22 +15,18 @@ import {
 } from '@/components/form-fields';
 import { TimeInput } from '@/components/inputs/TimeInput';
 
-import type { SchoolAvailability } from '@/lib/availability';
-import {
-    SCHOOL_HOURS_WARNING_COPY,
-    getSchoolHoursWarning,
-} from '@/lib/availability';
+import { SCHOOL_HOURS_WARNING_COPY } from '@/lib/availability';
 import type {
     DrivingLesson,
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 import { drivingLessonTopicOptions } from '@/lib/lesson/topics';
 
-import { getSchoolHoursAction } from '../../lib/actions/slots';
 import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,
 } from '../../lib/schemas';
+import { useSchoolHoursWarning } from '../../lib/use-school-hours-warning';
 import { LessonAvailableSlotsPicker } from './LessonAvailableSlotsPicker';
 import { LessonScheduleResourceFields } from './LessonScheduleResourceFields';
 import { LessonScheduleStudentFields } from './LessonScheduleStudentFields';
@@ -81,20 +77,6 @@ export const LessonScheduleFields = ({
             name: 'instructorUuid',
         }) ?? '';
 
-    const [schoolHours, setSchoolHours] = useState<SchoolAvailability | null>(
-        null,
-    );
-
-    useEffect(() => {
-        let active = true;
-        void getSchoolHoursAction(schoolSlug).then((hours) => {
-            if (active) setSchoolHours(hours);
-        });
-        return () => {
-            active = false;
-        };
-    }, [schoolSlug]);
-
     const lessonDate = useWatch({ control: form.control, name: 'lessonDate' });
     const startTime = useWatch({ control: form.control, name: 'startTime' });
     const durationMinutes = useWatch({
@@ -102,24 +84,15 @@ export const LessonScheduleFields = ({
         name: 'durationMinutes',
     });
 
-    const schoolHoursWarning = useMemo(() => {
-        if (
-            !schoolHours ||
-            typeof lessonDate !== 'string' ||
-            typeof startTime !== 'string'
-        ) {
-            return null;
-        }
-        const duration = Number(durationMinutes);
-        if (!Number.isFinite(duration)) return null;
-        return getSchoolHoursWarning({
-            weekly: schoolHours.schoolAvailability,
-            exceptions: schoolHours.schoolDateExceptions,
-            date: lessonDate,
-            startTime,
-            durationMinutes: duration,
-        });
-    }, [schoolHours, lessonDate, startTime, durationMinutes]);
+    const duration = Number(durationMinutes);
+    const schoolHoursWarning = useSchoolHoursWarning(
+        schoolSlug,
+        typeof lessonDate === 'string' &&
+            typeof startTime === 'string' &&
+            Number.isFinite(duration)
+            ? { date: lessonDate, startTime, durationMinutes: duration }
+            : null,
+    );
 
     const selectedCategory = getLessonSourceCategory(
         options,

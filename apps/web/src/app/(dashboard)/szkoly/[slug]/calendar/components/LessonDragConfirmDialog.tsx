@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
@@ -10,14 +10,10 @@ import type { ScheduleCalendarEventDraft } from '@/components/schedule-calendar'
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
-import type { SchoolAvailability } from '@/lib/availability';
-import {
-    SCHOOL_HOURS_WARNING_COPY,
-    getSchoolHoursWarning,
-} from '@/lib/availability';
+import { SCHOOL_HOURS_WARNING_COPY } from '@/lib/availability';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
 
-import { getSchoolHoursAction } from '../../lekcje/lib/actions/slots';
+import { useSchoolHoursWarning } from '../../lekcje/lib/use-school-hours-warning';
 import { rescheduleLessonByDrag } from '../lib/drag-reschedule-action';
 import { DragConfirmDialog } from './DragConfirmDialog';
 
@@ -54,35 +50,22 @@ export const LessonDragConfirmDialog = ({
     const setNeedsAvailability = (value: boolean) => {
         setNeedsAvailabilityState({ draftKey, value });
     };
-    const [schoolHours, setSchoolHours] = useState<SchoolAvailability | null>(
-        null,
-    );
-
-    useEffect(() => {
-        let active = true;
-        void getSchoolHoursAction(schoolSlug).then((hours) => {
-            if (active) setSchoolHours(hours);
-        });
-        return () => {
-            active = false;
-        };
-    }, [schoolSlug]);
 
     // Soft warning about school hours - the same one as in the scheduling
     // form. It does not block the reschedule, it only flags it.
-    const schoolHoursWarning = useMemo(() => {
-        if (!schoolHours || !draft) return null;
-        const startTime = draft.newStartTime.slice(0, 5);
-        const endTime = draft.newEndTime.slice(0, 5);
-        if (!isTimeHHmm(startTime) || !isTimeHHmm(endTime)) return null;
-        return getSchoolHoursWarning({
-            weekly: schoolHours.schoolAvailability,
-            exceptions: schoolHours.schoolDateExceptions,
-            date: draft.event.date,
-            startTime,
-            durationMinutes: timeToMinutes(endTime) - timeToMinutes(startTime),
-        });
-    }, [schoolHours, draft]);
+    const startTime = draft?.newStartTime.slice(0, 5) ?? '';
+    const endTime = draft?.newEndTime.slice(0, 5) ?? '';
+    const schoolHoursWarning = useSchoolHoursWarning(
+        schoolSlug,
+        draft && isTimeHHmm(startTime) && isTimeHHmm(endTime)
+            ? {
+                  date: draft.event.date,
+                  startTime,
+                  durationMinutes:
+                      timeToMinutes(endTime) - timeToMinutes(startTime),
+              }
+            : null,
+    );
 
     if (!draft) return null;
 
