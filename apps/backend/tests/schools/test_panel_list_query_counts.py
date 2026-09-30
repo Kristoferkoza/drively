@@ -1,34 +1,61 @@
-"""The five office panel lists guarded against N+1 without a fixed query budget: each request
-is served over a small and a doubled dataset and the counts must match. Failures name the
-endpoint and both counts.
+"""The panel lists guarded against N+1 without a fixed query budget: each request is served
+over a small and a doubled dataset and the counts must match. Failures name the endpoint and
+both counts, and the last two tests keep every paged panel list in this file or excused.
 """
 
+import inspect
+import re
+import sys
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 from django.db import connection
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
+from django.urls import URLResolver, get_resolver
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.payments.choices import CheckoutSessionStatus, PaymentProvider
+from apps.common.query_serializers import PagedQuerySerializer
+from apps.payments.choices import (
+    CheckoutSessionStatus,
+    PaymentAccessMode,
+    PaymentProductType,
+    PaymentProvider,
+)
 from apps.payments.models import PaymentCheckoutSession, PaymentProduct
 from apps.schools.models import (
+    Branch,
     CandidateProfile,
     CandidateProfileStatus,
     CourseEnrollment,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
     CourseRequirementStatus,
     DrivingLessonStatus,
+    OfficeTask,
     SchoolCourseOffer,
+    SchoolReview,
+    SchoolReviewStatus,
+    SchoolService,
+    SchoolServiceFulfillmentType,
+    SchoolServiceOrder,
+    SchoolServiceOrderStatus,
+    SchoolServiceType,
     SchoolStaffMembership,
     SchoolVehicle,
+    StudentLead,
+    StudentLeadStatus,
     TheoryAttendance,
     TheoryAttendanceStatus,
     TheorySession,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.documents import ensure_school_course_documents
+from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -462,3 +489,362 @@ def test_past_lessons_list_does_not_query_per_backdated_lesson(panel):
         lambda: _add_backdated_lessons(school, panel["owner"], BASE_ROWS, offset=BASE_ROWS),
         "lista lekcji, zakończone",
     )
+
+
+def _add_outstanding_entries(school, count, offset=0):
+    """Completed lessons with their official entry, ended in the past so the entry is outstanding."""
+    category = get_category("B")
+    instructor = SchoolStaffMembership.objects.filter(school=school).first()
+    vehicle = SchoolVehicle.objects.filter(school=school).first() or create_vehicle(
+        school,
+        category,
+    )
+    enrollment = CourseEnrollment.objects.filter(school=school).first()
+    start = timezone.now() - timedelta(days=10)
+    for index in range(offset, offset + count):
+        lesson = create_driving_lesson(
+            school=school,
+            enrollment=enrollment,
+            instructor=instructor,
+            vehicle=vehicle,
+            category=category,
+            starts_at=start + timedelta(hours=index * 2),
+            ends_at=start + timedelta(hours=index * 2 + 1),
+            status=DrivingLessonStatus.COMPLETED,
+        )
+        ensure_lesson_completion_documentation(lesson=lesson, created_by=instructor.user)
+
+
+def test_outstanding_documentation_does_not_query_per_entry(panel):
+    school = panel["school"]
+    _add_students(school, 1)
+    _add_staff(school, 1)
+    _add_outstanding_entries(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/lessons/documentation/outstanding/",
+        lambda: _add_outstanding_entries(school, BASE_ROWS, offset=BASE_ROWS),
+        "zaległa dokumentacja",
+    )
+
+
+def _add_theory_sessions(school, count, offset=0):
+    """Theory classes each naming an instructor and a branch, the two joins the list serializes."""
+    instructors = list(SchoolStaffMembership.objects.filter(school=school).order_by("id"))
+    start = timezone.now() + timedelta(days=1)
+    for index in range(offset, offset + count):
+        TheorySession.objects.create(
+            school=school,
+            branch=Branch.objects.create(school=school, name=f"Oddział teorii {index}"),
+            instructor=instructors[index % len(instructors)],
+            topic=f"Znaki drogowe {index}",
+            location=f"Sala {index}",
+            starts_at=start + timedelta(hours=index * 3),
+            ends_at=start + timedelta(hours=index * 3 + 2),
+        )
+
+
+def test_theory_sessions_list_does_not_query_per_session(panel):
+    school = panel["school"]
+    _add_staff(school, 2)
+    _add_theory_sessions(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/theory-sessions/",
+        lambda: _add_theory_sessions(school, BASE_ROWS, offset=BASE_ROWS),
+        "zajęcia teorii",
+    )
+
+
+def _add_reviews(school, count, offset=0):
+    """Public reviews over different categories, the join each row serializes."""
+    for index in range(offset, offset + count):
+        SchoolReview.objects.create(
+            school=school,
+            category=get_category(_OFFER_CATEGORY_CODES[index % len(_OFFER_CATEGORY_CODES)]),
+            author_name=f"Autor {index}",
+            rating=1 + index % 5,
+            comment=f"Opinia {index}",
+            status=SchoolReviewStatus.PUBLIC,
+        )
+
+
+def test_reviews_list_does_not_query_per_review(panel):
+    school = panel["school"]
+    _add_reviews(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/reviews/",
+        lambda: _add_reviews(school, BASE_ROWS, offset=BASE_ROWS),
+        "opinie",
+    )
+
+
+def _add_practical_attempts(school, count, offset=0):
+    """WORD practical attempts, each on its own student with an assigned instructor."""
+    instructors = list(SchoolStaffMembership.objects.filter(school=school).order_by("id"))
+    for index in range(offset, offset + count):
+        enrollment = create_enrollment(
+            user=create_user(f"attempt-{index}@example.com", first_name=f"Podchodzący{index}"),
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            started_at=date(2026, 1, 10),
+            assigned_instructor=instructors[index % len(instructors)],
+        )
+        CourseExam.objects.create(
+            enrollment=enrollment,
+            school=school,
+            kind=CourseExamKind.STATE,
+            type=CourseExamType.PRACTICAL,
+            status=CourseExamStatus.PASSED if index % 2 else CourseExamStatus.FAILED,
+            scheduled_at=timezone.now() - timedelta(days=index + 1),
+        )
+
+
+def test_practical_exam_attempts_do_not_query_per_attempt(panel):
+    school = panel["school"]
+    _add_staff(school, 2)
+    _add_practical_attempts(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/practical-exam-attempts/",
+        lambda: _add_practical_attempts(school, BASE_ROWS, offset=BASE_ROWS),
+        "podejścia do egzaminu praktycznego",
+    )
+
+
+def _add_exams(school, count, offset=0):
+    """Internal exams, each on its own student and naming an examiner, the joins the list serializes."""
+    examiners = list(SchoolStaffMembership.objects.filter(school=school).order_by("id"))
+    for index in range(offset, offset + count):
+        enrollment = create_enrollment(
+            user=create_user(f"exam-student-{index}@example.com", first_name=f"Egzamin{index}"),
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            started_at=date(2026, 1, 10),
+        )
+        examiner = examiners[index % len(examiners)]
+        CourseExam.objects.create(
+            enrollment=enrollment,
+            school=school,
+            kind=CourseExamKind.INTERNAL,
+            type=CourseExamType.PRACTICAL,
+            status=CourseExamStatus.SCHEDULED,
+            scheduled_at=timezone.now() + timedelta(days=index + 1),
+            examiner=examiner,
+            created_by=examiner.user,
+            updated_by=examiner.user,
+        )
+
+
+def test_exams_list_does_not_query_per_exam(panel):
+    school = panel["school"]
+    _add_staff(school, 2)
+    _add_exams(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/exams/",
+        lambda: _add_exams(school, BASE_ROWS, offset=BASE_ROWS),
+        "egzaminy",
+    )
+
+
+def _add_service_orders(school, count, offset=0):
+    """Paid service orders, each with its own buyer, service and checkout session."""
+    for index in range(offset, offset + count):
+        user = create_user(f"buyer-{index}@example.com", first_name=f"Kupujący{index}")
+        service = SchoolService.objects.create(
+            school=school,
+            name=f"Usługa zapytań {index}",
+            service_type=SchoolServiceType.MEDICAL_EXAM,
+            fulfillment_type=SchoolServiceFulfillmentType.MANUAL_FULFILLMENT,
+            standalone_price=25000,
+            available_standalone=True,
+        )
+        product = PaymentProduct.objects.create(
+            code=f"queries-product-{index}",
+            name="Produkt testowy",
+            product_type=PaymentProductType.COURSE_ENROLLMENT,
+            access_mode=PaymentAccessMode.ONE_TIME,
+        )
+        session = PaymentCheckoutSession.objects.create(
+            user=user,
+            product=product,
+            provider_reference=f"QUERIES-SO-{index}",
+            amount=25000,
+            platform_commission_rate="5.00",
+        )
+        SchoolServiceOrder.objects.create(
+            user=user,
+            school=school,
+            service=service,
+            checkout_session=session,
+            status=SchoolServiceOrderStatus.PAID,
+            service_type=SchoolServiceType.MEDICAL_EXAM,
+            fulfillment_type=SchoolServiceFulfillmentType.MANUAL_FULFILLMENT,
+            quantity=1,
+            unit_price=25000,
+            total_amount=25000,
+            paid_at=timezone.now(),
+        )
+
+
+def test_service_orders_list_does_not_query_per_order(panel):
+    school = panel["school"]
+    _add_service_orders(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/service-orders/",
+        lambda: _add_service_orders(school, BASE_ROWS, offset=BASE_ROWS),
+        "zamówienia usług",
+    )
+
+
+def _add_office_tasks(school, count, offset=0):
+    """Open tasks each naming an assignee and a student, the two joins the list reads."""
+    assignees = list(SchoolStaffMembership.objects.filter(school=school).order_by("id"))
+    enrollments = list(CourseEnrollment.objects.filter(school=school).order_by("id"))
+    today = timezone.localdate()
+    for index in range(offset, offset + count):
+        OfficeTask.objects.create(
+            school=school,
+            title=f"Zadanie {index}",
+            due_on=today + timedelta(days=index - 2),
+            assigned_to=assignees[index % len(assignees)],
+            enrollment=enrollments[index % len(enrollments)],
+        )
+
+
+def test_office_tasks_board_does_not_query_per_task(panel):
+    """Not paged, so every open task the office has is served in one response."""
+    school = panel["school"]
+    _add_students(school, DOUBLED_ROWS)
+    _add_staff(school, 2)
+    _add_office_tasks(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/office-tasks/",
+        lambda: _add_office_tasks(school, BASE_ROWS, offset=BASE_ROWS),
+        "zadania biura",
+    )
+
+
+def _add_student_leads(school, count, offset=0):
+    """Queued inquiries each on its own offer and handled by a staff member, the joins the queue reads."""
+    handler = (
+        SchoolStaffMembership.objects.filter(school=school).select_related("user").first().user
+    )
+    for index in range(offset, offset + count):
+        category = get_category(_OFFER_CATEGORY_CODES[index])
+        offer = SchoolCourseOffer.objects.create(
+            school=school,
+            category=category,
+            base_price=4000 + index,
+        )
+        StudentLead.objects.create(
+            school=school,
+            category=category,
+            course_offer=offer,
+            name=f"Zainteresowany{index}",
+            phone="+48 500 100 200",
+            status=StudentLeadStatus.CONTACTED,
+            handled_at=timezone.now(),
+            handled_by=handler,
+        )
+
+
+def test_student_leads_board_does_not_query_per_inquiry(panel):
+    """Not paged, so every open inquiry is served in one response."""
+    school = panel["school"]
+    _add_student_leads(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/student-leads/",
+        lambda: _add_student_leads(school, BASE_ROWS, offset=BASE_ROWS),
+        "zapytania",
+    )
+
+
+# Every paged panel list has a guard in this file or a reason here, so a new list
+# cannot ship unguarded by omission. Keys are routes after the school segment.
+UNGUARDED_BY_DESIGN = {
+    "finances/export/": "a file download built by the selector the finances guard covers",
+    "staff/<>/membership-audit/": "one member's history, which grows with their status changes",
+    "students/preferred-instructors/<>/queue/": "built by the waiting-instructor queue's guarded code",
+    "lessons/<>/documentation/amendments/": "one lesson's corrections, a handful at most",
+    "lessons/<>/documentation/audit-log/": "one lesson's history, a handful at most",
+}
+
+PANEL_PREFIX = "api/v1/schools/memberships/<slug:school_uuid>/"
+
+
+def _placeholders(route):
+    return re.sub(r"<[^>]+>|\{[^}]+\}", "<>", route)
+
+
+def _walk(patterns, prefix=""):
+    for pattern in patterns:
+        route = prefix + str(pattern.pattern)
+        if isinstance(pattern, URLResolver):
+            yield from _walk(pattern.url_patterns, route)
+        else:
+            yield route, getattr(pattern.callback, "view_class", None)
+
+
+def _reads_a_page(view_class):
+    """A view reading `limit`/`offset` through a PagedQuerySerializer, directly or in a module helper."""
+    module = sys.modules[view_class.__module__]
+    own = inspect.getsource(view_class)
+    helpers = {getattr(module, name, None) for name in re.findall(r"\b(_\w+)\(", own)}
+    sources = [own, *(inspect.getsource(h) for h in helpers if inspect.isfunction(h))]
+    return any(
+        inspect.isclass(query := getattr(module, name, None))
+        and issubclass(query, PagedQuerySerializer)
+        for source in sources
+        for name in re.findall(r"read_query\(\s*(\w+)", source)
+    )
+
+
+def _paged_panel_routes():
+    return {
+        _placeholders(route[len(PANEL_PREFIX) :])
+        for route, view_class in _walk(get_resolver().url_patterns)
+        if view_class and route.startswith(PANEL_PREFIX) and _reads_a_page(view_class)
+    }
+
+
+def _guarded_routes():
+    source = Path(__file__).read_text(encoding="utf-8")
+    return {
+        _placeholders(route)
+        for route in re.findall(r'/api/v1/schools/memberships/\{[^}]+\}/([^"?]*)', source)
+    }
+
+
+def test_every_paged_panel_list_is_guarded_or_excused():
+    paged = _paged_panel_routes()
+    # A detector that stopped matching would pass forever, so it must find a known list.
+    assert "students/" in paged, sorted(paged)
+
+    unguarded = paged - _guarded_routes() - set(UNGUARDED_BY_DESIGN)
+    assert not unguarded, (
+        f"Paged panel lists with no query-count guard: {sorted(unguarded)}. Add a guard "
+        "to this file in the same change, or a reason to UNGUARDED_BY_DESIGN."
+    )
+
+
+def test_every_excuse_names_a_list_that_is_still_unguarded():
+    stale = set(UNGUARDED_BY_DESIGN) - (_paged_panel_routes() - _guarded_routes())
+    assert not stale, f"Drop these from UNGUARDED_BY_DESIGN, they are guarded or gone: {stale}"

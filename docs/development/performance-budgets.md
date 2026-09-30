@@ -62,6 +62,13 @@ register instead of by the suite. Grow the dimension the list actually serves:
 rows for most of them, but entries per instructor for the queue tiles and
 offers per school for a profile.
 
+The rule is enforced by the file itself: its last two tests walk the URL
+conf, take every panel view that reads `limit` and `offset` through a
+`PagedQuerySerializer`, and fail when one has neither a guard in the file nor a
+reason in `UNGUARDED_BY_DESIGN`, or when a reason names a list that is guarded
+or gone. The two unpaged boards (office tasks and inquiries) are guarded too,
+but the check cannot find an unpaged list on its own.
+
 A duration is a property of the machine. A timing assertion in the ordinary test
 lane fails for reasons unrelated to the change under review, and a gate that
 cries wolf gets switched off. That is how a performance budget usually dies, so
