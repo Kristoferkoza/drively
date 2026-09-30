@@ -9,7 +9,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import SchoolStaffMembership
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.staff_counts import with_active_students_count
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -92,14 +92,26 @@ def test_another_instructors_students_do_not_count():
     assert _count(instructor) == 1
 
 
-def _lesson_with(instructor, enrollment):
+def _lesson_with(instructor, enrollment, days=2):
     return create_driving_lesson(
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,
         category=get_category("B"),
-        starts_at=timezone.now() + timedelta(days=2),
+        starts_at=timezone.now() + timedelta(days=days),
     )
+
+
+def _staff_card(school, instructor):
+    owner = create_membership(
+        create_user("card-owner@example.com", first_name="Olga", last_name="W"),
+        school,
+        OWNER_WORK_PERMISSIONS,
+    )
+    client = authenticated_client(owner.user)
+    return client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/{instructor.user.uuid}/"
+    ).data
 
 
 def test_a_student_taught_as_a_stand_in_counts_once():
@@ -142,3 +154,21 @@ def test_home_connections_and_student_list_agree_for_a_stand_in():
     assert home["activeStudents"] == 2
     assert card["activeStudents"] == 2
     assert roster.data["activeCount"] == 2
+    assert _staff_card(school, instructor)["activeStudentsCount"] == 2
+
+
+def test_the_staff_card_counts_past_its_preview_of_eight():
+    school = create_school("OSK Licznik Karta")
+    instructor = _instructor(school)
+    for number in range(9):
+        enrollment = _enrollment(school, f"kursant-{number}", instructor=instructor)
+        _lesson_with(instructor, enrollment, days=2 + number)
+    # Assigned but not driven with yet, which the card used to leave out.
+    _enrollment(school, "bez-jazdy", instructor=instructor)
+
+    card = _staff_card(school, instructor)
+
+    assert card["activeStudentsCount"] == 10
+    assert len(card["activeStudents"]) == 8
+    assert card["upcomingLessonsCount"] == 9
+    assert len(card["upcomingLessons"]) == 8

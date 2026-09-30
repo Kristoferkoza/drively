@@ -16,14 +16,28 @@ def taught_students_q(instructor):
     return Q(pk__in=DrivingLesson.objects.filter(instructor=instructor).values("enrollment_id"))
 
 
+def _active_students_q(assigned, taught, school):
+    return Q(
+        Q(assigned_instructor=assigned) | taught_students_q(taught),
+        school=school,
+        status=CourseEnrollmentStatus.ACTIVE,
+        closed_at__isnull=True,
+    )
+
+
+def active_students(membership):
+    """The enrollments ``with_active_students_count`` counts, for one instructor."""
+    return CourseEnrollment.objects.filter(
+        _active_students_q(membership, membership, membership.school_id)
+    )
+
+
 def with_active_students_count(queryset):
     """Annotate a staff-membership queryset with its active-student count."""
     students = (
         CourseEnrollment.objects.filter(
-            Q(assigned_instructor=OuterRef("pk")) | taught_students_q(OuterRef(OuterRef("pk"))),
-            school=OuterRef("school"),
-            status=CourseEnrollmentStatus.ACTIVE,
-            closed_at__isnull=True,
+            # The lesson subquery sits one level deeper, hence the double reference.
+            _active_students_q(OuterRef("pk"), OuterRef(OuterRef("pk")), OuterRef("school"))
         )
         .order_by()
         .values("school")

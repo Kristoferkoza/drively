@@ -1,9 +1,8 @@
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ...models import (
-    CourseEnrollment,
-    CourseEnrollmentStatus,
     DrivingLessonStatus,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
@@ -12,6 +11,7 @@ from ...models.choices import SchoolStaffDataScope
 from ...permissions import WORK_PERMISSION_PRESETS, normalize_work_permissions
 from ...presenters.availability import build_date_exceptions, build_weekly_availability
 from ...presenters.users import get_user_display_name
+from ...selectors.staff_counts import active_students
 from ..lessons import DrivingLessonSerializer
 from ..work_permissions import WorkPermissionsSerializerMixin
 
@@ -86,7 +86,10 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
         source="instructor_licence_valid_until", allow_null=True
     )
     branchUuids = serializers.SerializerMethodField()
+    # The whole count beside a preview of eight, so a tile never counts the preview.
+    activeStudentsCount = serializers.SerializerMethodField()
     activeStudents = serializers.SerializerMethodField()
+    upcomingLessonsCount = serializers.SerializerMethodField()
     upcomingLessons = serializers.SerializerMethodField()
     lessonHistory = serializers.SerializerMethodField()
     weeklyAvailability = serializers.SerializerMethodField()
@@ -101,7 +104,9 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             "psychologicalExamValidUntil",
             "instructorLicenceValidUntil",
             "branchUuids",
+            "activeStudentsCount",
             "activeStudents",
+            "upcomingLessonsCount",
             "upcomingLessons",
             "lessonHistory",
             "weeklyAvailability",
@@ -114,37 +119,34 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
         # stored is what the member is actually posted to.
         return [str(uuid) for uuid in membership.branches.values_list("uuid", flat=True)]
 
-    def _lessons(self, membership, attr, status=None, limit=8):
-        lessons = getattr(membership, attr, None)
-        if lessons is None:
-            queryset = membership.driving_lessons.select_related(
-                "category",
-                "enrollment",
-                "enrollment__user",
-                "instructor",
-                "instructor__user",
-                "school",
-                "vehicle",
+    def _upcoming_lessons(self, membership):
+        # The detail view prefetches these; the permissions edit answers with an unprefetched row.
+        if not hasattr(membership, "prefetched_upcoming_staff_lessons"):
+            membership.prefetched_upcoming_staff_lessons = list(
+                membership.driving_lessons.select_related(
+                    "category",
+                    "enrollment",
+                    "enrollment__user",
+                    "instructor",
+                    "instructor__user",
+                    "school",
+                    "vehicle",
+                )
+                .filter(status=DrivingLessonStatus.SCHEDULED, starts_at__gte=timezone.now())
+                .order_by("starts_at", "id")
             )
-            if status is not None:
-                queryset = queryset.filter(status=status)
-            lessons = queryset.order_by("starts_at", "id")[:limit]
-        return DrivingLessonSerializer(list(lessons)[:limit], many=True).data
+        return membership.prefetched_upcoming_staff_lessons
+
+    def get_activeStudentsCount(self, membership) -> int:
+        return active_students(membership).count()
 
     @extend_schema_field(StaffStudentSummarySerializer(many=True))
     def get_activeStudents(self, membership):
-        enrollments = getattr(membership, "prefetched_active_student_enrollments", None)
-        if enrollments is None:
-            enrollments = (
-                CourseEnrollment.objects.filter(
-                    school=membership.school,
-                    driving_lessons__instructor=membership,
-                    status=CourseEnrollmentStatus.ACTIVE,
-                )
-                .select_related("user")
-                .distinct()
-                .order_by("user__last_name", "user__first_name", "user__email")[:8]
-            )
+        enrollments = (
+            active_students(membership)
+            .select_related("user")
+            .order_by("user__last_name", "user__first_name", "user__email")[:8]
+        )
         return StaffStudentSummarySerializer(
             [
                 {
@@ -160,14 +162,12 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             many=True,
         ).data
 
+    def get_upcomingLessonsCount(self, membership) -> int:
+        return len(self._upcoming_lessons(membership))
+
     @extend_schema_field(DrivingLessonSerializer(many=True))
     def get_upcomingLessons(self, membership):
-        return self._lessons(
-            membership,
-            "prefetched_upcoming_staff_lessons",
-            status=DrivingLessonStatus.SCHEDULED,
-            limit=8,
-        )
+        return DrivingLessonSerializer(self._upcoming_lessons(membership)[:8], many=True).data
 
     @extend_schema_field(DrivingLessonSerializer(many=True))
     def get_lessonHistory(self, membership):

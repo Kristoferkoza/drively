@@ -103,9 +103,6 @@ SCHOOL_WIDE_BY_DESIGN = {
     "serializers/staff/join_requests.py": {
         "SchoolStaffJoinRequestCreateSerializer.validate": "the applicant has no membership yet, so their own request is the only scope",
     },
-    "serializers/staff/members.py": {
-        "SchoolStaffDetailSerializer.get_activeStudents": "keyed to the staff member the row is about, already inside the caller's reach",
-    },
     "serializers/student_practice_balance.py": {
         "build_school_student_practice_balance": "keyed to the enrollment the balance is about",
     },

@@ -62,7 +62,10 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
         psychologicalExamValidUntil: dateSchema.nullable(),
         instructorLicenceValidUntil: dateSchema.nullable(),
         branchUuids: z.array(z.uuid()),
+        // Whole counts; the two lists beside them are a preview of eight.
+        activeStudentsCount: z.int().nonnegative(),
         activeStudents: z.array(staffStudentSummarySchema),
+        upcomingLessonsCount: z.int().nonnegative(),
         upcomingLessons: z.array(drivingLessonSchema),
         lessonHistory: z.array(drivingLessonSchema),
         weeklyAvailability: weeklyAvailabilitySchema,

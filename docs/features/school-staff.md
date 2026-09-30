@@ -55,9 +55,9 @@ do zakladki **Zgloszenia**.
 Profil pojedynczego pracownika zbiera to, co szkola o nim wie. Zakres zalezy od
 roli - dla instruktora widac przede wszystkim jego prace z kursantami:
 
-- **podsumowanie** - liczba aktywnych kursantow, nadchodzace jazdy i kategorie, ktorych uczy,
-- **kursanci** - lista przypisanych kursantow z przejsciem do ich profili,
-- **jazdy** - nadchodzace i historyczne lekcje z oznaczeniem statusu,
+- **podsumowanie** - liczba aktywnych kursantów, nadchodzące jazdy i kategorie, których uczy. Obie liczby obejmują cały zbiór, a nie tylko pokazany podgląd: aktywny kursant to ten sam kursant, którego liczą pulpit, powiązania i obciążenie (przypisany na stałe albo prowadzony w zastępstwie, na otwartym kursie), także jeśli nie miał jeszcze żadnej jazdy,
+- **kursanci** - podgląd do ośmiu przypisanych kursantów z przejściem do ich profili,
+- **jazdy** - podgląd do ośmiu nadchodzących i ośmiu historycznych lekcji z oznaczeniem statusu,
 - **kontakt** - e-mail i opcjonalnie telefon,
 - **uprawnienia** - co dana osoba moze robic w panelu, pokazane jako lista przyznanych dostepow,
 - **dostepnosc** - tygodniowy grafik oraz wyjatki od niego, w tym urlopy i inne odstepstwa.
