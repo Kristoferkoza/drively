@@ -2,15 +2,10 @@ import type { Metadata } from 'next';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
-import { getPaymentAccessSummary } from '@/lib/payments';
 import { getTheoryDashboardPath } from '@/lib/routes';
 
-import { TheoryAccessCard } from '../components/payments/TheoryAccessCard';
-import {
-    getTheoryLicenseCategories,
-    resolveTheoryLicenseCategoryCodeFromSearchParams,
-} from '../lib/license-categories';
 import { getMistakeQuestions } from '../lib/mistakes';
+import { resolveTheoryQuizAccess } from '../lib/theory-quiz-access';
 import { getTheorySummary } from '../lib/theory-summary';
 import { MistakesQuizClient } from './MistakesQuizClient';
 
@@ -28,34 +23,13 @@ const TheoryMistakesPage = async ({
     searchParams,
 }: TheoryMistakesPageProps) => {
     const resolvedSearchParams = await searchParams;
-    const [licenseCategories, paymentAccess] = await Promise.all([
-        getTheoryLicenseCategories(),
-        getPaymentAccessSummary(),
-    ]);
-    const selectedLicenseCategoryCode =
-        resolveTheoryLicenseCategoryCodeFromSearchParams(
-            resolvedSearchParams,
-            licenseCategories,
-        );
-
-    // Paid mode: without theory access the backend answers 403, which the fetch
-    // would flatten into an empty quiz. Show the paywall instead of a misleading
-    // "no mistakes" state (mirrors mobile PracticeScreen).
-    if (!paymentAccess.theory.hasTheoryAccess) {
-        return (
-            <div className="space-y-6">
-                <DashboardHeader
-                    title="Twoje błędy"
-                    description="Rozwiąż ponownie pytania, w których ostatnio wystąpił błąd"
-                    backLinkHref={getTheoryDashboardPath(
-                        selectedLicenseCategoryCode,
-                    )}
-                    backLinkText="Wróć do teorii"
-                />
-                <TheoryAccessCard access={paymentAccess.theory} />
-            </div>
-        );
-    }
+    const access = await resolveTheoryQuizAccess(resolvedSearchParams, {
+        title: 'Twoje błędy',
+        description:
+            'Rozwiąż ponownie pytania, w których ostatnio wystąpił błąd',
+    });
+    if (!access.allowed) return access.paywall;
+    const selectedLicenseCategoryCode = access.licenseCategoryCode;
 
     const [mistakes, summary] = await Promise.all([
         getMistakeQuestions(selectedLicenseCategoryCode),
@@ -81,7 +55,7 @@ const TheoryMistakesPage = async ({
                     summary.mistakesCount - mistakes.length,
                 )}
                 licenseCategoryCode={selectedLicenseCategoryCode}
-                canCreateExamSession={paymentAccess.theory.canCreateExamSession}
+                canCreateExamSession={access.theoryAccess.canCreateExamSession}
             />
         </div>
     );
