@@ -68,8 +68,10 @@ Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration 
 - Routes live in `app/`; reusable application code lives in `src/`.
 - Bearer tokens are stored in `expo-secure-store`, never AsyncStorage.
 - Refresh rotation persists the new refresh token after each successful refresh.
-- Use React Query for server state and React Hook Form + Zod for forms. Every
-  query key comes from the factory in `src/lib/query/keys.ts` (`keys.<domain>.all`,
+- Use React Query for server state. A form of three or more fields, or one
+  that validates fields against each other, uses React Hook Form with a Zod
+  schema and `FormField`; a quick edit of one or two fields stays on
+  `useState`. Every query key comes from the factory in `src/lib/query/keys.ts` (`keys.<domain>.all`,
   `keys.<domain>.<read>(...)`), for reads, invalidations and `setQueryData`
   alike; a literal `queryKey: [...]` is a regression.
 - Every navigation target comes from `src/lib/routes.ts` (`courseRoutes.lessons.format({ uuid })`),

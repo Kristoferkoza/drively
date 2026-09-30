@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Eye, EyeOff } from 'lucide-react-native';
@@ -14,8 +14,9 @@ export function Input({
     onFocus,
     onBlur,
     secureTextEntry,
+    ref,
     ...rest
-}: TextInputProps) {
+}: TextInputProps & { ref?: Ref<TextInput> }) {
     const [focused, setFocused] = useState(false);
     // Every password field gets a reveal toggle from here, so a screen never
     // has to ask for one on its own: nobody could see what they typed before
@@ -25,6 +26,7 @@ export function Input({
 
     const input = (
         <TextInput
+            ref={ref}
             placeholderTextColor={colors['muted-foreground']}
             secureTextEntry={secureTextEntry && !revealed}
             className={cn(

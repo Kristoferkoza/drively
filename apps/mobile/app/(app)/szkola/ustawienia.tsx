@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Stack } from 'expo-router';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
 
 import {
     Button,
-    Field,
     FormError,
+    FormField,
     Group,
-    Input,
     KeyboardAvoiding,
     QueryState,
     Row,
@@ -21,19 +22,16 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import {
     fetchSchoolSettings,
     updateSchoolSettings,
-    type SchoolSettingsEdit,
 } from '@/features/schoolSettings/api';
+import {
+    contactFieldErrors,
+    schoolContactSchema,
+    type SchoolContactValues,
+} from '@/features/schoolSettings/schemas';
+import { ApiError } from '@/lib/api/client';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
-
-const EMPTY_EDIT: Required<SchoolSettingsEdit> = {
-    phone: '',
-    email: '',
-    website: '',
-    openingHours: '',
-    description: '',
-};
 
 // Name, city and street stay read-only: they feed the public listing, the slug and
 // the map pin, so changing them is a decision made while looking at the
@@ -47,9 +45,7 @@ export default function SchoolSettingsScreen() {
     const canEdit = manage.allowed;
     const schoolUuid = access.schoolUuid;
     const queryClient = useQueryClient();
-    const [edit, setEdit] = useState(EMPTY_EDIT);
     const [error, setError] = useState<string | null>(null);
-    const [saved, setSaved] = useState(false);
 
     const settings = useQuery({
         queryKey: keys.school.settings(schoolUuid),
@@ -58,27 +54,28 @@ export default function SchoolSettingsScreen() {
     });
     useAuthErrorSignOut(settings.error);
 
-    // Seeded from the server once it answers, because a blank field that saves
-    // would wipe a phone number nobody meant to touch. Adjusted during render: an
-    // effect would commit one render of an empty form before filling it.
+    // Seeded from the server, because a blank field that saves would wipe a phone
+    // number nobody meant to touch; a refetch keeps whatever is being typed.
     const data = settings.data?.data;
-    const [seededFrom, setSeededFrom] = useState(data);
-    if (data && data !== seededFrom) {
-        setSeededFrom(data);
-        setEdit({
+    const form = useForm<SchoolContactValues>({
+        resolver: zodResolver(schoolContactSchema),
+        values: data && {
             phone: data.phone,
             email: data.email,
             website: data.website,
             openingHours: data.openingHours,
             description: data.description,
-        });
-    }
+        },
+        resetOptions: { keepDirtyValues: true },
+    });
+    const { errors, isDirty } = form.formState;
 
     const save = useMutation({
-        mutationFn: () => updateSchoolSettings(schoolUuid as string, edit),
-        onSuccess: () => {
+        mutationFn: (values: SchoolContactValues) =>
+            updateSchoolSettings(schoolUuid as string, values),
+        onSuccess: (_, values) => {
             setError(null);
-            setSaved(true);
+            form.reset(values);
             void queryClient.invalidateQueries({
                 queryKey: keys.school.settings(schoolUuid),
             });
@@ -87,26 +84,33 @@ export default function SchoolSettingsScreen() {
             });
         },
         onError: (cause) => {
-            setSaved(false);
+            // A field the backend refused is marked on that field; anything else
+            // is the form's own failure line.
+            const fieldErrors =
+                cause instanceof ApiError ? contactFieldErrors(cause.data) : {};
+            const refused = Object.entries(fieldErrors);
+            for (const [field, message] of refused) {
+                form.setError(field as keyof SchoolContactValues, { message });
+            }
             setError(
-                apiErrorMessage(cause, {
-                    fallback:
-                        'Nie udało się zapisać ustawień szkoły. Spróbuj ponownie.',
-                }),
+                refused.length > 0
+                    ? null
+                    : apiErrorMessage(cause, {
+                          fallback:
+                              'Nie udało się zapisać ustawień szkoły. Spróbuj ponownie.',
+                      }),
             );
         },
     });
 
-    const field = (key: keyof typeof EMPTY_EDIT) => ({
-        value: edit[key],
-        onChangeText: (value: string) => {
-            setSaved(false);
-            setEdit((current) => ({ ...current, [key]: value }));
-        },
-        // Without settings:manage there is no Save button, so the fields must not
-        // invite an edit the backend will reject: read-only, not falsely typeable.
-        editable: canEdit && !save.isPending,
+    const submit = form.handleSubmit((values) => {
+        setError(null);
+        save.mutate(values);
     });
+
+    // Without settings:manage there is no Save button, so the fields must not
+    // invite an edit the backend will reject: read-only, not falsely typeable.
+    const editable = canEdit && !save.isPending;
 
     return (
         <KeyboardAvoiding className="flex-1">
@@ -169,44 +173,54 @@ export default function SchoolSettingsScreen() {
                                         Group is a container for rows, and a form
                                         row is taller than a label/value pair. */}
                                     <View className="gap-4 p-5">
-                                        <Field label="Telefon">
-                                            <Input
-                                                {...field('phone')}
-                                                keyboardType="phone-pad"
-                                            />
-                                        </Field>
-                                        <Field label="E-mail">
-                                            <Input
-                                                {...field('email')}
-                                                keyboardType="email-address"
-                                                autoCapitalize="none"
-                                            />
-                                        </Field>
-                                        <Field label="Strona">
-                                            <Input
-                                                {...field('website')}
-                                                autoCapitalize="none"
-                                            />
-                                        </Field>
-                                        <Field label="Godziny otwarcia">
-                                            <Input
-                                                {...field('openingHours')}
-                                                placeholder="Np. pn-pt 9:00-18:00"
-                                            />
-                                        </Field>
-                                        <Field label="Opis szkoły">
-                                            <Input
-                                                {...field('description')}
-                                                multiline
-                                                className="min-h-[96px] py-3"
-                                                textAlignVertical="top"
-                                            />
-                                        </Field>
+                                        <FormField
+                                            control={form.control}
+                                            name="phone"
+                                            label="Telefon"
+                                            error={errors.phone?.message}
+                                            editable={editable}
+                                            keyboardType="phone-pad"
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="email"
+                                            label="E-mail"
+                                            error={errors.email?.message}
+                                            editable={editable}
+                                            keyboardType="email-address"
+                                            autoCapitalize="none"
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="website"
+                                            label="Strona"
+                                            error={errors.website?.message}
+                                            editable={editable}
+                                            autoCapitalize="none"
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="openingHours"
+                                            label="Godziny otwarcia"
+                                            error={errors.openingHours?.message}
+                                            editable={editable}
+                                            placeholder="Np. pn-pt 9:00-18:00"
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="description"
+                                            label="Opis szkoły"
+                                            error={errors.description?.message}
+                                            editable={editable}
+                                            multiline
+                                            className="min-h-[96px] py-3"
+                                            textAlignVertical="top"
+                                        />
 
                                         {error && (
                                             <FormError>{error}</FormError>
                                         )}
-                                        {saved && (
+                                        {save.isSuccess && !isDirty && (
                                             <Text
                                                 className="text-caption text-success"
                                                 accessibilityLiveRegion="polite"
@@ -219,7 +233,7 @@ export default function SchoolSettingsScreen() {
                                             <Button
                                                 loading={save.isPending}
                                                 haptic="confirm"
-                                                onPress={() => save.mutate()}
+                                                onPress={() => void submit()}
                                             >
                                                 Zapisz kontakt
                                             </Button>

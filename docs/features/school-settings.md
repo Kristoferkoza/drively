@@ -128,6 +128,11 @@ Formularz startuje **od tego, co jest zapisane**, a nie od pustych pól. Puste
 pole, które da się zapisać, wyczyściłoby numer telefonu, którego nikt nie
 zamierzał ruszać.
 
+**E-mail i strona są sprawdzane przed wysłaniem**, tymi samymi regułami co w
+panelu webowym: błędny adres zostaje pod swoim polem, a ekran wraca do niego
+zamiast zostawić komunikat poza widokiem. Odmowa backendu (na przykład za długi
+numer telefonu) trafia pod pole, którego dotyczy.
+
 **Odczyt ustawień i ich zmiana to dwa różne uprawnienia.** Ekran pyta o drugie
 osobno, więc pracownik, który może tylko patrzeć, nie widzi przycisku, który
 backend by mu odrzucił.

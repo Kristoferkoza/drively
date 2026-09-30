@@ -1,7 +1,11 @@
 import { type ReactNode } from 'react';
 
-import { fetchSchoolSettings } from '@/features/schoolSettings/api';
-import { fireEvent, renderWithProviders, screen } from '@/test';
+import {
+    fetchSchoolSettings,
+    updateSchoolSettings,
+} from '@/features/schoolSettings/api';
+import { ApiError } from '@/lib/api/client';
+import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 
 import SchoolSettingsScreen from '../../app/(app)/szkola/ustawienia';
 
@@ -39,7 +43,7 @@ const settings = () =>
             city: 'Warszawa',
             phone: '+48 500 100 200',
             email: 'kontakt@fenix.pl',
-            website: 'fenix.pl',
+            website: 'https://fenix.pl',
             openingHours: 'pn-pt 9:00-18:00',
             description: 'Szkoła w centrum',
         },
@@ -115,5 +119,67 @@ describe('school settings form', () => {
 
         expect(await screen.findByText('Numer w rejestrze')).toBeTruthy();
         expect(screen.getByText('24 h przed')).toBeTruthy();
+    });
+
+    it('marks an invalid e-mail on its field and sends nothing', async () => {
+        renderWithProviders(<SchoolSettingsScreen />);
+
+        const email = await screen.findByDisplayValue('kontakt@fenix.pl');
+        fireEvent.changeText(email, 'kontakt-fenix.pl');
+        fireEvent.press(screen.getByText('Zapisz kontakt'));
+
+        expect(
+            await screen.findByText('Podaj poprawny adres e-mail.'),
+        ).toBeTruthy();
+        expect(updateSchoolSettings).not.toHaveBeenCalled();
+    });
+
+    it('puts a field the backend refused under that field', async () => {
+        jest.mocked(updateSchoolSettings).mockRejectedValue(
+            new ApiError(400, 'Bad Request', {
+                data: {
+                    phone: [
+                        'Upewnij się, że to pole ma nie więcej niż 32 znaki.',
+                    ],
+                    website: ['Wprowadź poprawny adres URL.'],
+                },
+                codes: { data: { phone: ['max_length'] } },
+            }),
+        );
+        renderWithProviders(<SchoolSettingsScreen />);
+
+        await screen.findByDisplayValue('+48 500 100 200');
+        fireEvent.press(screen.getByText('Zapisz kontakt'));
+
+        expect(
+            await screen.findByText(
+                'Upewnij się, że to pole ma nie więcej niż 32 znaki.',
+            ),
+        ).toBeTruthy();
+        // Two sentences, two fields: joined on one form line they would not match.
+        expect(screen.getByText('Wprowadź poprawny adres URL.')).toBeTruthy();
+        // Said once, on the field: the form's own failure line stays empty.
+        await waitFor(() =>
+            expect(
+                screen.queryByText(
+                    'Nie udało się zapisać ustawień szkoły. Spróbuj ponownie.',
+                ),
+            ).toBeNull(),
+        );
+    });
+
+    it('confirms a save and sends the typed contact', async () => {
+        jest.mocked(updateSchoolSettings).mockResolvedValue({});
+        renderWithProviders(<SchoolSettingsScreen />);
+
+        const phone = await screen.findByDisplayValue('+48 500 100 200');
+        fireEvent.changeText(phone, '+48 600 700 800');
+        fireEvent.press(screen.getByText('Zapisz kontakt'));
+
+        expect(await screen.findByText('Zapisano.')).toBeTruthy();
+        expect(updateSchoolSettings).toHaveBeenCalledWith(
+            'school-1',
+            expect.objectContaining({ phone: '+48 600 700 800' }),
+        );
     });
 });

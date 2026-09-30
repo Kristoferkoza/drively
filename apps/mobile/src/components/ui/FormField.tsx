@@ -18,7 +18,8 @@ type FormFieldProps<T extends FieldValues> = {
 } & Omit<TextInputProps, 'value' | 'onChangeText' | 'onBlur'>;
 
 // The accessible name comes from the label, so the label the eye reads and the
-// label the screen reader gets cannot drift apart.
+// label the screen reader gets cannot drift apart. The ref lets a failed submit
+// focus the first invalid field, which brings it on screen.
 export function FormField<T extends FieldValues>({
     control,
     name,
@@ -31,8 +32,9 @@ export function FormField<T extends FieldValues>({
             <Controller
                 control={control}
                 name={name}
-                render={({ field: { onChange, onBlur, value } }) => (
+                render={({ field: { onChange, onBlur, value, ref } }) => (
                     <Input
+                        ref={ref}
                         value={value}
                         onChangeText={onChange}
                         onBlur={onBlur}
