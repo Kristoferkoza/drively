@@ -240,6 +240,7 @@ def create_demo_school_data(
     create_demo_course_exams(
         enrollments=enrollments,
         manager=manager,
+        examiner=memberships["manager"],
         now=now,
     )
     # Both screens stay empty until a manager signs a certificate, and this goes

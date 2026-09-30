@@ -183,7 +183,8 @@ DEMO_EXAM_SCENARIOS = {
 }
 
 
-def create_demo_course_exams(*, enrollments, manager, now):
+def create_demo_course_exams(*, enrollments, manager, examiner, now):
+    """``examiner`` goes on every internal exam: the exam form refuses to save one without."""
     demo_enrollments = list(enrollments.values())
     CourseExam.objects.filter(enrollment__in=demo_enrollments).delete()
 
@@ -201,6 +202,7 @@ def create_demo_course_exams(*, enrollments, manager, now):
                 theory_points=scenario.get("theory_points"),
                 practice_passed=scenario.get("practice_passed"),
                 result_note=scenario["result_note"],
+                examiner=examiner if scenario["kind"] == CourseExamKind.INTERNAL else None,
                 created_by=manager,
                 updated_by=manager,
             )

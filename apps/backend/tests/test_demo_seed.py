@@ -139,7 +139,12 @@ from apps.schools.models import (
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.modules import resolve_school_modules
-from apps.schools.permissions import OFFICE_WORK_PERMISSIONS, WORK_PERMISSION_PRESETS
+from apps.schools.permission_key_sets import EXAM_MANAGE_PERMISSION_KEYS
+from apps.schools.permissions import (
+    OFFICE_WORK_PERMISSIONS,
+    WORK_PERMISSION_PRESETS,
+    has_any_school_permission,
+)
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.schools.selectors.dashboard.students import get_enrollments_without_first_lesson
 from apps.schools.selectors.review_stats import get_public_review_stats
@@ -1008,6 +1013,22 @@ def test_demo_school_data_seeds_course_payment_scenarios():
         ).count()
         == 1
     )
+
+
+def test_demo_internal_exams_name_an_examiner_who_may_sign_them():
+    """The exam form refuses to save an internal exam without an examiner, so a
+    seeded one without failed the first edit of a QA session.
+    """
+    seed_demo_schools(create_users(), timezone.now())
+
+    internal = CourseExam.objects.filter(kind=CourseExamKind.INTERNAL).select_related("examiner")
+    assert internal.exists()
+    for exam in internal:
+        assert exam.scheduled_at is not None
+        assert exam.examiner is not None
+        assert exam.examiner.school_id == exam.school_id
+        assert has_any_school_permission(exam.examiner, EXAM_MANAGE_PERMISSION_KEYS)
+    assert not CourseExam.objects.filter(kind=CourseExamKind.STATE, examiner__isnull=False).exists()
 
 
 def test_demo_school_data_seeds_document_and_exam_readiness_states():
