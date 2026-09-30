@@ -27,6 +27,7 @@ from ..models import (
 )
 from ..models.choices import SchoolStaffDataScope, VehicleTransmission
 from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
+from ..presenters.vehicles import normalize_registration_number
 from .branches import ensure_default_branch
 from .documents import ensure_school_course_documents
 from .student_enrollment import ensure_learner_account
@@ -321,7 +322,7 @@ def plan_vehicle_import(school, text) -> ImportPlan:
     with global_scope():
         for line, row in _read_rows(text, VEHICLE_COLUMNS):
             try:
-                plate = (row["numer_rejestracyjny"] or "").strip().upper()
+                plate = normalize_registration_number(row["numer_rejestracyjny"] or "")
                 if not plate:
                     raise ValueError("Kolumna numer_rejestracyjny jest pusta.")
                 if plate in seen:
@@ -362,7 +363,7 @@ def plan_vehicle_import(school, text) -> ImportPlan:
 
             seen.add(plate)
             already = SchoolVehicle.objects.filter(
-                school=school, registration_number__iexact=plate
+                school=school, registration_number=plate
             ).exists()
             (plan.already_present if already else plan.to_create).append(entry)
     return plan

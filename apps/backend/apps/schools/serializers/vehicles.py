@@ -3,6 +3,7 @@ from rest_framework import serializers
 from apps.licensing.models import LicenseCategory
 
 from ..models import SchoolVehicle, SchoolVehicleStatus, VehicleTransmission
+from ..presenters.vehicles import normalize_registration_number
 
 
 class SchoolVehicleSerializer(serializers.ModelSerializer):
@@ -116,7 +117,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         return value.strip().upper()
 
     def validate_registrationNumber(self, value):
-        return " ".join(value.upper().split())
+        return normalize_registration_number(value)
 
     def validate(self, attrs):
         school = self.context["school"]

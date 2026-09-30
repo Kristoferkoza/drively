@@ -303,6 +303,37 @@ def test_a_car_the_school_already_has_is_skipped_rather_than_added_twice():
     assert [entry["plate"] for entry in plan.already_present] == ["WX 12345"]
 
 
+def test_a_plate_typed_with_a_double_space_is_the_car_the_form_saved():
+    """The form saves single spaces, so a file typed "WX  12345" names the same car."""
+    school = create_school()
+    category = get_category("B")
+    SchoolVehicle.objects.create(
+        school=school,
+        branch=ensure_default_branch(school),
+        brand="Toyota",
+        model="Yaris",
+        year=2022,
+        registration_number="WX 12345",
+        license_category=category,
+    )
+
+    plan = plan_vehicle_import(school, _vehicles(" wx  12345 ,Toyota,Yaris,2022,B,MANUAL,,"))
+
+    assert plan.to_create == []
+    assert [entry["plate"] for entry in plan.already_present] == ["WX 12345"]
+
+
+def test_an_imported_plate_is_saved_the_way_the_form_saves_it(tmp_path):
+    school = create_school()
+    get_category("B")
+
+    apply_vehicle_import(
+        school, plan_vehicle_import(school, _vehicles("wx   777,Skoda,Fabia,2021,B,,,"))
+    )
+
+    assert SchoolVehicle.objects.get(school=school).registration_number == "WX 777"
+
+
 def test_the_same_plate_twice_in_one_file_is_a_mistake_in_the_file():
     school = create_school()
     get_category("B")
