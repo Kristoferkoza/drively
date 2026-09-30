@@ -11,6 +11,7 @@ import { PaymentComplaintAdminList } from './components/PaymentComplaintAdminLis
 import { PaymentComplaintAdminSummary } from './components/PaymentComplaintAdminSummary';
 import { PaymentComplaintStatusFilters } from './components/PaymentComplaintStatusFilters';
 import {
+    COMPLAINT_STATUS_PARAM,
     getPaymentComplaintAdminStats,
     resolveComplaintStatusFilter,
 } from './components/complaint-admin-helpers';
@@ -28,7 +29,8 @@ const PaymentComplaintAdminPage = async ({
     searchParams,
 }: PaymentComplaintAdminPageProps) => {
     const params = await searchParams;
-    const status = resolveComplaintStatusFilter(params.status);
+    // eslint-disable-next-line security/detect-object-injection -- the key is a module constant, not user input
+    const status = resolveComplaintStatusFilter(params[COMPLAINT_STATUS_PARAM]);
     const complaints = await getPaymentAdminComplaints({ status });
     if (complaints === null) {
         redirect(paymentRoutes.account.format());

@@ -1,8 +1,6 @@
-"""Every action link a notification or an operations case carries opens a page the web has.
+"""Every action link opens a web page and carries only the query parameters it reads.
 
-``web_routes.json`` is the list of web pages such a link may open; the web test
-``tests/app/action-url-routes.test.ts`` checks each entry against its own pages.
-"""
+``web_routes.json`` lists those pages; web and mobile tests check it on their own side."""
 
 import ast
 import inspect
@@ -10,6 +8,7 @@ import json
 import re
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import parse_qsl
 from uuid import UUID
 
 import pytest
@@ -55,12 +54,21 @@ def _route_pattern(template):
     return re.compile("^" + "/".join(segments) + "$")
 
 
-ROUTE_PATTERNS = [_route_pattern(template) for template in WEB_ROUTES]
+def _route(entry):
+    template, _, query = entry.partition("?")
+    return _route_pattern(template), set(filter(None, query.split("&")))
+
+
+ROUTES = [_route(entry) for entry in WEB_ROUTES]
 
 
 def opens_a_page(url):
-    path = url.split("#")[0].split("?")[0]
-    return path.startswith(ADMIN_PREFIX) or any(p.match(path) for p in ROUTE_PATTERNS)
+    path, _, query = url.split("#")[0].partition("?")
+    if path.startswith(ADMIN_PREFIX):
+        return True
+    names = {name for name, _value in parse_qsl(query, keep_blank_values=True)}
+    # A page ignores a parameter it does not read, so a renamed one lands unfiltered.
+    return any(pattern.match(path) and names <= params for pattern, params in ROUTES)
 
 
 school = SimpleNamespace(slug="osk-test")
@@ -202,6 +210,8 @@ def test_every_action_url_site_opens_a_page():
     [
         '"/strefa-kierowcy/moje-zgloszenia"',
         'f"/moje-kursy/{enrollment.uuid}/nieistniejaca"',
+        '"/platnosci/reklamacje?stan=NEW"',
+        '"/profil/platnosci?status=NEW"',
         "UNREGISTERED_URL",
         "unregistered_builder(enrollment)",
     ],

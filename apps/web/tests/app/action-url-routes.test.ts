@@ -3,6 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
+import { COMPLAINT_STATUS_PARAM } from '@/app/(dashboard)/platnosci/reklamacje/components/complaint-admin-helpers';
+import { driverZoneFilterParsers } from '@/app/(dashboard)/strefa-kierowcy/lib/searchParams';
+
 // Literal paths relative to the runner's cwd (`apps/web`). The list lives in the
 // backend so its own test, which cannot see this app, reads the same file.
 const ROUTES_FILE = '../backend/tests/web_routes.json';
@@ -41,7 +44,24 @@ const isServedBy = (template: string[], page: string[]) =>
             : page.at(index) === segment || page.at(index) === DYNAMIC,
     );
 
-const templates = JSON.parse(readFileSync(ROUTES_FILE, 'utf8')) as string[];
+const entries = JSON.parse(readFileSync(ROUTES_FILE, 'utf8')) as string[];
+const templates = entries.map((entry) => entry.split('?')[0] ?? entry);
+
+// The parameters each page reads, taken from the code that reads them, so a
+// rename on either side leaves a declared name no page understands.
+const PAGE_PARAMS: Record<string, readonly string[]> = {
+    '/platnosci/reklamacje': [COMPLAINT_STATUS_PARAM],
+    '/strefa-kierowcy/aktualnosci': Object.keys(driverZoneFilterParsers),
+};
+
+const unreadParams = (entry: string) => {
+    const [template = '', query = ''] = entry.split('?');
+    const read = PAGE_PARAMS[template] ?? [];
+    return query
+        .split('&')
+        .filter((name) => name && !read.includes(name))
+        .map((name) => `${template}?${name}`);
+};
 
 describe('web routes a backend action link may open', () => {
     it('are all pages this app serves', () => {
@@ -51,6 +71,19 @@ describe('web routes a backend action link may open', () => {
         });
 
         assert.deepEqual(missing, []);
+    });
+
+    it('carry only query parameters their page reads', () => {
+        assert.deepEqual(entries.flatMap(unreadParams), []);
+    });
+
+    it('catches a query parameter the page does not read', () => {
+        assert.deepEqual(unreadParams('/platnosci/reklamacje?stan'), [
+            '/platnosci/reklamacje?stan',
+        ]);
+        assert.deepEqual(unreadParams('/profil/platnosci?status'), [
+            '/profil/platnosci?status',
+        ]);
     });
 
     it('catches a route the app does not have', () => {

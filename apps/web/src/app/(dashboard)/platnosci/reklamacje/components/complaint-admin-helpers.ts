@@ -7,6 +7,9 @@ export interface PaymentComplaintAdminStats {
     refundComplaints: number;
 }
 
+// The backend's operations links filter the queue through this parameter too.
+export const COMPLAINT_STATUS_PARAM = 'status';
+
 export const complaintStatusFilters = [
     { label: 'Wszystkie', value: '' },
     { label: 'Nowe', value: 'NEW' },
@@ -39,7 +42,7 @@ export const buildComplaintStatusFilterHref = (
     status: PaymentComplaint['status'] | '',
 ) => {
     if (!status) return paymentRoutes.complaintAdmin.format();
-    return `${paymentRoutes.complaintAdmin.format()}?status=${status}`;
+    return `${paymentRoutes.complaintAdmin.format()}?${COMPLAINT_STATUS_PARAM}=${status}`;
 };
 
 export const getPaymentComplaintAdminStats = (

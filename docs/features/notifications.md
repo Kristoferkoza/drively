@@ -31,6 +31,11 @@ i na dolnym pasku na telefonie. Plakietka aktualizuje sie od razu, gdy cos przec
 ## Czytanie i oznaczanie
 
 - Klikniecie powiadomienia oznacza je jako przeczytane i przenosi do powiazanej sprawy.
+  W aplikacji mobilnej kursant trafia na ekran natywny: kurs z jego jazdami,
+  wiadomosciami i egzaminami, platnosc, platnosci i preferencje w profilu oraz
+  strefe kierowcy (lista, aktualnosci, wpis). Sprawa, ktorej aplikacja nie ma
+  (panel szkoly, kolejka reklamacji, przypomnienia po zdaniu), zostaje karta bez
+  przejscia.
 - Jednym przyciskiem mozna oznaczyc wszystkie jako przeczytane.
 - Licznik nieprzeczytanych i plakietka w nawigacji od razu sie zeruja.
 

@@ -194,6 +194,12 @@ podman compose exec backend black --check .
   web test `tests/app/action-url-routes.test.ts` checks each entry of that list
   against the pages `apps/web/src/app` serves. A new builder or constant is
   registered in the backend test; a new destination is added to the list.
+  An entry names the query parameters its page reads after a `?`
+  (`/platnosci/reklamacje?status`): the backend test rejects a link carrying any
+  other, and the web test compares the names with the keys the page's own code
+  reads. The mobile `src/features/notifications/actionRoute.test.ts` reads the
+  same list and fails on a destination that `resolveNotificationRoute` neither
+  maps to a native screen nor lists as web-only.
 
 ## Copy-paste gate
 
