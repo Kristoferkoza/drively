@@ -49,6 +49,10 @@ export const inboxSchema = z.object({
             .default([]),
     }),
     totalCount: z.number().int(),
+    // Per bucket after the bucket filter and before the page limit: what a heading holds.
+    totalByBucket: z
+        .array(z.object({ bucket: z.string(), count: z.number().int() }))
+        .default([]),
 });
 
 export type InboxItem = z.infer<typeof inboxItemSchema>;

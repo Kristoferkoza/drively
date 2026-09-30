@@ -369,6 +369,11 @@ Filtr, którego aplikacja nie zna, pokazuje **wszystko**, nie nic. Filtr, który
 po cichu opróżnia listę, czyta się jak „brak roboty", a tego ten ekran nie może
 powiedzieć nieprawdziwie.
 
+Nagłówek kubełka podaje, jak w webie, liczbę spraw w całym kubełku z backendu,
+nie tylko z pobranej strony (ta ma najwyżej 100 wierszy). Kolejka filtruje na
+telefonie tylko pobraną stronę, więc przy wybranej kolejce nagłówek liczy wiersze
+z tej strony, a gdy strona nie mieści całego kubełka, mówi „co najmniej N”.
+
 **Jedna szybka akcja: wycofanie wiszącej propozycji instruktora.** Kwalifikuje
 się, bo wiersz niesie całą decyzję (czyja propozycja, jak długo wisi), a
 wycofanie jest odwracalne, szkoła proponuje ponownie.

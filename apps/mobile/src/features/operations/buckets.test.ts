@@ -33,11 +33,15 @@ describe('groupByBucket', () => {
     it('orders buckets by trouble, not by date', () => {
         // An overdue item and a "later" one are two different amounts of
         // trouble; sorting by date alone would bury the first under the second.
-        const groups = groupByBucket([
-            item({ id: 'a', bucket: 'LATER' }),
-            item({ id: 'b', bucket: 'OVERDUE' }),
-            item({ id: 'c', bucket: 'TODAY' }),
-        ]);
+        const groups = groupByBucket(
+            [
+                item({ id: 'a', bucket: 'LATER' }),
+                item({ id: 'b', bucket: 'OVERDUE' }),
+                item({ id: 'c', bucket: 'TODAY' }),
+            ],
+            [],
+            'all',
+        );
 
         expect(groups.map((group) => group.key)).toEqual([
             'OVERDUE',
@@ -49,14 +53,54 @@ describe('groupByBucket', () => {
     it('drops empty buckets instead of showing them as collapsed sections', () => {
         // A visible but empty "Przeterminowane" heading reads as a section that
         // broke; its absence is the good news.
-        const groups = groupByBucket([item({ bucket: 'TODAY' })]);
+        const groups = groupByBucket([item({ bucket: 'TODAY' })], [], 'all');
 
         expect(groups).toHaveLength(1);
         expect(groups[0]?.label).toBe('Dziś');
     });
 
     it('says nothing about an inbox with nothing in it', () => {
-        expect(groupByBucket([])).toEqual([]);
+        expect(groupByBucket([], [], 'all')).toEqual([]);
+    });
+
+    // The backend caps a page at 100 rows while a bucket can hold more.
+    const overduePage = [
+        item({ id: 'a', bucket: 'OVERDUE' }),
+        item({
+            id: 'b',
+            bucket: 'OVERDUE',
+            eventType: 'STUDENT_WAITING_FOR_INSTRUCTOR',
+        }),
+    ];
+
+    it('heads a bucket with its whole total, not the rows on the page', () => {
+        const [group] = groupByBucket(
+            overduePage,
+            [{ bucket: 'OVERDUE', count: 130 }],
+            'all',
+        );
+
+        expect(group?.heading).toBe('Przeterminowane (130)');
+    });
+
+    it('says a kind filter counted only this page when the page is short', () => {
+        const [group] = groupByBucket(
+            overduePage,
+            [{ bucket: 'OVERDUE', count: 130 }],
+            'documents',
+        );
+
+        expect(group?.heading).toBe('Przeterminowane (co najmniej 1)');
+    });
+
+    it('gives an exact filtered count when the page holds the whole bucket', () => {
+        const [group] = groupByBucket(
+            overduePage,
+            [{ bucket: 'OVERDUE', count: 2 }],
+            'documents',
+        );
+
+        expect(group?.heading).toBe('Przeterminowane (1)');
     });
 });
 

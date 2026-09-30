@@ -105,7 +105,9 @@ export default function SchoolInboxScreen() {
 
     const items = inbox.data?.items ?? [];
     const counts = inbox.data?.counts;
-    const groups = inbox.data ? groupByBucket(filterByQueue(items, queue)) : [];
+    const groups = inbox.data
+        ? groupByBucket(items, inbox.data.totalByBucket, queue)
+        : [];
     const bucketOptions = buildBucketFilterOptions(counts?.byBucket ?? []);
     const queueOptions = buildQueueOptions(items, queue);
     const isFiltered = queue !== 'all' || bucket !== null;
@@ -251,16 +253,13 @@ export default function SchoolInboxScreen() {
                         ) : (
                             groups.map((group) => (
                                 <View key={group.key}>
-                                    {/* The rows visible here, after the kind
-                                        filter; the tab carries the bucket total,
-                                        which no filter narrows. */}
                                     <Label
                                         className="px-5 pb-2 pt-4"
                                         style={{
                                             fontVariant: ['tabular-nums'],
                                         }}
                                     >
-                                        {`${group.label} (${group.items.length})`}
+                                        {group.heading}
                                     </Label>
                                     <View className="border-t border-border">
                                         {group.items.map((item) => (

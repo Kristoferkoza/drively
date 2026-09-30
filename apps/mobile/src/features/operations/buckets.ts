@@ -13,7 +13,12 @@ const BUCKETS: { key: string; label: string }[] = [
     { key: 'LATER', label: 'Później' },
 ];
 
-export type BucketGroup = { key: string; label: string; items: InboxItem[] };
+export type BucketGroup = {
+    key: string;
+    label: string;
+    items: InboxItem[];
+    heading: string;
+};
 
 export type BucketFilterOption = { key: string; label: string; count: number };
 
@@ -44,14 +49,34 @@ export function describeHiddenBucketsNotice(
     return `Widocznych ${shown} z ${total} ${noun}. Wybierz termin powyżej, aby zobaczyć resztę.`;
 }
 
-// A visible but empty "Przeterminowane" heading reads as a section that
-// collapsed, not as good news; the absence of the heading is the good news.
-export function groupByBucket(items: readonly InboxItem[]): BucketGroup[] {
-    return BUCKETS.map((bucket) => ({
-        key: bucket.key,
-        label: bucket.label,
-        items: items.filter((item) => item.bucket === bucket.key),
-    })).filter((group) => group.items.length > 0);
+// An empty heading reads as a collapsed section; its absence is the good news.
+// A heading names the backend's bucket total, which counts past the fetched page;
+// the kind filter runs on this page alone, so a short page says "co najmniej".
+export function groupByBucket(
+    items: readonly InboxItem[],
+    totalByBucket: readonly { bucket: string; count: number }[],
+    queue: string,
+): BucketGroup[] {
+    return BUCKETS.map((bucket) => {
+        const onPage = items.filter((item) => item.bucket === bucket.key);
+        const shown = filterByQueue(onPage, queue);
+        const total =
+            totalByBucket.find((entry) => entry.bucket === bucket.key)?.count ??
+            onPage.length;
+        const count =
+            queue === 'all'
+                ? String(total)
+                : onPage.length < total
+                  ? `co najmniej ${shown.length}`
+                  : String(shown.length);
+
+        return {
+            key: bucket.key,
+            label: bucket.label,
+            items: shown,
+            heading: `${bucket.label} (${count})`,
+        };
+    }).filter((group) => group.items.length > 0);
 }
 
 const studentHref = (uuid: string | null) =>
