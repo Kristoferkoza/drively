@@ -71,14 +71,34 @@ describe('an empty list names the first step its reader can take', () => {
 
     it('(4) gives the scheduler a first step and tells an instructor what changes', () => {
         const manager = getUpcomingLessonsEmptyState(
-            { canManageLessons: true, canTeachLessons: false },
+            {
+                canManageLessons: true,
+                canTeachLessons: false,
+                canViewStudents: true,
+            },
             'osk-test',
         );
         assert.match(manager.description, /„Zaplanuj jazdę”/);
         assert.equal(manager.action?.href, '/szkoly/osk-test/kursanci');
 
+        // A scheduler who may not see the students would be sent to a refusal.
+        const schedulerWithoutStudents = getUpcomingLessonsEmptyState(
+            {
+                canManageLessons: true,
+                canTeachLessons: false,
+                canViewStudents: false,
+            },
+            'osk-test',
+        );
+        assert.match(schedulerWithoutStudents.description, /„Zaplanuj jazdę”/);
+        assert.equal(schedulerWithoutStudents.action, null);
+
         const instructor = getUpcomingLessonsEmptyState(
-            { canManageLessons: false, canTeachLessons: true },
+            {
+                canManageLessons: false,
+                canTeachLessons: true,
+                canViewStudents: true,
+            },
             'osk-test',
         );
         assert.match(instructor.description, /biuro przypisze Ci kursantów/);

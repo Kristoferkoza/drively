@@ -7,10 +7,11 @@ import { getPermissionLabel, type PermissionKey } from '@/lib/work-permissions';
 interface LessonRole {
     canManageLessons: boolean;
     canTeachLessons: boolean;
+    canViewStudents: boolean;
 }
 
 export const getUpcomingLessonsEmptyState = (
-    { canManageLessons, canTeachLessons }: LessonRole,
+    { canManageLessons, canTeachLessons, canViewStudents }: LessonRole,
     schoolSlug: string,
 ): { description: string; action: { href: string; label: string } | null } => {
     if (canManageLessons)
@@ -19,10 +20,13 @@ export const getUpcomingLessonsEmptyState = (
             // instructor and a vehicle exist.
             description:
                 'Jazdę zaplanujesz przyciskiem „Zaplanuj jazdę” w nagłówku, gdy szkoła ma kursanta z instruktorem i pojazd.',
-            action: {
-                href: schoolRoutes.students.format({ schoolSlug }),
-                label: 'Przejdź do kursantów',
-            },
+            // The lessons area asks only for lessons:view, the students page for students:view.
+            action: canViewStudents
+                ? {
+                      href: schoolRoutes.students.format({ schoolSlug }),
+                      label: 'Przejdź do kursantów',
+                  }
+                : null,
         };
     if (canTeachLessons)
         return {
