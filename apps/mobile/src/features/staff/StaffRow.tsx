@@ -28,9 +28,11 @@ export function StaffRow({
         <NavRow
             label={displayName}
             badge={
-                !member.isActive && (
-                    <Badge variant={STAFF_STATUS.INACTIVE.variant}>
-                        {STAFF_STATUS.INACTIVE.label}
+                member.membershipStatus !== 'active' && (
+                    <Badge
+                        variant={STAFF_STATUS[member.membershipStatus].variant}
+                    >
+                        {STAFF_STATUS[member.membershipStatus].label}
                     </Badge>
                 )
             }

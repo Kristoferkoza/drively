@@ -9,6 +9,7 @@ import { fetchMe } from '@/features/account/api';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StaffAccessPanel } from '@/features/staff/StaffAccessPanel';
 import { fetchStaffMember } from '@/features/staff/api';
+import { STAFF_STATUS } from '@/features/staff/status';
 import { formatDate } from '@/lib/date';
 import { fullName } from '@/lib/fullName';
 import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
@@ -71,9 +72,9 @@ export default function StaffMemberScreen() {
                                 stats={[
                                     {
                                         label: 'Status',
-                                        value: data.isActive
-                                            ? 'Aktywny'
-                                            : 'Nieaktywny',
+                                        value: STAFF_STATUS[
+                                            data.membershipStatus
+                                        ].label,
                                     },
                                     {
                                         label: 'Kategorie',

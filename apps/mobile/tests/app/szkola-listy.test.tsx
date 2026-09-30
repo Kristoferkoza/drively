@@ -78,7 +78,7 @@ describe('the school lists render their rows', () => {
                         lastName: 'Kowalska',
                         email: 'anna@example.test',
                         dataScope: 'SCHOOL',
-                        status: 'ACTIVE',
+                        membershipStatus: 'active',
                     },
                 ],
                 totalCount: 1,

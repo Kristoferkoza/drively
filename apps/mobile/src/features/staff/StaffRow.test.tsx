@@ -13,7 +13,7 @@ const member = (overrides: Record<string, unknown>) =>
         email: 'anna@example.com',
         dataScope: 'own',
         preferredLessonDurationMinutes: 90,
-        isActive: true,
+        membershipStatus: 'active',
         joinDate: '2026-01-05',
         permissions: {},
         schoolUuid: 's-1',
@@ -46,11 +46,19 @@ describe('StaffRow', () => {
         expect(screen.getByText('anna@example.com')).toBeTruthy();
     });
 
-    it('marks an inactive member', () => {
+    // The web panel's words, so a suspension that can be undone never reads
+    // like an ended membership.
+    it.each([
+        ['invited', 'Zaproszony'],
+        ['pending', 'Oczekujący'],
+        ['suspended', 'Zawieszony'],
+        ['revoked', 'Dostęp zakończony'],
+    ])('names a %s membership as "%s"', (membershipStatus, label) => {
         renderWithProviders(
-            <StaffRow member={member({ isActive: false })} onPress={noop} />,
+            <StaffRow member={member({ membershipStatus })} onPress={noop} />,
         );
 
-        expect(screen.getByText('Nieaktywny')).toBeTruthy();
+        expect(screen.getByText(label)).toBeTruthy();
+        expect(screen.queryByText('Nieaktywny')).toBeNull();
     });
 });

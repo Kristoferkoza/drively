@@ -44,8 +44,9 @@ Kolumna **Status** pokazuje pełny status członkostwa tym samym słowem i kolor
 co karta członkostwa w szczegółach pracownika: „Zaproszony”, „Oczekujący”,
 „Aktywny”, „Zawieszony” albo „Dostęp zakończony”. Zawieszenie, które da się
 cofnąć, nie wygląda więc jak trwałe zakończenie. Filtr „Nieaktywni” nadal zbiera
-oba te stany. Aplikacja mobilna pokazuje na liście kadry na razie jedno
-„Nieaktywny”. Jesli sa oczekujace zgloszenia, a
+oba te stany. Aplikacja mobilna używa tych samych słów i kolorów: na liście kadry
+oznacza każdego, kto nie jest aktywny, a profil pracownika podaje status w
+nagłówku. Jesli sa oczekujace zgloszenia, a
 uzytkownik moze je rozpatrywac, nad lista pojawia sie przypomnienie z przejsciem
 do zakladki **Zgloszenia**.
 

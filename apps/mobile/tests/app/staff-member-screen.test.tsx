@@ -36,7 +36,7 @@ const member = (overrides: Record<string, unknown> = {}) =>
         lastName: 'Cennik',
         email: 'office-pricing@drively.com',
         phoneNumber: '+48 501 630 640',
-        status: 'ACTIVE',
+        membershipStatus: 'active',
         dataScope: 'own',
         branchUuids: [],
         // Read by the access panel this screen renders. The cast below hides a
@@ -52,6 +52,17 @@ const member = (overrides: Record<string, unknown> = {}) =>
     }) as unknown as Awaited<ReturnType<typeof fetchStaffMember>>;
 
 describe('staff member screen', () => {
+    it('names a suspended membership in the header as the web panel does', async () => {
+        mockedFetch.mockResolvedValue(
+            member({ membershipStatus: 'suspended' }),
+        );
+
+        renderWithProviders(<StaffMemberScreen />);
+
+        expect(await screen.findByText('Zawieszony')).toBeTruthy();
+        expect(screen.queryByText('Nieaktywny')).toBeNull();
+    });
+
     it('leads with the person and names expired paperwork in words', async () => {
         mockedFetch.mockResolvedValue(member());
 

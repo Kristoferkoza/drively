@@ -24,8 +24,8 @@ class SchoolStaffMemberSerializer(
     firstName = serializers.CharField(source="user.first_name", allow_blank=True)
     lastName = serializers.CharField(source="user.last_name", allow_blank=True)
     email = serializers.EmailField(source="user.email")
-    # A yes/no the mobile roster and the list filter still read; the panel
-    # shows membershipStatus, so a suspension and an ended membership differ.
+    # A yes/no for readers asking only whether someone works here now; both
+    # rosters show membershipStatus, so a suspension and an ended one differ.
     isActive = serializers.SerializerMethodField()
     # The raw transition-matrix value rather than a collapsed label: the status
     # card offers different actions for a reversible suspension and a terminal

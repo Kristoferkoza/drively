@@ -1,5 +1,19 @@
-// Only an inactive member is marked, since nearly everyone is active. This roster reads
-// the collapsed isActive flag while the web names five states, so the two are not paired.
-export const STAFF_STATUS = {
-    INACTIVE: { label: 'Nieaktywny', variant: 'secondary' },
-} as const;
+import { type StaffMember } from './api';
+
+// The membership status in the web panel's words and tones (`membership-status.ts`),
+// so a reversible suspension never reads like an ended membership.
+type StaffStatusBadge = {
+    label: string;
+    variant: 'pending' | 'success' | 'warning' | 'destructive';
+};
+
+export const STAFF_STATUS: Record<
+    StaffMember['membershipStatus'],
+    StaffStatusBadge
+> = {
+    active: { label: 'Aktywny', variant: 'success' },
+    invited: { label: 'Zaproszony', variant: 'pending' },
+    pending: { label: 'Oczekujący', variant: 'pending' },
+    suspended: { label: 'Zawieszony', variant: 'warning' },
+    revoked: { label: 'Dostęp zakończony', variant: 'destructive' },
+};
