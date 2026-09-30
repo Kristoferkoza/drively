@@ -119,7 +119,8 @@ export const ExamQuestionCard = ({
                                         question.options.length,
                                     ),
                                 )}
-                                value={selectedAnswer ?? undefined}
+                                // '' keeps Radix controlled; undefined would keep the previous question's pick.
+                                value={selectedAnswer ?? ''}
                                 onValueChange={(value) =>
                                     onSelectAnswer(value as ExamAnswerKey)
                                 }

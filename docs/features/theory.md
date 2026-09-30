@@ -90,6 +90,12 @@ Pytanie podstawowe ma, jak na egzaminie państwowym, **20 s na zapoznanie się z
 treścią i 15 s na odpowiedź**; odpowiedzi odblokowują się dopiero po fazie
 czytania. Pytanie specjalistyczne ma 50 s w jednym ciągu, a cały egzamin 25 minut.
 
+Czas liczy serwer, więc biegnie także wtedy, gdy strona albo aplikacja jest
+zamknięta, a po powrocie egzamin wraca w tym samym miejscu. Odpowiedź, która przez
+brak połączenia nie dotarła do serwera, nie przepada po cichu: ekran mówi, że się
+nie zapisała, i zostawia zaznaczenie do ponowienia. Pytanie, którego czas minął,
+zanim połączenie wróciło, liczy się jako bez odpowiedzi.
+
 ### Tryb przyspieszony
 
 Przy przycisku startu jest przełącznik **Tryb przyspieszony**. Włączony usuwa
@@ -105,7 +111,9 @@ egzaminu.
   przyciskiem „i” mówi, skąd wziąć dostęp. Serwer odrzuca próbę rozpoczęcia
   takiego egzaminu bez dostępu, zamiast po cichu uruchomić zwykły.
 - **Na stałe dla podejścia:** tryb ustala się przy rozpoczęciu i nie zmienia się
-  w trakcie, także po wznowieniu przerwanego egzaminu.
+  w trakcie, także po wznowieniu przerwanego egzaminu. Gdy przełącznik zmienił się
+  od tamtej pory, ekran egzaminu w przeglądarce mówi, w jakim trybie wznowiono
+  podejście i że wybór zadziała w następnym.
 - **Zapamiętany na urządzeniu:** wybór zostaje na tym komputerze albo telefonie,
   domyślnie wyłączony.
 - Działa też w egzaminie bez internetu na telefonie, a historia i wynik mówią,

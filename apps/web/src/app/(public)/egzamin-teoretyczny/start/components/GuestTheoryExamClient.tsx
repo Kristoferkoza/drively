@@ -7,9 +7,8 @@ import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 
 import { publicExamSessionClient } from '@/app/(dashboard)/teoria/egzamin-probny/api/exam-session-client';
-import { ExamQuestionCard } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamQuestionCard';
+import { ExamQuestionStep } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamQuestionStep';
 import { ExamResultView } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamResultView';
-import { ExamSessionHeader } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamSessionHeader';
 import { useExamSession } from '@/app/(dashboard)/teoria/egzamin-probny/hooks/use-exam-session';
 import { createNextPathHref } from '@/lib/auth/next-path';
 import { authRoutes, getTheoryUnlockPath, publicRoutes } from '@/lib/routes';
@@ -38,28 +37,12 @@ export const GuestTheoryExamClient = ({
 }: GuestTheoryExamClientProps) => {
     const router = useRouter();
 
-    const {
-        session,
-        currentQuestion,
-        selectedAnswer,
-        loading,
-        submitting,
-        error,
-        phase,
-        canAnswer,
-        questionNumber,
-        phaseRemainingSeconds,
-        globalRemainingSeconds,
-        progress,
-        setSelectedAnswer,
-        clearSelectedAnswer,
-        startNewSession,
-        submitAnswer,
-    } = useExamSession({
+    const exam = useExamSession({
         licenseCategoryCode,
         apiClient: publicExamSessionClient,
         storageScope: guestExamStorageScope,
     });
+    const { session, currentQuestion, loading, error, startNewSession } = exam;
 
     if (loading) {
         return (
@@ -116,28 +99,7 @@ export const GuestTheoryExamClient = ({
 
     return (
         <section className="space-y-4" aria-label="Darmowy egzamin próbny">
-            <ExamSessionHeader
-                questionNumber={questionNumber}
-                totalQuestions={session.totalQuestions}
-                scope={currentQuestion.scope}
-                points={currentQuestion.points}
-                phase={phase}
-                globalRemainingSeconds={globalRemainingSeconds}
-                phaseRemainingSeconds={phaseRemainingSeconds}
-                progress={progress}
-            />
-
-            <ExamQuestionCard
-                question={currentQuestion}
-                phase={phase}
-                selectedAnswer={selectedAnswer}
-                canAnswer={canAnswer}
-                submitting={submitting}
-                error={error}
-                onSelectAnswer={setSelectedAnswer}
-                onClearAnswer={clearSelectedAnswer}
-                onSubmit={submitAnswer}
-            />
+            <ExamQuestionStep exam={exam} />
         </section>
     );
 };

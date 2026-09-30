@@ -8,10 +8,10 @@ import { LoadingState } from '@/components/LoadingState';
 
 import { getTheoryDashboardPath } from '@/lib/routes';
 
+import { getResumedExamModeNotice } from '../../lib/accelerated-exam';
 import { useExamSession } from '../hooks/use-exam-session';
-import { ExamQuestionCard } from './ExamQuestionCard';
+import { ExamQuestionStep } from './ExamQuestionStep';
 import { ExamResultView } from './ExamResultView';
-import { ExamSessionHeader } from './ExamSessionHeader';
 
 interface ExamClientProps {
     licenseCategoryCode: string;
@@ -24,24 +24,8 @@ export const ExamClient = ({
 }: ExamClientProps) => {
     const router = useRouter();
 
-    const {
-        session,
-        currentQuestion,
-        selectedAnswer,
-        loading,
-        submitting,
-        error,
-        phase,
-        canAnswer,
-        questionNumber,
-        phaseRemainingSeconds,
-        globalRemainingSeconds,
-        progress,
-        setSelectedAnswer,
-        clearSelectedAnswer,
-        startNewSession,
-        submitAnswer,
-    } = useExamSession({ licenseCategoryCode, accelerated });
+    const exam = useExamSession({ licenseCategoryCode, accelerated });
+    const { session, currentQuestion, loading, error, startNewSession } = exam;
 
     if (loading) {
         return (
@@ -84,30 +68,23 @@ export const ExamClient = ({
         );
     }
 
+    const resumedModeNotice = getResumedExamModeNotice(
+        accelerated,
+        session.accelerated,
+    );
+
     return (
         <section className="space-y-4">
-            <ExamSessionHeader
-                questionNumber={questionNumber}
-                totalQuestions={session.totalQuestions}
-                scope={currentQuestion.scope}
-                points={currentQuestion.points}
-                phase={phase}
-                globalRemainingSeconds={globalRemainingSeconds}
-                phaseRemainingSeconds={phaseRemainingSeconds}
-                progress={progress}
-            />
+            {resumedModeNotice && (
+                <p
+                    role="status"
+                    className="border-primary/30 bg-primary/10 rounded-lg border p-4 text-sm"
+                >
+                    {resumedModeNotice}
+                </p>
+            )}
 
-            <ExamQuestionCard
-                question={currentQuestion}
-                phase={phase}
-                selectedAnswer={selectedAnswer}
-                canAnswer={canAnswer}
-                submitting={submitting}
-                error={error}
-                onSelectAnswer={setSelectedAnswer}
-                onClearAnswer={clearSelectedAnswer}
-                onSubmit={submitAnswer}
-            />
+            <ExamQuestionStep exam={exam} />
         </section>
     );
 };

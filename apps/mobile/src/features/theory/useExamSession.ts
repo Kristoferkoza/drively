@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { ApiError } from '@/lib/api/client';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 
 import { type AnswerKey, type ExamSession } from './api';
 import { type ExamEngine } from './examEngine';
@@ -86,8 +86,13 @@ export function useExamSession(engine: ExamEngine) {
             setSubmitting(true);
             try {
                 applySession(await engine.submit(session, answer));
+                setError(null);
             } catch {
-                // leave the timeout effect to retry on the next tick
+                // The timeout effect retries on the next tick; the user has to know
+                // their answer did not arrive, or they wait on a question that moved on.
+                setError(
+                    'Nie udało się wysłać odpowiedzi. Sprawdź połączenie i spróbuj ponownie.',
+                );
             } finally {
                 submitLock.current = false;
                 setSubmitting(false);
@@ -157,10 +162,11 @@ function startErrorMessage(error: unknown): string {
     if (error instanceof NotEnoughOfflineQuestionsError) {
         return 'Pobrana baza nie ma tylu pytań, ile potrzebuje egzamin. Dobierz zdjęcia i filmy w „Nauka bez internetu”.';
     }
-    if (error instanceof ApiError && error.status === 403) {
-        return 'Darmowy limit egzaminów na dziś został wykorzystany.';
-    }
-    return 'Nie udało się rozpocząć egzaminu. Spróbuj ponownie.';
+    // The free daily limit and the accelerated mode without access are both a 403,
+    // so the backend's sentence says which one it was.
+    return apiErrorMessage(error, {
+        fallback: 'Nie udało się rozpocząć egzaminu. Spróbuj ponownie.',
+    });
 }
 
 function deriveClock(session: ExamSession | null, serverNow: number) {

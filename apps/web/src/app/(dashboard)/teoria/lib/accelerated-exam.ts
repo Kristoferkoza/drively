@@ -28,3 +28,13 @@ export const getAcceleratedExamExplanation = (
     'Taki egzamin nie odwzorowuje jednak fazy czytania z prawdziwego egzaminu.',
     ...(canUseAcceleratedExam ? [] : [`${unavailableHint}.`]),
 ];
+
+// An unfinished attempt resumes in the mode it began with, so a switch flipped since
+// then applies only to the next one; saying so beats a reading phase nobody expected.
+export const getResumedExamModeNotice = (
+    requestedAccelerated: boolean,
+    sessionAccelerated: boolean,
+): string | null =>
+    requestedAccelerated === sessionAccelerated
+        ? null
+        : `Wznowiono niedokończony egzamin w trybie ${sessionAccelerated ? 'przyspieszonym' : 'zwykłym'}. Tryb ustala się przy rozpoczęciu, więc zmiana zadziała w następnym podejściu.`;

@@ -49,7 +49,11 @@ export const AcceleratedExamToggle = ({
                     aria-label="Czym jest tryb przyspieszony?"
                 />
             </PopoverTrigger>
-            <PopoverContent align="end" className="space-y-2 text-sm">
+            <PopoverContent
+                align="end"
+                aria-label="Tryb przyspieszony"
+                className="space-y-2 text-sm"
+            >
                 {getAcceleratedExamExplanation(
                     canUseAcceleratedExam,
                     unavailableHint,

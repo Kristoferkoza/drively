@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
     getAcceleratedExamExplanation,
+    getResumedExamModeNotice,
     isAcceleratedExamRequested,
     withAcceleratedExam,
 } from '@/app/(dashboard)/teoria/lib/accelerated-exam';
@@ -52,5 +53,23 @@ describe('getAcceleratedExamExplanation', () => {
         const paragraphs = getAcceleratedExamExplanation(false, HINT);
 
         assert.equal(paragraphs.at(-1), `${HINT}.`);
+    });
+});
+
+describe('getResumedExamModeNotice', () => {
+    it('says nothing when the resumed attempt runs in the chosen mode', () => {
+        assert.equal(getResumedExamModeNotice(true, true), null);
+        assert.equal(getResumedExamModeNotice(false, false), null);
+    });
+
+    it('names the mode an unfinished attempt resumed in when the switch changed since', () => {
+        assert.match(
+            getResumedExamModeNotice(true, false) ?? '',
+            /w trybie zwykłym/,
+        );
+        assert.match(
+            getResumedExamModeNotice(false, true) ?? '',
+            /w trybie przyspieszonym/,
+        );
     });
 });

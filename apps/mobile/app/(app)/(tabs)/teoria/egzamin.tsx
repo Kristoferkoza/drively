@@ -164,10 +164,20 @@ export default function ExamScreen() {
         </Screen>
     );
 
+    // Marked only beside the start button, the one thing on that face to act on.
+    function errorNote(marker = false) {
+        return exam.error ? (
+            <Note icon={CircleX} tone="destructive" marker={marker}>
+                {exam.error}
+            </Note>
+        ) : null;
+    }
+
     function renderContent() {
         if (exam.state === 'running' && exam.session) {
             return (
-                <View className="px-5 pt-5">
+                <View className="gap-4 px-5 pt-5">
+                    {errorNote()}
                     <ExamRunner
                         session={exam.session}
                         phase={exam.phase}
@@ -187,11 +197,7 @@ export default function ExamScreen() {
                     {/* Neither note is marked: the result below is the object
                         of this face of the screen and it wears no marker, so
                         nothing above it may steal one. */}
-                    {exam.error && (
-                        <Note icon={CircleX} tone="destructive">
-                            {exam.error}
-                        </Note>
-                    )}
+                    {errorNote()}
                     {offline && (
                         <Note icon={CloudOff}>
                             Wynik policzony na telefonie. Do historii egzaminów
@@ -290,13 +296,7 @@ export default function ExamScreen() {
                 </Group>
 
                 <View className="gap-3 px-5 pt-5">
-                    {/* Beside the button it belongs to, wearing the marker,
-                        because it is the one thing on the screen to act on. */}
-                    {exam.error && (
-                        <Note icon={CircleX} tone="destructive" marker>
-                            {exam.error}
-                        </Note>
-                    )}
+                    {errorNote(true)}
                     <AcceleratedExamToggle
                         value={accelerated}
                         canUseAcceleratedExam={canUseAcceleratedExam}

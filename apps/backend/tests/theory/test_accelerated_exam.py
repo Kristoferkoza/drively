@@ -4,8 +4,8 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.theory.models import ExamSession
-from apps.theory.services import create_exam_session, finish_exam_session
+from apps.theory.models import ExamAnswer, ExamSession
+from apps.theory.services import create_exam_session, finish_exam_session, submit_exam_answer
 from tests.helpers.api import authenticated_client
 from tests.helpers.theory import grant_theory_access
 
@@ -100,3 +100,73 @@ def test_history_marks_an_accelerated_attempt(user, seeded_questions):
     response = authenticated_client(user).get("/api/v1/theory/exam-attempts/")
 
     assert sorted(attempt["accelerated"] for attempt in response.data) == [False, True]
+
+
+def start_current_question(session, *, seconds_ago):
+    session.current_question_started_at = timezone.now() - timedelta(seconds=seconds_ago)
+    session.save(update_fields=("current_question_started_at",))
+    return session.current_question_started_at
+
+
+def test_accelerated_basic_answer_counts_up_to_the_thirty_fifth_second(user, seeded_questions):
+    session = create_exam_session(user, accelerated=True)
+    first = session.session_questions.all()[0]
+    assert first.snapshot_scope == "basic"
+    start_current_question(session, seconds_ago=34)
+
+    submit_exam_answer(
+        user=user,
+        session_id=session.id,
+        question_id=str(first.id),
+        selected_answer=first.snapshot_correct_answer,
+    )
+
+    answer = ExamAnswer.objects.get(session=session, session_question=first)
+    assert answer.timed_out is False
+    assert answer.awarded_points == first.snapshot_points
+
+
+def test_accelerated_basic_answer_sent_after_the_deadline_is_a_timeout(user, seeded_questions):
+    session = create_exam_session(user, accelerated=True)
+    first = session.session_questions.all()[0]
+    started_at = start_current_question(session, seconds_ago=35)
+
+    submit_exam_answer(
+        user=user,
+        session_id=session.id,
+        question_id=str(first.id),
+        selected_answer=first.snapshot_correct_answer,
+    )
+
+    answer = ExamAnswer.objects.get(session=session, session_question=first)
+    session.refresh_from_db()
+    assert answer.timed_out is True
+    assert answer.selected_answer is None
+    assert answer.awarded_points == 0
+    # The next question's clock starts at the deadline, not when the late answer arrived.
+    assert session.current_index == 1
+    assert session.current_question_started_at == started_at + timedelta(seconds=35)
+
+
+def test_accelerated_session_outlives_access_that_expires_during_it(user, seeded_questions):
+    entitlement = grant_theory_access(user)
+    client = authenticated_client(user)
+    created = client.post(
+        CREATE_URL, {"licenseCategory": "B", "accelerated": True}, format="json"
+    ).data
+    entitlement.expires_at = timezone.now() - timedelta(seconds=1)
+    entitlement.save(update_fields=("expires_at",))
+
+    answered = client.post(
+        f"{CREATE_URL}{created['sessionId']}/answers/",
+        {"questionId": created["currentQuestion"]["id"], "selectedAnswer": None},
+        format="json",
+    )
+    summary = client.get("/api/v1/payments/access/").data["theory"]
+
+    # The mode is fixed for the attempt it was chosen for; only a new one asks again.
+    assert answered.status_code == 200
+    assert answered.data["accelerated"] is True
+    assert answered.data["currentIndex"] == 1
+    assert answered.data["currentQuestion"]["readSeconds"] == 0
+    assert summary["canUseAcceleratedExam"] is False
