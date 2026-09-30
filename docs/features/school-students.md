@@ -137,6 +137,12 @@ szacowany czas oczekiwania, pozycje w kolejce, preferowanego instruktora,
 podsumowanie formalnosci, status platnosci oraz ewentualna aktywna propozycje
 przypisania. Z wiersza mozna przejsc do zakladki **Instruktor** na karcie kursanta.
 
+Szacunek oczekiwania bierze pod uwagę liczbę dni, pozycję w kolejce i obciążenie
+preferowanego instruktora. Obciążenie to liczba jego aktywnych kursantów liczona
+tak samo jak na liście kursantów, pulpicie i karcie pracownika: przypisani na
+stałe albo prowadzeni w zastępstwie, na otwartym kursie. Kursant, który wolał
+tego instruktora, ale dostał innego, obciąża tego, kto go uczy.
+
 ## Kolejka preferowanego instruktora
 
 Z kolejki ogolnej albo z karty kursanta mozna otworzyc kolejke konkretnego

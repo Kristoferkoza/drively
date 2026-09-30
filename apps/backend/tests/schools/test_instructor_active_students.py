@@ -11,6 +11,10 @@ from django.utils import timezone
 from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.staff_counts import with_active_students_count
+from apps.schools.selectors.student_wait_estimates import (
+    build_school_student_wait_estimate,
+    build_school_student_wait_estimates,
+)
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -172,3 +176,39 @@ def test_the_staff_card_counts_past_its_preview_of_eight():
     assert len(card["activeStudents"]) == 8
     assert card["upcomingLessonsCount"] == 9
     assert len(card["upcomingLessons"]) == 8
+
+
+def test_the_wait_estimate_weighs_the_preferred_instructor_by_the_same_count():
+    school = create_school("OSK Licznik Kolejka")
+    preferred = _instructor(school)
+    other = create_membership(
+        create_user("queue-other@example.com", first_name="Ewa", last_name="I"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    _enrollment(school, "przypisany", instructor=preferred)
+    _enrollment(school, "przypisany-drugi", instructor=preferred)
+    # Wanted the preferred instructor but was given another one, so it loads the other.
+    create_enrollment(
+        user=create_user("wolal-innego@example.com", first_name="Kursant", last_name="Inny"),
+        school=school,
+        category="B",
+        started_at=date(2026, 1, 10),
+        preferred_instructor=preferred,
+        assigned_instructor=other,
+    )
+    waiting = create_enrollment(
+        user=create_user("czeka@example.com", first_name="Kursant", last_name="Czeka"),
+        school=school,
+        category="B",
+        started_at=date(2026, 1, 10),
+        preferred_instructor=preferred,
+    )
+
+    single = build_school_student_wait_estimate(waiting)
+    [batched] = build_school_student_wait_estimates([waiting]).values()
+
+    assert single.instructorActiveStudentsCount == 2
+    assert batched.instructorActiveStudentsCount == 2
+    assert _count(preferred) == 2

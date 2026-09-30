@@ -7,11 +7,11 @@ import pytest
 
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.enrollment_state import has_instructor
-from apps.schools.serializers.student_risks import build_school_student_risks
-from apps.schools.serializers.student_wait_estimates import (
+from apps.schools.selectors.student_wait_estimates import (
     build_school_student_wait_estimate,
     build_school_student_wait_estimates,
 )
+from apps.schools.serializers.student_risks import build_school_student_risks
 from apps.schools.services.completion_certificates import evaluate_completion_eligibility
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 

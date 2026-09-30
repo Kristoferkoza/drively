@@ -3,9 +3,9 @@ from dataclasses import dataclass
 from django.db.models import Q
 from django.utils import timezone
 
-from ..models import CourseEnrollment, CourseEnrollmentStatus
-from ..presenters.users import get_user_display_name
-from ..selectors.enrollment_state import has_instructor, without_instructor_q
+from ..models import CourseEnrollment, CourseEnrollmentStatus, SchoolStaffMembership
+from .enrollment_state import has_instructor, without_instructor_q
+from .staff_counts import ACTIVE_STUDENTS_ANNOTATION, active_students, with_active_students_count
 
 
 @dataclass(frozen=True)
@@ -68,59 +68,16 @@ def get_enrollment_waiting_days(enrollment) -> int:
     return max((timezone.localdate() - enrollment.started_at).days, 0)
 
 
-def get_instructor_active_students_count(school, preferred_instructor) -> int:
-    return (
-        CourseEnrollment.objects.filter(
-            school=school,
-            status=CourseEnrollmentStatus.ACTIVE,
-        )
-        .filter(
-            Q(instructor_name=get_user_display_name(preferred_instructor.user))
-            | Q(preferred_instructor=preferred_instructor, assigned_instructor__isnull=False)
-        )
-        .count()
-    )
+def get_instructor_active_students_counts(instructor_ids) -> dict[int, int]:
+    """The student list's active-student count per membership id, one query for many.
 
-
-def get_instructor_active_students_counts(instructors) -> dict[int, int]:
-    """Batched `get_instructor_active_students_count`, one query for many instructors.
-
-    Keyed by membership id. The name branch stays a string comparison because a course may carry a typed instructor name instead of pointing at the membership.
+    A membership that no longer exists has no key.
     """
-    instructors = list(instructors)
-    names = {instructor.id: get_user_display_name(instructor.user) for instructor in instructors}
-    if not names:
-        return {}
-
-    rows = list(
-        CourseEnrollment.objects.filter(
-            school_id__in={instructor.school_id for instructor in instructors},
-            status=CourseEnrollmentStatus.ACTIVE,
-        )
-        .filter(
-            Q(instructor_name__in=[name for name in names.values() if name])
-            | Q(preferred_instructor_id__in=names, assigned_instructor__isnull=False)
-        )
-        .values_list(
-            "school_id",
-            "instructor_name",
-            "preferred_instructor_id",
-            "assigned_instructor_id",
-        )
+    return dict(
+        with_active_students_count(
+            SchoolStaffMembership.objects.filter(pk__in=instructor_ids)
+        ).values_list("pk", ACTIVE_STUDENTS_ANNOTATION)
     )
-
-    return {
-        instructor.id: sum(
-            1
-            for school_id, instructor_name, preferred_id, assigned_id in rows
-            if school_id == instructor.school_id
-            and (
-                (names[instructor.id] and instructor_name == names[instructor.id])
-                or (preferred_id == instructor.id and assigned_id is not None)
-            )
-        )
-        for instructor in instructors
-    }
 
 
 def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
@@ -167,10 +124,7 @@ def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
         )
     ).count()
     queue_position = older_waiting_students_count + 1
-    instructor_active_students_count = get_instructor_active_students_count(
-        enrollment.school,
-        preferred_instructor,
-    )
+    instructor_active_students_count = active_students(preferred_instructor).count()
 
     level = classify_wait_estimate_level(
         waiting_days=waiting_days,
@@ -234,10 +188,7 @@ def build_school_student_wait_estimates(enrollments) -> dict[int, SchoolStudentW
         return estimates
 
     active_counts = get_instructor_active_students_counts(
-        {
-            enrollment.preferred_instructor_id: enrollment.preferred_instructor
-            for enrollment in queued
-        }.values()
+        {enrollment.preferred_instructor_id for enrollment in queued}
     )
     queues = _waiting_queues(queued)
 

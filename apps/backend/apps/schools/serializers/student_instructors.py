@@ -8,13 +8,13 @@ from ..models import (
 )
 from ..presenters.users import get_user_display_name
 from ..selectors.student_instructor_queue import active_instructor_proposal_q
+from ..selectors.student_wait_estimates import (
+    build_school_student_wait_estimate,
+    get_enrollment_waiting_days,
+)
 from ..services.readiness import get_required_course_document_types
 from .instructor_proposals import (
     get_membership_display_name,
-)
-from .student_wait_estimates import (
-    build_school_student_wait_estimate,
-    get_enrollment_waiting_days,
 )
 from .students import SchoolStudentListItemSerializer, SchoolStudentWaitEstimateSerializer
 

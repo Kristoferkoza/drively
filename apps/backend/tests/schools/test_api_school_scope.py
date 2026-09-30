@@ -106,10 +106,6 @@ SCHOOL_WIDE_BY_DESIGN = {
     "serializers/student_practice_balance.py": {
         "build_school_student_practice_balance": "keyed to the enrollment the balance is about",
     },
-    "serializers/student_wait_estimates.py": {
-        "build_school_student_wait_estimate": "keyed to the instructor the estimate is about",
-        "get_instructor_active_students_count": "keyed to the instructor the estimate is about",
-    },
     "serializers/vehicles.py": {
         "SchoolVehicleWriteSerializer.validate": "a uniqueness check that saw one branch would accept a duplicate",
     },

@@ -9,6 +9,9 @@ from ..models import (
     CourseRequirementStatus,
 )
 from ..presenters.users import get_user_display_name
+from ..selectors.student_wait_estimates import (
+    build_school_student_wait_estimate,
+)
 from ..services.readiness import get_required_course_document_types
 from .documents import CourseDocumentSerializer
 from .exam_reads import CourseExamSerializer
@@ -28,9 +31,6 @@ from .student_risks import (
 from .student_timeline import (
     SchoolStudentTimelineItemSerializer,
     build_school_student_timeline,
-)
-from .student_wait_estimates import (
-    build_school_student_wait_estimate,
 )
 from .students import SchoolStudentListItemSerializer, SchoolStudentWaitEstimateSerializer
 

@@ -7,14 +7,13 @@ from ..models import (
     CourseInstructorAssignmentHistory,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
-    SchoolStaffMembership,
 )
-from ..serializers.student_wait_estimates import (
+from .enrollment_state import without_instructor_q
+from .student_wait_estimates import (
     LONG_WAIT_LEVELS,
     classify_wait_estimate_level,
     get_instructor_active_students_counts,
 )
-from .enrollment_state import without_instructor_q
 from .students import get_school_student_enrollments
 
 
@@ -116,9 +115,7 @@ def get_school_waiting_queue_summary_counts(queryset) -> dict[str, int]:
     long_wait = 0
     # Both the memberships and their workloads are read for the whole queue at
     # once: per instructor, this was two queries the tile paid for every row.
-    active_counts = get_instructor_active_students_counts(
-        SchoolStaffMembership.objects.filter(id__in=by_instructor).select_related("user")
-    )
+    active_counts = get_instructor_active_students_counts(by_instructor)
     for instructor_id, queue in by_instructor.items():
         active_students = active_counts.get(instructor_id)
         # A preference pointing at a membership that is gone counts nobody.

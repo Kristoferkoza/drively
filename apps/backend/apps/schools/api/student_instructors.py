@@ -15,6 +15,7 @@ from ..selectors.student_instructor_queue import (
     get_school_waiting_instructor_enrollments,
     get_school_waiting_queue_summary_counts,
 )
+from ..selectors.student_wait_estimates import build_school_student_wait_estimates
 from ..selectors.students import get_school_student_enrollments, lock_scoped_enrollment
 from ..selectors.theory import get_theory_attendance_summaries
 from ..serializers.enrollments.instructors import get_enrollment_instructor_payload
@@ -27,7 +28,6 @@ from ..serializers.student_instructors import (
     SchoolStudentInstructorProposalSerializer,
     SchoolStudentWaitingInstructorResponseSerializer,
 )
-from ..serializers.student_wait_estimates import build_school_student_wait_estimates
 from ..services.instructor_proposals import (
     cancel_instructor_assignment_proposal,
     create_instructor_assignment_proposal,
