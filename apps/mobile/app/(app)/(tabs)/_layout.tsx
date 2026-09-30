@@ -6,6 +6,7 @@ import { Ellipsis, type LucideIcon } from 'lucide-react-native';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import {
     ALL_TABS,
+    barLabel,
     getPrimaryTabs,
     type MobileNavState,
 } from '@/features/navigation/tabs';
@@ -49,6 +50,9 @@ export default function TabsLayout() {
                     fontFamily: 'Manrope_400Regular',
                     fontSize: 10,
                 },
+                // Natural widths with the slack shared out, as on web: an equal
+                // fifth of a 360-point bar cut "Powiadomienia" short.
+                tabBarItemStyle: { flex: 0, flexGrow: 1, flexShrink: 1 },
             }}
         >
             {ALL_TABS.map((item) => (
@@ -56,7 +60,7 @@ export default function TabsLayout() {
                     key={item.key}
                     name={item.name}
                     options={{
-                        title: item.shortLabel ?? item.label,
+                        title: barLabel(item),
                         tabBarAccessibilityLabel: item.label,
                         tabBarIcon: icon(item.icon),
                         tabBarBadge: badgeText(item.badge?.(nav) ?? null),

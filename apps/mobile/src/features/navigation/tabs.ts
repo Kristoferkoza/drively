@@ -103,7 +103,6 @@ const NAV_ITEMS: MobileNavItem[] = [
         key: 'notifications',
         name: 'powiadomienia',
         label: 'Powiadomienia',
-        shortLabel: 'Alerty',
         icon: Bell,
         show: () => true,
         tabPriority: 90,
@@ -131,6 +130,9 @@ const byPriority = (a: MobileNavItem, b: MobileNavItem) =>
 // as screens (registering a screen is not the same as showing a tab) and lets
 // getPrimaryTabs decide which ones the bar draws.
 export const ALL_TABS: MobileNavItem[] = [...NAV_ITEMS].sort(byPriority);
+
+/** The word under the icon on the bar. */
+export const barLabel = (item: MobileNavItem) => item.shortLabel ?? item.label;
 
 /** Where a menu entry goes. */
 export function tabHref(item: MobileNavItem): string {

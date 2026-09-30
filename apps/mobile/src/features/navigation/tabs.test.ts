@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import {
     ALL_TABS,
+    barLabel,
     getOverflowTabs,
     getPrimaryTabs,
     tabHref,
@@ -121,5 +122,15 @@ describe('notifications badge', () => {
 
     it('shows nothing at zero rather than a "0" dot', () => {
         expect(badgeFor(nav({ unreadNotifications: 0 }))).toBeNull();
+    });
+});
+
+describe('bar labels', () => {
+    it('names notifications with the word the web bar and every screen use', () => {
+        const notifications = ALL_TABS.find(
+            (item) => item.key === 'notifications',
+        );
+
+        expect(notifications && barLabel(notifications)).toBe('Powiadomienia');
     });
 });
