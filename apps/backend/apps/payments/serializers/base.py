@@ -1,9 +1,11 @@
 from uuid import UUID
 
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from ..consents import get_required_checkout_consents
+from ..entitlements.queries import entitlement_is_active
 from ..models import (
     PaymentBillingDocument,
     PaymentCheckoutConsent,
@@ -255,6 +257,8 @@ class PaymentEntitlementSerializer(serializers.ModelSerializer):
     grantReason = serializers.CharField(source="grant_reason", allow_blank=True)
     grantReference = serializers.CharField(source="grant_reference", allow_blank=True)
     grantedByEmail = serializers.EmailField(source="granted_by.email", allow_null=True)
+    # Whether theory honours it now; `status` alone stays ACTIVE past the end of a grant.
+    isActive = serializers.SerializerMethodField()
 
     class Meta:
         model = PaymentEntitlement
@@ -271,7 +275,11 @@ class PaymentEntitlementSerializer(serializers.ModelSerializer):
             "grantReason",
             "grantReference",
             "grantedByEmail",
+            "isActive",
         )
+
+    def get_isActive(self, entitlement) -> bool:
+        return entitlement_is_active(entitlement, timezone.now())
 
 
 # Read side of `ActivationWindowFields` plus the timestamps, for the admin payloads built on it.

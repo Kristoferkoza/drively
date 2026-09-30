@@ -1,6 +1,6 @@
 export {
+    getPaymentEntitlementStatusLabel,
     paymentEntitlementGrantSourceLabels,
-    paymentEntitlementStatusLabels,
 } from './labels/access';
 export {
     paymentBillingDocumentStatusLabels,

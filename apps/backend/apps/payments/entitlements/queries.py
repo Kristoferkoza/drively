@@ -10,6 +10,16 @@ def active_entitlement_filter(now):
     return models.Q(expires_at__isnull=True) | models.Q(expires_at__gt=now)
 
 
+def entitlement_is_active(entitlement, now) -> bool:
+    """The status plus ``active_entitlement_filter``, for one row already loaded.
+
+    Only an expiring subscription moves the status to EXPIRED, so a grant past its end still says ACTIVE.
+    """
+    return entitlement.status == PaymentEntitlementStatus.ACTIVE and (
+        entitlement.expires_at is None or entitlement.expires_at > now
+    )
+
+
 def get_active_entitlement_codes(user) -> set[str]:
     # Nobody signed in owns nothing, which is an answer rather than an error:
     # the driver zone serves anonymous readers through the same serializer

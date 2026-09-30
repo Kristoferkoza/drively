@@ -12,8 +12,8 @@ import {
 
 import { formatDate } from '@/lib/formatters/date';
 import {
+    getPaymentEntitlementStatusLabel,
     paymentEntitlementGrantSourceLabels,
-    paymentEntitlementStatusLabels,
 } from '@/lib/payments/labels';
 import type { PaymentEntitlement } from '@/lib/payments/schemas';
 
@@ -68,16 +68,12 @@ export const ProfileEntitlementsCard = ({
                         <div className="space-y-2 sm:text-right">
                             <Badge
                                 variant={
-                                    entitlement.status === 'ACTIVE'
+                                    entitlement.isActive
                                         ? 'success'
                                         : 'secondary'
                                 }
                             >
-                                {
-                                    paymentEntitlementStatusLabels[
-                                        entitlement.status
-                                    ]
-                                }
+                                {getPaymentEntitlementStatusLabel(entitlement)}
                             </Badge>
                             <p className="text-muted-foreground text-xs">
                                 {entitlement.expiresAt

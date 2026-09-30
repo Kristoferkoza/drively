@@ -165,7 +165,7 @@ sie konczy.
 W zakladce **Profil > Platnosci** uzytkownik ma w jednym miejscu:
 
 - historie platnosci ze statusem zamowienia, kodem promocyjnym, rabatem i numerami dokumentow sprzedazy,
-- aktywne i historyczne dostepy z przyjazna etykieta zrodla (zakup, promocja, obsluga klienta albo reczne nadanie) i powodem,
+- aktywne i historyczne dostepy z przyjazna etykieta zrodla (zakup, promocja, obsluga klienta albo reczne nadanie) i powodem. „Aktywny” znaczy to samo co dla teorii: dostęp nadany przez szkołę, z kodu albo ręcznie po dacie końca jest „Wygasły”, choć jego zapis dalej ma status aktywny,
 - subskrypcje teorii (i Premium, gdy jest wlaczone) z data konca okresu i stanem anulowania odnowienia,
 - formularz samodzielnego wpisania kodu bonusowego,
 - liste wykorzystanych kodow promocyjnych.

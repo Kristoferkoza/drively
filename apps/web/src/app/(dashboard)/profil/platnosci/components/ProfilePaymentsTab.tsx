@@ -31,7 +31,7 @@ export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
         (session) => session.status === 'SUCCEEDED',
     ).length;
     const activeEntitlementCount = payments.entitlements.filter(
-        (entitlement) => entitlement.status === 'ACTIVE',
+        (entitlement) => entitlement.isActive,
     ).length;
     const activeSubscriptionCount = payments.subscriptions.filter(
         (subscription) => subscription.status === 'ACTIVE',

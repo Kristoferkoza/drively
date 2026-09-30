@@ -1,10 +1,18 @@
 import type { PaymentEntitlement } from '../schemas';
 
-export const paymentEntitlementStatusLabels = {
+const paymentEntitlementStatusLabels = {
     ACTIVE: 'Aktywny',
     EXPIRED: 'Wygasły',
     REVOKED: 'Cofnięty',
 } as const satisfies Record<PaymentEntitlement['status'], string>;
+
+export const getPaymentEntitlementStatusLabel = ({
+    status,
+    isActive,
+}: Pick<PaymentEntitlement, 'status' | 'isActive'>) =>
+    paymentEntitlementStatusLabels[
+        status === 'ACTIVE' && !isActive ? 'EXPIRED' : status
+    ];
 
 export const paymentEntitlementGrantSourceLabels = {
     CHECKOUT: 'Zakup',
