@@ -69,9 +69,12 @@ Ustawienia powiadomien i wygladu panelu maja osobna zakladke - opisano je w
 
 Użytkownik może się wylogować oraz usunąć konto. Usunięcie konta wymaga
 wpisania frazy potwierdzającej i obecnego hasła, żeby nie zrobić tego przez
-pomyłkę. Profil mówi, czy konto ma hasło (`hasPassword`): w webie przycisk
-usunięcia konta z hasłem czeka na jego wpisanie, a konto założone przez Google
-lub Facebook nie ma hasła, więc nie widzi tego pola i potwierdza samą frazą.
+pomyłkę. Profil mówi, czy konto ma hasło (`hasPassword`): w webie i w aplikacji
+przycisk usunięcia konta z hasłem czeka na jego wpisanie, a konto założone przez
+Google lub Facebook nie ma hasła, więc nie widzi tego pola i potwierdza samą
+frazą. Ta sama reguła przycisku żyje w obu aplikacjach, a
+`scripts/claude/validate-account-deletion-parity.mjs` pilnuje, żeby się nie
+rozjechały.
 Osoba, która jest ostatnią z pełnym dostępem w swojej szkole, nie usunie konta,
 dopóki nie nada pełnego dostępu komuś innemu (reguła opisana w
 `docs/features/school-staff.md`); ostrzeżenie w oknie mówi o tym z góry, a
@@ -123,7 +126,8 @@ zostajesz w aplikacji; gdyby to się nie udało, aplikacja wylogowuje cię wpros
 zamiast czekać, aż sesja wygaśnie w tle.
 
 **Usunięcie konta** ma własny ekran otwierany z Bezpieczeństwa, a nie okno
-dialogowe: wymaga wpisania frazy potwierdzającej i obecnego hasła (konta z
-logowaniem społecznościowym zostawiają pole hasła puste).
+dialogowe: wymaga wpisania frazy potwierdzającej, a konto z hasłem także
+obecnego hasła. Konto z logowaniem społecznościowym nie widzi pola hasła. Pod
+przyciskiem stoi, czego jeszcze brakuje: potwierdzenia albo hasła.
 
 Zdjęcia profilowego nie zmienia się jeszcze z aplikacji, zostaje to w panelu.

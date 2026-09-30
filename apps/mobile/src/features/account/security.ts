@@ -52,6 +52,20 @@ export interface DeleteAccountInput {
 /** The phrase the backend requires before it erases an account. */
 export const DELETE_ACCOUNT_CONFIRM_PHRASE = 'USUŃ KONTO';
 
+// The same rule as the web panel's `can-delete-account.ts`, pinned by
+// `validate-account-deletion-parity.mjs`: a social account has no password to give.
+export const canSubmitAccountDeletion = ({
+    confirmation,
+    currentPassword,
+    hasPassword,
+}: {
+    confirmation: string;
+    currentPassword: string;
+    hasPassword: boolean;
+}): boolean =>
+    confirmation === DELETE_ACCOUNT_CONFIRM_PHRASE &&
+    (!hasPassword || currentPassword !== '');
+
 export async function deleteAccount(input: DeleteAccountInput): Promise<void> {
     await apiFetch<void>('/api/v1/auth/account/', {
         method: 'DELETE',

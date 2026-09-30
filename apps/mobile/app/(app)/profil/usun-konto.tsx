@@ -20,6 +20,7 @@ import {
 import { fetchMe } from '@/features/account/api';
 import {
     DELETE_ACCOUNT_CONFIRM_PHRASE,
+    canSubmitAccountDeletion,
     deleteAccount,
 } from '@/features/account/security';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
@@ -68,6 +69,16 @@ export default function DeleteAccountScreen() {
     useAuthErrorSignOut(me.error);
 
     const phraseMatches = confirmation.trim() === DELETE_ACCOUNT_CONFIRM_PHRASE;
+    // Unknown until the profile loads, and then the backend is the one that refuses.
+    const hasPassword = me.data?.hasPassword === true;
+    const canDelete = canSubmitAccountDeletion({
+        confirmation: confirmation.trim(),
+        currentPassword: password,
+        hasPassword,
+    });
+    const unlockHint = phraseMatches
+        ? 'Przycisk odblokuje się po wpisaniu obecnego hasła.'
+        : 'Przycisk odblokuje się po wpisaniu potwierdzenia.';
 
     const onDelete = async () => {
         setFormError(null);
@@ -168,24 +179,24 @@ export default function DeleteAccountScreen() {
                     />
                 </Field>
 
-                <Field label="Obecne hasło">
-                    <Input
-                        value={password}
-                        onChangeText={setPassword}
-                        secureTextEntry
-                        autoCapitalize="none"
-                        autoComplete="current-password"
-                        editable={!isDeleting}
-                        accessibilityLabel="Obecne hasło"
-                    />
-                    {/* Inside the field, six pixels under the input: this is
-                        the answer to "my password does not work", so it belongs
-                        where the question gets asked. */}
-                    <Text className="text-caption text-muted-foreground">
-                        Konto założone przez Google albo Facebooka nie ma hasła,
-                        zostaw to pole puste.
-                    </Text>
-                </Field>
+                {/* An account signed up through Google or Facebook has no
+                    password, so it is not asked for one. */}
+                {hasPassword && (
+                    <Field label="Obecne hasło">
+                        <Input
+                            value={password}
+                            onChangeText={setPassword}
+                            secureTextEntry
+                            autoCapitalize="none"
+                            autoComplete="current-password"
+                            editable={!isDeleting}
+                            accessibilityLabel="Obecne hasło"
+                        />
+                        <Text className="text-caption text-muted-foreground">
+                            Podaj obecne hasło, aby potwierdzić.
+                        </Text>
+                    </Field>
+                )}
 
                 {formError && <FormError>{formError}</FormError>}
 
@@ -193,21 +204,23 @@ export default function DeleteAccountScreen() {
                     variant="destructive"
                     onPress={() => void onDelete()}
                     loading={isDeleting}
-                    disabled={!phraseMatches}
+                    disabled={!canDelete}
                     accessibilityHint={
-                        phraseMatches
+                        canDelete
                             ? undefined
-                            : `Najpierw wpisz „${DELETE_ACCOUNT_CONFIRM_PHRASE}” w polu potwierdzenia.`
+                            : phraseMatches
+                              ? 'Najpierw wpisz obecne hasło.'
+                              : `Najpierw wpisz „${DELETE_ACCOUNT_CONFIRM_PHRASE}” w polu potwierdzenia.`
                     }
                 >
                     Usuń konto na zawsze
                 </Button>
 
-                {!phraseMatches && (
+                {!canDelete && (
                     // A disabled button with no reason is a dead end, and the
                     // hint above reaches a screen reader only.
                     <Text className="text-caption text-muted-foreground">
-                        Przycisk odblokuje się po wpisaniu potwierdzenia.
+                        {unlockHint}
                     </Text>
                 )}
             </KeyboardAvoiding>

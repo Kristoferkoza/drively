@@ -36,18 +36,21 @@ const mockedDelete = deleteAccount as jest.MockedFunction<typeof deleteAccount>;
 const account: User = {
     uuid: 'user-1',
     email: 'kursant@example.com',
+    hasPassword: true,
     pendingLegalDocuments: [],
     currentLegalVersions: {},
 };
 
 /** Renders and waits for the identity read, so nothing settles after the test. */
-const show = async () => {
-    mockedMe.mockResolvedValue(account);
+const show = async (overrides: Partial<User> = {}) => {
+    mockedMe.mockResolvedValue({ ...account, ...overrides });
     renderWithProviders(<DeleteAccountScreen />);
     await screen.findByText('kursant@example.com');
 };
 
 const confirmField = () => screen.getByLabelText(/Potwierdzenie usunięcia/);
+
+const passwordField = () => screen.getByLabelText('Obecne hasło');
 
 const confirmButton = () =>
     screen.getByRole('button', { name: 'Usuń konto na zawsze' });
@@ -104,15 +107,37 @@ describe('delete account screen', () => {
         expect(screen.getByText('Usunięcie konta')).toBeTruthy();
     });
 
-    it('keeps the button locked until the exact phrase is typed', async () => {
+    it('keeps the button locked until the exact phrase and the password are typed', async () => {
         await show();
 
         expect(confirmButton()).toBeDisabled();
+        expect(
+            screen.getByText(
+                'Przycisk odblokuje się po wpisaniu potwierdzenia.',
+            ),
+        ).toBeTruthy();
 
         fireEvent.changeText(confirmField(), 'usuń konto');
         expect(confirmButton()).toBeDisabled();
 
         fireEvent.changeText(confirmField(), '  USUŃ KONTO  ');
+        expect(confirmButton()).toBeDisabled();
+        expect(
+            screen.getByText(
+                'Przycisk odblokuje się po wpisaniu obecnego hasła.',
+            ),
+        ).toBeTruthy();
+
+        fireEvent.changeText(passwordField(), 'haslo123');
+        expect(confirmButton()).toBeEnabled();
+    });
+
+    it('lets an account without a password confirm with the phrase alone', async () => {
+        await show({ hasPassword: false });
+
+        expect(screen.queryByLabelText('Obecne hasło')).toBeNull();
+
+        fireEvent.changeText(confirmField(), 'USUŃ KONTO');
         expect(confirmButton()).toBeEnabled();
     });
 
@@ -131,7 +156,7 @@ describe('delete account screen', () => {
         await show();
 
         fireEvent.changeText(confirmField(), '  USUŃ KONTO  ');
-        fireEvent.changeText(screen.getByLabelText('Obecne hasło'), 'haslo123');
+        fireEvent.changeText(passwordField(), 'haslo123');
         fireEvent.press(confirmButton());
 
         await waitFor(() =>
@@ -146,10 +171,11 @@ describe('delete account screen', () => {
     it('does not hand the form back once the account is gone', async () => {
         await show();
 
+        fireEvent.changeText(confirmField(), 'USUŃ KONTO');
+        fireEvent.changeText(passwordField(), 'haslo123');
         // Captured before the press, since loading swaps the label for a spinner;
         // named, since the password reveal toggle is a second button.
         const button = confirmButton();
-        fireEvent.changeText(confirmField(), 'USUŃ KONTO');
         fireEvent.press(button);
 
         // `signOut()` empties the query cache. An observer switched back on
@@ -168,6 +194,7 @@ describe('delete account screen', () => {
         );
 
         fireEvent.changeText(confirmField(), 'USUŃ KONTO');
+        fireEvent.changeText(passwordField(), 'zle-haslo');
         fireEvent.press(confirmButton());
 
         expect(

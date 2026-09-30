@@ -14,6 +14,7 @@ const userSchema = z.object({
     phone: z.string().nullish(),
     avatarUrl: z.string().nullish(),
     emailVerifiedAt: z.string().nullish(),
+    hasPassword: z.boolean().optional(),
     // Which documents this account still owes, and what version each document is
     // at right now. Optional so an older backend does not turn the app into an
     // error screen.
