@@ -186,7 +186,7 @@ Three traps that have already cost a correction:
    is described twice, in two languages, on purpose.
 
 The convention is forward-only: it does not ask you to sweep existing
-non-conforming code (that is `L26-STD-02`), but everything **you** add or
+non-conforming code (that one-off sweep is done), but everything **you** add or
 rewrite conforms. Before finishing a change, re-read your own diff for comments
 and test names, that is where this rule gets broken, not in identifiers.
 

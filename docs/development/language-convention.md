@@ -3,9 +3,8 @@
 The owner decided this on 2026-07-16 and 2026-07-17; `L26-STD-01` to
 `L26-STD-05` carried it out. This document is the standing source of truth and
 turns those decisions into executable rules for new code across `apps/backend`,
-`apps/web` and `apps/mobile`. It does not retroactively change existing code -
-the sweep of existing code against this convention is tracked separately as
-`L26-STD-02`.
+`apps/web` and `apps/mobile`. It is forward-only: the one-off sweep of existing code against it is
+done, and its decisions are recorded in `docs/backlog/decyzje-2026.md`.
 
 ## Summary
 
@@ -18,8 +17,8 @@ the sweep of existing code against this convention is tracked separately as
   language and has no i18n layer; this convention does not ask for one.
 - **The whole user-visible URL stays Polish** - route segments and query
   parameters alike (SEO/UX, consistent with public routes). This is a deliberate
-  presentation-layer exception; shortening or reworking routes is a separate task
-  (`L26-STD-03`), not covered here.
+  presentation-layer exception; which routes were shortened was decided
+  separately and is recorded in `docs/backlog/decyzje-2026.md`, not covered here.
 - **The API contract is English.** The address bar speaks Polish, the code speaks
   English, and the mapping between them sits at the `server-only` boundary.
 
@@ -79,8 +78,8 @@ address bar, copies into a message and shares. Splitting the two would produce a
 half-Polish URL, which is worse than either language on its own.
 
 Route file/folder structure otherwise follows each framework's conventions.
-Shortening these routes (e.g. slug instead of uuid) is scoped to `L26-STD-03`
-and is out of scope here.
+Which routes keep a uuid rather than a slug was decided separately and is
+recorded in `docs/backlog/decyzje-2026.md`; it is out of scope here.
 
 One Polish param name collides with the language: `do` (the `od`/`do` date pair)
 is a JavaScript reserved word, so it survives as a property key but never as a
@@ -109,7 +108,7 @@ const students = await getSchoolStudents(uuid, {
 });
 ```
 
-This is already how the app works - `strefa-kierowcy` maps 24 params in
+This is already how the app works - `strefa-kierowcy` maps its list filters in
 `strefa-kierowcy/components/list-page/driver-zone-kind-page-params.ts`, and every panel list maps in
 its `page.tsx`. Do not send a Polish key to the backend, and do not teach the
 backend a Polish alias to accept one: `query_params.get("search") or
@@ -230,5 +229,6 @@ apps have nothing for it yet.
 
 Text outside those positions is not read, and the convention wants most of it
 English anyway: log lines, assertions, `ImproperlyConfigured`, a management
-command's argparse `help`, the rationale strings of a selector. The sweep of
-existing non-conforming identifiers and comments stays tracked in `L26-STD-02`.
+command's argparse `help`, the rationale strings of a selector. Existing
+non-conforming identifiers and comments are not swept by a task any more: the
+one-off sweep is done, and what is left conforms when somebody rewrites it.
