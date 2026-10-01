@@ -5,7 +5,7 @@ Referencja wizualna: [`system.html`](system.html), samodzielny plik, otwórz w
 przeglądarce (działa bez aplikacji i offline; fonty Archivo/Manrope leżą obok w
 `fonts/`).
 
-Wejścia: [audyt designu](../audits/2026-07-21-audyt-designu.md),
+Wejścia: audyt designu (`docs/audits/2026-07-21-audyt-designu.md`, usunięty w `90c3a998f`),
 `DESIGN.md` §5.
 
 > **Uwaga (2026-08-06).** Ten dokument jest zapisem propozycji z sesji

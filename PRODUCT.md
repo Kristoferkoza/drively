@@ -217,7 +217,7 @@ Do czasu potwierdzenia głównego marketplace'u nie rozwijamy:
 Kod może pozostać za flagą. Nie należy wykonywać ryzykownego usuwania modeli i
 migracji tylko po to, aby uprościć nawigację.
 
-**Korekta 2026-08-01 (decyzja właściciela, [`docs/backlog/decyzje-2026-08-01-po-audycie.md`](docs/backlog/decyzje-2026-08-01-po-audycie.md)).**
+**Korekta 2026-08-01 (decyzja właściciela, `docs/backlog/decyzje-2026-08-01-po-audycie.md`, usunięty w `90c3a998f`).**
 Strefa Kierowcy **wychodzi z tej listy** i jest rozwijana jako przewaga nad
 konkurencją, w ustalonej kolejności: instrukcje krok po kroku dla każdego etapu
 drogi do prawa jazdy, potem aktualności prawne, a oferty pracy i płatne materiały

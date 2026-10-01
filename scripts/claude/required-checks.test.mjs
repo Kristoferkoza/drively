@@ -72,7 +72,15 @@ check("mobile note forbids playwright claim", result.notes.some((n) => n.include
 check("mobile change does not require playwright", !result.capabilities.includes("playwright"));
 
 result = requiredChecksForFiles(["docs/features/courses.md"]);
-check("docs-only change has no gates", Object.keys(result.gates).length === 0 && result.notes.length === 1);
+check(
+  "a docs-only change runs the link check and nothing else",
+  Object.keys(result.gates).join() === "markdownLinks" && result.areas.length === 0,
+  JSON.stringify(result.gates),
+);
+result = requiredChecksForFiles(["apps/backend/apps/schools/services/lessons.py"]);
+check("a code-only change does not run the link check", !("markdownLinks" in result.gates));
+result = requiredChecksForFiles(["scripts/claude/preflight.mjs"]);
+check("the automation gate runs the Markdown link validator", result.gates.automation.some((c) => c.includes("validate-markdown-links.mjs")));
 
 // A dependency bump is exactly when a fresh CVE most likely
 // enters the tree, so the audit gate has to fire on the files that name the

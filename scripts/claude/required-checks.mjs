@@ -43,6 +43,7 @@ const GATES = {
     "node scripts/claude/validate-theory-exam-parity.mjs",
     "node scripts/claude/validate-doc-paths.mjs",
     "node scripts/claude/validate-env-docs.mjs",
+    "node scripts/claude/validate-markdown-links.mjs",
     "node scripts/claude/validate-test-title-language.mjs",
     "node scripts/claude/validate-no-em-dash.mjs",
     "node scripts/claude/validate-agent-file-language.mjs",
@@ -71,6 +72,7 @@ const GATES = {
   fileLength: ["node scripts/claude/validate-file-length.mjs"],
   commentLength: ["node scripts/claude/validate-comment-length.mjs"],
   envDocs: ["node scripts/claude/validate-env-docs.mjs"],
+  markdownLinks: ["node scripts/claude/validate-markdown-links.mjs"],
   security: ["Agent(drively-security-reviewer) before the PR is published"],
 };
 
@@ -126,6 +128,8 @@ export function requiredChecksForFiles(files) {
     if (COMMISSION_SOURCE.test(file)) add("commission");
     if (DEPENDENCY_SOURCE.test(file)) add("dependencyAudit");
     if (ENV_DOCS_SOURCE.test(file)) add("envDocs");
+    // A link breaks where the text is edited or where its target is deleted, both Markdown.
+    if (file.endsWith(".md")) add("markdownLinks");
     if (DUPLICATION_SCOPE.test(file)) add("duplication");
     if (isLengthMeasured(file) || file === FILE_LENGTH_BASELINE) add("fileLength");
     if (isCommentMeasured(file) || file === COMMENT_LENGTH_BASELINE) add("commentLength");
