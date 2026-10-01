@@ -1,10 +1,10 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.query_serializers import read_query
+from apps.driver_zone.permissions import IsDriverZoneModerator
 from apps.driver_zone.selectors.posts import (
     get_pending_driver_zone_submission_for_moderation_by_uuid,
     get_pending_driver_zone_submission_page_for_moderation,
@@ -35,7 +35,7 @@ from .helpers import (
 
 @extend_schema(responses=DriverZoneModerationStatsSerializer)
 class DriverZoneModerationStatsView(APIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsDriverZoneModerator,)
 
     def get(self, request):
         serializer = DriverZoneModerationStatsSerializer(get_driver_zone_moderation_stats())
@@ -44,7 +44,7 @@ class DriverZoneModerationStatsView(APIView):
 
 @extend_schema(responses=DriverZoneModerationSubmissionQueueResponseSerializer)
 class DriverZoneModerationSubmissionQueueView(APIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsDriverZoneModerator,)
 
     def get(self, request):
         query = read_query(DriverZonePagedQuerySerializer, request)
@@ -64,7 +64,7 @@ class DriverZoneModerationSubmissionQueueView(APIView):
     responses=DriverZoneSubmissionModerationResponseSerializer,
 )
 class DriverZoneModerationResolveSubmissionView(APIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsDriverZoneModerator,)
 
     def post(self, request, post_uuid):
         post = get_pending_driver_zone_submission_for_moderation_by_uuid(post_uuid)
@@ -93,7 +93,7 @@ class DriverZoneModerationReviseSubmissionView(APIView):
     "Request changes" hands the entry back to an author who, for the source watcher, has no account and never reads it, so a draft needing one comma had to be rejected.
     """
 
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsDriverZoneModerator,)
 
     def patch(self, request, post_uuid):
         post = get_pending_driver_zone_submission_for_moderation_by_uuid(post_uuid)

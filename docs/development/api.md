@@ -66,7 +66,8 @@ Three properties are deliberate and each one is a test:
 - **The shape has no `status`.** The endpoint always creates a `PENDING` entry,
   so neither a bug in the agent nor a stolen key can put text in front of a
   reader. The only path to `PUBLISHED` stays the moderation queue, which needs
-  a signed-in moderator.
+  a signed-in moderator (staff holding
+  `driver_zone.manage_driver_zone_moderation`, see `permissions.md`).
 - **An unconfigured key closes the intake.** An empty expected value never
   matches, because a blank shared secret comparing equal to a blank header
   would open the door on every deployment that forgot the variable.
@@ -77,7 +78,7 @@ fixtures or logs; tests use `override_settings` with a value of their own.
 A moderator can correct a filed draft in place before publishing it:
 
 ```text
-PATCH /api/v1/driver-zone/moderation/submissions/{uuid}/revise/   (IsAdminUser)
+PATCH /api/v1/driver-zone/moderation/submissions/{uuid}/revise/   (IsDriverZoneModerator)
 ```
 
 It edits the same fields the agent may file, refuses an empty correction, works

@@ -1,3 +1,4 @@
+from django.contrib.auth.models import Permission
 from django.utils import timezone
 
 from apps.driver_zone.choices import (
@@ -21,6 +22,13 @@ def create_user(email="driver-zone@example.com", **extra_fields):
         last_name="Kierowca",
         **extra_fields,
     )
+
+
+def create_moderator(email="moderator@example.com", **extra_fields):
+    """A staff account holding the permission the moderation views ask for."""
+    user = create_user(email, is_staff=True, **extra_fields)
+    user.user_permissions.add(Permission.objects.get(codename="manage_driver_zone_moderation"))
+    return user
 
 
 def create_tag(slug="egzamin", label="Egzamin"):

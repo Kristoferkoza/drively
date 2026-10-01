@@ -364,23 +364,25 @@ Examples:
 
 Finance management is intentionally narrower at this stage because the module starts as a payments overview and CSV export.
 
-## Platform staff is one flag, on purpose
+## Platform staff surfaces ask for a named permission
 
-`is_staff` opens every platform-wide surface at once: payment administration
-(payouts, seller accounts, commission policy), the Driver Zone moderation queue
-and the cross-school leakage report. One account, `payments-staff@drively.com`,
-holds all of it.
+`is_staff` alone opens the Django console and the platform-wide reports (the
+cross-school leakage report, the legal consent report). Every other operator
+surface narrows it through `HasStaffPermission` (`apps/common/permissions.py`)
+to one Django permission, so an account given staff status for one duty does
+not inherit the others:
 
-That is a separation-of-duties question, not a hole. The endpoints are meant for
-platform staff and the account is platform staff. Reviewed 2026-08-09, owner's
-decision: **the single flag stays**. Splitting duties is worth doing when
-different people hold different roles; before launch there is one team and one
-technical account, so a second permission layer would cost maintenance and buy
-nothing.
+| Surface | Class | Permission | Granted through |
+|---|---|---|---|
+| Payment administration | `IsPaymentAdmin` | `payments.manage_payment_admin` | the "Finanse" group |
+| Content-report queue | `IsContentModerator` | `schools.manage_content_moderation` | a direct grant |
+| Driver Zone moderation | `IsDriverZoneModerator` | `driver_zone.manage_driver_zone_moderation` | a direct grant |
 
-Revisit this when the first person is given platform access who should not see
-all three, and split it then into Django groups the endpoints ask about, rather
-than into another boolean on the user.
+A superuser holds every permission. In the demo data `payments-staff@drively.com`
+is in the "Finanse" group only, so it reaches payments and is refused by both
+moderation queues; `admin@drively.com` is the superuser. `isEditor` on
+`/auth/me/` answers `IsDriverZoneModerator.granted_to(user)`, so the web shows
+the editorial queue to exactly the accounts the API lets in.
 
 ## Tenant isolation floor (SEC-07)
 

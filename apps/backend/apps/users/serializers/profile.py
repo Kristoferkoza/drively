@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.common.throttling import get_throttle_status
+from apps.driver_zone.permissions import IsDriverZoneModerator
 from apps.users.legal import CURRENT_VERSIONS, get_pending_legal_documents
 from apps.users.models import UserLoginEvent
 
@@ -32,9 +33,9 @@ class UserSerializer(serializers.ModelSerializer):
     emailVerifiedAt = serializers.DateTimeField(source="email_verified_at", read_only=True)
     mediaLimits = serializers.SerializerMethodField()
     # The client cannot gate an editorial screen without knowing this: the
-    # moderation endpoints answer IsAdminUser, and a web app that does not know
-    # the answer in advance can only show "not found" after being refused.
-    isEditor = serializers.BooleanField(source="is_staff", read_only=True)
+    # moderation endpoints answer IsDriverZoneModerator, and a web app that does
+    # not know the answer in advance can only show "not found" after being refused.
+    isEditor = serializers.SerializerMethodField()
     # A social-login account has no password, and deleting the account asks for
     # one only where there is one to check.
     hasPassword = serializers.BooleanField(source="has_usable_password", read_only=True)
@@ -80,6 +81,9 @@ class UserSerializer(serializers.ModelSerializer):
             "hasPassword",
             "date_joined",
         )
+
+    def get_isEditor(self, user) -> bool:
+        return IsDriverZoneModerator.granted_to(user)
 
     def get_pendingLegalDocuments(self, user) -> list[str]:
         return get_pending_legal_documents(user)

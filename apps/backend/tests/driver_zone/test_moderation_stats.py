@@ -11,6 +11,7 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import DriverZonePost
 from tests.driver_zone.helpers import (
     authenticated_client,
+    create_moderator,
     create_post,
     create_user,
 )
@@ -76,7 +77,7 @@ def test_staff_user_can_read_driver_zone_moderation_stats():
     DriverZonePost.objects.filter(pk=archived_post.pk).update(
         created_at=now - timedelta(hours=10),
     )
-    client = authenticated_client(create_user(email="staff-stats@example.com", is_staff=True))
+    client = authenticated_client(create_moderator(email="staff-stats@example.com"))
 
     response = client.get("/api/v1/driver-zone/moderation/stats/")
 

@@ -145,6 +145,10 @@ class DriverZonePost(UuidModel, TimeStampedModel):
 
     class Meta:
         ordering = ("-published_at", "-created_at")
+        # Read as "driver_zone.manage_driver_zone_moderation" by IsDriverZoneModerator.
+        permissions = [
+            ("manage_driver_zone_moderation", "Can manage Driver Zone moderation"),
+        ]
         indexes = [
             models.Index(
                 fields=("status", "kind", "published_at"),

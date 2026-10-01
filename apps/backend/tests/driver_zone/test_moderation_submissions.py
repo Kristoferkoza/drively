@@ -16,6 +16,7 @@ from apps.users.models import (
 )
 from tests.driver_zone.helpers import (
     authenticated_client,
+    create_moderator,
     create_post,
     create_user,
 )
@@ -54,9 +55,7 @@ def test_staff_user_can_read_pending_driver_zone_submission_moderation_queue():
         actor=author,
         note="Zgłoszenie czeka na decyzję moderatora.",
     )
-    client = authenticated_client(
-        create_user(email="staff-submission-reader@example.com", is_staff=True)
-    )
+    client = authenticated_client(create_moderator(email="staff-submission-reader@example.com"))
 
     response = client.get("/api/v1/driver-zone/moderation/submissions/")
 
@@ -73,7 +72,7 @@ def test_staff_user_can_read_pending_driver_zone_submission_moderation_queue():
 
 
 def test_staff_user_can_publish_pending_driver_zone_submission():
-    moderator = create_user(email="publish-submission-moderator@example.com", is_staff=True)
+    moderator = create_moderator(email="publish-submission-moderator@example.com")
     post = create_post(
         title="Materiał publikowany z kolejki",
         status=DriverZonePostStatus.PENDING,
@@ -113,9 +112,8 @@ def test_staff_user_can_publish_pending_driver_zone_submission():
 
 
 def test_publishing_submission_notifies_author():
-    moderator = create_user(
+    moderator = create_moderator(
         email="publish-notification-moderator@example.com",
-        is_staff=True,
     )
     author = create_user(email="publish-notification-author@example.com")
     post = create_post(
@@ -148,9 +146,8 @@ def test_publishing_submission_notifies_author():
 
 
 def test_rejecting_submission_notifies_author_with_reason_and_note():
-    moderator = create_user(
+    moderator = create_moderator(
         email="reject-notification-moderator@example.com",
-        is_staff=True,
     )
     author = create_user(email="reject-notification-author@example.com")
     post = create_post(
@@ -186,9 +183,8 @@ def test_rejecting_submission_notifies_author_with_reason_and_note():
 
 
 def test_requesting_submission_changes_notifies_author():
-    moderator = create_user(
+    moderator = create_moderator(
         email="changes-notification-moderator@example.com",
-        is_staff=True,
     )
     author = create_user(email="changes-notification-author@example.com")
     post = create_post(
@@ -221,7 +217,7 @@ def test_requesting_submission_changes_notifies_author():
 
 
 def test_staff_user_can_reject_pending_driver_zone_submission_with_reason():
-    moderator = create_user(email="reject-submission-moderator@example.com", is_staff=True)
+    moderator = create_moderator(email="reject-submission-moderator@example.com")
     post = create_post(
         title="Materiał odrzucany z kolejki",
         status=DriverZonePostStatus.PENDING,
@@ -253,9 +249,8 @@ def test_staff_user_can_reject_pending_driver_zone_submission_with_reason():
 
 
 def test_staff_user_can_request_changes_for_pending_driver_zone_submission():
-    moderator = create_user(
+    moderator = create_moderator(
         email="changes-submission-moderator@example.com",
-        is_staff=True,
     )
     post = create_post(
         title="Materiał wymagający doprecyzowania",
@@ -289,7 +284,7 @@ def test_staff_user_can_request_changes_for_pending_driver_zone_submission():
 
 
 def test_staff_user_cannot_request_changes_without_note():
-    moderator = create_user(email="changes-no-note@example.com", is_staff=True)
+    moderator = create_moderator(email="changes-no-note@example.com")
     post = create_post(
         title="Materiał bez notatki do poprawek",
         status=DriverZonePostStatus.PENDING,
@@ -321,9 +316,7 @@ def test_staff_submission_queue_excludes_changes_requested_submissions():
         published_at=None,
         moderation_note="Doprecyzuj opis i prześlij ponownie.",
     )
-    client = authenticated_client(
-        create_user(email="staff-changes-queue@example.com", is_staff=True)
-    )
+    client = authenticated_client(create_moderator(email="staff-changes-queue@example.com"))
 
     response = client.get("/api/v1/driver-zone/moderation/submissions/")
 
@@ -334,7 +327,7 @@ def test_staff_submission_queue_excludes_changes_requested_submissions():
 
 
 def test_staff_user_cannot_reject_pending_submission_without_reason():
-    moderator = create_user(email="reject-no-reason@example.com", is_staff=True)
+    moderator = create_moderator(email="reject-no-reason@example.com")
     post = create_post(
         title="Materiał bez powodu odrzucenia",
         status=DriverZonePostStatus.PENDING,

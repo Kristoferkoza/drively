@@ -33,7 +33,7 @@ export const currentUserSchema = z.object({
             avatar: mediaUploadLimitSchema,
         })
         .optional(),
-    /** Whether this account may open the editorial queue (backend: is_staff). */
+    /** Whether this account may open the editorial queue (backend: IsDriverZoneModerator). */
     isEditor: z.boolean().optional().default(false),
     /** Whether deleting the account asks for the current password (backend: has_usable_password). */
     hasPassword: z.boolean(),

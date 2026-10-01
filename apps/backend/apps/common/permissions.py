@@ -9,7 +9,10 @@ class HasStaffPermission(IsAdminUser):
 
     required_permission: str
 
+    @classmethod
+    def granted_to(cls, user) -> bool:
+        """The same answer outside a request, for a client told in advance what it may open."""
+        return bool(user and user.is_staff and user.has_perm(cls.required_permission))
+
     def has_permission(self, request, view):
-        return super().has_permission(request, view) and request.user.has_perm(
-            self.required_permission
-        )
+        return self.granted_to(request.user)

@@ -4,6 +4,7 @@ arriving as an error would read as "not found" and a broken account.
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.utils import timezone
 
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
@@ -41,8 +42,18 @@ def test_a_learner_is_not_an_editor():
     assert response.data["isEditor"] is False
 
 
-def test_a_staff_account_is_an_editor():
+def test_a_staff_account_without_the_moderation_permission_is_not_an_editor():
+    user = create_user(email="payments@example.com", is_staff=True)
+
+    response = authenticated_client(user).get("/api/v1/auth/me/")
+
+    assert response.status_code == 200
+    assert response.data["isEditor"] is False
+
+
+def test_a_staff_account_with_the_moderation_permission_is_an_editor():
     user = create_user(email="editor@example.com", is_staff=True)
+    user.user_permissions.add(Permission.objects.get(codename="manage_driver_zone_moderation"))
 
     response = authenticated_client(user).get("/api/v1/auth/me/")
 
