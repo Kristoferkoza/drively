@@ -19,9 +19,9 @@ class DriverZonePostAuthorMixinBase:
         if post.author_name:
             return post.author_name
 
-        if post.author_id:
-            full_name = post.author.get_full_name().strip()
-            return full_name or post.author.email
+        # The name is public, so an account without one never falls back to its email address.
+        if post.author_id and (full_name := post.author.get_full_name().strip()):
+            return full_name
 
         return f"Zespół {BRAND_NAME}"
 

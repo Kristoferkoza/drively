@@ -2,7 +2,9 @@ from datetime import timedelta
 
 import pytest
 from django.utils import timezone
+from rest_framework.test import APIClient
 
+from apps.common.brand import BRAND_NAME
 from apps.driver_zone.choices import (
     DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
@@ -16,8 +18,20 @@ from tests.driver_zone.helpers import (
     create_post,
     create_tag,
 )
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
+
+
+def test_an_author_without_a_name_is_shown_as_the_team_and_never_by_email():
+    author = create_user(email="bez-nazwiska@example.com", first_name="", last_name="")
+    post = create_post(author=author, author_name="")
+
+    response = APIClient().get(f"/api/v1/driver-zone/posts/{post.uuid}/")
+
+    assert response.status_code == 200
+    assert response.data["authorName"] == f"Zespół {BRAND_NAME}"
+    assert author.email not in response.content.decode()
 
 
 def test_user_can_read_published_driver_zone_post_detail():

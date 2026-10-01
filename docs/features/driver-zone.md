@@ -129,6 +129,8 @@ albo czekajaca na ponowna weryfikacje.
 
 Materialy to filmy, poradniki i checklisty. Szczegoly kazdego materialu pokazuja
 opis, informacje o autorze, poziom trudnosci, szacowany czas nauki i cel nauki.
+Autor jest pokazany z imienia i nazwiska. Gdy konto ich nie ma, wpis podpisuje
+zespół Drively, nigdy adres e-mail.
 Przy materiale mozesz:
 
 - **Zapisac** go na pozniej - masz osobna liste zapisanych materialow.
