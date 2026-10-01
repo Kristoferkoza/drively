@@ -8,7 +8,23 @@ import path from "node:path";
 
 import { REPO_ROOT, runValidator } from "./validator-cli.mjs";
 
-export const SCANNED = ["CLAUDE.md", ".claude", "docs/development"];
+export const SCANNED = [
+  "CLAUDE.md", ".claude", "docs/development",
+  "apps/web/CLAUDE.md", "apps/mobile/CLAUDE.md", "apps/backend/CLAUDE.md", "apps/web/.claude", "apps/mobile/.claude",
+];
+const SKILL_DIRS = [".claude/skills", "apps/web/.claude/skills", "apps/mobile/.claude/skills"];
+
+// Every drively-* skill and subagent that exists, so routing cannot name one that does not.
+function knownNames(root) {
+  const names = new Set();
+  for (const dir of SKILL_DIRS) {
+    const full = path.join(root, dir);
+    if (fs.existsSync(full)) for (const entry of fs.readdirSync(full)) names.add(entry);
+  }
+  const agents = path.join(root, ".claude/agents");
+  if (fs.existsSync(agents)) for (const entry of fs.readdirSync(agents)) names.add(entry.replace(/\.md$/, ""));
+  return names;
+}
 // Where a quoted path may be rooted: the repository, an app, its source tree,
 // or one of the backend apps, since the developer docs name backend modules
 // as `selectors/branch_scope.py` from inside `apps/schools`.
@@ -89,7 +105,8 @@ function gitIgnored(root) {
   };
 }
 
-export function validateDocPaths({ root = process.cwd(), exists, read, files, ignored } = {}) {
+export function validateDocPaths({ root = process.cwd(), exists, read, files, ignored, names } = {}) {
+  const known = names ?? knownNames(root);
   const has = exists ?? ((relative) => fs.existsSync(path.join(root, relative)));
   const load = read ?? ((relative) => fs.readFileSync(path.join(root, relative), "utf8"));
   const ignoredOf = ignored ?? gitIgnored(root);
@@ -100,6 +117,12 @@ export function validateDocPaths({ root = process.cwd(), exists, read, files, ig
 
   for (const file of scanned) {
     for (const span of backtickSpans(load(file))) {
+      // A container name (`drively-backend-backend-1`) ends in its replica number.
+      if (/^drively-[a-z0-9-]+$/.test(span) && !/-\d+$/.test(span)) {
+        checked += 1;
+        if (!known.has(span)) errors.push(`${file}: \`${span}\` names no skill or subagent in the repository`);
+        continue;
+      }
       if (!looksLikePath(span)) continue;
       const target = normalise(span);
       checked += 1;

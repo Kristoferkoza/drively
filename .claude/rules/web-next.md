@@ -25,6 +25,25 @@ paths:
   under `apps/web`) importing it, and `check` fails on `TS2307: Cannot find
   module '../../../src/app/.../route.js'`, which `next typegen` does not clear.
   Delete that `.next/dev/types` folder; it is a stale artifact, not a code error.
+  The same folder gives false `TS1005` errors when `check` runs while
+  `serve web` is up: stop the dev server first, then rerun with `--skip-nx-cache`.
+- A `'use server'` module exports only actions it **defines**: a re-export does
+  not survive compilation, and importers fail with `The module has no exports
+  at all` while check, test and lint stay green, so a change near `'use server'`
+  runs `pnpm nx build web`. Any other export reaches a client component as a
+  proxy, so a form's Zod schema lives in its own module beside the action
+  (`lib/branches/schemas.ts` next to `lib/branches/actions.ts`), never in the
+  action file. `useHookFormActionState` does not map `state.fieldErrors` onto the
+  fields: call `applyFieldErrors` in an effect.
+- `{count && <X />}` renders a visible `0` when `count` is a number and nothing
+  lints it: write `count > 0 && …` or keep `? : null`.
+- A button that turns from `type="button"` into `type="submit"` between renders
+  submits the form it just became, because the browser reads the type after the
+  click propagates. Give the two variants different `key`s.
+- Moving or removing a section of a page: grep the page's path in
+  `apps/backend/apps/common/panel_urls.py` (notification links) and
+  `apps/mobile/src/features/notifications/actionRoute.ts`; no web test sees a
+  link whose target lost its content.
 - A new `@utility` in `globals.css` can be missing from an incremental
   `next build`: Turbopack reused its cached Tailwind output, the class never
   reached the CSS and the element rendered with no radius at all. Delete

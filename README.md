@@ -41,7 +41,7 @@ pnpm nx check mobile     # typecheck + ESLint + prettier
 pnpm nx test mobile      # Jest
 pnpm nx coverage mobile  # Jest with a coverage summary, no threshold
 pnpm nx lint mobile      # ESLint on its own; `check` already runs it
-pnpm nx knip mobile      # same as web; see apps/mobile/CLAUDE.md for the two silenced entries
+pnpm nx knip mobile      # same as web; see apps/mobile/CLAUDE.md for the three silenced entries
 
 pnpm nx affected -t check   # only projects affected by your changes
 ```

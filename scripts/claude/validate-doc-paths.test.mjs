@@ -20,6 +20,7 @@ function run(docs, repo = REPO, ignored = new Set()) {
     read: (file) => docs[file],
     files: Object.keys(docs),
     ignored: (paths) => new Set(paths.filter((relative) => ignored.has(relative))),
+    names: new Set(["drively-web", "drively-scout"]),
   });
 }
 
@@ -102,6 +103,12 @@ function check(name, condition) {
 {
   const result = run({ "docs/development/api.md": "`apps/web/src/server/api.ts`" }, new Set());
   check("an empty repository reports the path instead of passing", result.errors.length === 1);
+}
+
+// routing that names a skill or subagent which does not exist
+{
+  const result = run({ "CLAUDE.md": "Use `drively-web`, then `drively-scout`; not `drively-seed-demo-data`. Container `drively-backend-backend-1`." });
+  check("an unknown drively-* name fails and a container name does not", result.errors.length === 1 && /drively-seed-demo-data/.test(result.errors[0]));
 }
 
 if (failed) process.exit(1);

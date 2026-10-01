@@ -21,27 +21,16 @@ rule they disable warns about state derived from props, and neither has any.
 Do not add a third without arguing it in the same place; do not silence a rule
 to make the target green.
 
-**`expo start` reports `eslint-config-expo@57.0.0 - expected version: ~10.0.0`,
-and that is deliberate. Do not run `expo install --fix`**, which would "resolve"
-it by going back to the `10.x` line. Expo renumbered this package from `10.x` to
-`57.x`; the `57` line pulls `eslint-plugin-react-hooks@^7`, which is where
-`react-hooks/set-state-in-effect` and `react-hooks/refs` come from. Those two
-rules do not exist in `10.x`. Downgrading would turn the lint green and leave
-every one of the findings in place, unseen: silencing the rules by the back door.
-
-Expo never flags a *higher* patch of the `expo` package itself, only a lower one
-(`validateDependenciesVersions.ts` special-cases it with `semver.ltr` and the
-comment "we never want to go backwards with the expo patch version"). Expo Go
-compatibility is decided by the SDK version alone, not by the patch: Expo Go
-checks `sdkVersion == Constants.SDK_VERSION`, so any `54.0.x` runs on any Expo Go
-build for SDK 54.
+**`expo start` warns `eslint-config-expo@57.0.0 - expected version: ~10.0.0` on
+purpose; never run `expo install --fix`.** The `57.x` line is the renumbered
+package that brings `react-hooks/set-state-in-effect` and `react-hooks/refs`;
+going back to `10.x` would hide those findings, not fix them. A higher `expo`
+patch is never flagged, and Expo Go accepts any `54.0.x`.
 
 `knip` mirrors the web target and is likewise outside `check` by design: a
-separate gate whose report is read, not trusted blindly, the same reasoning
-`apps/web/CLAUDE.md` states for web's `knip`. Not because of an open backlog:
-`L26-HYG-09` closed and a current run reports zero dead exports. Three entries
-in `knip.json` need their reason recorded here, because JSON cannot hold a
-comment:
+separate gate whose report is read, not trusted blindly. A current run reports
+zero dead exports. Three entries in `knip.json` need their reason recorded here,
+because JSON cannot hold a comment:
 
 - **`expo-font`** looks unused because nothing imports it directly. It is
   load-bearing: `@expo-google-fonts/*` re-exports `useFonts`, which imports
@@ -50,8 +39,8 @@ comment:
 - **`expo-system-ui`** has no import site anywhere and is still load-bearing:
   Android ignores `userInterfaceStyle: "automatic"` from `app.json` unless the
   package is installed, so removing it turns dark mode off on every Android
-  device while types, lint and tests all stay green. Verified on a device
-  (L26-HYG-12) and pinned by `src/theme/systemTheme.test.ts`.
+  device while types, lint and tests all stay green. Verified on a device and
+  pinned by `src/theme/systemTheme.test.ts`.
 - **`expo-updates`** is assumed by knip's Expo plugin, not by this app. The
   product baseline is the Expo Go workflow, and EAS Update is out of an agent's
   reach by policy.
@@ -59,9 +48,13 @@ comment:
 Route files under `app/` are knip entries: Expo Router resolves them from the
 filesystem, so without that they would all read as unreferenced.
 
-Use the Expo plugin and versioned SDK 54 documentation for native/config APIs. Do not use the Expo `expo-tailwind-setup` skill: it targets the NativeWind 5/Tailwind 4 path, while this app intentionally uses NativeWind 4/Tailwind 3.
+Feature work goes through `drively-mobile-parity`, motion through
+`drively-mobile-animation`, and native or config APIs through the versioned SDK 54
+documentation (Context7 or docs.expo.dev). Any NativeWind setup guide for
+NativeWind 5/Tailwind 4 does not apply: this app intentionally uses NativeWind
+4/Tailwind 3.
 
-Never read `.env.local`. `EXPO_PUBLIC_*` values are public bundle configuration and must not contain secrets.
+`EXPO_PUBLIC_*` values are public bundle configuration and must not contain secrets.
 
 ## Architecture
 

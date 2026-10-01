@@ -30,25 +30,21 @@ paths:
   `pnpm nx check backend` (ruff, black, migration drift, the fast SQLite tests) and
   `pnpm nx test backend` (full PostgreSQL). From an isolated worktree, only the
   `scripts/claude/backend-worktree-check.ps1` / `.sh` wrapper.
-- **Time and the 10-minute foreground cap:** `pytest.ini` runs every lane on
-  six xdist workers with work stealing (`-n 6 --dist worksteal`), and the full
-  PostgreSQL lane takes about 9 min this way (2026-09-06; the numbers behind the
-  six are in `docs/development/testing.md`). That is under the cap with little
-  to spare, so **run a full lane in the background with the output redirected
-  to a file** (`> "$TEMP/pytest.log" 2>&1`, never through `tail`, which keeps
-  the last lines and loses every failure but one). Two PostgreSQL runs at once
-  collide on the per-worker test database names, so start the second only
-  after the first has finished. While iterating, run the **narrow area you
-  touched**, directly, as a single container: `podman compose run --rm backend
-  pytest -n 0 tests/<area> [-p no:cacheprovider]` (`-n 0` keeps one process,
-  which is faster than six on PostgreSQL for one file because each worker
-  migrates its own database; without `--no-deps` you get PostgreSQL; with
-  `--ds=config.test_settings` you get the fast SQLite lane). Pair that with a
-  **blast-radius analysis** (`git grep` for
-  importers of the functions you changed): if the only consumer is an endpoint
-  covered by a test file that passes, the full suite adds nothing. Ruff and
-  black separately: `podman compose run --rm --no-deps backend sh -c "ruff check
+- How to run the lanes (the full PostgreSQL lane in the background, the narrow
+  area as one container, the blast-radius analysis) is `drively-test-and-verify`;
+  why `pytest.ini` runs `-n 6 --dist worksteal` is in `docs/development/testing.md`.
+  Ruff and black separately: `podman compose run --rm --no-deps backend sh -c "ruff check
   <files> && black --check <files>"`.
+- **The formatter is black, never `ruff format`**: the two disagree on part of the
+  tree (ruff folds a `.select_related(...)` chain black keeps open), and the gate
+  is `black --check`. `ruff check --fix` for imports and lint is fine.
+- A parametrized test never puts a random value (`uuid4()`) into its test id:
+  each xdist worker collects different ids and the run fails with "Different
+  tests were collected". Use fixed `UUID("00000000-...-0001")` or explicit
+  `ids=[...]`, and run a new parametrized test once without `-n 0`.
+- Data shared by a backend test and a mobile test (parity vectors) lives under
+  `apps/backend/tests/`, because the backend container sees only `apps/backend`;
+  the Jest side reads it through `__dirname`.
 - A text field declared by hand on a serializer that parses a request takes its
   column's `max_length`, which ModelSerializer copies only for fields it builds;
   without it a long value is a PostgreSQL error and a 500.
@@ -69,9 +65,7 @@ paths:
   formatter (prettier with the `@ianvs/...` plugin), which always fails on this
   machine and is not the backend gate.
 - Configuration comes from environment variables and `apps/backend/.env`
-  (django-environ). There is no `.env` in the repository root and the backend
-  does not read one. Never read a real `.env`; use
-  `apps/backend/.env.example`.
+  (django-environ); its shape is `apps/backend/.env.example`.
 - The dev server listens on 8000 inside the container, Postgres on 5432. **The
   dev container does not pick up code changes through auto-reload in this
   environment**: after changing the backend, and before browser QA, run `podman
@@ -80,10 +74,3 @@ paths:
   and show a misleading error state.
 - **The backend listens on `http://127.0.0.1:8000`**: that is how the committed
   `docker-compose.yml` publishes it, and that is the port the QA scripts use.
-- **If 8000 stops answering from the host on Windows**, check `netsh interface
-  portproxy show all` first. A `0.0.0.0:8000 → 127.0.0.1:8000` entry is a loop
-  onto itself: it holds the port (through `svchost`/`iphlpsvc`), so podman's
-  publish never comes up and requests hit nothing. It is removed by `netsh
-  interface portproxy delete v4tov4 listenaddress=0.0.0.0 listenport=8000` with
-  administrator rights, which is a **human step**. Docker Desktop or WSL can add
-  the rule back during an update, so it may return.

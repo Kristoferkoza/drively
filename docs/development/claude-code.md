@@ -38,6 +38,38 @@ In the "Agent discipline" section of the root `CLAUDE.md`, which is in context
 for every session. A rule about which model to reach for is no use to an agent
 that has to open a document to find it.
 
+## Starting the unattended sessions
+
+The delivery loop runs on the main checkout, which holds the ports, the
+database and the browser. Always give `/loop` an interval: without one it is
+self-paced and ends by omission after one turn. Never write "finish" or "stop"
+in the prompt, and no long dash, since the guard scans the whole command line.
+
+```text
+/loop 10m Wykonaj kolejną turę przez skill drively-next-slice. Ta sesja stoi na głównym checkoucie i dysponuje środowiskiem podman oraz playwright, więc selektor wywołuj z flagą --bramki podman,playwright. Pętli nie zatrzymuj, kończy ją wyłącznie warunek z §0 skilla.
+```
+
+With the Android emulator, add `mobile-toolchain` to `--bramki` and "oraz
+emulatorem Androida" to the sentence. New queue rows must be merged first,
+because the loop reads `main`. A clean stop between turns:
+`New-Item -ItemType File .claude\runtime\stop-loop` (delete it afterwards).
+
+The analysis session runs in a second terminal, in its own worktree. First
+message:
+
+```text
+Wejdź do worktree przez EnterWorktree: jeśli istnieje .claude/worktrees/analysis, użyj path, w przeciwnym razie utwórz go z name analysis. Jeśli w worktree nie ma node_modules, utwórz przez PowerShell junction New-Item -ItemType Junction do node_modules głównego checkoutu. Potwierdź pwd i to, że git rev-parse --git-dir różni się od --git-common-dir.
+```
+
+Then:
+
+```text
+/loop 60m Wykonaj kolejną turę przez skill drively-analysis-turn. Ta sesja pracuje we własnym worktree i wykonuje wyłącznie analizy statyczne. Pętli nie zatrzymuj, kończy ją wyłącznie warunek z §0 skilla.
+```
+
+Its clean stop is `.claude\runtime\stop-analysis` in the main checkout. Before
+removing that worktree, drop the link alone with `cmd /c rmdir <worktree>\node_modules`.
+
 ## External tooling policy
 
 - Complete plugins remain namespaced plugins and are pinned/updated deliberately.

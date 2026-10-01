@@ -42,7 +42,11 @@ paths:
   lane is `test` and runs before merging a change that touches queries or
   migrations.
 - Agent automation tests (`scripts/claude/*.test.mjs`, `.claude/hooks/*.test.mjs`)
-  are plain Node scripts with no framework: deterministic PASS/FAIL cases and a
-  non-zero exit code on failure.
+  run with plain Node, either as a script printing PASS/FAIL or through
+  `node:test`; both exit non-zero on failure and need no dependency.
+- `eslint --fix` (`no-unnecessary-type-assertion`) deletes the `as {...}` after
+  `jest.requireMock(...)`, although that assertion drives the generic's
+  inference, and `tsc` then fails: give the type as a parameter,
+  `jest.requireMock<T>(...)`.
 - Diagnose a flaky test through `drively-test-triage`. Do not add a retry or a
   sleep, find the non-determinism.

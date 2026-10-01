@@ -14,17 +14,11 @@ project's black, and `check` already runs both tools in the container. See
 
 `check` uses the fast SQLite lane and skips the PostgreSQL concurrency test. The full PostgreSQL suite must pass before merging backend changes where database behavior matters.
 
-Migrations and `seed_demo_data` may run against the local development database
-without asking: both reset state, neither has a dry run, so confirm the target
-first, and never point either at production or an unidentified database. Data
-imports, container builds and persistent service startup still require explicit
-interactive approval. Never read backend `.env` files.
-
-Pytest is different: a test may call `seed_demo_data` internally against the
-isolated test database. From an isolated worktree run such tests only through
+Where migrations and `seed_demo_data` may run is `.claude/rules/security.md`;
+data imports, container builds and persistent service startup need explicit
+interactive approval. From an isolated worktree, backend tests run only through
 `scripts/claude/backend-worktree-check.ps1 test-fast ...` on Windows or
-`bash scripts/claude/backend-worktree-check.sh test-fast ...` on Unix. Running
-tests this way does not authorize importing data.
+`bash scripts/claude/backend-worktree-check.sh test-fast ...` on Unix.
 
 ## Layering
 

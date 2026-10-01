@@ -7,7 +7,7 @@ Next.js 16 App Router / React 19 / TypeScript / Tailwind CSS 4 application. The 
 Nx targets for every app are listed once in `README.md`; this file adds only
 what is specific to `apps/web`.
 
-Use Playwright for meaningful user journeys, interaction regressions and accessibility checks. Never read `.env.local`; use `.env.example` and `docs/development/environment.md`.
+Use Playwright for meaningful user journeys, interaction regressions and accessibility checks. Environment variables: `.env.example` and `docs/development/environment.md`.
 
 `pnpm nx knip web` is this app's unused-code gate: it lists unused files, exports, types and dependencies. Read the report rather than trusting it blindly. A symbol reached only from a config file outside the project graph (for example a pre-commit hook) is a false positive and belongs in `apps/web/knip.json` under `ignoreDependencies`, not in the bin.
 
@@ -124,7 +124,7 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
 - A print document is built from `PrintSection` and `PrintRows`
   (`src/components/print/PrintSection.tsx`); never a local copy of either.
 - Preserve keyboard, screen-reader and focus behavior for dialogs, sheets, menus, forms and dense school-panel views.
-- Every data surface needs loading, empty, error, forbidden and relevant destructive-confirmation states.
+- Every data surface handles the four states of `DESIGN.md` (loading, empty, error, data); a missing permission gets its own message, and a destructive action goes through `ConfirmDialog`.
 - One way to show an error in content: `ErrorState` when a whole data
   section failed and offers a retry, `ErrorBox` when the message stands
   beside a form or an action. `NoticeBox` is `info` or `warning` only; both
