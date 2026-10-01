@@ -17,7 +17,25 @@ const SPAWNED_PUBLISHING = [
   /\b(execSync|exec|spawnSync|spawn|execFileSync|execFile|system|run|call|check_call|check_output|Popen)\s*\(\s*[`'"][^`'"\n]*(\bgh\s+pr\s+merge\b|\bgit\b[^`'"\n]*\bpush\b|hooksPath)/i,
   /\b(execFileSync|execFile|spawnSync|spawn|run|call|check_call|check_output|Popen)\s*\(\s*\[?\s*[`'"](git|gh)[`'"]\s*,\s*\[?\s*[`'"](push|pr|config)[`'"]/i,
 ];
-const GIT_BOOLEAN_GLOBALS = new Set(["--no-pager", "-P", "-p", "--paginate", "--bare", "--no-replace-objects", "--literal-pathspecs", "--glob-pathspecs", "--noglob-pathspecs", "--icase-pathspecs", "--no-optional-locks", "--no-lazy-fetch"]);
+// Variables that inject git config the way `-c` does.
+const CONFIG_VARIABLE = /^(\$env:)?GIT_CONFIG_(COUNT|KEY_\d+|VALUE_\d+|PARAMETERS)(=|$)/i;
+// The pre-push guard and the git config that switches it on.
+const PROTECTED_PATH = /(^|[\\/])(\.githooks([\\/]|$)|\.git[\\/]config$)/;
+const MUTATING_PROGRAMS = new Set([
+  "cp", "mv", "rm", "tee", "chmod", "chown", "ln", "install", "truncate", "dd", "touch", "rsync", "robocopy", "unlink", "rmdir", "perl",
+  "set-content", "add-content", "out-file", "remove-item", "copy-item", "move-item", "new-item", "rename-item", "clear-content", "del", "copy", "move", "ren",
+]);
+// Programs that print a file; a secrets file is read through `.env.example` and the docs instead.
+const FILE_READERS = new Set([
+  "cat", "head", "tail", "less", "more", "grep", "egrep", "fgrep", "rg", "sed", "awk", "nl", "od", "xxd", "strings", "cut", "sort", "uniq", "diff", "cp", "source", ".",
+  "type", "get-content", "gc", "select-string", "sls", "copy-item",
+]);
+const SECRETS_FILE = /^(.*[\\/])?\.env(\.[\w.-]+)?$/;
+const LOCAL_HOST = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0|host\.containers\.internal)$/i;
+const CURL_VALUE_LETTERS = new Set([..."HowXdFuAebcTmKxrCDYy"]);
+const CURL_VALUE_OPTIONS = /^--(header|output|write-out|request|data[\w-]*|form[\w-]*|user|user-agent|referer|cookie|cookie-jar|upload-file|json|max-time|connect-timeout|retry[\w-]*|config|proxy|resolve|cacert|cert|key|range|continue-at|dump-header|url|limit-rate|output-dir)$/;
+const CURL_SENDS = /^(-d|-F|-T|--data[\w-]*|--form[\w-]*|--upload-file|--json)$/;
+const GIT_BOOLEAN_GLOBALS =new Set(["--no-pager", "-P", "-p", "--paginate", "--bare", "--no-replace-objects", "--literal-pathspecs", "--glob-pathspecs", "--noglob-pathspecs", "--icase-pathspecs", "--no-optional-locks", "--no-lazy-fetch"]);
 const GIT_VALUE_GLOBALS = new Set(["-C", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env", "--super-prefix"]);
 
 // Finds the index of the parenthesis that closes the one at `open`, skipping quoted text.
@@ -189,7 +207,7 @@ export function commandWords(tokens) {
 }
 
 function programName(word = "") {
-  return word.replace(/\\/g, "/").split("/").pop().replace(/\.exe$/i, "").toLowerCase();
+  return word.replace(/\\/g, "/").split("/").pop().replace(/\.(exe|cmd)$/i, "").toLowerCase();
 }
 
 // Reads git's global options so `git -C x -c k=v push` is seen as a push.
@@ -207,6 +225,7 @@ export function parseGit(words) {
     } else if (GIT_VALUE_GLOBALS.has(name)) {
       const value = inline ?? words[index + 1];
       if (name === "-C") directory = value;
+      if (name === "--config-env") configs.push(value ?? "");
       index += inline === undefined ? 2 : 1;
     } else if (GIT_BOOLEAN_GLOBALS.has(name)) index++;
     else break;
@@ -284,16 +303,31 @@ function checkGit(git, context) {
   const branch = () => context.currentBranch(git.directory);
   if (subcommand === "push") problems.push(...checkPush(args, context, git.directory));
   else if (subcommand === "config") {
-    const positionals = args.filter((arg) => !arg.startsWith("-"));
-    const key = positionals[0];
-    const reads = args.some((arg) => ["--get", "--get-all", "--get-regexp", "--list", "-l"].includes(arg));
-    const writes = !reads && (positionals.length > 1 || args.some((arg) => /^--(unset|unset-all|add|replace-all|remove-section|rename-section)$/.test(arg)));
-    if (writes && key && DANGEROUS_CONFIG.test(key)) problems.push(`git config ${key} is changed only by the owner`);
+    const positionals = [];
+    for (let index = 0; index < args.length; index++) {
+      if (/^(-f|--file|--blob|--type|--default|--comment|--value)$/.test(args[index])) index++;
+      else if (!args[index].startsWith("-")) positionals.push(args[index]);
+    }
+    const reads =
+      ["get", "list"].includes(positionals[0]) ||
+      args.some((arg) => /^(--get(-all|-regexp|-urlmatch)?|--list|-l)$/.test(arg)) ||
+      (positionals.length === 1 && !args.some((arg) => /^--(unset|unset-all|add|replace-all|remove-section|rename-section)$/.test(arg)));
+    const key = positionals.find((arg) => DANGEROUS_CONFIG.test(arg));
+    if (!reads && key) problems.push(`git config ${key} is changed only by the owner`);
   } else if (["fetch", "pull", "clone", "ls-remote"].includes(subcommand)) {
     if (args.some((arg) => /^--(upload-pack|exec)\b/.test(arg))) problems.push(`git ${subcommand} --upload-pack runs a program`);
   } else if (subcommand === "reset" && args.includes("--soft")) {
-    const name = branch();
-    if (name && !CLAUDE_BRANCH.test(name)) problems.push(`git reset --soft on "${name}": history is folded only on a claude/* branch`);
+    problems.push("git reset --soft folds history, and a fold onto a moving main has reverted other PRs; commit on top, gh pr merge --squash gives main one commit");
+  } else if (subcommand === "reset" && args.includes("--hard")) {
+    problems.push("git reset --hard discards uncommitted work; leave a branch with git switch, or ask the owner");
+  } else if (subcommand === "commit" && args.some((arg) => arg === "--amend" || arg.startsWith("--amend="))) {
+    problems.push("git commit --amend rewrites a commit; add a new commit instead");
+  } else if (subcommand === "clean" && !args.some((arg) => arg === "-n" || arg === "--dry-run" || /^-[a-z]*n/.test(arg))) {
+    problems.push("git clean deletes untracked files, which may be another session's work; list them with git clean -n");
+  } else if (/^credential/.test(subcommand ?? "")) {
+    problems.push(`git ${subcommand} prints or stores a credential`);
+  } else if (subcommand === "diff" && args.includes("--no-index")) {
+    problems.push("git diff --no-index reads files outside the repository, past the Read deny rules; use diff for two repository files");
   } else if (subcommand === "merge" && !args.includes("--abort")) {
     const name = branch();
     if (name && PROTECTED_BRANCH.test(name) && !args.includes("--ff-only")) {
@@ -305,7 +339,7 @@ function checkGit(git, context) {
   return problems;
 }
 
-function checkMerge(args, context) {
+function checkMerge(args, context, environmentRepository) {
   const problems = [];
   const flags = new Set();
   const positionals = [];
@@ -326,18 +360,100 @@ function checkMerge(args, context) {
     if (flags.has(forbidden)) problems.push(`gh pr merge ${forbidden} is not allowed here`);
   }
   if (!subject || !subject.trim()) problems.push('gh pr merge needs --subject "<English subject> (#N)", or git log gets the default text');
-  if (repository && repository.toLowerCase().replace(/^https:\/\/github\.com\//, "") !== REPOSITORY) {
-    problems.push(`gh pr merge --repo ${repository}: only ${REPOSITORY} is merged from here`);
-  }
   const target = positionals[0];
-  const head = target ? context.prHead(target) : context.currentBranch(null);
-  if (head && !CLAUDE_BRANCH.test(head)) problems.push(`gh pr merge: the head branch is "${head}", and only claude/* pull requests are merged by an agent`);
+  repository ??= target?.match(/github\.com\/([^/\s]+\/[^/\s]+)\/pull\//i)?.[1] ?? environmentRepository;
+  if (repository && repository.toLowerCase().replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "") !== REPOSITORY) {
+    problems.push(`gh pr merge in ${repository}: only ${REPOSITORY} is merged from here`);
+  }
+  const head = target ? context.prHead(target, repository) : context.currentBranch(null);
+  if (!head) problems.push(`gh pr merge: the head branch of ${target ? `#${target}` : "this branch's pull request"} could not be read, and a merge with an unknown head is refused; check gh auth status, then retry`);
+  else if (!CLAUDE_BRANCH.test(head)) problems.push(`gh pr merge: the head branch is "${head}", and only claude/* pull requests are merged by an agent`);
   return problems;
+}
+
+// The value a command assigns to a variable for itself or the rest of the line, in either shell.
+function assignedValue(segments, name) {
+  const lower = name.toLowerCase();
+  for (const { tokens } of segments) {
+    for (let index = 0; index < tokens.length; index++) {
+      const token = tokens[index];
+      if (token.startsWith(`${name}=`)) return token.slice(name.length + 1);
+      if (token.toLowerCase().startsWith(`$env:${lower}=`)) return token.slice(name.length + 6);
+      if (token.toLowerCase() === `$env:${lower}` && tokens[index + 1] === "=") return tokens[index + 2] ?? "";
+    }
+  }
+  return null;
+}
+
+function isLocalUrl(word) {
+  try {
+    return LOCAL_HOST.test(new URL(/^[a-z][\w+.-]*:\/\//i.test(word) ? word : `http://${word}`).hostname);
+  } catch {
+    return false;
+  }
+}
+
+// curl may send a body to the local stack; anywhere else it is data leaving the machine.
+function checkCurl(words) {
+  let sends = false;
+  const destinations = [];
+  for (let index = 1; index < words.length; index++) {
+    const word = words[index];
+    if (word.startsWith("--")) {
+      const [name, inline] = word.includes("=") ? [word.slice(0, word.indexOf("=")), word.slice(word.indexOf("=") + 1)] : [word, undefined];
+      if (CURL_SENDS.test(name)) sends = true;
+      if (CURL_VALUE_OPTIONS.test(name)) {
+        const value = inline ?? words[++index] ?? "";
+        if (name === "--url" || name === "--proxy") destinations.push(value);
+        if (name === "--config") destinations.push("");
+      }
+    } else if (word.startsWith("-") && word.length > 1) {
+      for (let at = 1; at < word.length; at++) {
+        if (CURL_SENDS.test(`-${word[at]}`)) sends = true;
+        if (!CURL_VALUE_LETTERS.has(word[at])) continue;
+        const value = at + 1 < word.length ? word.slice(at + 1) : words[++index] ?? "";
+        if (word[at] === "x") destinations.push(value);
+        if (word[at] === "K") destinations.push("");
+        break;
+      }
+    } else destinations.push(word);
+  }
+  if (!sends || (destinations.length && destinations.every(isLocalUrl))) return [];
+  return ["curl sends data to a host other than the local stack; an agent uploads nowhere else"];
+}
+
+function checkWebRequest(program, words) {
+  if (program === "wget") {
+    if (!words.some((word) => /^--(post|body)-(data|file)|^--method/.test(word))) return [];
+    const urls = words.slice(1).filter((word) => !word.startsWith("-"));
+    return urls.length && urls.every(isLocalUrl) ? [] : ["wget sends data to a host other than the local stack; an agent uploads nowhere else"];
+  }
+  const parameter = (name) => {
+    const index = words.findIndex((word) => word.toLowerCase() === name);
+    return index === -1 ? null : words[index + 1] ?? "";
+  };
+  const method = parameter("-method");
+  const sends = words.some((word) => /^-(body|infile|form)$/i.test(word)) || (method !== null && !/^(get|head)$/i.test(method));
+  if (!sends) return [];
+  const uri = parameter("-uri") ?? words.slice(1).find((word, index) => !word.startsWith("-") && !words[index].startsWith("-"));
+  return uri && isLocalUrl(uri) ? [] : [`${program} sends data to a host other than the local stack; an agent uploads nowhere else`];
+}
+
+function protectedPathProblem(segment, words, program) {
+  const target = segment.writes.find((write) => PROTECTED_PATH.test(write)) ?? (MUTATING_PROGRAMS.has(program) || (program === "sed" && words.some((word) => /^-[A-Za-z]*i|^--in-place/.test(word))) ? words.slice(1).find((word) => PROTECTED_PATH.test(word)) : null);
+  return target ? [`${target}: the pre-push guard and the git config that enables it are changed only by the owner`] : [];
+}
+
+function secretsFileProblem(words, program) {
+  if (!FILE_READERS.has(program)) return [];
+  const file = words.slice(1).find((word) => SECRETS_FILE.test(word) && !/[|*(]/.test(word) && !/\.(example|template|sample)$/i.test(word));
+  return file ? [`${program} ${file}: a secrets file is never read; use .env.example and the documentation`] : [];
 }
 
 function checkGh(words) {
   const [, group, action] = words;
   if (group === "auth" && action === "token") return ["gh auth token prints the GitHub credential"];
+  if (group === "auth" && action === "status" && words.some((word) => word === "-t" || word === "--show-token")) return ["gh auth status --show-token prints the GitHub credential"];
   if (group === "repo" && ["delete", "edit", "archive", "rename"].includes(action)) return [`gh repo ${action} changes the repository itself`];
   if (group === "secret" || group === "variable") return [`gh ${group} manages repository secrets`];
   if (group === "release" && action !== "list" && action !== "view") return [`gh release ${action} is a release, which agents never make`];
@@ -353,14 +469,24 @@ function scriptArgument(words, flags) {
 export function checkCommandSafety(command, context, { powershell = false, depth = 0 } = {}) {
   const problems = [];
   const segments = splitCommands(command, { powershell });
+  const environmentRepository = assignedValue(segments, "GH_REPO");
   for (const segment of segments) {
+    if (segment.tokens.some((token) => CONFIG_VARIABLE.test(token))) problems.push("GIT_CONFIG_* variables inject git config the way -c does, which could switch the pre-push guard off");
     const words = commandWords(segment.tokens);
     if (!words.length) continue;
     const program = programName(words[0]);
+    problems.push(...protectedPathProblem(segment, words, program), ...secretsFileProblem(words, program));
     const git = parseGit(words);
     if (git) problems.push(...checkGit(git, context));
-    else if (program === "gh" && words[1] === "pr" && words[2] === "merge") problems.push(...checkMerge(words.slice(3), context));
+    else if (program === "gh" && words[1] === "pr" && words[2] === "merge") problems.push(...checkMerge(words.slice(3), context, environmentRepository));
     else if (program === "gh") problems.push(...checkGh(words));
+    else if (powershell && (/^(invoke-webrequest|iwr|invoke-restmethod|irm)$/.test(program) || (/^(curl|wget)$/.test(program) && !/\.exe$/i.test(words[0])))) {
+      problems.push(...checkWebRequest(program, words));
+    } else if (program === "curl") problems.push(...checkCurl(words));
+    else if (program === "wget") problems.push(...checkWebRequest(program, words));
+    else if ((program === "npx" || (program === "npm" && ["exec", "x"].includes(words[1]))) && !words.some((word) => ["--no-install", "--no", "--offline"].includes(word))) {
+      problems.push(`${program === "npx" ? "npx" : `npm ${words[1]}`} installs a missing package without asking when no terminal is attached; run an installed tool with pnpm exec <bin>, and leave installs to the owner`);
+    }
     else if (SHELLS.has(program) && depth < 3) {
       const script = scriptArgument(words, ["-c", "-Command", "-command", "-c:"]);
       if (script) problems.push(...checkCommandSafety(script, context, { powershell: program.startsWith("p"), depth: depth + 1 }));
@@ -370,6 +496,9 @@ export function checkCommandSafety(command, context, { powershell = false, depth
       if (script && SPAWNED_PUBLISHING.some((pattern) => pattern.test(script))) {
         problems.push(`${program} spawning git push or gh pr merge: run it as a plain command, so the guard can read it`);
       }
+      if (script && /\.githooks\b/.test(script) && /\b(write|append|copy|rename|unlink|rm|chmod|open)\w*\s*\(/i.test(script)) {
+        problems.push(`${program} writing under .githooks: the pre-push guard is changed only by the owner`);
+      }
     }
   }
   return [...new Set(problems)];
@@ -377,11 +506,18 @@ export function checkCommandSafety(command, context, { powershell = false, depth
 
 // The read-only subagents keep Bash for git history and searches; this list is what makes
 // "read-only" hold, since a subagent's permissionMode is ignored while the session is in auto mode.
-export const READ_ONLY_AGENTS = new Set(["drively-scout", "drively-planner", "drively-reviewer", "drively-security-reviewer", "drively-ux-skeptic"]);
+export const READ_ONLY_AGENTS = new Set(["drively-scout", "drively-planner", "drively-reviewer", "drively-security-reviewer", "drively-ux-skeptic", "Explore", "Plan"]);
+
+// pr-review-toolkit's agents declare no tools, so they inherit every one; their job is review.
+export function isReadOnlyAgent(agentType) {
+  return READ_ONLY_AGENTS.has(agentType) || String(agentType ?? "").startsWith("pr-review-toolkit:");
+}
+
 const READ_ONLY_PROGRAMS = new Set([
   "cat", "head", "tail", "wc", "ls", "pwd", "echo", "printf", "grep", "egrep", "fgrep", "rg", "sort", "uniq", "cut", "tr",
   "diff", "comm", "basename", "dirname", "realpath", "stat", "file", "du", "date", "jq", "true", "false", "test", "[", "cd",
   "which", "type", "nl", "column", "od", "xxd", "sha256sum", "md5sum", "tree", "awk", "sed", "find", "sleep", "read", "export", "[[",
+  "seq", ":", "cygpath",
 ]);
 const READ_ONLY_GIT = new Set([
   "status", "diff", "log", "show", "grep", "ls-files", "ls-tree", "rev-parse", "merge-base", "blame", "cat-file", "for-each-ref",
@@ -391,7 +527,9 @@ const READ_ONLY_GH = /^(pr (view|diff|list|checks|status)|issue (view|list)|repo
 const READ_ONLY_POWERSHELL = new Set([
   "get-childitem", "gci", "ls", "dir", "get-content", "gc", "cat", "type", "select-string", "sls", "test-path", "measure-object",
   "get-item", "gi", "resolve-path", "sort-object", "select-object", "where-object", "format-table", "format-list", "out-string",
-  "write-output", "echo", "get-location", "split-path", "join-path",
+  "write-output", "echo", "get-location", "split-path", "join-path", "set-location", "sl", "cd", "foreach-object", "%", "get-member",
+  "gm", "write-host", "group-object", "convertfrom-json", "convertto-json", "get-filehash", "select", "where", "sort", "?", "ft", "fl",
+  "get-command", "out-null", "start-sleep", "foreach", "try", "continue", "break",
 ]);
 // Repository validators read; the flags that rewrite a baseline or apply a fix do not.
 const READ_ONLY_SCRIPT = /^(\.\/)?scripts\/claude\/(validate-[\w-]+|required-checks|check-pr-content)\.mjs$/;
@@ -401,27 +539,64 @@ const SHELL_KEYWORDS = new Set(["do", "then", "else", "elif", "{", "!", "time"])
 const SHELL_HEADERS = new Set(["for", "done", "fi", "esac", "}", "case", "in", "select", "function"]);
 const TEMPORARY = /^(\/tmp\/|\$\{?(TEMP|TMP|TMPDIR)\}?[\\/])/i;
 
+// A sed script's w command and s///w flag write a file; its e command and s///e flag run one.
+function sedScriptWrites(words) {
+  const scripts = [];
+  for (let index = 1; index < words.length; index++) {
+    if (words[index] === "-e" || words[index] === "--expression") scripts.push(words[++index] ?? "");
+    else if (words[index].startsWith("--expression=")) scripts.push(words[index].slice(13));
+    else if (words[index] === "-f" || words[index].startsWith("--file")) return true;
+  }
+  if (!scripts.length) scripts.push(words.slice(1).find((word) => !word.startsWith("-")) ?? "");
+  const body = String.raw`(?:\\.|(?!\1)[^\\])*`;
+  return scripts.some((script) => {
+    let flagged = false;
+    const rest = script
+      .replace(new RegExp(String.raw`s([^\w\s\\])${body}\1${body}\1([a-zA-Z0-9]*)`, "g"), (_, delimiter, flags) => {
+        if (/[wWe]/.test(flags)) flagged = true;
+        return ";";
+      })
+      .replace(new RegExp(String.raw`y([^\w\s\\])${body}\1${body}\1`, "g"), ";")
+      .replace(/\/(?:\\.|[^\\/])*\//g, "")
+      .replace(new RegExp(String.raw`\\([^\w\s])${body}\1`, "g"), "");
+    return flagged || /(^|[;{}\s\d,$!])[wWe](\s|[;}]|$)/.test(rest);
+  });
+}
+
 function readOnlyProblem(segment, powershell) {
+  const show = segment.raw.slice(0, 80);
+  if (["env", "printenv"].includes(programName(segment.tokens[0])) && !commandWords(segment.tokens).length) return `${show} prints the environment, which can hold tokens`;
   let words = commandWords(segment.tokens);
   // Loop and branch syntax: the header carries no command, the body's first word follows the keyword.
-  while (words.length && SHELL_KEYWORDS.has(words[0])) words = words.slice(1);
-  if (["while", "until", "if"].includes(words[0])) words = words.slice(1);
-  while (words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0])) words = words.slice(1);
-  if (!words.length || SHELL_HEADERS.has(words[0]) || words[0].startsWith("(")) return null;
+  for (let before = -1; before !== words.length; ) {
+    before = words.length;
+    while (words.length && (SHELL_KEYWORDS.has(words[0]) || ["while", "until", "if"].includes(words[0]))) words = words.slice(1);
+    while (words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0])) words = words.slice(1);
+    if (powershell && /^\$[\w:]+$/.test(words[0] ?? "") && words[1] === "=") words = words.slice(2);
+    else if (powershell && /^\$[\w:]+=/.test(words[0] ?? "")) {
+      const value = words[0].replace(/^\$[\w:]+=/, "");
+      words = value.startsWith("(") ? [value, ...words.slice(1)] : words.slice(1);
+    }
+    // A subshell or a PowerShell expression: the command inside the parenthesis is what runs.
+    if (words[0]?.startsWith("(")) words = [words[0].replace(/^\(+/, ""), ...words.slice(1)].filter(Boolean);
+  }
+  if (!words.length || SHELL_HEADERS.has(words[0]) || (powershell && words.length === 1 && /^\$[\w:]+$/.test(words[0]))) return null;
   if (programName(words[0]) === "xargs") {
     words = words.slice(1);
     while (words.length && words[0].startsWith("-")) words = words.slice(/^-[nIdLPs]$/.test(words[0]) ? 2 : 1);
     if (!words.length) return null;
   }
   const program = programName(words[0]);
-  const show = segment.raw.slice(0, 80);
   if (segment.writes.some((target) => !TEMPORARY.test(target))) return `writes a file outside the temporary directory: ${show}`;
   if (powershell && READ_ONLY_POWERSHELL.has(program)) return null;
   const git = parseGit(words);
   if (git) {
     const { subcommand, args } = git;
     const reads =
-      (READ_ONLY_GIT.has(subcommand) && !args.some((arg) => /^--output\b/.test(arg)) && !(subcommand === "diff" && args.includes("--no-index"))) ||
+      (READ_ONLY_GIT.has(subcommand) &&
+        !args.some((arg) => /^--output\b/.test(arg)) &&
+        !(subcommand === "diff" && args.includes("--no-index")) &&
+        !(subcommand === "grep" && args.some((arg) => /^(-O|--open-files-in-pager)/.test(arg)))) ||
       (subcommand === "branch" &&
         (args.length === 0 || args.some((arg) => /^(--show-current|--list|-l|-a|--all|-r|--remotes|-v|-vv|--contains|--merged|--no-merged)$/.test(arg))) &&
         !args.some((arg) => /^(-[dDmMcCfu]|--(delete|move|copy|force|set-upstream-to|unset-upstream|edit-description))/.test(arg))) ||
@@ -435,13 +610,19 @@ function readOnlyProblem(segment, powershell) {
   if (program === "node") {
     return READ_ONLY_SCRIPT.test(words[1] ?? "") && !words.some((word) => WRITING_FLAG.test(word)) ? null : `node runs only the repository validators here: ${show}`;
   }
-  if (program === "podman") return ["ps", "logs", "inspect", "images"].includes(words[1]) ? null : `podman ${words[1] ?? ""} is not a read: ${show}`;
+  if (program === "podman") {
+    const composeRead = words[1] === "compose" && words.some((word) => ["ps", "logs", "config", "images"].includes(word)) && !words.some((word) => /^(run|exec|up|down|build|rm|stop|start|restart|kill|pull|push|create|cp)$/.test(word));
+    return composeRead || ["ps", "logs", "inspect", "images"].includes(words[1]) ? null : `podman ${words[1] ?? ""} is not a read: ${show}`;
+  }
   if (program === "pnpm") {
     const tool = words.slice(1).join(" ");
-    const checks = /^exec (prettier --check|eslint(?!.*--fix))\b/.test(tool) || /^nx (show|graph --file)\b/.test(tool);
+    const checks = /^exec (prettier --check|eslint(?!.*--fix))\b/.test(tool) || /^nx (show|graph --file)\b/.test(tool) || /^view\b/.test(tool);
     return checks ? null : `pnpm ${words.slice(1, 3).join(" ")} is not a read: ${show}`;
   }
   if (program === "sed" && words.some((word) => /^-[A-Za-z]*i/.test(word) || word.startsWith("--in-place"))) return `sed -i edits a file: ${show}`;
+  if (program === "sed" && sedScriptWrites(words)) return `sed writes or runs from its script: ${show}`;
+  if (program === "sort" && words.some((word) => /^(-o|--output)/.test(word))) return `sort -o writes a file: ${show}`;
+  if (program === "uniq" && words.slice(1).filter((word) => !word.startsWith("-")).length > 1) return `uniq with a second file writes it: ${show}`;
   if (program === "find" && words.some((word) => /^-(exec|execdir|delete|ok|okdir|fprint|fprint0|fprintf|fls)$/.test(word))) return `find ${show} runs or deletes`;
   if (program === "awk" && /\bsystem\s*\(|print[^|]*>/.test(segment.raw)) return `awk writes or runs: ${show}`;
   return READ_ONLY_PROGRAMS.has(program) ? null : `${program} is not on the read-only list: ${show}`;
@@ -458,8 +639,8 @@ export function checkReadOnlyAgent(command, { powershell = false } = {}) {
   return [...new Set(problems)];
 }
 
-function run(program, args, cwd) {
-  const result = spawnSync(program, args, { cwd, encoding: "utf8", timeout: 5_000, windowsHide: true });
+function run(program, args, cwd, timeout = 5_000) {
+  const result = spawnSync(program, args, { cwd, encoding: "utf8", timeout, windowsHide: true });
   return result.status === 0 ? result.stdout.trim() : null;
 }
 
@@ -473,9 +654,11 @@ export function liveContext(cwd) {
       if (!branches.has(where)) branches.set(where, run("git", ["branch", "--show-current"], where) || null);
       return branches.get(where);
     },
-    prHead(target) {
-      if (/[$`]/.test(target)) return null;
-      return run("gh", ["pr", "view", target, "--json", "headRefName", "--jq", ".headRefName"], cwd);
+    // An unknown head refuses the merge, so gh gets most of the hook's 20 s budget.
+    prHead(target, repository) {
+      if (/[$`]/.test(target) || /[$`]/.test(repository ?? "")) return null;
+      const scope = repository ? ["--repo", repository] : [];
+      return run("gh", ["pr", "view", target, ...scope, "--json", "headRefName", "--jq", ".headRefName"], cwd, 15_000);
     },
   };
 }

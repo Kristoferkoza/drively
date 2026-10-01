@@ -53,6 +53,14 @@ const cases = [
     expect: (result) => result.errors.some((error) => error.includes("spawn any agent type")),
   },
   {
+    name: "a shell agent missing from the guard's read-only list fails",
+    files: {
+      ".claude/agents/drively-auditor.md": agentMd("drively-auditor", { tools: "Read, Grep, Bash" }),
+      ".claude/agents/drively-scout.md": agentMd("drively-scout", { tools: "Read, Grep, Bash" }),
+    },
+    expect: (result) => result.errors.length === 1 && result.errors[0].includes("drively-auditor") && result.errors[0].includes("READ_ONLY_AGENTS"),
+  },
+  {
     name: "memory fails, since it grants Write and Edit",
     files: { ".claude/agents/drively-scout.md": agentMd("drively-scout").replace("tools:", "memory: project\ntools:") },
     expect: (result) => result.errors.some((error) => error.includes("memory grants")),

@@ -7,8 +7,8 @@ paths:
 # Playwright and browser QA
 
 - The `@playwright/test`, `@playwright/mcp` and `@axe-core/playwright` versions
-  are pinned exactly in `package.json`. Do not use `@latest` or npx with an
-  unpinned version. Upgrading means changing the pins, then `pnpm install`, then
+  are pinned exactly in `package.json`; run them through `pnpm exec`, never
+  `@latest` or `npx` (the guard refuses it, since it installs a missing package silently). Upgrading means changing the pins, then `pnpm install`, then
   `pnpm exec playwright install chromium`, then preflight.
 - The browser runs on an isolated profile (`--isolated`). Never attach a
   personal profile, production cookies or a storage state.

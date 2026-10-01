@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { READ_ONLY_AGENTS } from "../../.claude/hooks/git-safety.mjs";
 import { parseFrontmatter, splitCommaList } from "./md-frontmatter.mjs";
 
 const AGENTS_DIR = ".claude/agents";
@@ -96,6 +97,9 @@ export function validateSubagents({ root }) {
     const editable = tools.some((tool) => ["Edit", "Write"].includes(tool));
     if (editable && !EDITING_AGENTS.has(name)) {
       report("has Edit/Write tools but is not an approved editing role");
+    }
+    if (!editable && tools.some((tool) => /^(Bash|PowerShell)\b/.test(tool)) && !READ_ONLY_AGENTS.has(name)) {
+      report("has a shell but is missing from READ_ONLY_AGENTS in .claude/hooks/git-safety.mjs, so nothing holds it to reads");
     }
     for (const tool of tools) {
       const parsed = toolKind(tool);

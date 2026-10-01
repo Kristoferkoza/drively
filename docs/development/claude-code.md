@@ -15,15 +15,28 @@ Hooks carry the rules that a prompt has already failed to enforce. Each one live
 
 | Hook | Event | Effect |
 |---|---|---|
-| `branch-guard.mjs` | `PreToolUse` on edits | Refuses an edit to a tracked file while the checkout is on `main` or `master`, with the branch step as the fix; ignored paths and files outside the repository pass. |
+| `branch-guard.mjs` | `PreToolUse` on edits | Refuses an edit to a tracked file while the checkout is on `main` or `master`, with the branch step as the fix; ignored paths and files outside the repository pass. Refuses every edit from a read-only agent (below), whose tools may include Edit. |
 | `session-start.mjs` | `SessionStart` | Sets `core.hooksPath` to `.githooks` when a clone lacks it, and adds one line of context: branch, main checkout or linked worktree, uncommitted paths. |
 | `checkpoint-work.mjs` | `PostToolUse` on edits | Commits the edited file as `wip: auto-checkpoint` on a `claude/*` branch so an interrupted session keeps its diff. It commits only that path (`commit -- <path>`), never what else is staged, and amends only a checkpoint no remote-tracking branch holds. |
 | `language-guard.mjs` | `PostToolUse` on edits | Reports Polish comments and Polish test names in code the session just wrote. Advisory: it never blocks an edit, and it reads only the new text, because the language convention is forward-only. |
-| `pr-policy-guard.mjs` | `PreToolUse` on shells | Splits the command into simple commands (so `grep "git commit"` is not a commit) and blocks: AI attribution or an em dash in a commit, tag, PR body, comment, review or squash subject; Polish outside quotation marks in `git log` text; and, through `git-safety.mjs`, a push outside `claude/*` or forced, `--no-verify`, a merge that is not `gh pr merge <N> --squash --subject …` of a `claude/*` PR, `git config core.hooksPath`, `gh auth token`; a Polish PR title, which becomes the commit subject. Inside the read-only subagents (`READ_ONLY_AGENTS` in `git-safety.mjs`) it allows only reads: git history, `gh pr view|diff`, searches, the repository validators, and writes to the temporary directory alone, because a subagent's `permissionMode` is ignored while the session runs in auto mode. It runs `check-pr-content.mjs` against a PR body. A crash or a timeout lets the command through. |
+| `pr-policy-guard.mjs` | `PreToolUse` on shells | Splits the command into simple commands (so `grep "git commit"` is not a commit) and blocks AI attribution or an em dash (not the en dash of a range) in a commit, tag, PR body, comment, review or squash subject, Polish outside quotation marks in `git log` text or a PR title, and a PR body `check-pr-content.mjs` rejects. The structural rules below come from `git-safety.mjs`. A crash or a timeout lets the command through. |
 
-`.githooks/pre-push` is the git-side wall under the same rule: git calls it for every push, however the command was spelled, and it refuses any destination outside `refs/heads/claude/*` and any update that is not a fast-forward. The owner pushes elsewhere deliberately with `git push --no-verify`, which the guard refuses to an agent. `.claude/hooks/pre-push.test.mjs` exercises it against a temporary bare remote.
+What `git-safety.mjs` refuses, to every session and subagent:
 
-A guard that blocks is reserved for published state: an edit can be corrected, a merged commit needs a history rewrite the repository forbids. Everything else reports and lets the session continue.
+- a push outside `claude/*`, forced, `--no-verify`, `--mirror`/`--all`/`--tags`, or to a remote other than `origin`;
+- a merge other than `gh pr merge <N> --squash --subject …` of a `claude/*` PR in this repository, including one whose head `gh pr view` cannot confirm;
+- history rewrites and lost work: `commit --amend`, `reset --soft`, `reset --hard`, `clean -f`, `filter-branch`, a merge into `main` without `--ff-only`;
+- anything that switches the pre-push guard off: a write under `.githooks/` or to `.git/config`, a dangerous `git config` key (`core.hooksPath`, `credential.helper`, `alias.*` and others) set by `git config`, `-c`, `--config-env` or `GIT_CONFIG_*` variables;
+- credentials and secrets: `gh auth token`, `gh auth status --show-token`, `git credential*`, `git diff --no-index`, a `.env` file read by `cat`, `grep`, `Get-Content` and the like;
+- data leaving the machine: `curl`, `wget` or `Invoke-WebRequest` sending a body anywhere but the local stack;
+- `npx` and `npm exec` without `--no-install`, which install a missing package silently (`pnpm exec` runs the pinned tool);
+- `gh repo` writes, `gh secret`, `gh release`, and a push or merge spawned from an interpreter.
+
+Inside the read-only subagents (`isReadOnlyAgent` in `git-safety.mjs`: the `drively-*` agents with a shell, the built-in `Explore` and `Plan`, and every `pr-review-toolkit:*` agent) it allows only reads: git history, `gh pr view|diff`, searches, the repository validators, and writes to the temporary directory alone, because a subagent's `permissionMode` is ignored while the session runs in auto mode. `validate-subagents.mjs` fails a `drively-*` agent with a shell that is missing from that list.
+
+`.githooks/pre-push` is the git-side wall under the same rule: git calls it for every push, however the command was spelled, and it refuses any destination outside `refs/heads/claude/*` and any update that is not a fast-forward. The owner pushes elsewhere deliberately with `git push --no-verify`, which the guard refuses to an agent. `.claude/hooks/pre-push.test.mjs` exercises it against a temporary bare remote. `core.hooksPath` is relative, so each worktree runs its own copy, which is why edits under `.githooks/` are denied in settings as well as in the guard.
+
+A hook blocks where a mistake reaches shared state: a published commit, `main`, the pre-push guard, a credential. The language check only reports, since an edit is corrected in the same session.
 
 ## Context policy
 
@@ -42,8 +55,8 @@ that has to open a document to find it.
 
 The delivery loop runs on the main checkout, which holds the ports, the
 database and the browser. Always give `/loop` an interval: without one it is
-self-paced and ends by omission after one turn. Never write "finish" or "stop"
-in the prompt, and no long dash, since the guard scans the whole command line.
+self-paced and ends by omission after one turn. The prompt carries no
+instruction to finish: the skill's §0 is the only end condition.
 
 ```text
 /loop 10m Wykonaj kolejną turę przez skill drively-next-slice. Ta sesja stoi na głównym checkoucie i dysponuje środowiskiem podman oraz playwright, więc selektor wywołuj z flagą --bramki podman,playwright. Pętli nie zatrzymuj, kończy ją wyłącznie warunek z §0 skilla.

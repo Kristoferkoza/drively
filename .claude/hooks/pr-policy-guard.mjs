@@ -8,10 +8,10 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
-  READ_ONLY_AGENTS,
   checkCommandSafety,
   checkReadOnlyAgent,
   commandWords,
+  isReadOnlyAgent,
   liveContext,
   parseGit,
   splitCommands,
@@ -31,7 +31,8 @@ const ATTRIBUTION = [
   [/\bclaude-session\s*:/i, "Claude-Session metadata"],
   [/🤖/u, "AI attribution emoji"],
 ];
-const EM_DASH = /[—–]/;
+// The en dash stays allowed: language-convention.md keeps it for ranges such as 08:00–20:00.
+const EM_DASH = /—/;
 const GH_PR_KINDS = { create: "pr-create", edit: "pr-edit", merge: "pr-merge", comment: "pr-comment", review: "pr-review" };
 
 // Minimal shell tokenizer: quotes group, whitespace separates. Enough to read
@@ -155,7 +156,7 @@ export function inspect({
   agentType = null,
 }) {
   const problems = checkCommandSafety(command, context, { powershell });
-  if (READ_ONLY_AGENTS.has(agentType)) problems.push(...checkReadOnlyAgent(command, { powershell }));
+  if (isReadOnlyAgent(agentType)) problems.push(...checkReadOnlyAgent(command, { powershell }));
   const publication = findPublication(command, { powershell });
   if (!publication) return problems;
 

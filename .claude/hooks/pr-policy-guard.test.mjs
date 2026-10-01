@@ -64,6 +64,10 @@ test("blocks an em dash in a PR body", () => {
   assert.match(problems[0], /em dash/);
 });
 
+test("allows an en dash, which marks a range", () => {
+  assert.deepEqual(check('gh pr create --title "x" --body "Zajęcia w godzinach 08:00–20:00"'), []);
+});
+
 test("blocks Polish in a commit message", () => {
   const problems = check('git commit -m "feat: dodaje filtr lekcji z płatnością"');
   assert.equal(problems.length, 1);

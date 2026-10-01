@@ -43,3 +43,11 @@ test("lets ignored scratch and files outside the repository through on main", ()
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), "outside-"));
   assert.equal(run(dir, path.join(outside, "memory.md")).status, 0);
 });
+
+test("refuses any edit from a read-only agent, on any branch", () => {
+  const dir = repo("claude/x");
+  const input = { tool_name: "Edit", cwd: dir, agent_type: "pr-review-toolkit:code-simplifier", tool_input: { file_path: path.join(dir, "CLAUDE.md") } };
+  const result = spawnSync(process.execPath, [HOOK], { input: JSON.stringify(input), encoding: "utf8" });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /read-only agent/);
+});

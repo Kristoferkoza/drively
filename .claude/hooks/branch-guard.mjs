@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Refuses an edit to a tracked file while the checkout is on main or master: the branch step
-// after `git pull` is the one skipped, eight times by count, and every edit then lands on main.
-// Ignored paths (.claude/runtime, settings.local.json) and files outside the repository pass.
+// Refuses every edit from a read-only agent, and an edit to a tracked file on main or master: the
+// branch step after `git pull` is the one skipped, eight times by count. Ignored paths
+// (.claude/runtime, settings.local.json) and files outside the repository pass.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { isReadOnlyAgent } from "./git-safety.mjs";
 
 let data = "";
 for await (const chunk of process.stdin) data += chunk;
@@ -17,6 +18,10 @@ try {
 const toolInput = input?.tool_input ?? {};
 const filePath = [toolInput.file_path, toolInput.notebook_path].find((value) => typeof value === "string" && value);
 if (!filePath) process.exit(0);
+if (isReadOnlyAgent(input?.agent_type)) {
+  process.stderr.write(`Blocked: ${input.agent_type} is a read-only agent; report the change for the main session to make.\n`);
+  process.exit(2);
+}
 
 function git(args, cwd) {
   try {

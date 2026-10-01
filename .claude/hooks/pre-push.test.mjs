@@ -53,6 +53,11 @@ test("refuses every destination outside claude/*", () => {
   assert.notEqual(git(clone, "push", "origin", "main").status, 0, "a direct push to main must fail");
   git(clone, "tag", "v1");
   assert.notEqual(git(clone, "push", "origin", "v1").status, 0);
+  assert.notEqual(git(clone, "push", "origin", "--tags").status, 0);
+  assert.notEqual(git(clone, "push", "origin", "HEAD:refs/notes/x").status, 0);
+  // One refused ref fails the whole push, so the claude/* ref beside it lands nowhere either.
+  assert.notEqual(git(clone, "push", "--atomic", "origin", "claude/a", "main").status, 0);
+  assert.equal(git(clone, "ls-remote", "origin", "refs/heads/claude/a").stdout, "");
   fs.rmSync(root, { recursive: true, force: true });
 });
 
