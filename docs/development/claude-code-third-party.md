@@ -9,6 +9,11 @@ Do not use moving `@latest` references in the final configuration. Before instal
 | code-review | Anthropic official | official repo license | official plugin | manual | expensive parallel review |
 | code-simplifier | Anthropic official | official repo license | official plugin | manual | after tests; do not pair mechanically with Ponytail |
 | security-guidance | Anthropic official | official repo license | official plugin | patterns + commit review | Stop review disabled for context/cost |
+| frontend-design | Anthropic official | official repo license | official plugin | enabled, web authoring | `apps/web/CLAUDE.md` routes new substantial UI to it; `DESIGN.md` wins where they disagree |
+| feature-dev | Anthropic official | official repo license | official plugin | manual (`/feature-dev`) | explorer, architect and reviewer agents; the Drively skills and `drively-planner` keep the workflow, it does not replace them |
+| typescript-lsp | Anthropic official | official repo license | official plugin | enabled | TypeScript language server for `apps/web` and `apps/mobile` |
+| pyright-lsp | Anthropic official | official repo license | official plugin | enabled | Python language server for `apps/backend` |
+| superpowers | `obra/superpowers` | MIT | official plugin marketplace | enabled | its `SessionStart` hook loads the skill index into every session; rejected as a bundle on 2026-07-19, enabled for the project on 2026-08-06; review the hook and the skill list on every update |
 | Context7 | `upstash/context7` | MIT | plugin/MCP | on demand | pin package/server version; disable when not in use |
 | Playwright MCP | `microsoft/playwright-mcp` | Apache-2.0 | plugin/MCP | on demand | pin version; avoid persistent personal profiles |
 | design-motion-principles | `kylezantos/design-motion-principles` | MIT | pinned simple skill | web only | latest GitHub release observed `v2.1.0`; upstream changelog also documents unreleased/untagged `2.1.1`; audit install files; no direct RN implementation |
@@ -30,7 +35,6 @@ nie należą do workspace'u kodu.
 | RTK (Rust Token Killer) | `rtk-ai/rtk` (stable v0.43.0) | Apache-2.0 | odrzucony na natywnym Windows | auto-rewrite hook `PreToolUse` wymaga powłoki Unix; na natywnym Windows spada do miękkiej iniekcji CLAUDE.md (bez przechwytywania komend, ~70–80%). Do tego binarium niepodpisane (tylko checksumy) i `rtk init -g` łata GLOBALNY `~/.claude`. Zysk tokenowy tu się nie materializuje, ewentualnie tylko w WSL |
 | Ruflo | `ruvnet/ruflo` | MIT | odrzucony | audyt zewn.: ~290/300 narzędzi MCP to stuby, +15–25k tokenów narzutu/sesję |
 | Impeccable | `pbakaus/impeccable` | Apache-2.0 | usunięty 2026-08-06 | zwendorowany 2026-07-12 i ani razu nieużyty; audyt dokumentacji znalazł w nim co najmniej siedem reguł sprzecznych z DESIGN.md par. 5 (hover lift, cień i poświata jako narzędzia domyślne). Opis skilla ładował się do każdej sesji, więc koszt nie był odroczony do pilota |
-| superpowers | `obra/superpowers` | MIT | odrzucony jako paczka | 20+ generycznych skilli = proliferacja; renomowany autor, ewentualnie zapożyczyć pojedynczy wzorzec ręcznie |
 | find-skills | `vercel-labs/skills` | MIT | odrzucony | jego cel to dokładanie kolejnych skilli, przeciw kuratorowanej minimalnej liście |
 | Perplexity MCP | `perplexityai/modelcontextprotocol` | MIT | odrzucony | dubluje darmowy wbudowany WebSearch; płatny klucz API + dodatkowy lokalny proces |
 | Everything Claude Code | `worldflowai/everything-claude-code` | MIT | odrzucony | do 183 skilli + auto-wykonujące hooki shell od pojedynczego autora, wprost przeciw cięciu bloatu |
@@ -39,9 +43,10 @@ nie należą do workspace'u kodu.
 | claude-seo | `AgricIDaniel/claude-seo` | MIT | pilotaż w osobnym workspace | ma warstwę local-SEO (Wizytówka/Mapy), ale wykonuje Python/Playwright, zgoda + zależności |
 | claude-for-legal | `anthropics/claude-for-legal` | Apache-2.0 | odrzucony do porad | oficjalny Anthropic, ale prawo US; brak prawa PL / RODO-PL / przepisów OSK → polski radca prawny |
 
-Dostępne od ręki (oficjalne, już pobrane z marketplace, wyłączone, wystarczy
-przełączyć na `true`, nic się nie instaluje): `skill-creator`,
-`claude-code-setup`, `pyright-lsp` (Python LSP dla backendu Django).
+Not enabled for the project: `skill-creator` and `claude-code-setup` (official,
+absent from `enabledPlugins` in `.claude/settings.json`). Enabling one adds its
+key there and gets a row in the table above; on a machine that has not
+downloaded it, that is an install and needs the owner's approval.
 
 ## Update record template
 

@@ -1,6 +1,6 @@
 ---
 name: drively-web-design-review
-description: Use for user-facing Drively web design review, accessibility, responsive behavior, visual hierarchy and polish. Routes authoring and audit tools deliberately so frontend-design, Impeccable, motion review, Ponytail and code-simplifier do not all run automatically.
+description: Use for user-facing Drively web design review, accessibility, responsive behavior, visual hierarchy and polish. Routes authoring and audit tools deliberately so frontend-design, motion review, Ponytail and code-simplifier do not all run automatically.
 allowed-tools: Read, Grep, Glob
 ---
 # Drively web design review
