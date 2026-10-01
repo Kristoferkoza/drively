@@ -124,3 +124,7 @@ Invoke `drively-mobile-animation` for animation, gestures or transition review.
 ## Completion
 
 Run `pnpm nx check mobile`, relevant Jest tests, and manual device/emulator verification. API or permission changes also require the corresponding root skills and backend/web consumer checks.
+
+The device pass is the only one that bundles the app the way Metro does. Jest
+resolves modules its own way, so a resolution break (two copies of React, a
+peer pnpm hides from Metro) passes every test and fails only at start-up.

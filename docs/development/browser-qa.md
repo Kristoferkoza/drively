@@ -148,7 +148,7 @@ Windows dev machine (Windows 11, podman machine, warm images) from a
 |---|---|---|---|
 | Backend | `podman compose … up -d` + `GET /api/schema/` | ~28 s (3 s compose-up + ~25 s Django boot) | Measured on the **8010 workaround port** (see the netsh section above); on `:8000` HTTP stays unresponsive well past `dev-env.mjs`'s 120 s readiness wait (observed 218 s and still hanging), the documented dead-netsh-portproxy defect still reproduces (container healthy, request hangs). |
 | Web | `pnpm nx serve web` + `GET :3001/` | ~24 s | Next.js dev "Ready" in <1 s; the number is Nx spin-up + first-request compile (first `GET /` ~5 s, then ~0.4 s). |
-| Mobile | `pnpm --dir apps/mobile exec expo export --platform android` | ~61 s | Headless Metro bundle (the §6 done-gate in `mobile-buildout.md`), exit 0, 7.24 MB Hermes bundle. Native device/emulator UI is **not** available in-session and was not run; interactive `expo start` not timed. |
+| Mobile | `pnpm --dir apps/mobile exec expo export --platform android` | ~61 s | Headless Metro bundle, not one of the mobile gates (those are in `apps/mobile/CLAUDE.md`), exit 0, 7.24 MB Hermes bundle. Native device/emulator UI is **not** available in-session and was not run; interactive `expo start` not timed. |
 
 Backend + web are the `dev-env.mjs start` path; mobile is a separate Expo/Metro
 toolchain that `dev-env.mjs` does not manage. The backend `:8000` failure is the
