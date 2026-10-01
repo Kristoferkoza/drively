@@ -1,6 +1,6 @@
 ---
 name: drively-test-and-verify
-description: Verify the changed Drively slice with the smallest targeted check and the required app lane, including backend worktrees.
+description: Use before saying any Drively change works, before the commit that ends a slice, and before opening or merging a PR. Runs every gate required-checks.mjs maps the diff to, smallest test first, exit codes read from log files, including the backend worktree lanes.
 allowed-tools: Read, Grep, Glob, Bash, PowerShell
 ---
 # Drively test and verify
@@ -8,8 +8,13 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell
 1. Inspect only the changed files and identify affected projects.
 2. Run the smallest relevant test immediately after the first behavior is implemented.
 3. Add/update direct tests; never weaken a test to fit a regression.
-4. Run the required final lane for each affected app.
+4. Run every gate the diff needs, in one command, after merging `origin/main`:
+   `node scripts/claude/required-checks.mjs --base origin/main --run`. It exits
+   non-zero on any failure and prints `MANUAL` for the steps it cannot run
+   itself (the backend lanes below, browser QA), which are still yours to run.
 5. Report exact commands and observed outcomes. Never claim an unobserved pass.
+   A gate that was already red on `main` is reported as such, with the evidence
+   (the same command on `origin/main`), not silently skipped.
 
 ## Read the exit code, and read it from the command itself
 

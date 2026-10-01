@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Deterministic map from changed files to required gates, and from a task row to the
 // capabilities it needs; the model may run more, never fewer.
-// Usage: --base <ref> | --files a b c | --task <id>, each with [--json]
+// Usage: --base <ref> | --files a b c | --task <id>, each with [--json]; --run executes the gates.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -221,6 +221,50 @@ export function findTaskRow(backlogText, taskId) {
   return line ?? null;
 }
 
+// A literal command line is run; one with a placeholder or a note (`<touched tests>`,
+// `(full PostgreSQL lane)`) is a step for the agent, listed as MANUAL.
+export function splitRunnable(gates) {
+  const seen = new Set();
+  const runnable = [];
+  const manual = [];
+  for (const command of Object.values(gates).flat()) {
+    if (seen.has(command)) continue;
+    seen.add(command);
+    (/^(node|pnpm) /.test(command) && !/[<(]/.test(command) ? runnable : manual).push(command);
+  }
+  return { runnable, manual };
+}
+
+function executeCommand(command) {
+  const logDir = path.join(repoRoot, ".claude/runtime/gates");
+  fs.mkdirSync(logDir, { recursive: true });
+  const logFile = path.join(logDir, `${command.replace(/[^a-z0-9]+/gi, "-").slice(0, 90)}.log`);
+  const started = Date.now();
+  // One at a time: two gates in parallel have exhausted this machine's memory.
+  const result = spawnSync(command, { cwd: repoRoot, shell: true, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- the name is derived from a literal gate command.
+  fs.writeFileSync(logFile, output);
+  const tail = output.trim().split(/\r?\n/).slice(-15).map((line) => `    ${line}`).join("\n");
+  return { status: result.status ?? 1, seconds: Math.round((Date.now() - started) / 1000), tail: `${tail}\n    log: ${path.relative(repoRoot, logFile)}` };
+}
+
+export function runGates(gates, { execute = executeCommand, log = console.log } = {}) {
+  const { runnable, manual } = splitRunnable(gates);
+  const failed = [];
+  for (const command of runnable) {
+    const { status, seconds, tail } = execute(command);
+    log(`${status === 0 ? "PASS" : "FAIL"} ${command} (exit ${status}, ${seconds}s)`);
+    if (status !== 0) {
+      failed.push(command);
+      log(tail);
+    }
+  }
+  for (const command of manual) log(`MANUAL ${command}`);
+  log(`GATES ${failed.length ? "FAIL" : "OK"} ran=${runnable.length} failed=${failed.length} manual=${manual.length}`);
+  return failed;
+}
+
 function changedFiles(base) {
   const result = spawnSync("git", ["diff", "--name-only", `${base}...HEAD`], { encoding: "utf8" });
   if (result.status !== 0) throw new Error(result.stderr.trim() || "git diff failed");
@@ -263,6 +307,11 @@ function main() {
   else files = changedFiles(value("--base") ?? "origin/main");
 
   const result = requiredChecksForFiles(files);
+  if (args.includes("--run")) {
+    if (runGates(result.gates).length) process.exitCode = 1;
+    for (const note of result.notes) console.log(`NOTE: ${note}`);
+    return;
+  }
   if (json) {
     console.log(JSON.stringify({ files, ...result }, null, 2));
     return;

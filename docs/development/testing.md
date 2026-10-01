@@ -288,6 +288,24 @@ node scripts/claude/validate-comment-length.mjs --write-baseline
 The three shrink-only gates (copy-paste, file length, comments) read their
 baseline on the base ref through `scripts/claude/shrink-only-baseline.mjs`.
 
+## Running every gate a diff needs
+
+```bash
+node scripts/claude/required-checks.mjs --base origin/main --run
+```
+
+It maps the diff to its gates (the same list the command prints without
+`--run`), runs each literal command once, one at a time, and exits non-zero if
+any failed. Every output goes to `.claude/runtime/gates/<command>.log`, and a
+failure prints its last lines and the log path. A step written with a
+placeholder or a note, such as `backend-worktree-check.ps1 test-fast <touched tests>`
+or the full PostgreSQL lane, is printed as `MANUAL`: the agent runs it with the
+right arguments. `--files a b` instead of `--base` checks a planned change.
+
+The toolchain's own tests (the `automation` gate's `*.test.mjs` lines) can also
+run as one Node invocation: `node --test "scripts/claude/*.test.mjs" ".claude/hooks/*.test.mjs"`.
+A bare directory argument (`node --test scripts/claude/`) does not work on Node 24.
+
 ## Optional local hooks
 
 `apps/web/.pre-commit-config.yaml` carries checks the Nx gates do not run,
@@ -295,8 +313,12 @@ notably `gitleaks` and `detect-private-key`. Nothing installs it for you, so it
 protects nobody until somebody turns it on:
 
 ```bash
-pre-commit install --config apps/web/.pre-commit-config.yaml
+pre-commit run --config apps/web/.pre-commit-config.yaml --all-files
 ```
+
+`pre-commit install` refuses to run while `core.hooksPath` is set, and this
+repository sets it to `.githooks` for the pre-push guard, so the checks run on
+demand rather than as a git hook.
 
 It stays opt-in on purpose. The gates that decide whether a change may merge are
 `pnpm nx check`, `pnpm nx test` and the validators in `scripts/claude/`; this one

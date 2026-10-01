@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { capabilitiesForTaskRow, findTaskRow, requiredChecksForFiles } from "./required-checks.mjs";
+import { capabilitiesForTaskRow, findTaskRow, requiredChecksForFiles, runGates, splitRunnable } from "./required-checks.mjs";
 
 let failed = 0;
 function check(name, ok, detail = "") {
@@ -183,6 +183,22 @@ for (const file of ["apps/web/.claude/skills/x/SKILL.md", "apps/mobile/.claude/s
   check(`${file} runs the automation gate`, "automation" in nested.gates, JSON.stringify(nested.areas));
   check(`${file} does not ask for app gates`, nested.areas.join() === "automation", JSON.stringify(nested.areas));
 }
+
+// --run executes each literal command once and lists the placeholder steps.
+const split = splitRunnable({
+  a: ["node scripts/claude/x.mjs", "pnpm nx check web"],
+  b: ["node scripts/claude/x.mjs", "pnpm nx test backend (full PostgreSQL lane)", "scripts/claude/backend-worktree-check.ps1 test-fast <touched tests>"],
+});
+check("run dedupes a command shared by two gates", split.runnable.join("|") === "node scripts/claude/x.mjs|pnpm nx check web", JSON.stringify(split));
+check("run lists annotated steps as manual", split.manual.length === 2, JSON.stringify(split.manual));
+
+const lines = [];
+const ran = runGates(
+  { a: ["node ok.mjs", "node bad.mjs"], b: ["pnpm nx test backend (full PostgreSQL lane)"] },
+  { execute: (command) => ({ status: command.includes("bad") ? 3 : 0, seconds: 0, tail: "    tail" }), log: (line) => lines.push(line) },
+);
+check("run returns the failed commands", ran.join() === "node bad.mjs", JSON.stringify(ran));
+check("run reports every outcome", lines.some((line) => line.startsWith("FAIL node bad.mjs (exit 3")) && lines.at(-1) === "GATES FAIL ran=2 failed=1 manual=1", JSON.stringify(lines));
 
 if (failed) {
   console.error(`${failed} required-checks test(s) failed`);
