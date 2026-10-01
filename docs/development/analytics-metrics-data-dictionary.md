@@ -27,11 +27,11 @@ not as one metric with two call sites.
 
 - **Source:** `apps/schools/selectors/dashboard/finances.py:get_school_dashboard_finances`
 - **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/dashboard/` (`finances` field), served by `SchoolDashboardView` (`apps/schools/api/dashboard.py`)
-- **Data source:** `CoursePayment` filtered by `Q(enrollment__school=school) | Q(course_offer__school=school)` (a payment can be linked to the school through either the enrollment or the course offer)
+- **Data source:** `CoursePayment` filtered by `Q(enrollment__in=enrollment_reach(membership))`, plus `Q(course_offer__school=school)` only for a reader whose `data_scope` is `SCHOOL`. A payment bought straight off an offer has no enrolment yet, so it belongs to nobody in particular and only a school-wide reader counts it; a reader limited to branches or to their own students sees the revenue of their enrolments
 - **Formula:** `status__in=COURSE_PAYMENT_PAID_STATUSES` (`SUCCEEDED`, `PARTIALLY_REFUNDED`, `REFUNDED`), `paid_at__year=<current year>`, grouped by `paid_at__month`, `Sum(F("amount") - F("refunded_amount"))` per month. Revenue is net of refunds: the money arrived once, and a refund subtracts in the month the payment landed
 - **Filters:** none besides current year; not affected by any UI filter
 - **Exclusions:** `FAILED` payments; payments from a previous year. A refund is **not** excluded, it is subtracted
-- **School scoping:** the queryset itself is filtered to the school; the view only checks the caller has an active membership in the school (`get_active_staff_memberships`), no specific permission
+- **School scoping:** the queryset is narrowed to the reader's data scope through `enrollment_reach`, as above; the view resolves the caller with `resolve_active_membership` (any active membership in the school), and the permission check happens in the selector, as the next line says
 - **Zero vs no data:** always returns all 12 months (`Sty`..`Gru`); months without revenue are `0`, not omitted. If the caller's membership lacks any key in `FINANCE_VIEW_PERMISSION_KEYS` (`canViewFinances`, `canManageFinances`), the whole widget returns all-zero months instead of an error or `null` - a `0` here can mean "no revenue" or "no permission to see revenue."
 - **Reference test:** `apps/backend/tests/schools/test_dashboard.py:test_school_dashboard_returns_card_data_for_manager` (asserts `response.data["finances"][<current month index>]["revenue"] == 3200`)
 
@@ -59,7 +59,7 @@ provider fees?
 - **Formula:** grouped by `enrollment.category` (the license category code). `paymentsCount` and `outstandingAmount` accumulate for every row regardless of status; `revenue`, `platformFeeAmount`, `providerFeeAmount` and `sellerAmount` only accumulate when `status` is in `COURSE_PAYMENT_PAID_STATUSES`, and `revenue` adds `amount - refundedAmount`. `sellerAmount` is already net of both `platformFeeAmount` and `providerFeeAmount` (QA-FIN-001), so `platformFeeAmount + providerFeeAmount + sellerAmount == revenue` per row. Result is sorted by category code.
 - **Filters:** same filter bar as the finances page (category, payment status, date range, search) - selecting one category in the filter reduces the breakdown to that one entry
 - **Exclusions:** fee/seller-amount totals exclude `FAILED` payments; `outstandingAmount` and `paymentsCount` do not
-- **Timezone:** not date-grouped, no timezone dependency beyond the `dateFrom`/`dateTo` filter parsing (`apps/schools/selectors/finances.py:parse_finance_date_param`, plain `date`, no time component)
+- **Timezone:** not date-grouped, no timezone dependency beyond the `dateFrom`/`dateTo` filter parsing (`OptionalDateField` on `FinanceListQuerySerializer` in `apps/schools/serializers/queries.py`, plain `date`, no time component)
 - **School scoping:** same as the finances page monthly chart above (`FINANCE_VIEW_PERMISSION_KEYS`, 403 if missing)
 - **Zero vs no data:** categories with zero enrollments are absent from the list entirely (unlike the monthly chart, which always emits 12 months). An empty list means no enrollments matched the current filters, which the web `FinanceCategoryTotals` component renders as an explicit "Brak danych finansowych" empty state rather than a `0`
 - **Reference test:** `apps/backend/tests/schools/test_finances.py:test_school_finances_overview_lists_payments_and_summaries`
@@ -71,9 +71,9 @@ provider fees?
 
 - **Source:** `apps/schools/api/reviews.py:build_review_summary` (`ratingCounts` key)
 - **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/reviews/` (`summary.ratingCounts` field), served by `SchoolReviewListView`
-- **Data source:** `SchoolReview.objects.filter(school=school)` (`apps/schools/api/reviews.py:get_school_review_queryset`) - the same base queryset used for the paginated review list on this request, i.e. it reflects the `search`/`status`/`rating`/`category` filters already applied to `queryset` before `build_review_summary` groups it
+- **Data source:** `SchoolReview.objects.filter(school=school)` (`apps/schools/api/reviews.py:get_school_review_queryset`), unfiltered: `SchoolReviewListView` passes this base queryset to `build_review_summary`, while the page filters narrow only the paginated list
 - **Formula:** `queryset.values("rating").annotate(count=Count("id"))`, then reshaped into one entry per star from 5 down to 1
-- **Filters:** whatever query params the Opinie page sends (`search`/`szukaj`, `status`, `rating`/`ocena`, `category`/`kategoria`) - note this differs from the sibling `averageRating` in the same summary, which is always computed from the *unfiltered* public-only queryset, not the filtered one
+- **Filters:** none. The Opinie page filters (`search`/`szukaj`, `status`, `rating`/`ocena`, `category`/`kategoria`) narrow the list beside the chart, not the chart. The sibling `averageRating` reads the same unfiltered queryset, narrowed to public reviews
 - **Exclusions:** none by status - unlike `averageRating`, `ratingCounts` includes public, pending and hidden reviews together (the UI states this explicitly: "Wykres obejmuje wszystkie opinie szkoly: publiczne, oczekujace i ukryte")
 - **Timezone:** not date-grouped; no timezone dependency
 - **School scoping:** queryset filtered by `school=membership.school`; endpoint requires `REVIEW_VIEW_PERMISSION_KEYS` (`canViewReviews`, `canManageReviews`) via `get_school_review_membership`, 403 if missing
@@ -150,7 +150,14 @@ called itself the funnel.
 |---|---|---|
 | `SCHOOL_LISTED` | `(public)/szkoly-jazdy/[citySlug]` | `(dashboard)/wyszukiwarka/szkoly` |
 | `SCHOOL_OPENED` | `(public)/szkoly-jazdy/[citySlug]/[slug]` | `(dashboard)/wyszukiwarka/szkoly/[uuid]` |
-| `OFFER_OPENED` | `(public)/.../kursy/[uuid]` (page view) | `(dashboard)/.../CourseRow` (row selected) |
+| `OFFER_OPENED` | `(public)/.../kursy/[uuid]` (page view) | `(dashboard)/wyszukiwarka/kursy/[uuid]` (page view, `FunnelStep` with the offer as `stepKey`) and `(dashboard)/.../CourseRow` (row selected) |
+
+The two signed-in sends are one step only when they share a dedupe key. The key
+is session, event, school and clock minute, not the offer
+(`services/funnel_events.py:build_dedupe_key`), so selecting a row and opening
+that offer's page in the same minute count once, the same pair across a minute
+boundary counts twice, and two offers of one school opened in one minute count
+once.
 
 `OFFER_OPENED` always carries the school. It used to be sent with a category
 and nothing else, so every row landed with `school=None` and no school could
@@ -254,7 +261,7 @@ enrolled inside a window, this counts everyone whose course is open today.
 - **`medianDaysInStage`:** the median of `now - <clock>` in whole days, computed in Python (`statistics.median`) rather than `PERCENTILE_CONT`, because the fast test lane is SQLite. It is **time since entering the stage**, never time since enrolment.
 - **`measuredCount`:** how many courses in the stage carry that clock. A suspension that never closed the course has no `closed_at`, so it counts toward `count` and not toward the median. The web panel states the gap when `measuredCount < count` rather than presenting a partial median as a full one.
 - **`overdueDays`:** a **product constant per stage**, not a school setting. AN-006 allows this explicitly until schools have enough history to set their own: 3 days for `NEW` (a sign-up nobody called goes and enrols elsewhere), 7 for `PAYMENT` and `AWAITING_INSTRUCTOR`, 14 for `FORMALITIES` and `AWAITING_FIRST_LESSON`, 30 for `EXAM_READY` and `AFTER_FAILED_EXAM`, 120 for `ACTIVE_PRACTICE`. The two terminal stages have `null`: nothing about a closed course is late. `overdueCount` counts only courses that have a clock, so it never exceeds `measuredCount`.
-- **Filters:** none. The report always covers the whole school.
+- **Filters:** none from the page. The report covers the enrolments in the reader's data scope (`enrollment_reach`), so a reader limited to branches or to their own students sees only those.
 - **Exclusions:** courses closed more than about a year ago. Live courses are **never** excluded by age: a course nobody has touched in fourteen months is exactly the row this report exists to surface, and a window would hide it.
 - **Timezone:** the window boundary uses `timezone.localtime(now).date()`, Warsaw local like every other metric here. The day counts are computed from aware datetimes and are timezone-independent.
 - **School scoping:** the queryset is filtered by `school`; the endpoint resolves the caller through `get_school_student_membership`, the same gate as the rest of the analytics module.
@@ -313,7 +320,7 @@ and no invented deadline.
 
 - **Source:** `apps/schools/selectors/receivables_aging.py:build_receivables_aging`
 - **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/receivables-aging/`, served by `SchoolReceivablesAgingView` (`apps/schools/api/analytics.py`)
-- **Data source:** `CourseInstallment.objects.filter(enrollment__school=school, paid_at__isnull=True)`. One query; the bucketing happens in Python.
+- **Data source:** `CourseInstallment` rows matching `unpaid_installment_q()` whose enrolment is in `enrollment_reach(membership)`. One query; the bucketing happens in Python.
 - **Formula:** `days_overdue = (today - due_on).days`, then the first bucket whose bounds contain it.
 
 | Bucket | Days overdue | `due_on` range |
@@ -325,14 +332,14 @@ and no invented deadline.
 | `OVERDUE_60_PLUS` | 61 and up | `due_on <= today-61` |
 
 - **An instalment due today is not overdue.** `NOT_DUE` is closed at 0 days, so the first day of lateness is the day after the due date.
-- **The bounds swap, and the ranges are produced once.** Older debt means an *earlier* due date, so a bucket’s maximum days-overdue produces its earliest date. `bucket_date_range` is the only place that conversion happens, and both the report and the student-list drill-down call it. Getting it backwards is the easiest way to write an aging report that quietly shows empty buckets.
+- **The bounds swap, and the ranges are produced once.** Older debt means an *earlier* due date, so a bucket’s maximum days-overdue produces its earliest date. Two paths read the same `BUCKETS` bounds: the report puts each instalment in a bucket in Python with `_bucket_for` on its days overdue, and the student-list drill-down filters with `bucket_condition`, which turns the bounds into a `due_on` range through `bucket_date_range`. `test_the_drill_down_returns_exactly_the_students_the_bucket_counted` pins that the two agree. Getting it backwards is the easiest way to write an aging report that quietly shows empty buckets.
 - **A failed payment is not a debt.** This is the warning AN-011 spends its last sentence on. Every number here comes from the agreed instalment schedule and its `paid_at`; a card declined at the gateway lives in `CoursePayment` and never enters this report, because a declined attempt changes neither what was agreed nor what has been settled.
 - **`studentCount` counts people, `amount` counts money.** Somebody with three overdue instalments in one bucket is one person the office has to call and three amounts to add up. `overdueStudentCount` is distinct across all four overdue buckets, because one person can be late on two instalments of different ages and is still one person.
 - **Drill-down:** `GET .../students/?receivables=<BUCKET>` filters the roster with the same date range, through `apply_receivables_bucket_filter`, and applies `distinct()` because the instalment join is multi-valued. Without it a student with three overdue instalments would be listed three times and the list would disagree with the count. The web panel reaches it as `/szkoly/<slug>/kursanci?naleznosci=<BUCKET>`.
 - **Filters:** none. The report always covers the whole school.
 - **Exclusions:** paid instalments. There is no time window: debt does not stop being owed because it is old, and the oldest bucket is where the worst of it sits.
 - **Timezone:** `due_on` is a `DateField` and `today` is `timezone.localdate()`, i.e. Warsaw local like every other metric here.
-- **School scoping and permission:** the queryset is filtered through `enrollment__school`, and the endpoint resolves the caller with `get_school_finance_membership`, i.e. **`finances:view`**, not the wider student gate the rest of the analytics module uses. Every number in this payload is money, and serving it through the analytics gate would hand every outstanding balance to anybody who may read the roster. The web page renders `ForbiddenState` for a reader without it rather than an empty section.
+- **School scoping and permission:** the queryset is narrowed through `enrollment_reach(membership)`, and the endpoint resolves the caller with `get_school_finance_membership`, i.e. **`finances:view`**, not the wider student gate the rest of the analytics module uses. Every number in this payload is money, and serving it through the analytics gate would hand every outstanding balance to anybody who may read the roster. The web page renders `ForbiddenState` for a reader without it rather than an empty section.
 - **Zero vs no data:** all five buckets are always present, in order, with `amount: 0` where empty.
 - **Reference test:** `apps/backend/tests/schools/test_receivables_aging.py` (every bucket edge is asserted from both sides, and the finance gate has its own)
 
@@ -395,7 +402,7 @@ what was missing.
 - `PaymentPayout` for the school's seller account. `pending` covers `DRAFT` **and** `PENDING`: from the school's side an unsent payout and an unpaid one are the same thing, namely money it does not have yet. `paid` covers `PAID` only, so `CANCELLED` and `FAILED` land in neither.
 - `lastPaidAt` is the most recent `paid_at` among paid payouts, or `null`.
 
-- **School scoping and permission:** every queryset is filtered through the school or its seller account; the endpoint uses `get_school_finance_membership`, i.e. `finances:view`. The web page carries the same gate, so there is no separate forbidden branch: a reader who reaches the finances route may read these numbers too.
+- **School scoping and permission:** every queryset is filtered through the school or its seller account; the endpoint resolves the caller with `get_school_wide_finance_membership`, i.e. `finances:view` **and** a `SCHOOL` data scope. A narrower reader gets 403 `school_wide_scope_required` with a named reason, because payouts hang off the seller account, which knows no branches, and the finances page renders its own refusal state for this block (`isForbidden(managerial)`) while the rest of the page stays.
 - **Timezone:** no date grouping, so no timezone dependency. `lastPaidAt` is serialised as an aware datetime.
 - **Reference test:** `apps/backend/tests/schools/test_managerial_finance.py`
 
