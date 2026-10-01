@@ -7,18 +7,15 @@ Django 5.2 + Django REST Framework API under `/api/v1/`. Podman Compose is the c
 Nx targets for every app are listed once in `README.md`; this file adds only
 what is specific to `apps/backend`.
 
-The `lint` and `format:check` targets are not part of that list on purpose:
-`pnpm nx format:check backend` resolves to Nx's own formatter rather than this
-project's black, and `check` already runs both tools in the container. See
-`.claude/rules/backend-django.md`.
+The gates, the formatter trap and the worktree wrapper are in
+`.claude/rules/backend-django.md`; `check` uses the fast SQLite lane and skips
+the PostgreSQL concurrency test, and when the full PostgreSQL lane is required
+is `drively-test-and-verify`.
 
-`check` uses the fast SQLite lane and skips the PostgreSQL concurrency test. The full PostgreSQL suite must pass before merging backend changes where database behavior matters.
-
-Where migrations and `seed_demo_data` may run is `.claude/rules/security.md`;
-data imports, container builds and persistent service startup need explicit
-interactive approval. From an isolated worktree, backend tests run only through
-`scripts/claude/backend-worktree-check.ps1 test-fast ...` on Windows or
-`bash scripts/claude/backend-worktree-check.sh test-fast ...` on Unix.
+Where migrations and `seed_demo_data` may run is `.claude/rules/security.md`.
+Starting and building the local stack (`podman compose up`, `build`,
+`dev-env.mjs start`) needs no approval; a data import (the question bank
+spreadsheet, any dump) does.
 
 ## Layering
 

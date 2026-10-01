@@ -37,7 +37,10 @@ paths:
   <files> && black --check <files>"`.
 - **The formatter is black, never `ruff format`**: the two disagree on part of the
   tree (ruff folds a `.select_related(...)` chain black keeps open), and the gate
-  is `black --check`. `ruff check --fix` for imports and lint is fine.
+  is `black --check`, run by **`pnpm nx check backend`** through the
+  `backend:format:check` target. `ruff check --fix` for imports and lint is
+  fine. Never `pnpm nx format:check backend`: it resolves to Nx's own prettier,
+  which always fails here and is not the backend gate.
 - A parametrized test never puts a random value (`uuid4()`) into its test id:
   each xdist worker collects different ids and the run fails with "Different
   tests were collected". Use fixed `UUID("00000000-...-0001")` or explicit
@@ -59,11 +62,6 @@ paths:
   the stubs cannot see. A value set by `annotate` or `Prefetch(to_attr=...)` takes
   `# type: ignore[attr-defined]` where it is read, with the reason above it.
   Anything else is narrowed, and `fk_id` checks become `fk` checks, which narrow.
-- The formatting gate is **`pnpm nx check backend`** (it runs the
-  `backend:format:check` target, which is `black --check` in the container). Do
-  NOT use `pnpm nx format:check backend`: that resolves to Nx's own built-in
-  formatter (prettier with the `@ianvs/...` plugin), which always fails on this
-  machine and is not the backend gate.
 - Configuration comes from environment variables and `apps/backend/.env`
   (django-environ); its shape is `apps/backend/.env.example`.
 - The dev server listens on 8000 inside the container, Postgres on 5432. **The

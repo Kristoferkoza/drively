@@ -37,7 +37,8 @@ ID left behind fails the validator.
 4. Backend domain rules, permission enforcement and feature documentation define business behavior.
 5. The REST API and validated schemas define the transport contract.
 6. The web panel is a reference for established behavior, not a route list to copy:
-   mobile adapts the capability, and parity is the same outcome, not identical UI.
+   mobile adapts the capability, and launch parity is the same outcome for
+   high-frequency work, not identical UI.
 7. Tests confirm behavior but do not override documented product intent when a regression has been encoded.
 
 Files in `docs/backlog` may expand acceptance criteria, never the order in
@@ -48,18 +49,22 @@ approved source of truth before coding.
 
 Use the Nx targets (`serve`, `check`, `test` per app, `build` for web, and
 `pnpm nx affected -t <target>`); each `project.json` lists what exists.
-`apps/backend` is not a pnpm package; its targets run Podman Compose. Every gate
-a diff needs runs with `node scripts/claude/required-checks.mjs --base origin/main --run`.
+`apps/backend` is not a pnpm package; its targets run Podman Compose.
+`node scripts/claude/required-checks.mjs --base origin/main --run` runs the gates
+the committed diff maps to and prints `MANUAL` for the rest (backend lanes,
+browser QA), which are still yours to run.
 
 ## Working method
 
 - Start with `drively-repo-orientation` for unfamiliar or cross-app work.
-- Work only on the first unblocked canonical backlog ID assigned for the session.
-- Use `drively-planner` for cross-app, permission-sensitive, migration, payment, or multi-PR tasks.
+- Work only on the first unblocked canonical backlog ID assigned for the session,
+  never the next task of a detailed or historical roadmap.
+- Use `drively-planner` for cross-app, permission-sensitive, migration or payment tasks.
 - Keep changes coherent and reviewable; no opportunistic refactors inside a feature PR.
 - Update the feature and development docs in the same change as the behavior.
 - Never assume an external library API is current: use the pinned versions and
-  official documentation (Context7 for library docs).
+  official documentation (Context7 once the owner has signed in through `/mcp`,
+  the vendor's documentation site until then).
 - Path-scoped constraints live in `.claude/rules/*.md` and load with matching
   files; do not restate them here or in skills.
 
@@ -84,8 +89,10 @@ restates a file is not a lesson; correct the stale sentence instead.
 - **Delete, do not comment out**; git history is the archive. That covers a prop
   kept "so call sites do not change" and a variant nobody selects: an ignored
   prop is a bug, removed with its call sites, not marked `@deprecated`.
-- **Export nothing by habit**; a barrel re-exports what consumers import. Each app
-  names its unused-code gate (`knip` for `apps/web`).
+- **Export nothing by habit**; a barrel re-exports what consumers import. Once a
+  symbol is local, ESLint reports it if nothing uses it.
+- **Run the unused-code gate before finishing**: each app names it (`knip` for
+  `apps/web`), and it is outside `check` on purpose.
 
 ## One rule, one place
 
@@ -152,21 +159,27 @@ conforms, and your own diff's comments and test names are where to check.
 - Unattended loop: `drively-next-slice`; parallel analysis session in its own
   worktree: `drively-analysis-turn`.
 
-A `drively-*` skill takes precedence over a plugin skill for the same step. Of
-superpowers, `brainstorming` and `writing-plans` are the owner's interactive
+A `drively-*` skill replaces a plugin skill for the same step, it does not run
+beside it: `drively-debug-investigate` and `drively-test-triage` stand for
+`systematic-debugging`, `drively-test-and-verify` for
+`verification-before-completion`, `drively-reviewer` for `requesting-code-review`.
+Of superpowers, `brainstorming` and `writing-plans` are the owner's interactive
 planning process; `finishing-a-development-branch`, `subagent-driven-development`,
 `executing-plans` and `using-git-worktrees` are not used here (they merge
 locally, let subagents commit, or move the session off the loop's checkout).
+Inside the two loop skills no superpowers skill runs, and the `pr-review-toolkit`
+agents run only on the owner's request.
 
 ## Git and release safety
 
 Claude may never merge a PR on its own initiative; push to `main` or `master`;
-force-push, rebase, cherry-pick, amend a pushed commit or rewrite history; bypass
-branch protection; deploy, submit or update Expo/EAS, publish packages or images,
-or create releases; destroy databases, volumes, seed data or uncommitted work.
+force-push, rebase, cherry-pick, amend or rewrite history; bypass branch
+protection; deploy, submit or update Expo/EAS, publish packages or images, or
+create releases; destroy databases, volumes, seed data or uncommitted work.
 Claude may create commits, push only `claude/*`, and create/update PR metadata.
 `git pull --ff-only` keeps a branch current; a pull that cannot fast-forward is a
-divergence to surface, not to merge away.
+divergence to surface, not to merge away. Updating a local `main` is fine;
+pulling someone else's work into it to publish is not.
 
 Merging needs an explicit human instruction in the current conversation, for the
 PR it names, and goes only through `gh pr merge`, never a local merge into
@@ -204,7 +217,8 @@ report states.
   main agent owns every edit and all Git operations. A parallel session works in
   its own worktree, never beside another in one checkout.
 - Pass `model` explicitly: Sonnet for scouting, implementation and ordinary
-  review, Fable/Opus for architecture, security and difficult decisions.
+  review, Fable/Opus for architecture, security and difficult decisions. Do not
+  lower model quality to save context.
 - A PR is one coherent change that leaves the product working: the feature plus
   its tests and documentation. Size is not a gate; split only on separate
   concerns (a migration before the feature that uses it), and say what a large

@@ -7,6 +7,8 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell
 
 Do this before the first commit of a new task. The column names below are
 quoted from `docs/backlog/zadania.md`, which is Polish, so they stay in Polish.
+Inside `drively-next-slice`, selection and gates are its §2 and §3: skip steps
+1 to 4 here, and never skip a row there.
 
 1. Read the task row in `docs/backlog/zadania.md` and only the document its
    `Spec` column names. Order in the file is the priority, so do not go looking

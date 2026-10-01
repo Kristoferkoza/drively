@@ -9,9 +9,8 @@ SDK 54 is the current product baseline so the app remains usable with the select
 Nx targets for every app are listed once in `README.md`; this file adds only
 what is specific to `apps/mobile`.
 
-`lint` is part of `check`. It used to be held out while it reported real React
-findings in exam, payment, slot and school-switching logic; those are fixed and
-the target is clean, so a new one is a regression rather than a known debt.
+`lint` is part of `check` and the target is clean, so a new finding is a
+regression.
 
 Two rule exceptions survive, each on its own line with the reason above it: the
 offline-theory effect that writes the manifest to disk and reads the sizes back,
@@ -48,9 +47,8 @@ because JSON cannot hold a comment:
 Route files under `app/` are knip entries: Expo Router resolves them from the
 filesystem, so without that they would all read as unreferenced.
 
-Feature work goes through `drively-mobile-parity`, motion through
-`drively-mobile-animation`, and native or config APIs through the versioned SDK 54
-documentation (Context7 or docs.expo.dev). Any NativeWind setup guide for
+Native or config APIs go through the versioned SDK 54 documentation (Context7
+or docs.expo.dev). Any NativeWind setup guide for
 NativeWind 5/Tailwind 4 does not apply: this app intentionally uses NativeWind
 4/Tailwind 3.
 
@@ -98,21 +96,6 @@ NativeWind 5/Tailwind 4 does not apply: this app intentionally uses NativeWind
   `fullName(person, fallback)` in `src/lib/fullName.ts`; a learner's already
   arrives as `fullName` from the backend.
 - NativeWind class mapping is reliable for core React Native components; use `style` or a documented adapter for third-party components.
-
-## Product parity
-
-Before adding or porting a feature, invoke `drively-mobile-parity`:
-- backend/domain and the web panel define capability and edge cases;
-- mobile adapts navigation, hierarchy, interaction and information density;
-- do not copy desktop layouts or web server actions;
-- verify permissions, API errors, keyboard, back behavior, safe areas, touch targets and screen-reader output.
-
-## Motion
-
-Invoke `drively-mobile-animation` for animation, gestures or transition review.
-- Use Reanimated/native primitives, not CSS, DOM, Framer Motion or GSAP.
-- Support reduced motion through Reanimated/React Native APIs.
-- Verify on a relevant device or emulator with reduced motion on and off.
 
 ## Completion
 

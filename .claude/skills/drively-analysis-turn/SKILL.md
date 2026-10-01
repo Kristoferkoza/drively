@@ -2,7 +2,7 @@
 name: drively-analysis-turn
 description: One turn of the parallel analysis session, run one static analysis from a fixed rotation (duplicates, review of what the delivery loop merged, school isolation, docs and dead code, dependency vulnerabilities), append confirmed findings to docs/backlog/propozycje.md and self-merge that append. Use under /loop in a second session that works in its own git worktree beside drively-next-slice. Never touches the task queue.
 allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Agent(drively-reviewer), Agent(drively-security-reviewer), Agent(drively-scout), Skill
-disallowed-tools: AskUserQuestion
+disallowed-tools: AskUserQuestion, Workflow
 ---
 # Drively analysis turn
 
@@ -28,8 +28,9 @@ Stop, **end the loop**, report, and do nothing else if any of these holds:
 - The session is not in a worktree: `git rev-parse --git-dir` equals
   `git rev-parse --git-common-dir`. Running in the main checkout would collide
   with the delivery loop.
-- `<main>/.claude/runtime/stop-analysis` exists, where `<main>` is
-  `$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")`.
+- `<main>/.claude/runtime/stop-analysis` exists, where `<main>` is the parent of
+  the path `git rev-parse --path-format=absolute --git-common-dir` prints; test
+  that file in a second, plain call.
 - `git status --porcelain` in the worktree is not empty.
 - A PR with a `claude/analysis-` head is open
   (`gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("claude/analysis-"))] | length'`):
@@ -74,7 +75,7 @@ becomes a proposal. The traps each analysis has already hit are in
 [references/pitfalls.md](references/pitfalls.md); read the section for this
 turn's analysis before running it.
 
-- **duplicates**: `pnpm exec jscpd --reporters json --output "$TEMP/jscpd-analysis"`,
+- **duplicates**: `pnpm exec jscpd --reporters json --output .claude/runtime/jscpd-analysis`,
   then read `jscpd-report.json` (`duplicates[]`, file names relative to the
   roots in `.jscpd.json`, resolve them with Glob). Take the largest clones
   whose files no row in `zadania.md` or `propozycje.md` already names. Read both
@@ -136,13 +137,15 @@ Row format (one line each, appended after the last row of "Do decyzji"):
 `<n>` continues from the highest number already used for that date.
 
 ```bash
-git switch -q -c claude/analysis-<YYYYMMDD-HHMM>-<kind>
+git switch -q -c claude/analysis-<YYYYMMDD-HHMM>-<analysis>
 ```
 
-Edit `docs/backlog/propozycje.md`; the checkpoint hook commits it as `wip`.
-Do not fold history locally: the squash merge in §6 gives `main` one commit,
-and its `--subject` and body carry the English message
-(`docs(backlog): propose <n> <kind> findings`, a body naming what was analysed).
+`<analysis>` is the English rotation name from §3 (`dependencies`, not the
+row's Polish kind `zależność`): the guard refuses a non-ASCII branch name and a
+Polish commit subject. Edit `docs/backlog/propozycje.md`; the checkpoint hook
+commits it as `wip`. Do not fold history locally: the squash merge in §6 gives
+`main` one commit, and its `--subject` and body carry the English message
+(`docs(backlog): propose <n> <analysis> findings`, a body naming what was analysed).
 
 ## 6. Verify, publish, merge
 

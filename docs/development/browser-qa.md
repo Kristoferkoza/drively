@@ -107,36 +107,31 @@ row their browser QA before anyone read the PID.
 itself. A bare `pnpm nx build web` does not, if it reports `EBUSY`, run
 `node scripts/claude/dev-env.mjs stop` and build again.
 
-Known Windows quirk: an exited `drively-backend-backend-1` container can leave a
-stale podman-machine port forward on 8000 (TCP connects, HTTP hangs).
-`dev-env start` reclaims it via `compose up`; a port held by anything outside
-this repo's compose project is reported as a conflict and never touched.
+A port held by anything outside this repo's compose project is reported by
+`dev-env start` as a conflict and never touched.
 
-### Windows: dead netsh portproxy on 8000
+### Windows: port 8000 accepts and drops
 
-On at least one dev machine a leftover `netsh interface portproxy` rule
-(`0.0.0.0:8000 -> 127.0.0.1:8000`, held by `svchost`/iphlpsvc) intercepts the
-backend port: TCP connects but HTTP never answers, so `dev-env start` times
-out waiting for backend readiness even though the container is healthy.
-Removing the rule needs admin rights (`netsh interface portproxy delete
-v4tov4 listenport=8000 listenaddress=0.0.0.0`, then `wsl --shutdown`), which
-autonomous sessions must not do.
+Symptom: TCP to 8000 connects and the connection ends at once (or HTTP hangs),
+while the container is healthy and `ss` inside the podman machine shows the
+listener, so `dev-env start` times out on readiness.
 
-Session workaround (verified 2026-07-15):
+Cause: after the podman machine restarts, `nftables` keeps the DNAT rules of
+earlier containers, and the new container's rule is appended behind them, so
+traffic goes to an address nothing listens on. To confirm:
 
-1. publish the backend on an extra host port via the runtime-only override
-   `.claude/runtime/dev-env/compose.override.yml` (`8010:8000`):
-   `podman compose --project-directory apps/backend -f
-   apps/backend/docker-compose.yml -f
-   .claude/runtime/dev-env/compose.override.yml up -d`;
-2. start web manually with `INTERNAL_API_URL=http://127.0.0.1:8010
-   NEXT_PUBLIC_API_URL=http://127.0.0.1:8010 pnpm nx serve web`
-   (see `docs/development/environment.md` for what each variable does and why
-   a missing `NEXT_PUBLIC_API_URL` can crash the Windows dev server).
+1. a port of another project answers from the same shell in the machine, and
+   8000 does not, which rules out the relay and port publishing;
+2. `podman exec drively-backend-backend-1 python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/api/schema/').status)"`
+   prints 200, so the app is alive;
+3. `wsl -d podman-machine-default -e sh -c 'sudo -n nft -a list table ip nat'`
+   shows a `dnat to` address on 8000 that differs from
+   `podman inspect --format '{{.NetworkSettings.Networks}}' drively-backend-backend-1`.
 
-`dev-env.mjs` itself only knows port 8000, so `start`/`stop` do not manage
-this manual setup, stop the compose project and the web process yourself at
-the end of the session.
+Fix, inside the machine: `sudo nft delete rule ip nat <CHAIN> handle <N>` for
+each rule that points at an address with no container behind it; rules of other
+projects live in their own chains. `podman network reload --all` does not help,
+because it touches only containers that still exist.
 
 ## Clean-setup startup (baseline times)
 
@@ -146,15 +141,12 @@ Windows dev machine (Windows 11, podman machine, warm images) from a
 
 | App | Command | Cold time to ready | Notes |
 |---|---|---|---|
-| Backend | `podman compose … up -d` + `GET /api/schema/` | ~28 s (3 s compose-up + ~25 s Django boot) | Measured on the **8010 workaround port** (see the netsh section above); on `:8000` HTTP stays unresponsive well past `dev-env.mjs`'s 120 s readiness wait (observed 218 s and still hanging), the documented dead-netsh-portproxy defect still reproduces (container healthy, request hangs). |
+| Backend | `podman compose … up -d` + `GET /api/schema/` | ~28 s (3 s compose-up + ~25 s Django boot) | Measured on a side port while the stale DNAT rules above held 8000. |
 | Web | `pnpm nx serve web` + `GET :3001/` | ~24 s | Next.js dev "Ready" in <1 s; the number is Nx spin-up + first-request compile (first `GET /` ~5 s, then ~0.4 s). |
 | Mobile | `pnpm --dir apps/mobile exec expo export --platform android` | ~61 s | Headless Metro bundle, not one of the mobile gates (those are in `apps/mobile/CLAUDE.md`), exit 0, 7.24 MB Hermes bundle. Native device/emulator UI is **not** available in-session and was not run; interactive `expo start` not timed. |
 
 Backend + web are the `dev-env.mjs start` path; mobile is a separate Expo/Metro
-toolchain that `dev-env.mjs` does not manage. The backend `:8000` failure is the
-pre-existing baseline error above, reproduced here to confirm it, the
-admin-level `netsh` fix is still a human step, and the 8010 override is the
-sanctioned session workaround used for the measurement.
+toolchain that `dev-env.mjs` does not manage.
 
 ## Accessibility gate
 

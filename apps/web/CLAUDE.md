@@ -124,7 +124,6 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
 - A print document is built from `PrintSection` and `PrintRows`
   (`src/components/print/PrintSection.tsx`); never a local copy of either.
 - Preserve keyboard, screen-reader and focus behavior for dialogs, sheets, menus, forms and dense school-panel views.
-- Every data surface handles the four states of `DESIGN.md` (loading, empty, error, data); a missing permission gets its own message, and a destructive action goes through `ConfirmDialog`.
 - One way to show an error in content: `ErrorState` when a whole data
   section failed and offers a retry, `ErrorBox` when the message stands
   beside a form or an action. `NoticeBox` is `info` or `warning` only; both

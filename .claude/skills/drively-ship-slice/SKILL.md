@@ -6,8 +6,9 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell
 # Drively ship slice
 
 The default lifecycle for **one independent, self-contained slice**: a single PR
-that closes its own queue row and self-merges. Task selection and scope come
-from `drively-task-intake`; verification comes from `drively-test-and-verify`.
+that closes its own queue row and self-merges. Task selection comes from
+`drively-task-intake` with the owner and from `drively-next-slice` §2 without;
+verification comes from `drively-test-and-verify`.
 There is **no GitHub CI**: local gates are authoritative. Follow these steps by
 invoking this skill, not from memory: the steps skipped from memory (the branch,
 the subject) are the ones that have broken `main`.
@@ -15,8 +16,8 @@ the subject) are the ones that have broken `main`.
 ## Procedure
 
 1. **Branch first.** The tool call right after `git pull --ff-only` on `main`
-   is `git switch -c claude/<slug>`, before any Read of the row, any skill and
-   any edit (`claude/<task-id>/<slug>` is fine too). The branch guard refuses
+   is `git switch -c claude/<slug>`, before the first edit; reading on `main` is
+   fine (`claude/<task-id>/<slug>` is fine too). The branch guard refuses
    an edit to a tracked file on `main`, and that refusal means this step was
    skipped.
 2. **Implement + verify** one coherent slice via `drively-test-and-verify`. The

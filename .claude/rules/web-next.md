@@ -10,10 +10,8 @@ paths:
 - Every screen and every section handles four states: loading, empty, error,
   data (`DESIGN.md`). A missing permission is not an empty state, and a network
   error is not an empty result.
-- Validate backend responses with Zod at the feature boundary
-  (`docs/development/api.md`). Forms and mutations go through server actions,
-  following `docs/development/frontend-patterns.md`.
-- UI text is Polish, with its diacritics. Code identifiers are English.
+- Forms and mutations go through server actions, following
+  `docs/development/frontend-patterns.md`.
 - A branch over a closed union (a Zod enum, a status or action literal) names
   every member: a `Record<Union, T>` read through `safeGet` (`@/utils/safe-get`),
   or a `switch` whose `default` assigns the value to `never`. An if-chain or

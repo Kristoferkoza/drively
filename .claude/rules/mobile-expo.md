@@ -49,8 +49,3 @@ paths:
   module "<name>"`, and knip then reports unrelated dependencies as unused.
   That is drift, not the branch's change: merge the removal first and
   `git merge origin/main` into the other branches before judging their gates.
-- Parity with web means the same outcome for the user on frequent tasks, not a
-  copy of the desktop UI (skill `drively-mobile-parity`).
-- Animation and gestures go through Reanimated, following the
-  `drively-mobile-animation` skill. Respect reduced motion.
-- Publishing (EAS build/submit/update) is forbidden for the agent.

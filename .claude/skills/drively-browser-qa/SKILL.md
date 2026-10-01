@@ -37,7 +37,11 @@ answers 404 no matter what the environment says at run time: setting the
 variable on a finished build changes nothing, and neither does setting it on the
 server process. `node scripts/claude/web-e2e.mjs --marketplace [spec…]`
 rebuilds with the sales surface on, which is the only way to look at the
-checkout, the school search or a public school profile.
+checkout, the school search or a public school profile; `--driver-zone` does
+the same for the driver zone, and `--serve-only` with either flag keeps that
+build up for Playwright MCP. Which prefixes the pilot switches off is
+`DISABLED_PREFIXES` in `e2e/pilot-scope.spec.ts`: a 404 on one of them in the
+default build is the pilot, not the change.
 
 That lane is deliberately not the default one, because `e2e/pilot-scope.spec.ts`
 asserts those routes answer 404. A spec written for it therefore skips itself

@@ -9,9 +9,6 @@ Read the section for this turn's analysis before running it.
   construct: run each git command as its own plain call.
 - `C:\tmp` is not writable from this session. Keep the jscpd report, commit
   text and PR body under the worktree's `.claude/runtime/` (ignored by git).
-- `validate-doc-paths.mjs` is red in a worktree while `.claude/rules/web-next.md`
-  cites `apps/web/.next`, which exists only in the main checkout. That one
-  failure does not gate the proposals merge; `validate-proposals-append.mjs` does.
 - A skill that appears on disk mid-turn (after the worktree moves to a newer
   `origin/main`) is not in the Skill tool until the next session: read its
   `SKILL.md` directly.

@@ -3,7 +3,7 @@ name: drively-next-slice
 description: One turn of an unattended Drively session, resolve the queue's own answer to what comes next, deliver exactly that one row, then stop so the loop can turn again. Use when running without a human present, typically under /loop, or when asked to keep working through the queue until it runs dry. Not for picking a task interactively (that is drively-task-intake).
 argument-hint: "[--bramki <lista> | --bez-bramek]"
 allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Skill
-disallowed-tools: AskUserQuestion
+disallowed-tools: AskUserQuestion, Workflow
 ---
 # Drively next slice
 
@@ -20,11 +20,9 @@ session. A finished slice ends **the turn**. The loop keeps turning, and it is
 supposed to: an unattended session is many turns, not one.
 
 **End the loop only on a condition in §1, on exit code 1 or 3 in §2, or on the
-third parked row in §5.** Those are the complete list. A successful turn is not
-on it, and neither is a single parked row: parking hands the turn back exactly
-as finishing does. Neither is "the slice is
-done", "there is a natural stopping point", or "the instruction said to finish
-and stop", that instruction is about the turn.
+third parked row in §5.** That is the complete list: not a successful turn, not
+a single parked row (parking hands the turn back as finishing does), not "the
+slice is done" or "a natural stopping point".
 
 When a turn succeeds, report and hand control back, without calling the loop's
 stop control or announcing that the session is over.
@@ -105,9 +103,10 @@ Open only:
 
 Delegate anything wider to `drively-scout`, which returns a conclusion instead of
 file contents. Then follow **Mandatory routing** in the root `CLAUDE.md` for the
-kind of change the row implies. A skill that waits for an answer
-(`brainstorming`, `writing-plans`) never runs in this mode: nobody is there to
-give one, and a choice that needs the owner is a park under §5.
+kind of change the row implies. No superpowers skill runs in this mode: some
+wait for an answer, the rest hand steps to "your human partner", and nobody is
+there; the `drively-*` skill for the step is the one, and a choice that needs
+the owner is a park under §5.
 
 `gates` names what the row needs: `podman` a running backend, `playwright` a
 browser, `mobile-toolchain` an Expo lane. A gate you cannot start is a blocker:
@@ -126,10 +125,10 @@ its ID wherever another row names it in `Zależy od`. The proof is the pull
 request number in the history, not a state column, and a dependency is satisfied
 exactly when its ID is gone. Forgetting the second half fails the validator.
 
-Merging is authorized for this mode and only this mode: the row came from
-`--next --autonomiczne`, the local gates are green, and `validate-backlog.mjs`
-reports zero errors. Anything else stops at an open PR. See **Git and release
-safety** in the root `CLAUDE.md`.
+Merging is authorized for this mode and only this mode, on the four conditions
+of **Git and release safety** in the root `CLAUDE.md`: the selector's pick, green
+gates with zero `validate-backlog.mjs` errors, a PR that closes exactly its row,
+and `gh pr merge <N> --squash --subject …`. Anything else stops at an open PR.
 
 ## 5. Park a row that turns out to need the owner
 
@@ -154,9 +153,10 @@ Parking is a named operation with exactly these steps, and nothing beyond them:
 5. Select again from step 2 and keep going.
 
 **Three parked rows end the session.** Past that the queue is telling you the
-list is out of date, not that the rows are hard, and a fourth guess helps
-nobody. Report the three questions together, which is worth more to the owner
-than three separate stops.
+list is out of date, not that the rows are hard. Report the three questions
+together. When the loop ends with a park edit no delivered row has carried yet
+(the third park, or exit 3 after a park), push that branch and open its PR
+without merging, for the owner, then check out `main`.
 
 Park only what genuinely needs the owner: personal data, the law, money, or a
 product choice with no defensible default. A choice between two shades of the
@@ -171,13 +171,12 @@ abandoned slice, it is a turn that ends with a question instead of a pull
 request, and it leaves the tree just as clean.
 
 Leave nothing behind: `main` checked out and clean, the working branch gone both
-locally and on the origin, no open PR of your own.
+locally and on the origin, no open PR of your own but the parking PR of §5.
 
 Report, in at most five lines: the ID, what shipped, the PR number, whether the
-row was deleted or left open, and any warning from step 2. A parked row reports
-the ID, the question and how many parks the session has now used. Do not select the next
-row, do not summarize the session so far, and do not carry findings forward,
-write them into the list or into a PR, or let them go.
+row was deleted or left open, and any warning from step 2; a parked row reports
+the question and how many parks the session has used. Do not select the next
+row or summarize the session; write findings into the list or a PR, or let them go.
 
 Last, keep the loop alive per §0: on a self-paced `/loop`, schedule the next turn
 before you return. That call is part of finishing the turn, not an optional
@@ -193,7 +192,7 @@ extra.
   selectable. `Bez człowieka` may be changed in one case only, parking under §5,
   and only from `tak` towards `nie`. Widening it is how a turn hands itself work
   the owner withheld.
-- Never install a dependency, seed, or migrate a database that was not already
-  running. Those need a human and this mode has none.
+- Never install a dependency. Seed and migrate only the local development
+  database (`.claude/rules/security.md`); any other database is a stop.
 - A row that cannot be finished without a decision is never a guess. Park it
   under §5 and move on; the third park ends the session.

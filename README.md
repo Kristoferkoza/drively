@@ -32,7 +32,8 @@ pnpm nx knip web         # unused files, exports, types and dependencies
 pnpm nx serve backend    # podman compose up (API on port 8000) + the LAN bridge
 pnpm nx check backend    # ruff + black + mypy + migration drift + fast tests (SQLite, no db service); this is the backend gate
 pnpm nx test:fast backend  # the SQLite lane on its own
-pnpm nx test backend     # full pytest suite (PostgreSQL); see backend-django rule for the targeted lane
+pnpm nx test backend     # full pytest suite (PostgreSQL); drively-test-and-verify has the targeted lane
+pnpm nx run backend:migrations:check  # migration drift on its own; `check` already runs it
 pnpm nx typecheck backend  # mypy with the Django and DRF plugins on its own; `check` already runs it
 
 pnpm --dir apps/mobile start   # expo start; use this one to get the QR code
@@ -64,8 +65,8 @@ Get-CimInstance Win32_Process -Filter "ProcessId = (Get-NetTCPConnection -LocalP
 
 Stop that server in its own terminal. Do not free the port by killing the PID
 blind: on this machine the two ports are also used by container port forwards,
-and `docs/development/browser-qa.md` documents a Windows quirk on 8000 that a
-kill does not fix.
+and `docs/development/browser-qa.md` documents the stale podman DNAT rules on
+8000 that a kill does not fix.
 
 **Start the mobile dev server with `pnpm --dir apps/mobile start`, not through
 Nx, whenever you want to open the app on a phone.** Expo only renders the QR code

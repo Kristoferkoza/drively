@@ -155,9 +155,10 @@ Commit messages are English - subject and body. They share an audience with
 code comments (whoever reads the history to work out why a change happened),
 so they follow the same rule.
 
-PR descriptions stay Polish, as `CLAUDE.md` requires: they are a report for the
-product owner, not a code artifact. The boundary is `git log` in English,
-GitHub in Polish.
+A PR title is English too: the squash merge makes it the commit subject on
+`main`. PR descriptions and review replies stay Polish, as `CLAUDE.md` requires:
+they are a report for the product owner, not a code artifact. The boundary is
+`git log` in English, GitHub in Polish.
 
 This rule is forward-only. Git history is immutable and is not swept.
 
@@ -174,6 +175,9 @@ path, in any app or docs directory.
   Polish (product behavior), `docs/development/` in English (implementation).
   Both use ASCII kebab-case file names, so an English file name over a Polish
   document is correct, not a violation.
+- Agent instruction files (`CLAUDE.md` at every level, `.claude/rules/**`,
+  `.claude/skills/**`, `.claude/agents/**`) are English; a Polish label they
+  quote stays Polish inside quotation marks.
 
 ## Punctuation: no long dash
 

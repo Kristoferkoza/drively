@@ -12,6 +12,8 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell
    `node scripts/claude/required-checks.mjs --base origin/main --run`. It exits
    non-zero on any failure and prints `MANUAL` for the steps it cannot run
    itself (the backend lanes below, browser QA), which are still yours to run.
+   It maps `git diff origin/main...HEAD`, commits only, so a change made through
+   Bash (`sed`, a formatter) and not yet committed gets no gate: commit first.
 5. Report exact commands and observed outcomes. Never claim an unobserved pass.
    A gate that was already red on `main` is reported as such, with the evidence
    (the same command on `origin/main`), not silently skipped.
@@ -66,6 +68,10 @@ Backend in the main checkout:
   `until grep -q "EXIT=" "$TEMP/pytest.log"; do sleep 10; done` in the
   foreground, repeated if it hits the cap. Under `/loop` an idle session takes
   the next loop prompt, and it lands on your branch in the middle of the slice.
+- `compose run` leaves the `backend` service stopped, and a web build after it
+  fails prerendering with `ECONNREFUSED 127.0.0.1:8000`: run
+  `node scripts/claude/dev-env.mjs start --backend-only` before a build or e2e.
+  `dev-env stop` stops backend containers it did not start, too.
 - Skipping the full lane is a judgement, not a default: confirm the blast radius
   with a `git grep` for importers of the changed code, and say in the pull
   request which suite stood in for it. Authorization, queries and migrations
@@ -79,8 +85,9 @@ Backend in an isolated worktree:
 
 The wrapper reads Compose configuration and the ignored `.env` from the main checkout but bind-mounts backend code from the current worktree. The agent must never read the `.env` file itself.
 Tests may invoke `seed_demo_data` internally against pytest's isolated test
-database through the wrapper. Running the command itself against the local
-development database follows `.claude/rules/demo-data.md`.
+database through the wrapper. Running the command itself is allowed against the
+local development database only (`.claude/rules/security.md`); its flags are in
+`.claude/rules/demo-data.md`.
 
 Cross-app:
 - run every affected app lane;

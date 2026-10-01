@@ -388,7 +388,7 @@ at a reachable backend and the public pages prerender with content:
 
 ```bash
 podman build -f apps/web/Dockerfile \
-  --build-arg INTERNAL_API_URL=http://host.containers.internal:8010 \
+  --build-arg INTERNAL_API_URL=http://host.containers.internal:8000 \
   -t drively-web .
 ```
 

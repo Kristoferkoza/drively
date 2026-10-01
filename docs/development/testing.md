@@ -96,7 +96,9 @@ The Nx targets are in `README.md`. Which of the two lanes a change needs is the
 part that belongs here.
 
 `check backend` is the quick local gate on SQLite with no database service;
-the full suite runs against PostgreSQL and must pass before merge.
+the full suite runs against PostgreSQL. Authorization, queries and migrations
+always take the full suite; skipping it for anything else is a judgement the PR
+states (`drively-test-and-verify`).
 
 `pnpm nx typecheck backend` runs mypy (`mypy apps config` in the container) with
 the Django and DRF plugins, in the default mode that checks annotated functions
