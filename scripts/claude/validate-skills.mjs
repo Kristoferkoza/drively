@@ -9,8 +9,19 @@ import { parseFrontmatter, splitCommaList } from "./md-frontmatter.mjs";
 
 const SKILL_ROOTS = [".claude/skills", "apps/web/.claude/skills", "apps/mobile/.claude/skills"];
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const TOOL_PATTERN = /^(?:(?:Agent|Bash|Edit|Glob|Grep|PowerShell|Read|Skill|WebFetch|WebSearch|Workflow|Write)(?:\([^)]+\))?|mcp__[A-Za-z0-9_*-]+)$/;
+const TOOL_PATTERN = /^(?:(?:Agent|AskUserQuestion|Bash|Edit|EnterWorktree|ExitWorktree|Glob|Grep|LSP|Monitor|NotebookEdit|PowerShell|Read|ScheduleWakeup|SendMessage|Skill|TaskStop|ToolSearch|WebFetch|WebSearch|Workflow|Write)(?:\([^)]+\))?|mcp__[A-Za-z0-9_*-]+)$/;
+// The frontmatter Claude Code reads (code.claude.com/docs/en/skills); a typo such as
+// `allowed_tools` is otherwise ignored without a word.
+const KNOWN_KEYS = new Set([
+  "name", "description", "when_to_use", "argument-hint", "arguments", "disable-model-invocation", "user-invocable",
+  "allowed-tools", "disallowed-tools", "model", "effort", "context", "agent", "background", "hooks", "paths", "shell",
+  "metadata", "license", "compatibility",
+]);
+// The loops and the skills they call: disable-model-invocation would stop /loop and the
+// Skill tool from running them, which ends the unattended session on its first turn.
+const LOOP_SKILLS = new Set(["drively-next-slice", "drively-analysis-turn", "drively-ship-slice", "drively-test-and-verify"]);
 const MAX_SKILL_LINES = 200;
+const MAX_VENDORED_SKILL_LINES = 500;
 const MAX_REFERENCE_LINES = 300;
 const MAX_DESCRIPTION_LENGTH = 1024;
 const MIN_DESCRIPTION_LENGTH = 40;
@@ -119,8 +130,16 @@ export function validateSkill({ root, skillDir, nxTargets }) {
       && !["true", "false"].includes(String(data["disable-model-invocation"]))) {
     report("disable-model-invocation must be true or false");
   }
-  for (const tool of splitCommaList(data["allowed-tools"] ?? [])) {
-    if (!TOOL_PATTERN.test(tool)) report(`allowed-tools entry '${tool}' is not a known tool form`);
+  if (LOOP_SKILLS.has(skillName) && String(data["disable-model-invocation"]) === "true") {
+    report("a loop skill must stay model-invocable: disable-model-invocation stops /loop and the Skill tool from running it");
+  }
+  for (const key of Object.keys(data)) {
+    if (!KNOWN_KEYS.has(key)) report(`frontmatter key '${key}' is not one Claude Code reads`);
+  }
+  for (const field of ["allowed-tools", "disallowed-tools"]) {
+    for (const tool of splitCommaList(data[field] ?? [])) {
+      if (!TOOL_PATTERN.test(tool)) report(`${field} entry '${tool}' is not a known tool form`);
+    }
   }
 
   const lineCount = raw.split(/\r?\n/).length;
@@ -189,7 +208,20 @@ export function validateSkills({ root }) {
       if (!entry.isDirectory()) continue;
       const skillDir = `${skillRoot}/${entry.name}`;
       if (!entry.name.startsWith("drively-")) {
+        // A vendored skill keeps its upstream layout, but it still has to load and stay readable.
         skipped.push(skillDir);
+        const skillFile = path.join(absolute, entry.name, "SKILL.md");
+        if (!fs.existsSync(skillFile)) {
+          errors.push(`${skillDir}: SKILL.md is missing`);
+          continue;
+        }
+        const raw = fs.readFileSync(skillFile, "utf8");
+        const { ok, error, data } = parseFrontmatter(raw);
+        if (!ok) errors.push(`${skillDir}: SKILL.md frontmatter: ${error}`);
+        else if (!data.description) errors.push(`${skillDir}: frontmatter is missing description`);
+        else if (data.name && data.name !== entry.name) errors.push(`${skillDir}: name '${data.name}' does not match directory`);
+        const lines = raw.split(/\r?\n/).length;
+        if (lines > MAX_VENDORED_SKILL_LINES) errors.push(`${skillDir}: SKILL.md has ${lines} lines; a vendored skill stays under ${MAX_VENDORED_SKILL_LINES}`);
         continue;
       }
       owned.push({ skillDir, ...validateSkill({ root, skillDir, nxTargets: loadNxTargets(root) }) });

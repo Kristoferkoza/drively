@@ -26,5 +26,11 @@ outside the skill directory (none are required by `SKILL.md`).
 
 ## Local changes
 
-Whitespace and line-ending normalization only; no semantic changes. No install script
-was run; the skill was copied from a shallow clone of the upstream repository.
+- Whitespace and line-ending normalization. No install script was run; the skill
+  was copied from a shallow clone of the upstream repository.
+- The HTML report mode of the audit workflow was removed (unused here, 46 percent
+  of the skill); `workflows/audit.md` says so where it was, and the description
+  now names the terminal report.
+
+A copy of the unmodified upstream skill may also sit in `~/.claude/skills` on a
+machine; inside `apps/web` the copy here is the one to use.

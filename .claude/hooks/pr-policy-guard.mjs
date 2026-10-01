@@ -7,7 +7,15 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { checkCommandSafety, commandWords, liveContext, parseGit, splitCommands } from "./git-safety.mjs";
+import {
+  READ_ONLY_AGENTS,
+  checkCommandSafety,
+  checkReadOnlyAgent,
+  commandWords,
+  liveContext,
+  parseGit,
+  splitCommands,
+} from "./git-safety.mjs";
 
 const VALIDATOR = "scripts/claude/check-pr-content.mjs";
 // This runs before every shell command, so both waits (stdin and the validator) carry their own
@@ -144,8 +152,10 @@ export function inspect({
   validate = runValidator,
   context = liveContext(cwd),
   powershell = false,
+  agentType = null,
 }) {
   const problems = checkCommandSafety(command, context, { powershell });
+  if (READ_ONLY_AGENTS.has(agentType)) problems.push(...checkReadOnlyAgent(command, { powershell }));
   const publication = findPublication(command, { powershell });
   if (!publication) return problems;
 
@@ -181,6 +191,9 @@ export function inspect({
       problems.push("Polish text in a commit message; git log is English and the PR description is Polish");
     }
   } else if (kind === "pr-create" || kind === "pr-edit") {
+    // The title becomes the commit subject on main when the PR is squash-merged.
+    const title = flagValues(args, "--title", "-t").join("\n").replace(QUOTED_LABEL, "");
+    if (POLISH_LETTER.test(title)) problems.push("Polish text in a PR title; the title becomes the English commit subject on main");
     const body = flagValue(args, "--body") ?? fileText;
     if (body.trim()) {
       const failure = validate({ cwd, body, base: flagValue(args, "--base") ?? "main" });
@@ -229,7 +242,7 @@ async function main() {
 
   let problems;
   try {
-    problems = inspect({ command, cwd, powershell: tool === "PowerShell" });
+    problems = inspect({ command, cwd, powershell: tool === "PowerShell", agentType: input?.agent_type ?? null });
   } catch (error) {
     // A guard that crashes must not become a wall in front of every commit.
     process.stderr.write(`pr-policy-guard skipped: ${error.message}\n`);

@@ -137,7 +137,6 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
 - New substantial UI: use `frontend-design`.
 - Existing UI audit/polish: use `drively-web-design-review` and the chosen audit tool.
 - Substantial motion: use the pinned web-only `design-motion-principles` skill. It is the sole motion authority.
-- Palette, font pairing or chart-type lookup: `ui-ux-pro-max`, reference only, never leading a design.
 - Respect reduced motion and test interaction with Playwright.
 - Never apply web animation implementations to `apps/mobile`.
 

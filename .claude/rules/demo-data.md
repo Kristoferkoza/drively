@@ -2,7 +2,7 @@
 paths:
   - "apps/backend/apps/common/demo_seed/**"
   - "apps/backend/apps/common/management/commands/seed_demo_data.py"
-  - "apps/backend/tests/**/seed*"
+  - "apps/backend/tests/**/*seed*"
 ---
 # Demo data and seeds
 
@@ -22,17 +22,19 @@ Learned from real regressions in this repository:
 - The seed must be deterministic and idempotent: running it again neither piles
   up duplicates nor changes existing data without a reset flag.
 - **`seed_demo_data` without `--with-synthetic-school-data` leaves the browser
-  suite with nothing to test.** The bare command resets the demo users and their
-  progress and reports success, but it does not recreate the synthetic school
-  workflow, so the learner has no course and roughly half the suite fails on the
-  assertion that the demo learner has one. Measured 2026-09-13: two full runs
-  lost to it. Reseeding before a browser session means passing that flag.
-- `seed_demo_data` may be run against the local development database, typically
-  to prepare data before a Playwright session. Never against a production or an
-  unidentified one: the command resets demo records and has no dry run, so
-  confirm which database you are pointed at first. Pytest tests that call the
-  command against an isolated test database are allowed, and are the preferred
-  way to verify it.
+  suite with nothing to test.** The bare command resets the demo users and the
+  staff memberships of the demo school and reports success, but does not
+  recreate the synthetic school workflow: the learner has no course, `/szkoly`
+  is empty for the owner, and about half the browser suite fails. Reseeding
+  before a browser session means passing that flag, then signing in again,
+  since the seed also resets demo sessions; then open one representative
+  account per role before driving the browser.
+- Where and when the command may run is `.claude/rules/security.md`. Pytest
+  tests that call it against an isolated test database are the preferred way
+  to verify it.
+- Changing what the seed generates is a code change: say which users, schools,
+  courses and offers it creates, updates or resets, and cover the new shape
+  with a deterministic test before it lands.
 - Demo accounts: the `drively.com` domain and a shared password defined in
   `apps/backend/apps/common/demo_seed/constants.py`. Do not hard-code either
   value anywhere else, import the constants.

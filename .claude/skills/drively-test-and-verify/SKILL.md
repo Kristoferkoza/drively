@@ -46,7 +46,12 @@ Mobile:
 - `pnpm --dir apps/mobile test` when Jest coverage is relevant
 
 Backend in the main checkout:
-- `pnpm nx check backend`
+- `pnpm nx check backend`; a cache hit prints `Successfully ran target` with no
+  pytest summary, so a missing `NNN passed` line means the tests did not run:
+  repeat with `--skip-nx-cache`
+- a PostgreSQL run killed midway leaves connections on the `test_*` databases,
+  and the next run fails in bulk in unrelated areas. Clear them first:
+  `podman exec drively-backend-db-1 psql -U drively -d drively -tc "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname LIKE 'test%' AND pid <> pg_backend_pid();"`
 - targeted pytest while iterating
 - While iterating, run the touched area directly as a single container:
   `podman compose run --rm backend pytest tests/<area> -n 0 [-p no:cacheprovider]`
@@ -74,8 +79,8 @@ Backend in an isolated worktree:
 
 The wrapper reads Compose configuration and the ignored `.env` from the main checkout but bind-mounts backend code from the current worktree. The agent must never read the `.env` file itself.
 Tests may invoke `seed_demo_data` internally against pytest's isolated test
-database. That remains a test and is permitted through the wrapper; never invoke
-the management command itself outside an approved interactive session.
+database through the wrapper. Running the command itself against the local
+development database follows `.claude/rules/demo-data.md`.
 
 Cross-app:
 - run every affected app lane;

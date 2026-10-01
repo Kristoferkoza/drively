@@ -45,17 +45,17 @@ const cases = [
     expect: (result) => result.errors.some((error) => error.includes("'Hammer'")),
   },
   {
-    name: "agent reference to undefined agent fails",
-    files: { ".claude/agents/drively-coordinator.md": agentMd("drively-coordinator", { tools: "Read, Agent(drively-ghost)" }) },
-    expect: (result) => result.errors.some((error) => error.includes("undefined subagent")),
-  },
-  {
-    name: "agent reference to defined agent passes",
+    name: "a typed Agent tool fails, since a subagent ignores the type list",
     files: {
       ".claude/agents/drively-coordinator.md": agentMd("drively-coordinator", { tools: "Read, StructuredOutput, Agent(drively-scout)" }),
       ".claude/agents/drively-scout.md": agentMd("drively-scout"),
     },
-    expect: (result) => result.errors.length === 0,
+    expect: (result) => result.errors.some((error) => error.includes("spawn any agent type")),
+  },
+  {
+    name: "memory fails, since it grants Write and Edit",
+    files: { ".claude/agents/drively-scout.md": agentMd("drively-scout").replace("tools:", "memory: project\ntools:") },
+    expect: (result) => result.errors.some((error) => error.includes("memory grants")),
   },
   {
     name: "StructuredOutput is a known tool",
@@ -63,9 +63,9 @@ const cases = [
     expect: (result) => result.errors.length === 0,
   },
   {
-    name: "self delegation fails",
-    files: { ".claude/agents/drively-scout.md": agentMd("drively-scout", { tools: "Read, Agent(drively-scout)" }) },
-    expect: (result) => result.errors.some((error) => error.includes("delegate to itself")),
+    name: "an untyped Agent tool fails too",
+    files: { ".claude/agents/drively-scout.md": agentMd("drively-scout", { tools: "Read, Agent" }) },
+    expect: (result) => result.errors.some((error) => error.includes("spawn any agent type")),
   },
   {
     name: "name must match file name",

@@ -1,6 +1,7 @@
 ---
 name: drively-stacked-pr
 description: Publish one bounded Drively slice as part of a dependent PR stack, without waiting for the parent to merge. Use when a slice genuinely builds on an unmerged one; a standalone slice uses drively-ship-slice.
+disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash, PowerShell
 ---
 # Drively stacked PR
@@ -21,6 +22,21 @@ means a schema or shared refactor has to land under the change that uses it.
 Everything else about the slice itself, verification, the Polish PR body, the
 metadata block, closing the queue row and the merge policy, is identical to
 `drively-ship-slice`; read it there rather than keeping a second copy here.
+Only the owner starts a stack (this skill runs on `/drively-stacked-pr`, never
+on its own): an unattended loop cannot self-merge a PR whose base is not `main`.
+
+## Merging a stack
+
+- Before merging a parent, retarget its child to `main`
+  (`gh pr edit <child> --base main`). Merging the parent with
+  `--delete-branch`, or any squash of the base, can **close** the child, and a
+  closed PR whose base is gone can be neither retargeted nor reopened.
+- After the parent lands, `git fetch` before `git merge origin/main` into the
+  child: a stale `origin/main` answers "Already up to date" and hides the
+  conflict.
+- A child closed anyway: `git diff <old-base>..<child-branch> > child.patch`,
+  `git apply` it on a fresh branch from `origin/main`, and open a new PR that
+  names the closed one.
 
 ## Blocked slices
 

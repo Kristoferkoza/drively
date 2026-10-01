@@ -1,6 +1,6 @@
 ---
 name: drively-web-design-review
-description: Use for user-facing Drively web design review, accessibility, responsive behavior, visual hierarchy and polish. Routes authoring and audit tools deliberately so frontend-design, motion review, Ponytail and code-simplifier do not all run automatically.
+description: Use for user-facing Drively web design review, accessibility, responsive behavior, visual hierarchy and polish. Routes authoring and audit tools deliberately so frontend-design, motion review, Ponytail and /simplify do not all run automatically.
 allowed-tools: Read, Grep, Glob
 ---
 # Drively web design review
@@ -8,10 +8,10 @@ allowed-tools: Read, Grep, Glob
 Choose lanes by task:
 - New visual direction or substantial screen: `frontend-design` for authoring.
 - Existing UI audit/polish/hardening: work from `DESIGN.md` par. 5 and the Always verify list below.
-- Substantial animation or transition: use the pinned `design-motion-principles` web skill in create or audit mode. It is the only motion authority; `ui-ux-pro-max` no longer carries an animation section precisely because it prescribed fixed durations that contradict it.
-- Concrete palette, font pairing or chart-type lookup: `ui-ux-pro-max`, as a reference only. It never leads a design or an audit.
+- Substantial animation or transition: use the pinned `design-motion-principles` web skill in create or audit mode. It is the only motion authority.
+- Palette and type: `DESIGN.md` and the tokens (`apps/web/src/app/globals.css`, mirrored by `apps/mobile/src/theme/tokens.json`), never an outside catalogue.
 - Scope/YAGNI review: Ponytail.
-- Local readability cleanup after tests: `code-simplifier`.
+- Local readability cleanup after tests: the built-in `/simplify`.
 
 Do not run every lane by default.
 

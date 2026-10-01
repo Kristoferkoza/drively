@@ -1,7 +1,8 @@
 ---
 name: drively-analysis-turn
 description: One turn of the parallel analysis session, run one static analysis from a fixed rotation (duplicates, review of what the delivery loop merged, school isolation, docs and dead code, dependency vulnerabilities), append confirmed findings to docs/backlog/propozycje.md and self-merge that append. Use under /loop in a second session that works in its own git worktree beside drively-next-slice. Never touches the task queue.
-allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Agent, Skill
+allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Agent(drively-reviewer), Agent(drively-security-reviewer), Agent(drively-scout), Skill
+disallowed-tools: AskUserQuestion
 ---
 # Drively analysis turn
 
@@ -66,9 +67,12 @@ Before a worktree is ever removed, drop the link alone with
 `cmd /c rmdir <worktree>\node_modules`, so no recursive delete follows it into
 the main checkout.
 
-Subagents are read-only. Pass `model` explicitly, forbid edits, git state
-changes, `npx` and installs in the prompt, and verify every finding they
-return yourself before it becomes a proposal.
+Subagents are read-only, and the publication guard holds the drively ones to
+reads. Pass `model` explicitly, forbid edits, git state changes, `npx` and
+installs in the prompt, and verify every finding they return yourself before it
+becomes a proposal. The traps each analysis has already hit are in
+[references/pitfalls.md](references/pitfalls.md); read the section for this
+turn's analysis before running it.
 
 - **duplicates**: `pnpm exec jscpd --reporters json --output "$TEMP/jscpd-analysis"`,
   then read `jscpd-report.json` (`duplicates[]`, file names relative to the
@@ -133,13 +137,12 @@ Row format (one line each, appended after the last row of "Do decyzji"):
 
 ```bash
 git switch -q -c claude/analysis-<YYYYMMDD-HHMM>-<kind>
-BASE=$(git rev-parse HEAD)
 ```
 
-Edit `docs/backlog/propozycje.md`, then fold any auto-checkpoints into one
-commit: `git reset --soft "$BASE"`, then `git commit` with an English message
-(`docs(backlog): propose <n> <kind> findings`, a body naming what was
-analysed). Never reset onto a moved `origin/main`.
+Edit `docs/backlog/propozycje.md`; the checkpoint hook commits it as `wip`.
+Do not fold history locally: the squash merge in §6 gives `main` one commit,
+and its `--subject` and body carry the English message
+(`docs(backlog): propose <n> <kind> findings`, a body naming what was analysed).
 
 ## 6. Verify, publish, merge
 
@@ -154,7 +157,7 @@ Green, then push and open the PR with a Polish body (`## Cel`,
 ```bash
 git push -q -u origin HEAD
 gh pr create --base main --title "<commit subject>" --body-file <path>
-gh pr merge <N> --squash --subject "<commit subject> (#<N>)"
+gh pr merge <N> --squash --subject "<commit subject> (#<N>)" --body-file <English body>
 ```
 
 `<N>` is the number `gh pr create` printed: read it, then merge in a separate

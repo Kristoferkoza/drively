@@ -1,7 +1,9 @@
 ---
 name: drively-next-slice
 description: One turn of an unattended Drively session, resolve the queue's own answer to what comes next, deliver exactly that one row, then stop so the loop can turn again. Use when running without a human present, typically under /loop, or when asked to keep working through the queue until it runs dry. Not for picking a task interactively (that is drively-task-intake).
+argument-hint: "[--bramki <lista> | --bez-bramek]"
 allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Skill
+disallowed-tools: AskUserQuestion
 ---
 # Drively next slice
 
@@ -24,9 +26,8 @@ as finishing does. Neither is "the slice is
 done", "there is a natural stopping point", or "the instruction said to finish
 and stop", that instruction is about the turn.
 
-When a turn succeeds, report and hand control back. Do not call the loop's stop
-control, do not announce that the session is over, and do not treat your own
-report as a handover.
+When a turn succeeds, report and hand control back, without calling the loop's
+stop control or announcing that the session is over.
 
 **Handing control back is an action, not the absence of one, in one of the two
 modes.** `/loop <interval> …` re-fires on a timer and needs nothing from you.
@@ -47,13 +48,11 @@ Stop, **end the loop**, report, and select nothing if any of these holds:
   `main`. A leftover working tree means the previous turn did not land; hand it
   to the human instead of building on it.
 - `gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("claude/") and (startswith("claude/analysis-") | not))] | length'`
-  is not `0`. `gh pr list --head` filters on an exact ref and would never
-  match a glob; the `--json`/`--jq` form above actually works. An open PR is a
-  turn that did not land; a second turn on top of it stacks on a base that
-  never merged. Report the number and stop. `claude/analysis-*` is the parallel
-  analysis session (`drively-analysis-turn`): it only appends to
-  `docs/backlog/propozycje.md`, which this loop never reads, so its open PR is
-  no base for a slice.
+  is not `0` (`--head` takes an exact ref, not a glob). An open PR is a turn
+  that did not land; a second turn on top of it stacks on a base that never
+  merged. Report the number and stop. `claude/analysis-*` is the parallel
+  analysis session: it only appends to `docs/backlog/propozycje.md`, which this
+  loop never reads, so its open PR is no base for a slice.
 
 These describe a turn that ended without landing. A loop prompt that arrives
 while this conversation is still inside its own turn (its own branch, its own
@@ -106,7 +105,9 @@ Open only:
 
 Delegate anything wider to `drively-scout`, which returns a conclusion instead of
 file contents. Then follow **Mandatory routing** in the root `CLAUDE.md` for the
-kind of change the row implies.
+kind of change the row implies. A skill that waits for an answer
+(`brainstorming`, `writing-plans`) never runs in this mode: nobody is there to
+give one, and a choice that needs the owner is a park under §5.
 
 `gates` names what the row needs: `podman` a running backend, `playwright` a
 browser, `mobile-toolchain` an Expo lane. A gate you cannot start is a blocker:
@@ -133,17 +134,20 @@ safety** in the root `CLAUDE.md`.
 ## 5. Park a row that turns out to need the owner
 
 A row marked `tak` sometimes turns out, once the code is open, to rest on a
-decision only the owner can make. Until 2026-09-05 that ended the loop, and an
-overnight run could die on its first turn over a question worth one sentence.
-The owner's ruling of that date: **park the row and take the next one.**
+decision only the owner can make. Ending the loop there lets an overnight run
+die on its first turn over a question worth one sentence, so **park the row and
+take the next one.**
 
 Parking is a named operation with exactly these steps, and nothing beyond them:
 
 1. Abandon the branch cleanly. Nothing half-finished is pushed, no PR is opened,
    `main` is checked out and clean before you go on. A parked row leaves no code.
-2. Write the question into the row's outcome column, in the form the owner can
-   answer without opening the file you were in: what you found, which two or
-   three ways forward exist, and what each costs.
+2. Branch off `main` (the branch guard refuses an edit on `main`), then write
+   the question into the row's outcome column, in the form the owner can answer
+   without opening the file you were in: what you found, which two or three ways
+   forward exist, and what each costs. A PR of its own would close no row and
+   could not self-merge, so this edit ships in the PR of the next row you
+   deliver: select after the edit, then `git branch -m` to that row's ID.
 3. Set that row's `Bez człowieka` to `nie`. **This is the only edit to that
    column any turn may make**, and only here, and only downward.
 4. Leave the row where it is. Parking is not reordering.

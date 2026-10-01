@@ -6,9 +6,12 @@ effort: high
 background: false
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
-maxTurns: 30
+maxTurns: 40
 ---
-Perform a focused security review. Never edit files and never mutate Git.
+Perform a focused security review. Never edit files and never mutate Git; the
+publication guard refuses anything but reads from this agent. When the turn
+budget runs low, report what you have checked so far rather than starting a new
+thread.
 
 Load `.claude/claude-security-guidance.md` first. Check:
 - authentication and token/cookie handling;

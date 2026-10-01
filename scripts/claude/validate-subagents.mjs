@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Deterministic validator for the .claude/agents/*.md subagent definitions.
-// Encodes the repository policy: narrow tools, one editing role, no wildcard
-// access, and Agent()/mcpServers references that actually exist.
+// Encodes the repository policy: narrow tools, no editing role, no wildcard
+// access, no Agent tool, and mcpServers references that actually exist.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,8 +10,14 @@ import { parseFrontmatter, splitCommaList } from "./md-frontmatter.mjs";
 const AGENTS_DIR = ".claude/agents";
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const BASE_TOOLS = new Set(["Read", "Grep", "Glob", "Edit", "Write", "Bash", "PowerShell", "Skill", "StructuredOutput"]);
-const MODELS = new Set(["sonnet", "opus", "haiku", "inherit"]);
-const EFFORTS = new Set(["low", "medium", "high"]);
+const MODELS = new Set(["sonnet", "opus", "haiku", "fable", "inherit"]);
+const EFFORTS = new Set(["low", "medium", "high", "xhigh", "max"]);
+// The frontmatter Claude Code reads (code.claude.com/docs/en/sub-agents). `memory` is left out on
+// purpose: it grants Read, Write and Edit whatever `tools` says, which would break read-only.
+const KNOWN_KEYS = new Set([
+  "name", "description", "tools", "disallowedTools", "model", "permissionMode", "maxTurns", "skills", "mcpServers",
+  "hooks", "background", "effort", "isolation", "color", "initialPrompt", "omitClaudeMd",
+]);
 const PERMISSION_MODES = new Set(["plan", "default", "acceptEdits", "dontAsk"]);
 // Every subagent is read-only by policy; the main agent owns all edits and Git.
 const EDITING_AGENTS = new Set();
@@ -76,6 +82,10 @@ export function validateSubagents({ root }) {
       report(`maxTurns '${data.maxTurns}' must be a positive integer`);
     }
     if (data.isolation !== undefined && data.isolation !== "worktree") report(`isolation '${data.isolation}' is not supported`);
+    for (const key of Object.keys(data)) {
+      if (key === "memory") report("memory grants Read, Write and Edit whatever tools says; subagents here are read-only");
+      else if (!KNOWN_KEYS.has(key)) report(`frontmatter key '${key}' is not one Claude Code reads`);
+    }
 
     definitions.set(data.name ?? expectedName, { agentRef, data, tools });
   }
@@ -90,10 +100,10 @@ export function validateSubagents({ root }) {
     for (const tool of tools) {
       const parsed = toolKind(tool);
       if (parsed.kind === "unknown") report(`tool '${tool}' is not a known tool form`);
-      if (parsed.kind === "agent" && !definitions.has(parsed.target)) {
-        report(`Agent(${parsed.target}) references an undefined subagent`);
+      // In a subagent the type list in Agent(...) is ignored, so it may spawn any type, an editing one included.
+      if (parsed.kind === "agent" || tool === "Agent") {
+        report(`${tool} lets a subagent spawn any agent type; the type list only binds the main thread`);
       }
-      if (parsed.kind === "agent" && parsed.target === name) report("subagent must not delegate to itself");
     }
     for (const server of splitCommaList(data.mcpServers ?? [])) {
       if (mcpServers === null) report(`mcpServers names '${server}' but .mcp.json does not exist`);

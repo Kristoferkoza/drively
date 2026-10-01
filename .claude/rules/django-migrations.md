@@ -21,17 +21,26 @@ paths:
   `course_document_attachment_upload_path` in `apps/schools/models/utils.py`
   are the precedent.
 - After every model change, check that the state still agrees:
-  `python manage.py makemigrations --check --dry-run` (in the container, through
-  the backend wrapper). Drift between models and migrations blocks the PR.
+  `pnpm nx run backend:migrations:check`. Drift between models and migrations
+  blocks the PR.
+- Deleting a model: the autodetector removes its fields one by one
+  (`RemoveField`) and puts `DeleteModel` last, so a `UniqueConstraint` naming a
+  removed column raises `FieldDoesNotExist` at `migrate` although
+  `makemigrations` passed. Drop the `RemoveField` operations of the deleted
+  model and move `DeleteModel` before the field removals in related tables.
+- A data migration that creates content also runs on every test database
+  (`pytest.ini` has no `--no-migrations`), and it breaks each test that counts
+  rows globally (`objects.count() == 0`, `totalCount == 1`). Count them first
+  (`grep -rn "objects.count()\|totalCount" apps/backend/tests/<area>`). The
+  repair that is not a weakened assertion: measure before and after, or clear
+  the start state the test builds on explicitly.
 - A numbering conflict (two migrations with the same number on different
   branches) is resolved with `makemigrations --merge` after looking at what each
   one does, never by renumbering files by hand.
 - A data migration (`RunPython`) needs all four: a reverse plan, `apps.get_model`
   rather than an imported model, no application model imports, and a test on
   representative data.
-- Which databases a migration may run against, and when that needs a human, is
-  decided in `.claude/rules/security.md` alone (the local development database
-  without asking, anything else with approval). Pytest test databases migrate
-  themselves, and that is allowed.
+- Which databases a migration may run against is decided in
+  `.claude/rules/security.md` alone.
 - Destructive operations (dropping a column or table, `migrate ... zero`,
   `flush`) need a human decision and an auditable path.

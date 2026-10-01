@@ -17,6 +17,11 @@ Before implementation, build an impact map:
 
 Rules:
 - Do not change a serializer field or status code without checking every consumer.
+- A new value returned by a shared backend function is a contract change too:
+  `git grep` its callers and the API field name (both spellings, `due_level`
+  and `dueLevel`) in `apps/web` and `apps/mobile`. A strict `z.enum` in a client
+  rejects the whole payload; a value one consumer needs is decided in that
+  consumer, and the shared function keeps its contract.
 - Validate backend responses at each frontend feature boundary.
 - Prefer additive compatibility when a stacked rollout spans multiple PRs.
 - For breaking changes, define the safe sequence: backend compatibility first, consumers second, cleanup last.

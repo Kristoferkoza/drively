@@ -154,6 +154,11 @@ test("holds a squash subject to the git log rules", () => {
   assert.deepEqual(check('gh pr merge 5 --squash --subject "feat(web): add the filter (#5)"'), []);
 });
 
+test("holds a PR title to English, since it becomes the commit subject", () => {
+  assert.match(check('gh pr create --title "fix: popraw wyświetlanie" --body "## Cel\nx"').join("\n"), /PR title/);
+  assert.deepEqual(check('gh pr create --title "fix(web): show the lesson list" --body "## Cel\nPoprawia listę."'), []);
+});
+
 test("blocks attribution in PR comments and reviews", () => {
   assert.match(check('gh pr comment 5 --body "Wygląda dobrze 🤖 Generated with [Claude Code]"').join("\n"), /footer|emoji/);
   assert.match(check('gh pr review 5 --approve --body "ok\n\nCo-Authored-By: Claude <a@b>"').join("\n"), /Co-Authored-By/);

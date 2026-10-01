@@ -27,9 +27,24 @@ const cases = [
     expect: (result) => result.errors.length === 0 && result.checked === 1,
   },
   {
-    name: "third-party skill is skipped",
-    files: { ".claude/skills/impeccable/SKILL.md": "no frontmatter at all" },
+    name: "third-party skill skips the drively policy",
+    files: { ".claude/skills/impeccable/SKILL.md": "---\nname: impeccable\ndescription: Upstream skill.\n---\nbody\n" },
     expect: (result) => result.errors.length === 0 && result.skipped.length === 1,
+  },
+  {
+    name: "third-party skill still has to load",
+    files: { ".claude/skills/impeccable/SKILL.md": "no frontmatter at all" },
+    expect: (result) => result.errors.some((error) => error.includes("impeccable: SKILL.md frontmatter")),
+  },
+  {
+    name: "a loop skill must stay model-invocable",
+    files: { ".claude/skills/drively-next-slice/SKILL.md": skillMd({ name: "drively-next-slice", extraFrontmatter: "disable-model-invocation: true\n" }) },
+    expect: (result) => result.errors.some((error) => error.includes("must stay model-invocable")),
+  },
+  {
+    name: "unknown frontmatter key fails",
+    files: { ".claude/skills/drively-example/SKILL.md": skillMd({ extraFrontmatter: "allowed_tools: Read\n" }) },
+    expect: (result) => result.errors.some((error) => error.includes("'allowed_tools' is not one Claude Code reads")),
   },
   {
     name: "name must match directory",

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkCommandSafety, commandWords, parseGit, splitCommands } from "./git-safety.mjs";
+import { checkCommandSafety, checkReadOnlyAgent, commandWords, parseGit, splitCommands } from "./git-safety.mjs";
 
 function context({ branch = "claude/x", heads = {} } = {}) {
   return { currentBranch: () => branch, prHead: (target) => heads[target] ?? "claude/x" };
@@ -137,6 +137,38 @@ test("blocks gh commands that hand out the credential or change the repository",
   blocked("gh release create v1");
   allowed("gh pr view 5 --json headRefName");
   allowed("gh repo view");
+});
+
+test("keeps a read-only subagent to reads", () => {
+  for (const command of [
+    "git log --oneline -20 -- apps/web",
+    "git diff origin/main...HEAD --stat 2>&1 | head -50",
+    "gh pr diff 1559",
+    'rg -n "has_school_permission" apps/backend | head',
+    "cd apps/web && grep -rn 'readMutation' src | wc -l",
+    "git branch --show-current",
+    "node scripts/claude/validate-backlog.mjs --next --autonomiczne --json",
+    "sed -n '1,80p' CLAUDE.md",
+    "find apps -name '*.py' -path '*permissions*'",
+    "ls -la .claude/agents > /dev/null",
+  ]) assert.deepEqual(checkReadOnlyAgent(command), [], command);
+  for (const command of [
+    "gh pr diff 1559 > pr1559.diff",
+    "git checkout -b claude/x",
+    "git commit -m x",
+    "git branch -D claude/x",
+    "sed -i 's/a/b/' x.md",
+    "find . -name '*.pyc' -delete",
+    "node -e \"require('fs').writeFileSync('a','b')\"",
+    "node scripts/claude/validate-file-length.mjs --write-baseline",
+    "pnpm nx test web",
+    "tee notes.md",
+    "rm -rf .claude/runtime",
+    "gh pr merge 5 --squash --subject x",
+    "git diff --no-index /etc/hosts x",
+  ]) assert.notDeepEqual(checkReadOnlyAgent(command), [], command);
+  assert.deepEqual(checkReadOnlyAgent("Get-ChildItem apps | Select-Object Name", { powershell: true }), []);
+  assert.notDeepEqual(checkReadOnlyAgent("Set-Content a.txt x", { powershell: true }), []);
 });
 
 test("reads PowerShell commands, where a backtick escapes", () => {

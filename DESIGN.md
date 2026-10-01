@@ -433,10 +433,10 @@ Minimum dla każdej zmiany UI:
 2. Zbierz screenshoty krytycznych breakpointów oraz loading/empty/error/data.
 3. Najpierw wykonaj audyt bez zmian: problem, użytkownik, dowód, skutek,
    rekomendacja i kryterium akceptacji.
-4. `ui-ux-pro-max` służy jako źródło heurystyk i wariantów, nie jako drugi
-   równoległy edytor tych samych ekranów.
-6. Własny skill przeglądu Drively pilnuje zgodności z systemem i domeną.
-7. Nie wykonuj jednego globalnego PR-a „redesign aplikacji”. Jedna ścieżka lub
+4. Paleta i typografia wynikają z tego dokumentu i z tokenów, nie z
+   zewnętrznego katalogu wzorców.
+5. Własny skill przeglądu Drively pilnuje zgodności z systemem i domeną.
+6. Nie wykonuj jednego globalnego PR-a „redesign aplikacji”. Jedna ścieżka lub
    jeden wzorzec na PR, z porównaniem przed/po.
 
 ## 12. Priorytet audytów

@@ -67,6 +67,7 @@ export function splitCommands(command, { powershell = false } = {}) {
   let token = "";
   let started = false;
   let quote = null;
+  let writes = [];
   const pushToken = () => {
     if (started || token) tokens.push(token);
     token = "";
@@ -74,9 +75,10 @@ export function splitCommands(command, { powershell = false } = {}) {
   };
   const pushSegment = () => {
     pushToken();
-    if (tokens.length) segments.push({ tokens, raw: raw.trim(), heredocs: [] });
+    if (tokens.length) segments.push({ tokens, raw: raw.trim(), heredocs: [], writes });
     tokens = [];
     raw = "";
+    writes = [];
   };
 
   for (let index = 0; index < text.length; index++) {
@@ -123,6 +125,16 @@ export function splitCommands(command, { powershell = false } = {}) {
       raw += text.slice(index, stop + 1);
       index = stop;
       continue;
+    }
+    if (character === ">") {
+      // `2>&1` duplicates a descriptor and `>/dev/null` discards; any other target is a file write.
+      let look = index + 1;
+      while (text[look] === ">" || text[look] === "|") look++;
+      if (text[look] !== "&") {
+        while (text[look] === " ") look++;
+        const target = text.slice(look).match(/^(["']?)([^\s"'<>|;&]*)\1/)?.[2] ?? "";
+        if (!/^(\/dev\/null|nul|\$null)$/i.test(target)) writes.push(target);
+      }
     }
     const redirection = character === "&" && (text[index - 1] === ">" || next === ">");
     if (!redirection && (character === "\n" || character === ";" || character === "|" || character === "&")) {
@@ -359,6 +371,89 @@ export function checkCommandSafety(command, context, { powershell = false, depth
         problems.push(`${program} spawning git push or gh pr merge: run it as a plain command, so the guard can read it`);
       }
     }
+  }
+  return [...new Set(problems)];
+}
+
+// The read-only subagents keep Bash for git history and searches; this list is what makes
+// "read-only" hold, since a subagent's permissionMode is ignored while the session is in auto mode.
+export const READ_ONLY_AGENTS = new Set(["drively-scout", "drively-planner", "drively-reviewer", "drively-security-reviewer", "drively-ux-skeptic"]);
+const READ_ONLY_PROGRAMS = new Set([
+  "cat", "head", "tail", "wc", "ls", "pwd", "echo", "printf", "grep", "egrep", "fgrep", "rg", "sort", "uniq", "cut", "tr",
+  "diff", "comm", "basename", "dirname", "realpath", "stat", "file", "du", "date", "jq", "true", "false", "test", "[", "cd",
+  "which", "type", "nl", "column", "od", "xxd", "sha256sum", "md5sum", "tree", "awk", "sed", "find", "sleep", "read", "export", "[[",
+]);
+const READ_ONLY_GIT = new Set([
+  "status", "diff", "log", "show", "grep", "ls-files", "ls-tree", "rev-parse", "merge-base", "blame", "cat-file", "for-each-ref",
+  "rev-list", "describe", "shortlog", "ls-remote", "check-ignore", "name-rev", "range-diff", "show-ref", "symbolic-ref", "fetch",
+]);
+const READ_ONLY_GH = /^(pr (view|diff|list|checks|status)|issue (view|list)|repo view|run (list|view)|search \S+)$/;
+const READ_ONLY_POWERSHELL = new Set([
+  "get-childitem", "gci", "ls", "dir", "get-content", "gc", "cat", "type", "select-string", "sls", "test-path", "measure-object",
+  "get-item", "gi", "resolve-path", "sort-object", "select-object", "where-object", "format-table", "format-list", "out-string",
+  "write-output", "echo", "get-location", "split-path", "join-path",
+]);
+// Repository validators read; the flags that rewrite a baseline or apply a fix do not.
+const READ_ONLY_SCRIPT = /^(\.\/)?scripts\/claude\/(validate-[\w-]+|required-checks|check-pr-content)\.mjs$/;
+const WRITING_FLAG = /^--(write|update)-baseline$|^--(apply|fix|write|run)$/;
+
+const SHELL_KEYWORDS = new Set(["do", "then", "else", "elif", "{", "!", "time"]);
+const SHELL_HEADERS = new Set(["for", "done", "fi", "esac", "}", "case", "in", "select", "function"]);
+const TEMPORARY = /^(\/tmp\/|\$\{?(TEMP|TMP|TMPDIR)\}?[\\/])/i;
+
+function readOnlyProblem(segment, powershell) {
+  let words = commandWords(segment.tokens);
+  // Loop and branch syntax: the header carries no command, the body's first word follows the keyword.
+  while (words.length && SHELL_KEYWORDS.has(words[0])) words = words.slice(1);
+  if (["while", "until", "if"].includes(words[0])) words = words.slice(1);
+  while (words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0])) words = words.slice(1);
+  if (!words.length || SHELL_HEADERS.has(words[0]) || words[0].startsWith("(")) return null;
+  if (programName(words[0]) === "xargs") {
+    words = words.slice(1);
+    while (words.length && words[0].startsWith("-")) words = words.slice(/^-[nIdLPs]$/.test(words[0]) ? 2 : 1);
+    if (!words.length) return null;
+  }
+  const program = programName(words[0]);
+  const show = segment.raw.slice(0, 80);
+  if (segment.writes.some((target) => !TEMPORARY.test(target))) return `writes a file outside the temporary directory: ${show}`;
+  if (powershell && READ_ONLY_POWERSHELL.has(program)) return null;
+  const git = parseGit(words);
+  if (git) {
+    const { subcommand, args } = git;
+    const reads =
+      (READ_ONLY_GIT.has(subcommand) && !args.some((arg) => /^--output\b/.test(arg)) && !(subcommand === "diff" && args.includes("--no-index"))) ||
+      (subcommand === "branch" &&
+        (args.length === 0 || args.some((arg) => /^(--show-current|--list|-l|-a|--all|-r|--remotes|-v|-vv|--contains|--merged|--no-merged)$/.test(arg))) &&
+        !args.some((arg) => /^(-[dDmMcCfu]|--(delete|move|copy|force|set-upstream-to|unset-upstream|edit-description))/.test(arg))) ||
+      (subcommand === "worktree" && args[0] === "list") ||
+      (subcommand === "remote" && args.every((arg) => arg === "-v" || arg === "show")) ||
+      (subcommand === "config" && args.some((arg) => ["--get", "--get-all", "--get-regexp", "--list", "-l"].includes(arg))) ||
+      (subcommand === "stash" && ["list", "show"].includes(args[0]));
+    return reads ? null : `git ${subcommand} changes the repository: ${show}`;
+  }
+  if (program === "gh") return READ_ONLY_GH.test(words.slice(1, 3).join(" ")) ? null : `gh ${words.slice(1, 3).join(" ")} is not a read: ${show}`;
+  if (program === "node") {
+    return READ_ONLY_SCRIPT.test(words[1] ?? "") && !words.some((word) => WRITING_FLAG.test(word)) ? null : `node runs only the repository validators here: ${show}`;
+  }
+  if (program === "podman") return ["ps", "logs", "inspect", "images"].includes(words[1]) ? null : `podman ${words[1] ?? ""} is not a read: ${show}`;
+  if (program === "pnpm") {
+    const tool = words.slice(1).join(" ");
+    const checks = /^exec (prettier --check|eslint(?!.*--fix))\b/.test(tool) || /^nx (show|graph --file)\b/.test(tool);
+    return checks ? null : `pnpm ${words.slice(1, 3).join(" ")} is not a read: ${show}`;
+  }
+  if (program === "sed" && words.some((word) => /^-[A-Za-z]*i/.test(word) || word.startsWith("--in-place"))) return `sed -i edits a file: ${show}`;
+  if (program === "find" && words.some((word) => /^-(exec|execdir|delete|ok|okdir|fprint|fprint0|fprintf|fls)$/.test(word))) return `find ${show} runs or deletes`;
+  if (program === "awk" && /\bsystem\s*\(|print[^|]*>/.test(segment.raw)) return `awk writes or runs: ${show}`;
+  return READ_ONLY_PROGRAMS.has(program) ? null : `${program} is not on the read-only list: ${show}`;
+}
+
+// What a read-only subagent may not run: anything that writes a file, changes git state or the
+// remote, or runs a program outside the list above.
+export function checkReadOnlyAgent(command, { powershell = false } = {}) {
+  const problems = [];
+  for (const segment of splitCommands(command, { powershell })) {
+    const problem = readOnlyProblem(segment, powershell);
+    if (problem) problems.push(`read-only agent: ${problem}`);
   }
   return [...new Set(problems)];
 }
