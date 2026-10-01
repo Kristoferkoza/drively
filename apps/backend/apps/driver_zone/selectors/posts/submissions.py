@@ -35,3 +35,13 @@ def get_pending_driver_zone_submission_for_moderation_by_uuid(
     post_uuid,
 ) -> DriverZonePost | None:
     return pending_driver_zone_submissions_for_moderation().filter(uuid=post_uuid).first()
+
+
+def lock_pending_driver_zone_submission(post_uuid) -> DriverZonePost | None:
+    # `of` keeps the lock on the post alone: the joined author and reviewer are nullable.
+    return (
+        pending_driver_zone_submissions_for_moderation()
+        .select_for_update(of=("self",))
+        .filter(uuid=post_uuid)
+        .first()
+    )

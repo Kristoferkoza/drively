@@ -1,5 +1,6 @@
 import pytest
 
+from apps.common.exceptions import StaleWrite
 from apps.driver_zone.choices import (
     DriverZonePostStatus,
     DriverZoneSubmissionModerationAction,
@@ -9,6 +10,8 @@ from apps.driver_zone.models import (
     DriverZonePost,
     DriverZonePostStatusHistory,
 )
+from apps.driver_zone.services.editorial_revisions import revise_driver_zone_draft
+from apps.driver_zone.services.submissions import moderate_driver_zone_submission
 from apps.users.models import (
     UserNotification,
     UserNotificationStatus,
@@ -347,3 +350,60 @@ def test_staff_user_cannot_reject_pending_submission_without_reason():
     post.refresh_from_db()
     assert response.status_code == 400
     assert post.status == DriverZonePostStatus.PENDING
+
+
+def test_a_second_decision_on_an_entry_already_settled_is_refused():
+    author = create_user(email="second-decision-author@example.com")
+    post = create_post(
+        title="Wpis rozstrzygany dwa razy",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        author=author,
+    )
+    # What the second moderator's view read before the first decision landed.
+    read_by_second_moderator = DriverZonePost.objects.get(pk=post.pk)
+    moderate_driver_zone_submission(
+        moderator=create_moderator(email="first-decision@example.com"),
+        post=post,
+        action=DriverZoneSubmissionModerationAction.PUBLISH,
+    )
+
+    with pytest.raises(StaleWrite) as refusal:
+        moderate_driver_zone_submission(
+            moderator=create_moderator(email="second-decision@example.com"),
+            post=read_by_second_moderator,
+            action=DriverZoneSubmissionModerationAction.REJECT,
+            rejection_reason=DriverZoneSubmissionRejectionReason.SPAM,
+        )
+
+    assert refusal.value.get_codes() == "submission_not_pending"
+    post.refresh_from_db()
+    assert post.status == DriverZonePostStatus.PUBLISHED
+    assert post.rejection_reason == ""
+    assert DriverZonePostStatusHistory.objects.filter(post=post).count() == 1
+    assert UserNotification.objects.filter(user=author).count() == 1
+
+
+def test_a_correction_of_an_entry_published_meanwhile_is_refused():
+    post = create_post(
+        title="Wpis poprawiany po publikacji",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+    )
+    read_for_correction = DriverZonePost.objects.get(pk=post.pk)
+    moderate_driver_zone_submission(
+        moderator=create_moderator(email="publishes-first@example.com"),
+        post=post,
+        action=DriverZoneSubmissionModerationAction.PUBLISH,
+    )
+
+    with pytest.raises(StaleWrite):
+        revise_driver_zone_draft(
+            moderator=create_moderator(email="corrects-too-late@example.com"),
+            post=read_for_correction,
+            data={"title": "Tytuł zmieniony po publikacji"},
+        )
+
+    post.refresh_from_db()
+    assert post.title == "Wpis poprawiany po publikacji"
+    assert DriverZonePostStatusHistory.objects.filter(post=post).count() == 1

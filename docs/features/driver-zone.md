@@ -259,6 +259,11 @@ wpis wyszedł taki, jaki przyszedł.
 Poprawienie nie jest akceptacją: szkic dalej czeka na decyzję. Nic nie
 publikuje się bez człowieka.
 
+Gdy dwóch redaktorów rozstrzyga albo poprawia ten sam wpis jednocześnie,
+zapisuje się decyzja pierwszego. Drugi dostaje komunikat, że wpis nie czeka
+już w kolejce, a autor dostaje jedno powiadomienie. Opublikowanego wpisu nie
+da się już poprawić z kolejki.
+
 Kolejkę widzi i rozstrzyga tylko pracownik platformy z uprawnieniem moderacji
 strefy kierowcy (nadawanym w panelu administracyjnym) albo superużytkownik.
 Samo konto pracownika, na przykład obsługi płatności, dostaje odmowę, a w

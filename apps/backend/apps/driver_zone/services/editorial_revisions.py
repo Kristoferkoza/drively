@@ -3,12 +3,14 @@
 "Request changes" sends an entry back to an author with no account who never reads it, so a draft needing a comma had to be rejected; a moderator now edits the same fields the agent may file, and the correction is recorded in the status history rather than applied silently.
 """
 
+from django.db import transaction
 from django.utils import timezone
 
 from apps.driver_zone.choices import DriverZonePostStatus
 from apps.driver_zone.models import DriverZonePost
 
 from .status_history import create_post_status_history_entry
+from .submissions import lock_pending_submission_or_refuse
 
 # Payload key -> model field. The mapping is explicit rather than derived from
 # the serializer, because "which fields may a moderator rewrite" is a decision
@@ -33,6 +35,7 @@ EDITABLE_STATUSES = (
 )
 
 
+@transaction.atomic
 def revise_driver_zone_draft(
     *,
     moderator,
@@ -40,6 +43,7 @@ def revise_driver_zone_draft(
     data: dict,
     note: str = "",
 ) -> DriverZonePost:
+    post = lock_pending_submission_or_refuse(post)
     changed_fields = []
     for payload_key, field_name in EDITABLE_DRAFT_FIELDS.items():
         if payload_key not in data:
