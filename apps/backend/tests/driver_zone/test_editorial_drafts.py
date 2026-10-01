@@ -264,6 +264,37 @@ def test_a_correction_that_changes_nothing_writes_no_history():
     assert post.status_history.count() == entries_before
 
 
+LONG_SOURCE_URL = "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32006L0126&qid="
+LONG_SOURCE_URL += "1" * (201 - len(LONG_SOURCE_URL))
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_draft_with_a_source_url_longer_than_its_column_is_refused():
+    posts_before = DriverZonePost.objects.count()
+
+    response = file_draft(payload={**DRAFT, "sourceUrl": LONG_SOURCE_URL})
+
+    assert response.status_code == 400
+    assert "nie więcej niż 200" in response.data["sourceUrl"][0]
+    assert DriverZonePost.objects.count() == posts_before
+
+
+@override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
+def test_a_correction_with_a_source_url_longer_than_its_column_is_refused():
+    filed = file_draft()
+
+    staff = authenticated_client(create_moderator("redaktor-url@example.com"))
+    response = staff.patch(
+        f"{MODERATION_QUEUE_URL}{filed.data['uuid']}/revise/",
+        {"sourceUrl": LONG_SOURCE_URL},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "nie więcej niż 200" in response.data["sourceUrl"][0]
+    assert DriverZonePost.objects.get(uuid=filed.data["uuid"]).source_url == DRAFT["sourceUrl"]
+
+
 @override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
 def test_an_empty_correction_is_refused():
     filed = file_draft()

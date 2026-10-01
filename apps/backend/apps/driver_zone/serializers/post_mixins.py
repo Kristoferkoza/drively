@@ -224,7 +224,7 @@ class DriverZonePostContentFieldsMixin(serializers.Serializer):
 
 class DriverZoneLegalChangeFieldsMixin(serializers.Serializer):
     sourceLabel = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    sourceUrl = serializers.URLField(required=False, allow_blank=True)
+    sourceUrl = serializers.URLField(max_length=200, required=False, allow_blank=True)
     legalScope = serializers.ChoiceField(
         choices=DriverZoneLegalUpdateScope.choices,
         required=False,
