@@ -103,6 +103,13 @@ check("prefers work already started", picked.next.id === "PANEL-01", JSON.string
 picked = selectNext(queue(row({ id: "PROD-01", stan: "🟡" }), row({ id: "PANEL-01", stan: "🟡" })));
 check("warns when two rows are in progress at once", picked.warnings.some((warning) => warning.includes("2 rows")), JSON.stringify(picked.warnings));
 
+// A row waiting in its own open PR stays 🟡 only on that branch, so main still offers it.
+picked = selectNext(queue(row({ id: "PROD-01" }), row({ id: "PANEL-01" })), { pominiete: ["PROD-01"] });
+check("skips a row already waiting in an open PR", picked.next.id === "PANEL-01", JSON.stringify(picked.next));
+
+picked = selectNext(queue(row({ id: "PROD-01" }), row({ id: "PANEL-01", depends: "PROD-01" })), { pominiete: ["PROD-01"] });
+check("a skipped row still blocks the rows depending on it", picked.next === null, JSON.stringify(picked.next));
+
 picked = selectNext(queue(row({ id: "PROD-01", autonomy: "nie" }), row({ id: "PANEL-01", autonomy: "tak" })), { autonomiczne: true });
 check("an unattended run skips a row needing a human", picked.next.id === "PANEL-01", JSON.stringify(picked.next));
 

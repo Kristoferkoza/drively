@@ -12,10 +12,10 @@ The gates, the formatter trap and the worktree wrapper are in
 the PostgreSQL concurrency test, and when the full PostgreSQL lane is required
 is `drively-test-and-verify`.
 
-Where migrations and `seed_demo_data` may run is `.claude/rules/security.md`.
-Starting and building the local stack (`podman compose up`, `build`,
-`dev-env.mjs start`) needs no approval; a data import (the question bank
-spreadsheet, any dump) does.
+Where migrations, `seed_demo_data` and the question catalog import may run is
+`.claude/rules/security.md`. Starting and building the local stack
+(`podman compose up`, `build`, `dev-env.mjs start`) needs no approval; any other
+data import (a dump, a file from outside the repository) does.
 
 ## Layering
 

@@ -137,6 +137,10 @@
       "PowerShell(& .\\scripts\\claude\\backend-worktree-check.ps1)",
       "Bash(node scripts/claude/check-pr-content.mjs *)",
       "PowerShell(node scripts/claude/check-pr-content.mjs *)",
+      "Bash(node scripts/claude/validate-backlog.mjs*)",
+      "PowerShell(node scripts/claude/validate-backlog.mjs*)",
+      "Bash(node scripts/claude/open-slice-prs.mjs*)",
+      "PowerShell(node scripts/claude/open-slice-prs.mjs*)",
       "Bash(pnpm nx makemigrations backend*)",
       "Bash(pnpm nx run backend:migrate)",
       "PowerShell(pnpm nx makemigrations backend*)",
@@ -450,6 +454,7 @@
   "disableRemoteControl": false,
   "enableArtifact": false,
   "disableSkillShellExecution": true,
+  "skillListingBudgetFraction": 0.02,
   "enabledPlugins": {
     "ponytail@ponytail": true,
     "expo@claude-plugins-official": false,

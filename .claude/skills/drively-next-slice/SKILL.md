@@ -45,12 +45,12 @@ Stop, **end the loop**, report, and select nothing if any of these holds:
 - `git status --porcelain` on `main` is dirty, or the current branch is not
   `main`. A leftover working tree means the previous turn did not land; hand it
   to the human instead of building on it.
-- `gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("claude/") and (startswith("claude/analysis-") | not))] | length'`
-  is not `0` (`--head` takes an exact ref, not a glob). An open PR is a turn
-  that did not land; a second turn on top of it stacks on a base that never
-  merged. Report the number and stop. `claude/analysis-*` is the parallel
-  analysis session: it only appends to `docs/backlog/propozycje.md`, which this
-  loop never reads, so its open PR is no base for a slice.
+- `node scripts/claude/open-slice-prs.mjs` exits 2: an open `claude/*` PR that
+  did not land, or more than three waiting for a gate. Report the numbers and
+  stop. Exit 0 may list `WAITING` PRs, each holding a row marked `🟡` until a
+  gate this loop lacked is passed (§4); the loop goes on past them, passes the
+  printed `--pomin <IDs>` to §2, and names them in the report. The parallel
+  analysis session's `claude/analysis-*` PRs are no base for a slice and do not count.
 
 These describe a turn that ended without landing. A loop prompt that arrives
 while this conversation is still inside its own turn (its own branch, its own
@@ -60,7 +60,7 @@ the prompt after it.
 ## 2. Select
 
 ```bash
-node scripts/claude/validate-backlog.mjs --next --autonomiczne --json
+node scripts/claude/validate-backlog.mjs --next --autonomiczne --json [--pomin <IDs from §1>]
 ```
 
 **Say what this session can run.** Add `--bramki <lista>` naming the environment
@@ -115,10 +115,11 @@ leave the row untouched, report it, and end the loop.
 ## 4. Deliver
 
 Deliver the row through `drively-ship-slice`, verified by
-`drively-test-and-verify`. **A row is delivered whole.** There is no slice
-counter any more: if the work genuinely splits into separate concerns, split the
-row into two rows in the list, ship the first and leave the second, rather than
-half-shipping one row.
+`drively-test-and-verify`. **A row is delivered whole**; work that splits into
+separate concerns becomes two rows, the first shipped. A row whose last step
+needs what this session cannot provide (an emulator it lacks, a stack that broke
+mid-turn; an empty database is seeded, `drively-browser-qa`) ends as a waiting PR: ship-slice step 6, row `🟡`,
+`Backlog-status: in-progress`, the step in `Next-slice`, left open; never merged.
 
 Closing a row means **deleting it** from `docs/backlog/zadania.md`, together with
 its ID wherever another row names it in `Zależy od`. The proof is the pull
@@ -170,8 +171,8 @@ loop is stopped between turns, never inside one. Parking under §5 is not an
 abandoned slice, it is a turn that ends with a question instead of a pull
 request, and it leaves the tree just as clean.
 
-Leave nothing behind: `main` checked out and clean, the working branch gone both
-locally and on the origin, no open PR of your own but the parking PR of §5.
+Leave nothing behind: `main` checked out and clean, the working branch deleted,
+and no open PR of your own but a waiting PR (§4) or the parking PR of §5.
 
 Report, in at most five lines: the ID, what shipped, the PR number, whether the
 row was deleted or left open, and any warning from step 2; a parked row reports

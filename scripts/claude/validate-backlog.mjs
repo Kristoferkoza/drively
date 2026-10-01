@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Structural validation of docs/backlog/zadania.md, the list that decides what is next.
-// Usage: [--file <path>] [--json] | --next [--autonomiczne] [--json] [--bramki a,b | --bez-bramek]
+// Usage: [--file <path>] [--json] | --next [--autonomiczne] [--json] [--bramki a,b | --bez-bramek] [--pomin ID,ID]
 // `--bramki` names the environment the session has; without it or `--bez-bramek`, nothing is filtered.
 import fs from "node:fs";
 import path from "node:path";
@@ -139,15 +139,15 @@ const parseGates = (cell) =>
   cell === "—" ? [] : cell.split(",").map((item) => item.trim()).filter(Boolean);
 
 // Order in the file is the priority, except that started work outranks anything untouched.
-// `dostepneBramki` is what this session can run; `null` keeps every row in play, so a session
-// without an environment is not handed a row it cannot start.
-export function selectNext(text, { autonomiczne = false, dostepneBramki = null } = {}) {
+// `dostepneBramki` is what this session can run (`null` keeps every row); `pominiete` are rows
+// already waiting in an open PR of their own.
+export function selectNext(text, { autonomiczne = false, dostepneBramki = null, pominiete = [] } = {}) {
   const rows = parseQueue(text).filter(({ cells }) => cells.length === COLUMNS.length);
   const warnings = [];
 
   const candidates = rows.filter(({ cells }) => {
-    const [, status, , dependsOn, , autonomy] = cells;
-    if (status === "⛔") return false;
+    const [id, status, , dependsOn, , autonomy] = cells;
+    if (status === "⛔" || pominiete.includes(id)) return false;
     // A dependency still named is a dependency still open: finished rows are
     // deleted from the file and struck from every "Zależy od" that cited them.
     if (dependsOn !== "—") return false;
@@ -242,6 +242,7 @@ function main(argv) {
     const { next, warnings, candidateCount } = selectNext(text, {
       autonomiczne: args.includes("--autonomiczne"),
       dostepneBramki,
+      pominiete: (value("--pomin") ?? "").split(",").map((id) => id.trim()).filter(Boolean),
     });
     if (json) {
       console.log(JSON.stringify({ next, warnings, candidateCount }, null, 2));

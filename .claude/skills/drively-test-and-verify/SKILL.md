@@ -94,7 +94,8 @@ Cross-app:
 - API changes require contract and permission tests plus consumer validation.
 
 If verification is blocked only by unavailable container infrastructure, preserve
-the work in a commit and open a draft PR with `Backlog-status: blocked` and
-`Verification: blocked`. Never combine `Backlog-status: complete` with blocked or
+the work in a commit and open a draft PR with `Backlog-status: blocked`,
+`Verification: blocked` and its row set `🟡`, which lets the loop go on past
+it (`open-slice-prs.mjs`). Never combine `Backlog-status: complete` with blocked or
 failed verification. A failing assertion, lint error, or type error is not
 infrastructure failure and must be fixed.

@@ -43,6 +43,9 @@ A hook blocks where a mistake reaches shared state: a published commit, `main`, 
 - Load the nearest CLAUDE file, then only task-relevant docs.
 - Use skills for conditional workflows and references for deeper checklists.
 - Keep expensive plugin reviews manual or conditional.
+- `skillListingBudgetFraction` is `0.02` in `.claude/settings.json`: at the default 1% the
+  listing of the drively, superpowers and account skills was cut to names without
+  descriptions, and a skill whose description is gone is a skill the model never picks.
 - Compact with a factual handoff rather than a huge reusable prompt.
 
 ## Model policy

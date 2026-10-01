@@ -47,8 +47,10 @@ the subject) are the ones that have broken `main`.
    When the row's criterion still waits on a gate the session cannot run yet
    (an emulator pass pending approval), the PR still has to touch the file or
    `check-pr-content` rejects it: set the row to `🟡` with `Backlog-status:
-   in-progress` and the pending step as `Next-slice`. Once the gate passes,
-   delete the row in a new commit and flip the metadata to `complete`.
+   in-progress` and the pending step as `Next-slice`. Until the gate passes
+   the PR stays open, unmerged, and the loop goes on past its row
+   (`open-slice-prs.mjs`). Then `git merge origin/main` into it, delete the row
+   in a new commit and flip the metadata to `complete`.
 7. **Validate**: `node scripts/claude/validate-backlog.mjs` (0 errors) and
    `node scripts/claude/check-pr-content.mjs --base main --body-file <path>`.
 8. **Merge only when authorized**: a human instruction in the current

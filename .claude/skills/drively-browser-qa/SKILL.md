@@ -15,6 +15,13 @@ One thing worth repeating here, because without it the diagnosis goes wrong:
 **the dev server on the reference machine renders but does not hydrate.** The
 page appears and a click does nothing. That is not a product bug.
 
+**An empty database is prepared, not a stop.** The sign-in fails with a 401 on
+`auth/token/` and the database holds no users: import the catalog
+(`podman compose run --rm backend python manage.py import_theory_questions
+.local-import/<file>.xlsx --release-version <YYYY-MM>`, the version from the file
+name), then `seed_demo_data --with-synthetic-school-data --with-synthetic-reviews`.
+Both are allowed on the local database (`.claude/rules/security.md`).
+
 ## Choosing the tool
 
 - **Playwright Test** (`node scripts/claude/web-e2e.mjs [spec…]`): deterministic
