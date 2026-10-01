@@ -20,11 +20,14 @@ Everything the product sends leaves through one channel, configured by
 | `smtp` (default) | `django.core.mail`, that is `EMAIL_BACKEND` and the `EMAIL_HOST` family | Any provider with an SMTP relay, which is all of them. Console backend in development. |
 | `resend` | the REST adapter in `apps/users/services/email_delivery.py` | Resend specifically, when the per-message provider id is worth a vendor client. |
 
-**The process refuses to start when the channel cannot send.** Outside `DEBUG`,
-`config/startup_checks.py` raises `ImproperlyConfigured` for a console/dummy/locmem
-backend, for `EMAIL_PROVIDER=smtp` with an empty `EMAIL_HOST`, for
-`EMAIL_PROVIDER=resend` without a key, and for a provider name that is neither.
-Every one of those used to look like a working deployment that sent nothing.
+**The process refuses to start when the channel cannot send.**
+`config/startup_checks.py` raises `ImproperlyConfigured` for a provider name
+that is neither `smtp` nor `resend` **always**, `DEBUG` or not, so a typo in
+`EMAIL_PROVIDER` stops a development server too. Outside `DEBUG` it also
+raises for `EMAIL_PROVIDER=smtp` with a console/dummy/locmem backend or with an
+empty `EMAIL_HOST`, and for `EMAIL_PROVIDER=resend` without `RESEND_API_KEY` or
+without `RESEND_WEBHOOK_SECRET`. Every one of those used to look like a working
+deployment that sent nothing, or that sent and never heard a bounce.
 
 The provider decision behind the default is recorded in
 `docs/backlog/decyzje-2026.md` (`L26-KOM-02`, Resend through the standard
@@ -179,8 +182,7 @@ the threshold above.
 **The SMTP road gets one cheap win, not the full mechanism.** SMTP has no
 webhook to receive a DSN on, and building a parser for bounce mail (RFC 3464)
 is a separate, much larger decision tied to whether a return-path mailbox
-ever exists (`kom-06-wybor-dostawcy-poczty.md`) - deliberately out of scope
-here. What SMTP does get: `SmtpEmailAdapter.send()` already catches
+ever exists, and nobody has taken it - deliberately out of scope here. What SMTP does get: `SmtpEmailAdapter.send()` already catches
 `SMTPRecipientsRefused`, a synchronous rejection from the same SMTP
 conversation, and a **permanent** one (every refused recipient answered with
 a 5xx, "550 no such user" being the common case) now also writes an
