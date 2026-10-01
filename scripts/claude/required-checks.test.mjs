@@ -93,6 +93,13 @@ for (const file of ["apps/web/src/app/page.tsx", "apps/mobile/src/lib/api.ts", "
 result = requiredChecksForFiles(["docs/features/README.md"]);
 check("a documentation change does not require the copy-paste gate", !("duplication" in result.gates));
 check("a documentation change does not require the file-length gate", !("fileLength" in result.gates));
+check("an unrelated documentation change does not require the environment docs gate", !("envDocs" in result.gates));
+for (const file of ["apps/backend/config/settings.py", "compose.prod.yml", "apps/web/next.config.ts", "docs/development/environment.md", "apps/web/src/lib/site-origin.ts"]) {
+  result = requiredChecksForFiles([file]);
+  check(`${file} requires the environment docs gate`, "envDocs" in result.gates, JSON.stringify(result.gates));
+}
+result = requiredChecksForFiles(["scripts/claude/preflight.mjs"]);
+check("the automation gate runs the environment docs validator", result.gates.automation.some((c) => c.includes("validate-env-docs.mjs")));
 for (const file of ["apps/web/src/app/page.tsx", "apps/backend/apps/schools/services/lessons.py", "scripts/claude/preflight.mjs", "scripts/claude/file-length-baseline.json"]) {
   result = requiredChecksForFiles([file]);
   check(`${file} requires the file-length gate`, "fileLength" in result.gates, JSON.stringify(result.gates));

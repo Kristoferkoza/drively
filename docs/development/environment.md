@@ -23,6 +23,13 @@ The `.env` file is ignored by Git and must contain only local or deployment-spec
 | `DJANGO_THROTTLE_REDIS_URL` | empty | Redis URL for the `throttle` cache alias, where the rate-limit counters live (`config/settings.py`, `docs/development/rate-limiting.md`). `docker-compose.yml` sets `redis://redis:6379/0`; empty falls back to the default cache and the atomicity guarantee drops to one process. |
 | `BACKEND_HOST_PATH` | `.` | Read by `docker-compose.yml`, not by Django: the checkout the `backend` and `scheduler` containers mount as `/app`. The worktree wrapper (`scripts/claude/backend-worktree-check.ps1`) points it at another checkout so the same compose file tests that tree. |
 | `DJANGO_THROTTLE_RATE_MULTIPLIER` | `1` | Multiplies the request count of every throttle rate, periods untouched (`config/throttle_scaling.py`). `docker-compose.yml` sets `100` for the local stack so a browser suite run several times a day never spends a production budget such as `guest_exam_create` 5/day (QA-16). Leave it at `1` everywhere else. |
+| `DJANGO_LOG_LEVEL` | `INFO` | Level of the application loggers (`build_logging` in `config/settings.py`). |
+| `DJANGO_SECURE_SSL_REDIRECT` | `True`, read only with `DJANGO_DEBUG` off | Redirects plain HTTP to HTTPS. `compose.prod.yml` sets it to `false`; **Production stack** below says when to turn it on. |
+| `DJANGO_SECURE_HSTS_SECONDS` | `31536000`, read only with `DJANGO_DEBUG` off | `Strict-Transport-Security` max-age, sent with subdomains and preload. A browser keeps that promise for the whole period, so lower it only for a host that is not yet HTTPS everywhere. |
+| `DRIVELY_BUILD_ID` | empty | Build identifier baked into the image (`compose.prod.yml` passes it as a build argument) and reported by `/healthz`, so two deployments can be told apart; empty says none was baked in. |
+| `SCHEDULER_HEARTBEAT_PATH` | empty | Where the scheduler leaves proof that it completed a pass; empty falls back to the module default. `compose.prod.yml` sets `/tmp/drively-scheduler-heartbeat`. |
+| `MOBILE_APP_SCHEME` | the brand slug (`BRAND_SLUG`) | Custom URL scheme the Expo app registers, used for the app link sent beside the web link. Empty sends the web link alone, which a deployment without a published app wants. |
+| `DRIVER_ZONE_EDITORIAL_INGEST_KEY` | empty | Shared key the legal-sources automation presents to `POST /driver-zone/editorial/legal-updates/`, so publishing never runs on an account. |
 
 ## Database
 
@@ -83,6 +90,10 @@ Local development defaults to Django's console e-mail backend.
 | `EMAIL_USE_SSL` | `False` | Enables SMTP over SSL. Do not enable both SSL and TLS. |
 | `EMAIL_TIMEOUT` | `10` | SMTP timeout in seconds. |
 | `EMAIL_DEBUG_LINKS` | `False` | Adds generated verification/reset links to API responses for local development and tests. Keep it disabled in production. |
+| `RESEND_API_KEY` | empty | Resend key for `EMAIL_PROVIDER=resend`. No key means no sending, and the queue records why (`email-delivery.md`). Required by `compose.prod.yml`. |
+| `RESEND_WEBHOOK_SECRET` | empty | Signing secret (`whsec_...`) of Resend's bounce and complaint webhook, verified in `apps/users/providers/resend.py`. Required by `compose.prod.yml`. |
+| `NOTIFICATION_EMAIL_FROM` | empty | Sender of notification e-mails, so they can keep a different From address than account mail on the same verified domain. Empty falls back to `DEFAULT_FROM_EMAIL`. |
+| `NOTIFICATION_EMAIL_BLOCKED_DOMAINS` | the demo domain (`DEMO_EMAIL_DOMAIN`) | Comma-separated domains nothing is sent to. Demo accounts live on a domain nobody reads, and bounces from it would burn the sending reputation before the first real message. |
 
 ## Payment operator
 
@@ -139,6 +150,7 @@ Theory question imports can store media URLs directly or upload media through Dj
 | `THEORY_MEDIA_BASE_URL` | empty | Optional public base URL used when importing media references from the catalog. |
 | `THEORY_MEDIA_STORAGE_BACKEND` | `local` | Use `local` for filesystem storage or `s3` for S3-compatible object storage. |
 | `THEORY_MEDIA_STORAGE_PREFIX` | `theory/questions` | Storage prefix for imported theory question media. |
+| `THEORY_GUEST_EXAM_COOKIE_NAME` | `<brand slug>_guest_exam` | Cookie that ties a guest's mock exam to the browser, kept for 90 days. |
 
 When `THEORY_MEDIA_STORAGE_BACKEND=local`, media files are stored under Django `MEDIA_ROOT`.
 
@@ -191,6 +203,8 @@ read from the backend `.env`.
 | `NEXT_PUBLIC_PUBLIC_API_URL` | client bundle | Fallback for `NEXT_PUBLIC_API_URL`. |
 | `INTERNAL_WEB_URL` | server code (`src/server/env.ts`, the course package route) | Where the server reaches its own print pages, with the reader's cookies, when it renders documents to PDF. Unset means `http://localhost:$PORT` (3001 without `PORT`), never the request's origin, because that comes from a `Host` header the caller writes. The image sets `http://127.0.0.1:3000`, so a changed `PORT` needs it changed too. |
 | `CHROMIUM_EXECUTABLE_PATH` | server code (`src/server/env.ts`, the course package route) | The Chromium binary `playwright-core` launches to print those pages. Unset uses the browser Playwright installed, which is what a development machine has; the image sets its system Chromium. |
+| `NEXT_PUBLIC_APP_ORIGIN` | public pages (`src/lib/site-origin.ts`) | Canonical origin of the public pages, used in canonical tags, the sitemap and JSON-LD. Unset falls back to the brand origin. Compiled in, so a change needs a rebuild. |
+| `NEXT_PUBLIC_THEORY_MEDIA_IMAGE_REMOTE_PATTERNS` | `next.config.ts` image `remotePatterns` | Comma-separated origins theory media images are served from, allow-listed for `next/image` the way `NEXT_PUBLIC_API_URL` is for uploads. |
 
 Consequences of a missing `NEXT_PUBLIC_API_URL` in development: media URLs
 stay relative (`/media/...`), the Next dev server has no route for them, and
@@ -411,18 +425,39 @@ more. A stack upgraded from an older revision can drop the leftover
 `private_media_data` volume once nothing mounts it.
 Rebuilding the images does not touch either volume.
 
+### Published ports and HTTPS
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `BACKEND_PUBLISH_PORT` | `8000` | Host port the backend is published on. |
+| `WEB_PUBLISH_PORT` | `3000` | Host port the web server is published on. |
+
+`DJANGO_SECURE_SSL_REDIRECT` is `false` here, because the file does not know
+what sits in front of it. Set it to `true` once the stack runs behind a proxy
+that terminates TLS and sends `X-Forwarded-Proto`, together with
+`DJANGO_NUM_PROXIES` as the comment in the file says, or every request
+redirects to itself. A deployment that redirects to HTTPS at its edge can leave
+it off. HSTS (`DJANGO_SECURE_HSTS_SECONDS`) is sent outside debug either way.
+
 ### Variables it refuses to start without
 
 Compose marks these required rather than defaulting them, and says which one is
 missing: `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`,
 `DJANGO_CORS_ALLOWED_ORIGINS`, `FRONTEND_APP_URL`, `POSTGRES_PASSWORD`,
-`RESEND_API_KEY` and `PUBLIC_API_URL`. A stack that boots with a publicly known
-signing key is worse than one that refuses to boot.
+`RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `PUBLIC_API_URL`. A stack that
+boots with a publicly known signing key is worse than one that refuses to boot.
 
 `RESEND_API_KEY` is on that list because the settings reject `EMAIL_PROVIDER=resend`
 with no key: account verification and password reset share that channel, so a
 channel that cannot send is a product that cannot register anyone. It used to be
 defaulted to empty here, which made this file unable to start at all.
+`RESEND_WEBHOOK_SECRET` is there for the same reason: the settings refuse the
+Resend provider without it, because no bounce or complaint could be attributed
+and a suppressed address would never be recorded (`config/startup_checks.py`).
+
+`scripts/claude/validate-env-docs.mjs` holds this list to the `:?` entries of
+`compose.prod.yml`, and fails when a variable read by `config/settings.py`,
+`compose.prod.yml` or the web app has no table row in this file.
 
 `PUBLIC_API_URL` is also a **build** argument for the web image, because
 `NEXT_PUBLIC_*` values are compiled into the browser bundle. Changing it needs a

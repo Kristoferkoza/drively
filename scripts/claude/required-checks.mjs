@@ -42,6 +42,7 @@ const GATES = {
     "node scripts/claude/validate-account-deletion-parity.mjs",
     "node scripts/claude/validate-theory-exam-parity.mjs",
     "node scripts/claude/validate-doc-paths.mjs",
+    "node scripts/claude/validate-env-docs.mjs",
     "node scripts/claude/validate-test-title-language.mjs",
     "node scripts/claude/validate-no-em-dash.mjs",
     "node scripts/claude/validate-agent-file-language.mjs",
@@ -69,6 +70,7 @@ const GATES = {
   duplication: ["node scripts/claude/validate-code-duplication.mjs"],
   fileLength: ["node scripts/claude/validate-file-length.mjs"],
   commentLength: ["node scripts/claude/validate-comment-length.mjs"],
+  envDocs: ["node scripts/claude/validate-env-docs.mjs"],
   security: ["Agent(drively-security-reviewer) before the PR is published"],
 };
 
@@ -86,6 +88,9 @@ const COMMISSION_SOURCE =
 // A dependency bump is when a fresh CVE most likely enters, so the audit fires on the files
 // that name versions, not only on scripts/claude/**.
 const DEPENDENCY_SOURCE = /^(package\.json|pnpm-lock\.yaml|apps\/backend\/requirements(-dev)?\.(txt|lock))$/;
+// Every file that reads or documents an environment variable, so a new one meets its table row.
+const ENV_DOCS_SOURCE =
+  /^(apps\/backend\/config\/settings\.py|compose\.prod\.yml|apps\/web\/next\.config\.ts|docs\/development\/environment\.md|apps\/web\/src\/.+\.(ts|tsx|mjs|js))$/;
 // Mirrors the `path` list of .jscpd.json, the code the copy-paste gate scans.
 const DUPLICATION_SCOPE = /^(apps\/web\/src\/|apps\/mobile\/(app|src)\/|apps\/backend\/apps\/|\.jscpd(-baseline)?\.json$)/;
 const SHARED_WEB_UI = /apps\/web\/src\/(components|ui|design-system)\//i;
@@ -120,6 +125,7 @@ export function requiredChecksForFiles(files) {
     // Touching any of them has to run the check that compares them.
     if (COMMISSION_SOURCE.test(file)) add("commission");
     if (DEPENDENCY_SOURCE.test(file)) add("dependencyAudit");
+    if (ENV_DOCS_SOURCE.test(file)) add("envDocs");
     if (DUPLICATION_SCOPE.test(file)) add("duplication");
     if (isLengthMeasured(file) || file === FILE_LENGTH_BASELINE) add("fileLength");
     if (isCommentMeasured(file) || file === COMMENT_LENGTH_BASELINE) add("commentLength");
