@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Publication guard for `git commit` and `gh pr create|edit`: no AI attribution and no em dash
-// in published prose, and `check-pr-content.mjs` run on the PR body. It blocks, because
-// undoing a publication means rewriting history.
+// Publication guard for every shell call: git-safety.mjs decides where a push lands and how a PR
+// merges; this file adds the text rules (no AI attribution, no em dash, English in git log,
+// check-pr-content.mjs on a PR body). It blocks, because undoing a publication rewrites history.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { checkCommandSafety, commandWords, liveContext, parseGit, splitCommands } from "./git-safety.mjs";
 
 const VALIDATOR = "scripts/claude/check-pr-content.mjs";
 // This runs before every shell command, so both waits (stdin and the validator) carry their own
@@ -14,6 +15,7 @@ const VALIDATOR = "scripts/claude/check-pr-content.mjs";
 const STDIN_DEADLINE_MS = 5_000;
 const VALIDATOR_DEADLINE_MS = 10_000;
 const POLISH_LETTER = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;
+const QUOTED_LABEL = /"[^"\n]*"|„[^”"\n]*[”"]|`[^`\n]*`/g;
 const ATTRIBUTION = [
   [/co-authored-by\s*:/i, "Co-Authored-By trailer"],
   [/claude\.ai\/code/i, "claude.ai/code link"],
@@ -22,6 +24,7 @@ const ATTRIBUTION = [
   [/🤖/u, "AI attribution emoji"],
 ];
 const EM_DASH = /[—–]/;
+const GH_PR_KINDS = { create: "pr-create", edit: "pr-edit", merge: "pr-merge", comment: "pr-comment", review: "pr-review" };
 
 // Minimal shell tokenizer: quotes group, whitespace separates. Enough to read
 // the value of a flag, which is all this hook asks of the command line.
@@ -54,29 +57,57 @@ export function tokenize(command) {
 }
 
 export function flagValue(tokens, ...names) {
-  for (const [index, token] of tokens.entries()) {
-    for (const name of names) {
-      if (token === name) return tokens[index + 1];
-      if (token.startsWith(`${name}=`)) return token.slice(name.length + 1);
-    }
-  }
-  return undefined;
+  return flagValues(tokens, ...names)[0];
 }
 
+function flagValues(tokens, ...names) {
+  const values = [];
+  for (const [index, token] of tokens.entries()) {
+    for (const name of names) {
+      if (token === name && tokens[index + 1] !== undefined) values.push(tokens[index + 1]);
+      else if (token.startsWith(`${name}=`)) values.push(token.slice(name.length + 1));
+    }
+  }
+  return values;
+}
+
+// A message file named the way the shell names it: `$TEMP/x` and `~/x` expanded, and on Windows
+// a POSIX path such as `/tmp/x` translated, because Git Bash's /tmp is not C:\tmp.
 function readIfPresent(cwd, file) {
   if (!file) return "";
+  let resolved = file
+    .replace(/^~(?=\/)/, os.homedir())
+    .replace(/\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?/g, (whole, name) => process.env[name] ?? whole);
+  if (process.platform === "win32" && resolved.startsWith("/")) {
+    const translated = spawnSync("cygpath", ["-w", resolved], { encoding: "utf8", timeout: 2_000, windowsHide: true });
+    if (translated.status === 0) resolved = translated.stdout.trim();
+  }
   try {
-    return fs.readFileSync(path.resolve(cwd, file), "utf8");
+    return fs.readFileSync(path.resolve(cwd, resolved), "utf8");
   } catch {
     return "";
   }
 }
 
-export function classify(command) {
-  if (/\bgh\s+pr\s+create\b/.test(command)) return "pr-create";
-  if (/\bgh\s+pr\s+edit\b/.test(command)) return "pr-edit";
-  if (/\bgit\s+commit\b/.test(command)) return "commit";
+// The first simple command in the line that publishes text, with that command's segment.
+function findPublication(command, options) {
+  for (const segment of splitCommands(command, options)) {
+    const words = commandWords(segment.tokens);
+    const git = parseGit(words);
+    if (git?.subcommand === "commit") return { kind: "commit", segment, args: git.args };
+    if (git?.subcommand === "tag" && git.args.some((arg) => /^-[mFas]$|^--(message|file|annotate)/.test(arg))) {
+      return { kind: "tag", segment, args: git.args };
+    }
+    if (/^gh(\.exe)?$/i.test(path.basename(words[0] ?? ""))) {
+      if (words[1] === "pr" && GH_PR_KINDS[words[2]]) return { kind: GH_PR_KINDS[words[2]], segment, args: words.slice(3) };
+      if (words[1] === "issue" && ["create", "comment", "edit"].includes(words[2])) return { kind: "issue", segment, args: words.slice(3) };
+    }
+  }
   return null;
+}
+
+export function classify(command) {
+  return findPublication(command)?.kind ?? null;
 }
 
 function runValidator({ cwd, body, base }) {
@@ -106,18 +137,32 @@ function runValidator({ cwd, body, base }) {
   }
 }
 
-export function inspect({ command, cwd = process.cwd(), readFile = readIfPresent, validate = runValidator }) {
-  const kind = classify(command);
-  if (!kind) return [];
+export function inspect({
+  command,
+  cwd = process.cwd(),
+  readFile = readIfPresent,
+  validate = runValidator,
+  context = liveContext(cwd),
+  powershell = false,
+}) {
+  const problems = checkCommandSafety(command, context, { powershell });
+  const publication = findPublication(command, { powershell });
+  if (!publication) return problems;
 
-  const tokens = tokenize(command);
-  const problems = [];
-
-  // The whole command line, so a heredoc or a PowerShell here-string is covered
-  // as well as `-m`; plus any file the command points at for its text.
-  const messageFile = kind === "commit" ? flagValue(tokens, "-F", "--file") : flagValue(tokens, "--body-file", "-F");
-  const fileText = readFile(cwd, messageFile);
-  const haystack = `${command}\n${fileText}`;
+  const { kind, segment, args } = publication;
+  const allHeredocs = splitCommands(command, { powershell }).heredocs;
+  const messageFlags = kind === "commit" || kind === "tag" ? ["-F", "--file"] : ["--body-file", "-F"];
+  const messageFile = flagValue(args, ...messageFlags);
+  // `-F -` reads the heredoc of this command; a file name may be written by a heredoc earlier in
+  // the same line, which does not exist on disk yet when this hook runs.
+  const fileText =
+    messageFile === "-"
+      ? segment.heredocs.map((heredoc) => heredoc.body).join("\n")
+      : readFile(cwd, messageFile) ||
+        allHeredocs.filter((heredoc) => messageFile && heredoc.target === messageFile).map((heredoc) => heredoc.body).join("\n");
+  // The publishing command, every heredoc in the line, and the file it points at: not the rest of
+  // the line, so a `grep` for a forbidden character beside a commit does not block the commit.
+  const haystack = [segment.raw, ...allHeredocs.map((heredoc) => heredoc.body), fileText].join("\n");
 
   for (const [pattern, label] of ATTRIBUTION) {
     if (pattern.test(haystack)) problems.push(`${label} is forbidden in commits and pull requests`);
@@ -126,20 +171,23 @@ export function inspect({ command, cwd = process.cwd(), readFile = readIfPresent
     problems.push("em dash (—) in published prose; use a comma, a colon, parentheses or a new sentence");
   }
 
-  if (kind === "commit") {
-    const inline = flagValue(tokens, "-m", "--message") ?? "";
-    const message = `${inline}\n${fileText}`;
+  if (kind === "commit" || kind === "tag" || kind === "pr-merge") {
+    const inline = kind === "pr-merge" ? flagValues(args, "--subject", "-t", "--body", "-b") : flagValues(args, "-m", "--message");
+    // `-m "$(cat <<'EOF' … EOF)"` keeps the message in a heredoc the substitution reads.
+    const heredocMessage = inline.some((value) => value.includes("<<")) ? allHeredocs.map((heredoc) => heredoc.body) : [];
+    // An English message may quote a Polish label, as a comment may (language-convention.md).
+    const message = [...inline, fileText, ...heredocMessage].join("\n").replace(QUOTED_LABEL, "");
     if (POLISH_LETTER.test(message)) {
       problems.push("Polish text in a commit message; git log is English and the PR description is Polish");
     }
-  } else {
-    const body = flagValue(tokens, "--body") ?? fileText;
+  } else if (kind === "pr-create" || kind === "pr-edit") {
+    const body = flagValue(args, "--body") ?? fileText;
     if (body.trim()) {
-      const failure = validate({ cwd, body, base: flagValue(tokens, "--base") ?? "main" });
+      const failure = validate({ cwd, body, base: flagValue(args, "--base") ?? "main" });
       if (failure) problems.push(`${VALIDATOR}: ${failure}`);
     }
   }
-  return problems;
+  return [...new Set(problems)];
 }
 
 // `for await (… of process.stdin)` never settles if nobody closes the stream,
@@ -173,14 +221,15 @@ async function readStdin() {
 
 async function main() {
   const input = await readStdin();
-  if (!["Bash", "PowerShell"].includes(String(input?.tool_name ?? ""))) return 0;
+  const tool = String(input?.tool_name ?? "");
+  if (!["Bash", "PowerShell"].includes(tool)) return 0;
 
   const command = String(input?.tool_input?.command ?? "");
   const cwd = typeof input?.cwd === "string" && input.cwd.trim() ? input.cwd : process.cwd();
 
   let problems;
   try {
-    problems = inspect({ command, cwd });
+    problems = inspect({ command, cwd, powershell: tool === "PowerShell" });
   } catch (error) {
     // A guard that crashes must not become a wall in front of every commit.
     process.stderr.write(`pr-policy-guard skipped: ${error.message}\n`);

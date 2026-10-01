@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Auto-checkpoint after every edit on a claude/* branch, since asking the model to commit
-// never happened; the branch condition keeps a person's own work out. It blocks the loop, so
-// it stages only the written file (else `-A`) and asks the index, not a tree walk.
+// never happened; the branch condition keeps a person's own work out. It commits only the file
+// the tool wrote (`commit -- <path>`), so whatever else sits in the index stays out of it.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -9,9 +9,10 @@ import path from "node:path";
 const input = await readStdin();
 const toolName = String(input?.tool_name ?? "");
 const cwd = typeof input?.cwd === "string" && input.cwd.trim() ? input.cwd : process.cwd();
-const filePath = typeof input?.tool_input?.file_path === "string" ? input.tool_input.file_path : null;
+const toolInput = input?.tool_input ?? {};
+const filePath = [toolInput.file_path, toolInput.notebook_path].find((value) => typeof value === "string" && value);
 
-if (!["Edit", "Write", "NotebookEdit"].includes(toolName)) process.exit(0);
+if (!["Edit", "Write", "NotebookEdit"].includes(toolName) || !filePath) process.exit(0);
 
 // A diagnostic hook on the path of an already-running session: it never
 // interrupts the worker, whatever happens to git.
@@ -56,39 +57,27 @@ try {
   const branch = currentBranch();
   if (!/^claude\/[a-z0-9][a-z0-9._/-]*$/i.test(branch)) process.exit(0);
 
-  if (filePath) git(["add", "--", filePath]);
-  else git(["add", "-A"]);
+  git(["add", "--", filePath]);
+  // An edit that left the file as it was is the common case; leave before paying for a commit.
+  if (gitSucceeds(["diff", "--cached", "--quiet", "--", filePath])) process.exit(0);
 
-  // An empty index is the common case for an edit that changed nothing; leave
-  // before paying for a commit.
-  if (gitSucceeds(["diff", "--cached", "--quiet"])) process.exit(0);
-
-  // One checkpoint per burst of edits: amend only our own checkpoint,
-  // and only while it is unpushed.
-  const [subject = "", head = ""] = git(["log", "-1", "--format=%s%n%H"]).split("\n");
-  const isOurCheckpoint = subject === CHECKPOINT_MESSAGE;
-  // No upstream means nothing was published, so amending is safe.
-  let upstream = null;
-  if (isOurCheckpoint) {
-    try {
-      upstream = git(["rev-parse", "@{u}"]);
-    } catch {
-      upstream = null;
-    }
-  }
-
-  if (isOurCheckpoint && head !== upstream) git(["commit", "--amend", "--no-edit", "-q"]);
-  else git(["commit", "-q", "-m", CHECKPOINT_MESSAGE]);
+  // One checkpoint per burst of edits: amend only our own checkpoint, and only while no
+  // remote-tracking branch holds it. A missing upstream does not mean unpublished, because
+  // `git push origin claude/x` without -u publishes and sets none.
+  const subject = git(["log", "-1", "--format=%s"]);
+  const published = subject === CHECKPOINT_MESSAGE && git(["branch", "-r", "--contains", "HEAD"]) !== "";
+  if (subject === CHECKPOINT_MESSAGE && !published) git(["commit", "--amend", "--no-edit", "-q", "--", filePath]);
+  else git(["commit", "-q", "-m", CHECKPOINT_MESSAGE, "--", filePath]);
 
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: {
       hookEventName: "PostToolUse",
-      additionalContext: "Auto-checkpoint: praca zacommitowana na gałęzi pakietu. Nie musisz commitować ręcznie przed weryfikacją; przed PR-em złóż normalny commit opisowy.",
+      additionalContext: "Auto-checkpoint: the edited file is committed as wip on this claude/* branch; no manual commit is needed before verification.",
     },
   }));
 } catch {
-  // No git, an index conflict, whatever: the checkpoint is a safety net, not a
-  // gate. The runner rescues a dirty worktree before cleanup anyway.
+  // No git, a path outside the repository, an index conflict: the checkpoint is a safety net,
+  // not a gate.
 }
 process.exit(0);
 

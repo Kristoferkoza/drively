@@ -1,0 +1,27 @@
+#!/bin/sh
+# Agents publish only claude/* branches, and only fast-forward. Git calls this for every push form,
+# so it holds where a permission pattern on the command text does not. Enabled once per clone with
+# `git config core.hooksPath .githooks`; the owner bypasses it deliberately with `git push --no-verify`.
+zero=0000000000000000000000000000000000000000
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/claude/*) ;;
+    *)
+      echo "pre-push: $remote_ref is outside refs/heads/claude/*; agents publish only claude/* branches" >&2
+      status=1
+      continue
+      ;;
+  esac
+  # A deletion, or a branch the remote does not have yet, cannot rewrite anything.
+  [ "$local_sha" = "$zero" ] && continue
+  [ "$remote_sha" = "$zero" ] && continue
+  if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    echo "pre-push: the remote $remote_ref moved to a commit this clone has not fetched; fetch and merge first" >&2
+    status=1
+  elif ! git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+    echo "pre-push: $remote_ref would not fast-forward; merge instead of rewriting a pushed branch" >&2
+    status=1
+  fi
+done
+exit $status

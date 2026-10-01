@@ -54,7 +54,9 @@ gates are authoritative.
    `node scripts/claude/check-pr-content.mjs --base main --body-file <path>`.
 8. **Merge only when authorized.** Merging needs a human instruction in the
    current conversation (or a standing session mandate). When authorized:
-   `gh pr merge <N> --squash` (never `--delete-branch`). There is no CI to wait
+   `gh pr merge <N> --squash --subject "<English subject> (#<N>)"` (never
+   `--delete-branch`; the guard refuses a merge without `--squash` and
+   `--subject`, since gh's default subject is a `wip:` checkpoint). There is no CI to wait
    on, report the local gate results instead. If not authorized, stop at the
    open PR and hand it to the human.
    Several open slice PRs from the same `main` collide in `zadania.md` when

@@ -11,12 +11,15 @@ import { classify, flagValue, inspect, tokenize } from "./pr-policy-guard.mjs";
 const HOOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "pr-policy-guard.mjs");
 const noValidator = () => null;
 
+const onClaudeBranch = { currentBranch: () => "claude/x", prHead: () => "claude/x" };
+
 function check(command, { files = {}, validate = noValidator } = {}) {
   return inspect({
     command,
     cwd: "/repo",
     readFile: (_cwd, file) => files[file] ?? "",
     validate,
+    context: onClaudeBranch,
   });
 }
 
@@ -117,6 +120,47 @@ test("exits 2 with the reason on stderr, and 0 otherwise", () => {
 test("ignores tools other than shells", () => {
   const result = runHook('git commit -m "Co-Authored-By: Claude"', "Read");
   assert.equal(result.status, 0);
+});
+
+test("checks only the publishing command, not a search beside it", () => {
+  assert.deepEqual(check('grep -n "—" docs/x.md; git commit -m "docs: drop the long dash"'), []);
+  assert.deepEqual(check('grep -rn "git commit" .claude/skills | head'), []);
+  assert.equal(classify('grep -rn "gh pr create" .claude'), null);
+});
+
+test("sees a commit behind git's global options", () => {
+  const problems = check('git -C . -c core.autocrlf=false commit -m "feat: dodaje filtr płatności"');
+  assert.match(problems.join("\n"), /Polish text in a commit message/);
+});
+
+test("reads a message written by a heredoc earlier in the same command", () => {
+  const problems = check("cat > msg.txt <<'EOF'\nfeat: x\n\nCo-Authored-By: Claude <a@b>\nEOF\ngit commit -F msg.txt");
+  assert.match(problems.join("\n"), /Co-Authored-By/);
+});
+
+test("reads a commit message passed through a heredoc substitution", () => {
+  const problems = check(`git commit -m "$(cat <<'EOF'\nfix(mobile): centre the row\n\nDodaje wyśrodkowanie.\nEOF\n)"`);
+  assert.match(problems.join("\n"), /Polish text in a commit message/);
+});
+
+test("lets an English message quote a Polish label", () => {
+  assert.deepEqual(check("git commit -F - <<'MSG'\nfix(mobile): centre the row on the \"Więcej\" screen\nMSG"), []);
+  assert.deepEqual(check('git commit -m "fix(web): the `Następna jazda` banner reads the next lesson"'), []);
+});
+
+test("holds a squash subject to the git log rules", () => {
+  assert.match(check('gh pr merge 5 --squash --subject "feat: dodaję filtr (#5)"').join("\n"), /Polish text/);
+  assert.match(check('gh pr merge 5 --squash --subject "feat: a — b (#5)"').join("\n"), /em dash/);
+  assert.deepEqual(check('gh pr merge 5 --squash --subject "feat(web): add the filter (#5)"'), []);
+});
+
+test("blocks attribution in PR comments and reviews", () => {
+  assert.match(check('gh pr comment 5 --body "Wygląda dobrze 🤖 Generated with [Claude Code]"').join("\n"), /footer|emoji/);
+  assert.match(check('gh pr review 5 --approve --body "ok\n\nCo-Authored-By: Claude <a@b>"').join("\n"), /Co-Authored-By/);
+});
+
+test("reports structural problems from git-safety", () => {
+  assert.match(check("git push origin claude/x:main").join("\n"), /claude\/\* branch/);
 });
 
 test("gives up when nobody closes stdin, instead of blocking the session", async () => {

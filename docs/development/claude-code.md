@@ -15,9 +15,12 @@ Hooks carry the rules that a prompt has already failed to enforce. Each one live
 
 | Hook | Event | Effect |
 |---|---|---|
-| `checkpoint-work.mjs` | `PostToolUse` on edits | Commits work in progress on a `claude/*` branch so an interrupted session keeps its diff. |
+| `session-start.mjs` | `SessionStart` | Sets `core.hooksPath` to `.githooks` when a clone lacks it, and adds one line of context: branch, main checkout or linked worktree, uncommitted paths. |
+| `checkpoint-work.mjs` | `PostToolUse` on edits | Commits the edited file as `wip: auto-checkpoint` on a `claude/*` branch so an interrupted session keeps its diff. It commits only that path (`commit -- <path>`), never what else is staged, and amends only a checkpoint no remote-tracking branch holds. |
 | `language-guard.mjs` | `PostToolUse` on edits | Reports Polish comments and Polish test names in code the session just wrote. Advisory: it never blocks an edit, and it reads only the new text, because the language convention is forward-only. |
-| `pr-policy-guard.mjs` | `PreToolUse` on shells | Blocks `git commit`, `gh pr create` and `gh pr edit` carrying AI attribution, an em dash, or a Polish commit message, and runs `check-pr-content.mjs` against the PR body so its exit code cannot be swallowed. |
+| `pr-policy-guard.mjs` | `PreToolUse` on shells | Splits the command into simple commands (so `grep "git commit"` is not a commit) and blocks: AI attribution or an em dash in a commit, tag, PR body, comment, review or squash subject; Polish outside quotation marks in `git log` text; and, through `git-safety.mjs`, a push outside `claude/*` or forced, `--no-verify`, a merge that is not `gh pr merge <N> --squash --subject …` of a `claude/*` PR, `git config core.hooksPath`, `gh auth token`. It runs `check-pr-content.mjs` against a PR body. A crash or a timeout lets the command through. |
+
+`.githooks/pre-push` is the git-side wall under the same rule: git calls it for every push, however the command was spelled, and it refuses any destination outside `refs/heads/claude/*` and any update that is not a fast-forward. The owner pushes elsewhere deliberately with `git push --no-verify`, which the guard refuses to an agent. `.claude/hooks/pre-push.test.mjs` exercises it against a temporary bare remote.
 
 A guard that blocks is reserved for published state: an edit can be corrected, a merged commit needs a history rewrite the repository forbids. Everything else reports and lets the session continue.
 

@@ -231,8 +231,11 @@ changes is not.
 Merging is allowed only on an explicit human instruction in the current
 conversation, and only through `gh pr merge`: never a local merge into `main`
 followed by a push. Approval covers the PR it was given for and does not carry
-over to the next one. `main` has no branch protection on this repository, so this
-instruction is the only gate that exists.
+over to the next one. `main` has no branch protection on GitHub. Locally,
+`.githooks/pre-push` refuses any push outside `claude/*` or that is not a
+fast-forward, and `pr-policy-guard.mjs` refuses a merge that is not
+`gh pr merge <N> --squash --subject …` of a `claude/*` PR; whether a merge is
+authorized at all is still this instruction's job.
 
 **Unattended delivery is the first standing exception** (owner's decision,
 2026-08-01, reaffirmed 2026-09-03). Inside `drively-next-slice`, and only

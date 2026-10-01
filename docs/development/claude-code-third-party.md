@@ -4,11 +4,11 @@ Do not use moving `@latest` references in the final configuration. Before instal
 
 | Component | Upstream | License | Delivery | Default | Notes |
 |---|---|---|---|---|---|
-| Ponytail | `DietrichGebert/ponytail` | MIT | plugin marketplace | enabled lite | audited release `v4.8.4`; review hooks and subagent matcher on every update |
+| Ponytail | `DietrichGebert/ponytail` | MIT | plugin marketplace | enabled lite | audited `4.10.0` at `e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156`: Node hooks on SessionStart, UserPromptSubmit and SubagentStart, no network, no child processes; marketplace `autoUpdate: false` in user settings, so an update is a deliberate `/plugin marketplace update` followed by the same review |
 | Expo skills | `expo/skills` / official marketplace | upstream license | official plugin | enabled interactive | use SDK 54-compatible skills; no NativeWind 5 setup |
-| code-review | Anthropic official | official repo license | official plugin | manual | expensive parallel review |
+| code-review | Anthropic official | official repo license | official plugin | disabled | its `/code-review` command posts PR comments ending in a "Generated with Claude Code" footer; the built-in `/code-review` skill covers the review |
 | code-simplifier | Anthropic official | official repo license | official plugin | manual | after tests; do not pair mechanically with Ponytail |
-| security-guidance | Anthropic official | official repo license | official plugin | patterns + commit review | Stop review disabled for context/cost |
+| security-guidance | Anthropic official | official repo license | official plugin | disabled | on this Windows machine its Python probe costs 6 to 13 s on every prompt and edit (the `python3` Store alias), and its SessionStart pip-installs `claude-agent-sdk` unpinned; `drively-security-reviewer` and the built-in `/security-review` cover the review |
 | frontend-design | Anthropic official | official repo license | official plugin | enabled, web authoring | `apps/web/CLAUDE.md` routes new substantial UI to it; `DESIGN.md` wins where they disagree |
 | feature-dev | Anthropic official | official repo license | official plugin | manual (`/feature-dev`) | explorer, architect and reviewer agents; the Drively skills and `drively-planner` keep the workflow, it does not replace them |
 | typescript-lsp | Anthropic official | official repo license | official plugin | enabled | TypeScript language server for `apps/web` and `apps/mobile` |
