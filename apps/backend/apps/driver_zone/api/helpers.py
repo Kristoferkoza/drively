@@ -15,14 +15,12 @@ from apps.driver_zone.serializers import (
     DriverZonePostSerializer,
     DriverZoneSubmissionModerationResponseSerializer,
 )
-from apps.payments.entitlements import get_active_entitlement_codes
 
 
 def _build_post_serializer_context(request, posts):
     items = list(posts) if not isinstance(posts, list) else posts
     return {
         "request": request,
-        "user_entitlement_codes": get_active_entitlement_codes(request.user),
         "saved_post_ids": get_saved_driver_zone_post_ids(user=request.user, posts=items),
         "completed_post_ids": get_completed_driver_zone_material_ids(
             user=request.user,

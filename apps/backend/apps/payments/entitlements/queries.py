@@ -20,24 +20,6 @@ def entitlement_is_active(entitlement, now) -> bool:
     )
 
 
-def get_active_entitlement_codes(user) -> set[str]:
-    # Nobody signed in owns nothing, which is an answer rather than an error:
-    # the driver zone serves anonymous readers through the same serializer
-    # context, and filtering on an AnonymousUser raises.
-    if user is None or not user.is_authenticated:
-        return set()
-
-    now = timezone.now()
-    return set(
-        PaymentEntitlement.objects.filter(
-            user=user,
-            status=PaymentEntitlementStatus.ACTIVE,
-        )
-        .filter(active_entitlement_filter(now))
-        .values_list("code", flat=True)
-    )
-
-
 def user_has_active_entitlement(user, *codes: str) -> bool:
     if not codes:
         return False
