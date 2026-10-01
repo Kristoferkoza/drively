@@ -27,6 +27,9 @@ per-layer packages after it grew past single files.
   the official XLSX question import and theory media conversion.
 - `apps/driver_zone` - the moderated driver-zone content model and API.
 - `apps/users` - authentication, profile, social auth and notifications.
+- `apps/licensing` - the driving licence categories (`LicenseCategory`) and
+  the rules read from them, such as the minimum age and whether a course may
+  start before a licence the category builds on.
 
 ### Layering and dependency direction
 
@@ -200,9 +203,10 @@ Typical page flow:
 ### Shared code
 
 - `src/lib/work-permissions` - permission presets and access helpers.
-- `src/lib/status/*` - status labels and badge variants. Helpers use
-  explicit `switch` statements, not dynamic object indexing, to avoid
-  `security/detect-object-injection` warnings.
+- `src/lib/status/*` - status labels and badge variants. Helpers read a map
+  through `safeGet` (`@/utils/safe-get`), which checks the key is the map's own
+  before indexing, so the one `security/detect-object-injection` exception
+  lives in that function rather than in every helper.
 - `src/components/entity` - reusable list/table/filter/empty-state
   components; reuse these before building new abstractions.
 
@@ -213,15 +217,22 @@ slug (`DrivingSchool.slug`, L26-STD-03) and gated on an active
 `SchoolStaffMembership` with work permissions. The backend kwarg is still
 named `school_uuid`, but its converter is `<slug:...>` and
 `build_school_lookup()` resolves by shape, because mobile still sends a UUID. Main sections
-(each owns its route-local UI and data module): Dashboard, Kursanci
-(students), Pracownicy (staff), Lekcje (lessons), Pojazdy (vehicles),
-Dostepnosc (availability), Finanse, Dokumenty, Egzaminy, Cennik (offers),
-Ogloszenia (announcements), Ustawienia (settings) and Opinie i zdawalnosc
-(reviews plus practical WORD pass rate).
+are the ten `SchoolAreaKey` values (`shared/lib/school-area-navigation-types.ts`),
+each owning its route-local UI and data module: Szkoła (`school`, the school
+profile with its announcements and the reader's schedule and availability as
+tabs), Operacje (`operations`), Lekcje (`lessons`), Kursanci (`students`, with
+theory, documents, exams and export as tabs), Wiadomości (`messages`),
+Pracownicy (`staff`), Pojazdy (`vehicles`, with their availability and
+service), Finanse (`finances`, with the course price list, services and orders),
+Opinie i zdawalność (`quality`, reviews plus practical WORD pass rate) and
+Analityka (`analytics`). The tab lists are `shared/lib/school-area-tabs-*.ts`.
 
 State rules:
 
-- Missing school or inaccessible membership -> `notFound()`.
+- No membership in a school that exists -> a refusal state
+  (`school:no-membership` from `getSchoolAccessOrForbidden`), because the same
+  school is public under its own address; a slug that is no school at all ->
+  `notFound()`.
 - Missing session -> redirect to login.
 - Missing optional data -> render an empty state, never throw.
 
@@ -271,8 +282,10 @@ second. One predicate, `isRouteDisabled`, serves three enforcement points:
   panel sidebar and bottom bar (`(dashboard)/lib/constants.ts`) filter their
   full item lists through the same predicate, so a menu cannot advertise a
   route the proxy refuses;
-- the sitemap (`app/sitemap.ts`) adds each module's tree only while its flag
-  is on.
+- the sitemap (`app/sitemap.ts`) is the one place that does not use the
+  predicate: it asks `isModuleEnabled` per module and adds that module's tree
+  only while its flag is on, which gives the same answer for the routes it
+  lists.
 
 Calls to action inside the surfaces that stay (find a course, buy hours, back
 to the driver zone) check `isModuleEnabled` directly. `e2e/pilot-scope.spec.ts`
