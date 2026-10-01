@@ -194,8 +194,9 @@ sentence. Web reads it through `collectApiErrorCodes` in `lib/api-errors.ts`,
 mobile through `ApiError.codes`.
 
 Raise the sentence, never build the dict: `tests/test_error_shape.py` refuses
-the literal key anywhere but the setting, and refuses a refusal raised without
-a code outside the `apps/schools` files still on its ratchet.
+the literal key anywhere but the setting, and refuses any refusal raised
+without a code: its ratchet, `REFUSALS_WITHOUT_CODE`, is empty, so a new one
+fails the test outright.
 
 ### Provider webhooks
 
@@ -279,13 +280,14 @@ Server-only client at `src/server/api.ts`. It builds headers via
 `getRequestHeaders`, forwards the auth cookie as a bearer token, appends
 query params, and serializes JSON bodies for mutations. On a missing access
 cookie or a `401` it does a one-time refresh with the HTTP-only refresh
-cookie and retries. The retry always asks for the rotated tokens to be
-persisted (`refreshAuthTokens({ persist: true })`): the backend rotates and
-blacklists the previous refresh token (`ROTATE_REFRESH_TOKENS`,
-`BLACKLIST_AFTER_ROTATION`), so a token that is not written back is a token
-that has already been invalidated. Cookies are only settable in server
-actions and route handlers; in a render context the write is a swallowed
-no-op, and the access cookie's shortened TTL (13 minutes against a 15-minute
+cookie and retries. `refreshAuthTokens()` takes no argument and always
+writes the rotated tokens back: the backend rotates and blacklists the
+previous refresh token (`ROTATE_REFRESH_TOKENS`, `BLACKLIST_AFTER_ROTATION`),
+so a token that is not written back is a token that has already been
+invalidated. Cookies are only settable in server actions and route handlers,
+so where they cannot be stored (`canPersistAuthCookies()` is false, as in a
+render) it refuses to rotate and returns `null` instead of rotating and losing
+the result; the access cookie's shortened TTL (13 minutes against a 15-minute
 JWT) is what keeps requests out of that path.
 
 `api.*` returns the raw `Response` - use it for mutations, downloads and
@@ -307,13 +309,13 @@ return queryRequired(paths.documents.format({ schoolSlug }), schema, {
 
 // missing/forbidden is an expected null branch (notFound(), access msg)
 return query(paths.student.format({ schoolSlug, courseUuid }), schema, {
-  nullableStatuses: [401, 403, 404],
+  nullableStatuses: [403, 404],
 });
 
 // intentional empty state (optional widget/list disappears)
 return query(paths.memberships.format(), schema, {
   fallback: [],
-  fallbackStatuses: [401, 403, 404],
+  fallbackStatuses: [403, 404],
 });
 
 // the screen is offered to the user but this resource may be refused:
@@ -322,7 +324,7 @@ const analytics = await queryOrForbidden(
   paths.analytics.format({ schoolSlug }),
   schema,
   {
-    nullableStatuses: [401, 404],
+    nullableStatuses: [404],
   },
 );
 // then: {isForbidden(analytics) ? <ForbiddenState /> : ...}
@@ -330,12 +332,15 @@ const analytics = await queryOrForbidden(
 
 Pick `queryOrForbidden()` when a `403` is reachable on a screen the product
 already offered the user, because a missing permission is not an empty state
-(`DESIGN.md`). Everywhere else the older `[401, 403, 404]` shape is still the
-default and still dominant.
+(`DESIGN.md`). Everywhere else `[403, 404]` is still the
+default and still dominant. Neither list ever holds `401`: `query()` sends a
+`401` to the login form before the lists are read, and
+`tests/server/read-refusal-options.test.ts` refuses a list that names it,
+because a dead session read as missing data never offers signing in again.
 
 #### A page asks the same question its endpoint asks
 
-`nullableStatuses: [401, 403, 404]` folds "you may not" and "it is not there"
+`nullableStatuses: [403, 404]` folds "you may not" and "it is not there"
 into one `null`, so the page has nothing left to build "nie masz uprawnienia"
 from and says "nie znaleziono strony" instead. That is wrong on a screen the
 product offered, and it hides itself, because such a page still answers HTTP 200.
@@ -347,7 +352,7 @@ check on the page that opens it**, the way the four `operacje/*` pages do with
 ambiguous branch, and the gate is then visible in the file you are reading
 rather than implied by a status code three layers down.
 
-Reach for `queryOrForbidden()` with `nullableStatuses: [401, 404]` when the page
+Reach for `queryOrForbidden()` with `nullableStatuses: [404]` when the page
 cannot ask the question itself, for instance when the refusal depends on the
 object rather than on the membership.
 
@@ -375,8 +380,11 @@ entry point; the exported function is `proxy`). If a request arrives with only
 component tree reads cookies, writes the new cookies to the response, and
 forwards the refreshed token. This keeps users off `/logowanie` when the
 15-minute access token expires but the 7-day refresh token is still valid.
-The list of guarded routes is the `config.matcher` at the end of that file,
-which also redirects Driver Zone routes hidden behind the `driverZone` flag.
+The list of guarded routes is the `config.matcher` at the end of that file.
+The proxy also rewrites (`NextResponse.rewrite`, not a redirect) every route
+of a switched-off module, `driverZone` or `marketplace` through
+`isRouteDisabled`, to `/404`, so the address keeps answering 404 with the
+site's not-found page.
 
 ### Path builders
 
@@ -408,8 +416,10 @@ components.
 Parse errors with `src/lib/api-errors.ts` instead of route-local schemas:
 
 - `parseApiErrorMessage(response, fallback)` when the UI needs one message.
-  It understands `detail`, `fields`, `nonFieldErrors`, `conflicts` and
-  top-level field arrays, the shapes listed under **Error shape** above.
+  It reads `detail`, `message`, `fields`, `nonFieldErrors` and `conflicts`
+  in that order (`ERROR_BODY_KEYS`, the first present wins, the order mobile
+  shares) and then top-level field arrays, the shapes listed under
+  **Error shape** above.
 - `parseApiErrorResponse(response, fallback)` for the status, all messages
   or the raw payload.
 - `parseApiFieldErrors(raw, fieldMap)` to map backend field names to form
