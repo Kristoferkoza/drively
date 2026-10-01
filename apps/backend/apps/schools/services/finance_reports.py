@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from apps.payments.choices import PaymentRefundStatus, PaymentSellerAccountStatus
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
-from apps.payments.seller_accounts import ensure_school_seller_account, find_school_seller_account
+from apps.payments.seller_accounts import find_school_seller_account, school_seller_account_or_blank
 from apps.payments.settlements import (
     build_seller_settlement_details,
     build_seller_settlement_summary,
@@ -308,9 +308,9 @@ def build_school_finance_settlement_payload(school):
 def build_school_seller_account_payload(school) -> dict:
     """The billing state in the words the school reads, not the enum values.
 
-    `canSell` is computed here because a rule the client reimplements is a rule with two answers.
+    `canSell` is computed here because a rule the client reimplements is a rule with two answers. A school that never wrote its data has no row, and reading creates none.
     """
-    seller_account = ensure_school_seller_account(school)
+    seller_account = school_seller_account_or_blank(school)
 
     return {
         "status": seller_account.status,

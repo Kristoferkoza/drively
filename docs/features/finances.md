@@ -6,9 +6,11 @@
 > kafle rozliczeń w obrazie zarządczym należą do modułu `marketplace`: przy
 > wyłączonej fladze zakładki nie ma w nawigacji, jej adres odpowiada 404 jak
 > pozostałe trasy modułu, a karta i kafle znikają bez pustego miejsca. Backend
-> zamyka to samo: endpoint rozliczeń odpowiada 404, a blok rozliczeń w
-> przeglądzie i w obrazie zarządczym ma wartość `null`. Odczyt rozliczeń nie
-> zakłada przy tym konta rozliczeniowego szkoły. Zostaje
+> zamyka to samo: endpoint rozliczeń i endpoint konta rozliczeniowego szkoły
+> (dane firmy i rachunek) odpowiadają 404, a blok rozliczeń w przeglądzie i w
+> obrazie zarządczym ma wartość `null`. Żaden odczyt nie zakłada przy tym konta
+> rozliczeniowego szkoły; powstaje ono dopiero przy pierwszym zapisie danych
+> firmy. Zostaje
 > podgląd przychodów i kwot odnotowanych przez szkołę. Powód i termin powrotu:
 > `PRODUCT.md` §13.
 

@@ -80,7 +80,7 @@ class SchoolManagerialFinanceView(APIView):
 
 
 @extend_schema(responses=SchoolSellerAccountSerializer)
-class SchoolSellerAccountView(APIView):
+class SchoolSellerAccountView(MarketplaceOnlyMixin, APIView):
     """The school's billing account: what state it is in, and its company data.
 
     Reading takes `finances:view` and submitting `finances:manage`, both resolved through the membership so the URL reaches only the caller's own school.

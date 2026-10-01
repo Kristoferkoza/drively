@@ -5,6 +5,7 @@ does not belong to, and reading is a different permission from submitting.
 import pytest
 from rest_framework.test import APIClient
 
+from apps.payments.models import PaymentSellerAccount
 from apps.payments.seller_accounts import approve_school_seller_account
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -20,6 +21,12 @@ VALID_COMPANY_DATA = {
     "registryId": "123456785",
     "bankAccount": "PL17 1050 1445 1000 0000 9876 5430",
 }
+
+
+@pytest.fixture(autouse=True)
+def marketplace_on(settings):
+    """Seller onboarding belongs to the marketplace, which is off in the pilot."""
+    settings.FEATURE_MARKETPLACE = True
 
 
 def seller_account_url(school):
@@ -120,3 +127,32 @@ def test_an_anonymous_caller_gets_nothing():
     response = APIClient().get(seller_account_url(school))
 
     assert response.status_code == 401
+
+
+def test_the_route_is_gone_while_the_marketplace_is_off(settings):
+    settings.FEATURE_MARKETPLACE = False
+    school = create_school("OSK Pilot")
+    client = authenticated_client(make_manager(school, email="pilot-manager@example.com"))
+
+    assert client.get(seller_account_url(school)).status_code == 404
+    assert (
+        client.put(seller_account_url(school), VALID_COMPANY_DATA, format="json").status_code == 404
+    )
+    # Before authentication, so the flag leaves no 401 that confirms the route exists.
+    assert APIClient().get(seller_account_url(school)).status_code == 404
+    assert not PaymentSellerAccount.objects.exists()
+
+
+def test_reading_before_any_submission_shows_the_start_and_creates_nothing():
+    school = create_school("OSK Nowa")
+    viewer = create_user("first-look@example.com")
+    create_membership(viewer, school, {"canViewFinances": True}, categories=["B"])
+
+    response = authenticated_client(viewer).get(seller_account_url(school))
+
+    assert response.status_code == 200
+    assert response.data["status"] == "NEEDS_VERIFICATION"
+    assert response.data["onboardingStatus"] == "NOT_STARTED"
+    assert response.data["canSell"] is False
+    assert response.data["taxId"] == ""
+    assert not PaymentSellerAccount.objects.exists()

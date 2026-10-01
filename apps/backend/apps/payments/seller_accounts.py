@@ -46,32 +46,45 @@ def find_school_seller_account(school) -> PaymentSellerAccount | None:
     ).first()
 
 
+def school_seller_account_or_blank(school) -> PaymentSellerAccount:
+    """The school's account, or an unsaved one in the state its first write starts it in."""
+    return find_school_seller_account(school) or PaymentSellerAccount(
+        source_type=SCHOOL_SELLER_SOURCE_TYPE,
+        source_id=str(school.uuid),
+        display_name=school.name,
+        **_school_seller_defaults(school),
+    )
+
+
 def ensure_school_seller_account(school) -> PaymentSellerAccount:
     return _ensure(
         source_type=SCHOOL_SELLER_SOURCE_TYPE,
         source_id=str(school.uuid),
         display_name=school.name,
-        defaults={
-            "account_type": PaymentSellerAccountType.SCHOOL,
-            # A school starts unable to sell: the row appears the first time
-            # anything asks for it, which is not somebody having checked who the
-            # school is.
-            "status": PaymentSellerAccountStatus.NEEDS_VERIFICATION,
-            "provider": PaymentProvider.DEMO,
-            "provider_account_id": f"demo_school_{school.uuid}",
-            # NOT_STARTED rather than PENDING: nothing has been submitted yet,
-            # and "in progress" would describe a queue nobody joined.
-            "onboarding_status": PaymentSellerOnboardingStatus.NOT_STARTED,
-            "settlement_model": PaymentSettlementModel.PROVIDER_SPLIT,
-            "payouts_managed_by_provider": True,
-            "currency": "PLN",
-            "metadata": {
-                "schoolUuid": str(school.uuid),
-                "city": getattr(school, "city", ""),
-                "settlementNote": "Środki szkoły są rozdzielane przez operatora płatności.",
-            },
-        },
+        defaults=_school_seller_defaults(school),
     )
+
+
+def _school_seller_defaults(school) -> dict:
+    return {
+        "account_type": PaymentSellerAccountType.SCHOOL,
+        # A school starts unable to sell: the row appears with the first write
+        # about the school, which is not somebody having checked who it is.
+        "status": PaymentSellerAccountStatus.NEEDS_VERIFICATION,
+        "provider": PaymentProvider.DEMO,
+        "provider_account_id": f"demo_school_{school.uuid}",
+        # NOT_STARTED rather than PENDING: nothing has been submitted yet,
+        # and "in progress" would describe a queue nobody joined.
+        "onboarding_status": PaymentSellerOnboardingStatus.NOT_STARTED,
+        "settlement_model": PaymentSettlementModel.PROVIDER_SPLIT,
+        "payouts_managed_by_provider": True,
+        "currency": "PLN",
+        "metadata": {
+            "schoolUuid": str(school.uuid),
+            "city": getattr(school, "city", ""),
+            "settlementNote": "Środki szkoły są rozdzielane przez operatora płatności.",
+        },
+    }
 
 
 def submit_school_company_data(
