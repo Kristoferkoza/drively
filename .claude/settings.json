@@ -428,7 +428,18 @@
     "typescript-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": false,
     "superpowers@claude-plugins-official": true,
-    "feature-dev@claude-plugins-official": false
+    "feature-dev@claude-plugins-official": false,
+    "insecure-defaults@trailofbits": true,
+    "pr-review-toolkit@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "trailofbits": {
+      "source": {
+        "source": "github",
+        "repo": "trailofbits/skills"
+      },
+      "autoUpdate": false
+    }
   },
   "language": "polish",
   "minimumVersion": "2.1.286",
