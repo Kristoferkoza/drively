@@ -4,74 +4,33 @@ import { ArrowRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import { createNextPathHref } from '@/lib/auth/next-path';
-import { authRoutes } from '@/lib/routes';
-import { getCurrentUserOptional } from '@/server/auth/user';
-
 import type { DriverZonePost } from '../../lib/schemas';
-import { CompletedMaterialButton } from '../CompletedMaterialButton';
-import { SavedMaterialButton } from '../SavedMaterialButton';
+import { DriverZoneMaterialProgressActions } from '../DriverZoneMaterialProgressActions';
 
 interface DriverZonePostCardActionsProps {
     post: DriverZonePost;
     detailsHref: string;
 }
 
-// Reads the session itself instead of taking a flag: the flag came in false from
-// every public call site, so the material could be saved nowhere while two panel
-// pages invited exactly that.
-export const DriverZonePostCardActions = async ({
+export const DriverZonePostCardActions = ({
     post,
     detailsHref,
-}: DriverZonePostCardActionsProps) => {
-    const viewer = await getCurrentUserOptional();
-    const isMaterial = post.kind === 'EDUCATIONAL_MATERIAL';
+}: DriverZonePostCardActionsProps) => (
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap [&_form]:w-full sm:[&_form]:w-auto">
+        <Button
+            asChild
+            variant="outline"
+            size="sm"
+            icon={ArrowRight}
+            iconPosition="end"
+            className="w-full sm:w-auto"
+        >
+            <Link href={detailsHref}>Czytaj więcej</Link>
+        </Button>
 
-    return (
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap [&_form]:w-full sm:[&_form]:w-auto">
-            <Button
-                asChild
-                variant="outline"
-                size="sm"
-                icon={ArrowRight}
-                iconPosition="end"
-                className="w-full sm:w-auto"
-            >
-                <Link href={detailsHref}>Czytaj więcej</Link>
-            </Button>
-
-            {isMaterial && viewer && (
-                <>
-                    <SavedMaterialButton
-                        postUuid={post.uuid}
-                        isSaved={post.isSaved}
-                        className="w-full sm:w-auto"
-                    />
-                    <CompletedMaterialButton
-                        postUuid={post.uuid}
-                        isCompleted={post.isCompleted}
-                        className="w-full sm:w-auto"
-                    />
-                </>
-            )}
-
-            {isMaterial && !viewer && (
-                <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className="w-full sm:w-auto"
-                >
-                    <Link
-                        href={createNextPathHref(
-                            authRoutes.login.format(),
-                            detailsHref,
-                        )}
-                    >
-                        Zaloguj się, aby zapisać
-                    </Link>
-                </Button>
-            )}
-        </div>
-    );
-};
+        <DriverZoneMaterialProgressActions
+            post={post}
+            detailsHref={detailsHref}
+        />
+    </div>
+);

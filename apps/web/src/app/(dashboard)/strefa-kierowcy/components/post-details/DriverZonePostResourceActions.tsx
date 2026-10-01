@@ -1,16 +1,7 @@
-import Link from 'next/link';
-
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
-
-import { createNextPathHref } from '@/lib/auth/next-path';
-import { authRoutes } from '@/lib/routes';
-import { getCurrentUserOptional } from '@/server/auth/user';
-
 import type { DriverZonePost } from '../../lib/schemas';
-import { CompletedMaterialButton } from '../CompletedMaterialButton';
-import { SavedMaterialButton } from '../SavedMaterialButton';
+import { DriverZoneMaterialProgressActions } from '../DriverZoneMaterialProgressActions';
 import { DriverZoneResourceActionLink } from './DriverZoneResourceActionLink';
 
 interface DriverZonePostResourceActionsProps {
@@ -19,48 +10,18 @@ interface DriverZonePostResourceActionsProps {
     detailsHref: string;
 }
 
-/** See DriverZonePostCardActions: the session is read here, not passed in. */
-export const DriverZonePostResourceActions = async ({
+export const DriverZonePostResourceActions = ({
     post,
     detailsHref,
 }: DriverZonePostResourceActionsProps) => {
-    const viewer = await getCurrentUserOptional();
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
 
     return (
         <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
-            {viewer && post.kind === 'EDUCATIONAL_MATERIAL' && (
-                <>
-                    <SavedMaterialButton
-                        postUuid={post.uuid}
-                        isSaved={post.isSaved}
-                        className="w-full sm:w-auto"
-                    />
-                    <CompletedMaterialButton
-                        postUuid={post.uuid}
-                        isCompleted={post.isCompleted}
-                        className="w-full sm:w-auto"
-                    />
-                </>
-            )}
-
-            {!viewer && post.kind === 'EDUCATIONAL_MATERIAL' && (
-                <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className="w-full sm:w-auto"
-                >
-                    <Link
-                        href={createNextPathHref(
-                            authRoutes.login.format(),
-                            detailsHref,
-                        )}
-                    >
-                        Zaloguj się, aby zapisać
-                    </Link>
-                </Button>
-            )}
+            <DriverZoneMaterialProgressActions
+                post={post}
+                detailsHref={detailsHref}
+            />
 
             {post.contactEmail && (
                 <DriverZoneResourceActionLink
