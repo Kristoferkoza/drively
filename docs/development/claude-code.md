@@ -5,7 +5,7 @@
 1. `~/.claude`: personal UI/model preferences, authenticated plugin state and credentials. It is not the source of project safety rules.
 2. `.claude/settings.json`: shared plugin selection, permissions, hook, worktree isolation and safe defaults.
 3. `.claude/settings.local.json`: ignored machine-specific settings such as `node_modules` worktree symlinking or temporary plugin opt-outs.
-4. `.claude/agents`: read-only scout, planner, reviewer and auditor subagents (`drively-scout`, `drively-planner`, `drively-reviewer`, `drively-security-reviewer`, `drively-browser-reviewer`, `drively-evidence-auditor`).
+4. `.claude/agents`: scout, planner, reviewer and audit subagents (`drively-scout`, `drively-planner`, `drively-reviewer`, `drively-security-reviewer`, `drively-browser-reviewer`, `drively-ux-auditor`, `drively-ux-skeptic`). None of them edits files or Git; the two browser agents still change the local app's state through the browser (`drively-ux-auditor` reports the mutations it made).
 5. `.claude/skills`: cross-cutting Drively workflows. App-specific skills live under the app's own `.claude/skills` directory.
 6. `CLAUDE.md`: short always-loaded routing and constraints; detailed procedures remain in skills/docs.
 
