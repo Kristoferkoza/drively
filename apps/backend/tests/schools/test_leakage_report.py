@@ -101,6 +101,7 @@ def test_cancel_and_rebook_detects_a_refund_followed_by_a_direct_rebook():
     session = PaymentCheckoutSession.objects.create(
         user=buyer,
         product=product,
+        product_type=product.product_type,
         provider=PaymentProvider.DEMO,
         provider_reference="leakage-session-1",
         scenario=PaymentScenario.SUCCESS,
@@ -150,6 +151,7 @@ def test_cancel_and_rebook_ignores_a_rebook_outside_the_window():
     session = PaymentCheckoutSession.objects.create(
         user=buyer,
         product=product,
+        product_type=product.product_type,
         provider=PaymentProvider.DEMO,
         provider_reference="leakage-session-2",
         scenario=PaymentScenario.SUCCESS,

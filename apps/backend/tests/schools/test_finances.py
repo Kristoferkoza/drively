@@ -99,6 +99,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
     PaymentCheckoutSession.objects.create(
         user=paid_student,
         product=payment_product,
+        product_type=payment_product.product_type,
         provider=PaymentProvider.DEMO,
         provider_reference=payment.provider_reference,
         scenario=PaymentScenario.SUCCESS,
@@ -226,6 +227,7 @@ def test_owed_to_school_nets_out_the_provider_fee_shown_next_to_it():
     PaymentCheckoutSession.objects.create(
         user=student,
         product=payment_product,
+        product_type=payment_product.product_type,
         provider=PaymentProvider.DEMO,
         provider_reference=payment.provider_reference,
         scenario=PaymentScenario.SUCCESS,
@@ -317,6 +319,7 @@ def test_a_drively_promotion_code_is_visible_on_the_schools_own_row():
     PaymentCheckoutSession.objects.create(
         user=student,
         product=payment_product,
+        product_type=payment_product.product_type,
         provider=PaymentProvider.DEMO,
         provider_reference=payment.provider_reference,
         scenario=PaymentScenario.SUCCESS,
@@ -403,6 +406,7 @@ def test_a_failed_payment_never_shows_a_promotion_discount():
     PaymentCheckoutSession.objects.create(
         user=student,
         product=payment_product,
+        product_type=payment_product.product_type,
         provider=PaymentProvider.DEMO,
         provider_reference=payment.provider_reference,
         scenario=PaymentScenario.FAILURE,
@@ -628,6 +632,7 @@ def test_school_finance_settlement_lists_provider_transactions_and_payouts():
     PaymentCheckoutSession.objects.create(
         user=student,
         product=product,
+        product_type=product.product_type,
         provider=PaymentProvider.DEMO,
         provider_reference="DEMO-SETTLEMENT-PAID",
         scenario=PaymentScenario.SUCCESS,

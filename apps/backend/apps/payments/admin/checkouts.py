@@ -47,7 +47,14 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "source_label",
         "source_id",
     )
-    readonly_fields = ("uuid", "provider_reference", "created_at", "updated_at")
+    readonly_fields = (
+        "uuid",
+        "provider_reference",
+        "product_type",
+        "access_duration_days",
+        "created_at",
+        "updated_at",
+    )
 
 
 @admin.register(PaymentCheckoutConsent)

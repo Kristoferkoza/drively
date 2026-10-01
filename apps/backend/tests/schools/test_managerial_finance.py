@@ -102,6 +102,7 @@ def _checkout_session(user, *, amount, seller_account=None):
     return PaymentCheckoutSession.objects.create(
         user=user,
         product=product,
+        product_type=product.product_type,
         seller_account=seller_account,
         amount=amount,
         platform_commission_rate=Decimal("5.00"),

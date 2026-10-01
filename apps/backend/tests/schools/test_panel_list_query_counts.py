@@ -146,6 +146,7 @@ def _add_checkouts(school, count, offset=0):
         PaymentCheckoutSession.objects.create(
             user=enrollment.user,
             product=product,
+            product_type=product.product_type,
             provider=PaymentProvider.DEMO,
             provider_reference=f"QUERIES-{index}",
             status=CheckoutSessionStatus.SUCCEEDED,
@@ -679,6 +680,7 @@ def _add_service_orders(school, count, offset=0):
         session = PaymentCheckoutSession.objects.create(
             user=user,
             product=product,
+            product_type=product.product_type,
             provider_reference=f"QUERIES-SO-{index}",
             amount=25000,
             platform_commission_rate="5.00",

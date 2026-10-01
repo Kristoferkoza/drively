@@ -17,7 +17,7 @@ from apps.payments.subscriptions import create_subscription_for_session
 
 
 def ensure_related_school_service_orders(session: PaymentCheckoutSession) -> None:
-    if session.product.product_type not in (
+    if session.product_type not in (
         PaymentProductType.COURSE_ENROLLMENT,
         PaymentProductType.SCHOOL_SERVICE,
     ):
@@ -28,9 +28,9 @@ def ensure_related_school_service_orders(session: PaymentCheckoutSession) -> Non
         ensure_school_service_order_for_session,
     )
 
-    if session.product.product_type == PaymentProductType.SCHOOL_SERVICE:
+    if session.product_type == PaymentProductType.SCHOOL_SERVICE:
         ensure_school_service_order_for_session(session)
-    elif session.product.product_type == PaymentProductType.COURSE_ENROLLMENT:
+    elif session.product_type == PaymentProductType.COURSE_ENROLLMENT:
         ensure_course_service_orders_for_session(session)
 
 
@@ -107,11 +107,11 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
     product = session.product
     entitlements = []
     now = timezone.now()
-    duration_days = session.price.duration_days if session.price else None
+    duration_days = session.access_duration_days
 
-    if product.product_type == PaymentProductType.THEORY_ACCESS:
+    if session.product_type == PaymentProductType.THEORY_ACCESS:
         entitlements.append(_grant_theory_access(session, now=now, duration_days=duration_days))
-    elif product.product_type == PaymentProductType.PREMIUM_ACCESS:
+    elif session.product_type == PaymentProductType.PREMIUM_ACCESS:
         entitlements.append(
             create_entitlement(
                 session=session,
@@ -126,7 +126,7 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
             )
         )
         entitlements.append(_grant_theory_access(session, now=now, duration_days=duration_days))
-    elif product.product_type == PaymentProductType.COURSE_ENROLLMENT and session.source_id:
+    elif session.product_type == PaymentProductType.COURSE_ENROLLMENT and session.source_id:
         entitlements.append(
             create_entitlement(
                 session=session,
@@ -135,7 +135,7 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                 expires_at=None,
             )
         )
-    elif product.product_type == PaymentProductType.SCHOOL_SERVICE:
+    elif session.product_type == PaymentProductType.SCHOOL_SERVICE:
         service_items = (session.metadata or {}).get("serviceItems") or []
         for item in service_items:
             service_uuid = str(item.get("uuid") or "")

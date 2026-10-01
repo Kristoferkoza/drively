@@ -44,6 +44,11 @@ pokazuje "oczekuje" tak dlugo, az operator zglosi platnosc, a Drively te
 zgloszenie potwierdzi u niego zapytaniem zwrotnym. Uzytkownik, ktory wrocil
 szybciej niz zgloszenie, zobaczy status oczekujacy i odswiezy sie sam.
 
+Kupujący dostaje to, za co zapłacił. Rodzaj produktu i długość dostępu
+zapisują się w płatności w chwili zakupu, razem z kwotą, więc zmiana produktu
+albo ceny w panelu operatora przed potwierdzeniem płatności nie zmienia już
+nadanego dostępu.
+
 Przy zapisie na kurs w jednym kroku uzytkownik wybiera wariant kursu, sposob
 realizacji teorii (online, stacjonarnie albo bez teorii) oraz dodatki.
 Instruktora **przydziela szkoła**, i tak mówi podsumowanie zamówienia: wyboru

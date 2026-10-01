@@ -7,6 +7,7 @@ from apps.common.models import TimeStampedModel, UuidModel
 from ..choices import (
     CheckoutSessionStatus,
     PaymentCheckoutConsentType,
+    PaymentProductType,
     PaymentProvider,
     PaymentProviderEventStatus,
     PaymentProviderEventType,
@@ -91,6 +92,10 @@ class PaymentCheckoutSession(UuidModel, TimeStampedModel):
         blank=True,
     )
     platform_commission_rate = models.DecimalField(max_digits=5, decimal_places=2)
+    # What was bought, copied like the amount: the operator may edit the product's
+    # type and the price's duration while a payment is still being confirmed.
+    product_type = models.CharField(max_length=40, choices=PaymentProductType.choices)
+    access_duration_days = models.PositiveSmallIntegerField(null=True, blank=True)
     source_type = models.CharField(max_length=60, blank=True)
     source_id = models.CharField(max_length=120, blank=True)
     source_label = models.CharField(max_length=180, blank=True)
@@ -107,7 +112,12 @@ class PaymentCheckoutSession(UuidModel, TimeStampedModel):
                 fields=("user", "idempotency_key"),
                 condition=~models.Q(idempotency_key=""),
                 name="uniq_payment_checkout_idempotency_key",
-            )
+            ),
+            # A session without it grants nothing on confirmation, so it is refused on insert.
+            models.CheckConstraint(
+                condition=~models.Q(product_type=""),
+                name="payment_checkout_product_type_set",
+            ),
         ]
         indexes = [
             models.Index(fields=("user", "status", "created_at")),

@@ -26,7 +26,7 @@ from .complaints import PaymentComplaintSerializer
 class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     productCode = serializers.CharField(source="product.code")
     productName = serializers.CharField(source="product.name")
-    productType = serializers.CharField(source="product.product_type")
+    productType = serializers.CharField(source="product_type")
     priceCode = serializers.CharField(source="price.code", allow_null=True)
     priceLabel = serializers.CharField(source="price.label", allow_null=True)
     providerReference = serializers.CharField(source="provider_reference")

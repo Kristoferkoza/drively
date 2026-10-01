@@ -70,6 +70,7 @@ def create_paid_enrollment(
     session = PaymentCheckoutSession.objects.create(
         user=student,
         product=payment_product,
+        product_type=payment_product.product_type,
         provider=PaymentProvider.DEMO,
         provider_reference=provider_reference,
         scenario=PaymentScenario.SUCCESS,
