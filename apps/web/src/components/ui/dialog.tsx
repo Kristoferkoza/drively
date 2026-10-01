@@ -27,12 +27,6 @@ const DialogPortal = ({
     return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
 };
 
-const DialogClose = ({
-    ...props
-}: React.ComponentProps<typeof DialogPrimitive.Close>) => {
-    return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
-};
-
 const DialogOverlay = ({
     className,
     ...props
@@ -155,7 +149,6 @@ const DialogDescription = ({
 
 export {
     Dialog,
-    DialogClose,
     DialogContent,
     DialogDescription,
     DialogFooter,

@@ -55,8 +55,11 @@ Rules:
 - Zod v4: use `z.email()` / `z.uuid()` (not `z.string().email()`) and the
   `{ error: '...' }` message param (not the deprecated second-arg string).
 - Post-submit UI is declarative: `useFormStateToast(state, options)` for
-  toast/refresh/close, plus `useDialogFormReset` / `useCloseDialogOnSuccess` for
-  dialog forms. Only drop to a local `useEffect` for unusual behavior.
+  toast/refresh/close on a page form. A form in a dialog renders through
+  `EntityFormDialog` with `useDialogForm`, which wires the reset on open, the
+  toast and the close after success; `apps/web/CLAUDE.md` states the rule, and
+  `tests/components/dialog-form.test.ts` names the two dialogs that still wire
+  the hooks by hand and why. Only drop to a local `useEffect` for unusual behavior.
 - RHF forms compose the adapters in `src/components/form-fields`
   (`InputFormField`, `DatePickerFormField`, `SingleSelectFormField`,
   `CheckboxFormField`, `TimeRangeFormFields`, ...). Even imperative dialogs that
@@ -139,8 +142,10 @@ Read-only entity lists use `StaticTable` from `src/components/static-table`
 instead of assembling `TableHeader`/`TableRow`/`TableCell`. Do not import
 `@/components/ui/table` in feature code (add a comment for a deliberate one-off).
 
-Keep `columns.tsx` next to the list view; the list component owns empty states,
-mobile fallbacks, pagination and pending UI. Use a static `createColumn` array
+Keep `columns.tsx` next to the list view; the list component owns empty states
+and mobile fallbacks. A server-paginated list with URL filters renders through
+`FilteredList` (`src/components/FilteredList.tsx`), which holds the pagination
+and the pending state of its filters (`apps/web/CLAUDE.md`). Use a static `createColumn` array
 when columns never change, or a `get...Columns({ ... })` factory when cells need
 route ids, permission flags or option lists. Do not widen columns with `any`.
 
@@ -189,7 +194,8 @@ per route.
 - Layout: area roots render an overview (counters/shortcuts), not an instant
   redirect. Keep `DashboardHeader` + route-backed tabs in an area shell
   (`StudentsAreaShell`, ...) using `SchoolAreaTabs`. Area cards, tabs and
-  permission predicates live in `szkoly/[slug]/shared/lib/schoolAreaNavigation*`;
+  permission predicates live in `szkoly/[slug]/shared/lib/school-area-navigation*.ts`
+  and `school-area-tabs-*.ts`;
   add a tab and its permission predicate together.
 - Copy: finance/settlement views use business labels (`wyplaty`,
   `konto rozliczeniowe`, `srodki szkoly`), not operator internals; shared

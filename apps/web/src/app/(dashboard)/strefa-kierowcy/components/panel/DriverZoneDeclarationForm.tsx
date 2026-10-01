@@ -4,25 +4,15 @@ import { useState } from 'react';
 
 import { NotebookPen } from 'lucide-react';
 
+import { EntityFormDialog } from '@/components/entity';
 import {
     DatePickerFormField,
     TextareaFormField,
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
+import { DialogFooter } from '@/components/ui/dialog';
 
-import { useCloseDialogOnSuccess } from '@/hooks/use-close-dialog-on-success';
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
-import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useDialogForm } from '@/hooks/use-dialog-form';
 
 import {
     deleteLearnerDeclarationAction,
@@ -53,25 +43,21 @@ export const DriverZoneDeclarationForm = ({
     // eslint-disable-next-line security/detect-object-injection -- kind is the closed LearnerDeclarationKind union
     const label = DECLARATION_LABELS[kind];
     const [open, setOpen] = useState(false);
-    // Without this the note lands in the database and the panel keeps showing
-    // the old row until the next navigation, which reads as a failed save.
-    const closeOnSuccess = useCloseDialogOnSuccess({ setOpen });
-
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: saveLearnerDeclarationAction,
-            schema: learnerDeclarationFormSchema,
-            defaultFormValues: {
-                happenedOn: happenedOn ?? '',
-                note: note ?? '',
-            },
-        });
-
-    useFormStateToast(state, { onSuccess: closeOnSuccess });
+    const formState = useDialogForm({
+        action: saveLearnerDeclarationAction,
+        schema: learnerDeclarationFormSchema,
+        defaultFormValues: {
+            happenedOn: happenedOn ?? '',
+            note: note ?? '',
+        },
+        open,
+        setOpen,
+    });
+    const { form, pending } = formState;
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+        <EntityFormDialog
+            trigger={
                 <Button
                     type="button"
                     variant="ghost"
@@ -80,64 +66,49 @@ export const DriverZoneDeclarationForm = ({
                 >
                     {happenedOn ? 'Zmień notatkę' : label}
                 </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-4"
-                        noValidate
+            }
+            title={label}
+            description="To Twoja notatka, a nie dokument w systemie szkoły. Nie wpływa na to, czy szkoła zapisze Cię na egzamin."
+            formState={formState}
+            contentClassName="sm:max-w-lg"
+        >
+            <input type="hidden" name="kind" value={kind} />
+
+            <DatePickerFormField
+                control={form.control}
+                name="happenedOn"
+                label="Data"
+            />
+
+            <TextareaFormField
+                control={form.control}
+                name="note"
+                label="Notatka (opcjonalnie)"
+                rows={3}
+                maxLength={500}
+                placeholder="Np. urząd na Marszałkowskiej, numer sprawy 123/2026."
+            />
+
+            {/* Its own footer: withdrawing the note is a second action beside saving it. */}
+            <DialogFooter>
+                {declarationUuid && (
+                    <Button
+                        type="button"
+                        variant="destructive-outline"
+                        disabled={pending}
+                        onClick={() => {
+                            void deleteLearnerDeclarationAction(
+                                declarationUuid,
+                            ).then(() => setOpen(false));
+                        }}
                     >
-                        <DialogHeader>
-                            <DialogTitle>{label}</DialogTitle>
-                            <DialogDescription>
-                                To Twoja notatka, a nie dokument w systemie
-                                szkoły. Nie wpływa na to, czy szkoła zapisze Cię
-                                na egzamin.
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <input type="hidden" name="kind" value={kind} />
-
-                        <DatePickerFormField
-                            control={form.control}
-                            name="happenedOn"
-                            label="Data"
-                        />
-
-                        <TextareaFormField
-                            control={form.control}
-                            name="note"
-                            label="Notatka (opcjonalnie)"
-                            rows={3}
-                            maxLength={500}
-                            placeholder="Np. urząd na Marszałkowskiej, numer sprawy 123/2026."
-                        />
-
-                        <DialogFooter>
-                            {declarationUuid && (
-                                <Button
-                                    type="button"
-                                    variant="destructive-outline"
-                                    disabled={pending}
-                                    onClick={() => {
-                                        void deleteLearnerDeclarationAction(
-                                            declarationUuid,
-                                        ).then(closeOnSuccess);
-                                    }}
-                                >
-                                    Usuń notatkę
-                                </Button>
-                            )}
-                            <Button type="submit" loading={pending}>
-                                Zapisz notatkę
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+                        Usuń notatkę
+                    </Button>
+                )}
+                <Button type="submit" loading={pending}>
+                    Zapisz notatkę
+                </Button>
+            </DialogFooter>
+        </EntityFormDialog>
     );
 };
