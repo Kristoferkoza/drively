@@ -23,9 +23,9 @@ class RegisterSerializer(AccountConsentValidationMixin, serializers.ModelSeriali
     # Declared explicitly to drop the automatic UniqueValidator, a distinct 400
     # for a taken address being an enumeration vector: the database constraint
     # is still the floor.
-    email = serializers.EmailField()
-    firstName = serializers.CharField(source="first_name")
-    lastName = serializers.CharField(source="last_name")
+    email = serializers.EmailField(max_length=254)
+    firstName = serializers.CharField(source="first_name", max_length=150)
+    lastName = serializers.CharField(source="last_name", max_length=150)
     birthDate = serializers.DateField(source="birth_date")
     phone = serializers.RegexField(
         regex=r"^\+?[0-9\s-]{7,}$",

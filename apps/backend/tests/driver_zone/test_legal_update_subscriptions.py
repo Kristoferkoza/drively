@@ -62,6 +62,18 @@ def test_legal_update_subscription_requires_at_least_one_filter():
     assert "co najmniej jeden warunek" in response.data["nonFieldErrors"][0]
 
 
+def test_a_license_category_longer_than_its_column_is_refused():
+    response = authenticated_client().post(
+        "/api/v1/driver-zone/legal-update-subscriptions/",
+        {"name": "Za długa kategoria", "licenseCategory": "B" * 11},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "nie więcej niż 10" in response.data["licenseCategory"][0]
+    assert not DriverZoneLegalUpdateSubscription.objects.exists()
+
+
 def test_user_can_disable_own_legal_update_subscription():
     user = create_user(email="legal-sub-disable@example.com")
     subscription = DriverZoneLegalUpdateSubscription.objects.create(

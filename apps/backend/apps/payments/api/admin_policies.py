@@ -75,8 +75,12 @@ class _PolicyWriteSerializer(
         allow_blank=True,
         required=False,
     )
-    sourceType = serializers.CharField(source="source_type", allow_blank=True, required=False)
-    sourceId = serializers.CharField(source="source_id", allow_blank=True, required=False)
+    sourceType = serializers.CharField(
+        source="source_type", max_length=60, allow_blank=True, required=False
+    )
+    sourceId = serializers.CharField(
+        source="source_id", max_length=120, allow_blank=True, required=False
+    )
     fixedFeeAmount = serializers.IntegerField(
         source="fixed_fee_amount",
         min_value=0,

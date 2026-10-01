@@ -153,6 +153,7 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
     requiresPurchase = serializers.BooleanField(source="requires_purchase", required=False)
     appliesToProductType = serializers.CharField(
         source="applies_to_product_type",
+        max_length=40,
         required=False,
         allow_blank=True,
     )
@@ -166,16 +167,22 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
         allow_blank=True,
         write_only=True,
     )
-    sourceType = serializers.CharField(source="source_type", required=False, allow_blank=True)
-    sourceId = serializers.CharField(source="source_id", required=False, allow_blank=True)
+    sourceType = serializers.CharField(
+        source="source_type", max_length=60, required=False, allow_blank=True
+    )
+    sourceId = serializers.CharField(
+        source="source_id", max_length=120, required=False, allow_blank=True
+    )
     bonusProductCode = serializers.CharField(required=False, allow_blank=True, write_only=True)
     bonusEntitlementCode = serializers.CharField(
         source="bonus_entitlement_code",
+        max_length=160,
         required=False,
         allow_blank=True,
     )
     bonusEntitlementLabel = serializers.CharField(
         source="bonus_entitlement_label",
+        max_length=160,
         required=False,
         allow_blank=True,
     )

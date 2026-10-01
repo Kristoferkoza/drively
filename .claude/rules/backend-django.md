@@ -49,6 +49,10 @@ paths:
   covered by a test file that passes, the full suite adds nothing. Ruff and
   black separately: `podman compose run --rm --no-deps backend sh -c "ruff check
   <files> && black --check <files>"`.
+- A text field declared by hand on a serializer that parses a request takes its
+  column's `max_length`, which ModelSerializer copies only for fields it builds;
+  without it a long value is a PostgreSQL error and a 500.
+  `tests/test_serializer_text_limits.py` enforces it.
 - A ruff exception is `# noqa: CODE` on the flagged line with the reason in a
   comment above it: black moves a trailing reason onto the closing line of a
   call it wraps, and the `noqa` stops applying. An `S` finding is reviewed, not

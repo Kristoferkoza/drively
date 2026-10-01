@@ -62,13 +62,14 @@ class PaymentAdminSellerAccountWriteSerializer(serializers.ModelSerializer):
         source="account_type",
         choices=PaymentSellerAccountType.choices,
     )
-    sourceType = serializers.CharField(source="source_type")
-    sourceId = serializers.CharField(source="source_id")
-    displayName = serializers.CharField(source="display_name")
+    sourceType = serializers.CharField(source="source_type", max_length=60)
+    sourceId = serializers.CharField(source="source_id", max_length=120)
+    displayName = serializers.CharField(source="display_name", max_length=180)
     status = serializers.ChoiceField(choices=PaymentSellerAccountStatus.choices, required=False)
     provider = serializers.ChoiceField(choices=PaymentProvider.choices, required=False)
     providerAccountId = serializers.CharField(
         source="provider_account_id",
+        max_length=120,
         allow_blank=True,
         required=False,
     )

@@ -14,10 +14,16 @@ class UserSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(read_only=True)
     # Optional in a PATCH, but an account that has a name cannot be edited back to none.
     firstName = serializers.CharField(
-        source="first_name", required=False, error_messages={"blank": "Imię jest wymagane."}
+        source="first_name",
+        max_length=150,
+        required=False,
+        error_messages={"blank": "Imię jest wymagane."},
     )
     lastName = serializers.CharField(
-        source="last_name", required=False, error_messages={"blank": "Nazwisko jest wymagane."}
+        source="last_name",
+        max_length=150,
+        required=False,
+        error_messages={"blank": "Nazwisko jest wymagane."},
     )
     birthDate = serializers.DateField(source="birth_date", required=False, allow_null=True)
     avatarUrl = serializers.URLField(source="avatar_url", read_only=True, allow_blank=True)

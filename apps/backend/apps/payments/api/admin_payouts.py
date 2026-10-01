@@ -78,6 +78,7 @@ class PaymentAdminPayoutWriteSerializer(serializers.ModelSerializer):
     payoutAmount = serializers.IntegerField(source="payout_amount", min_value=0, required=False)
     payoutReference = serializers.CharField(
         source="payout_reference",
+        max_length=120,
         allow_blank=True,
         required=False,
     )

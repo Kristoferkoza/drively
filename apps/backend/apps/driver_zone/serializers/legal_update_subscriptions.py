@@ -18,6 +18,7 @@ LEGAL_UPDATE_SUBSCRIPTION_FILTER_FIELDS = (
 class DriverZoneLegalUpdateSubscriptionSerializer(serializers.ModelSerializer):
     licenseCategory = serializers.CharField(
         source="license_category",
+        max_length=10,
         required=False,
         allow_blank=True,
     )

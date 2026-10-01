@@ -37,7 +37,7 @@ class SchoolLeadCreateSerializer(serializers.ModelSerializer):
     )
     contactName = serializers.CharField(source="contact_name", max_length=150, trim_whitespace=True)
     phone = serializers.CharField(max_length=32, trim_whitespace=True)
-    email = serializers.EmailField()
+    email = serializers.EmailField(max_length=254)
     instructorCount = serializers.ChoiceField(
         source="instructor_count", choices=SchoolLeadInstructorCount.choices
     )
