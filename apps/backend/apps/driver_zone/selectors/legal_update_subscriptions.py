@@ -16,7 +16,8 @@ def user_driver_zone_legal_update_subscriptions(
 
 def active_driver_zone_legal_update_subscriptions() -> QuerySet[DriverZoneLegalUpdateSubscription]:
     return (
-        DriverZoneLegalUpdateSubscription.objects.filter(is_active=True)
+        # An anonymised account is deactivated too, so it is not sent its subscription's name.
+        DriverZoneLegalUpdateSubscription.objects.filter(is_active=True, user__is_active=True)
         .select_related("user")
         .order_by("user_id", "id")
     )

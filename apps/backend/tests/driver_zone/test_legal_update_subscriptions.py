@@ -10,7 +10,11 @@ from apps.driver_zone.choices import (
     DriverZonePostKind,
 )
 from apps.driver_zone.models import DriverZoneLegalUpdateSubscription
+from apps.driver_zone.services.legal_update_subscriptions import (
+    notify_driver_zone_legal_update_subscription,
+)
 from apps.users.models import UserNotification, UserNotificationType
+from apps.users.services.anonymization import anonymize_user
 from tests.driver_zone.helpers import authenticated_client, create_post, create_user
 
 pytestmark = pytest.mark.django_db
@@ -164,3 +168,80 @@ def test_inactive_legal_update_subscription_does_not_create_notification():
     call_command("notify_driver_zone_legal_updates")
 
     assert not UserNotification.objects.filter(user=user).exists()
+
+
+def create_national_subscription(user, *, last_notified_at):
+    return DriverZoneLegalUpdateSubscription.objects.create(
+        user=user,
+        name="Zmiany krajowe",
+        legal_scope=DriverZoneLegalUpdateScope.NATIONAL,
+        last_notified_at=last_notified_at,
+    )
+
+
+def create_national_update(title, *, published_at):
+    return create_post(
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        title=title,
+        legal_scope=DriverZoneLegalUpdateScope.NATIONAL,
+        published_at=published_at,
+    )
+
+
+def legal_update_notifications(user):
+    return UserNotification.objects.filter(
+        user=user,
+        type=UserNotificationType.DRIVER_ZONE_LEGAL_UPDATE,
+    )
+
+
+def test_an_entry_published_during_a_run_is_sent_by_the_next_run_only():
+    user = create_user(email="legal-sub-mid-run@example.com")
+    run_started_at = timezone.now() - timedelta(minutes=30)
+    subscription = create_national_subscription(
+        user, last_notified_at=run_started_at - timedelta(days=1)
+    )
+    create_national_update(
+        "Opublikowane w trakcie przebiegu",
+        published_at=run_started_at + timedelta(minutes=10),
+    )
+
+    sent = notify_driver_zone_legal_update_subscription(
+        subscription=subscription, now=run_started_at
+    )
+
+    assert sent is False
+    subscription.refresh_from_db()
+    assert subscription.last_notified_at == run_started_at
+
+    call_command("notify_driver_zone_legal_updates")
+    call_command("notify_driver_zone_legal_updates")
+
+    assert legal_update_notifications(user).count() == 1
+
+
+def test_a_run_older_than_the_mark_sends_nothing_and_keeps_the_mark():
+    user = create_user(email="legal-sub-late-run@example.com")
+    mark = timezone.now()
+    subscription = create_national_subscription(user, last_notified_at=mark)
+    create_national_update("Już wysłane", published_at=mark - timedelta(hours=1))
+
+    sent = notify_driver_zone_legal_update_subscription(
+        subscription=subscription, now=mark - timedelta(minutes=5)
+    )
+
+    assert sent is False
+    assert not legal_update_notifications(user).exists()
+    subscription.refresh_from_db()
+    assert subscription.last_notified_at == mark
+
+
+def test_an_anonymised_account_is_not_notified():
+    user = create_user(email="legal-sub-anonymised@example.com")
+    create_national_subscription(user, last_notified_at=timezone.now() - timedelta(days=1))
+    create_national_update("Zmiana po usunięciu konta", published_at=timezone.now())
+    anonymize_user(user)
+
+    call_command("notify_driver_zone_legal_updates")
+
+    assert not legal_update_notifications(user).exists()

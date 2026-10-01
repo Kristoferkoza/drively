@@ -1,5 +1,6 @@
 from urllib.parse import urlencode
 
+from django.db import transaction
 from django.db.models import QuerySet
 from django.utils import timezone
 
@@ -46,10 +47,13 @@ def get_legal_update_subscription_matching_posts(
     *,
     subscription: DriverZoneLegalUpdateSubscription,
     since,
+    until,
 ) -> QuerySet[DriverZonePost]:
+    # Bounded by the run's own clock: an entry published mid-run belongs to the next run only.
     queryset = published_driver_zone_posts().filter(
         kind=DriverZonePostKind.LEGAL_UPDATE,
         published_at__gt=since,
+        published_at__lte=until,
     )
     return apply_legal_update_subscription_filters(queryset, subscription).order_by(
         "-is_legal_alert",
@@ -106,10 +110,33 @@ def notify_driver_zone_legal_update_subscription(
     subscription: DriverZoneLegalUpdateSubscription,
     now,
 ) -> bool:
-    since = subscription.last_notified_at or subscription.created_at
+    # A run started by hand beside the scheduled one waits on this row, then sees the
+    # mark the first run left; a mark already past this run's clock means nothing is owed.
+    with transaction.atomic():
+        locked = (
+            DriverZoneLegalUpdateSubscription.objects.select_for_update(of=("self",))
+            .select_related("user")
+            .filter(pk=subscription.pk, is_active=True, user__is_active=True)
+            .first()
+        )
+        if locked is None:
+            return False
+        since = locked.last_notified_at or locked.created_at
+        if since >= now:
+            return False
+        return _notify_locked_subscription(subscription=locked, since=since, now=now)
+
+
+def _notify_locked_subscription(
+    *,
+    subscription: DriverZoneLegalUpdateSubscription,
+    since,
+    now,
+) -> bool:
     matching_queryset = get_legal_update_subscription_matching_posts(
         subscription=subscription,
         since=since,
+        until=now,
     )
     match_count = matching_queryset.count()
     if match_count == 0:

@@ -155,6 +155,11 @@ i na stronie glownej strefy, a po wygasnieciu wracaja do zwyklej listy.
 Mozesz wlaczyc powiadomienia o nowych aktualnosciach dopasowane do wybranych
 kryteriow: kategoria, miasto, zakres, poziom wplywu albo tylko wazne alerty.
 
+Powiadomienie przychodzi raz na przebieg zadania (raz na dobę) i obejmuje wpisy
+opublikowane od poprzedniego. Ten sam wpis nie trafia do dwóch powiadomień, także
+gdy zadanie uruchomiono ręcznie obok harmonogramu. Konto usunięte albo wyłączone
+nie dostaje już powiadomień.
+
 ## Twoja droga do prawa jazdy
 
 Ta czesc prowadzi Cie przez cala sciezke krok po kroku: od wyboru kategorii,
