@@ -270,3 +270,8 @@ Kolejkę widzi i rozstrzyga tylko pracownik platformy z uprawnieniem moderacji
 strefy kierowcy (nadawanym w panelu administracyjnym) albo superużytkownik.
 Samo konto pracownika, na przykład obsługi płatności, dostaje odmowę, a w
 panelu zamiast kolejki widzi informację, że sekcja jest dla redakcji.
+
+Panel administracyjny nie zmienia statusu wpisu ani daty publikacji, także
+superużytkownikowi: oba pola są tam tylko do odczytu. Wpis publikuje się
+wyłącznie z kolejki, bo tylko ona zapisuje historię statusów i powiadamia
+autora.

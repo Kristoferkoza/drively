@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db import models
 
 from .models import (
     DriverZoneCompletedEducationalMaterial,
@@ -159,15 +160,20 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "contact_phone",
         "author__email",
     )
+    # Publication goes through the moderation queue, which records the history and notifies the author.
     readonly_fields = (
         "uuid",
         "created_at",
         "updated_at",
+        "status",
+        "published_at",
         "reviewed_at",
         "view_count",
         "report_count",
     )
     filter_horizontal = ("tags",)
+    # Django 6 default, set now: the form field warns on every render until it is explicit.
+    formfield_overrides = {models.URLField: {"assume_scheme": "https"}}
 
 
 @admin.register(DriverZoneSavedEducationalMaterial)
