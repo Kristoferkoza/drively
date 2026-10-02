@@ -1,9 +1,13 @@
+from datetime import timedelta
+
 import pytest
+from django.utils import timezone
 
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import PaymentEntitlement, PaymentProduct
 from apps.theory.services import create_exam_session, finish_exam_session
 from tests.helpers.api import authenticated_client
+from tests.helpers.theory import grant_theory_access
 
 pytestmark = pytest.mark.django_db
 
@@ -67,3 +71,23 @@ def test_access_summary_reports_daily_free_attempts(user, seeded_questions):
     assert response.data["theory"]["hasTheoryAccess"] is False
     assert response.data["theory"]["freeExamAttemptsRemainingToday"] == 0
     assert response.data["theory"]["canCreateExamSession"] is False
+
+
+def test_an_exam_taken_with_access_leaves_the_free_attempt_once_access_ends(user, seeded_questions):
+    entitlement = grant_theory_access(user)
+    client = authenticated_client(user)
+    paid = client.post("/api/v1/theory/exam-sessions/", {"licenseCategory": "B"}, format="json")
+    entitlement.expires_at = timezone.now() - timedelta(seconds=1)
+    entitlement.save(update_fields=("expires_at",))
+
+    summary = client.get("/api/v1/payments/access/").data["theory"]
+    free = client.post("/api/v1/theory/exam-sessions/", {"licenseCategory": "B"}, format="json")
+    after_free = client.post(
+        "/api/v1/theory/exam-sessions/", {"licenseCategory": "B"}, format="json"
+    )
+
+    assert paid.status_code == 201
+    assert summary["freeExamAttemptsRemainingToday"] == 1
+    assert free.status_code == 201
+    assert after_free.status_code == 403
+    assert after_free.data["codes"] == "free_exam_limit_reached"

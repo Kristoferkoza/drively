@@ -5,6 +5,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.utils import timezone
 
+from apps.payments.entitlements import user_has_theory_access
 from apps.theory.constants import EXAM_TOTAL_SECONDS, MAX_SCORE, PASS_SCORE, TOTAL_QUESTIONS
 from apps.theory.exceptions import (
     FreeExamLimitReachedError,
@@ -90,6 +91,7 @@ def create_exam_session(
             user=user,
             access_mode=ExamSessionAccessMode.USER,
             accelerated=accelerated,
+            free_attempt=not user_has_theory_access(user),
             license_category_id=normalized_license_category,
             started_at=now,
             started_local_date=timezone.localdate(now),

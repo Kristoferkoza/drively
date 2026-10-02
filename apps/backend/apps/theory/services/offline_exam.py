@@ -90,6 +90,8 @@ def record_offline_exam_session(
                 license_category_id=normalized_license_category,
                 client_session_id=client_session_id,
                 accelerated=accelerated,
+                # Uploading takes paid access, so the attempt never spent a free exam.
+                free_attempt=False,
                 status=ExamSessionStatus.FINISHED,
                 started_at=started,
                 started_local_date=timezone.localdate(started),

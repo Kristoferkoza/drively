@@ -60,6 +60,8 @@ class ExamSession(TimeStampedModel):
     finished_at = models.DateTimeField(null=True, blank=True)
     # Fixed at creation: a basic question has no reading phase, same total time.
     accelerated = models.BooleanField(default=False)
+    # Fixed at creation: only an attempt started without theory access spends the day's free exam.
+    free_attempt = models.BooleanField(default=True)
 
     # The phone's own identifier for a session solved offline, so a repeated
     # upload finds the attempt already recorded, and scoped to the user by the

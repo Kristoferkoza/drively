@@ -260,7 +260,10 @@ Część trybów jest darmowa, część wymaga aktywnego dostępu:
 
 - **za darmo** - jeden egzamin próbny dziennie; liczy się rozpoczęcie, więc
   egzamin przerwany w połowie też zużywa dzisiejsze podejście (tak samo dla
-  gościa i dla zalogowanego bez dostępu),
+  gościa i dla zalogowanego bez dostępu). Do limitu liczą się tylko egzaminy
+  rozpoczęte bez dostępu: komu dostęp wygasł w ciągu dnia, ten nadal ma
+  dzisiejsze darmowe podejście, nawet jeśli rano zrobił egzamin w okresie
+  płatnym,
 - **z dostępem do teorii lub Premium** - nauka według kategorii, szybka
   powtórka, praca nad błędami oraz dodatkowe podejścia do egzaminu próbnego.
 

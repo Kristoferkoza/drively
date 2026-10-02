@@ -23,6 +23,7 @@ def get_theory_free_exam_attempts_remaining(user, *, today=None) -> int:
     used_attempts = ExamSession.objects.filter(
         user=user,
         started_at__date=current_day,
+        free_attempt=True,
     ).count()
     return max(0, FREE_THEORY_EXAM_ATTEMPTS_PER_DAY - used_attempts)
 
