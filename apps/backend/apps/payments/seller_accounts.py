@@ -1,4 +1,4 @@
-"""Making sure a seller account exists before money moves through it.
+"""A school's seller account: onboarding writes and approval create it, a sale only reads it.
 
 ``ensure`` rather than sync: an ``update_or_create`` rewrote the row with its starting defaults on every checkout, so a suspension survived only until the next purchase; the display name is the one field that keeps following its source.
 """
@@ -133,8 +133,9 @@ def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:
 
     One question every path that takes money asks, and the message names who has to act rather than blaming the person holding the card.
     """
-    seller_account = ensure_school_seller_account(school)
-    if seller_account.status != PaymentSellerAccountStatus.ACTIVE:
+    # Read, not ensured: a buyer's attempt must not open a billing account for the school.
+    seller_account = find_school_seller_account(school)
+    if seller_account is None or seller_account.status != PaymentSellerAccountStatus.ACTIVE:
         raise DRFValidationError(
             {
                 "detail": (
@@ -150,7 +151,7 @@ def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:
 def school_can_accept_payments(school) -> bool:
     """Whether the school's billing account is active enough to sell.
 
-    Read-only, so a visitor looking at an offer does not create a billing account, and not an authorization gate: a school can be suspended between this and the checkout, which asks again inside the sale's own transaction.
+    Read-only, so a visitor looking at an offer does not create a billing account, and not an authorization gate: a school can be suspended between this and the checkout, which asks again before the session is written.
     """
     return PaymentSellerAccount.objects.filter(
         source_type=SCHOOL_SELLER_SOURCE_TYPE,

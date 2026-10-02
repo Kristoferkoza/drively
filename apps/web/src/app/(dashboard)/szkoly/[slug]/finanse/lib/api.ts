@@ -64,8 +64,8 @@ export const getSchoolFinancesCsv = async (
 export const getSchoolFinanceSettlement = async (
     schoolSlug: string,
 ): Promise<FinanceSettlementDetail | Forbidden | null> => {
-    // Payouts belong to the whole school, so a narrower reach is refused. The endpoint
-    // builds the seller account it reads, so 403 is its only answer that is not data.
+    // Payouts belong to the whole school, so a narrower reach is refused. A school with no
+    // seller account gets its starting state, so 403 is the only answer that is not data.
     return queryOrForbidden(
         schoolsApiPaths.membershipFinanceSettlement.format({ schoolSlug }),
         rawFinanceSettlementDetailSchema,

@@ -13,6 +13,7 @@ from apps.payments.company_data import (
     validate_registry_id,
     validate_tax_id,
 )
+from apps.payments.models import PaymentSellerAccount
 from apps.payments.seller_accounts import (
     approve_school_seller_account,
     ensure_school_seller_account,
@@ -21,6 +22,10 @@ from apps.payments.seller_accounts import (
     submit_school_company_data,
 )
 from apps.schools.models import DrivingSchool
+from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
+from tests.payments.helpers import school_service_checkout_payload
+from tests.payments.test_school_service_checkout import create_standalone_driving_service
 
 pytestmark = pytest.mark.django_db
 
@@ -157,3 +162,26 @@ def test_an_approved_school_can_accept_payments(school):
 )
 def test_a_real_number_survives_the_way_people_type_it(validator, value, expected):
     assert validator(value) == expected
+
+
+def test_the_sale_check_refuses_a_school_with_no_account_without_opening_one(school):
+    with pytest.raises(DRFValidationError):
+        get_school_seller_account_for_sale(school)
+
+    assert not PaymentSellerAccount.objects.filter(source_id=str(school.uuid)).exists()
+
+
+# The service checkout runs outside a transaction, so this is the path where the row stayed.
+def test_buying_a_service_from_a_school_with_no_account_opens_none_for_it(school):
+    buyer = create_user(email="kupujacy@example.com")
+    service = create_standalone_driving_service(school)
+
+    response = authenticated_client(buyer).post(
+        "/api/v1/payments/checkout-sessions/",
+        school_service_checkout_payload(service.uuid),
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "czeka na weryfikację" in str(response.data)
+    assert not PaymentSellerAccount.objects.filter(source_id=str(school.uuid)).exists()
