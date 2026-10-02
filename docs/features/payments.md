@@ -130,6 +130,11 @@ po udanej platnosci dodaje bonusowy dostep, taki jak tydzien teorii. Rabat zawsz
 wylicza system; kwota rabatu i warunki kampanii sa widoczne na stronie statusu i
 w historii profilu.
 
+Bonus nadaje się taki, jaki kod obiecywał w chwili zakupu: rodzaj dostępu, czas
+jego trwania i produkt zapisują się w płatności razem z kodem. Zmiana bonusu
+kodu w panelu operatora przed potwierdzeniem płatności dotyczy tylko kolejnych
+zakupów.
+
 ## Zwroty
 
 Zwrot koryguje platnosc bez kasowania jej historii. Nowy zwrot zaczyna sie w

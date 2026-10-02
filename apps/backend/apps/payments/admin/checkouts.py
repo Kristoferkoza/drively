@@ -53,6 +53,8 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "product_type",
         "access_mode",
         "access_duration_days",
+        "promotion_code",
+        "promotion_code_snapshot",
         "created_at",
         "updated_at",
     )

@@ -16,6 +16,7 @@ from ..models import (
     PaymentPromotionCode,
     PaymentPromotionRedemption,
 )
+from ..selectors.catalog import get_product_by_code
 from .payloads import PromotionCalculation
 from .validation import get_promotion_code_or_none, validate_promotion_code_usage
 
@@ -85,7 +86,10 @@ def grant_promotion_bonus_for_redemption(
     session: PaymentCheckoutSession,
 ) -> PaymentEntitlement | None:
     promotion = redemption.promotion_code
-    if not promotion.bonus_entitlement_code:
+    # The bonus the buyer saw at checkout: the operator may edit the code's bonus before the webhook.
+    bought = session.promotion_code_snapshot
+    bonus_code = bought.get("bonusEntitlementCode", "")
+    if not bonus_code:
         _mark_session_redemption_redeemed(redemption=redemption, session=session)
         return None
 
@@ -96,16 +100,17 @@ def grant_promotion_bonus_for_redemption(
     # or a bonus lands on an entitlement the learner has and erases the overlap.
     expires_at = get_extended_expiry(
         user=session.user,
-        code=promotion.bonus_entitlement_code,
+        code=bonus_code,
         now=starts_at,
-        duration_days=promotion.bonus_duration_days,
+        duration_days=bought.get("bonusDurationDays"),
     )
+    bonus_product_code = bought.get("bonusProductCode", "")
 
     entitlement = grant_manual_entitlement(
         user=session.user,
-        code=promotion.bonus_entitlement_code,
-        label=promotion.bonus_entitlement_label or promotion.name,
-        product=promotion.bonus_product,
+        code=bonus_code,
+        label=bought.get("bonusEntitlementLabel") or bought.get("name") or promotion.name,
+        product=get_product_by_code(bonus_product_code) if bonus_product_code else None,
         starts_at=starts_at,
         expires_at=expires_at,
         reason=f"Bonus z kodu promocyjnego {promotion.code}",
@@ -150,10 +155,9 @@ def _mark_session_redemption_redeemed(
 
 def redeem_promotions_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
     bonus_entitlements = []
-    redemptions = session.promotion_redemptions.select_related(
-        "promotion_code",
-        "promotion_code__bonus_product",
-    ).filter(status=PaymentPromotionRedemptionStatus.APPLIED)
+    redemptions = session.promotion_redemptions.select_related("promotion_code").filter(
+        status=PaymentPromotionRedemptionStatus.APPLIED
+    )
     for redemption in redemptions:
         bonus_entitlement = grant_promotion_bonus_for_redemption(
             redemption=redemption,

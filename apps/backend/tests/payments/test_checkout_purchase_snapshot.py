@@ -10,13 +10,20 @@ from django.db import IntegrityError, transaction
 from django.test import override_settings
 from django.utils import timezone
 
-from apps.payments.choices import PaymentAccessMode, PaymentProductType, PaymentProviderEventType
-from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
+from apps.payments.choices import (
+    PaymentAccessMode,
+    PaymentProductType,
+    PaymentPromotionDiscountType,
+    PaymentProviderEventType,
+)
+from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT, THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
     PaymentPrice,
     PaymentProduct,
+    PaymentPromotionCode,
+    PaymentPromotionRedemption,
     PaymentSubscription,
 )
 from tests.helpers.api import authenticated_client
@@ -146,3 +153,47 @@ def test_a_session_without_its_access_mode_is_refused(user):
 
     with pytest.raises(IntegrityError), transaction.atomic():
         PaymentCheckoutSession.objects.filter(pk=session.pk).update(access_mode="")
+
+
+@override_settings(PAYMENTS_DEMO_WEBHOOK_SECRET="test-webhook-secret")
+def test_editing_the_code_bonus_mid_payment_does_not_change_the_bonus_granted(user):
+    PaymentPromotionCode.objects.create(
+        code="BONUS20",
+        name="20% i Premium na 3 dni",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="20.00",
+        applies_to_price=PaymentPrice.objects.get(code=PRICE_CODE),
+        bonus_product=PaymentProduct.objects.get(code="drively-premium"),
+        bonus_entitlement_code=PREMIUM_ACCESS_ENTITLEMENT,
+        bonus_duration_days=3,
+    )
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload(
+            PRICE_CODE, promotionCode="bonus20", paymentScenario="pending"
+        ),
+        format="json",
+    )
+    assert response.status_code == 201
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+
+    PaymentPromotionCode.objects.filter(code="BONUS20").update(
+        bonus_product=PaymentProduct.objects.get(code="theory-access"),
+        bonus_entitlement_code=THEORY_ACCESS_ENTITLEMENT,
+        bonus_duration_days=90,
+    )
+    webhook = post_demo_webhook(
+        {
+            "eventId": "demo-webhook-bonus-snapshot-paid",
+            "eventType": PaymentProviderEventType.CHECKOUT_SUCCEEDED,
+            "providerReference": session.provider_reference,
+            "payload": {"scenario": "async-confirmation"},
+        }
+    )
+
+    assert webhook.status_code == 200
+    bonus = PaymentPromotionRedemption.objects.get(checkout_session=session).bonus_entitlement
+    assert bonus.code == PREMIUM_ACCESS_ENTITLEMENT
+    assert bonus.product.code == "drively-premium"
+    assert bonus.expires_at <= timezone.now() + timedelta(days=3)
+    assert bonus.expires_at > timezone.now() + timedelta(days=2)

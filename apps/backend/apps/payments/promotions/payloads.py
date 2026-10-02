@@ -67,6 +67,7 @@ class PromotionCalculation:
                 "bonusEntitlementCode": "",
                 "bonusEntitlementLabel": "",
                 "bonusDurationDays": None,
+                "bonusProductCode": "",
                 "requiresPurchase": True,
                 "restrictions": build_promotion_restrictions_payload(None),
             }
@@ -79,6 +80,7 @@ class PromotionCalculation:
             "bonusEntitlementCode": promotion.bonus_entitlement_code,
             "bonusEntitlementLabel": promotion.bonus_entitlement_label,
             "bonusDurationDays": promotion.bonus_duration_days,
+            "bonusProductCode": promotion.bonus_product.code if promotion.bonus_product else "",
             "requiresPurchase": promotion.requires_purchase,
             "restrictions": build_promotion_restrictions_payload(promotion),
         }
