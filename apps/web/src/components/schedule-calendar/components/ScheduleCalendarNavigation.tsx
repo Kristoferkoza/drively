@@ -93,12 +93,12 @@ export const ScheduleCalendarNavigation = ({
         // A toolbar, not a banner (mockup `docs/design/02-kalendarz.html`): the
         // date is context the user reads off the grid underneath, so it sits as
         // quiet text beside the controls instead of a heading over a tinted box.
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {/* Below `sm` the range takes its own line: four controls and a date label do not fit
-                390px, and truncating the range loses what the row exists to say. */}
+        <div className="@container flex flex-wrap items-center gap-x-3 gap-y-2">
+            {/* Below 42rem of the toolbar's own width the range takes its own line: the controls
+                need about 400px, and the sidebar leaves a 768px tablet only 512px to share. */}
             {/* The day view headlines the day. The swap follows the URL param, not the media query:
                 the viewport is unknown on the server, and a label rewriting itself on mount is worse. */}
-            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+            <div className="w-full min-w-0 @2xl:w-auto @2xl:flex-1">
                 <p className="truncate text-base font-bold tabular-nums">
                     {view === 'dzien' ? selectedDayLabel : weekRangeLabel}
                 </p>
