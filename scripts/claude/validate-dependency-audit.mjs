@@ -21,6 +21,12 @@ const EXPO_METRO_IMAGE_SIZE =
 export const ACCEPTED_ADVISORIES = new Map([
     ['1239765', { reason: EXPO_METRO_IMAGE_SIZE }],
     ['1239766', { reason: EXPO_METRO_IMAGE_SIZE }],
+    [
+        '1240912',
+        {
+            reason: 'node-forge reaches the repo only through @expo/cli, which uses it for iOS code signing (expo run:ios) and expo-updates manifest signing; the app runs in Expo Go, signs nothing and verifies no RSA signature, and no node-forge release fixes it yet',
+        },
+    ],
 ]);
 
 export function meetsThreshold(severity, threshold = THRESHOLD) {
