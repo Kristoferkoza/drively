@@ -1,3 +1,4 @@
+import { isRouteDisabled } from '@/lib/feature-flags';
 import { webApiRoutes } from '@/lib/routes';
 
 import { getFunnelSessionKey } from './session';
@@ -38,6 +39,9 @@ export function trackFunnelEvent(
     eventType: FunnelEventType,
     subject: FunnelEventSubject = {},
 ): void {
+    // The route goes off with its module, and a step sent to it is a 404 in the console.
+    if (isRouteDisabled(ENDPOINT)) return;
+
     const sessionKey = getFunnelSessionKey();
     if (!sessionKey) return;
 
