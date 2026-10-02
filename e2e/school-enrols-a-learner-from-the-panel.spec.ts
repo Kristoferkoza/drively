@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { firstSchoolSlug } from "./helpers";
+import { PANEL_MUTATION_TIMEOUT, firstSchoolSlug } from "./helpers";
 
 // PANEL-01. A school with payments switched off had no way at all to put a
 // learner on a course: an enrolment could only come from a paid checkout or
@@ -18,7 +18,8 @@ test("the office enrols a learner from the roster page", async ({ page }) => {
   const email = `kursantka.${Date.now()}@example.com`;
 
   await page.getByRole("button", { name: "Zapisz kursanta" }).click();
-  const dialog = page.getByRole("dialog");
+  // Named: the date field opens a popover, which is a dialog too.
+  const dialog = page.getByRole("dialog", { name: "Zapisz kursanta na kurs" });
   await expect(dialog).toBeVisible();
 
   await dialog.getByLabel("Adres e-mail kursanta").fill(email);
@@ -33,7 +34,7 @@ test("the office enrols a learner from the roster page", async ({ page }) => {
 
   await dialog.getByRole("button", { name: "Zapisz kursanta" }).click();
 
-  await expect(dialog).toBeHidden();
+  await expect(dialog).toBeHidden({ timeout: PANEL_MUTATION_TIMEOUT });
 
   // Searched rather than read off the first page: the demo school carries
   // close to a hundred learners and the list is sorted by name, so a new row

@@ -24,7 +24,8 @@ test("a learner the school just entered is offered a way into their account", as
   await page.goto(`/szkoly/${slug}/kursanci`);
   await page.getByRole("button", { name: "Zapisz kursanta" }).click();
 
-  const dialog = page.getByRole("dialog");
+  // Named: the date field opens a popover, which is a dialog too.
+  const dialog = page.getByRole("dialog", { name: "Zapisz kursanta na kurs" });
   await dialog.getByLabel("Adres e-mail kursanta").fill(email);
   await dialog.getByLabel("Imię").fill("Zofia");
   await dialog.getByLabel("Nazwisko").fill("Zaproszona");
@@ -32,7 +33,7 @@ test("a learner the school just entered is offered a way into their account", as
   await dialog.getByLabel("Kurs z cennika").click();
   await page.getByRole("option").first().click();
   await dialog.getByRole("button", { name: "Zapisz kursanta" }).click();
-  await expect(dialog).toBeHidden();
+  await expect(dialog).toBeHidden({ timeout: PANEL_MUTATION_TIMEOUT });
 
   await page.goto(
     `/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`,

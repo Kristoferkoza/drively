@@ -133,6 +133,22 @@ export async function signInWithCredentials(
   });
 }
 
+// Through the page rather than `page.request`: a production build marks the session cookie
+// Secure, and Playwright's own client does not send it over plain http, while the browser does.
+export async function fetchAsSignedIn(
+  page: Page,
+  path: string,
+): Promise<{ status: number; contentType: string; text: string }> {
+  return page.evaluate(async (target) => {
+    const response = await fetch(target, { redirect: "manual" });
+    return {
+      status: response.status,
+      contentType: response.headers.get("content-type") ?? "",
+      text: response.type === "opaqueredirect" ? "" : await response.text(),
+    };
+  }, path);
+}
+
 // Committed demo credentials from apps/backend/apps/common/demo_seed/constants.py.
 // These are public seed data for local environments, not secrets.
 export const demoStudent = {

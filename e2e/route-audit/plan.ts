@@ -75,6 +75,8 @@ const DISABLED_PREFIXES = [
   "/strefa-kierowcy",
   "/redakcja",
   "/platnosci/cennik",
+  // Payouts from the platform to the school, off with the marketplace module.
+  "/szkoly/[slug]/finanse/rozliczenia",
 ];
 
 // The checkout result sits on a dynamic segment no prefix can name.
@@ -128,6 +130,7 @@ const PARAM_IDS: Record<string, string> = {
   "[sessionuuid]": "theorySessionUuid",
   "[lessonUuid]": "lessonUuid",
   "[branchUuid]": "branchUuid",
+  "[offerUuid]": "courseOfferUuid",
   "[enrollmentUuid]": "schoolCourseUuid",
   "[uuid]": "learnerCourseUuid",
   "[categoryId]": "theoryCategoryId",

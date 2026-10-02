@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signInAs } from "./auth-state";
 import {
   demoFreshOwner,
+  fetchAsSignedIn,
   entityLinks,
   firstSchoolSlug,
   FRESH_SCHOOL_SLUG,
@@ -66,9 +67,9 @@ test("another school's owner gets no archive of this course", async ({
     `${coursePath}/komplet`,
     `/szkoly/${FRESH_SCHOOL_SLUG}/kursanci/${courseUuid}/komplet`,
   ]) {
-    const response = await stranger.request.get(path);
-    expect(response.status(), path).toBe(404);
-    expect(response.headers()["content-type"] ?? "", path).not.toContain("zip");
+    const response = await fetchAsSignedIn(stranger, path);
+    expect(response.status, path).toBe(404);
+    expect(response.contentType, path).not.toContain("zip");
   }
 
   await context.close();

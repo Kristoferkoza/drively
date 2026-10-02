@@ -126,6 +126,7 @@ export async function resolveSeedIds(page: Page): Promise<ResolvedIds> {
       "instruktorzy",
     ),
     lessonUuid: await uuidAfter(page, `${panel}/lekcje/przeszle`, "lekcje"),
+    courseOfferUuid: await uuidAfter(page, `${panel}/finanse/cennik`, "cennik"),
   };
 
   // An instructor reaches only their own learners, so a card taken from the
@@ -181,6 +182,7 @@ export async function resolveSeedIds(page: Page): Promise<ResolvedIds> {
       theorySessionUuid: optional.theorySessionUuid ?? PLACEHOLDER_UUID,
       instructorUuid: optional.instructorUuid ?? PLACEHOLDER_UUID,
       lessonUuid: optional.lessonUuid ?? PLACEHOLDER_UUID,
+      courseOfferUuid: optional.courseOfferUuid ?? PLACEHOLDER_UUID,
       // Addresses behind a switched-off module: the proxy answers before any
       // record is looked up, so the value only has to have the right shape.
       anyUuid: PLACEHOLDER_UUID,

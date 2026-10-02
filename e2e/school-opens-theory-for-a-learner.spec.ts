@@ -31,6 +31,17 @@ test("what the office opens, the learner sees with its end date", async ({
   expect(card, "seed demo nie ma kursanta pod adresem konta demo").toBeTruthy();
   await page.goto(card!);
 
+  // One school grant per learner, and the seed leaves an earlier run's in place.
+  await expect(
+    page.getByRole("button", { name: /dostęp do teorii/ }).first(),
+  ).toBeVisible();
+  const revoke = page.getByRole("button", { name: "Cofnij dostęp do teorii" });
+  if (await revoke.isVisible()) {
+    await revoke.click();
+    await page.getByRole("button", { name: "Cofnij dostęp" }).click();
+    await expect(revoke).toBeHidden({ timeout: PANEL_MUTATION_TIMEOUT });
+  }
+
   await page.getByRole("button", { name: "Otwórz dostęp do teorii" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();

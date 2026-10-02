@@ -229,6 +229,18 @@ regresses to an h3 would otherwise stop nothing. The collector lives in
 Artifacts (traces, screenshots, HTML report) land in the gitignored
 `.claude/runtime/playwright/`.
 
+Three things a spec gets wrong once and then fails on every run:
+
+- A request as a signed-in user goes through `fetchAsSignedIn` (`e2e/helpers.ts`),
+  never `page.request`: the production build marks the session cookie Secure, and
+  Playwright's own client does not send it over plain http, so the request
+  arrives anonymous and lands on the login form.
+- A dialog closed by a write waits with `PANEL_MUTATION_TIMEOUT`: three workers
+  share one local backend, and a save takes longer than the default five seconds.
+- A spec that changes demo data leaves it as it found it, or checks the state
+  first: `seed_demo_data` does not undo everything (a school's theory grant, a
+  WORD term), and the next run starts from the last one.
+
 ## MCP diagnostics
 
 `node scripts/claude/diagnose-playwright-mcp.mjs` performs a real stdio

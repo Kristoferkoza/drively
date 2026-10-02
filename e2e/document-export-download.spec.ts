@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { signInAs } from "./auth-state";
 import {
   demoFreshOwner,
+  fetchAsSignedIn,
   firstSchoolSlug,
   FRESH_SCHOOL_SLUG,
   signInWithCredentials,
@@ -64,19 +65,21 @@ test("another school's owner downloads nothing from this school", async ({
   const stranger = await context.newPage();
   await signInWithCredentials(stranger, demoFreshOwner);
 
-  const foreign = await stranger.request.get(
+  const foreign = await fetchAsSignedIn(
+    stranger,
     `/szkoly/${slug}/kursanci/eksport/pobierz`,
   );
-  expect([403, 404]).toContain(foreign.status());
-  expect(foreign.headers()["content-type"] ?? "").not.toContain("zip");
+  expect([403, 404]).toContain(foreign.status);
+  expect(foreign.contentType).not.toContain("zip");
 
   // The stranger's own school answers, so the refusal above is about scope.
-  const own = await stranger.request.get(
+  const own = await fetchAsSignedIn(
+    stranger,
     `/szkoly/${FRESH_SCHOOL_SLUG}/kursanci/eksport/pobierz`,
   );
-  expect(own.headers()["content-type"] ?? "").not.toContain("zip");
-  expect(own.status()).toBe(404);
-  expect(await own.text()).toBe("W tym zakresie nie ma kursów do pobrania.");
+  expect(own.contentType).not.toContain("zip");
+  expect(own.status).toBe(404);
+  expect(own.text).toBe("W tym zakresie nie ma kursów do pobrania.");
 
   await context.close();
 });

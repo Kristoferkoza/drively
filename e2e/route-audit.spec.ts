@@ -48,10 +48,17 @@ async function open(page: Page, path: string): Promise<{ status: number; navigat
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const response = await page.goto(path, { waitUntil: "domcontentloaded" });
-      // A page that only redirects streams first and navigates from the client,
-      // so a heading counted at domcontentloaded is the heading of the page on
-      // the way out. Waiting for the traffic to stop measures where the address
-      // actually lands; a page that never goes quiet is measured as it is.
+      // A redirect issued after the page began streaming arrives as this tag and
+      // is followed from the client. Measured before it lands, the heading is the
+      // page's on the way out, and the late navigation interrupts the next address.
+      if (await page.locator("meta#__next-page-redirect").count()) {
+        const from = page.url();
+        await page
+          .waitForURL((url) => url.href !== from, { timeout: 15_000 })
+          .catch(() => {});
+      }
+      // Then the traffic may stop, so content streamed late is counted; a page
+      // that never goes quiet is measured as it is.
       await page.waitForLoadState("networkidle", { timeout: 1500 }).catch(() => {});
       return { status: response?.status() ?? 0 };
     } catch (error) {

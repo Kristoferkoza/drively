@@ -13,9 +13,9 @@ test("the instructor payouts tab reports hours and amounts", async ({ page }) =>
   await page.goto("/szkoly/warszawa-autowera/finanse/instruktorzy");
 
   await expect(page.getByText("Rozliczenie instruktorów")).toBeVisible();
-  // The Drively payouts tab is a different page with a different name.
+  // Its own tab, apart from the Drively payouts the pilot keeps behind the marketplace flag.
   await expect(
-    page.getByRole("link", { name: "Wypłaty z Drively" }),
+    page.getByRole("link", { name: "Wypłaty instruktorów" }),
   ).toBeVisible();
   // The owner sees money, so the money columns must be there.
   await expect(

@@ -17,10 +17,14 @@ import { expect, test } from "@playwright/test";
  * attribute across the codebase; this guards the consequence in a real browser,
  * which is the part that actually matters.
  *
- * JavaScript is disabled on purpose. That is the only way to reach the native
- * submission the fix is about.
+ * The client bundle is blocked on purpose: the page's inline scripts still reveal
+ * the form streamed behind the loading boundary, but nothing hydrates, so the
+ * browser submits natively, which is the case the fix is about. With JavaScript
+ * off entirely the form never leaves that boundary.
  */
-test.use({ javaScriptEnabled: false });
+test.beforeEach(async ({ page }) => {
+  await page.route("**/_next/static/chunks/**", (route) => route.abort());
+});
 
 const CREDENTIALS = {
   email: "ktos@example.com",

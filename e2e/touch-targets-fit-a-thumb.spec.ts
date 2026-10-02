@@ -145,17 +145,16 @@ test.describe("no control on a phone is smaller than a thumb", () => {
       "seed demo nie ma żadnego kursu kursanta",
     ).toBeGreaterThan(0);
 
-    // The form lives on the exams tab and only for a course still eligible to
-    // be reviewed: one already reviewed, or with no practice behind it, shows
-    // nothing to measure.
+    // The form lives on the course overview and only for a closed course not yet
+    // reviewed: one already reviewed shows its review, one still running nothing.
     await sweepFirstReady(
       page,
       courses,
-      (course) => `${course}/egzaminy`,
+      (course) => course,
       async () =>
         (await page.getByRole("radio", { name: /Wybierz ocenę/ }).count()) ===
         5,
-      "żaden z kursów kursanta nie kwalifikuje się do opinii; seed potrzebuje --with-synthetic-reviews",
+      "żaden z kursów kursanta nie jest zamknięty bez opinii; seed demo powinien mieć taki kurs",
     );
   });
 
@@ -174,14 +173,16 @@ test.describe("no control on a phone is smaller than a thumb", () => {
     expect(await undersizedTargets(page)).toEqual([]);
   });
 
-  test("the document export screen, where the only control is a switch", async ({
+  test("the document export screen, its scope select and date range", async ({
     page,
   }) => {
     await signInAs(page, "owner");
     const slug = await firstSchoolSlug(page, "owner");
 
     await page.goto(`/szkoly/${slug}/kursanci/eksport`);
-    await expect(page.getByRole("switch")).toBeVisible();
+    await expect(
+      page.getByRole("combobox", { name: "Zakres zestawienia" }),
+    ).toBeVisible();
 
     expect(await undersizedTargets(page)).toEqual([]);
   });
