@@ -3,6 +3,7 @@
 ``ensure`` rather than sync: an ``update_or_create`` rewrote the row with its starting defaults on every checkout, so a suspension survived only until the next purchase; the display name is the one field that keeps following its source.
 """
 
+from django.db import connection
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
@@ -38,12 +39,18 @@ def _ensure(*, source_type: str, source_id: str, display_name: str, defaults: di
     return seller_account
 
 
-def find_school_seller_account(school) -> PaymentSellerAccount | None:
+def find_school_seller_account(school, *, for_share=False) -> PaymentSellerAccount | None:
     """The school's account if one exists; a read must not create it as a side effect of being opened."""
-    return PaymentSellerAccount.objects.filter(
+    accounts = PaymentSellerAccount.objects.filter(
         source_type=SCHOOL_SELLER_SOURCE_TYPE,
         source_id=str(school.uuid),
-    ).first()
+    ).order_by("pk")[:1]
+    if not for_share or connection.vendor != "postgresql":
+        return accounts.first()
+    # FOR SHARE, which Django cannot spell: sales of one school run side by side, while a
+    # status change waits for those in flight and is seen by every one after it.
+    sql, params = accounts.query.sql_with_params()
+    return next(iter(PaymentSellerAccount.objects.raw(f"{sql} FOR SHARE", params)), None)
 
 
 def school_seller_account_or_blank(school) -> PaymentSellerAccount:
@@ -134,7 +141,8 @@ def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:
     One question every path that takes money asks, and the message names who has to act rather than blaming the person holding the card.
     """
     # Read, not ensured: a buyer's attempt must not open a billing account for the school.
-    seller_account = find_school_seller_account(school)
+    # Share-locked until the sale commits, so a status change either waits for it or is seen by it.
+    seller_account = find_school_seller_account(school, for_share=True)
     if seller_account is None or seller_account.status != PaymentSellerAccountStatus.ACTIVE:
         raise DRFValidationError(
             {

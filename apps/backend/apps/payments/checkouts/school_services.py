@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from django.db import transaction
+
 from apps.common.brand import BRAND_NAME
 from apps.schools.selectors.services import user_has_school_course
 
@@ -275,21 +277,23 @@ def create_school_service_checkout(
         str(primary_item.service.uuid) if len(details.items) == 1 else str(details.school.uuid)
     )
 
-    return create_dynamic_checkout_session(
-        user=user,
-        product_code=SCHOOL_SERVICE_PRODUCT_CODE,
-        amount=details.total_amount,
-        commission_rate=SCHOOL_SERVICE_COMMISSION_RATE,
-        scenario=scenario,
-        source_type="school_service",
-        source_id=source_id,
-        source_label=details.source_label,
-        seller_account=get_school_seller_account_for_sale(details.school),
-        metadata=metadata,
-        idempotency_key=idempotency_key,
-        promotion_code=promotion_code,
-        accepted_consents=accepted_consents,
-        consent_ip_address=consent_ip_address,
-        consent_user_agent=consent_user_agent,
-        require_consents=require_consents,
-    )
+    # One transaction, so the seller check holds its lock until the session is written.
+    with transaction.atomic():
+        return create_dynamic_checkout_session(
+            user=user,
+            product_code=SCHOOL_SERVICE_PRODUCT_CODE,
+            amount=details.total_amount,
+            commission_rate=SCHOOL_SERVICE_COMMISSION_RATE,
+            scenario=scenario,
+            source_type="school_service",
+            source_id=source_id,
+            source_label=details.source_label,
+            seller_account=get_school_seller_account_for_sale(details.school),
+            metadata=metadata,
+            idempotency_key=idempotency_key,
+            promotion_code=promotion_code,
+            accepted_consents=accepted_consents,
+            consent_ip_address=consent_ip_address,
+            consent_user_agent=consent_user_agent,
+            require_consents=require_consents,
+        )
