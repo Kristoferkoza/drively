@@ -1,5 +1,6 @@
 from django.utils import timezone
 
+from apps.common.models import fit_to_column
 from apps.payments.choices import (
     CheckoutSessionStatus,
     PaymentBillingDocumentStatus,
@@ -52,8 +53,10 @@ def issue_demo_billing_document_for_session(
     completed_at = session.completed_at or timezone.now()
     sale_date = timezone.localtime(completed_at).date()
     normalized_document_type = document_type or PaymentBillingDocumentType.RECEIPT
-    normalized_buyer_name = buyer_name.strip() or get_payment_billing_buyer_name(
-        session.user,
+    normalized_buyer_name = fit_to_column(
+        PaymentBillingDocument,
+        "buyer_name",
+        buyer_name.strip() or get_payment_billing_buyer_name(session.user),
     )
     normalized_buyer_tax_id = buyer_tax_id.strip()
     normalized_buyer_email = buyer_email.strip() or session.user.email

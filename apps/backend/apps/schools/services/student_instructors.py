@@ -4,7 +4,10 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.common.models import fit_to_column
+
 from ..models import (
+    CourseEnrollment,
     CourseInstructorAssignmentHistory,
     CourseInstructorAssignmentHistoryAction,
     SchoolStaffMembership,
@@ -160,7 +163,9 @@ def assign_course_instructor(
     enrollment.assigned_instructor = instructor
     enrollment.assigned_instructor_at = assignment_started_at
     enrollment.instructor_assignment_note = normalized_note
-    enrollment.instructor_name = get_instructor_display_name(instructor)
+    enrollment.instructor_name = fit_to_column(
+        CourseEnrollment, "instructor_name", get_instructor_display_name(instructor)
+    )
     enrollment.instructor_phone = get_instructor_phone(instructor)
     enrollment.save(
         update_fields=[

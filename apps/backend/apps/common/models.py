@@ -6,6 +6,14 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
 
+def fit_to_column(model, field_name: str, value: str) -> str:
+    """A copy built from several fields cut to the one column it is kept in.
+
+    A first and a last name of 150 each make a full name of 301, longer than any snapshot.
+    """
+    return value[: model._meta.get_field(field_name).max_length].rstrip()
+
+
 class UuidModel(models.Model):
     """The public identifier an API-facing row carries beside its integer key."""
 

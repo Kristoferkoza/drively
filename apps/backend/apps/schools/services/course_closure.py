@@ -7,6 +7,8 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
+from apps.common.models import fit_to_column
+
 from ..models import CourseClosureReason, CourseEnrollment, CourseEnrollmentStatus
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import get_theory_attendance_summary
@@ -60,13 +62,19 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     # here, and the live one was cleared on purpose, so reading it now would
     # overwrite the one copy the erasure was supposed to leave behind.
     if not locked.user.anonymized_at:
-        locked.student_name = get_user_display_name(locked.user)
+        locked.student_name = fit_to_column(
+            CourseEnrollment, "student_name", get_user_display_name(locked.user)
+        )
         locked.student_birth_date = locked.user.birth_date
     instructor = locked.assigned_instructor
-    locked.closed_instructor_name = (
-        f"{instructor.user.first_name} {instructor.user.last_name}".strip()
-        if instructor
-        else locked.instructor_name
+    locked.closed_instructor_name = fit_to_column(
+        CourseEnrollment,
+        "closed_instructor_name",
+        (
+            f"{instructor.user.first_name} {instructor.user.last_name}".strip()
+            if instructor
+            else locked.instructor_name
+        ),
     )
     locked.closed_instructor_record_number = (
         instructor.instructor_record_number if instructor else ""

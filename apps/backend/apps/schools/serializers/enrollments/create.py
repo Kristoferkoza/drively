@@ -3,6 +3,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.common.db_scope import public_scope, set_current_user
+from apps.common.models import fit_to_column
 from apps.licensing.services import build_eligibility, get_first_aid_required_hours
 from apps.payments.checkouts import (
     create_course_enrollment_checkout,
@@ -301,8 +302,10 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
                         else ensure_default_branch(offer.school)
                     ),
                     preferred_instructor=instructor,
-                    preferred_instructor_name=(
-                        get_user_display_name(instructor.user) if instructor else ""
+                    preferred_instructor_name=fit_to_column(
+                        CourseEnrollment,
+                        "preferred_instructor_name",
+                        get_user_display_name(instructor.user) if instructor else "",
                     ),
                     selected_service_addons=validated_data.get("selectedServiceAddons", []),
                     theory_mode=selected_theory_option["mode"],

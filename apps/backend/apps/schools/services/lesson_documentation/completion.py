@@ -1,6 +1,8 @@
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.common.models import fit_to_column
+
 from ...models import (
     LessonOfficialEntry,
     LessonOfficialEntryStatus,
@@ -31,7 +33,9 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
             code="documentation_destroyed",
         )
 
-    student_name = _get_student_snapshot(lesson)
+    student_name = fit_to_column(
+        LessonOfficialEntry, "student_name_snapshot", _get_student_snapshot(lesson)
+    )
     local_start = timezone.localtime(lesson.starts_at)
     if lesson.enrollment_id:
         enrollment = lesson.enrollment
@@ -50,7 +54,9 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
             "student_name_snapshot": student_name,
             "category_snapshot": lesson.category.code,
             "vehicle_registration_snapshot": _get_vehicle_registration(lesson),
-            "instructor_name_snapshot": _get_instructor_name(lesson),
+            "instructor_name_snapshot": fit_to_column(
+                LessonOfficialEntry, "instructor_name_snapshot", _get_instructor_name(lesson)
+            ),
             "instructor_record_number_snapshot": _get_instructor_record_number(lesson),
             "lesson_date": local_start.date(),
             "started_at": lesson.starts_at,

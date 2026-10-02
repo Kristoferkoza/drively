@@ -96,3 +96,19 @@ def test_billing_documents_list_is_scoped_to_authenticated_user(user):
     assert {item["uuid"] for item in response.data} == {
         first_response.data["billingDocuments"][0]["uuid"],
     }
+
+
+def test_a_buyer_with_the_longest_name_gets_a_document_cut_to_its_column(user):
+    user.first_name = "a" * 150
+    user.last_name = "b" * 150
+    user.save(update_fields=["first_name", "last_name"])
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    document = PaymentBillingDocument.objects.get(uuid=response.data["billingDocuments"][0]["uuid"])
+    assert document.buyer_name == f"{'a' * 150} {'b' * 150}"[:180]

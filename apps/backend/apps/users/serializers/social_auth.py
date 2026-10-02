@@ -5,6 +5,7 @@ from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.common.brand import BRAND_NAME
+from apps.common.models import fit_to_column
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import SocialAccount, SocialAuthTokenKind
 from apps.users.services.social_auth import (
@@ -214,10 +215,17 @@ class SocialAuthOnboardingCompleteSerializer(
             provider=token.provider,
             provider_user_id=token.provider_user_id,
             email=token.email,
-            display_name=" ".join(
-                part
-                for part in (self.validated_data["first_name"], self.validated_data["last_name"])
-                if part
+            display_name=fit_to_column(
+                SocialAccount,
+                "display_name",
+                " ".join(
+                    part
+                    for part in (
+                        self.validated_data["first_name"],
+                        self.validated_data["last_name"],
+                    )
+                    if part
+                ),
             ),
             avatar_url=token.avatar_url,
             last_login_at=now,
