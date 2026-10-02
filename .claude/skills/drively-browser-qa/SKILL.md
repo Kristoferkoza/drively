@@ -16,11 +16,13 @@ One thing worth repeating here, because without it the diagnosis goes wrong:
 page appears and a click does nothing. That is not a product bug.
 
 **An empty database is prepared, not a stop.** The sign-in fails with a 401 on
-`auth/token/` and the database holds no users: import the catalog
-(`podman compose run --rm backend python manage.py import_theory_questions
-.local-import/<file>.xlsx --release-version <YYYY-MM>`, the version from the file
-name), then `seed_demo_data --with-synthetic-school-data --with-synthetic-reviews`.
-Both are allowed on the local database (`.claude/rules/security.md`).
+`auth/token/` and the database holds no users. In the running container
+(`podman exec drively-backend-backend-1 python manage.py …`; `compose run`
+would stop the backend service): `migrate` first, since a database behind the
+code fails the seed on a missing column, then `import_theory_questions
+.local-import/katalog.xlsx --release-version <YYYY-MM>` (the catalog's release),
+then `seed_demo_data --with-synthetic-school-data --with-synthetic-reviews`. All
+three are allowed on the local database (`.claude/rules/security.md`).
 
 ## Choosing the tool
 
