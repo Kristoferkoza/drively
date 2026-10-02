@@ -1,4 +1,5 @@
-import type { AnswerKey, ExamSession } from '../api';
+import type { AnswerKey } from '../api';
+import type { ExamSession } from '../examApi';
 import type { ExamRules, OfflineExamUploadBody } from './api';
 import { sample, type OfflineCatalog, type OfflineQuestion } from './catalog';
 

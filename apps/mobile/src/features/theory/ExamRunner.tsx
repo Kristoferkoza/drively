@@ -5,7 +5,8 @@ import { Button, Card, Text } from '@/components/ui';
 import { formatDuration } from '@/lib/date';
 
 import { QuestionMedia } from './QuestionMedia';
-import { type AnswerKey, type ExamSession } from './api';
+import { type AnswerKey } from './api';
+import { type ExamSession } from './examApi';
 import { type ExamPhase } from './useExamSession';
 
 // The in-progress exam UI: global countdown, the current question, and a

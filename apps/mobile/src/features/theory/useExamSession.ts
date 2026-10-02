@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 
-import { type AnswerKey, type ExamSession } from './api';
+import { type AnswerKey } from './api';
+import { type ExamSession } from './examApi';
 import { type ExamEngine } from './examEngine';
 import { NotEnoughOfflineQuestionsError } from './offline/exam';
 

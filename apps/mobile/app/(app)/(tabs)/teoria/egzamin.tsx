@@ -3,20 +3,19 @@ import { View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CircleX, CloudOff, type LucideIcon } from 'lucide-react-native';
+import { CircleX, CloudOff } from 'lucide-react-native';
 
 import {
     Button,
-    Card,
     EmptyState,
     Group,
     QueryState,
     Row,
     Screen,
     ScreenHeader,
-    Text,
 } from '@/components/ui';
 import { AcceleratedExamToggle } from '@/features/theory/AcceleratedExamToggle';
+import { Note } from '@/features/theory/ExamNote';
 import { ExamResultView } from '@/features/theory/ExamResultView';
 import { ExamRunner } from '@/features/theory/ExamRunner';
 import { QuestionSourceNote } from '@/features/theory/QuestionSourceNote';
@@ -41,7 +40,6 @@ import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { theoryRoutes } from '@/lib/routes';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 // Four faces, only one of which is the start screen. The exam and the result
 // drop the blue header, because there the object is the question in hand and the
@@ -355,50 +353,4 @@ export default function ExamScreen() {
             />
         );
     }
-}
-
-// Local on purpose: `teoria/offline.tsx` grew the same shape, and lifting one
-// component out of two is a change to `components/ui` this screen does not own.
-function Note({
-    icon: Icon,
-    tone = 'muted',
-    marker = false,
-    children,
-}: {
-    icon: LucideIcon;
-    tone?: 'muted' | 'destructive';
-    /** At most one card per view wears it, the one to act on first. */
-    marker?: boolean;
-    children: string;
-}) {
-    const colors = useThemeColors();
-    const destructive = tone === 'destructive';
-
-    return (
-        <Card
-            weight="quiet"
-            marker={marker}
-            className="flex-row items-start gap-3"
-        >
-            <View className="mt-0.5">
-                <Icon
-                    size={18}
-                    color={
-                        destructive
-                            ? colors.destructive
-                            : colors['muted-foreground']
-                    }
-                    aria-hidden
-                />
-            </View>
-            <Text
-                className={cn(
-                    'flex-1 text-dense',
-                    destructive && 'text-destructive',
-                )}
-            >
-                {children}
-            </Text>
-        </Card>
-    );
 }

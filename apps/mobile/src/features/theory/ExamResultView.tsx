@@ -5,7 +5,7 @@ import { Check, X } from 'lucide-react-native';
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-import { type ExamSession } from './api';
+import { type ExamSession } from './examApi';
 
 // Result + per-question review after an exam finishes (or expires). The answers
 // array is parallel to reviewQuestions, so we pair them by index to mark each

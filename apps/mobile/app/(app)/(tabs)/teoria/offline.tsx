@@ -1,26 +1,11 @@
-import {
-    useCallback,
-    useEffect,
-    useMemo,
-    useState,
-    type ReactNode,
-} from 'react';
-import { Pressable, View, type TextStyle } from 'react-native';
+import { View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import {
-    Check,
-    Lock,
-    RefreshCw,
-    TriangleAlert,
-    Wifi,
-    type LucideIcon,
-} from 'lucide-react-native';
+import { RefreshCw, TriangleAlert, Wifi } from 'lucide-react-native';
 
 import {
     Button,
-    Card,
     FormError,
     Group,
     ProgressBar,
@@ -36,34 +21,18 @@ import {
     resolveLicenseCategory,
 } from '@/features/theory/api';
 import {
+    Note,
+    describeChanges,
+    releaseHeadline,
+} from '@/features/theory/offline/CatalogNote';
+import { LayerRow } from '@/features/theory/offline/LayerRow';
+import {
     describeOfflineAccess,
     evaluateOfflineAccess,
 } from '@/features/theory/offline/access';
-import {
-    fetchCatalogManifest,
-    type CatalogManifest,
-    type MediaLayer,
-} from '@/features/theory/offline/api';
-import {
-    countCatalogChanges,
-    forgetCachedCatalog,
-    type CatalogChanges,
-} from '@/features/theory/offline/catalog';
-import {
-    createDownloadHandle,
-    downloadCatalog,
-    missingBytesFor,
-    type DownloadProgress,
-} from '@/features/theory/offline/download';
+import { fetchCatalogManifest } from '@/features/theory/offline/api';
 import { formatBytes } from '@/features/theory/offline/format';
-import {
-    availableDiskSpace,
-    deleteDownload,
-    downloadedBytes,
-    readBundle,
-    readState,
-} from '@/features/theory/offline/storage';
-import { applyManifest } from '@/features/theory/offline/sync';
+import { useOfflineDownload } from '@/features/theory/offline/useOfflineDownload';
 import { cn } from '@/lib/cn';
 import { formatDate, toWarsawISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
@@ -71,34 +40,10 @@ import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// Sizes and counts are scanned down a column rather than read (DESIGN.md §5
-// point 4). React Native takes this as a style, never as a class.
-const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
-
-/** Films are the largest part of the package, so they are opt-in. Only for a phone holding nothing. */
-const DEFAULT_LAYERS: MediaLayer[] = ['images'];
-
 /** Three numbers decide everything: what is still to fetch, the room left, and the catalog size. */
 export default function TheoryOfflineScreen() {
     const colors = useThemeColors();
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
-    const [progress, setProgress] = useState<DownloadProgress | null>(null);
-    const [failure, setFailure] = useState<string | null>(null);
-    const [withdrawn, setWithdrawn] = useState(0);
-    const [handle, setHandle] = useState<ReturnType<
-        typeof createDownloadHandle
-    > | null>(null);
-    const [stored, setStored] = useState(() =>
-        readState(params.licenseCategory || DEFAULT_LICENSE_CATEGORY),
-    );
-    // Null does not mean nothing chosen: it defers to the download already on
-    // disk, so a pause with films ticked reopens with films ticked. Seeding
-    // `['images']` is what made finishing a download quietly drop the films.
-    const [chosen, setChosen] = useState<MediaLayer[] | null>(null);
-    // Both are native filesystem reads: walking a directory of two thousand
-    // files on every render would stall the screen each time a box is ticked.
-    const [onDisk, setOnDisk] = useState(0);
-    const [free, setFree] = useState(() => availableDiskSpace());
 
     const categoriesQuery = useQuery({
         queryKey: keys.theory.categories,
@@ -119,104 +64,26 @@ export default function TheoryOfflineScreen() {
     useAuthErrorSignOut(manifestQuery.error);
 
     const manifest = manifestQuery.data;
-
-    // Synchronising with the filesystem, which is what an effect is for: the
-    // manifest is written to disk before the sizes are read back. The disabled
-    // rule warns about state derived from props; this state is a disk reading.
-    useEffect(() => {
-        if (!manifest) {
-            return;
-        }
-        const synced = applyManifest(code, manifest);
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setStored(synced.state);
-        setWithdrawn(synced.withdrawn);
-        setOnDisk(downloadedBytes(code));
-        setFree(availableDiskSpace());
-    }, [code, manifest]);
-
-    // Derived rather than seeded into state, so the disk stays the answer until
-    // the learner gives one of their own: an effect copying it into a second piece
-    // of state would undo a tick made between two refreshes.
-    const layers = useMemo(
-        () => chosen ?? stored?.layers ?? DEFAULT_LAYERS,
-        [chosen, stored],
+    const {
+        progress,
+        failure,
+        withdrawn,
+        handle,
+        stored,
+        layers,
+        toggle,
+        start,
+        remove,
+        changes,
+        required,
+        doesNotFit,
+        free,
+        onDisk,
+    } = useOfflineDownload(
+        params.licenseCategory || DEFAULT_LICENSE_CATEGORY,
+        code,
+        manifest,
     );
-
-    const toggle = useCallback(
-        (layer: MediaLayer, checked: boolean) => {
-            setChosen((current) => {
-                const base = current ?? layers;
-                return checked
-                    ? [...base, layer]
-                    : base.filter((entry) => entry !== layer);
-            });
-        },
-        [layers],
-    );
-
-    const start = useCallback(async () => {
-        if (!manifest) {
-            return;
-        }
-        const active = createDownloadHandle();
-        setHandle(active);
-        setFailure(null);
-        setProgress({ completed: 0, total: 0, bytes: 0 });
-        try {
-            await downloadCatalog({
-                licenseCategory: code,
-                layers,
-                manifest,
-                handle: active,
-                onProgress: setProgress,
-            });
-        } catch {
-            // The text bundle is the one request that can fail outright. Without
-            // this the promise rejected out of a press handler and the screen
-            // simply stopped, with nothing said to the person waiting.
-            setFailure(
-                'Nie udało się pobrać bazy pytań. Sprawdź połączenie i spróbuj ponownie.',
-            );
-        } finally {
-            setHandle(null);
-            setStored(readState(code));
-            setOnDisk(downloadedBytes(code));
-            setFree(availableDiskSpace());
-        }
-    }, [code, layers, manifest]);
-
-    const remove = useCallback(() => {
-        deleteDownload(code);
-        forgetCachedCatalog();
-        setStored(null);
-        setProgress(null);
-        // The sentence about withdrawn questions is about a package that no
-        // longer exists. Leaving the count in state kept it ready to reappear
-        // under the next download, which never withdrew anything.
-        setWithdrawn(0);
-        setOnDisk(0);
-        setFree(availableDiskSpace());
-    }, [code]);
-
-    // Only worth reading the package (a megabyte-scale parse) when the release
-    // moved. A version number alone tells the learner nothing about whether an
-    // update is worth hundreds of megabytes; the count of changed questions does.
-    const changes = useMemo(() => {
-        if (!manifest || !stored) return null;
-        if (manifest.release.version === stored.releaseVersion) return null;
-        const bundle = readBundle(code);
-        return bundle ? countCatalogChanges(bundle, manifest) : null;
-    }, [manifest, stored, code]);
-
-    // What this download still has to fetch, not what the whole catalog weighs.
-    // Measuring the full package meant an update of a few megabytes was refused
-    // on a phone that already held five hundred of them.
-    const required = useMemo(
-        () => (manifest ? missingBytesFor(code, manifest, layers) : 0),
-        [code, manifest, layers],
-    );
-    const doesNotFit = required > free;
 
     const access = stored ? evaluateOfflineAccess(stored) : null;
     // Named at the top only when something is wrong with it. In practice that
@@ -491,142 +358,4 @@ export default function TheoryOfflineScreen() {
             </View>
         </Screen>
     );
-}
-
-// Both numbers come from the manifest: hard-coded sizes start lying the first
-// time the ministry republishes the catalog. The box matches the shared
-// `Checkbox` to the pixel, but that primitive has no locked state to offer.
-function LayerRow({
-    title,
-    questionCount,
-    bytes,
-    checked,
-    locked = false,
-    last = false,
-    onChange,
-}: {
-    title: string;
-    questionCount: number;
-    bytes: number;
-    checked: boolean;
-    locked?: boolean;
-    last?: boolean;
-    onChange?: (checked: boolean) => void;
-}) {
-    const colors = useThemeColors();
-    const questions = `${questionCount} ${plural(questionCount, 'pytanie', 'pytania', 'pytań')}`;
-
-    return (
-        <Pressable
-            onPress={locked ? undefined : () => onChange?.(!checked)}
-            disabled={locked}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked, disabled: locked }}
-            accessibilityLabel={`${title}, ${questions}, ${formatBytes(bytes)}`}
-            className={cn(
-                // 44 px is the floor for a touch target on this project; px-5
-                // puts the box on the same vertical line as every other row.
-                'min-h-[44px] flex-row items-center gap-3 px-5 py-3',
-                !locked && 'active:bg-muted',
-                !last && 'border-b border-border',
-            )}
-        >
-            <View
-                className={cn(
-                    'size-6 items-center justify-center rounded-md border-2',
-                    checked ? 'border-primary bg-primary' : 'border-border',
-                )}
-            >
-                {locked ? (
-                    <Lock
-                        size={14}
-                        color={colors['primary-foreground']}
-                        aria-hidden
-                    />
-                ) : checked ? (
-                    <Check
-                        size={16}
-                        strokeWidth={3}
-                        color={colors['primary-foreground']}
-                        aria-hidden
-                    />
-                ) : null}
-            </View>
-            <View className="flex-1 gap-0.5">
-                <Text weight="bold">{title}</Text>
-                <Text className="text-dense text-muted-foreground">
-                    {questions}
-                </Text>
-            </View>
-            <Text className="text-dense text-muted-foreground" style={TABULAR}>
-                {formatBytes(bytes)}
-            </Text>
-        </Pressable>
-    );
-}
-
-/** The glyph never carries the message alone: colour marks the tone, the sentence states it. */
-function Note({
-    icon: Icon,
-    color,
-    marker = false,
-    title,
-    children,
-}: {
-    icon: LucideIcon;
-    color: string;
-    /** One card per screen carries it, the one that has to be acted on first. */
-    marker?: boolean;
-    /** A headline worth reading on its own; the body then explains it. */
-    title?: string;
-    children: ReactNode;
-}) {
-    return (
-        <Card
-            weight="quiet"
-            marker={marker}
-            className="flex-row items-start gap-3"
-        >
-            <View className="mt-0.5">
-                <Icon size={18} color={color} aria-hidden />
-            </View>
-            <View className="flex-1 gap-0.5">
-                {title ? (
-                    <Text weight="bold" className="text-dense">
-                        {title}
-                    </Text>
-                ) : null}
-                <Text
-                    className={cn(
-                        'text-dense',
-                        title && 'text-muted-foreground',
-                    )}
-                >
-                    {children}
-                </Text>
-            </View>
-        </Card>
-    );
-}
-
-/** Which catalog the ministry publishes now, and from when. */
-function releaseHeadline(release: CatalogManifest['release']): string {
-    const published = release.publishedAt
-        ? ` z ${formatDate(toWarsawISODate(new Date(release.publishedAt)))}`
-        : '';
-    return `Jest nowsze wydanie katalogu: ${release.version}${published}`;
-}
-
-/** A version number alone asks somebody to spend hundreds of megabytes on faith. */
-function describeChanges(changes: CatalogChanges): string {
-    if (changes.total === 0) {
-        return 'Zmienił się tylko numer wydania, treść pytań jest ta sama. Aktualizacja niczego nie doda do nauki.';
-    }
-
-    const parts: string[] = [];
-    if (changes.added > 0) parts.push(`nowe: ${changes.added}`);
-    if (changes.edited > 0) parts.push(`zmienione: ${changes.edited}`);
-    if (changes.removed > 0) parts.push(`wycofane: ${changes.removed}`);
-    const noun = plural(changes.total, 'pytanie', 'pytania', 'pytań');
-    return `Różnica wobec pobranej bazy: ${changes.total} ${noun} (${parts.join(', ')}).`;
 }

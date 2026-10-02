@@ -1,27 +1,6 @@
 {
   "limit": 400,
   "files": {
-    "apps/mobile/app/(app)/(tabs)/kalendarz.tsx": 424,
-    "apps/mobile/app/(app)/(tabs)/praca.tsx": 541,
-    "apps/mobile/app/(app)/(tabs)/teoria/egzamin.tsx": 404,
-    "apps/mobile/app/(app)/(tabs)/teoria/index.tsx": 590,
-    "apps/mobile/app/(app)/(tabs)/teoria/offline.tsx": 632,
-    "apps/mobile/app/(app)/kurs/[uuid]/egzaminy.tsx": 662,
-    "apps/mobile/app/(app)/kurs/[uuid]/index.tsx": 408,
-    "apps/mobile/app/(app)/profil/platnosci.tsx": 676,
-    "apps/mobile/app/(app)/profil/uslugi.tsx": 415,
-    "apps/mobile/app/(app)/szkola-jazdy/[uuid].tsx": 413,
-    "apps/mobile/app/(app)/szkola/dokumentacja/[uuid].tsx": 829,
-    "apps/mobile/app/(app)/szkola/dostepnosc.tsx": 475,
-    "apps/mobile/app/(app)/szkola/kursant/[uuid].tsx": 459,
-    "apps/mobile/app/(app)/szkola/skrzynka.tsx": 402,
-    "apps/mobile/app/(app)/szkola/sloty.tsx": 418,
-    "apps/mobile/app/(app)/szkola/zajecia.tsx": 494,
-    "apps/mobile/app/(app)/szkola/zapytania.tsx": 577,
-    "apps/mobile/app/(auth)/rejestracja.tsx": 448,
-    "apps/mobile/src/features/staff/StaffAccessPanel.tsx": 441,
-    "apps/mobile/src/features/theory/api.ts": 445,
-    "apps/mobile/src/features/theory/PracticeScreen.tsx": 707,
     "scripts/claude/ux-audit-plan.mjs": 482
   }
 }

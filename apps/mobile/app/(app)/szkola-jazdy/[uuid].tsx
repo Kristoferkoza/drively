@@ -3,7 +3,7 @@ import { Linking, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { MapPin, Receipt, Star } from 'lucide-react-native';
+import { MapPin, Receipt } from 'lucide-react-native';
 
 import {
     Button,
@@ -18,6 +18,7 @@ import {
     SegmentedControl,
     Text,
 } from '@/components/ui';
+import { ReviewRow, formatRating } from '@/features/discovery/SchoolReviewRow';
 import { fetchSchoolDetail, type SchoolDetail } from '@/features/discovery/api';
 import { trackFunnelEvent } from '@/features/discovery/funnel';
 import { BRAND_NAME } from '@/lib/brand';
@@ -29,7 +30,6 @@ import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { tabRoutes } from '@/lib/routes';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 // The reader has no account, so the screen ends at the offer and the button hands
 // over to the web. Reachable as a deep link, so it can be the stack root with no
@@ -316,55 +316,6 @@ export default function PublicSchoolScreen() {
     );
 }
 
-// The author and the date come down with every review: a rating nobody signed
-// and nobody dated is what a reader discounts before trusting an average.
-function ReviewRow({
-    review,
-    last,
-}: {
-    review: SchoolDetail['reviews'][number];
-    last: boolean;
-}) {
-    const colors = useThemeColors();
-    const meta = [
-        review.authorName || 'Kursant',
-        review.createdAt ? formatDate(review.createdAt) : null,
-    ]
-        .filter(Boolean)
-        .join(' · ');
-
-    return (
-        <View
-            className={cn('gap-1 px-5 py-3', !last && 'border-b border-border')}
-        >
-            <View className="flex-row items-center justify-between gap-3">
-                <View className="flex-row items-center gap-1">
-                    <Star size={14} color={colors.primary} />
-                    <Text
-                        weight="bold"
-                        className="text-dense"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                    >
-                        {formatRating(review.rating)}
-                    </Text>
-                </View>
-                <Text
-                    className="shrink text-right text-caption text-muted-foreground"
-                    numberOfLines={1}
-                    // Carries the date, which is scanned down the column with
-                    // the ratings rather than read (DESIGN.md §5 point 4).
-                    style={{ fontVariant: ['tabular-nums'] }}
-                >
-                    {meta}
-                </Text>
-            </View>
-            {review.comment !== '' && (
-                <Text className="text-dense">{review.comment}</Text>
-            )}
-        </View>
-    );
-}
-
 // Categories answer the qualifying question. The price does not: it belongs to one
 // category chosen further down, so a from-price beside the name would either
 // repeat or contradict the row three lines below it.
@@ -398,11 +349,6 @@ function schoolStats(school: SchoolDetail): { label: string; value: string }[] {
                     : `${school.passRate}%`,
         },
     ];
-}
-
-/** Polish writes a decimal with a comma: 4.5 is read as "4,5". */
-function formatRating(value: number): string {
-    return value.toFixed(1).replace('.', ',');
 }
 
 // Zero is a real answer: an offer can require no theory hours, so an absent

@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { firstCall } from '@/test/firstCall';
 
 import { ExamRunner } from './ExamRunner';
-import { type ExamSession } from './api';
+import { type ExamSession } from './examApi';
 
 // ExamRunner statically imports QuestionMedia, which pulls in the expo-video native
 // binding. Jest has no device to bind it against, so it is stubbed the same way

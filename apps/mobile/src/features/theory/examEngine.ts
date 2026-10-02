@@ -1,13 +1,13 @@
 import { ApiError } from '@/lib/api/client';
 
+import { type AnswerKey } from './api';
 import {
     createExamSession,
     fetchExamSession,
     finishExamSession,
     submitExamAnswer,
-    type AnswerKey,
     type ExamSession,
-} from './api';
+} from './examApi';
 import {
     clearStoredExamSession,
     getStoredExamSessionId,

@@ -1,30 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
-import { SectionList, View, type TextStyle } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { SectionList, View } from 'react-native';
+import { Stack } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import {
-    CalendarClock,
-    CalendarDays,
-    ChevronLeft,
-    ChevronRight,
-    ClipboardList,
-} from 'lucide-react-native';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react-native';
 
 import {
     Button,
     EmptyState,
-    Group,
-    HoursColumn,
     IconButton,
-    Label,
-    NavRow,
     QueryState,
     Screen,
     ScreenHeader,
-    Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import {
+    AgendaRow,
+    DayHeading,
+    RelatedLinks,
+    isDrive,
+} from '@/features/schoolWork/SchoolAgendaRows';
 import {
     addDays,
     formatWeekRange,
@@ -37,7 +32,6 @@ import {
 } from '@/features/schoolWork/calendarApi';
 import { cn } from '@/lib/cn';
 import {
-    dayHeading,
     shortDate,
     toISODate,
     toWarsawClockTime,
@@ -46,14 +40,6 @@ import {
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
-import { schoolRoutes } from '@/lib/routes';
-
-// Times and counters are scanned down a column, so the digits must not shift.
-const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
-
-// The backend filters the range by overlap alone, so a cancelled, expired or
-// no-show lesson arrives here too. An unknown status stays out of the counters.
-const COUNTED_LESSON_STATUSES = new Set(['proposed', 'scheduled', 'completed']);
 
 // `completed` counts towards the week's totals, never towards "Najbliższa".
 const OPEN_LESSON_STATUSES = new Set(['proposed', 'scheduled']);
@@ -254,133 +240,6 @@ function useMinuteClock(): Date {
     return now;
 }
 
-// The count is drives, not rows, because a day also holds availability blocks
-// and cancellations. A day with no drive says nothing rather than "0 jazd".
-function DayHeading({
-    iso,
-    events,
-    todayISO,
-    tomorrowISO,
-}: {
-    iso: string;
-    events: readonly CalendarEvent[];
-    todayISO: string;
-    tomorrowISO: string;
-}) {
-    const drives = events.filter(isDrive).length;
-
-    return (
-        <View className="flex-row items-baseline justify-between gap-3 border-b border-border bg-background px-5 pb-2 pt-6">
-            <Label className="shrink">
-                {dayHeading(iso, todayISO, tomorrowISO)}
-            </Label>
-            {drives > 0 && (
-                <Label style={TABULAR}>
-                    {`${drives} ${plural(drives, 'jazda', 'jazdy', 'jazd')}`}
-                </Label>
-            )}
-        </View>
-    );
-}
-
-// Three lines, each clamped to one so the times stay a column. The full text
-// still reaches a screen reader through `spoken` below.
-function AgendaRow({
-    event,
-    marker,
-}: {
-    event: CalendarEvent;
-    /** The one word this row is marked with, or '' for every other row. */
-    marker: string;
-}) {
-    // Only a lesson has a detail screen; slots and availability are background.
-    const lessonUuid =
-        event.type === 'lesson' && event.uuid ? event.uuid : null;
-
-    // The whole row said once, marker word included: a blue bar alone does not
-    // exist for a screen reader.
-    const spoken = [
-        lessonUuid
-            ? `Jazda ${event.startTime}, ${event.title}`
-            : `${event.title}, ${event.startTime}`,
-        `do ${event.endTime}`,
-        marker,
-        event.statusLabel,
-        event.subtitle,
-    ]
-        .filter(Boolean)
-        .join('. ');
-
-    return (
-        <NavRow
-            accessibilityLabel={spoken}
-            stripe={marker !== '' ? 'primary' : undefined}
-            leading={
-                <HoursColumn start={event.startTime} end={event.endTime} />
-            }
-            trailing={
-                marker !== '' ? (
-                    <Label className="text-link">{marker}</Label>
-                ) : undefined
-            }
-            onPress={
-                lessonUuid === null
-                    ? undefined
-                    : () =>
-                          router.push(
-                              schoolRoutes.lesson.format({ uuid: lessonUuid }),
-                          )
-            }
-        >
-            <Text weight="bold" numberOfLines={1} className="text-dense">
-                {event.title}
-            </Text>
-
-            {event.statusLabel !== '' && (
-                <Text
-                    numberOfLines={1}
-                    className={cn('text-dense', statusColour(event))}
-                >
-                    {event.statusLabel}
-                </Text>
-            )}
-
-            {event.subtitle !== '' && (
-                <Text
-                    numberOfLines={1}
-                    className="text-caption text-muted-foreground"
-                >
-                    {event.subtitle}
-                </Text>
-            )}
-        </NavRow>
-    );
-}
-
-function RelatedLinks() {
-    return (
-        <Group title="Powiązane">
-            {/* The agenda answers "what is my Thursday", the list answers "what
-                still needs me", so the queue keeps its own screen. */}
-            <NavRow
-                icon={ClipboardList}
-                label="Lista jazd i rozliczenia"
-                description="Jazdy do zamknięcia i rozliczenia"
-                onPress={() => router.push(schoolRoutes.lessons.format())}
-            />
-            {/* The standing plan is set in the panel; a single moved Tuesday is
-                entered here. */}
-            <NavRow
-                icon={CalendarClock}
-                label="Moja dostępność"
-                description="Wyjątki od stałego grafiku"
-                onPress={() => router.push(schoolRoutes.availability.format())}
-                last
-            />
-        </Group>
-    );
-}
-
 // "Najbliższa" only for the current week: the query returns one week, so on
 // week +3 its earliest drive is not the next drive. "Now" is the Warsaw clock,
 // because the payload times are the school's wall clock, not the device's.
@@ -432,10 +291,6 @@ function summarise(
     };
 }
 
-function isDrive(event: CalendarEvent): boolean {
-    return event.type === 'lesson' && COUNTED_LESSON_STATUSES.has(event.status);
-}
-
 function isOpenDrive(event: CalendarEvent): boolean {
     return event.type === 'lesson' && OPEN_LESSON_STATUSES.has(event.status);
 }
@@ -454,20 +309,6 @@ function durationMinutes(event: CalendarEvent): number {
 // is arithmetic rather than a conversion between two senses of the word.
 function formatHours(minutes: number): string {
     return `${String(Math.round(minutes / 6) / 10).replace('.', ',')} h`;
-}
-
-// The backend sends `destructive` both for booked-off time and for a no-show, so
-// the tone alone cannot tell them apart and the row asks for the event type. Every
-// other tone stays muted: colouring the rule leaves nothing for the exception.
-function statusColour(event: CalendarEvent): string {
-    if (event.tone === 'destructive') {
-        return event.type === 'lesson'
-            ? 'text-destructive'
-            : 'text-muted-foreground';
-    }
-    if (event.tone === 'warning') return 'text-warning';
-    if (event.tone === 'success') return 'text-success';
-    return 'text-muted-foreground';
 }
 
 /** "Ten tydzień", "Za 2 tygodnie", "5 tygodni temu". */

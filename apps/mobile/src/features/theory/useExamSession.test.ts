@@ -3,7 +3,7 @@ import { act, waitFor } from '@testing-library/react-native';
 import { ApiError } from '@/lib/api/client';
 import { renderHookWithProviders } from '@/test';
 
-import { type ExamSession } from './api';
+import { type ExamSession } from './examApi';
 import { type ExamEngine } from './examEngine';
 import { useExamSession } from './useExamSession';
 
