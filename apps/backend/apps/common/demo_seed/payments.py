@@ -278,6 +278,7 @@ def create_demo_course_checkout_session(*, enrollment, payment, now, config, sce
             "user": enrollment.user,
             "product": product,
             "product_type": product.product_type,
+            "access_mode": product.access_mode,
             "price": None,
             "access_duration_days": None,
             "provider": PaymentProvider.DEMO,

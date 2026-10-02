@@ -71,6 +71,7 @@ def create_paid_enrollment(
         user=student,
         product=payment_product,
         product_type=payment_product.product_type,
+        access_mode=payment_product.access_mode,
         provider=PaymentProvider.DEMO,
         provider_reference=provider_reference,
         scenario=PaymentScenario.SUCCESS,

@@ -103,6 +103,7 @@ def _checkout_session(user, *, amount, seller_account=None):
         user=user,
         product=product,
         product_type=product.product_type,
+        access_mode=product.access_mode,
         seller_account=seller_account,
         amount=amount,
         platform_commission_rate=Decimal("5.00"),

@@ -6,6 +6,7 @@ from apps.common.models import TimeStampedModel, UuidModel
 
 from ..choices import (
     CheckoutSessionStatus,
+    PaymentAccessMode,
     PaymentCheckoutConsentType,
     PaymentProductType,
     PaymentProvider,
@@ -92,9 +93,10 @@ class PaymentCheckoutSession(UuidModel, TimeStampedModel):
         blank=True,
     )
     platform_commission_rate = models.DecimalField(max_digits=5, decimal_places=2)
-    # What was bought, copied like the amount: the operator may edit the product's
-    # type and the price's duration while a payment is still being confirmed.
+    # What was bought, copied like the amount: the operator may edit the product's type
+    # and access mode and the price's duration while a payment is still being confirmed.
     product_type = models.CharField(max_length=40, choices=PaymentProductType.choices)
+    access_mode = models.CharField(max_length=20, choices=PaymentAccessMode.choices)
     access_duration_days = models.PositiveSmallIntegerField(null=True, blank=True)
     source_type = models.CharField(max_length=60, blank=True)
     source_id = models.CharField(max_length=120, blank=True)
@@ -117,6 +119,11 @@ class PaymentCheckoutSession(UuidModel, TimeStampedModel):
             models.CheckConstraint(
                 condition=~models.Q(product_type=""),
                 name="payment_checkout_product_type_set",
+            ),
+            # Without it confirmation could not tell whether the buyer agreed to a renewal.
+            models.CheckConstraint(
+                condition=~models.Q(access_mode=""),
+                name="payment_checkout_access_mode_set",
             ),
         ]
         indexes = [

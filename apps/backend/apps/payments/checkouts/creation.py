@@ -279,6 +279,7 @@ def create_checkout_session(
         promotion_discount_amount=promotion.discount_amount,
         platform_commission_rate=commission.rate,
         product_type=product.product_type,
+        access_mode=product.access_mode,
         access_duration_days=price.duration_days if price else None,
         source_type=source_type,
         source_id=source_id,

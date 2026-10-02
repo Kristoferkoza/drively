@@ -18,7 +18,7 @@ def create_subscription_for_session(
     session: PaymentCheckoutSession,
     expires_at,
 ) -> PaymentSubscription | None:
-    if session.product.access_mode != PaymentAccessMode.SUBSCRIPTION:
+    if session.access_mode != PaymentAccessMode.SUBSCRIPTION:
         return None
     if not session.price or not expires_at:
         return None
