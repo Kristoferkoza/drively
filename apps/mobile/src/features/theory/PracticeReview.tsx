@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Button, Group, ScreenHeader, Text } from '@/components/ui';
+import { Button, Group, ScreenHeader, Text, mapRows } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 import type { HeaderIdentity, PracticeMode } from './PracticeScreen';
@@ -44,7 +44,7 @@ export function Review({
 
             {mode === 'summary' && answered.length > 0 && (
                 <Group title="Twoje odpowiedzi">
-                    {answered.map((answer, index) => (
+                    {mapRows(answered, (answer, { index, last }) => (
                         <ReviewRow
                             key={`${answer.sourceQuestionId}-${index}`}
                             index={index}
@@ -54,7 +54,7 @@ export function Review({
                                     item.sourceQuestionId ===
                                     answer.sourceQuestionId,
                             )}
-                            last={index === answered.length - 1}
+                            last={last}
                         />
                     ))}
                 </Group>

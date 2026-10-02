@@ -17,6 +17,7 @@ import {
     ScreenHeader,
     SegmentedControl,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { ReviewRow, formatRating } from '@/features/discovery/SchoolReviewRow';
 import { fetchSchoolDetail, type SchoolDetail } from '@/features/discovery/api';
@@ -274,16 +275,16 @@ export default function PublicSchoolScreen() {
                             {data.reviews.length > 0 ? (
                                 <>
                                     <Group title="Opinie">
-                                        {data.reviews.map((review, index) => (
-                                            <ReviewRow
-                                                key={review.uuid}
-                                                review={review}
-                                                last={
-                                                    index ===
-                                                    data.reviews.length - 1
-                                                }
-                                            />
-                                        ))}
+                                        {mapRows(
+                                            data.reviews,
+                                            (review, { last }) => (
+                                                <ReviewRow
+                                                    key={review.uuid}
+                                                    review={review}
+                                                    last={last}
+                                                />
+                                            ),
+                                        )}
                                     </Group>
                                     {/* The profile carries one page of reviews,
                                         and the count keeps it from reading

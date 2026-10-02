@@ -11,6 +11,7 @@ import {
     Label,
     ScreenHeader,
     Text,
+    mapRows,
 } from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
@@ -174,7 +175,7 @@ export function Drill({
                 decisions, so they read as rows under a hairline rather than as
                 four bordered pills each carrying the weight of a card. */}
             <Group>
-                {current.options.map((option, index) => (
+                {mapRows(current.options, (option, { last }) => (
                     <AnswerRow
                         key={option.key}
                         label={option.label}
@@ -182,7 +183,7 @@ export function Drill({
                         selected={selected === option.key}
                         result={result}
                         disabled={reviewing || submitting}
-                        last={index === current.options.length - 1}
+                        last={last}
                         onPress={() => setSelected(option.key as AnswerKey)}
                     />
                 ))}

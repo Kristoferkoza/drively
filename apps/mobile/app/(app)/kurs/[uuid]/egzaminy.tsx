@@ -20,6 +20,7 @@ import {
     ScreenHeader,
     SegmentedControl,
     Text,
+    mapRows,
 } from '@/components/ui';
 import {
     FinishedExamRow,
@@ -192,12 +193,12 @@ export default function CourseExamsScreen() {
 
                         {rest.length > 0 && (
                             <Group title="Pozostałe terminy">
-                                {rest.map((exam, index) => (
+                                {mapRows(rest, (exam, { last }) => (
                                     <ScheduledExamRow
                                         key={exam.uuid}
                                         exam={exam}
                                         selected={exam.uuid === editingUuid}
-                                        last={index === rest.length - 1}
+                                        last={last}
                                         onEdit={
                                             canEdit(exam)
                                                 ? () => setEditing(exam)
@@ -223,11 +224,11 @@ export default function CourseExamsScreen() {
                             // Not "Za nami": a cancelled exam keeps its booked
                             // date, so a row here can still be in the future.
                             <Group title="Zakończone">
-                                {finished.map((exam, index) => (
+                                {mapRows(finished, (exam, { last }) => (
                                     <FinishedExamRow
                                         key={exam.uuid}
                                         exam={exam}
-                                        last={index === finished.length - 1}
+                                        last={last}
                                     />
                                 ))}
                             </Group>

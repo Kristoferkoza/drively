@@ -12,6 +12,7 @@ import {
     QueryState,
     Screen,
     ScreenHeader,
+    mapRows,
 } from '@/components/ui';
 import { PaymentRow, UnsettledPayment } from '@/features/payments/PaymentRow';
 import {
@@ -222,7 +223,7 @@ export default function PaymentsScreen() {
 
                             {history.length > 0 && (
                                 <Group title="Historia">
-                                    {history.map((payment, index) => (
+                                    {mapRows(history, (payment, { last }) => (
                                         <PaymentRow
                                             key={payment.uuid}
                                             payment={payment}
@@ -236,7 +237,7 @@ export default function PaymentsScreen() {
                                                         : payment.uuid,
                                                 )
                                             }
-                                            last={index === history.length - 1}
+                                            last={last}
                                         />
                                     ))}
                                 </Group>

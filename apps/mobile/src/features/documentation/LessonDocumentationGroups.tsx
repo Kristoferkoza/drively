@@ -188,13 +188,13 @@ export function EntryGroup({
 
     return (
         <Group title="Karta przeprowadzonych zajęć">
-            {rows.map((row, index) => (
+            {mapRows(rows, (row, { last }) => (
                 <Row
                     key={row.field}
                     label={row.label}
                     value={row.value || 'Brak danych'}
                     danger={blocking.has(row.field)}
-                    last={index === rows.length - 1}
+                    last={last}
                 />
             ))}
         </Group>
