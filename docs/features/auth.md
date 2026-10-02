@@ -42,8 +42,10 @@ Dwie rzeczy wyglądają na telefonie inaczej i są to decyzje:
 Po udanej rejestracji ekran zmienia się w stan **„konto założone, adres
 niepotwierdzony"**: powtarza adres (żeby literówka była widoczna od razu) i daje
 przycisk ponownego wysłania linku. Odpowiedź backendu jest w obie strony taka
-sama niezależnie od tego, czy konto istnieje, więc ekran mówi dokładnie tyle,
-ile ona niesie.
+sama niezależnie od tego, czy konto istnieje i czy adres jest już potwierdzony,
+więc ekran mówi dokładnie tyle, ile ona niesie. Komunikat „Adres e-mail jest już
+potwierdzony.” dostaje tylko zalogowany właściciel konta, gdy prosi o link w
+profilu.
 
 **Potwierdzenie adresu w aplikacji.** Link `drively://potwierdz-email/{uid}/{token}`
 otwiera ekran, który potwierdza adres i odblokowuje konto. Potwierdzenie **nie

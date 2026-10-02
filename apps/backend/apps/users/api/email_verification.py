@@ -44,6 +44,10 @@ class EmailVerificationRequestView(APIView):
             return Response(data, status=status.HTTP_200_OK)
 
         if user.email_verified_at:
+            # Only the account's own session learns this; a stranger naming an address gets
+            # the sentence an unknown one gets, or the page answers who has an account.
+            if not request.user.is_authenticated:
+                return Response(data, status=status.HTTP_200_OK)
             return Response(
                 {"detail": "Adres e-mail jest już potwierdzony."},
                 status=status.HTTP_200_OK,

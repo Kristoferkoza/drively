@@ -61,6 +61,37 @@ def test_verification_request_does_not_reveal_a_suppressed_address_has_an_accoun
     assert len(mailoutbox) == 0
 
 
+def test_a_public_request_for_a_verified_address_answers_like_an_unknown_one(mailoutbox):
+    create_user(email="verified@example.com", email_verified_at=timezone.now())
+    client = APIClient()
+
+    verified = client.post(
+        "/api/v1/auth/email/verification/request/",
+        {"email": "verified@example.com"},
+        format="json",
+    )
+    unknown = client.post(
+        "/api/v1/auth/email/verification/request/",
+        {"email": "nobody@example.com"},
+        format="json",
+    )
+
+    assert verified.status_code == unknown.status_code == 200
+    assert verified.data == unknown.data
+    assert len(mailoutbox) == 0
+
+
+def test_the_account_holder_is_told_the_address_is_already_verified():
+    user = create_user(email="verified@example.com", email_verified_at=timezone.now())
+
+    response = authenticated_client(user).post(
+        "/api/v1/auth/email/verification/request/", {}, format="json"
+    )
+
+    assert response.status_code == 200
+    assert response.data == {"detail": "Adres e-mail jest już potwierdzony."}
+
+
 def test_authenticated_user_can_request_email_verification_link(settings):
     settings.EMAIL_DEBUG_LINKS = True
     settings.FRONTEND_APP_URL = "http://localhost:3000"
