@@ -51,6 +51,17 @@ def test_anonymous_submission_without_contact_email_is_rejected():
     assert "contactEmail" in response.data
 
 
+def test_a_contact_email_longer_than_its_column_is_refused_not_a_server_error():
+    # Valid to EmailValidator up to 320 characters, while the column holds 254.
+    email = f"{'a' * 64}@{'b' * 63}.{'c' * 63}.{'d' * 63}.pl"
+
+    response = APIClient().post(REPORTS, _payload(contactEmail=email), format="json")
+
+    assert response.status_code == 400
+    assert "contactEmail" in response.data
+    assert not SupportReport.objects.exists()
+
+
 def test_authenticated_submission_takes_the_reporter_from_the_token(user):
     client = authenticated_client(user)
 

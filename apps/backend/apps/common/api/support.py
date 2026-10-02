@@ -18,7 +18,7 @@ class SupportReportCreateSerializer(serializers.Serializer):
     surface = serializers.ChoiceField(choices=SupportSurface.choices)
     subject = serializers.CharField(max_length=160, trim_whitespace=True)
     message = serializers.CharField(max_length=4000, trim_whitespace=True)
-    contactEmail = serializers.EmailField(required=False, allow_blank=True)
+    contactEmail = serializers.EmailField(max_length=254, required=False, allow_blank=True)
     appVersion = serializers.CharField(max_length=32, required=False, allow_blank=True)
     route = serializers.CharField(max_length=200, required=False, allow_blank=True)
     correlationId = serializers.CharField(max_length=64, required=False, allow_blank=True)

@@ -162,7 +162,7 @@ class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     The e-mail and nothing else, because it covers both cases and a picker over existing people would be a search surface over everyone's addresses.
     """
 
-    email = serializers.EmailField()
+    email = serializers.EmailField(max_length=254)
     firstName = serializers.CharField(max_length=150)
     lastName = serializers.CharField(max_length=150)
     phone = serializers.CharField(required=False, allow_blank=True, max_length=32)

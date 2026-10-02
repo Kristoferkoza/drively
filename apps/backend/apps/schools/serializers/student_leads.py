@@ -25,7 +25,7 @@ class StudentLeadCreateSerializer(serializers.Serializer):
     phone = serializers.CharField(
         max_length=32, required=False, allow_blank=True, trim_whitespace=True
     )
-    email = serializers.EmailField(required=False, allow_blank=True)
+    email = serializers.EmailField(max_length=254, required=False, allow_blank=True)
     message = serializers.CharField(
         max_length=1000, required=False, allow_blank=True, trim_whitespace=True
     )

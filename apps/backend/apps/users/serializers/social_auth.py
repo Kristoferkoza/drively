@@ -117,8 +117,12 @@ class SocialAuthOnboardingPreviewSerializer(SocialAuthTokenInputSerializer):
 class SocialAuthOnboardingCompleteSerializer(
     AccountConsentValidationMixin, SocialAuthTokenInputSerializer
 ):
-    firstName = serializers.CharField(source="first_name", required=False, allow_blank=True)
-    lastName = serializers.CharField(source="last_name", required=False, allow_blank=True)
+    firstName = serializers.CharField(
+        source="first_name", max_length=150, required=False, allow_blank=True
+    )
+    lastName = serializers.CharField(
+        source="last_name", max_length=150, required=False, allow_blank=True
+    )
     birthDate = serializers.DateField(source="birth_date")
     phone = serializers.RegexField(
         regex=r"^\+?[0-9\s-]{7,}$",

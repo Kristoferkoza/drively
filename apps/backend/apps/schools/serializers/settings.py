@@ -139,8 +139,8 @@ class SchoolSettingsDataWriteSerializer(serializers.Serializer):
     street = serializers.CharField(required=False, max_length=255, allow_blank=True)
     postalCode = serializers.CharField(required=False, max_length=16, allow_blank=True)
     phone = serializers.CharField(required=False, max_length=32, allow_blank=True)
-    email = serializers.EmailField(required=False, allow_blank=True)
-    website = serializers.URLField(required=False, allow_blank=True)
+    email = serializers.EmailField(max_length=254, required=False, allow_blank=True)
+    website = serializers.URLField(max_length=200, required=False, allow_blank=True)
     openingHours = serializers.CharField(required=False, max_length=255, allow_blank=True)
     latitude = serializers.FloatField(
         required=False,
