@@ -16,5 +16,4 @@ export {
 export {
     driverZonePostKindSchema,
     type DriverZonePostKind,
-    type DriverZonePostSort,
 } from './enums/posts';

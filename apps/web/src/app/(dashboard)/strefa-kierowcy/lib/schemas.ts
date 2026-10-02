@@ -1,6 +1,5 @@
 export {
     type DriverZonePostKind,
-    type DriverZonePostSort,
     type DriverZoneReminderType,
     type DriverZoneSubmissionModerationAction,
     type DriverZoneSubmissionRejectionReason,
