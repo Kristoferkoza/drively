@@ -42,15 +42,4 @@ describe('the query contract (a guard on the source)', () => {
     it('queryOrForbidden maps only a 403 onto the sentinel', () => {
         assert.match(querySource, /forbiddenStatuses:\s*\[403\]/);
     });
-
-    it('forbidden takes precedence over the fallback and over null', () => {
-        const forbiddenCheck = querySource.indexOf(
-            'forbiddenStatuses, response.status',
-        );
-        const fallbackCheck = querySource.indexOf(
-            'fallbackStatuses, response.status',
-        );
-        assert.ok(forbiddenCheck > -1 && fallbackCheck > -1);
-        assert.ok(forbiddenCheck < fallbackCheck);
-    });
 });

@@ -86,27 +86,4 @@ describe('the query layer (a guard on the source)', () => {
     it('redirects instead of letting the refusal reach the boundary', () => {
         assert.ok(source.includes('redirect(CONSENT_PATH)'));
     });
-
-    it('decides before the sentinel, the fallback and the nullable statuses', () => {
-        const gate = source.indexOf('namesPendingLegalAcceptance(body)');
-        assert.ok(gate > 0, 'the query layer does not consult the gate');
-        for (const later of [
-            'includesStatus(forbiddenStatuses, response.status)',
-            'includesStatus(fallbackStatuses, response.status)',
-            'includesStatus(nullableStatuses, response.status)',
-            'throw new HttpError(',
-        ]) {
-            assert.ok(
-                source.indexOf(later) > gate,
-                `${later} is read before the consent gate`,
-            );
-        }
-    });
-
-    it('reads the whole body, because a truncated one cannot be parsed', () => {
-        assert.ok(
-            source.includes('const body = await readErrorBody(response);'),
-        );
-        assert.ok(source.includes('body.slice(0, ERROR_PREVIEW_LENGTH)'));
-    });
 });

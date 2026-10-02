@@ -300,7 +300,13 @@ multipart boundary; never set `Content-Type` manually.
 For `GET` reads use `query()` / `queryRequired()` / `queryOrForbidden()` from
 `src/server/query.ts` instead of repeating `api.get()`, status checks and
 `schema.parse()` in route files. Validate every response with a Zod schema defined close to the
-route, so backend contract drift surfaces where it matters.
+route, so backend contract drift surfaces where it matters. What a status means
+is decided in one place, `readQueryResponse` (`src/server/read-query-response.ts`):
+429, an acceptance owed and 401 first, then `forbiddenStatuses`,
+`fallbackStatuses`, `nullableStatuses`, else an `HttpError`. `query.ts` only
+performs the redirect the answer names; `tests/server/read-query-response.test.ts`
+holds each branch, and `tests/server/retry-after-refresh.test.ts` the single
+retry `api.ts` makes after refreshing the tokens.
 
 ```ts
 // page cannot render without this: log + rethrow to the error boundary

@@ -5,6 +5,7 @@ import { clientAddressHeader } from './client-address';
 import { REQUEST_ID_HEADER, getCorrelationId } from './correlation';
 import { getBackendTimeoutMs, getInternalApiUrl } from './env';
 import { createRequestHeaders, getRequestHeaders } from './headers';
+import { retryOnceAfterRefresh } from './retry-after-refresh';
 import { buildBackendUrl, type QueryParams } from './url';
 
 const API_URL = getInternalApiUrl();
@@ -46,28 +47,23 @@ const fetchApi = async (
         next,
     };
 
-    const response = await fetch(url, {
-        ...request,
-        signal: AbortSignal.timeout(getBackendTimeoutMs()),
-    });
-    if (response.status !== 401) return response;
+    const send = (refreshedAccess?: string) =>
+        fetch(url, {
+            ...request,
+            // A fresh bound per attempt: the first one and the refresh already spent part of the old one.
+            signal: AbortSignal.timeout(getBackendTimeoutMs()),
+            headers: refreshedAccess
+                ? {
+                      ...correlated,
+                      ...createRequestHeaders(refreshedAccess, { json }),
+                  }
+                : correlated,
+        });
 
     // Shared per request: several fetches landing here at once, each starting its
     // own refresh, meant each blacklisting the token the others were about to use.
     // In a render the cookie write is swallowed, and the short TTL avoids that.
-    const refreshedAccess = await refreshAuthTokens();
-    if (!refreshedAccess) return response;
-
-    return fetch(url, {
-        ...request,
-        // A fresh bound: the first attempt and the refresh already spent part of the old one.
-        signal: AbortSignal.timeout(getBackendTimeoutMs()),
-        headers: {
-            ...createRequestHeaders(refreshedAccess, { json }),
-            [REQUEST_ID_HEADER]: correlationId,
-            ...forwarded,
-        },
-    });
+    return retryOnceAfterRefresh(send, refreshAuthTokens);
 };
 
 export const api = {

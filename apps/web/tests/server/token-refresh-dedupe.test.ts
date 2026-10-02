@@ -44,12 +44,18 @@ describe('refreshAuthTokens', () => {
     });
 
     it('has no caller left that asks for its own refresh', () => {
-        for (const file of ['src/server/api.ts', 'src/server/headers.ts']) {
+        for (const [file, sharedRefresh] of [
+            [
+                'src/server/api.ts',
+                /retryOnceAfterRefresh\(send, refreshAuthTokens\)/,
+            ],
+            ['src/server/headers.ts', /await refreshAuthTokens\(\)/],
+        ] as const) {
             const source = withoutComments(readFileSync(file, 'utf8'));
 
             assert.match(
                 source,
-                /await refreshAuthTokens\(\)/,
+                sharedRefresh,
                 `${file} should call the shared refresh`,
             );
             assert.doesNotMatch(
