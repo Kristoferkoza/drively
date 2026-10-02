@@ -9,11 +9,11 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
     CourseRequirementStatus,
+    SchoolStaffDataScope,
     TheoryAttendance,
     TheoryAttendanceStatus,
     TheorySession,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.documents import ensure_school_course_documents
 from apps.schools.services.readiness import sync_required_course_documents

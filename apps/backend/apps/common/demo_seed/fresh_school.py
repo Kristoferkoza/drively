@@ -8,8 +8,7 @@ from datetime import date
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 
-from apps.schools.models import DrivingSchool, SchoolStaffMembership
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import DrivingSchool, SchoolStaffDataScope, SchoolStaffMembership
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 

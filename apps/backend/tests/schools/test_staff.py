@@ -1,12 +1,12 @@
 import pytest
 
 from apps.schools.models import (
+    SchoolStaffDataScope,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,

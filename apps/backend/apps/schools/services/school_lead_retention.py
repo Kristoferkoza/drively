@@ -8,8 +8,7 @@ from django.utils import timezone
 from apps.common.db_scope import global_scope
 from apps.common.retention import months_before
 
-from ..models import SchoolLead
-from ..models.office_choices import SchoolLeadStatus
+from ..models import SchoolLead, SchoolLeadStatus
 
 SCHOOL_LEAD_RETENTION_MONTHS = 12
 

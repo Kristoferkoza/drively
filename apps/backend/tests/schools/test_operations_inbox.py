@@ -18,10 +18,10 @@ from apps.schools.models import (
     LessonEntryAmendment,
     LessonEntryAmendmentStatus,
     LessonOfficialEntryStatus,
+    OperationsInboxEventType,
+    SchoolStaffDataScope,
     SchoolStaffMembershipStatus,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
-from apps.schools.models.office_choices import OperationsInboxEventType
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,

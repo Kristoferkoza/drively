@@ -20,7 +20,7 @@ from apps.schools.permissions import (
 from apps.schools.services.weekly_analytics_report import (
     notify_school_weekly_reports,
 )
-from apps.users.models.notifications import UserNotification, UserNotificationType
+from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import (
     create_enrollment,
     create_membership,

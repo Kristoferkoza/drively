@@ -16,9 +16,9 @@ from ..models import (
     CourseExamStatus,
     DrivingLesson,
     DrivingLessonStatus,
+    SchoolStaffDataScope,
     StudentLead,
 )
-from ..models.choices import SchoolStaffDataScope
 from .analytics_scope import visible_enrollments
 from .branch_scope import apply_branch_scope_or_unfiled
 

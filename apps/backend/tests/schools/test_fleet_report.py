@@ -11,9 +11,9 @@ from apps.schools.models import (
     Branch,
     DrivingLesson,
     DrivingLessonStatus,
+    SchoolStaffDataScope,
     SchoolVehicleStatus,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.fleet_report import DEFAULT_WINDOW_DAYS, build_fleet_report
 from tests.helpers.api import authenticated_client

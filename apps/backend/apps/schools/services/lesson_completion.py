@@ -7,8 +7,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.users.models import UserNotificationType
 
-from ..models import DrivingLessonStatus
-from ..models.choices import LessonDocumentationReminderLevel
+from ..models import DrivingLessonStatus, LessonDocumentationReminderLevel
 from .course_closure import assert_enrollment_open
 from .lesson_conflicts import build_lesson_time_label
 from .lesson_documentation import (

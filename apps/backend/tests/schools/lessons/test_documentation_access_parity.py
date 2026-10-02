@@ -7,7 +7,7 @@ from itertools import product
 
 import pytest
 
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import SchoolStaffDataScope
 from apps.schools.services.lesson_documentation import access
 
 _MEMBERSHIP_ID = 7

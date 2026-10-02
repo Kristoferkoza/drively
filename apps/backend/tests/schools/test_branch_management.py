@@ -4,8 +4,7 @@ these pin the door and the two things it must refuse.
 
 import pytest
 
-from apps.schools.models import Branch, SchoolStaffMembership
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import Branch, SchoolStaffDataScope, SchoolStaffMembership
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client

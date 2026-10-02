@@ -12,8 +12,11 @@ from apps.common.panel_urls import (
     school_outstanding_documentation_url,
     student_course_lessons_url,
 )
-from apps.schools.models import LessonDocumentationReminder, SchoolStaffMembershipStatus
-from apps.schools.models.choices import LessonDocumentationReminderLevel
+from apps.schools.models import (
+    LessonDocumentationReminder,
+    LessonDocumentationReminderLevel,
+    SchoolStaffMembershipStatus,
+)
 from apps.schools.selectors.branch_scope import within_branch_scope
 from apps.schools.selectors.lesson_documentation import (
     entry_due_level,

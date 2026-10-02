@@ -12,10 +12,10 @@ from apps.common.db_scope import global_scope
 from ..models import (
     DrivingSchool,
     SchoolLeadStatus,
+    SchoolStaffDataScope,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ..models.choices import SchoolStaffDataScope
 from ..permissions import OWNER_WORK_PERMISSIONS
 
 

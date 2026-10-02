@@ -10,10 +10,10 @@ from datetime import date
 from apps.schools.models import (
     SchoolServiceFulfillmentType,
     SchoolServiceType,
+    SchoolStaffDataScope,
     SchoolVehicleStatus,
     VehicleTransmission,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 
 from ..constants import (

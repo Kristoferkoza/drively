@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 from apps.common.query_serializers import read_query
 from apps.common.search import filter_by_words
 
-from ..models.choices import SchoolStaffDataScope
+from ..models import SchoolStaffDataScope
 from ..permission_key_sets import STAFF_MANAGE_PERMISSION_KEYS
 from ..permissions import (
     WORK_PERMISSION_GROUPS,

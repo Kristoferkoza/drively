@@ -6,12 +6,14 @@ from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
 
-from apps.schools.models import DrivingLesson, LessonEntryAmendment, LessonOfficialEntry
-from apps.schools.models.choices import (
+from apps.schools.models import (
+    DrivingLesson,
     DrivingLessonStatus,
     LessonDocumentationAuditAction,
     LessonDocumentationReminderLevel,
+    LessonEntryAmendment,
     LessonEntryAmendmentStatus,
+    LessonOfficialEntry,
     LessonOfficialEntryStatus,
 )
 

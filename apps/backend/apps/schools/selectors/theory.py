@@ -5,13 +5,13 @@ from django.db.models import Count, Q
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    SchoolStaffDataScope,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
     TheoryAttendance,
     TheoryAttendanceStatus,
     TheorySession,
 )
-from ..models.choices import SchoolStaffDataScope
 from .branch_scope import apply_branch_scope_or_own
 from .staff import apply_staff_scope
 

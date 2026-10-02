@@ -12,12 +12,10 @@ from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 
 from apps.common.brand import BRAND_NAME, DEMO_EMAIL_DOMAIN
-from apps.users.models.email_events import (
+from apps.users.models import (
     EmailSuppression,
     EmailSuppressionReason,
     EmailSuppressionSource,
-)
-from apps.users.models.notifications import (
     UserNotification,
     UserNotificationDelivery,
     UserNotificationDeliveryChannel,

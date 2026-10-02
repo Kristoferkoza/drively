@@ -5,7 +5,7 @@ The branch primitive the object-scope engine beside it builds on, and it sits *i
 
 from django.db.models import Q
 
-from ..models.choices import SchoolStaffDataScope
+from ..models import SchoolStaffDataScope
 
 
 def apply_branch_scope(queryset, membership):

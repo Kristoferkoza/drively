@@ -30,7 +30,7 @@ from apps.payments.notifications.complaints import (
     get_payment_complaint_checkout_url,
 )
 from apps.payments.notifications.subscriptions import PAYMENT_PROFILE_URL
-from apps.schools.models.choices import LessonDocumentationReminderLevel
+from apps.schools.models import LessonDocumentationReminderLevel
 from apps.schools.services.course_chat import _staff_chat_url, _student_chat_url
 from apps.schools.services.instructor_notifications import (
     get_school_student_action_url,

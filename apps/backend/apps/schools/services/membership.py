@@ -8,12 +8,13 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.common.db_scope import set_current_school
 
-from ..models.choices import (
+from ..models import (
     SchoolStaffDataScope,
+    SchoolStaffMembership,
+    SchoolStaffMembershipAudit,
     SchoolStaffMembershipAuditAction,
     SchoolStaffMembershipStatus,
 )
-from ..models.staff import SchoolStaffMembership, SchoolStaffMembershipAudit
 from ..permission_key_sets import OFFICE_DOCUMENTATION_KEYS, SCHOOL_REACH_KEYS
 from ..permissions import (
     EMPTY_WORK_PERMISSIONS,

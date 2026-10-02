@@ -1,8 +1,7 @@
 import pytest
 from django.db import IntegrityError
 
-from apps.schools.models import LessonDocumentationReminder
-from apps.schools.models.choices import LessonDocumentationReminderLevel
+from apps.schools.models import LessonDocumentationReminder, LessonDocumentationReminderLevel
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.schools import create_lesson_fixture, create_user
 

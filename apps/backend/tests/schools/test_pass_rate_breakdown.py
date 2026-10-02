@@ -11,8 +11,8 @@ from apps.schools.models import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
+    SchoolStaffDataScope,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (

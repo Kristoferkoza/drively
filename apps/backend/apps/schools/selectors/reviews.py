@@ -2,8 +2,7 @@ from django.db.models import Count
 
 from apps.common.search import filter_by_words
 
-from ..models import CourseEnrollment, SchoolReview
-from ..models.choices import SchoolReviewStatus
+from ..models import CourseEnrollment, SchoolReview, SchoolReviewStatus
 
 
 def get_school_reviews(school):

@@ -21,8 +21,8 @@ from apps.schools.models import (
     CourseExamType,
     CoursePayment,
     CoursePaymentStatus,
+    SchoolStaffDataScope,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.student_pipeline import (
     STAGE_DISPLAY_ORDER,

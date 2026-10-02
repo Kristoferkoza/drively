@@ -9,8 +9,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.schools.models import Branch, InstructorAvailabilitySlot
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import Branch, InstructorAvailabilitySlot, SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,

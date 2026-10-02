@@ -14,9 +14,9 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
+    SchoolStaffDataScope,
     SchoolVehicleStatus,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.capacity_planning import (
     DEFAULT_HORIZON_WEEKS,

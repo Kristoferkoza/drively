@@ -9,8 +9,8 @@ from django.core.management import call_command
 from django.utils import timezone
 
 from apps.common.retention import months_before
-from apps.schools.models import SchoolLead
-from apps.schools.models.office_choices import (
+from apps.schools.models import (
+    SchoolLead,
     SchoolLeadCity,
     SchoolLeadDeclineReason,
     SchoolLeadInstructorCount,

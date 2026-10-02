@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from apps.schools.models.choices import LessonOfficialEntryStatus
+from apps.schools.models import LessonOfficialEntryStatus
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.schools import (
     create_driving_lesson,

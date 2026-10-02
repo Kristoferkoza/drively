@@ -9,11 +9,11 @@ from django.db.models import ProtectedError
 from apps.schools.models import (
     DrivingLesson,
     DrivingSchool,
+    LessonDocumentationAuditAction,
     LessonDocumentationAuditLog,
     LessonOfficialEntry,
     SchoolStaffMembership,
 )
-from apps.schools.models.choices import LessonDocumentationAuditAction
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.schools import create_lesson_fixture
 

@@ -26,8 +26,8 @@ from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import (
     CoursePayment,
     SchoolCourseOffer,
+    SchoolStaffDataScope,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,

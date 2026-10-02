@@ -14,8 +14,8 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseEnrollment,
     CourseInstallment,
+    SchoolStaffDataScope,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.receivables_aging import (
     BUCKETS,

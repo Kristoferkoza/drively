@@ -8,11 +8,13 @@ from ..capabilities import can_manage_student_assignments, has_capability
 from ..models import (
     DrivingLesson,
     InstructorAssignmentProposal,
+    LessonDocumentationReminderLevel,
     LessonEntryAmendment,
     LessonEntryAmendmentStatus,
+    LessonOfficialEntryStatus,
+    OperationsInboxBucket,
+    OperationsInboxEventType,
 )
-from ..models.choices import LessonDocumentationReminderLevel, LessonOfficialEntryStatus
-from ..models.office_choices import OperationsInboxBucket, OperationsInboxEventType
 from ..services.lesson_documentation.access import (
     apply_outstanding_documentation_scope,
     can_correct_lesson_official_entry,

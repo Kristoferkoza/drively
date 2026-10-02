@@ -9,7 +9,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.common.panel_urls import student_course_lessons_url
-from apps.users.models.notifications import (
+from apps.users.models import (
     UserNotification,
     UserNotificationDeliveryChannel,
     UserNotificationPriority,

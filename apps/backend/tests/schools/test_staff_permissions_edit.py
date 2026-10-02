@@ -5,11 +5,11 @@ the endpoint, the audit trail it leaves, and the two things it must refuse.
 import pytest
 
 from apps.schools.models import (
+    SchoolStaffDataScope,
     SchoolStaffMembershipAudit,
     SchoolStaffMembershipAuditAction,
     SchoolStaffMembershipStatus,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,

@@ -2,8 +2,8 @@ import pytest
 
 from apps.schools.models import (
     LessonDocumentationReminder,
+    LessonDocumentationReminderLevel,
 )
-from apps.schools.models.choices import LessonDocumentationReminderLevel
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (

@@ -1,7 +1,6 @@
 import pytest
 
-from apps.schools.models import SchoolStaffMembershipStatus
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import SchoolStaffDataScope, SchoolStaffMembershipStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.common import get_active_staff_memberships
 from apps.schools.selectors.staff import get_assignable_instructors

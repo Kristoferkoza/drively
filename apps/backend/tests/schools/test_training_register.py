@@ -14,11 +14,11 @@ from apps.schools.models import (
     CourseClosureReason,
     CourseEnrollmentStatus,
     CourseRequirementStatus,
+    SchoolStaffDataScope,
     TheoryAttendance,
     TheoryAttendanceStatus,
     TheorySession,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,

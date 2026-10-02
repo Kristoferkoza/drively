@@ -1,8 +1,7 @@
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied
 
-from ...models import DrivingLesson, LessonDocumentationAuditLog
-from ...models.choices import LessonDocumentationAuditAction
+from ...models import DrivingLesson, LessonDocumentationAuditAction, LessonDocumentationAuditLog
 from .access import can_view_lesson_documentation_audit_log
 
 

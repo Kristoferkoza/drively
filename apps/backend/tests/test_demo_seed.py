@@ -131,13 +131,13 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolReview,
     SchoolServiceOrder,
+    SchoolStaffDataScope,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.modules import resolve_school_modules
 from apps.schools.permission_key_sets import EXAM_MANAGE_PERMISSION_KEYS
 from apps.schools.permissions import (

@@ -18,10 +18,10 @@ from apps.schools.models import (
     InstructorBookableLessonSlot,
     SchoolReview,
     SchoolReviewStatus,
+    SchoolStaffDataScope,
     SchoolStaffMembership,
     SchoolVehicle,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 

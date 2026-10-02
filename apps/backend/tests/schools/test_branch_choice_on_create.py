@@ -5,8 +5,13 @@ school default branch may be one the creator cannot see.
 
 import pytest
 
-from apps.schools.models import Branch, CourseEnrollment, SchoolCourseOffer, TheorySession
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import (
+    Branch,
+    CourseEnrollment,
+    SchoolCourseOffer,
+    SchoolStaffDataScope,
+    TheorySession,
+)
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client

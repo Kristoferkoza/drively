@@ -4,8 +4,8 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
-from apps.schools.models import LessonDocumentationReminder
-from apps.schools.models.choices import (
+from apps.schools.models import (
+    LessonDocumentationReminder,
     LessonDocumentationReminderLevel,
     LessonOfficialEntryStatus,
 )

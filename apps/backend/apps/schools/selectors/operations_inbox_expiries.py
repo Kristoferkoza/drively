@@ -6,11 +6,11 @@ from ..models import (
     CourseExam,
     CourseExamStatus,
     CourseRequirementStatus,
+    OperationsInboxEventType,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
     SchoolVehicle,
 )
-from ..models.office_choices import OperationsInboxEventType
 from .operations_inbox_items import (
     _build_item,
     _date_to_due_at,

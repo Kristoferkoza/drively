@@ -5,8 +5,13 @@ Selection goes through the branch services and the scope logic itself is untouch
 
 from __future__ import annotations
 
-from apps.schools.models import Branch, CourseEnrollment, DrivingLesson, SchoolVehicle
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import (
+    Branch,
+    CourseEnrollment,
+    DrivingLesson,
+    SchoolStaffDataScope,
+    SchoolVehicle,
+)
 from apps.schools.services.branches import (
     ensure_default_branch,
     resolve_membership_home_branch,

@@ -13,10 +13,10 @@ from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
     CourseEnrollment,
+    LessonDocumentationAuditAction,
     LessonDocumentationAuditLog,
     LessonOfficialEntry,
 )
-from apps.schools.models.choices import LessonDocumentationAuditAction
 from apps.schools.selectors.lesson_documentation import (
     enrollment_lessons_missing_official_entry,
 )

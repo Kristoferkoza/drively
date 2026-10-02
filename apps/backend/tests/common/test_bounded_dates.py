@@ -6,7 +6,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.common.date_fields import OUT_OF_RANGE_MESSAGE
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user as create_staff_user

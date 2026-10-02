@@ -17,16 +17,18 @@ from apps.driver_zone.serializers.legal_update_subscriptions import (
 )
 from apps.payments.models import PaymentComplaint
 from apps.payments.serializers.complaints import PaymentComplaintCreateSerializer
-from apps.schools.models.lesson_documentation import LessonTeachingNote
-from apps.schools.models.message_templates import SchoolMessageTemplate
-from apps.schools.models.schools import DrivingSchool
-from apps.schools.models.student_leads import StudentLead
+from apps.schools.models import (
+    DrivingSchool,
+    LessonTeachingNote,
+    SchoolMessageTemplate,
+    StudentLead,
+)
 from apps.schools.serializers.lesson_documentation import LessonTeachingNoteUpdateSerializer
 from apps.schools.serializers.message_templates import SchoolMessageTemplateUpsertSerializer
 from apps.schools.serializers.settings import SchoolSettingsDataWriteSerializer
 from apps.schools.serializers.student_leads import StudentLeadCreateSerializer
 from apps.schools.serializers.students import SchoolStudentEnrollmentCreateSerializer
-from apps.theory.models.exam_sessions import ExamSession
+from apps.theory.models import ExamSession
 from apps.theory.serializers import CreateExamSessionSerializer
 from apps.users.serializers.social_auth import SocialAuthOnboardingCompleteSerializer
 

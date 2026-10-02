@@ -5,12 +5,12 @@ from django.db.models import Prefetch, Q
 from ..models import (
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
+    SchoolStaffDataScope,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ..models.choices import SchoolStaffDataScope
 from ..permissions import has_school_permission, normalize_work_permissions
 from .lessons import get_driving_lesson_queryset
 from .object_scope import instructor_within_branch_scope

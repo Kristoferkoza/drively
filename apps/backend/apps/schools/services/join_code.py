@@ -5,8 +5,7 @@ Rotation invalidates the old code as it is written, and the enabled flag closes 
 
 from django.db import IntegrityError, transaction
 
-from ..models import DrivingSchool
-from ..models.utils import generate_school_join_code
+from ..models import DrivingSchool, generate_school_join_code
 
 # The code is 40 bits of hex, so a collision is a lottery win rather than a
 # risk, but the column is unique, and a lost lottery must not be a 500.

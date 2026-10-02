@@ -6,7 +6,7 @@ It narrows *inside* tenant scope (never establishes it), reads the stored ``Scho
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Q
 
-from ..models.choices import SchoolStaffDataScope
+from ..models import SchoolStaffDataScope
 
 
 def _scope_of(membership) -> str:

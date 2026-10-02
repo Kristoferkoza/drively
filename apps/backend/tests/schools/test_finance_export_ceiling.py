@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import SchoolStaffDataScope
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (

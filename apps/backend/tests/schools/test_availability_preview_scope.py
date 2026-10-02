@@ -8,8 +8,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.schools.models import Branch, SchoolStaffMembership
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import Branch, SchoolStaffDataScope, SchoolStaffMembership
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.availability_conflicts import OUT_OF_REACH_STUDENT
 from tests.helpers.api import authenticated_client

@@ -4,7 +4,7 @@ from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
-from ..models.office_choices import OperationsInboxBucket
+from ..models import OperationsInboxBucket
 from ..presenters.users import get_user_display_name
 
 

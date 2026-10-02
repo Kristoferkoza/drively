@@ -4,8 +4,7 @@ from django.db.models import F, Q, Sum
 from django.utils import timezone
 
 from ...capabilities import permissions_have_capability
-from ...models import COURSE_PAYMENT_PAID_STATUSES, CoursePayment
-from ...models.choices import SchoolStaffDataScope
+from ...models import COURSE_PAYMENT_PAID_STATUSES, CoursePayment, SchoolStaffDataScope
 from ...presenters.dates import MONTH_LABELS
 from ..analytics_scope import enrollment_reach
 

@@ -63,9 +63,12 @@ imports from `serializers/`.
 
 ### Import rules
 
-- Import models from the package root `apps.schools.models`. Concrete
-  files under `models/` are internal, so future moves do not cascade
-  through serializers, selectors, services and tests.
+- Import models, choices and model helpers from the package root
+  (`apps.schools.models`, `apps.users.models` and so on). Concrete files
+  under `models/` are internal, so future moves do not cascade through
+  serializers, selectors, services and tests; only the package's own files
+  import each other. `tests/test_model_imports.py` enforces it for `apps/`
+  and `tests/`, so a symbol a caller needs is exported from the root first.
 - A model with a public `uuid` extends `apps.common.models.UuidModel`, and
   one carrying `created_at`/`updated_at` extends `TimeStampedModel`; both
   are abstract, so inheriting them changes no migration state.

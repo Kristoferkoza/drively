@@ -10,7 +10,7 @@ from django.utils import timezone
 from apps.common.day_bounds import week_start_for
 from apps.common.db_scope import global_scope
 from apps.common.panel_urls import school_analytics_url
-from apps.users.models.notifications import (
+from apps.users.models import (
     UserNotification,
     UserNotificationPriority,
     UserNotificationStatus,

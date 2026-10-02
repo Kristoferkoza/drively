@@ -2,8 +2,7 @@
 
 from rest_framework import serializers
 
-from ..models import Branch
-from ..models.choices import SchoolStaffDataScope
+from ..models import Branch, SchoolStaffDataScope
 
 
 class SchoolBranchSerializer(serializers.ModelSerializer):

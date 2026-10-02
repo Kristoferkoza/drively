@@ -12,12 +12,12 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.lesson_reminders import generate_lesson_reminders
-from apps.users.models.notifications import (
+from apps.users.models import (
     UserNotification,
     UserNotificationDeliveryChannel,
+    UserNotificationPreferences,
     UserNotificationType,
 )
-from apps.users.models.users import UserNotificationPreferences
 from tests.helpers.schools import (
     create_driving_lesson,
     create_enrollment,

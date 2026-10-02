@@ -5,10 +5,11 @@ list must ask both.
 
 import pytest
 
-from apps.schools.models import Branch, SchoolStaffMembership
-from apps.schools.models.choices import (
+from apps.schools.models import (
+    Branch,
     LessonDocumentationReminderLevel,
     SchoolStaffDataScope,
+    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch

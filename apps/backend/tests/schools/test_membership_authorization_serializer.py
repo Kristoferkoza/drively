@@ -5,7 +5,7 @@
 import pytest
 
 from apps.schools.capabilities import resolve_capabilities
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import SchoolStaffDataScope
 from apps.schools.modules import SCHOOL_MODULE_KEYS, resolve_school_modules
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,

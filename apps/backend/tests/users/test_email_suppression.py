@@ -16,7 +16,7 @@ from rest_framework.test import APIClient
 
 from apps.users.admin.email_events import EmailProviderEventAdmin
 from apps.users.api.email_events import ResendEmailWebhookView
-from apps.users.models.email_events import (
+from apps.users.models import (
     EmailProvider,
     EmailProviderEvent,
     EmailSuppression,

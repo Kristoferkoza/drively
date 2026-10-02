@@ -4,8 +4,7 @@ path copy the address the same way."""
 
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
-from ..models import Branch
-from ..models.choices import SchoolStaffDataScope
+from ..models import Branch, SchoolStaffDataScope
 
 DEFAULT_BRANCH_NAME = "Oddział główny"
 

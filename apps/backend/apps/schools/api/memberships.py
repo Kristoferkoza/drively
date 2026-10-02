@@ -9,7 +9,7 @@ from rest_framework.exceptions import PermissionDenied
 from apps.common.db_scope import scope_bootstrap, set_current_school
 
 from ..capabilities import can_open_school_wide_documents, require_any_capability
-from ..models.choices import SchoolStaffDataScope
+from ..models import SchoolStaffDataScope
 from ..selectors.common import active_staff_membership_queryset, build_school_lookup
 
 

@@ -5,8 +5,7 @@ or a uuid alone would confirm them and hand back their name.
 import pytest
 from django.urls import reverse
 
-from apps.schools.models import Branch
-from apps.schools.models.choices import SchoolStaffDataScope, SchoolStaffMembershipStatus
+from apps.schools.models import Branch, SchoolStaffDataScope, SchoolStaffMembershipStatus
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,

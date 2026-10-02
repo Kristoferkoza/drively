@@ -25,7 +25,7 @@ from typing import Any
 from rest_framework.exceptions import PermissionDenied
 
 from . import permission_key_sets as keys, permissions as perms
-from .models.choices import SchoolStaffDataScope
+from .models import SchoolStaffDataScope
 
 # module -> (view key group, manage key group). Empty manage group = the module
 # has no manage capability (e.g. availability, chat); its export/use lives in actions.

@@ -10,10 +10,10 @@ from django.core.management import call_command
 
 from apps.schools.models import (
     Branch,
+    SchoolStaffDataScope,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,

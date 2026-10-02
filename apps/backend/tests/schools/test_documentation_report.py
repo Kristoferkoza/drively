@@ -17,10 +17,10 @@ from apps.schools.models import (
     LessonEntryAmendmentStatus,
     LessonOfficialEntry,
     LessonOfficialEntryStatus,
+    SchoolStaffDataScope,
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.documentation_report import (
     DEFAULT_WINDOW_DAYS,

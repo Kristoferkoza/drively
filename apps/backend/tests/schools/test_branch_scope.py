@@ -1,7 +1,6 @@
 import pytest
 
-from apps.schools.models import Branch, SchoolVehicle
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import Branch, SchoolStaffDataScope, SchoolVehicle
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.branch_scope import apply_branch_scope
 from apps.schools.services.branches import ensure_default_branch

@@ -4,8 +4,8 @@ from rest_framework import serializers
 
 from ..models import (
     CourseExam,
+    SchoolStaffDataScope,
 )
-from ..models.choices import SchoolStaffDataScope
 from ..presenters.users import get_user_display_name
 from ..services.readiness import get_exam_display_label
 

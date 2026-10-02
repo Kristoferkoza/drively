@@ -7,7 +7,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from ..models.email_events import (
+from ..models import (
     EmailProviderEvent,
     EmailSuppression,
     EmailSuppressionReason,

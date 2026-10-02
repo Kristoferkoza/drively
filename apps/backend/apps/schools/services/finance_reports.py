@@ -12,8 +12,8 @@ from apps.payments.settlements import (
 
 from ..models import (
     COURSE_PAYMENT_PAID_STATUSES,
+    SchoolStaffDataScope,
 )
-from ..models.choices import SchoolStaffDataScope
 from ..presenters.dates import MONTH_LABELS
 from ..presenters.users import get_user_display_name
 from ..selectors.finances import (

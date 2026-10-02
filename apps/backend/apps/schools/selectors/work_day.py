@@ -6,8 +6,7 @@ Composed from what the person holds rather than what their position is called, s
 from apps.common.day_bounds import get_local_day_bounds
 from apps.common.db_scope import set_current_school
 
-from ..models import DrivingLesson
-from ..models.choices import DrivingLessonStatus
+from ..models import DrivingLesson, DrivingLessonStatus
 from ..services.lesson_documentation.access import (
     apply_outstanding_documentation_scope,
 )

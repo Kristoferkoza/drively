@@ -6,8 +6,7 @@ from datetime import timedelta
 
 import pytest
 
-from apps.schools.models import Branch, DrivingHourBalance
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import Branch, DrivingHourBalance, SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (

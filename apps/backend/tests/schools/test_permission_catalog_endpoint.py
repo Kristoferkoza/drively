@@ -5,8 +5,7 @@ a drifted copy draws a checkbox that does not match its gate.
 import pytest
 
 from apps.schools import permissions as perms
-from apps.schools.models import Branch
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import Branch, SchoolStaffDataScope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
 

@@ -10,8 +10,8 @@ from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
+    SchoolStaffDataScope,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,

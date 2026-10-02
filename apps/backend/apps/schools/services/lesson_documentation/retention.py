@@ -9,8 +9,12 @@ from django.utils import timezone
 
 from apps.common.db_scope import global_scope
 from apps.common.retention import months_before
-from apps.schools.models import CourseEnrollment, DrivingLesson, LessonOfficialEntry
-from apps.schools.models.choices import LessonDocumentationAuditAction
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    LessonDocumentationAuditAction,
+    LessonOfficialEntry,
+)
 
 from .audit import record_lesson_documentation_audit_event
 

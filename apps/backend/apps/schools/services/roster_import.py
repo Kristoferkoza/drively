@@ -20,12 +20,13 @@ from ..models import (
     CourseEnrollment,
     CourseEnrollmentSource,
     CourseEnrollmentStatus,
+    SchoolStaffDataScope,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
+    VehicleTransmission,
 )
-from ..models.choices import SchoolStaffDataScope, VehicleTransmission
 from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
 from ..presenters.vehicles import normalize_registration_number
 from .branches import ensure_default_branch

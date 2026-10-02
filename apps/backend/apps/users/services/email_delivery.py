@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from apps.common.brand import DEMO_EMAIL_DOMAIN
 
-from ..models.notifications import (
+from ..models import (
     UserNotificationDelivery,
     UserNotificationDeliveryChannel,
     UserNotificationDeliveryStatus,

@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 
 from django.utils import timezone
 
-from ..models.office_choices import OperationsInboxBucket, OperationsInboxEventType
+from ..models import OperationsInboxBucket, OperationsInboxEventType
 from .operations_inbox_expiries import (
     _exam_upcoming_items,
     _has_exam_permission,

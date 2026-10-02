@@ -15,9 +15,9 @@ from apps.schools.models import (
     CourseInstallment,
     CoursePayment,
     CoursePaymentStatus,
+    SchoolStaffDataScope,
     StudentLead,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.analytics import build_school_analytics
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances

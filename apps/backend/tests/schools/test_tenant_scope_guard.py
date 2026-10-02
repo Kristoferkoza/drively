@@ -17,11 +17,9 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
     LessonDocumentationReminder,
-    SchoolStaffMembershipStatus,
-)
-from apps.schools.models.choices import (
     LessonDocumentationReminderLevel,
     LessonOfficialEntryStatus,
+    SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import OFFICE_WORK_PERMISSIONS
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user

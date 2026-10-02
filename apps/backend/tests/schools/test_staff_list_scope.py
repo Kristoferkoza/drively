@@ -4,8 +4,7 @@ one row, their own, not every colleague's contact data.
 
 import pytest
 
-from apps.schools.models import Branch, SchoolStaffMembership
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import Branch, SchoolStaffDataScope, SchoolStaffMembership
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,

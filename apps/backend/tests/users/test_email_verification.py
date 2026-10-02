@@ -2,7 +2,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.users.models.email_events import (
+from apps.users.models import (
     EmailSuppression,
     EmailSuppressionReason,
     EmailSuppressionSource,

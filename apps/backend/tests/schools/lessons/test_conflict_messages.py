@@ -5,8 +5,7 @@ branches: `viewer_membership` limits the detail to lessons the member could open
 
 import pytest
 
-from apps.schools.models import Branch
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import Branch, SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from apps.schools.services.lesson_conflicts import (
     build_lesson_time_label,

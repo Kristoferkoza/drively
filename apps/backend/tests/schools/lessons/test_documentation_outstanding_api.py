@@ -8,7 +8,7 @@ import pytest
 from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
-from apps.schools.models.choices import LessonOfficialEntryStatus
+from apps.schools.models import LessonOfficialEntryStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client

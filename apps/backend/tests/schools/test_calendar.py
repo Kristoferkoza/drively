@@ -8,9 +8,9 @@ from apps.schools.models import (
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
+    SchoolStaffDataScope,
     SchoolStaffMembership,
 )
-from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,

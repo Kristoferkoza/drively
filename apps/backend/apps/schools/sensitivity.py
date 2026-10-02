@@ -4,7 +4,7 @@ FINANCIAL needs the finances view, PERSONAL the module's view, the rest nothing 
 """
 
 from .capabilities import has_capability
-from .models.office_choices import DataSensitivity
+from .models import DataSensitivity
 
 FINANCE_CAPABILITY = "finances:view"
 

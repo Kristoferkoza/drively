@@ -9,8 +9,7 @@ from rest_framework.views import APIView
 from apps.common.exceptions import StaleWrite
 from apps.common.query_serializers import read_query
 
-from ..models import CourseExamKind
-from ..models.choices import SchoolStaffDataScope
+from ..models import CourseExamKind, SchoolStaffDataScope
 from ..presenters.exams import describe_exam_update_conflict
 from ..selectors.exams import (
     apply_school_exam_filters,

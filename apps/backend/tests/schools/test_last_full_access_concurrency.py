@@ -9,8 +9,7 @@ import pytest
 from django.db import connection, connections
 from django.urls import reverse
 
-from apps.schools.models import SchoolStaffMembership
-from apps.schools.models.choices import SchoolStaffMembershipStatus
+from apps.schools.models import SchoolStaffMembership, SchoolStaffMembershipStatus
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user

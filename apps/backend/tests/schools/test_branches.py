@@ -2,8 +2,7 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
-from apps.schools.models import Branch
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import Branch, SchoolStaffDataScope
 from apps.schools.services.branches import DEFAULT_BRANCH_NAME, ensure_default_branch
 from tests.helpers.schools import (
     create_membership,

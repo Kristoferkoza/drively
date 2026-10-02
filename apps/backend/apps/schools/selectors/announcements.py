@@ -1,5 +1,4 @@
-from ..models import SchoolAnnouncement
-from ..models.choices import SchoolAnnouncementVisibility
+from ..models import SchoolAnnouncement, SchoolAnnouncementVisibility
 
 # Everything a staff member may read. The enum has no third value, so this is
 # the whole board rather than a subset, and it is named to stay that way.

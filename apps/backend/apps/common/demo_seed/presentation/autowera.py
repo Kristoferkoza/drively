@@ -7,8 +7,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from apps.schools.models import SchoolVehicleStatus
-from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.models import SchoolStaffDataScope, SchoolVehicleStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 
 from ..constants import (

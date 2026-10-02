@@ -21,7 +21,7 @@ from apps.schools.services.message_templates import (
     upsert_template,
     validate_template_body,
 )
-from apps.users.models.notifications import (
+from apps.users.models import (
     UserNotification,
     UserNotificationType,
 )

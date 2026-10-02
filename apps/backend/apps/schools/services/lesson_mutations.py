@@ -8,8 +8,12 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.users.models import UserNotificationType
 
-from ..models import DrivingLesson, DrivingLessonStatus
-from ..models.choices import LessonDocumentationAuditAction, LessonDocumentationReminderLevel
+from ..models import (
+    DrivingLesson,
+    DrivingLessonStatus,
+    LessonDocumentationAuditAction,
+    LessonDocumentationReminderLevel,
+)
 from ..permissions import has_school_permission
 from ..selectors.object_scope import visible_to
 from .availability import create_availability_date_exception
