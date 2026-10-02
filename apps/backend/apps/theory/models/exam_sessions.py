@@ -85,6 +85,13 @@ class ExamSession(TimeStampedModel):
                 condition=Q(access_mode=ExamSessionAccessMode.GUEST_FREE),
                 name="unique_guest_theory_exam_per_day",
             ),
+            # The day's one free exam, held here because concurrent requests all see it unused;
+            # a claimed guest session keeps GUEST_FREE and stays out of it.
+            models.UniqueConstraint(
+                fields=("user", "started_local_date"),
+                condition=Q(access_mode=ExamSessionAccessMode.USER, free_attempt=True),
+                name="unique_user_free_theory_exam_per_day",
+            ),
             models.UniqueConstraint(
                 fields=("user", "client_session_id"),
                 condition=~Q(client_session_id=""),

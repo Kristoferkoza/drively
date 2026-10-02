@@ -24,6 +24,8 @@ def timings(session):
 
 
 def test_accelerated_session_drops_the_reading_phase_and_keeps_each_total(user, seeded_questions):
+    # Two attempts a day are a paid learner's, and only a paid learner may take the accelerated one.
+    grant_theory_access(user)
     normal = create_exam_session(user)
     accelerated = create_exam_session(user, accelerated=True)
 

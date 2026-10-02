@@ -85,23 +85,31 @@ def create_exam_session(
     normalized_license_category = normalize_license_category_code(license_category_code)
     questions = get_active_questions_for_blueprint(normalized_license_category, language=language)
     stored_language = get_stored_language(language)
+    free_attempt = not user_has_theory_access(user)
 
     with transaction.atomic():
-        session = ExamSession.objects.create(
-            user=user,
-            access_mode=ExamSessionAccessMode.USER,
-            accelerated=accelerated,
-            free_attempt=not user_has_theory_access(user),
-            license_category_id=normalized_license_category,
-            started_at=now,
-            started_local_date=timezone.localdate(now),
-            current_question_started_at=now,
-            total_questions=TOTAL_QUESTIONS,
-            total_seconds=EXAM_TOTAL_SECONDS,
-            pass_score=PASS_SCORE,
-            max_score=MAX_SCORE,
-            language=stored_language,
-        )
+        try:
+            with transaction.atomic():
+                session = ExamSession.objects.create(
+                    user=user,
+                    access_mode=ExamSessionAccessMode.USER,
+                    accelerated=accelerated,
+                    free_attempt=free_attempt,
+                    license_category_id=normalized_license_category,
+                    started_at=now,
+                    started_local_date=timezone.localdate(now),
+                    current_question_started_at=now,
+                    total_questions=TOTAL_QUESTIONS,
+                    total_seconds=EXAM_TOTAL_SECONDS,
+                    pass_score=PASS_SCORE,
+                    max_score=MAX_SCORE,
+                    language=stored_language,
+                )
+        except IntegrityError as exc:
+            # A concurrent request took the day's free exam between the view's count and this insert.
+            if free_attempt:
+                raise FreeExamLimitReachedError from exc
+            raise
 
         ExamSessionQuestion.objects.bulk_create(
             build_session_questions(session, questions, stored_language)
