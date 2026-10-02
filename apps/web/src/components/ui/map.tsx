@@ -44,7 +44,7 @@ import {
     type MarkerProps,
     type TooltipProps,
 } from 'react-leaflet';
-import type { MarkerClusterGroupProps } from 'react-leaflet-markercluster';
+import type MarkerClusterGroup from 'react-leaflet-cluster';
 
 // The third-party Leaflet wrappers expose heterogeneous component props.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -90,8 +90,11 @@ const LeafletTooltip = createLazyComponent(() =>
         default: mod.Tooltip,
     })),
 );
+
+type MarkerClusterGroupProps = React.ComponentProps<typeof MarkerClusterGroup>;
+
 const LeafletMarkerClusterGroup = createLazyComponent(async () =>
-    import('react-leaflet-markercluster').then((mod) => ({
+    import('react-leaflet-cluster').then((mod) => ({
         default: mod.default as ComponentType<MarkerClusterGroupProps>,
     })),
 );
