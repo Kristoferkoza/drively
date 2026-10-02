@@ -40,7 +40,8 @@ class PaymentBillingDocument(UuidModel, TimeStampedModel):
     buyer_email = models.EmailField(blank=True)
     # Snapshotted from the session's seller account at issue time, the way the
     # buyer name is, and blank when there is no third-party seller.
-    seller_name = models.CharField(max_length=180, blank=True)
+    # As long as the seller account name it is copied from.
+    seller_name = models.CharField(max_length=255, blank=True)
     issue_date = models.DateField()
     sale_date = models.DateField()
     amount = models.PositiveIntegerField()

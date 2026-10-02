@@ -16,7 +16,8 @@ class PaymentSellerAccount(UuidModel, TimeStampedModel):
     account_type = models.CharField(max_length=20, choices=PaymentSellerAccountType.choices)
     source_type = models.CharField(max_length=60)
     source_id = models.CharField(max_length=120)
-    display_name = models.CharField(max_length=180)
+    # As long as the school name it is copied from.
+    display_name = models.CharField(max_length=255)
     status = models.CharField(
         max_length=24,
         choices=PaymentSellerAccountStatus.choices,

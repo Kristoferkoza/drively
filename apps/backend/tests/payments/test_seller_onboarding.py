@@ -4,6 +4,7 @@ import pytest
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
+from apps.payments.api.admin_seller_accounts import PaymentAdminSellerAccountWriteSerializer
 from apps.payments.choices import (
     PaymentSellerAccountStatus,
     PaymentSellerOnboardingStatus,
@@ -13,7 +14,7 @@ from apps.payments.company_data import (
     validate_registry_id,
     validate_tax_id,
 )
-from apps.payments.models import PaymentSellerAccount
+from apps.payments.models import PaymentBillingDocument, PaymentSellerAccount
 from apps.payments.seller_accounts import (
     approve_school_seller_account,
     ensure_school_seller_account,
@@ -185,3 +186,29 @@ def test_buying_a_service_from_a_school_with_no_account_opens_none_for_it(school
     assert response.status_code == 400
     assert "czeka na weryfikację" in str(response.data)
     assert not PaymentSellerAccount.objects.filter(source_id=str(school.uuid)).exists()
+
+
+def test_a_school_with_the_longest_name_submits_company_data_and_is_approved():
+    school = DrivingSchool.objects.create(name="O" * 255, city="Warszawa")
+
+    submit_school_company_data(
+        school=school,
+        tax_id=VALID_TAX_ID,
+        registry_id=VALID_REGISTRY_ID,
+        bank_account=VALID_BANK_ACCOUNT,
+    )
+    approve_school_seller_account(school)
+
+    assert get_school_seller_account_for_sale(school).display_name == "O" * 255
+
+
+def test_every_copy_of_a_school_name_holds_the_whole_name():
+    def limit(model, field):
+        return model._meta.get_field(field).max_length
+
+    assert limit(PaymentSellerAccount, "display_name") >= limit(DrivingSchool, "name")
+    operator_field = PaymentAdminSellerAccountWriteSerializer().fields["displayName"]
+    assert operator_field.max_length == limit(PaymentSellerAccount, "display_name")
+    assert limit(PaymentBillingDocument, "seller_name") >= limit(
+        PaymentSellerAccount, "display_name"
+    )
