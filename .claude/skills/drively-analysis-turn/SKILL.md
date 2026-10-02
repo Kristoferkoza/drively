@@ -81,7 +81,8 @@ turn's analysis before running it.
   whose files no row in `zadania.md` or `propozycje.md` already names. Read both
   sides: propose only the same behaviour written twice (one helper, component
   or base would serve both), never incidental likeness such as field lists,
-  choices or configuration. Prefix `WZOR`.
+  choices or configuration, and never a web and mobile pair (see pitfalls).
+  Prefix `WZOR`.
 - **loop-review**: merged PRs after `reviewedThrough` whose head starts with
   `claude/` but not `claude/analysis-`
   (`gh pr list --state merged --base main --limit 30 --json number,headRefName,title`),

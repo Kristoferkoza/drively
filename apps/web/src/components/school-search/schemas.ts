@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
+import { courseOfferVerificationSchema } from '@/lib/course-offer-verification';
 import { courseVariantIdentitySchema } from '@/lib/course-variants';
 import { paginatedSchema } from '@/lib/pagination';
 import { createRawSchema } from '@/lib/schemas/transforms';
@@ -22,7 +23,7 @@ const courseScopeSchema = z.object({
     note: z.string().optional().default(''),
 });
 
-const courseSchema = z.object({
+const courseSchema = courseOfferVerificationSchema.extend({
     uuid: z.uuid(),
     category: licenseCategoryCodeSchema,
     basePrice: z.coerce.number().nonnegative(),
@@ -30,15 +31,8 @@ const courseSchema = z.object({
     practiceHours: z.coerce.number().int().optional(),
     installmentsAvailable: z.boolean().optional(),
     variants: z.array(courseVariantSchema).optional().default([]),
-    // Comparability, decided by the backend and only read here.
-    // Defaults keep an older response parsing, and they default to the cautious
-    // answer: an offer we know nothing about is not comparable.
-    isVerified: z.boolean().optional().default(false),
-    verifiedAt: z.string().nullable().optional().default(null),
-    priceSource: z.string().optional().default(''),
-    priceSourceLabel: z.string().optional().default(''),
-    nextCourseStart: z.string().nullable().optional().default(null),
     scope: z.array(courseScopeSchema).optional().default([]),
+    // Decided by the backend; an offer we know nothing about is not comparable.
     isComparable: z.boolean().optional().default(false),
     // null is "the school never stated a capacity" and stays null
     // all the way to the view, which then says nothing instead of a number.

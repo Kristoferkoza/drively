@@ -1,19 +1,19 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { CheckCircle2, CreditCard } from 'lucide-react';
 
-import { PaymentPromotionCodePreviewCard } from '@/components/payments/PaymentPromotionCodePreviewCard';
-import { PaymentCheckoutConsent } from '@/components/payments/checkout-button/PaymentCheckoutConsent';
-import { PaymentPromotionCodeField } from '@/components/payments/checkout-button/PaymentPromotionCodeField';
+import {
+    PaymentCheckoutTerms,
+    useCheckoutTerms,
+} from '@/components/payments/checkout-button/PaymentCheckoutTerms';
 import {
     getCheckoutConsents,
     getCheckoutPayload,
     getConsentSegments,
 } from '@/components/payments/checkout-button/checkout-helpers';
 import { useCheckoutSession } from '@/components/payments/checkout-button/use-checkout-session';
-import { usePromotionCodePreview } from '@/components/payments/checkout-button/use-promotion-code-preview';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -105,44 +105,34 @@ export const PlanCheckoutSelector = ({
     buttonLabel,
     emptyMessage,
 }: PlanCheckoutSelectorProps) => {
-    const consentId = useId();
     const [selectedPriceCode, setSelectedPriceCode] = useState(() =>
         getDefaultPriceCode(prices),
     );
-    const [hasAcceptedConsents, setHasAcceptedConsents] = useState(false);
-    const [promotionCode, setPromotionCode] = useState('');
+    const terms = useCheckoutTerms(selectedPriceCode);
     const [checkoutError, setError] = useState('');
     const { isCheckoutPending, startCheckout } = useCheckoutSession(
         'Nie udało się rozpocząć płatności. Spróbuj ponownie za chwilę.',
     );
-    const {
-        promotionPreview,
-        promotionError,
-        isPreviewPending,
-        clearPromotionPreview,
-        previewPromotionCode,
-    } = usePromotionCodePreview(selectedPriceCode);
-    const error = checkoutError || promotionError;
+    const error = checkoutError || terms.promotionError;
     const selectedPrice = prices.find(
         (price) => price.code === selectedPriceCode,
     );
     const consentSegments = getConsentSegments();
-    const promotionInputId = `${consentId}-promotion`;
     const isPromotionPreviewDisabled =
         isCheckoutPending ||
-        isPreviewPending ||
-        !promotionCode.trim() ||
+        terms.isPreviewPending ||
+        !terms.promotionCode.trim() ||
         !selectedPrice;
     const isCheckoutDisabled =
-        isCheckoutPending || !selectedPrice || !hasAcceptedConsents;
+        isCheckoutPending || !selectedPrice || !terms.accepted;
 
     const handlePreview = () => {
         if (!selectedPrice) return;
 
         setError('');
-        previewPromotionCode(
+        terms.previewPromotionCode(
             getCheckoutPayload({ priceCode: selectedPrice.code }),
-            promotionCode,
+            terms.promotionCode,
         );
     };
 
@@ -151,7 +141,7 @@ export const PlanCheckoutSelector = ({
             setError('Wybierz plan, który chcesz kupić.');
             return;
         }
-        if (!hasAcceptedConsents) {
+        if (!terms.accepted) {
             setError(
                 'Zaakceptuj regulamin i zasady płatności, aby kontynuować.',
             );
@@ -162,7 +152,7 @@ export const PlanCheckoutSelector = ({
         startCheckout(
             {
                 ...getCheckoutPayload({ priceCode: selectedPrice.code }),
-                promotionCode: promotionCode.trim() || undefined,
+                promotionCode: terms.promotionCode.trim() || undefined,
                 acceptedConsents: getCheckoutConsents(),
             },
             setError,
@@ -296,33 +286,14 @@ export const PlanCheckoutSelector = ({
                 </div>
 
                 <div className="space-y-3">
-                    <PaymentCheckoutConsent
-                        id={consentId}
-                        checked={hasAcceptedConsents}
+                    <PaymentCheckoutTerms
+                        terms={terms}
                         segments={consentSegments}
-                        onCheckedChange={(checked) => {
-                            setHasAcceptedConsents(checked);
-                            setError('');
-                        }}
-                    />
-                    <PaymentPromotionCodeField
-                        inputId={promotionInputId}
-                        value={promotionCode}
-                        disabled={isCheckoutPending}
-                        isPreviewPending={isPreviewPending}
+                        isCheckoutPending={isCheckoutPending}
                         isPreviewDisabled={isPromotionPreviewDisabled}
-                        onChange={(value) => {
-                            setPromotionCode(value);
-                            clearPromotionPreview();
-                            setError('');
-                        }}
                         onPreview={handlePreview}
+                        onEdit={() => setError('')}
                     />
-                    {promotionPreview && (
-                        <PaymentPromotionCodePreviewCard
-                            preview={promotionPreview}
-                        />
-                    )}
                     <Button
                         type="button"
                         icon={CreditCard}

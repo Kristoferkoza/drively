@@ -1,12 +1,13 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { CreditCard } from 'lucide-react';
 
-import { PaymentPromotionCodePreviewCard } from '@/components/payments/PaymentPromotionCodePreviewCard';
-import { PaymentCheckoutConsent } from '@/components/payments/checkout-button/PaymentCheckoutConsent';
-import { PaymentPromotionCodeField } from '@/components/payments/checkout-button/PaymentPromotionCodeField';
+import {
+    PaymentCheckoutTerms,
+    useCheckoutTerms,
+} from '@/components/payments/checkout-button/PaymentCheckoutTerms';
 import {
     getCheckoutConsents,
     getCheckoutPayload,
@@ -17,7 +18,6 @@ import type {
     PaymentSchoolServiceCheckoutItem,
 } from '@/components/payments/checkout-button/types';
 import { useCheckoutSession } from '@/components/payments/checkout-button/use-checkout-session';
-import { usePromotionCodePreview } from '@/components/payments/checkout-button/use-promotion-code-preview';
 import { Button } from '@/components/ui/button';
 
 interface PaymentCheckoutButtonProps {
@@ -47,9 +47,6 @@ export const PaymentCheckoutButton = ({
     disabled = false,
     errorMessage = 'Nie udało się utworzyć płatności.',
 }: PaymentCheckoutButtonProps) => {
-    const consentId = useId();
-    const [hasAcceptedConsents, setHasAcceptedConsents] = useState(false);
-    const [promotionCode, setPromotionCode] = useState('');
     const checkoutPayload = getCheckoutPayload({
         priceCode,
         sourceType,
@@ -58,34 +55,26 @@ export const PaymentCheckoutButton = ({
         schoolServiceItems,
     });
     const checkoutContextKey = JSON.stringify(checkoutPayload);
+    const terms = useCheckoutTerms(checkoutContextKey);
     const { isCheckoutPending, startCheckout } =
         useCheckoutSession(errorMessage);
-    const {
-        promotionPreview,
-        promotionError,
-        isPreviewPending,
-        clearPromotionPreview,
-        previewPromotionCode,
-    } = usePromotionCodePreview(checkoutContextKey);
     const [errorState, setErrorState] = useState(() => ({
         key: checkoutContextKey,
         message: '',
     }));
     const error =
         (errorState.key === checkoutContextKey ? errorState.message : '') ||
-        promotionError;
+        terms.promotionError;
     const setError = (message: string) => {
         setErrorState({ key: checkoutContextKey, message });
     };
-    const isCheckoutDisabled =
-        disabled || isCheckoutPending || !hasAcceptedConsents;
+    const isCheckoutDisabled = disabled || isCheckoutPending || !terms.accepted;
     const isPromotionPreviewDisabled =
-        disabled || isPreviewPending || !promotionCode.trim();
+        disabled || terms.isPreviewPending || !terms.promotionCode.trim();
     const consentSegments = getConsentSegments(sourceType);
-    const promotionInputId = `${consentId}-promotion`;
 
     const handleCheckout = () => {
-        if (!hasAcceptedConsents) {
+        if (!terms.accepted) {
             setError(
                 'Zaakceptuj wymagane zgody przed przejściem do płatności.',
             );
@@ -96,7 +85,7 @@ export const PaymentCheckoutButton = ({
         startCheckout(
             {
                 ...checkoutPayload,
-                promotionCode: promotionCode.trim() || undefined,
+                promotionCode: terms.promotionCode.trim() || undefined,
                 acceptedConsents: getCheckoutConsents(sourceType),
             },
             setError,
@@ -105,34 +94,20 @@ export const PaymentCheckoutButton = ({
 
     return (
         <div className="space-y-2">
-            <PaymentCheckoutConsent
-                id={consentId}
-                checked={hasAcceptedConsents}
+            <PaymentCheckoutTerms
+                terms={terms}
                 segments={consentSegments}
-                onCheckedChange={(checked) => {
-                    setHasAcceptedConsents(checked);
-                    setError('');
-                }}
-            />
-            <PaymentPromotionCodeField
-                inputId={promotionInputId}
-                value={promotionCode}
-                disabled={isCheckoutPending}
-                isPreviewPending={isPreviewPending}
+                isCheckoutPending={isCheckoutPending}
                 isPreviewDisabled={isPromotionPreviewDisabled}
-                onChange={(value) => {
-                    setPromotionCode(value);
-                    clearPromotionPreview();
-                    setError('');
-                }}
                 onPreview={() => {
                     setError('');
-                    previewPromotionCode(checkoutPayload, promotionCode);
+                    terms.previewPromotionCode(
+                        checkoutPayload,
+                        terms.promotionCode,
+                    );
                 }}
+                onEdit={() => setError('')}
             />
-            {promotionPreview && (
-                <PaymentPromotionCodePreviewCard preview={promotionPreview} />
-            )}
             <Button
                 type="button"
                 size={size}

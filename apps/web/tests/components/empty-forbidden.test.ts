@@ -114,6 +114,10 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
         'src/app/(dashboard)/szkoly/[slug]/lib/api/lesson-documentation.ts',
         'utf8',
     );
+    const printPageSource = readFileSync(
+        'src/app/(dashboard)/szkoly/[slug]/shared/components/DocumentationPrintPage.tsx',
+        'utf8',
+    );
 
     it('both print fetches use queryOrForbidden', () => {
         assert.match(
@@ -126,24 +130,30 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
         );
     });
 
-    it('both pages have an area denial branch and a separate 404 message', () => {
-        // Sliced to each guard's branch, so AreaDenialState and "nie istnieje" must sit in
-        // the branch they claim; swapping the two bodies must fail.
-        for (const source of [enrollmentPrintSource, lessonPrintSource]) {
-            const forbiddenBranch = guardBranch(
-                source,
-                /if\s*\(\s*isForbidden\(/,
-                NEXT_TOP_LEVEL_STATEMENT,
-            );
-            assert.match(forbiddenBranch, /<AreaDenialState\b/);
+    it('the shared print page has an area denial branch and a separate 404 branch', () => {
+        // Sliced to each guard's branch, so AreaDenialState and the missing-record message
+        // must sit in the branch they claim; swapping the two bodies must fail.
+        const forbiddenBranch = guardBranch(
+            printPageSource,
+            /if\s*\(\s*isForbidden\(/,
+            NEXT_TOP_LEVEL_STATEMENT,
+        );
+        assert.match(forbiddenBranch, /<AreaDenialState\b/);
+        assert.doesNotMatch(forbiddenBranch, /missingMessage/);
 
-            const missingRecordBranch = guardBranch(
-                source,
-                /if\s*\(!\w+\)/,
-                NEXT_TOP_LEVEL_STATEMENT,
-            );
-            assert.match(missingRecordBranch, /nie istnieje/);
-            assert.doesNotMatch(missingRecordBranch, /AreaDenialState/);
+        const missingRecordBranch = guardBranch(
+            printPageSource,
+            /if\s*\(!\w+\)/,
+            NEXT_TOP_LEVEL_STATEMENT,
+        );
+        assert.match(missingRecordBranch, /\{missingMessage\}/);
+        assert.doesNotMatch(missingRecordBranch, /AreaDenialState/);
+    });
+
+    it('both pages render through it with their own 404 message', () => {
+        for (const source of [enrollmentPrintSource, lessonPrintSource]) {
+            assert.match(source, /<DocumentationPrintPage\b/);
+            assert.match(source, /missingMessage="[^"]*nie istnieje\."/);
             assert.doesNotMatch(source, /Nie masz dostępu[\s\S]{0,40}albo/);
         }
     });

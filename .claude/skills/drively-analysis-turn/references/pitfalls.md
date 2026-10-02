@@ -24,10 +24,12 @@ Read the section for this turn's analysis before running it.
   line inside a baselined clone, or inserting code right before it, turns it
   into a `[NEW]` clone although nothing was copied. The baseline only shrinks:
   the fix is one shared helper, never a new baseline entry.
-- `pnpm exec jscpd --update-baseline` also writes the fingerprints of clones
-  that are new now. To shrink the baseline after removing a clone: copy the old
-  file, run the update, keep only fingerprints present in the old file with
-  `min(new, old)` counts, sort the keys.
+- Shrink the baseline after removing a clone with
+  `node scripts/claude/validate-code-duplication.mjs --shrink-baseline`, never
+  `pnpm exec jscpd --update-baseline`, which records new and cross-app clones.
+- A pair across web and mobile (`app/(dashboard)/...` or `components/...`
+  beside `features/...`) is the contract both clients mirror: the gate scans
+  each app apart, and such a pair is no proposal.
 - Paths in the jscpd JSON report are relative to the scan roots in `.jscpd.json`
   (`src` for web and mobile, `apps` for backend): `features/...` is mobile.
 

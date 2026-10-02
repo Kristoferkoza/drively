@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
+import { courseOfferVerificationSchema } from '@/lib/course-offer-verification';
 import {
     COURSE_VARIANT_TYPES,
     courseVariantIdentitySchema,
@@ -45,7 +46,7 @@ const courseOfferScopeSchema = z.object({
     note: z.string().optional().default(''),
 });
 
-export const courseOfferSchema = z.object({
+export const courseOfferSchema = courseOfferVerificationSchema.extend({
     uuid: z.uuid(),
     name: z.string().optional().default(''),
     category: licenseCategoryCodeSchema,
@@ -57,13 +58,7 @@ export const courseOfferSchema = z.object({
     isActive: z.boolean(),
     acceptsEnrollments: z.boolean(),
     variants: z.array(courseOfferVariantSchema).optional().default([]),
-    // The badge is Drively's, so the panel only reads it.
-    priceSource: z.string().optional().default(''),
-    priceSourceLabel: z.string().optional().default(''),
-    nextCourseStart: z.string().nullable().optional().default(null),
-    verifiedAt: z.string().nullable().optional().default(null),
     verifiedByName: z.string().optional().default(''),
-    isVerified: z.boolean().optional().default(false),
     scopeItems: z.array(courseOfferScopeSchema).optional().default([]),
     // null is "no limit stated"; takenSeats is read from the
     // enrollments, so the panel never shows a figure the checkout disagrees with.

@@ -208,17 +208,20 @@ podman compose exec backend black --check .
 `node scripts/claude/validate-code-duplication.mjs` runs `jscpd` over the paths
 in `.jscpd.json` (web `src`, mobile `app` and `src`, backend `apps`, `scripts`;
 tests, migrations, the generated `components/ui` primitives and the demo seed
-are excluded). Every clone that existed when the gate landed is recorded in
-`.jscpd-baseline.json`. The gate fails on a clone missing from that file, and
-on a baseline that holds more than it does on `origin/main` (`--base <ref>`
-compares against another ref), so the file can only shrink.
+are excluded), one app at a time (`SCAN_GROUPS`): web and mobile cannot share a
+module, so a contract both mirror is held by the `validate-*-parity` scripts
+rather than reported as a clone. Every clone that existed when the gate landed
+is recorded in `.jscpd-baseline.json`. The gate fails on a clone missing from
+that file, and on a baseline that holds more than it does on `origin/main`
+(`--base <ref>` compares against another ref), so the file can only shrink.
 
 A new clone is fixed by extracting the shared code, never by recording it.
-After removing a recorded clone, rewrite the baseline and commit it with the
-change:
+After removing a recorded clone, shrink the baseline and commit it with the
+change; `jscpd --update-baseline` alone scans the apps together and would
+record their cross-app pairs:
 
 ```bash
-pnpm exec jscpd --update-baseline
+node scripts/claude/validate-code-duplication.mjs --shrink-baseline
 ```
 
 ## Coverage
