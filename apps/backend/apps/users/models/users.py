@@ -66,7 +66,8 @@ class User(AbstractUser, UuidModel):
     # "owes an acceptance" rather than as a guess about what it agreed to.
     terms_accepted_version = models.CharField(max_length=16, blank=True, default="")
     privacy_accepted_version = models.CharField(max_length=16, blank=True, default="")
-    avatar_url = models.URLField(blank=True)
+    # As long as the sign-in provider's picture address it is copied from.
+    avatar_url = models.URLField(max_length=500, blank=True)
     last_password_change_at = models.DateTimeField(null=True, blank=True)
     email_verified_at = models.DateTimeField(null=True, blank=True)
     # Set when the person asked to be deleted. The row survives because the

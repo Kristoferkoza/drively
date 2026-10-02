@@ -221,3 +221,33 @@ def test_student_cannot_review_course_without_progress_or_other_user_course():
     )
 
     assert not_found_response.status_code == 404
+
+
+def test_a_review_carries_the_longest_picture_address_an_account_can_hold():
+    long_avatar = f"https://lh3.googleusercontent.com/a/{'x' * 380}=s96-c"
+    student = create_user(
+        "reviews-long-avatar@example.com",
+        first_name="Anna",
+        last_name="Kursantka",
+        avatar_url=long_avatar,
+    )
+    enrollment = create_enrollment(
+        user=student,
+        school=create_school("OSK Długi Adres"),
+        category="B",
+        course_label="Standardowy",
+        started_at=date(2026, 1, 10),
+        practice_done=30,
+        status=CourseEnrollmentStatus.INACTIVE,
+        closure_reason=CourseClosureReason.COMPLETED,
+        closed_at=timezone.now(),
+    )
+
+    response = authenticated_client(student).post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/review/",
+        {"rating": 5, "comment": "Dobra szkoła."},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert SchoolReview.objects.get(enrollment=enrollment).author_avatar_url == long_avatar

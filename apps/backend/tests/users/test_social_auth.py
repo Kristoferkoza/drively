@@ -8,6 +8,7 @@ from django.utils import timezone
 from google.auth.exceptions import TransportError
 from rest_framework.test import APIClient
 
+from apps.schools.models import SchoolReview
 from apps.users.models import (
     SocialAccount,
     SocialAuthProvider,
@@ -62,6 +63,7 @@ def mock_google_profile(
     *,
     email="social-driver@example.com",
     provider_user_id="google-123",
+    avatar_url="https://example.com/google-avatar.png",
 ):
     def exchange_code_for_social_profile(*, provider, code, redirect_uri):
         assert provider == SocialAuthProvider.GOOGLE
@@ -73,7 +75,7 @@ def mock_google_profile(
             email=email,
             first_name="Anna",
             last_name="Google",
-            avatar_url="https://example.com/google-avatar.png",
+            avatar_url=avatar_url,
         )
 
     monkeypatch.setattr(
@@ -432,3 +434,38 @@ def test_social_callback_rejects_invalid_state(settings, monkeypatch):
     assert response.status_code == 302
     assert response["Location"] == "http://frontend.test/logowanie?socialAuthError=invalid_state"
     assert SocialAuthToken.objects.count() == 0
+
+
+def test_a_provider_picture_address_longer_than_200_characters_completes_sign_up(
+    settings, monkeypatch
+):
+    long_avatar = f"https://lh3.googleusercontent.com/a/{'x' * 380}=s96-c"
+    configure_social_auth(settings)
+    mock_google_profile(monkeypatch, avatar_url=long_avatar)
+    client = APIClient()
+    state = start_google_flow(client)
+    raw_token = get_redirect_query(finish_google_callback(client, state))["token"][0]
+
+    response = client.post(
+        "/api/v1/auth/oauth/onboarding/complete/",
+        {
+            "token": raw_token,
+            "birthDate": "2000-01-20",
+            "phone": "+48 600 700 800",
+            "confirmData": True,
+            "acceptTerms": True,
+            "acceptPrivacy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert get_user_model().objects.get(email="social-driver@example.com").avatar_url == long_avatar
+
+
+def test_every_copy_of_a_picture_address_holds_what_the_sign_in_token_holds():
+    def limit(model, field="avatar_url"):
+        return model._meta.get_field(field).max_length
+
+    assert limit(get_user_model()) >= limit(SocialAuthToken)
+    assert limit(SchoolReview, "author_avatar_url") >= limit(get_user_model())

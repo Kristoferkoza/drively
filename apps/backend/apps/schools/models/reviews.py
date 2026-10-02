@@ -32,7 +32,8 @@ class SchoolReview(UuidModel):
         blank=True,
     )
     author_name = models.CharField(max_length=255)
-    author_avatar_url = models.URLField(blank=True)
+    # Copied from the author's account, which holds a sign-in provider's picture address.
+    author_avatar_url = models.URLField(max_length=500, blank=True)
     category = models.ForeignKey(
         "licensing.LicenseCategory",
         related_name="school_reviews",
