@@ -4,15 +4,19 @@ import { z } from 'zod';
 
 import { BRAND_NAME } from '@/lib/brand';
 import { buildGeocodingQuery } from '@/lib/geocoding/address-query';
+import { createGeocodingThrottle } from '@/lib/geocoding/throttle';
 import { getCurrentUser } from '@/server/auth/user';
 
 export const dynamic = 'force-dynamic';
 
 // Nominatim, called from the server: the usage policy requires a `User-Agent` a browser
-// cannot set, and the school's IP stays out of a third party's logs. One button press
-// stays under the one-request-per-second cap; production must add a contact address.
+// cannot set, and the school's IP stays out of a third party's logs. Production must add
+// a contact address.
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 const USER_AGENT = `${BRAND_NAME}/1.0 (panel szkoly jazdy)`;
+
+// The one route handler that does not go through the backend, so its rate limits do not see it.
+const geocodingThrottle = createGeocodingThrottle();
 
 // Only the fields we use, validated at the boundary like any other external
 // response: a geocoder that changes its shape must fail loudly here, not paint
@@ -53,6 +57,19 @@ export const GET = async (request: NextRequest) => {
         return NextResponse.json(
             { detail: 'Podaj adres do wyszukania.' },
             { status: 400 },
+        );
+    }
+
+    const verdict = geocodingThrottle(user.uuid);
+    if (!verdict.allowed) {
+        return NextResponse.json(
+            {
+                detail: 'Za dużo wyszukiwań adresu naraz. Spróbuj ponownie za chwilę.',
+            },
+            {
+                status: 429,
+                headers: { 'Retry-After': String(verdict.retryAfterSeconds) },
+            },
         );
     }
 

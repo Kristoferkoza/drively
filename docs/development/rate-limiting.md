@@ -172,6 +172,14 @@ cheaper and more reliable one layer up. `NUM_PROXIES` has to be set correctly fo
 any of this to work, see the SEC-10 comment beside it, where trusting a
 client-written `X-Forwarded-For` turned every anonymous limit into no limit.
 
+One limit lives in the web, because its traffic never reaches the backend: the
+geocoding proxy `apps/web/src/app/api/geokodowanie/route.ts` calls Nominatim
+directly, and Nominatim's policy (one request a second for the whole application)
+ends in a block of the server's address. `apps/web/src/lib/geocoding/throttle.ts`
+refuses a second request from the same user within a second, and anything past
+30 a minute for the instance, with `429` and `Retry-After`. The counters are in
+the web process's memory, so each instance counts on its own.
+
 ## Telling the client, not just refusing it
 
 DRF sets `Retry-After` on every throttled response (`rest_framework/views.py`, the
