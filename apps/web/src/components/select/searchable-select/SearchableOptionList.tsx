@@ -78,9 +78,6 @@ export const SearchableOptionList = <T extends SearchableOption>({
                     className="text-muted-foreground size-4 shrink-0"
                 />
                 <input
-                    // The popover exists to be typed into, and it only opens
-                    // because somebody asked for it.
-                    autoFocus
                     type="text"
                     role="combobox"
                     aria-expanded
@@ -122,6 +119,7 @@ export const SearchableOptionList = <T extends SearchableOption>({
                                 option.value === selectedValue && 'font-bold',
                             )}
                         >
+                            {/* eslint-disable-next-line jsx-a11y-x/click-events-have-key-events -- the combobox pattern keeps the keys on the input (aria-activedescendant); an option is only a pointer target. */}
                             <li
                                 id={optionId(index)}
                                 role="option"

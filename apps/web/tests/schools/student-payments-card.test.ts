@@ -12,7 +12,7 @@ const schemaSource = readFileSync(
     'utf8',
 );
 const mobileScreenSource = readFileSync(
-    '../mobile/app/(app)/szkola/kursant/[uuid].tsx',
+    '../mobile/src/features/students/StudentPaperworkGroups.tsx',
     'utf8',
 );
 

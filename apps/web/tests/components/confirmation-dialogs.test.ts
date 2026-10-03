@@ -34,12 +34,14 @@ describe('confirmation dialogs name their effect and behave like their neighbour
         const source = read(
             `${SCHOOL}pojazdy/components/DeactivateVehicleButton.tsx`,
         );
-        const list = source.match(/<ul[\s\S]*?>/)?.[0] ?? '';
+        const scroller =
+            source.match(/<div\s+role="region"[\s\S]*?>/)?.[0] ?? '';
 
-        assert.match(list, /max-h-\d+/);
-        assert.match(list, /overflow-y-auto/);
+        assert.match(scroller, /max-h-\d+/);
+        assert.match(scroller, /overflow-y-auto/);
         // A scrolling region has to be reachable from the keyboard.
-        assert.match(list, /tabIndex=\{0\}/);
+        assert.match(scroller, /tabIndex=\{0\}/);
+        assert.match(source, /role="region"[\s\S]*?<ul/);
     });
 
     it('the crop dialog returns focus to the control the file came from', () => {

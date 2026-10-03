@@ -73,17 +73,20 @@ const AffectedLessonsList = ({
                 lessonsState.lessons.length > 0 && (
                     // Its own scroll area: a vehicle with a hundred lessons
                     // otherwise pushes the dialog's buttons off the screen.
-                    <ul
-                        className="max-h-40 list-disc space-y-1 overflow-y-auto pl-4 text-xs"
+                    <div
+                        role="region"
                         tabIndex={0}
                         aria-label="Zaplanowane jazdy na tym pojeździe"
+                        className="focus-visible:focus-ring max-h-40 overflow-y-auto"
                     >
-                        {lessonsState.lessons.map((lesson) => (
-                            <li key={lesson.uuid}>
-                                {formatUpcomingLessonLabel(lesson)}
-                            </li>
-                        ))}
-                    </ul>
+                        <ul className="list-disc space-y-1 pl-4 text-xs">
+                            {lessonsState.lessons.map((lesson) => (
+                                <li key={lesson.uuid}>
+                                    {formatUpcomingLessonLabel(lesson)}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 )}
 
             {lessonsState.status === 'loaded' &&

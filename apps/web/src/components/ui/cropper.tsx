@@ -1063,8 +1063,14 @@ const CropperImpl = (props: DivProps) => {
     React.useEffect(() => onRefsCleanup, [onRefsCleanup]);
 
     return (
+        // eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions -- jsx-a11y does not count role="application" as interactive, yet it exists to take its own keys.
         <div
             data-slot="cropper"
+            // Arrow keys move the crop, and a screen reader in browse mode keeps them unless the
+            // area is an application.
+            role="application"
+            aria-roledescription="obszar kadrowania"
+            // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- the application role above is the tab stop that takes the arrow keys.
             tabIndex={0}
             {...rootImplProps}
             // eslint-disable-next-line react-hooks/refs -- the container element is shared through context so the image can measure it; nothing reads `.current` while rendering.
@@ -1170,10 +1176,12 @@ function useImageComputation({
     return { computeSizes };
 }
 
-type CropperImageProps = Omit<React.ComponentProps<'img'>, 'ref'>;
+type CropperImageProps = Omit<React.ComponentProps<'img'>, 'ref' | 'alt'> & {
+    alt: string;
+};
 
 const CropperImage = (props: CropperImageProps) => {
-    const { className, style, onLoad, ...imageProps } = props;
+    const { alt, className, style, onLoad, ...imageProps } = props;
 
     const context = useCropperContext(IMAGE_NAME);
     const store = useStoreContext(IMAGE_NAME);
@@ -1254,6 +1262,7 @@ const CropperImage = (props: CropperImageProps) => {
         // eslint-disable-next-line @next/next/no-img-element -- Object URLs from local file previews cannot be optimized by next/image.
         <img
             data-slot="cropper-image"
+            alt={alt}
             {...imageProps}
             ref={imageRef}
             className={cn('h-auto w-full will-change-transform', className)}

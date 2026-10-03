@@ -597,14 +597,16 @@ const FileUploadDropzone = (props: React.ComponentProps<'div'>) => {
 
     return (
         <div
-            role="region"
+            // Pressing it opens the file picker, so it is announced as the button it is.
+            role="button"
+            aria-disabled={context.disabled || undefined}
             id={context.dropzoneId}
             aria-controls={`${context.inputId} ${context.listId}`}
             data-disabled={context.disabled ? '' : undefined}
             data-dragging={dragOver ? '' : undefined}
             data-invalid={invalid ? '' : undefined}
             data-slot="file-upload-dropzone"
-            tabIndex={context.disabled ? undefined : 0}
+            tabIndex={context.disabled ? -1 : 0}
             {...dropzoneProps}
             className={cn(
                 'hover:bg-accent/30 focus-visible:border-ring/50 data-dragging:border-primary/30 data-invalid:border-destructive data-dragging:bg-accent/30 data-invalid:ring-destructive/20 relative flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 transition-colors outline-none select-none data-disabled:pointer-events-none',

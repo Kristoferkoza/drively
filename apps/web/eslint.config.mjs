@@ -243,13 +243,16 @@ export default defineConfig([
         files: ['**/*.{jsx,tsx}'],
         rules: {
             ...jsxA11y.configs.recommended.rules,
-            // Off until their current violations are fixed.
-            'jsx-a11y-x/alt-text': 'off',
-            'jsx-a11y-x/click-events-have-key-events': 'off',
-            'jsx-a11y-x/no-autofocus': 'off',
-            'jsx-a11y-x/no-noninteractive-element-interactions': 'off',
-            'jsx-a11y-x/no-noninteractive-tabindex': 'off',
-            'jsx-a11y-x/no-static-element-interactions': 'off',
+            // A scroll container must take focus or what lies below its fold is mouse-only
+            // (axe scrollable-region-focusable); its region or log role names that tab stop.
+            'jsx-a11y-x/no-noninteractive-tabindex': [
+                'error',
+                {
+                    tags: [],
+                    roles: ['tabpanel', 'region', 'log'],
+                    allowExpressionValues: true,
+                },
+            ],
         },
     },
 

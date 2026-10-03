@@ -127,6 +127,7 @@ export const ScheduleCalendarTimeline = ({
                     Strzałki poruszają po wpisach, Home i End po dniu.
                 </span>
             </div>
+            {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions -- the region is a focusable scroll container whose shortcuts (aria-keyshortcuts, the sr-only text) also catch keys bubbling up from the entries inside it. */}
             <div
                 ref={scrollContainerRef}
                 // The timeline is not an ARIA tabular grid (grid requires a
