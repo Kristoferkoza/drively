@@ -66,6 +66,7 @@ const GATES = {
   ],
   browserSmokeWide: ["browser QA on the extra viewports (360/768/1920) for shared UI"],
   mobile: ["pnpm nx check mobile", "pnpm --dir apps/mobile test"],
+  webTests: ["pnpm nx test web"],
   commission: ["node scripts/claude/validate-commission-rate.mjs"],
   dependencyAudit: ["node scripts/claude/validate-dependency-audit.mjs"],
   duplication: ["node scripts/claude/validate-code-duplication.mjs"],
@@ -101,6 +102,25 @@ const WEB_SENSITIVE = /apps\/web\/.*(auth|logowanie|platnosci|payment)/i;
 // uses them, so the changed file's content decides. Only `select_for_update` and the
 // `TenantScopedManager` definition count; the reviewed scope helpers do not.
 const ROW_LOCK_OR_TENANT_FLOOR_CONTENT = /select_for_update\s*\(|class TenantScopedManager\b/;
+// A web test that reads a mobile file breaks when only that file changes, so the paths
+// are read from the tests (literal `'../mobile/...'`, relative to `apps/web`).
+const WEB_TESTS_DIR = "apps/web/tests";
+const MOBILE_FILE_READ = /['"`]\.\.\/mobile\/([^'"`\s]+)['"`]/g;
+
+function mobileFilesReadByWebTests() {
+  const root = path.join(repoRoot, WEB_TESTS_DIR);
+  const read = new Set();
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- WEB_TESTS_DIR is a literal above.
+  for (const name of fs.readdirSync(root, { recursive: true })) {
+    if (!/\.(ts|tsx|mjs|js)$/.test(name)) continue;
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- a file listed under WEB_TESTS_DIR.
+    const content = fs.readFileSync(path.join(root, name), "utf8");
+    for (const match of content.matchAll(MOBILE_FILE_READ)) read.add(`apps/mobile/${match[1]}`);
+  }
+  return read;
+}
+
+const MOBILE_FILES_READ_BY_WEB_TESTS = mobileFilesReadByWebTests();
 
 function backendFileTouchesRowLockOrTenantFloor(file) {
   if (!/^apps\/backend\//.test(file) || !file.endsWith(".py")) return false;
@@ -175,6 +195,7 @@ export function requiredChecksForFiles(files) {
     if (/^apps\/mobile\//.test(file)) {
       areas.add("mobile");
       add("mobile");
+      if (MOBILE_FILES_READ_BY_WEB_TESTS.has(file)) add("webTests");
     }
   }
 

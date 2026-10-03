@@ -19,6 +19,15 @@ check("automation gate validates subagents", result.gates.automation.some((c) =>
 result = requiredChecksForFiles([".claude/skills/drively-web/SKILL.md", ".mcp.json"]);
 check("skill and mcp config are automation", "automation" in result.gates);
 
+// A web test reads these mobile files (readFileSync('../mobile/...')), so changing one alone
+// must still run the web tests; a mobile file no web test reads must not.
+for (const file of ["apps/mobile/src/features/students/StudentPaperworkGroups.tsx", "apps/mobile/src/theme/tokens.json"]) {
+  result = requiredChecksForFiles([file]);
+  check(`${file} runs the web tests that read it`, "webTests" in result.gates && "mobile" in result.gates, JSON.stringify(result.gates));
+}
+result = requiredChecksForFiles(["apps/mobile/src/features/feed/tasks.ts"]);
+check("a mobile file no web test reads keeps to the mobile gates", !("webTests" in result.gates), JSON.stringify(result.gates));
+
 result = requiredChecksForFiles(["apps/backend/apps/schools/services/lessons.py"]);
 check("backend change requires fast lane", "backendFast" in result.gates && result.capabilities.includes("podman"));
 
