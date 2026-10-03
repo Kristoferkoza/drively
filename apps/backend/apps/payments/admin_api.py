@@ -6,6 +6,11 @@ from rest_framework.response import Response
 from apps.common.query_serializers import read_query
 
 
+def lock_for_write(instance):
+    """The same row, locked until the surrounding transaction ends."""
+    return type(instance).objects.select_for_update().get(pk=instance.pk)
+
+
 def filter_queryset_by_param(queryset, params, *, param: str, field: str):
     value = params.get(param)
     if value:

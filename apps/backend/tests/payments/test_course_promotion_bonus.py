@@ -17,10 +17,9 @@ from apps.payments.models import (
     PaymentPromotionRedemption,
 )
 from apps.payments.refunds import create_refund_for_session
-from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import CoursePayment, DrivingSchool, SchoolCourseOffer
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import get_category
+from tests.helpers.schools import approve_school_for_sale, get_category
 from tests.helpers.users import create_user
 from tests.payments.helpers import settle_refund
 
@@ -35,7 +34,7 @@ def _enroll_with_theory_bonus(email):
     )
     theory_product = PaymentProduct.objects.get(code="theory-access")
     school = DrivingSchool.objects.create(name="OSK Bonus Teoria", city="Warszawa")
-    approve_school_seller_account(school)
+    approve_school_for_sale(school)
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=get_category("B"),

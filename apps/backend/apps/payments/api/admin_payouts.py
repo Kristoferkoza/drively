@@ -2,12 +2,13 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
 from apps.payments.admin_api import filter_queryset_by_param, paginated_list_response
-from apps.payments.choices import PaymentPayoutStatus
+from apps.payments.choices import PaymentPayoutStatus, PaymentProviderEventType
 from apps.payments.models import PaymentPayout
 from apps.payments.selectors.catalog import get_all_payouts, get_seller_account_by_uuid
 
 from ..serializers.queries import PayoutListQuerySerializer
 from .admin_base import (
+    OperatorAuditMixin,
     PaymentAdminListCreateAPIView,
     PaymentAdminRetrieveUpdateAPIView,
 )
@@ -58,7 +59,25 @@ class PaymentAdminPayoutSerializer(serializers.ModelSerializer):
         )
 
 
-class PaymentAdminPayoutWriteSerializer(serializers.ModelSerializer):
+# What a paid-out payout no longer changes: the money left, so its record stays as it was.
+PAID_PAYOUT_FROZEN_FIELDS = {
+    "status": "status",
+    "seller_account": "sellerAccountUuid",
+    "period_start": "periodStart",
+    "period_end": "periodEnd",
+    "gross_amount": "grossAmount",
+    "platform_fee_amount": "platformFeeAmount",
+    "provider_fee_amount": "providerFeeAmount",
+    "seller_amount": "sellerAmount",
+    "payout_amount": "payoutAmount",
+    "currency": "currency",
+    "paid_at": "paidAt",
+}
+
+
+class PaymentAdminPayoutWriteSerializer(OperatorAuditMixin, serializers.ModelSerializer):
+    audit_event_type = PaymentProviderEventType.PAYOUT_CHANGED
+
     sellerAccountUuid = serializers.UUIDField(write_only=True)
     status = serializers.ChoiceField(choices=PaymentPayoutStatus.choices, required=False)
     periodStart = serializers.DateField(source="period_start")
@@ -126,6 +145,15 @@ class PaymentAdminPayoutWriteSerializer(serializers.ModelSerializer):
         if self.instance is not None:
             period_start = period_start or self.instance.period_start
             period_end = period_end or self.instance.period_end
+        if self.instance is not None and self.instance.status == PaymentPayoutStatus.PAID:
+            for field, name in PAID_PAYOUT_FROZEN_FIELDS.items():
+                if field in attrs and attrs[field] != getattr(self.instance, field):
+                    raise serializers.ValidationError(
+                        {
+                            name: "Wypłacona wypłata nie zmienia już kwot, konta, okresu ani statusu."
+                        },
+                        code="payout_paid_is_final",
+                    )
         if period_start and period_end and period_end < period_start:
             raise serializers.ValidationError(
                 {"periodEnd": "Koniec okresu nie może być wcześniejszy niż początek."},

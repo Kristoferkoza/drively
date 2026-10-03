@@ -116,6 +116,18 @@ danych zabiera akceptację**, bo zaakceptowany był poprzedni zestaw numerów, a
 rachunek, który zmienia się bez niczyjej wiedzy, to droga do przelewu w złe
 miejsce.
 
+Akceptacja to osobna akcja operatora płatności (`POST
+/api/v1/payments/admin/seller-accounts/<uuid>/approve/` albo akcja
+„Zatwierdź” w panelu administracyjnym Django) i **odmawia, gdy szkoła nie
+złożyła danych firmy**. Zwykła edycja konta nie ustawi statusu aktywnego. Konto
+po utworzeniu nie zmienia właściciela (typu i źródła), a zmiana operatora albo
+konta u operatora, czyli celu, na który trafiają pieniądze, zabiera akceptację
+tak samo jak ponowne wysłanie danych. Wypłata oznaczona jako wypłacona nie
+zmienia już kwot, konta, okresu, daty wypłaty ani statusu; można jej tylko
+dopisać notatkę. Każdy zapis operatora na koncie i na wypłacie zostawia zdarzenie
+z autorem, czasem i tym, co się zmieniło, a panel administracyjny Django pokazuje
+konta i wypłaty tylko do odczytu, żeby nie dało się tego obejść.
+
 Dane firmy widzi każdy z dostępem do finansów, ale wysłać je może tylko ktoś z
 prawem zarządzania finansami.
 

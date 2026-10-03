@@ -93,6 +93,12 @@ def test_approval_is_what_lets_a_school_sell(school):
 
 
 def test_resubmitting_takes_the_approval_away(school):
+    submit_school_company_data(
+        school=school,
+        tax_id=VALID_TAX_ID,
+        registry_id=VALID_REGISTRY_ID,
+        bank_account=VALID_BANK_ACCOUNT,
+    )
     approve_school_seller_account(school)
 
     submit_school_company_data(
@@ -144,6 +150,12 @@ def test_a_school_pending_verification_cannot_accept_payments(school):
 
 
 def test_an_approved_school_can_accept_payments(school):
+    submit_school_company_data(
+        school=school,
+        tax_id=VALID_TAX_ID,
+        registry_id=VALID_REGISTRY_ID,
+        bank_account=VALID_BANK_ACCOUNT,
+    )
     approve_school_seller_account(school)
 
     assert school_can_accept_payments(school) is True

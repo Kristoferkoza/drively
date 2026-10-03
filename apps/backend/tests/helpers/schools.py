@@ -7,7 +7,10 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
-from apps.payments.seller_accounts import approve_school_seller_account
+from apps.payments.seller_accounts import (
+    approve_school_seller_account,
+    submit_school_company_data,
+)
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -129,8 +132,19 @@ def create_selling_school(name="OSK AutoStart"):
     purchase rather than the onboarding rule.
     """
     school = create_school(name)
-    approve_school_seller_account(school)
+    approve_school_for_sale(school)
     return school
+
+
+def approve_school_for_sale(school):
+    """Company data given and approved: the onboarding a purchase test is not about."""
+    submit_school_company_data(
+        school=school,
+        tax_id="5272559528",
+        registry_id="123456785",
+        bank_account="PL17105014451000000098765430",
+    )
+    return approve_school_seller_account(school)
 
 
 def give_public_reviews(school, *ratings: int, category_code: str = "B"):

@@ -6,7 +6,6 @@ import pytest
 from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
-from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -15,6 +14,7 @@ from apps.schools.models import (
     SchoolCourseOffer,
 )
 from tests.helpers.api import authenticated_client
+from tests.helpers.schools import approve_school_for_sale
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -27,7 +27,7 @@ def _selling_school(**fields):
     the enrollment checkout, not the gate in front of it.
     """
     school = DrivingSchool.objects.create(**fields)
-    approve_school_seller_account(school)
+    approve_school_for_sale(school)
     return school
 
 

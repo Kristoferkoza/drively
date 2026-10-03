@@ -170,7 +170,8 @@ def test_staff_can_manage_seller_accounts_and_provider_payout_snapshots():
         "/api/v1/payments/admin/payouts/",
         {
             "sellerAccountUuid": seller_uuid,
-            "status": PaymentPayoutStatus.PAID,
+            # Pending, not paid: a paid payout keeps its status (test_admin_seller_accounts_guard).
+            "status": PaymentPayoutStatus.PENDING,
             "periodStart": "2026-06-01",
             "periodEnd": "2026-06-30",
             "grossAmount": 12000,

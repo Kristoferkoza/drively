@@ -3,12 +3,13 @@
 ``ensure`` rather than sync: an ``update_or_create`` rewrote the row with its starting defaults on every checkout, so a suspension survived only until the next purchase; the display name is the one field that keeps following its source.
 """
 
-from django.db import connection
+from django.db import connection, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from .choices import (
     PaymentProvider,
+    PaymentProviderEventType,
     PaymentSellerAccountStatus,
     PaymentSellerAccountType,
     PaymentSellerOnboardingStatus,
@@ -19,6 +20,7 @@ from .company_data import (
     validate_registry_id,
     validate_tax_id,
 )
+from .events import field_changes, record_operator_write
 from .models import PaymentSellerAccount
 
 # The `source_type` a school's own seller account is filed under. Named once
@@ -126,13 +128,42 @@ def submit_school_company_data(
     return seller_account
 
 
-def approve_school_seller_account(school) -> PaymentSellerAccount:
-    """Lets a school sell. The one step a human takes in this flow."""
-    seller_account = ensure_school_seller_account(school)
-    seller_account.status = PaymentSellerAccountStatus.ACTIVE
-    seller_account.onboarding_status = PaymentSellerOnboardingStatus.ACTIVE
-    seller_account.save(update_fields=["status", "onboarding_status", "updated_at"])
+def approve_seller_account(seller_account: PaymentSellerAccount, *, actor) -> PaymentSellerAccount:
+    """Lets a seller sell. The one step a human takes in this flow, and only on numbers the seller gave.
+
+    The only way to ACTIVE: the admin write serializers refuse that status, so who approved what stays on record.
+    """
+    with transaction.atomic():
+        seller_account = PaymentSellerAccount.objects.select_for_update().get(pk=seller_account.pk)
+        if seller_account.company_data_submitted_at is None:
+            raise DRFValidationError(
+                {"detail": ("Konto nie ma złożonych danych firmy, więc nie można go zatwierdzić.")},
+                code="company_data_missing",
+            )
+        before = {
+            "status": seller_account.status,
+            "onboarding_status": seller_account.onboarding_status,
+        }
+        seller_account.status = PaymentSellerAccountStatus.ACTIVE
+        seller_account.onboarding_status = PaymentSellerOnboardingStatus.ACTIVE
+        seller_account.save(update_fields=["status", "onboarding_status", "updated_at"])
+        record_operator_write(
+            event_type=PaymentProviderEventType.SELLER_ACCOUNT_APPROVED,
+            subject=seller_account,
+            actor=actor,
+            changes=field_changes(
+                before=before,
+                after={
+                    "status": seller_account.status,
+                    "onboarding_status": seller_account.onboarding_status,
+                },
+            ),
+        )
     return seller_account
+
+
+def approve_school_seller_account(school, *, actor=None) -> PaymentSellerAccount:
+    return approve_seller_account(ensure_school_seller_account(school), actor=actor)
 
 
 def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:

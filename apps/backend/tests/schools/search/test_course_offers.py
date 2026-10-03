@@ -2,7 +2,6 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
-from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import (
     CourseTheoryMode,
     DrivingSchool,
@@ -12,7 +11,7 @@ from apps.schools.models import (
     SchoolServiceFulfillmentType,
     SchoolServiceType,
 )
-from tests.helpers.schools import create_vehicle
+from tests.helpers.schools import approve_school_for_sale, create_vehicle
 
 pytestmark = pytest.mark.django_db
 
@@ -150,7 +149,7 @@ def test_course_offer_detail_reports_school_can_accept_payments_once_approved():
         category=category_b,
         base_price=3900,
     )
-    approve_school_seller_account(school)
+    approve_school_for_sale(school)
 
     response = APIClient().get(f"/api/v1/schools/course-offers/{offer.uuid}/")
 

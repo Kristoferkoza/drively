@@ -211,3 +211,6 @@ class PaymentProviderEventType(models.TextChoices):
     BILLING_DOCUMENT_ISSUED = "BILLING_DOCUMENT_ISSUED", "Wystawienie dokumentu sprzedaży"
     COMPLAINT_CREATED = "COMPLAINT_CREATED", "Utworzenie zgłoszenia płatniczego"
     COMPLAINT_UPDATED = "COMPLAINT_UPDATED", "Aktualizacja zgłoszenia płatniczego"
+    SELLER_ACCOUNT_CHANGED = "SELLER_ACCOUNT_CHANGED", "Zmiana konta rozliczeniowego"
+    SELLER_ACCOUNT_APPROVED = "SELLER_ACCOUNT_APPROVED", "Zatwierdzenie konta rozliczeniowego"
+    PAYOUT_CHANGED = "PAYOUT_CHANGED", "Zmiana wypłaty"

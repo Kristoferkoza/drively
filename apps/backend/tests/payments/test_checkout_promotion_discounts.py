@@ -20,10 +20,9 @@ from apps.payments.models import (
     PaymentProviderEvent,
     PaymentSubscription,
 )
-from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import DrivingSchool, SchoolCourseOffer
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import get_category
+from tests.helpers.schools import approve_school_for_sale, get_category
 from tests.helpers.users import create_user
 from tests.payments.helpers import subscription_checkout_payload
 
@@ -39,7 +38,7 @@ def _enroll_with_promotion_code(email: str, *, base_price: int, promotion_code: 
     school = DrivingSchool.objects.create(name="OSK Promocje Drively", city="Warszawa")
     # A school in onboarding cannot sell; this test is about the
     # commission split, not about the gate.
-    approve_school_seller_account(school)
+    approve_school_for_sale(school)
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=get_category("B"),

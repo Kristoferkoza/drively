@@ -11,6 +11,7 @@ OPERATIONS_WITHOUT_REQUEST_BODY = frozenset(
         "POST /api/v1/auth/notifications/{notification_uuid}/read/",
         "POST /api/v1/driver-zone/posts/{post_uuid}/completed-material/",
         "POST /api/v1/driver-zone/posts/{post_uuid}/saved-material/",
+        "POST /api/v1/payments/admin/seller-accounts/{seller_account_uuid}/approve/",
         "POST /api/v1/payments/checkout-sessions/{session_uuid}/complaints/{complaint_uuid}/cancel/",
         "POST /api/v1/schools/admin/course-offers/{offer_uuid}/verification/",
         "POST /api/v1/schools/memberships/{school_uuid}/availability/date-exceptions/",

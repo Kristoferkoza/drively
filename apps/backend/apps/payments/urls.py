@@ -29,6 +29,7 @@ from .api.admin_promotion_codes import (
 )
 from .api.admin_promotion_redemptions import PaymentAdminPromotionRedemptionListView
 from .api.admin_seller_accounts import (
+    PaymentAdminSellerAccountApproveView,
     PaymentAdminSellerAccountDetailView,
     PaymentAdminSellerAccountListCreateView,
 )
@@ -177,6 +178,11 @@ admin_catalog_urlpatterns = [
         "admin/seller-accounts/<uuid:seller_account_uuid>/",
         PaymentAdminSellerAccountDetailView.as_view(),
         name="payment-admin-seller-account-detail",
+    ),
+    path(
+        "admin/seller-accounts/<uuid:seller_account_uuid>/approve/",
+        PaymentAdminSellerAccountApproveView.as_view(),
+        name="payment-admin-seller-account-approve",
     ),
     path(
         "admin/payouts/",

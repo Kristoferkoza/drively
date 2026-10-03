@@ -6,9 +6,9 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.payments.models import PaymentSellerAccount
-from apps.payments.seller_accounts import approve_school_seller_account
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    approve_school_for_sale,
     create_membership,
     create_school,
     create_user,
@@ -80,7 +80,7 @@ def test_a_number_with_a_typo_comes_back_as_a_field_error():
 
 def test_reading_shows_whether_the_school_may_sell():
     school = create_school("OSK Zatwierdzona")
-    approve_school_seller_account(school)
+    approve_school_for_sale(school)
     viewer = create_user("seller-viewer@example.com")
     create_membership(viewer, school, {"canViewFinances": True}, categories=["B"])
 
