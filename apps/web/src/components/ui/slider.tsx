@@ -6,14 +6,20 @@ import { Slider as SliderPrimitive } from 'radix-ui';
 
 import { cn } from '@/lib/cn';
 
+// A slider without a name reads as a bare "slider", so every use has to give one.
+type SliderProps = React.ComponentProps<typeof SliderPrimitive.Root> &
+    ({ 'aria-label': string } | { 'aria-labelledby': string });
+
 const Slider = ({
     className,
     defaultValue,
     value,
     min = 0,
     max = 100,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
     ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) => {
+}: SliderProps) => {
     const _values = React.useMemo(
         () =>
             Array.isArray(value)
@@ -51,9 +57,12 @@ const Slider = ({
                 />
             </SliderPrimitive.Track>
             {Array.from({ length: _values.length }, (_, index) => (
+                // Radix gives the thumb the slider role, not the root, so the name goes here.
                 <SliderPrimitive.Thumb
                     data-slot="slider-thumb"
                     key={index}
+                    aria-label={ariaLabel}
+                    aria-labelledby={ariaLabelledBy}
                     className="border-primary focus-visible:focus-ring hover:ring-ring/30 block size-4 shrink-0 rounded-full border bg-white transition-[color,box-shadow] hover:ring-4 disabled:pointer-events-none disabled:opacity-50"
                 />
             ))}

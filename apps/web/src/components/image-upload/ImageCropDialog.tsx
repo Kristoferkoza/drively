@@ -66,7 +66,7 @@ const ImageCropDialogContent = ({
     returnFocusRef,
 }: ImageCropDialogProps) => {
     const previewId = React.useId();
-    const zoomInputId = React.useId();
+    const zoomLabelId = React.useId();
     const [zoom, setZoom] = React.useState(1);
     const [crop, setCrop] = React.useState<CropperPoint>({ x: 0, y: 0 });
     const [cropArea, setCropArea] = React.useState<CropperAreaData | null>(
@@ -170,12 +170,12 @@ const ImageCropDialogContent = ({
 
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between gap-3">
-                                    <label
-                                        htmlFor={zoomInputId}
+                                    <span
+                                        id={zoomLabelId}
                                         className="text-sm font-bold"
                                     >
                                         Przybliżenie
-                                    </label>
+                                    </span>
                                     <Button
                                         type="button"
                                         variant="ghost"
@@ -188,7 +188,7 @@ const ImageCropDialogContent = ({
                                     </Button>
                                 </div>
                                 <Slider
-                                    id={zoomInputId}
+                                    aria-labelledby={zoomLabelId}
                                     min={1}
                                     max={4}
                                     step={0.05}
