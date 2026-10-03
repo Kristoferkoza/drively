@@ -67,10 +67,7 @@ def manually_resolve_checkout_session(
     }
 
     session.status = target_status
-    session.failure_reason = get_manual_checkout_failure_reason(
-        target_status=target_status,
-        reason=normalized_reason,
-    )
+    session.failure_reason = get_manual_checkout_failure_reason(target_status=target_status)
     session.completed_at = resolved_at if target_status == CheckoutSessionStatus.SUCCEEDED else None
     session.metadata = metadata
     session.save(
@@ -97,7 +94,7 @@ def manually_resolve_checkout_session(
 
     apply_terminal_checkout_effects(
         session,
-        cancellation_reason=session.failure_reason or normalized_reason,
+        cancellation_reason=session.failure_reason,
     )
 
     record_provider_event(

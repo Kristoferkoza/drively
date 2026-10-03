@@ -121,7 +121,7 @@ def test_staff_can_mark_pending_checkout_as_failed(user):
         f"/api/v1/payments/admin/checkout-sessions/{checkout_session.uuid}/resolve/",
         {
             "targetStatus": CheckoutSessionStatus.FAILED,
-            "reason": "Operator potwierdził odrzucenie płatności.",
+            "reason": "Podejrzenie nadużycia, karta zgłoszona przez bank.",
         },
         format="json",
     )
@@ -129,7 +129,26 @@ def test_staff_can_mark_pending_checkout_as_failed(user):
     assert response.status_code == 200
     checkout_session.refresh_from_db()
     assert checkout_session.status == CheckoutSessionStatus.FAILED
-    assert checkout_session.failure_reason == "Operator potwierdził odrzucenie płatności."
+    # The operator's note is internal: the payer reads a fixed sentence for the status.
+    assert checkout_session.failure_reason == (
+        "Płatność się nie powiodła. Jeśli pieniądze zeszły z konta, skontaktuj się z obsługą."
+    )
+    assert checkout_session.metadata["manualResolution"]["reason"] == (
+        "Podejrzenie nadużycia, karta zgłoszona przez bank."
+    )
+    assert (
+        PaymentProviderEvent.objects.get(
+            checkout_session=checkout_session,
+            provider=PaymentProvider.MANUAL,
+            event_type=PaymentProviderEventType.CHECKOUT_FAILED,
+        ).payload["reason"]
+        == "Podejrzenie nadużycia, karta zgłoszona przez bank."
+    )
+    payer_view = authenticated_client(user).get(
+        f"/api/v1/payments/checkout-sessions/{checkout_session.uuid}/"
+    )
+    assert payer_view.status_code == 200
+    assert "nadużycia" not in str(payer_view.data)
     assert checkout_session.access_granted is False
     assert PaymentOrder.objects.get(checkout_session=checkout_session).status == (
         PaymentOrderStatus.FAILED

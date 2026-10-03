@@ -10,10 +10,20 @@ MANUAL_CHECKOUT_TRANSACTION_STATUSES: dict[str, str] = {
 }
 
 
-def get_manual_checkout_failure_reason(*, target_status: str, reason: str) -> str:
-    if target_status == CheckoutSessionStatus.SUCCEEDED:
-        return ""
-    return reason.strip()[:255]
+# What the payer reads after a manual resolution. The operator's reason is an internal note
+# that stays in the metadata and the provider event, never on the payer's screen.
+MANUAL_CHECKOUT_FAILURE_MESSAGES: dict[str, str] = {
+    CheckoutSessionStatus.SUCCEEDED: "",
+    CheckoutSessionStatus.FAILED: (
+        "Płatność się nie powiodła. Jeśli pieniądze zeszły z konta, skontaktuj się z obsługą."
+    ),
+    CheckoutSessionStatus.CANCELLED: "Płatność została anulowana przez obsługę.",
+    CheckoutSessionStatus.EXPIRED: "Płatność wygasła bez potwierdzenia od operatora płatności.",
+}
+
+
+def get_manual_checkout_failure_reason(*, target_status: str) -> str:
+    return MANUAL_CHECKOUT_FAILURE_MESSAGES[target_status]
 
 
 def update_latest_transaction_for_manual_checkout_resolution(
@@ -26,10 +36,7 @@ def update_latest_transaction_for_manual_checkout_resolution(
 ) -> PaymentTransaction:
     payment_transaction = get_latest_transaction_for_session(session)
     transaction_status = MANUAL_CHECKOUT_TRANSACTION_STATUSES[target_status]
-    failure_reason = get_manual_checkout_failure_reason(
-        target_status=target_status,
-        reason=reason,
-    )
+    failure_reason = get_manual_checkout_failure_reason(target_status=target_status)
     metadata = {
         "source": "manual_admin_resolution",
         "targetCheckoutStatus": target_status,
