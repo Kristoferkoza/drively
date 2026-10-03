@@ -9,7 +9,13 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from apps.common.models import fit_to_column
 
-from ..models import CourseClosureReason, CourseEnrollment, CourseEnrollmentStatus
+from ..models import (
+    CourseClosureReason,
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    DrivingLesson,
+    DrivingLessonStatus,
+)
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import get_theory_attendance_summary
 from .completion_certificates import REQUIREMENT_LABELS, evaluate_completion_eligibility
@@ -32,6 +38,22 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
         raise DRFValidationError(
             {"detail": "Ten kurs został już zamknięty. Wznowienie szkolenia to nowy zapis."},
             code="course_already_closed",
+        )
+
+    # A closed course can no longer settle its lessons, so a future one would hang in two
+    # calendars; the office cancels it knowingly rather than the closure doing it quietly.
+    upcoming = list(
+        DrivingLesson.objects.filter(
+            enrollment=locked,
+            status=DrivingLessonStatus.SCHEDULED,
+            starts_at__gt=timezone.now(),
+        )
+        .order_by("starts_at")
+        .values_list("starts_at", flat=True)
+    )
+    if upcoming:
+        raise DRFValidationError(
+            {"detail": _scheduled_lessons_message(upcoming)}, code="course_has_scheduled_lessons"
         )
 
     # The register entry reads "ukończone" for good, so it carries the same
@@ -98,6 +120,22 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
         ]
     )
     return locked
+
+
+LISTED_LESSONS = 5
+
+
+def _scheduled_lessons_message(starts):
+    """The refusal names the lessons, since every client shows only `detail`."""
+    listed = ", ".join(
+        timezone.localtime(start).strftime("%d.%m.%Y %H:%M") for start in starts[:LISTED_LESSONS]
+    )
+    rest = len(starts) - LISTED_LESSONS
+    more = f" i jeszcze {rest}" if rest > 0 else ""
+    return (
+        f"Kurs ma zaplanowane jazdy: {listed}{more}. "
+        "Odwołaj je przed zamknięciem kursu, po zamknięciu nie da się ich rozliczyć."
+    )
 
 
 def is_enrollment_closed(enrollment):

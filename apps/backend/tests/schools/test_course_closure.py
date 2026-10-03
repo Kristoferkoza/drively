@@ -2,10 +2,12 @@
 ust. 1 pkt 4 a report within 14 days, both counted from that moment.
 """
 
+import re
 from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
@@ -23,6 +25,7 @@ from apps.schools.services.course_closure import close_course_enrollment
 from apps.users.services.anonymization import anonymize_user
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_enrollment,
     create_lesson_fixture,
     create_membership,
@@ -242,6 +245,70 @@ def test_interrupting_is_allowed_whatever_the_conditions():
     assert response.status_code == 201
     enrollment.refresh_from_db()
     assert enrollment.closure_reason == "INTERRUPTED"
+
+
+def _lesson_on(enrollment, instructor, starts_at, status=DrivingLessonStatus.SCHEDULED):
+    return create_driving_lesson(
+        enrollment=enrollment,
+        school=enrollment.school,
+        instructor=instructor,
+        category=get_category("B"),
+        starts_at=starts_at,
+        status=status,
+    )
+
+
+def test_closing_refuses_a_course_with_a_lesson_still_ahead_and_names_it():
+    """A closed course cannot settle its lessons, so the office cancels them first."""
+    school = create_school("OSK Zamkniecie Jazda")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    starts_at = timezone.now() + timedelta(days=3)
+    _lesson_on(enrollment, manager, starts_at)
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "INTERRUPTED"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "course_has_scheduled_lessons" in str(response.data["codes"])
+    assert timezone.localtime(starts_at).strftime("%d.%m.%Y %H:%M") in str(response.data)
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is None
+
+
+def test_a_cancelled_or_an_unsettled_past_lesson_does_not_hold_the_closure_up():
+    school = create_school("OSK Zamkniecie Bez Przyszlych")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    _lesson_on(
+        enrollment,
+        manager,
+        timezone.now() + timedelta(days=3),
+        status=DrivingLessonStatus.CANCELLED,
+    )
+    _lesson_on(enrollment, manager, timezone.now() - timedelta(days=3))
+
+    closed = close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=manager.user)
+
+    assert closed.closed_at is not None
+
+
+def test_a_long_list_of_lessons_ahead_is_cut_to_the_first_five():
+    school = create_school("OSK Zamkniecie Wiele Jazd")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    for day in range(1, 8):
+        _lesson_on(enrollment, manager, timezone.now() + timedelta(days=day))
+
+    with pytest.raises(ValidationError) as refused:
+        close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=manager.user)
+
+    message = str(refused.value.detail["detail"])
+    assert len(re.findall(r"\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}", message)) == 5
+    assert "i jeszcze 2." in message
 
 
 def test_the_service_refuses_completion_with_the_missing_conditions():

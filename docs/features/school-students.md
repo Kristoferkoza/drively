@@ -283,6 +283,12 @@ zaznaczonego z góry.
 Zamknięcie zapisuje datę, liczbę zrealizowanych godzin teorii i praktyki oraz
 osobę, która go dokonała.
 
+Kursu, który ma jeszcze zaplanowaną jazdę w przyszłości, nie da się zamknąć.
+Serwer odmawia z listą terminów tych jazd (pięć pierwszych i liczba pozostałych),
+a biuro odwołuje je świadomie przed zamknięciem, bo po nim jazdy nie dałoby się
+już rozliczyć. Jazda odwołana nie przeszkadza, podobnie jak jazda z przeszłości,
+której nikt nie rozliczył. Przypomnienia o jazdach nie idą do kursów zamkniętych.
+
 Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 
 - wpis trafia do ksiazki ewidencji osob szkolonych (wymog § 17),

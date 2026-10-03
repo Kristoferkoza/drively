@@ -68,6 +68,8 @@ def generate_lesson_reminders() -> dict:
             starts_at__gte=earliest,
             starts_at__lte=window_end,
             enrollment__isnull=False,
+            # A closed course settles nothing more, so its leftover lessons are not announced.
+            enrollment__closed_at__isnull=True,
         )
         .select_related("enrollment__user", "school", "instructor__user")
         .order_by("starts_at", "id")

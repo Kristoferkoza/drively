@@ -135,6 +135,17 @@ def test_a_cancelled_lesson_is_not_reminded_about():
     assert _reminders(lesson.enrollment.user).count() == 0
 
 
+def test_a_lesson_of_a_closed_course_is_not_reminded_about():
+    school = create_school("OSK Przypomnienia Zamkniety")
+    lesson = _lesson(school, starts_in=timedelta(hours=8), slug="g")
+    lesson.enrollment.closed_at = timezone.now()
+    lesson.enrollment.save(update_fields=["closed_at"])
+
+    generate_lesson_reminders()
+
+    assert _reminders(lesson.enrollment.user).count() == 0
+
+
 def test_turning_e_mail_off_keeps_the_reminder_in_the_inbox():
     """Two switches, two meanings: reminders on, e-mail off."""
     school = create_school("OSK Przypomnienia Bez Maila")
