@@ -27,6 +27,12 @@ export const ACCEPTED_ADVISORIES = new Map([
             reason: 'node-forge reaches the repo only through @expo/cli, which uses it for iOS code signing (expo run:ios) and expo-updates manifest signing; the app runs in Expo Go, signs nothing and verifies no RSA signature, and no node-forge release fixes it yet',
         },
     ],
+    [
+        '1240992',
+        {
+            reason: 'braces reaches the repo only through build and test tooling (micromatch under Jest, Metro, fast-glob and Tailwind, which NativeWind runs at build time), which expands glob patterns from our own configuration and never from a request; no braces release fixes it yet',
+        },
+    ],
 ]);
 
 export function meetsThreshold(severity, threshold = THRESHOLD) {
