@@ -15,6 +15,7 @@ from .events import build_provider_event_id, record_provider_event
 from .exceptions import PaymentCheckoutError
 from .models import (
     PaymentCheckoutSession,
+    PaymentEntitlement,
     PaymentOrder,
     PaymentProviderEvent,
     PaymentRefund,
@@ -126,7 +127,15 @@ def revoke_access_after_full_refund(session: PaymentCheckoutSession) -> None:
         return
 
     now = timezone.now()
-    entitlements = session.entitlements.filter(status=PaymentEntitlementStatus.ACTIVE)
+    # A promotion bonus reaches this payment only through its redemption, yet was bought
+    # with it; the payer's own only, so a redemption relinked in the admin reaches no one else.
+    bonuses = session.promotion_redemptions.exclude(bonus_entitlement=None).values(
+        "bonus_entitlement"
+    )
+    entitlements = PaymentEntitlement.objects.filter(
+        models.Q(checkout_session=session) | models.Q(pk__in=bonuses, user=session.user),
+        status=PaymentEntitlementStatus.ACTIVE,
+    )
     for entitlement in entitlements:
         metadata = dict(entitlement.metadata or {})
         metadata["revokedBy"] = "payment_refund"

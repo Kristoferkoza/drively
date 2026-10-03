@@ -143,8 +143,8 @@ wrocily. Dopiero potwierdzenie operatora (automatyczne w tle albo reczne przez
 obsluge, patrz "Obsluga i administracja") przestawia zwrot na zrealizowany
 albo nieudany - dostep i status zamowienia zmieniaja sie dopiero wtedy.
 
-- **Pelny zwrot zrealizowany** - oznacza zamowienie jako zwrocone, odbiera dostep z tego zakupu i anuluje powiazana subskrypcje.
-- **Czesciowy zwrot zrealizowany** - zwraca czesc kwoty, ale nie odbiera dostepu.
+- **Pelny zwrot zrealizowany** - oznacza zamowienie jako zwrocone, odbiera dostep z tego zakupu, razem z bonusem z kodu promocyjnego uzytego przy tej platnosci, i anuluje powiazana subskrypcje.
+- **Czesciowy zwrot zrealizowany** - zwraca czesc kwoty, ale nie odbiera dostepu ani bonusu.
 - **Zwrot nieudany** - operator nie potwierdzil zwrotu; dostep i status zamowienia zostaja bez zmian, a uzytkownik dostaje powiadomienie z prosba o kontakt z obsluga.
 
 Zwrot najczesciej powstaje po zaakceptowanej reklamacji z prosba o zwrot.
