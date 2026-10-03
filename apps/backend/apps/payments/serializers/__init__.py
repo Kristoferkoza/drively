@@ -11,6 +11,7 @@ from .admin import (
     PaymentAdminTransactionSerializer,
 )
 from .base import (
+    PaymentAdminEntitlementSerializer,
     PaymentBillingDocumentSerializer,
     PaymentCheckoutConsentDefinitionSerializer,
     PaymentCheckoutConsentSerializer,
@@ -57,6 +58,7 @@ __all__ = [
     "PaymentAccessSummaryResponseSerializer",
     "PaymentAccessSummarySerializer",
     "PaymentAdminCheckoutResolveSerializer",
+    "PaymentAdminEntitlementSerializer",
     "PaymentAdminOrderSerializer",
     "PaymentAdminRefundCreateSerializer",
     "PaymentAdminRefundResolveSerializer",

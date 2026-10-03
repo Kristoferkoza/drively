@@ -18,9 +18,6 @@ const paymentEntitlementSchema = z.object({
         'SUPPORT',
         'SCHOOL',
     ]),
-    grantReason: z.string(),
-    grantReference: z.string(),
-    grantedByEmail: z.string().nullable(),
     // The backend's enforcement rule; `status` stays ACTIVE past the end of a grant.
     isActive: z.boolean(),
 });

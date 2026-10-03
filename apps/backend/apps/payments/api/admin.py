@@ -20,12 +20,12 @@ from ..selectors.orders import (
 )
 from ..serializers import (
     PaymentAdminCheckoutResolveSerializer,
+    PaymentAdminEntitlementSerializer,
     PaymentAdminOrderSerializer,
     PaymentAdminRefundCreateSerializer,
     PaymentAdminRefundResolveSerializer,
     PaymentAdminTransactionSerializer,
     PaymentCheckoutSessionSerializer,
-    PaymentEntitlementSerializer,
     PaymentOperationsSummarySerializer,
     PaymentProviderEventSerializer,
     PaymentRefundSerializer,
@@ -136,10 +136,10 @@ class PaymentAdminSubscriptionListView(PaymentAdminListMixin, generics.ListAPIVi
         )
 
 
-@extend_schema(responses=paginated_list_response(PaymentEntitlementSerializer))
+@extend_schema(responses=paginated_list_response(PaymentAdminEntitlementSerializer))
 class PaymentAdminEntitlementListView(PaymentAdminListMixin, generics.ListAPIView):
     permission_classes = (IsPaymentAdmin,)
-    serializer_class = PaymentEntitlementSerializer
+    serializer_class = PaymentAdminEntitlementSerializer
 
     query_serializer_class = EntitlementListQuerySerializer
 

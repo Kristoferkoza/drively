@@ -254,15 +254,12 @@ class PaymentEntitlementSerializer(serializers.ModelSerializer):
     productCode = serializers.CharField(source="product.code", allow_null=True)
     checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid", allow_null=True)
     grantSource = serializers.CharField(source="grant_source")
-    grantReason = serializers.CharField(source="grant_reason", allow_blank=True)
-    grantReference = serializers.CharField(source="grant_reference", allow_blank=True)
-    grantedByEmail = serializers.EmailField(source="granted_by.email", allow_null=True)
     # Whether theory honours it now; `status` alone stays ACTIVE past the end of a grant.
     isActive = serializers.SerializerMethodField()
 
     class Meta:
         model = PaymentEntitlement
-        fields = (
+        fields: tuple[str, ...] = (
             "uuid",
             "code",
             "label",
@@ -272,14 +269,27 @@ class PaymentEntitlementSerializer(serializers.ModelSerializer):
             "productCode",
             "checkoutSessionUuid",
             "grantSource",
-            "grantReason",
-            "grantReference",
-            "grantedByEmail",
             "isActive",
         )
 
     def get_isActive(self, entitlement) -> bool:
         return entitlement_is_active(entitlement, timezone.now())
+
+
+# The owner never sees who granted access or the note they wrote; the operator does.
+class PaymentAdminEntitlementSerializer(PaymentEntitlementSerializer):
+    grantReason = serializers.CharField(source="grant_reason", allow_blank=True)
+    grantReference = serializers.CharField(source="grant_reference", allow_blank=True)
+    grantedByEmail = serializers.EmailField(source="granted_by.email", allow_null=True)
+
+    class Meta(PaymentEntitlementSerializer.Meta):
+        fields = (
+            *(name for name in PaymentEntitlementSerializer.Meta.fields if name != "isActive"),
+            "grantReason",
+            "grantReference",
+            "grantedByEmail",
+            "isActive",
+        )
 
 
 # Read side of `ActivationWindowFields` plus the timestamps, for the admin payloads built on it.

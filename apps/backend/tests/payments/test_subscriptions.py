@@ -22,7 +22,7 @@ from apps.payments.models import (
 from apps.payments.subscriptions import expire_payment_subscriptions
 from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
-from tests.payments.helpers import SUBSCRIPTION_CHECKOUT_CONSENTS
+from tests.payments.helpers import SUBSCRIPTION_CHECKOUT_CONSENTS, create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
 
@@ -282,9 +282,14 @@ def test_manual_entitlement_grant_is_audited_and_listed(user, django_user_model)
     assert response.data[0]["code"] == THEORY_ACCESS_ENTITLEMENT
     assert response.data[0]["checkoutSessionUuid"] is None
     assert response.data[0]["grantSource"] == PaymentEntitlementGrantSource.MANUAL
-    assert response.data[0]["grantReason"] == "Ręczny grant testowy"
-    assert response.data[0]["grantReference"] == "SUPPORT-GRANT-001"
-    assert response.data[0]["grantedByEmail"] == "support@example.com"
+    # Who granted it and why is the operator's note, never shown to the person it was granted to.
+    assert not {"grantReason", "grantReference", "grantedByEmail"} & set(response.data[0])
+
+    admin = authenticated_client(create_payment_admin_user("grant-reader@example.com"))
+    [listed] = admin.get("/api/v1/payments/admin/entitlements/").data["items"]
+    assert listed["grantReason"] == "Ręczny grant testowy"
+    assert listed["grantReference"] == "SUPPORT-GRANT-001"
+    assert listed["grantedByEmail"] == "support@example.com"
 
 
 def test_manual_entitlement_grant_requires_future_expiration(user):

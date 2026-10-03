@@ -59,11 +59,6 @@ export const ProfileEntitlementsCard = ({
                                     ]
                                 }
                             </p>
-                            {entitlement.grantReason && (
-                                <p className="text-muted-foreground text-xs">
-                                    Powód: {entitlement.grantReason}
-                                </p>
-                            )}
                         </div>
                         <div className="space-y-2 sm:text-right">
                             <Badge

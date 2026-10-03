@@ -54,6 +54,10 @@ Dostęp od szkoły jest **zawsze na czas** i zawsze ma zapisany powód oraz osob
 która go nadała. Dostęp bez końca byłby abonamentem, za który nikt się nie
 umówił płacić, a dostęp bez powodu to wpis, którego rok później nikt nie umie
 ocenić. Kursant widzi datę końca u siebie, na karcie dostępu w module teorii.
+Powodu, notatki ani e-maila osoby, która nadała dostęp, kursant nie widzi w
+aplikacji: to wpis dla szkoły i operatora, a w polu „Powód” bywa np. „zaległość
+300 zł”. Kopia danych konta (art. 15 RODO) obejmuje dziś powód i referencję;
+czy tak ma zostać, rozstrzyga RODO-03 w `docs/backlog/zadania.md`.
 
 Najdalsza data, jaką biuro może wskazać, to **rok od dziś**. Jedno naciśnięcie
 klawisza robi z 2027 roku 2207, a stu lat darmowej teorii nic dalej by nie

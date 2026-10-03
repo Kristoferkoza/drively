@@ -17,6 +17,7 @@ API_SCHEMA_SETTINGS = {
             "apps.schools.models.choices.InstructorAssignmentProposalReason.choices"
         ),
         "PaymentComplaintStatusEnum": "apps.payments.choices.PaymentComplaintStatus.choices",
+        "PaymentEntitlementStatusEnum": "apps.payments.choices.PaymentEntitlementStatus.choices",
         "PaymentPayoutStatusEnum": "apps.payments.choices.PaymentPayoutStatus.choices",
         "PaymentPromotionRedemptionStatusEnum": (
             "apps.payments.choices.PaymentPromotionRedemptionStatus.choices"
