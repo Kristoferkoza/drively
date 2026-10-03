@@ -38,12 +38,16 @@ def pytest_configure():
 
 
 @pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_teardown(item):
+def pytest_runtest_teardown(item, nextitem):
     """Put the migration rows back after a transactional test flushed them, for the tests that
     merely run after it (worksteal moves both onto one worker). The tables are emptied first:
     the snapshot carries primary keys and lands cleanly only on empty tables.
     """
     yield
+    # After the last test the session teardown has already pointed the connection back at
+    # the development database, and a flush there empties it; no test is left to restore for.
+    if nextitem is None:
+        return
     marker = item.get_closest_marker("django_db")
     if marker is None:
         return

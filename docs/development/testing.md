@@ -143,7 +143,10 @@ every table, gets the rows the data migrations wrote loaded back right after
 it, because pytest-django's guarantee that such tests run last holds in one
 process and not under work stealing: the first parallel run found no licence
 categories and no payment catalog on the one worker that had stolen the
-transactional tests early.
+transactional tests early. Never after a process's last test, though: by then
+pytest-django has dropped the test database and pointed the connection back at
+the development one, and the flush emptied the dev stack's accounts, schools and
+question catalog.
 
 Run pytest directly in the container to scope a subset:
 
