@@ -80,6 +80,8 @@ def build_enrollment_documentation_card_payload(*, membership, enrollment_uuid):
     completeness = evaluate_enrollment_documentation(enrollment, entries=entries)
 
     return {
+        # For the access log; the serializer reads only the keys it declares.
+        "enrollment": enrollment,
         "school": get_school_documentation_header(membership.school),
         "course": {
             "enrollmentUuid": enrollment.uuid,

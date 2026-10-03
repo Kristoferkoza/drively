@@ -79,14 +79,21 @@ Chromium, carrying the caller's cookies, to a host of the caller's choosing.
 `getInternalWebUrl()` now falls back to `http://localhost:$PORT` instead; the
 image sets `INTERNAL_WEB_URL` explicitly.
 
+## The documentation access log
+
+Reading a course's training card, on the print page or inside an archive, writes
+one `ENROLLMENT_CARD_VIEWED` event on the enrollment (`SchoolStudentDocumentationCardView`),
+the actor being the session the archive's Chromium carries. Its address is the
+downloader's: `renderCourseDocuments` hands the download request's own
+`X-Forwarded-For` to the Chromium context, so the print pages reach the backend
+with the header the operator's browser would have sent, under the same
+`NUM_PROXIES` trust as every other panel call (`docs/development/rate-limiting.md`).
+The user agent is the web server's own (`node`), as for every read the panel
+makes through its server, so the log does not tell an archive read from a panel
+one; the address and the actor are what it records.
+
 ## Not checked, on purpose
 
-- **The documentation access log.** Reading a course's training card, whether
-  on the print page or inside an archive, writes no audit event: only the
-  per-lesson documentation views do. `docs/legal/umowa-powierzenia.md` lists an
-  access log of who read and exported the training card. The gap predates the
-  export, which only makes it larger, and closing it means deciding what one
-  bulk download records; it is row `EKSP-06` in `docs/backlog/zadania.md`.
 - **A profile left by a crash.** If the web process dies mid-render, Playwright
   cannot remove its temporary profile directory. The repository rules forbid
   reading browser profiles, so no leftover was opened; by Playwright's documented

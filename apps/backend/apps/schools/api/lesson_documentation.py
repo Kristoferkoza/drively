@@ -104,7 +104,7 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
 class SchoolStudentDocumentationCardView(APIView):
     """Read-only aggregated lesson documentation card for one enrollment.
 
-    ``completeness`` is the export-readiness validator rather than a second sum.
+    ``completeness`` is the export-readiness validator rather than a second sum. Every read is one access-log event on the enrollment, the print page and each archive included.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):
@@ -112,6 +112,15 @@ class SchoolStudentDocumentationCardView(APIView):
         payload = build_enrollment_documentation_card_payload(
             membership=membership,
             enrollment_uuid=enrollment_uuid,
+        )
+        record_lesson_documentation_audit_event(
+            action=LessonDocumentationAuditAction.ENROLLMENT_CARD_VIEWED,
+            membership=membership,
+            enrollment=payload["enrollment"],
+            actor=request.user,
+            metadata={"entryCount": payload["totals"]["entryCount"]},
+            ip_address=get_client_ip(request),
+            user_agent=_get_request_user_agent(request),
         )
         serializer = EnrollmentDocumentationCardResponseSerializer(
             payload,

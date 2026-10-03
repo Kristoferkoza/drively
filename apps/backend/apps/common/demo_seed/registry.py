@@ -117,5 +117,6 @@ def _purge_protected_lesson_documentation(live_objects) -> None:
     purge_lesson_documentation(
         lessons=DrivingLesson.objects.filter(
             Q(pk__in=lesson_ids) | Q(enrollment_id__in=enrollment_ids)
-        )
+        ),
+        enrollments=enrollment_ids,
     )

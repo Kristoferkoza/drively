@@ -157,12 +157,14 @@ class LessonDocumentationAuditLogAdmin(admin.ModelAdmin):
         "created_at",
         "school",
         "lesson",
+        "enrollment",
         "action",
         "actor",
         "membership",
     )
     search_fields = (
         "lesson__uuid",
+        "enrollment__uuid",
         "school__name",
         "actor__email",
         "actor__first_name",
@@ -173,6 +175,7 @@ class LessonDocumentationAuditLogAdmin(admin.ModelAdmin):
         "uuid",
         "school",
         "lesson",
+        "enrollment",
         "official_entry",
         "teaching_note",
         "membership",

@@ -246,7 +246,7 @@ class LessonTeachingNote(UuidModel, TimeStampedModel):
 class LessonDocumentationAuditLog(UuidModel):
     """Append-only audit event for lesson documentation access and changes.
 
-    The metadata holds structure only, never note contents or a personal identifier, and the log survives what it describes: ``PROTECT`` on the lesson too, an access log existing without an entry.
+    The metadata holds structure only, never note contents or a personal identifier, and the log survives what it describes: ``PROTECT`` on the lesson too, an access log existing without an entry. A read of the whole course card is one event on the enrollment, with no lesson.
     """
 
     school = models.ForeignKey(
@@ -258,6 +258,15 @@ class LessonDocumentationAuditLog(UuidModel):
         "schools.DrivingLesson",
         related_name="documentation_audit_logs",
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
+    enrollment = models.ForeignKey(
+        "schools.CourseEnrollment",
+        related_name="documentation_audit_logs",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
     )
     official_entry = models.ForeignKey(
         "schools.LessonOfficialEntry",
@@ -311,7 +320,18 @@ class LessonDocumentationAuditLog(UuidModel):
                 fields=("action", "created_at"),
                 name="les_doc_aud_action_date_idx",
             ),
+            models.Index(
+                fields=("school", "enrollment", "created_at"),
+                name="les_doc_aud_school_enrol_idx",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(lesson__isnull=False) | models.Q(enrollment__isnull=False),
+                name="les_doc_aud_lesson_or_enrollment",
+            ),
         ]
 
     def __str__(self) -> str:
-        return f"{self.lesson} - {self.action} at {self.created_at:%Y-%m-%d %H:%M}"
+        subject = self.lesson or self.enrollment
+        return f"{subject} - {self.action} at {self.created_at:%Y-%m-%d %H:%M}"

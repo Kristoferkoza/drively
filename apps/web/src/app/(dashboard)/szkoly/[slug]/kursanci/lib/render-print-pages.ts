@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server';
 import { chromium, type BrowserContext } from 'playwright-core';
 
 import { schoolRoutes } from '@/lib/routes';
+import { clientAddressHeader } from '@/server/client-address';
 import { getChromiumExecutablePath, getInternalWebUrl } from '@/server/env';
 
 import { printableDocuments } from './course-package-archive';
@@ -49,10 +50,12 @@ const renderPage = async (
 const renderPrintPages = async ({
     origin,
     cookies,
+    clientAddress,
     paths,
 }: {
     origin: string;
     cookies: { name: string; value: string }[];
+    clientAddress: Record<string, string>;
     paths: string[];
 }): Promise<(Uint8Array | null)[]> => {
     // ponytail: one browser per download, a shared warm browser if downloads get frequent.
@@ -61,7 +64,11 @@ const renderPrintPages = async ({
     });
 
     try {
-        const context = await browser.newContext();
+        // The print pages log the card read, so they carry the downloader's address,
+        // not the one Next would fill in for this browser's own socket.
+        const context = await browser.newContext({
+            extraHTTPHeaders: clientAddress,
+        });
         await context.addCookies(
             cookies.map(({ name, value }) => ({ name, value, url: origin })),
         );
@@ -97,6 +104,7 @@ export const renderCourseDocuments = async (
     const rendered = await renderPrintPages({
         origin: getInternalWebUrl(),
         cookies: request.cookies.getAll(),
+        clientAddress: await clientAddressHeader(),
         paths: pages.map(({ path }) => path),
     });
 

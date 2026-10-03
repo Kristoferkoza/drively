@@ -196,7 +196,10 @@ def reset_demo_users():
     users = get_user_model().objects.filter(
         email__in=(*DEMO_EMAILS, *DEPRECATED_DEMO_EMAILS),
     )
-    purge_lesson_documentation(lessons=DrivingLesson.objects.filter(enrollment__user__in=users))
+    purge_lesson_documentation(
+        lessons=DrivingLesson.objects.filter(enrollment__user__in=users),
+        enrollments=CourseEnrollment.objects.filter(user__in=users).values_list("pk", flat=True),
+    )
     CourseEnrollment.objects.filter(user__in=users).delete()
     SchoolStaffMembership.objects.filter(user__in=users).delete()
     users.delete()

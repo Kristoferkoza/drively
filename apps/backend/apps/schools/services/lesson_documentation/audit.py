@@ -21,8 +21,9 @@ def record_lesson_documentation_audit_event(
     *,
     action,
     membership,
-    lesson,
     actor,
+    lesson=None,
+    enrollment=None,
     official_entry=None,
     teaching_note=None,
     metadata=None,
@@ -35,8 +36,9 @@ def record_lesson_documentation_audit_event(
     """
 
     return LessonDocumentationAuditLog.objects.create(
-        school=lesson.school,
+        school=(lesson or enrollment).school,
         lesson=lesson,
+        enrollment=enrollment,
         official_entry=official_entry,
         teaching_note=teaching_note,
         membership=membership,

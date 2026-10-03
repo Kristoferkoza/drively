@@ -99,7 +99,13 @@ def delete_seed_school_operational_data(seed_schools) -> int:
     deleted_count = 0
 
     seed_lessons = DrivingLesson.objects.filter(school__in=seed_schools)
-    deleted_count += purge_lesson_documentation(lessons=seed_lessons)
+    with global_scope():
+        seed_enrollment_ids = list(
+            CourseEnrollment.objects.filter(school__in=seed_schools).values_list("pk", flat=True)
+        )
+    deleted_count += purge_lesson_documentation(
+        lessons=seed_lessons, enrollments=seed_enrollment_ids
+    )
 
     deleted, _ = seed_lessons.delete()
     deleted_count += deleted

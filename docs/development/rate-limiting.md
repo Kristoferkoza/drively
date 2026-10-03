@@ -100,7 +100,10 @@ every server component, server action and route handler, and
 `server/backend-fetch.ts` for the calls that build their own request, which are
 sign-in, registration, password reset, e-mail confirmation and the guest exam.
 Those last ones are exactly the throttled ones, and eleven call sites each
-remembering a header is eleven chances to forget.
+remembering a header is eleven chances to forget. The document archive is a third
+path: its server-side Chromium gets the download request's header as an extra
+HTTP header, so the print pages it opens pass the downloader's address on instead
+of the one Next would fill in for Chromium's own socket.
 
 `publicQuery` is the deliberate exception. Its reads are cached for an hour, and
 a per-reader header would split that cache into one entry per address, which is

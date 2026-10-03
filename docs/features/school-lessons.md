@@ -447,7 +447,10 @@ zmieniają ani liczby jednostek, ani dnia, więc ich korekta nie może
 przekroczenia wywołać i nie jest nim znaczona.
 
 Pod korektami stoi **dziennik dostępów**: kto czytał, edytował, podpisał i
-zamknął kartę. Jest wyłącznie do odczytu, dziennik, do którego klient mógłby
+zamknął kartę. Odczyt zbiorczej karty przeprowadzonych zajęć kursu, także jej
+wydruk i każde archiwum dokumentów, to jeden wpis na kursie z osobą i jej
+adresem; te wpisy widać dziś w panelu administracyjnym, nie przy jeździe. Jest
+wyłącznie do odczytu, dziennik, do którego klient mógłby
 pisać, nie byłby dziennikiem. Ma znaczenie także dlatego, że **przeżywa
 zniszczenie samej karty** po okresie retencji i zostaje jako datowany dowód,
 że podpis albo korekta w ogóle miały miejsce.
