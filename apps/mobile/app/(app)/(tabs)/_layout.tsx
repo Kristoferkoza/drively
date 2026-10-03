@@ -63,7 +63,7 @@ export default function TabsLayout() {
                         title: barLabel(item),
                         tabBarAccessibilityLabel: item.label,
                         tabBarIcon: icon(item.icon),
-                        tabBarBadge: badgeText(item.badge?.(nav) ?? null),
+                        ...badgeOptions(item.badge?.(nav) ?? null),
                         // null keeps the screen registered and drops it from the
                         // bar; "Więcej" is where it is reached from.
                         href: primaryKeys.has(item.key) ? undefined : null,
@@ -83,8 +83,15 @@ export default function TabsLayout() {
 }
 
 // A badge past three digits stops being a count and starts being a smudge.
-const badgeText = (count: number | null) =>
-    count === null ? undefined : count > 99 ? '99+' : String(count);
+// The navigator caps a badge at its icon's width (24 points on Android), which cut
+// "99+" to "9…", so that one gets a width of its own and a count keeps the circle.
+const badgeOptions = (count: number | null) => {
+    if (count === null) return {};
+    if (count > 99) {
+        return { tabBarBadge: '99+', tabBarBadgeStyle: { width: 36 } };
+    }
+    return { tabBarBadge: String(count) };
+};
 
 // Tab icons take a raw color/size from the navigator, not classNames.
 function icon(Icon: LucideIcon) {
