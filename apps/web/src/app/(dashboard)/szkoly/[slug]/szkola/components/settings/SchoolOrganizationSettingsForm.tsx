@@ -45,8 +45,6 @@ export const SchoolOrganizationSettingsForm = ({
     return (
         <div className="space-y-4">
             <SchoolSettingsFormCard
-                schoolSlug={schoolSlug}
-                section="organization"
                 canEdit={canEdit}
                 pending={pending}
                 submitLabel="Zapisz organizację"

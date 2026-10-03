@@ -10,8 +10,6 @@ import {
     TimeRangeFormFields,
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form } from '@/components/ui/form';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
@@ -32,6 +30,7 @@ import {
     type AvailabilityWeeklyFormData,
     type AvailabilityWeeklyFormInput,
 } from '../../../lib/schemas/availability';
+import { AvailabilityFormCard } from './AvailabilityFormCard';
 import { RowExpandToggle } from './RowExpandToggle';
 
 type AvailabilityAction = (
@@ -330,70 +329,54 @@ export const AvailabilityWeeklyEditor = ({
     };
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle as="h3">{title}</CardTitle>
-                <p className="text-muted-foreground text-sm">{description}</p>
-            </CardHeader>
-            <CardContent>
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-4"
-                        noValidate
-                    >
-                        <input type="hidden" {...form.register('schoolSlug')} />
+        <AvailabilityFormCard
+            title={title}
+            description={description}
+            form={form}
+            formRef={formRef}
+            handleSubmit={handleSubmit}
+        >
+            <div className="flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground text-sm">
+                    Zacznij od gotowego układu:
+                </span>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => applyPreset(WORKDAYS, WORKDAY_RANGE)}
+                >
+                    Pn–Pt 8:00–20:00
+                </Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => applyPreset(WEEKDAYS, WORKDAY_RANGE)}
+                >
+                    Cały tydzień 8:00–20:00
+                </Button>
+            </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-muted-foreground text-sm">
-                                Zacznij od gotowego układu:
-                            </span>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    applyPreset(WORKDAYS, WORKDAY_RANGE)
-                                }
-                            >
-                                Pn–Pt 8:00–20:00
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    applyPreset(WEEKDAYS, WORKDAY_RANGE)
-                                }
-                            >
-                                Cały tydzień 8:00–20:00
-                            </Button>
-                        </div>
+            <div className="space-y-2">
+                {WEEKDAYS.map((day) => (
+                    <AvailabilityDayRow
+                        key={day}
+                        day={day}
+                        form={form}
+                        isOpen={openDay === day}
+                        onToggleOpen={() =>
+                            setOpenDay(openDay === day ? null : day)
+                        }
+                    />
+                ))}
+            </div>
 
-                        <div className="space-y-2">
-                            {WEEKDAYS.map((day) => (
-                                <AvailabilityDayRow
-                                    key={day}
-                                    day={day}
-                                    form={form}
-                                    isOpen={openDay === day}
-                                    onToggleOpen={() =>
-                                        setOpenDay(openDay === day ? null : day)
-                                    }
-                                />
-                            ))}
-                        </div>
-
-                        <div className="flex justify-end">
-                            <Button type="submit" icon={Save} loading={pending}>
-                                Zapisz godziny
-                            </Button>
-                        </div>
-                    </form>
-                </Form>
-            </CardContent>
-        </Card>
+            <div className="flex justify-end">
+                <Button type="submit" icon={Save} loading={pending}>
+                    Zapisz godziny
+                </Button>
+            </div>
+        </AvailabilityFormCard>
     );
 };

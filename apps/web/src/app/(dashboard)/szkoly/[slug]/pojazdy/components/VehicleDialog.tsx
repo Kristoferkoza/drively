@@ -102,19 +102,6 @@ export const VehicleDialog = ({
             withCancel={false}
             formState={formState}
         >
-            <input
-                type="hidden"
-                value={schoolSlug}
-                {...form.register('schoolSlug')}
-            />
-            {vehicle && (
-                <input
-                    type="hidden"
-                    value={vehicle.uuid}
-                    {...form.register('vehicleUuid')}
-                />
-            )}
-
             <VehicleFormFields
                 categories={categories}
                 control={form.control}

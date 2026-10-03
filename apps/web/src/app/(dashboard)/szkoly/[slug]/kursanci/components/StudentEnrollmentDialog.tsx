@@ -93,11 +93,6 @@ export const StudentEnrollmentDialog = ({
             submitLabel="Zapisz kursanta"
             formState={formState}
         >
-            <input
-                type="hidden"
-                value={schoolSlug}
-                {...form.register('schoolSlug')}
-            />
             <InputFormField
                 control={form.control}
                 name="email"

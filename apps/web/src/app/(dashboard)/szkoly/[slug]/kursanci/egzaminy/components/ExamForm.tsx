@@ -67,16 +67,6 @@ export const ExamForm = ({
                 className="space-y-5"
                 noValidate
             >
-                <input type="hidden" {...form.register('schoolSlug')} />
-                <input type="hidden" {...form.register('examKind')} />
-                {exam && <input type="hidden" {...form.register('examUuid')} />}
-                {exam && (
-                    <input
-                        type="hidden"
-                        {...form.register('expectedUpdatedAt')}
-                    />
-                )}
-
                 <ExamFields
                     form={form}
                     students={students}

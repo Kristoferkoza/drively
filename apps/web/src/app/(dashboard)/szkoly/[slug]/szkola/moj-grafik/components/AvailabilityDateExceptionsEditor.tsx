@@ -4,9 +4,6 @@ import { useEffect, useMemo } from 'react';
 
 import { useFieldArray } from 'react-hook-form';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form } from '@/components/ui/form';
-
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import type { AvailabilityDateException } from '@/lib/availability';
@@ -16,6 +13,7 @@ import {
     availabilityDateExceptionsFormSchema,
     type AvailabilityDateExceptionsFormInput,
 } from '../../../lib/schemas/availability';
+import { AvailabilityFormCard } from './AvailabilityFormCard';
 import type { AvailabilityDateExceptionRowLabels } from './date-exceptions/AvailabilityDateExceptionRow';
 import { AvailabilityDateExceptionsActions } from './date-exceptions/AvailabilityDateExceptionsActions';
 import { AvailabilityDateExceptionsList } from './date-exceptions/AvailabilityDateExceptionsList';
@@ -94,39 +92,27 @@ export const AvailabilityDateExceptionsEditor = ({
     useFormStateToast(state);
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle as="h3">{title}</CardTitle>
-                <p className="text-muted-foreground text-sm">{description}</p>
-            </CardHeader>
-            <CardContent>
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-4"
-                        noValidate
-                    >
-                        <input type="hidden" {...form.register('schoolSlug')} />
+        <AvailabilityFormCard
+            title={title}
+            description={description}
+            form={form}
+            formRef={formRef}
+            handleSubmit={handleSubmit}
+        >
+            <AvailabilityDateExceptionsList
+                form={form}
+                fields={fields}
+                emptyMessage={emptyMessage}
+                rowLabels={rowLabels}
+                onRemove={remove}
+            />
 
-                        <AvailabilityDateExceptionsList
-                            form={form}
-                            fields={fields}
-                            emptyMessage={emptyMessage}
-                            rowLabels={rowLabels}
-                            onRemove={remove}
-                        />
-
-                        <AvailabilityDateExceptionsActions
-                            pending={pending}
-                            onAppend={append}
-                            addLabel={addLabel}
-                            saveButtonLabel={saveButtonLabel}
-                        />
-                    </form>
-                </Form>
-            </CardContent>
-        </Card>
+            <AvailabilityDateExceptionsActions
+                pending={pending}
+                onAppend={append}
+                addLabel={addLabel}
+                saveButtonLabel={saveButtonLabel}
+            />
+        </AvailabilityFormCard>
     );
 };

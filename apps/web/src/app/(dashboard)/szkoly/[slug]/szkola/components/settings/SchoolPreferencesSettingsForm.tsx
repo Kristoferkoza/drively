@@ -42,8 +42,6 @@ export const SchoolPreferencesSettingsForm = ({
 
     return (
         <SchoolSettingsFormCard
-            schoolSlug={schoolSlug}
-            section="preferences"
             canEdit={canEdit}
             pending={pending}
             submitLabel="Zapisz preferencje"

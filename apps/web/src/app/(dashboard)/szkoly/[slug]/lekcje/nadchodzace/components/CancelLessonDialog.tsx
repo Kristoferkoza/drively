@@ -87,17 +87,6 @@ export const CancelLessonDialog = ({
                         className="space-y-4"
                         noValidate
                     >
-                        <input
-                            type="hidden"
-                            value={schoolSlug}
-                            {...form.register('schoolSlug')}
-                        />
-                        <input
-                            type="hidden"
-                            value={lessonUuid}
-                            {...form.register('lessonUuid')}
-                        />
-
                         <TextareaFormField
                             control={form.control}
                             name="reason"

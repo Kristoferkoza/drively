@@ -59,8 +59,6 @@ export const AnnouncementCreateDialog = ({
             formState={formState}
             contentClassName="sm:max-w-lg"
         >
-            <input type="hidden" {...form.register('schoolSlug')} />
-
             <InputFormField
                 control={form.control}
                 name="title"

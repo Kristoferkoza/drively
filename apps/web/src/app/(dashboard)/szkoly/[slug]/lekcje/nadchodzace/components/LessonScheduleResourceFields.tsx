@@ -70,7 +70,6 @@ export const LessonScheduleResourceFields = ({
         <>
             {lesson ? (
                 <>
-                    <input type="hidden" {...form.register('instructorUuid')} />
                     <LessonScheduleReadOnlyField
                         label="Instruktor"
                         value={lesson.instructorName}
@@ -78,7 +77,6 @@ export const LessonScheduleResourceFields = ({
                 </>
             ) : lockInstructor ? (
                 <>
-                    <input type="hidden" {...form.register('instructorUuid')} />
                     <LessonScheduleReadOnlyField
                         label="Instruktor"
                         value={

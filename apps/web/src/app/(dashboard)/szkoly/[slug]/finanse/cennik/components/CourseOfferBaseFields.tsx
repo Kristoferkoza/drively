@@ -30,9 +30,6 @@ export const CourseOfferBaseFields = ({
     takenSeats,
 }: CourseOfferBaseFieldsProps) => (
     <>
-        <input type="hidden" {...form.register('schoolSlug')} />
-        {isEditing && <input type="hidden" {...form.register('offerUuid')} />}
-
         <div className="grid gap-4 sm:grid-cols-2">
             <SingleSelectFormField
                 control={form.control}

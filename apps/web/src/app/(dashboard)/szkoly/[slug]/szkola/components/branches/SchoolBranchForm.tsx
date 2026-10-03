@@ -59,12 +59,6 @@ export const SchoolBranchForm = ({ schoolSlug }: SchoolBranchFormProps) => {
                         className="space-y-4"
                         noValidate
                     >
-                        <input
-                            type="hidden"
-                            value={schoolSlug}
-                            {...form.register('schoolSlug')}
-                        />
-
                         <div className="grid gap-4 sm:grid-cols-2">
                             <InputFormField
                                 control={form.control}

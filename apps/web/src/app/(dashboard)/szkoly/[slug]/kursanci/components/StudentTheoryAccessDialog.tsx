@@ -57,16 +57,6 @@ export const StudentTheoryAccessDialog = ({
             submitLabel={activeUntil ? 'Zapisz nowy termin' : 'Otwórz dostęp'}
             formState={formState}
         >
-            <input
-                type="hidden"
-                value={schoolSlug}
-                {...form.register('schoolSlug')}
-            />
-            <input
-                type="hidden"
-                value={courseUuid}
-                {...form.register('courseUuid')}
-            />
             <DateFieldFormField
                 control={form.control}
                 name="expiresAt"

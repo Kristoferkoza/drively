@@ -40,13 +40,8 @@ export const LessonScheduleStudentFields = ({
     lesson,
 }: LessonScheduleStudentFieldsProps) => (
     <>
-        <input type="hidden" {...form.register('schoolSlug')} />
-        {lesson && <input type="hidden" {...form.register('lessonUuid')} />}
-        <input type="hidden" {...form.register('category')} />
-
         {lesson ? (
             <>
-                <input type="hidden" {...form.register('lessonSourceKey')} />
                 <LessonScheduleReadOnlyField
                     label="Kursant"
                     value={lesson.studentName}

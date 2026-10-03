@@ -36,7 +36,6 @@ type DiscountRulesFieldName =
 interface ServiceFormFieldsProps {
     form: SchoolServiceForm;
     categories: LicenseCategory[];
-    isEditing: boolean;
 }
 
 interface ServiceSalesContextFieldsProps {
@@ -155,12 +154,8 @@ const ServiceSalesContextFields = ({
 export const ServiceFormFields = ({
     form,
     categories,
-    isEditing,
 }: ServiceFormFieldsProps) => (
     <>
-        <input type="hidden" {...form.register('schoolSlug')} />
-        {isEditing && <input type="hidden" {...form.register('serviceUuid')} />}
-
         <FormSection title="Podstawowe informacje">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <InputFormField

@@ -91,11 +91,6 @@ export const TheorySessionForm = ({
             contentClassName="sm:max-w-lg"
             formState={formState}
         >
-            <input
-                type="hidden"
-                value={schoolSlug}
-                {...form.register('schoolSlug')}
-            />
             <InputFormField
                 control={form.control}
                 name="topic"

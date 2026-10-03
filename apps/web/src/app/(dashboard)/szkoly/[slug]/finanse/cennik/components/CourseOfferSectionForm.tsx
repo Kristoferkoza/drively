@@ -3,7 +3,7 @@
 import type { ReactNode, RefObject, SubmitEventHandler } from 'react';
 
 import { Save } from 'lucide-react';
-import type { FieldPath, FieldValues, UseFormReturn } from 'react-hook-form';
+import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -64,19 +64,6 @@ export const CourseOfferSectionForm = <
                     className="space-y-6"
                     noValidate
                 >
-                    <input
-                        type="hidden"
-                        {...form.register(
-                            'schoolSlug' as FieldPath<TFieldValues>,
-                        )}
-                    />
-                    <input
-                        type="hidden"
-                        {...form.register(
-                            'offerUuid' as FieldPath<TFieldValues>,
-                        )}
-                    />
-
                     <fieldset disabled={!canEdit || pending}>
                         {children}
                     </fieldset>

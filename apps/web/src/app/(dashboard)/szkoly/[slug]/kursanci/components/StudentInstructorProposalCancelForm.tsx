@@ -53,21 +53,6 @@ export const StudentInstructorProposalCancelForm = ({
                 className="space-y-3"
                 noValidate
             >
-                <input
-                    type="hidden"
-                    value={schoolSlug}
-                    {...form.register('schoolSlug')}
-                />
-                <input
-                    type="hidden"
-                    value={courseUuid}
-                    {...form.register('courseUuid')}
-                />
-                <input
-                    type="hidden"
-                    value={proposalUuid}
-                    {...form.register('proposalUuid')}
-                />
                 <TextareaFormField
                     control={form.control}
                     name="note"

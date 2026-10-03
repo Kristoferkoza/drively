@@ -97,9 +97,6 @@ export const LessonBackdatedScheduleFields = ({
     return (
         <>
             <div className="grid gap-4 sm:grid-cols-2">
-                <input type="hidden" {...form.register('schoolSlug')} />
-                <input type="hidden" {...form.register('category')} />
-
                 <SearchableSelectFormField
                     control={form.control}
                     name="lessonSourceKey"

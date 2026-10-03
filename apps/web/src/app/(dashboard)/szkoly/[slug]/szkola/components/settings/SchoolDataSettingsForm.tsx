@@ -41,8 +41,6 @@ export const SchoolDataSettingsForm = ({
 
     return (
         <SchoolSettingsFormCard
-            schoolSlug={schoolSlug}
-            section="data"
             canEdit={canEdit}
             pending={pending}
             submitLabel="Zapisz dane"

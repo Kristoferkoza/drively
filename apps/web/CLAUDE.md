@@ -53,7 +53,10 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   production build hides a thrown message. The media upload actions (avatar,
   school media) are the remaining exception.
 - Use `useHookFormActionState()` and shared form-field adapters for forms.
-  The one exception is an action with no field of its own (a button that
+  The hook writes every validated top-level field into the `FormData`, so an
+  identifier in the schema and in `defaultFormValues` needs no hidden input;
+  a registered hidden input carries only what the hook does not (a field
+  outside the schema, an item of a nested array). The one exception is an action with no field of its own (a button that
   invites, hides, reserves, signs or assigns): `<form action>` with hidden
   inputs, `useActionState` and `useFormStateToast` for the failure, nothing
   more. `ChatComposer` is the one named exception with a field: a single

@@ -94,9 +94,6 @@ export const ProfilePersonalTab = ({
                         aria-busy={disabled}
                         noValidate
                     >
-                        <input type="hidden" {...form.register('uuid')} />
-                        <input type="hidden" {...form.register('email')} />
-
                         <fieldset
                             disabled={disabled}
                             className="grid gap-4 sm:grid-cols-2"

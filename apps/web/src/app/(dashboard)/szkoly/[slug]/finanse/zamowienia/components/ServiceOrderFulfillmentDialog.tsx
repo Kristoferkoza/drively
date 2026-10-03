@@ -72,8 +72,6 @@ export const ServiceOrderFulfillmentDialog = ({
             contentClassName="sm:max-w-xl"
             formState={formState}
         >
-            <input type="hidden" {...form.register('schoolSlug')} />
-            <input type="hidden" {...form.register('orderUuid')} />
             <SingleSelectFormField
                 control={form.control}
                 name="fulfillmentStatus"

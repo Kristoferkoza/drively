@@ -58,16 +58,6 @@ export const DocumentUpdateForm = ({
                 className="grid gap-4"
                 noValidate
             >
-                <input
-                    type="hidden"
-                    value={schoolSlug}
-                    {...form.register('schoolSlug')}
-                />
-                <input
-                    type="hidden"
-                    value={document.uuid}
-                    {...form.register('documentUuid')}
-                />
                 <SingleSelectFormField
                     control={form.control}
                     name="status"

@@ -84,16 +84,6 @@ export const StudentInstructorAssignmentForm = ({
                 className="space-y-3"
                 noValidate
             >
-                <input
-                    type="hidden"
-                    value={schoolSlug}
-                    {...form.register('schoolSlug')}
-                />
-                <input
-                    type="hidden"
-                    value={courseUuid}
-                    {...form.register('courseUuid')}
-                />
                 <SearchableSelectFormField
                     control={form.control}
                     name="instructorUuid"

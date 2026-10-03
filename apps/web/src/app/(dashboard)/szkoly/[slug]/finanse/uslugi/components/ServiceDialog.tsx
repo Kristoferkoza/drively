@@ -50,11 +50,7 @@ export const ServiceDialog = ({
             contentClassName="sm:max-w-4xl lg:max-w-6xl"
             formState={formState}
         >
-            <ServiceFormFields
-                form={form}
-                categories={categories}
-                isEditing={Boolean(service)}
-            />
+            <ServiceFormFields form={form} categories={categories} />
         </EntityFormDialog>
     );
 };
