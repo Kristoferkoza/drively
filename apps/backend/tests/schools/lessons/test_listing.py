@@ -257,3 +257,17 @@ def test_school_lessons_return_paginated_response():
     assert response.data["totalCount"] == 2
     assert len(response.data["items"]) == 1
     assert response.data["items"][0]["uuid"] == str(second_lesson.uuid)
+
+
+@pytest.mark.parametrize("param", ["enrollmentUuid", "drivingHourBalanceUuid"])
+def test_school_lessons_identifier_filters_reject_a_malformed_uuid(param):
+    _student, instructor_user, school, _enrollment, _instructor, _lesson = create_lesson_fixture()
+    client = authenticated_client(instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {param: "not-a-uuid"},
+    )
+
+    assert response.status_code == 400
+    assert param in response.data

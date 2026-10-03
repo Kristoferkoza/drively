@@ -2,7 +2,12 @@
 
 from rest_framework import serializers
 
-from apps.common.query_serializers import ClampedIntegerField, PagedQuerySerializer, TextField
+from apps.common.query_serializers import (
+    ClampedIntegerField,
+    OptionalUUIDField,
+    PagedQuerySerializer,
+    TextField,
+)
 
 PAYMENT_ADMIN_DEFAULT_LIST_LIMIT = 50
 PAYMENT_ADMIN_MAX_LIST_LIMIT = 200
@@ -75,7 +80,9 @@ class ProviderFeePolicyListQuerySerializer(PaymentAdminPagedQuerySerializer):
 
 class PayoutListQuerySerializer(PaymentAdminPagedQuerySerializer):
     status = TextField()
-    sellerAccountUuid = TextField()
+    sellerAccountUuid = OptionalUUIDField(
+        error_messages={"invalid": "Podaj poprawny identyfikator konta rozliczeniowego."}
+    )
     sourceType = TextField()
 
 

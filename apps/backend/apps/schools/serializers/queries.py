@@ -119,8 +119,12 @@ class SchoolLessonListQuerySerializer(PagedQuerySerializer):
     status = serializers.ListField(child=serializers.CharField(allow_blank=True), required=False)
     search = TextField()
     category = TextField()
-    enrollmentUuid = TextField()
-    drivingHourBalanceUuid = TextField()
+    enrollmentUuid = OptionalUUIDField(
+        error_messages={"invalid": "Podaj poprawny identyfikator kursu."}
+    )
+    drivingHourBalanceUuid = OptionalUUIDField(
+        error_messages={"invalid": "Podaj poprawny identyfikator pakietu godzin."}
+    )
     vehicleUuid = OptionalUUIDField(
         error_messages={"invalid": "Podaj poprawny identyfikator pojazdu."}
     )
@@ -183,7 +187,9 @@ class FinanceListQuerySerializer(PagedQuerySerializer):
 
 
 class CalendarInstructorPreferencesQuerySerializer(serializers.Serializer):
-    instructorUuid = TextField()
+    instructorUuid = OptionalUUIDField(
+        error_messages={"invalid": "Nieprawidłowy identyfikator instruktora."}
+    )
 
 
 class PublicSchoolSearchQuerySerializer(PagedQuerySerializer):

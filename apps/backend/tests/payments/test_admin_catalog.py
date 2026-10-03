@@ -243,3 +243,12 @@ def test_catalog_list_filters_by_activity_and_code_fragment():
     assert listed_codes("false") == ["filter-demo-hidden"]
     assert listed_codes("true") == ["filter-demo-kept"]
     assert listed_codes("any") == ["filter-demo-hidden", "filter-demo-kept"]
+
+
+def test_admin_payout_list_rejects_a_malformed_seller_account_uuid():
+    client = authenticated_client(create_payment_admin_user("payout-filter-admin@example.com"))
+
+    response = client.get("/api/v1/payments/admin/payouts/", {"sellerAccountUuid": "not-a-uuid"})
+
+    assert response.status_code == 400
+    assert "sellerAccountUuid" in response.data

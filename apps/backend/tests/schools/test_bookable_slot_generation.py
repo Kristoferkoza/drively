@@ -1020,3 +1020,16 @@ def test_generation_preferences_reject_unsupported_duration():
     assert response.status_code == 400
     instructor.refresh_from_db()
     assert instructor.preferred_lesson_duration_minutes == 90
+
+
+def test_instructor_preferences_reject_a_malformed_instructor_uuid():
+    school, instructor = _create_instructor_with_availability()
+    client = authenticated_client(instructor.user)
+
+    response = client.get(
+        _bookable_slot_instructor_preferences_url(school),
+        {"instructorUuid": "not-a-uuid"},
+    )
+
+    assert response.status_code == 400
+    assert "instructorUuid" in response.data
