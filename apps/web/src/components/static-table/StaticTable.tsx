@@ -196,7 +196,16 @@ const StaticTableCards = <TData,>({
                                 {metaColumns.length > 0 && (
                                     <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                                         {metaColumns.map((col, colIdx) => (
-                                            <div key={colIdx}>
+                                            // A card has no header row, so the value carries its column's name.
+                                            <div
+                                                key={colIdx}
+                                                role={
+                                                    col.header
+                                                        ? 'group'
+                                                        : undefined
+                                                }
+                                                aria-label={col.header}
+                                            >
                                                 {getCellData(col, row)}
                                             </div>
                                         ))}

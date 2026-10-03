@@ -57,3 +57,30 @@ test.describe("staff badges", () => {
     await expectBadgeCellsAnnounced(page, "Kategorie");
   });
 });
+
+// Below `md` the table becomes cards with no header row, so a meta column's badges
+// stand next to the name and need the column's name of their own.
+test.describe("staff badges on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("a workload card names the group its category badges sit in", async ({ page }) => {
+    await signInAs(page, "owner");
+    const schoolSlug = await firstSchoolSlug(page, "owner");
+
+    await page.goto(`/szkoly/${schoolSlug}/pracownicy/obciazenie`);
+    const cards = page
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ has: page.locator('[data-slot="badge"]') });
+    const cardCount = await cards.count();
+    expect(cardCount, "the workload list shows cards with categories").toBeGreaterThan(0);
+
+    for (let index = 0; index < cardCount; index += 1) {
+      const card = cards.nth(index);
+      const group = card.getByRole("group", { name: "Kategorie" });
+      for (const word of await card.locator('[data-slot="badge"]').allTextContents()) {
+        await expect(group, `card ${index + 1} names "${word.trim()}" a category`).toContainText(word.trim());
+      }
+    }
+  });
+});
