@@ -1,6 +1,7 @@
 import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
@@ -63,20 +64,29 @@ export const financePaymentColumns = [
         ),
         cellClassName: 'font-bold tabular-nums',
     }),
-    createColumn<FinancePayment, number>({
-        accessorKey: 'platformFeeAmount',
-        header: 'Prowizja',
-        cell: (_payment, platformFeeAmount) =>
-            platformFeeAmount > 0 ? formatMoney(platformFeeAmount) : '-',
-        cellClassName: 'tabular-nums',
-    }),
-    createColumn<FinancePayment, number>({
-        accessorKey: 'providerFeeAmount',
-        header: 'Koszt płatności',
-        cell: (_payment, providerFeeAmount) =>
-            providerFeeAmount > 0 ? formatMoney(providerFeeAmount) : '-',
-        cellClassName: 'tabular-nums',
-    }),
+    // Both exist only for a course paid through the platform.
+    ...(isModuleEnabled('marketplace')
+        ? [
+              createColumn<FinancePayment, number>({
+                  accessorKey: 'platformFeeAmount',
+                  header: 'Prowizja',
+                  cell: (_payment, platformFeeAmount) =>
+                      platformFeeAmount > 0
+                          ? formatMoney(platformFeeAmount)
+                          : '-',
+                  cellClassName: 'tabular-nums',
+              }),
+              createColumn<FinancePayment, number>({
+                  accessorKey: 'providerFeeAmount',
+                  header: 'Koszt płatności',
+                  cell: (_payment, providerFeeAmount) =>
+                      providerFeeAmount > 0
+                          ? formatMoney(providerFeeAmount)
+                          : '-',
+                  cellClassName: 'tabular-nums',
+              }),
+          ]
+        : []),
     createColumn<FinancePayment, number>({
         accessorKey: 'sellerAmount',
         header: 'Należne szkole',

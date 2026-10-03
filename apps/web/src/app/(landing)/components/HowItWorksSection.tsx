@@ -2,6 +2,8 @@ import { Award, BookOpen, UserPlus, type LucideIcon } from 'lucide-react';
 
 import { SectionIntro, StepSequence } from '@/components/marketing';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
+
 interface Step {
     title: string;
     description: string;
@@ -17,9 +19,17 @@ const steps: Step[] = [
     },
     {
         icon: BookOpen,
-        title: 'Ucz się i wybierz szkołę',
-        description:
-            'Przerabiaj teorię i symulacje WORD, śledź postęp i znajdź szkołę oraz kurs dla siebie.',
+        ...(isModuleEnabled('marketplace')
+            ? {
+                  title: 'Ucz się i wybierz szkołę',
+                  description:
+                      'Przerabiaj teorię i symulacje WORD, śledź postęp i znajdź szkołę oraz kurs dla siebie.',
+              }
+            : {
+                  title: 'Ucz się teorii',
+                  description:
+                      'Przerabiaj teorię i symulacje WORD i śledź postęp. Kurs w swojej szkole jazdy widzisz w tym samym miejscu.',
+              }),
     },
     {
         icon: Award,

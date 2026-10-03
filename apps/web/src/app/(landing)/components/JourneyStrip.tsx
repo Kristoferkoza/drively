@@ -2,6 +2,8 @@ import { Award, BookOpen, Building2, Car, type LucideIcon } from 'lucide-react';
 
 import { SectionEyebrow, SignTile } from '@/components/brand';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
+
 interface Stage {
     icon: LucideIcon;
     title: string;
@@ -17,7 +19,9 @@ const stages: Stage[] = [
     {
         icon: Building2,
         title: 'Szkoła i kurs',
-        description: 'Znajdź szkołę i kurs dla siebie',
+        description: isModuleEnabled('marketplace')
+            ? 'Znajdź szkołę i kurs dla siebie'
+            : 'Twój kurs w szkole jazdy w jednym miejscu',
     },
     {
         icon: Car,

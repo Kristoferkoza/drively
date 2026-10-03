@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { getSiteOrigin } from '@/lib/site-origin';
 
 // Polish validation messages for every schema (server: renderowanie i server actions).
@@ -45,6 +46,10 @@ export const viewport: Viewport = {
     ],
 };
 
+const siteDescription = isModuleEnabled('marketplace')
+    ? `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy w jednym miejscu.`
+    : `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, miej kurs w swojej szkole jazdy pod ręką i śledź postępy w jednym miejscu.`;
+
 export const metadata: Metadata = {
     metadataBase: new URL(getSiteOrigin()),
     applicationName: BRAND_NAME,
@@ -52,13 +57,13 @@ export const metadata: Metadata = {
         template: `%s · ${BRAND_NAME}`,
         default: `${BRAND_NAME} - prawo jazdy, teoria i szkoły jazdy`,
     },
-    description: `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy w jednym miejscu.`,
+    description: siteDescription,
     appleWebApp: {
         title: BRAND_NAME,
     },
     openGraph: {
         title: `${BRAND_NAME} - prawo jazdy, teoria i szkoły jazdy`,
-        description: `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy w jednym miejscu.`,
+        description: siteDescription,
         siteName: BRAND_NAME,
         locale: 'pl_PL',
         type: 'website',
@@ -66,7 +71,7 @@ export const metadata: Metadata = {
     twitter: {
         card: 'summary_large_image',
         title: `${BRAND_NAME} - prawo jazdy, teoria i szkoły jazdy`,
-        description: `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy w jednym miejscu.`,
+        description: siteDescription,
     },
     // No `icons` field: while it exists, Next drops the icon0, icon1 and apple-icon files in this folder.
 };

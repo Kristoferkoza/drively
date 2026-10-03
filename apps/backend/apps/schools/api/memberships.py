@@ -154,9 +154,9 @@ def get_school_finance_membership(user, school_uuid):
 
 
 MANAGERIAL_REPORT_SCOPE_REASON = (
-    "Raport zarządczy obejmuje finanse całej szkoły, w tym wypłaty i "
-    "reklamacje, których nie da się przypisać do oddziału, więc wymaga "
-    "zakresu danych całej szkoły. Twój zakres jest węższy."
+    "Raport zarządczy obejmuje finanse całej szkoły, w tym reklamacje, "
+    "których nie da się przypisać do oddziału, więc wymaga zakresu danych "
+    "całej szkoły. Twój zakres jest węższy."
 )
 
 SETTLEMENT_SCOPE_REASON = (

@@ -53,7 +53,11 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                     variant="success"
                     className="hidden shrink-0 sm:inline-flex"
                 >
-                    {access.theoryAccessExpiresAt ? 'Na czas' : 'Subskrypcja'}
+                    {access.theoryAccessExpiresAt
+                        ? 'Na czas'
+                        : canBuyAccess
+                          ? 'Subskrypcja'
+                          : 'Bez terminu'}
                 </Badge>
             </div>
         );
@@ -62,7 +66,6 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
     return (
         <Card className="overflow-hidden">
             <TheoryAccessHeader
-                isUnlocked={false}
                 canBuyAccess={canBuyAccess}
                 freeExamAttemptsPerDay={access.freeExamAttemptsPerDay}
             />

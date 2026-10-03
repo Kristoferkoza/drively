@@ -9,6 +9,7 @@ import {
 import { EntitySummaryCards } from '@/components/entity';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatMoney } from '@/lib/formatters/money';
 
 import type { FinanceOverview } from '../lib/schemas';
@@ -37,13 +38,15 @@ export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
                 icon: Landmark,
                 label: 'Należne szkołom',
                 value: formatMoney(summary.totalSellerAmount),
-                helper: `Z opłaconych kursów: ${formatMoney(summary.totalPlatformFeeAmount)} prowizji ${BRAND_NAME}, ${formatMoney(summary.totalProviderFeeAmount)} kosztów płatności`,
+                helper: isModuleEnabled('marketplace')
+                    ? `Z opłaconych kursów: ${formatMoney(summary.totalPlatformFeeAmount)} prowizji ${BRAND_NAME}, ${formatMoney(summary.totalProviderFeeAmount)} kosztów płatności`
+                    : 'Wpłaty po odjęciu zwrotów i kosztów transakcji',
             },
             {
                 icon: AlertTriangle,
                 label: 'Zaległości',
                 value: formatMoney(summary.outstandingAmount),
-                helper: 'Kursy zapisane przez bramkę płatności, bez potwierdzonej wpłaty',
+                helper: 'Kursy bez potwierdzonej wpłaty i kwoty zwrócone kursantom',
             },
             {
                 icon: CheckCircle2,

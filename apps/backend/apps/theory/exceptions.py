@@ -10,7 +10,7 @@ from rest_framework.exceptions import APIException
 
 class TheoryAccessRequiredError(APIException):
     status_code = status.HTTP_403_FORBIDDEN
-    default_detail = "Ta funkcja wymaga aktywnej subskrypcji teorii."
+    default_detail = "Ta funkcja wymaga pełnego dostępu do teorii."
     default_code = "theory_access_required"
 
 

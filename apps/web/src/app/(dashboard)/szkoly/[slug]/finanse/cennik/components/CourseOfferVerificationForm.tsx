@@ -9,6 +9,7 @@ import {
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { isModuleEnabled } from '@/lib/feature-flags';
 
 import { updateCourseOfferVerification } from '../lib/actions';
 import {
@@ -75,7 +76,11 @@ export const CourseOfferVerificationForm = ({
                         name="priceSource"
                         label="Skąd pochodzi cena"
                         options={PRICE_SOURCE_OPTIONS}
-                        description="Porównywarka pokazuje tylko oferty, które mają podane źródło ceny."
+                        description={
+                            isModuleEnabled('marketplace')
+                                ? 'Porównywarka pokazuje tylko oferty, które mają podane źródło ceny.'
+                                : undefined
+                        }
                     />
                     <DatePickerFormField
                         control={form.control}

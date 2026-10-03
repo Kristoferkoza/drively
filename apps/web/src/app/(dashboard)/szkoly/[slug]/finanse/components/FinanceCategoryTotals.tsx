@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatMoney } from '@/lib/formatters/money';
 
 import type { FinanceCategoryTotal } from '../lib/schemas';
@@ -51,14 +52,22 @@ export const FinanceCategoryTotals = ({
                                     Należne szkole:{' '}
                                     {formatMoney(item.sellerAmount)}
                                 </p>
-                                <p className="text-muted-foreground text-sm">
-                                    Prowizja:{' '}
-                                    {formatMoney(item.platformFeeAmount)}
-                                </p>
-                                <p className="text-muted-foreground text-sm">
-                                    Koszt płatności:{' '}
-                                    {formatMoney(item.providerFeeAmount)}
-                                </p>
+                                {isModuleEnabled('marketplace') && (
+                                    <>
+                                        <p className="text-muted-foreground text-sm">
+                                            Prowizja:{' '}
+                                            {formatMoney(
+                                                item.platformFeeAmount,
+                                            )}
+                                        </p>
+                                        <p className="text-muted-foreground text-sm">
+                                            Koszt płatności:{' '}
+                                            {formatMoney(
+                                                item.providerFeeAmount,
+                                            )}
+                                        </p>
+                                    </>
+                                )}
                                 <p className="text-muted-foreground text-sm">
                                     Zaległości:{' '}
                                     {formatMoney(item.outstandingAmount)}

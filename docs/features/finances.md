@@ -11,8 +11,11 @@
 > obrazie zarządczym ma wartość `null`. Żaden odczyt nie zakłada przy tym konta
 > rozliczeniowego szkoły; powstaje ono dopiero przy pierwszym zapisie danych
 > firmy. Zostaje
-> podgląd przychodów i kwot odnotowanych przez szkołę. Powód i termin powrotu:
-> `PRODUCT.md` §13.
+> podgląd przychodów i kwot odnotowanych przez szkołę. Kolumny „Prowizja” i
+> „Koszt płatności” w tabeli płatności i w podziale na kategorie też należą do
+> modułu, a podpis kafla „Należne szkołom” nie wymienia wtedy prowizji.
+> Eksport CSV zachowuje wszystkie kolumny, z zerami, bo arkusze czytające plik
+> zakładają stałą liczbę kolumn. Powód i termin powrotu: `PRODUCT.md` §13.
 
 Panel finansowy daje szkole podglad przychodow, platnosci kursantow i rozliczen
 z platforma. Strona: **Panel szkoly > Finanse**.
