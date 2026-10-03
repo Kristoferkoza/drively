@@ -4,6 +4,7 @@ import contextlib
 import secrets
 import warnings
 from dataclasses import dataclass
+from functools import partial
 from io import BytesIO
 from pathlib import PurePosixPath
 from urllib.parse import unquote, urlparse
@@ -11,6 +12,7 @@ from urllib.parse import unquote, urlparse
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.db import transaction
 from django.http.request import validate_host
 from PIL import Image, ImageOps, UnidentifiedImageError
 from rest_framework import serializers
@@ -176,7 +178,13 @@ def delete_owned_media_url(value: str, *, allowed_folder: str, owner_uuid) -> No
     storage_path = get_owned_storage_path(
         value, allowed_folder=allowed_folder, owner_uuid=owner_uuid
     )
-    if storage_path and default_storage.exists(storage_path):
+    if storage_path:
+        # The row may still roll back to this URL, so the file goes only once it commits.
+        transaction.on_commit(partial(_delete_stored_file, storage_path))
+
+
+def _delete_stored_file(storage_path: str) -> None:
+    if default_storage.exists(storage_path):
         default_storage.delete(storage_path)
 
 

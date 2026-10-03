@@ -142,9 +142,11 @@ def test_anonymisation_strips_the_public_review_copy_but_keeps_the_review():
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-anonymisation")
-def test_anonymisation_deletes_the_avatar_file_not_just_the_url():
+def test_anonymisation_deletes_the_avatar_file_not_just_the_url(
+    django_capture_on_commit_callbacks,
+):
     """Clearing avatar_url only stops the link; the file under the public media URL
-    is deleted too.
+    is deleted too, once the anonymisation commits.
     """
     person = create_person(email="zdjecie@example.com")
     storage_path = f"{PROFILE_AVATAR_UPLOAD.folder}/{person.uuid}/anonimizacja-test.webp"
@@ -153,7 +155,8 @@ def test_anonymisation_deletes_the_avatar_file_not_just_the_url():
     person.save(update_fields=["avatar_url"])
     assert default_storage.exists(storage_path)
 
-    anonymize_user(person)
+    with django_capture_on_commit_callbacks(execute=True):
+        anonymize_user(person)
 
     assert not default_storage.exists(storage_path)
 

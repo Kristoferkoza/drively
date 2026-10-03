@@ -5,6 +5,7 @@ from uuid import UUID
 import pytest
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.db import transaction
 from django.test import override_settings
 
 from apps.common.image_uploads import (
@@ -98,6 +99,7 @@ def own_file(settings, tmp_path):
     return OWN_PATH
 
 
+@pytest.mark.django_db
 @pytest.mark.parametrize(
     "value",
     [
@@ -106,15 +108,37 @@ def own_file(settings, tmp_path):
     ],
     ids=["foreign-host", "folder-mid-path"],
 )
-def test_deleting_a_url_that_is_not_ours_keeps_the_file(own_file, value):
-    delete_owned_media_url(value, allowed_folder=FOLDER, owner_uuid=OWNER)
+def test_deleting_a_url_that_is_not_ours_keeps_the_file(
+    own_file, value, django_capture_on_commit_callbacks
+):
+    with django_capture_on_commit_callbacks(execute=True):
+        delete_owned_media_url(value, allowed_folder=FOLDER, owner_uuid=OWNER)
 
     assert default_storage.exists(own_file)
 
 
-def test_deleting_the_owners_url_removes_the_file(own_file):
-    delete_owned_media_url(
-        f"https://api.drively.pl/media/{own_file}", allowed_folder=FOLDER, owner_uuid=OWNER
-    )
+@pytest.mark.django_db
+def test_deleting_the_owners_url_removes_the_file_once_committed(
+    own_file, django_capture_on_commit_callbacks
+):
+    with django_capture_on_commit_callbacks(execute=True):
+        delete_owned_media_url(
+            f"https://api.drively.pl/media/{own_file}", allowed_folder=FOLDER, owner_uuid=OWNER
+        )
+        assert default_storage.exists(own_file)
 
     assert not default_storage.exists(own_file)
+
+
+def _delete_then_fail(url):
+    with transaction.atomic():
+        delete_owned_media_url(url, allowed_folder=FOLDER, owner_uuid=OWNER)
+        raise RuntimeError("the save failed")
+
+
+@pytest.mark.django_db
+def test_a_rolled_back_change_keeps_the_file(own_file, django_capture_on_commit_callbacks):
+    with django_capture_on_commit_callbacks(execute=True), pytest.raises(RuntimeError):
+        _delete_then_fail(f"https://api.drively.pl/media/{own_file}")
+
+    assert default_storage.exists(own_file)
