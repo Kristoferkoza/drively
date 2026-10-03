@@ -9,8 +9,8 @@ export const licensesMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Licencje open source',
     lede: `Biblioteki, których kod ${BRAND_NAME} wysyła do przeglądarki na licencji wymagającej dołączenia noty prawnej.`,
-    version: '1.0',
-    updatedAt: '2026-08-22',
+    version: '1.1',
+    updatedAt: '2026-10-03',
 };
 
 export const licensesSections: LegalSectionData[] = [
@@ -21,8 +21,8 @@ export const licensesSections: LegalSectionData[] = [
         body: (
             <>
                 <p>
-                    Wyszukiwarka szkół z mapą (<code>/szkoly-jazdy</code>)
-                    korzysta z pakietów <code>react-leaflet@5.0.0</code> i{' '}
+                    Mapy w serwisie korzystają z pakietów{' '}
+                    <code>react-leaflet@5.0.0</code> i{' '}
                     <code>@react-leaflet/core@3.0.0</code>, obu autorstwa Paula
                     Le Cam i współtwórców, na licencji Hippocratic License 2.1.
                     Poniżej pełny tekst licencji, tak jak wymaga jej klauzula

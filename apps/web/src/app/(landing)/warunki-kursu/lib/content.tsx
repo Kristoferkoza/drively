@@ -11,9 +11,9 @@ import type {
 export const courseTermsMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Warunki uczestnictwa w kursie',
-    lede: `Co kupujesz, zapisując się na kurs przez ${BRAND_NAME}, i na czym stoi Twoja umowa ze szkołą jazdy.`,
-    version: '1.0',
-    updatedAt: '2026-08-04',
+    lede: `Co obejmuje kurs prawa jazdy, który kupujesz w szkole jazdy, i na czym stoi Twoja umowa z tą szkołą.`,
+    version: '1.1',
+    updatedAt: '2026-10-03',
 };
 
 export const courseTermsSections: LegalSectionData[] = [
@@ -28,15 +28,16 @@ export const courseTermsSections: LegalSectionData[] = [
                         <Link href={legalRoutes.terms.format()}>Regulamin</Link>{' '}
                         opisuje zasady korzystania z samej Platformy. Ten
                         dokument opisuje coś innego:{' '}
-                        <strong>kurs prawa jazdy</strong>, na który zapisujesz
-                        się przez Platformę.
+                        <strong>kurs prawa jazdy</strong>, który kupujesz w
+                        Szkole i którego przebieg widzisz na Platformie.
                     </li>
                     <li>
                         Umowa o szkolenie zawierana jest{' '}
                         <strong>pomiędzy Kursantem a Szkołą</strong>.{' '}
                         {BRAND_NAME} nie jest jej stroną i nie prowadzi
-                        szkolenia. Platforma pośredniczy w zapisie, płatności i
-                        organizacji zajęć.
+                        szkolenia. Kurs kupujesz i opłacasz bezpośrednio w
+                        Szkole, a Platforma służy do organizacji zajęć i
+                        prowadzenia dokumentacji szkolenia.
                     </li>
                     <li>
                         Szkolenie kandydatów na kierowców prowadzone jest na
@@ -91,8 +92,7 @@ export const courseTermsSections: LegalSectionData[] = [
                 </ul>
                 <p>
                     Brak któregokolwiek z tych dokumentów nie pozwala Szkole
-                    rozpocząć szkolenia. Zapis i płatność przez Platformę tego
-                    nie zastępują.
+                    rozpocząć szkolenia. Konto na Platformie tego nie zastępuje.
                 </p>
             </>
         ),
@@ -106,10 +106,8 @@ export const courseTermsSections: LegalSectionData[] = [
                 <ol>
                     <li>
                         Zakres kursu, liczbę godzin, cenę i to, co się w niej
-                        mieści, określa <strong>oferta Szkoły</strong>
-                        prezentowana przed potwierdzeniem zapisu. Ta oferta jest
-                        wiążąca w kształcie, w jakim została pokazana w momencie
-                        zakupu.
+                        mieści, określa <strong>umowa ze Szkołą</strong>,
+                        zawarta przy zakupie kursu.
                     </li>
                     <li>
                         Kurs obejmuje część teoretyczną i część praktyczną w
@@ -124,7 +122,7 @@ export const courseTermsSections: LegalSectionData[] = [
                     <li>
                         Cena kursu <strong>nie obejmuje</strong> opłaty za
                         egzamin państwowy, opłaty za wydanie prawa jazdy ani
-                        badania lekarskiego, chyba że oferta Szkoły wyraźnie
+                        badania lekarskiego, chyba że umowa ze Szkołą wyraźnie
                         stanowi inaczej.
                     </li>
                     <li>
@@ -258,7 +256,7 @@ export const courseTermsSections: LegalSectionData[] = [
                 </li>
                 <li>
                     Wynik negatywny nie kończy kursu. Zasady i koszt powtórzenia
-                    egzaminu wewnętrznego określa oferta Szkoły.
+                    egzaminu wewnętrznego określa umowa ze Szkołą.
                 </li>
             </ol>
         ),
@@ -296,24 +294,20 @@ export const courseTermsSections: LegalSectionData[] = [
         body: (
             <ol>
                 <li>
-                    Cena kursu i harmonogram płatności prezentowane są przed
-                    potwierdzeniem zapisu. Zapłata może obejmować całość kwoty
-                    albo zaliczkę i dalsze raty, zgodnie z ofertą Szkoły.
+                    Za kurs płacisz bezpośrednio Szkole, w całości albo w
+                    ratach, w sposób i w terminach określonych w umowie ze
+                    Szkołą.
                 </li>
                 <li>
-                    Płatności online obsługuje zewnętrzny dostawca usług
-                    płatniczych. {BRAND_NAME} nie przechowuje danych kart
-                    płatniczych.
+                    {BRAND_NAME} nie pobiera płatności za kurs, nie pośredniczy
+                    w nich i nie pobiera prowizji.
                 </li>
                 <li>
                     Nieopłacona w terminie rata może skutkować wstrzymaniem
                     umawiania kolejnych jazd do czasu uregulowania należności.
                     Nie unieważnia to godzin już zrealizowanych.
                 </li>
-                <li>
-                    Dokument rozliczeniowy Kursant otrzymuje drogą
-                    elektroniczną.
-                </li>
+                <li>Dokument rozliczeniowy za kurs wystawia Szkoła.</li>
             </ol>
         ),
     },
@@ -324,9 +318,12 @@ export const courseTermsSections: LegalSectionData[] = [
         body: (
             <ol>
                 <li>
-                    Kursantowi będącemu konsumentem przysługuje prawo{' '}
+                    Jeżeli umowę ze Szkołą zawarto na odległość albo poza
+                    lokalem Szkoły, Kursantowi będącemu konsumentem przysługuje
+                    prawo{' '}
                     <strong>odstąpienia od umowy w terminie 14 dni</strong> od
-                    jej zawarcia, bez podawania przyczyny.
+                    jej zawarcia, bez podawania przyczyny. Oświadczenie składa
+                    się Szkole.
                 </li>
                 <li>
                     Jeżeli Kursant wyraźnie zażądał rozpoczęcia szkolenia przed
@@ -337,12 +334,13 @@ export const courseTermsSections: LegalSectionData[] = [
                 </li>
                 <li>
                     Rezygnacja z kursu po tym terminie rozliczana jest według
-                    zrealizowanych godzin i zasad określonych w ofercie Szkoły.
+                    zrealizowanych godzin i zasad określonych w umowie ze
+                    Szkołą.
                 </li>
                 <li>
-                    Reklamacje dotyczące przebiegu szkolenia rozpatruje Szkoła
-                    jako strona umowy. Reklamacje dotyczące działania Platformy
-                    i płatności zgłaszane są na adres{' '}
+                    Reklamacje dotyczące przebiegu szkolenia i rozliczeń za kurs
+                    rozpatruje Szkoła jako strona umowy. Reklamacje dotyczące
+                    działania Platformy zgłaszane są na adres{' '}
                     <a href={`mailto:${BRAND_EMAIL}`}>{BRAND_EMAIL}</a>.
                 </li>
             </ol>

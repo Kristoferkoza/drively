@@ -55,7 +55,7 @@ export const learningSteps: LearningStep[] = [
         icon: GraduationCap,
         title: 'Załóż konto i ucz się dalej',
         description:
-            'Konto zapisuje Twoje wyniki i odblokowuje pełną teorię, powtórki oraz historię błędów w subskrypcji.',
+            'Konto zapisuje Twoje wyniki, a pełną teorię, powtórki i historię błędów otwiera Ci szkoła jazdy, w której robisz kurs.',
     },
 ];
 
@@ -66,7 +66,7 @@ export const faqItems: FaqItem[] = [
     },
     {
         question: 'Czy po jednym podejściu mogę kontynuować naukę?',
-        answer: 'Tak. Po zakończeniu próbnego podejścia możesz przejść do rejestracji i odblokować pełną naukę teorii w subskrypcji.',
+        answer: 'Tak. Po zakończeniu próbnego podejścia możesz założyć konto, a pełną naukę teorii otworzy Ci szkoła jazdy, w której robisz kurs.',
     },
     {
         question: 'Co warto zrobić po niezaliczonym teście?',

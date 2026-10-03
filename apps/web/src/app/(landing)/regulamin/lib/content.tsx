@@ -12,8 +12,8 @@ export const termsMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Regulamin',
     lede: `Zasady korzystania z platformy ${BRAND_NAME} - dla kursantów, instruktorów i szkół jazdy.`,
-    version: '1.0',
-    updatedAt: '2026-06-25',
+    version: '1.1',
+    updatedAt: '2026-10-03',
 };
 
 export const termsSections: LegalSectionData[] = [
@@ -59,13 +59,12 @@ export const termsSections: LegalSectionData[] = [
                 </li>
                 <li>
                     <strong>Kursant</strong> - Użytkownik przygotowujący się do
-                    egzaminu na prawo jazdy, korzystający z nauki teorii oraz
-                    wyszukiwarki kursów.
+                    egzaminu na prawo jazdy, korzystający z nauki teorii oraz z
+                    dostępu do swojego kursu w Szkole.
                 </li>
                 <li>
                     <strong>Szkoła</strong> - ośrodek szkolenia kierowców (OSK)
-                    prezentujący swoją ofertę i zarządzający kursami w panelu
-                    pracy.
+                    prowadzący kursy i ich dokumentację w panelu pracy.
                 </li>
                 <li>
                     <strong>Instruktor</strong> - osoba prowadząca szkolenie w
@@ -77,8 +76,8 @@ export const termsSections: LegalSectionData[] = [
                 </li>
                 <li>
                     <strong>Usługa</strong> - funkcje udostępniane przez
-                    Platformę, w tym nauka teorii, wyszukiwarka, zapisy i
-                    zarządzanie kursami.
+                    Platformę, w tym nauka teorii, panel pracy Szkoły i dostęp
+                    Kursanta do jego kursu.
                 </li>
             </ul>
         ),
@@ -91,9 +90,13 @@ export const termsSections: LegalSectionData[] = [
             <>
                 <ol>
                     <li>
-                        Platforma łączy Kursantów ze Szkołami oraz udostępnia
-                        narzędzia do nauki teorii, wyszukiwania kursów,
-                        zarządzania zapisami, grafikiem jazd i rozliczeniami.
+                        Platforma udostępnia Szkole panel pracy (kursanci,
+                        grafik jazd, dokumentacja szkolenia), a Kursantowi
+                        dostęp do jego kursu w tej Szkole oraz naukę teorii.
+                    </li>
+                    <li>
+                        Korzystanie z Platformy jest bezpłatne. Operator nie
+                        pobiera opłat ani od Kursantów, ani od Szkół.
                     </li>
                     <li>
                         <strong>
@@ -140,29 +143,24 @@ export const termsSections: LegalSectionData[] = [
         ),
     },
     {
-        id: 'zapisy-i-platnosci',
+        id: 'kurs-i-platnosci',
         no: 5,
-        title: 'Zapisy na kurs i płatności',
+        title: 'Kurs i płatności',
         body: (
             <ol>
                 <li>
-                    Zapis na kurs odbywa się przez Platformę, ale umowa o
-                    szkolenie zawierana jest pomiędzy Kursantem a Szkołą. To
-                    Szkoła ustala zakres, terminy i warunki szkolenia.
+                    Kurs Kursant kupuje bezpośrednio w Szkole. Umowa o szkolenie
+                    jest zawierana pomiędzy Kursantem a Szkołą, a Szkoła ustala
+                    zakres, terminy, cenę i warunki szkolenia.
                 </li>
                 <li>
-                    Ceny kursów i usług dodatkowych ustala Szkoła i są one
-                    prezentowane przed potwierdzeniem zapisu wraz z informacją o
-                    tym, co obejmują.
+                    Za kurs Kursant płaci bezpośrednio Szkole i od niej
+                    otrzymuje dokument rozliczeniowy. Operator nie pobiera
+                    płatności, nie pośredniczy w nich i nie pobiera prowizji.
                 </li>
                 <li>
-                    Płatności online obsługuje zewnętrzny dostawca usług
-                    płatniczych. {BRAND_NAME} nie przechowuje danych kart
-                    płatniczych.
-                </li>
-                <li>
-                    Potwierdzenie zapisu oraz dokument rozliczeniowy Kursant
-                    otrzymuje drogą elektroniczną.
+                    Dostęp do kursu na Platformie otwiera Szkoła, w której
+                    Kursant odbywa szkolenie.
                 </li>
             </ol>
         ),
@@ -181,18 +179,9 @@ export const termsSections: LegalSectionData[] = [
                     </li>
                     <li>
                         niepodejmowania działań zakłócających działanie
-                        Platformy ani prób nieuprawnionego dostępu do danych;
-                    </li>
-                    <li>
-                        publikowania w Strefie kierowcy wyłącznie treści, do
-                        których ma prawa i które nie naruszają praw osób
-                        trzecich.
+                        Platformy ani prób nieuprawnionego dostępu do danych.
                     </li>
                 </ul>
-                <p>
-                    Treści zgłaszane przez Użytkowników w Strefie kierowcy mogą
-                    podlegać moderacji przed publikacją.
-                </p>
             </>
         ),
     },
@@ -203,8 +192,8 @@ export const termsSections: LegalSectionData[] = [
         body: (
             <ol>
                 <li>
-                    Szkoła odpowiada za prawdziwość prezentowanej oferty, za
-                    realizację szkolenia oraz za działania swoich Instruktorów.
+                    Szkoła odpowiada za realizację szkolenia, za dane wpisane do
+                    panelu oraz za działania swoich Instruktorów.
                 </li>
                 <li>
                     {BRAND_NAME} udostępnia Szkole narzędzia organizacyjne

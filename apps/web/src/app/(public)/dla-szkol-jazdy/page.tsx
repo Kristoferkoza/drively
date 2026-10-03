@@ -10,30 +10,30 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 import { SchoolLeadForm } from './components/SchoolLeadForm';
 
 export const metadata = publicPageMetadata({
-    title: `${BRAND_NAME} dla szkół jazdy, pozyskuj kursantów bez abonamentu`,
+    title: `${BRAND_NAME} dla szkół jazdy, bezpłatny system do prowadzenia szkoły`,
     description:
-        'Bezpłatny system do prowadzenia szkoły jazdy i dostęp do kursantów szukających kursu. Bez opłaty abonamentowej. Zostaw kontakt i porozmawiajmy.',
+        'Bezpłatny system do prowadzenia szkoły jazdy: kalendarz jazd, kursanci i elektroniczna dokumentacja szkolenia w jednym miejscu. Zostaw kontakt i porozmawiajmy.',
     canonical: publicRoutes.forSchools.format(),
 });
 
 const PROMISES = [
     {
         icon: UserCheck,
-        title: 'Kursanci, nie leady do odkupienia',
+        title: 'Kursant widzi swój kurs',
         description:
-            'Kursant znajduje Waszą szkołę w wyszukiwarce, porównuje ofertę i kupuje kurs. Płacicie prowizję od ceny opłaconego kursu, nie za kliknięcia i nie z góry.',
+            'Kursant widzi swoje jazdy, postęp kursu i naukę teorii, więc rzadziej dzwoni do biura z pytaniem, co dalej.',
     },
     {
         icon: LayoutDashboard,
         title: 'System szkoły za 0 zł',
         description:
-            'Kalendarz jazd, kursanci, dokumentacja, płatności i rozliczenia instruktorów w jednym miejscu. Bez abonamentu, także jeśli kursanta pozyskaliście sami.',
+            'Kalendarz jazd, kursanci, dokumentacja i rozliczenia instruktorów w jednym miejscu. Bezpłatnie do końca 2027 w programie partnerskim.',
     },
     {
         icon: Workflow,
         title: 'Koniec przepisywania danych',
         description:
-            'Oferta, zapis, płatność, kalendarz i dokumenty to jeden obieg. Nie przenosicie tych samych danych między zeszytem, arkuszem i telefonem.',
+            'Kursant, kalendarz, karta zajęć i dokumenty to jeden obieg. Nie przenosicie tych samych danych między zeszytem, arkuszem i telefonem.',
     },
 ];
 
@@ -49,8 +49,8 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
             <PageHero
                 bleedTop
                 eyebrow="Dla szkół jazdy"
-                title="Pozyskuj kursantów bez abonamentu"
-                lede={`${BRAND_NAME} łączy marketplace kursów prawa jazdy z bezpłatnym systemem do prowadzenia szkoły. Startujemy w Warszawie i Toruniu, szukamy szkół, które wejdą w to z nami od początku.`}
+                title="Prowadźcie szkołę jazdy bez papieru"
+                lede={`${BRAND_NAME} to bezpłatny system do prowadzenia szkoły jazdy, z elektroniczną dokumentacją szkolenia. Startujemy w Warszawie i Toruniu, szukamy szkół, które wejdą w to z nami od początku.`}
             />
 
             <section aria-labelledby="promises-heading" className="space-y-8">

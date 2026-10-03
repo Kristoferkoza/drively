@@ -13,7 +13,7 @@ import {
 
 const trustPoints = [
     'Pełna baza pytań WORD',
-    'Wybór szkoły i kursu',
+    'Twój kurs w szkole jazdy',
     'Harmonogram jazd i postęp',
 ];
 
@@ -42,7 +42,7 @@ export const HeroSection = () => (
                 </span>
             </>
         }
-        lede="Teoria z oficjalną bazą pytań WORD, wybór szkoły i kursu, harmonogram jazd i postęp nauki - od pierwszego pytania po odbiór prawa jazdy."
+        lede="Teoria z oficjalną bazą pytań WORD, Twój kurs w szkole jazdy, harmonogram jazd i postęp nauki - od pierwszego pytania po odbiór prawa jazdy."
         actions={
             <>
                 <Button asChild icon={ArrowRight} iconPosition="end">

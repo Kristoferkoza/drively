@@ -11,9 +11,9 @@ import type {
 export const refundsMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Polityka zwrotów i rezygnacji',
-    lede: `Kiedy możesz odstąpić od umowy, ile wtedy odzyskujesz i co się dzieje, gdy kurs już się zaczął.`,
-    version: '1.0',
-    updatedAt: '2026-08-06',
+    lede: `Kto zwraca pieniądze za kurs, kiedy możesz odstąpić od umowy i co się dzieje, gdy kurs już się zaczął.`,
+    version: '1.1',
+    updatedAt: '2026-10-03',
 };
 
 export const refundsSections: LegalSectionData[] = [
@@ -26,8 +26,8 @@ export const refundsSections: LegalSectionData[] = [
                 <ol>
                     <li>
                         Ten dokument opisuje <strong>pieniądze</strong>: kiedy
-                        możesz zrezygnować z zakupu dokonanego przez Platformę i
-                        na jakich zasadach otrzymujesz zwrot.
+                        możesz zrezygnować z kursu i kto oraz na jakich zasadach
+                        zwraca Ci za niego pieniądze.
                     </li>
                     <li>
                         Zasady samego szkolenia, w tym odwoływanie i
@@ -39,10 +39,14 @@ export const refundsSections: LegalSectionData[] = [
                         sprawy i mają różne skutki.
                     </li>
                     <li>
-                        Umowa o szkolenie zawierana jest pomiędzy Kursantem a
-                        Szkołą. {BRAND_NAME} pośredniczy w płatności, więc zwrot
-                        środków zapłaconych przez Platformę realizowany jest tą
-                        samą drogą, którą przyszła wpłata.
+                        Kurs kupujesz i opłacasz bezpośrednio w Szkole, z którą
+                        zawierasz umowę o szkolenie. {BRAND_NAME} nie pobiera
+                        płatności za kurs ani w nich nie pośredniczy, więc{' '}
+                        <strong>zwrot zawsze realizuje Szkoła</strong>.
+                    </li>
+                    <li>
+                        Korzystanie z samej Platformy jest bezpłatne, więc z
+                        tego tytułu nie ma czego zwracać.
                     </li>
                 </ol>
             </>
@@ -56,19 +60,21 @@ export const refundsSections: LegalSectionData[] = [
             <>
                 <ol>
                     <li>
-                        Jeżeli jesteś <strong>konsumentem</strong>, masz prawo
-                        odstąpić od umowy zawartej na odległość w terminie{' '}
+                        Jeżeli jesteś <strong>konsumentem</strong>, a umowę ze
+                        Szkołą zawarto na odległość albo poza jej lokalem, masz
+                        prawo odstąpić od niej w terminie{' '}
                         <strong>14 dni</strong>, bez podawania przyczyny i bez
                         ponoszenia kosztów innych niż opisane w § 3 (art. 27
                         ustawy z dnia 30 maja 2014 r. o prawach konsumenta).
                     </li>
-                    <li>
-                        Termin liczy się od dnia zawarcia umowy, czyli od
-                        potwierdzenia zapisu na kurs.
-                    </li>
+                    <li>Termin liczy się od dnia zawarcia umowy ze Szkołą.</li>
                     <li>
                         Do zachowania terminu wystarczy wysłanie oświadczenia
                         przed jego upływem.
+                    </li>
+                    <li>
+                        Umowa zawarta w lokalu Szkoły nie daje ustawowego prawa
+                        odstąpienia. Rezygnację rozlicza się wtedy według § 6.
                     </li>
                 </ol>
             </>
@@ -82,18 +88,20 @@ export const refundsSections: LegalSectionData[] = [
             <>
                 <ol>
                     <li>
-                        Szkolenie zwykle zaczyna się przed upływem 14 dni, bo po
-                        to się na nie zapisujesz. Dlatego przy zapisie prosimy o{' '}
+                        Szkolenie zwykle zaczyna się przed upływem 14 dni.
+                        Dlatego Szkoła może poprosić o{' '}
                         <strong>wyraźne żądanie</strong> rozpoczęcia świadczenia
                         przed upływem terminu odstąpienia.
                     </li>
                     <li>
                         Jeżeli odstąpisz od umowy po rozpoczęciu szkolenia na
                         takie żądanie,{' '}
-                        <strong>płacisz za to, co zostało już wykonane</strong>,
-                        proporcjonalnie do zakresu zrealizowanego do chwili
+                        <strong>
+                            płacisz Szkole za to, co zostało już wykonane
+                        </strong>
+                        , proporcjonalnie do zakresu zrealizowanego do chwili
                         odstąpienia (art. 35 ustawy o prawach konsumenta).
-                        Resztę zwracamy.
+                        Resztę zwraca Szkoła.
                     </li>
                     <li>
                         Prawo odstąpienia <strong>wygasa</strong>, gdy usługa
@@ -114,24 +122,20 @@ export const refundsSections: LegalSectionData[] = [
             <>
                 <ol>
                     <li>
-                        Napisz na{' '}
-                        <a href={`mailto:${BRAND_EMAIL}`}>{BRAND_EMAIL}</a>,
-                        podając, którego kursu dotyczy zgłoszenie. Nie musisz
-                        używać żadnego wzoru ani formularza.
+                        Oświadczenie o odstąpieniu albo rezygnację składasz{' '}
+                        <strong>Szkole</strong>, z którą masz umowę, na przykład
+                        pisemnie albo e-mailem na jej adres. Nie musisz używać
+                        żadnego wzoru ani formularza.
                     </li>
                     <li>
                         <strong>
                             W Platformie nie ma przycisku „zwróć pieniądze"
                         </strong>{' '}
-                        i mówimy to wprost, żebyś go nie szukał. Zwrot
-                        uruchamiamy po Twoim zgłoszeniu, ręcznie, bo dotyczy
-                        pieniędzy i wymaga sprawdzenia, ile ze szkolenia zostało
-                        zrealizowane.
+                        i mówimy to wprost, żebyś go nie szukał. {BRAND_NAME}{' '}
+                        nie przyjmuje pieniędzy za kurs, więc nie może ich też
+                        zwrócić.
                     </li>
-                    <li>
-                        Otrzymasz potwierdzenie przyjęcia zgłoszenia wraz z
-                        wyliczeniem kwoty zwrotu.
-                    </li>
+                    <li>Wyliczenie kwoty zwrotu przekazuje Ci Szkoła.</li>
                 </ol>
             </>
         ),
@@ -144,28 +148,22 @@ export const refundsSections: LegalSectionData[] = [
             <>
                 <ol>
                     <li>
-                        Zwracamy środki{' '}
+                        Szkoła zwraca środki{' '}
                         <strong>tą samą metodą płatności</strong>, którą
                         zapłaciłeś, chyba że zgodzisz się na inną. Zwrot nie
                         wiąże się z żadną opłatą po Twojej stronie.
                     </li>
                     <li>
-                        Zwrot następuje{' '}
+                        Zwrot po odstąpieniu następuje{' '}
                         <strong>
                             niezwłocznie, nie później niż w terminie 14 dni
                         </strong>{' '}
-                        od dnia otrzymania Twojego oświadczenia o odstąpieniu.
+                        od dnia, w którym Szkoła otrzymała Twoje oświadczenie.
                     </li>
                     <li>
-                        Zwrot może być <strong>pełny albo częściowy</strong>.
-                        Przy zwrocie częściowym prowizja Platformy i opłaty
-                        operatora płatności są pomniejszane proporcjonalnie do
-                        zwracanej kwoty, więc nie zostajesz obciążony opłatami
-                        od pieniędzy, które do Ciebie wróciły.
-                    </li>
-                    <li>
-                        Po zwrocie pełnej kwoty tracisz dostęp do tego, co było
-                        nim opłacone.
+                        Zwrot może być <strong>pełny albo częściowy</strong>,
+                        zależnie od tego, ile ze szkolenia zostało już
+                        zrealizowane (§ 3).
                     </li>
                 </ol>
             </>
@@ -174,17 +172,18 @@ export const refundsSections: LegalSectionData[] = [
     {
         id: 'po-terminie',
         no: 6,
-        title: 'Rezygnacja po upływie 14 dni',
+        title: 'Rezygnacja na zasadach umowy ze Szkołą',
         body: (
             <>
                 <ol>
                     <li>
-                        Po upływie terminu odstąpienia rezygnacja z kursu
-                        podlega umowie ze Szkołą, a nie temu dokumentowi. Zasady
+                        Po upływie terminu odstąpienia, a przy umowie zawartej w
+                        lokalu Szkoły od początku, rezygnacja z kursu podlega
+                        umowie ze Szkołą, a nie temu dokumentowi. Zasady
                         rozliczenia niewykorzystanych godzin ustala Szkoła.
                     </li>
                     <li>
-                        Platforma pośredniczy wtedy w rozliczeniu, ale nie
+                        {BRAND_NAME} nie uczestniczy w tym rozliczeniu i nie
                         rozstrzyga o jego warunkach.
                     </li>
                     <li>
@@ -207,14 +206,13 @@ export const refundsSections: LegalSectionData[] = [
             <>
                 <ol>
                     <li>
-                        Jeżeli uważasz, że płatność została pobrana niesłusznie
-                        albo zwrot rozliczono błędnie, zgłoś reklamację na{' '}
-                        <a href={`mailto:${BRAND_EMAIL}`}>{BRAND_EMAIL}</a>.
+                        Reklamacje dotyczące płatności za kurs i rozliczenia
+                        zwrotu rozpatruje Szkoła jako strona umowy.
                     </li>
                     <li>
-                        Reklamacja rozpatrywana jest w terminie 14 dni. Jeżeli
-                        jej skutkiem jest zwrot, realizujemy go na zasadach z §
-                        5.
+                        Reklamacje dotyczące działania Platformy zgłaszasz na{' '}
+                        <a href={`mailto:${BRAND_EMAIL}`}>{BRAND_EMAIL}</a>.
+                        Rozpatrujemy je w terminie 14 dni.
                     </li>
                     <li>
                         Skorzystanie z reklamacji nie ogranicza Twoich uprawnień
