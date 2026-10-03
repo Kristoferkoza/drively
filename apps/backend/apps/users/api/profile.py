@@ -86,6 +86,7 @@ class ProfileAvatarView(APIView):
         delete_owned_media_url(
             previous_avatar_url,
             allowed_folder=PROFILE_AVATAR_UPLOAD.folder,
+            owner_uuid=request.user.uuid,
         )
         return Response(UserSerializer(request.user).data)
 
@@ -96,6 +97,7 @@ class ProfileAvatarView(APIView):
         delete_owned_media_url(
             previous_avatar_url,
             allowed_folder=PROFILE_AVATAR_UPLOAD.folder,
+            owner_uuid=request.user.uuid,
         )
         return Response(UserSerializer(request.user).data)
 

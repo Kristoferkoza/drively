@@ -84,7 +84,9 @@ def anonymize_user(user: User) -> User:
     # Clearing the field only stops the app linking to the photo, which stays
     # in storage under a public URL caches may already hold: the upload and
     # replace paths delete the old file the same way.
-    delete_owned_media_url(user.avatar_url, allowed_folder=PROFILE_AVATAR_UPLOAD.folder)
+    delete_owned_media_url(
+        user.avatar_url, allowed_folder=PROFILE_AVATAR_UPLOAD.folder, owner_uuid=user.uuid
+    )
 
     now = timezone.now()
     user.email = f"usuniete-{user.uuid}@konto.invalid"

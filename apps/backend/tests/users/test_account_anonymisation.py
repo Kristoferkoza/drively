@@ -146,9 +146,9 @@ def test_anonymisation_deletes_the_avatar_file_not_just_the_url():
     """Clearing avatar_url only stops the link; the file under the public media URL
     is deleted too.
     """
-    storage_path = f"{PROFILE_AVATAR_UPLOAD.folder}/anonimizacja-test.webp"
-    default_storage.save(storage_path, ContentFile(b"fake-avatar-bytes"))
     person = create_person(email="zdjecie@example.com")
+    storage_path = f"{PROFILE_AVATAR_UPLOAD.folder}/{person.uuid}/anonimizacja-test.webp"
+    default_storage.save(storage_path, ContentFile(b"fake-avatar-bytes"))
     person.avatar_url = f"/media/{storage_path}"
     person.save(update_fields=["avatar_url"])
     assert default_storage.exists(storage_path)

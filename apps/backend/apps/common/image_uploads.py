@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlparse
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.http.request import validate_host
 from PIL import Image, ImageOps, UnidentifiedImageError
 from rest_framework import serializers
 
@@ -171,30 +172,35 @@ def save_normalized_image(request, uploaded_file, *, owner_uuid, spec: ImageUplo
     return build_public_media_url(request, saved_path)
 
 
-def delete_owned_media_url(value: str, *, allowed_folder: str) -> None:
-    storage_path = get_owned_storage_path(value, allowed_folder=allowed_folder)
+def delete_owned_media_url(value: str, *, allowed_folder: str, owner_uuid) -> None:
+    storage_path = get_owned_storage_path(
+        value, allowed_folder=allowed_folder, owner_uuid=owner_uuid
+    )
     if storage_path and default_storage.exists(storage_path):
         default_storage.delete(storage_path)
 
 
-def get_owned_storage_path(value: str, *, allowed_folder: str) -> str | None:
+def get_owned_storage_path(value: str, *, allowed_folder: str, owner_uuid) -> str | None:
+    # Only the exact URL our storage gives this owner's file names something we may delete:
+    # an avatar from a sign-in provider can carry the same folder name in its path.
     if not value:
         return None
 
-    parsed_path = unquote(urlparse(value).path or value).lstrip("/")
-    media_url = str(settings.MEDIA_URL or "").strip("/")
-    candidates = [parsed_path]
-    if media_url and parsed_path.startswith(f"{media_url}/"):
-        candidates.append(parsed_path.removeprefix(f"{media_url}/"))
+    parsed = urlparse(value)
+    file_name = PurePosixPath(unquote(parsed.path)).name
+    if file_name in {"", ".", ".."}:
+        return None
 
-    folder_prefix = f"{allowed_folder.strip('/')}/"
-    for candidate in candidates:
-        if candidate.startswith(folder_prefix):
-            return candidate
-        folder_index = candidate.find(folder_prefix)
-        if folder_index >= 0:
-            return candidate[folder_index:]
-    return None
+    storage_path = f"{allowed_folder.strip('/')}/{owner_uuid}/{file_name}"
+    expected = urlparse(default_storage.url(storage_path))
+    if unquote(parsed.path) != unquote(expected.path):
+        return None
+    if expected.netloc:
+        return storage_path if parsed.netloc == expected.netloc else None
+    # Local storage answers a relative URL, which the upload made absolute with the API's host.
+    if parsed.netloc and not validate_host(parsed.hostname or "", settings.ALLOWED_HOSTS):
+        return None
+    return storage_path
 
 
 def build_public_media_url(request, storage_path: str) -> str:
