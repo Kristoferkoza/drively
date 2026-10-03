@@ -6,14 +6,27 @@ The student list's definition: learners assigned for good, and those the instruc
 from django.db.models import Count, IntegerField, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
 
-from ..models import CourseEnrollment, CourseEnrollmentStatus, DrivingLesson
+from ..models import CourseEnrollment, CourseEnrollmentStatus, DrivingLesson, DrivingLessonStatus
 
 ACTIVE_STUDENTS_ANNOTATION = "active_students_count"
 
+# A proposal counts, so the instructor sees whom they offer a slot to; a cancelled or expired
+# lesson never took place and widens nothing.
+TEACHING_LESSON_STATUSES = (
+    DrivingLessonStatus.PROPOSED,
+    DrivingLessonStatus.SCHEDULED,
+    DrivingLessonStatus.COMPLETED,
+    DrivingLessonStatus.NO_SHOW,
+)
+
 
 def taught_students_q(instructor):
-    """Enrollments ``instructor`` has a lesson with, stand-in or not; ``instructor`` may be an outer reference."""
-    return Q(pk__in=DrivingLesson.objects.filter(instructor=instructor).values("enrollment_id"))
+    """Enrollments ``instructor`` teaches a lesson of, stand-in or not; ``instructor`` may be an outer reference."""
+    return Q(
+        pk__in=DrivingLesson.objects.filter(
+            instructor=instructor, status__in=TEACHING_LESSON_STATUSES
+        ).values("enrollment_id")
+    )
 
 
 def _active_students_q(assigned, taught, school):

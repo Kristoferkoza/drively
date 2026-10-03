@@ -22,7 +22,9 @@ Modul kursantow nie pokazuje kazdemu pracownikowi calej szkoly:
 - **biuro** widzi cala szkole albo - jesli ma przypisane oddzialy - kursantow
   swoich oddzialow,
 - **instruktor** widzi wylacznie swoich kursantow: przypisanych do niego oraz
-  tych, ktorych jazdy prowadzi (zastepstwo za kolege). Kursanci czekajacy na
+  tych, ktorych jazdy prowadzi (zastepstwo za kolege). Zastępstwo tworzy jazda
+  zaproponowana, zaplanowana, odbyta albo z nieobecnością kursanta; odwołana i
+  wygasła nie dają wglądu w kursanta. Kursanci czekajacy na
   przypisanie instruktora nalezaja jeszcze do nikogo, wiec zostaja w kolejce
   biura,
 - pracownik z recznie nadanym samym podgladem kursantow, bez zadnej z powyzszych

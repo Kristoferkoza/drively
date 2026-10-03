@@ -15,6 +15,7 @@ from apps.schools.selectors.student_wait_estimates import (
     build_school_student_wait_estimate,
     build_school_student_wait_estimates,
 )
+from apps.schools.selectors.students import get_scoped_enrollment_ids
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -134,6 +135,36 @@ def test_a_student_taught_as_a_stand_in_counts_once():
 
     assert _count(instructor) == 2
     assert _count(other) == 1
+
+
+@pytest.mark.parametrize(
+    ("status", "reaches"),
+    [
+        ("PROPOSED", True),
+        ("SCHEDULED", True),
+        ("COMPLETED", True),
+        ("NO_SHOW", True),
+        ("CANCELLED", False),
+        ("EXPIRED", False),
+    ],
+)
+def test_only_a_lesson_that_takes_place_lets_a_stand_in_reach_the_student(status, reaches):
+    school = create_school("OSK Licznik Statusy")
+    instructor = _instructor(school)
+    other = create_membership(
+        create_user("status-other@example.com", first_name="Ewa", last_name="I"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    covered = _enrollment(school, "status-zastepstwo", instructor=other)
+    lesson = _lesson_with(instructor, covered)
+    lesson.status = status
+    lesson.save(update_fields=["status"])
+
+    assert _count(instructor) == (1 if reaches else 0)
+    scoped = {row["pk"] for row in get_scoped_enrollment_ids(instructor)}
+    assert (covered.pk in scoped) is reaches
 
 
 def test_home_connections_and_student_list_agree_for_a_stand_in():
