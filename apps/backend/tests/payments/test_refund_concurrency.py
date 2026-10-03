@@ -1,16 +1,25 @@
+import contextlib
 import threading
 
 import pytest
 from django.db import connections
 
+from apps.payments import refund_resolution
 from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.choices import (
+    PaymentEntitlementStatus,
     PaymentProviderEventType,
     PaymentRefundStatus,
     PaymentRefundType,
 )
 from apps.payments.exceptions import PaymentCheckoutError
-from apps.payments.models import PaymentCheckoutSession, PaymentProviderEvent, PaymentRefund
+from apps.payments.models import (
+    PaymentCheckoutSession,
+    PaymentEntitlement,
+    PaymentOrder,
+    PaymentProviderEvent,
+    PaymentRefund,
+)
 from apps.payments.refund_resolution import apply_refund_verdict
 from apps.payments.refunds import create_refund_for_session
 from tests.helpers.api import authenticated_client
@@ -132,3 +141,73 @@ def test_concurrent_apply_refund_verdict_settles_exactly_once(user):
         ).count()
         == 1
     )
+
+
+def test_two_partial_refunds_settling_at_once_still_take_the_access_away(user, monkeypatch):
+    """Two partial refunds that together cover the payment settle at the same moment: the session
+    lock makes the later one count the earlier, so the payment reads fully refunded.
+    """
+    # Both settlements meet right before counting the refunded total, which is the window
+    # the race needs; with the session lock the second never gets there until the first
+    # commits, so the wait times out and each counts what is committed.
+    counting = threading.Barrier(2)
+    revoke = refund_resolution.revoke_access_after_full_refund
+
+    def revoke_after_both_settled(session):
+        with contextlib.suppress(threading.BrokenBarrierError):
+            counting.wait(timeout=3)
+        revoke(session)
+
+    monkeypatch.setattr(
+        refund_resolution, "revoke_access_after_full_refund", revoke_after_both_settled
+    )
+    sync_payment_catalog()
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+    assert response.status_code == 201, response.data
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+    first_half = session.amount // 2
+    refunds = [
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            amount=amount,
+            reason="Zwrot częściowy - współbieżność.",
+        )
+        for amount in (first_half, session.amount - first_half)
+    ]
+    # The order row, when there is one, also serializes the two writes; without it only the
+    # session lock keeps the second settlement from counting before the first commits.
+    PaymentOrder.objects.filter(checkout_session=session).delete()
+
+    barrier = threading.Barrier(2)
+
+    def settle(refund_pk):
+        try:
+            barrier.wait(timeout=5)
+            apply_refund_verdict(
+                refund=PaymentRefund.objects.get(pk=refund_pk),
+                verdict=PaymentRefundStatus.SUCCEEDED,
+                source="poll_reconciliation",
+            )
+        finally:
+            connections.close_all()
+
+    threads = [threading.Thread(target=settle, args=(refund.pk,)) for refund in refunds]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+
+    assert (
+        PaymentRefund.objects.filter(
+            checkout_session=session, status=PaymentRefundStatus.SUCCEEDED
+        ).count()
+        == 2
+    )
+    assert not PaymentEntitlement.objects.filter(
+        checkout_session=session, status=PaymentEntitlementStatus.ACTIVE
+    ).exists()

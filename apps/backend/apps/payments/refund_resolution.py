@@ -15,6 +15,7 @@ from .choices import (
 from .events import build_provider_event_id, record_provider_event
 from .exceptions import PaymentCheckoutError
 from .models import (
+    PaymentCheckoutSession,
     PaymentRefund,
 )
 from .notifications import notify_payment_refund_failed, notify_payment_refund_succeeded
@@ -56,6 +57,9 @@ def apply_refund_verdict(
     A terminal refund is never moved again by the same verdict, two poll ticks overlapping, nor overwritten by a conflicting one: money that moved must not flip.
     """
 
+    # The session before the refund, here and in manually_resolve_refund: two partial refunds
+    # settling at once must each see the other before deciding the payment is fully refunded.
+    _lock_checkout_session(refund)
     refund = PaymentRefund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
     if refund.status in (PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.FAILED):
         if refund.status != verdict:
@@ -174,6 +178,7 @@ def manually_resolve_refund(
             )
         operator_check = operator_status or "unavailable"
 
+    _lock_checkout_session(refund)
     refund = PaymentRefund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
     _refuse_final_refund(refund)
 
@@ -184,6 +189,12 @@ def manually_resolve_refund(
         actor=actor,
         note=normalized_reason,
         operator_check=operator_check,
+    )
+
+
+def _lock_checkout_session(refund: PaymentRefund) -> None:
+    PaymentCheckoutSession.objects.select_for_update(of=("self",)).get(
+        pk=refund.checkout_session_id
     )
 
 
