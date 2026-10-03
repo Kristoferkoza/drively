@@ -2,9 +2,9 @@ import { Stack } from 'expo-router';
 
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// The default is no header: the hub and `kategorie/index` draw their own
-// Tablica, and a native bar would repeat the title. A route that wants the bar
-// asks in its own `Stack.Screen`, and an in-screen `options` wins over this.
+// The default is no header: the hub is a tab root drawing its own Tablica, and a
+// native bar would repeat the title. Every pushed route asks for the bar in its own
+// `Stack.Screen`, and an in-screen `options` wins over this.
 export default function TheoryLayout() {
     const colors = useThemeColors();
     return (

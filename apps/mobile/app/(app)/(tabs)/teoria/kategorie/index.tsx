@@ -112,7 +112,9 @@ export default function CategoriesScreen() {
             onScroll={scrollHandler}
             scrollEventThrottle={16}
         >
-            <Stack.Screen options={{ title: 'Kategorie' }} />
+            {/* Pushed like every theory screen but the hub, so it asks for the bar
+                back, and with it the back arrow and the status bar inset. */}
+            <Stack.Screen options={{ headerShown: true, title: 'Kategorie' }} />
 
             <ScreenHeader
                 // The licence category is a real short fact, which is what the

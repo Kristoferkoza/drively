@@ -12,7 +12,7 @@ import AppLayout from '../../app/(app)/_layout';
 
 /**
  * What the Teoria stack owes its screens, read back from the mocked `Stack` options as in
- * `app-layout.test.tsx`: no default header over the Tablica `kategorie/index.tsx` draws,
+ * `app-layout.test.tsx`: no default header over the Tablica the hub `index.tsx` draws,
  * and no header theme of its own for pushed screens.
  */
 jest.mock('expo-router', () => {
