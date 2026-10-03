@@ -9,10 +9,20 @@ import pytest
 from apps.payments.choices import (
     PaymentEntitlementStatus,
     PaymentOrderStatus,
+    PaymentProviderEventStatus,
     PaymentRefundStatus,
     PaymentRefundType,
 )
-from apps.payments.models import PaymentCheckoutSession, PaymentEntitlement, PaymentOrder
+from apps.payments.exceptions import PaymentCheckoutError
+from apps.payments.models import (
+    PaymentCheckoutSession,
+    PaymentEntitlement,
+    PaymentOrder,
+    PaymentProviderEvent,
+)
+from apps.payments.operations import get_payment_operations_summary
+from apps.payments.providers.demo import DemoProviderAdapter
+from apps.payments.refund_resolution import apply_refund_verdict
 from apps.payments.refunds import create_refund_for_session
 from tests.helpers.api import authenticated_client
 from tests.payments.helpers import create_payment_admin_user, subscription_checkout_payload
@@ -77,7 +87,36 @@ def test_staff_can_manually_confirm_a_pending_refund(user):
     ).exists()
 
 
-def test_staff_can_manually_reject_a_pending_refund(user):
+def _operator_answers(monkeypatch, status):
+    monkeypatch.setattr(
+        DemoProviderAdapter,
+        "check_refund_status",
+        lambda self, intent: {"status": status, "raw": {}},
+    )
+
+
+def _operator_cannot_be_asked(monkeypatch):
+    def unavailable(self, intent):
+        raise PaymentCheckoutError(
+            "Operator płatności nie obsługuje jeszcze zapytania o status zwrotu."
+        )
+
+    monkeypatch.setattr(DemoProviderAdapter, "check_refund_status", unavailable)
+
+
+def _reject(refund, email):
+    return authenticated_client(create_payment_admin_user(email=email)).post(
+        f"/api/v1/payments/admin/refunds/{refund.uuid}/resolve/",
+        {
+            "targetStatus": PaymentRefundStatus.FAILED,
+            "reason": "Operator odrzucił zlecenie po weryfikacji.",
+        },
+        format="json",
+    )
+
+
+def test_staff_can_manually_reject_a_pending_refund(user, monkeypatch):
+    _operator_answers(monkeypatch, PaymentRefundStatus.FAILED)
     session, refund = _create_pending_refund(user)
     staff_user = create_payment_admin_user(email="refund-admin-reject@example.com")
 
@@ -99,6 +138,59 @@ def test_staff_can_manually_reject_a_pending_refund(user):
         checkout_session=session,
         status=PaymentEntitlementStatus.ACTIVE,
     ).exists()
+    refund.refresh_from_db()
+    assert refund.metadata["confirmedBy"]["operatorCheck"] == PaymentRefundStatus.FAILED
+
+
+@pytest.mark.parametrize(
+    "operator_status", [PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.PENDING]
+)
+def test_manual_failure_is_refused_while_the_operator_reports_the_refund_alive(
+    user, monkeypatch, operator_status
+):
+    _operator_answers(monkeypatch, operator_status)
+    _session, refund = _create_pending_refund(user)
+
+    response = _reject(refund, f"refund-alive-{operator_status.lower()}@example.com")
+
+    assert response.status_code == 400
+    assert response.data["codes"] == "refund_not_failed_at_operator"
+    refund.refresh_from_db()
+    assert refund.status == PaymentRefundStatus.PENDING
+
+
+def test_manual_failure_goes_through_when_the_operator_cannot_be_asked(user, monkeypatch):
+    _operator_cannot_be_asked(monkeypatch)
+    _session, refund = _create_pending_refund(user)
+
+    response = _reject(refund, "refund-unasked@example.com")
+
+    assert response.status_code == 200, response.data
+    refund.refresh_from_db()
+    assert refund.status == PaymentRefundStatus.FAILED
+    assert refund.metadata["confirmedBy"]["operatorCheck"] == "unavailable"
+
+
+def test_a_late_success_after_a_manual_failure_lands_on_the_operations_list(user, monkeypatch):
+    _operator_cannot_be_asked(monkeypatch)
+    _session, refund = _create_pending_refund(user)
+    assert _reject(refund, "refund-late-success@example.com").status_code == 200
+
+    apply_refund_verdict(refund=refund, verdict=PaymentRefundStatus.SUCCEEDED, source="webhook")
+    apply_refund_verdict(refund=refund, verdict=PaymentRefundStatus.SUCCEEDED, source="webhook")
+
+    refund.refresh_from_db()
+    assert refund.status == PaymentRefundStatus.FAILED
+    conflicts = PaymentProviderEvent.objects.filter(
+        refund=refund, status=PaymentProviderEventStatus.SKIPPED
+    )
+    assert conflicts.count() == 1
+    assert conflicts.get().payload["currentStatus"] == PaymentRefundStatus.FAILED
+    sections = {
+        section["code"]: section for section in get_payment_operations_summary()["sections"]
+    }
+    assert sections["PROVIDER_EVENTS"]["count"] == 1
+    assert sections["PROVIDER_EVENTS"]["severity"] == "critical"
 
 
 def test_manual_refund_resolution_rejects_a_non_terminal_target_status(user):
@@ -155,3 +247,20 @@ def test_manual_refund_resolution_rejects_an_already_terminal_refund(user):
     assert second.data["codes"] == "refund_already_final"
     refund.refresh_from_db()
     assert refund.status == PaymentRefundStatus.SUCCEEDED
+
+
+@pytest.mark.parametrize(
+    "answer", [{"status": "ON_HOLD", "raw": {}}, {"raw": {}}], ids=["unknown", "missing"]
+)
+def test_manual_failure_is_refused_when_the_operator_answer_is_not_a_failure(
+    user, monkeypatch, answer
+):
+    monkeypatch.setattr(DemoProviderAdapter, "check_refund_status", lambda self, intent: answer)
+    _session, refund = _create_pending_refund(user)
+
+    response = _reject(refund, "refund-unclear-answer@example.com")
+
+    assert response.status_code == 400
+    assert response.data["codes"] == "refund_not_failed_at_operator"
+    refund.refresh_from_db()
+    assert refund.status == PaymentRefundStatus.PENDING

@@ -8,6 +8,7 @@ from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import log_event
 
 from .choices import (
+    PaymentProviderEventStatus,
     PaymentProviderEventType,
     PaymentRefundStatus,
 )
@@ -33,6 +34,12 @@ REFUND_MANUAL_RESOLUTION_TARGET_STATUSES = (
     PaymentRefundStatus.FAILED,
 )
 
+# The operator answers that make a manual "failed" a refusal, with the word the refusal uses.
+OPERATOR_REFUND_STATUS_LABELS: dict[str, str] = {
+    PaymentRefundStatus.PENDING: "w toku",
+    PaymentRefundStatus.SUCCEEDED: "wykonany",
+}
+
 
 @transaction.atomic
 def apply_refund_verdict(
@@ -42,6 +49,7 @@ def apply_refund_verdict(
     source: str,
     actor=None,
     note: str = "",
+    operator_check: str = "",
 ) -> PaymentRefund:
     """The one place that ever writes SUCCEEDED or FAILED onto a refund.
 
@@ -60,6 +68,28 @@ def apply_refund_verdict(
                 incoming_verdict=verdict,
                 source=source,
             )
+            # A skipped event is what the operations list counts as critical: a late
+            # "succeeded" after a manual "failed" is a refund that may have been paid twice.
+            record_provider_event(
+                event_type=_verdict_event_type(verdict),
+                event_id=build_provider_event_id(
+                    provider_reference=refund.provider_reference,
+                    event_type=f"conflict:{verdict}",
+                ),
+                checkout_session=refund.checkout_session,
+                refund=refund,
+                payload={
+                    "refundUuid": str(refund.uuid),
+                    "verdict": verdict,
+                    "currentStatus": refund.status,
+                    "source": source,
+                },
+                status=PaymentProviderEventStatus.SKIPPED,
+                error=(
+                    f"Operator przysłał werdykt {verdict} dla zwrotu, który ma już "
+                    f"status końcowy {refund.status}."
+                ),
+            )
         return refund
 
     now = timezone.now()
@@ -72,16 +102,14 @@ def apply_refund_verdict(
         confirmed_by["actorEmail"] = actor.email
     if note:
         confirmed_by["note"] = note.strip()[:255]
+    if operator_check:
+        confirmed_by["operatorCheck"] = operator_check
     metadata["confirmedBy"] = confirmed_by
     refund.metadata = metadata
     refund.save(update_fields=("status", "processed_at", "metadata", "updated_at"))
 
     record_provider_event(
-        event_type=(
-            PaymentProviderEventType.REFUND_SUCCEEDED
-            if verdict == PaymentRefundStatus.SUCCEEDED
-            else PaymentProviderEventType.REFUND_FAILED
-        ),
+        event_type=_verdict_event_type(verdict),
         event_id=build_provider_event_id(
             provider_reference=refund.provider_reference,
             event_type=f"{verdict}:{uuid.uuid4().hex[:8]}",
@@ -124,9 +152,30 @@ def manually_resolve_refund(
     if len(normalized_reason) < 5:
         raise PaymentCheckoutError("Podaj powód ręcznego rozstrzygnięcia zwrotu.")
 
+    refund = PaymentRefund.objects.select_related("checkout_session").get(pk=refund.pk)
+    _refuse_final_refund(refund)
+
+    operator_check = ""
+    if target_status == PaymentRefundStatus.FAILED:
+        # "Failed" frees the amount for a second refund, so the operator's word comes
+        # first: if it is still paying this one out, the money would leave twice.
+        operator_status = _operator_refund_status(refund)
+        if operator_status is not None and operator_status != PaymentRefundStatus.FAILED:
+            label = OPERATOR_REFUND_STATUS_LABELS.get(operator_status)
+            raise PaymentCheckoutError(
+                (
+                    f"Operator płatności podaje ten zwrot jako {label}, więc nie można "
+                    "oznaczyć go jako nieudanego."
+                    if label
+                    else "Operator płatności nie potwierdził, że ten zwrot się nie powiódł, "
+                    "więc nie można oznaczyć go jako nieudanego."
+                ),
+                code="refund_not_failed_at_operator",
+            )
+        operator_check = operator_status or "unavailable"
+
     refund = PaymentRefund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
-    if refund.status in (PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.FAILED):
-        raise PaymentCheckoutError("Zwrot ma już status końcowy.", code="refund_already_final")
+    _refuse_final_refund(refund)
 
     return apply_refund_verdict(
         refund=refund,
@@ -134,7 +183,43 @@ def manually_resolve_refund(
         source="manual_admin",
         actor=actor,
         note=normalized_reason,
+        operator_check=operator_check,
     )
+
+
+def _refuse_final_refund(refund: PaymentRefund) -> None:
+    if refund.status in (PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.FAILED):
+        raise PaymentCheckoutError("Zwrot ma już status końcowy.", code="refund_already_final")
+
+
+def _operator_refund_status(refund: PaymentRefund) -> str | None:
+    """What the operator says about this refund, or None when it cannot be asked.
+
+    An answer that names no status reads as "" rather than None, so it refuses instead of passing.
+    """
+    intent = _refund_intent(refund)
+    try:
+        result = get_provider_adapter(refund.provider).check_refund_status(intent)
+    except (PaymentCheckoutError, UnknownPaymentProvider):
+        return None
+    status = result.get("status") if isinstance(result, dict) else None
+    return status if isinstance(status, str) else ""
+
+
+def _refund_intent(refund: PaymentRefund) -> RefundIntent:
+    return RefundIntent(
+        provider_reference=refund.checkout_session.provider_reference,
+        order_id=_provider_order_id(refund.checkout_session),
+        amount=refund.amount,
+        currency=refund.currency,
+        reference=refund.provider_reference,
+    )
+
+
+def _verdict_event_type(verdict: str) -> str:
+    if verdict == PaymentRefundStatus.SUCCEEDED:
+        return PaymentProviderEventType.REFUND_SUCCEEDED
+    return PaymentProviderEventType.REFUND_FAILED
 
 
 def reconcile_pending_refund(*, refund: PaymentRefund) -> PaymentRefund:
@@ -144,14 +229,7 @@ def reconcile_pending_refund(*, refund: PaymentRefund) -> PaymentRefund:
     """
 
     adapter = get_provider_adapter(refund.provider)
-    intent = RefundIntent(
-        provider_reference=refund.checkout_session.provider_reference,
-        order_id=_provider_order_id(refund.checkout_session),
-        amount=refund.amount,
-        currency=refund.currency,
-        reference=refund.provider_reference,
-    )
-    result = adapter.check_refund_status(intent)
+    result = adapter.check_refund_status(_refund_intent(refund))
     verdict = result["status"]
     if verdict not in (PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.FAILED):
         return refund

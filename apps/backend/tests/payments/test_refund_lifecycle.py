@@ -7,6 +7,7 @@ import pytest
 from apps.payments.choices import (
     PaymentEntitlementStatus,
     PaymentOrderStatus,
+    PaymentProviderEventStatus,
     PaymentProviderEventType,
     PaymentRefundStatus,
     PaymentRefundType,
@@ -191,9 +192,12 @@ def test_apply_refund_verdict_conflicting_verdict_does_not_overwrite_terminal_st
 
     refund.refresh_from_db()
     assert refund.status == PaymentRefundStatus.SUCCEEDED
-    assert not PaymentProviderEvent.objects.filter(
-        refund=refund,
-        event_type=PaymentProviderEventType.REFUND_FAILED,
-    ).exists()
+    # Never applied: the verdict is kept only as a skipped event for the operations list.
+    assert list(
+        PaymentProviderEvent.objects.filter(
+            refund=refund,
+            event_type=PaymentProviderEventType.REFUND_FAILED,
+        ).values_list("status", flat=True)
+    ) == [PaymentProviderEventStatus.SKIPPED]
     session.refresh_from_db()
     assert session.access_granted is False
