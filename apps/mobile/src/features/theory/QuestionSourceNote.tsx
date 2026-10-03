@@ -18,5 +18,10 @@ export function QuestionSourceNote() {
 
     if (!data) return null;
 
-    return <Text className="text-caption text-muted-foreground">{data}</Text>;
+    // Both screens run edge to edge, so the note pays for its own gutter.
+    return (
+        <Text className="px-5 pt-4 text-caption text-muted-foreground">
+            {data}
+        </Text>
+    );
 }
