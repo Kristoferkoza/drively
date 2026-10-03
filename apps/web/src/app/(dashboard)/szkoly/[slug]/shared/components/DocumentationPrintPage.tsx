@@ -1,16 +1,12 @@
 import type { ReactNode } from 'react';
-import Link from 'next/link';
-
-import { AlertCircle } from 'lucide-react';
 
 import { EmptyStateAction } from '@/components/EmptyState';
-import { Heading } from '@/components/Heading';
 import { PrintPageActions } from '@/components/PrintPageActions';
-import { Button } from '@/components/ui/button';
 
 import { isForbidden, type Forbidden } from '@/server';
 
 import { AreaDenialState } from './AreaDenialState';
+import { PrintRecordMissing } from './PrintRecordMissing';
 
 interface DocumentationPrintPageProps<T> {
     record: T | Forbidden | null;
@@ -60,26 +56,13 @@ export function DocumentationPrintPage<T>({
 
     if (!record) {
         return (
-            <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-                <Heading level={titleLevel} size="lg">
-                    {missingTitle}
-                </Heading>
-                <div
-                    role="alert"
-                    className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
-                >
-                    <div className="flex items-start gap-2">
-                        <AlertCircle
-                            className="mt-0.5 size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        <p>{missingMessage}</p>
-                    </div>
-                </div>
-                <Button asChild variant="outline">
-                    <Link href={backHref}>{backLabel}</Link>
-                </Button>
-            </main>
+            <PrintRecordMissing
+                titleLevel={titleLevel}
+                title={missingTitle}
+                message={missingMessage}
+                backHref={backHref}
+                backLabel={backLabel}
+            />
         );
     }
 

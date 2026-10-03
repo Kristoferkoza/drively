@@ -122,7 +122,9 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
   `<h1>`/`<h2>` lives only in print documents (`*Document.tsx`) and in
   `PrintSection`.
 - A print document is built from `PrintSection` and `PrintRows`
-  (`src/components/print/PrintSection.tsx`); never a local copy of either.
+  (`src/components/print/PrintSection.tsx`); never a local copy of either. A
+  print page whose record does not exist yet renders `PrintRecordMissing`
+  (`szkoly/[slug]/shared/components`), which shows the message in `ErrorBox`.
 - Preserve keyboard, screen-reader and focus behavior for dialogs, sheets, menus, forms and dense school-panel views.
 - One way to show an error in content: `ErrorState` when a whole data
   section failed and offers a retry, `ErrorBox` when the message stands

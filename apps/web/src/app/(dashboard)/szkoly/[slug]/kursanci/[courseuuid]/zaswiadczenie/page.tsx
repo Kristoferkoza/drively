@@ -1,10 +1,4 @@
-import Link from 'next/link';
-
-import { AlertCircle } from 'lucide-react';
-
-import { Heading } from '@/components/Heading';
 import { PrintPageActions } from '@/components/PrintPageActions';
-import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -15,6 +9,7 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../../lib/access';
+import { PrintRecordMissing } from '../../../shared/components/PrintRecordMissing';
 import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { CertificateDocument } from './CertificateDocument';
 import { CERTIFICATE_PRINT_STYLES } from './certificate-print-styles';
@@ -60,29 +55,13 @@ const SchoolCompletionCertificatePage = async ({
     );
     if (!certificate) {
         return (
-            <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-                <Heading level={1}>
-                    Zaświadczenie o ukończeniu szkolenia
-                </Heading>
-                <div
-                    role="alert"
-                    className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
-                >
-                    <div className="flex items-start gap-2">
-                        <AlertCircle
-                            className="mt-0.5 size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        <p>
-                            Zaświadczenie dla tego kursu nie zostało jeszcze
-                            wydane.
-                        </p>
-                    </div>
-                </div>
-                <Button asChild variant="outline">
-                    <Link href={backHref}>Wróć do kursanta</Link>
-                </Button>
-            </main>
+            <PrintRecordMissing
+                titleLevel={1}
+                title="Zaświadczenie o ukończeniu szkolenia"
+                message="Zaświadczenie dla tego kursu nie zostało jeszcze wydane."
+                backHref={backHref}
+                backLabel="Wróć do kursanta"
+            />
         );
     }
 

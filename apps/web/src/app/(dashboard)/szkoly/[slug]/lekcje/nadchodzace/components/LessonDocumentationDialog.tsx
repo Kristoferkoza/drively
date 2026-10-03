@@ -2,15 +2,9 @@
 
 import Link from 'next/link';
 
-import {
-    AlertCircle,
-    FileText,
-    FolderOpen,
-    Pencil,
-    Save,
-    X,
-} from 'lucide-react';
+import { FileText, FolderOpen, Pencil, Save, X } from 'lucide-react';
 
+import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -104,20 +98,7 @@ export const LessonDocumentationDialog = ({
                         </div>
                     )}
 
-                    {errorMessage && (
-                        <div
-                            role="alert"
-                            className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
-                        >
-                            <div className="flex items-start gap-2">
-                                <AlertCircle
-                                    className="mt-0.5 size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                <p>{errorMessage}</p>
-                            </div>
-                        </div>
-                    )}
+                    {errorMessage && <ErrorBox>{errorMessage}</ErrorBox>}
 
                     {successMessage && (
                         <div
