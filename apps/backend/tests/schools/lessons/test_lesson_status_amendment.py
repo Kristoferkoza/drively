@@ -5,16 +5,21 @@ COMPLETED to CANCELLED or NO_SHOW; the reverse needs an entry created at approva
 from decimal import Decimal
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.payments.choices import PaymentProvider, PaymentRefundStatus
 from apps.payments.models import PaymentRefund
 from apps.schools.models import (
+    DrivingHourBalance,
     DrivingHourBalanceStatus,
     DrivingLessonStatus,
     LessonEntryAmendment,
     LessonEntryAmendmentStatus,
     LessonOfficialEntry,
+    SchoolServiceOrder,
+    SchoolServiceOrderStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.lesson_documentation import outstanding_official_entries
@@ -308,6 +313,81 @@ def test_a_refunded_balance_refuses_the_hours_back():
             data={},
             resolved_by=manager,
         )
+
+
+def _completed_balance_lesson_awaiting_correction():
+    manager, _student, instructor, school, vehicle, category, balance = (
+        create_standalone_balance_fixture(quantity=4)
+    )
+    lesson = create_driving_lesson(
+        driving_hour_balance=balance,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        starts_at=get_next_available_lesson_start(),
+        practice_units=Decimal("2.00"),
+    )
+    lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")
+    ensure_lesson_completion_documentation(lesson=lesson, created_by=manager)
+    membership = manager.school_staff_memberships.get(school=school)
+    amendment = request_lesson_entry_amendment(
+        membership=membership,
+        lesson_uuid=lesson.uuid,
+        data={"fieldName": "status", "newValue": "CANCELLED", "reason": "Pomyłka biura."},
+        requested_by=manager,
+    )
+
+    def approve():
+        approve_lesson_entry_amendment(
+            membership=membership,
+            lesson_uuid=lesson.uuid,
+            amendment_uuid=amendment.uuid,
+            data={},
+            resolved_by=manager,
+        )
+
+    return balance, approve
+
+
+def test_a_refund_settled_while_the_release_waits_still_refuses_the_hours_back(monkeypatch):
+    balance, approve = _completed_balance_lesson_awaiting_correction()
+    release_units = DrivingHourBalance.release_units
+
+    def refund_commits_during_the_wait(self, units):
+        # What the release sees once its balance lock is granted after a full refund committed.
+        SchoolServiceOrder.objects.filter(pk=self.service_order_id).update(
+            status=SchoolServiceOrderStatus.REFUNDED
+        )
+        release_units(self, units)
+
+    monkeypatch.setattr(DrivingHourBalance, "release_units", refund_commits_during_the_wait)
+
+    with pytest.raises(ValidationError, match="nie jest opłacony"):
+        approve()
+    balance.refresh_from_db()
+    assert balance.used_units == Decimal("2.00")
+
+
+@pytest.mark.skipif(
+    connection.vendor != "postgresql",
+    reason="select_for_update is a no-op on SQLite",
+)
+def test_the_release_locks_the_balance_and_not_the_order():
+    _balance, approve = _completed_balance_lesson_awaiting_correction()
+
+    with CaptureQueriesContext(connection) as queries:
+        approve()
+
+    balance_locks = [
+        query["sql"]
+        for query in queries.captured_queries
+        if "FOR UPDATE" in query["sql"] and 'FROM "schools_drivinghourbalance"' in query["sql"]
+    ]
+    assert balance_locks
+    for sql in balance_locks:
+        assert 'FOR UPDATE OF "schools_drivinghourbalance"' in sql
+        assert "schools_schoolserviceorder" not in sql
 
 
 def test_a_fully_used_refunded_balance_refuses_the_hours_back():

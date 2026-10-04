@@ -235,10 +235,10 @@ def _release_lesson_completion_credit(lesson):
     ponytail: a balance-sourced lesson may also have credited a matched enrolment, and only the balance half is released here.
     """
     if lesson.driving_hour_balance_id:
-        balance = (
-            DrivingHourBalance.objects.select_for_update()
-            .select_related("service_order")
-            .get(pk=lesson.driving_hour_balance_id)
+        # The balance alone, in the refund unwind's order, and no joined order: a join is a
+        # snapshot from before the wait, and release_units must see a refund committed during it.
+        balance = DrivingHourBalance.objects.select_for_update(of=("self",)).get(
+            pk=lesson.driving_hour_balance_id
         )
         balance.release_units(lesson.practice_units)
     elif lesson.enrollment_id:
