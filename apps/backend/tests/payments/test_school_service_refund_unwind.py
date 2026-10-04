@@ -77,6 +77,30 @@ def test_hours_already_driven_are_not_taken_back(user):
     assert balance.used_units == Decimal("3.00")
 
 
+def test_hours_driven_while_the_refund_settles_are_kept(user, monkeypatch):
+    session, order = _buy_ten_hours(user)
+    save_order = SchoolServiceOrder.save
+
+    def save_then_complete_a_lesson(self, *args, **kwargs):
+        save_order(self, *args, **kwargs)
+        # A lesson completed after the refund loaded its orders and before it reads the balance.
+        DrivingHourBalance.objects.filter(service_order=self).update(used_units=Decimal("2.00"))
+
+    monkeypatch.setattr(SchoolServiceOrder, "save", save_then_complete_a_lesson)
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            reason="Zwrot w trakcie jazdy.",
+        )
+    )
+
+    balance = DrivingHourBalance.objects.get(service_order=order)
+    assert balance.status == DrivingHourBalanceStatus.CANCELLED
+    assert balance.purchased_units == Decimal("2.00")
+    assert balance.used_units == Decimal("2.00")
+
+
 def test_a_partial_refund_leaves_the_package_alone(user):
     session, order = _buy_ten_hours(user)
 

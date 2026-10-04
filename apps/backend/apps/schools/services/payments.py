@@ -7,6 +7,7 @@ from ..models import (
     COURSE_PAYMENT_PAID_STATUSES,
     CoursePayment,
     CoursePaymentStatus,
+    DrivingHourBalance,
     DrivingHourBalanceStatus,
     SchoolServiceOrder,
     SchoolServiceOrderFulfillmentStatus,
@@ -66,13 +67,20 @@ def unwind_school_service_fulfilment_after_refund(session):
     if refunded_amount < session.amount:
         return
 
-    for order in orders.select_related("driving_hour_balance"):
+    for order in orders:
         order.status = SchoolServiceOrderStatus.REFUNDED
         order.fulfillment_status = SchoolServiceOrderFulfillmentStatus.CANCELLED
         order.save(update_fields=("status", "fulfillment_status", "updated_at"))
 
-        balance = getattr(order, "driving_hour_balance", None)
-        if balance is None or balance.status != DrivingHourBalanceStatus.ACTIVE:
+        # Locked before used_units is read: a lesson completed at the same moment consumes
+        # from this balance, and a stale count would cancel it below the hours driven.
+        balance = (
+            DrivingHourBalance.objects.select_for_update(of=("self",))
+            .filter(service_order=order, status=DrivingHourBalanceStatus.ACTIVE)
+            .order_by()
+            .first()
+        )
+        if balance is None:
             continue
         balance.purchased_units = balance.used_units
         balance.status = DrivingHourBalanceStatus.CANCELLED
