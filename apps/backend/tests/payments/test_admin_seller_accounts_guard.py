@@ -1,6 +1,9 @@
 """The rules on the operator's seller account and payout writes, and the trail each write leaves."""
 
 import pytest
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
+from django.test import Client
+from django.urls import reverse
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from apps.payments.choices import (
@@ -9,20 +12,24 @@ from apps.payments.choices import (
     PaymentProviderEventType,
     PaymentSellerAccountStatus,
     PaymentSellerAccountType,
+    PaymentSellerOnboardingStatus,
 )
 from apps.payments.models import PaymentProviderEvent, PaymentSellerAccount
 from apps.payments.seller_accounts import (
     ensure_school_seller_account,
     get_school_seller_account_for_sale,
+    submit_school_company_data,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import approve_school_for_sale, create_school
+from tests.helpers.users import create_user
 from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
 
 SELLER_ACCOUNTS_URL = "/api/v1/payments/admin/seller-accounts/"
 PAYOUTS_URL = "/api/v1/payments/admin/payouts/"
+ADMIN_SELLER_ACCOUNTS_URL = "/admin/payments/paymentselleraccount/"
 
 
 def _admin_client(email="seller-guard-admin@example.com"):
@@ -59,7 +66,11 @@ def _paid_payout(client, seller_account):
 def test_approval_without_company_data_is_refused():
     seller_account = ensure_school_seller_account(create_school("OSK Bez Danych"))
 
-    response = _admin_client().post(f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/approve/")
+    response = _admin_client().post(
+        f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/approve/",
+        {"companyDataSubmittedAt": None},
+        format="json",
+    )
 
     assert response.status_code == 400
     assert response.data["codes"] == {"detail": "company_data_missing"}
@@ -75,7 +86,9 @@ def test_approval_records_who_approved():
     seller_account.save(update_fields=["status"])
 
     response = _admin_client("approver@example.com").post(
-        f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/approve/"
+        f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/approve/",
+        {"companyDataSubmittedAt": seller_account.company_data_submitted_at.isoformat()},
+        format="json",
     )
 
     assert response.status_code == 200, response.data
@@ -85,6 +98,145 @@ def test_approval_records_who_approved():
     )
     assert approval.payload["actorEmail"] == "approver@example.com"
     assert approval.payload["at"]
+
+
+def _resubmitted_after_review(school_name):
+    """An account in the queue whose school sends new numbers after the operator read the old ones."""
+    school = create_school(school_name)
+    submit_school_company_data(
+        school=school,
+        tax_id="5272559528",
+        registry_id="123456785",
+        bank_account="PL17105014451000000098765430",
+    )
+    seller_account = ensure_school_seller_account(school)
+    reviewed_submitted_at = seller_account.company_data_submitted_at
+    submit_school_company_data(
+        school=school,
+        tax_id="5272559528",
+        registry_id="123456785",
+        bank_account="PL61109010140000071219812874",
+    )
+    return seller_account, reviewed_submitted_at
+
+
+def test_operator_reads_the_company_data_it_approves():
+    seller_account, reviewed_submitted_at = _resubmitted_after_review("OSK Odczyt")
+
+    response = _admin_client().get(f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/")
+
+    assert response.status_code == 200, response.data
+    assert response.data["taxId"] == "5272559528"
+    assert response.data["registryId"] == "123456785"
+    assert response.data["bankAccount"] == "PL61109010140000071219812874"
+    assert response.data["companyDataSubmittedAt"] != reviewed_submitted_at.isoformat()
+
+
+def test_approval_of_a_submission_older_than_the_latest_is_refused():
+    seller_account, reviewed_submitted_at = _resubmitted_after_review("OSK Nowe Dane")
+    client = _admin_client()
+    url = f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/approve/"
+
+    refused = client.post(
+        url, {"companyDataSubmittedAt": reviewed_submitted_at.isoformat()}, format="json"
+    )
+
+    assert refused.status_code == 400
+    assert refused.data["codes"] == {"companyDataSubmittedAt": "company_data_changed"}
+    seller_account.refresh_from_db()
+    assert seller_account.status == PaymentSellerAccountStatus.NEEDS_VERIFICATION
+    assert not _events(seller_account, PaymentProviderEventType.SELLER_ACCOUNT_APPROVED).exists()
+
+    latest = client.get(f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/").data
+    approved = client.post(
+        url, {"companyDataSubmittedAt": latest["companyDataSubmittedAt"]}, format="json"
+    )
+
+    assert approved.status_code == 200, approved.data
+    assert approved.data["status"] == PaymentSellerAccountStatus.ACTIVE
+
+
+def test_django_admin_approval_confirms_the_numbers_it_shows():
+    seller_account, reviewed_submitted_at = _resubmitted_after_review("OSK Panel")
+    client = Client()
+    client.force_login(
+        create_user(email="seller-root@example.com", is_staff=True, is_superuser=True)
+    )
+    action = {"action": "approve_selected", ACTION_CHECKBOX_NAME: [seller_account.pk]}
+
+    confirmation = client.post(ADMIN_SELLER_ACCOUNTS_URL, action)
+
+    assert confirmation.status_code == 200
+    page = confirmation.content.decode()
+    assert "PL61109010140000071219812874" in page
+    assert seller_account.provider_account_id in page
+
+    client.post(
+        ADMIN_SELLER_ACCOUNTS_URL,
+        {
+            **action,
+            "post": "yes",
+            f"reviewed_{seller_account.pk}": reviewed_submitted_at.isoformat(),
+        },
+    )
+    seller_account.refresh_from_db()
+    assert seller_account.status == PaymentSellerAccountStatus.NEEDS_VERIFICATION
+
+    client.post(
+        ADMIN_SELLER_ACCOUNTS_URL,
+        {
+            **action,
+            "post": "yes",
+            f"reviewed_{seller_account.pk}": seller_account.company_data_submitted_at.isoformat(),
+        },
+    )
+    seller_account.refresh_from_db()
+    assert seller_account.status == PaymentSellerAccountStatus.ACTIVE
+
+
+def test_a_seller_account_created_outside_the_services_cannot_sell():
+    seller_account = PaymentSellerAccount.objects.create(
+        account_type=PaymentSellerAccountType.SCHOOL,
+        source_type="school",
+        source_id="created-in-code",
+        display_name="OSK Z Kodu",
+    )
+
+    assert seller_account.status == PaymentSellerAccountStatus.NEEDS_VERIFICATION
+    assert seller_account.onboarding_status == PaymentSellerOnboardingStatus.NOT_STARTED
+
+
+def test_django_admin_cannot_change_or_delete_the_operator_trail():
+    school = create_school("OSK Ślad")
+    approve_school_for_sale(school)
+    seller_account = ensure_school_seller_account(school)
+    _admin_client().patch(
+        f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/",
+        {"displayName": "OSK Ślad Zmieniony"},
+        format="json",
+    )
+    event = _events(seller_account, PaymentProviderEventType.SELLER_ACCOUNT_CHANGED).get()
+    client = Client()
+    client.force_login(
+        create_user(email="trail-root@example.com", is_staff=True, is_superuser=True)
+    )
+    url = reverse("admin:payments_paymentproviderevent_change", args=[event.pk])
+
+    changed = client.post(url, {"event_id": event.event_id, "status": event.status, "error": "x"})
+    deleted = client.post(
+        reverse("admin:payments_paymentproviderevent_delete", args=[event.pk]), {"post": "yes"}
+    )
+    bulk_deleted = client.post(
+        reverse("admin:payments_paymentproviderevent_changelist"),
+        {"action": "delete_selected", ACTION_CHECKBOX_NAME: [event.pk], "post": "yes"},
+    )
+
+    assert changed.status_code == 403
+    assert deleted.status_code == 403
+    assert bulk_deleted.status_code == 403
+    stored = PaymentProviderEvent.objects.get(pk=event.pk)
+    assert stored.error == event.error
+    assert stored.payload == event.payload
 
 
 @pytest.mark.parametrize("method", ["post", "patch"])

@@ -21,7 +21,8 @@ class PaymentSellerAccount(UuidModel, TimeStampedModel):
     status = models.CharField(
         max_length=24,
         choices=PaymentSellerAccountStatus.choices,
-        default=PaymentSellerAccountStatus.ACTIVE,
+        # Only approval makes an account ACTIVE, so a row created anywhere else cannot sell.
+        default=PaymentSellerAccountStatus.NEEDS_VERIFICATION,
     )
     provider = models.CharField(
         max_length=32,
@@ -41,7 +42,7 @@ class PaymentSellerAccount(UuidModel, TimeStampedModel):
     onboarding_status = models.CharField(
         max_length=24,
         choices=PaymentSellerOnboardingStatus.choices,
-        default=PaymentSellerOnboardingStatus.ACTIVE,
+        default=PaymentSellerOnboardingStatus.NOT_STARTED,
     )
     settlement_model = models.CharField(
         max_length=32,

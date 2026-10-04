@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from ..choices import PaymentProvider
 from ..models import (
     PaymentCheckoutConsent,
     PaymentCheckoutSession,
@@ -141,3 +142,14 @@ class PaymentProviderEventAdmin(admin.ModelAdmin):
         "error",
     )
     readonly_fields = ("uuid", "created_at", "updated_at")
+
+    # The platform's own record (the operator's writes with their author among them) stays as written.
+    def has_change_permission(self, request, obj=None):
+        return _not_manual(obj) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return _not_manual(obj) and super().has_delete_permission(request, obj)
+
+
+def _not_manual(event) -> bool:
+    return event is None or event.provider != PaymentProvider.MANUAL

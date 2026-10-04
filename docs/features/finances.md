@@ -119,14 +119,21 @@ miejsce.
 Akceptacja to osobna akcja operatora płatności (`POST
 /api/v1/payments/admin/seller-accounts/<uuid>/approve/` albo akcja
 „Zatwierdź” w panelu administracyjnym Django) i **odmawia, gdy szkoła nie
-złożyła danych firmy**. Zwykła edycja konta nie ustawi statusu aktywnego. Konto
+złożyła danych firmy**. Operator widzi NIP, REGON i numer rachunku, które
+zatwierdza, a akceptacja odsyła czas wysłania obejrzanych danych
+(`companyDataSubmittedAt`). **Gdy szkoła wyśle nowe dane, zanim operator
+kliknie, akceptacja odmawia**, bo zatwierdziłaby numery, których nikt nie
+obejrzał. Akcja w panelu Django pokazuje najpierw stronę z numerami do
+potwierdzenia. Zwykła edycja konta nie ustawi statusu aktywnego, a konto
+utworzone poza tą ścieżką startuje jako wymagające weryfikacji. Konto
 po utworzeniu nie zmienia właściciela (typu i źródła), a zmiana operatora albo
 konta u operatora, czyli celu, na który trafiają pieniądze, zabiera akceptację
 tak samo jak ponowne wysłanie danych. Wypłata oznaczona jako wypłacona nie
 zmienia już kwot, konta, okresu, daty wypłaty ani statusu; można jej tylko
 dopisać notatkę. Każdy zapis operatora na koncie i na wypłacie zostawia zdarzenie
 z autorem, czasem i tym, co się zmieniło, a panel administracyjny Django pokazuje
-konta i wypłaty tylko do odczytu, żeby nie dało się tego obejść.
+konta i wypłaty tylko do odczytu, żeby nie dało się tego obejść. Tych zdarzeń, jak
+każdego zapisu platformy (dostawca `MANUAL`), nie da się w nim zmienić ani usunąć.
 
 Dane firmy widzi każdy z dostępem do finansów, ale wysłać je może tylko ktoś z
 prawem zarządzania finansami.

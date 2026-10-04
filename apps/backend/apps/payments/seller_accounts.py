@@ -128,10 +128,13 @@ def submit_school_company_data(
     return seller_account
 
 
-def approve_seller_account(seller_account: PaymentSellerAccount, *, actor) -> PaymentSellerAccount:
+def approve_seller_account(
+    seller_account: PaymentSellerAccount, *, actor, reviewed_submitted_at
+) -> PaymentSellerAccount:
     """Lets a seller sell. The one step a human takes in this flow, and only on numbers the seller gave.
 
     The only way to ACTIVE: the admin write serializers refuse that status, so who approved what stays on record.
+    `reviewed_submitted_at` is the submission the operator looked at; a newer one is numbers nobody saw.
     """
     with transaction.atomic():
         seller_account = PaymentSellerAccount.objects.select_for_update().get(pk=seller_account.pk)
@@ -139,6 +142,15 @@ def approve_seller_account(seller_account: PaymentSellerAccount, *, actor) -> Pa
             raise DRFValidationError(
                 {"detail": ("Konto nie ma złożonych danych firmy, więc nie można go zatwierdzić.")},
                 code="company_data_missing",
+            )
+        if seller_account.company_data_submitted_at != reviewed_submitted_at:
+            raise DRFValidationError(
+                {
+                    "companyDataSubmittedAt": (
+                        "Szkoła wysłała nowe dane firmy. Obejrzyj je i zatwierdź jeszcze raz."
+                    )
+                },
+                code="company_data_changed",
             )
         before = {
             "status": seller_account.status,
@@ -163,7 +175,13 @@ def approve_seller_account(seller_account: PaymentSellerAccount, *, actor) -> Pa
 
 
 def approve_school_seller_account(school, *, actor=None) -> PaymentSellerAccount:
-    return approve_seller_account(ensure_school_seller_account(school), actor=actor)
+    """Approves what is on file, for the seed and tests, where no operator reviewed a submission."""
+    seller_account = ensure_school_seller_account(school)
+    return approve_seller_account(
+        seller_account,
+        actor=actor,
+        reviewed_submitted_at=seller_account.company_data_submitted_at,
+    )
 
 
 def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:

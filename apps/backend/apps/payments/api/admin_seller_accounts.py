@@ -35,6 +35,13 @@ class PaymentAdminSellerAccountSerializer(serializers.ModelSerializer):
     onboardingStatus = serializers.CharField(source="onboarding_status")
     settlementModel = serializers.CharField(source="settlement_model")
     payoutsManagedByProvider = serializers.BooleanField(source="payouts_managed_by_provider")
+    taxId = serializers.CharField(source="tax_id")
+    registryId = serializers.CharField(source="registry_id")
+    bankAccount = serializers.CharField(source="bank_account")
+    # The approve action sends this back, so it approves exactly the numbers shown above.
+    companyDataSubmittedAt = serializers.DateTimeField(
+        source="company_data_submitted_at", allow_null=True
+    )
     payoutCount = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
@@ -55,6 +62,10 @@ class PaymentAdminSellerAccountSerializer(serializers.ModelSerializer):
             "payoutsManagedByProvider",
             "currency",
             "metadata",
+            "taxId",
+            "registryId",
+            "bankAccount",
+            "companyDataSubmittedAt",
             "payoutCount",
             "createdAt",
             "updatedAt",
@@ -217,11 +228,24 @@ class PaymentAdminSellerAccountDetailView(PaymentAdminRetrieveUpdateAPIView):
     lookup_url_kwarg = "seller_account_uuid"
 
 
-@extend_schema(request=None, responses=PaymentAdminSellerAccountSerializer)
+class PaymentAdminSellerAccountApproveSerializer(serializers.Serializer):
+    companyDataSubmittedAt = serializers.DateTimeField(allow_null=True)
+
+
+@extend_schema(
+    request=PaymentAdminSellerAccountApproveSerializer,
+    responses=PaymentAdminSellerAccountSerializer,
+)
 class PaymentAdminSellerAccountApproveView(APIView):
     permission_classes = (IsPaymentAdmin,)
 
     def post(self, request, seller_account_uuid):
         seller_account = get_object_or_404(get_all_seller_accounts(), uuid=seller_account_uuid)
-        seller_account = approve_seller_account(seller_account, actor=request.user)
+        serializer = PaymentAdminSellerAccountApproveSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        seller_account = approve_seller_account(
+            seller_account,
+            actor=request.user,
+            reviewed_submitted_at=serializer.validated_data["companyDataSubmittedAt"],
+        )
         return Response(PaymentAdminSellerAccountSerializer(seller_account).data)
