@@ -1841,6 +1841,8 @@ def test_seed_demo_data_command_without_flag_skips_synthetic_school_workflow(see
     assert get_user_model().objects.filter(email__in=demo_user_emails).count() == len(
         demo_user_emails
     )
+    # Invented names belong to a presentation profile; the default seed keeps its own.
+    assert get_user_model().objects.get(email=DEMO_USER_EMAIL).get_full_name() == "Jan Testowy"
 
 
 def test_seed_demo_data_command_with_flag_creates_synthetic_school_workflow(seeded_questions):

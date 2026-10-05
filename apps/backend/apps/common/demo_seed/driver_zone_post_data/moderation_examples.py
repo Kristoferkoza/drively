@@ -70,7 +70,7 @@ def build_demo_moderation_example_posts(
                 "dodawanych przez użytkowników zewnętrznych."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "license_category": "B",
             "tags": ["ronda", "trasy-egzaminacyjne"],
@@ -90,7 +90,7 @@ def build_demo_moderation_example_posts(
                 "notatkę moderatora i przygotować lepszą wersję zgłoszenia."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "license_category": "B",
             "material_type": DriverZoneMaterialType.ARTICLE,

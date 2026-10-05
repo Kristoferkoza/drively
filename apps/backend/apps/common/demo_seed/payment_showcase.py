@@ -365,7 +365,7 @@ def create_demo_billing_document_states(*, premium_session):
     invoice = issue_demo_billing_document_for_session(
         session=premium_session,
         document_type=PaymentBillingDocumentType.INVOICE,
-        buyer_name="Piotr Zdany",
+        buyer_name=premium_session.user.get_full_name(),
         buyer_tax_id="5220000000",
         buyer_email=premium_session.user.email,
         metadata={"demoSeed": True, "scenario": "invoice-document"},

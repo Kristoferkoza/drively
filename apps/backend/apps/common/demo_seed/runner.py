@@ -95,7 +95,7 @@ def seed_demo_data(
     sync_payment_catalog()
     now = timezone.now()
     create_demo_promotion_codes(now=now)
-    users = create_demo_users()
+    users = create_demo_users(personas=profile.get("personas"))
 
     if with_synthetic_school_data:
         create_demo_school_data(

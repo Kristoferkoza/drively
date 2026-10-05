@@ -157,7 +157,7 @@ def create_demo_notifications(
             "user": instructor,
             "type": UserNotificationType.LESSON_CONFIRMED,
             "title": "Potwierdzono jazdę z kursantem",
-            "message": "Jazda z Janem Testowym została potwierdzona w kalendarzu.",
+            "message": f"Jazda jest w kalendarzu. Kursant: {student.get_full_name()}.",
             "status": UserNotificationStatus.SUCCESS,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": school.name,

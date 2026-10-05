@@ -41,7 +41,7 @@ def build_course_start_material_posts(
                 "W realnej wersji zgłoszenie trafia do moderacji przed publikacją."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/manewry-kat-b",
             "license_category": "B",
@@ -77,7 +77,7 @@ def build_course_start_material_posts(
                 "samą siedzibą szkoły."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/pierwsza-jazda-checklista",
             "license_category": "B",
@@ -112,7 +112,7 @@ def build_course_start_material_posts(
                 "Formalności i filtrowanie checklist po tagu formalności."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/checklista-start-kursu",
             "license_category": "B",
@@ -147,7 +147,7 @@ def build_course_start_material_posts(
                 "porównać składniki kosztu i przygotować bardziej realistyczny plan."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/koszty-prawa-jazdy",
             "license_category": "B",
@@ -183,7 +183,7 @@ def build_course_start_material_posts(
                 "kosztuje równowagę."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/podstawy-motocykla",
             "license_category": "A",

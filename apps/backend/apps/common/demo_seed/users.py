@@ -264,18 +264,21 @@ def grant_payment_admin_group(user):
         user.groups.add(group)
 
 
-def create_demo_users():
-    users = {
-        spec["key"]: create_demo_user(
+def create_demo_users(personas=None):
+    """``personas`` maps a persona key to the first and last name a presentation profile gives it."""
+    users = {}
+    for spec in DEMO_USER_SPECS:
+        first_name, last_name = (personas or {}).get(
+            spec["key"], (spec["first_name"], spec["last_name"])
+        )
+        users[spec["key"]] = create_demo_user(
             email=spec["email"],
-            first_name=spec["first_name"],
-            last_name=spec["last_name"],
+            first_name=first_name,
+            last_name=last_name,
             birth_date=spec["birth_date"],
             phone=spec["phone"],
             is_staff=spec.get("is_staff", False),
         )
-        for spec in DEMO_USER_SPECS
-    }
     # Version and timestamp move together, as the acceptance endpoint writes
     # them: an old version accepted "just now" is a pair no real account has.
     users["reconsent"].privacy_accepted_version = OUTDATED_PRIVACY_VERSION

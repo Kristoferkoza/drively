@@ -125,6 +125,26 @@ LATARNIA_PRESENTATION: dict = {
     "key": "latarnia",
     "school": LATARNIA_SCHOOL,
     "branches": (),
+    # Invented names for the shared demo accounts, keyed like `DEMO_USER_SPECS`;
+    # the e-mail addresses stay, they are how the demo signs in.
+    "personas": {
+        "new": ("Natalia", "Sikora"),
+        "student": ("Jakub", "Wiśniewski"),
+        "theory_heavy": ("Tomasz", "Wróbel"),
+        "enrolled": ("Anna", "Mazur"),
+        "paperwork": ("Karolina", "Zielińska"),
+        "exam_ready": ("Michał", "Kaczmarek"),
+        "failed_exam": ("Ewa", "Dąbrowska"),
+        "passed": ("Piotr", "Lewandowski"),
+        "owner": ("Marta", "Jabłońska"),
+        "manager": ("Joanna", "Krawczyk"),
+        "instructor": ("Adam", "Nowicki"),
+        "instructor_two_schools": ("Łukasz", "Pietrzak"),
+        "support": ("Olga", "Wieczorek"),
+        "payments_staff": ("Paweł", "Adamczyk"),
+        "candidate": ("Kamil", "Wojciechowski"),
+        "reconsent": ("Renata", "Kubiak"),
+    },
     # One category, so the closed historical course is a second course of the
     # same one: a learner who finished earlier, which is what a single-category
     # school actually has.
@@ -143,7 +163,7 @@ LATARNIA_PRESENTATION: dict = {
             {
                 "email": DOCS_CLERK_USER_EMAIL,
                 "first_name": "Nina",
-                "last_name": "Dokumenty",
+                "last_name": "Szymańska",
                 "birth_date": date(1993, 2, 10),
                 "phone": "+48 501 610 620",
                 "categories": [],
@@ -154,7 +174,7 @@ LATARNIA_PRESENTATION: dict = {
             {
                 "email": PRICING_CLERK_USER_EMAIL,
                 "first_name": "Robert",
-                "last_name": "Cennik",
+                "last_name": "Grabowski",
                 "birth_date": date(1987, 9, 22),
                 "phone": "+48 501 630 640",
                 "categories": [],
@@ -165,7 +185,7 @@ LATARNIA_PRESENTATION: dict = {
             {
                 "email": IDLE_INSTRUCTOR_USER_EMAIL,
                 "first_name": "Grzegorz",
-                "last_name": "Nowy",
+                "last_name": "Michalski",
                 "birth_date": date(1991, 6, 5),
                 "phone": "+48 501 650 660",
                 "categories": ["B"],

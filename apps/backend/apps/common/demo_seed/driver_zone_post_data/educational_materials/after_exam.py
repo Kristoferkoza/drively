@@ -41,7 +41,7 @@ def build_after_exam_material_posts(
                 "C, C+E i D oraz wskazuje dokumenty, które pojawiają się w ofertach pracy."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/jak-zostac-kierowca-zawodowym",
             "license_category": "B",
@@ -75,7 +75,7 @@ def build_after_exam_material_posts(
                 "ale pomaga zadać właściwe pytania przed wyborem kursu lub oferty pracy."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/kwalifikacje-zawodowe-kierowcy",
             "license_category": "C",
@@ -109,7 +109,7 @@ def build_after_exam_material_posts(
                 "uwagę na warunki, które często decydują o jakości pracy."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/pierwsza-praca-kierowcy",
             "license_category": "B",
@@ -144,7 +144,7 @@ def build_after_exam_material_posts(
                 "przypomina, żeby nie traktować wyniku egzaminu jako końca nauki."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/po-zdanym-egzaminie-checklista",
             "license_category": "B",
@@ -178,7 +178,7 @@ def build_after_exam_material_posts(
                 "mają wpływ na bezpieczeństwo i koszty, nie na promowaniu konkretnych aut."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/pierwszy-samochod-swiezy-kierowca",
             "license_category": "B",
@@ -211,7 +211,7 @@ def build_after_exam_material_posts(
                 "zbudować podstawowy rytuał kontroli auta po kursie."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/podstawy-eksploatacji-auta",
             "license_category": "B",
@@ -245,7 +245,7 @@ def build_after_exam_material_posts(
                 "unikania presji pasażerów w pierwszych tygodniach jazdy."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/bezpieczna-jazda-po-kursie",
             "license_category": "B",
@@ -279,7 +279,7 @@ def build_after_exam_material_posts(
                 "autorem, oceną i możliwością zapisania na później."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/slownik-swiezy-kierowca",
             "license_category": "B",

@@ -6,12 +6,14 @@ from datetime import time
 from unittest import mock
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.utils import timezone
 
 from apps.common.demo_seed.constants import DEMO_DOMAIN, DEMO_USER_EMAIL, INSTRUCTOR_USER_EMAIL
 from apps.common.demo_seed.presentation.latarnia import LATARNIA_PRESENTATION
 from apps.common.demo_seed.presentation.horyzont import HORYZONT_PRESENTATION
+from apps.driver_zone.models import DriverZonePost
 from apps.schools.models import (
     Branch,
     CandidateProfile,
@@ -30,6 +32,7 @@ from apps.schools.models import (
     TheorySession,
 )
 from apps.theory.models import ExamSession
+from apps.users.models import UserNotification
 
 pytestmark = pytest.mark.django_db
 
@@ -170,3 +173,19 @@ def test_a_presentation_seeded_in_the_evening_reads_like_a_working_school(seeded
     )
     assert plates
     assert all(plate.startswith(f"{plate_prefix} ") for plate in plates), list(plates)
+
+    # The shared accounts keep their sign-in addresses under invented, realistic names.
+    placeholder_names = {
+        "Jan Testowy",
+        "Marta Manager",
+        "Adam Instruktor",
+        "Łukasz Mobilny",
+        "Karolina Dokumenty",
+        "Ewa Poprawka",
+    }
+    demo_users = get_user_model().objects.filter(email__endswith=f"@{DEMO_DOMAIN}")
+    assert demo_users.filter(email=DEMO_USER_EMAIL).exists()
+    assert not {user.get_full_name() for user in demo_users} & placeholder_names
+    assert not DriverZonePost.objects.filter(author_name__in=placeholder_names).exists()
+    for name in (*placeholder_names, "Janem Testowym"):
+        assert not UserNotification.objects.filter(message__contains=name).exists(), name

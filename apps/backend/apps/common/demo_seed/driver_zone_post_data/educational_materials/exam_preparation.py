@@ -47,7 +47,7 @@ def build_exam_preparation_material_posts(
                 "wynikach z konkretnego obszaru nauki albo po niezdanym egzaminie."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/parkowanie-rownolegle",
             "license_category": "B",
@@ -82,7 +82,7 @@ def build_exam_preparation_material_posts(
                 "prawa jazdy, bo kategoria jest oddzielnym filtrem."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/ronda-na-egzaminie",
             "license_category": "B",
@@ -116,7 +116,7 @@ def build_exam_preparation_material_posts(
                 "rozmowę o najczęstszych błędach."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/stres-przed-egzaminem",
             "license_category": "B",
@@ -149,7 +149,7 @@ def build_exam_preparation_material_posts(
                 "najważniejszych zasad i wskazówki, czego nie zostawiać na ostatnią chwilę."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/checklist-egzamin-teoretyczny",
             "license_category": "B",
@@ -184,7 +184,7 @@ def build_exam_preparation_material_posts(
                 "z instruktorem podczas jazdy kontrolnej."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/checklist-egzamin-praktyczny",
             "license_category": "B",
@@ -218,7 +218,7 @@ def build_exam_preparation_material_posts(
                 "przyczynę i praktyczny sposób przećwiczenia z instruktorem."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/najczestsze-bledy-egzaminacyjne",
             "license_category": "B",
@@ -252,7 +252,7 @@ def build_exam_preparation_material_posts(
                 "ostatnie dni nie są tylko nerwową powtórką wszystkiego naraz."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/ostatni-tydzien-przed-egzaminem",
             "license_category": "B",
@@ -286,7 +286,7 @@ def build_exam_preparation_material_posts(
                 "trasy albo powtarzania wszystkiego naraz."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/plan-jazd-przed-egzaminem",
             "license_category": "B",
@@ -320,7 +320,7 @@ def build_exam_preparation_material_posts(
                 "kolejna powtórka miała jasny cel."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/pytania-do-instruktora",
             "license_category": "B",
@@ -355,7 +355,7 @@ def build_exam_preparation_material_posts(
                 "i kiedy zakończyć intensywną naukę, żeby nie budować chaosu przed egzaminem."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/plan-nauki-teorii",
             "license_category": "B",
@@ -392,7 +392,7 @@ def build_exam_preparation_material_posts(
                 "autorem, oceną i etykietą komercyjną."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "OSK Demo Partner",
             "external_url": "https://example.com/materialy/pakiet-teoria-kat-b",
             "license_category": "B",
@@ -429,7 +429,7 @@ def build_exam_preparation_material_posts(
                 "Porównywarka może zestawić go z kursami online oraz materiałami freemium bez dodawania nowego typu wpisu."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/ebook-parkowanie",
             "license_category": "B",
@@ -465,7 +465,7 @@ def build_exam_preparation_material_posts(
                 f"Użytkownik może sprawdzić cenę rozszerzenia, zakres i ocenę bez przechodzenia od razu poza {BRAND_NAME}."
             ),
             "author": material_author,
-            "author_name": "Adam Instruktor",
+            "author_name": material_author.get_full_name(),
             "organization_name": "OSK Demo Partner",
             "external_url": "https://example.com/materialy/stres-egzaminacyjny",
             "license_category": "B",
