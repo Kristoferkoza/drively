@@ -22,6 +22,12 @@ export function stripQuotedPolish(text) {
         .replace(/\]\([^)\n]*\)/g, ' ');
 }
 
+/** Only drively-* skills are ours (validate-skills.mjs); a vendored skill keeps its upstream language. */
+export function isVendoredSkillFile(file) {
+    const parts = relative('.', file).split(/[\\/]/);
+    return parts[0] === '.claude' && parts[1] === 'skills' && parts.length > 3 && !parts[2].startsWith('drively-');
+}
+
 function markdownFiles(directory) {
     let entries;
     try {
@@ -42,6 +48,7 @@ export function findPolishProse(roots = ROOTS) {
 
     for (const root of roots) {
         for (const file of markdownFiles(root)) {
+            if (isVendoredSkillFile(file)) continue;
             checked += 1;
             const lines = stripQuotedPolish(readFileSync(file, 'utf8')).split('\n');
             lines.forEach((line, index) => {

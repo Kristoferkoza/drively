@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { findPolishProse, stripQuotedPolish } from "./validate-agent-file-language.mjs";
+import { findPolishProse, isVendoredSkillFile, stripQuotedPolish } from "./validate-agent-file-language.mjs";
 
 // The three shapes where Polish is correct, and the one where it is not. Each
 // case is one sentence so a failure names the rule it broke.
@@ -43,6 +43,21 @@ for (const testCase of cases) {
     console.log(`PASS ${testCase.name}`);
   } else {
     console.log(`FAIL ${testCase.name} (found=${found})`);
+    failed += 1;
+  }
+}
+
+const vendoredCases = [
+  [".claude/skills/commercial-legal-pl/references/INDEX.md", true],
+  [".claude/skills/drively-web/SKILL.md", false],
+  [".claude/rules/security.md", false],
+];
+for (const [file, expected] of vendoredCases) {
+  const vendored = isVendoredSkillFile(file);
+  if (vendored === expected) {
+    console.log(`PASS ${file} is ${expected ? "" : "not "}a vendored skill file`);
+  } else {
+    console.log(`FAIL ${file} vendored=${vendored}, expected ${expected}`);
     failed += 1;
   }
 }
