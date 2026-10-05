@@ -8,7 +8,15 @@ from datetime import date
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 
-from apps.schools.models import DrivingSchool, SchoolStaffDataScope, SchoolStaffMembership
+from apps.common.db_scope import global_scope
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingSchool,
+    SchoolStaffDataScope,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 
@@ -32,13 +40,25 @@ FRESH_OWNER = {
 }
 
 
+# Also called by --reset-demo-school-data, which runs outside the seed's own scope.
+@global_scope()
 def reset_demo_fresh_school() -> None:
-    """Remove the fresh school and its owner before every seed run.
+    """Remove the fresh school, its owner and whatever anyone recorded in it since the seed.
 
-    Memberships first, since they PROTECT both the school and the account, and the registry tolerates rows left pointing at nothing.
+    `PROTECT` guards a branch from the lessons, courses and cars using it, a lesson from its documentation, and the school and account from memberships, hence this order; the registry tolerates rows left pointing at nothing.
     """
+    from apps.schools.services.lesson_documentation import purge_lesson_documentation
+
     schools = DrivingSchool.objects.filter(slug=DEMO_FRESH_SCHOOL_SLUG)
     users = get_user_model().objects.filter(email=FRESH_OWNER_USER_EMAIL)
+    lessons = DrivingLesson.objects.filter(school__in=schools)
+    enrollments = CourseEnrollment.objects.filter(school__in=schools)
+    purge_lesson_documentation(
+        lessons=lessons, enrollments=enrollments.values_list("pk", flat=True)
+    )
+    lessons.delete()
+    enrollments.delete()
+    SchoolVehicle.objects.filter(school__in=schools).delete()
     SchoolStaffMembership.objects.filter(Q(school__in=schools) | Q(user__in=users)).delete()
     schools.delete()
     users.delete()

@@ -32,6 +32,12 @@ Learned from real regressions in this repository:
 - Where and when the command may run is `.claude/rules/security.md`. Pytest
   tests that call it against an isolated test database are the preferred way
   to verify it.
+- Every pytest runs inside `global_scope()` (the autouse `_tenant_scope_declared`
+  in `apps/backend/tests/conftest.py`), so seed code reading a tenant-scoped
+  model outside the seed's own `@global_scope()`, such as the
+  `--reset-demo-school-data` branch of the command, passes its test and raises
+  `TenantScopeMissing` on the development database. Finish a seed change with a
+  real run, with and without `--reset-demo-school-data`.
 - Changing what the seed generates is a code change: say which users, schools,
   courses and offers it creates, updates or resets, and cover the new shape
   with a deterministic test before it lands.

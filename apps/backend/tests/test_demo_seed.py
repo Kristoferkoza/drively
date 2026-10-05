@@ -163,7 +163,13 @@ from apps.users.models import (
     UserNotificationType,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_membership
+from tests.helpers.schools import (
+    create_driving_lesson,
+    create_enrollment,
+    create_membership,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -2325,6 +2331,52 @@ def test_demo_school_data_seeds_a_fresh_school_with_an_owner_and_nothing_else(se
     call_command("seed_demo_data")
     assert not DrivingSchool.objects.filter(slug=DEMO_FRESH_SCHOOL_SLUG).exists()
     assert not get_user_model().objects.filter(email=FRESH_OWNER_USER_EMAIL).exists()
+
+
+def _record_a_lesson_in_the_fresh_school():
+    school = DrivingSchool.objects.get(slug=DEMO_FRESH_SCHOOL_SLUG)
+    branch = Branch.objects.get(school=school)
+    owner = SchoolStaffMembership.objects.get(school=school, user__email=FRESH_OWNER_USER_EMAIL)
+    learner = get_user_model().objects.create_user(
+        email=f"fresh-learner-{school.pk}@{DEMO_EMAIL_DOMAIN}", password=DEMO_PASSWORD
+    )
+    vehicle = create_vehicle(school, get_category(), branch=branch)
+    enrollment = create_enrollment(
+        user=learner, school=school, branch=branch, started_at=timezone.localdate()
+    )
+    lesson = create_driving_lesson(
+        enrollment=enrollment,
+        school=school,
+        branch=branch,
+        vehicle=vehicle,
+        category=get_category(),
+        instructor=owner,
+        starts_at=timezone.now() - timedelta(days=1),
+    )
+    # One audit event per anchor the log allows: the lesson and the course card.
+    for anchor in ({"lesson": lesson}, {"enrollment": enrollment}):
+        LessonDocumentationAuditLog.objects.create(
+            school=school,
+            membership=owner,
+            actor=owner.user,
+            action=LessonDocumentationAuditAction.VIEWED,
+            **anchor,
+        )
+    return school
+
+
+@pytest.mark.parametrize("reset_flags", [[], ["--reset-demo-school-data"]], ids=["seed", "reset"])
+def test_a_reseed_clears_what_people_recorded_in_the_fresh_school(seeded_questions, reset_flags):
+    """Anyone may work in the fresh school between seeds, and both resets still remove it whole."""
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+    school = _record_a_lesson_in_the_fresh_school()
+
+    call_command("seed_demo_data", *reset_flags)
+
+    assert not DrivingSchool.objects.filter(pk=school.pk).exists()
+    assert not CourseEnrollment.objects.filter(school_id=school.pk).exists()
+    assert not SchoolVehicle.objects.filter(school_id=school.pk).exists()
+    assert not LessonDocumentationAuditLog.objects.filter(school_id=school.pk).exists()
 
 
 def test_a_fresh_seed_puts_no_lesson_after_its_course_closed(seeded_questions):

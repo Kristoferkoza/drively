@@ -3,6 +3,7 @@
 Only rows registered through the seed registry are eligible for deletion, so a real school or offer is never touched.
 """
 
+from .fresh_school import reset_demo_fresh_school
 from .registry import delete_scenario
 from .schools import DEMO_MANAGED_SCHOOL_SLUG
 
@@ -16,6 +17,8 @@ def reset_demo_school_data(*, demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG) 
 
     Safe to call when the scenario was never seeded and safe to call repeatedly, returning 0 either way.
     """
+    # The fresh school is registered here, but what people recorded in it since is not.
+    reset_demo_fresh_school()
     return delete_scenario(scenario_key_for_demo_school(demo_school_slug))
 
 
