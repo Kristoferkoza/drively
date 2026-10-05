@@ -215,7 +215,7 @@ def set_demo_document(enrollment, document_data, *, verified_by, verified_at):
     return document
 
 
-def _demo_candidate_profile(enrollment, documents, now):
+def _demo_candidate_profile(enrollment, documents, now, *, presentation: bool):
     """A profile for the learner and category, when their PKK document carries a number.
 
     The number belongs to the person rather than the course, so the requirement status only points at it.
@@ -231,24 +231,28 @@ def _demo_candidate_profile(enrollment, documents, now):
     if not pkk_number:
         return None
 
+    defaults = {
+        "status": CandidateProfileStatus.BLOCKED,
+        "blocked_by_school": enrollment.school,
+        "blocked_at": now,
+    }
+    # The training register prints the number from the profile, not the document.
+    if presentation:
+        defaults["pkk_number"] = pkk_number
     profile, _ = CandidateProfile.objects.update_or_create(
         user=enrollment.user,
         category=enrollment.category,
-        defaults={
-            "status": CandidateProfileStatus.BLOCKED,
-            "blocked_by_school": enrollment.school,
-            "blocked_at": now,
-        },
+        defaults=defaults,
     )
     return profile
 
 
-def create_demo_readiness(*, enrollments, manager, now):
+def create_demo_readiness(*, enrollments, manager, now, presentation=False):
     for enrollment_key, persona in DEMO_PERSONAS.items():
         enrollment = enrollments[enrollment_key]
         values = dict(persona)
         documents = values.pop("documents")
-        profile = _demo_candidate_profile(enrollment, documents, now)
+        profile = _demo_candidate_profile(enrollment, documents, now, presentation=presentation)
         CourseRequirementStatus.objects.update_or_create(
             enrollment=enrollment,
             defaults={**values, "candidate_profile": profile, "updated_by": manager},

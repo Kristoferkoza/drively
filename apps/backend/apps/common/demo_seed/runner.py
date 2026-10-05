@@ -26,6 +26,7 @@ from .schools import (
 )
 from .synthetic_reviews import create_demo_synthetic_reviews
 from .theory import create_demo_theory_progress, pick_demo_questions
+from .time_helpers import demo_datetime_at
 from .users import create_demo_admin_user, create_demo_users, reset_demo_users
 
 CATALOG_MISSING_MESSAGE = (
@@ -149,7 +150,12 @@ def seed_demo_data(
         now=now,
     )
     create_demo_payment_showcase(users=users, now=now)
-    create_demo_theory_progress(users=users, questions=questions, now=now)
+    # Attempts are whole days ago plus minutes; counted from yesterday 13:00 in a
+    # presentation, they sit in office hours whatever hour the seed ran.
+    theory_now = now
+    if profile is not DEFAULT_PRESENTATION_PROFILE:
+        theory_now = demo_datetime_at(now, days_offset=-1, hour=13)
+    create_demo_theory_progress(users=users, questions=questions, now=theory_now)
 
     if with_admin:
         create_demo_admin_user(now=now)

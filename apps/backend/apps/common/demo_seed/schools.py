@@ -150,6 +150,9 @@ def create_demo_school_data(
         categories=profile["scenario_categories"],
     )
     scenario_key = f"demo:school:{demo_school_slug}"
+    # A live demo gets what the default seed leaves rough; the default seed keeps
+    # its shape, which the tests and the browser suite read.
+    presentation = profile is not DEFAULT_PRESENTATION_PROFILE
     notification_watermark = latest_notification_id()
     create_demo_vehicle_operations(
         school=school,
@@ -220,6 +223,7 @@ def create_demo_school_data(
         created_by=manager,
         now=now,
         scenario_key=scenario_key,
+        presentation=presentation,
     )
     create_demo_join_requests(
         candidate=candidate,
@@ -236,12 +240,15 @@ def create_demo_school_data(
         enrollments=enrollments,
         manager=manager,
         now=now,
+        presentation=presentation,
     )
+    # Exam offsets are whole days plus one to five hours, so counting them from
+    # 13:00 keeps every exam between 8:00 and 18:00 whatever hour the seed ran.
     create_demo_course_exams(
         enrollments=enrollments,
         manager=manager,
         examiner=memberships["manager"],
-        now=now,
+        now=demo_datetime_at(now, days_offset=0, hour=13) if presentation else now,
     )
     # Both screens stay empty until a manager signs a certificate, and this goes
     # through the statutory gate rather than around it: a demo student who
@@ -258,6 +265,7 @@ def create_demo_school_data(
         memberships=memberships,
         now=now,
         scenario_key=scenario_key,
+        presentation=presentation,
     )
 
     create_demo_lessons(
@@ -279,6 +287,7 @@ def create_demo_school_data(
         offer=offers["b"],
         now=now,
         scenario_key=scenario_key,
+        plate_prefix=profile["school"]["plate_prefix"],
     )
     # The seed creates courses through `update_or_create` rather than either
     # service, and the documents list no longer backfills on read, so the

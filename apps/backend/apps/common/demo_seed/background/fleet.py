@@ -6,13 +6,14 @@ from apps.schools.models import SchoolVehicle, SchoolVehicleStatus
 from .constants import BACKGROUND_FLEET
 
 
-def create_background_fleet(*, school, now) -> list[SchoolVehicle]:
+def create_background_fleet(*, school, now, plate_prefix: str = "WAB") -> list[SchoolVehicle]:
     category_b = LicenseCategory.objects.get(code="B")
     vehicles: list[SchoolVehicle] = []
     for spec in BACKGROUND_FLEET:
         vehicle, _created = SchoolVehicle.objects.update_or_create(
             school=school,
-            registration_number=spec["registration_number"],
+            # The constant carries the default school's plates; a profile swaps in its prefix.
+            registration_number=spec["registration_number"].replace("WAB", plate_prefix, 1),
             defaults={
                 "brand": spec["brand"],
                 "model": spec["model"],

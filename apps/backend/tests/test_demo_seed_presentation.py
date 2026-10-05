@@ -2,22 +2,34 @@
 shapes run the same scenario, so a demo for another school is a new file.
 """
 
+from datetime import time
+from unittest import mock
+
 import pytest
 from django.core.management import call_command
+from django.utils import timezone
 
-from apps.common.demo_seed.constants import DEMO_USER_EMAIL, INSTRUCTOR_USER_EMAIL
+from apps.common.demo_seed.constants import DEMO_DOMAIN, DEMO_USER_EMAIL, INSTRUCTOR_USER_EMAIL
 from apps.common.demo_seed.presentation.latarnia import LATARNIA_PRESENTATION
 from apps.common.demo_seed.presentation.horyzont import HORYZONT_PRESENTATION
 from apps.schools.models import (
     Branch,
+    CandidateProfile,
+    CourseDocument,
+    CourseDocumentType,
     CourseEnrollment,
+    CourseExam,
     CoursePayment,
     DrivingLesson,
     DrivingSchool,
+    InstructorAvailabilitySlot,
+    InstructorBookableLessonSlot,
     SchoolCourseOffer,
     SchoolStaffMembership,
     SchoolVehicle,
+    TheorySession,
 )
+from apps.theory.models import ExamSession
 
 pytestmark = pytest.mark.django_db
 
@@ -109,3 +121,52 @@ def test_seeding_a_presentation_profile_twice_leaves_one_school(seeded_questions
         ).count()
         == 1
     )
+
+
+def assert_in_office_hours(moment):
+    assert time(8) <= timezone.localtime(moment).time() <= time(18), moment
+
+
+def test_a_presentation_seeded_in_the_evening_reads_like_a_working_school(seeded_questions):
+    """What a school sees in the first minutes of a demo: its book, its report, its calendar."""
+
+    evening = timezone.localtime().replace(hour=21, minute=10, second=0, microsecond=0)
+    with mock.patch("django.utils.timezone.now", return_value=evening):
+        call_command("seed_demo_data", "--presentation", "latarnia")
+
+    school = get_seeded_school(LATARNIA_PRESENTATION)
+    pkk_documents = CourseDocument.objects.filter(
+        enrollment__school=school,
+        type=CourseDocumentType.PKK,
+    ).exclude(document_number="")
+    assert pkk_documents.exists()
+    # One profile per person and category, so a learner's two B courses share one number.
+    for document in pkk_documents:
+        enrollment = document.enrollment
+        profile = CandidateProfile.objects.get(user=enrollment.user, category=enrollment.category)
+        assert profile.pkk_number in pkk_documents.filter(
+            enrollment__user=enrollment.user,
+            enrollment__category=enrollment.category,
+        ).values_list("document_number", flat=True)
+
+    assert TheorySession.objects.filter(school=school, starts_at__gt=evening).exists()
+
+    exams = CourseExam.objects.filter(school=school)
+    assert exams.exists()
+    for exam in exams:
+        assert_in_office_hours(exam.scheduled_at)
+    attempts = ExamSession.objects.filter(user__email__endswith=f"@{DEMO_DOMAIN}")
+    assert attempts.exists()
+    for attempt in attempts:
+        assert_in_office_hours(attempt.started_at)
+        assert_in_office_hours(attempt.finished_at)
+
+    for model in (InstructorAvailabilitySlot, InstructorBookableLessonSlot):
+        assert not model.objects.filter(school=school, note__startswith="Demo").exists()
+
+    plate_prefix = LATARNIA_PRESENTATION["school"]["plate_prefix"]
+    plates = SchoolVehicle.objects.filter(school=school).values_list(
+        "registration_number", flat=True
+    )
+    assert plates
+    assert all(plate.startswith(f"{plate_prefix} ") for plate in plates), list(plates)

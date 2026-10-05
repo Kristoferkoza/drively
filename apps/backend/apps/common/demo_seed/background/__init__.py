@@ -8,11 +8,13 @@ from .people import create_background_people
 __all__ = ["create_demo_background_operations"]
 
 
-def create_demo_background_operations(*, school, offer, now, scenario_key: str = "") -> None:
+def create_demo_background_operations(
+    *, school, offer, now, scenario_key: str = "", plate_prefix: str = "WAB"
+) -> None:
     # Registration order is creation order: parents first, then the children
     # that reference them. Scenario deletion walks it in reverse, so children
     # are removed before their parents - register accordingly.
-    vehicles = create_background_fleet(school=school, now=now)
+    vehicles = create_background_fleet(school=school, now=now, plate_prefix=plate_prefix)
     instructors = create_background_people(
         school=school,
         offer=offer,

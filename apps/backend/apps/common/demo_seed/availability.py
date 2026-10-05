@@ -218,7 +218,9 @@ def create_demo_slot_generator_showcase(*, school, memberships, now):
         )
 
 
-def create_demo_availability(*, school, memberships, now, scenario_key: str = ""):
+def create_demo_availability(
+    *, school, memberships, now, scenario_key: str = "", presentation: bool = False
+):
     InstructorAvailabilitySlot.objects.filter(school=school).delete()
     InstructorBookableLessonSlot.objects.filter(school=school).delete()
     InstructorAvailabilitySlot.objects.filter(
@@ -358,3 +360,7 @@ def create_demo_availability(*, school, memberships, now, scenario_key: str = ""
         memberships=memberships,
         now=now,
     )
+    # The panel shows a slot's note to the school; these explain the seed, not the slot.
+    if presentation:
+        for model in (InstructorAvailabilitySlot, InstructorBookableLessonSlot):
+            model.objects.filter(school=school, note__startswith="Demo").update(note="")
