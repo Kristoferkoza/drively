@@ -113,7 +113,8 @@ export const ScheduleCalendarTimeline = ({
                 scheduleCalendarShortcutStartMinutes
             }
         >
-            <div className="text-foreground hidden rounded-md border border-blue-600/15 bg-blue-600/10 px-3 py-2 text-xs group-focus-within/schedule-calendar-timeline:flex group-focus-within/schedule-calendar-timeline:flex-wrap group-focus-within/schedule-calendar-timeline:items-center group-focus-within/schedule-calendar-timeline:gap-2">
+            {/* Keyboard focus only: a tap focuses the entry too, and the frame appearing above it moved the entry before the tap landed. */}
+            <div className="text-foreground hidden rounded-md border border-blue-600/15 bg-blue-600/10 px-3 py-2 text-xs group-has-[:focus-visible]/schedule-calendar-timeline:flex group-has-[:focus-visible]/schedule-calendar-timeline:flex-wrap group-has-[:focus-visible]/schedule-calendar-timeline:items-center group-has-[:focus-visible]/schedule-calendar-timeline:gap-2">
                 <span className="font-bold">Skróty kalendarza:</span>
                 {canCreate && (
                     <span className="inline-flex items-center gap-1">
