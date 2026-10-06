@@ -33,7 +33,7 @@ export const DriverZoneNowSection = ({ moves }: DriverZoneNowSectionProps) => {
                 <CardTitle>Teraz</CardTitle>
             </CardHeader>
             <CardContent className="divide-border divide-y p-0">
-                {moves.map((move) => (
+                {moves.map((move, index) => (
                     <div
                         key={move.key}
                         className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
@@ -64,7 +64,7 @@ export const DriverZoneNowSection = ({ moves }: DriverZoneNowSectionProps) => {
                                         ? 'Termin minął: '
                                         : move.urgency === 'expiring'
                                           ? 'Wygasa: '
-                                          : 'Termin: '}
+                                          : `${move.dueLabel ?? 'Termin'}: `}
                                     <DateTime
                                         date={move.dueAt}
                                         format="datetime"
@@ -76,7 +76,8 @@ export const DriverZoneNowSection = ({ moves }: DriverZoneNowSectionProps) => {
                         <Button
                             asChild
                             size="sm"
-                            variant="outline"
+                            // The moves are sorted by urgency, so the first is the one to do now.
+                            variant={index === 0 ? 'default' : 'outline'}
                             icon={ArrowRight}
                             iconPosition="end"
                             className="w-full shrink-0 sm:w-auto"

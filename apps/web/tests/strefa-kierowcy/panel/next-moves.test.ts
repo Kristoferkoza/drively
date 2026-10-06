@@ -185,6 +185,12 @@ describe('getDriverZoneMoves', () => {
         assert.match(move?.reason ?? '', /Magda Adamczyk/);
         assert.equal(move?.urgency, 'soon');
         assert.deepEqual(move?.dueAt, new Date('2026-08-20T10:00:00Z'));
+        // The date is when the answer is due, and the link lands on the card that takes it.
+        assert.equal(move?.dueLabel, 'Odpowiedz do');
+        assert.equal(
+            move?.href,
+            '/moje-kursy/22222222-2222-4222-8222-222222222222#propozycja-instruktora',
+        );
     });
 
     it('puts a proposal about to expire above an overdue document', () => {
@@ -224,11 +230,12 @@ describe('getDriverZoneMoves', () => {
 
         assert.equal(move?.title, 'Potwierdź termin jazdy');
         assert.equal(move?.urgency, 'overdue');
-        // Where the accept and decline buttons are.
+        // Where the accept and decline buttons are, scrolled to rather than somewhere on the page.
         assert.equal(
             move?.href,
-            '/moje-kursy/22222222-2222-4222-8222-222222222222',
+            '/moje-kursy/22222222-2222-4222-8222-222222222222#najblizsza-jazda',
         );
+        assert.equal(move?.dueLabel, 'Potwierdź do');
     });
 
     it('treats a confirmation deadline within a week as soon', () => {

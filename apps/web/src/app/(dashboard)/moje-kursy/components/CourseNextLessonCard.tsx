@@ -23,6 +23,7 @@ import { formatDateTime } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/form-state';
 
+import { COURSE_NEXT_LESSON_ANCHOR } from '../lib/course-paths';
 import {
     AWAITING_LESSON_ENTRY_DESCRIPTION,
     AWAITING_LESSON_ENTRY_LABEL,
@@ -53,7 +54,7 @@ export const CourseNextLessonCard = ({
     const isProposal = lesson.requiresStudentConfirmation;
 
     return (
-        <Card>
+        <Card id={COURSE_NEXT_LESSON_ANCHOR} className="scroll-mt-6">
             <CardHeader>
                 <IconText icon={CalendarClock} iconTone="primary">
                     <CardTitle>Najbliższa jazda</CardTitle>

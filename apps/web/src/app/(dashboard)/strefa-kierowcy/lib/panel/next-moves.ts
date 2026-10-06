@@ -1,3 +1,7 @@
+import {
+    COURSE_INSTRUCTOR_PROPOSAL_ANCHOR,
+    COURSE_NEXT_LESSON_ANCHOR,
+} from '@/app/(dashboard)/moje-kursy/lib/course-paths';
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 import type {
@@ -19,6 +23,8 @@ export interface DriverZoneMove {
     href: string;
     actionLabel: string;
     dueAt: Date | null;
+    /** What `dueAt` is when it is a deadline to act by; a plain date reads "Termin". */
+    dueLabel?: string;
     /** `expiring` is an offer that lapses on its own if left, above everything else. */
     urgency: 'expiring' | 'overdue' | 'soon' | 'normal';
     /** An official site the next step happens on; linked, never integrated. */
@@ -207,9 +213,10 @@ export const getDriverZoneMoves = ({
             key: `instructor-proposal:${pendingProposal.uuid}`,
             title: 'Odpowiedz na propozycję instruktora',
             reason: `Szkoła proponuje instruktora: ${pendingProposal.proposedInstructorName}. Bez odpowiedzi propozycja wygaśnie.`,
-            href: myCourseRoutes.details.format({ courseUuid: course.uuid }),
+            href: `${myCourseRoutes.details.format({ courseUuid: course.uuid })}#${COURSE_INSTRUCTOR_PROPOSAL_ANCHOR}`,
             actionLabel: 'Zobacz propozycję',
             dueAt,
+            dueLabel: 'Odpowiedz do',
             urgency:
                 dueAt.getTime() - now.getTime() <= EXPIRING_DAYS * DAY_MS
                     ? 'expiring'
@@ -232,9 +239,10 @@ export const getDriverZoneMoves = ({
                 : 'Szkoła czeka na Twoją odpowiedź.',
             // The accept and decline buttons sit on the course overview's next
             // lesson card, not on the calendar tab.
-            href: myCourseRoutes.details.format({ courseUuid: course.uuid }),
+            href: `${myCourseRoutes.details.format({ courseUuid: course.uuid })}#${COURSE_NEXT_LESSON_ANCHOR}`,
             actionLabel: 'Odpowiedz na propozycję',
             dueAt,
+            dueLabel: 'Potwierdź do',
             urgency: getUrgency(dueAt, now),
         });
     }

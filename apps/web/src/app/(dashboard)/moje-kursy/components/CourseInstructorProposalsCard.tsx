@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { FormState } from '@/types/form-state';
 
+import { COURSE_INSTRUCTOR_PROPOSAL_ANCHOR } from '../lib/course-paths';
 import { getInstructorProposalLead } from '../lib/instructor-proposal';
 import type { InstructorAssignmentProposal, MyCourse } from '../lib/schemas';
 import { ProposalResponseForm } from './ProposalResponseForm';
@@ -44,7 +45,7 @@ export const CourseInstructorProposalsCard = ({
     if (proposals.length === 0) return null;
 
     return (
-        <Card>
+        <Card id={COURSE_INSTRUCTOR_PROPOSAL_ANCHOR} className="scroll-mt-6">
             <CardHeader>
                 <IconText icon={UserRoundCheck} iconTone="primary">
                     <CardTitle>Propozycja instruktora</CardTitle>
