@@ -10,6 +10,8 @@ import {
     type LessonOfficialEntry,
 } from '@/lib/lesson/schemas/documentation';
 
+import { getOfficialEntrySignatureHint } from './lesson-documentation-formatters';
+
 export const OfficialEntryActions = ({
     entry,
     permissions,
@@ -75,9 +77,11 @@ export const OfficialEntryActions = ({
                             )}
                         </div>
                         <p className="text-muted-foreground text-xs">
-                            Najpierw podpisz wpis jako instruktor. Kursant
-                            podpisuje kartę sam, w swoim panelu kursu, a Ty
-                            blokujesz dokumentację po obu podpisach.
+                            {getOfficialEntrySignatureHint({
+                                instructorSigned,
+                                studentSigned,
+                                locked: isLocked,
+                            })}
                         </p>
                     </div>
 

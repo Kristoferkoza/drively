@@ -105,7 +105,7 @@ export const OfficialEntryPanel = ({
                 <DataField label="Nr ewidencyjny instruktora">
                     {formatOptionalText(entry.instructorRecordNumberSnapshot)}
                 </DataField>
-                <DataField label="Temat oficjalny">
+                <DataField label="Temat wpisu do karty zajęć">
                     {formatOptionalText(entry.officialTopic)}
                 </DataField>
             </DetailList>
@@ -243,7 +243,7 @@ export const OfficialEntryEditPanel = ({
                 )}
             />
             <EditTextField
-                label="Temat oficjalny"
+                label="Temat wpisu do karty zajęć"
                 value={draft.officialTopic}
                 onChange={(value) => onChange('officialTopic', value)}
                 error={getFieldError(

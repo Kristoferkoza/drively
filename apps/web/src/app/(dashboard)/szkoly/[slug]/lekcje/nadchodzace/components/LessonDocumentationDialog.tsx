@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 
-import { formatDate } from '@/lib/formatters/date';
+import { formatDate, formatHourMinute } from '@/lib/formatters/date';
 import { schoolRoutes } from '@/lib/routes';
 
 import {
@@ -85,7 +85,7 @@ export const LessonDocumentationDialog = ({
                         {documentation
                             ? `${documentation.lesson.studentName} · ${formatDate(
                                   documentation.lesson.date,
-                              )} · ${documentation.lesson.startTime}-${documentation.lesson.endTime} · Kat. ${documentation.lesson.category}`
+                              )} · ${formatHourMinute(documentation.lesson.startTime)}-${formatHourMinute(documentation.lesson.endTime)} · Kat. ${documentation.lesson.category}`
                             : 'Podgląd, podpis i edycja wpisu tej lekcji.'}
                     </DialogDescription>
                 </DialogHeader>

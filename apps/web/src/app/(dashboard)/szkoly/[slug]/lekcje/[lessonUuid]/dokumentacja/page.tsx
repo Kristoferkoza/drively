@@ -6,7 +6,7 @@ import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 
-import { formatDate } from '@/lib/formatters/date';
+import { formatDate, formatHourMinute } from '@/lib/formatters/date';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
@@ -77,8 +77,8 @@ const LessonDocumentationPage = async ({
                 <p className="text-muted-foreground text-sm">
                     {documentation.lesson.studentName} ·{' '}
                     {formatDate(documentation.lesson.date)} ·{' '}
-                    {documentation.lesson.startTime}-
-                    {documentation.lesson.endTime} · Kat.{' '}
+                    {formatHourMinute(documentation.lesson.startTime)}-
+                    {formatHourMinute(documentation.lesson.endTime)} · Kat.{' '}
                     {documentation.lesson.category}
                 </p>
             </div>

@@ -68,3 +68,25 @@ export const formatLock = (
         ? `${formatDateTime(lockedAt)} · ${lockedByName}`
         : formatDateTime(lockedAt);
 };
+
+/** What the card waits for next, so an entry the instructor signed no longer asks for that signature. */
+export const getOfficialEntrySignatureHint = ({
+    instructorSigned,
+    studentSigned,
+    locked,
+}: {
+    instructorSigned: boolean;
+    studentSigned: boolean;
+    locked: boolean;
+}): string => {
+    if (locked) {
+        return 'Wpis jest zablokowany. Każda zmiana wymaga zgłoszenia korekty.';
+    }
+    if (!instructorSigned) {
+        return 'Najpierw podpisz wpis jako instruktor. Kursant podpisuje kartę sam, w swoim panelu kursu, a Ty blokujesz dokumentację po obu podpisach.';
+    }
+    if (!studentSigned) {
+        return 'Wpis jest podpisany przez instruktora. Karta czeka na podpis kursanta, który składa go w swoim panelu kursu; po nim zablokuj dokumentację.';
+    }
+    return 'Oba podpisy są złożone. Zablokuj wpis, żeby zamknąć dokumentację lekcji.';
+};

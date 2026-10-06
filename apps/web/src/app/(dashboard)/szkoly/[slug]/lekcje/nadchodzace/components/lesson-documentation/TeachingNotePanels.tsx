@@ -53,7 +53,10 @@ export const TeachingNotePanel = ({
             </div>
 
             <div className="grid gap-2 md:grid-cols-2">
-                <NoteBlock label="Temat programu" value={note.programTopic} />
+                <NoteBlock
+                    label="Temat programu w notatce instruktora"
+                    value={note.programTopic}
+                />
                 <NoteBlock
                     label="Trasa / obszar jazdy"
                     value={note.routeSummary}
@@ -121,7 +124,7 @@ export const TeachingNoteEditPanel = ({
                 )}
             />
             <EditTextField
-                label="Temat programu"
+                label="Temat programu w notatce instruktora"
                 value={draft.programTopic}
                 onChange={(value) => onChange('programTopic', value)}
                 error={getFieldError(fieldErrors, 'teachingNote.programTopic')}
