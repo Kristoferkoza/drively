@@ -73,7 +73,7 @@ export const SearchableSelect = ({
     );
 
     return (
-        <div className={cn('grid w-full gap-2', containerClassName)}>
+        <div className={cn('grid w-full min-w-0 gap-2', containerClassName)}>
             <Label
                 htmlFor={triggerId}
                 className={cn('whitespace-nowrap', !showLabel && 'sr-only')}
@@ -90,13 +90,19 @@ export const SearchableSelect = ({
                     aria-haspopup="listbox"
                     disabled={disabled}
                     data-placeholder={!selected || undefined}
+                    // A long value wraps rather than truncates: its end is often
+                    // the part that matters (a course's overdue amount). One line
+                    // still draws the shared 48 px box.
                     className={selectTriggerClassName(
                         'default',
-                        cn('w-full', triggerClassName),
+                        cn(
+                            'h-auto min-h-12 w-full min-w-0 py-2.5 text-left whitespace-normal',
+                            triggerClassName,
+                        ),
                     )}
                     {...ariaProps}
                 >
-                    <span className="truncate">
+                    <span className="min-w-0 break-words">
                         {selected?.label ?? placeholder}
                     </span>
                     <ChevronDownIcon

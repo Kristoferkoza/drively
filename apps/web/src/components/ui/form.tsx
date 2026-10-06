@@ -87,8 +87,9 @@ const FormItem = ({ className, ...props }: React.ComponentProps<'div'>) => {
                 data-slot="form-item"
                 // content-start: a field stretched by a taller neighbour (one
                 // showing a validation error) would otherwise spread its own
-                // rows and drop the input below the neighbour's.
-                className={cn('grid content-start gap-2', className)}
+                // rows and drop the input below the neighbour's. min-w-0: a long
+                // value would otherwise widen its column past the form's.
+                className={cn('grid min-w-0 content-start gap-2', className)}
                 {...props}
             />
         </FormItemContext.Provider>
