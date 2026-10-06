@@ -41,8 +41,8 @@ DEMO_PERSONAS = {
         "first_aid_completed": True,
         "internal_exam_required": True,
         "internal_theory_exam_passed": True,
-        "internal_practical_exam_passed": True,
-        "notes": "Historyczny kurs ukończony i gotowy do archiwizacji.",
+        "internal_practical_exam_passed": False,
+        "notes": "Kurs przerwany po części teoretycznej, kursant zrezygnował z jazd.",
         "documents": (
             {
                 "type": CourseDocumentType.PKK,

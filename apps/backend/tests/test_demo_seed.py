@@ -84,11 +84,14 @@ from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.choices import (
     CheckoutSessionStatus,
     PaymentComplaintStatus,
+    PaymentEntitlementGrantSource,
     PaymentOrderStatus,
     PaymentPayoutStatus,
     PaymentRefundStatus,
     PaymentTransactionStatus,
 )
+from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
+from apps.payments.entitlements.theory import get_theory_access_status
 from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentComplaint,
@@ -101,6 +104,7 @@ from apps.payments.models import (
 from apps.schools.models import (
     Branch,
     CourseChatMessage,
+    CourseClosureReason,
     CourseDocument,
     CourseDocumentStatus,
     CourseEnrollment,
@@ -476,7 +480,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
             enrollment__school=school,
             **demo_enrollment_filter,
         ).count()
-        == 20
+        == 18
     )
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
     assert (
@@ -960,19 +964,19 @@ def test_demo_school_data_seeds_course_payment_scenarios():
     assert pending_refund.status == PaymentRefundStatus.PENDING
     assert pending_refund.checkout_session.user.email == EXAM_READY_USER_EMAIL
 
-    # A fully refunded course payment on the schools side, mirrored from
-    # the refund ledger, gives the panel a REFUNDED (not "paid") example.
-    full_refund = PaymentRefund.objects.get(
-        provider_reference__endswith="REFUND-FULL",
+    # A learner still on an active course with an instalment due gets part of
+    # the payment back, never all of it: a full refund beside a debt contradicts itself.
+    materials_refund = PaymentRefund.objects.get(
+        provider_reference__endswith="REFUND-MATERIALS",
     )
-    assert full_refund.status == PaymentRefundStatus.SUCCEEDED
-    assert full_refund.checkout_session.user.email == PAPERWORK_USER_EMAIL
-    assert full_refund.checkout_session.order.status == PaymentOrderStatus.REFUNDED
+    assert materials_refund.status == PaymentRefundStatus.SUCCEEDED
+    assert materials_refund.checkout_session.user.email == PAPERWORK_USER_EMAIL
+    assert materials_refund.checkout_session.order.status == (PaymentOrderStatus.PARTIALLY_REFUNDED)
     paperwork_payment = CoursePayment.objects.get(
-        provider_reference=full_refund.checkout_session.provider_reference,
+        provider_reference=materials_refund.checkout_session.provider_reference,
     )
-    assert paperwork_payment.status == CoursePaymentStatus.REFUNDED
-    assert paperwork_payment.refunded_amount == paperwork_payment.amount
+    assert paperwork_payment.status == CoursePaymentStatus.PARTIALLY_REFUNDED
+    assert 0 < paperwork_payment.refunded_amount < paperwork_payment.amount
     assert paperwork_payment.refunded_at is not None
 
     failed_exam_payment = CoursePayment.objects.get(
@@ -2392,3 +2396,33 @@ def test_a_fresh_seed_puts_no_lesson_after_its_course_closed(seeded_questions):
         starts_at__gt=F("enrollment__closed_at"),
     )
     assert list(late.values_list("enrollment__course_label", "starts_at")) == []
+
+
+def test_the_scenario_keeps_one_story_per_course(seeded_questions):
+    """Two screens of the demo never contradict each other about the same course."""
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+    student = get_user_model().objects.get(email=DEMO_USER_EMAIL)
+
+    # The school opened theory for the course, and "/teoria" ends where the panel says.
+    school_grant = PaymentEntitlement.objects.get(
+        user=student,
+        code=THEORY_ACCESS_ENTITLEMENT,
+        grant_source=PaymentEntitlementGrantSource.SCHOOL,
+    )
+    assert get_theory_access_status(student)["theoryAccessExpiresAt"] == school_grant.expires_at
+
+    # Closed as "gave up after the theory part": a few lessons and no practical exam.
+    interrupted = CourseEnrollment.objects.get(
+        user=student,
+        closure_reason=CourseClosureReason.INTERRUPTED,
+    )
+    assert interrupted.practice_done <= 4
+    driven = sum(
+        (lesson.ends_at - lesson.starts_at).total_seconds()
+        for lesson in interrupted.driving_lessons.filter(status=DrivingLessonStatus.COMPLETED)
+    )
+    assert driven <= 4 * 3600
+    assert not CourseExam.objects.filter(
+        enrollment=interrupted,
+        type=CourseExamType.PRACTICAL,
+    ).exists()

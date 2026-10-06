@@ -672,29 +672,32 @@ def create_demo_course_refund_and_complaint_states(*, sessions_by_email, now):
             now=now,
         )
 
+    # Partial, not full: the learner is still on an active course with an
+    # instalment due, and a full refund beside it read as a contradiction.
     paperwork_session = sessions_by_email.get(PAPERWORK_USER_EMAIL)
     if paperwork_session is not None:
+        refund_amount = min(400, max(1, paperwork_session.amount // 10))
         refund = create_demo_course_refund(
             session=paperwork_session,
-            provider_reference=f"{paperwork_session.provider_reference}-REFUND-FULL",
-            amount=paperwork_session.amount,
+            provider_reference=f"{paperwork_session.provider_reference}-REFUND-MATERIALS",
+            amount=refund_amount,
             status=PaymentRefundStatus.SUCCEEDED,
-            reason="Rezygnacja z kursu przed rozpoczęciem zajęć, pełny zwrot.",
+            reason="Częściowy zwrot za pakiet materiałów, z którego kursant zrezygnował.",
             now=now,
         )
         upsert_demo_course_complaint(
             session=paperwork_session,
-            subject="Rezygnacja z kursu i pełny zwrot płatności",
+            subject="Zwrot za niewykorzystany pakiet materiałów",
             complaint_type=PaymentComplaintType.REFUND_REQUEST,
             status=PaymentComplaintStatus.RESOLVED,
             message=(
-                "Kursant zrezygnował z kursu przed pierwszymi zajęciami "
-                "i poprosił o zwrot całej wpłaty."
+                "Kursant zrezygnował z pakietu materiałów szkoleniowych "
+                "i poprosił o zwrot jego ceny."
             ),
-            requested_amount=paperwork_session.amount,
+            requested_amount=refund_amount,
             refund=refund,
             handled_by=payments_staff,
-            resolution_note="Zaakceptowano pełny zwrot w demo workflow.",
+            resolution_note="Zaakceptowano częściowy zwrot w demo workflow.",
             now=now,
         )
 

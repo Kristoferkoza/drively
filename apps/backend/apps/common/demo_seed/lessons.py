@@ -329,7 +329,8 @@ def create_demo_lessons(
             vehicle=a_vehicle,
             category=category_a,
             starts_at=demo_datetime_at(now, days_offset=-68, hour=11),
-            status=DrivingLessonStatus.COMPLETED,
+            status=DrivingLessonStatus.CANCELLED,
+            cancellation_reason="Kursant odwołał jazdę, rozważa rezygnację z kursu.",
         ),
         lesson(
             enrollments["student_a"],

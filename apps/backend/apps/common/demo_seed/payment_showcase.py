@@ -207,8 +207,10 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
 
 
 def create_demo_subscription_states(*, users, now):
+    # Not the student: their school opens theory for the course, and a plan of
+    # their own beside it gave "/teoria" a different end date than the school panel.
     cancelled_result = create_demo_price_checkout(
-        user=users["student"],
+        user=users["theory_heavy"],
         price_code="theory-quarterly",
         scenario=PaymentScenario.SUCCESS,
         label="Demo anulowania odnowienia teorii",
@@ -217,7 +219,7 @@ def create_demo_subscription_states(*, users, now):
     subscription = getattr(cancelled_result.session, "subscription", None)
     if subscription is not None and not subscription.cancel_at_period_end:
         cancel_subscription_at_period_end(
-            user=users["student"],
+            user=users["theory_heavy"],
             subscription_uuid=subscription.uuid,
             reason="Demo: użytkownik wyłączył odnowienie, ale zachowuje dostęp do końca okresu.",
         )

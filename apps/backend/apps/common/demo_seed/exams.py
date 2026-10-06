@@ -28,28 +28,12 @@ DEMO_EXAM_SCENARIOS = {
             "result_note": "Historyczny egzamin wewnętrzny teoretyczny zaliczony.",
         },
         {
-            "kind": CourseExamKind.INTERNAL,
-            "type": CourseExamType.PRACTICAL,
-            "status": CourseExamStatus.PASSED,
-            "scheduled_offset": -timedelta(days=102, hours=1),
-            "practice_passed": True,
-            "result_note": "Historyczny egzamin wewnętrzny praktyczny zaliczony.",
-        },
-        {
             "kind": CourseExamKind.STATE,
             "type": CourseExamType.THEORY,
             "status": CourseExamStatus.PASSED,
             "scheduled_offset": -timedelta(days=92, hours=4),
             "theory_points": 71,
             "result_note": "Egzamin teoretyczny WORD zaliczony w pierwszym terminie.",
-        },
-        {
-            "kind": CourseExamKind.STATE,
-            "type": CourseExamType.PRACTICAL,
-            "status": CourseExamStatus.PASSED,
-            "scheduled_offset": -timedelta(days=82, hours=2),
-            "practice_passed": True,
-            "result_note": "Egzamin praktyczny WORD zaliczony, kurs przeniesiony do historii.",
         },
     ),
     "enrolled_b": (

@@ -178,11 +178,8 @@ def create_demo_enrollments(
         )
         - get_first_aid_required_hours(a_category),
         first_aid_done=4,
-        practice_done=(
-            standard_a_variant.practice_hours
-            if standard_a_variant
-            else a_offer.practice_hours or 20
-        ),
+        # Interrupted after the theory part: the two completed 90-minute lessons.
+        practice_done=3,
     )
     enrolled_b_enrollment = create_enrollment(
         user=enrolled,
