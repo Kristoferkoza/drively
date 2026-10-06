@@ -272,6 +272,23 @@ _LAST_NAMES = [
     "Urban",
     "Walczak",
     "Wilk",
+    # Read by the varied spread only, so the default roster keeps its surnames.
+    "Mróz",
+    "Wrona",
+    "Gołąb",
+    "Szulc",
+    "Kwiecień",
+    "Grzelak",
+    "Michalak",
+    "Wawrzyniak",
+    "Cieślak",
+    "Kozioł",
+    "Bednarek",
+    "Zawada",
+    "Kaczor",
+    "Ryba",
+    "Socha",
+    "Chmiel",
 ]
 
 # How many different people the pools can name. Instructors and students share
@@ -297,7 +314,7 @@ def background_student_email(index: int) -> str:
     return f"{BACKGROUND_STUDENT_EMAIL_PREFIX}{index + 1:02d}@{BACKGROUND_DOMAIN}"
 
 
-def background_person_name(index: int) -> tuple[str, str]:
+def background_person_name(index: int, *, varied: bool = False) -> tuple[str, str]:
     """A name that no other index in the roster also gets.
 
     Dividing rather than multiplying walks the surname once per pass of the first names, so every pair is reached before any repeats, and past the last pair it raises: a silently duplicated demo learner is the defect this prevents.
@@ -309,9 +326,13 @@ def background_person_name(index: int) -> tuple[str, str]:
             "index space). Add first names or surnames before seeding a roster this "
             "large, or two demo people would carry the same name."
         )
-    first = _FIRST_NAMES[index % len(_FIRST_NAMES)]
-    last = _LAST_NAMES[(index // len(_FIRST_NAMES)) % len(_LAST_NAMES)]
-    return first, last
+    first_index = index % len(_FIRST_NAMES)
+    surname_index = index // len(_FIRST_NAMES)
+    # A presentation's roster of about a hundred would otherwise share four
+    # surnames; the stride still gives every index its own pair.
+    if varied:
+        surname_index += 5 * first_index
+    return _FIRST_NAMES[first_index], _LAST_NAMES[surname_index % len(_LAST_NAMES)]
 
 
 def background_birth_date(index: int) -> date:
@@ -321,7 +342,14 @@ def background_birth_date(index: int) -> date:
     return date(year, month, day)
 
 
-def background_phone(index: int) -> str:
+# Mobile prefixes in use, for a presentation, where +48 700 reads as a premium line.
+_MOBILE_PREFIXES = ("501", "505", "512", "533", "600", "602", "691", "797")
+
+
+def background_phone(index: int, *, varied: bool = False) -> str:
+    if varied:
+        prefix = _MOBILE_PREFIXES[index % len(_MOBILE_PREFIXES)]
+        return f"+48 {prefix} {index * 389 % 1000:03d} {index + 1:03d}"
     return f"+48 700 {index + 1:03d} {index + 1:03d}"
 
 

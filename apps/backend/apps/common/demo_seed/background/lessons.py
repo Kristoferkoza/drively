@@ -9,6 +9,7 @@ from apps.schools.models import (
     LessonOfficialEntryStatus,
     LessonSignatureMethod,
 )
+from apps.schools.selectors.lesson_documentation import outstanding_official_entries
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from apps.schools.services.lesson_practice_units import calculate_practice_units_from_time_range
 
@@ -17,6 +18,7 @@ from ..time_helpers import demo_datetime_on_date
 from .availability import background_leave_dates
 from .constants import (
     BACKGROUND_LEAVE_INSTRUCTOR_INDEX,
+    BACKGROUND_STUDENT_EMAIL_PREFIX,
     BACKGROUND_TOTAL_WEEKS,
     DEMO_BACKGROUND_LESSON_SEED,
     LESSON_DURATION_MINUTES,
@@ -201,22 +203,52 @@ def _apply_completion_documentation(*, lesson, rng):
     # One draw gates both branches; since _LOCKED_FRACTION < _SIGNED_FRACTION every
     # locked entry is also signed.
     roll = rng.random()
-    if roll < _SIGNED_FRACTION and official_entry.instructor_signed_at is None:
-        official_entry.instructor_signed_at = lesson.ends_at + timedelta(minutes=5)
-        official_entry.instructor_signature_method = LessonSignatureMethod.SESSION_CONFIRMATION
-        official_entry.updated_by = lesson.completed_by
-        official_entry.save(
-            update_fields=[
-                "instructor_signed_at",
-                "instructor_signature_method",
-                "updated_by",
-                "updated_at",
-            ]
-        )
-    if roll < _LOCKED_FRACTION and official_entry.status != LessonOfficialEntryStatus.LOCKED:
-        official_entry.status = LessonOfficialEntryStatus.SIGNED
-        official_entry.save(update_fields=["status", "updated_at"])
-        official_entry.lock(locked_by=lesson.completed_by)
+    if roll < _SIGNED_FRACTION:
+        _sign(official_entry, lesson)
+    if roll < _LOCKED_FRACTION:
+        _lock(official_entry, lesson)
+
+
+def _sign(official_entry, lesson):
+    if official_entry.instructor_signed_at is not None:
+        return
+    official_entry.instructor_signed_at = lesson.ends_at + timedelta(minutes=5)
+    official_entry.instructor_signature_method = LessonSignatureMethod.SESSION_CONFIRMATION
+    official_entry.updated_by = lesson.completed_by
+    official_entry.save(
+        update_fields=[
+            "instructor_signed_at",
+            "instructor_signature_method",
+            "updated_by",
+            "updated_at",
+        ]
+    )
+
+
+def _lock(official_entry, lesson):
+    if official_entry.status == LessonOfficialEntryStatus.LOCKED:
+        return
+    official_entry.status = LessonOfficialEntryStatus.SIGNED
+    official_entry.save(update_fields=["status", "updated_at"])
+    official_entry.lock(locked_by=lesson.completed_by)
+
+
+def settle_background_documentation(*, school, now, keep_open: int = 6):
+    """Sign and lock the background's documentation but its few newest entries of the last two days.
+
+    A presentation shows a school whose instructors close a lesson at the curb, and a few hundred open entries say the opposite; the lessons themselves, and the random stream that placed them, stay as they were.
+    """
+    entries = list(
+        outstanding_official_entries(now=now)
+        .filter(school=school, enrollment__user__email__startswith=BACKGROUND_STUDENT_EMAIL_PREFIX)
+        .order_by("-ended_at")
+    )
+    recent = [entry for entry in entries if entry.ended_at >= now - timedelta(days=2)]
+    kept = {entry.pk for entry in recent[:keep_open]}
+    for entry in entries:
+        if entry.pk not in kept:
+            _sign(entry, entry.lesson)
+            _lock(entry, entry.lesson)
 
 
 def _refresh_enrollment_markers(instructor, now):

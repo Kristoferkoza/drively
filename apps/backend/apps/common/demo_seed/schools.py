@@ -31,7 +31,7 @@ from .branches import (
     create_demo_single_branch_school,
 )
 from .chat import create_demo_chat_messages
-from .documents import create_demo_readiness
+from .documents import accept_background_formalities, create_demo_readiness
 from .enrollments import close_demo_enrollments, create_demo_enrollments
 from .exams import create_demo_course_exams
 from .fresh_school import create_demo_fresh_school
@@ -288,11 +288,14 @@ def create_demo_school_data(
         now=now,
         scenario_key=scenario_key,
         plate_prefix=profile["school"]["plate_prefix"],
+        presentation=presentation,
     )
     # The seed creates courses through `update_or_create` rather than either
     # service, and the documents list no longer backfills on read, so the
     # background learners get their placeholders here once.
     ensure_school_course_documents(school)
+    if presentation:
+        accept_background_formalities(school=school, verified_by=manager, now=now)
     # Branch layout last: every branch-scoped resource already exists, so the
     # post-pass can place staff, vehicles, enrollments and lessons in one go.
     assign_demo_branch_scope(

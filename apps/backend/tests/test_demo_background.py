@@ -155,6 +155,11 @@ def test_background_people_never_share_a_name():
     assert not staff_names & set(names)
 
 
+def test_the_varied_spread_also_gives_every_index_its_own_name():
+    seen = {background_person_name(index, varied=True) for index in range(BACKGROUND_NAME_CAPACITY)}
+    assert len(seen) == BACKGROUND_NAME_CAPACITY
+
+
 def test_background_person_name_refuses_to_repeat_itself():
     """The pools are finite, and `--students` raises the roster. Past the last
     pair the generator says so instead of handing out a second Natalia Kowal."""

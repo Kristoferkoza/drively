@@ -4,8 +4,11 @@ from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
+    CourseEnrollment,
     CourseRequirementStatus,
 )
+
+from .background.constants import BACKGROUND_STUDENT_EMAIL_PREFIX
 
 # Each persona in one place: the training ticks, the office note and the
 # documents, whose rows are the only record of what was delivered.
@@ -267,3 +270,38 @@ def create_demo_readiness(*, enrollments, manager, now, presentation=False):
                 verified_by=manager,
                 verified_at=now,
             )
+
+
+def accept_background_formalities(*, school, verified_by, now):
+    """A learner of the background who already drives has the PKK and the medical certificate accepted.
+
+    Only a presentation asks for it: the law blocks driving on those two, so a learner with lessons stuck in "Formalności" reads as a school that drives people illegally.
+    """
+    enrollments = (
+        CourseEnrollment.objects.filter(
+            school=school,
+            user__email__startswith=BACKGROUND_STUDENT_EMAIL_PREFIX,
+            driving_lessons__isnull=False,
+        )
+        .distinct()
+        .order_by("user__email")
+    )
+    for index, enrollment in enumerate(enrollments):
+        documents = (
+            {
+                "type": CourseDocumentType.PKK,
+                "status": CourseDocumentStatus.ACCEPTED,
+                "number": f"9361251232{index + 1:010d}",
+            },
+            {
+                "type": CourseDocumentType.MEDICAL_CERTIFICATE,
+                "status": CourseDocumentStatus.ACCEPTED,
+            },
+        )
+        for document_data in documents:
+            set_demo_document(enrollment, document_data, verified_by=verified_by, verified_at=now)
+        profile = _demo_candidate_profile(enrollment, documents, now, presentation=True)
+        CourseRequirementStatus.objects.update_or_create(
+            enrollment=enrollment,
+            defaults={"candidate_profile": profile, "updated_by": verified_by},
+        )

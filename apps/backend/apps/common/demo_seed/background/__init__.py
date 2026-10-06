@@ -1,7 +1,7 @@
 from ..registry import register
 from .availability import create_background_availability
 from .fleet import create_background_fleet
-from .lessons import create_background_lessons
+from .lessons import create_background_lessons, settle_background_documentation
 from .payments import create_background_payments
 from .people import create_background_people
 
@@ -9,7 +9,13 @@ __all__ = ["create_demo_background_operations"]
 
 
 def create_demo_background_operations(
-    *, school, offer, now, scenario_key: str = "", plate_prefix: str = "WAB"
+    *,
+    school,
+    offer,
+    now,
+    scenario_key: str = "",
+    plate_prefix: str = "WAB",
+    presentation: bool = False,
 ) -> None:
     # Registration order is creation order: parents first, then the children
     # that reference them. Scenario deletion walks it in reverse, so children
@@ -20,6 +26,7 @@ def create_demo_background_operations(
         offer=offer,
         now=now,
         scenario_key=scenario_key,
+        varied=presentation,
     )
     create_background_payments(school=school, now=now, scenario_key=scenario_key)
     create_background_availability(
@@ -35,6 +42,8 @@ def create_demo_background_operations(
         now=now,
         scenario_key=scenario_key,
     )
+    if presentation:
+        settle_background_documentation(school=school, now=now)
     if scenario_key:
         for vehicle in vehicles:
             register(scenario_key, vehicle)

@@ -2,7 +2,7 @@
 shapes run the same scenario, so a demo for another school is a new file.
 """
 
-from datetime import time
+from datetime import time, timedelta
 from unittest import mock
 
 import pytest
@@ -10,6 +10,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.utils import timezone
 
+from apps.common.demo_seed.background.constants import BACKGROUND_STUDENT_EMAIL_PREFIX
 from apps.common.demo_seed.constants import DEMO_DOMAIN, DEMO_USER_EMAIL, INSTRUCTOR_USER_EMAIL
 from apps.common.demo_seed.presentation.latarnia import LATARNIA_PRESENTATION
 from apps.common.demo_seed.presentation.horyzont import HORYZONT_PRESENTATION
@@ -18,6 +19,7 @@ from apps.schools.models import (
     Branch,
     CandidateProfile,
     CourseDocument,
+    CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
     CourseExam,
@@ -31,6 +33,7 @@ from apps.schools.models import (
     SchoolVehicle,
     TheorySession,
 )
+from apps.schools.selectors.lesson_documentation import outstanding_official_entries
 from apps.theory.models import ExamSession
 from apps.users.models import UserNotification
 
@@ -189,3 +192,35 @@ def test_a_presentation_seeded_in_the_evening_reads_like_a_working_school(seeded
     assert not DriverZonePost.objects.filter(author_name__in=placeholder_names).exists()
     for name in (*placeholder_names, "Janem Testowym"):
         assert not UserNotification.objects.filter(message__contains=name).exists(), name
+
+
+def test_a_presentation_background_reads_like_a_school_that_works_day_to_day(seeded_questions):
+    call_command("seed_demo_data", "--presentation", "latarnia")
+    now = timezone.now()
+    school = get_seeded_school(LATARNIA_PRESENTATION)
+
+    people = get_user_model().objects.filter(email__endswith=f"@{DEMO_DOMAIN}")
+    students = people.filter(email__startswith=BACKGROUND_STUDENT_EMAIL_PREFIX)
+    assert len(set(students.values_list("last_name", flat=True))) >= 40
+    assert not people.filter(phone__startswith="+48 700").exists()
+
+    # "Kilkanaście": the scenario's own cards waiting for a signature, plus a few fresh ones.
+    outstanding = outstanding_official_entries(now=now).filter(school=school)
+    assert outstanding.count() <= 19
+    assert not outstanding.filter(
+        enrollment__user__email__startswith=BACKGROUND_STUDENT_EMAIL_PREFIX,
+        ended_at__lt=now - timedelta(days=2),
+    ).exists()
+
+    driving = CourseEnrollment.objects.filter(
+        school=school,
+        user__email__startswith=BACKGROUND_STUDENT_EMAIL_PREFIX,
+        driving_lessons__isnull=False,
+    ).distinct()
+    assert driving.exists()
+    for enrollment in driving:
+        accepted = CourseDocument.objects.filter(
+            enrollment=enrollment, status=CourseDocumentStatus.ACCEPTED
+        ).values_list("type", flat=True)
+        assert {CourseDocumentType.PKK, CourseDocumentType.MEDICAL_CERTIFICATE} <= set(accepted)
+        assert enrollment.requirement_status.candidate_profile.pkk_number

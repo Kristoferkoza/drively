@@ -61,8 +61,10 @@ def background_week_index(now, day: date) -> int:
     return (day - background_window_start_date(now)).days // 7
 
 
-def _create_background_user(*, email: str, index: int, email_verified: bool = True):
-    first_name, last_name = background_person_name(index)
+def _create_background_user(
+    *, email: str, index: int, email_verified: bool = True, varied: bool = False
+):
+    first_name, last_name = background_person_name(index, varied=varied)
     now = timezone.now()
     user, _created = get_user_model().objects.update_or_create(
         email=email,
@@ -70,7 +72,7 @@ def _create_background_user(*, email: str, index: int, email_verified: bool = Tr
             "first_name": first_name,
             "last_name": last_name,
             "birth_date": background_birth_date(index),
-            "phone": background_phone(index),
+            "phone": background_phone(index, varied=varied),
             "data_confirmed_at": now,
             "terms_accepted_at": now,
             "privacy_accepted_at": now,
@@ -156,7 +158,7 @@ def _create_student_enrollment(*, school, offer, user, instructor, week_plan, no
 
 
 def create_background_people(
-    *, school, offer, now, scenario_key: str = ""
+    *, school, offer, now, scenario_key: str = "", varied: bool = False
 ) -> list[BackgroundInstructor]:
     # Seeded demo data, not a secret.
     rng = random.Random(DEMO_BACKGROUND_RNG_SEED)  # noqa: S311
@@ -169,6 +171,7 @@ def create_background_people(
         user = _create_background_user(
             email=background_instructor_email(instr_index),
             index=instr_index,
+            varied=varied,
         )
         membership = _create_instructor_membership(
             school=school,
@@ -199,6 +202,7 @@ def create_background_people(
             email=background_student_email(student_index),
             index=person_index,
             email_verified=student_index != 0,
+            varied=varied,
         )
         week_plan = week_plans[student_index]
         enrollment, unassigned = _create_student_enrollment(
