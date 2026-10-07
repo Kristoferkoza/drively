@@ -4,7 +4,7 @@ Narrowed deliberately by the owner: a few charts now. These tests pin the two
 things that matter, the series are scoped to the school, and money is gated.
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -66,6 +66,25 @@ def test_enrolments_are_counted_per_month_for_this_school_only():
     assert response.status_code == 200
     assert sum(point["count"] for point in response.data["enrollmentsByMonth"]) == 1
     assert response.data["activeStudentCount"] == 1
+
+
+def test_the_monthly_series_spans_twelve_months_with_zeros_and_nothing_from_the_future():
+    school = create_school("OSK Analityka Okno")
+    client = _client(school, "window", MANAGER_WORK_PERMISSIONS)
+    _enrollment(school, "recent")
+    future = _enrollment(school, "future")
+    future.started_at = date(9999, 12, 31)
+    future.save(update_fields=["started_at"])
+
+    response = client.get(ANALYTICS_URL.format(uuid=school.uuid))
+
+    months = [point["month"] for point in response.data["enrollmentsByMonth"]]
+    assert len(months) == 12
+    assert months == sorted(months)
+    assert months[-1] == timezone.localdate().strftime("%Y-%m")
+    assert "9999-12" not in months
+    assert sum(point["count"] for point in response.data["enrollmentsByMonth"]) == 1
+    assert [point["count"] for point in response.data["lessonsByMonth"]] == [0] * 12
 
 
 def test_progress_bands_place_a_student_where_they_actually_are():

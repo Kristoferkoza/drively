@@ -35,17 +35,21 @@ PROGRESS_BANDS = (
 _window_start = partial(month_window_start, months=MONTHS_BACK)
 
 
-def _monthly_series(queryset, field):
-    rows = (
-        queryset.annotate(month=TruncMonth(field))
-        .values("month")
-        .annotate(count=Count("id"))
-        .order_by("month")
-    )
+def _window_months(start, today):
+    year, month = start.year, start.month
+    while (year, month) <= (today.year, today.month):
+        yield f"{year:04d}-{month:02d}"
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+
+
+def _monthly_series(queryset, field, *, start, today):
+    """Every month of the window, a quiet one as a zero rather than a gap in the chart."""
+    rows = queryset.annotate(month=TruncMonth(field)).values("month").annotate(count=Count("id"))
+    counts = {
+        row["month"].strftime("%Y-%m"): row["count"] for row in rows if row["month"] is not None
+    }
     return [
-        {"month": row["month"].strftime("%Y-%m"), "count": row["count"]}
-        for row in rows
-        if row["month"] is not None
+        {"month": month, "count": counts.get(month, 0)} for month in _window_months(start, today)
     ]
 
 
@@ -77,8 +81,11 @@ def _compute_school_analytics(*, membership, today, show_money: bool) -> dict:
     school = membership.school
     start = _window_start(today)
 
+    # Bounded by today too: a start date typed into the future is not a month of the chart.
     enrollments = visible_enrollments(
-        CourseEnrollment.objects.filter(school=school, started_at__gte=start),
+        CourseEnrollment.objects.filter(
+            school=school, started_at__gte=start, started_at__lte=today
+        ),
         membership,
     )
     lessons = visible_lessons(
@@ -86,6 +93,7 @@ def _compute_school_analytics(*, membership, today, show_money: bool) -> dict:
             school=school,
             status=DrivingLessonStatus.COMPLETED,
             starts_at__date__gte=start,
+            starts_at__date__lte=today,
         ),
         membership,
     )
@@ -128,8 +136,8 @@ def _compute_school_analytics(*, membership, today, show_money: bool) -> dict:
     return {
         "windowFrom": start,
         "windowTo": today,
-        "enrollmentsByMonth": _monthly_series(enrollments, "started_at"),
-        "lessonsByMonth": _monthly_series(lessons, "starts_at"),
+        "enrollmentsByMonth": _monthly_series(enrollments, "started_at", start=start, today=today),
+        "lessonsByMonth": _monthly_series(lessons, "starts_at", start=start, today=today),
         "progressBands": bands,
         "activeStudentCount": active.count(),
         "showMoney": show_money,

@@ -253,6 +253,11 @@ nie czyta, jest gorsza od czterech liczb, na ktore ktos reaguje.
 Kazdy wykres ma **tabele z tymi samymi liczbami** - dane musza byc dostepne bez
 odczytywania ksztaltu slupka.
 
+Wykresy miesieczne (zapisy i jazdy) maja zawsze **dwanascie punktow**: od
+miesiaca sprzed jedenastu miesiecy do biezacego, a miesiac bez zapisow albo jazd
+to zero, a nie dziura. Okno konczy sie dzisiaj, wiec data rozpoczecia wpisana w
+przyszlosc nie tworzy na wykresie wlasnego miesiaca.
+
 Kurs zamkniety nie pojawia sie w podziale wedlug postepu: kurs, ktory sie
 skonczyl, nie stoi w miejscu.
 
