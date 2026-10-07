@@ -71,11 +71,16 @@ export const getOutstandingDocsColumns = ({
         headerClassName: 'w-0 text-right',
         cellClassName: 'text-right',
         cell: (item) => (
-            <div className="flex items-center justify-end gap-1">
+            <div className="flex flex-wrap items-center justify-end gap-1">
                 {/* Links to the student card's documentation tab; lessons from the hour balance have
                     no enrollment, so the link is sometimes absent. */}
                 {item.enrollmentUuid && (
-                    <Button asChild size="xs" variant="ghost" icon={UserRound}>
+                    <Button
+                        asChild
+                        size="xs"
+                        variant="outline"
+                        icon={UserRound}
+                    >
                         <Link
                             href={schoolRoutes.studentTab.format({
                                 schoolSlug,
@@ -84,7 +89,7 @@ export const getOutstandingDocsColumns = ({
                             })}
                             aria-label={`Karta kursanta: ${item.studentName}`}
                         >
-                            Karta
+                            Kursant
                         </Link>
                     </Button>
                 )}
@@ -106,5 +111,6 @@ export const getOutstandingDocsColumns = ({
             </div>
         ),
         width: 'fit',
+        role: 'action',
     }),
 ];
