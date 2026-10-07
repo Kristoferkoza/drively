@@ -46,7 +46,7 @@ export const getGlobalCalendarDefaultHiddenTypes = (
 ): string[] =>
     legend.filter((item) => item.defaultHidden).map((item) => item.type);
 
-/** Drawer detail rows: school, role and who runs the lesson. */
+/** Drawer detail rows: school, role and source; the instructor is in the sheet's summary. */
 export const getGlobalScheduleCalendarEventDetails = (
     event: GlobalScheduleCalendarEvent,
 ): ScheduleCalendarEventDetail[] =>
@@ -54,7 +54,6 @@ export const getGlobalScheduleCalendarEventDetails = (
         { label: 'Szkoła', value: event.schoolName },
         { label: 'Rola', value: event.roleLabel },
         { label: 'Źródło', value: event.sourceLabel },
-        { label: 'Instruktor', value: event.instructorName },
     ]);
 
 /** Builds the deep-link back to the event's source context, focused on its day. */

@@ -62,12 +62,11 @@ export const toStudentScheduleCalendarEvents = (
         cancellationCost: event.cancellationCost,
     }));
 
-/** Builds drawer detail rows highlighting vehicle, duration and category. */
+/** Drawer detail rows: vehicle and duration; the instructor is in the sheet's summary. */
 export const getStudentScheduleCalendarEventDetails = (
     event: StudentScheduleCalendarEvent,
 ): ScheduleCalendarEventDetail[] =>
     buildScheduleCalendarEventDetails([
-        { label: 'Instruktor', value: event.instructorName },
         { label: 'Pojazd', value: event.vehicleName },
         {
             label: 'Długość jazdy',

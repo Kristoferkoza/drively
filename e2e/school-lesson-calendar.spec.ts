@@ -12,6 +12,43 @@ async function signInAsOwner(page: import("@playwright/test").Page) {
   await signInAs(page, "owner");
 }
 
+// Walks the learner's course calendars a day at a time from today until `accept`
+// says the day has what the test needs; a closed course has no calendar and is skipped.
+async function walkLearnerCalendar(
+  page: import("@playwright/test").Page,
+  accept: () => Promise<boolean>,
+): Promise<boolean> {
+  await page.goto("/moje-kursy");
+  const courses = await page
+    .locator('a[href^="/moje-kursy/"]')
+    .evaluateAll((links) => [
+      ...new Set(
+        links
+          .map((link) => /^\/moje-kursy\/[0-9a-f-]{36}/.exec(link.getAttribute("href") ?? "")?.[0])
+          .filter((href): href is string => Boolean(href)),
+      ),
+    ]);
+  expect(courses.length, "seed demo nie ma żadnego kursu kursanta").toBeGreaterThan(0);
+
+  const timeline = page.getByRole("region", { name: "Dzienna oś czasu kalendarza" });
+  for (const course of courses) {
+    for (let offset = 0; offset < 21; offset += 1) {
+      const day = new Date();
+      day.setDate(day.getDate() + offset);
+      const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+      await page.goto(`${course}/jazdy?dzien=${iso}`);
+      const hasCalendar = await timeline.waitFor({ timeout: 5_000 }).then(
+        () => true,
+        () => false,
+      );
+      if (!hasCalendar) break;
+      await page.waitForLoadState("networkidle");
+      if (await accept()) return true;
+    }
+  }
+  return false;
+}
+
 test.describe("kalendarz jazd", () => {
   test("legend sits above the grid and the view switch changes the time axis", async ({ page }) => {
     const telemetry = trackPageTelemetry(page);
@@ -64,50 +101,53 @@ test.describe("kalendarz jazd", () => {
   test("on a phone one tap opens a free slot, and the shortcuts wait for the keyboard", async ({ page }) => {
     await signInAs(page, "student");
     await page.setViewportSize({ width: 390, height: 780 });
-    await page.goto("/moje-kursy");
-    const courses = await page
-      .locator('a[href^="/moje-kursy/"]')
-      .evaluateAll((links) => [
-        ...new Set(
-          links
-            .map((link) => /^\/moje-kursy\/[0-9a-f-]{36}/.exec(link.getAttribute("href") ?? "")?.[0])
-            .filter((href): href is string => Boolean(href)),
-        ),
-      ]);
-    expect(courses.length, "seed demo nie ma żadnego kursu kursanta").toBeGreaterThan(0);
 
-    // The demo puts the learner's free slot about a week ahead, so walk the days to it;
-    // a closed course has no calendar and is skipped.
+    // The demo puts the learner's free slot about a week ahead.
     const timeline = page.getByRole("region", { name: "Dzienna oś czasu kalendarza" });
     const slot = page.getByRole("button", { name: /Wolny termin/ }).first();
-    let found = false;
-    for (const course of courses) {
-      for (let offset = 0; offset < 21 && !found; offset += 1) {
-        const day = new Date();
-        day.setDate(day.getDate() + offset);
-        const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
-        await page.goto(`${course}/jazdy?dzien=${iso}`);
-        const hasCalendar = await timeline.waitFor({ timeout: 5_000 }).then(
-          () => true,
-          () => false,
-        );
-        if (!hasCalendar) break;
-        await page.waitForLoadState("networkidle");
-        found = (await slot.count()) > 0;
-      }
-      if (found) break;
-    }
-    expect(found, "seed demo nie ma wolnego terminu kursanta w trzech tygodniach").toBe(true);
+    expect(
+      await walkLearnerCalendar(page, async () => (await slot.count()) > 0),
+      "seed demo nie ma wolnego terminu kursanta w trzech tygodniach",
+    ).toBe(true);
 
     const shortcuts = page.getByText("Skróty kalendarza:");
     await slot.click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
     await expect(shortcuts).toBeHidden();
+
+    // Time, day and instructor once each, the day as dd.mm.rrrr, and the action on screen.
+    await expect(sheet.getByText(/^\d{2}\.\d{2}\.\d{4}$/)).toBeVisible();
+    await expect(sheet.getByText(/^\d{2}:\d{2}-\d{2}:\d{2}$/)).toHaveCount(1);
+    await expect(sheet.getByText("Instruktor", { exact: true })).toHaveCount(1);
+    await expect(sheet.getByRole("button", { name: "Zarezerwuj ten termin" })).toBeInViewport();
 
     await page.reload();
     await timeline.focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
     await expect(shortcuts).toBeVisible();
+  });
+
+  test("rescheduling a lesson closes its sheet and shows the reschedule bar", async ({ page }) => {
+    await signInAs(page, "student");
+    await page.setViewportSize({ width: 390, height: 780 });
+
+    const lesson = page.getByRole("button", { name: /, Jazda, / });
+    const reschedule = page.getByRole("button", { name: "Przełóż termin" });
+    // Only a scheduled lesson far enough ahead offers rescheduling, so open each until one does.
+    const found = await walkLearnerCalendar(page, async () => {
+      for (const candidate of await lesson.all()) {
+        await candidate.click();
+        if (await reschedule.isVisible({ timeout: 2_000 }).catch(() => false)) return true;
+        await page.keyboard.press("Escape");
+      }
+      return false;
+    });
+    expect(found, "seed demo nie ma jazdy kursanta do przełożenia").toBe(true);
+
+    await reschedule.click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByText(/Przekładasz jazdę z/)).toBeVisible();
   });
 });

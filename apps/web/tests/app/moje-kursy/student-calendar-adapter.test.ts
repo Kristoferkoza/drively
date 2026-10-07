@@ -102,13 +102,12 @@ describe('toStudentScheduleCalendarEvents', () => {
 });
 
 describe('getStudentScheduleCalendarEventDetails', () => {
-    it('lists instructor, vehicle and duration for a bookable slot', () => {
+    it('lists vehicle and duration, leaving the instructor to the sheet summary', () => {
         const [event] = toStudentScheduleCalendarEvents([makeSlotEvent()]);
         assert.ok(event);
         const details = getStudentScheduleCalendarEventDetails(event);
 
         assert.deepEqual(details, [
-            { label: 'Instruktor', value: 'Adam Instruktor' },
             { label: 'Pojazd', value: 'Toyota Yaris · WI 10001' },
             { label: 'Długość jazdy', value: '1,5 godz.' },
         ]);
@@ -119,7 +118,9 @@ describe('getStudentScheduleCalendarEventDetails', () => {
             makeSlotEvent({ durationMinutes: 120 }),
         ]);
         assert.ok(event);
-        const [, , duration] = getStudentScheduleCalendarEventDetails(event);
+        const duration = getStudentScheduleCalendarEventDetails(event).find(
+            (detail) => detail.label === 'Długość jazdy',
+        );
         assert.ok(duration);
 
         assert.equal(duration.value, '2 godz.');

@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/sheet';
 
 import { cn } from '@/lib/cn';
+import { formatDate } from '@/lib/formatters/date';
 
 import {
     handleScheduleCalendarCreateShortcut,
@@ -220,9 +221,9 @@ export const ScheduleCalendarEventDisclosure = ({
             </SheetTrigger>
             <SheetContent
                 side="bottom"
-                className="mx-auto max-h-[80vh] w-full max-w-2xl overflow-hidden px-0"
+                className="mx-auto flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden px-0"
             >
-                <div className="max-h-[calc(80vh-2rem)] overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
                     <SheetHeader className="px-0 pr-12 text-left">
                         <div className="flex flex-wrap items-center gap-2">
                             {event.kindLabel && (
@@ -235,9 +236,6 @@ export const ScheduleCalendarEventDisclosure = ({
                                     {event.statusLabel}
                                 </Badge>
                             )}
-                            <Badge variant="secondary" showIcon={false}>
-                                {event.startTime}-{event.endTime}
-                            </Badge>
                         </div>
                         <SheetTitle>{event.title}</SheetTitle>
                         {event.subtitle && (
@@ -269,7 +267,7 @@ export const ScheduleCalendarEventDisclosure = ({
                                 <div>
                                     <p className="font-bold">Dzień</p>
                                     <p className="text-muted-foreground">
-                                        {event.date}
+                                        {formatDate(event.date)}
                                     </p>
                                 </div>
                             </div>
@@ -321,13 +319,13 @@ export const ScheduleCalendarEventDisclosure = ({
                             </div>
                         )}
                     </div>
-
-                    {children ? (
-                        <SheetFooter className="border-t px-0 pt-4 pb-0">
-                            {children}
-                        </SheetFooter>
-                    ) : null}
                 </div>
+                {/* Outside the scrolled part, so the action stays on screen at 390 px. */}
+                {children ? (
+                    <SheetFooter className="border-t px-4 pt-4 pb-5 sm:px-6">
+                        {children}
+                    </SheetFooter>
+                ) : null}
             </SheetContent>
         </Sheet>
     );

@@ -78,7 +78,6 @@ describe('getGlobalScheduleCalendarEventDetails (student_theory_session)', () =>
             { label: 'Szkoła', value: 'OSK Testowa' },
             { label: 'Rola', value: 'Kursant' },
             { label: 'Źródło', value: 'Kurs kat. B' },
-            { label: 'Instruktor', value: 'Szkoła' },
         ]);
     });
 });

@@ -27,10 +27,7 @@ import type {
     ScheduleCalendarEventDraft,
 } from '../types';
 import { useScheduleCalendarEventDrag } from '../use-schedule-calendar-event-drag';
-import {
-    getDefaultScheduleCalendarEventDetails,
-    getScheduleCalendarEventSummary,
-} from '../utils';
+import { getScheduleCalendarEventSummary } from '../utils';
 import { ScheduleCalendarEventDisclosure } from './ScheduleCalendarEventDisclosure';
 
 const getScheduleCalendarEventCardTitle = (
@@ -107,7 +104,8 @@ export const ScheduleCalendarEventCard = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({
     event,
-    details = getDefaultScheduleCalendarEventDetails(event),
+    // The sheet's own summary carries the time, day and instructor; details add domain rows only.
+    details = [],
     actions,
     collisionLayout,
     isEditable,

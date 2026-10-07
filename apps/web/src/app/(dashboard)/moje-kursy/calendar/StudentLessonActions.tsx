@@ -15,6 +15,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { SheetClose } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -93,13 +94,16 @@ export const StudentLessonActions = ({
             )}
             <div className="flex flex-col gap-2">
                 {canReschedule && (
-                    <Button
-                        type="button"
-                        icon={CalendarClock}
-                        onClick={onReschedule}
-                    >
-                        Przełóż termin
-                    </Button>
+                    // Closes the lesson sheet, so the reschedule bar and the free slots are in view.
+                    <SheetClose asChild>
+                        <Button
+                            type="button"
+                            icon={CalendarClock}
+                            onClick={onReschedule}
+                        >
+                            Przełóż termin
+                        </Button>
+                    </SheetClose>
                 )}
 
                 <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>

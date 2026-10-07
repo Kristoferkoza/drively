@@ -3,7 +3,6 @@ import { formatCountPl } from '@/utils/pluralize-pl';
 import { formatScheduleCalendarDateParam } from './date';
 import type {
     ScheduleCalendarEvent,
-    ScheduleCalendarEventDetail,
     ScheduleCalendarEventSummary,
     ScheduleCalendarLegendItem,
 } from './types';
@@ -201,21 +200,6 @@ export const filterScheduleCalendarEventsByHiddenLegendTypes = <
     }
 
     return events.filter((event) => !hiddenEventTypes.has(event.type));
-};
-
-// A feature page overrides this with `getEventDetails` when its calendar needs
-// richer domain fields. The default covers the common case, the instructor
-// name; notes get their own section in the details sheet.
-export const getDefaultScheduleCalendarEventDetails = (
-    event: ScheduleCalendarEvent,
-): ScheduleCalendarEventDetail[] => {
-    const details: ScheduleCalendarEventDetail[] = [];
-
-    if (event.instructorName) {
-        details.push({ label: 'Instruktor', value: event.instructorName });
-    }
-
-    return details;
 };
 
 /** Without it an empty param is indistinguishable from the default-hidden view, so show-all cannot persist. */

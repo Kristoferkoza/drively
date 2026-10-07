@@ -102,6 +102,13 @@ realnej dlugosci. Rezerwacja slotu to jedna akcja - dokladna godzina, koniec i
 pojazd sa ustalane automatycznie, wiec nie da sie utworzyc dowolnego terminu
 wewnatrz szerokiego okna dostepnosci.
 
+Dotkniecie terminu otwiera arkusz od dolu ekranu: godzina, dzien w formacie
+dd.mm.rrrr i instruktor stoja w nim po jednym razie, ponizej pojazd i dlugosc
+jazdy. Przycisk akcji ma wlasna stopke pod przewijana trescia, wiec przy 390 px
+widac go bez przewijania. „Przełóż termin” przy wlasnej jezdzie zamyka arkusz i
+pokazuje nad kalendarzem pasek przekladania, w ktorym wybiera sie nowy wolny
+termin.
+
 Sloty, ktore wymagaja wiecej godzin praktyki, niz zostalo w kursie, sa oznaczone
 (a nie ukrywane), a gdy nie zostaly juz zadne godziny praktyki, kursant widzi
 stosowny komunikat. Jesli kurs nie ma jeszcze przypisanego instruktora, zamiast
