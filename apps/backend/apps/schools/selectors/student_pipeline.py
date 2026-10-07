@@ -40,7 +40,7 @@ from ..models import (
 )
 from .analytics_scope import visible_enrollments
 from .course_settlement import SETTLEMENT_STATE_ANNOTATION, annotate_course_settlement
-from .enrollment_state import practice_completed_q, without_instructor_q
+from .enrollment_state import practice_completed_q, waiting_for_instructor_q
 
 # Closed courses are reported for a year back. Live ones are reported however old
 # they are: a course nobody touched in fourteen months is precisely the row this
@@ -82,6 +82,15 @@ STAGES: tuple[PipelineStage, ...] = (
         entry_field="closed_at",
         overdue_days=None,
     ),
+    # Every active course nobody teaches, whatever its money or documents, so the
+    # stage reads the number the roster, the dashboard tile and the queue show.
+    PipelineStage(
+        code="AWAITING_INSTRUCTOR",
+        label="Oczekiwanie na instruktora",
+        condition=waiting_for_instructor_q(),
+        entry_field="created_at",
+        overdue_days=7,
+    ),
     # Before the practice stages on purpose: a failed state exam sends a student
     # back behind the wheel, so they would otherwise reappear as ordinary
     # practice and the office would lose the one group it has to call.
@@ -113,16 +122,11 @@ STAGES: tuple[PipelineStage, ...] = (
         label="Formalności",
         # The two the law actually blocks driving on: the PKK profile and the
         # medical certificate. The rest of the checklist can run in parallel.
-        condition=Q(has_accepted_pkk=False) | Q(has_accepted_medical_certificate=False),
+        # A learner already driving is in practice, missing papers or not.
+        condition=(Q(has_accepted_pkk=False) | Q(has_accepted_medical_certificate=False))
+        & Q(practice_done__lte=0),
         entry_field="paid_at",
         overdue_days=14,
-    ),
-    PipelineStage(
-        code="AWAITING_INSTRUCTOR",
-        label="Oczekiwanie na instruktora",
-        condition=without_instructor_q(),
-        entry_field="paid_at",
-        overdue_days=7,
     ),
     PipelineStage(
         code="AWAITING_FIRST_LESSON",

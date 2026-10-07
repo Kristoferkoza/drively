@@ -71,8 +71,8 @@ def test_roster_tiles_count_the_filtered_set_not_the_page():
     assert len(response.data["items"]) == 2
     assert response.data["totalCount"] == 6
     assert response.data["activeCount"] == 5
-    # Nobody has an assigned instructor, so all six owe one.
-    assert response.data["withoutInstructorCount"] == 6
+    # Nobody has an assigned instructor, but only the five active courses wait for one.
+    assert response.data["withoutInstructorCount"] == 5
     # Two paid, so four are outstanding - including the one with no payment row.
     assert response.data["unpaidCount"] == 4
 
@@ -91,7 +91,8 @@ def test_roster_tiles_follow_the_filter_that_built_the_list():
     assert response.data["totalCount"] == 1
     # The tile answers the question the filter asked, not the school-wide one.
     assert response.data["activeCount"] == 0
-    assert response.data["withoutInstructorCount"] == 1
+    # A closed course is not waiting for an instructor.
+    assert response.data["withoutInstructorCount"] == 0
 
 
 def test_queue_tiles_count_the_whole_queue():

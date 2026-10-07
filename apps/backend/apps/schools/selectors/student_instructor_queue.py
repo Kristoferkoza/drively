@@ -3,12 +3,11 @@ from django.utils import timezone
 
 from ..models import (
     CourseDocument,
-    CourseEnrollmentStatus,
     CourseInstructorAssignmentHistory,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
 )
-from .enrollment_state import without_instructor_q
+from .enrollment_state import waiting_for_instructor_q
 from .student_wait_estimates import (
     LONG_WAIT_LEVELS,
     classify_wait_estimate_level,
@@ -66,18 +65,14 @@ def with_waiting_instructor_queue_context(queryset):
 
 def get_school_waiting_instructor_enrollments(membership):
     return with_waiting_instructor_queue_context(
-        get_school_student_enrollments(membership).filter(
-            without_instructor_q(),
-            status=CourseEnrollmentStatus.ACTIVE,
-        )
+        get_school_student_enrollments(membership).filter(waiting_for_instructor_q())
     ).order_by("started_at", "created_at", "user__last_name", "user__first_name")
 
 
 def get_school_preferred_instructor_queue_enrollments(membership, instructor):
     return with_waiting_instructor_queue_context(
         get_school_student_enrollments(membership).filter(
-            without_instructor_q(),
-            status=CourseEnrollmentStatus.ACTIVE,
+            waiting_for_instructor_q(),
             preferred_instructor=instructor,
         )
     ).order_by("started_at", "created_at", "user__last_name", "user__first_name")

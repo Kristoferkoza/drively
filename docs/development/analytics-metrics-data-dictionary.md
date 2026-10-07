@@ -248,15 +248,17 @@ enrolled inside a window, this counts everyone whose course is open today.
 |---|---|---|
 | `SUSPENDED_OR_CANCELLED` | `status=SUSPENDED` or `closure_reason=INTERRUPTED` | `closed_at` |
 | `FINISHED` | `status=INACTIVE` or `closure_reason=COMPLETED` | `closed_at` |
+| `AWAITING_INSTRUCTOR` | `waiting_for_instructor_q()`: `status=ACTIVE`, `assigned_instructor IS NULL` and `instructor_name=""` | `created_at` |
 | `AFTER_FAILED_EXAM` | a `STATE` exam with `FAILED` and none with `PASSED` | that exam's `scheduled_at` |
-| `NEW` | no `CoursePayment` row at all | `created_at` |
-| `PAYMENT` | `payment.paid_at IS NULL` | `created_at` |
-| `FORMALITIES` | no `ACCEPTED` PKK `CourseDocument`, or no `ACCEPTED` medical certificate `CourseDocument` | `payment.paid_at` |
-| `AWAITING_INSTRUCTOR` | `assigned_instructor IS NULL` and `instructor_name=""` | `payment.paid_at` |
+| `NEW` | course settlement `MISSING` (nothing received: no paid instalment, no checkout net of refunds, nothing paid before import) | `created_at` |
+| `PAYMENT` | course settlement `OVERDUE` (an unpaid instalment past its due date) | `created_at` |
+| `FORMALITIES` | no `ACCEPTED` PKK or no `ACCEPTED` medical certificate `CourseDocument`, and `practice_done <= 0` | first money in: `payment.paid_at`, else the first paid instalment's `paid_at` |
 | `AWAITING_FIRST_LESSON` | `practice_done <= 0` | `assigned_instructor_at` |
 | `EXAM_READY` | `practice_done >= practice_required` | `last_lesson_at` |
 | `ACTIVE_PRACTICE` | everything else | first `COMPLETED` lesson's `starts_at` |
 
+- **One waiting population.** `AWAITING_INSTRUCTOR` is evaluated before money, papers and a failed exam, so the stage counts exactly the courses the roster's "Bez instruktora" filter and tile, the dashboard tile and the waiting queue count: one predicate, `waiting_for_instructor_q()` in `selectors/enrollment_state.py`. Its clock is `created_at`, because an unpaid course waits too.
+- **Driving beats paperwork.** A course with `practice_done > 0` is never in `FORMALITIES`: a learner already behind the wheel is in practice, missing papers or not (owner's decision of 2026-10-05).
 - **Order matters twice.** `AFTER_FAILED_EXAM` sits above the practice stages on purpose: a failed state exam sends a student back behind the wheel, and without that placement the one group the office has to call would hide among ordinary practice. `STAGE_DISPLAY_ORDER` is a separate tuple, because the order a person reads the journey in is not the order the conditions have to be evaluated in.
 - **`medianDaysInStage`:** the median of `now - <clock>` in whole days, computed in Python (`statistics.median`) rather than `PERCENTILE_CONT`, because the fast test lane is SQLite. It is **time since entering the stage**, never time since enrolment.
 - **`measuredCount`:** how many courses in the stage carry that clock. A suspension that never closed the course has no `closed_at`, so it counts toward `count` and not toward the median. The web panel states the gap when `measuredCount < count` rather than presenting a partial median as a full one.

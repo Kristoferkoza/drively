@@ -13,7 +13,11 @@ from ..models import (
     InstructorAssignmentProposal,
 )
 from .course_settlement import SETTLEMENT_STATE_ANNOTATION, annotate_course_settlement
-from .enrollment_state import practice_completed_q, without_instructor_q
+from .enrollment_state import (
+    practice_completed_q,
+    waiting_for_instructor_q,
+    without_instructor_q,
+)
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset, with_lesson_status_counts
 from .object_scope import visible_to
@@ -170,7 +174,7 @@ def apply_school_student_filters(queryset, params):
 
     instructor = params.get("instructor")
     if instructor == "unassigned":
-        queryset = queryset.filter(without_instructor_q())
+        queryset = queryset.filter(waiting_for_instructor_q())
     elif instructor == "assigned":
         queryset = queryset.filter(~without_instructor_q())
 
@@ -250,7 +254,7 @@ def get_school_student_summary_counts(queryset) -> dict[str, int]:
         activeCount=Count("id", filter=Q(status=CourseEnrollmentStatus.ACTIVE)),
         withoutInstructorCount=Count(
             "id",
-            filter=without_instructor_q(),
+            filter=waiting_for_instructor_q(),
         ),
         unpaidCount=Count(
             "id",

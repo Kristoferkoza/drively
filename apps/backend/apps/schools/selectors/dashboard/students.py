@@ -6,7 +6,7 @@ from django.utils import timezone
 from ...capabilities import can_manage_student_assignments, has_any_capability, has_capability
 from ...models import CourseEnrollment, CourseEnrollmentStatus
 from ...permissions import has_work_permission
-from ..enrollment_state import without_instructor_q
+from ..enrollment_state import waiting_for_instructor_q
 from ..student_instructor_queue import get_school_waiting_instructor_enrollments
 from ..students import apply_student_scope
 
@@ -37,7 +37,7 @@ def get_school_dashboard_students(membership):
         "newStudentsThisMonth": active_courses.filter(
             started_at__gte=month_start,
         ).count(),
-        "unassignedActiveStudents": active_courses.filter(without_instructor_q()).count(),
+        "unassignedActiveStudents": active_courses.filter(waiting_for_instructor_q()).count(),
     }
 
 

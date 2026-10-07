@@ -25,6 +25,10 @@ from apps.schools.models import (
     SchoolStaffDataScope,
 )
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
+from apps.schools.selectors.dashboard.students import (
+    get_school_dashboard_students,
+    get_students_waiting_for_instructor_count,
+)
 from apps.schools.selectors.student_pipeline import (
     STAGE_DISPLAY_ORDER,
     STAGES,
@@ -177,7 +181,7 @@ def test_the_report_reads_overdue_instalments_on_its_own_day(school):
 
 
 def test_a_paid_instalment_moves_a_signup_on_from_new(school):
-    enrollment = _enroll(school, paid=False, requirements_done=False)
+    enrollment = _enroll(school, paid=False, requirements_done=False, practice_done=Decimal("0.00"))
     CourseInstallment.objects.create(
         enrollment=enrollment,
         amount=500,
@@ -189,7 +193,7 @@ def test_a_paid_instalment_moves_a_signup_on_from_new(school):
 
 
 def test_a_missing_medical_certificate_holds_the_course_in_formalities(school):
-    enrollment = _enroll(school, requirements_done=False)
+    enrollment = _enroll(school, requirements_done=False, practice_done=Decimal("0.00"))
     _accept(enrollment, CourseDocumentType.PKK)
     CourseDocument.objects.create(
         enrollment=enrollment,
@@ -202,9 +206,48 @@ def test_a_missing_medical_certificate_holds_the_course_in_formalities(school):
 
 def test_a_course_with_no_document_rows_is_also_in_formalities(school):
     """A placeholder can be missing, and nothing accepted is not a finished formality."""
-    enrollment = _enroll(school, requirements_done=False)
+    enrollment = _enroll(school, requirements_done=False, practice_done=Decimal("0.00"))
 
     assert _stage_of(enrollment) == "FORMALITIES"
+
+
+def test_a_learner_already_driving_is_in_practice_with_papers_missing(school):
+    enrollment = _enroll(school, requirements_done=False)
+
+    assert _stage_of(enrollment) == "ACTIVE_PRACTICE"
+
+
+def test_a_course_nobody_teaches_waits_for_an_instructor_before_money_and_papers(school):
+    enrollment = _enroll(school, paid=False, requirements_done=False, instructor_name="")
+
+    assert _stage_of(enrollment) == "AWAITING_INSTRUCTOR"
+
+
+def test_the_roster_the_tile_the_queue_and_the_stage_count_the_same_waiting_learners(school):
+    owner = create_membership(
+        create_user("pipeline-waiting-owner@example.com"),
+        school,
+        OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+    _enroll(school, instructor_name="")
+    _enroll(school, paid=False, requirements_done=False, instructor_name="")
+    _enroll(school)
+    closed = _enroll(school, instructor_name="")
+    closed.status = "INACTIVE"
+    closed.save(update_fields=["status"])
+
+    roster = authenticated_client(owner.user).get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/", {"instructor": "unassigned"}
+    )
+    stages = {stage["stage"]: stage["count"] for stage in build_student_pipeline(owner)["stages"]}
+
+    assert roster.data["totalCount"] == 2
+    assert roster.data["withoutInstructorCount"] == 2
+    assert get_school_dashboard_students(owner)["unassignedActiveStudents"] == 2
+    assert get_students_waiting_for_instructor_count(owner) == 2
+    assert stages["AWAITING_INSTRUCTOR"] == 2
 
 
 def test_a_paid_course_with_nobody_assigned_waits_for_an_instructor(school):

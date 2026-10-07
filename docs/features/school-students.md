@@ -77,6 +77,12 @@ instruktora: 3" znaczyło „trzech wśród dziesięciu, których widzisz". Licz
 idą teraz z odpowiedzi backendu, tak jak na sąsiednich ekranach dokumentów
 i egzaminów.
 
+„Bez instruktora” to **aktywne** kursy, których nikt nie prowadzi, a kursy
+zamknięte się w tej liczbie nie mieszczą. Tę samą populację liczą: licznik i
+filtr „Bez instruktora” na liście, kafel w centrum szkoły, kolejka do instruktora
+i etap „Oczekiwanie na instruktora” w analityce. Wszystkie czytają jeden warunek
+backendu (`waiting_for_instructor_q`), więc pokazują tę samą liczbę.
+
 Ta sama zasada obowiązuje w kolejce do instruktora: „z preferencją",
 „propozycje w toku" i „długie oczekiwanie" liczą całą kolejkę. Poziom „długiego
 oczekiwania" rozstrzyga ta sama funkcja progów, co ocena przy pojedynczym
