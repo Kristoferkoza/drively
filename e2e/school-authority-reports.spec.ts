@@ -46,3 +46,14 @@ test("the starosta reports render and print", async ({ page }) => {
 
   expectNoPageErrors(telemetry);
 });
+
+test("the participants report names its intake, or warns that it cannot be filed", async ({ page }) => {
+  await signInAs(page, "owner");
+
+  await page.goto("/szkoly/warszawa-autowera/operacje/zgloszenia");
+  await expect(page.getByText("Wybierz początek naboru")).toBeVisible();
+
+  await page.goto("/szkoly/warszawa-autowera/operacje/zgloszenia?naborOd=2026-09-01");
+  await expect(page.getByText("Wybierz początek naboru")).toBeHidden();
+  await expect(page.getByText(/Nabór od/)).toContainText("01.09.2026");
+});

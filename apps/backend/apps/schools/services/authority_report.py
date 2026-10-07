@@ -5,6 +5,8 @@ The product generates the document and the school files it, because we do not pr
 
 from django.utils import timezone
 
+from apps.common.day_bounds import get_local_day_bounds
+
 from ..models import (
     CourseClosureReason,
     CourseEnrollment,
@@ -27,8 +29,11 @@ def _person_row(enrollment):
     }
 
 
-def build_participants_report(membership):
-    """Art. 27 ust. 1 pkt 1: participants plus the date of the first class."""
+def build_participants_report(membership, *, intake_from=None):
+    """Art. 27 ust. 1 pkt 1: the participants of one course intake plus the date of its first class.
+
+    Without ``intake_from`` the list is every active course and the nearest class ahead, which the page warns cannot be filed.
+    """
     enrollments = (
         CourseEnrollment.objects.filter(
             school=membership.school,
@@ -37,23 +42,29 @@ def build_participants_report(membership):
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")
     )
-
-    # the oldest session ever, unfiltered, is not "the first
-    # class" of a course starting today; the nearest upcoming one is.
+    # A theory session belongs to the school, not to a course, so the intake's
+    # first class is the first one on or after the day it started.
+    sessions_from = timezone.now()
+    if intake_from is not None:
+        enrollments = enrollments.filter(started_at__gte=intake_from)
+        sessions_from = get_local_day_bounds(intake_from)[0]
     first_session = (
         TheorySession.objects.filter(
             school=membership.school,
-            starts_at__gte=timezone.now(),
+            starts_at__gte=sessions_from,
         )
         .order_by("starts_at")
         .first()
     )
+    participants = [_person_row(enrollment) for enrollment in enrollments]
 
     return {
         "schoolName": membership.school.name,
         "generatedAt": timezone.now(),
         "reportVersion": REPORT_VERSION,
         "legalBasis": "art. 27 ust. 1 pkt 1 ustawy o kierujących pojazdami",
+        "intakeFrom": intake_from,
+        "participantCount": len(participants),
         "firstSession": (
             {
                 "topic": first_session.topic,
@@ -63,7 +74,7 @@ def build_participants_report(membership):
             if first_session
             else None
         ),
-        "participants": [_person_row(enrollment) for enrollment in enrollments],
+        "participants": participants,
     }
 
 

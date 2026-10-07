@@ -8,6 +8,7 @@ from datetime import date, timedelta
 import pytest
 from django.utils import timezone
 
+from apps.common.day_bounds import get_local_day_bounds
 from apps.schools.models import (
     CourseClosureReason,
     SchoolStaffDataScope,
@@ -119,6 +120,89 @@ def test_the_participants_report_says_when_no_class_is_planned():
     response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid))
 
     assert response.status_code == 200
+    assert response.data["firstSession"] is None
+
+
+def _session(school, topic, starts_at):
+    return TheorySession.objects.create(
+        school=school,
+        topic=topic,
+        location="Sala 1",
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=2),
+    )
+
+
+def test_the_participants_report_covers_one_intake_and_its_first_class():
+    """Art. 27 ust. 1 pkt 1 names the participants of one course and its first class,
+    not every active learner of the school beside the nearest class from today."""
+    school, client = _school_with_manager("OSK Starosta Nabor")
+    earlier = _enrollment(school, "earlier", "Wczesny")
+    earlier.started_at = date(2026, 7, 1)
+    earlier.save(update_fields=["started_at"])
+    for slug, name in (("a", "Abacki"), ("b", "Babacki")):
+        intake = _enrollment(school, slug, name)
+        intake.started_at = date(2026, 9, 1)
+        intake.save(update_fields=["started_at"])
+    intake_day = get_local_day_bounds(date(2026, 9, 1))[0] + timedelta(hours=17)
+    _session(school, "Zajęcia z lipca", intake_day - timedelta(days=60))
+    _session(school, "Pierwsze zajęcia naboru", intake_day)
+    _session(school, "Kolejne zajęcia naboru", intake_day + timedelta(days=7))
+
+    response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid), {"intakeFrom": "2026-09-01"})
+
+    assert response.status_code == 200
+    assert response.data["intakeFrom"] == "2026-09-01"
+    assert response.data["participantCount"] == 2
+    names = [row["fullName"] for row in response.data["participants"]]
+    assert all("Wczesny" not in name for name in names)
+    # The intake's first class, though it is already behind today.
+    assert response.data["firstSession"]["topic"] == "Pierwsze zajęcia naboru"
+
+
+def test_the_participants_report_without_an_intake_says_so():
+    school, client = _school_with_manager("OSK Starosta Bez Naboru")
+    _enrollment(school, "a")
+
+    response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid))
+
+    assert response.data["intakeFrom"] is None
+    assert response.data["participantCount"] == 1
+
+
+def test_the_participants_report_refuses_a_date_it_cannot_read():
+    school, client = _school_with_manager("OSK Starosta Zla Data")
+
+    response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid), {"intakeFrom": "1.09.2026"})
+
+    assert response.status_code == 400
+    assert "YYYY-MM-DD" in str(response.data)
+
+
+def test_the_participants_report_refuses_a_date_past_its_range():
+    school, client = _school_with_manager("OSK Starosta Daleka Data")
+
+    response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid), {"intakeFrom": "9999-12-31"})
+
+    assert response.status_code == 400
+
+
+def test_an_intake_never_reaches_another_school():
+    school, client = _school_with_manager("OSK Starosta Swoja")
+    other, _ = _school_with_manager("OSK Starosta Cudza")
+    foreign = _enrollment(other, "foreign", "Obcy")
+    foreign.started_at = date(2026, 9, 1)
+    foreign.save(update_fields=["started_at"])
+    _session(
+        other,
+        "Zajęcia cudzej szkoły",
+        get_local_day_bounds(date(2026, 9, 2))[0] + timedelta(hours=17),
+    )
+
+    response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid), {"intakeFrom": "2026-09-01"})
+
+    assert response.data["participants"] == []
+    assert response.data["participantCount"] == 0
     assert response.data["firstSession"] is None
 
 

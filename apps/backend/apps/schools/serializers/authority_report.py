@@ -19,6 +19,8 @@ class AuthorityParticipantsReportSerializer(serializers.Serializer):
     generatedAt = serializers.DateTimeField()
     reportVersion = serializers.CharField()
     legalBasis = serializers.CharField()
+    intakeFrom = serializers.DateField(allow_null=True)
+    participantCount = serializers.IntegerField()
     firstSession = AuthorityReportSessionSerializer(allow_null=True)
     participants = AuthorityReportParticipantSerializer(many=True)
 

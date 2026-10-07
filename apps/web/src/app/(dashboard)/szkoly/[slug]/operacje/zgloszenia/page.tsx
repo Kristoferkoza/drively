@@ -4,6 +4,7 @@ import { FileText } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
+import { NoticeBox } from '@/components/NoticeBox';
 import { StaticTable } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
 import {
@@ -14,12 +15,15 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { formatDate } from '@/lib/formatters/date';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { pluralizePl } from '@/utils/pluralize-pl';
 
 import { getStudentOperationsAccess } from '../../lib/student-operations-access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
+import { AuthorityReportIntakeFilter } from './AuthorityReportIntakeFilter';
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
 import {
     annualCategoryColumns,
@@ -30,6 +34,7 @@ import {
     rawAuthorityAnnualReportSchema,
     rawAuthorityParticipantsReportSchema,
 } from './authority-report-schemas';
+import { loadAuthorityReportSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
     'Zgłoszenia do starosty',
@@ -38,10 +43,13 @@ export const metadata = privatePageMetadata(
 
 const SchoolAuthorityReportsPage = async ({
     params,
+    searchParams,
 }: {
     params: Promise<{ slug: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
     const { slug } = await params;
+    const { naborOd } = await loadAuthorityReportSearchParams(searchParams);
     const { access, denial } = await getStudentOperationsAccess(
         slug,
         'tab:operations:authority-reports',
@@ -55,7 +63,10 @@ const SchoolAuthorityReportsPage = async ({
                 schoolSlug: slug,
             }),
             rawAuthorityParticipantsReportSchema,
-            { nullableStatuses: [404] },
+            {
+                params: { intakeFrom: naborOd || undefined },
+                nullableStatuses: [404],
+            },
         ),
         queryOrForbidden(
             schoolsApiPaths.membershipAuthorityAnnualReport.format({
@@ -94,6 +105,10 @@ const SchoolAuthorityReportsPage = async ({
                 <AuthorityReportPrintButton />
             </div>
 
+            <div data-authority-report-chrome>
+                <AuthorityReportIntakeFilter />
+            </div>
+
             <Card data-authority-report-root>
                 <CardHeader>
                     <CardTitle as="h3">
@@ -109,6 +124,27 @@ const SchoolAuthorityReportsPage = async ({
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                    {/* Art. 27 ust. 1 pkt 1 names one course: a list without its intake cannot be filed, on screen or on paper. */}
+                    {participants.intakeFrom ? (
+                        <p className="text-sm">
+                            Nabór od{' '}
+                            <strong>
+                                {formatDate(participants.intakeFrom)}
+                            </strong>{' '}
+                            · {participants.participantCount}{' '}
+                            {pluralizePl(participants.participantCount, {
+                                one: 'osoba',
+                                few: 'osoby',
+                                many: 'osób',
+                            })}
+                        </p>
+                    ) : (
+                        <NoticeBox
+                            variant="warning"
+                            title="Wybierz początek naboru"
+                            description="Bez daty lista obejmuje wszystkich kursantów z aktywnym kursem i najbliższe zajęcia od dziś, więc w tej postaci nie nadaje się do złożenia staroście."
+                        />
+                    )}
                     <p className="text-sm">
                         {participants.firstSession ? (
                             <>
@@ -130,8 +166,16 @@ const SchoolAuthorityReportsPage = async ({
                     {participants.participants.length === 0 ? (
                         <EmptyState
                             icon={FileText}
-                            title="Brak aktywnych kursantów"
-                            description="Zgłoszenie obejmuje kursantów z aktywnym kursem, więc wypełni się, gdy szkoła zapisze pierwszego kursanta."
+                            title={
+                                participants.intakeFrom
+                                    ? 'Brak kursantów w tym naborze'
+                                    : 'Brak aktywnych kursantów'
+                            }
+                            description={
+                                participants.intakeFrom
+                                    ? 'Zgłoszenie obejmuje kursantów z aktywnym kursem rozpoczętym od wybranego dnia. Wybierz dzień, w którym zaczął się nabór.'
+                                    : 'Zgłoszenie obejmuje kursantów z aktywnym kursem, więc wypełni się, gdy szkoła zapisze pierwszego kursanta.'
+                            }
                             variant="inline"
                             titleAs="p"
                         />

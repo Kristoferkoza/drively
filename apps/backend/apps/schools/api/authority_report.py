@@ -9,7 +9,7 @@ from ..serializers.authority_report import (
     AuthorityAnnualReportSerializer,
     AuthorityParticipantsReportSerializer,
 )
-from ..serializers.queries import YearQuerySerializer
+from ..serializers.queries import AuthorityParticipantsQuerySerializer, YearQuerySerializer
 from ..services.authority_report import (
     build_annual_report,
     build_participants_report,
@@ -27,7 +27,8 @@ class SchoolAuthorityParticipantsReportView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_wide_student_management_membership(request.user, school_uuid)
-        payload = build_participants_report(membership)
+        intake_from = read_query(AuthorityParticipantsQuerySerializer, request).get("intakeFrom")
+        payload = build_participants_report(membership, intake_from=intake_from)
         return Response(AuthorityParticipantsReportSerializer(payload).data)
 
 

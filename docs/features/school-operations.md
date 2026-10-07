@@ -153,9 +153,14 @@ oddziału. Pracownik z zakresem całej szkoły widzi wszystko jak dotąd.
 Zakladka **Operacje > Zgloszenia** przygotowuje dokumenty, ktore szkola musi
 zlozyc staroscie na podstawie art. 27 ustawy o kierujacych pojazdami:
 
-- **liste uczestnikow z terminem pierwszych zajec** (art. 27 ust. 1 pkt 1) -
-  aktywni kursanci z kategoria i data rozpoczecia kursu oraz najblizsze
-  zaplanowane zajecia teoretyczne wraz z miejscem,
+- **listę uczestników z terminem pierwszych zajęć** (art. 27 ust. 1 pkt 1)
+  jednego naboru: biuro wybiera dzień, w którym nabór się zaczął (parametr
+  `naborOd` w adresie, `intakeFrom` w API), a lista obejmuje kursantów z
+  aktywnym kursem rozpoczętym od tego dnia, z kategorią i datą rozpoczęcia, oraz
+  pierwsze zajęcia teoretyczne od tego dnia wraz z miejscem. Nagłówek powtarza
+  datę naboru i liczbę osób. Bez daty lista obejmuje wszystkich aktywnych
+  kursantów i najbliższe zajęcia od dziś, a ekran i wydruk ostrzegają, że w tej
+  postaci dokumentu nie da się złożyć,
 - **roczne sprawozdanie o przeprowadzonych kursach** (art. 27 ust. 1 pkt 6) -
   zestawienie kursow rozpoczetych i zakonczonych w danym roku, w podziale na
   kategorie, skladane do 31 stycznia.

@@ -4,6 +4,7 @@ lenient normalisation stays in the selector, which receives the validated mappin
 
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
 from apps.common.query_serializers import (
     ClampedIntegerField,
     FlagField,
@@ -17,6 +18,19 @@ from apps.common.query_serializers import (
 from ..models import OperationsInboxBucket
 
 BRANCH_UUID_ERRORS = {"invalid": "Podaj poprawny identyfikator oddziału."}
+
+
+class _OptionalBoundedDateField(OptionalDateField, BoundedDateField):
+    # Empty is no filter; a date past 2100 is a 400 rather than an overflow a day later.
+    pass
+
+
+class AuthorityParticipantsQuerySerializer(serializers.Serializer):
+    """``intakeFrom`` is the day an intake started; without it the list covers every active course."""
+
+    intakeFrom = _OptionalBoundedDateField(
+        error_messages={"invalid": "Data musi mieć format YYYY-MM-DD."}
+    )
 
 
 class YearQuerySerializer(serializers.Serializer):
