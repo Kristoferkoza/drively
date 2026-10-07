@@ -28,8 +28,10 @@ import { getStudentOperationsAccess } from '../../lib/student-operations-access'
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { AuthorityReportPrintButton } from '../zgloszenia/AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from '../zgloszenia/authority-report-print-styles';
+import { TrainingRegisterSearch } from './TrainingRegisterSearch';
 import type { TrainingRegister } from './training-register-schemas';
 import { rawTrainingRegisterSchema } from './training-register-schemas';
+import { filterRegisterEntriesByName } from './training-register-search';
 import {
     formatRegisterYearHeading,
     groupEntriesByRegisterYear,
@@ -139,10 +141,10 @@ const SchoolTrainingRegisterPage = async ({
     searchParams,
 }: {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ rok?: string }>;
+    searchParams: Promise<{ rok?: string; szukaj?: string }>;
 }) => {
     const { slug } = await params;
-    const { rok } = await searchParams;
+    const { rok, szukaj = '' } = await searchParams;
     const { access, denial } = await getStudentOperationsAccess(
         slug,
         'tab:operations:register',
@@ -173,7 +175,8 @@ const SchoolTrainingRegisterPage = async ({
         schoolSlug: slug,
         tab: 'ksiazka-ewidencji',
     });
-    const yearGroups = groupEntriesByRegisterYear(register.entries);
+    const entries = filterRegisterEntriesByName(register.entries, szukaj);
+    const yearGroups = groupEntriesByRegisterYear(entries);
 
     return (
         <div className="space-y-6" data-authority-report-document>
@@ -188,9 +191,10 @@ const SchoolTrainingRegisterPage = async ({
                         Książka ewidencji osób szkolonych
                     </Heading>
                     <p className="text-muted-foreground text-sm">
-                        Rejestr prowadzony przez szkołę. Wpis uzupełnia się sam,
-                        gdy zamkniesz kurs kursanta, godziny i data pochodzą z
-                        chwili zamknięcia.
+                        Rejestr prowadzony przez szkołę. Wpis powstaje, gdy
+                        zapisujesz kursanta na kurs, a przy zamknięciu kursu
+                        uzupełnia się o godziny, datę i powód zakończenia z tej
+                        chwili.
                     </p>
                 </div>
                 <AuthorityReportPrintButton />
@@ -238,6 +242,12 @@ const SchoolTrainingRegisterPage = async ({
                 </nav>
             )}
 
+            {register.entries.length > 0 && (
+                <div data-authority-report-chrome>
+                    <TrainingRegisterSearch />
+                </div>
+            )}
+
             <Card data-authority-report-root>
                 <CardHeader>
                     <CardTitle as="h3">
@@ -259,6 +269,14 @@ const SchoolTrainingRegisterPage = async ({
                             icon={BookOpen}
                             title="Brak wpisów w książce ewidencji"
                             description="Wpis powstaje z chwilą zapisania kursanta na kurs."
+                            variant="inline"
+                            titleAs="p"
+                        />
+                    ) : entries.length === 0 ? (
+                        <EmptyState
+                            icon={BookOpen}
+                            title="Nie ma takiej osoby w książce"
+                            description={`Żaden wpis nie pasuje do „${szukaj.trim()}”. Sprawdź pisownię albo wybierz inny rocznik.`}
                             variant="inline"
                             titleAs="p"
                         />

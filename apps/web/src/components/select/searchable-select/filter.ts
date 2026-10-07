@@ -1,10 +1,6 @@
-import type { SearchableOption } from './types';
+import { foldPolish as fold } from '@/lib/fold-polish';
 
-// Folds the Polish alphabet down to ASCII so "lotwa" finds "Łotwa" and "zaba"
-// finds "Żaba". The combining marks fall out under NFD; the crossed L is a single
-// code point and does not, so it is replaced first.
-const fold = (text: string) =>
-    text.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
+import type { SearchableOption } from './types';
 
 // Label and search text match anywhere, so a surname finds a full name; the hint
 // matches only digits from the start, because its beginning is what people know.

@@ -230,6 +230,11 @@ Ksiazke prowadzi szkola, wiec zakladke widzi pracownik zarzadzajacy kursantami;
 instruktor jej nie otwiera, bo jego zakres obejmuje wylacznie wlasnych kursantow.
 Dokument mozna wydrukowac albo zapisac jako PDF.
 
+Pole „Szukaj osoby” (parametr `szukaj` w adresie) zawęża widok do wpisów, których
+imię i nazwisko pasuje do wpisanego tekstu, także wpisanego bez polskich liter.
+Wpis zachowuje swój numer porządkowy, a filtr działa na wpisach już pobranych,
+bez zmiany API.
+
 
 ## Analityka szkoly
 

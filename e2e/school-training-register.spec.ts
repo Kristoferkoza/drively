@@ -44,3 +44,23 @@ test("the training register lists trainees with the columns the regulation asks 
 
   expectNoPageErrors(telemetry);
 });
+
+test("the register says when an entry is made and finds one person by name", async ({ page }) => {
+  await signInAs(page, "owner");
+  await page.goto("/szkoly/warszawa-autowera/operacje/ksiazka-ewidencji");
+
+  await expect(page.getByText(/Wpis powstaje, gdy zapisujesz kursanta na kurs/)).toBeVisible();
+
+  const names = page.locator("tbody tr:visible td:nth-child(2)");
+  const before = await names.count();
+  await page.getByLabel("Szukaj osoby").fill("mazur");
+  await expect(page).toHaveURL(/szukaj=mazur/);
+  // The page re-renders on the server; wait until the list is the narrowed one.
+  await expect
+    .poll(async () => {
+      const shown = await names.allTextContents();
+      return shown.length > 0 && shown.every((name) => name.toLowerCase().includes("mazur"));
+    })
+    .toBe(true);
+  expect(await names.count()).toBeLessThan(before);
+});
