@@ -244,7 +244,10 @@ szkoly zadaje naprawde:
 - **czy przybywa kursantow** - nowe zapisy w kolejnych miesiacach,
 - **czy auta pracuja** - zrealizowane jazdy w miesiacach,
 - **czy pieniadze wplywaja** - wplacone raty i zaleglosc (tylko dla dostepu do
-  finansow),
+  finansow); obie kwoty sa **lacznie**, od poczatku, i tak sa podpisane
+  („Wplacone raty lacznie”, „Pozostalo do zaplaty lacznie”). Kafel finansow w
+  centrum szkoly pokazuje za to **biezacy miesiac** („Wplywy w tym miesiacu”,
+  „Zapisy w tym miesiacu”), wiec obu liczb nie da sie wziac za ten sam okres,
 - **gdzie stoja kursanci** - aktywne kursy wedlug postepu praktyki.
 
 Wykresow jest **kilka, nie kilkanascie**. Tablica dwudziestu paneli, ktorej nikt

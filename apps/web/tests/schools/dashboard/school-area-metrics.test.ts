@@ -119,14 +119,26 @@ describe('getAreaMetrics. AN-02 data correctness', () => {
         assert.equal(valueOf(lessons, 'Dzisiaj'), 9);
     });
 
-    it('"Zapisy" shows new students this month, not the offer count', () => {
+    it('"Zapisy w tym miesiącu" shows new students this month, not the offer count', () => {
         const finances = getAreaMetrics(
             'finances',
             dashboard,
             withFinancesAccess,
         );
-        assert.equal(valueOf(finances, 'Zapisy'), 9);
+        assert.equal(valueOf(finances, 'Zapisy w tym miesiącu'), 9);
         assert.equal(valueOf(finances, 'Oferty'), 7);
+    });
+});
+
+describe('getAreaMetrics: every amount names its period', () => {
+    it('the finances tile labels revenue and sign-ups as this month', () => {
+        const labels = getAreaMetrics(
+            'finances',
+            buildDashboard(),
+            withFinancesAccess,
+        ).map((metric) => metric.label);
+        assert.ok(labels.includes('Wpływy w tym miesiącu'));
+        assert.ok(labels.includes('Zapisy w tym miesiącu'));
     });
 });
 
@@ -141,7 +153,10 @@ describe('getAreaMetrics. QA-DESIGN-028: revenue never fakes a zero', () => {
         );
         // getCurrentMonthRevenue picks the current month, not January; the
         // metric only has to prove it is not the fabricated "no access" zero.
-        assert.notEqual(valueOf(finances, 'Wpływy'), 'Brak dostępu');
+        assert.notEqual(
+            valueOf(finances, 'Wpływy w tym miesiącu'),
+            'Brak dostępu',
+        );
     });
 
     it('reads as "no access", not as a real zero, for a viewer without it', () => {
@@ -150,7 +165,10 @@ describe('getAreaMetrics. QA-DESIGN-028: revenue never fakes a zero', () => {
             dashboard,
             withoutFinancesAccess,
         );
-        assert.equal(valueOf(finances, 'Wpływy'), 'Brak dostępu');
+        assert.equal(
+            valueOf(finances, 'Wpływy w tym miesiącu'),
+            'Brak dostępu',
+        );
     });
 });
 

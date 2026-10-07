@@ -121,7 +121,8 @@ export const getAreaMetrics = (
         case 'finances':
             return [
                 {
-                    label: 'Wpływy',
+                    // The period is part of the label: this tile is the month, the analytics totals are not.
+                    label: 'Wpływy w tym miesiącu',
                     value: hasPermission(permissions, 'canViewFinances')
                         ? formatMoney(
                               getCurrentMonthRevenue(dashboard.finances),
@@ -130,7 +131,7 @@ export const getAreaMetrics = (
                 },
                 { label: 'Oferty', value: dashboard.pricing.activeOffersCount },
                 {
-                    label: 'Zapisy',
+                    label: 'Zapisy w tym miesiącu',
                     value: dashboard.students.newStudentsThisMonth,
                 },
             ];

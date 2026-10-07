@@ -128,14 +128,15 @@ export const SchoolAnalyticsCharts = ({
                 <>
                     <MetricTile
                         variant="summary"
-                        label="Wpłacone raty"
+                        label="Wpłacone raty łącznie"
                         value={formatMoney(analytics.money.paidAmount)}
+                        helper="Od początku, nie z jednego miesiąca"
                     />
                     <MetricTile
                         variant="summary"
-                        label="Pozostało do zapłaty"
+                        label="Pozostało do zapłaty łącznie"
                         value={formatMoney(analytics.money.outstandingAmount)}
-                        helper="Z rat uzgodnionych z biurem"
+                        helper="Ze wszystkich rat uzgodnionych z biurem"
                     />
                 </>
             )}
