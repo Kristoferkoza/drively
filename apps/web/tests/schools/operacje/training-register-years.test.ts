@@ -24,7 +24,7 @@ const entry = (
     instructorName: '',
     instructorRecordNumber: '',
     theoryHours: 0,
-    practiceHours: '0',
+    practiceHours: 0,
     closedAt: null,
     closureReasonLabel: '',
     isClosed: false,

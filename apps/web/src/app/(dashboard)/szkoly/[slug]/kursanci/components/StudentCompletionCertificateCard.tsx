@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { formatNumber, formatPercent } from '@/lib/formatters/number';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -155,9 +156,11 @@ export const StudentCompletionCertificateCard = ({
             )}
 
             <p className="text-muted-foreground text-xs">
-                Teoria: {snapshot.theoryDone} z {snapshot.theoryRequired} godzin
-                ({snapshot.theoryAttendancePercent}%). Praktyka:{' '}
-                {snapshot.practiceDone} z {snapshot.practiceRequired} godzin.
+                Teoria: {formatNumber(snapshot.theoryDone)} z{' '}
+                {formatNumber(snapshot.theoryRequired)} godzin (
+                {formatPercent(snapshot.theoryAttendancePercent)}). Praktyka:{' '}
+                {formatNumber(snapshot.practiceDone)} z{' '}
+                {formatNumber(snapshot.practiceRequired)} godzin.
             </p>
 
             {snapshot.theoryExemptStateExam && (

@@ -5,22 +5,11 @@ import {
     createRawSchema,
     dateSchema,
     dateTimeSchema,
+    decimalNumberSchema,
+    nullableDecimalNumberSchema,
 } from '@/lib/schemas/transforms';
 
 import { drivingLessonSchema } from '../schemas';
-
-export const decimalNumberSchema = z.preprocess((value) => {
-    if (typeof value === 'string' && value.trim() !== '') {
-        return Number(value);
-    }
-    return value;
-}, z.number());
-
-export const nullableDecimalNumberSchema = z.preprocess((value) => {
-    if (value === '' || value == null) return null;
-    if (typeof value === 'string') return Number(value);
-    return value;
-}, z.number().nullable());
 
 const toOptionalNumber = (value: unknown): unknown => {
     if (value === '' || value == null) return undefined;

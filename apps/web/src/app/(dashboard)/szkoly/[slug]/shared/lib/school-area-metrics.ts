@@ -1,5 +1,6 @@
 import { formatIsoDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
+import { EMPTY_RATING_LABEL, formatRating } from '@/lib/formatters/number';
 import type { WorkPermissions } from '@/lib/work-permissions/schemas';
 import { hasPermission } from '@/lib/work-permissions/utils';
 
@@ -140,7 +141,13 @@ export const getAreaMetrics = (
             return [];
         case 'quality':
             return [
-                { label: 'Średnia', value: dashboard.reviews.averageRating },
+                {
+                    label: 'Średnia',
+                    value: formatRating(dashboard.reviews.averageRating, {
+                        fractionDigits: 2,
+                        fallback: EMPTY_RATING_LABEL,
+                    }),
+                },
                 { label: 'Opinie', value: dashboard.reviews.publicCount },
                 // Waiting reviews are work only for whoever may act on them; a
                 // reader with view access sees the count without the warning.

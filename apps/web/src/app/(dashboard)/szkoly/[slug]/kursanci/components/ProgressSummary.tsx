@@ -1,7 +1,7 @@
 import { SegmentedProgress } from '@/components/SegmentedProgress';
 import { Progress } from '@/components/ui/progress';
 
-import { calculatePercent } from '@/lib/formatters/number';
+import { calculatePercent, formatNumber } from '@/lib/formatters/number';
 
 import type { CourseProgressSection } from '../lib/schemas';
 import { formatProgressValue } from '../lib/utils';
@@ -35,12 +35,12 @@ export const ProgressSummary = ({
                 <SegmentedProgress
                     done={value.done}
                     total={value.required}
-                    caption={`${value.done} z ${value.required} godzin · ${label.toLowerCase()}`}
+                    caption={`${formatNumber(value.done)} z ${formatNumber(value.required)} godzin · ${label.toLowerCase()}`}
                 />
             ) : (
                 <Progress
                     value={percentage}
-                    aria-label={`${label}: ${value.done} z ${value.required} godzin`}
+                    aria-label={`${label}: ${formatNumber(value.done)} z ${formatNumber(value.required)} godzin`}
                 />
             )}
             {note && (

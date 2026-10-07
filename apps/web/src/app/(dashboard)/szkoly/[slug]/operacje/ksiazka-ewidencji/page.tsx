@@ -17,6 +17,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { formatPracticeHours } from '@/lib/formatters/number';
 import { formatPkkNumber } from '@/lib/pkk';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -107,8 +108,8 @@ const registerColumns = [
         header: 'Godziny',
         cell: (entry) => (
             <>
-                teoria {entry.theoryHours ?? 0}, praktyka{' '}
-                {entry.practiceHours ?? '0'}
+                teoria {formatPracticeHours(entry.theoryHours ?? 0)}, praktyka{' '}
+                {formatPracticeHours(entry.practiceHours ?? 0)}
                 {!entry.isClosed && (
                     <span className="text-muted-foreground block text-xs">
                         stan bieżący

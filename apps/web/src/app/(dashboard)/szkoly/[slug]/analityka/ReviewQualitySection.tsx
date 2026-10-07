@@ -1,5 +1,7 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { formatRating } from '@/lib/formatters/number';
+
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { ReviewQuality } from './analytics-schemas';
 
@@ -51,7 +53,12 @@ export const ReviewQualitySection = ({
                                             <span>{point.month}</span>
                                             <span className="flex items-baseline gap-2">
                                                 <span className="font-bold tabular-nums">
-                                                    {point.averageRating}
+                                                    {formatRating(
+                                                        point.averageRating,
+                                                        {
+                                                            fractionDigits: 2,
+                                                        },
+                                                    )}
                                                 </span>
                                                 <span className="text-muted-foreground text-xs tabular-nums">
                                                     z {point.reviewCount} opinii
@@ -83,7 +90,12 @@ export const ReviewQualitySection = ({
                                         <span>{row.categoryName}</span>
                                         <span className="flex items-baseline gap-2">
                                             <span className="font-bold tabular-nums">
-                                                {row.averageRating}
+                                                {formatRating(
+                                                    row.averageRating,
+                                                    {
+                                                        fractionDigits: 2,
+                                                    },
+                                                )}
                                             </span>
                                             <span className="text-muted-foreground text-xs tabular-nums">
                                                 z {row.reviewCount} opinii

@@ -4,6 +4,7 @@ import {
     createRawSchema,
     dateSchema,
     dateTimeSchema,
+    nullableDecimalNumberSchema,
 } from '@/lib/schemas/transforms';
 
 // The training register (książka ewidencji osób szkolonych) the
@@ -31,7 +32,7 @@ const trainingRegisterSchema = z.object({
             instructorName: z.string(),
             instructorRecordNumber: z.string(),
             theoryHours: z.number().nullable(),
-            practiceHours: z.string().nullable(),
+            practiceHours: nullableDecimalNumberSchema,
             closedAt: dateTimeSchema.nullable(),
             closureReasonLabel: z.string(),
             isClosed: z.boolean(),

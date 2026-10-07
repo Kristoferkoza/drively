@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
+import {
+    createRawSchema,
+    dateTimeSchema,
+    decimalNumberSchema,
+} from '@/lib/schemas/transforms';
 
 // Certificate of completed training. Art. 27 ust. 4-5 of the driver
 // licensing act allows issuing it only once the statutory conditions are met,
@@ -24,12 +28,12 @@ const completionCertificateStateSchema = z.object({
     eligible: z.boolean(),
     requirements: z.array(completionRequirementSchema),
     snapshot: z.object({
-        theoryDone: z.string(),
-        theoryRequired: z.string(),
+        theoryDone: decimalNumberSchema,
+        theoryRequired: decimalNumberSchema,
         theoryAttendancePercent: z.number(),
         theoryExemptStateExam: z.boolean(),
-        practiceDone: z.string(),
-        practiceRequired: z.string(),
+        practiceDone: decimalNumberSchema,
+        practiceRequired: decimalNumberSchema,
         internalTheoryExamPassed: z.boolean(),
         internalPracticalExamPassed: z.boolean(),
     }),

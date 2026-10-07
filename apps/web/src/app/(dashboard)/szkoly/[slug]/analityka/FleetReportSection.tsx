@@ -1,5 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { formatNumber, formatPracticeHours } from '@/lib/formatters/number';
 import { formatCountPl, formatDaysPl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
@@ -16,7 +17,7 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
             title="Flota"
             description={
                 <>
-                    Godziny liczone z zakończonych jazdek z ostatnich{' '}
+                    Godziny liczone z zakończonych jazd z ostatnich{' '}
                     {fleet.windowDays} dni. Jazda zaplanowana to zamiar, a
                     odwołana to godzina, której auto nie przepracowało, więc
                     żadna z nich tu nie wchodzi.
@@ -59,7 +60,7 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                                 Godziny
                             </p>
                             <p className="font-bold tabular-nums">
-                                {fleet.totalHours}
+                                {formatNumber(fleet.totalHours)}
                             </p>
                         </div>
                         <div className="space-y-0.5">
@@ -125,7 +126,9 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                                             </span>
                                             <span className="flex items-baseline gap-2">
                                                 <span className="font-bold tabular-nums">
-                                                    {row.hours} godz.
+                                                    {formatPracticeHours(
+                                                        row.hours,
+                                                    )}
                                                 </span>
                                                 <span className="text-muted-foreground text-xs tabular-nums">
                                                     {formatCountPl(

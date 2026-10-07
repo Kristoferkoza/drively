@@ -4,13 +4,13 @@ import {
     createRawSchema,
     dateSchema,
     dateTimeSchema,
+    decimalNumberSchema,
+    nullableDecimalNumberSchema,
 } from '@/lib/schemas/transforms';
 
 import {
-    decimalNumberSchema,
     lessonDocumentationLessonSchema,
     lessonOfficialEntrySchema,
-    nullableDecimalNumberSchema,
 } from './documentation';
 import { lessonEntryAmendmentSchema } from './documentation-amendments';
 

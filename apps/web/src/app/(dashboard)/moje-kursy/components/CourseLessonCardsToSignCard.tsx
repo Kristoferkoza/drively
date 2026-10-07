@@ -5,6 +5,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
+import { formatPracticeHours } from '@/lib/formatters/number';
 import type { FormState } from '@/types/form-state';
 
 import type { MyCourseLessonCard } from '../lib/schemas';
@@ -50,7 +51,7 @@ export const CourseLessonCardsToSignCard = ({
                             <p className="text-muted-foreground">
                                 Kategoria {card.categorySnapshot} ·{' '}
                                 {card.durationMinutes} min ·{' '}
-                                {card.practiceUnits} godz. lekcyjnych
+                                {formatPracticeHours(card.practiceUnits)}
                             </p>
                         </div>
 

@@ -1,6 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
-import { formatPracticeHours } from '@/lib/formatters/number';
+import { formatPercent, formatPracticeHours } from '@/lib/formatters/number';
 import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection } from './AnalyticsSection';
@@ -18,9 +18,10 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
             description={
                 <>
                     Wolne godziny instruktorów pomniejszone o historyczny udział
-                    odwołań i nieobecności ({plan.cancellationRate}% z ostatnich
-                    90 dni), zestawione z godzinami, które szkoła jest winna
-                    obecnym kursantom.
+                    odwołań i nieobecności (
+                    {formatPercent(plan.cancellationRate)} z ostatnich 90 dni),
+                    zestawione z godzinami, które szkoła jest winna obecnym
+                    kursantom.
                 </>
             }
         >

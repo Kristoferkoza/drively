@@ -171,7 +171,7 @@ export const LessonScheduleFields = ({
                 <InputFormField
                     control={form.control}
                     name="durationMinutes"
-                    label="Długość jazdy"
+                    label="Długość jazdy (min)"
                     type="number"
                     min={30}
                     max={240}

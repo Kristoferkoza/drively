@@ -4,6 +4,7 @@ import {
     createRawSchema,
     dateSchema,
     dateTimeSchema,
+    decimalNumberSchema,
 } from '@/lib/schemas/transforms';
 
 // The printable certificate. Art. 27 allows electronic
@@ -30,8 +31,8 @@ const completionCertificateDocumentSchema = z.object({
         courseLabel: z.string(),
         startedAt: dateSchema.nullable(),
         closedAt: dateTimeSchema.nullable(),
-        theoryHours: z.string(),
-        practiceHours: z.string(),
+        theoryHours: decimalNumberSchema,
+        practiceHours: decimalNumberSchema,
         theoryAttendancePercent: z.number(),
     }),
 });

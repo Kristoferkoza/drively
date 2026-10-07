@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
+import {
+    createRawSchema,
+    dateSchema,
+    decimalNumberSchema,
+} from '@/lib/schemas/transforms';
 
 // The training contract. The act does not require it, both sides
 // having the same piece of paper is the point.
@@ -27,7 +31,7 @@ const studentContractSchema = z.object({
         courseLabel: z.string(),
         startedAt: dateSchema.nullable(),
         theoryRequired: z.number(),
-        practiceRequired: z.string(),
+        practiceRequired: decimalNumberSchema,
         totalPrice: z.number(),
     }),
     installments: z.array(

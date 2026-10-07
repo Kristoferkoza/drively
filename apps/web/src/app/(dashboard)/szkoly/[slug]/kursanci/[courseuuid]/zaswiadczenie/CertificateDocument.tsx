@@ -1,6 +1,8 @@
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { DateTime } from '@/components/time/DateTime';
 
+import { formatPercent, formatPracticeHours } from '@/lib/formatters/number';
+
 import type { CompletionCertificateDocument } from './certificate-schemas';
 
 const Field = ({
@@ -105,11 +107,15 @@ export const CertificateDocument = ({
                     )}
                 </Field>
                 <Field label="Zrealizowane godziny">
-                    teoria {certificate.training.theoryHours || '0'} · praktyka{' '}
-                    {certificate.training.practiceHours || '0'}
+                    teoria{' '}
+                    {formatPracticeHours(certificate.training.theoryHours)} ·
+                    praktyka{' '}
+                    {formatPracticeHours(certificate.training.practiceHours)}
                 </Field>
                 <Field label="Obecność na zajęciach teoretycznych">
-                    {certificate.training.theoryAttendancePercent}%
+                    {formatPercent(
+                        certificate.training.theoryAttendancePercent,
+                    )}
                 </Field>
             </DetailList>
         </section>
