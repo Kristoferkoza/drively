@@ -1,9 +1,15 @@
+import type { BadgeVariant } from '@/components/ui/badge';
+
 import type { CourseExam } from '@/lib/course-exams/schemas';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { calculatePercent, clampPercent } from '@/lib/formatters/number';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
+import {
+    getLessonStatusLabel,
+    getLessonStatusVariant,
+} from '@/lib/status/lessons';
 
 import type { MyCourse, PracticeProgress, ProgressPart } from './schemas';
 
@@ -146,7 +152,19 @@ export const formatCourseTitle = (
         : `Kat. ${course.category}`;
 
 // The learner's words for the backend's `awaiting_school_confirmation`: the lesson ended and nobody has recorded it yet.
-export const AWAITING_LESSON_ENTRY_LABEL = 'Czeka na wpis';
+const AWAITING_LESSON_ENTRY_LABEL = 'Czeka na wpis';
+
+/** The banner and the course card mark the next lesson alike: an unrecorded past lesson first, then its status. */
+export const getNextLessonBadge = (
+    status: DrivingLesson['status'],
+    awaitingEntry: boolean,
+): { label: string; variant: BadgeVariant } =>
+    awaitingEntry
+        ? { label: AWAITING_LESSON_ENTRY_LABEL, variant: 'warning' }
+        : {
+              label: getLessonStatusLabel(status),
+              variant: getLessonStatusVariant(status),
+          };
 export const AWAITING_LESSON_ENTRY_DESCRIPTION =
     'Instruktor albo biuro zapisze, czy jazda się odbyła. Odbyta jazda doliczy się do Twoich godzin praktyki.';
 

@@ -63,6 +63,7 @@ const MyCoursesPage = async () => {
                         nextLesson.endTime,
                     )}
                     instructorFullName={nextLesson.instructorName}
+                    status={nextLesson.status}
                     awaitingEntry={banner?.awaitingEntry ?? false}
                 />
             ) : hasActiveCourse(courses) ? (

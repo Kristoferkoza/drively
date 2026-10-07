@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
-import { getNextLessonBanner } from '@/app/(dashboard)/moje-kursy/lib/utils';
+import {
+    getNextLessonBadge,
+    getNextLessonBanner,
+} from '@/app/(dashboard)/moje-kursy/lib/utils';
 
 const course = (uuid: string, date: string, awaiting = false): MyCourse =>
     ({
@@ -37,5 +40,28 @@ describe('getNextLessonBanner', () => {
 
         assert.equal(banner?.lesson.uuid, 'lesson-overdue');
         assert.equal(banner?.awaitingEntry, true);
+    });
+});
+
+describe('getNextLessonBadge', () => {
+    it('marks a proposal the learner has not confirmed yet', () => {
+        assert.deepEqual(getNextLessonBadge('proposed', false), {
+            label: 'Oczekuje na potwierdzenie',
+            variant: 'warning',
+        });
+    });
+
+    it('reads a booked lesson as planned', () => {
+        assert.equal(
+            getNextLessonBadge('scheduled', false).label,
+            'Zaplanowana',
+        );
+    });
+
+    it('puts a lesson waiting for its entry ahead of its status', () => {
+        assert.equal(
+            getNextLessonBadge('scheduled', true).label,
+            'Czeka na wpis',
+        );
     });
 });

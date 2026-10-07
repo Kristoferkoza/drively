@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-import { LessonStatusBadge } from '@/components/status';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -26,8 +25,8 @@ import type { FormState } from '@/types/form-state';
 import { COURSE_NEXT_LESSON_ANCHOR } from '../lib/course-paths';
 import {
     AWAITING_LESSON_ENTRY_DESCRIPTION,
-    AWAITING_LESSON_ENTRY_LABEL,
     formatLessonLabel,
+    getNextLessonBadge,
 } from '../lib/utils';
 import { CourseInfoStat } from './CourseInfoStat';
 import { ProposalResponseForm } from './ProposalResponseForm';
@@ -52,6 +51,7 @@ export const CourseNextLessonCard = ({
     if (!lesson) return null;
 
     const isProposal = lesson.requiresStudentConfirmation;
+    const badge = getNextLessonBadge(lesson.status, awaitingSchoolConfirmation);
 
     return (
         <Card id={COURSE_NEXT_LESSON_ANCHOR} className="scroll-mt-6">
@@ -60,13 +60,7 @@ export const CourseNextLessonCard = ({
                     <CardTitle>Najbliższa jazda</CardTitle>
                 </IconText>
                 <CardAction>
-                    {awaitingSchoolConfirmation ? (
-                        <Badge variant="warning">
-                            {AWAITING_LESSON_ENTRY_LABEL}
-                        </Badge>
-                    ) : (
-                        <LessonStatusBadge status={lesson.status} />
-                    )}
+                    <Badge variant={badge.variant}>{badge.label}</Badge>
                 </CardAction>
                 {awaitingSchoolConfirmation && (
                     <CardDescription>
