@@ -25,12 +25,24 @@ test("the office enrols a learner from the roster page", async ({ page }) => {
   await dialog.getByLabel("Adres e-mail kursanta").fill(email);
   await dialog.getByLabel("Imię").fill("Lena");
   await dialog.getByLabel("Nazwisko").fill("Testowa");
-  await dialog.getByLabel("Uzgodniona cena (zł)").fill("3800");
-
   // The course comes from the school's own price list, which is where the
-  // hours the regulation ties to a category are already stated.
+  // hours the regulation ties to a category are already stated, and its price
+  // fills the field.
+  const price = dialog.getByLabel("Uzgodniona cena (zł)");
   await dialog.getByLabel("Kurs z cennika").click();
-  await page.getByRole("option").first().click();
+  const firstOffer = page.getByRole("option").first();
+  const firstOfferLabel = (await firstOffer.textContent()) ?? "";
+  await firstOffer.click();
+  await expect(price).not.toHaveValue("");
+  expect(firstOfferLabel.replace(/\D/g, "")).toMatch(
+    new RegExp(`${await price.inputValue()}$`),
+  );
+
+  // A price the office typed stays when the course changes.
+  await price.fill("3800");
+  await dialog.getByLabel("Kurs z cennika").click();
+  await page.getByRole("option").nth(1).click();
+  await expect(price).toHaveValue("3800");
 
   await dialog.getByRole("button", { name: "Zapisz kursanta" }).click();
 

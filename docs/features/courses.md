@@ -16,7 +16,10 @@ Godziny teorii i praktyki **nie są wpisywane ręcznie**, tylko biorą się z
 wybranej pozycji cennika, bo rozporządzenie wiąże je z kategorią. Dlatego szkoła
 bez ani jednej pozycji w cenniku widzi w tym miejscu odnośnik do jego
 uzupełnienia zamiast formularza. Cena jest odwrotnie: cennik mówi, co szkoła
-ogłasza, a pole mówi, co uzgodniła z tą osobą.
+ogłasza, a pole mówi, co uzgodniła z tą osobą. Lista kursów pokazuje cenę z
+cennika przy każdej pozycji, a wybór kursu podstawia ją w polu ceny. Gdy biuro
+wpisze własną kwotę, zmiana kursu już jej nie nadpisuje. Pole nie ma przykładowej
+kwoty, bo szary przykład wyglądał jak cena już wpisana.
 
 Harmonogram wpłat ustala się po zapisie, na karcie kursanta, tam gdzie i tak
 edytuje się raty.

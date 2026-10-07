@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+
+import { useFormState } from 'react-hook-form';
 
 import { EntityFormDialog } from '@/components/entity';
 import {
@@ -11,6 +13,7 @@ import {
 } from '@/components/form-fields';
 
 import { useDialogForm } from '@/hooks/use-dialog-form';
+import { formatMoney } from '@/lib/formatters/money';
 import { onlyItem } from '@/utils/only-item';
 
 import type { SchoolDetails } from '../../lib/schemas';
@@ -74,12 +77,30 @@ export const StudentEnrollmentDialog = ({
         setOpen,
     });
     const { form } = formState;
+    const { dirtyFields } = useFormState({
+        control: form.control,
+        name: 'totalPrice',
+    });
+    const priceTyped = Boolean(dirtyFields.totalPrice);
+
+    // The price follows the chosen course until somebody types the one agreed.
+    useEffect(() => {
+        if (priceTyped) return;
+        const subscription = form.watch((values, { name }) => {
+            if (name !== 'offerUuid') return;
+            const offer = offers.find((item) => item.uuid === values.offerUuid);
+            if (offer) form.setValue('totalPrice', String(offer.basePrice));
+        });
+        return () => subscription.unsubscribe();
+    }, [form, offers, priceTyped]);
 
     const offerOptions = useMemo(
         () =>
             offers.map((offer) => ({
                 value: offer.uuid,
                 label: offer.label,
+                // A hint is never truncated, so the price stays readable on a phone.
+                hint: formatMoney(offer.basePrice),
             })),
         [offers],
     );
@@ -146,7 +167,7 @@ export const StudentEnrollmentDialog = ({
                 control={form.control}
                 name="totalPrice"
                 label="Uzgodniona cena (zł)"
-                placeholder="4200"
+                description="Podstawia się z cennika; wpisz inną, jeśli tak się umówiliście."
                 inputMode="decimal"
             />
             <DateFieldFormField
