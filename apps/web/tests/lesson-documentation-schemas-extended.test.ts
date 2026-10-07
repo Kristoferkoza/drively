@@ -233,6 +233,7 @@ describe('lessonDocumentationOutstandingListResponseSchema', () => {
                     endedAt: '2026-06-25T12:00:00+02:00',
                     status: 'completed',
                     dueLevel: 'instructor_overdue',
+                    waitingOn: 'instructor',
                 },
             ],
         });

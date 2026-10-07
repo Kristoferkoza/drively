@@ -14,6 +14,7 @@ describe('dueLevelLabel', () => {
         assert.equal(dueLevelLabel(null), 'Do podpisania');
         assert.equal(dueLevelLabel('instructor_overdue'), 'Po terminie');
         assert.equal(dueLevelLabel('manager_escalation'), 'Eskalowane');
+        assert.equal(dueLevelLabel('student_signature'), 'Czeka na kursanta');
     });
 });
 

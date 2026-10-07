@@ -27,6 +27,15 @@ describe('outstandingDocumentationSchema', () => {
         ).toBe(true);
     });
 
+    it('accepts a card that waits for the learner signature', () => {
+        expect(
+            outstandingDocumentationSchema.parse({
+                ...LIVE_ENTRY,
+                due_level: 'STUDENT_SIGNATURE',
+            }).due_level,
+        ).toBe('STUDENT_SIGNATURE');
+    });
+
     it('treats a missing due level as "not late yet", not as a broken row', () => {
         const { due_level: _dropped, ...notLateYet } = LIVE_ENTRY;
 

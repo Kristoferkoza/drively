@@ -10,7 +10,11 @@ from ..services.lesson_documentation.access import (
     apply_outstanding_documentation_scope,
 )
 from .common import get_active_staff_memberships
-from .lesson_documentation import entry_due_level, outstanding_official_entries
+from .lesson_documentation import (
+    entry_awaits_learner,
+    entry_due_level,
+    outstanding_official_entries,
+)
 from .lessons import remaining_today_q
 
 
@@ -27,7 +31,11 @@ def documentation_backlog(membership, *, now):
     )
     return {
         "outstanding": len(entries),
-        "overdue": sum(1 for entry in entries if entry_due_level(entry, now=now)),
+        "overdue": sum(
+            1
+            for entry in entries
+            if entry_due_level(entry, now=now) and not entry_awaits_learner(entry)
+        ),
     }
 
 

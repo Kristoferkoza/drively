@@ -103,10 +103,10 @@ describe('school panel small fixes', () => {
         );
     });
 
-    it('(8) marks an empty "Czeka" cell as having no value', () => {
+    it('(8) marks an empty "Od jazdy" cell as having no value', () => {
         const waiting = outstandingColumns.slice(
-            outstandingColumns.indexOf("header: 'Czeka'"),
-            outstandingColumns.indexOf("header: 'Stan'"),
+            outstandingColumns.indexOf("header: 'Od jazdy'"),
+            outstandingColumns.indexOf("header: 'Czeka na'"),
         );
         assert.match(waiting, /aria-hidden="true">-</);
         assert.match(waiting, /className="sr-only">brak</);

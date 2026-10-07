@@ -274,3 +274,28 @@ def test_outstanding_invalid_due_level_returns_400():
     resp = client.get(_outstanding_url(school), {"dueLevel": "nonsense"})
 
     assert resp.status_code == 400
+
+
+def test_a_card_the_instructor_signed_waits_for_the_learner_on_the_list():
+    school = create_school("OSK Czeka Na Kursanta")
+    create_weekly_availability(school)
+    manager = create_user("outstanding-waiting-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    now = timezone.now()
+    signed = _make_completed_entry(school, ended_at=now - timedelta(hours=80))
+    signed.instructor_signed_at = now - timedelta(hours=79)
+    signed.save(update_fields=["instructor_signed_at", "updated_at"])
+    unsigned = _make_completed_entry(school, ended_at=now - timedelta(hours=80))
+
+    resp = authenticated_client(manager).get(_outstanding_url(school))
+    overdue = authenticated_client(manager).get(
+        _outstanding_url(school), {"dueLevel": "INSTRUCTOR_OVERDUE"}
+    )
+
+    rows = {row["lesson_uuid"]: row for row in resp.data["results"]}
+    assert rows[str(signed.lesson.uuid)]["due_level"] == "STUDENT_SIGNATURE"
+    assert rows[str(signed.lesson.uuid)]["waiting_on"] == "STUDENT"
+    assert rows[str(unsigned.lesson.uuid)]["due_level"] == "INSTRUCTOR_OVERDUE"
+    assert rows[str(unsigned.lesson.uuid)]["waiting_on"] == "INSTRUCTOR"
+    # The instructor's overdue filter no longer lists a card only the learner can finish.
+    assert [row["lesson_uuid"] for row in overdue.data["results"]] == [str(unsigned.lesson.uuid)]

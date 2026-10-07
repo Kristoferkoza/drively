@@ -119,12 +119,20 @@ def entry_reminder_due_at(entry):
     return entry.ended_at + timedelta(hours=entry.school.documentation_reminder_hours)
 
 
+def entry_awaits_learner(entry):
+    """The instructor signed, so the card waits for the learner's signature, not for the instructor."""
+    return entry.instructor_signed_at is not None and entry.student_signed_at is None
+
+
 def entry_due_level(entry, *, now=None):
+    """How late an entry is and on whose side: the list, the inbox, the work day and the reminders read it."""
     now = now or timezone.now()
     reminder_after = entry_reminder_due_at(entry)
     escalation_after = entry.ended_at + timedelta(hours=entry.school.documentation_escalation_hours)
     if now >= escalation_after:
         return LessonDocumentationReminderLevel.MANAGER_ESCALATION
     if now >= reminder_after:
+        if entry_awaits_learner(entry):
+            return LessonDocumentationReminderLevel.STUDENT_SIGNATURE
         return LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE
     return None

@@ -11,7 +11,6 @@ from apps.schools.selectors.lesson_documentation import (
     entry_due_level,
     outstanding_official_entries,
 )
-from apps.schools.services.lesson_documentation_reminders import reminder_level_for
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
 
@@ -58,7 +57,7 @@ def test_disabled_school_excluded():
 
 
 @pytest.mark.django_db
-def test_a_card_the_instructor_signed_stays_overdue_and_reminds_the_learner():
+def test_a_card_the_instructor_signed_waits_for_the_learner_not_the_instructor():
     now = timezone.now()
     entry = LessonOfficialEntryFactory(
         status=LessonOfficialEntryStatus.COMPLETED,
@@ -67,13 +66,12 @@ def test_a_card_the_instructor_signed_stays_overdue_and_reminds_the_learner():
     entry.school.documentation_reminder_hours = 72
     entry.school.documentation_escalation_hours = 168
     entry.school.save()
-    entry.instructor_signed_at = now - timedelta(hours=70)
 
-    # The lateness the inbox, the outstanding list and both apps read keeps its
-    # values; who gets reminded is the reminder service's question alone.
     assert entry_due_level(entry, now=now) == LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE
-    assert reminder_level_for(entry, now=now) == LessonDocumentationReminderLevel.STUDENT_SIGNATURE
+
+    entry.instructor_signed_at = now - timedelta(hours=70)
+    # Past the reminder threshold the card is late on the learner's side.
+    assert entry_due_level(entry, now=now) == LessonDocumentationReminderLevel.STUDENT_SIGNATURE
 
     entry.ended_at = now - timedelta(hours=200)
     assert entry_due_level(entry, now=now) == LessonDocumentationReminderLevel.MANAGER_ESCALATION
-    assert reminder_level_for(entry, now=now) == LessonDocumentationReminderLevel.MANAGER_ESCALATION

@@ -234,7 +234,16 @@ export const rawLessonDocumentationSchema = createRawSchema(
 export const lessonDocumentationDueLevelSchema = z.preprocess(
     (value: unknown) =>
         typeof value === 'string' ? value.toLowerCase() : value,
-    z.enum(['instructor_overdue', 'manager_escalation']).nullable(),
+    z
+        .enum(['instructor_overdue', 'student_signature', 'manager_escalation'])
+        .nullable(),
+);
+
+// Who the row waits for: the instructor until they sign, then the learner.
+const lessonDocumentationWaitingOnSchema = z.preprocess(
+    (value: unknown) =>
+        typeof value === 'string' ? value.toLowerCase() : value,
+    z.enum(['instructor', 'student']),
 );
 
 const lessonDocumentationOutstandingItemBaseSchema = z.object({
@@ -247,6 +256,7 @@ const lessonDocumentationOutstandingItemBaseSchema = z.object({
     endedAt: dateTimeSchema,
     status: lessonOfficialEntryStatusSchema,
     dueLevel: lessonDocumentationDueLevelSchema,
+    waitingOn: lessonDocumentationWaitingOnSchema,
 });
 
 export const lessonDocumentationOutstandingItemSchema = createRawSchema(

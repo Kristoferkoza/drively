@@ -40,7 +40,11 @@ def _documentation_entry_item(entry, *, event_type, title, now):
     level = entry_due_level(entry, now=now)
     if level == LessonDocumentationReminderLevel.MANAGER_ESCALATION:
         bucket, urgent = OperationsInboxBucket.OVERDUE, True
-    elif level == LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE:
+    # A card waiting for the learner is still the office's to chase today.
+    elif level in (
+        LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE,
+        LessonDocumentationReminderLevel.STUDENT_SIGNATURE,
+    ):
         bucket, urgent = OperationsInboxBucket.TODAY, True
     else:
         in_week = timezone.localdate(due_at) <= _current_week_end(now)

@@ -8,6 +8,11 @@ import type { OutstandingDocumentation } from './api';
 // colour by the end of the first week.
 const DUE_BADGE = {
     INSTRUCTOR_OVERDUE: { variant: 'warning' as const, label: 'Po terminie' },
+    // The instructor signed; the late signature is the learner's.
+    STUDENT_SIGNATURE: {
+        variant: 'pending' as const,
+        label: 'Czeka na kursanta',
+    },
     MANAGER_ESCALATION: { variant: 'destructive' as const, label: 'Eskalacja' },
 };
 

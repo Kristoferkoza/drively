@@ -7,7 +7,7 @@ import { AlertTriangle, UserRound } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { createColumn } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import type {
@@ -15,18 +15,39 @@ import type {
     LessonDocumentationOutstandingItem,
 } from '@/lib/lesson/schemas/documentation';
 import { schoolRoutes } from '@/lib/routes';
+import { safeGet } from '@/utils/safe-get';
 
 import { LessonDocumentationDialog } from '../../nadchodzace/components/LessonDocumentationDialog';
 import { dueLevelLabel } from '../lib/due-level-label';
 
-const DueLevelBadge = ({ level }: { level: LessonDocumentationDueLevel }) => {
-    if (level === 'manager_escalation') {
-        return <Badge variant="destructive">{dueLevelLabel(level)}</Badge>;
-    }
-    if (level === 'instructor_overdue') {
-        return <Badge variant="warning">{dueLevelLabel(level)}</Badge>;
-    }
-    return <Badge variant="default">{dueLevelLabel(level)}</Badge>;
+// The instructor's lateness is the warning; a card waiting for the learner is not theirs.
+const DUE_LEVEL_VARIANT: Record<
+    NonNullable<LessonDocumentationDueLevel>,
+    BadgeVariant
+> = {
+    instructor_overdue: 'warning',
+    student_signature: 'pending',
+    manager_escalation: 'destructive',
+};
+
+const DueLevelBadge = ({ level }: { level: LessonDocumentationDueLevel }) => (
+    <Badge
+        variant={
+            level === null
+                ? 'default'
+                : (safeGet(DUE_LEVEL_VARIANT, level) ?? 'default')
+        }
+    >
+        {dueLevelLabel(level)}
+    </Badge>
+);
+
+const WAITING_ON_LABEL: Record<
+    LessonDocumentationOutstandingItem['waitingOn'],
+    string
+> = {
+    instructor: 'Instruktor',
+    student: 'Kursant',
 };
 
 interface OutstandingDocsColumnsParams {
@@ -49,7 +70,7 @@ export const getOutstandingDocsColumns = ({
         cell: (item) => <DateTime date={item.lessonDate} format="date" />,
     }),
     createColumn<LessonDocumentationOutstandingItem>({
-        header: 'Czeka',
+        header: 'Od jazdy',
         cell: (item) =>
             item.dueLevel !== null ? (
                 <IconText icon={AlertTriangle} size="xs">
@@ -61,6 +82,10 @@ export const getOutstandingDocsColumns = ({
                     <span className="sr-only">brak</span>
                 </span>
             ),
+    }),
+    createColumn<LessonDocumentationOutstandingItem>({
+        header: 'Czeka na',
+        cell: (item) => safeGet(WAITING_ON_LABEL, item.waitingOn),
     }),
     createColumn<LessonDocumentationOutstandingItem>({
         header: 'Stan',

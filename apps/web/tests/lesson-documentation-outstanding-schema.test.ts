@@ -14,9 +14,11 @@ describe('lessonDocumentationOutstandingItemSchema', () => {
             ended_at: '2026-06-20T12:00:00Z',
             status: 'COMPLETED',
             due_level: 'INSTRUCTOR_OVERDUE',
+            waiting_on: 'STUDENT',
         });
         assert.equal(parsed.studentName, 'Jan Kowalski');
         assert.equal(parsed.dueLevel, 'instructor_overdue');
+        assert.equal(parsed.waitingOn, 'student');
         assert.equal(
             parsed.enrollmentUuid,
             '22222222-2222-4222-8222-222222222222',

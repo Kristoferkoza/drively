@@ -67,7 +67,7 @@ export const outstandingDocumentationSchema = z.object({
     ended_at: z.string(),
     status: z.string(),
     due_level: z
-        .enum(['INSTRUCTOR_OVERDUE', 'MANAGER_ESCALATION'])
+        .enum(['INSTRUCTOR_OVERDUE', 'STUDENT_SIGNATURE', 'MANAGER_ESCALATION'])
         .nullable()
         .default(null),
 });

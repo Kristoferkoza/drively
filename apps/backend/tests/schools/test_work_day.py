@@ -224,3 +224,17 @@ def test_documentation_backlog_counts_outstanding_and_late_entries_in_the_member
     [entry] = response.data
     assert entry["outstandingDocumentation"] == 2
     assert entry["overdueDocumentation"] == 1
+
+
+def test_a_card_waiting_for_the_learner_is_not_the_instructors_late_entry():
+    school = create_school("OSK Dokumentacja Kursant")
+    mine = _instructor_at(school, "work-day-docs-waiting@example.com")
+    entry = _documented_lesson(mine, ended_hours_ago=100)
+    now = timezone.now()
+
+    assert documentation_backlog(mine, now=now) == {"outstanding": 1, "overdue": 1}
+
+    entry.instructor_signed_at = now - timedelta(hours=99)
+    entry.save(update_fields=["instructor_signed_at", "updated_at"])
+
+    assert documentation_backlog(mine, now=now) == {"outstanding": 1, "overdue": 0}

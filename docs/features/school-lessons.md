@@ -335,6 +335,16 @@ stoi karta do podpisu; instruktor nie dostaje przypomnienia o podpisie, który
 już złożył. Eskalacja do kierownika mówi wtedy, że karta czeka na podpis
 kursanta, a nie na instruktora.
 
+**Karta podpisana przez instruktora czeka na kursanta.** Po progu przypomnienia
+taka karta ma w backendzie stan „Czeka na kursanta” (`STUDENT_SIGNATURE`), a nie
+„Po terminie”. Nie liczy się więc do zaległości instruktora: ani w „po terminie”
+na Starcie i w przeglądzie lekcji, ani w filtrze „po terminie” na liście. Lista
+„Do uzupełnienia” ma kolumnę **Czeka na** (instruktor albo kursant), a kolumna z
+czasem od zakończenia jazdy nazywa się **Od jazdy**. Skrzynka spraw biura dalej
+pokazuje brak podpisu kursanta jako sprawę na dziś, bo to biuro go dopilnowuje.
+Eskalacja do kierownika działa jak dotąd, niezależnie od tego, na kogo karta
+czeka.
+
 ### Karta zajęć i podpisy na telefonie
 
 To scenariusz, dla którego ten moduł w ogóle powstał: instruktor zamyka jazdę
