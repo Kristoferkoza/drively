@@ -46,7 +46,7 @@ def _staff(school, slug, permissions):
     return client, membership
 
 
-def _enrollment(school, slug="a"):
+def _enrollment(school, slug="a", *, total_price=6000):
     return create_enrollment(
         user=create_user(f"instalment-student-{slug}-{school.pk}@example.com"),
         school=school,
@@ -54,6 +54,7 @@ def _enrollment(school, slug="a"):
         course_label="Standardowy",
         status="ACTIVE",
         started_at=date(2026, 1, 10),
+        total_price=total_price,
     )
 
 
@@ -69,8 +70,10 @@ def test_the_office_agrees_an_instalment_and_the_summary_adds_up():
     )
 
     assert response.status_code == 201
-    assert response.data["totalAmount"] == 1200
-    assert response.data["outstandingAmount"] == 1200
+    assert response.data["totalAmount"] == 6000
+    assert response.data["scheduledAmount"] == 1200
+    assert response.data["unscheduledAmount"] == 4800
+    assert response.data["outstandingAmount"] == 6000
     assert response.data["paidAmount"] == 0
     assert response.data["installments"][0]["note"] == "Zaliczka"
 
@@ -134,7 +137,8 @@ def test_recording_a_payment_twice_is_not_an_error():
     assert second.status_code == 200
     assert installment.paid_at == paid_at
     assert second.data["paidAmount"] == 600
-    assert second.data["outstandingAmount"] == 0
+    assert second.data["paidAmount"] == 600
+    assert second.data["outstandingAmount"] == 6000 - 600
 
 
 def test_an_instructor_cannot_agree_an_instalment():
@@ -193,7 +197,7 @@ def test_the_office_corrects_an_unpaid_instalment():
     assert installment.amount == 1500
     assert installment.due_on == date(2026, 9, 10)
     assert installment.note == "Zaliczka poprawiona"
-    assert response.data["totalAmount"] == 1500
+    assert response.data["scheduledAmount"] == 1500
 
 
 def test_a_paid_instalment_cannot_be_corrected():
@@ -286,7 +290,8 @@ def test_the_office_undoes_a_payment_marked_by_mistake():
 
     assert response.status_code == 200
     assert installment.paid_at is None
-    assert response.data["outstandingAmount"] == 700
+    assert response.data["paidAmount"] == 0
+    assert response.data["outstandingAmount"] == 6000
 
 
 def test_undoing_a_payment_that_was_never_recorded_is_not_an_error():
@@ -389,3 +394,128 @@ def test_correcting_deleting_or_undoing_across_schools_is_not_found():
     installment_b.refresh_from_db()
     assert installment_a.amount == 500
     assert installment_b.amount == 500
+
+
+def test_a_deposit_leaves_the_rest_of_the_price_to_pay():
+    """Agreed and remaining come from the course price, not from the schedule."""
+    school = create_school("OSK Zaliczka")
+    client, _ = _staff(school, "deposit", OFFICE_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, total_price=4200)
+
+    created = client.post(
+        INSTALMENTS_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"amount": 1000, "dueOn": "2026-09-01", "note": "Zaliczka"},
+        format="json",
+    )
+    installment = CourseInstallment.objects.get(enrollment=enrollment)
+    paid = client.post(
+        PAYMENT_URL.format(
+            uuid=school.uuid, enrollment=enrollment.uuid, installment=installment.uuid
+        ),
+        {},
+        format="json",
+    )
+
+    assert created.status_code == 201
+    assert paid.status_code == 200
+    assert paid.data["totalAmount"] == 4200
+    assert paid.data["scheduledAmount"] == 1000
+    assert paid.data["unscheduledAmount"] == 3200
+    assert paid.data["paidAmount"] == 1000
+    assert paid.data["outstandingAmount"] == 3200
+
+
+def test_an_instalment_beyond_the_price_is_refused_with_the_excess():
+    school = create_school("OSK Ponad Cene")
+    client, _ = _staff(school, "excess", OFFICE_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, total_price=4200)
+    url = INSTALMENTS_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
+
+    first = client.post(url, {"amount": 4000, "dueOn": "2026-09-01"}, format="json")
+    refused = client.post(url, {"amount": 500, "dueOn": "2026-10-01"}, format="json")
+    fitting = client.post(url, {"amount": 200, "dueOn": "2026-10-01"}, format="json")
+
+    assert first.status_code == 201
+    assert refused.status_code == 400
+    assert refused.data["amount"] == "Raty przekroczyłyby cenę kursu (4200 zł) o 300 zł."
+    assert fitting.status_code == 201
+    assert CourseInstallment.objects.filter(enrollment=enrollment).count() == 2
+
+
+def test_correcting_an_instalment_beyond_the_price_is_refused():
+    school = create_school("OSK Poprawka Ponad Cene")
+    client, _ = _staff(school, "correct", OFFICE_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, total_price=3000)
+    installment = CourseInstallment.objects.create(
+        enrollment=enrollment, amount=1000, due_on=date(2026, 9, 1)
+    )
+    CourseInstallment.objects.create(enrollment=enrollment, amount=1000, due_on=date(2026, 10, 1))
+    url = INSTALMENT_URL.format(
+        uuid=school.uuid, enrollment=enrollment.uuid, installment=installment.uuid
+    )
+
+    within = client.patch(url, {"amount": 2000, "dueOn": "2026-09-01"}, format="json")
+    beyond = client.patch(url, {"amount": 2500, "dueOn": "2026-09-01"}, format="json")
+    installment.refresh_from_db()
+
+    assert within.status_code == 200
+    assert beyond.status_code == 400
+    assert beyond.data["amount"] == "Raty przekroczyłyby cenę kursu (3000 zł) o 500 zł."
+    assert installment.amount == 2000
+
+
+def test_money_paid_before_import_counts_as_paid_but_not_as_scheduled():
+    school = create_school("OSK Import Raty")
+    client, _ = _staff(school, "prepaid", OFFICE_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, total_price=4200)
+    enrollment.prepaid_before_import = 1000
+    enrollment.save(update_fields=["prepaid_before_import"])
+
+    response = client.post(
+        INSTALMENTS_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"amount": 3200, "dueOn": "2026-09-01"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["paidAmount"] == 1000
+    assert response.data["outstandingAmount"] == 3200
+    assert response.data["unscheduledAmount"] == 1000
+
+
+def test_a_course_without_an_agreed_price_still_takes_instalments():
+    """Zero is a price not agreed yet: the office keeps a schedule until it is."""
+    school = create_school("OSK Bez Ceny Raty")
+    client, _ = _staff(school, "noprice", OFFICE_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, total_price=0)
+
+    response = client.post(
+        INSTALMENTS_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"amount": 900, "dueOn": "2026-09-01"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["scheduledAmount"] == 900
+    assert response.data["unscheduledAmount"] == 0
+
+
+def test_a_schedule_already_over_the_price_can_still_be_lowered():
+    school = create_school("OSK Za Duzy Harmonogram")
+    client, _ = _staff(school, "legacy", OFFICE_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, total_price=1000)
+    installment = CourseInstallment.objects.create(
+        enrollment=enrollment, amount=800, due_on=date(2026, 9, 1)
+    )
+    CourseInstallment.objects.create(enrollment=enrollment, amount=800, due_on=date(2026, 10, 1))
+
+    response = client.patch(
+        INSTALMENT_URL.format(
+            uuid=school.uuid, enrollment=enrollment.uuid, installment=installment.uuid
+        ),
+        {"amount": 500, "dueOn": "2026-09-01"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["scheduledAmount"] == 1300

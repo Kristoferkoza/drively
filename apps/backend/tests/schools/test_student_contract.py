@@ -80,6 +80,9 @@ def test_the_payment_terms_come_from_the_agreed_instalments():
 
     assert len(response.data["installments"]) == 1
     assert response.data["installments"][0]["note"] == "Zaliczka"
+    # The same coverage the instalment card states, so the two cannot disagree.
+    assert response.data["scheduledAmount"] == 1200
+    assert response.data["unscheduledAmount"] == 3300 - 1200
 
 
 def test_without_a_schedule_the_contract_stays_silent_about_instalments():

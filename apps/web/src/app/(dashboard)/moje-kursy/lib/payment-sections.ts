@@ -1,4 +1,5 @@
 import { BRAND_NAME } from '@/lib/brand';
+import { formatInstallmentCoverage } from '@/lib/course-installments';
 import { formatMoney } from '@/lib/formatters/money';
 import { getCoursePaymentStatusLabel } from '@/lib/status/payments';
 
@@ -16,8 +17,8 @@ interface CoursePaymentSections {
     schedule: PaymentRow[] | null;
 }
 
-// Two records, two labelled blocks: a refund of the first payment must not read
-// as part of an instalment that is overdue today.
+// Two labelled blocks: the checkout keeps its own status and refund, and the schedule
+// block states the course's totals, so a refund never reads as an overdue instalment.
 export const getCoursePaymentSections = (
     payment: MyCourse['payment'],
     installments: MyCourse['installments'],
@@ -57,6 +58,14 @@ export const getCoursePaymentSections = (
                       label: 'Pozostało',
                       value: formatMoney(installments.outstandingAmount),
                   },
+                  ...(installments.totalAmount > 0
+                      ? [
+                            {
+                                label: 'Raty pokrywają',
+                                value: formatInstallmentCoverage(installments),
+                            },
+                        ]
+                      : []),
               ]
             : null,
 });

@@ -95,8 +95,9 @@ def test_a_course_with_nothing_agreed_yet_reads_as_zero_not_as_missing():
 
     # No schedule yet is a real answer with real numbers, not a null the screen
     # has to translate into "Brak płatności" a second time.
-    assert summary["totalAmount"] == 0
-    assert summary["outstandingAmount"] == 0
+    assert summary["scheduledAmount"] == 0
+    assert summary["totalAmount"] == 4000
+    assert summary["outstandingAmount"] == 4000
     assert summary["installments"] == []
 
 
@@ -122,7 +123,8 @@ def test_a_checkout_purchase_and_a_cash_instalment_both_survive():
     # transaction once a schedule appears would take away a status and any
     # refund the learner already had.
     assert payload["payment"]["amount"] == 2000
-    assert payload["installments"]["totalAmount"] == 1000
+    assert payload["installments"]["scheduledAmount"] == 1000
+    assert payload["installments"]["paidAmount"] == 2000
 
 
 def test_the_detail_route_answers_the_same_as_the_list():
@@ -139,7 +141,7 @@ def test_the_detail_route_answers_the_same_as_the_list():
     response = authenticated_client(mine).get(reverse("my-course-detail", args=[enrollment.uuid]))
 
     assert response.status_code == 200
-    assert response.data["installments"]["totalAmount"] == 500
+    assert response.data["installments"]["scheduledAmount"] == 500
 
 
 def test_one_learner_does_not_read_another_learner_schedule():
@@ -152,5 +154,5 @@ def test_one_learner_does_not_read_another_learner_schedule():
 
     summary = _course_payload(mine)["installments"]
 
-    assert summary["totalAmount"] == 0
+    assert summary["scheduledAmount"] == 0
     assert len(_course_payload(theirs)["installments"]["installments"]) == 1

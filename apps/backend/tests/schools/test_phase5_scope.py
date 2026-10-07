@@ -116,7 +116,7 @@ def test_office_still_reads_the_instalment_schedule():
     )
 
     assert response.status_code == 200
-    assert response.data["totalAmount"] == 1000
+    assert response.data["scheduledAmount"] == 1000
 
 
 def test_instructor_document_list_covers_only_own_students():

@@ -41,10 +41,10 @@ def _state(*, has_overdue, received, agreed):
     return CourseSettlementState.PARTIALLY_PAID
 
 
-def get_course_settlement(enrollment, *, today=None):
+def get_course_settlement(enrollment, *, today=None, installments=None):
     """State and amounts of one course; reads prefetched ``installments`` when the caller loaded them."""
     today = today or timezone.localdate()
-    installments = list(enrollment.installments.all())
+    installments = list(enrollment.installments.all() if installments is None else installments)
     paid_installments = sum(item.amount for item in installments if item.is_paid)
     overdue_installments = [item for item in installments if installment_is_overdue(item, today)]
     received = paid_installments + _checkout_net(enrollment) + enrollment.prepaid_before_import

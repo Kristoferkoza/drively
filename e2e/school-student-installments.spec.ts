@@ -26,6 +26,7 @@ test("the instalment card states arrears without blocking anything", async ({
   // The card states the amount; the header badge reads the same course as overdue.
   await expect(page.getByText(/Zaległość\s\d/)).toBeVisible();
   await expect(page.getByText("Zaległość", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Raty pokrywają .+ z .+\.$/)).toBeVisible();
   await expect(
     page.getByText(/jazdy planujesz dalej/),
   ).toBeVisible();
@@ -33,9 +34,16 @@ test("the instalment card states arrears without blocking anything", async ({
   // The dialog collects the instalment; the date is a segmented field, not a
   // native date input (project rule).
   await page.getByRole("button", { name: "Dodaj ratę" }).first().click();
-  await expect(
-    page.getByRole("dialog").getByText("Nowa rata"),
-  ).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Nowa rata")).toBeVisible();
+
+  // A schedule above the course price is refused, and the office reads by how much.
+  await dialog.getByLabel("Kwota (zł)").fill("999999");
+  await dialog.getByRole("spinbutton", { name: "dzień, Termin płatności" }).fill("01");
+  await dialog.getByRole("spinbutton", { name: "miesiąc, Termin płatności" }).fill("12");
+  await dialog.getByRole("spinbutton", { name: "rok, Termin płatności" }).fill("2026");
+  await dialog.getByRole("button", { name: "Dodaj ratę" }).click();
+  await expect(page.getByText(/Raty przekroczyłyby cenę kursu \(.+\) o .+ zł\./)).toBeVisible();
   await page.getByRole("button", { name: "Anuluj" }).click();
 
   expectNoPageErrors(telemetry);

@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { formatInstallmentCoverage } from '@/lib/course-installments';
 import { formatMoney } from '@/lib/formatters/money';
 import type { FormState } from '@/types/form-state';
 
@@ -175,6 +176,11 @@ export const StudentInstallmentsCard = ({
                             {formatMoney(summary.outstandingAmount)}
                         </DetailItem>
                     </DetailList>
+                    {summary.totalAmount > 0 && (
+                        <p className="text-muted-foreground text-sm tabular-nums">
+                            Raty pokrywają {formatInstallmentCoverage(summary)}.
+                        </p>
+                    )}
 
                     <ul className="space-y-2">
                         {summary.installments.map((installment) => (

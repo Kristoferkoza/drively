@@ -216,8 +216,22 @@ Na zakladce **Formalnosci** szkola prowadzi harmonogram rat uzgodniony z
 kursantem: kwote, termin i opis kazdej raty. Wplate gotowka albo przelewem
 odnotowuje biuro osobnym przyciskiem - to **harmonogram, nie bramka platnosci**.
 
-Karta pokazuje, ile uzgodniono, ile wplacono i ile zostalo. Rata po terminie jest
-oznaczona, a nad lista pojawia sie ostrzezenie z laczna zalegloscia.
+Karta pokazuje, ile uzgodniono, ile wplacono i ile zostalo. „Uzgodniono” to cena
+kursu z zapisu, a nie suma rat, wiec po zaliczce 1000 zl przy cenie 4200 zl
+zostaje 3200 zl. „Wplacono” i „Pozostalo” licza sie tak samo jak stan platnosci
+kursu: raty zaplacone, checkout po zwrotach i wplata sprzed importu. Pod
+kwotami karta mowi, ile ceny pokrywaja raty („Raty pokrywaja 1000 zl z 4200 zl”).
+Rata po terminie jest oznaczona, a nad lista pojawia sie ostrzezenie z laczna
+zalegloscia.
+
+**Raty nie przekraczaja ceny.** Rate, ktora razem z pozostalymi ratami
+przekroczylaby cene uzgodniona przy zapisie, backend odrzuca z kwota nadwyzki
+(„Raty przekroczylyby cene kursu (4200 zl) o 300 zl.”), takze przy podwyzszeniu
+raty. Pieniadze wplacone poza ratami (checkout, wplata sprzed importu) licza sie
+do „Wplacono”, ale limitu rat nie zmniejszaja. Obnizenie raty zawsze przechodzi, wiec harmonogram
+sprzed tej zasady da sie zmniejszyc. Cena 0 zl oznacza cene jeszcze
+nieuzgodniona: taki kurs przyjmuje raty bez limitu, a karta nie pokazuje zdania
+o pokryciu.
 
 **Zaleglosc niczego nie blokuje.** Jazdy planuje sie dalej, a decyzje o
 wstrzymaniu szkolenia podejmuje szkola. Produkt, ktory odmawia nauki z powodu
@@ -250,10 +264,12 @@ miejsce na dwa podpisy.
 Ustawa **nie wymaga** pisemnej umowy - to wartosc dla kursanta, nie obowiazek
 prawny. Umowa porzadkuje to, co szkola i kursant i tak ustalili.
 
-Warunki platnosci biora sie z **harmonogramu rat**, wiec umowa i panel nie moga
-sie roznic co do tego, co uzgodniono. Gdy szkola nie ustalila rat, umowa podaje
-sama cene i o ratach milczy - wymyslenie warunkow, ktorych nikt nie uzgodnil,
-byloby gorsze niz ich brak.
+Warunki platnosci biora sie z **ceny kursu i harmonogramu rat**, a kwote, ktorej
+harmonogram nie pokrywa, umowa bierze z tego samego podsumowania rat co karta.
+Gdy harmonogram nie pokrywa calej ceny, umowa podaje sume harmonogramu i osobna
+linie z kwota, ktora pozostaje do uzgodnienia poza harmonogramem. Gdy szkola nie
+ustalila rat, umowa podaje sama cene i o ratach milczy - wymyslenie warunkow,
+ktorych nikt nie uzgodnil, byloby gorsze niz ich brak.
 
 Wzor jest **projektem do weryfikacji prawnej** i nosi to wprost w naglowku.
 Produkt nigdzie nie twierdzi, ze tresc zostala sprawdzona przez prawnika.

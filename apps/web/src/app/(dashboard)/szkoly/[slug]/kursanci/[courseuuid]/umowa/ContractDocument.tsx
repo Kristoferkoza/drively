@@ -3,7 +3,6 @@ import { DateTime } from '@/components/time/DateTime';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatNumber } from '@/lib/formatters/number';
 
-import { summarizeInstallmentSchedule } from './contract-helpers';
 import type { StudentContract } from './contract-schemas';
 
 export const ContractDocument = ({
@@ -11,10 +10,8 @@ export const ContractDocument = ({
 }: {
     contract: StudentContract;
 }) => {
-    const scheduleSummary = summarizeInstallmentSchedule(
-        contract.course.totalPrice,
-        contract.installments,
-    );
+    // A schedule agreed before the backend capped it at the price can still exceed it.
+    const overPrice = contract.scheduledAmount - contract.course.totalPrice;
 
     return (
         <article
@@ -126,11 +123,14 @@ export const ContractDocument = ({
                         </table>
                         <p className="text-sm">
                             Suma harmonogramu:{' '}
-                            <strong>{formatMoney(scheduleSummary.sum)}</strong>.
-                            {!scheduleSummary.coversPrice &&
-                                (scheduleSummary.difference > 0
-                                    ? ` Harmonogram nie pokrywa ${formatMoney(scheduleSummary.difference)} ceny szkolenia; ta kwota pozostaje do uzgodnienia poza harmonogramem.`
-                                    : ` Harmonogram przekracza cenę szkolenia o ${formatMoney(Math.abs(scheduleSummary.difference))}.`)}
+                            <strong>
+                                {formatMoney(contract.scheduledAmount)}
+                            </strong>
+                            .
+                            {contract.unscheduledAmount > 0 &&
+                                ` Harmonogram nie pokrywa ${formatMoney(contract.unscheduledAmount)} ceny szkolenia; ta kwota pozostaje do uzgodnienia poza harmonogramem.`}
+                            {overPrice > 0 &&
+                                ` Harmonogram przekracza cenę szkolenia o ${formatMoney(overPrice)}.`}
                         </p>
                     </>
                 ) : (

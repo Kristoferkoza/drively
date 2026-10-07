@@ -37,7 +37,8 @@ test("what the office records in cash, the learner reads in their account", asyn
   // its summary.
   await page.goto(`${card}/formalnosci`);
 
-  const amount = 700 + (Date.now() % 100);
+  // Small: every run adds one to the same demo course, and the schedule may not exceed its price.
+  const amount = 10 + (Date.now() % 10);
   await page.getByRole("button", { name: "Dodaj ratę" }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Kwota (zł)").fill(String(amount));
@@ -84,4 +85,5 @@ test("what the office records in cash, the learner reads in their account", asyn
   await expect(page.getByText("Uzgodniono", { exact: true })).toBeVisible();
   await expect(page.getByText("Wpłacono", { exact: true })).toBeVisible();
   await expect(page.getByText("Pozostało", { exact: true })).toBeVisible();
+  await expect(page.getByText("Raty pokrywają", { exact: true })).toBeVisible();
 });

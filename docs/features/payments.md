@@ -109,8 +109,9 @@ kursant płaci szkole poza systemem, gotówką albo przelewem, a biuro odnotowuj
 to jako raty na karcie kursanta, w zakładce **Formalności**.
 
 Kursant widzi ten sam harmonogram u siebie, na karcie kursu w **Moje kursy**:
-kwotę uzgodnioną, wpłaconą i pozostałą, a pod nimi listę rat z terminami i
-oznaczeniem, które są zapłacone, a które po terminie. Wcześniej ten ekran
+kwotę uzgodnioną (cenę kursu), wpłaconą i pozostałą, ile ceny pokrywają raty, a
+pod nimi listę rat z terminami i oznaczeniem, które są zapłacone, a które po
+terminie. Wcześniej ten ekran
 pokazywał wyłącznie transakcję z checkoutu, więc kursantowi zapisanemu przez
 szkołę mówił „Brak płatności", podczas gdy panel w tej samej chwili pokazywał
 kurs opłacony w części.

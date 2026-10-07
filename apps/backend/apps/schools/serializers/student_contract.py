@@ -43,3 +43,5 @@ class StudentContractSerializer(serializers.Serializer):
     student = ContractStudentSerializer()
     course = ContractCourseSerializer()
     installments = ContractInstallmentSerializer(many=True)
+    scheduledAmount = serializers.IntegerField()
+    unscheduledAmount = serializers.IntegerField()

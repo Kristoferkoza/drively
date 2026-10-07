@@ -4,10 +4,12 @@ Answers whether the learner is behind on what they agreed to pay, and never bloc
 """
 
 from django.db import transaction
+from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
-from ..models import CourseInstallment
+from ..models import CourseEnrollment, CourseInstallment
+from ..selectors.course_settlement import get_course_settlement
 from ..selectors.installments import installment_is_overdue
 from .course_closure import assert_enrollment_open
 
@@ -20,9 +22,10 @@ def build_installment_summary(enrollment, *, installments=None) -> dict:
         else list(CourseInstallment.objects.filter(enrollment=enrollment))
     )
     today = timezone.localdate()
-
-    total = sum(item.amount for item in records)
-    paid = sum(item.amount for item in records if item.is_paid)
+    # Agreed, received and remaining come from the course, not from the schedule:
+    # a deposit of 1000 on a 4200 course leaves 3200, not 0.
+    settlement = get_course_settlement(enrollment, today=today, installments=records)
+    scheduled = sum(item.amount for item in records)
     overdue = [item for item in records if installment_is_overdue(item, today)]
 
     return {
@@ -38,14 +41,38 @@ def build_installment_summary(enrollment, *, installments=None) -> dict:
             }
             for item in records
         ],
-        "totalAmount": total,
-        "paidAmount": paid,
-        "outstandingAmount": total - paid,
+        "totalAmount": settlement["agreed"],
+        "scheduledAmount": scheduled,
+        "unscheduledAmount": max(settlement["agreed"] - scheduled, 0),
+        "paidAmount": settlement["received"],
+        "outstandingAmount": settlement["remaining"],
         "overdueCount": len(overdue),
-        "overdueAmount": sum(item.amount for item in overdue),
+        "overdueAmount": settlement["overdue"],
         # The panel names the policy; it does not hold a second copy of it.
         "blocksScheduling": False,
     }
+
+
+def _assert_within_price(enrollment, amount, *, replacing=None):
+    """Instalments never add up to more than the price agreed at enrolment."""
+    # The course row lock makes two instalments agreed at once add up before either is saved.
+    price = (
+        CourseEnrollment.objects.select_for_update(of=("self",))
+        .values_list("total_price", flat=True)
+        .get(pk=enrollment.pk)
+    )
+    # Zero is a price not agreed yet, so there is nothing to hold the schedule to.
+    if price == 0:
+        return
+    others = CourseInstallment.objects.filter(enrollment=enrollment)
+    if replacing is not None:
+        others = others.exclude(pk=replacing.pk)
+    excess = (others.aggregate(total=Sum("amount"))["total"] or 0) + amount - price
+    if excess > 0:
+        raise DRFValidationError(
+            {"amount": f"Raty przekroczyłyby cenę kursu ({price} zł) o {excess} zł."},
+            code="installments_exceed_price",
+        )
 
 
 @transaction.atomic
@@ -56,6 +83,7 @@ def add_installment(enrollment, *, amount, due_on, note="", created_by=None):
         )
     # A closed course still has its history, but nothing new is agreed on it.
     assert_enrollment_open(enrollment)
+    _assert_within_price(enrollment, amount)
 
     return CourseInstallment.objects.create(
         enrollment=enrollment,
@@ -116,6 +144,9 @@ def update_installment(installment, *, amount, due_on, note=""):
             {"detail": "Rata jest już opłacona. Cofnij wpłatę, aby ją poprawić."},
             code="installment_already_paid",
         )
+    # Lowering an instalment is always allowed, so a schedule agreed before the cap can shrink.
+    if amount > locked.amount:
+        _assert_within_price(locked.enrollment, amount, replacing=locked)
 
     locked.amount = amount
     locked.due_on = due_on

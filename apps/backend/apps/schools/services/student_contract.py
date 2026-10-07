@@ -11,6 +11,7 @@ from .document_templates import (
     describe_template,
     get_template,
 )
+from .installments import build_installment_summary
 
 PRIVACY_NOTICE_VERSION = (
     "informacja o przetwarzaniu danych · wersja robocza v1 (2026-07), "
@@ -39,6 +40,7 @@ def build_student_contract(enrollment) -> dict:
     student = enrollment.user
     school = enrollment.school
     installments = list(CourseInstallment.objects.filter(enrollment=enrollment))
+    summary = build_installment_summary(enrollment, installments=installments)
     template = get_template(STUDENT_CONTRACT)
 
     payload = {
@@ -79,6 +81,8 @@ def build_student_contract(enrollment) -> dict:
             }
             for item in installments
         ],
+        "scheduledAmount": summary["scheduledAmount"],
+        "unscheduledAmount": summary["unscheduledAmount"],
     }
 
     assert_required_fields(template, payload)

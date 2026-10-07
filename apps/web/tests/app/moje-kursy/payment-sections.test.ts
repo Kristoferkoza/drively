@@ -4,9 +4,12 @@ import { describe, it } from 'node:test';
 
 import { getCoursePaymentSections } from '@/app/(dashboard)/moje-kursy/lib/payment-sections';
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
+import { formatMoney } from '@/lib/formatters/money';
 
 const schedule = {
-    totalAmount: 3000,
+    totalAmount: 4200,
+    scheduledAmount: 3000,
+    unscheduledAmount: 1200,
     paidAmount: 1000,
     outstandingAmount: 2000,
     installments: [
@@ -17,6 +20,8 @@ const schedule = {
 
 const noSchedule = {
     totalAmount: 0,
+    scheduledAmount: 0,
+    unscheduledAmount: 0,
     paidAmount: 0,
     outstandingAmount: 0,
     installments: [],
@@ -43,7 +48,12 @@ describe('course payment section', () => {
             'Zapłacono w Drively',
             'Zwrócono',
         ]);
-        assert.deepEqual(labels(plan), ['Uzgodniono', 'Wpłacono', 'Pozostało']);
+        assert.deepEqual(labels(plan), [
+            'Uzgodniono',
+            'Wpłacono',
+            'Pozostało',
+            'Raty pokrywają',
+        ]);
         assert.ok(!labels(plan)?.includes('Zwrócono'));
     });
 
@@ -54,7 +64,21 @@ describe('course payment section', () => {
         );
 
         assert.equal(initial, null);
-        assert.deepEqual(labels(plan), ['Uzgodniono', 'Wpłacono', 'Pozostało']);
+        assert.deepEqual(labels(plan), [
+            'Uzgodniono',
+            'Wpłacono',
+            'Pozostało',
+            'Raty pokrywają',
+        ]);
+    });
+
+    it('says how much of the course price the instalments cover', () => {
+        const { schedule: plan } = getCoursePaymentSections(null, schedule);
+
+        assert.equal(
+            plan?.find((row) => row.label === 'Raty pokrywają')?.value,
+            `${formatMoney(3000)} z ${formatMoney(4200)}`,
+        );
     });
 
     it('has no schedule block when the office agreed no instalments', () => {

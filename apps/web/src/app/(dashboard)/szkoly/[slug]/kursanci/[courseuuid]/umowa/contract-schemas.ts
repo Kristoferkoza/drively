@@ -41,6 +41,9 @@ const studentContractSchema = z.object({
             note: z.string(),
         }),
     ),
+    // From the instalment summary the panel card reads, not recounted here.
+    scheduledAmount: z.number(),
+    unscheduledAmount: z.number(),
 });
 
 export const rawStudentContractSchema = createRawSchema(studentContractSchema);

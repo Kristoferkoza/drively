@@ -14,6 +14,8 @@ class CourseInstallmentSerializer(serializers.Serializer):
 class CourseInstallmentSummarySerializer(serializers.Serializer):
     installments = CourseInstallmentSerializer(many=True)
     totalAmount = serializers.IntegerField()
+    scheduledAmount = serializers.IntegerField()
+    unscheduledAmount = serializers.IntegerField()
     paidAmount = serializers.IntegerField()
     outstandingAmount = serializers.IntegerField()
     overdueCount = serializers.IntegerField()
