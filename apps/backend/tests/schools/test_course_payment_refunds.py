@@ -256,20 +256,20 @@ def test_students_roster_filters_and_reports_refunded_payment():
 
     filtered = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/students/",
-        {"paymentStatus": "REFUNDED"},
+        {"paymentStatus": "MISSING"},
     )
     assert filtered.status_code == 200
     items = filtered.data["items"]
     assert len(items) == 1
     roster_payment = items[0]["payment"]
-    assert roster_payment["status"] == "REFUNDED"
+    assert roster_payment["status"] == "MISSING"
     assert roster_payment["refundedAmount"] == 3200
     assert roster_payment["refundedAt"] is not None
 
     detail = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
     assert detail.status_code == 200
     risk_codes = {risk["code"] for risk in detail.data["risks"]}
-    assert "PAYMENT_REFUNDED" in risk_codes
+    assert "PAYMENT_MISSING" in risk_codes
     ledger = detail.data["payments"]
     assert ledger[0]["refundedAmount"] == 3200
     timeline_types = {event["type"] for event in detail.data["timeline"]}

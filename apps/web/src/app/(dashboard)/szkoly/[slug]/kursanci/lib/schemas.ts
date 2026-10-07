@@ -16,7 +16,10 @@ import {
     schoolSlugSchema,
 } from '@/lib/schemas/transforms';
 import { courseStatusSchema } from '@/lib/status/courses';
-import { paymentStatusSchema } from '@/lib/status/payments';
+import {
+    courseSettlementStateSchema,
+    paymentStatusSchema,
+} from '@/lib/status/payments';
 import { formalitiesStatusSchema } from '@/lib/status/readiness';
 
 const courseProgressSectionSchema = z.object({
@@ -33,7 +36,7 @@ const courseProgressSchema = z.object({
 // The amount is `null` for a subject without `finances:view`, the
 // payment status stays because it is operational. See docs/development/data-sensitivity.md
 const coursePaymentSchema = z.object({
-    status: paymentStatusSchema,
+    status: courseSettlementStateSchema,
     amount: z.number().int().min(0).nullable(),
     refundedAmount: z.number().int().min(0).nullable(),
     paidAt: dateTimeSchema.nullable(),

@@ -97,11 +97,21 @@ describe('countBlockingFormalities', () => {
 
 describe('paymentStatus', () => {
     it('treats a course with no payment as something to chase, not an error', () => {
-        expect(paymentStatus('MISSING').tone).toBe('warning');
+        expect(paymentStatus('MISSING')).toEqual({
+            label: 'Brak wpłat',
+            tone: 'pending',
+        });
     });
 
     it('reads a settled course as settled', () => {
-        expect(paymentStatus('SUCCEEDED').tone).toBe('success');
+        expect(paymentStatus('PAID').tone).toBe('success');
+    });
+
+    it('puts an overdue instalment above everything else', () => {
+        expect(paymentStatus('OVERDUE')).toEqual({
+            label: 'Zaległość',
+            tone: 'destructive',
+        });
     });
 });
 

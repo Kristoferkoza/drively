@@ -46,6 +46,7 @@ def get_active_instructor_assignment_proposal_queryset():
 
 def with_waiting_instructor_queue_context(queryset):
     return queryset.prefetch_related(
+        "installments",
         Prefetch(
             "instructor_assignment_proposals",
             queryset=get_active_instructor_assignment_proposal_queryset().order_by(

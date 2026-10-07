@@ -104,7 +104,7 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
         "assignmentNote": "",
     }
     assert item["progress"]["practice"] == {"done": 8, "required": 30}
-    assert item["payment"]["status"] == "SUCCEEDED"
+    assert item["payment"]["status"] == "PAID"
     assert item["lessons"]["completed"] == 1
 
 
@@ -1242,7 +1242,7 @@ def test_school_student_detail_returns_operational_risks():
 
     assert response.status_code == 200
     risk_codes = {risk["code"] for risk in response.data["risks"]}
-    assert "PAYMENT_FAILED" in risk_codes
+    assert "PAYMENT_MISSING" in risk_codes
     assert "FIRST_LESSON_NOT_SCHEDULED" in risk_codes
     assert "MANY_CANCELLED_LESSONS" in risk_codes
     assert "PRACTICE_HOURS_LOW_BEFORE_EXAM" in risk_codes

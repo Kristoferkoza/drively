@@ -71,6 +71,51 @@ export const getPaymentStatusFilterLabel = (status: PaymentStatus): string =>
 export const getPaymentStatusVariant = (status: PaymentStatus): BadgeVariant =>
     safeGet(PAYMENT_STATUS, status)?.variant ?? 'secondary';
 
+// Where a course's money stands across instalments, the checkout and money paid
+// before import; the backend derives it (`selectors/course_settlement.py`).
+export const courseSettlementStateSchema = z.enum([
+    'OVERDUE',
+    'PAID',
+    'PARTIALLY_PAID',
+    'MISSING',
+]);
+export type CourseSettlementState = z.infer<typeof courseSettlementStateSchema>;
+
+const COURSE_SETTLEMENT_STATE: Record<
+    CourseSettlementState,
+    Omit<PaymentPresentation, 'masculineLabel'>
+> = {
+    OVERDUE: {
+        label: 'Zaległość',
+        pluralLabel: 'Z zaległością',
+        variant: 'destructive',
+    },
+    PAID: { label: 'Opłacona', pluralLabel: 'Opłacone', variant: 'success' },
+    PARTIALLY_PAID: {
+        label: 'Częściowo opłacona',
+        pluralLabel: 'Częściowo opłacone',
+        variant: 'warning',
+    },
+    MISSING: {
+        label: 'Brak wpłat',
+        pluralLabel: 'Brak wpłat',
+        variant: 'pending',
+    },
+};
+
+export const getCourseSettlementLabel = (
+    state: CourseSettlementState,
+): string => safeGet(COURSE_SETTLEMENT_STATE, state)?.label ?? state;
+
+export const getCourseSettlementFilterLabel = (
+    state: CourseSettlementState,
+): string => safeGet(COURSE_SETTLEMENT_STATE, state)?.pluralLabel ?? state;
+
+export const getCourseSettlementVariant = (
+    state: CourseSettlementState,
+): BadgeVariant =>
+    safeGet(COURSE_SETTLEMENT_STATE, state)?.variant ?? 'secondary';
+
 // An absent status used to fall back to the active one, so a school the provider
 // had not confirmed read as confirmed. Absence is a state with its own name here,
 // never a default. The maps mirror the backend choices and a test catches drift.

@@ -35,6 +35,11 @@ export const PAIRS = [
     mobile: { file: "apps/mobile/src/features/courses/readiness.ts", map: "DOCUMENT_STATE" },
   },
   {
+    name: "course-settlement",
+    web: { file: "apps/web/src/lib/status/payments.ts", map: "COURSE_SETTLEMENT_STATE" },
+    mobile: { file: "apps/mobile/src/features/students/formalities.ts", map: "PAYMENT_STATUS" },
+  },
+  {
     name: "checkout-session-status",
     web: { file: "apps/web/src/lib/payments/labels/checkout-sessions.ts", map: "PAYMENT_CHECKOUT_STATUS" },
     mobile: { file: "apps/mobile/src/features/payments/presentation.ts", map: "STATUS" },

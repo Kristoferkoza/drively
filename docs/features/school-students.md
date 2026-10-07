@@ -88,11 +88,33 @@ Liste mozna filtrowac i sortowac:
 - **kategoria** prawa jazdy,
 - **status** kursanta - „Aktywny”, „Zawieszony” albo „Zakończony”, tymi samymi słowami co plakietka w wierszu i w aplikacji mobilnej,
 - **instruktor**,
-- **płatność** - „Opłacona”, „Częściowo zwrócona”, „Zwrócona”, „Odrzucona” albo „Brak płatności”, tymi samymi słowami co plakietka,
+- **płatność** - „Z zaległością”, „Opłacone”, „Częściowo opłacone” albo „Brak wpłat”, czyli stan rozliczenia kursu opisany niżej, tymi samymi słowami co plakietka,
 - **postep**,
 - **sortowanie**.
 
 Filtry sa zapamietane w adresie strony, a dluga lista jest stronicowana.
+
+### Stan płatności kursu
+
+Plakietka w kolumnie „Płatność”, nagłówek karty kursanta, filtr płatności,
+licznik „Do sprawdzenia płatność”, ryzyka kursanta i etapy lejka czytają jeden
+stan, który liczy backend. Wpłacone pieniądze to suma zapłaconych rat, płatności
+z checkoutu po odjęciu zwrotów i wpłaty sprzed importu. Stany sprawdzane są w tej
+kolejności:
+
+1. **Zaległość** - kurs ma ratę po terminie, niezależnie od reszty wpłat,
+2. **Brak wpłat** - szkoła nie odnotowała jeszcze żadnych pieniędzy,
+3. **Opłacona** - wpłaty pokrywają cenę kursu,
+4. **Częściowo opłacona** - wpłacono część ceny.
+
+Odnotowanie wpłaty raty zmienia więc stan od razu, także przy kursancie
+zapisanym z panelu, który nigdy nie przeszedł przez checkout. Zwrot z checkoutu
+tylko obniża sumę wpłat, a raty odnotowane przez szkołę liczą się dalej. Licznik
+„Do sprawdzenia płatność” liczy kursy, które nie są opłacone. Rata po terminie
+daje ryzyko „Rata po terminie”, a kurs bez wpłat ryzyko „Brak wpłat za kurs”. W
+lejku „Nowy zapis” to kurs bez wpłat, a „Płatność” to kurs z ratą po terminie.
+Rejestr płatności na karcie dalej pokazuje każdą transakcję z jej własnym statusem
+(„Opłacona”, „Zwrócona”, „Odrzucona”).
 Dwa kursy jednego kursanta mają ustaloną kolejność, od najnowszego, tak samo
 jak w oknie planowania jazdy.
 

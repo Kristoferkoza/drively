@@ -54,16 +54,13 @@ export function countBlockingFormalities(
     ).length;
 }
 
+// The course's settlement, which the backend derives from instalments, the checkout
+// and money paid before import (`selectors/course_settlement.py`).
 const PAYMENT_STATUS: Record<string, { label: string; tone: Tone }> = {
-    MISSING: { label: 'Bez płatności', tone: 'warning' },
-    PENDING: { label: 'W trakcie', tone: 'pending' },
-    REQUIRES_ACTION: { label: 'Wymaga potwierdzenia', tone: 'warning' },
-    SUCCEEDED: { label: 'Opłacone', tone: 'success' },
-    FAILED: { label: 'Nieudane', tone: 'destructive' },
-    CANCELLED: { label: 'Anulowane', tone: 'secondary' },
-    EXPIRED: { label: 'Wygasłe', tone: 'secondary' },
-    REFUNDED: { label: 'Zwrócone', tone: 'secondary' },
-    PARTIALLY_REFUNDED: { label: 'Częściowy zwrot', tone: 'secondary' },
+    OVERDUE: { label: 'Zaległość', tone: 'destructive' },
+    PAID: { label: 'Opłacona', tone: 'success' },
+    PARTIALLY_PAID: { label: 'Częściowo opłacona', tone: 'warning' },
+    MISSING: { label: 'Brak wpłat', tone: 'pending' },
 };
 
 export function paymentStatus(status: string): { label: string; tone: Tone } {

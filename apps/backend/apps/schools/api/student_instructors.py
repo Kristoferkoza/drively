@@ -120,7 +120,7 @@ class SchoolStudentInstructorAssignmentView(APIView):
                 lock_scoped_enrollment(membership),
                 uuid=enrollment_uuid,
             )
-        qs = get_school_student_enrollments(membership)
+        qs = get_school_student_enrollments(membership).prefetch_related("installments")
         return get_object_or_404(qs, uuid=enrollment_uuid)
 
     def get(self, request, school_uuid, enrollment_uuid):
@@ -170,7 +170,7 @@ class SchoolStudentInstructorProposalView(APIView):
 
     def _get_enrollment(self, membership, enrollment_uuid):
         return get_object_or_404(
-            get_school_student_enrollments(membership),
+            get_school_student_enrollments(membership).prefetch_related("installments"),
             uuid=enrollment_uuid,
         )
 

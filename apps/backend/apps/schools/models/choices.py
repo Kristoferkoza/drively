@@ -47,6 +47,18 @@ COURSE_PAYMENT_PAID_STATUSES = (
 )
 
 
+class CourseSettlementState(models.TextChoices):
+    """Where a course's money stands, from instalments, the checkout and money paid before import.
+
+    Not stored: `selectors.course_settlement` derives it, in the order an overdue instalment first.
+    """
+
+    OVERDUE = "OVERDUE", "Zaległość"
+    PAID = "PAID", "Opłacona"
+    PARTIALLY_PAID = "PARTIALLY_PAID", "Częściowo opłacona"
+    MISSING = "MISSING", "Brak wpłat"
+
+
 class CourseInstructorAssignmentHistoryAction(models.TextChoices):
     ASSIGNED = "ASSIGNED", "Przypisano instruktora"
     CHANGED = "CHANGED", "Zmieniono instruktora"

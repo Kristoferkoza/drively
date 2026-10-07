@@ -9,9 +9,10 @@ from ..models import (
     CourseDocumentStatus,
     CourseExamStatus,
     CourseExamType,
-    CoursePaymentStatus,
+    CourseSettlementState,
     DrivingLessonStatus,
 )
+from ..selectors.course_settlement import get_course_settlement
 from ..selectors.enrollment_state import has_instructor
 from ..selectors.student_instructor_queue import instructor_proposal_is_active
 from ..services.readiness import get_course_document_meta, get_required_course_document_types
@@ -153,60 +154,27 @@ def _append_document_risks(risks, enrollment):
 
 
 def _append_payment_risks(risks, enrollment):
-    payment = getattr(enrollment, "payment", None)
-    if payment is None:
+    # The same state the roster and its filter show; a refund only lowers what was received.
+    state = get_course_settlement(enrollment)["state"]
+    if state == CourseSettlementState.OVERDUE:
+        _append_risk(
+            risks,
+            code="PAYMENT_OVERDUE",
+            severity="HIGH",
+            category="PAYMENT",
+            title="Rata po terminie",
+            description="Kursant ma ratę po terminie płatności, ustal z nim spłatę.",
+            action_label="Sprawdź raty",
+        )
+    elif state == CourseSettlementState.MISSING:
         _append_risk(
             risks,
             code="PAYMENT_MISSING",
             severity="MEDIUM",
             category="PAYMENT",
-            title="Brak płatności dla kursu",
-            description=(
-                "Kurs nie ma powiązanej płatności, więc biuro powinno sprawdzić rozliczenie."
-            ),
+            title="Brak wpłat za kurs",
+            description="Szkoła nie odnotowała jeszcze żadnej wpłaty za ten kurs.",
             action_label="Sprawdź płatność",
-        )
-        return
-
-    if payment.status == CoursePaymentStatus.FAILED:
-        _append_risk(
-            risks,
-            code="PAYMENT_FAILED",
-            severity="HIGH",
-            category="PAYMENT",
-            title="Płatność odrzucona",
-            description=("Płatność za kurs zakończyła się błędem i wymaga kontaktu z kursantem."),
-            action_label="Przypomnij o płatności",
-        )
-        return
-
-    if payment.status == CoursePaymentStatus.REFUNDED:
-        _append_risk(
-            risks,
-            code="PAYMENT_REFUNDED",
-            severity="HIGH",
-            category="PAYMENT",
-            title="Płatność zwrócona w całości",
-            description=(
-                "Kurs nie ma już pokrycia w płatności, ustal z kursantem dalszy "
-                "przebieg kursu i rozliczenie."
-            ),
-            action_label="Sprawdź rozliczenie",
-        )
-        return
-
-    if payment.status == CoursePaymentStatus.PARTIALLY_REFUNDED:
-        _append_risk(
-            risks,
-            code="PAYMENT_PARTIALLY_REFUNDED",
-            severity="MEDIUM",
-            category="PAYMENT",
-            title="Płatność częściowo zwrócona",
-            description=(
-                "Część płatności za kurs została zwrócona, sprawdź, czy zakres "
-                "kursu i rozliczenie są aktualne."
-            ),
-            action_label="Sprawdź rozliczenie",
         )
 
 

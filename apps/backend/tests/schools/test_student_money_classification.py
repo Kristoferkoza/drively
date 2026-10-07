@@ -72,7 +72,7 @@ def test_instructor_sees_the_roster_but_not_the_money(school_with_paid_student):
     assert item["totalPrice"] is None
     assert item["payment"]["amount"] is None
     # Operational half survives: the office still schedules around payment state.
-    assert item["payment"]["status"] == "SUCCEEDED"
+    assert item["payment"]["status"] == "PAID"
     assert item["fullName"]
 
 

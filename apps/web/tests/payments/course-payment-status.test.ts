@@ -6,6 +6,8 @@ import { financePaymentSchema } from '@/app/(dashboard)/szkoly/[slug]/finanse/li
 import { studentPaymentOptions } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/constants';
 import {
     getCoursePaymentStatusLabel,
+    getCourseSettlementLabel,
+    getCourseSettlementVariant,
     getPaymentStatusFilterLabel,
     getPaymentStatusLabel,
     getPaymentStatusVariant,
@@ -36,13 +38,28 @@ describe('course payment refund statuses', () => {
         assert.equal(getCoursePaymentStatusLabel('FAILED'), 'Odrzucony');
     });
 
-    // The finance list and the student list filter the same payment domain,
-    // so their options are pinned to each other.
-    it('both payment filters word the domain the same way', () => {
+    // The roster filters a course's settlement, the finance list one checkout's status.
+    it('the roster filter offers the four settlement states in their order', () => {
         assert.deepEqual(
-            studentPaymentOptions.map((option) => option.label),
-            financeStatusOptions.map((option) => option.label),
+            studentPaymentOptions.map((option) => [option.value, option.label]),
+            [
+                ['OVERDUE', 'Z zaległością'],
+                ['PAID', 'Opłacone'],
+                ['PARTIALLY_PAID', 'Częściowo opłacone'],
+                ['MISSING', 'Brak wpłat'],
+            ],
         );
+        assert.notDeepEqual(
+            studentPaymentOptions.map((option) => option.value),
+            financeStatusOptions.map((option) => option.value),
+        );
+    });
+
+    it('a settlement state reads as the payment of the course', () => {
+        assert.equal(getCourseSettlementLabel('OVERDUE'), 'Zaległość');
+        assert.equal(getCourseSettlementLabel('MISSING'), 'Brak wpłat');
+        assert.equal(getCourseSettlementVariant('OVERDUE'), 'destructive');
+        assert.equal(getCourseSettlementVariant('PAID'), 'success');
     });
 
     it('the feminine set stays feminine and the two remain distinct', () => {

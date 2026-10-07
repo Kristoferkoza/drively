@@ -19,6 +19,7 @@ from apps.schools.models import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
+    CourseInstallment,
     CoursePayment,
     CoursePaymentStatus,
     SchoolStaffDataScope,
@@ -135,7 +136,7 @@ def test_a_signup_that_never_paid_is_a_new_signup(school):
     assert _stage_of(enrollment) == "NEW"
 
 
-def test_a_started_but_unpaid_payment_is_the_payment_stage(school):
+def test_a_failed_checkout_alone_is_still_a_new_signup(school):
     enrollment = _enroll(school, paid=False, requirements_done=False)
     CoursePayment.objects.create(
         user=enrollment.user,
@@ -145,7 +146,46 @@ def test_a_started_but_unpaid_payment_is_the_payment_stage(school):
         provider_reference="pipeline-unpaid",
     )
 
+    assert _stage_of(enrollment) == "NEW"
+
+
+def test_an_overdue_instalment_is_the_payment_stage(school):
+    enrollment = _enroll(school, requirements_done=False)
+    CourseInstallment.objects.create(
+        enrollment=enrollment,
+        amount=500,
+        due_on=timezone.localdate() - timedelta(days=1),
+    )
+
     assert _stage_of(enrollment) == "PAYMENT"
+
+
+def test_the_report_reads_overdue_instalments_on_its_own_day(school):
+    enrollment = _enroll(school, requirements_done=False)
+    due_on = timezone.localdate() + timedelta(days=5)
+    CourseInstallment.objects.create(enrollment=enrollment, amount=500, due_on=due_on)
+
+    def stage_on(day):
+        return (
+            annotate_pipeline_stage(CourseEnrollment.objects.filter(pk=enrollment.pk), today=day)
+            .values_list("pipeline_stage", flat=True)
+            .first()
+        )
+
+    assert stage_on(due_on) != "PAYMENT"
+    assert stage_on(due_on + timedelta(days=1)) == "PAYMENT"
+
+
+def test_a_paid_instalment_moves_a_signup_on_from_new(school):
+    enrollment = _enroll(school, paid=False, requirements_done=False)
+    CourseInstallment.objects.create(
+        enrollment=enrollment,
+        amount=500,
+        due_on=timezone.localdate() + timedelta(days=10),
+        paid_at=timezone.now(),
+    )
+
+    assert _stage_of(enrollment) == "FORMALITIES"
 
 
 def test_a_missing_medical_certificate_holds_the_course_in_formalities(school):

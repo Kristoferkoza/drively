@@ -135,7 +135,7 @@ describe('fetchSchoolStudent', () => {
         mockFetchJson({
             ...RAW_DETAIL,
             payment: {
-                status: 'PARTIALLY_REFUNDED',
+                status: 'PARTIALLY_PAID',
                 amount: null,
                 refundedAmount: null,
                 paidAt: '2026-07-20T22:01:38.212297Z',
@@ -148,7 +148,7 @@ describe('fetchSchoolStudent', () => {
 
         // Withheld is not absent: nulls have to survive the schema so the screen
         // can say who may see the amounts instead of printing a blank.
-        expect(student.payment?.status).toBe('PARTIALLY_REFUNDED');
+        expect(student.payment?.status).toBe('PARTIALLY_PAID');
         expect(student.payment?.amount).toBeNull();
     });
 });

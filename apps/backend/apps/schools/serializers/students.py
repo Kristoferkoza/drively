@@ -11,6 +11,7 @@ from ..models import (
 )
 from ..presenters.enrollments import build_enrollment_progress
 from ..presenters.users import get_user_display_name
+from ..selectors.course_settlement import get_course_settlement
 from ..selectors.theory import get_theory_attendance_summary
 from ..sensitivity import can_read_sensitivity
 from .enrollments.instructors import get_enrollment_instructor_payload
@@ -119,10 +120,13 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
         """
         payment = getattr(enrollment, "payment", None)
         can_read_money = self._can_read_money()
+        # Instalments, the checkout and money paid before import, not the checkout alone:
+        # a pilot school records instalments and has no checkout at all.
+        status = get_course_settlement(enrollment)["state"]
 
         if payment is None:
             return {
-                "status": "MISSING",
+                "status": status,
                 "amount": enrollment.total_price if can_read_money else None,
                 "refundedAmount": 0 if can_read_money else None,
                 "paidAt": None,
@@ -130,7 +134,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
             }
 
         return {
-            "status": payment.status,
+            "status": status,
             "amount": payment.amount if can_read_money else None,
             "refundedAmount": payment.refunded_amount if can_read_money else None,
             "paidAt": payment.paid_at,

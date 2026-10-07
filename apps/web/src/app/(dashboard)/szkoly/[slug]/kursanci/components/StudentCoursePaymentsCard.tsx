@@ -7,11 +7,15 @@ import {
 import { EmptyState } from '@/components/EmptyState';
 import { RecordRow } from '@/components/RecordRow';
 import { DateTime } from '@/components/time/DateTime';
+import { Badge } from '@/components/ui/badge';
 
 import { formatMoney } from '@/lib/formatters/money';
+import {
+    getPaymentStatusLabel,
+    getPaymentStatusVariant,
+} from '@/lib/status/payments';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
-import { PaymentStatusBadge } from './PaymentStatusBadge';
 
 interface StudentCoursePaymentsCardProps {
     payments: SchoolStudentDetail['payments'];
@@ -64,7 +68,12 @@ export const StudentCoursePaymentsCard = ({
                                 </div>
                             )}
                         </div>
-                        <PaymentStatusBadge status={payment.status} />
+                        {/* One checkout's own status; the course's settlement is on the card header. */}
+                        <Badge
+                            variant={getPaymentStatusVariant(payment.status)}
+                        >
+                            {getPaymentStatusLabel(payment.status)}
+                        </Badge>
                     </RecordRow>
                 ))}
             </div>

@@ -115,6 +115,11 @@ pokazywał wyłącznie transakcję z checkoutu, więc kursantowi zapisanemu prze
 szkołę mówił „Brak płatności", podczas gdy panel w tej samej chwili pokazywał
 kurs opłacony w części.
 
+W panelu szkoły raty, checkout i wpłata sprzed importu składają się na jeden stan
+rozliczenia kursu („Zaległość”, „Opłacona”, „Częściowo opłacona”, „Brak wpłat”),
+który czytają lista kursantów, karta, filtr, licznik i ryzyka; reguły opisuje
+`school-students.md`, sekcja „Stan płatności kursu”.
+
 Opis raty widzi wyłącznie biuro. To pole, w którym szkoła pisze do samej siebie,
 i nie jest przeznaczone dla kursanta.
 

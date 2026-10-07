@@ -11,8 +11,8 @@ import type { TabOption } from '@/components/tab-nav';
 
 import { courseStatusSchema, getCourseStatusLabel } from '@/lib/status/courses';
 import {
-    getPaymentStatusFilterLabel,
-    paymentStatusValues,
+    courseSettlementStateSchema,
+    getCourseSettlementFilterLabel,
 } from '@/lib/status/payments';
 
 // A learner's status is the status of their course, read off the same wire values.
@@ -26,10 +26,9 @@ export const studentInstructorOptions = [
     { value: 'unassigned', label: 'Bez instruktora' },
 ] satisfies SelectOption[];
 
-export const studentPaymentOptions = paymentStatusValues.map((value) => ({
-    value,
-    label: getPaymentStatusFilterLabel(value),
-})) satisfies SelectOption[];
+export const studentPaymentOptions = courseSettlementStateSchema.options.map(
+    (value) => ({ value, label: getCourseSettlementFilterLabel(value) }),
+) satisfies SelectOption[];
 
 export const studentProgressOptions = [
     { value: 'practice_completed', label: 'Praktyka ukończona' },

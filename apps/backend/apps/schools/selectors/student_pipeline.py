@@ -19,6 +19,7 @@ from django.db.models import (
     Value,
     When,
 )
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from ..date_windows import month_window_start
@@ -32,10 +33,13 @@ from ..models import (
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
+    CourseInstallment,
+    CourseSettlementState,
     DrivingLesson,
     DrivingLessonStatus,
 )
 from .analytics_scope import visible_enrollments
+from .course_settlement import SETTLEMENT_STATE_ANNOTATION, annotate_course_settlement
 from .enrollment_state import practice_completed_q, without_instructor_q
 
 # Closed courses are reported for a year back. Live ones are reported however old
@@ -91,7 +95,7 @@ STAGES: tuple[PipelineStage, ...] = (
     PipelineStage(
         code="NEW",
         label="Nowy zapis",
-        condition=Q(payment__isnull=True),
+        condition=Q(**{SETTLEMENT_STATE_ANNOTATION: CourseSettlementState.MISSING}),
         entry_field="created_at",
         # Three days without the office reaching a new sign-up is the point at
         # which people go and enrol somewhere else.
@@ -100,7 +104,7 @@ STAGES: tuple[PipelineStage, ...] = (
     PipelineStage(
         code="PAYMENT",
         label="Płatność",
-        condition=Q(payment__paid_at__isnull=True),
+        condition=Q(**{SETTLEMENT_STATE_ANNOTATION: CourseSettlementState.OVERDUE}),
         entry_field="created_at",
         overdue_days=7,
     ),
@@ -181,7 +185,7 @@ def resolve_stage_code(raw_value) -> str | None:
 _window_start = partial(month_window_start, months=WINDOW_MONTHS)
 
 
-def annotate_pipeline_stage(queryset):
+def annotate_pipeline_stage(queryset, *, today=None):
     """Attach the stage, and the moment the course entered it, to every row.
 
     Two `CASE` expressions over the same ordered conditions, so the stage and its clock can never disagree about which branch a row took.
@@ -200,7 +204,7 @@ def annotate_pipeline_stage(queryset):
         status=CourseDocumentStatus.ACCEPTED,
     )
 
-    queryset = queryset.annotate(
+    queryset = annotate_course_settlement(queryset, today=today).annotate(
         has_accepted_pkk=Exists(accepted_document.filter(type=CourseDocumentType.PKK)),
         has_accepted_medical_certificate=Exists(
             accepted_document.filter(type=CourseDocumentType.MEDICAL_CERTIFICATE)
@@ -213,7 +217,15 @@ def annotate_pipeline_stage(queryset):
             .values("scheduled_at")[:1]
         ),
         first_lesson_at=Subquery(completed_lesson.order_by("starts_at").values("starts_at")[:1]),
-        paid_at=F("payment__paid_at"),
+        # The first money in, through the checkout or a recorded instalment.
+        paid_at=Coalesce(
+            F("payment__paid_at"),
+            Subquery(
+                CourseInstallment.objects.filter(enrollment=OuterRef("pk"), paid_at__isnull=False)
+                .order_by("paid_at")
+                .values("paid_at")[:1]
+            ),
+        ),
     )
 
     return queryset.annotate(
@@ -273,7 +285,7 @@ def build_student_pipeline(membership, *, now=None) -> dict:
     window_start = _window_start(today)
 
     rows = annotate_pipeline_stage(
-        pipeline_scope(membership, window_start=window_start)
+        pipeline_scope(membership, window_start=window_start), today=today
     ).values_list(STAGE_ANNOTATION, "pipeline_entered_at")
 
     ages: dict[str, list[int]] = {code: [] for code in STAGE_CODES}

@@ -23,7 +23,9 @@ test("the instalment card states arrears without blocking anything", async ({
   await page.goto(`${coursePath}/formalnosci`);
 
   await expect(page.getByText("Raty i wpłaty")).toBeVisible();
-  await expect(page.getByText(/Zaległość/)).toBeVisible();
+  // The card states the amount; the header badge reads the same course as overdue.
+  await expect(page.getByText(/Zaległość\s\d/)).toBeVisible();
+  await expect(page.getByText("Zaległość", { exact: true })).toBeVisible();
   await expect(
     page.getByText(/jazdy planujesz dalej/),
   ).toBeVisible();
@@ -37,4 +39,18 @@ test("the instalment card states arrears without blocking anything", async ({
   await page.getByRole("button", { name: "Anuluj" }).click();
 
   expectNoPageErrors(telemetry);
+});
+
+test("the roster reads a course's payment from its instalments, not the checkout alone", async ({
+  page,
+}) => {
+  await signInAs(page, "owner");
+  await page.goto("/szkoly/warszawa-autowera/kursanci?platnosc=OVERDUE");
+
+  const badges = page.locator("tbody").getByText(/^(Zaległość|Opłacona|Częściowo opłacona|Brak wpłat)$/);
+  await expect(badges.first()).toBeVisible();
+  for (const label of await badges.allTextContents()) {
+    expect(label).toBe("Zaległość");
+  }
+  await expect(page.getByText("Brak płatności")).toHaveCount(0);
 });

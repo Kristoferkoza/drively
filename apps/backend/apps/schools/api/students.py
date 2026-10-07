@@ -70,7 +70,7 @@ class SchoolStudentListView(APIView):
 
         total_count = queryset.count()
         offset, limit = query["offset"], query["limit"]
-        items = list(queryset[offset : offset + limit])
+        items = list(queryset.prefetch_related("installments")[offset : offset + limit])
 
         serializer = SchoolStudentListResponseSerializer(
             {
@@ -101,6 +101,7 @@ class SchoolStudentDetailView(APIView):
         )
         enrollment = get_object_or_404(
             get_school_student_enrollments(membership).prefetch_related(
+                "installments",
                 Prefetch(
                     "driving_lessons",
                     queryset=recent_lessons,

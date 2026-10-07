@@ -8,10 +8,11 @@ from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     CourseInstallment,
-    CoursePaymentStatus,
+    CourseSettlementState,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
 )
+from .course_settlement import SETTLEMENT_STATE_ANNOTATION, annotate_course_settlement
 from .enrollment_state import practice_completed_q, without_instructor_q
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset, with_lesson_status_counts
@@ -174,10 +175,10 @@ def apply_school_student_filters(queryset, params):
         queryset = queryset.filter(~without_instructor_q())
 
     payment_status = (params.get("paymentStatus") or "").upper()
-    if payment_status == "MISSING":
-        queryset = queryset.filter(payment__isnull=True)
-    elif payment_status in CoursePaymentStatus.values:
-        queryset = queryset.filter(payment__status=payment_status)
+    if payment_status in CourseSettlementState.values:
+        queryset = annotate_course_settlement(queryset).filter(
+            **{SETTLEMENT_STATE_ANNOTATION: payment_status}
+        )
 
     progress = params.get("progress")
     if progress == "practice_completed":
@@ -245,13 +246,16 @@ def get_school_student_summary_counts(queryset) -> dict[str, int]:
 
     A school with ninety learners read "3 bez instruktora" meaning three of the ten on screen, which is the kind of number somebody plans a week around.
     """
-    return queryset.aggregate(
+    return annotate_course_settlement(queryset).aggregate(
         activeCount=Count("id", filter=Q(status=CourseEnrollmentStatus.ACTIVE)),
         withoutInstructorCount=Count(
             "id",
             filter=without_instructor_q(),
         ),
-        unpaidCount=Count("id", filter=~Q(payment__status=CoursePaymentStatus.SUCCEEDED)),
+        unpaidCount=Count(
+            "id",
+            filter=~Q(**{SETTLEMENT_STATE_ANNOTATION: CourseSettlementState.PAID}),
+        ),
     )
 
 
