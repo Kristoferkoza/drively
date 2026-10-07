@@ -147,7 +147,8 @@ const SchoolAuthorityReportsPage = async ({
                         />
                     )}
 
-                    <p className="text-muted-foreground text-xs">
+                    {/* Printed only: the template line belongs to the paper, on screen it read as an internal note. */}
+                    <p className="text-muted-foreground hidden text-xs print:block">
                         {participants.reportVersion}
                     </p>
                 </CardContent>
@@ -187,7 +188,8 @@ const SchoolAuthorityReportsPage = async ({
                         />
                     )}
 
-                    <p className="text-muted-foreground text-xs">
+                    {/* Printed only: the template line belongs to the paper, on screen it read as an internal note. */}
+                    <p className="text-muted-foreground hidden text-xs print:block">
                         {annual.reportVersion}
                     </p>
                 </CardContent>

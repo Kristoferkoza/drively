@@ -20,7 +20,8 @@ test("the starosta reports render and print", async ({ page }) => {
 
   await expect(page.getByText("Zgłoszenia do starosty")).toBeVisible();
   await expect(page.getByText("art. 27 ust. 1 pkt 1")).toBeVisible();
-  await expect(page.getByText(/układ roboczy/).first()).toBeVisible();
+  // The template line is the paper's, not the screen's.
+  await expect(page.getByText(/układ roboczy/).first()).toBeHidden();
 
   // L26-LEX-03: the annual report, due 31 January for the previous year.
   await expect(page.getByText("art. 27 ust. 1 pkt 6")).toBeVisible();
@@ -30,6 +31,7 @@ test("the starosta reports render and print", async ({ page }) => {
 
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: /Drukuj/ })).toBeHidden();
+  await expect(page.getByText(/układ roboczy/).first()).toBeVisible();
 
   // QA-DESIGN-023: the annual report's last column used to clip at the A4
   // printable width (688px after the 14mm @page margin) because the
