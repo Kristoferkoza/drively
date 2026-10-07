@@ -1,10 +1,12 @@
 from datetime import date, timedelta
+from unittest import mock
 
 import pytest
 from django.utils import timezone
 
 from apps.schools.models import DrivingLessonStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.selectors.dashboard.lessons import get_instructor_today_lessons
 from apps.schools.selectors.work_day import documentation_backlog, work_day_for
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
@@ -59,11 +61,47 @@ def test_work_day_counts_todays_lessons_and_names_the_next_one():
     _lesson(membership, starts_at=_at(14))
     _lesson(membership, starts_at=_at(9))
 
-    [entry] = work_day_for(membership.user, now=timezone.localtime())
+    [entry] = work_day_for(membership.user, now=_at(7))
 
     assert entry["lessons_today"] == 2
     assert timezone.localtime(entry["next_lesson_at"]).hour == 9
     assert entry["school_name"] == school.name
+
+
+def test_today_leaves_out_an_ended_lesson_and_keeps_one_under_way():
+    school = create_school()
+    membership = _instructor_at(school, "work-day-midday@example.com")
+    _lesson(membership, starts_at=_at(8))
+    _lesson(membership, starts_at=_at(11))
+    _lesson(membership, starts_at=_at(15))
+
+    [entry] = work_day_for(membership.user, now=_at(12))
+
+    # 08:00-09:30 is over; 11:00-12:30 is still under way, so it is the next one.
+    assert entry["lessons_today"] == 2
+    assert timezone.localtime(entry["next_lesson_at"]).hour == 11
+
+
+def test_start_the_dashboard_tile_and_the_lesson_list_count_the_same_day():
+    school = create_school()
+    membership = _instructor_at(school, "work-day-same-count@example.com")
+    _lesson(membership, starts_at=_at(8))
+    _lesson(membership, starts_at=_at(11))
+    _lesson(membership, starts_at=_at(15))
+    noon = _at(12)
+    client = authenticated_client(membership.user)
+
+    with mock.patch("django.utils.timezone.now", return_value=noon):
+        listed = client.get(
+            f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+            {"status": "SCHEDULED", "term": "today"},
+        )
+    [entry] = work_day_for(membership.user, now=noon)
+
+    assert listed.status_code == 200
+    assert listed.data["totalCount"] == 2
+    assert entry["lessons_today"] == 2
+    assert get_instructor_today_lessons(membership, now=noon).count() == 2
 
 
 def test_work_day_ignores_another_instructors_lessons():
@@ -72,7 +110,7 @@ def test_work_day_ignores_another_instructors_lessons():
     theirs = _instructor_at(school, "work-day-b@example.com")
     _lesson(theirs, starts_at=_at(10))
 
-    [entry] = work_day_for(mine.user, now=timezone.localtime())
+    [entry] = work_day_for(mine.user, now=_at(7))
 
     assert entry["lessons_today"] == 0
     assert entry["next_lesson_at"] is None
@@ -83,7 +121,7 @@ def test_work_day_ignores_tomorrow():
     membership = _instructor_at(school, "work-day-tomorrow@example.com")
     _lesson(membership, starts_at=_at(10) + timedelta(days=1))
 
-    [entry] = work_day_for(membership.user, now=timezone.localtime())
+    [entry] = work_day_for(membership.user, now=_at(7))
 
     assert entry["lessons_today"] == 0
 
@@ -93,7 +131,7 @@ def test_work_day_ignores_a_cancelled_lesson():
     membership = _instructor_at(school, "work-day-cancelled@example.com")
     _lesson(membership, starts_at=_at(11), status=DrivingLessonStatus.CANCELLED)
 
-    [entry] = work_day_for(membership.user, now=timezone.localtime())
+    [entry] = work_day_for(membership.user, now=_at(7))
 
     assert entry["lessons_today"] == 0
 
@@ -103,7 +141,7 @@ def test_work_day_is_empty_for_somebody_who_works_nowhere():
     # the home screen only calls it when the nav state says there is a school.
     user = create_user(email="work-day-learner@example.com")
 
-    assert work_day_for(user, now=timezone.localtime()) == []
+    assert work_day_for(user, now=_at(7)) == []
 
 
 def test_work_day_reports_each_school_separately():
@@ -114,7 +152,7 @@ def test_work_day_reports_each_school_separately():
     create_membership(user, second, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
     _lesson(membership_one, starts_at=_at(8))
 
-    entries = work_day_for(user, now=timezone.localtime())
+    entries = work_day_for(user, now=_at(7))
 
     assert len(entries) == 2
     by_name = {entry["school_name"]: entry for entry in entries}
@@ -130,8 +168,10 @@ def test_work_day_endpoint_reports_the_day_under_row_level_security():
     membership = _instructor_at(school, "work-day-api@example.com")
     _lesson(membership, starts_at=_at(9))
     client = authenticated_client(membership.user)
+    morning = _at(7)
 
-    response = client.get("/api/v1/dashboard/praca/")
+    with mock.patch("django.utils.timezone.now", return_value=morning):
+        response = client.get("/api/v1/dashboard/praca/")
 
     assert response.status_code == 200
     assert len(response.data) == 1

@@ -9,7 +9,7 @@ from apps.common.day_bounds import get_local_day_bounds
 from ...capabilities import permissions_have_capability
 from ...models import DrivingLesson, DrivingLessonStatus
 from ...permissions import has_work_permission
-from ..lessons import awaiting_settlement_q, get_driving_lesson_queryset
+from ..lessons import awaiting_settlement_q, get_driving_lesson_queryset, remaining_today_q
 from ..object_scope import visible_to
 
 
@@ -23,17 +23,14 @@ def get_instructor_today_lessons(membership, now=None):
         return DrivingLesson.objects.none()
 
     now = now or timezone.now()
-    start, end = get_local_day_bounds(timezone.localdate(now))
     return (
         get_driving_lesson_queryset()
         .filter(
+            # A lesson that has ended moves to the settlement group, not both.
+            remaining_today_q(now),
             school=membership.school,
             instructor=membership,
             status=DrivingLessonStatus.SCHEDULED,
-            starts_at__gte=start,
-            starts_at__lt=end,
-            # A lesson that has ended moves to the settlement group, not both.
-            ends_at__gte=now,
         )
         .order_by("starts_at", "id")
     )

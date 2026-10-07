@@ -12,6 +12,12 @@ from .object_scope import visible_to
 
 # The one rule for a lesson that ended while still scheduled: it happened or it did
 # not, and nobody has recorded which yet. The office settles it; the learner waits.
+def remaining_today_q(now):
+    """Lessons starting on the local day of ``now`` that have not ended: "dziś" on Start, the dashboard tile and the lesson list."""
+    start, end = get_local_day_bounds(timezone.localdate(now))
+    return Q(starts_at__gte=start, starts_at__lt=end, ends_at__gte=now)
+
+
 def awaiting_settlement_q(now=None):
     return Q(status=DrivingLessonStatus.SCHEDULED, ends_at__lt=now or timezone.now())
 
@@ -125,8 +131,7 @@ def apply_school_lesson_filters(queryset, params):
     term = params.get("term")
     today = timezone.localdate()
     if term == "today":
-        start, end = get_local_day_bounds(today)
-        queryset = queryset.filter(starts_at__gte=start, starts_at__lt=end)
+        queryset = queryset.filter(remaining_today_q(timezone.now()))
     elif term == "tomorrow":
         start, end = get_local_day_bounds(today + timedelta(days=1))
         queryset = queryset.filter(starts_at__gte=start, starts_at__lt=end)

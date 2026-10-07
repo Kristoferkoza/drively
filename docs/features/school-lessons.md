@@ -22,6 +22,13 @@ konczyl sie odmowa - zakladka Rozliczenia byla dla niego widoczna i bezuzyteczna
 jednoczesnie.
 - **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych. Ma wyszukiwanie kursanta i filtr kategorii jak pozostałe listy; filtra terminu nie ma, bo jego zakresy (dziś, jutro, 7 dni) patrzą do przodu.
 
+**Jedno „dziś”.** Dzisiejsze jazdy to te, które zaczynają się dziś i jeszcze się
+nie skończyły: jazda trwająca się liczy, zakończona przechodzi do rozliczeń.
+Jedna reguła backendu (`remaining_today_q`) liczy blok „Dziś N jazd, najbliższa
+…” na Starcie, kafel lekcji w centrum szkoły i filtr „Dzisiaj” na liście lekcji,
+więc wieczorem po ostatniej jeździe wszystkie trzy mówią zero, a „najbliższa” to
+jazda, która się jeszcze nie skończyła.
+
 **Potwierdzenie zamknięcia.** Tak jak w aplikacji mobilnej, okno potwierdzenia
 w panelu nazywa skutek zamknięcia („godziny praktyki zostaną zaliczone
 kursantowi" dla zakończenia, „jazda zostanie zamknięta jako nieodbyta z winy

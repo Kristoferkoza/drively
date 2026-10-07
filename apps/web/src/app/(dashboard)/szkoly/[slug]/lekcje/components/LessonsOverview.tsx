@@ -56,7 +56,7 @@ export const LessonsOverview = ({
         {
             label: 'Dzisiaj',
             value: counts.today,
-            helper: 'Jazdy na bieżący dzień',
+            helper: 'Dzisiejsze jazdy, które jeszcze trwają albo są przed nami',
             icon: CalendarClock,
         },
         {

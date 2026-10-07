@@ -82,3 +82,28 @@ test("an employee sees what their school needs from them", async ({ page }) => {
     ).toBeVisible();
     await expect(work.getByText(/Do domknięcia:/)).toBeVisible();
 });
+
+test("Start and the lessons overview count an instructor's day the same way", async ({ page }) => {
+    // "Dziś" is the lessons still ahead or under way, on Start and in the school.
+    await signInAs(page, "instructor");
+    await page.goto("/strona-glowna");
+
+    const work = page.locator('[data-slot="card"]').filter({ hasText: "Twoja praca" });
+    await expect(work).toBeVisible();
+    const dayBadge = work.getByText(/^Dziś\s\d+/);
+    const onStart =
+        (await dayBadge.count()) > 0
+            ? Number(/Dziś\s(\d+)/.exec((await dayBadge.first().textContent()) ?? "")?.[1])
+            : 0;
+
+    const schoolHref = await work
+        .getByRole("link", { name: "Przejdź do panelu szkoły" })
+        .first()
+        .getAttribute("href");
+    await page.goto(`${schoolHref}/lekcje`);
+    const overview = page.getByText(/^\d+\slekcj\S*\sdzisiaj/).first();
+    await expect(overview).toBeVisible();
+    const inSchool = Number(/^(\d+)/.exec((await overview.textContent()) ?? "")?.[1]);
+
+    expect(inSchool).toBe(onStart);
+});

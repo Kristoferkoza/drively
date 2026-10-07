@@ -3,7 +3,6 @@
 Composed from what the person holds rather than what their position is called, so office work honestly gets zeros and the home screen hides the blocks that are zero.
 """
 
-from apps.common.day_bounds import get_local_day_bounds
 from apps.common.db_scope import set_current_school
 
 from ..models import DrivingLesson, DrivingLessonStatus
@@ -12,6 +11,7 @@ from ..services.lesson_documentation.access import (
 )
 from .common import get_active_staff_memberships
 from .lesson_documentation import entry_due_level, outstanding_official_entries
+from .lessons import remaining_today_q
 
 
 def documentation_backlog(membership, *, now):
@@ -36,7 +36,6 @@ def work_day_for(user, *, now):
 
     The memberships arrive as a list from ``scope_bootstrap()`` so they are not re-read under the restricted role, and the scope is then set per school from the membership just proved: no table read below carries a policy today, but the first enrolment query added here would silently return nothing.
     """
-    day_start, day_end = get_local_day_bounds(now.date())
     entries = []
 
     for membership in get_active_staff_memberships(user):
@@ -44,11 +43,11 @@ def work_day_for(user, *, now):
 
         # Only this person's own lessons: `instructor` is the membership, so a
         # colleague's day never leaks into this count.
+        # Still ahead or under way, so the next one is a lesson that has not ended.
         todays_lessons = DrivingLesson.objects.filter(
+            remaining_today_q(now),
             instructor=membership,
             status=DrivingLessonStatus.SCHEDULED,
-            starts_at__gte=day_start,
-            starts_at__lt=day_end,
         ).order_by("starts_at")
 
         backlog = documentation_backlog(membership, now=now)
