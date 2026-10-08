@@ -50,10 +50,7 @@ export const PublicSiteAuthActions = ({
                 size={buttonSize}
                 className="hidden whitespace-nowrap sm:inline-flex"
             >
-                <Link href={authRoutes.login.format()}>
-                    <span className="sm:hidden">Logowanie</span>
-                    <span className="hidden sm:inline">Zaloguj się</span>
-                </Link>
+                <Link href={authRoutes.login.format()}>Zaloguj się</Link>
             </Button>
 
             {/* Narrower sides below sm: at 360px the 24px padding of size `sm`

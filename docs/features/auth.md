@@ -82,6 +82,11 @@ Uzytkownik loguje sie adresem e-mail i haslem. Po poprawnym zalogowaniu trafia n
 swoja strone glowna. Bledne dane koncza sie komunikatem o nieprawidlowym
 logowaniu.
 
+Na stronach publicznych logowanie jest w naglowku obok „Załóż konto”. Na
+telefonie (ponizej 640 px) obok przycisku rejestracji nie ma na nie miejsca, wiec
+„Zaloguj się” jest w menu otwieranym ikona w naglowku. Zalogowany uzytkownik
+widzi zamiast tego „Wróć do panelu” (na telefonie „Panel”).
+
 Jesli konto istnieje, ale adres e-mail nie zostal jeszcze potwierdzony,
 uzytkownik trafia na ekran weryfikacji e-mail, gdzie moze poprosic o ponowna
 wiadomosc.

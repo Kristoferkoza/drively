@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { Menu } from 'lucide-react';
@@ -14,7 +15,10 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 
+import { useIsClient } from '@/hooks/use-is-client';
+import { hasSessionFlag } from '@/lib/auth/cookies';
 import { cn } from '@/lib/cn';
+import { authRoutes } from '@/lib/routes';
 
 import { PublicSiteLink } from './PublicSiteLink';
 import type { PublicSiteNavItem } from './navigation';
@@ -29,6 +33,8 @@ export const PublicSiteMobileNav = ({
 }) => {
     const [open, setOpen] = useState(false);
     const pathname = usePathname();
+    const isClient = useIsClient();
+    const signedIn = isClient && hasSessionFlag(document.cookie);
 
     return (
         <Sheet open={open} onOpenChange={setOpen}>
@@ -82,6 +88,24 @@ export const PublicSiteMobileNav = ({
                         })}
                     </ul>
                 </nav>
+
+                {!signedIn && (
+                    // Below sm the header has no room for a login button beside
+                    // the register one (at 360px its right group already ends at
+                    // the padding), so the drawer carries it.
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="mt-6 w-full sm:hidden"
+                    >
+                        <Link
+                            href={authRoutes.login.format()}
+                            onClick={() => setOpen(false)}
+                        >
+                            Zaloguj się
+                        </Link>
+                    </Button>
+                )}
             </SheetContent>
         </Sheet>
     );

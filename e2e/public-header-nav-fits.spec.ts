@@ -60,16 +60,37 @@ test("the public header never wraps its nav and never hides it without a way bac
  */
 const PUBLIC_PATHS = ["/", "/dla-szkol-jazdy", "/egzamin-teoretyczny"];
 
-test("no public page scrolls sideways on the narrowest phone", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
+const PHONE_WIDTHS = [360, 390];
 
-  for (const path of PUBLIC_PATHS) {
-    await page.goto(path);
+test("no public page scrolls sideways on a phone", async ({ page }) => {
+  for (const width of PHONE_WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
 
-    expect(
-      await hasHorizontalOverflow(page),
-      `${path} scrolls sideways at 360px`,
-    ).toBe(false);
+    for (const path of PUBLIC_PATHS) {
+      await page.goto(path);
+
+      expect(
+        await hasHorizontalOverflow(page),
+        `${path} scrolls sideways at ${width}px`,
+      ).toBe(false);
+    }
+  }
+});
+
+// The header's login button only fits from sm; on a phone it used to be hidden
+// with nothing in its place, so a returning learner had no way to sign in.
+test("a phone reaches the login page from the drawer", async ({ page }) => {
+  for (const width of PHONE_WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/egzamin-teoretyczny");
+    await page.getByRole("button", { name: "Otwórz menu" }).click();
+
+    const login = page
+      .getByRole("dialog")
+      .getByRole("link", { name: "Zaloguj się" });
+    await expect(login, `no login in the drawer at ${width}px`).toBeVisible();
+    await login.click();
+    await expect(page).toHaveURL(/\/logowanie$/);
   }
 });
 
