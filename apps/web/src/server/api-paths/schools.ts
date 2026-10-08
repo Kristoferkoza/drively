@@ -359,8 +359,8 @@ export const schoolsApiPaths = {
     membershipStaffStatus: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/status/',
     ),
-    membershipStaffCertificates: apiPath(
-        '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/certificates/',
+    membershipStaffSection: apiPath(
+        '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/{section}/',
     ),
     membershipStaffMembershipAudit: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/membership-audit/',

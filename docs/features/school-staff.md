@@ -65,6 +65,26 @@ roli - dla instruktora widac przede wszystkim jego prace z kursantami:
 Szczegoly pracownika sluza do podgladu. Sam grafik dostepnosci ustawia sie w
 module dostepnosci szkoly, a nie na profilu pracownika.
 
+## Kategorie i numer ewidencyjny instruktora
+
+Karta pracownika ma sekcję **Kategorie i numer ewidencyjny**. Kategorie mówią,
+których kategorii prawa jazdy dana osoba uczy: planowanie jazdy i przypisanie
+kursanta pokazują instruktora tylko dla nich, więc w nowej szkole bez kategorii
+żadnej jazdy nie da się zaplanować. Numer ewidencyjny instruktora trafia na
+kartę zajęć i bez niego karty nie da się uzupełnić.
+
+Wpisuje je i zmienia właściciel albo osoba z uprawnieniem do edycji kadry
+(„Edycja kadry”), także na własnej karcie, bo w nowej szkole właściciel bywa
+jedynym instruktorem. Serwer przyjmuje tylko aktywne kategorie prawa jazdy, bez
+powtórzeń, i numer do 64 znaków; puste pola czyszczą wpis. Kategorię usuniętą
+instruktorowi sprawdza dopiero następne planowanie albo przypisanie, a jazdy już
+zaplanowane zostają bez zmian. Numer już zapisany na zamkniętych kartach zajęć
+się nie zmienia, bo karta trzyma jego kopię z chwili jazdy.
+
+Gdy przy planowaniu jazdy dla danej kategorii nie ma instruktora, podpowiedź
+„Dodaj instruktora z kategorią B” jest linkiem do listy pracowników, skąd
+przechodzi się na kartę instruktora.
+
 ## Uprawnienia i waznosci instruktora
 
 Karta pracownika pokazuje terminy, po ktorych instruktor przestaje moc uczyc:

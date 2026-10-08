@@ -2,6 +2,8 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.licensing.models import LicenseCategory
+
 from ...models import (
     DrivingLessonStatus,
     SchoolStaffDataScope,
@@ -75,6 +77,7 @@ class StaffStudentSummarySerializer(serializers.Serializer):
 class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
     categories = serializers.JSONField()
+    instructorRecordNumber = serializers.CharField(source="instructor_record_number")
     # the dates an instructor stops being allowed to teach on.
     medicalExamValidUntil = serializers.DateField(
         source="medical_exam_valid_until", allow_null=True
@@ -100,6 +103,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             *SchoolStaffMemberSerializer.Meta.fields,
             "phoneNumber",
             "categories",
+            "instructorRecordNumber",
             "medicalExamValidUntil",
             "psychologicalExamValidUntil",
             "instructorLicenceValidUntil",
@@ -273,6 +277,40 @@ class SchoolStaffCertificatesUpdateSerializer(serializers.Serializer):
     medicalExamValidUntil = serializers.DateField(allow_null=True)
     psychologicalExamValidUntil = serializers.DateField(allow_null=True)
     instructorLicenceValidUntil = serializers.DateField(allow_null=True)
+
+
+class SchoolStaffTeachingUpdateSerializer(serializers.Serializer):
+    """The licence categories an instructor teaches and their instructor record number.
+
+    Both keys are required and replace what is stored, so a partial payload cannot wipe the other field.
+    """
+
+    # The catalogue holds about fifteen codes; the cap keeps a padded body from tying up a worker.
+    categories = serializers.ListField(child=serializers.CharField(max_length=16), max_length=32)
+    instructorRecordNumber = serializers.CharField(max_length=64, allow_blank=True)
+
+    def validate_categories(self, value):
+        codes = []
+        for raw_code in value:
+            code = raw_code.strip().upper()
+            if code in codes:
+                raise serializers.ValidationError(
+                    "Kategorie instruktora muszą być unikalne.", code="duplicate_categories"
+                )
+            codes.append(code)
+
+        known = list(
+            LicenseCategory.objects.filter(code__in=codes, is_active=True)
+            .order_by("display_order", "code")
+            .values_list("code", flat=True)
+        )
+        missing = sorted(set(codes) - set(known))
+        if missing:
+            raise serializers.ValidationError(
+                f"Nieprawidłowe kategorie prawa jazdy: {', '.join(missing)}.",
+                code="invalid_categories",
+            )
+        return known
 
 
 class SchoolStaffMembershipStatusUpdateSerializer(serializers.Serializer):

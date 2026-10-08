@@ -15,6 +15,7 @@ import type {
     LessonScheduleFormInput,
 } from '../../lib/schemas';
 import { LessonScheduleReadOnlyField } from './LessonScheduleReadOnlyField';
+import { MissingInstructorHint } from './MissingInstructorHint';
 import {
     getLessonInstructorSelectOptions,
     getLessonVehicleSelectOptions,
@@ -31,6 +32,7 @@ type LessonVehicleOption = LessonSchedulingOptions['vehicles'][number];
 
 interface LessonScheduleResourceFieldsProps {
     form: LessonScheduleForm;
+    schoolSlug: string;
     selectedCategory: LicenseCategoryCode;
     instructorOptions: LessonInstructorOption[];
     vehicleOptions: LessonVehicleOption[];
@@ -41,6 +43,7 @@ interface LessonScheduleResourceFieldsProps {
 
 export const LessonScheduleResourceFields = ({
     form,
+    schoolSlug,
     selectedCategory,
     instructorOptions,
     vehicleOptions,
@@ -105,9 +108,12 @@ export const LessonScheduleResourceFields = ({
                     disabled={!hasMatchingInstructor}
                     showClearOption={false}
                     description={
-                        !hasMatchingInstructor
-                            ? `Dodaj instruktora z kategorią ${selectedCategory}.`
-                            : undefined
+                        !hasMatchingInstructor ? (
+                            <MissingInstructorHint
+                                schoolSlug={schoolSlug}
+                                category={selectedCategory}
+                            />
+                        ) : undefined
                     }
                 />
             )}

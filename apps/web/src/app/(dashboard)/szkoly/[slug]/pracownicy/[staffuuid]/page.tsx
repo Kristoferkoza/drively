@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getLicenseCategories } from '@/lib/category/api';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
@@ -41,18 +42,25 @@ const StaffMemberDetailsPage = async ({
             />
         );
     }
-    const [staff, currentUser, schedulingOptions, membershipHistory, catalog] =
-        await Promise.all([
-            getSchoolStaffMember(slug, staffuuid),
-            getCurrentUser(),
-            getSchoolLessonSchedulingOptions(slug),
-            access.canManageStaffPermissions
-                ? getSchoolStaffMembershipAuditHistory(slug, staffuuid)
-                : Promise.resolve(null),
-            // Shares the editor's gate, so a viewer who cannot edit simply gets
-            // null and the card renders its read-only shape.
-            getSchoolPermissionCatalog(slug),
-        ]);
+    const [
+        staff,
+        currentUser,
+        schedulingOptions,
+        membershipHistory,
+        catalog,
+        categoryOptions,
+    ] = await Promise.all([
+        getSchoolStaffMember(slug, staffuuid),
+        getCurrentUser(),
+        getSchoolLessonSchedulingOptions(slug),
+        access.canManageStaffPermissions
+            ? getSchoolStaffMembershipAuditHistory(slug, staffuuid)
+            : Promise.resolve(null),
+        // Shares the editor's gate, so a viewer who cannot edit simply gets
+        // null and the card renders its read-only shape.
+        getSchoolPermissionCatalog(slug),
+        access.canManageStaff ? getLicenseCategories() : Promise.resolve([]),
+    ]);
     if (!staff) notFound();
 
     return (
@@ -67,6 +75,8 @@ const StaffMemberDetailsPage = async ({
                 staff={staff}
                 schoolSlug={slug}
                 canManagePermissions={access.canManageStaffPermissions}
+                canManageStaff={access.canManageStaff}
+                categoryOptions={categoryOptions}
                 canManageAvailability={access.canManageAvailability}
                 schedulingOptions={schedulingOptions}
                 isSelf={staff.uuid === currentUser?.uuid}

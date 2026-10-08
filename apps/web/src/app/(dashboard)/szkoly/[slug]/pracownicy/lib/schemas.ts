@@ -57,6 +57,7 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
     .extend({
         phoneNumber: z.string(),
         categories: z.array(z.string()),
+        instructorRecordNumber: z.string(),
         // The dates an instructor stops being allowed to teach on.
         medicalExamValidUntil: dateSchema.nullable(),
         psychologicalExamValidUntil: dateSchema.nullable(),
@@ -72,6 +73,20 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
         dateExceptions: z.array(availabilityDateExceptionSchema),
     })
     .transform(appendFullName);
+
+// What the teaching dialog holds; the backend checks each code against the
+// active categories, so the form only trims and caps the number.
+export const staffTeachingFormSchema = z.object({
+    schoolSlug: z.string().min(1),
+    staffUuid: z.string().min(1),
+    categories: z.array(z.string()),
+    instructorRecordNumber: z
+        .string()
+        .trim()
+        .max(64, 'Numer ewidencyjny może mieć najwyżej 64 znaki.'),
+});
+
+export type StaffTeachingInput = z.infer<typeof staffTeachingFormSchema>;
 
 export const staffSchema = paginatedSchema(staffMemberSchema).extend({
     pendingRequestsCount: z.int(),

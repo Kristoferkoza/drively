@@ -63,6 +63,7 @@ from ..api.staff_membership import (
     SchoolStaffCertificatesView,
     SchoolStaffMembershipAuditView,
     SchoolStaffStatusView,
+    SchoolStaffTeachingView,
     SchoolStaffWorkloadView,
 )
 from ..api.vehicles import (
@@ -271,6 +272,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/staff/<uuid:staff_uuid>/certificates/",
         SchoolStaffCertificatesView.as_view(),
         name="school-staff-certificates",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/staff/<uuid:staff_uuid>/teaching/",
+        SchoolStaffTeachingView.as_view(),
+        name="school-staff-teaching",
     ),
     path(
         "memberships/<slug:school_uuid>/staff/<uuid:staff_uuid>/status/",

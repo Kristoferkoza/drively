@@ -22,6 +22,7 @@ import type {
     BackdatedLessonScheduleFormData,
     BackdatedLessonScheduleFormInput,
 } from '../../lib/schemas';
+import { MissingInstructorHint } from './MissingInstructorHint';
 import { getLessonSourceCategory } from './lesson-schedule-defaults';
 import {
     getLessonInstructorSelectOptions,
@@ -45,6 +46,7 @@ interface LessonBackdatedScheduleFieldsState {
 
 interface LessonBackdatedScheduleFieldsProps {
     form: BackdatedLessonScheduleForm;
+    schoolSlug: string;
     options: LessonSchedulingOptions;
     children?: (state: LessonBackdatedScheduleFieldsState) => React.ReactNode;
 }
@@ -54,6 +56,7 @@ interface LessonBackdatedScheduleFieldsProps {
 // free hour is a planning concept. It adds a completion note instead.
 export const LessonBackdatedScheduleFields = ({
     form,
+    schoolSlug,
     options,
     children,
 }: LessonBackdatedScheduleFieldsProps) => {
@@ -122,9 +125,12 @@ export const LessonBackdatedScheduleFields = ({
                     disabled={instructorOptions.length === 0}
                     showClearOption={false}
                     description={
-                        instructorOptions.length === 0
-                            ? `Dodaj instruktora z kategorią ${selectedCategory}.`
-                            : undefined
+                        instructorOptions.length === 0 ? (
+                            <MissingInstructorHint
+                                schoolSlug={schoolSlug}
+                                category={selectedCategory}
+                            />
+                        ) : undefined
                     }
                 />
 

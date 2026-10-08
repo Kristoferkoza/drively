@@ -65,6 +65,15 @@ def get_staff_join_request_management_membership(user, school_uuid):
     )
 
 
+def get_staff_management_membership(user, school_uuid):
+    return get_staff_membership_with_capabilities(
+        user,
+        school_uuid,
+        ("staff:manage",),
+        "Nie masz uprawnień do edycji kadry.",
+    )
+
+
 def get_school_settings_membership_for_branches(user, school_uuid, manage=True):
     """Gate for branch management.
 

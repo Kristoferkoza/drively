@@ -1,7 +1,8 @@
 import 'server-only';
 
-import { query, queryRequired } from '@/server';
+import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
     permissionCatalogSchema,
@@ -12,6 +13,7 @@ import {
     type Staff,
     type StaffMemberDetails,
     type StaffMembershipAuditHistory,
+    type StaffTeachingInput,
     type StaffWorkload,
 } from './schemas';
 import type { PermissionCatalog, StaffListParams } from './types';
@@ -78,4 +80,27 @@ export const getSchoolStaffMembershipAuditHistory = async (
         staffMembershipAuditHistorySchema,
         { params: { limit: 20 }, nullableStatuses: [403, 404] },
     );
+};
+
+export const updateSchoolStaffTeaching = async ({
+    schoolSlug,
+    staffUuid,
+    categories,
+    instructorRecordNumber,
+}: StaffTeachingInput): Promise<MutationResult<'saved'>> => {
+    const response = await api.patch(
+        schoolsApiPaths.membershipStaffSection.format({
+            schoolSlug,
+            staffUuid,
+            section: 'teaching',
+        }),
+        { categories, instructorRecordNumber },
+    );
+
+    return readMutation(response, {
+        key: 'saved',
+        fallbackMessage:
+            'Nie udało się zapisać kategorii i numeru ewidencyjnego.',
+        failureCode: 'SCHOOL_STAFF_TEACHING_UPDATE_FAILED',
+    });
 };

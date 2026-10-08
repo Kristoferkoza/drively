@@ -26,6 +26,7 @@ from ..serializers.staff.members import (
     SchoolStaffCertificatesUpdateSerializer,
     SchoolStaffMembershipStatusSerializer,
     SchoolStaffMembershipStatusUpdateSerializer,
+    SchoolStaffTeachingUpdateSerializer,
 )
 from ..serializers.staff.workload import SchoolStaffWorkloadResponseSerializer
 from ..services.membership import (
@@ -34,6 +35,7 @@ from ..services.membership import (
 )
 from .memberships import (
     get_staff_list_membership,
+    get_staff_management_membership,
     get_staff_permissions_management_membership,
 )
 from .staff import _get_staff_target
@@ -73,6 +75,35 @@ class SchoolStaffCertificatesView(APIView):
             {
                 api_field: getattr(target, model_field)
                 for api_field, model_field in _CERTIFICATE_FIELD_MAP.items()
+            },
+        )
+
+
+@extend_schema(
+    request=SchoolStaffTeachingUpdateSerializer,
+    responses=SchoolStaffTeachingUpdateSerializer,
+)
+class SchoolStaffTeachingView(APIView):
+    """Record which categories an instructor teaches and their instructor record number.
+
+    Scheduling and assignment offer an instructor only for categories on this list, and a lesson card cannot be completed without the number. Editing your own is allowed, since a new school's owner is often its only instructor.
+    """
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, staff_uuid):
+        membership = get_staff_management_membership(request.user, school_uuid)
+        payload = SchoolStaffTeachingUpdateSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+
+        target = _get_staff_target(membership, staff_uuid, for_update=True)
+        target.categories = payload.validated_data["categories"]
+        target.instructor_record_number = payload.validated_data["instructorRecordNumber"]
+        target.save(update_fields=["categories", "instructor_record_number", "updated_at"])
+
+        return Response(
+            {
+                "categories": target.categories,
+                "instructorRecordNumber": target.instructor_record_number,
             },
         )
 

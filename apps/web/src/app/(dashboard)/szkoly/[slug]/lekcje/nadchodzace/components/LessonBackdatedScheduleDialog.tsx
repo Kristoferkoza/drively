@@ -69,7 +69,11 @@ export const LessonBackdatedScheduleDialog = ({
             contentClassName="sm:max-w-2xl"
             formState={formState}
         >
-            <LessonBackdatedScheduleFields form={form} options={options}>
+            <LessonBackdatedScheduleFields
+                form={form}
+                schoolSlug={schoolSlug}
+                options={options}
+            >
                 {({ canSubmit }) => (
                     <LessonScheduleDialogFooter
                         canSubmit={canSubmit}

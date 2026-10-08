@@ -21,9 +21,10 @@ export const updateStaffCertificatesAction = async (
     runMutationAction({
         mutate: () =>
             api.patch(
-                schoolsApiPaths.membershipStaffCertificates.format({
+                schoolsApiPaths.membershipStaffSection.format({
                     schoolSlug,
                     staffUuid,
+                    section: 'certificates',
                 }),
                 dates,
             ),

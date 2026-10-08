@@ -148,6 +148,7 @@ export const LessonScheduleFields = ({
 
                 <LessonScheduleResourceFields
                     form={form}
+                    schoolSlug={schoolSlug}
                     selectedCategory={selectedCategory}
                     instructorOptions={instructorOptions}
                     vehicleOptions={vehicleOptions}

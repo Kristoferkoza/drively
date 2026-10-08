@@ -1,3 +1,4 @@
+import type { LicenseCategory } from '@/lib/category';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import type {
@@ -15,11 +16,14 @@ import { StaffMembershipHistoryCard } from './StaffMembershipHistoryCard';
 import { StaffMembershipStatusCard } from './StaffMembershipStatusCard';
 import { StaffStudentsList } from './StaffStudentsList';
 import { StaffSummaryTiles } from './StaffSummaryTiles';
+import { StaffTeachingCard } from './StaffTeachingCard';
 
 interface StaffMemberDetailsProps {
     staff: StaffMemberDetailsType;
     schoolSlug: string;
     canManagePermissions: boolean;
+    canManageStaff: boolean;
+    categoryOptions: LicenseCategory[];
     catalog: PermissionCatalog | null;
     canManageAvailability: boolean;
     schedulingOptions: LessonSchedulingOptions | null;
@@ -32,6 +36,8 @@ export const StaffMemberDetails = ({
     schoolSlug,
     catalog,
     canManagePermissions,
+    canManageStaff,
+    categoryOptions,
     canManageAvailability,
     schedulingOptions,
     isSelf,
@@ -64,6 +70,14 @@ export const StaffMemberDetails = ({
                 status={staff.membershipStatus}
                 canEdit={canManagePermissions}
                 isSelf={isSelf}
+            />
+            <StaffTeachingCard
+                schoolSlug={schoolSlug}
+                staffUuid={staff.uuid}
+                categories={staff.categories}
+                instructorRecordNumber={staff.instructorRecordNumber}
+                categoryOptions={categoryOptions}
+                canEdit={canManageStaff}
             />
             <StaffCertificatesCard
                 schoolSlug={schoolSlug}

@@ -150,6 +150,23 @@ def test_a_branch_admin_records_certificates_only_inside_its_branch():
     assert stranger.medical_exam_valid_until is None
 
 
+def test_a_branch_admin_sets_teaching_categories_only_inside_its_branch():
+    school, here, there = _two_branches()
+    admin = _branch_admin(school, here)
+    colleague = _instructor_in(school, here)
+    stranger = _instructor_in(school, there)
+    client = authenticated_client(admin.user)
+    payload = {"categories": ["C"], "instructorRecordNumber": "00456/2026"}
+
+    inside = client.patch(_staff_url(school, colleague, "teaching"), payload, format="json")
+    outside = client.patch(_staff_url(school, stranger, "teaching"), payload, format="json")
+
+    assert inside.status_code == 200
+    assert outside.status_code == 404
+    stranger.refresh_from_db()
+    assert stranger.instructor_record_number != "00456/2026"
+
+
 def test_a_branch_admin_reads_the_audit_trail_only_inside_its_branch():
     school, here, there = _two_branches()
     admin = _branch_admin(school, here)
