@@ -36,6 +36,7 @@ import { StudentInvitationButton } from './StudentInvitationButton';
 import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
 import { StudentPracticeBalanceCard } from './StudentPracticeBalanceCard';
+import { StudentPracticeHoursDialog } from './StudentPracticeHoursDialog';
 import { StudentRisksCard } from './StudentRisksCard';
 import { StudentTheoryAccessDialog } from './StudentTheoryAccessDialog';
 import { StudentTheoryAccessRevokeButton } from './StudentTheoryAccessRevokeButton';
@@ -176,6 +177,15 @@ export const StudentCourseDetails = ({
                         <StudentLessonSummaryCard lessons={student.lessons} />
                         <StudentPracticeBalanceCard
                             balance={student.practiceBalance}
+                            action={
+                                canManageReadiness &&
+                                !courseClosure?.closedAt ? (
+                                    <StudentPracticeHoursDialog
+                                        schoolSlug={schoolSlug}
+                                        courseUuid={courseUuid}
+                                    />
+                                ) : undefined
+                            }
                         />
                         <StudentDocumentationCard
                             schoolSlug={schoolSlug}

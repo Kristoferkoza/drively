@@ -205,8 +205,8 @@ export const schoolsApiPaths = {
     membershipAuthorityAnnualReport: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/authority-reports/annual/',
     ),
-    membershipStudentContract: apiPath(
-        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/contract/',
+    membershipStudentSection: apiPath(
+        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/{section}/',
     ),
     membershipStudentTheoryPractice: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/theory-practice/',

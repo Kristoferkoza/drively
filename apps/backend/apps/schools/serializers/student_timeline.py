@@ -32,6 +32,7 @@ def build_school_student_timeline(enrollment):
     _append_course_event(events, enrollment)
     _append_payment_events(events, enrollment)
     _append_instructor_events(events, enrollment)
+    _append_practice_hours_events(events, enrollment)
     _append_document_events(events, enrollment)
     _append_lesson_events(events, enrollment)
     _append_exam_events(events, enrollment)
@@ -149,6 +150,27 @@ def _append_instructor_events(events, enrollment):
             actor_name=_get_actor_name(history.changed_by),
             related_uuid=str(history.uuid),
             occurred_at=history.created_at,
+        )
+
+
+def _append_practice_hours_events(events, enrollment):
+    additions = enrollment.practice_hours_additions.select_related("created_by").order_by(
+        "-created_at", "-id"
+    )
+    for addition in additions:
+        hours = f"{addition.hours.normalize():f}".replace(".", ",")
+        # No amount: the timeline is read with students:view, money only with finances:view.
+        description = f"+{hours} godz. · {addition.reason}"
+        _append_event(
+            events,
+            event_id=f"practice-hours:{addition.uuid}",
+            event_type="PRACTICE_HOURS_ADDED",
+            category="COURSE",
+            title="Dodano godziny jazd",
+            description=description,
+            actor_name=_get_actor_name(addition.created_by),
+            related_uuid=str(addition.uuid),
+            occurred_at=addition.created_at,
         )
 
 

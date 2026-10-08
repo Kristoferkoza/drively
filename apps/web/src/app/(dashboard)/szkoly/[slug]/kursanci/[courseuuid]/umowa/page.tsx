@@ -40,9 +40,10 @@ const SchoolStudentContractPage = async ({
     }
 
     const contract = await query(
-        schoolsApiPaths.membershipStudentContract.format({
+        schoolsApiPaths.membershipStudentSection.format({
             schoolSlug: slug,
             courseUuid: courseuuid,
+            section: 'contract',
         }),
         rawStudentContractSchema,
         { nullableStatuses: [403, 404] },

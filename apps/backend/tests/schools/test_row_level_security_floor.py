@@ -19,6 +19,7 @@ from apps.common.db_scope import (
 )
 from apps.schools.models import (
     CourseInstallment,
+    CoursePracticeHoursAddition,
     GeneratedDocumentSnapshot,
     TheoryAttendance,
     TheorySession,
@@ -48,6 +49,7 @@ TABLES_UNDER_ROW_LEVEL_SECURITY = frozenset(
         "schools_coursedocument",
         "schools_courseenrollment",
         "schools_courseinstallment",
+        "schools_coursepracticehoursaddition",
         "schools_generateddocumentsnapshot",
         "schools_officetask",
         "schools_schoolstaffmembership",
@@ -100,6 +102,10 @@ class World:
                 self._installment(self.enrollment_a),
                 self._installment(self.enrollment_b),
             ),
+            CoursePracticeHoursAddition: (
+                self._practice_hours(self.enrollment_a),
+                self._practice_hours(self.enrollment_b),
+            ),
             GeneratedDocumentSnapshot: (
                 self._snapshot(self.enrollment_a),
                 self._snapshot(self.enrollment_b),
@@ -132,6 +138,12 @@ class World:
     def _installment(enrollment):
         return CourseInstallment.objects.create(
             enrollment=enrollment, amount=500, due_on=date(2026, 2, 1)
+        )
+
+    @staticmethod
+    def _practice_hours(enrollment):
+        return CoursePracticeHoursAddition.objects.create(
+            enrollment=enrollment, hours=2, reason="Dodatkowe jazdy przed egzaminem"
         )
 
     @staticmethod
@@ -183,6 +195,7 @@ def restricted():
 
 _MODELS = (
     CourseInstallment,
+    CoursePracticeHoursAddition,
     GeneratedDocumentSnapshot,
     TheoryAttendance,
     TrainingCompletionCertificate,

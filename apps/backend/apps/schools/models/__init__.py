@@ -103,6 +103,7 @@ from .office_choices import (
 )
 from .office_tasks import OfficeTask
 from .payments import CoursePayment
+from .practice_hours import CoursePracticeHoursAddition
 from .reviews import SchoolReview
 from .schools import DrivingSchool
 from .services import SchoolService, SchoolServiceOrder
@@ -155,6 +156,7 @@ __all__ = [
     "CoursePayment",
     "CoursePaymentProvider",
     "CoursePaymentStatus",
+    "CoursePracticeHoursAddition",
     "CourseRequirementStatus",
     "CourseSettlementState",
     "CourseTheoryMode",

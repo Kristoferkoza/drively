@@ -390,6 +390,28 @@ kursie, zrealizowanych, zaplanowanych, odwolanych i pozostalych. Obok pokazuje
 aktywne salda dodatkowych godzin jazd doszkalajacych w tej samej kategorii oraz
 osobna metryke **nieobecnosci**.
 
+### Dodawanie godzin jazd do kursu
+
+Gdy godziny z kursu się kończą, a kursant chce jeździć dalej, biuro dopisuje je
+na karcie kursanta przyciskiem **Dodaj godziny jazd** w karcie salda godzin
+(zakładka „Lekcje”). Podaje liczbę godzin (od 0,5 do 20, co pół godziny) i powód,
+a jeśli kursant za nie płaci, także kwotę w pełnych złotych i termin raty.
+
+- Limit praktyki kursu rośnie o dodane godziny, najwyżej do 100. Planowanie jazdy
+  ponad dawny limit przechodzi, a kursant widzi nowy limit u siebie w webie i w
+  aplikacji, bo obie strony czytają ten sam limit kursu.
+- Dodane godziny są częścią kursu: zaświadczenie o ukończeniu, gotowość i etap
+  kursu liczą je tak samo jak godziny z oferty, czyli czekają na ich wyjeżdżenie.
+- Z kwotą: cena kursu rośnie o tę kwotę, a w „Raty i wpłaty” pojawia się rata z
+  powodem jako opisem. Gdy cena kursu nie jest jeszcze uzgodniona (0 zł), zostaje
+  zerowa, a rata i tak powstaje.
+- Wpis „Dodano godziny jazd” z liczbą godzin, powodem i osobą, która je dodała,
+  zostaje w historii kursu. Kwoty tam nie ma, bo historię czyta też osoba bez
+  wglądu w finanse; kwota jest w „Raty i wpłaty”. Wpisu nie da się cofnąć; pomyłkę w racie
+  poprawia się w „Raty i wpłaty”.
+- Robi to osoba z prawem edycji kursantów, tylko na otwartym kursie. Serwer
+  sprawdza uprawnienie, szkołę i zakres danych, niezależnie od przycisku.
+
 ## Planowanie jazd z karty kursanta
 
 Z zakladki **Lekcje** pracownik, ktory moze zarzadzac jazdami, otwiera to samo okno

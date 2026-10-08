@@ -20,6 +20,7 @@ from ..api.installments import (
     SchoolStudentInstallmentPaymentView,
     SchoolStudentInstallmentsView,
 )
+from ..api.practice_hours import SchoolStudentPracticeHoursView
 from ..api.student_contract import SchoolStudentContractView
 from ..api.student_instructors import (
     SchoolPreferredInstructorQueueView,
@@ -151,6 +152,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/installments/",
         SchoolStudentInstallmentsView.as_view(),
         name="school-student-installments",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/practice-hours/",
+        SchoolStudentPracticeHoursView.as_view(),
+        name="school-student-practice-hours",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>"

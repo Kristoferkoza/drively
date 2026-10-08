@@ -404,16 +404,17 @@ test and this section change in the same commit. This is the input to the
 description of security measures in the data processing agreement (LEGAL-02),
 so it is written to be accurate rather than reassuring.
 
-The `schools` app has 46 tables (105 across all apps).
+The `schools` app has 47 tables (106 across all apps).
 
-- **13 tables are under row level security.** Seven are keyed on the school or
+- **14 tables are under row level security.** Seven are keyed on the school or
   the user directly: `schools_courseenrollment`,
   `schools_schoolstaffmembership`, `schools_officetask`,
   `schools_studentlead`, `schools_candidateprofile`,
   `schools_trainingcompletioncertificate` and
-  `schools_trainingcompletioncertificaterefusal`. Five reach the scope through
+  `schools_trainingcompletioncertificaterefusal`. Six reach the scope through
   the enrollment they hang off: `schools_coursedocument`,
   `schools_coursechatmessage`, `schools_courseinstallment`,
+  `schools_coursepracticehoursaddition`,
   `schools_generateddocumentsnapshot` and `schools_theoryattendance`. For these a request outside the proved scope
   reads nothing, whatever the view forgets.
 - **22 tables carry a direct key to a school and no floor.** They are named in

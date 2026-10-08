@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Clock3, Gauge, TimerReset, UserX } from 'lucide-react';
 
 import { MetricTile, MetricTileGrid } from '@/components/metrics';
@@ -10,14 +12,17 @@ import type { StudentPracticeBalance } from '../lib/schemas';
 
 interface StudentPracticeBalanceCardProps {
     balance: StudentPracticeBalance;
+    action?: ReactNode;
 }
 
 export const StudentPracticeBalanceCard = ({
     balance,
+    action,
 }: StudentPracticeBalanceCardProps) => (
     <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle as="h2">Saldo godzin jazdy</CardTitle>
+            {action}
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
             <div className="space-y-2">
