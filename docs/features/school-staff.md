@@ -223,6 +223,12 @@ nadane, a które odebrane). Sekcję widzi ta sama osoba, która może edytować
 uprawnienia kadry - to ten sam krąg, który zadaje pytanie „kto mi to zabrał?"
 i potrzebuje na nie odpowiedzi bez zaglądania do bazy danych.
 
+Zmiana kategorii albo numeru ewidencyjnego instruktora też zostawia wpis
+„Zmiana kategorii i numeru ewidencyjnego” z osobą, datą i wartością przed i po
+(„Kategorie: B → B, C”, „Numer ewidencyjny: brak → 00123/2026”). Numer trafia na
+urzędową kartę zajęć, więc jego zmiana musi mieć autora. Zapis bez zmiany wartości
+nie dodaje wpisu.
+
 ## Cofniecie dostepu a aplikacja mobilna
 
 Cofniecie albo zawieszenie czlonkostwa dziala natychmiast po stronie serwera, ale

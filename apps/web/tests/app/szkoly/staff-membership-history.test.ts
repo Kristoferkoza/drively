@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    describeTeachingChange,
     diffPermissions,
     formatPermissionKeyLabel,
 } from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/membership-history';
@@ -93,5 +94,30 @@ describe('staff membership audit history (QA-WEB-043)', () => {
                 'canDoSomethingRemovedLongAgo',
             );
         });
+    });
+});
+
+describe('describeTeachingChange', () => {
+    it('names each field that changed, before and after', () => {
+        assert.deepEqual(
+            describeTeachingChange(
+                { categories: [], instructorRecordNumber: '' },
+                {
+                    categories: ['B', 'C'],
+                    instructorRecordNumber: '00123/2026',
+                },
+            ),
+            ['Kategorie: brak → B, C', 'Numer ewidencyjny: brak → 00123/2026'],
+        );
+    });
+
+    it('leaves out a field that stayed the same', () => {
+        assert.deepEqual(
+            describeTeachingChange(
+                { categories: ['B'], instructorRecordNumber: 'EWI-1' },
+                { categories: ['B'], instructorRecordNumber: 'EWI-2' },
+            ),
+            ['Numer ewidencyjny: EWI-1 → EWI-2'],
+        );
     });
 });

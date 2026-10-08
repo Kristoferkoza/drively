@@ -19,7 +19,7 @@ def _membership_status_label(value: str) -> str:
 class SchoolStaffMembershipAuditEntrySerializer(serializers.ModelSerializer):
     """One row of the accountability trail a staff card promises.
 
-    Both pairs travel on every entry although the model fills one, so the client never branches on ``action`` and an empty pair reads as "" on the wire.
+    Every pair travels on every entry although the model fills one, so the client never branches on ``action`` to parse and an empty pair reads as "" or null on the wire.
     """
 
     action = serializers.CharField()
@@ -31,6 +31,8 @@ class SchoolStaffMembershipAuditEntrySerializer(serializers.ModelSerializer):
     toStatusLabel = serializers.SerializerMethodField()
     fromPermissions = serializers.JSONField(source="from_permissions", allow_null=True)
     toPermissions = serializers.JSONField(source="to_permissions", allow_null=True)
+    fromTeaching = serializers.JSONField(source="from_teaching", allow_null=True)
+    toTeaching = serializers.JSONField(source="to_teaching", allow_null=True)
     reason = serializers.CharField(allow_blank=True)
     createdAt = serializers.DateTimeField(source="created_at")
 
@@ -47,6 +49,8 @@ class SchoolStaffMembershipAuditEntrySerializer(serializers.ModelSerializer):
             "toStatusLabel",
             "fromPermissions",
             "toPermissions",
+            "fromTeaching",
+            "toTeaching",
             "reason",
             "createdAt",
         )

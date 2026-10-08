@@ -114,6 +114,7 @@ class SchoolStaffMembershipStatus(models.TextChoices):
 class SchoolStaffMembershipAuditAction(models.TextChoices):
     STATE_CHANGED = "STATE_CHANGED", "Zmiana stanu członkostwa"
     PERMISSIONS_CHANGED = "PERMISSIONS_CHANGED", "Zmiana uprawnień członkostwa"
+    TEACHING_CHANGED = "TEACHING_CHANGED", "Zmiana kategorii i numeru ewidencyjnego"
 
 
 class SchoolStaffDataScope(models.TextChoices):

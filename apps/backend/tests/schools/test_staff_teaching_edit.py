@@ -6,6 +6,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
+from apps.schools.models import SchoolStaffMembershipAudit, SchoolStaffMembershipAuditAction
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -62,6 +63,37 @@ def test_an_owner_sets_categories_and_the_record_number():
     ).json()
     assert detail["categories"] == ["B", "C"]
     assert detail["instructorRecordNumber"] == "00123/2026"
+
+
+def test_a_change_leaves_who_what_before_and_after_on_the_membership_history():
+    client, school, admin_membership, target = _setup()
+
+    client.patch(_url(school, target), _payload(["B"], "00123/2026"), format="json")
+
+    entry = SchoolStaffMembershipAudit.objects.get(membership=target)
+    assert entry.action == SchoolStaffMembershipAuditAction.TEACHING_CHANGED
+    assert entry.actor == admin_membership.user
+    assert entry.from_teaching == {"categories": [], "instructorRecordNumber": ""}
+    assert entry.to_teaching == {"categories": ["B"], "instructorRecordNumber": "00123/2026"}
+
+    history = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/{target.user.uuid}/membership-audit/"
+    ).json()
+    assert history["items"][0]["action"] == "TEACHING_CHANGED"
+    assert history["items"][0]["toTeaching"] == {
+        "categories": ["B"],
+        "instructorRecordNumber": "00123/2026",
+    }
+
+
+def test_saving_the_same_values_writes_no_history():
+    client, school, _, target = _setup()
+    client.patch(_url(school, target), _payload(["B"], "00123/2026"), format="json")
+
+    response = client.patch(_url(school, target), _payload(["b"], " 00123/2026 "), format="json")
+
+    assert response.status_code == 200
+    assert SchoolStaffMembershipAudit.objects.filter(membership=target).count() == 1
 
 
 def test_after_the_edit_the_instructor_is_offered_for_a_b_lesson():

@@ -109,7 +109,7 @@ class SchoolStaffMembership(TimeStampedModel):
 
 
 class SchoolStaffMembershipAudit(UuidModel):
-    """Immutable log of every membership status and permissions change.
+    """Immutable log of every membership status, permissions and teaching change.
 
     Written only by ``apps.schools.services.membership``, the one place allowed to mutate either field.
     """
@@ -143,6 +143,10 @@ class SchoolStaffMembershipAudit(UuidModel):
     )
     from_permissions = models.JSONField(null=True, blank=True)
     to_permissions = models.JSONField(null=True, blank=True)
+    # The categories and record number before and after, the number being what the
+    # official lesson card prints.
+    from_teaching = models.JSONField(null=True, blank=True)
+    to_teaching = models.JSONField(null=True, blank=True)
     reason = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -158,6 +162,8 @@ class SchoolStaffMembershipAudit(UuidModel):
     def __str__(self) -> str:
         if self.action == SchoolStaffMembershipAuditAction.PERMISSIONS_CHANGED:
             return f"{self.membership} permissions changed"
+        if self.action == SchoolStaffMembershipAuditAction.TEACHING_CHANGED:
+            return f"{self.membership} teaching changed"
         return f"{self.membership} {self.from_status} -> {self.to_status}"
 
 

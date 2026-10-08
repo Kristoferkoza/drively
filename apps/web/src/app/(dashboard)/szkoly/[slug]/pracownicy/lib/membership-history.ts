@@ -36,3 +36,32 @@ export const diffPermissions = (
     }
     return { granted, revoked };
 };
+
+interface TeachingSnapshot {
+    categories: string[];
+    instructorRecordNumber: string;
+}
+
+const formatCategories = (categories: string[]): string =>
+    categories.length > 0 ? categories.join(', ') : 'brak';
+
+/** One line per field that changed, as the trail recorded it before and after. */
+export const describeTeachingChange = (
+    before: TeachingSnapshot | null,
+    after: TeachingSnapshot | null,
+): string[] => {
+    const from = before ?? { categories: [], instructorRecordNumber: '' };
+    const to = after ?? { categories: [], instructorRecordNumber: '' };
+    const lines: string[] = [];
+    if (formatCategories(from.categories) !== formatCategories(to.categories)) {
+        lines.push(
+            `Kategorie: ${formatCategories(from.categories)} → ${formatCategories(to.categories)}`,
+        );
+    }
+    if (from.instructorRecordNumber !== to.instructorRecordNumber) {
+        lines.push(
+            `Numer ewidencyjny: ${from.instructorRecordNumber || 'brak'} → ${to.instructorRecordNumber || 'brak'}`,
+        );
+    }
+    return lines;
+};

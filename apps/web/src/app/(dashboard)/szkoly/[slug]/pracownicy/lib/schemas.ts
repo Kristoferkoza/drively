@@ -118,9 +118,21 @@ const staffMembershipAuditPermissionsSchema = z
     .record(z.string(), z.boolean())
     .nullable();
 
+// The categories and record number as an audit entry recorded them.
+const staffMembershipAuditTeachingSchema = z
+    .object({
+        categories: z.array(z.string()),
+        instructorRecordNumber: z.string(),
+    })
+    .nullable();
+
 const staffMembershipAuditEntrySchema = z.object({
     uuid: z.uuid(),
-    action: z.enum(['STATE_CHANGED', 'PERMISSIONS_CHANGED']),
+    action: z.enum([
+        'STATE_CHANGED',
+        'PERMISSIONS_CHANGED',
+        'TEACHING_CHANGED',
+    ]),
     actionLabel: z.string(),
     actorName: z.string(),
     fromStatus: z.string(),
@@ -129,6 +141,8 @@ const staffMembershipAuditEntrySchema = z.object({
     toStatusLabel: z.string(),
     fromPermissions: staffMembershipAuditPermissionsSchema,
     toPermissions: staffMembershipAuditPermissionsSchema,
+    fromTeaching: staffMembershipAuditTeachingSchema,
+    toTeaching: staffMembershipAuditTeachingSchema,
     reason: z.string(),
     createdAt: dateTimeSchema,
 });

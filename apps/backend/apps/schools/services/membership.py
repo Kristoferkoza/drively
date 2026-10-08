@@ -126,6 +126,39 @@ def set_membership_permissions(
     return membership
 
 
+def set_membership_teaching(
+    membership: SchoolStaffMembership,
+    *,
+    categories: list[str],
+    instructor_record_number: str,
+    actor=None,
+) -> SchoolStaffMembership:
+    """Replace the categories an instructor teaches and their record number, and record the change.
+
+    An unchanged pair writes nothing, so saving the dialog as it opened makes no audit noise.
+    """
+    before = {
+        "categories": list(membership.categories or []),
+        "instructorRecordNumber": membership.instructor_record_number,
+    }
+    after = {"categories": list(categories), "instructorRecordNumber": instructor_record_number}
+    if before == after:
+        return membership
+
+    membership.categories = after["categories"]
+    membership.instructor_record_number = instructor_record_number
+    membership.save(update_fields=["categories", "instructor_record_number", "updated_at"])
+
+    SchoolStaffMembershipAudit.objects.create(
+        membership=membership,
+        actor=actor,
+        action=SchoolStaffMembershipAuditAction.TEACHING_CHANGED,
+        from_teaching=before,
+        to_teaching=after,
+    )
+    return membership
+
+
 def reject_permission_escalation(actor_membership, granted):
     """Nobody hands out access they do not hold themselves.
 

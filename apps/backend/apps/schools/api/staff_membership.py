@@ -31,6 +31,7 @@ from ..serializers.staff.members import (
 from ..serializers.staff.workload import SchoolStaffWorkloadResponseSerializer
 from ..services.membership import (
     lock_active_school_memberships,
+    set_membership_teaching,
     transition_membership_status,
 )
 from .memberships import (
@@ -96,9 +97,12 @@ class SchoolStaffTeachingView(APIView):
         payload.is_valid(raise_exception=True)
 
         target = _get_staff_target(membership, staff_uuid, for_update=True)
-        target.categories = payload.validated_data["categories"]
-        target.instructor_record_number = payload.validated_data["instructorRecordNumber"]
-        target.save(update_fields=["categories", "instructor_record_number", "updated_at"])
+        set_membership_teaching(
+            target,
+            categories=payload.validated_data["categories"],
+            instructor_record_number=payload.validated_data["instructorRecordNumber"],
+            actor=request.user,
+        )
 
         return Response(
             {

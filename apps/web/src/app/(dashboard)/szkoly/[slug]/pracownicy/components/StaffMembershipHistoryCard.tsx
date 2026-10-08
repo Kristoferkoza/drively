@@ -9,8 +9,10 @@ import {
 } from '@/components/ui/card';
 
 import { formatCountPl } from '@/utils/pluralize-pl';
+import { safeGet } from '@/utils/safe-get';
 
 import {
+    describeTeachingChange,
     diffPermissions,
     formatPermissionKeyLabel,
 } from '../lib/membership-history';
@@ -19,20 +21,45 @@ import type {
     StaffMembershipAuditHistory,
 } from '../lib/schemas';
 
-const getActionVariant = (
-    action: StaffMembershipAuditEntry['action'],
-): BadgeVariant => (action === 'PERMISSIONS_CHANGED' ? 'default' : 'pending');
+const ACTION_VARIANTS: Record<
+    StaffMembershipAuditEntry['action'],
+    BadgeVariant
+> = {
+    STATE_CHANGED: 'pending',
+    PERMISSIONS_CHANGED: 'default',
+    TEACHING_CHANGED: 'default',
+};
 
 const AuditEntryDetails = ({ entry }: { entry: StaffMembershipAuditEntry }) => {
-    if (entry.action === 'STATE_CHANGED') {
-        return (
-            <p className="text-sm">
-                Status: {entry.fromStatusLabel || '-'} →{' '}
-                {entry.toStatusLabel || '-'}
-            </p>
-        );
+    switch (entry.action) {
+        case 'STATE_CHANGED':
+            return (
+                <p className="text-sm">
+                    Status: {entry.fromStatusLabel || '-'} →{' '}
+                    {entry.toStatusLabel || '-'}
+                </p>
+            );
+        case 'TEACHING_CHANGED':
+            return (
+                <div className="space-y-1 text-sm">
+                    {describeTeachingChange(
+                        entry.fromTeaching,
+                        entry.toTeaching,
+                    ).map((line) => (
+                        <p key={line}>{line}</p>
+                    ))}
+                </div>
+            );
+        case 'PERMISSIONS_CHANGED':
+            return <PermissionsChange entry={entry} />;
+        default: {
+            const unhandled: never = entry.action;
+            return unhandled;
+        }
     }
+};
 
+const PermissionsChange = ({ entry }: { entry: StaffMembershipAuditEntry }) => {
     const { granted, revoked } = diffPermissions(
         entry.fromPermissions,
         entry.toPermissions,
@@ -70,8 +97,8 @@ export const StaffMembershipHistoryCard = ({
             <CardHeader>
                 <CardTitle>Historia zmian członkostwa</CardTitle>
                 <CardDescription>
-                    Kto, kiedy i co zmienił w statusie albo uprawnieniach tej
-                    osoby.
+                    Kto, kiedy i co zmienił w statusie, uprawnieniach,
+                    kategoriach albo numerze ewidencyjnym tej osoby.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -94,7 +121,12 @@ export const StaffMembershipHistoryCard = ({
                             >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <Badge
-                                        variant={getActionVariant(entry.action)}
+                                        variant={
+                                            safeGet(
+                                                ACTION_VARIANTS,
+                                                entry.action,
+                                            ) ?? 'default'
+                                        }
                                     >
                                         {entry.actionLabel}
                                     </Badge>
