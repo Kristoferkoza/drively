@@ -1,13 +1,19 @@
 import json
+from datetime import date
 
 import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 
+from apps.common.models import SupportReport
+from apps.driver_zone.choices import LearnerDeclarationKind
+from apps.driver_zone.models import LearnerDeclaration
+from apps.schools.models import CandidateProfile
 from apps.users.models import UserLoginEvent
-from apps.users.services.data_export import SECRET_FIELD_MARKERS, SECTIONS
+from apps.users.services.data_export import NOT_EXPORTED, SECRET_FIELD_MARKERS, SECTIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_person
+from tests.users.user_keys import keys_to_a_user
 
 pytestmark = pytest.mark.django_db
 
@@ -83,3 +89,34 @@ def test_export_requires_authentication():
     response = APIClient().get(EXPORT_URL)
 
     assert response.status_code == 401
+
+
+def test_every_key_to_a_user_is_exported_or_excluded_with_a_reason():
+    exported = {f"{section.model}.{section.owner_field}" for section in SECTIONS}
+    keys = keys_to_a_user()
+
+    undecided = sorted(keys - exported - set(NOT_EXPORTED))
+    assert undecided == [], "export these or list them in NOT_EXPORTED with why"
+    assert sorted(set(NOT_EXPORTED) - keys) == [], "NOT_EXPORTED names a key that is gone"
+    assert sorted(exported & set(NOT_EXPORTED)) == []
+
+
+def test_export_carries_the_candidate_profile_declarations_and_reports():
+    person = create_person("kandydat@example.com")
+    CandidateProfile.objects.create(user=person, pkk_number="12345678901234567890")
+    LearnerDeclaration.objects.create(
+        user=person,
+        kind=LearnerDeclarationKind.PKK_APPLIED,
+        happened_on=date(2026, 9, 1),
+        note="Sprawa KK.123",
+    )
+    SupportReport.objects.create(reporter=person, message="Nie działa kalendarz.")
+
+    sections = {
+        section["nazwa"]: section["dane"]
+        for section in json.loads(_export(person).content)["sekcje"]
+    }
+
+    assert sections["profil-kandydata"][0]["pkk_number"] == "12345678901234567890"
+    assert sections["strefa-kierowcy-deklaracje"][0]["note"] == "Sprawa KK.123"
+    assert sections["zgloszenia-problemow"][0]["message"] == "Nie działa kalendarz."

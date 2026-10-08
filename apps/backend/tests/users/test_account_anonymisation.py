@@ -10,9 +10,18 @@ from django.test import override_settings
 from rest_framework.test import APIClient
 
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
-from apps.schools.models import SchoolReview, SchoolReviewStatus
+from apps.driver_zone.choices import LearnerDeclarationKind
+from apps.driver_zone.models import (
+    DriverZoneCompletedEducationalMaterial,
+    DriverZoneLegalUpdateSubscription,
+    DriverZoneReminder,
+    DriverZoneSavedEducationalMaterial,
+    LearnerDeclaration,
+)
+from apps.schools.models import CandidateProfile, SchoolReview, SchoolReviewStatus
 from apps.users.models import SocialAccount, SocialAuthProvider
-from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, anonymize_user
+from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, ERASURE, anonymize_user
+from tests.driver_zone.helpers import create_post
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_school, get_category
 from tests.helpers.users import create_person
@@ -23,6 +32,7 @@ from tests.users.test_social_auth import (
     mock_google_profile,
     start_google_flow,
 )
+from tests.users.user_keys import keys_to_a_user
 
 pytestmark = pytest.mark.django_db
 
@@ -262,3 +272,49 @@ def test_deleting_an_account_frees_the_social_link_for_the_same_person(settings,
         "http://frontend.test/rejestracja/social/uzupelnij/start?token="
     )
     assert get_redirect_query(callback_response)["token"]
+
+
+def test_every_key_to_a_user_has_an_erasure_decision():
+    keys = keys_to_a_user()
+
+    assert sorted(keys - set(ERASURE)) == [], "decide in ERASURE what deleting an account does"
+    assert sorted(set(ERASURE) - keys) == [], "ERASURE names a key that is gone"
+
+
+def test_anonymisation_deletes_what_the_person_kept_in_the_driver_zone():
+    person = create_person("strefa@example.com")
+    post = create_post()
+    LearnerDeclaration.objects.create(
+        user=person,
+        kind=LearnerDeclarationKind.MEDICAL_BOOKED,
+        happened_on=date(2026, 9, 1),
+        note="Przychodnia na Woli",
+    )
+    DriverZoneReminder.objects.create(user=person, title="OC samochodu", due_date=date(2027, 1, 1))
+    DriverZoneLegalUpdateSubscription.objects.create(user=person, name="Zmiany w PKK")
+    DriverZoneSavedEducationalMaterial.objects.create(user=person, post=post)
+    DriverZoneCompletedEducationalMaterial.objects.create(user=person, post=post)
+
+    anonymize_user(person)
+
+    for model in (
+        LearnerDeclaration,
+        DriverZoneReminder,
+        DriverZoneLegalUpdateSubscription,
+        DriverZoneSavedEducationalMaterial,
+        DriverZoneCompletedEducationalMaterial,
+    ):
+        assert not model.objects.filter(user=person).exists(), model.__name__
+
+
+def test_anonymisation_keeps_the_persons_posts_without_their_name_and_the_pkk_profile():
+    person = create_person("autorka@example.com")
+    post = create_post(author=person, author_name="Anna Kowalska")
+    CandidateProfile.objects.create(user=person, pkk_number="12345678901234567890")
+
+    anonymize_user(person)
+
+    post.refresh_from_db()
+    assert post.author is None
+    assert post.author_name == ""
+    assert CandidateProfile.objects.get(user=person).pkk_number == "12345678901234567890"

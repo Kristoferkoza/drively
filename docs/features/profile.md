@@ -82,12 +82,18 @@ odmowa nazywa szkołę.
 
 **Pobranie swoich danych** stoi w Akcjach nad usunięciem konta, bo w tej
 kolejności są potrzebne: najpierw zabierasz swoje dane, potem kasujesz konto.
-Przycisk oddaje jeden plik JSON z kontem, historią logowań, Strefą Kierowcy,
-teorią, kursami, jazdami, dokumentami, ratami i płatnościami. Plik nie zawiera
+Przycisk oddaje jeden plik JSON z kontem, historią logowań, ustawieniami
+powiadomień, Strefą Kierowcy (przypomnienia, zapisane i ukończone materiały,
+subskrypcje, deklaracje z notatką i własne wpisy), teorią, profilem kandydata z
+numerem PKK, kursami, jazdami, dokumentami, ratami, płatnościami oraz
+zgłoszeniami problemów i treści. Plik nie zawiera
 haseł ani tokenów, a z danych szkoły obejmuje to, co należy do Ciebie: kursy,
 lekcje, dokumenty i płatności. Dokumentacja, którą pracownik prowadzi w imieniu
 szkoły, należy do szkoły i do pliku nie wchodzi. Limit to dwa pobrania na dobę,
-bo jedno żądanie czyta dane ze wszystkich modułów.
+bo jedno żądanie czyta dane ze wszystkich modułów. Każdy model, który wskazuje
+na osobę, jest w pliku albo ma zapisany powód, dla którego go nie ma (np. wpis
+prowadzony przez pracownika w imieniu szkoły), i test pilnuje, żeby nowy model
+nie wypadł z pliku po cichu.
 
 **Usunięcie jest usunięciem danych, nie dezaktywacją.** Produkt kasuje z konta
 imię, nazwisko, telefon, datę urodzenia i zdjęcie, a hasła nie da się już użyć.
@@ -103,6 +109,13 @@ konta. Dlatego w chwili usunięcia produkt przepisuje te dane na kurs
 już bierze nazwisko instruktora. Konto zostaje w bazie jako wpis bez danych
 osobowych, oznaczony datą usunięcia, i w listach szkoły widać przy nim „Konto
 usunięte".
+
+Ze Strefy Kierowcy usunięcie konta kasuje to, co osoba prowadziła dla siebie:
+deklaracje z notatką, przypomnienia, subskrypcje zmian prawa oraz zapisane i
+ukończone materiały. Opublikowane wpisy zostają, bo czytają je inni, ale bez
+autora. Profil kandydata z numerem PKK zostaje, bo numer trafia na urzędową
+dokumentację szkoły. Dla każdego modelu wskazującego na osobę zapisana jest
+decyzja (usunąć, odłączyć albo zachować), a test wykrywa model bez decyzji.
 
 ## Profil w aplikacji mobilnej
 

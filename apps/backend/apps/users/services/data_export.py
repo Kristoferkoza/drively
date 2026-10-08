@@ -48,6 +48,11 @@ SECTIONS: tuple[ExportSection, ...] = (
         model="users.UserNotification",
     ),
     ExportSection(
+        key="ustawienia-powiadomien",
+        description="Które powiadomienia chcesz dostawać i którym kanałem.",
+        model="users.UserNotificationPreferences",
+    ),
+    ExportSection(
         key="logowanie-spolecznosciowe",
         description=(
             "Konta Google i Facebooka powiązane z tym kontem. Same tokeny "
@@ -76,6 +81,17 @@ SECTIONS: tuple[ExportSection, ...] = (
         model="driver_zone.DriverZoneLegalUpdateSubscription",
     ),
     ExportSection(
+        key="strefa-kierowcy-deklaracje",
+        description="Kroki poza aplikacją, które odnotowałeś (badanie, wniosek o PKK), z notatką.",
+        model="driver_zone.LearnerDeclaration",
+    ),
+    ExportSection(
+        key="strefa-kierowcy-wpisy",
+        description="Wpisy w Strefie Kierowcy, których jesteś autorem.",
+        model="driver_zone.DriverZonePost",
+        owner_field="author",
+    ),
+    ExportSection(
         key="teoria-egzaminy-probne",
         description="Egzaminy próbne rozpoczęte na tym koncie, z wynikiem i czasem.",
         model="theory.ExamSession",
@@ -84,6 +100,11 @@ SECTIONS: tuple[ExportSection, ...] = (
         key="teoria-odpowiedzi-w-nauce",
         description="Odpowiedzi udzielone w trybie nauki.",
         model="theory.TheoryPracticeAnswer",
+    ),
+    ExportSection(
+        key="profil-kandydata",
+        description="Profil kandydata na kierowcę: numer PKK i dane do zgłoszenia na egzamin.",
+        model="schools.CandidateProfile",
     ),
     ExportSection(
         key="kursy",
@@ -190,7 +211,76 @@ SECTIONS: tuple[ExportSection, ...] = (
         description="Kody promocyjne użyte na tym koncie.",
         model="payments.PaymentPromotionRedemption",
     ),
+    ExportSection(
+        key="zgloszenia-problemow",
+        description="Problemy zgłoszone z tego konta.",
+        model="common.SupportReport",
+        owner_field="reporter",
+    ),
+    ExportSection(
+        key="zgloszenia-tresci",
+        description="Treści, które zgłosiłeś do sprawdzenia.",
+        model="schools.ContentReport",
+        owner_field="reporter",
+    ),
 )
+
+_STAFF = "the person acts for a school there, and the row is the school's documentation"
+_OPERATOR = "the person acts as the platform's operator there, not as a user"
+_CREDENTIAL = "a credential, which is never exported"
+
+# Every key to a user that no section above follows, with why. A test walks every
+# such key, so a new model pointing at a user fails until it is exported or listed.
+NOT_EXPORTED: dict[str, str] = {
+    "admin.LogEntry.user": _OPERATOR,
+    "common.SupportReport.handled_by": _OPERATOR,
+    "driver_zone.DriverZonePost.reviewed_by": _OPERATOR,
+    "driver_zone.DriverZonePostStatusHistory.actor": _OPERATOR,
+    "payments.PaymentComplaint.handled_by": _OPERATOR,
+    "payments.PaymentEntitlement.granted_by": _STAFF,
+    "schools.ContentReport.resolved_by": _OPERATOR,
+    "schools.CourseChatReadState.user": "a read marker holding nothing beyond what the chat section shows",
+    "schools.CourseDocument.verified_by": _STAFF,
+    "schools.CourseEnrollment.closed_by": _STAFF,
+    "schools.CourseEnrollment.created_by": _STAFF,
+    "schools.CourseExam.created_by": _STAFF,
+    "schools.CourseExam.examiner_signed_by": _STAFF,
+    "schools.CourseExam.updated_by": _STAFF,
+    "schools.CourseInstallment.created_by": _STAFF,
+    "schools.CourseInstructorAssignmentHistory.changed_by": _STAFF,
+    "schools.CoursePracticeHoursAddition.created_by": _STAFF,
+    "schools.CourseRequirementStatus.updated_by": _STAFF,
+    "schools.DrivingLesson.cancelled_by": _STAFF,
+    "schools.DrivingLesson.completed_by": _STAFF,
+    "schools.DrivingLesson.no_show_marked_by": _STAFF,
+    "schools.DrivingLesson.scheduled_backdated_by": _STAFF,
+    "schools.GeneratedDocumentSnapshot.created_by": _STAFF,
+    "schools.InstructorAssignmentProposal.created_by": _STAFF,
+    "schools.LessonDocumentationAuditLog.actor": _STAFF,
+    "schools.LessonDocumentationReminder.recipient": _STAFF,
+    "schools.LessonEntryAmendment.requested_by": _STAFF,
+    "schools.LessonEntryAmendment.resolved_by": _STAFF,
+    "schools.LessonOfficialEntry.created_by": _STAFF,
+    "schools.LessonOfficialEntry.locked_by": _STAFF,
+    "schools.LessonOfficialEntry.updated_by": _STAFF,
+    "schools.LessonTeachingNote.created_by": _STAFF,
+    "schools.LessonTeachingNote.updated_by": _STAFF,
+    "schools.OfficeTask.created_by": _STAFF,
+    "schools.SchoolAnnouncement.author": _STAFF,
+    "schools.SchoolCourseOffer.verified_by": _OPERATOR,
+    "schools.SchoolLead.assigned_to": _OPERATOR,
+    "schools.SchoolLead.status_changed_by": _OPERATOR,
+    "schools.SchoolStaffJoinRequest.reviewed_by": _STAFF,
+    "schools.SchoolStaffMembership.invited_by": _STAFF,
+    "schools.SchoolStaffMembershipAudit.actor": _STAFF,
+    "schools.StudentLead.handled_by": _STAFF,
+    "schools.TheoryAttendance.marked_by": _STAFF,
+    "schools.TheorySession.created_by": _STAFF,
+    "schools.TrainingCompletionCertificate.issued_by": _STAFF,
+    "schools.TrainingCompletionCertificateRefusal.requested_by": _STAFF,
+    "token_blacklist.OutstandingToken.user": _CREDENTIAL,
+    "users.SocialAuthToken.user": _CREDENTIAL,
+}
 
 
 def _exported_field_names(model) -> list[str]:

@@ -1,3 +1,5 @@
+from enum import StrEnum
+
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -5,12 +7,110 @@ from django.utils import timezone
 from apps.common.db_scope import set_current_user
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD, delete_owned_media_url
 from apps.common.models import fit_to_column
-from apps.users.models import SocialAccount, User
+from apps.users.models import SocialAccount, SocialAuthToken, User
 
 # What replaces the person's name once the account no longer describes anybody.
 # It has to read as a state rather than as a name, because it appears in staff
 # lists next to real people.
 ANONYMIZED_DISPLAY_NAME = "Konto usunięte"
+
+
+class Erasure(StrEnum):
+    """What deleting an account does to the rows behind one key to the user."""
+
+    # The rows go with the person: nothing the school or the platform has to keep.
+    DELETE = "delete"
+    # The row stays and stops naming the person.
+    DETACH = "detach"
+    # The row stays: the school's documentation, accounting or the platform's own
+    # record. The account it points at is stripped of name, contact and birth date.
+    KEEP = "keep"
+
+
+# Every key to a user, decided. A test walks every such key, so a new model
+# pointing at a user fails until it has a line here.
+ERASURE: dict[str, Erasure] = {
+    "admin.LogEntry.user": Erasure.KEEP,
+    "common.SupportReport.handled_by": Erasure.KEEP,
+    "common.SupportReport.reporter": Erasure.DELETE,
+    "driver_zone.DriverZoneCompletedEducationalMaterial.user": Erasure.DELETE,
+    "driver_zone.DriverZoneLegalUpdateSubscription.user": Erasure.DELETE,
+    "driver_zone.DriverZonePost.author": Erasure.DETACH,
+    "driver_zone.DriverZonePost.reviewed_by": Erasure.KEEP,
+    "driver_zone.DriverZonePostStatusHistory.actor": Erasure.KEEP,
+    "driver_zone.DriverZoneReminder.user": Erasure.DELETE,
+    "driver_zone.DriverZoneSavedEducationalMaterial.user": Erasure.DELETE,
+    "driver_zone.LearnerDeclaration.user": Erasure.DELETE,
+    "payments.PaymentBillingDocument.user": Erasure.KEEP,
+    "payments.PaymentCheckoutSession.user": Erasure.KEEP,
+    "payments.PaymentComplaint.handled_by": Erasure.KEEP,
+    "payments.PaymentComplaint.user": Erasure.KEEP,
+    "payments.PaymentEntitlement.granted_by": Erasure.KEEP,
+    "payments.PaymentEntitlement.user": Erasure.KEEP,
+    "payments.PaymentOrder.user": Erasure.KEEP,
+    "payments.PaymentPromotionRedemption.user": Erasure.KEEP,
+    "payments.PaymentSubscription.user": Erasure.KEEP,
+    # The PKK number goes onto the school's official documentation.
+    "schools.CandidateProfile.user": Erasure.KEEP,
+    "schools.ContentReport.reporter": Erasure.KEEP,
+    "schools.ContentReport.resolved_by": Erasure.KEEP,
+    "schools.CourseChatMessage.sender": Erasure.KEEP,
+    "schools.CourseChatReadState.user": Erasure.KEEP,
+    "schools.CourseDocument.verified_by": Erasure.KEEP,
+    "schools.CourseEnrollment.closed_by": Erasure.KEEP,
+    "schools.CourseEnrollment.created_by": Erasure.KEEP,
+    "schools.CourseEnrollment.user": Erasure.KEEP,
+    "schools.CourseExam.created_by": Erasure.KEEP,
+    "schools.CourseExam.examiner_signed_by": Erasure.KEEP,
+    "schools.CourseExam.updated_by": Erasure.KEEP,
+    "schools.CourseInstallment.created_by": Erasure.KEEP,
+    "schools.CourseInstructorAssignmentHistory.changed_by": Erasure.KEEP,
+    "schools.CoursePayment.user": Erasure.KEEP,
+    "schools.CoursePracticeHoursAddition.created_by": Erasure.KEEP,
+    "schools.CourseRequirementStatus.updated_by": Erasure.KEEP,
+    "schools.DrivingHourBalance.user": Erasure.KEEP,
+    "schools.DrivingLesson.cancelled_by": Erasure.KEEP,
+    "schools.DrivingLesson.completed_by": Erasure.KEEP,
+    "schools.DrivingLesson.no_show_marked_by": Erasure.KEEP,
+    "schools.DrivingLesson.scheduled_backdated_by": Erasure.KEEP,
+    "schools.GeneratedDocumentSnapshot.created_by": Erasure.KEEP,
+    "schools.InstructorAssignmentProposal.created_by": Erasure.KEEP,
+    "schools.LessonDocumentationAuditLog.actor": Erasure.KEEP,
+    "schools.LessonDocumentationReminder.recipient": Erasure.KEEP,
+    "schools.LessonEntryAmendment.requested_by": Erasure.KEEP,
+    "schools.LessonEntryAmendment.resolved_by": Erasure.KEEP,
+    "schools.LessonOfficialEntry.created_by": Erasure.KEEP,
+    "schools.LessonOfficialEntry.locked_by": Erasure.KEEP,
+    "schools.LessonOfficialEntry.updated_by": Erasure.KEEP,
+    "schools.LessonTeachingNote.created_by": Erasure.KEEP,
+    "schools.LessonTeachingNote.updated_by": Erasure.KEEP,
+    "schools.OfficeTask.created_by": Erasure.KEEP,
+    "schools.SchoolAnnouncement.author": Erasure.KEEP,
+    "schools.SchoolCourseOffer.verified_by": Erasure.KEEP,
+    "schools.SchoolLead.assigned_to": Erasure.KEEP,
+    "schools.SchoolLead.status_changed_by": Erasure.KEEP,
+    # The review stays with its rating; its name and avatar copy are stripped.
+    "schools.SchoolReview.author": Erasure.KEEP,
+    "schools.SchoolServiceOrder.user": Erasure.KEEP,
+    "schools.SchoolStaffJoinRequest.reviewed_by": Erasure.KEEP,
+    "schools.SchoolStaffJoinRequest.user": Erasure.KEEP,
+    "schools.SchoolStaffMembership.invited_by": Erasure.KEEP,
+    "schools.SchoolStaffMembership.user": Erasure.KEEP,
+    "schools.SchoolStaffMembershipAudit.actor": Erasure.KEEP,
+    "schools.StudentLead.handled_by": Erasure.KEEP,
+    "schools.TheoryAttendance.marked_by": Erasure.KEEP,
+    "schools.TheorySession.created_by": Erasure.KEEP,
+    "schools.TrainingCompletionCertificate.issued_by": Erasure.KEEP,
+    "schools.TrainingCompletionCertificateRefusal.requested_by": Erasure.KEEP,
+    "theory.ExamSession.user": Erasure.KEEP,
+    "theory.TheoryPracticeAnswer.user": Erasure.KEEP,
+    "token_blacklist.OutstandingToken.user": Erasure.KEEP,
+    "users.SocialAccount.user": Erasure.DELETE,
+    "users.SocialAuthToken.user": Erasure.DELETE,
+    "users.UserLoginEvent.user": Erasure.KEEP,
+    "users.UserNotification.user": Erasure.KEEP,
+    "users.UserNotificationPreferences.user": Erasure.KEEP,
+}
 
 
 def _snapshot_identity(user: User) -> None:
@@ -51,6 +151,7 @@ def _delete_social_accounts(user: User) -> None:
     The row carries no regulatory purpose, only what the provider handed over at login, and leaving it kept its unique key claimed, which blocked the same person from ever linking that account to a new signup.
     """
     SocialAccount.objects.filter(user=user).delete()
+    SocialAuthToken.objects.filter(user=user).delete()
 
 
 def _delete_support_reports(user: User) -> None:
@@ -67,6 +168,36 @@ def _delete_support_reports(user: User) -> None:
     SupportReport.objects.filter(sent_by_person).delete()
 
 
+def _delete_driver_zone_rows(user: User) -> None:
+    """Removes what the person kept for themselves in the driver zone.
+
+    Declarations, reminders, law-change subscriptions and saved or finished materials document nothing for a school, and the account row stays, so its cascade never removes them.
+    """
+    from apps.driver_zone.models import (
+        DriverZoneCompletedEducationalMaterial,
+        DriverZoneLegalUpdateSubscription,
+        DriverZoneReminder,
+        DriverZoneSavedEducationalMaterial,
+        LearnerDeclaration,
+    )
+
+    for model in (
+        LearnerDeclaration,
+        DriverZoneReminder,
+        DriverZoneLegalUpdateSubscription,
+        DriverZoneSavedEducationalMaterial,
+        DriverZoneCompletedEducationalMaterial,
+    ):
+        model.objects.filter(user=user).delete()
+
+
+def _detach_driver_zone_posts(user: User) -> None:
+    """Keeps the person's published posts, which others read, without their name."""
+    from apps.driver_zone.models import DriverZonePost
+
+    DriverZonePost.objects.filter(author=user).update(author=None, author_name="")
+
+
 @transaction.atomic
 def anonymize_user(user: User) -> User:
     """Strips the person from the account and releases their email address.
@@ -80,6 +211,8 @@ def anonymize_user(user: User) -> User:
     _anonymize_reviews(user)
     _delete_social_accounts(user)
     _delete_support_reports(user)
+    _delete_driver_zone_rows(user)
+    _detach_driver_zone_posts(user)
 
     # Clearing the field only stops the app linking to the photo, which stays
     # in storage under a public URL caches may already hold: the upload and
