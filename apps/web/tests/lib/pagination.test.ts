@@ -80,3 +80,10 @@ describe('paginatedSchema', () => {
         );
     });
 });
+
+describe('a list with its own default page size', () => {
+    it('falls back to the size the list asks for', () => {
+        assert.equal(resolvePageSize(0, 50), 50);
+        assert.equal(resolvePageSize(20, 50), 20);
+    });
+});

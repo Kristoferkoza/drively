@@ -11,6 +11,7 @@ import { getSchoolOperationsInbox } from '../../lib/api/school';
 import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import { OperationsInboxList } from '../components/OperationsInboxList';
 import {
+    OPERATIONS_INBOX_PAGE_SIZE,
     parseOperationsInboxBucketFilter,
     parseOperationsInboxUrgentFilter,
 } from '../lib/operations-inbox-params';
@@ -36,7 +37,10 @@ const SchoolOperationsInboxPage = async ({
     // disagreed with the pagination footer, which derives its range from the
     // query param, and the size selector had no effect at all.
     const pageIndex = Math.max(Number(query.strona) || 1, 1) - 1;
-    const pageSize = resolvePageSize(Number(query.rozmiarStrony) || 0);
+    const pageSize = resolvePageSize(
+        Number(query.rozmiarStrony) || 0,
+        OPERATIONS_INBOX_PAGE_SIZE,
+    );
     const bucket = parseOperationsInboxBucketFilter(
         typeof query.termin === 'string' ? query.termin : undefined,
     );

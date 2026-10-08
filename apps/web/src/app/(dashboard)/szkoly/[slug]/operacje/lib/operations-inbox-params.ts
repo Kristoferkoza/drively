@@ -13,6 +13,9 @@ export interface OperationsInboxParams {
 
 export const OPERATIONS_INBOX_URGENT_FILTER_VALUE = 'pilne';
 
+// Hundreds of cases at ten a page was paging rather than reading.
+export const OPERATIONS_INBOX_PAGE_SIZE = 50;
+
 // The inbox is filtered from a Polish URL while the backend reads English params.
 // An unknown value is rejected here rather than forwarded: the backend answers
 // 400, so a hand-broken address would blow up the page.
@@ -36,3 +39,18 @@ export const parseOperationsInboxBucketFilter = (
 export const parseOperationsInboxUrgentFilter = (
     value: string | null | undefined,
 ): boolean => value === OPERATIONS_INBOX_URGENT_FILTER_VALUE;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The bucket follows the reminder, so beside "Dzisiaj" a case has to say which day's
+// lesson it is and how long past its deadline, or it reads as today's lesson.
+export const getDocumentationCaseTiming = (
+    item: { stateSince: Date | null; dueAt: Date | null },
+    now: Date,
+): { lessonDay: Date | null; daysLate: number } => ({
+    lessonDay: item.stateSince,
+    daysLate:
+        item.dueAt && item.dueAt < now
+            ? Math.floor((now.getTime() - item.dueAt.getTime()) / DAY_MS)
+            : 0,
+});

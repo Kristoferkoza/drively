@@ -6,6 +6,7 @@ import {
     DEFAULT_PAGE_SIZE,
     isValidPageSize,
     resolvePageSize,
+    type PageSize,
 } from '@/lib/pagination';
 import { scrollResultsToTop } from '@/lib/scroll-results';
 
@@ -13,6 +14,7 @@ export const usePagination = (
     totalItems: number,
     pending: boolean,
     startTransition: TransitionStartFunction,
+    defaultPageSize: PageSize = DEFAULT_PAGE_SIZE,
 ) => {
     const [currentPage, setCurrentPage] = useQueryState(
         'strona',
@@ -22,11 +24,11 @@ export const usePagination = (
     const [pageSize, setPageSize] = useQueryState(
         'rozmiarStrony',
         parseAsInteger
-            .withDefault(DEFAULT_PAGE_SIZE)
+            .withDefault(defaultPageSize)
             .withOptions({ shallow: false }),
     );
 
-    const resolvedPageSize = resolvePageSize(pageSize);
+    const resolvedPageSize = resolvePageSize(pageSize, defaultPageSize);
     const resolvedCurrentPage = Math.max(currentPage, 0);
     const totalPages = Math.ceil(totalItems / resolvedPageSize);
     const fromIndex =

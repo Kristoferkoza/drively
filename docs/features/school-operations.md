@@ -26,6 +26,13 @@ pogrupowane wedlug terminu: **Przeterminowane**, **Dzis**, **W tym tygodniu**,
 **Pozniej**. Sprawy sa uporzadkowane od najpilniejszych: najpierw kubelek, potem
 oznaczenie pilnosci, na koncu sam termin.
 
+Skrzynka pokazuje domyslnie **50 spraw na strone**, bo przy kilkuset sprawach
+dziesiec na strone oznaczalo przewijanie stron zamiast czytania. Sprawa
+dokumentacji jazdy (brak wpisu albo podpisu) mowi w wierszu **„Jazda z <data>”**
+i ile dni minelo od terminu („2 dni po terminie”): grupa sprawy wynika z terminu
+przypomnienia, wiec bez daty jazdy sprawa z grupy „Dzisiaj” czytala sie jak
+dzisiejsza jazda.
+
 Skrzynka zbiera sprawy z calego panelu - brak dokumentacji jazdy, brak podpisu
 wpisu, propozycje instruktora do decyzji, jazdy do rozliczenia, zblizajace sie
 egzaminy, konczace sie dokumenty pojazdow i konczace sie orzeczenia lekarskie

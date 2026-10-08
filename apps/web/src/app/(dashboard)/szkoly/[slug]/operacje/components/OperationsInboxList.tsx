@@ -14,7 +14,10 @@ import { SingleSelect } from '@/components/select';
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safe-get';
 
-import { OPERATIONS_INBOX_URGENT_FILTER_VALUE } from '../lib/operations-inbox-params';
+import {
+    OPERATIONS_INBOX_PAGE_SIZE,
+    OPERATIONS_INBOX_URGENT_FILTER_VALUE,
+} from '../lib/operations-inbox-params';
 import type {
     OperationsInboxItem,
     OperationsInboxResponse,
@@ -162,6 +165,7 @@ export const OperationsInboxList = ({
                     totalItems={totalCount}
                     pending={pending}
                     startTransition={startTransition}
+                    defaultPageSize={OPERATIONS_INBOX_PAGE_SIZE}
                 />
             </EntityListContent>
         </div>

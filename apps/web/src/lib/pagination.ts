@@ -3,7 +3,7 @@ import type { SearchParams } from 'nuqs/server';
 import { createLoader, parseAsIndex, parseAsInteger } from 'nuqs/server';
 import { z } from 'zod';
 
-export const PAGE_SIZE_OPTIONS = [10, 20, 30] as const;
+export const PAGE_SIZE_OPTIONS = [10, 20, 30, 50] as const;
 export const DEFAULT_PAGE_SIZE = PAGE_SIZE_OPTIONS[0];
 export type PageSize = (typeof PAGE_SIZE_OPTIONS)[number];
 
@@ -11,8 +11,10 @@ export const isValidPageSize = (size: number): size is PageSize =>
     (PAGE_SIZE_OPTIONS as readonly number[]).includes(size);
 
 /** Normalize user-controlled page size values to one of the supported options. */
-export const resolvePageSize = (size: number): PageSize =>
-    isValidPageSize(size) ? size : DEFAULT_PAGE_SIZE;
+export const resolvePageSize = (
+    size: number,
+    fallback: PageSize = DEFAULT_PAGE_SIZE,
+): PageSize => (isValidPageSize(size) ? size : fallback);
 
 interface PaginationFields {
     strona: number;

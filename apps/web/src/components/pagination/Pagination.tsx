@@ -4,6 +4,7 @@ import { useId } from 'react';
 import type { TransitionStartFunction } from 'react';
 
 import { cn } from '@/lib/cn';
+import type { PageSize } from '@/lib/pagination';
 
 import { PaginationNavigation } from './PaginationNavigation';
 import { PaginationSelect } from './PaginationSelect';
@@ -13,6 +14,8 @@ interface PaginationProps {
     totalItems: number;
     pending: boolean;
     startTransition: TransitionStartFunction;
+    /** The list's size when the address names none; the server query must use the same. */
+    defaultPageSize?: PageSize;
 }
 
 // Sets the `page` and `pageSize` query params through nuqs. `pending` and
@@ -22,6 +25,7 @@ export const Pagination = ({
     totalItems,
     pending,
     startTransition,
+    defaultPageSize,
 }: PaginationProps) => {
     const {
         currentPage,
@@ -34,7 +38,7 @@ export const Pagination = ({
         toPrevPage,
         toNextPage,
         changePageSize,
-    } = usePagination(totalItems, pending, startTransition);
+    } = usePagination(totalItems, pending, startTransition, defaultPageSize);
 
     const selectTriggerId = useId();
 

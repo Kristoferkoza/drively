@@ -20,8 +20,10 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
+import { formatCountPl } from '@/utils/pluralize-pl';
 import { safeGet } from '@/utils/safe-get';
 
+import { getDocumentationCaseTiming } from '../lib/operations-inbox-params';
 import type { OperationsInboxItem } from '../lib/schemas';
 import {
     getOperationsInboxActionLabel,
@@ -71,6 +73,11 @@ export const OperationsInboxRow = ({
     const hasAssignAction =
         item.eventType === 'STUDENT_WAITING_FOR_INSTRUCTOR' ||
         item.eventType === 'STUDENT_WITHOUT_FIRST_LESSON';
+    const documentation =
+        item.eventType === 'LESSON_DOCUMENTATION_MISSING' ||
+        item.eventType === 'LESSON_SIGNATURE_MISSING'
+            ? getDocumentationCaseTiming(item, new Date())
+            : null;
 
     // A vehicle-document item has no student, instructor or owner (it is not
     // a person's row), so without this a school with several vehicles due on
@@ -111,7 +118,17 @@ export const OperationsInboxRow = ({
                                 </span>
                             )}
                             <span className="tabular-nums">
-                                {item.dueAt ? (
+                                {documentation?.lessonDay ? (
+                                    <>
+                                        Jazda z{' '}
+                                        <DateTime
+                                            date={documentation.lessonDay}
+                                            format="date"
+                                        />
+                                        {documentation.daysLate > 0 &&
+                                            ` · ${formatCountPl(documentation.daysLate, { one: 'dzień', few: 'dni', many: 'dni' })} po terminie`}
+                                    </>
+                                ) : item.dueAt ? (
                                     <DateTime
                                         date={item.dueAt}
                                         format="datetime"
