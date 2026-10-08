@@ -82,7 +82,9 @@ export const SearchableSelect = ({
                 {label}
             </Label>
 
-            <Popover open={open} onOpenChange={setOpen}>
+            {/* Modal, so the list keeps the wheel: a modal dialog's scroll lock otherwise
+                swallows it, because the list renders in a portal outside the dialog. */}
+            <Popover modal open={open} onOpenChange={setOpen}>
                 <PopoverTrigger
                     id={triggerId}
                     type="button"
