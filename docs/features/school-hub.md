@@ -11,6 +11,14 @@ Licznik ostrzega tylko osobę, która może coś z nim zrobić. Oczekujące opin
 opiniami”; instruktor z samym podglądem widzi tę samą liczbę jako „Oczekujące”,
 bez ostrzeżenia, więc kafel zostaje wśród pozostałych obszarów.
 
+Do pasma trafiają też sprawy, które czekają za długo. Kafel **Wiadomości**
+pokazuje „Po terminie”: wiadomości kursantów bez odpowiedzi dłużej niż cel
+czasu obsługi. Kafel **Lekcje** pokazuje „Dokumentacja po terminie”: wpisy
+niezamknięte po celu dla dokumentacji. Obie liczby pochodzą z tego samego
+wyliczenia co raport czasu obsługi w analityce (otwarte sprawy po terminie, w
+zakresie danych osoby). Dostaje je tylko ten, kto może czytać wiadomości albo
+dokumentację; komuś bez takiego uprawnienia backend zwraca zero.
+
 ## Nowa szkoła: pierwsze kroki
 
 Szkoła, która nie ma jeszcze żadnego aktywnego kursanta, nie widzi kilkunastu

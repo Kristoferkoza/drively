@@ -53,6 +53,9 @@ const schoolDashboardSchema = z.object({
     studentsWithoutFirstLessonCount: z.int().nonnegative(),
     pendingInstructorProposals: z.array(pendingInstructorProposalSchema),
     pendingInstructorProposalsCount: z.int().nonnegative(),
+    // Past the service report's targets, so the attention band shows what waits too long.
+    overdueMessagesCount: z.int().nonnegative(),
+    overdueDocumentationCount: z.int().nonnegative(),
     announcements: announcementsPreviewSchema,
     students: studentsCardStatsSchema,
     staff: staffStatsSchema,

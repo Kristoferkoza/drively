@@ -21,6 +21,7 @@ from apps.schools.selectors.service_sla import (
     DEFAULT_WINDOW_DAYS,
     METRIC_CODES,
     build_school_sla,
+    dashboard_overdue_counts,
     percentile_nearest_rank,
 )
 from tests.helpers.api import authenticated_client
@@ -394,3 +395,49 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/service-sla/")
 
     assert response.status_code in (403, 404)
+
+
+def test_the_dashboard_counts_the_open_waits_past_their_target_as_the_report_does(school):
+    owner = _school_wide(school)
+    enrollment = _enroll(school, created_at=NOW - timedelta(days=40))
+    _say(enrollment, by_student=True, at=NOW - timedelta(hours=30))
+    ended = NOW - timedelta(days=3)
+    lesson = create_driving_lesson(
+        enrollment=enrollment,
+        school=school,
+        category=get_category("B"),
+        status=DrivingLessonStatus.COMPLETED,
+        starts_at=ended - timedelta(hours=2),
+        ends_at=ended,
+    )
+    LessonOfficialEntry.objects.create(
+        lesson=lesson,
+        school=school,
+        enrollment=enrollment,
+        category_snapshot="B",
+        lesson_date=ended.date(),
+        started_at=ended - timedelta(hours=2),
+        ended_at=ended,
+        duration_minutes=120,
+        practice_units=Decimal("2.00"),
+        kilometers=Decimal("30.00"),
+    )
+    report = {item["metric"]: item for item in build_school_sla(owner, now=NOW)["metrics"]}
+
+    counts = dashboard_overdue_counts(owner, now=NOW)
+
+    assert counts == {
+        "overdueMessagesCount": report["CHAT_REPLY"]["openOverdueCount"],
+        "overdueDocumentationCount": report["LESSON_DOCUMENTATION"]["openOverdueCount"],
+    }
+    assert counts == {"overdueMessagesCount": 1, "overdueDocumentationCount": 1}
+
+
+def test_a_member_who_cannot_read_messages_gets_no_message_count(school):
+    office = create_membership(
+        create_user("sla-no-chat@example.com"), school, {"canViewStudents": True}
+    )
+    enrollment = _enroll(school, created_at=NOW - timedelta(days=40))
+    _say(enrollment, by_student=True, at=NOW - timedelta(hours=30))
+
+    assert dashboard_overdue_counts(office, now=NOW)["overdueMessagesCount"] == 0

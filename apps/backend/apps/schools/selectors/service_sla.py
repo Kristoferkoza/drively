@@ -11,6 +11,7 @@ from statistics import median
 from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 
+from ..capabilities import has_capability
 from ..models import (
     CourseChatMessage,
     CourseEnrollment,
@@ -281,6 +282,25 @@ def _lesson_documentation(membership, since) -> list[tuple]:
             branch_field="lesson__branch",
         ).values_list("ended_at", "locked_at")
     )
+
+
+def dashboard_overdue_counts(membership, *, window_days=DEFAULT_WINDOW_DAYS, now=None) -> dict:
+    """Open messages and documentation past their target, counted as the service report counts them.
+
+    Each count is zero for a member who may not read what it counts.
+    """
+    now = now or timezone.now()
+    since = now - timedelta(days=window_days)
+    metrics = {metric.code: metric for metric in METRICS}
+    messages = documentation = 0
+    if has_capability(membership, "chat:view"):
+        replies, _ = _chat_intervals(membership, since)
+        messages = _summarize(metrics["CHAT_REPLY"], replies, now)["openOverdueCount"]
+    if has_capability(membership, "action:view_lesson_documentation"):
+        documentation = _summarize(
+            metrics["LESSON_DOCUMENTATION"], _lesson_documentation(membership, since), now
+        )["openOverdueCount"]
+    return {"overdueMessagesCount": messages, "overdueDocumentationCount": documentation}
 
 
 def build_school_sla(membership, *, window_days=DEFAULT_WINDOW_DAYS, now=None) -> dict:

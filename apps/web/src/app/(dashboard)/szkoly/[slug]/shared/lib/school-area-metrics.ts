@@ -91,6 +91,14 @@ export const getAreaMetrics = (
                 },
                 { label: 'Jutro', value: dashboard.tomorrowLessonsCount },
                 { label: 'Dzisiaj', value: dashboard.myTodayLessonsCount },
+                {
+                    label: 'Dokumentacja po terminie',
+                    value: dashboard.overdueDocumentationCount,
+                    variant:
+                        dashboard.overdueDocumentationCount > 0
+                            ? 'warning'
+                            : undefined,
+                },
             ];
         case 'students':
             return [
@@ -105,7 +113,16 @@ export const getAreaMetrics = (
                 },
             ];
         case 'messages':
-            return [];
+            return [
+                {
+                    label: 'Po terminie',
+                    value: dashboard.overdueMessagesCount,
+                    variant:
+                        dashboard.overdueMessagesCount > 0
+                            ? 'warning'
+                            : undefined,
+                },
+            ];
         case 'staff':
             return [
                 { label: 'Aktywni', value: dashboard.staff.presentCount },

@@ -43,6 +43,8 @@ const buildDashboard = (): SchoolDashboardData =>
         studentsWithoutFirstLessonCount: 23,
         pendingInstructorProposals: new Array(6).fill({}),
         pendingInstructorProposalsCount: 10,
+        overdueMessagesCount: 2,
+        overdueDocumentationCount: 0,
         announcements: { totalCount: 4, pinnedCount: 1 },
         students: {
             activeStudents: 120,
@@ -127,6 +129,44 @@ describe('getAreaMetrics. AN-02 data correctness', () => {
         );
         assert.equal(valueOf(finances, 'Zapisy w tym miesiącu'), 9);
         assert.equal(valueOf(finances, 'Oferty'), 7);
+    });
+});
+
+describe('getAreaMetrics: overdue work asks for attention', () => {
+    it('messages past their target put the messages tile in the attention band', () => {
+        const messages = getAreaMetrics(
+            'messages',
+            buildDashboard(),
+            withFinancesAccess,
+        );
+
+        assert.equal(valueOf(messages, 'Po terminie'), 2);
+        assert.equal(needsAttention(messages), true);
+    });
+
+    it('documentation past its target is named on the lessons tile', () => {
+        const dashboard = {
+            ...buildDashboard(),
+            overdueDocumentationCount: 3,
+        };
+        const lessons = getAreaMetrics(
+            'lessons',
+            dashboard,
+            withFinancesAccess,
+        );
+
+        assert.equal(valueOf(lessons, 'Dokumentacja po terminie'), 3);
+        assert.equal(needsAttention(lessons), true);
+    });
+
+    it('a zero leaves the tile out of the attention band', () => {
+        const lessons = getAreaMetrics(
+            'lessons',
+            buildDashboard(),
+            withFinancesAccess,
+        );
+
+        assert.equal(needsAttention(lessons), false);
     });
 });
 
