@@ -23,6 +23,12 @@ export const getPaymentCheckoutStatusLabel = (
     status: PaymentCheckoutStatus,
 ): string => safeGet(PAYMENT_CHECKOUT_STATUS, status)?.label ?? status;
 
+/** "Wymaga działania" asks for a payment step the learner cannot take while online payments are off. */
+export const showsCheckoutStatus = (
+    status: PaymentCheckoutStatus,
+    { onlinePaymentsEnabled }: { onlinePaymentsEnabled: boolean },
+): boolean => status !== 'REQUIRES_ACTION' || onlinePaymentsEnabled;
+
 export const getPaymentCheckoutStatusVariant = (
     status: PaymentCheckoutStatus,
 ): BadgeVariant =>

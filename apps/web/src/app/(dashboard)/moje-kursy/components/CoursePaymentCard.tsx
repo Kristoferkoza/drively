@@ -10,7 +10,10 @@ import { formatMoney } from '@/lib/formatters/money';
 import { myCourseRoutes } from '@/lib/routes';
 import { getCoursePaymentStatusLabel } from '@/lib/status/payments';
 
-import { getCoursePaymentNote } from '../lib/payment-note';
+import {
+    getCoursePaymentNote,
+    getOverdueInstallmentNote,
+} from '../lib/payment-note';
 import { getCoursePaymentSections } from '../lib/payment-sections';
 import type { MyCourse } from '../lib/schemas';
 import { CourseInfoStat } from './CourseInfoStat';
@@ -57,7 +60,10 @@ export const CoursePaymentCard = ({
         payment,
         installments,
     );
-    const note = payment ? getCoursePaymentNote(payment.status) : null;
+    // A refused payment says it first; otherwise an overdue instalment does.
+    const note =
+        (payment ? getCoursePaymentNote(payment.status) : null) ??
+        getOverdueInstallmentNote(installments);
 
     return (
         <Card>

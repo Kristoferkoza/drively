@@ -111,7 +111,11 @@ to jako raty na karcie kursanta, w zakładce **Formalności**.
 Kursant widzi ten sam harmonogram u siebie, na karcie kursu w **Moje kursy**:
 kwotę uzgodnioną (cenę kursu), wpłaconą i pozostałą, ile ceny pokrywają raty, a
 pod nimi listę rat z terminami i oznaczeniem, które są zapłacone, a które po
-terminie. Wcześniej ten ekran
+terminie. Przy racie po terminie karta mówi, co zrobić: „Masz ratę po terminie.
+Płatności ustalasz ze szkołą, napisz, jak ją uregulować.”, z przyciskiem do
+wiadomości ze szkołą. Dopóki płatności online są wyłączone, historia płatności w
+profilu nie pokazuje plakietki „Wymaga działania”, bo takiego kroku kursant nie
+ma gdzie wykonać. Wcześniej ten ekran
 pokazywał wyłącznie transakcję z checkoutu, więc kursantowi zapisanemu przez
 szkołę mówił „Brak płatności", podczas gdy panel w tej samej chwili pokazywał
 kurs opłacony w części.

@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/card';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
@@ -18,6 +19,7 @@ import {
     getPaymentCheckoutStatusVariant,
     getPaymentOrderStatusLabel,
     paymentBillingDocumentTypeLabels,
+    showsCheckoutStatus,
 } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
@@ -55,15 +57,20 @@ export const ProfilePaymentHistoryCard = ({
                                 <h3 className="font-bold wrap-break-word">
                                     {session.productName}
                                 </h3>
-                                <Badge
-                                    variant={getPaymentCheckoutStatusVariant(
-                                        session.status,
-                                    )}
-                                >
-                                    {getPaymentCheckoutStatusLabel(
-                                        session.status,
-                                    )}
-                                </Badge>
+                                {showsCheckoutStatus(session.status, {
+                                    onlinePaymentsEnabled:
+                                        isModuleEnabled('marketplace'),
+                                }) && (
+                                    <Badge
+                                        variant={getPaymentCheckoutStatusVariant(
+                                            session.status,
+                                        )}
+                                    >
+                                        {getPaymentCheckoutStatusLabel(
+                                            session.status,
+                                        )}
+                                    </Badge>
+                                )}
                             </div>
                             <p className="text-muted-foreground text-sm">
                                 {session.sourceLabel ||

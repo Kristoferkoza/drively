@@ -22,3 +22,15 @@ const PAYMENT_NOTE: Record<PaymentStatus, CoursePaymentNote | null> = {
 export const getCoursePaymentNote = (
     status: PaymentStatus,
 ): CoursePaymentNote | null => safeGet(PAYMENT_NOTE, status) ?? null;
+
+const OVERDUE_INSTALLMENT_NOTE: CoursePaymentNote = {
+    title: 'Rata po terminie',
+    description:
+        'Masz ratę po terminie. Płatności ustalasz ze szkołą, napisz, jak ją uregulować.',
+};
+
+// Payments run through the school, so an overdue instalment points at the conversation.
+export const getOverdueInstallmentNote = (installments: {
+    overdueCount: number;
+}): CoursePaymentNote | null =>
+    installments.overdueCount > 0 ? OVERDUE_INSTALLMENT_NOTE : null;

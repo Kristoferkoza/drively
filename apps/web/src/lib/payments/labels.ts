@@ -11,6 +11,7 @@ export {
     getPaymentCheckoutStatusVariant,
     getPaymentOrderStatusLabel,
     paymentTransactionStatusLabels,
+    showsCheckoutStatus,
 } from './labels/checkout-sessions';
 export {
     getPaymentComplaintStatusLabel,
