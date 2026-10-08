@@ -35,6 +35,15 @@ kursantowi" dla zakończenia, „jazda zostanie zamknięta jako nieodbyta z winy
 kursanta" dla nieobecności) i przypomina, że tej operacji nie da się cofnąć z
 tego ekranu, zamiast pytać ogólnikowo „czy na pewno".
 
+**Menu „Akcje” przy jeździe.** W zakładkach Rozliczenia, Nadchodzące i Przeszłe
+menu ma jedną akcję wypełnioną: **Zakończ**, na pierwszym miejscu. Pod nią stoi
+„Zmień termin” albo dokumentacja jazdy, a **Odwołaj** i **Nieobecność** są po
+separatorze, z obrysem. Wybór Zakończ, Odwołaj albo Nieobecność zamyka menu i
+zostawia samo okno, a zamknięcie okna bez zapisu oddaje fokus przyciskowi
+„Akcje”. Miniona jazda, która wciąż jest zaplanowana, ma przy nazwisku plakietkę
+**Do rozliczenia**. Backend wystawia ją jako `awaitingSettlement`, liczone tą samą
+regułą co zakładka Rozliczenia, więc wiersz i lista się nie rozjadą.
+
 ## Umawianie lekcji przez szkole
 
 Szkola umawia lekcje w oknie planowania. Najpierw wybiera **zrodlo lekcji** -

@@ -80,6 +80,8 @@ export const drivingLessonSchema = z.object({
     noShowNote: z.string().default(''),
     noShowMarkedByName: z.string().default(''),
     noShowMarkedAt: dateTimeSchema.nullable().optional(),
+    // Past and still scheduled: the lesson belongs on the "Do rozliczenia" list.
+    awaitingSettlement: z.boolean().default(false),
     canComplete: z.boolean().default(false),
     canMarkNoShow: z.boolean().default(false),
     canReschedule: z.boolean().default(false),

@@ -23,20 +23,26 @@ import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
 import { cancelLessonAction } from '../../lib/actions/lesson';
 import { cancelLessonSchema } from '../../lib/schemas';
+import type { MenuOpenedDialog } from './lesson-action-dialog';
 
 interface CancelLessonDialogProps {
     schoolSlug: string;
     lessonUuid: string;
     triggerClassName?: string;
+    /** Opened from a menu: no trigger of its own. */
+    menu?: MenuOpenedDialog;
 }
 
 export const CancelLessonDialog = ({
     schoolSlug,
     lessonUuid,
     triggerClassName,
+    menu,
 }: CancelLessonDialogProps) => {
     const router = useRouter();
-    const [open, setOpen] = useState(false);
+    const [ownOpen, setOwnOpen] = useState(false);
+    const open = menu?.open ?? ownOpen;
+    const setOpen = menu?.onOpenChange ?? setOwnOpen;
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: cancelLessonAction,
@@ -58,17 +64,19 @@ export const CancelLessonDialog = ({
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button
-                    size="sm"
-                    variant="destructive"
-                    icon={XCircle}
-                    className={triggerClassName}
-                >
-                    Odwołaj
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
+            {!menu && (
+                <DialogTrigger asChild>
+                    <Button
+                        size="sm"
+                        variant="destructive"
+                        icon={XCircle}
+                        className={triggerClassName}
+                    >
+                        Odwołaj
+                    </Button>
+                </DialogTrigger>
+            )}
+            <DialogContent onCloseAutoFocus={menu?.onCloseAutoFocus}>
                 <DialogHeader>
                     <DialogTitle>Odwołaj jazdę</DialogTitle>
                     <DialogDescription>

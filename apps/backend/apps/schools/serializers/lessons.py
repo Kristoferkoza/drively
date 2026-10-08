@@ -8,6 +8,7 @@ from apps.schools.lesson_rules import get_lesson_confirmation_deadline
 
 from ..models import DrivingLesson, DrivingLessonStatus, DrivingLessonTopic
 from ..presenters.users import get_user_display_name
+from ..selectors.lessons import lesson_awaits_settlement
 from .lesson_fields import LessonDisplayFieldsMixin
 
 
@@ -50,6 +51,8 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
     noShowNote = serializers.CharField(source="no_show_note", allow_blank=True)
     noShowMarkedByName = serializers.SerializerMethodField()
     noShowMarkedAt = serializers.DateTimeField(source="no_show_marked_at", allow_null=True)
+    # The rule of the "Do rozliczenia" list, so a row and the list never disagree.
+    awaitingSettlement = serializers.SerializerMethodField()
     canComplete = serializers.SerializerMethodField()
     canMarkNoShow = serializers.SerializerMethodField()
     canReschedule = serializers.SerializerMethodField()
@@ -96,6 +99,7 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
             "noShowNote",
             "noShowMarkedByName",
             "noShowMarkedAt",
+            "awaitingSettlement",
             "canComplete",
             "canMarkNoShow",
             "canReschedule",
@@ -146,6 +150,9 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
         if lesson.no_show_marked_by_id:
             return get_user_display_name(lesson.no_show_marked_by)
         return ""
+
+    def get_awaitingSettlement(self, lesson) -> bool:
+        return lesson_awaits_settlement(lesson)
 
     def get_canComplete(self, lesson) -> bool:
         if lesson.status != DrivingLessonStatus.SCHEDULED:

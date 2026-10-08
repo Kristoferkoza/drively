@@ -4,19 +4,23 @@ import { Check } from 'lucide-react';
 
 import { completeLessonAction } from '../../lib/actions/lesson';
 import { LessonOutcomeDialog } from './LessonOutcomeDialog';
+import type { MenuOpenedDialog } from './lesson-action-dialog';
 
 interface CompleteLessonButtonProps {
     schoolSlug: string;
     lessonUuid: string;
     triggerClassName?: string;
+    menu?: MenuOpenedDialog;
 }
 
 export const CompleteLessonButton = ({
     schoolSlug,
     lessonUuid,
     triggerClassName,
+    menu,
 }: CompleteLessonButtonProps) => (
     <LessonOutcomeDialog
+        menu={menu}
         schoolSlug={schoolSlug}
         lessonUuid={lessonUuid}
         triggerClassName={triggerClassName}

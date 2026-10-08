@@ -4,19 +4,23 @@ import { UserX } from 'lucide-react';
 
 import { markLessonNoShowAction } from '../../lib/actions/lesson';
 import { LessonOutcomeDialog } from './LessonOutcomeDialog';
+import type { MenuOpenedDialog } from './lesson-action-dialog';
 
 interface NoShowLessonButtonProps {
     schoolSlug: string;
     lessonUuid: string;
     triggerClassName?: string;
+    menu?: MenuOpenedDialog;
 }
 
 export const NoShowLessonButton = ({
     schoolSlug,
     lessonUuid,
     triggerClassName,
+    menu,
 }: NoShowLessonButtonProps) => (
     <LessonOutcomeDialog
+        menu={menu}
         schoolSlug={schoolSlug}
         lessonUuid={lessonUuid}
         triggerClassName={triggerClassName}

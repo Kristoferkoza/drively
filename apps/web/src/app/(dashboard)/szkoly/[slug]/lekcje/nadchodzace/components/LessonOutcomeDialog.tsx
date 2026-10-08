@@ -19,6 +19,8 @@ import { Textarea } from '@/components/ui/textarea';
 
 import type { FormState } from '@/types/form-state';
 
+import type { MenuOpenedDialog } from './lesson-action-dialog';
+
 type ButtonVariant = ComponentProps<typeof Button>['variant'];
 type ButtonIcon = ComponentProps<typeof Button>['icon'];
 
@@ -46,6 +48,8 @@ interface LessonOutcomeDialogProps {
         lessonUuid: string,
         note: string,
     ) => Promise<FormState>;
+    /** Opened from a menu: no trigger of its own. */
+    menu?: MenuOpenedDialog;
 }
 
 /** Completed and no-show are the same flow with different copy and action. */
@@ -63,8 +67,11 @@ export const LessonOutcomeDialog = ({
     successMessage,
     errorMessage,
     action,
+    menu,
 }: LessonOutcomeDialogProps) => {
-    const [open, setOpen] = useState(false);
+    const [ownOpen, setOwnOpen] = useState(false);
+    const open = menu?.open ?? ownOpen;
+    const setOpen = menu?.onOpenChange ?? setOwnOpen;
     const [note, setNote] = useState('');
     const [pending, startTransition] = useTransition();
 
@@ -86,18 +93,20 @@ export const LessonOutcomeDialog = ({
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button
-                    type="button"
-                    variant={trigger.variant}
-                    size="xs"
-                    icon={trigger.icon}
-                    className={triggerClassName}
-                >
-                    {trigger.label}
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
+            {!menu && (
+                <DialogTrigger asChild>
+                    <Button
+                        type="button"
+                        variant={trigger.variant}
+                        size="xs"
+                        icon={trigger.icon}
+                        className={triggerClassName}
+                    >
+                        {trigger.label}
+                    </Button>
+                </DialogTrigger>
+            )}
+            <DialogContent onCloseAutoFocus={menu?.onCloseAutoFocus}>
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>

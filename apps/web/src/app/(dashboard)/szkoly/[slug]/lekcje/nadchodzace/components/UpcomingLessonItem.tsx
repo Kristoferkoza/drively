@@ -1,141 +1,22 @@
-import Link from 'next/link';
-
-import {
-    BookOpen,
-    Car,
-    FolderOpen,
-    MapPin,
-    MoreHorizontal,
-    PackageCheck,
-    User,
-} from 'lucide-react';
+import { BookOpen, Car, MapPin, PackageCheck, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { LessonStatusBadge } from '@/components/status';
 import { TimeRange } from '@/components/time/TimeRange';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/components/ui/popover';
 
 import type {
     DrivingLesson as Lesson,
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
-import { schoolRoutes } from '@/lib/routes';
 
-import { CancelLessonDialog } from './CancelLessonDialog';
-import { CompleteLessonButton } from './CompleteLessonButton';
-import { LessonDocumentationDialog } from './LessonDocumentationDialog';
-import { LessonScheduleDialog } from './LessonScheduleDialog';
-import { NoShowLessonButton } from './NoShowLessonButton';
+import { LessonActionsMenu } from './LessonActionsMenu';
 
 interface UpcomingLessonItemProps {
     lesson: Lesson;
     schoolSlug: string;
     schedulingOptions?: LessonSchedulingOptions | null;
 }
-
-const actionTriggerClassName = 'w-full justify-start';
-
-const LessonActionsPopover = ({
-    lesson,
-    schoolSlug,
-    schedulingOptions,
-}: UpcomingLessonItemProps) => {
-    const canManagePlannedLesson =
-        lesson.status === 'scheduled' || lesson.status === 'proposed';
-    const canReschedule =
-        canManagePlannedLesson &&
-        lesson.canReschedule &&
-        Boolean(schedulingOptions);
-    const canCancel = canManagePlannedLesson && lesson.canCancel;
-    const canMarkNoShow = lesson.status === 'scheduled' && lesson.canMarkNoShow;
-    const canComplete = lesson.status === 'scheduled' && lesson.canComplete;
-    const canViewDocumentation = lesson.status === 'completed';
-    const hasActions =
-        canReschedule ||
-        canCancel ||
-        canMarkNoShow ||
-        canComplete ||
-        canViewDocumentation;
-
-    if (!hasActions) return null;
-
-    return (
-        <Popover>
-            <PopoverTrigger asChild>
-                <Button
-                    size="xs"
-                    variant="outline"
-                    icon={MoreHorizontal}
-                    aria-label="Akcje lekcji"
-                >
-                    Akcje
-                </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-52 space-y-2 p-2">
-                {canReschedule && schedulingOptions && (
-                    <LessonScheduleDialog
-                        schoolSlug={schoolSlug}
-                        options={schedulingOptions}
-                        lesson={lesson}
-                        triggerClassName={actionTriggerClassName}
-                    />
-                )}
-                {canCancel && (
-                    <CancelLessonDialog
-                        schoolSlug={schoolSlug}
-                        lessonUuid={lesson.uuid}
-                        triggerClassName={actionTriggerClassName}
-                    />
-                )}
-                {canMarkNoShow && (
-                    <NoShowLessonButton
-                        schoolSlug={schoolSlug}
-                        lessonUuid={lesson.uuid}
-                        triggerClassName={actionTriggerClassName}
-                    />
-                )}
-                {canComplete && (
-                    <CompleteLessonButton
-                        schoolSlug={schoolSlug}
-                        lessonUuid={lesson.uuid}
-                        triggerClassName={actionTriggerClassName}
-                    />
-                )}
-                {canViewDocumentation && (
-                    <>
-                        <LessonDocumentationDialog
-                            schoolSlug={schoolSlug}
-                            lessonUuid={lesson.uuid}
-                            triggerClassName={actionTriggerClassName}
-                        />
-                        <Button
-                            asChild
-                            variant="outline"
-                            size="xs"
-                            icon={FolderOpen}
-                            className={actionTriggerClassName}
-                        >
-                            <Link
-                                href={schoolRoutes.lessonDocumentation.format({
-                                    schoolSlug,
-                                    lessonUuid: lesson.uuid,
-                                })}
-                            >
-                                Historia i korekty
-                            </Link>
-                        </Button>
-                    </>
-                )}
-            </PopoverContent>
-        </Popover>
-    );
-};
 
 export const UpcomingLessonItem = ({
     lesson,
@@ -163,6 +44,9 @@ export const UpcomingLessonItem = ({
                         compact
                         hideScheduled
                     />
+                    {lesson.awaitingSettlement && (
+                        <Badge variant="warning">Do rozliczenia</Badge>
+                    )}
                     {lesson.sourceType === 'driving_hour_balance' && (
                         <Badge variant="secondary">Saldo godzin</Badge>
                     )}
@@ -256,7 +140,7 @@ export const UpcomingLessonItem = ({
             </div>
 
             <div className="flex shrink-0 justify-end">
-                <LessonActionsPopover
+                <LessonActionsMenu
                     lesson={lesson}
                     schoolSlug={schoolSlug}
                     schedulingOptions={schedulingOptions}
