@@ -141,7 +141,11 @@ Kurs przechodzi przez kolejne etapy - od wyboru oferty do egzaminu panstwowego:
 Zdane egzaminy wewnetrzne, zdana teoria i zrealizowane jazdy odhaczaja pozycje
 na **liscie gotowosci** kursanta. Dokumenty stoja obok niej, kazdy dokladnie raz,
 w jednym z czterech stanow: brakuje, dostarczony (szkola sprawdza), do poprawy,
-przyjety. Gotowosc do egzaminu liczy sie z tych samych dokumentow.
+przyjety. Gotowosc do egzaminu liczy sie z tych samych dokumentow. Pozycja
+liczona z samych dokumentow nazywa sie **„Dokumenty do egzaminu teoretycznego”**
+(„Spelnione, gdy komplet dokumentow jest przyjety”): obok „Teoria ukonczona:
+Brakuje” dawna nazwa „Gotowosc do egzaminu teoretycznego” czytala sie jak
+ukonczona teoria. Klucz w API (`theoryExamReady`) jest bez zmian.
 
 ## Postęp kursu
 

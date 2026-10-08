@@ -213,12 +213,14 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
             requirement_status.internal_practical_exam_passed,
             required=requirement_status.internal_exam_required,
         ),
+        # Counted from the documents alone (courses.md), so the label names the documents:
+        # beside "Teoria ukończona: Brakuje" a readiness label read as theory already done.
         build_requirement_item(
             "theoryExamReady",
-            "Gotowość do egzaminu teoretycznego",
+            "Dokumenty do egzaminu teoretycznego",
             theory_exam_ready,
             automatic=True,
-            description="Wymaga kompletu dokumentów formalnych.",
+            description="Spełnione, gdy komplet dokumentów jest przyjęty.",
         ),
         build_requirement_item(
             "practicalExamReady",

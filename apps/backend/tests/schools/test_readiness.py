@@ -516,6 +516,12 @@ def test_a_delivered_pkk_is_listed_once_and_holds_the_exam_gate():
     )
     assert pkk_row["state"] == "ACCEPTED"
     assert accepted.data["theoryExamReady"] is True
+    # The item names what it counts, so it cannot read as finished theory.
+    theory_exam_item = next(
+        item for item in accepted.data["items"] if item["key"] == "theoryExamReady"
+    )
+    assert theory_exam_item["label"] == "Dokumenty do egzaminu teoretycznego"
+    assert theory_exam_item["description"] == "Spełnione, gdy komplet dokumentów jest przyjęty."
 
 
 @pytest.mark.parametrize(
