@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.db.models import Max
 
 from apps.common.panel_urls import (
@@ -265,6 +266,12 @@ def create_demo_notifications(
             "read_at": None,
         },
     ]
+
+    # A notification that leads into a switched-off driver zone points at a 404.
+    if not settings.FEATURE_DRIVER_ZONE:
+        notifications = [
+            item for item in notifications if not item["action_url"].startswith(DRIVER_ZONE_HUB_URL)
+        ]
 
     for item in notifications:
         notification, _ = UserNotification.objects.update_or_create(

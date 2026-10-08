@@ -43,6 +43,7 @@ env = environ.Env(
     # Off by default, like its counterpart in the web: an unset variable must
     # never put a public surface live by accident.
     FEATURE_MARKETPLACE=(bool, False),
+    FEATURE_DRIVER_ZONE=(bool, False),
     # The environment variable names keep the brand spelled out: they are set
     # in deployment configuration this repository does not own, so they change
     # in a rename sweep of their own rather than from `apps.common.brand`.
@@ -237,6 +238,10 @@ THEORY_GUEST_EXAM_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 90
 # Set together with NEXT_PUBLIC_FEATURE_MARKETPLACE in the web: the two guard the same
 # surface from two sides, and only one of them on is the state this prevents.
 FEATURE_MARKETPLACE = env("FEATURE_MARKETPLACE")
+
+# Set together with NEXT_PUBLIC_FEATURE_DRIVER_ZONE in the web. Today only the demo seed reads it,
+# so a demo account is not sent notifications that lead into a switched-off module.
+FEATURE_DRIVER_ZONE = env("FEATURE_DRIVER_ZONE")
 
 # The legal-sources agent lives outside the product, so it presents a shared key rather
 # than an account that would put publishing in an automation's hands.

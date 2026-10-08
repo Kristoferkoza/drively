@@ -2408,6 +2408,21 @@ def test_a_fresh_seed_puts_no_lesson_after_its_course_closed(seeded_questions):
     assert list(late.values_list("enrollment__course_label", "starts_at")) == []
 
 
+@pytest.mark.parametrize("driver_zone_enabled", [False, True], ids=["off", "on"])
+def test_demo_notifications_lead_into_the_driver_zone_only_while_it_is_on(
+    settings, driver_zone_enabled
+):
+    settings.FEATURE_DRIVER_ZONE = driver_zone_enabled
+    users = create_users()
+
+    seed_demo_schools(users, timezone.now())
+
+    leads_into_driver_zone = UserNotification.objects.filter(
+        action_url__startswith="/strefa-kierowcy"
+    )
+    assert leads_into_driver_zone.exists() is driver_zone_enabled
+
+
 def test_the_scenario_keeps_one_story_per_course(seeded_questions):
     """Two screens of the demo never contradict each other about the same course."""
     call_command("seed_demo_data", "--with-synthetic-school-data")
