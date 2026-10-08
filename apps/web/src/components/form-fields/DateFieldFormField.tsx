@@ -48,6 +48,8 @@ type DateFieldFormFieldProps<
     inputClassName?: string;
     // Locale controls segment order (defaults to pl-PL: DD.MM.RRRR).
     locale?: string;
+    // Earliest day (YYYY-MM-DD); an earlier one marks the field invalid as it is typed.
+    minValue?: string;
 };
 
 // Date field based on react-aria (day/month/year segments). Returns the date
@@ -68,6 +70,7 @@ export const DateFieldFormField = <
     disabled,
     inputClassName,
     locale = 'pl-PL',
+    minValue,
 }: DateFieldFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
     <FormField<TFieldValues, TName, TTransformedValues>
         control={control}
@@ -91,7 +94,11 @@ export const DateFieldFormField = <
                             }
                             onBlur={field.onBlur}
                             isDisabled={disabled}
-                            isInvalid={fieldState.invalid}
+                            // Undefined, not false, while valid: a controlled false
+                            // switches off react-aria's own minValue check.
+                            isInvalid={fieldState.invalid || undefined}
+                            minValue={parseIsoDate(minValue) ?? undefined}
+                            validationBehavior="aria"
                             granularity="day"
                             shouldForceLeadingZeros
                         >

@@ -184,6 +184,44 @@ def test_a_grant_reaching_past_a_year_is_refused():
     assert not PaymentEntitlement.objects.exists()
 
 
+@pytest.mark.parametrize(
+    ("days_from_today", "status"),
+    [(-1, 400), (0, 201), (1, 201)],
+    ids=["yesterday", "today", "tomorrow"],
+)
+def test_access_cannot_end_before_now(days_from_today, status):
+    school = create_school("OSK Wczoraj")
+    _learner_user, enrollment = _learner(school)
+    office = _office(school)
+    day = timezone.localdate() + timedelta(days=days_from_today)
+
+    # The panel sends the end of the chosen day, so today still runs until midnight.
+    response = _grant(office, school, enrollment, expiresAt=f"{day.isoformat()}T23:59:59")
+
+    assert response.status_code == status
+    if status == 400:
+        assert response.json()["expiresAt"][0] == (
+            "Data końca dostępu minęła. Wybierz dzisiejszy albo późniejszy dzień."
+        )
+        assert not PaymentEntitlement.objects.exists()
+
+
+def test_access_ending_a_minute_ago_is_refused():
+    school = create_school("OSK Minuta")
+    _learner_user, enrollment = _learner(school)
+    office = _office(school)
+
+    response = _grant(
+        office,
+        school,
+        enrollment,
+        expiresAt=(timezone.now() - timedelta(minutes=1)).isoformat(),
+    )
+
+    assert response.status_code == 400
+    assert not PaymentEntitlement.objects.exists()
+
+
 def test_reading_the_roster_is_not_enough_to_open_theory():
     school = create_school("OSK Uprawnienia")
     _learner_user, enrollment = _learner(school)

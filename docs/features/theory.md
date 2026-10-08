@@ -53,7 +53,12 @@ z teorią, więc szkoła otwiera teorię.
 Dostęp od szkoły jest **zawsze na czas** i zawsze ma zapisany powód oraz osobę,
 która go nadała. Dostęp bez końca byłby abonamentem, za który nikt się nie
 umówił płacić, a dostęp bez powodu to wpis, którego rok później nikt nie umie
-ocenić. Kursant widzi datę końca u siebie, na karcie dostępu w module teorii.
+ocenić. Data końca jest najwcześniej dzisiejsza (dostęp trwa do końca wybranego
+dnia) i najpóźniej za rok: dzień z przeszłości pole daty oznacza od razu jako
+błędny, a serwer odrzuca koniec nie późniejszy niż teraz z kodem
+`access_end_in_past`. Zajęcia teoretyczne, w przeciwieństwie do dostępu, można
+wpisać z datą wsteczną. Kursant widzi datę końca u siebie, na karcie dostępu w
+module teorii.
 Powodu, notatki ani e-maila osoby, która nadała dostęp, kursant nie widzi w
 aplikacji: to wpis dla szkoły i operatora, a w polu „Powód” bywa np. „zaległość
 300 zł”. Kopia danych konta (art. 15 RODO) obejmuje dziś powód i referencję;

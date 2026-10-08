@@ -27,6 +27,12 @@ class SchoolStudentTheoryAccessSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=255)
 
     def validate_expiresAt(self, value):
+        # A grant that has already ended would read as opened while giving nothing.
+        if value <= timezone.now():
+            raise serializers.ValidationError(
+                "Data końca dostępu minęła. Wybierz dzisiejszy albo późniejszy dzień.",
+                code="access_end_in_past",
+            )
         # A ceiling, because the segmented date field makes 2027 into 2207 with
         # one keystroke, and nothing downstream would ever question it.
         if value > timezone.now() + timedelta(days=366):

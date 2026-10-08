@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { formatIsoDate } from '@/lib/formatters/date';
+
 import { normalizeAmountInput } from './installment';
 
 // What the dialog holds, every field still the string the input gave it. Kept out
@@ -40,7 +42,14 @@ export type StudentEnrollmentCreateInput = z.infer<
 export const studentTheoryAccessFormSchema = z.object({
     schoolSlug: z.string().min(1),
     courseUuid: z.string().min(1),
-    expiresAt: z.string().min(1, 'Podaj datę, do której dostęp ma trwać.'),
+    expiresAt: z
+        .string()
+        .min(1, 'Podaj datę, do której dostęp ma trwać.')
+        // ISO days compare as strings; access runs to the end of the chosen day.
+        .refine(
+            (day) => day >= formatIsoDate(new Date()),
+            'Wybierz dzisiejszy albo późniejszy dzień.',
+        ),
     reason: z
         .string()
         .min(1, 'Napisz, dlaczego szkoła otwiera dostęp.')

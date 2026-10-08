@@ -7,7 +7,7 @@ import { DateFieldFormField, InputFormField } from '@/components/form-fields';
 
 import { useDialogForm } from '@/hooks/use-dialog-form';
 import { BRAND_NAME } from '@/lib/brand';
-import { formatDate } from '@/lib/formatters/date';
+import { formatDate, formatIsoDate } from '@/lib/formatters/date';
 
 import { grantStudentTheoryAccess } from '../lib/actions/theory-access';
 import { studentTheoryAccessFormSchema } from '../lib/schemas/enrollment';
@@ -61,6 +61,7 @@ export const StudentTheoryAccessDialog = ({
                 control={form.control}
                 name="expiresAt"
                 label="Dostęp do dnia"
+                minValue={formatIsoDate(new Date())}
             />
             <InputFormField
                 control={form.control}
