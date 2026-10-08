@@ -12,6 +12,13 @@ dokumentowy dokładnie raz**, na liście dokumentów, z jednym stanem liczonym z
 wiersza dokumentu. Z tego samego wiersza liczy się gotowość do egzaminu, więc
 lista i bramka egzaminu nie mogą się rozjechać.
 
+Na webie karta „Wymagania formalne” stawia **dokumenty nad listą gotowości**,
+bo to, co trzeba przynieść, jest pierwszym ruchem kursanta. Przy dokumencie,
+który czeka na kursanta (brak albo do poprawy), kursant widzi zdanie: „Dokument
+przynieś do biura szkoły albo pokaż go przed jazdą. Szkoła sama zmieni jego
+stan.” Biuro tego zdania nie widzi. Nagłówek karty mówi „Spełnione: X z Y”,
+liczone z pozycji, które dotyczą kursu (bez „nie dotyczy”).
+
 ## Jakie dokumenty sa wymagane
 
 Dla kazdego aktywnego zapisu na kurs system tworzy liste wymaganych dokumentow:

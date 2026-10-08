@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
+import {
+    countReadinessProgress,
+    getLearnerDocumentHint,
+} from '@/lib/course-readiness/progress';
+import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+
 // The card's second-person copy follows the audience (learner or staff), not the
 // permission to edit, so a view-only instructor is not told the checklist is theirs.
 const cardSource = readFileSync(
@@ -48,5 +54,39 @@ describe('CourseReadinessCard addresses the viewer, not the editor', () => {
     it('the learner-facing /moje-kursy page relies on the learner default, not on editable', () => {
         assert.doesNotMatch(learnerCallSiteSource, /viewerIsLearner/);
         assert.doesNotMatch(learnerCallSiteSource, /\beditable\b/);
+    });
+});
+
+describe('learner formalities: documents first, a hint and a count', () => {
+    it('puts the documents above the readiness checklist', () => {
+        const body = cardSource.slice(cardSource.indexOf('<CardContent'));
+        assert.ok(
+            body.indexOf('<CourseReadinessDocuments') <
+                body.indexOf('<CourseReadinessItems'),
+        );
+    });
+
+    it('tells the learner how to hand over a document the office still needs', () => {
+        assert.match(
+            getLearnerDocumentHint('MISSING') ?? '',
+            /przynieś do biura/,
+        );
+        assert.match(
+            getLearnerDocumentHint('NEEDS_CORRECTION') ?? '',
+            /Szkoła sama zmieni/,
+        );
+        assert.equal(getLearnerDocumentHint('DELIVERED'), null);
+        assert.equal(getLearnerDocumentHint('ACCEPTED'), null);
+    });
+
+    it('counts what is met over the items that apply', () => {
+        const items = [
+            { status: 'COMPLETED' },
+            { status: 'MISSING' },
+            { status: 'NO_DATA' },
+            { status: 'NOT_REQUIRED' },
+        ] as unknown as CourseReadiness['items'];
+
+        assert.deepEqual(countReadinessProgress(items), { done: 1, total: 3 });
     });
 });

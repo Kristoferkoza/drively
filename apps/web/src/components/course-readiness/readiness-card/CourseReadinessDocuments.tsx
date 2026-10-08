@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 
+import { getLearnerDocumentHint } from '@/lib/course-readiness/progress';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { formatDate } from '@/lib/formatters/date';
 import {
@@ -14,6 +15,8 @@ interface CourseReadinessDocumentsProps {
     documentAction?: (
         document: CourseReadiness['documents'][number],
     ) => ReactNode;
+    /** Only the learner is told how to hand a document over; staff take it in. */
+    viewerIsLearner?: boolean;
 }
 
 // Shared with the risks card that links here, so a rename in one place cannot
@@ -23,6 +26,7 @@ export const COURSE_READINESS_DOCUMENTS_ANCHOR = 'dokumenty-do-dostarczenia';
 export const CourseReadinessDocuments = ({
     documents,
     documentAction,
+    viewerIsLearner = false,
 }: CourseReadinessDocumentsProps) => {
     if (documents.length === 0) return null;
 
@@ -58,6 +62,12 @@ export const CourseReadinessDocuments = ({
                                     Notatka: {document.note}
                                 </p>
                             )}
+                            {viewerIsLearner &&
+                                getLearnerDocumentHint(document.state) && (
+                                    <p className="text-xs">
+                                        {getLearnerDocumentHint(document.state)}
+                                    </p>
+                                )}
                         </div>
                         <div className="flex flex-wrap items-center gap-2 sm:min-w-56 sm:justify-end">
                             <Badge
