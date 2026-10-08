@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { getPracticeProgressSegments } from '@/app/(dashboard)/moje-kursy/lib/utils';
@@ -59,5 +60,31 @@ describe('getPracticeProgressSegments', () => {
         assert.equal(segments.usedWithReserved, 34);
         assert.equal(segments.usedPercent, 93);
         assert.equal(segments.reservedSegmentPercent, 7);
+    });
+});
+
+describe('one practice figure on Start, the course list and the course card', () => {
+    it('counts used hours, which include a no-show and forfeited hours, not only the driven ones', () => {
+        assert.equal(
+            getPracticeProgressSegments({
+                done: 10,
+                required: 30,
+                used: 12,
+                reserved: 3,
+            }).used,
+            12,
+        );
+    });
+
+    it('Start reads the same helper as the list and the card', () => {
+        const start = readFileSync(
+            'src/app/(dashboard)/strona-glowna/components/CourseBlock.tsx',
+            'utf8',
+        );
+        assert.match(
+            start,
+            /getPracticeProgressSegments\(course\.progress\.practice\)/,
+        );
+        assert.doesNotMatch(start, /course\.progress\.practice\.done/);
     });
 });

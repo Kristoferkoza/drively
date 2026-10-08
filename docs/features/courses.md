@@ -156,7 +156,11 @@ ekran każdej z nich. Nazwę kursu podaje raz nagłówek strony, więc karta zac
 się od szkoły.
 
 Kursant widzi swój postęp praktyki jazdy w tej samej formie na karcie kursu na
-liście **Moje kursy** i w szczegółach kursu: godziny **wykorzystane**,
+liście **Moje kursy** i w szczegółach kursu, a blok kursu na **Starcie** i ekran
+kursu w aplikacji mobilnej podają tę samą liczbę **wykorzystanych** godzin (z
+nieobecnościami i godzinami przepadłymi przy późnym odwołaniu), nie same
+przejechane. Plakietka w zakładce Jazdy mówi, ile godzin jest jeszcze **do
+zarezerwowania**. Na liście i w szczegółach widać godziny **wykorzystane**,
 **wykorzystane+zarezerwowane** (zaplanowane lub zaproponowane na przyszłość)
 oraz **limit** kursu, w formie wykorzystane / wykorzystane+zarezerwowane /
 limit. Znaczenie tych trzech liczb stoi obok nich na stałe, nie tylko w

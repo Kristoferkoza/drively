@@ -17,6 +17,7 @@ import {
     formatCourseTitle,
     formatLessonLabel,
     getCourseReviewView,
+    getPracticeProgressSegments,
     getSchoolQuestions,
     isClosedCourse,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
@@ -153,9 +154,10 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
         }),
     );
 
-    const done = course.progress.practice.done;
+    // The same used-hours figure the course list and the course card show.
+    const { used } = getPracticeProgressSegments(course.progress.practice);
     const required = course.progress.practice.required;
-    const percent = calculatePercent(done, required);
+    const percent = calculatePercent(used, required);
     const nextLessonLabel = course.nextLesson
         ? formatLessonLabel(
               course.nextLesson,
@@ -213,7 +215,7 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                     <div className="space-y-2">
                         <div className="flex items-baseline justify-between gap-2">
                             <span className="text-muted-foreground text-sm tabular-nums">
-                                Przejechane godziny: {formatNumber(done)} /{' '}
+                                Wykorzystane godziny: {formatNumber(used)} /{' '}
                                 {formatNumber(required)}
                             </span>
                             <span className="font-heading text-info-text text-lg font-bold tabular-nums">

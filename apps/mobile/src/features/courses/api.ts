@@ -102,7 +102,8 @@ const myCourseDetailSchema = z.object({
     progress: z.object({
         theory: progressPartSchema,
         firstAid: progressPartSchema,
-        practice: progressPartSchema,
+        // `used` is what the web course list, card and Start show; older payloads send `done` only.
+        practice: progressPartSchema.extend({ used: z.number().optional() }),
     }),
     payment: z
         .object({

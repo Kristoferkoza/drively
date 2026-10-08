@@ -96,7 +96,7 @@ export function CourseOverview({ course }: { course: MyCourseDetail }) {
                         // prints the same two numbers and used to disagree.
                         label: 'Godziny jazd',
                         value: `${formatPracticeAmount(
-                            practice.done,
+                            practice.used ?? practice.done,
                         )} z ${formatPracticeUnits(practice.required)}`,
                     },
                     {

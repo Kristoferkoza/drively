@@ -192,9 +192,8 @@ export const StudentCourseCalendar = ({
                         </CardDescription>
                     </div>
                     <Badge variant="secondary" showIcon={false}>
-                        Pozostało{' '}
-                        {formatPracticeHours(calendar.bookablePracticeUnits)}{' '}
-                        jazd
+                        Do zarezerwowania:{' '}
+                        {formatPracticeHours(calendar.bookablePracticeUnits)}
                     </Badge>
                 </div>
             </CardHeader>
