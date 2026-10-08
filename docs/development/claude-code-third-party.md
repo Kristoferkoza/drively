@@ -42,6 +42,7 @@ nie należą do workspace'u kodu.
 | Perplexity MCP | `perplexityai/modelcontextprotocol` | MIT | odrzucony | dubluje darmowy wbudowany WebSearch; płatny klucz API + dodatkowy lokalny proces |
 | Everything Claude Code | `worldflowai/everything-claude-code` | MIT | odrzucony | do 183 skilli + auto-wykonujące hooki shell od pojedynczego autora, wprost przeciw cięciu bloatu |
 | humanizer | `blader/humanizer` | MIT | odrzucony dla PL | wzorce „AI-tells" są angielskie, nie przenoszą się na polski; lepszy redaktor PL |
+| SlopMonster | `ItsssssJack/SlopMonster` | MIT | rejected for Polish (2026-10-08) | reviewed at `3fc9787d9337b57c599a80afbefbbb3be5a8eb0b`: `tools/deslop.py` imports only `html`, `re`, `sys`; its rules are English regexes, so Polish copy always scores 5/5; `tools/cleanse.sh` sends the whole draft to `codex exec` (OpenAI) as an argument. Its editing principles became the Polish catalogue `.claude/skills/drively-ux-audit/references/copy-pl.md` |
 | marketing-skills (seo-audit, ai-seo, mktg-psychology, social) | `coreyhaines31/marketingskills` | MIT | osobny workspace treści | frameworki OK, ale w repo kodu psują routing skilli; EN, brak local-SEO PL |
 | claude-seo | `AgricIDaniel/claude-seo` | MIT | pilotaż w osobnym workspace | ma warstwę local-SEO (Wizytówka/Mapy), ale wykonuje Python/Playwright, zgoda + zależności |
 | claude-for-legal | `anthropics/claude-for-legal` | Apache-2.0 | odrzucony do porad | oficjalny Anthropic, ale prawo US; brak prawa PL / RODO-PL / przepisów OSK → polski radca prawny |

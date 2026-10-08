@@ -69,6 +69,8 @@ owner's call, the audit brings the evidence.
 - Correct Polish with diacritics, correct plural forms, no English leaks.
 - Jargon or internal names (enum values, permission keys) on screen.
 - Tone per `DESIGN.md` §9: direct, no blame, no marketing in working views.
+- Machine-sounding formulas and system vocabulary per the
+  [Polish copy catalogue](copy-pl.md).
 
 ## 8. Terminology across views [terminology]
 
