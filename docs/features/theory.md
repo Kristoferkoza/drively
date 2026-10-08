@@ -283,3 +283,9 @@ nie proponuje zakupu, tylko mówi wprost, że pełny dostęp otwiera szkoła jaz
 swojego panelu. To samo mówią nagłówek karty i zablokowana sekcja kategorii,
 zamiast odsyłać do cennika albo planów. Publiczny egzamin próbny prowadzi wtedy
 rejestrację do modułu teorii, a nie do cennika.
+
+Strony publiczne (strona główna i egzamin teoretyczny) obiecują o koncie jedno:
+**„Konto zapisuje Twoje wyniki, pełną naukę teorii otwiera Twoja szkoła.”**
+Zdanie stoi w jednej stałej (`ACCOUNT_PROMISE` w `lib/theory-exam-facts.ts`) i
+nie mówi ani o „bezpłatnym dostępie do teorii”, ani o „pełnej bazie pytań” za
+samo założenie konta.

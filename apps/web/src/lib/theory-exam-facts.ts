@@ -44,3 +44,8 @@ export const theoryExamPreviewFacts = [
         value: `${theoryExamFacts.passScore} / ${theoryExamFacts.maxScore} pkt`,
     },
 ];
+
+// One promise about the account on every public page (docs/features/theory.md): it keeps
+// results, and full theory study is opened by the learner's school, not by signing up.
+export const ACCOUNT_PROMISE =
+    'Konto zapisuje Twoje wyniki, pełną naukę teorii otwiera Twoja szkoła.';

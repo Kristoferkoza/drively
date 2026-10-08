@@ -6,11 +6,12 @@ import { CtaBand } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 
 import { authRoutes } from '@/lib/routes';
+import { ACCOUNT_PROMISE } from '@/lib/theory-exam-facts';
 
 export const CTASection = () => (
     <CtaBand
         title="Zacznij swoją drogę do prawa jazdy"
-        description="Bezpłatny dostęp do teorii i symulacji egzaminu. Dla kursantów i szkół jazdy w Polsce."
+        description={`Darmowy test próbny bez logowania. ${ACCOUNT_PROMISE}`}
         footnote="Bez karty kredytowej. Bez zobowiązań."
         actions={
             <Button

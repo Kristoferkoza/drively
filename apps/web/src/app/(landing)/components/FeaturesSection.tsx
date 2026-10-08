@@ -12,6 +12,7 @@ import { FeatureCard, SectionIntro } from '@/components/marketing';
 
 import { isModuleEnabled } from '@/lib/feature-flags';
 import {
+    ACCOUNT_PROMISE,
     FULL_MOCK_EXAM_FORMS,
     formatFreeExamAttempts,
 } from '@/lib/theory-exam-facts';
@@ -25,9 +26,8 @@ interface Feature {
 const features: Feature[] = [
     {
         icon: BookOpen,
-        title: 'Pełna baza pytań WORD',
-        description:
-            'Oficjalna baza pytań egzaminacyjnych dla kategorii B, regularnie aktualizowana zgodnie z materiałami WORD. Z filmami i zdjęciami - identycznie jak na prawdziwym egzaminie.',
+        title: 'Oficjalna baza pytań WORD',
+        description: `Oficjalna baza pytań egzaminacyjnych dla kategorii B, regularnie aktualizowana zgodnie z materiałami WORD. Z filmami i zdjęciami - identycznie jak na prawdziwym egzaminie. ${ACCOUNT_PROMISE}`,
     },
     {
         icon: Shield,
