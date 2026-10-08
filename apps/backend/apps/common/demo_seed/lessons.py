@@ -1,4 +1,5 @@
 from datetime import timedelta
+from decimal import Decimal
 
 from apps.common.brand import BRAND_NAME
 from apps.licensing.models import LicenseCategory
@@ -10,6 +11,7 @@ from apps.schools.models import (
     LessonDocumentationAuditLog,
     LessonEntryAmendment,
     LessonEntryAmendmentStatus,
+    LessonOfficialEntry,
     LessonOfficialEntryStatus,
     LessonSignatureMethod,
     LessonTeachingNoteVisibility,
@@ -17,6 +19,7 @@ from apps.schools.models import (
     SchoolVehicleStatus,
     VehicleTransmission,
 )
+from apps.schools.selectors.lesson_documentation import OUTSTANDING_STATUSES
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from apps.schools.services.lesson_practice_units import calculate_practice_units_from_time_range
 
@@ -57,6 +60,64 @@ def record_documentation_audit(
             "metadata": {"source": "demo_seed", **metadata},
         },
     )
+
+
+def sign_and_lock_outstanding_entries(enrollment):
+    """Finish a closed course's cards the way the office does before closing it."""
+    entries = LessonOfficialEntry.objects.filter(
+        enrollment=enrollment, status__in=OUTSTANDING_STATUSES
+    ).select_related("lesson", "lesson__teaching_note")
+    for official_entry in entries:
+        seeded_lesson = official_entry.lesson
+        teaching_note = seeded_lesson.teaching_note
+        if official_entry.instructor_signed_at is None:
+            official_entry.instructor_signed_at = seeded_lesson.ends_at + timedelta(minutes=5)
+            official_entry.instructor_signature_method = LessonSignatureMethod.SESSION_CONFIRMATION
+            record_documentation_audit(
+                seeded_lesson,
+                official_entry,
+                teaching_note,
+                LessonDocumentationAuditAction.INSTRUCTOR_SIGNED,
+                signatureMethod=LessonSignatureMethod.SESSION_CONFIRMATION,
+            )
+        official_entry.official_topic = official_entry.official_topic or (
+            "Jazda w ruchu miejskim: skrzyżowania i zmiana pasa."
+        )
+        official_entry.kilometers = official_entry.kilometers or Decimal("28.0")
+        official_entry.student_signed_at = seeded_lesson.ends_at + timedelta(minutes=7)
+        official_entry.student_signature_method = LessonSignatureMethod.PAPER
+        official_entry.status = LessonOfficialEntryStatus.LOCKED
+        official_entry.locked_at = official_entry.student_signed_at
+        official_entry.locked_by = seeded_lesson.completed_by
+        official_entry.updated_by = seeded_lesson.completed_by
+        official_entry.save(
+            update_fields=[
+                "official_topic",
+                "kilometers",
+                "instructor_signed_at",
+                "instructor_signature_method",
+                "student_signed_at",
+                "student_signature_method",
+                "status",
+                "locked_at",
+                "locked_by",
+                "updated_by",
+                "updated_at",
+            ]
+        )
+        record_documentation_audit(
+            seeded_lesson,
+            official_entry,
+            teaching_note,
+            LessonDocumentationAuditAction.STUDENT_SIGNATURE_CONFIRMED,
+            signatureMethod=LessonSignatureMethod.PAPER,
+        )
+        record_documentation_audit(
+            seeded_lesson,
+            official_entry,
+            teaching_note,
+            LessonDocumentationAuditAction.LOCKED,
+        )
 
 
 def get_demo_lesson_proposal_start(now):
@@ -118,6 +179,7 @@ def create_demo_lessons(
     instructor_membership,
     instructor_two_schools_membership,
     now,
+    presentation=False,
 ):
     # Both categories come off the enrollments the profile produced. A school
     # selling one category runs the closed course on it too, and asking for "A"
@@ -627,6 +689,12 @@ def create_demo_lessons(
                         "updated_at",
                     ]
                 )
+
+    # A presentation walks through "Do uzupełnienia", where a graduate's or a
+    # dropout's months-old cards read as a school that never closes its paperwork.
+    if presentation:
+        for enrollment_key in ("passed_b", "student_a"):
+            sign_and_lock_outstanding_entries(enrollments[enrollment_key])
 
     for enrollment_key in LESSON_ENROLLMENT_KEYS:
         enrollment = enrollments[enrollment_key]

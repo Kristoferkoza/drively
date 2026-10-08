@@ -553,6 +553,16 @@ def test_demo_school_data_seeds_structured_lesson_documentation():
         completed_lessons.count()
     )
 
+    # Only a presentation signs off the graduate's cards; the default seed keeps them open.
+    assert (
+        LessonOfficialEntry.objects.filter(
+            school=school,
+            enrollment__user__email=PASSED_USER_EMAIL,
+            status=LessonOfficialEntryStatus.COMPLETED,
+        ).count()
+        == 4
+    )
+
     first_entry = LessonOfficialEntry.objects.filter(lesson__in=completed_lessons).first()
     assert first_entry.status == LessonOfficialEntryStatus.COMPLETED
     assert first_entry.student_name_snapshot

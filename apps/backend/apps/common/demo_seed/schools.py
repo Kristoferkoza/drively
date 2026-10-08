@@ -276,6 +276,7 @@ def create_demo_school_data(
         instructor_membership=memberships["instructor"],
         instructor_two_schools_membership=memberships["instructor_two_schools"],
         now=now,
+        presentation=presentation,
     )
     create_demo_chat_messages(
         enrollment=enrollments["student_b"],

@@ -11,7 +11,13 @@ from django.core.management import call_command
 from django.utils import timezone
 
 from apps.common.demo_seed.background.constants import BACKGROUND_STUDENT_EMAIL_PREFIX
-from apps.common.demo_seed.constants import DEMO_DOMAIN, DEMO_USER_EMAIL, INSTRUCTOR_USER_EMAIL
+from apps.common.demo_seed.constants import (
+    DEMO_DOMAIN,
+    DEMO_USER_EMAIL,
+    FAILED_EXAM_USER_EMAIL,
+    INSTRUCTOR_USER_EMAIL,
+    PASSED_USER_EMAIL,
+)
 from apps.common.demo_seed.presentation.latarnia import LATARNIA_PRESENTATION
 from apps.common.demo_seed.presentation.horyzont import HORYZONT_PRESENTATION
 from apps.driver_zone.models import DriverZonePost
@@ -28,6 +34,8 @@ from apps.schools.models import (
     DrivingSchool,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
+    LessonOfficialEntry,
+    LessonOfficialEntryStatus,
     SchoolCourseOffer,
     SchoolStaffMembership,
     SchoolVehicle,
@@ -224,3 +232,32 @@ def test_a_presentation_background_reads_like_a_school_that_works_day_to_day(see
         ).values_list("type", flat=True)
         assert {CourseDocumentType.PKK, CourseDocumentType.MEDICAL_CERTIFICATE} <= set(accepted)
         assert enrollment.requirement_status.candidate_profile.pkk_number
+
+
+def test_a_presentation_leaves_no_card_of_a_closed_course_to_finish(seeded_questions):
+    call_command("seed_demo_data", "--presentation", "latarnia")
+    now = timezone.now()
+    school = get_seeded_school(LATARNIA_PRESENTATION)
+    outstanding = outstanding_official_entries(now=now).filter(school=school)
+
+    # The graduate's four cards and the dropout's two from two months ago were
+    # signed and locked before their courses closed.
+    assert not outstanding.filter(enrollment__user__email=PASSED_USER_EMAIL).exists()
+    assert not outstanding.filter(
+        enrollment__user__email=DEMO_USER_EMAIL,
+        ended_at__lt=now - timedelta(days=30),
+    ).exists()
+    graduate = LessonOfficialEntry.objects.filter(
+        school=school, enrollment__user__email=PASSED_USER_EMAIL
+    )
+    assert graduate.count() == 4
+    for entry in graduate:
+        assert entry.status == LessonOfficialEntryStatus.LOCKED
+        assert entry.instructor_signed_at
+        assert entry.student_signed_at
+        assert entry.locked_at
+        assert entry.official_topic
+        assert entry.kilometers
+
+    # The failed internal exam stays open on purpose: the presentation shows it.
+    assert outstanding.filter(enrollment__user__email=FAILED_EXAM_USER_EMAIL).exists()

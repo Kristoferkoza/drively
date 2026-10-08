@@ -40,6 +40,10 @@ paths:
 - Backend: pytest per area in `apps/backend/tests/<area>/`, helpers in
   `tests/helpers/`. The fast SQLite lane is `test-fast`, the full PostgreSQL
   lane is `test`; when the full lane is required is `drively-test-and-verify`.
+- A seed assertion filters on the school and the persona directly, never through
+  `lesson__in=<queryset with .exclude()>` joined to another filter: PostgreSQL
+  planned that `COUNT` so badly the full lane hung at 99% for over 12 minutes,
+  while SQLite and a targeted PostgreSQL run passed it in seconds.
 - Agent automation tests (`scripts/claude/*.test.mjs`, `.claude/hooks/*.test.mjs`)
   run with plain Node, either as a script printing PASS/FAIL or through
   `node:test`; both exit non-zero on failure and need no dependency.
