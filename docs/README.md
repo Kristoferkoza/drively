@@ -90,7 +90,7 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 - [Rozbudowa aplikacji mobilnej](development/mobile-buildout.md) - zakres aplikacji (kursanci i kadra, wiele szkół) i współdzielenie kodu web<->RN; reguły i definicja gotowości są w `apps/mobile/CLAUDE.md`.
 - [Konwencja jezyka PL/EN](development/language-convention.md) - co jest zawsze po angielsku (identyfikatory, komentarze, testy, bledy API), co po polsku (UI, dane uzytkownika) i wyjatek dla segmentow tras.
 - [QA w przeglądarce](development/browser-qa.md) - kiedy Playwright Test, kiedy MCP, jak stawiać środowisko pod weryfikację zmiany.
-- [Wrażliwość danych](development/data-sensitivity.md) - klasy wrażliwości modeli i co z nich wynika dla odczytu.
+- [Wrażliwość danych](development/data-sensitivity.md) - klasy wrażliwości jako opis modeli i dwa miejsca, które filtrują kolumny według poziomu.
 - [Dostarczanie poczty](development/email-delivery.md) - wybór dostawcy, konfiguracja, statusy dostarczeń i polityka ponowień.
 - [Budżety wydajności](development/performance-budgets.md) - trzy budżety p95, sposób pomiaru i dlaczego to skrypt, a nie test.
 - [Claude Code w tym projekcie](development/claude-code.md) - jak agent jest tu skonfigurowany.

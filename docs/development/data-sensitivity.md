@@ -1,27 +1,30 @@
 # Data sensitivity classification (`data_sensitivity`)
 
-An **additional** line of defence on top of tenant isolation and module gates,
-never a replacement for either. The order of the checks is fixed:
+What protects data in this product is tenant isolation (row level security and
+the school filter), the module gates built on permission keys and the data scope
+(`data_scope`) of a membership. The classification below sits under them and
+does not replace any:
 
 1. **The tenant scope** decides which rows exist for this subject at all.
 2. **The module's `view` gate** decides whether the panel section opens.
-3. **The classification** decides whether the sensitive columns of an
-   *already visible* row are readable.
+3. **A named sensitivity check** decides, at the few places that call it,
+   whether sensitive columns of an *already visible* row are readable.
 
-The classification cannot stand in for either of the first two steps. If a query
-does not filter by school, no tag will fix that.
+## The attribute describes, the call site checks
 
-## A tag is not a check
+A model's `data_sensitivity` class attribute **is a description, not a gate**.
+Nothing reads it at run time: a model tagged `PERSONAL` (the candidate profile,
+say) is protected by the tenant floor, its module gate and the data scope, not by
+the tag. Columns are filtered only where a serializer or an export names the
+level it reads and asks the one policy,
+`can_read_sensitivity(membership, sensitivity, module=...)` in
+`apps/backend/apps/schools/sensitivity.py`. Today that is two places: the
+financial fields of the student list (`serializers/students.py`, FINANCIAL) and
+the finance CSV, whose name and e-mail columns need PERSONAL on `students`
+(`services/finance_csv.py`, through `can_export_data`).
 
-This separation is the whole idea (`L26-ABAC-03`):
-
-- **The tag** says *what* a piece of data is. It sits on an entity or on a field.
-- **The policy** says *who* may read it. There is exactly one:
-  `can_read_sensitivity(membership, sensitivity, module=...)` in
-  `apps/backend/apps/schools/sensitivity.py`.
-
-Because of that, adding a new sensitive field means **tagging it**, not editing a
-dozen permission gates and hoping none was missed.
+A new sensitive column is therefore protected by adding that call where the
+column is serialized, with a test on the refusal, not by tagging the model.
 
 ## Four levels
 
@@ -29,7 +32,7 @@ dozen permission gates and hoping none was missed.
 |---|---|---|
 | `PUBLIC` | the school's public profile, ratings | anyone the module gate let in |
 | `OPERATIONAL` | course progress, lessons, calendar | anyone the module gate let in |
-| `PERSONAL` | PKK, medical certificates, document numbers | `is_office`, `is_owner` **or** the `view` gate of the module the data belongs to |
+| `PERSONAL` | PKK, medical certificates, document numbers | the `view` gate of the module the data belongs to (`{module}:view`), nothing else |
 | `FINANCIAL` | amounts, settlements, pay | `finances:view` and nothing else |
 
 `OPERATIONAL` and `PUBLIC` add no second gate, and that is exactly what makes the
@@ -52,29 +55,15 @@ identical in every row: a column would store the same constant a million times
 and invite editing it per row, which is precisely how a classification stops
 meaning anything.
 
-Every model with a uniform sensitivity declares a `data_sensitivity` class
-attribute. The current set is whatever
+Models with a uniform sensitivity declare a `data_sensitivity` class attribute
+as documentation of what they hold. The current set is whatever
 `grep -rn "data_sensitivity =" apps/backend/apps` returns, so do not keep a
-copy of it here: the list grew from three models to twelve while this
-paragraph still named three.
+copy of it here.
 
-**A mixed entity** (a student, say, where progress is operational but a document
-number is personal): a `{field: level}` map and `readable_fields()` in the
-presenter.
+## Fail-closed on an error
 
-```python
-visible = readable_fields(membership, {
-    "progress": DataSensitivity.OPERATIONAL,
-    "paid_amount": DataSensitivity.FINANCIAL,
-}, module="students")
-```
-
-## Harmless by default, fail-closed on an error
-
-An entity with no tag reads as `OPERATIONAL`, because otherwise every new model
-would be either a leak or a lockout. An **unknown level and a missing membership
-both read as no access**, however: a typo in the classification must not open
-data quietly.
+`can_read_sensitivity` reads an **unknown level and a missing membership as no
+access**: a typo in a call site must not open data quietly.
 
 ## The export ceiling
 

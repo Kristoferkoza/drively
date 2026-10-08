@@ -7,10 +7,7 @@ from itertools import count
 import pytest
 
 from apps.schools.models import (
-    CourseDocument,
-    CoursePayment,
     DataSensitivity,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -19,8 +16,6 @@ from apps.schools.permissions import (
 )
 from apps.schools.sensitivity import (
     can_read_sensitivity,
-    get_model_sensitivity,
-    readable_fields,
 )
 from tests.helpers.schools import (
     create_membership,
@@ -111,27 +106,3 @@ def test_policy_fails_closed_on_a_missing_subject_or_unknown_level():
 
     assert not can_read_sensitivity(None, DataSensitivity.PUBLIC)
     assert not can_read_sensitivity(manager, "TOP_SECRET")
-
-
-def test_sensitive_entities_carry_their_tag():
-    assert get_model_sensitivity(CoursePayment) == DataSensitivity.FINANCIAL
-    assert get_model_sensitivity(CourseDocument) == DataSensitivity.PERSONAL
-
-
-def test_an_untagged_entity_reads_as_operational():
-    """Default has to be the harmless one, or every new model is a leak."""
-    assert get_model_sensitivity(SchoolStaffMembership) == DataSensitivity.OPERATIONAL
-
-
-def test_mixed_entities_drop_the_fields_the_subject_cannot_read():
-    instructor = _membership(INSTRUCTOR_WORK_PERMISSIONS)
-    field_map = {
-        "progress": DataSensitivity.OPERATIONAL,
-        "paid_amount": DataSensitivity.FINANCIAL,
-        "document_number": DataSensitivity.PERSONAL,
-    }
-
-    assert readable_fields(instructor, field_map) == {"progress"}
-    assert readable_fields(
-        _membership(MANAGER_WORK_PERMISSIONS), field_map, module="documents"
-    ) == {"progress", "paid_amount", "document_number"}
