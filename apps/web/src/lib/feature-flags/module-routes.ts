@@ -29,6 +29,15 @@ const MODULE_ROUTE_PREFIXES: ReadonlyArray<readonly [string, ModuleId]> = [
         }),
         'marketplace',
     ],
+    // Leads come from the public search, which the pilot does not have, so the tab
+    // could only ever be empty.
+    [
+        schoolRoutes.operationsTab.format({
+            schoolSlug: ANY_SEGMENT,
+            tab: 'zapytania',
+        }),
+        'marketplace',
+    ],
     [driverZoneRoutes.hub.format(), 'driverZone'],
     [editorialRoutes.root.format(), 'driverZone'],
 ];

@@ -250,7 +250,7 @@ opt-in rather than an explicit opt-out. Only `true`/`1`/`on` enables a module.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_FEATURE_MARKETPLACE` | disabled (unset) | When on, brings back the public school catalogue (`/szkoly-jazdy`), the in-app search with the offer pages and the course checkout (`/wyszukiwarka`) and the funnel beacon (`/api/funnel`). Off, those routes answer 404 (`src/proxy.ts`) and leave the sitemap and every menu, and `trackFunnelEvent` sends nothing. Goes together with the backend `FEATURE_MARKETPLACE` below. |
+| `NEXT_PUBLIC_FEATURE_MARKETPLACE` | disabled (unset) | When on, brings back the public school catalogue (`/szkoly-jazdy`), the in-app search with the offer pages and the course checkout (`/wyszukiwarka`), the funnel beacon (`/api/funnel`) and the school's leads tab (`/szkoly/{szkoła}/operacje/zapytania`), which only the public search fills. Off, those routes answer 404 (`src/proxy.ts`) and leave the sitemap and every menu, and `trackFunnelEvent` sends nothing. Goes together with the backend `FEATURE_MARKETPLACE` below. |
 | `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | disabled (unset) | When on, brings back Strefa kierowcy, public guides and signed-in hub alike (`/strefa-kierowcy`), together with the editorial queue (`/redakcja`). Off, the same 404 treatment as the marketplace. |
 | `NEXT_PUBLIC_FEATURE_PREMIUM` | disabled (unset) | When `true`/`1`/`on`, shows the Drively Premium purchase surfaces (cennik section + the "Zobacz Drively Premium" CTA). Unset or any other value hides them; backend catalog and checkout are unchanged either way. |
 

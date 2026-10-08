@@ -37,6 +37,7 @@ describe('moduleForRoute', () => {
             '/platnosci/2f1b7d0c-9f6d-4a3f-9b2f-0d4a1c8e5b11',
             '/szkoly/warszawa-autowera/finanse/rozliczenia',
             '/szkoly/osk-krakow/finanse/rozliczenia?okres=2026-09',
+            '/szkoly/warszawa-autowera/operacje/zapytania',
         ]) {
             assert.equal(moduleForRoute(path), 'marketplace', path);
         }
@@ -80,6 +81,7 @@ describe('moduleForRoute', () => {
             '/szkoly/warszawa-autowera/finanse/instruktorzy',
             '/szkoly/warszawa-autowera/lekcje/rozliczenia',
             '/szkoly/warszawa-autowera/operacje/rozliczenia',
+            '/szkoly/warszawa-autowera/operacje/skrzynka',
             '/szkoly/finanse/rozliczenia',
             '/szkoly-jazdy-nietaka',
             '/strefa-kierowcy-nietaka',

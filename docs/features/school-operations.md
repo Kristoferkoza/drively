@@ -4,7 +4,9 @@
 > nie ma (`PRODUCT.md` §13). Lejek pozyskania liczy wyświetlenia w wyszukiwarce
 > i na profilu, a na końcu opłacone zapisy, więc nie ma skąd brać danych.
 > Zakładka Zapytania jest kolejką pytań wysyłanych z tego profilu, więc nic do
-> niej nie wpada; sama obsługa kolejki działa i wraca razem z wejściem. Reszta,
+> niej nie wpada. Dlatego przy wyłączonym marketplace zakładki nie ma w
+> operacjach, a jej adres odpowiada jak inne wyłączone trasy pilota; sama
+> obsługa kolejki działa i wraca razem z wejściem. Reszta,
 > czyli skrzynka spraw, zgłoszenia do starosty i ewidencja, jest sednem pilota.
 
 Sekcja **Szkoly > Operacje** zbiera biezaca prace biura: sprawy wymagajace
