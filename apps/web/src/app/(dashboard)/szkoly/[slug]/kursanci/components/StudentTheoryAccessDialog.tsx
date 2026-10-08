@@ -2,8 +2,11 @@
 
 import { useMemo, useState } from 'react';
 
+import { Plus } from 'lucide-react';
+
 import { EntityFormDialog } from '@/components/entity';
 import { DateFieldFormField, InputFormField } from '@/components/form-fields';
+import { Button } from '@/components/ui/button';
 
 import { useDialogForm } from '@/hooks/use-dialog-form';
 import { BRAND_NAME } from '@/lib/brand';
@@ -39,10 +42,14 @@ export const StudentTheoryAccessDialog = ({
     return (
         <EntityFormDialog
             isEditing={false}
-            createTriggerLabel={
-                activeUntil
-                    ? 'Zmień termin dostępu do teorii'
-                    : 'Otwórz dostęp do teorii'
+            // Outlined: an exception for a learner who paid the school directly,
+            // not the card's main action.
+            trigger={
+                <Button size="sm" variant="outline" icon={Plus}>
+                    {activeUntil
+                        ? 'Zmień termin dostępu do teorii'
+                        : 'Otwórz dostęp do teorii'}
+                </Button>
             }
             title={
                 activeUntil

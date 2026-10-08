@@ -48,7 +48,9 @@ adresów po prostu nie ma i żaden przycisk do nich nie prowadzi.
 Drugi to **otwarcie dostępu przez szkołę**. Biuro robi to z karty kursanta,
 przyciskiem „Otwórz dostęp do teorii", podając datę końca i powód. To jest
 ścieżka dla kursanta, który zapłacił szkole poza systemem: szkoła sprzedała kurs
-z teorią, więc szkoła otwiera teorię.
+z teorią, więc szkoła otwiera teorię. Przycisk stoi w rzędzie akcji pod
+podsumowaniem karty, z obrysem jak inne akcje drugorzędne, bo to wyjątek dla
+części kursantów, a nie główna praca na karcie.
 
 Dostęp od szkoły jest **zawsze na czas** i zawsze ma zapisany powód oraz osobę,
 która go nadała. Dostęp bez końca byłby abonamentem, za który nikt się nie

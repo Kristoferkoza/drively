@@ -42,7 +42,11 @@ test("what the office opens, the learner sees with its end date", async ({
     await expect(revoke).toBeHidden({ timeout: PANEL_MUTATION_TIMEOUT });
   }
 
-  await page.getByRole("button", { name: "Otwórz dostęp do teorii" }).click();
+  const open = page.getByRole("button", { name: "Otwórz dostęp do teorii" });
+  // An exception for a learner who paid the school directly: outlined like the
+  // card's secondary actions, not filled like its main one.
+  await expect(open).toContainClass("bg-surface");
+  await open.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
 
