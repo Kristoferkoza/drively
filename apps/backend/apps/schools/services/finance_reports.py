@@ -16,13 +16,13 @@ from ..models import (
 )
 from ..presenters.dates import MONTH_LABELS
 from ..presenters.users import get_user_display_name
+from ..selectors.course_settlement import get_course_settlement
 from ..selectors.finances import (
     apply_school_finance_filters,
     get_school_finance_enrollments,
 )
 from .payments import (
     count_course_settlement,
-    get_finance_outstanding_amount,
     get_finance_payment_amount,
     get_finance_payment_status,
     get_finance_refunded_amount,
@@ -74,6 +74,16 @@ def get_refund_fee_totals_by_provider_reference(checkout_sessions_by_reference):
         )
     )
     return {row["checkout_session__provider_reference"]: row for row in rows}
+
+
+def _settlement_fields(enrollment):
+    # The course's settlement, so a course paid in instalments is not owed its whole price.
+    settlement = get_course_settlement(enrollment)
+    return {
+        "settlementState": settlement["state"],
+        "receivedAmount": settlement["received"],
+        "outstandingAmount": settlement["remaining"],
+    }
 
 
 def build_finance_payment_row(
@@ -146,7 +156,7 @@ def build_finance_payment_row(
         "sellerAmount": seller_amount,
         "promotionCode": promotion_code,
         "promotionDiscountAmount": promotion_discount_amount,
-        "outstandingAmount": get_finance_outstanding_amount(enrollment),
+        **_settlement_fields(enrollment),
         "totalPrice": enrollment.total_price,
         "paidAt": payment.paid_at if payment else None,
         "startedAt": enrollment.started_at,

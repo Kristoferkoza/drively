@@ -54,12 +54,13 @@ pytestmark = pytest.mark.django_db
 _counter = {"n": 0}
 
 
-def _enroll(school, *, offer=None):
+def _enroll(school, *, offer=None, total_price=0):
     _counter["n"] += 1
     return create_enrollment(
         user=create_user(f"mf-{_counter['n']}@example.com"),
         school=school,
         course_offer=offer,
+        total_price=total_price,
         category="B",
         course_label="Standardowy",
         status="ACTIVE",
@@ -309,9 +310,15 @@ def test_the_tile_and_the_average_count_the_same_paid_courses(school):
         categories=["B"],
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
-    _pay(_enroll(school), amount=3000)
-    _pay(_enroll(school), amount=2000, refunded=500, status=CoursePaymentStatus.PARTIALLY_REFUNDED)
-    _enroll(school)
+    # Priced like the checkout, so "paid in full" is the course's settlement, not any money at all.
+    _pay(_enroll(school, total_price=3000), amount=3000)
+    _pay(
+        _enroll(school, total_price=2000),
+        amount=2000,
+        refunded=500,
+        status=CoursePaymentStatus.PARTIALLY_REFUNDED,
+    )
+    _enroll(school, total_price=3000)
     client = authenticated_client(owner)
 
     summary = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/").json()["summary"]
@@ -453,3 +460,29 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/managerial/")
 
     assert response.status_code in (403, 404)
+
+
+def test_a_course_paid_in_instalments_owes_only_what_is_left(school):
+    owner = create_user("mf-instalments@example.com")
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+    enrollment = _enroll(school, total_price=4200)
+    CourseInstallment.objects.create(
+        enrollment=enrollment, amount=1000, due_on=date(2026, 9, 1), paid_at=timezone.now()
+    )
+    CourseInstallment.objects.create(enrollment=enrollment, amount=3200, due_on=date(2027, 1, 1))
+
+    body = (
+        authenticated_client(owner)
+        .get(f"/api/v1/schools/memberships/{school.uuid}/finances/")
+        .json()
+    )
+
+    row = next(row for row in body["payments"] if row["enrollmentUuid"] == str(enrollment.uuid))
+    assert row["outstandingAmount"] == 3200
+    assert body["summary"]["outstandingAmount"] == 3200

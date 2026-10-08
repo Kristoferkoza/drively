@@ -24,6 +24,7 @@ def get_school_finance_enrollments(membership):
     enrollments = (
         CourseEnrollment.objects.filter(school=membership.school)
         .select_related("user", "payment", "course_offer", "course_offer__category")
+        .prefetch_related("installments")
         .order_by("-started_at", "user__last_name", "user__first_name")
     )
     return visible_to(enrollments, membership, owner_field="assigned_instructor")

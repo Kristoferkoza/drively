@@ -46,7 +46,7 @@ export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
                 icon: AlertTriangle,
                 label: 'Zaległości',
                 value: formatMoney(summary.outstandingAmount),
-                helper: 'Kursy bez potwierdzonej wpłaty i kwoty zwrócone kursantom',
+                helper: 'Co zostało z cen kursów po ratach, wpłatach i zwrotach',
             },
             {
                 icon: CheckCircle2,

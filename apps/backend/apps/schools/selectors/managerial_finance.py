@@ -112,20 +112,18 @@ def _enrollment_economics(school) -> dict:
 
     rows = [
         build_course_settlement_row(enrollment)
-        for enrollment in CourseEnrollment.objects.filter(school=school).select_related("payment")
+        for enrollment in CourseEnrollment.objects.filter(school=school)
+        .select_related("payment")
+        .prefetch_related("installments")
     ]
     total = len(rows)
     # The finance summary's own count, so "z N opłaconych" names the same N as its tile.
     paid_count = count_course_settlement(rows)["paidCount"]
     partly_paid_count = sum(1 for row in rows if is_course_partly_paid(row))
-    # The average divides by every enrolment whose charge arrived, a refund
-    # lowering the revenue rather than removing the course.
-    paying_count = paid_count + partly_paid_count
-    revenue = sum(
-        row["amount"] - row["outstandingAmount"]
-        for row in rows
-        if row["status"] in COURSE_PAYMENT_PAID_STATUSES
-    )
+    # The average divides by every course some money reached, instalments and money
+    # paid before import included, and a refund lowers what was received.
+    paying_count = sum(1 for row in rows if row["receivedAmount"] > 0)
+    revenue = sum(row["receivedAmount"] for row in rows)
 
     with_installments = (
         CourseInstallment.objects.filter(enrollment__school=school)

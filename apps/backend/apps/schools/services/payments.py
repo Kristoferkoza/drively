@@ -7,12 +7,14 @@ from ..models import (
     COURSE_PAYMENT_PAID_STATUSES,
     CoursePayment,
     CoursePaymentStatus,
+    CourseSettlementState,
     DrivingHourBalance,
     DrivingHourBalanceStatus,
     SchoolServiceOrder,
     SchoolServiceOrderFulfillmentStatus,
     SchoolServiceOrderStatus,
 )
+from ..selectors.course_settlement import get_course_settlement
 from ..selectors.finances import (
     FINANCE_PAYMENT_STATUS_MISSING,
 )
@@ -109,20 +111,18 @@ def get_finance_refunded_amount(enrollment):
 
 
 def get_finance_outstanding_amount(enrollment):
-    status_value = get_finance_payment_status(enrollment)
-    if status_value in COURSE_PAYMENT_PAID_STATUSES:
-        return get_finance_refunded_amount(enrollment)
-    return get_finance_payment_amount(enrollment)
+    """What is left of the course price: the settlement's remainder, instalments and money before import included."""
+    return get_course_settlement(enrollment)["remaining"]
 
 
 def is_course_paid_in_full(row):
-    """What "opłacony kurs" means everywhere in finances: the charge arrived and none is owed."""
-    return row["outstandingAmount"] == 0 and row["status"] in COURSE_PAYMENT_PAID_STATUSES
+    """What "opłacony kurs" means everywhere in finances: the course's settlement is paid."""
+    return row["settlementState"] == CourseSettlementState.PAID
 
 
 def is_course_partly_paid(row):
-    # The charge arrived, but part or all of it has since gone back.
-    return row["outstandingAmount"] > 0 and row["status"] in COURSE_PAYMENT_PAID_STATUSES
+    # Some money arrived and some of the price is still owed.
+    return row["receivedAmount"] > 0 and row["outstandingAmount"] > 0
 
 
 def count_course_settlement(rows):
@@ -134,8 +134,11 @@ def count_course_settlement(rows):
 
 
 def build_course_settlement_row(enrollment):
+    settlement = get_course_settlement(enrollment)
     return {
         "status": get_finance_payment_status(enrollment),
         "amount": get_finance_payment_amount(enrollment),
-        "outstandingAmount": get_finance_outstanding_amount(enrollment),
+        "settlementState": settlement["state"],
+        "receivedAmount": settlement["received"],
+        "outstandingAmount": settlement["remaining"],
     }
