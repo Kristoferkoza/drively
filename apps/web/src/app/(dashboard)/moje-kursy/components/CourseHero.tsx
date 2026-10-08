@@ -1,11 +1,9 @@
-import { Heading } from '@/components/Heading';
 import { CourseStatusBadge } from '@/components/status';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 
 import type { MyCourse } from '../lib/schemas';
-import { formatCourseTitle } from '../lib/utils';
 import { CourseClosureNote } from './CourseClosureNote';
 import { CourseProgressCard } from './CourseProgressCard';
 
@@ -24,11 +22,9 @@ export const CourseHero = ({ course }: CourseHeroProps) => (
                     >
                         {course.category}
                     </span>
+                    {/* The page header already names the course, so the card opens with the school. */}
                     <div className="min-w-0 space-y-1">
-                        <Heading level={2} className="leading-tight">
-                            {formatCourseTitle(course)}
-                        </Heading>
-                        <p className="text-muted-foreground text-sm">
+                        <p className="font-bold">
                             {course.school.name}, {course.school.city}
                         </p>
                         <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs">

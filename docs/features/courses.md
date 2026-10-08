@@ -149,6 +149,12 @@ ukonczona teoria. Klucz w API (`theoryExamReady`) jest bez zmian.
 
 ## Postęp kursu
 
+Karta kursu z postępem stoi **tylko na przeglądzie kursu**, między nagłówkiem
+strony a zakładkami. Zakładki Jazdy, Formalności, Egzaminy i Wiadomości
+zaczynają się od samych zakładek, bo na telefonie karta zajmowała cały pierwszy
+ekran każdej z nich. Nazwę kursu podaje raz nagłówek strony, więc karta zaczyna
+się od szkoły.
+
 Kursant widzi swój postęp praktyki jazdy w tej samej formie na karcie kursu na
 liście **Moje kursy** i w szczegółach kursu: godziny **wykorzystane**,
 **wykorzystane+zarezerwowane** (zaplanowane lub zaproponowane na przyszłość)

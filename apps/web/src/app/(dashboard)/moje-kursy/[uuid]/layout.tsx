@@ -5,6 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { myCourseRoutes } from '@/lib/routes';
 
 import { CourseHero } from '../components/CourseHero';
+import { CourseOverviewOnly } from '../components/CourseOverviewOnly';
 import { CourseTabs } from '../components/CourseTabs';
 import { getMyCourse } from '../lib/api/courses';
 
@@ -19,6 +20,7 @@ const MyCourseDetailsLayout = async ({
     const course = await getMyCourse(uuid);
     if (!course) notFound();
 
+    const overviewHref = myCourseRoutes.details.format({ courseUuid: uuid });
     const title = course.courseLabel
         ? `Kurs kat. ${course.category} - ${course.courseLabel}`
         : `Kurs kat. ${course.category}`;
@@ -32,10 +34,13 @@ const MyCourseDetailsLayout = async ({
                 backLinkText="Wróć do kursów"
             />
 
-            <CourseHero course={course} />
+            {/* On a phone the card with progress filled the first screen of every tab. */}
+            <CourseOverviewOnly overviewHref={overviewHref}>
+                <CourseHero course={course} />
+            </CourseOverviewOnly>
 
             <CourseTabs
-                baseHref={myCourseRoutes.details.format({ courseUuid: uuid })}
+                baseHref={overviewHref}
                 chatUnreadCount={course.chatUnreadCount}
             >
                 {children}
