@@ -55,6 +55,13 @@ export const useLessonDocumentationDialog = (
         documentation.officialEntry.status !== 'signed' &&
         documentation.officialEntry.status !== 'locked',
     );
+    // Only an edit that changed something is worth a question on close.
+    const dirty = Boolean(
+        editMode &&
+        documentation &&
+        draft &&
+        JSON.stringify(draft) !== JSON.stringify(createDraft(documentation)),
+    );
     const canEdit = Boolean(
         documentation &&
         (officialEntryEditable ||
@@ -245,6 +252,7 @@ export const useLessonDocumentationDialog = (
         successMessage,
         officialEntryEditable,
         canEdit,
+        dirty,
         loadDocumentation,
         handleOpenChange,
         startEditing,

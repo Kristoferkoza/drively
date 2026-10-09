@@ -69,6 +69,20 @@ Rules:
   `input type="time"` or `input type="datetime-local"` in feature code. Use
   `SingleSelect`/`MultiSelect`, `DatePicker` and `TimeInput` instead.
 
+### Unsaved changes
+
+A form whose edits would be lost asks before they go, through
+`useUnsavedChangesGuard(dirty)` (`src/hooks/use-unsaved-changes-guard.tsx`).
+While `dirty` holds it hooks `beforeunload` (the browser's own prompt) and
+catches in-app link clicks in the capture phase, tabs included, and asks
+"Odrzucić niezapisane zmiany?" in a `ConfirmDialog`; render its
+`discardDialog` beside the form. A dialog routes its close through
+`confirmDiscard(close)`. No draft is kept. A form built on
+`useHookFormActionState` reads `form.formState.isDirty` and calls
+`form.reset(form.getValues())` on success, because the hook does not reset
+after a save. Guarded today: the lesson documentation dialog, both schedule
+editors, the school data form and the theory attendance sheet.
+
 ## Reading what a mutation answered
 
 A feature module that writes through `api.post` / `api.patch` reads the response

@@ -206,9 +206,11 @@ często się do niej wraca.
 podgląd wpisu oficjalnego i notatki instruktorskiej, podpisy (instruktora,
 potwierdzenie podpisu kursanta, zamknięcie wpisu) oraz edycję wpisu, dopóki
 jest edytowalny. Operator otwiera je z listy i wraca do listy, więc okno mieści
-się na ekranie bez przewijania. Każde zamknięcie okna porzuca niezapisaną
-edycję, a ponowne otwarcie czyta dokumentację od nowa: to, co widać, jest
-zawsze stanem serwera.
+się na ekranie bez przewijania. Zamknięcie okna z edycją, w której coś
+zmieniono (X, Escape, kliknięcie obok, przejście linkiem), najpierw pyta
+„Odrzucić niezapisane zmiany?”; „Wróć do edycji” zostawia wpisany tekst, „Odrzuć zmiany” porzuca
+edycję. Szkicu nikt nie zapisuje: ponowne otwarcie czyta dokumentację od nowa,
+więc to, co widać, jest zawsze stanem serwera.
 
 **Strona `/szkoly/<szkoła>/lekcje/<jazda>/dokumentacja`** trzyma to, co robi się
 rzadko i co potrzebuje własnego adresu: zakres uprawnień w tym widoku, historię

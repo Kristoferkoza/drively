@@ -84,7 +84,8 @@ test("the documentation page carries what the window gave up", async ({
   await dialog
     .getByRole("link", { name: "Historia, korekty i wydruk" })
     .click();
-  await page.waitForURL("**/dokumentacja");
+  // The link carries the list it came from as `?powrot=`.
+  await page.waitForURL(/\/dokumentacja(\?|$)/);
 
   await expect(
     page.getByRole("heading", { name: "Dokumentacja lekcji" }),

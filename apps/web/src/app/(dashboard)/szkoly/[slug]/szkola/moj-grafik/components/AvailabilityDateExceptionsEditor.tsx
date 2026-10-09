@@ -6,6 +6,7 @@ import { useFieldArray } from 'react-hook-form';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import type { AvailabilityDateException } from '@/lib/availability';
 import type { FormState } from '@/types/form-state';
 
@@ -89,30 +90,37 @@ export const AvailabilityDateExceptionsEditor = ({
         form.reset(defaultFormValues);
     }, [defaultFormValues, form]);
 
-    useFormStateToast(state);
+    const { discardDialog } = useUnsavedChangesGuard(form.formState.isDirty);
+
+    useFormStateToast(state, {
+        onSuccess: () => form.reset(form.getValues()),
+    });
 
     return (
-        <AvailabilityFormCard
-            title={title}
-            description={description}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
-        >
-            <AvailabilityDateExceptionsList
+        <>
+            {discardDialog}
+            <AvailabilityFormCard
+                title={title}
+                description={description}
                 form={form}
-                fields={fields}
-                emptyMessage={emptyMessage}
-                rowLabels={rowLabels}
-                onRemove={remove}
-            />
+                formRef={formRef}
+                handleSubmit={handleSubmit}
+            >
+                <AvailabilityDateExceptionsList
+                    form={form}
+                    fields={fields}
+                    emptyMessage={emptyMessage}
+                    rowLabels={rowLabels}
+                    onRemove={remove}
+                />
 
-            <AvailabilityDateExceptionsActions
-                pending={pending}
-                onAppend={append}
-                addLabel={addLabel}
-                saveButtonLabel={saveButtonLabel}
-            />
-        </AvailabilityFormCard>
+                <AvailabilityDateExceptionsActions
+                    pending={pending}
+                    onAppend={append}
+                    addLabel={addLabel}
+                    saveButtonLabel={saveButtonLabel}
+                />
+            </AvailabilityFormCard>
+        </>
     );
 };

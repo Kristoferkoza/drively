@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { cn } from '@/lib/cn';
 import {
     WEEKDAYS,
@@ -309,8 +310,11 @@ export const AvailabilityWeeklyEditor = ({
             defaultFormValues: getDefaultValues(schoolSlug, availability),
         });
     const [openDay, setOpenDay] = useState<DayOfWeek | null>(null);
+    const { discardDialog } = useUnsavedChangesGuard(form.formState.isDirty);
 
-    useFormStateToast(state);
+    useFormStateToast(state, {
+        onSuccess: () => form.reset(form.getValues()),
+    });
 
     const applyPreset = (days: readonly DayOfWeek[], range: TimeRange) => {
         for (const day of WEEKDAYS) {
@@ -329,54 +333,57 @@ export const AvailabilityWeeklyEditor = ({
     };
 
     return (
-        <AvailabilityFormCard
-            title={title}
-            description={description}
-            form={form}
-            formRef={formRef}
-            handleSubmit={handleSubmit}
-        >
-            <div className="flex flex-wrap items-center gap-2">
-                <span className="text-muted-foreground text-sm">
-                    Zacznij od gotowego układu:
-                </span>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => applyPreset(WORKDAYS, WORKDAY_RANGE)}
-                >
-                    Pn–Pt 8:00–20:00
-                </Button>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => applyPreset(WEEKDAYS, WORKDAY_RANGE)}
-                >
-                    Cały tydzień 8:00–20:00
-                </Button>
-            </div>
+        <>
+            {discardDialog}
+            <AvailabilityFormCard
+                title={title}
+                description={description}
+                form={form}
+                formRef={formRef}
+                handleSubmit={handleSubmit}
+            >
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-muted-foreground text-sm">
+                        Zacznij od gotowego układu:
+                    </span>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => applyPreset(WORKDAYS, WORKDAY_RANGE)}
+                    >
+                        Pn–Pt 8:00–20:00
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => applyPreset(WEEKDAYS, WORKDAY_RANGE)}
+                    >
+                        Cały tydzień 8:00–20:00
+                    </Button>
+                </div>
 
-            <div className="space-y-2">
-                {WEEKDAYS.map((day) => (
-                    <AvailabilityDayRow
-                        key={day}
-                        day={day}
-                        form={form}
-                        isOpen={openDay === day}
-                        onToggleOpen={() =>
-                            setOpenDay(openDay === day ? null : day)
-                        }
-                    />
-                ))}
-            </div>
+                <div className="space-y-2">
+                    {WEEKDAYS.map((day) => (
+                        <AvailabilityDayRow
+                            key={day}
+                            day={day}
+                            form={form}
+                            isOpen={openDay === day}
+                            onToggleOpen={() =>
+                                setOpenDay(openDay === day ? null : day)
+                            }
+                        />
+                    ))}
+                </div>
 
-            <div className="flex justify-end">
-                <Button type="submit" icon={Save} loading={pending}>
-                    Zapisz godziny
-                </Button>
-            </div>
-        </AvailabilityFormCard>
+                <div className="flex justify-end">
+                    <Button type="submit" icon={Save} loading={pending}>
+                        Zapisz godziny
+                    </Button>
+                </div>
+            </AvailabilityFormCard>
+        </>
     );
 };

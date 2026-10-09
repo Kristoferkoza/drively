@@ -42,6 +42,9 @@ paths:
   `apps/backend/apps/common/panel_urls.py` (notification links) and
   `apps/mobile/src/features/notifications/actionRoute.ts`; no web test sees a
   link whose target lost its content.
+- Changing a link's address, a new query parameter included: grep `e2e/` for
+  the route's last segment and run what matches. `waitForURL("**/dokumentacja")`
+  stopped matching once the link gained `?powrot=`, and only the new spec ran.
 - A new `@utility` in `globals.css` can be missing from an incremental
   `next build`: Turbopack reused its cached Tailwind output, the class never
   reached the CSS and the element rendered with no radius at all. Delete

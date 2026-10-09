@@ -34,7 +34,9 @@ wypełnia się ją w sali; przyciski **Zaznacz wszystkich obecnych** i **Wyczyś
 listę** skracają typową robotę.
 
 Zapisana lista jest jedynym źródłem prawdy o obecności: wpis, który zniknie z
-listy przy kolejnym zapisie, znika też z ewidencji.
+listy przy kolejnym zapisie, znika też z ewidencji. Lista zaznaczona, ale
+niezapisana, nie przepada po cichu: link w panelu i wyjście ze strony najpierw
+pytają „Odrzucić niezapisane zmiany?”.
 
 ## Kto co widzi i kto zapisuje
 

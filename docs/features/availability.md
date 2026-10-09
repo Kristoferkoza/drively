@@ -28,6 +28,11 @@ wolnych terminów: kto zarządza zajęciami, przegląda terminy instruktorów
 swojego zasięgu, a kursanta w zapytaniu może wskazać tylko spośród tych,
 których widzi na liście kursantów.
 
+Godziny zmienione w formularzu (także gotowym układem „Pn–Pt” albo „Cały
+tydzień”) i dodane albo usunięte wyjątki obowiązują dopiero po zapisie. Zmiana
+zakładki, link w panelu i wyjście ze strony przed zapisem pytają najpierw
+„Odrzucić niezapisane zmiany?”, zamiast po cichu wracać do starych godzin.
+
 ## Urlopy, zamkniecia i dodatkowe terminy
 
 Poza stalym grafikiem mozna ustawiac jednorazowe wyjatki dla konkretnych dat:

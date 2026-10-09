@@ -80,7 +80,8 @@ test("a course without an issued certificate names the reason instead of claimin
   const backLink = page.getByRole("link", { name: "Wróć do kursanta" });
   await expect(backLink).toBeVisible();
   await backLink.click();
-  await page.waitForURL(coursePath + "/podsumowanie");
+  // Every course printout is opened from the formalities tab, so it returns there.
+  await page.waitForURL(coursePath + "/formalnosci");
 
   expectNoPageErrors(telemetry);
 });
