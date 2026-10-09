@@ -9,6 +9,7 @@ import { formatCountPl, pluralizePl } from '@/utils/pluralize-pl';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { StaffAreaShell } from './components/StaffAreaShell';
+import { StaffInviteDialog } from './components/StaffInviteDialog';
 import { StaffList } from './components/StaffList';
 import { getSchoolStaff } from './lib/api';
 import { loadStaffListSearchParams } from './lib/searchParams';
@@ -55,7 +56,14 @@ const StaffPage = async ({
         : 0;
 
     return (
-        <StaffAreaShell schoolDetails={schoolDetails}>
+        <StaffAreaShell
+            schoolDetails={schoolDetails}
+            actions={
+                canManageStaff && (
+                    <StaffInviteDialog joinCode={schoolDetails.joinCode} />
+                )
+            }
+        >
             <div className="space-y-4">
                 {canReviewStaffRequests && numberOfPendingStaff > 0 && (
                     <NoticeBox

@@ -5,6 +5,7 @@ import {
     getLessonSourceSelectOptions,
     getLessonVehicleSelectOptions,
     getVehicleComplianceWarning,
+    hasInstructorForAnyStudent,
 } from '@/app/(dashboard)/szkoly/[slug]/lekcje/nadchodzace/components/lesson-schedule-options';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
@@ -185,6 +186,41 @@ describe('getVehicleComplianceWarning', () => {
         assert.match(
             warning?.description ?? '',
             /przegląd do 10\.08\.2026, OC do 18\.08\.2026/,
+        );
+    });
+});
+
+describe('hasInstructorForAnyStudent', () => {
+    const instructor = (categories: LessonStudentOption['category'][]) => ({
+        uuid: '00000000-0000-4000-8000-000000000501',
+        name: 'Adam Instruktor',
+        email: 'adam@example.com',
+        categories,
+    });
+
+    it('needs an instructor teaching some learner category', () => {
+        const students = [buildStudent({ category: 'B' })];
+
+        assert.equal(
+            hasInstructorForAnyStudent(
+                getOptions({ students, instructors: [instructor(['A'])] }),
+            ),
+            false,
+        );
+        assert.equal(
+            hasInstructorForAnyStudent(
+                getOptions({ students, instructors: [instructor(['A', 'B'])] }),
+            ),
+            true,
+        );
+    });
+
+    it('has nobody to teach without learners', () => {
+        assert.equal(
+            hasInstructorForAnyStudent(
+                getOptions({ instructors: [instructor(['B'])] }),
+            ),
+            false,
         );
     });
 });

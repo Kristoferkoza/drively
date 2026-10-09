@@ -9,13 +9,14 @@ interface FirstStep {
     description: string;
     href: string;
     actionLabel: string;
+    done: boolean;
 }
 
 type Capabilities = Parameters<typeof hasCapability>[0];
 
-// A school with no learner yet is still being set up: its counters are all
-// zero, so the hub lists what can be done in the pilot instead. A step leaves
-// once it is done or when this reader cannot take it.
+// A school with no learner yet has only zero counters, so the hub lists the
+// setup steps instead: a done one stays ticked to show progress, and one this
+// reader cannot take is left out.
 export const getFirstSteps = (
     dashboard: SchoolDashboardData,
     capabilities: Capabilities,
@@ -28,7 +29,7 @@ export const getFirstSteps = (
     const hoursSet = Object.values(dashboard.schoolAvailability).some(
         (day) => day.enabled,
     );
-    const steps: (FirstStep & { done: boolean; allowed: boolean })[] = [
+    const steps: (FirstStep & { allowed: boolean })[] = [
         {
             key: 'offer',
             title: 'Dodaj kurs do cennika',
@@ -83,6 +84,6 @@ export const getFirstSteps = (
     ];
 
     return steps
-        .filter((step) => step.allowed && !step.done)
-        .map(({ done: _done, allowed: _allowed, ...step }) => step);
+        .filter((step) => step.allowed)
+        .map(({ allowed: _allowed, ...step }) => step);
 };

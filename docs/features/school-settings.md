@@ -47,6 +47,8 @@ glowny** zalozony z jej adresu - jest zawsze i **nie da sie go wylaczyc**, bo to
 oddzial, do ktorego trafiaja nowo tworzone zasoby.
 
 Kolejne oddzialy dodaje sie, gdy szkola pracuje z wiecej niz jednej lokalizacji.
+Pole „Miasto” w formularzu „Dodaj oddział” zaczyna od miasta szkoły i można je
+zmienić.
 Kazdy ma nazwe i adres, a przy nim widac, ile osob jest przypisanych **wylacznie**
 do niego (osoby z dostepem do calej szkoly nie sa liczone - siegaja wszedzie, wiec
 liczenie ich sugerowaloby obsade, ktorej nikt nie przydzielil).

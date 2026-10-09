@@ -40,12 +40,16 @@ export const MyServiceOrdersSection = ({
 
     return (
         <div className="space-y-4" aria-busy={pending}>
-            <ServiceOrderFilters
-                startTransition={startTransition}
-                searchId="my-service-order-search"
-                searchLabel="Szukaj usługi lub szkoły"
-                searchPlaceholder="Szukaj usługi, szkoły albo opisu..."
-            />
+            {/* Five controls over nothing bought yet only stand between the
+                reader and the empty state. */}
+            {(ordersTotalCount > 0 || hasActiveFilters) && (
+                <ServiceOrderFilters
+                    startTransition={startTransition}
+                    searchId="my-service-order-search"
+                    searchLabel="Szukaj usługi lub szkoły"
+                    searchPlaceholder="Szukaj usługi, szkoły albo opisu..."
+                />
+            )}
             <EntityListContent pending={pending}>
                 {sortedOrders.length > 0 ? (
                     <div className="space-y-3">

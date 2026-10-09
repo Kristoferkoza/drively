@@ -19,6 +19,15 @@ export const getMatchingLessonInstructors = (
         instructor.categories.includes(category),
     );
 
+/** Whether some active learner has an instructor teaching their course category. */
+export const hasInstructorForAnyStudent = (
+    options: LessonSchedulingOptions,
+): boolean =>
+    options.students.some(
+        (student) =>
+            getMatchingLessonInstructors(options, student.category).length > 0,
+    );
+
 export const getMatchingLessonVehicles = (
     options: LessonSchedulingOptions,
     category: LicenseCategoryCode,

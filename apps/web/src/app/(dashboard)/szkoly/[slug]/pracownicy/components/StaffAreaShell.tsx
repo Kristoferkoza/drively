@@ -10,11 +10,13 @@ import { SchoolStaffTabs } from '../../shared/components/SchoolAreaTabs';
 
 interface StaffAreaShellProps {
     schoolDetails: SchoolDetails;
+    actions?: ReactNode;
     children: ReactNode;
 }
 
 export const StaffAreaShell = ({
     schoolDetails,
+    actions,
     children,
 }: StaffAreaShellProps) => (
     <div className="space-y-6">
@@ -27,7 +29,9 @@ export const StaffAreaShell = ({
                 schoolSlug: schoolDetails.slug,
             })}
             backLinkText="Wróć do centrum szkoły"
-        />
+        >
+            {actions}
+        </DashboardHeader>
 
         <SchoolStaffTabs
             schoolSlug={schoolDetails.slug}

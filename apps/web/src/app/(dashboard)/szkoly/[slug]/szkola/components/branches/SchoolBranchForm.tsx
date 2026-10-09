@@ -21,9 +21,14 @@ import { schoolBranchCreateSchema } from '../../lib/branches/schemas';
 
 interface SchoolBranchFormProps {
     schoolSlug: string;
+    /** Most branches sit in the school's own city, so the field starts with it. */
+    defaultCity: string;
 }
 
-export const SchoolBranchForm = ({ schoolSlug }: SchoolBranchFormProps) => {
+export const SchoolBranchForm = ({
+    schoolSlug,
+    defaultCity,
+}: SchoolBranchFormProps) => {
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: createSchoolBranchAction,
@@ -33,7 +38,7 @@ export const SchoolBranchForm = ({ schoolSlug }: SchoolBranchFormProps) => {
                 name: '',
                 street: '',
                 postalCode: '',
-                city: '',
+                city: defaultCity,
             },
         });
 

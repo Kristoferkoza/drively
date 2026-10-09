@@ -1,4 +1,9 @@
+import Link from 'next/link';
+
+import { UserPlus } from 'lucide-react';
+
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
@@ -9,6 +14,7 @@ import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolLessonsTabs } from '../shared/components/SchoolAreaTabs';
 import { LessonBackdatedScheduleDialog } from './nadchodzace/components/LessonBackdatedScheduleDialog';
 import { LessonScheduleDialog } from './nadchodzace/components/LessonScheduleDialog';
+import { hasInstructorForAnyStudent } from './nadchodzace/components/lesson-schedule-options';
 
 const LessonsLayout = async ({
     children,
@@ -36,11 +42,19 @@ const LessonsLayout = async ({
     const { schoolDetails } = access;
 
     const schedulingOptions = await getSchoolLessonSchedulingOptions(slug);
-    const canScheduleLessons = schedulingOptions
-        ? schedulingOptions.students.length > 0 &&
-          schedulingOptions.instructors.length > 0 &&
-          schedulingOptions.vehicles.length > 0
+    const hasTeacher = schedulingOptions
+        ? hasInstructorForAnyStudent(schedulingOptions)
         : false;
+    const canScheduleLessons = Boolean(
+        schedulingOptions &&
+        hasTeacher &&
+        schedulingOptions.vehicles.length > 0,
+    );
+    // Learners wait while nobody teaches their category: the header says where
+    // an instructor is added instead of offering a dialog that cannot finish.
+    const needsInstructor = Boolean(
+        schedulingOptions?.students.length && !hasTeacher,
+    );
 
     return (
         <div className="space-y-6">
@@ -52,6 +66,17 @@ const LessonsLayout = async ({
                 })}
                 backLinkText="Wróć do centrum szkoły"
             >
+                {needsInstructor && access.canManageStaff && (
+                    <Button asChild variant="outline" icon={UserPlus}>
+                        <Link
+                            href={schoolRoutes.staff.format({
+                                schoolSlug: slug,
+                            })}
+                        >
+                            Dodaj instruktora
+                        </Link>
+                    </Button>
+                )}
                 {canScheduleLessons && schedulingOptions && (
                     <>
                         <LessonBackdatedScheduleDialog

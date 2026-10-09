@@ -61,7 +61,10 @@ const SchoolBranchesPage = async ({
                 />
 
                 {access.canEditSchoolSettings && (
-                    <SchoolBranchForm schoolSlug={slug} />
+                    <SchoolBranchForm
+                        schoolSlug={slug}
+                        defaultCity={access.schoolDetails.city}
+                    />
                 )}
             </div>
         </SchoolProfileAreaShell>

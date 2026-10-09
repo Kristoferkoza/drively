@@ -80,7 +80,7 @@ describe('the first screen of a new school', () => {
         );
     });
 
-    it('drops a step once it is done', () => {
+    it('ticks a step once it is done and keeps it in its place', () => {
         const steps = getFirstSteps(
             newSchool({
                 vehicles: {
@@ -101,7 +101,17 @@ describe('the first screen of a new school', () => {
             'osk-test',
         );
 
-        assert.deepEqual(keys(steps), ['offer', 'staff', 'student']);
+        assert.deepEqual(keys(steps), [
+            'offer',
+            'hours',
+            'vehicle',
+            'staff',
+            'student',
+        ]);
+        assert.deepEqual(
+            steps.filter((step) => step.done).map((step) => step.key),
+            ['hours', 'vehicle'],
+        );
     });
 
     it('gives the counters back once the school has a learner', () => {

@@ -189,6 +189,14 @@ całej szkoły albo jej oddziałów. Jazda z innego oddziału jest niedostępna 
 wtedy, gdy ktoś zna jej identyfikator, tak samo jak nie ma jej na liście jazd.
 Instruktor niezależnie od zasięgu dokumentuje jazdy, które sam prowadził.
 
+### Planowanie bez instruktora
+
+Przycisk „Zaplanuj jazdę” w nagłówku Lekcji pokazuje się, gdy któryś aktywny
+kursant ma instruktora uczącego kategorii jego kursu i szkoła ma pojazd. Gdy
+kursanci czekają, a nikt nie uczy ich kategorii, osoba zarządzająca kadrą widzi
+w tym miejscu „Dodaj instruktora”, prowadzące do zespołu z kodem dołączenia, a
+okno planowania nie otwiera się w stanie, którego nie da się zakończyć.
+
 ### Gdzie się co robi z dokumentacją
 
 Dokumentacja lekcji mieszka w dwóch miejscach, podzielona według tego, jak

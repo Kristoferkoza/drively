@@ -93,6 +93,10 @@ szkoły, nie oddziału, i taki pusty oddział znaczy „widzi cała szkoła".
 Pracownik z zakresem oddziałów widzi zamówienia swoich oddziałów oraz te bez
 oddziału; pracownik z zakresem całej szkoły widzi wszystkie.
 
+Na webie lista **Moje usługi** kursanta pokazuje wyszukiwarkę i filtry dopiero
+wtedy, gdy jest co filtrować: kursant, który nic jeszcze nie kupił, widzi sam
+pusty stan.
+
 ## Usługi i saldo godzin w aplikacji mobilnej
 
 Kursant znajduje je w profilu, pod pozycją **Usługi i godziny**. Na górze

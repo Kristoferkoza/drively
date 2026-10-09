@@ -25,10 +25,11 @@ szkoły (albo swoich oddziałów), instruktor ze swoim zakresem danych tylko
 własne. „Dzisiaj” to zaplanowane jazdy, które zaczynają się dziś i jeszcze się
 nie skończyły, tak jak kafel „Dzisiaj” w przeglądzie.
 
-## Nowa szkoła: pierwsze kroki
+## Nowa szkoła: karta „Uruchom szkołę”
 
 Szkoła, która nie ma jeszcze żadnego aktywnego kursanta, nie widzi kilkunastu
-liczników na zero. Nad kartami stoi lista **Pierwsze kroki**, a karty obszarów
+liczników na zero. Nad kartami stoi karta **Uruchom szkołę** z krokami, licznikiem
+„Zrobione X z Y” i paskiem postępu, a karty obszarów
 służą wtedy tylko do nawigacji, bez liczników. Kroki są wykonalne w pilocie i
 każdy prowadzi tam, gdzie się go robi:
 
@@ -40,8 +41,9 @@ każdy prowadzi tam, gdzie się go robi:
    dołączenia).
 5. **Zapisz pierwszego kursanta**.
 
-Krok znika, gdy jest wykonany (kurs w cenniku, choć jeden dzień z godzinami,
-pojazd we flocie, druga osoba w zespole), albo gdy czytająca osoba nie ma
-uprawnienia, żeby go zrobić: instruktor w nowej szkole widzi zwykłe karty z
-licznikami swojego zakresu. Liczniki wracają razem z pierwszym aktywnym
-kursantem, a lista wtedy znika.
+Wykonany krok (kurs w cenniku, choć jeden dzień z godzinami, pojazd we flocie,
+druga osoba w zespole) zostaje na swoim miejscu odhaczony, bez przycisku, a
+licznik rośnie: zera nie udają już stanu „wszystko w porządku”. Krok, którego
+czytająca osoba nie może zrobić, nie pojawia się wcale: instruktor w nowej
+szkole widzi zwykłe karty z licznikami swojego zakresu. Liczniki wracają razem z
+pierwszym aktywnym kursantem, a karta wtedy znika.

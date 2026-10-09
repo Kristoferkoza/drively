@@ -108,7 +108,10 @@ po kartach pracownikow.
 
 Nowi pracownicy dolaczaja do szkoly **kodem dolaczenia** - szkola przekazuje im
 swoj kod, a oni wysylaja zgloszenie o dolaczenie. Kod jest widoczny na tej
-zakladce, gotowy do udostepnienia.
+zakladce, gotowy do udostepnienia. Zakładka **Zespół** ma w nagłówku stały
+przycisk **Zaproś pracownika** dla osoby, która zarządza kadrą: otwiera okno z
+tym samym kodem, więc szkoła z samym właścicielem nie szuka drogi do pierwszego
+pracownika w zakładce nazwanej od zgłoszeń.
 
 Zakladka **Zgloszenia** zbiera osoby czekajace na akceptacje. Przy kazdym
 zgloszeniu widac imie, nazwisko, e-mail, telefon i date wyslania. Szkola moze
