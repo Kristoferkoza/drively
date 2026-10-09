@@ -166,6 +166,34 @@ export const isOwnDateExceptionEditable = (
             exception.to === event.endTime,
     );
 
+/**
+ * The instructor's own schedule as their calendar draws it. Their own hours are the
+ * frame lessons sit in, so they stay an editable layer under the lessons and never
+ * count as a collision; only an own block (time off) still competes with a lesson.
+ */
+export const toInstructorCalendarEvents = <
+    TEvent extends ScheduleCalendarEvent,
+>(
+    events: readonly TEvent[],
+    ctx: {
+        selfScoped: boolean;
+        weeklyAvailability: WeeklyAvailability | null;
+        dateExceptions: AvailabilityDateException[];
+    },
+): TEvent[] =>
+    events.map((event) =>
+        isOwnWeeklyScheduleEditable(event, ctx) ||
+        isOwnDateExceptionEditable(event, ctx)
+            ? {
+                  ...event,
+                  visualRole:
+                      event.isBlocking === false
+                          ? ('background-overlay' as const)
+                          : ('event' as const),
+              }
+            : event,
+    );
+
 export interface ScheduleDateExceptionEditSubmission {
     removeUuid: string;
     create: ScheduleDateExceptionPayload;

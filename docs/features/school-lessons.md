@@ -128,6 +128,13 @@ kolorze: **propozycja ma przerywaną ramkę**, a **nieobecność jest zakreskowa
 w skos**. Gdy legenda chowa wszystkie typy, kalendarz mówi to raz, nad siatką,
 dla całego tygodnia, bez drugiego pustego stanu pod widokiem dnia.
 
+**Własne godziny instruktora są tłem.** W swoim kalendarzu instruktor widzi
+własny grafik (godziny z tygodnia i dodatkowe godziny z wyjątków) jako warstwę
+pod jazdami: da się ją przeciągnąć i zmienić, ale nie konkuruje z jazdą, więc
+jazda 10:00-11:30 w sobotnich godzinach 09:00-13:00 nie ma czerwonej ramki ani
+trójkąta kolizji. Czerwień zostaje dla prawdziwych kolizji: dwóch nakładających
+się jazd albo jazdy w czasie własnej niedostępności (urlopu, blokady).
+
 **Klawiatura:** strzałki przechodzą po wpisach, Home i End po dniu. Skrót
 **Alt+N** (dodaj wpis w najbliższym wolnym terminie) działa i jest podpowiadany
 tylko w kalendarzu, który ma akcję dodawania, czyli w grafiku instruktora; w

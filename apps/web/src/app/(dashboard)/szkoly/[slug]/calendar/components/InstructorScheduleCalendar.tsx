@@ -23,6 +23,7 @@ import { isBookableSlotEditable } from '../lib/bookable-slot-drag';
 import {
     isOwnDateExceptionEditable,
     isOwnWeeklyScheduleEditable,
+    toInstructorCalendarEvents,
 } from '../lib/schedule-drag';
 import { createBookableSlotCalendarRenderers } from './BookableSlotCalendarActions';
 import { BookableSlotDragConfirmDialog } from './BookableSlotDragConfirmDialog';
@@ -87,23 +88,13 @@ export const InstructorScheduleCalendar = ({
         ],
     );
 
-    // Own schedule and editable exceptions move to the foreground when
-    // self-scoped, so the instructor sees them as interactive. Every other
-    // resolved segment stays a background wash; the tone alone marks a blocker.
     const mappedEvents = useMemo(
         () =>
-            events.map((event) =>
-                isOwnWeeklyScheduleEditable(event, {
-                    selfScoped,
-                    weeklyAvailability,
-                }) ||
-                isOwnDateExceptionEditable(event, {
-                    selfScoped,
-                    dateExceptions,
-                })
-                    ? { ...event, visualRole: 'event' as const }
-                    : event,
-            ),
+            toInstructorCalendarEvents(events, {
+                selfScoped,
+                weeklyAvailability,
+                dateExceptions,
+            }),
         [events, selfScoped, weeklyAvailability, dateExceptions],
     );
 
