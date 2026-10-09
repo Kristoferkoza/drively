@@ -4,6 +4,7 @@ from django.db.models import Sum
 from rest_framework import serializers
 
 from ..models import DrivingHourBalance, DrivingHourBalanceStatus, DrivingLessonStatus
+from ..selectors.lessons import lesson_status_q
 
 
 class SchoolStudentAdditionalHourBalanceSerializer(serializers.Serializer):
@@ -70,7 +71,9 @@ def build_school_student_practice_balance(enrollment) -> dict:
             )
         )
     )
-    cancelled_units = _sum_practice_units(lessons.filter(status=DrivingLessonStatus.CANCELLED))
+    cancelled_units = _sum_practice_units(
+        lessons.filter(lesson_status_q(DrivingLessonStatus.CANCELLED))
+    )
     no_show_units = _sum_practice_units(lessons.filter(status=DrivingLessonStatus.NO_SHOW))
     late_cancellation_lost_units = _sum_practice_units(
         lessons.filter(status=DrivingLessonStatus.CANCELLED, hours_forfeited=True)

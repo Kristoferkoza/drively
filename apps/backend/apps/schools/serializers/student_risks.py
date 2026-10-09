@@ -14,6 +14,7 @@ from ..models import (
 )
 from ..selectors.course_settlement import get_course_settlement
 from ..selectors.enrollment_state import has_instructor
+from ..selectors.lessons import lesson_status_q
 from ..selectors.student_instructor_queue import instructor_proposal_is_active
 from ..services.readiness import get_course_document_meta, get_required_course_document_types
 
@@ -304,7 +305,7 @@ def _get_count(enrollment, attr_name, status):
     annotated_count = getattr(enrollment, attr_name, None)
     if annotated_count is not None:
         return annotated_count
-    return enrollment.driving_lessons.filter(status=status).count()
+    return enrollment.driving_lessons.filter(lesson_status_q(status)).count()
 
 
 def _get_days_since(value):

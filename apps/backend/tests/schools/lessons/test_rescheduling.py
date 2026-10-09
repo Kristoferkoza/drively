@@ -7,6 +7,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.serializers.student_practice_balance import build_school_student_practice_balance
 from apps.schools.services.lesson_conflicts import build_lesson_time_label
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
@@ -87,7 +88,8 @@ def test_school_lesson_can_be_rescheduled_by_manager():
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-reschedule-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
-    starts_at = get_next_available_lesson_start(days_ahead=3)
+    # Another hour of the same day: a date helper can land on the lesson's own day.
+    starts_at = lesson.starts_at + timedelta(hours=2)
 
     client = authenticated_client(manager)
     response = client.patch(
@@ -113,3 +115,47 @@ def test_school_lesson_can_be_rescheduled_by_manager():
         user=student,
         type=UserNotificationType.LESSON_RESCHEDULED,
     ).exists()
+
+
+def test_a_location_only_change_edits_the_lesson_in_place_without_a_moved_notice():
+    student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-edit-in-place-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+
+    response = authenticated_client(manager).patch(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/",
+        {"startLocation": "Plac przy WORD, brama 2"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["uuid"] == str(lesson.uuid)
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.SCHEDULED
+    assert lesson.start_location == "Plac przy WORD, brama 2"
+    assert not DrivingLesson.objects.filter(rescheduled_from=lesson).exists()
+    assert not UserNotification.objects.filter(
+        user=student, type=UserNotificationType.LESSON_RESCHEDULED
+    ).exists()
+
+
+def test_a_lesson_moved_to_another_term_is_not_counted_as_cancelled():
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-moved-not-cancelled-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    starts_at = lesson.starts_at + timedelta(hours=2)
+
+    response = authenticated_client(manager).patch(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/",
+        {
+            "startsAt": starts_at.isoformat(),
+            "endsAt": (starts_at + timedelta(minutes=90)).isoformat(),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.CANCELLED
+    balance = build_school_student_practice_balance(enrollment)
+    assert balance["cancelledUnits"] == 0

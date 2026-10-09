@@ -167,6 +167,16 @@ def record_backdated_school_driving_lesson(*, membership, data, recorded_by, com
     return lesson, official_entry
 
 
+def _keeps_its_slot(lesson, payload):
+    return (
+        payload["starts_at"] == lesson.starts_at
+        and payload["ends_at"] == lesson.ends_at
+        and payload["instructor"].id == lesson.instructor_id
+        and getattr(payload["enrollment"], "id", None) == lesson.enrollment_id
+        and getattr(payload["driving_hour_balance"], "id", None) == lesson.driving_hour_balance_id
+    )
+
+
 @transaction.atomic
 def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled_by):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
@@ -220,6 +230,14 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
         replacement_status = DrivingLessonStatus.PROPOSED
     if replacement_status == DrivingLessonStatus.PROPOSED:
         validate_lesson_proposal_start(payload["starts_at"])
+
+    # Only the place, the topic or the vehicle changed: the lesson keeps its
+    # identity and history, and nobody is told it moved, because it did not.
+    if _keeps_its_slot(lesson, payload) and replacement_status == lesson.status:
+        for field, value in payload.items():
+            setattr(lesson, field, value)
+        lesson.save(update_fields=[*payload, "updated_at"])
+        return lesson
 
     lesson.status = DrivingLessonStatus.CANCELLED
     lesson.cancellation_reason = "Lekcja przełożona na inny termin."

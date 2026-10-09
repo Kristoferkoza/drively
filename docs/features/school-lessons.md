@@ -81,6 +81,15 @@ pola zamiast podstawiać pierwsze pasujące.
 Okno „Zaplanuj jazdę" (oraz „Zmień termin") przyjmuje wyłącznie datę w
 przyszłości - kalendarz blokuje wybór dnia, który już minął.
 
+„Zmień termin”, które zostawia ten sam termin, instruktora i kursanta, a
+zmienia tylko miejsce startu, temat albo pojazd, poprawia jazdę w miejscu: zostaje
+ta sama jazda z tą samą historią, kursant nie dostaje „Zmieniono termin jazdy”,
+a nic nie jest odwoływane. Dopiero inny termin, instruktor albo kursant
+przekłada jazdę: stara dostaje status odwołanej z powodem „Lekcja przełożona na
+inny termin.”, powstaje nowa, a kursant dostaje powiadomienie o przełożeniu.
+Jazda zastąpiona w ten sposób nie liczy się jako odwołana w saldzie godzin, na
+liście kursantów ani w ryzykach kursanta.
+
 ### Wpisanie jazdy, która już się odbyła
 
 Jeśli instruktor zapomni wpisać jazdę z góry, biuro albo właściciel (osoba z

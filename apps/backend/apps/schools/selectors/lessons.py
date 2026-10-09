@@ -36,13 +36,21 @@ def apply_instructor_lesson_scope(queryset, membership):
     return visible_to(queryset, membership, owner_field="instructor")
 
 
+def lesson_status_q(status, prefix=""):
+    """Lessons in ``status``; a cancellation another lesson replaced was a move, not a cancellation."""
+    condition = Q(**{f"{prefix}status": status})
+    if status == DrivingLessonStatus.CANCELLED:
+        condition &= Q(**{f"{prefix}rescheduled_lessons__isnull": True})
+    return condition
+
+
 def with_lesson_status_counts(queryset, *statuses):
     """Annotate ``<status>_lessons_count`` per status, e.g. ``no_show_lessons_count``."""
     return queryset.annotate(
         **{
             f"{status.lower()}_lessons_count": Count(
                 "driving_lessons",
-                filter=Q(driving_lessons__status=status),
+                filter=lesson_status_q(status, "driving_lessons__"),
                 distinct=True,
             )
             for status in statuses

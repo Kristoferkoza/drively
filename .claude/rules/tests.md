@@ -37,6 +37,11 @@ paths:
 - A web fixture fed to a schema built by `createRawSchema` is the wire payload:
   datetimes are ISO strings, which `dateTimeSchema` turns into `Date`. Passing a
   `Date` there fails parsing; only a fixture typed as the parsed type holds one.
+- `get_next_available_lesson_start` skips weekends, so on a Friday
+  `days_ahead=1` and `days_ahead=3` give the same Monday 10:00. A test that
+  needs a different term derives it from the lesson
+  (`lesson.starts_at + timedelta(hours=2)`); a reschedule test moved a lesson
+  onto its own slot every Friday.
 - Backend: pytest per area in `apps/backend/tests/<area>/`, helpers in
   `tests/helpers/`. The fast SQLite lane is `test-fast`, the full PostgreSQL
   lane is `test`; when the full lane is required is `drively-test-and-verify`.

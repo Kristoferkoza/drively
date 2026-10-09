@@ -396,6 +396,9 @@ kursie, zrealizowanych, zaplanowanych, odwolanych i pozostalych. Obok pokazuje
 aktywne salda dodatkowych godzin jazd doszkalajacych w tej samej kategorii oraz
 osobna metryke **nieobecnosci**.
 
+Godziny **odwołane** to jazdy odwołane naprawdę: jazda przełożona na inny
+termin, którą zastąpiła nowa, się w nich nie liczy.
+
 ### Dodawanie godzin jazd do kursu
 
 Gdy godziny z kursu się kończą, a kursant chce jeździć dalej, biuro dopisuje je
