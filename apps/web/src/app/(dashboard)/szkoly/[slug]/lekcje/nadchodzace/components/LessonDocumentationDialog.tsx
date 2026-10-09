@@ -93,7 +93,9 @@ export const LessonDocumentationDialog = ({
                         Dokumentacja
                     </Button>
                 </DialogTrigger>
-                <DialogContent className="max-h-[min(90vh,900px)] gap-3 overflow-y-auto p-4 sm:max-w-6xl">
+                {/* Only the body scrolls: the title stays above the fields and the save
+                    buttons below them, so a phone never scrolls away from either. */}
+                <DialogContent className="flex max-h-[min(90vh,900px)] flex-col gap-3 overflow-y-hidden p-4 sm:max-w-6xl">
                     <DialogHeader>
                         <DialogTitle>Dokumentacja lekcji</DialogTitle>
                         <DialogDescription>
@@ -105,7 +107,10 @@ export const LessonDocumentationDialog = ({
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div aria-live="polite" className="space-y-4">
+                    <div
+                        aria-live="polite"
+                        className="-mx-4 min-h-0 flex-1 space-y-4 overflow-y-auto px-4"
+                    >
                         {pending && (
                             <div className="bg-muted/40 flex items-center gap-2 rounded-md border p-4 text-sm">
                                 <Spinner />
