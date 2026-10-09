@@ -18,6 +18,11 @@ import {
 } from '../../../lib/api/lesson-documentation';
 import { AreaDenialState } from '../../../shared/components/AreaDenialState';
 import {
+    readLessonReturnParam,
+    resolveLessonReturnHref,
+    withLessonReturn,
+} from '../../lib/lesson-return';
+import {
     LessonDocumentationAmendmentsSection,
     LessonDocumentationAuditLogPanel,
     PermissionSummary,
@@ -30,6 +35,7 @@ export const metadata = privatePageMetadata(
 
 interface LessonDocumentationPageProps {
     params: Promise<{ slug: string; lessonUuid: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 // The window opened from the list keeps the daily work: reading the entry,
@@ -37,12 +43,13 @@ interface LessonDocumentationPageProps {
 // an address for: the history, the corrections and the printout.
 const LessonDocumentationPage = async ({
     params,
+    searchParams,
 }: LessonDocumentationPageProps) => {
     const { slug, lessonUuid } = await params;
-    const backHref = schoolRoutes.lessonTab.format({
-        schoolSlug: slug,
-        tab: 'nadchodzace',
-    });
+    const backHref = resolveLessonReturnHref(
+        slug,
+        readLessonReturnParam(await searchParams),
+    );
 
     const documentation = await getSchoolLessonDocumentation(slug, lessonUuid);
 
@@ -90,10 +97,13 @@ const LessonDocumentationPage = async ({
                 {documentation.permissions.canExportOfficialEntry && (
                     <Button asChild icon={Printer}>
                         <Link
-                            href={schoolRoutes.lessonDocumentationPrint.format({
-                                schoolSlug: slug,
-                                lessonUuid,
-                            })}
+                            href={withLessonReturn(
+                                schoolRoutes.lessonDocumentationPrint.format({
+                                    schoolSlug: slug,
+                                    lessonUuid,
+                                }),
+                                backHref,
+                            )}
                         >
                             Otwórz widok wydruku
                         </Link>
@@ -101,7 +111,9 @@ const LessonDocumentationPage = async ({
                 )}
             </div>
 
-            <PermissionSummary documentation={documentation} />
+            {!isForbidden(auditLog) && (
+                <PermissionSummary documentation={documentation} />
+            )}
 
             {isForbidden(auditLog) ? (
                 <AreaDenialState denied="section:lesson-documentation-history" />

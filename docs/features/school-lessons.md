@@ -210,6 +210,16 @@ liście. Wydruk ma jedno wejście, stronę
 `/szkoly/<szkoła>/lekcje/<jazda>/dokumentacja/wydruk`, która sama pobiera
 zestawienie i sama odnotowuje ten dostęp w historii.
 
+„Wróć do lekcji” na stronie dokumentacji i na wydruku prowadzi na listę, z
+której ktoś przyszedł („Nadchodzące”, „Historia”, „Do uzupełnienia” albo
+„Rozliczenia”), razem z jej filtrami i stroną. Adres listy jedzie w parametrze
+`powrot`; inna wartość niż lista lekcji tej szkoły (także wejście z
+operacji albo wpisany adres) prowadzi na „Nadchodzące”. Przycisk „Historia” w
+„Do uzupełnienia” i blok „Zakres dostępu w tym widoku” widzi tylko osoba, która
+może czytać historię zmian wpisu (uprawnienie edycji dokumentacji albo
+zarządzania lekcjami); instruktor bez niego nie dostaje linku, który kończy się
+odmową.
+
 ## Retencja dokumentacji szkoleniowej
 
 Dokumentacja jest przechowywana, bo wymaga tego prawo, a nie dlatego, ze ktos

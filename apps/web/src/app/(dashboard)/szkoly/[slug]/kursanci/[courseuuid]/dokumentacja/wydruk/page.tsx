@@ -27,9 +27,10 @@ const EnrollmentDocumentationCardPrintPage = async ({
                 courseuuid,
             )}
             titleLevel={1}
-            backHref={schoolRoutes.student.format({
+            backHref={schoolRoutes.studentTab.format({
                 schoolSlug: slug,
                 courseUuid: courseuuid,
+                tab: 'formalnosci',
             })}
             backLabel="Wróć do kursanta"
             missingTitle="Zbiorcza dokumentacja jazd kursanta"

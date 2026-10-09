@@ -20,6 +20,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { formatDate, formatHourMinute } from '@/lib/formatters/date';
 import { schoolRoutes } from '@/lib/routes';
 
+import { withLessonReturn } from '../../lib/lesson-return';
+import { useLessonReturnHref } from '../../lib/use-lesson-return-href';
 import {
     OfficialEntryActions,
     OfficialEntryEditPanel,
@@ -40,6 +42,7 @@ export const LessonDocumentationDialog = ({
     lessonUuid,
     triggerClassName,
 }: LessonDocumentationDialogProps) => {
+    const returnHref = useLessonReturnHref();
     const {
         open,
         pending,
@@ -193,8 +196,11 @@ export const LessonDocumentationDialog = ({
                                     icon={FolderOpen}
                                 >
                                     <Link
-                                        href={schoolRoutes.lessonDocumentation.format(
-                                            { schoolSlug, lessonUuid },
+                                        href={withLessonReturn(
+                                            schoolRoutes.lessonDocumentation.format(
+                                                { schoolSlug, lessonUuid },
+                                            ),
+                                            returnHref,
                                         )}
                                     >
                                         Historia, korekty i wydruk

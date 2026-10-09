@@ -73,9 +73,10 @@ const SchoolInternalExamSheetPage = async ({
                 chromeAttr="data-exam-sheet-print-chrome"
                 title="Arkusz egzaminu wewnętrznego"
                 description="Dokument przebiegu egzaminu z miejscem na podpis egzaminatora i osoby szkolonej."
-                backHref={schoolRoutes.student.format({
+                backHref={schoolRoutes.studentTab.format({
                     schoolSlug: slug,
                     courseUuid: courseuuid,
+                    tab: 'formalnosci',
                 })}
             />
 

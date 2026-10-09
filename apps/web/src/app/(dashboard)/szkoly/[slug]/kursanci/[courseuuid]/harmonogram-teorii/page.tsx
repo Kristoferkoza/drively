@@ -56,9 +56,10 @@ const SchoolTheorySchedulePage = async ({
                 chromeAttr="data-theory-schedule-print-chrome"
                 title="Harmonogram zajęć teoretycznych kursu"
                 description="Dokument wymagany ustawą: terminy, miejsce i godziny zajęć teoretycznych tego kursu wraz z odnotowaną obecnością."
-                backHref={schoolRoutes.student.format({
+                backHref={schoolRoutes.studentTab.format({
                     schoolSlug: slug,
                     courseUuid: courseuuid,
+                    tab: 'formalnosci',
                 })}
             />
             <TheoryScheduleDocument schedule={schedule} />

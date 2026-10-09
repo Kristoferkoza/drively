@@ -57,9 +57,10 @@ const SchoolStudentContractPage = async ({
                 chromeAttr="data-contract-print-chrome"
                 title="Umowa o szkolenie"
                 description="Ustawa nie wymaga pisemnej umowy, ten dokument porządkuje to, co szkoła i kursant i tak ustalili. Wydruk podpisują obie strony."
-                backHref={schoolRoutes.student.format({
+                backHref={schoolRoutes.studentTab.format({
                     schoolSlug: slug,
                     courseUuid: courseuuid,
+                    tab: 'formalnosci',
                 })}
             />
             <ContractDocument contract={contract} />

@@ -15,6 +15,7 @@ import { StaticTable } from '@/components/static-table';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import type { LessonDocumentationOutstandingItem } from '@/lib/lesson/schemas/documentation';
 
+import { useLessonReturnHref } from '../../lib/use-lesson-return-href';
 import { dueLevelLabel } from '../lib/due-level-label';
 import { getOutstandingDocsColumns } from './columns';
 
@@ -23,6 +24,7 @@ interface OutstandingDocsTableProps {
     items: LessonDocumentationOutstandingItem[];
     totalCount: number;
     instructors: LessonSchedulingOptions['instructors'];
+    canViewHistory: boolean;
 }
 
 export const OutstandingDocsTable = ({
@@ -30,8 +32,10 @@ export const OutstandingDocsTable = ({
     items,
     totalCount,
     instructors,
+    canViewHistory,
 }: OutstandingDocsTableProps) => {
     const [pending, startTransition] = useTransition();
+    const returnHref = useLessonReturnHref();
 
     const [{ instruktor, stan }, setFilters] = useQueryStates(
         {
@@ -105,7 +109,11 @@ export const OutstandingDocsTable = ({
                 ) : (
                     <StaticTable
                         data={items}
-                        columns={getOutstandingDocsColumns({ schoolSlug })}
+                        columns={getOutstandingDocsColumns({
+                            schoolSlug,
+                            returnHref,
+                            canViewHistory,
+                        })}
                         getRowKey={(item) => item.lessonUuid}
                     />
                 )}

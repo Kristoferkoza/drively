@@ -26,6 +26,8 @@ import type {
 } from '@/lib/lesson/schemas';
 import { schoolRoutes } from '@/lib/routes';
 
+import { withLessonReturn } from '../../lib/lesson-return';
+import { useLessonReturnHref } from '../../lib/use-lesson-return-href';
 import { CancelLessonDialog } from './CancelLessonDialog';
 import { CompleteLessonButton } from './CompleteLessonButton';
 import { LessonDocumentationDialog } from './LessonDocumentationDialog';
@@ -51,6 +53,7 @@ export const LessonActionsMenu = ({
     const [menuOpen, setMenuOpen] = useState(false);
     const [action, setAction] = useState<MenuAction | null>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
+    const returnHref = useLessonReturnHref();
 
     const canManagePlannedLesson =
         lesson.status === 'scheduled' || lesson.status === 'proposed';
@@ -122,11 +125,14 @@ export const LessonActionsMenu = ({
                                 className={actionTriggerClassName}
                             >
                                 <Link
-                                    href={schoolRoutes.lessonDocumentation.format(
-                                        {
-                                            schoolSlug,
-                                            lessonUuid: lesson.uuid,
-                                        },
+                                    href={withLessonReturn(
+                                        schoolRoutes.lessonDocumentation.format(
+                                            {
+                                                schoolSlug,
+                                                lessonUuid: lesson.uuid,
+                                            },
+                                        ),
+                                        returnHref,
                                     )}
                                 >
                                     Historia i korekty

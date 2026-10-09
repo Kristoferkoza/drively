@@ -26,14 +26,19 @@ const SchoolCompletionCertificatePage = async ({
     params: Promise<{ slug: string; courseuuid: string }>;
 }) => {
     const { slug, courseuuid } = await params;
+    const backHref = schoolRoutes.studentTab.format({
+        schoolSlug: slug,
+        courseUuid: courseuuid,
+        tab: 'formalnosci',
+    });
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
     if (isSchoolAreaDenied(access)) {
         return (
             <SchoolAreaForbidden
-                schoolSlug={slug}
                 denied={access.requirement}
+                schoolSlug={slug}
             />
         );
     }
@@ -41,10 +46,6 @@ const SchoolCompletionCertificatePage = async ({
     // No unsigned preview: a sheet that looks like a certificate is one to
     // whoever receives it. A 404 here means it has not been issued yet, not that
     // the address is wrong, so it gets its own message and a way back.
-    const backHref = schoolRoutes.student.format({
-        schoolSlug: slug,
-        courseUuid: courseuuid,
-    });
     const certificate = await query(
         schoolsApiPaths.membershipStudentCompletionCertificateDocument.format({
             schoolSlug: slug,
@@ -72,9 +73,10 @@ const SchoolCompletionCertificatePage = async ({
                 chromeAttr="data-certificate-print-chrome"
                 title="Zaświadczenie o ukończeniu szkolenia"
                 description="Ustawa dopuszcza elektroniczną dokumentację kursu z wyłączeniem zaświadczenia, ten wydruk jest formą, którą kursant otrzymuje."
-                backHref={schoolRoutes.student.format({
+                backHref={schoolRoutes.studentTab.format({
                     schoolSlug: slug,
                     courseUuid: courseuuid,
+                    tab: 'formalnosci',
                 })}
             />
             <CertificateDocument certificate={certificate} />

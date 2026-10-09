@@ -17,6 +17,7 @@ import type {
 import { schoolRoutes } from '@/lib/routes';
 import { safeGet } from '@/utils/safe-get';
 
+import { withLessonReturn } from '../../lib/lesson-return';
 import { LessonDocumentationDialog } from '../../nadchodzace/components/LessonDocumentationDialog';
 import { dueLevelLabel } from '../lib/due-level-label';
 
@@ -52,10 +53,14 @@ const WAITING_ON_LABEL: Record<
 
 interface OutstandingDocsColumnsParams {
     schoolSlug: string;
+    returnHref: string;
+    canViewHistory: boolean;
 }
 
 export const getOutstandingDocsColumns = ({
     schoolSlug,
+    returnHref,
+    canViewHistory,
 }: OutstandingDocsColumnsParams) => [
     createColumn<LessonDocumentationOutstandingItem>({
         header: 'Kursant',
@@ -122,17 +127,22 @@ export const getOutstandingDocsColumns = ({
                     schoolSlug={schoolSlug}
                     lessonUuid={item.lessonUuid}
                 />
-                <Button asChild variant="outline" size="xs">
-                    <Link
-                        href={schoolRoutes.lessonDocumentation.format({
-                            schoolSlug,
-                            lessonUuid: item.lessonUuid,
-                        })}
-                        aria-label={`Historia i korekty dokumentacji: ${item.studentName}`}
-                    >
-                        Historia
-                    </Link>
-                </Button>
+                {canViewHistory && (
+                    <Button asChild variant="outline" size="xs">
+                        <Link
+                            href={withLessonReturn(
+                                schoolRoutes.lessonDocumentation.format({
+                                    schoolSlug,
+                                    lessonUuid: item.lessonUuid,
+                                }),
+                                returnHref,
+                            )}
+                            aria-label={`Historia i korekty dokumentacji: ${item.studentName}`}
+                        >
+                            Historia
+                        </Link>
+                    </Button>
+                )}
             </div>
         ),
         width: 'fit',

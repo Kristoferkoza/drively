@@ -383,6 +383,12 @@ kazdego, kto go dostanie.
 Uklad wydruku jest **robocza wersja z jawna adnotacja**; produkt nigdzie nie
 twierdzi, ze dokument jest zgodny z urzedowym wzorem.
 
+Wszystkie wydruki kursu otwiera się z „Formalności” (zaświadczenie, umowa,
+harmonogram teorii, karta dokumentacji, arkusz egzaminu wewnętrznego), więc
+„Wróć do kursanta” na każdym z nich prowadzi na tę zakładkę, a nie na
+„Podsumowanie”. Okno „Obsłuż” dokumentu kursanta zamyka się po udanym zapisie,
+a lista pokazuje nowy status.
+
 ## Saldo godzin praktyki
 
 Zakladka **Lekcje** pokazuje saldo godzin praktyki: liczbe godzin wymaganych w

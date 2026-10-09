@@ -1,8 +1,11 @@
-import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolLessonDocumentationExportPayload } from '../../../../lib/api/lesson-documentation';
 import { DocumentationPrintPage } from '../../../../shared/components/DocumentationPrintPage';
+import {
+    readLessonReturnParam,
+    resolveLessonReturnHref,
+} from '../../../lib/lesson-return';
 import { LessonDocumentationPrintDocument } from '../../../nadchodzace/components/lesson-documentation/LessonDocumentationPrintDocument';
 import { LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES } from './lesson-documentation-print-route-styles';
 
@@ -12,12 +15,18 @@ export const metadata = privatePageMetadata(
 );
 interface LessonDocumentationPrintPageProps {
     params: Promise<{ slug: string; lessonUuid: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 const LessonDocumentationPrintPage = async ({
     params,
+    searchParams,
 }: LessonDocumentationPrintPageProps) => {
     const { slug, lessonUuid } = await params;
+    const backHref = resolveLessonReturnHref(
+        slug,
+        readLessonReturnParam(await searchParams),
+    );
 
     return (
         <DocumentationPrintPage
@@ -26,10 +35,7 @@ const LessonDocumentationPrintPage = async ({
                 lessonUuid,
             )}
             titleLevel={2}
-            backHref={schoolRoutes.lessonTab.format({
-                schoolSlug: slug,
-                tab: 'nadchodzace',
-            })}
+            backHref={backHref}
             backLabel="Wróć do lekcji"
             missingTitle="Dokumentacja lekcji jazdy"
             missingMessage="Nie udało się przygotować widoku wydruku, wpis dokumentacji dla tej lekcji nie istnieje."

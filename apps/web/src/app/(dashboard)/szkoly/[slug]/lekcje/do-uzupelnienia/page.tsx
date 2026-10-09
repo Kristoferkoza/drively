@@ -59,6 +59,7 @@ const OutstandingDocsPage = async ({
             items={response.results}
             totalCount={response.count}
             instructors={schedulingOptions?.instructors ?? []}
+            canViewHistory={access.canViewLessonDocumentationAuditLog}
         />
     );
 };

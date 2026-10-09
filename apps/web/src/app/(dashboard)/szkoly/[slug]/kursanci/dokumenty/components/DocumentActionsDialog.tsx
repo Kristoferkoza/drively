@@ -1,22 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { FilePen } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { EntityFormDialog } from '@/components/entity';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    InputFormField,
+    SingleSelectFormField,
+    TextareaFormField,
+} from '@/components/form-fields';
+import { Button } from '@/components/ui/button';
 
+import { useDialogForm } from '@/hooks/use-dialog-form';
 import type { CourseDocument } from '@/lib/course-readiness/schemas';
 
-import { DocumentUpdateForm } from './DocumentUpdateForm';
+import { updateSchoolCourseDocument } from '../lib/actions';
+import { documentStatusOptions } from '../lib/constants';
+import { schoolCourseDocumentUpdateSchema } from '../lib/schemas';
 
 interface DocumentActionsDialogProps {
     schoolSlug: string;
@@ -32,26 +34,61 @@ export const DocumentActionsDialog = ({
     document,
     description,
 }: DocumentActionsDialogProps) => {
+    const router = useRouter();
     const [open, setOpen] = useState(false);
+    const defaultFormValues = useMemo(
+        () => ({
+            schoolSlug,
+            documentUuid: document.uuid,
+            status: document.status,
+            documentNumber: document.documentNumber,
+            note: document.note,
+        }),
+        [document, schoolSlug],
+    );
+    const formState = useDialogForm({
+        action: updateSchoolCourseDocument,
+        schema: schoolCourseDocumentUpdateSchema,
+        defaultFormValues,
+        open,
+        setOpen,
+        onSuccess: () => router.refresh(),
+    });
+    const { form } = formState;
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+        <EntityFormDialog
+            isEditing
+            trigger={
                 <Button variant="outline" size="sm" icon={FilePen}>
                     Obsłuż
                 </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>{document.typeLabel}</DialogTitle>
-                    <DialogDescription>{description}</DialogDescription>
-                </DialogHeader>
-
-                <DocumentUpdateForm
-                    schoolSlug={schoolSlug}
-                    document={document}
-                />
-            </DialogContent>
-        </Dialog>
+            }
+            title={document.typeLabel}
+            description={description}
+            submitLabel="Zapisz"
+            formState={formState}
+        >
+            <SingleSelectFormField
+                control={form.control}
+                name="status"
+                label="Status dokumentu"
+                options={documentStatusOptions}
+                showClearOption={false}
+            />
+            <InputFormField
+                control={form.control}
+                name="documentNumber"
+                label="Numer dokumentu"
+                placeholder="Numer dokumentu"
+            />
+            <TextareaFormField
+                control={form.control}
+                name="note"
+                label="Notatka dla kursanta"
+                placeholder="Na przykład co poprawić"
+                textareaClassName="min-h-24 resize-y"
+            />
+        </EntityFormDialog>
     );
 };
