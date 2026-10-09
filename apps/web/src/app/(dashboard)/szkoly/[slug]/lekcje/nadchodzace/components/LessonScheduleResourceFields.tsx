@@ -102,7 +102,11 @@ export const LessonScheduleResourceFields = ({
                     options={getLessonInstructorSelectOptions(
                         instructorOptions,
                     )}
-                    placeholder={`Brak instruktora dla kat. ${selectedCategory}`}
+                    placeholder={
+                        hasMatchingInstructor
+                            ? 'Wybierz instruktora'
+                            : `Brak instruktora dla kat. ${selectedCategory}`
+                    }
                     searchPlaceholder="Szukaj instruktora"
                     emptyText="Nie znaleźliśmy takiego instruktora."
                     disabled={!hasMatchingInstructor}
@@ -124,7 +128,11 @@ export const LessonScheduleResourceFields = ({
                 name="vehicleUuid"
                 label="Pojazd"
                 options={getLessonVehicleSelectOptions(vehicleOptions)}
-                placeholder={`Brak pojazdu dla kat. ${selectedCategory}`}
+                placeholder={
+                    hasMatchingVehicle
+                        ? 'Wybierz pojazd'
+                        : `Brak pojazdu dla kat. ${selectedCategory}`
+                }
                 searchPlaceholder="Szukaj pojazdu"
                 emptyText="Nie znaleźliśmy takiego pojazdu."
                 disabled={!hasMatchingVehicle}

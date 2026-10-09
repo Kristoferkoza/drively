@@ -22,7 +22,7 @@ interface UseLessonResourceDefaultsOptions {
     keepInstructor?: boolean;
 }
 
-/** Keeps category, instructor and vehicle on something the current source can actually book. */
+/** Clears an instructor or vehicle the current source cannot book; the office picks the next one. */
 export const useLessonResourceDefaults = ({
     form,
     category,
@@ -33,19 +33,18 @@ export const useLessonResourceDefaults = ({
     useEffect(() => {
         form.setValue('category', category);
 
-        const pickFirstIfMissing = (
+        const clearIfUnavailable = (
             field: ResourceField,
             options: readonly { uuid: string }[],
         ) => {
             const current = form.getValues(field);
-            if (options.some((option) => option.uuid === current)) return;
-            form.setValue(field, options[0]?.uuid ?? '', {
-                shouldValidate: true,
-            });
+            if (!current || options.some((option) => option.uuid === current))
+                return;
+            form.setValue(field, '');
         };
 
         if (!keepInstructor)
-            pickFirstIfMissing('instructorUuid', instructorOptions);
-        pickFirstIfMissing('vehicleUuid', vehicleOptions);
+            clearIfUnavailable('instructorUuid', instructorOptions);
+        clearIfUnavailable('vehicleUuid', vehicleOptions);
     }, [category, form, instructorOptions, keepInstructor, vehicleOptions]);
 };

@@ -29,6 +29,8 @@ interface LessonScheduleDialogProps {
     options: LessonSchedulingOptions;
     lesson?: DrivingLesson;
     defaultInstructorUuid?: string | null;
+    /** Set by the learner card, which opens the dialog for its own course. */
+    defaultLessonSourceKey?: string;
     triggerClassName?: string;
     /** Open on mount for links carrying the intent: the inbox sends the office here to schedule. */
     defaultOpen?: boolean;
@@ -39,6 +41,7 @@ export const LessonScheduleDialog = ({
     options,
     lesson,
     defaultInstructorUuid = null,
+    defaultLessonSourceKey,
     triggerClassName,
     defaultOpen = false,
 }: LessonScheduleDialogProps) => {
@@ -46,13 +49,17 @@ export const LessonScheduleDialog = ({
     const action = lesson ? rescheduleLessonAction : createLessonAction;
     const defaultFormValues = useMemo(
         () =>
-            getDefaultLessonScheduleValues(
-                schoolSlug,
-                options,
-                lesson,
-                defaultInstructorUuid,
-            ),
-        [defaultInstructorUuid, lesson, options, schoolSlug],
+            getDefaultLessonScheduleValues(schoolSlug, options, lesson, {
+                lessonSourceKey: defaultLessonSourceKey,
+                instructorUuid: defaultInstructorUuid,
+            }),
+        [
+            defaultInstructorUuid,
+            defaultLessonSourceKey,
+            lesson,
+            options,
+            schoolSlug,
+        ],
     );
 
     const formState = useDialogForm({

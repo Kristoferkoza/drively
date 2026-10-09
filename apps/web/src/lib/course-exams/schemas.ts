@@ -76,7 +76,7 @@ export const courseExamWriteSchema = z
     .object({
         schoolSlug: schoolSlugSchema.optional(),
         examUuid: z.uuid().optional(),
-        enrollmentUuid: z.uuid().optional(),
+        enrollmentUuid: z.uuid({ error: 'Wybierz kursanta.' }).optional(),
         examKind: courseExamKindSchema.refine((value) => value === 'INTERNAL', {
             error: 'Panel szkoły obsługuje tylko egzaminy wewnętrzne.',
         }),
@@ -95,6 +95,14 @@ export const courseExamWriteSchema = z
         expectedUpdatedAt: z.iso.datetime({ offset: true }).optional(),
     })
     .superRefine((value, ctx) => {
+        if (!value.examUuid && !value.enrollmentUuid) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['enrollmentUuid'],
+                message: 'Wybierz kursanta.',
+            });
+        }
+
         if (
             value.examType === 'PRACTICAL' &&
             value.theoryPoints !== null &&

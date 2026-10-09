@@ -94,7 +94,6 @@ export const getExamExaminerOptions = (
 
 export const getExamDefaultFormValues = (
     schoolSlug: string,
-    students: CourseExamStudentOption[],
     exam?: CourseExam,
 ) => {
     const { scheduledDate, scheduledTime } = splitScheduledAtParts(
@@ -104,7 +103,8 @@ export const getExamDefaultFormValues = (
     return {
         schoolSlug,
         examUuid: exam?.uuid,
-        enrollmentUuid: exam?.enrollmentUuid ?? students[0]?.uuid ?? '',
+        // From the general list nobody is picked: a wrong learner is the one slip validation cannot catch.
+        enrollmentUuid: exam?.enrollmentUuid ?? '',
         examKind: 'INTERNAL' as const,
         examType: exam?.examType ?? 'THEORY',
         status: exam?.status ?? 'SCHEDULED',

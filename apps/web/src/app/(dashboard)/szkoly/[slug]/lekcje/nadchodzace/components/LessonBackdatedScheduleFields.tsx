@@ -85,8 +85,9 @@ export const LessonBackdatedScheduleFields = ({
     );
     const vehicleComplianceWarning =
         getVehicleComplianceWarning(selectedVehicle);
+    // Empty fields still submit, so the office reads which one is missing.
     const canSubmit =
-        Boolean(selectedLessonSourceKey) &&
+        options.students.length + options.drivingHourBalances.length > 0 &&
         instructorOptions.length > 0 &&
         vehicleOptions.length > 0;
 
@@ -119,7 +120,11 @@ export const LessonBackdatedScheduleFields = ({
                     options={getLessonInstructorSelectOptions(
                         instructorOptions,
                     )}
-                    placeholder={`Brak instruktora dla kat. ${selectedCategory}`}
+                    placeholder={
+                        instructorOptions.length > 0
+                            ? 'Wybierz instruktora'
+                            : `Brak instruktora dla kat. ${selectedCategory}`
+                    }
                     searchPlaceholder="Szukaj instruktora"
                     emptyText="Nie znaleźliśmy takiego instruktora."
                     disabled={instructorOptions.length === 0}
@@ -140,7 +145,11 @@ export const LessonBackdatedScheduleFields = ({
                     name="vehicleUuid"
                     label="Pojazd"
                     options={getLessonVehicleSelectOptions(vehicleOptions)}
-                    placeholder={`Brak pojazdu dla kat. ${selectedCategory}`}
+                    placeholder={
+                        vehicleOptions.length > 0
+                            ? 'Wybierz pojazd'
+                            : `Brak pojazdu dla kat. ${selectedCategory}`
+                    }
                     searchPlaceholder="Szukaj pojazdu"
                     emptyText="Nie znaleźliśmy takiego pojazdu."
                     disabled={vehicleOptions.length === 0}

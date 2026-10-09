@@ -127,6 +127,11 @@ oraz nadchodzace. Liste mozna filtrowac i sortowac:
 Kazdy egzamin jest powiazany z konkretnym kursem kursanta, wiec przy egzaminie
 widac imie i nazwisko kursanta, kurs i kategorie prawa jazdy.
 
+Okno „Dodaj egzamin wewnętrzny” otwarte z listy zaczyna z pustym polem
+„Kursant”: wynik egzaminu trafia do arkusza i książki ewidencji, więc kursanta
+wybiera osoba, a nie kolejność listy. Zapis bez niego pokazuje „Wybierz
+kursanta.”.
+
 ## Zdawalnosc
 
 Zdawalnosc szkoly to procent zdanych praktycznych egzaminow WORD. Pokazujemy go

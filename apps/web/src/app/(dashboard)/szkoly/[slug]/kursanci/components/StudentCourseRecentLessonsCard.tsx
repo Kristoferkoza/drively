@@ -11,6 +11,7 @@ import { LessonStatusBadge, LessonTimeLabel } from '@/components/status';
 
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
+import { buildCourseEnrollmentLessonSourceKey } from '../../lekcje/lib/lesson-source';
 import { LessonScheduleDialog } from '../../lekcje/nadchodzace/components/LessonScheduleDialog';
 import { getCourseLessonsEmptyDescription } from '../../shared/lib/empty-states';
 import type { SchoolStudentDetail } from '../lib/schemas';
@@ -92,6 +93,9 @@ export const StudentCourseRecentLessonsCard = ({
                             schoolSlug={schoolSlug}
                             options={studentSchedulingOptions}
                             defaultInstructorUuid={student.instructor.uuid}
+                            defaultLessonSourceKey={buildCourseEnrollmentLessonSourceKey(
+                                student.uuid,
+                            )}
                             defaultOpen={openSchedulingOnMount}
                         />
                     )}

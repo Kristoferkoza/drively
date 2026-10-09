@@ -80,39 +80,56 @@ const getOptions = (
 };
 
 describe('getDefaultLessonScheduleValues', () => {
-    it('prefers a lesson source matching the selected calendar instructor categories', () => {
+    it('picks no learner, instructor or vehicle when nothing opened the dialog with them', () => {
+        const values = getDefaultLessonScheduleValues(schoolSlug, getOptions());
+
+        assert.equal(values.lessonSourceKey, '');
+        assert.equal(values.instructorUuid, '');
+        assert.equal(values.vehicleUuid, '');
+    });
+
+    it('keeps the calendar instructor without choosing a learner for them', () => {
         const values = getDefaultLessonScheduleValues(
             schoolSlug,
             getOptions(),
             undefined,
-            instructorUuid,
+            { instructorUuid },
+        );
+
+        assert.equal(values.lessonSourceKey, '');
+        assert.equal(values.instructorUuid, instructorUuid);
+        assert.equal(values.vehicleUuid, '');
+    });
+
+    it('takes the course of the learner card with its assigned instructor', () => {
+        const values = getDefaultLessonScheduleValues(
+            schoolSlug,
+            getOptions(),
+            undefined,
+            {
+                lessonSourceKey: `course:${categoryBStudentUuid}`,
+                instructorUuid,
+            },
         );
 
         assert.equal(values.lessonSourceKey, `course:${categoryBStudentUuid}`);
         assert.equal(values.category, 'B');
         assert.equal(values.instructorUuid, instructorUuid);
+        assert.equal(values.vehicleUuid, '');
     });
 
-    it('falls back to matching driving hour balances when no course student matches the instructor', () => {
+    it('drops an assigned instructor who does not teach the course category', () => {
         const values = getDefaultLessonScheduleValues(
             schoolSlug,
-            getOptions({
-                students: [],
-                instructors: [
-                    {
-                        uuid: instructorUuid,
-                        name: 'Instruktor A',
-                        email: 'instruktor@example.com',
-                        categories: ['A'],
-                    },
-                ],
-            }),
+            getOptions(),
             undefined,
-            instructorUuid,
+            {
+                lessonSourceKey: `course:${categoryAStudentUuid}`,
+                instructorUuid,
+            },
         );
 
-        assert.equal(values.lessonSourceKey, `balance:${categoryABalanceUuid}`);
         assert.equal(values.category, 'A');
-        assert.equal(values.instructorUuid, instructorUuid);
+        assert.equal(values.instructorUuid, '');
     });
 });

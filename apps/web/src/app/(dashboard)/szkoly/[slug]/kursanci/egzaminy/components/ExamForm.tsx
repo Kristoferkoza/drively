@@ -36,8 +36,8 @@ export const ExamForm = ({
     onSuccess,
 }: ExamFormProps) => {
     const defaultFormValues = useMemo(
-        () => getExamDefaultFormValues(schoolSlug, students, exam),
-        [exam, schoolSlug, students],
+        () => getExamDefaultFormValues(schoolSlug, exam),
+        [exam, schoolSlug],
     );
     const { form, formRef, handleSubmit, pending } = useDialogForm({
         action: exam ? updateSchoolCourseExam : createSchoolCourseExam,

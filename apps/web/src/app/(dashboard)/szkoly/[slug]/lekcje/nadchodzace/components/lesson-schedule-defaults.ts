@@ -7,8 +7,6 @@ import type {
 } from '@/lib/lesson/schemas';
 
 import {
-    buildCourseEnrollmentLessonSourceKey,
-    buildDrivingHourBalanceLessonSourceKey,
     getLessonSourceKey,
     parseLessonSourceKey,
 } from '../../lib/lesson-source';
@@ -64,101 +62,50 @@ export const getLessonSourceCategory = (
     );
 };
 
+/** What opened the dialog knows: the learner card its course, the calendar its instructor. */
+interface LessonScheduleContext {
+    lessonSourceKey?: string;
+    instructorUuid?: string | null;
+}
+
+// Only context fills a field; the first entry of a list is nobody's choice, and
+// a learner, instructor or vehicle picked that way was saved unnoticed.
 const getInstructorUuid = (
     options: LessonSchedulingOptions,
     category: LicenseCategoryCode,
+    hasSource: boolean,
     preferredUuid?: string | null,
 ): string => {
-    const matchingInstructors = options.instructors.filter((instructor) =>
-        instructor.categories.includes(category),
+    const preferred = options.instructors.find(
+        (instructor) => instructor.uuid === preferredUuid,
     );
-
-    if (
-        preferredUuid &&
-        matchingInstructors.some(
-            (instructor) => instructor.uuid === preferredUuid,
-        )
-    ) {
-        return preferredUuid;
-    }
-
-    return matchingInstructors[0]?.uuid ?? '';
-};
-
-const getInstructorCategories = (
-    options: LessonSchedulingOptions,
-    instructorUuid?: string | null,
-): LicenseCategoryCode[] =>
-    options.instructors.find((instructor) => instructor.uuid === instructorUuid)
-        ?.categories ?? [];
-
-const getDefaultLessonSourceKey = (
-    options: LessonSchedulingOptions,
-    lesson?: DrivingLesson,
-    preferredInstructorUuid?: string | null,
-): string => {
-    const lessonSourceKey = getLessonSourceKey(lesson);
-    if (lessonSourceKey) return lessonSourceKey;
-
-    const preferredCategories = getInstructorCategories(
-        options,
-        preferredInstructorUuid,
-    );
-    const isPreferredCategory = (category: LicenseCategoryCode): boolean =>
-        preferredCategories.length === 0 ||
-        preferredCategories.includes(category);
-
-    const matchingStudent =
-        options.students.find((student) =>
-            isPreferredCategory(student.category),
-        ) ?? options.students[0];
-    if (matchingStudent) {
-        return buildCourseEnrollmentLessonSourceKey(matchingStudent.uuid);
-    }
-
-    const matchingBalance =
-        options.drivingHourBalances.find(
-            (balance) =>
-                balance.category !== null &&
-                isPreferredCategory(balance.category),
-        ) ?? options.drivingHourBalances[0];
-    if (matchingBalance) {
-        return buildDrivingHourBalanceLessonSourceKey(matchingBalance.uuid);
-    }
-
-    return '';
+    if (!preferred) return '';
+    // Without a learner there is no category to hold the instructor against yet.
+    return !hasSource || preferred.categories.includes(category)
+        ? preferred.uuid
+        : '';
 };
 
 const getVehicleUuid = (
     options: LessonSchedulingOptions,
     category: LicenseCategoryCode,
     preferredUuid?: string | null,
-): string => {
-    const matchingVehicles = options.vehicles.filter(
-        (vehicle) => vehicle.category === category,
-    );
-
-    if (
-        preferredUuid &&
-        matchingVehicles.some((vehicle) => vehicle.uuid === preferredUuid)
-    ) {
-        return preferredUuid;
-    }
-
-    return matchingVehicles[0]?.uuid ?? '';
-};
+): string =>
+    options.vehicles.some(
+        (vehicle) =>
+            vehicle.uuid === preferredUuid && vehicle.category === category,
+    )
+        ? (preferredUuid ?? '')
+        : '';
 
 export const getDefaultLessonScheduleValues = (
     schoolSlug: string,
     options: LessonSchedulingOptions,
     lesson?: DrivingLesson,
-    defaultInstructorUuid?: string | null,
+    context: LessonScheduleContext = {},
 ): LessonScheduleFormInput => {
-    const lessonSourceKey = getDefaultLessonSourceKey(
-        options,
-        lesson,
-        defaultInstructorUuid,
-    );
+    const lessonSourceKey =
+        getLessonSourceKey(lesson) || context.lessonSourceKey || '';
     const category = getLessonSourceCategory(
         options,
         lessonSourceKey,
@@ -171,7 +118,12 @@ export const getDefaultLessonScheduleValues = (
         lessonSourceKey,
         instructorUuid:
             lesson?.instructorUuid ??
-            getInstructorUuid(options, category, defaultInstructorUuid),
+            getInstructorUuid(
+                options,
+                category,
+                Boolean(lessonSourceKey),
+                context.instructorUuid,
+            ),
         vehicleUuid: getVehicleUuid(options, category, lesson?.vehicleUuid),
         category,
         lessonDate: lesson ? formatIsoDate(lesson.date) : '',

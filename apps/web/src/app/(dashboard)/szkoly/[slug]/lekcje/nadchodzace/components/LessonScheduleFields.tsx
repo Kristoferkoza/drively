@@ -118,8 +118,9 @@ export const LessonScheduleFields = ({
         : lockInstructor
           ? Boolean(lockedInstructor?.categories.includes(selectedCategory))
           : instructorOptions.length > 0;
+    // Empty fields still submit, so the office reads which one is missing.
     const canSubmit =
-        Boolean(selectedLessonSourceKey) &&
+        options.students.length + options.drivingHourBalances.length > 0 &&
         hasInstructor &&
         vehicleOptions.length > 0;
 

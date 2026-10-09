@@ -47,12 +47,9 @@ export const CalendarLessonProposalForm = ({
 }: CalendarLessonProposalFormProps) => {
     const defaultFormValues = useMemo(
         () => ({
-            ...getDefaultLessonScheduleValues(
-                schoolSlug,
-                options,
-                undefined,
-                selectedInstructorUuid,
-            ),
+            ...getDefaultLessonScheduleValues(schoolSlug, options, undefined, {
+                instructorUuid: selectedInstructorUuid,
+            }),
             lessonDate: slot.date,
             startTime: slot.startTime,
             durationMinutes: getSlotDurationMinutes(slot),
