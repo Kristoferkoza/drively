@@ -377,7 +377,8 @@ wpisy czekają na podpis, 1 po terminie”), a przegląd lekcji w panelu pokazuj
 te same dwie liczby na karcie **Dokumentacja do uzupełnienia**. Obie liczby
 pochodzą z tego samego wyliczenia w backendzie co plakietka „Do domknięcia” na
 stronie głównej, w zakresie widzenia pytającego: instruktor liczy tylko wpisy
-ze swoich jazd.
+ze swoich jazd. Plakietka mówi, co liczy („Do domknięcia: 3 wpisy
+dokumentacji”), i jest linkiem do zakładki „Do uzupełnienia” tej szkoły.
 
 Ekran filtruje po poziomie zaległości: **wszystkie**, **po terminie** (minął
 próg przypomnienia szkoły) i **eskalacja** (minął próg powiadomienia

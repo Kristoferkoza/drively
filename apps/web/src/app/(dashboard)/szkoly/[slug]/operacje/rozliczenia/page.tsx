@@ -15,7 +15,7 @@ export default renderOperationsTabPage({
         <MyPendingLessonsCard
             marker
             schoolSlug={schoolSlug}
-            lessons={dashboard.myPendingLessons}
+            lessons={dashboard.pendingLessons}
         />
     ),
 });

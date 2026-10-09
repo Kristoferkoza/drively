@@ -80,17 +80,28 @@ export const WorkBlock = ({
                                 )}
 
                                 {day.outstandingDocumentation > 0 && (
-                                    <Badge variant="warning">
-                                        Do domknięcia:{' '}
-                                        {formatCountPl(
-                                            day.outstandingDocumentation,
-                                            {
-                                                one: 'lekcja',
-                                                few: 'lekcje',
-                                                many: 'lekcji',
-                                            },
-                                        )}
-                                    </Badge>
+                                    <Link
+                                        href={schoolRoutes.lessonTab.format({
+                                            schoolSlug: school.slug,
+                                            tab: 'do-uzupelnienia',
+                                        })}
+                                        className="focus-visible:focus-ring inline-flex items-center rounded-md max-sm:min-h-11"
+                                    >
+                                        <Badge
+                                            variant="warning"
+                                            className="underline"
+                                        >
+                                            Do domknięcia:{' '}
+                                            {formatCountPl(
+                                                day.outstandingDocumentation,
+                                                {
+                                                    one: 'wpis dokumentacji',
+                                                    few: 'wpisy dokumentacji',
+                                                    many: 'wpisów dokumentacji',
+                                                },
+                                            )}
+                                        </Badge>
+                                    </Link>
                                 )}
 
                                 {day.activeStudents > 0 && (

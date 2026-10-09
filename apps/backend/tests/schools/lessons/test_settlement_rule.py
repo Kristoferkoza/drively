@@ -156,5 +156,49 @@ def test_the_dashboard_counts_every_lesson_to_settle_not_only_the_preview():
         f"/api/v1/schools/memberships/{school.uuid}/dashboard/"
     )
 
+    assert len(dashboard.data["pendingLessons"]) == 6
+    assert dashboard.data["pendingLessonsCount"] == 7
     assert len(dashboard.data["myPendingLessons"]) == 6
-    assert dashboard.data["myPendingLessonsCount"] == 7
+
+
+def test_the_settlement_queue_takes_the_lessons_list_scope_for_each_role():
+    school = create_school("OSK Rozliczenie Zakres")
+    owner = create_user("settlement-scope-owner@example.com")
+    create_membership(owner, school, {**MANAGER_WORK_PERMISSIONS, "canTeachLessons": False})
+    instructor = create_membership(
+        create_user("settlement-scope-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+    )
+    other = create_membership(
+        create_user("settlement-scope-other@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+    )
+    enrollment = create_enrollment(
+        user=create_user("settlement-scope-student@example.com"),
+        school=school,
+        started_at=timezone.localdate() - timedelta(days=30),
+    )
+    category = get_category("B")
+    vehicle = create_vehicle(school, category)
+    ended = timezone.now() - timedelta(days=1)
+    for membership in (instructor, other):
+        create_driving_lesson(
+            enrollment=enrollment,
+            school=school,
+            instructor=membership,
+            vehicle=vehicle,
+            category=category,
+            starts_at=ended,
+            ends_at=ended + timedelta(hours=1),
+        )
+    url = f"/api/v1/schools/memberships/{school.uuid}/dashboard/"
+
+    owner_view = authenticated_client(owner).get(url)
+    instructor_view = authenticated_client(instructor.user).get(url)
+
+    assert owner_view.data["pendingLessonsCount"] == 2
+    assert owner_view.data["myPendingLessons"] == []
+    assert instructor_view.data["pendingLessonsCount"] == 1
+    assert len(instructor_view.data["myPendingLessons"]) == 1

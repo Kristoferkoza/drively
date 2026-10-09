@@ -52,6 +52,19 @@ def get_instructor_pending_lesson_completions(membership, now=None):
     )
 
 
+def get_school_pending_lesson_completions(membership, now=None):
+    permissions = membership.permissions or {}
+    if not can_view_dashboard_lessons(permissions):
+        return DrivingLesson.objects.none()
+
+    queryset = get_driving_lesson_queryset().filter(
+        awaiting_settlement_q(now), school=membership.school
+    )
+    # The "Jazdy do rozliczenia" list's scope: the owner sees the school's, an
+    # instructor their own, so Operations and the tile agree with that list.
+    return visible_to(queryset, membership, owner_field="instructor").order_by("starts_at", "id")
+
+
 def get_school_tomorrow_lessons(membership):
     permissions = membership.permissions or {}
     if not can_view_dashboard_lessons(permissions):

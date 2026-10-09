@@ -8,8 +8,9 @@ const buildDashboard = (
     overrides: Partial<SchoolDashboardData> = {},
 ): SchoolDashboardData =>
     ({
+        pendingLessons: [],
+        pendingLessonsCount: 0,
         myPendingLessons: [],
-        myPendingLessonsCount: 0,
         pendingInstructorProposals: [],
         pendingInstructorProposalsCount: 0,
         studentsWaitingForInstructor: [],

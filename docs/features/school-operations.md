@@ -52,6 +52,13 @@ Pozycje karty **Do rozliczenia** na zakladce operacji otwieraja zakladke
 **Rozliczenia** w Lekcjach, na ktorej jazde oznacza sie jako odbyta albo
 nieobecnosc, a nie liste jazd kursanta.
 
+Karta liczy w tym samym zakresie co lista **Jazdy do rozliczenia** w Lekcjach:
+właściciel i biuro widzą nierozliczone jazdy całej szkoły (albo swoich
+oddziałów), instruktor ze swoim zakresem danych tylko własne. Ta sama liczba
+wchodzi do kafla Operacji w centrum szkoły. Stan „Brak zaległych jazd” znaczy
+więc, że w tym zakresie nic nie czeka. Lista jazd instruktora do rozliczenia na
+ekranie pracy w aplikacji mobilnej zostaje jego własna.
+
 ### Filtry i powrot do stanu
 
 Nad lista sa dwa filtry:

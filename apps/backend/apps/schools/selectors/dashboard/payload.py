@@ -16,6 +16,7 @@ from .lessons import (
     get_instructor_pending_lesson_completions,
     get_instructor_today_lessons,
     get_school_dashboard_lessons,
+    get_school_pending_lesson_completions,
     get_school_today_lessons,
     get_school_tomorrow_lessons,
 )
@@ -51,7 +52,7 @@ def build_school_dashboard_payload(membership):
     )
     tomorrow, tomorrow_count = _preview_and_count(get_school_tomorrow_lessons(membership))
     pending, pending_count = _preview_and_count(
-        get_instructor_pending_lesson_completions(membership, now=now)
+        get_school_pending_lesson_completions(membership, now=now)
     )
     proposals, proposals_count = _preview_and_count(
         get_pending_instructor_assignment_proposals(membership)
@@ -65,8 +66,12 @@ def build_school_dashboard_payload(membership):
         "myTodayLessons": list(
             get_instructor_today_lessons(membership, now=now)[:DASHBOARD_PREVIEW_LIMIT]
         ),
-        "myPendingLessons": pending,
-        "myPendingLessonsCount": pending_count,
+        "pendingLessons": pending,
+        "pendingLessonsCount": pending_count,
+        # The instructor's own queue, which the mobile work screen lists.
+        "myPendingLessons": list(
+            get_instructor_pending_lesson_completions(membership, now=now)[:DASHBOARD_PREVIEW_LIMIT]
+        ),
         "myStudents": list(get_instructor_dashboard_students(membership)),
         "studentsWaitingForInstructor": list(
             get_students_waiting_for_instructor(membership),

@@ -35,7 +35,7 @@ export const getOperationCount = (dashboard: SchoolDashboardData): number =>
     dashboard.studentsWaitingForInstructorCount +
     dashboard.studentsWithoutFirstLessonCount +
     dashboard.pendingInstructorProposalsCount +
-    dashboard.myPendingLessonsCount;
+    dashboard.pendingLessonsCount;
 
 // A module asks for attention when one of its own numbers says so: a warning or
 // danger metric above zero. Nothing here is hardcoded per module, so a new
@@ -80,7 +80,7 @@ export const getAreaMetrics = (
                 },
                 {
                     label: 'Rozliczenia',
-                    value: dashboard.myPendingLessonsCount,
+                    value: dashboard.pendingLessonsCount,
                 },
             ];
         case 'lessons':
