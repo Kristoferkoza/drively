@@ -2,6 +2,7 @@
 
 import { Plus } from 'lucide-react';
 
+import { NoticeBox } from '@/components/NoticeBox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -108,10 +109,13 @@ export const BookableSlotGenerationDraftReview = ({
             </div>
 
             {draftSlots.length === 0 ? (
-                <div className="text-muted-foreground mt-4 rounded-lg border border-dashed px-4 py-6 text-sm">
-                    Lista propozycji jest pusta. Dodaj slot ręcznie albo
-                    wygeneruj podgląd ponownie z innymi ustawieniami.
-                </div>
+                <NoticeBox
+                    variant="info"
+                    size="sm"
+                    className="mt-4"
+                    title="Podgląd nie ma propozycji w tym zakresie"
+                    description="Dni poniżej mówią, dlaczego nie dostały terminów. Możesz dodać slot ręcznie albo wygenerować podgląd z innymi datami lub długością."
+                />
             ) : (
                 <BookableSlotDraftAccordion
                     groups={draftGroups}

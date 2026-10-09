@@ -46,6 +46,9 @@ export const BookableSlotGenerationStatusMessages = ({
         );
     }
 
+    // An empty preview is an answer, told above the days by the review itself.
+    if (draftCount === 0) return null;
+
     if (!draftValidation.isValid) {
         return (
             <div

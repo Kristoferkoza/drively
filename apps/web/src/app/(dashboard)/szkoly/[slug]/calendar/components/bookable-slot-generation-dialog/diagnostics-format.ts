@@ -1,7 +1,6 @@
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import {
-    isGeneratedBookableSlotPreviewDayRequiringAttention,
     type BookableSlotGenerationBlockedRange,
     type BookableSlotGenerationRange,
     type GeneratedBookableSlotDay,
@@ -12,11 +11,6 @@ import { formatBookableSlotCount } from './bookable-slot-generation-dialog-utils
 
 export const formatRange = (range: BookableSlotGenerationRange) =>
     `${range.startTime}-${range.endTime} (${range.durationMinutes} min)`;
-
-export const getDefaultOpenDays = (days: GeneratedBookableSlotDay[]) =>
-    days
-        .filter(isGeneratedBookableSlotPreviewDayRequiringAttention)
-        .map((day) => day.date);
 
 const formatFreeRangeCount = (count: number) =>
     formatCountPl(count, {

@@ -5,6 +5,7 @@ import { useActionState, useCallback, useMemo, useRef, useState } from 'react';
 import type { DateRangeValue } from '@/components/date-picker';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { formatIsoDate } from '@/lib/formatters/date';
 
 import type {
     SchoolCalendarEvent,
@@ -35,6 +36,7 @@ import {
 import {
     addBookableSlotDraftIds,
     buildBookableSlotGenerationCommitPayload,
+    getGenerationDateRange,
     type BookableSlotCommitErrorNotice,
 } from './bookable-slot-generation-dialog-utils';
 
@@ -140,8 +142,13 @@ export const useBookableSlotGenerationDialog = ({
 
             if (!nextOpen) return;
 
-            setDateFrom(selectedDateFrom);
-            setDateTo(selectedDateTo);
+            const range = getGenerationDateRange(
+                selectedDateFrom,
+                selectedDateTo,
+                formatIsoDate(new Date()),
+            );
+            setDateFrom(range.dateFrom);
+            setDateTo(range.dateTo);
             setPreferredDurationMinutes(selectedInstructorPreferredDuration);
             setHasVisiblePreview(false);
             setDraftSlots([]);

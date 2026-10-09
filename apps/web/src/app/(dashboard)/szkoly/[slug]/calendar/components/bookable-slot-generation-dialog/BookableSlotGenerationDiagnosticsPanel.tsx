@@ -35,7 +35,6 @@ import {
     formatHiddenDayCount,
     getDayAccordionTone,
     getDaySummary,
-    getDefaultOpenDays,
 } from './diagnostics-format';
 
 interface BookableSlotGenerationDiagnosticsPanelProps {
@@ -240,7 +239,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                             ? `attention-${attentionFilter}`
                             : 'all'
                     }
-                    defaultValue={getDefaultOpenDays(visibleDays)}
+                    defaultValue={[]}
                 >
                     {visibleDays.map((day) => (
                         <BookableSlotGenerationDayAccordionItem

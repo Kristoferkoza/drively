@@ -62,3 +62,30 @@ export const buildBookableSlotGenerationCommitPayload = (
             durationMinutes: Number(slot.durationMinutes),
         })),
     });
+
+const addDaysIso = (isoDate: string, days: number): string => {
+    const date = new Date(`${isoDate}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+};
+
+/**
+ * The preview never starts in the past: from today inside the visible week, or the
+ * whole next week once the visible one is over.
+ */
+export const getGenerationDateRange = (
+    selectedDateFrom: string,
+    selectedDateTo: string,
+    today: string,
+): { dateFrom: string; dateTo: string } => {
+    if (selectedDateTo < today) {
+        const daysSinceMonday =
+            (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
+        const nextMonday = addDaysIso(today, 7 - daysSinceMonday);
+        return { dateFrom: nextMonday, dateTo: addDaysIso(nextMonday, 6) };
+    }
+    return {
+        dateFrom: selectedDateFrom < today ? today : selectedDateFrom,
+        dateTo: selectedDateTo,
+    };
+};

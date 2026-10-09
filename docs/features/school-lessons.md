@@ -114,6 +114,7 @@ niedostepnosci i tlo z jego dostepnoscia. Instruktor (lub szkola) przygotowuje
 - **Reczne dodawanie** - z pustego miejsca w kalendarzu mozna utworzyc pojedynczy wolny termin; formularz podpowiada standardowy zakres i od razu pokazuje, czy termin miesci sie w dostepnosci, czy koliduje z inna pozycja.
 - **Generowanie slotow** - dla wybranego zakresu dat instruktor tworzy wolne terminy hurtowo. Najpierw widzi **podglad** propozycji pogrupowanych po dniach (sloty 60, 90 i 120 minut, z priorytetem preferowanej dlugosci jazdy), moze je edytowac, dodawac, kopiowac na kolejny dzien lub usuwac, a dopiero potem zapisuje. Nic nie zapisuje sie przed zatwierdzeniem.
 - **Diagnostyka dni** - podglad tlumaczy, dlaczego dany dzien nie dostal terminow albo ma luki: brak dostepnosci, dzien calkowicie zablokowany, dzien przeszly, za krotki zakres albo blokada przez lekcje, niedostepnosc lub istniejacy slot.
+- **Kolejnosc w oknie** - po kliknieciu „Wygeneruj podgląd” okno przewija sie do wyniku: najpierw lista propozycji, notatka i „Zapisz wygenerowane sloty”, a pod nimi diagnostyka, ktorej dni sa domyslnie zwiniete. Podglad bez propozycji to spokojna informacja, a nie czerwony blad. Zakres dat zaczyna sie od dzis, a gdy widoczny tydzien juz minal, od nastepnego tygodnia.
 - **Zastepowanie wolnych terminow** - opcjonalnie mozna zastapic dotychczasowe wolne, przyszle terminy nowymi, zeby w kalendarzu nie zostawaly nieaktualne okienka. Termin zajety juz lekcja nigdy nie zostaje usuniety.
 
 Instruktor ustawia tez swoja **preferowana dlugosc jazdy** (60, 90 lub 120 minut),

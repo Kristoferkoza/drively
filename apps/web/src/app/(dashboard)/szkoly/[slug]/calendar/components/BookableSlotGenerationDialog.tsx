@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
 import { CalendarPlus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -45,6 +47,13 @@ export const BookableSlotGenerationDialog = ({
         instructors,
         calendarEvents,
     });
+    const resultRef = useRef<HTMLDivElement>(null);
+    const preview = dialog.visiblePreview;
+
+    // A fresh preview lands below a long form on a phone: bring the result to the eye.
+    useEffect(() => {
+        if (preview) resultRef.current?.scrollIntoView({ block: 'start' });
+    }, [preview]);
 
     return (
         <Dialog open={dialog.open} onOpenChange={dialog.setOpen}>
@@ -115,43 +124,51 @@ export const BookableSlotGenerationDialog = ({
                             )}
 
                         {dialog.visiblePreview && (
-                            <BookableSlotGenerationDiagnosticsPanel
-                                preview={dialog.visiblePreview}
-                            />
+                            <div ref={resultRef} className="scroll-mt-4">
+                                <BookableSlotGenerationDraftReview
+                                    schoolSlug={schoolSlug}
+                                    selectedInstructorUuid={
+                                        selectedInstructorUuid
+                                    }
+                                    commitAction={dialog.commitAction}
+                                    commitPending={dialog.commitPending}
+                                    commitPayload={dialog.commitPayload}
+                                    draftSlots={dialog.draftSlots}
+                                    draftGroups={dialog.draftGroups}
+                                    existingSlotUuidsToDelete={
+                                        dialog.existingSlotUuidsToDelete
+                                    }
+                                    invalidDraftSlotIds={
+                                        dialog.invalidDraftSlotIds
+                                    }
+                                    draftGapWarningDates={
+                                        dialog.draftGapWarningDates
+                                    }
+                                    draftValidation={dialog.draftValidation}
+                                    draftGapWarnings={dialog.draftGapWarnings}
+                                    commitErrorNotice={dialog.commitErrorNotice}
+                                    onAddDraftSlot={dialog.addDraftSlot}
+                                    onDraftSlotChange={dialog.updateDraftSlot}
+                                    onDraftSlotStartTimeChange={
+                                        dialog.updateDraftSlotStartTime
+                                    }
+                                    onDraftSlotDurationChange={
+                                        dialog.updateDraftSlotDuration
+                                    }
+                                    onDuplicateDraftSlot={
+                                        dialog.duplicateDraftSlot
+                                    }
+                                    onCopyDraftSlotToNextDay={
+                                        dialog.copyDraftSlotToNextDay
+                                    }
+                                    onRemoveDraftSlot={dialog.removeDraftSlot}
+                                />
+                            </div>
                         )}
 
                         {dialog.visiblePreview && (
-                            <BookableSlotGenerationDraftReview
-                                schoolSlug={schoolSlug}
-                                selectedInstructorUuid={selectedInstructorUuid}
-                                commitAction={dialog.commitAction}
-                                commitPending={dialog.commitPending}
-                                commitPayload={dialog.commitPayload}
-                                draftSlots={dialog.draftSlots}
-                                draftGroups={dialog.draftGroups}
-                                existingSlotUuidsToDelete={
-                                    dialog.existingSlotUuidsToDelete
-                                }
-                                invalidDraftSlotIds={dialog.invalidDraftSlotIds}
-                                draftGapWarningDates={
-                                    dialog.draftGapWarningDates
-                                }
-                                draftValidation={dialog.draftValidation}
-                                draftGapWarnings={dialog.draftGapWarnings}
-                                commitErrorNotice={dialog.commitErrorNotice}
-                                onAddDraftSlot={dialog.addDraftSlot}
-                                onDraftSlotChange={dialog.updateDraftSlot}
-                                onDraftSlotStartTimeChange={
-                                    dialog.updateDraftSlotStartTime
-                                }
-                                onDraftSlotDurationChange={
-                                    dialog.updateDraftSlotDuration
-                                }
-                                onDuplicateDraftSlot={dialog.duplicateDraftSlot}
-                                onCopyDraftSlotToNextDay={
-                                    dialog.copyDraftSlotToNextDay
-                                }
-                                onRemoveDraftSlot={dialog.removeDraftSlot}
+                            <BookableSlotGenerationDiagnosticsPanel
+                                preview={dialog.visiblePreview}
                             />
                         )}
                     </div>
