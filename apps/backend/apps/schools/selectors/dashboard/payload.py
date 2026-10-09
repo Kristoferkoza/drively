@@ -16,6 +16,7 @@ from .lessons import (
     get_instructor_pending_lesson_completions,
     get_instructor_today_lessons,
     get_school_dashboard_lessons,
+    get_school_today_lessons,
     get_school_tomorrow_lessons,
 )
 from .pricing import get_school_dashboard_pricing
@@ -49,7 +50,6 @@ def build_school_dashboard_payload(membership):
         get_school_dashboard_lessons(membership), UPCOMING_PREVIEW_LIMIT
     )
     tomorrow, tomorrow_count = _preview_and_count(get_school_tomorrow_lessons(membership))
-    today, today_count = _preview_and_count(get_instructor_today_lessons(membership, now=now))
     pending, pending_count = _preview_and_count(
         get_instructor_pending_lesson_completions(membership, now=now)
     )
@@ -61,8 +61,10 @@ def build_school_dashboard_payload(membership):
         "upcomingLessonsCount": upcoming_count,
         "tomorrowLessons": tomorrow,
         "tomorrowLessonsCount": tomorrow_count,
-        "myTodayLessons": today,
-        "myTodayLessonsCount": today_count,
+        "todayLessonsCount": get_school_today_lessons(membership, now=now).count(),
+        "myTodayLessons": list(
+            get_instructor_today_lessons(membership, now=now)[:DASHBOARD_PREVIEW_LIMIT]
+        ),
         "myPendingLessons": pending,
         "myPendingLessonsCount": pending_count,
         "myStudents": list(get_instructor_dashboard_students(membership)),

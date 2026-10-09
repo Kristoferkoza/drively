@@ -19,6 +19,12 @@ wyliczenia co raport czasu obsługi w analityce (otwarte sprawy po terminie, w
 zakresie danych osoby). Dostaje je tylko ten, kto może czytać wiadomości albo
 dokumentację; komuś bez takiego uprawnienia backend zwraca zero.
 
+Liczniki „Nadchodzące”, „Jutro” i „Dzisiaj” na kaflu **Lekcje** liczą w tym
+samym zakresie co przegląd lekcji szkoły: właściciel i biuro widzą jazdy całej
+szkoły (albo swoich oddziałów), instruktor ze swoim zakresem danych tylko
+własne. „Dzisiaj” to zaplanowane jazdy, które zaczynają się dziś i jeszcze się
+nie skończyły, tak jak kafel „Dzisiaj” w przeglądzie.
+
 ## Nowa szkoła: pierwsze kroki
 
 Szkoła, która nie ma jeszcze żadnego aktywnego kursanta, nie widzi kilkunastu

@@ -90,7 +90,7 @@ export const getAreaMetrics = (
                     value: dashboard.upcomingLessonsCount,
                 },
                 { label: 'Jutro', value: dashboard.tomorrowLessonsCount },
-                { label: 'Dzisiaj', value: dashboard.myTodayLessonsCount },
+                { label: 'Dzisiaj', value: dashboard.todayLessonsCount },
                 {
                     label: 'Dokumentacja po terminie',
                     value: dashboard.overdueDocumentationCount,

@@ -71,6 +71,20 @@ def get_school_tomorrow_lessons(membership):
     return queryset.order_by("starts_at", "id")
 
 
+def get_school_today_lessons(membership, now=None):
+    permissions = membership.permissions or {}
+    if not can_view_dashboard_lessons(permissions):
+        return DrivingLesson.objects.none()
+
+    queryset = get_driving_lesson_queryset().filter(
+        remaining_today_q(now or timezone.now()),
+        school=membership.school,
+        status=DrivingLessonStatus.SCHEDULED,
+    )
+    # The lessons overview's "today": the tile states the number that page states.
+    return visible_to(queryset, membership, owner_field="instructor")
+
+
 def get_school_dashboard_lessons(membership):
     permissions = membership.permissions or {}
     if not can_view_dashboard_lessons(permissions):

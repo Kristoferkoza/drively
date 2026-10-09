@@ -23,6 +23,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.theory.models import (
     AnswerKey,
@@ -924,6 +925,68 @@ def test_school_dashboard_returns_pending_instructor_proposals():
     assert item["message"] == "Jan ma wolne terminy popołudniami."
     assert item["createdByName"] == "Maria Biuro"
     assert item["daysUntilExpires"] == 2
+
+
+def test_school_dashboard_today_count_matches_the_lessons_overview_for_each_role():
+    owner = create_user("today-count-owner@example.com")
+    instructor = create_user("today-count-instructor@example.com")
+    other_instructor = create_user("today-count-other@example.com")
+    student = create_user("today-count-student@example.com")
+    school = create_school("OSK Licznik Dzisiaj")
+    category = get_category("B")
+    create_membership(
+        owner,
+        school,
+        {**OWNER_WORK_PERMISSIONS, "canTeachLessons": False},
+    )
+    instructor_membership = create_membership(
+        instructor, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"]
+    )
+    other_membership = create_membership(
+        other_instructor, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"]
+    )
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=timezone.localdate(),
+    )
+    # Still running now, whatever the hour the suite runs at.
+    today_local_start, _ = get_local_day_bounds(timezone.localdate())
+    starts_at = max(
+        timezone.now() - timedelta(minutes=30),
+        today_local_start + timedelta(seconds=1),
+    )
+    for membership, status in (
+        (instructor_membership, DrivingLessonStatus.SCHEDULED),
+        (other_membership, DrivingLessonStatus.SCHEDULED),
+        (other_membership, DrivingLessonStatus.CANCELLED),
+    ):
+        create_driving_lesson(
+            enrollment=enrollment,
+            school=school,
+            instructor=membership,
+            category=category,
+            status=status,
+            starts_at=starts_at,
+            ends_at=starts_at + timedelta(minutes=90),
+        )
+
+    def today_counts(user):
+        client = authenticated_client(user)
+        dashboard = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+        overview = client.get(
+            f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+            {"status": "SCHEDULED", "term": "today", "limit": 1},
+        )
+        assert dashboard.status_code == 200
+        assert overview.status_code == 200
+        return dashboard.data["todayLessonsCount"], overview.data["totalCount"]
+
+    assert today_counts(owner) == (2, 2)
+    assert today_counts(instructor) == (1, 1)
 
 
 def test_school_dashboard_returns_instructor_today_lessons():
