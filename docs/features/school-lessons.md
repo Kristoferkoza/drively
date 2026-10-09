@@ -97,7 +97,9 @@ uprawnieniem do zarządzania lekcjami) może zapisać ją wstecznie osobnym
 oknem „Wpisz jazdę, która się odbyła", obok „Zaplanuj jazdę". To okno
 przyjmuje wyłącznie dzisiejszą albo wcześniejszą datę - dokładne
 uzupełnienie okna zwykłego planowania, bez dnia, który przyjęłyby oba naraz
-albo żadne z nich.
+albo żadne z nich. Jazdy z kursu nie da się wpisać z datą sprzed rozpoczęcia
+tego kursu („Jazda nie może być wcześniejsza niż data rozpoczęcia kursu.”), tak
+jak egzaminu.
 
 Zapis wsteczny tworzy lekcję od razu jako zakończoną: jedno przesłanie
 formularza zapisuje jazdę i zamyka ją, zamiast zostawiać drugi krok w

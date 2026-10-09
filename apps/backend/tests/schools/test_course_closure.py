@@ -13,6 +13,10 @@ from rest_framework.exceptions import ValidationError
 from apps.schools.models import (
     CourseClosureReason,
     CourseEnrollmentStatus,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
     CourseRequirementStatus,
     DrivingLessonStatus,
 )
@@ -486,3 +490,31 @@ def test_the_state_lists_the_available_reasons_for_the_panel():
     values = {reason["value"] for reason in response.data["reasons"]}
     assert values == {"COMPLETED", "INTERRUPTED"}
     assert all(reason["label"] for reason in response.data["reasons"])
+
+
+def test_closing_refuses_a_course_with_an_internal_exam_still_ahead_and_names_it():
+    """A closed course cannot take the exam's result, so the office cancels it first."""
+    school = create_school("OSK Zamkniecie Egzamin")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    scheduled_at = timezone.now() + timedelta(days=3)
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=scheduled_at,
+    )
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "INTERRUPTED"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "course_has_scheduled_exams" in str(response.data["codes"])
+    assert timezone.localtime(scheduled_at).strftime("%d.%m.%Y %H:%M") in str(response.data)
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is None

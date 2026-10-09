@@ -332,6 +332,8 @@ Serwer odmawia z listą terminów tych jazd (pięć pierwszych i liczba pozosta�
 a biuro odwołuje je świadomie przed zamknięciem, bo po nim jazdy nie dałoby się
 już rozliczyć. Jazda odwołana nie przeszkadza, podobnie jak jazda z przeszłości,
 której nikt nie rozliczył. Przypomnienia o jazdach nie idą do kursów zamkniętych.
+Ta sama zasada dotyczy zaplanowanego egzaminu wewnętrznego w przyszłości: serwer
+odmawia z jego terminem, bo po zamknięciu nie dałoby się wpisać wyniku.
 
 Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 
@@ -339,6 +341,7 @@ Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 - zaczyna biec 14-dniowy termin zgloszenia danych kursanta staroście,
 - kurs przestaje przyjmowac nowe jazdy - proba zaplanowania konczy sie jasnym
   komunikatem, a nie „nie znaleziono kursanta",
+- kurs nie przyjmuje nowego egzaminu, z tym samym komunikatem,
 - jazdy umowionej przed zamknieciem nie da sie juz zakonczyc ani oznaczyc
   nieobecnosci: przyciski znikaja w webie i w aplikacji, a serwer odrzuca taka
   probe tym samym komunikatem, bo rozliczenie zmieniloby zapisany wpis,

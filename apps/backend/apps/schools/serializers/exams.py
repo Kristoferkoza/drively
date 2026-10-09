@@ -13,6 +13,7 @@ from ..models import (
 from ..permission_key_sets import EXAM_MANAGE_PERMISSION_KEYS
 from ..permissions import has_any_school_permission
 from ..selectors.students import get_scoped_enrollment_ids
+from ..services.course_closure import assert_enrollment_open
 from ..services.readiness import sync_readiness_from_exam
 
 EXAM_TERM_REQUIRED = "Podaj termin egzaminu."
@@ -224,6 +225,8 @@ class CourseExamWriteSerializer(serializers.Serializer):
         if membership is not None and enrollment.school_id != membership.school_id:
             self.fail("school_mismatch")
 
+        if instance is None:
+            assert_enrollment_open(enrollment)
         self._validate_scheduled_at(enrollment, instance=instance)
 
         payload = {

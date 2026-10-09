@@ -252,3 +252,24 @@ def test_record_backdated_lesson_success_marks_lesson_and_audit_log(
         action=LessonDocumentationAuditAction.LESSON_SCHEDULED_BACKDATED,
     )
     assert audit_event.official_entry is None
+
+
+def test_record_backdated_lesson_rejects_a_start_before_the_course(
+    office_membership, staff_membership, enrollment, vehicle
+):
+    """The same rule an exam follows: nothing in the course happens before it starts."""
+    starts_at = _past_weekday_lesson_start()
+    enrollment.started_at = timezone.localdate(starts_at) + timedelta(days=1)
+    enrollment.save(update_fields=["started_at"])
+
+    with pytest.raises(ValidationError) as exc:
+        record_backdated_school_driving_lesson(
+            membership=office_membership,
+            data=_backdated_payload(
+                enrollment, staff_membership, vehicle, starts_at, starts_at + timedelta(minutes=90)
+            ),
+            recorded_by=office_membership.user,
+        )
+
+    assert exc.value.get_codes() == {"startsAt": "backdated_lesson_before_course_start"}
+    assert not DrivingLesson.objects.filter(enrollment=enrollment).exists()

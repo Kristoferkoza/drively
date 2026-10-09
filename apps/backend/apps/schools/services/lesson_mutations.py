@@ -124,6 +124,15 @@ def record_backdated_school_driving_lesson(*, membership, data, recorded_by, com
     # a closed course's register entry is already written; a
     # backdated lesson added afterwards would make that entry wrong twice over.
     assert_enrollment_open(payload.get("enrollment"))
+    enrollment = payload.get("enrollment")
+    if (
+        enrollment is not None
+        and timezone.localtime(payload["starts_at"]).date() < enrollment.started_at
+    ):
+        raise ValidationError(
+            {"startsAt": "Jazda nie może być wcześniejsza niż data rozpoczęcia kursu."},
+            code="backdated_lesson_before_course_start",
+        )
 
     lesson = DrivingLesson.objects.create(
         **payload,

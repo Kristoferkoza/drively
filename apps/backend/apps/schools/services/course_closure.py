@@ -13,6 +13,9 @@ from ..models import (
     CourseClosureReason,
     CourseEnrollment,
     CourseEnrollmentStatus,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
     DrivingLesson,
     DrivingLessonStatus,
 )
@@ -54,6 +57,28 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     if upcoming:
         raise DRFValidationError(
             {"detail": _scheduled_lessons_message(upcoming)}, code="course_has_scheduled_lessons"
+        )
+    # The school's own exam can no longer take a result once the course is closed.
+    upcoming_exams = list(
+        CourseExam.objects.filter(
+            enrollment=locked,
+            kind=CourseExamKind.INTERNAL,
+            status=CourseExamStatus.SCHEDULED,
+            scheduled_at__gt=timezone.now(),
+        )
+        .order_by("scheduled_at")
+        .values_list("scheduled_at", flat=True)
+    )
+    if upcoming_exams:
+        raise DRFValidationError(
+            {
+                "detail": _scheduled_message(
+                    upcoming_exams,
+                    what="zaplanowane egzaminy wewnętrzne",
+                    why="po zamknięciu nie da się wpisać ich wyniku",
+                )
+            },
+            code="course_has_scheduled_exams",
         )
 
     # The register entry reads "ukończone" for good, so it carries the same
@@ -125,16 +150,19 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
 LISTED_LESSONS = 5
 
 
-def _scheduled_lessons_message(starts):
-    """The refusal names the lessons, since every client shows only `detail`."""
+def _scheduled_message(starts, *, what, why):
+    """The refusal names the terms, since every client shows only `detail`."""
     listed = ", ".join(
         timezone.localtime(start).strftime("%d.%m.%Y %H:%M") for start in starts[:LISTED_LESSONS]
     )
     rest = len(starts) - LISTED_LESSONS
     more = f" i jeszcze {rest}" if rest > 0 else ""
-    return (
-        f"Kurs ma zaplanowane jazdy: {listed}{more}. "
-        "Odwołaj je przed zamknięciem kursu, po zamknięciu nie da się ich rozliczyć."
+    return f"Kurs ma {what}: {listed}{more}. Odwołaj je przed zamknięciem kursu, {why}."
+
+
+def _scheduled_lessons_message(starts):
+    return _scheduled_message(
+        starts, what="zaplanowane jazdy", why="po zamknięciu nie da się ich rozliczyć"
     )
 
 

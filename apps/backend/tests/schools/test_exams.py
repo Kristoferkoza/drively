@@ -1875,3 +1875,33 @@ def test_an_internal_exam_is_not_saved_without_an_examiner():
         assert response.data["examinerUuid"] == ["Wybierz egzaminatora."]
     exam.refresh_from_db()
     assert exam.examiner_id == manager_membership.id
+
+
+def test_a_closed_course_takes_no_new_exam():
+    manager = create_user("exam-closed-manager@example.com")
+    school = create_school("OSK Egzamin Zamkniety")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = create_enrollment(
+        user=create_user("exam-closed-student@example.com"),
+        school=school,
+        started_at=date(2026, 1, 10),
+    )
+    enrollment.closed_at = timezone.now()
+    enrollment.save(update_fields=["closed_at"])
+
+    response = authenticated_client(manager).post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examinerUuid": str(manager.uuid),
+            "examType": "THEORY",
+            "status": "SCHEDULED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "course_closed" in str(response.data["codes"])
+    assert not CourseExam.objects.filter(enrollment=enrollment).exists()
