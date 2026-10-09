@@ -14,6 +14,8 @@ interface EntitySummaryCardItem {
 interface EntitySummaryCardsProps {
     items: EntitySummaryCardItem[];
     className?: string;
+    /** `bordered` where the counters stand above cards that open something, so they do not read as one. */
+    tileVariant?: 'card' | 'bordered';
 }
 
 /**
@@ -22,12 +24,13 @@ interface EntitySummaryCardsProps {
 export const EntitySummaryCards = ({
     items,
     className,
+    tileVariant = 'card',
 }: EntitySummaryCardsProps) => (
     <MetricTileGrid className={className}>
         {items.map(({ label, value, helper, icon }) => (
             <MetricTile
                 key={label}
-                variant="card"
+                variant={tileVariant}
                 icon={icon}
                 label={label}
                 value={value}

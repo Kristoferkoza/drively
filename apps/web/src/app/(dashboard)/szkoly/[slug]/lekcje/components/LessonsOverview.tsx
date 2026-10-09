@@ -79,29 +79,10 @@ export const LessonsOverview = ({
 
     return (
         <div className="space-y-6">
-            <EntitySummaryCards items={summaryItems} />
+            <EntitySummaryCards items={summaryItems} tileVariant="bordered" />
 
             <div className="grid gap-4 lg:grid-cols-2">
-                <LessonsOverviewCard
-                    title="Nadchodzące lekcje"
-                    description="Pełna lista zaplanowanych jazd z wyszukiwarką, filtrami i akcjami przełożenia albo odwołania zajęć."
-                    countLabel={getLessonCountLabel(counts.upcoming)}
-                    href={schoolRoutes.lessonTab.format({
-                        schoolSlug,
-                        tab: 'nadchodzace',
-                    })}
-                    icon={CalendarDays}
-                />
-                <LessonsOverviewCard
-                    title="Kalendarz instruktora"
-                    description="Dzienny i tygodniowy widok zajęć, propozycji, dostępności, niedostępności oraz slotów rezerwacyjnych."
-                    countLabel={[
-                        `${getLessonCountLabel(counts.today)} dzisiaj`,
-                        `${getLessonCountLabel(counts.tomorrow)} jutro`,
-                    ].join(' · ')}
-                    href={schoolRoutes.lessonCalendar.format({ schoolSlug })}
-                    icon={CalendarClock}
-                />
+                {/* What waits for action comes first, the archive last. */}
                 {showSettlements && (
                     <LessonsOverviewCard
                         title="Jazdy do rozliczenia"
@@ -126,6 +107,26 @@ export const LessonsOverview = ({
                         icon={FileWarning}
                     />
                 )}
+                <LessonsOverviewCard
+                    title="Nadchodzące lekcje"
+                    description="Pełna lista zaplanowanych jazd z wyszukiwarką, filtrami i akcjami przełożenia albo odwołania zajęć."
+                    countLabel={getLessonCountLabel(counts.upcoming)}
+                    href={schoolRoutes.lessonTab.format({
+                        schoolSlug,
+                        tab: 'nadchodzace',
+                    })}
+                    icon={CalendarDays}
+                />
+                <LessonsOverviewCard
+                    title="Kalendarz instruktora"
+                    description="Dzienny i tygodniowy widok zajęć, propozycji, dostępności, niedostępności oraz slotów rezerwacyjnych."
+                    countLabel={[
+                        `${getLessonCountLabel(counts.today)} dzisiaj`,
+                        `${getLessonCountLabel(counts.tomorrow)} jutro`,
+                    ].join(' · ')}
+                    href={schoolRoutes.lessonCalendar.format({ schoolSlug })}
+                    icon={CalendarClock}
+                />
                 <LessonsOverviewCard
                     title="Historia lekcji"
                     description="Archiwum odbytych, odwołanych, nieodbytych i starszych zaplanowanych zajęć."
