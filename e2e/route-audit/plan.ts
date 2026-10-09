@@ -77,6 +77,8 @@ const DISABLED_PREFIXES = [
   "/platnosci/cennik",
   // Payouts from the platform to the school, off with the marketplace module.
   "/szkoly/[slug]/finanse/rozliczenia",
+  // Leads from the public search, off with the marketplace module too.
+  "/szkoly/[slug]/operacje/zapytania",
 ];
 
 // The checkout result sits on a dynamic segment no prefix can name.

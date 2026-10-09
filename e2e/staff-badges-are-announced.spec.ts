@@ -12,6 +12,8 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 
 const expectBadgeCellsAnnounced = async (page: Page, header: string) => {
   const table = page.getByRole("table");
+  // The list streams in after the page loads; reading it earlier finds no header.
+  await expect(table.getByRole("columnheader").first()).toBeVisible();
   const headers = (await table.getByRole("columnheader").allTextContents()).map((text) => text.trim());
   const column = headers.indexOf(header);
   expect(column, `the table has a "${header}" column`).toBeGreaterThanOrEqual(0);
@@ -72,6 +74,7 @@ test.describe("staff badges on a phone", () => {
       .getByRole("main")
       .getByRole("listitem")
       .filter({ has: page.locator('[data-slot="badge"]') });
+    await expect(cards.first(), "the workload list shows cards with categories").toBeVisible();
     const cardCount = await cards.count();
     expect(cardCount, "the workload list shows cards with categories").toBeGreaterThan(0);
 

@@ -60,6 +60,12 @@ Rules:
   toast and the close after success; `apps/web/CLAUDE.md` states the rule, and
   `tests/components/dialog-form.test.ts` names the two dialogs that still wire
   the hooks by hand and why. Only drop to a local `useEffect` for unusual behavior.
+- A failed submit moves focus to the first invalid control in reading order and
+  centers it (`focusFirstInvalidControl`, `src/lib/forms/focus-first-invalid.ts`,
+  run by `useHookFormActionState` with RHF's own `shouldFocusError` off). It finds
+  the control by `aria-invalid`, which `FormControl` sets, so a select or a date
+  field is reached although its adapter keeps RHF's ref off the control; a new
+  adapter only has to pass the `FormControl` props on to its focusable element.
 - RHF forms compose the adapters in `src/components/form-fields`
   (`InputFormField`, `DatePickerFormField`, `SingleSelectFormField`,
   `CheckboxFormField`, `TimeRangeFormFields`, ...). Even imperative dialogs that

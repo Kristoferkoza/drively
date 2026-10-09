@@ -3,6 +3,7 @@
 import {
     startTransition,
     useActionState,
+    useEffect,
     useRef,
     type BaseSyntheticEvent,
 } from 'react';
@@ -11,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type DefaultValues, type FieldValues } from 'react-hook-form';
 import type { z } from 'zod';
 
+import { focusFirstInvalidControl } from '@/lib/forms/focus-first-invalid';
 import type { FormState } from '@/types/form-state';
 
 const initialState: FormState = {
@@ -97,7 +99,16 @@ export const useHookFormActionState = <
         // Naming `S` picks the Zod 4 overload; inferred, a generic schema matches the Zod 3 one.
         resolver: zodResolver<FieldValues, unknown, unknown, S>(schema),
         defaultValues: defaultFormValues,
+        // Several field adapters keep react-hook-form's ref off their control,
+        // so its own focus missed selects and dates; the effect below finds them.
+        shouldFocusError: false,
     });
+    const { submitCount, isSubmitSuccessful } = form.formState;
+
+    useEffect(() => {
+        if (submitCount === 0 || isSubmitSuccessful) return;
+        focusFirstInvalidControl(formRef.current);
+    }, [submitCount, isSubmitSuccessful]);
 
     const runAction = (values: z.output<S>) => {
         const formElement = formRef.current;
