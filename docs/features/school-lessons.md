@@ -20,7 +20,7 @@ uprawnienia do zarzadzania lekcjami. Wczesniej trasa zadala uprawnienia do
 zarzadzania, wiec panel pokazywal instruktorowi przycisk **Zakoncz**, ktory
 konczyl sie odmowa - zakladka Rozliczenia byla dla niego widoczna i bezuzyteczna
 jednoczesnie.
-- **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych. Ma wyszukiwanie kursanta i filtr kategorii jak pozostałe listy; filtra terminu nie ma, bo jego zakresy (dziś, jutro, 7 dni) patrzą do przodu.
+- **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych. Ma wyszukiwanie kursanta i filtr kategorii jak pozostałe listy; filtra terminu nie ma, bo jego zakresy (dziś, jutro, 7 dni) patrzą do przodu. Zaczyna od najnowszych: pierwsza strona to ostatnie jazdy, które już się zaczęły, a starsze są na kolejnych. Jazda odwołana na termin w przyszłości też należy do historii, ale stoi za nimi wszystkimi. „Nadchodzące” i „Rozliczenia” idą od najwcześniejszej.
 
 **Jedno „dziś”.** Dzisiejsze jazdy to te, które zaczynają się dziś i jeszcze się
 nie skończyły: jazda trwająca się liczy, zakończona przechodzi do rozliczeń.

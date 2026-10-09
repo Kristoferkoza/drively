@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Count, Q
+from django.db.models import Case, Count, IntegerField, Q, Value, When
 from django.utils import timezone
 
 from apps.common.day_bounds import get_local_day_bounds
@@ -146,6 +146,9 @@ def apply_school_lesson_filters(queryset, params):
     elif scope == "settlement":
         queryset = queryset.filter(awaiting_settlement_q())
     elif scope == "past":
+        # History answers "what happened lately": the newest lesson that already
+        # started leads, and a cancelled one dated ahead comes after all of them.
+        # The other scopes keep time order.
         queryset = queryset.filter(
             Q(ends_at__lt=timezone.now())
             | Q(
@@ -156,6 +159,14 @@ def apply_school_lesson_filters(queryset, params):
                     DrivingLessonStatus.NO_SHOW,
                 ]
             )
+        ).order_by(
+            Case(
+                When(starts_at__gt=timezone.now(), then=Value(1)),
+                default=Value(0),
+                output_field=IntegerField(),
+            ),
+            "-starts_at",
+            "-id",
         )
 
     branch_uuid = params.get("branch")

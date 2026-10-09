@@ -3,6 +3,7 @@ from datetime import timedelta
 import pytest
 
 from apps.schools.models import (
+    DrivingLessonStatus,
     DrivingLessonTopic,
     SchoolVehicleStatus,
 )
@@ -271,3 +272,59 @@ def test_school_lessons_identifier_filters_reject_a_malformed_uuid(param):
 
     assert response.status_code == 400
     assert param in response.data
+
+
+def test_school_lessons_history_starts_with_the_newest_and_the_queues_stay_in_time_order():
+    _student, instructor_user, school, enrollment, instructor, upcoming = create_lesson_fixture()
+    upcoming_later = create_driving_lesson(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=upcoming.vehicle,
+        category=upcoming.category,
+        starts_at=upcoming.starts_at + timedelta(days=1),
+        ends_at=upcoming.ends_at + timedelta(days=1),
+        practice_units=2,
+    )
+    # Scheduled and over, so each one is both history and awaiting settlement.
+    past = [
+        create_driving_lesson(
+            enrollment=enrollment,
+            school=school,
+            instructor=instructor,
+            vehicle=upcoming.vehicle,
+            category=upcoming.category,
+            starts_at=get_past_lesson_start(hours_ago=24 * days),
+            ends_at=get_past_lesson_start(hours_ago=24 * days) + timedelta(minutes=90),
+            practice_units=2,
+        )
+        for days in (3, 2, 1)
+    ]
+    cancelled_ahead = create_driving_lesson(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=upcoming.vehicle,
+        category=upcoming.category,
+        status=DrivingLessonStatus.CANCELLED,
+        starts_at=upcoming.starts_at + timedelta(days=30),
+        ends_at=upcoming.ends_at + timedelta(days=30),
+        practice_units=2,
+    )
+    client = authenticated_client(instructor_user)
+    url = f"/api/v1/schools/memberships/{school.uuid}/lessons/"
+
+    def uuids(params):
+        response = client.get(url, params)
+        assert response.status_code == 200
+        return [item["uuid"] for item in response.data["items"]]
+
+    newest, middle, oldest = str(past[2].uuid), str(past[1].uuid), str(past[0].uuid)
+    assert uuids({"scope": "past", "limit": 2, "offset": 0}) == [newest, middle]
+    # A lesson cancelled for a later date is history too, after what already happened.
+    assert uuids({"scope": "past", "limit": 2, "offset": 2}) == [oldest, str(cancelled_ahead.uuid)]
+    assert uuids({"scope": "settlement", "limit": 10, "offset": 0}) == [oldest, middle, newest]
+    assert uuids({"status": "SCHEDULED", "scope": "upcoming", "limit": 10}) == [
+        str(upcoming.uuid),
+        str(upcoming_later.uuid),
+    ]
