@@ -126,6 +126,8 @@ class EnrollmentDocumentationCompletenessIssueSerializer(serializers.Serializer)
     severity = serializers.CharField()
     recordType = serializers.CharField(source="record_type")
     recordId = serializers.CharField(source="record_id")
+    subject = serializers.CharField()
+    detail = serializers.CharField()
     message = serializers.CharField()
 
 

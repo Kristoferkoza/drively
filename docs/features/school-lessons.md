@@ -242,6 +242,13 @@ może czytać historię zmian wpisu (uprawnienie edycji dokumentacji albo
 zarządzania lekcjami); instruktor bez niego nie dostaje linku, który kończy się
 odmową.
 
+Karta przeprowadzonych zajęć kursanta (wydruk z „Formalności”), dopóki ma braki,
+zaczyna się od strony kontrolnej. Braki szkoły i kursu stoją na niej pierwsze,
+a braki wpisów są zgrupowane pod jazdą, której dotyczą: „Jazda z 02.10.2026,
+13:00”, pod nią najpierw blokujące, potem ostrzeżenia. Ten sam opis z datą i
+godziną jazdy niesie każdy komunikat braku, także na karcie kursanta, więc nie
+trzeba dopasowywać go do wiersza tabeli.
+
 ## Retencja dokumentacji szkoleniowej
 
 Dokumentacja jest przechowywana, bo wymaga tego prawo, a nie dlatego, ze ktos

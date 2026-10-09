@@ -90,6 +90,10 @@ const enrollmentDocumentationCompletenessIssueSchema = z.object({
     severity: z.string().min(1),
     recordType: z.string().default(''),
     recordId: z.string().default(''),
+    // The lesson a gap belongs to, empty for the school and the course; the
+    // detail is the gap alone and the message the two together.
+    subject: z.string().default(''),
+    detail: z.string().default(''),
     message: z.string().min(1),
 });
 

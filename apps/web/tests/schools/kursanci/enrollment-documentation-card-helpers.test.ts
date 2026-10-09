@@ -5,6 +5,7 @@ import {
     formatEnrollmentDocumentationCompletenessIssueSeverityLabel,
     formatTotalDuration,
     formatTotalKilometers,
+    groupEnrollmentDocumentationCompletenessIssues,
     isEnrollmentDocumentationCardDraft,
     sortEnrollmentDocumentationCompletenessIssues,
 } from '@/app/(dashboard)/szkoly/[slug]/kursanci/[courseuuid]/dokumentacja/wydruk/enrollment-documentation-card-helpers';
@@ -17,6 +18,8 @@ const issue = (
     severity: 'warning',
     recordType: 'official_entry',
     recordId: '1',
+    subject: '',
+    detail: '',
     message: 'Wiadomość testowa.',
     ...overrides,
 });
@@ -128,6 +131,48 @@ describe('formatEnrollmentDocumentationCompletenessIssueSeverityLabel', () => {
                 'unknown',
             ),
             'unknown',
+        );
+    });
+});
+
+describe('groupEnrollmentDocumentationCompletenessIssues', () => {
+    const lessonGap = (
+        recordId: string,
+        code: string,
+        severity: string,
+    ): EnrollmentDocumentationCompletenessIssue =>
+        issue({
+            code,
+            severity,
+            recordId,
+            subject: `Jazda ${recordId}`,
+            detail: code,
+        });
+
+    it('puts the school and course gaps first and each lesson gap under its lesson', () => {
+        const groups = groupEnrollmentDocumentationCompletenessIssues([
+            lessonGap('1', 'MISSING_KILOMETERS', 'warning'),
+            issue({ code: 'MISSING_SCHOOL_HEADER_DATA', severity: 'blocked' }),
+            lessonGap('2', 'MISSING_INSTRUCTOR_SIGNATURE', 'blocked'),
+            lessonGap('1', 'MISSING_STUDENT_SIGNATURE', 'blocked'),
+        ]);
+
+        assert.deepEqual(
+            groups.general.map((item) => item.code),
+            ['MISSING_SCHOOL_HEADER_DATA'],
+        );
+        assert.deepEqual(
+            groups.lessons.map((group) => [
+                group.subject,
+                group.issues.map((item) => item.code),
+            ]),
+            [
+                [
+                    'Jazda 1',
+                    ['MISSING_STUDENT_SIGNATURE', 'MISSING_KILOMETERS'],
+                ],
+                ['Jazda 2', ['MISSING_INSTRUCTOR_SIGNATURE']],
+            ],
         );
     });
 });

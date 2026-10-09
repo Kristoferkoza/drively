@@ -14,8 +14,8 @@ import {
     formatEnrollmentDocumentationCompletenessIssueSeverityLabel,
     formatTotalDuration,
     formatTotalKilometers,
+    groupEnrollmentDocumentationCompletenessIssues,
     isEnrollmentDocumentationCardDraft,
-    sortEnrollmentDocumentationCompletenessIssues,
 } from './enrollment-documentation-card-helpers';
 
 const TABLE_HEADERS = [
@@ -39,7 +39,7 @@ export const EnrollmentDocumentationCardDocument = ({
     const isDraft = isEnrollmentDocumentationCardDraft(
         card.completeness.status,
     );
-    const sortedIssues = sortEnrollmentDocumentationCompletenessIssues(
+    const issueGroups = groupEnrollmentDocumentationCompletenessIssues(
         card.completeness.issues,
     );
 
@@ -117,7 +117,7 @@ export const EnrollmentDocumentationCardDocument = ({
                 )}
             </header>
 
-            {isDraft && sortedIssues.length > 0 && (
+            {isDraft && card.completeness.issues.length > 0 && (
                 <section
                     role="alert"
                     data-enrollment-documentation-card-warnings
@@ -130,10 +130,8 @@ export const EnrollmentDocumentationCardDocument = ({
                         uzupełnij poniższe braki:
                     </p>
                     <ul>
-                        {sortedIssues.map((issue, index) => (
-                            <li
-                                key={`${issue.recordType}-${issue.recordId}-${index}`}
-                            >
+                        {issueGroups.general.map((issue) => (
+                            <li key={`${issue.code}-${issue.recordId}`}>
                                 <span className="font-bold">
                                     {formatEnrollmentDocumentationCompletenessIssueSeverityLabel(
                                         issue.severity,
@@ -141,6 +139,26 @@ export const EnrollmentDocumentationCardDocument = ({
                                     :
                                 </span>{' '}
                                 {issue.message}
+                            </li>
+                        ))}
+                        {issueGroups.lessons.map((group) => (
+                            <li key={group.key}>
+                                <span className="font-bold">
+                                    {group.subject}
+                                </span>
+                                <ul className="pl-4">
+                                    {group.issues.map((issue) => (
+                                        <li key={issue.code}>
+                                            <span className="font-bold">
+                                                {formatEnrollmentDocumentationCompletenessIssueSeverityLabel(
+                                                    issue.severity,
+                                                )}
+                                                :
+                                            </span>{' '}
+                                            {issue.detail}
+                                        </li>
+                                    ))}
+                                </ul>
                             </li>
                         ))}
                     </ul>

@@ -45,6 +45,9 @@ paths:
 - Changing a link's address, a new query parameter included: grep `e2e/` for
   the route's last segment and run what matches. `waitForURL("**/dokumentacja")`
   stopped matching once the link gained `?powrot=`, and only the new spec ran.
+- Switching a route off in `src/lib/feature-flags/module-routes.ts` also adds it
+  to `DISABLED_PREFIXES` in `e2e/route-audit/plan.ts`; otherwise the route audit
+  reports its 404 as a failure, and it ran red for a day unnoticed.
 - A new `@utility` in `globals.css` can be missing from an incremental
   `next build`: Turbopack reused its cached Tailwind output, the class never
   reached the CSS and the element rendered with no radius at all. Delete

@@ -27,7 +27,14 @@ class CompletenessIssue:
     severity: str
     record_type: str
     record_id: str
-    message: str
+    detail: str
+    # The lesson a gap belongs to ("Jazda z 02.10.2026, 13:00"), so the control
+    # page can group the gaps per lesson; empty for the school and the course.
+    subject: str = ""
+
+    @property
+    def message(self):
+        return f"{self.subject}: {self.detail}" if self.subject else self.detail
 
 
 @dataclass(frozen=True)
@@ -36,12 +43,21 @@ class CompletenessResult:
     issues: list = field(default_factory=list)
 
 
-def _issue(code, severity, record_type, record_id, message):
-    return CompletenessIssue(code, severity, record_type, str(record_id), message)
+def _issue(code, severity, record_type, record_id, detail, subject=""):
+    return CompletenessIssue(code, severity, record_type, str(record_id), detail, subject)
 
 
-def _entry_issue(code, severity, entry, message):
-    return _issue(code, severity, "official_entry", entry.uuid, message)
+def _lesson_subject(started_at):
+    if not started_at:
+        return "Jazda bez zapisanego terminu"
+    local = timezone.localtime(started_at)
+    return f"Jazda z {local:%d.%m.%Y}, {local:%H:%M}"
+
+
+def _entry_issue(code, severity, entry, detail):
+    return _issue(
+        code, severity, "official_entry", entry.uuid, detail, _lesson_subject(entry.started_at)
+    )
 
 
 def _expected_duration_minutes(started_at, ended_at):
@@ -51,12 +67,12 @@ def _expected_duration_minutes(started_at, ended_at):
 
 
 _ENTRY_ISSUE_MESSAGES = {
-    "MISSING_INSTRUCTOR_SIGNATURE": "Brak podpisu instruktora - podpisz wpis przed eksportem.",
-    "MISSING_STUDENT_SIGNATURE": "Brak podpisu kursanta - uzupełnij podpis przed eksportem.",
-    "MISSING_VEHICLE": "Brak pojazdu we wpisie - uzupełnij numer rejestracyjny.",
-    "MISSING_INSTRUCTOR_RECORD_NUMBER": "Brak numeru ewidencyjnego instruktora we wpisie.",
-    "PENDING_AMENDMENT": "Wpis ma otwartą korektę oczekującą na zatwierdzenie.",
-    "MISSING_KILOMETERS": "Brak podanego przebiegu - uzupełnij liczbę kilometrów.",
+    "MISSING_INSTRUCTOR_SIGNATURE": "brak podpisu instruktora. Podpisz wpis przed eksportem.",
+    "MISSING_STUDENT_SIGNATURE": "brak podpisu kursanta. Uzupełnij podpis przed eksportem.",
+    "MISSING_VEHICLE": "brak pojazdu we wpisie. Uzupełnij numer rejestracyjny.",
+    "MISSING_INSTRUCTOR_RECORD_NUMBER": "brak numeru ewidencyjnego instruktora we wpisie.",
+    "PENDING_AMENDMENT": "wpis ma otwartą korektę oczekującą na zatwierdzenie.",
+    "MISSING_KILOMETERS": "brak podanego przebiegu. Uzupełnij liczbę kilometrów.",
 }
 
 
@@ -89,22 +105,21 @@ def _entry_issues(entry, *, has_pending_amendment):
                 "INCONSISTENT_DURATION",
                 IssueSeverity.BLOCKED,
                 entry,
-                f"Niespójny czas trwania: zapisano {entry.duration_minutes} min, "
-                f"a godziny wskazują {expected} min - popraw wpis.",
+                f"niespójny czas trwania: zapisano {entry.duration_minutes} min, "
+                f"a godziny wskazują {expected} min. Popraw wpis.",
             )
         )
     return issues
 
 
 def _lesson_without_entry_issue(lesson):
-    started_at = getattr(lesson, "starts_at", None)
-    local_date = timezone.localtime(started_at).date() if started_at else "nieznana data"
     return _issue(
         "LESSON_WITHOUT_OFFICIAL_ENTRY",
         IssueSeverity.BLOCKED,
         "lesson",
         lesson.uuid,
-        f"Zakończona jazda z {local_date} nie ma wpisu oficjalnego - utwórz wpis przed eksportem.",
+        "zakończona jazda nie ma wpisu oficjalnego. Utwórz wpis przed eksportem.",
+        _lesson_subject(getattr(lesson, "starts_at", None)),
     )
 
 
@@ -119,8 +134,8 @@ def _school_header_issues(school):
     if not missing:
         return []
     message = (
-        f"W nagłówku dokumentu szkoły {school.name} brakuje: {', '.join(missing)} - "
-        "uzupełnij dane szkoły przed eksportem."
+        f"W nagłówku dokumentu szkoły {school.name} brakuje: {', '.join(missing)}. "
+        "Uzupełnij dane szkoły przed eksportem."
     )
     return [
         _issue("MISSING_SCHOOL_HEADER_DATA", IssueSeverity.BLOCKED, "school", school.uuid, message)
@@ -161,7 +176,7 @@ def evaluate_enrollment_documentation_completeness(
                 IssueSeverity.BLOCKED,
                 "enrollment",
                 enrollment.uuid,
-                "Brak jeszcze żadnych wpisów oficjalnych dla tego kursu - dokument nie może "
+                "Brak jeszcze żadnych wpisów oficjalnych dla tego kursu. Dokument nie może "
                 "zostać oznaczony jako kompletny.",
             )
         )

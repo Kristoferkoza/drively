@@ -4,6 +4,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import DrivingLessonStatus
 from apps.schools.services.lesson_documentation import (
@@ -11,6 +12,7 @@ from apps.schools.services.lesson_documentation import (
     ensure_lesson_completion_documentation,
     evaluate_enrollment_documentation_completeness,
 )
+from apps.schools.services.lesson_documentation.completeness import _entry_issues
 from tests.helpers.schools import create_driving_lesson, create_lesson_fixture
 
 pytestmark = pytest.mark.django_db
@@ -197,3 +199,55 @@ def test_enrollment_without_any_entries_is_blocked():
     issue = result.issues[0]
     assert issue.record_type == "enrollment"
     assert issue.record_id == str(enrollment.uuid)
+
+
+def _lesson_label(started_at):
+    local = timezone.localtime(started_at)
+    return f"Jazda z {local:%d.%m.%Y}, {local:%H:%M}"
+
+
+def test_entry_issues_name_the_lesson_they_belong_to():
+    _enrollment, entry = _make_ready_setup()
+    entry.instructor_signed_at = None
+    entry.student_signed_at = None
+    entry.kilometers = None
+
+    issues = _entry_issues(entry, has_pending_amendment=False)
+
+    label = _lesson_label(entry.started_at)
+    assert [issue.code for issue in issues] == [
+        "MISSING_INSTRUCTOR_SIGNATURE",
+        "MISSING_STUDENT_SIGNATURE",
+        "MISSING_KILOMETERS",
+    ]
+    for issue in issues:
+        assert issue.subject == label
+        assert issue.message.startswith(f"{label}: ")
+        # A sentence break, never a hyphen standing in for a dash.
+        assert " - " not in issue.message
+
+
+def test_lesson_without_entry_names_its_date_and_hour():
+    enrollment, entry = _make_ready_setup()
+    lesson = entry.lesson
+    later = create_driving_lesson(
+        enrollment=enrollment,
+        school=enrollment.school,
+        instructor=lesson.instructor,
+        vehicle=lesson.vehicle,
+        category=lesson.category,
+        status=DrivingLessonStatus.COMPLETED,
+        starts_at=lesson.starts_at + timedelta(days=1),
+        ends_at=lesson.ends_at + timedelta(days=1),
+        practice_units=Decimal("2.00"),
+    )
+
+    result = evaluate_enrollment_documentation_completeness(
+        enrollment=enrollment, entries=[entry], lessons_missing_official_entry=[later]
+    )
+
+    [issue] = result.issues
+    assert issue.message == (
+        f"{_lesson_label(later.starts_at)}: zakończona jazda nie ma wpisu oficjalnego. "
+        "Utwórz wpis przed eksportem."
+    )

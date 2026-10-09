@@ -28,6 +28,46 @@ export const sortEnrollmentDocumentationCompletenessIssues = (
         return orderA - orderB;
     });
 
+interface CompletenessIssueGroup {
+    key: string;
+    subject: string;
+    issues: EnrollmentDocumentationCompletenessIssue[];
+}
+
+/**
+ * The gaps of one lesson sit together under its date, as on the paper card,
+ * after the ones of the school and the course; blocking gaps lead each group.
+ */
+export const groupEnrollmentDocumentationCompletenessIssues = (
+    issues: EnrollmentDocumentationCompletenessIssue[],
+): {
+    general: EnrollmentDocumentationCompletenessIssue[];
+    lessons: CompletenessIssueGroup[];
+} => {
+    const lessons = new Map<string, CompletenessIssueGroup>();
+    for (const issue of issues) {
+        if (!issue.subject) continue;
+        const key = `${issue.recordType}:${issue.recordId}`;
+        const group = lessons.get(key) ?? {
+            key,
+            subject: issue.subject,
+            issues: [],
+        };
+        group.issues.push(issue);
+        lessons.set(key, group);
+    }
+
+    return {
+        general: sortEnrollmentDocumentationCompletenessIssues(
+            issues.filter((issue) => !issue.subject),
+        ),
+        lessons: [...lessons.values()].map((group) => ({
+            ...group,
+            issues: sortEnrollmentDocumentationCompletenessIssues(group.issues),
+        })),
+    };
+};
+
 export const formatEnrollmentDocumentationCompletenessIssueSeverityLabel = (
     severity: string,
 ): string => safeGet(COMPLETENESS_ISSUE_SEVERITY_LABELS, severity) ?? severity;
