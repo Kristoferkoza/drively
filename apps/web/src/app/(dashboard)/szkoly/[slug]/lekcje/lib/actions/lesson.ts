@@ -189,7 +189,8 @@ export const completeLessonAction = async (
         revalidate: () => getLessonPaths(input.schoolSlug),
         success: () => ({
             success: true,
-            message: 'Lekcja została oznaczona jako zakończona.',
+            message:
+                'Jazda zakończona. Karta zajęć czeka na podpis instruktora i kursanta.',
         }),
         errorMessage: 'Nie udało się oznaczyć lekcji jako zakończonej.',
         logLabel: 'completeLessonAction',

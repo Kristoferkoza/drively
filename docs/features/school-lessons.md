@@ -34,6 +34,11 @@ w panelu nazywa skutek zamknięcia („godziny praktyki zostaną zaliczone
 kursantowi" dla zakończenia, „jazda zostanie zamknięta jako nieodbyta z winy
 kursanta" dla nieobecności) i przypomina, że tej operacji nie da się cofnąć z
 tego ekranu, zamiast pytać ogólnikowo „czy na pewno".
+Pod tytułem oba okna nazywają jazdę, którą zamykają: kursant, dzień i godziny
+(„Jan Kowalski · 02.10.2026 · 13:00-14:30”). „Zakończ jazdę” mówi też, że
+powstaje karta zajęć czekająca na podpis instruktora i kursanta, z linkiem do
+zakładki „Do uzupełnienia”, a komunikat po zakończeniu powtarza ten następny
+krok i ma przycisk „Do uzupełnienia”.
 
 **Menu „Akcje” przy jeździe.** W zakładkach Rozliczenia, Nadchodzące i Przeszłe
 menu ma jedną akcję wypełnioną: **Zakończ**, na pierwszym miejscu. Pod nią stoi

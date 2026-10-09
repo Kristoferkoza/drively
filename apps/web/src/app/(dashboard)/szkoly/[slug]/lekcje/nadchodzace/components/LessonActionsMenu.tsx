@@ -171,7 +171,7 @@ export const LessonActionsMenu = ({
             {canComplete && (
                 <CompleteLessonButton
                     schoolSlug={schoolSlug}
-                    lessonUuid={lesson.uuid}
+                    lesson={lesson}
                     menu={{
                         open: action === 'complete',
                         onOpenChange: (open) =>
@@ -197,7 +197,7 @@ export const LessonActionsMenu = ({
             {canMarkNoShow && (
                 <NoShowLessonButton
                     schoolSlug={schoolSlug}
-                    lessonUuid={lesson.uuid}
+                    lesson={lesson}
                     menu={{
                         open: action === 'no-show',
                         onOpenChange: (open) =>

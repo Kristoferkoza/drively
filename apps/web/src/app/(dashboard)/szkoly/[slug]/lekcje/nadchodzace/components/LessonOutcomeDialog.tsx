@@ -1,6 +1,12 @@
 'use client';
 
-import { useState, useTransition, type ComponentProps } from 'react';
+import {
+    useState,
+    useTransition,
+    type ComponentProps,
+    type ReactNode,
+} from 'react';
+import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
@@ -27,12 +33,14 @@ type ButtonIcon = ComponentProps<typeof Button>['icon'];
 interface LessonOutcomeDialogProps {
     schoolSlug: string;
     lessonUuid: string;
+    /** Student, day and hour, so the dialog says which lesson it closes. */
+    lessonLabel: string;
     triggerClassName?: string;
     /** Keeps the label/textarea association unique per lesson row. */
     idPrefix: string;
     trigger: { icon: ButtonIcon; variant: ButtonVariant; label: string };
     title: string;
-    description: string;
+    description: ReactNode;
     fieldLabel: string;
     placeholder: string;
     confirm: {
@@ -42,6 +50,8 @@ interface LessonOutcomeDialogProps {
         pendingLabel: string;
     };
     successMessage: string;
+    /** Where the next step waits, offered on the success toast. */
+    successLink?: { label: string; href: string };
     errorMessage: string;
     action: (
         schoolSlug: string,
@@ -56,6 +66,7 @@ interface LessonOutcomeDialogProps {
 export const LessonOutcomeDialog = ({
     schoolSlug,
     lessonUuid,
+    lessonLabel,
     triggerClassName,
     idPrefix,
     trigger,
@@ -65,10 +76,12 @@ export const LessonOutcomeDialog = ({
     placeholder,
     confirm,
     successMessage,
+    successLink,
     errorMessage,
     action,
     menu,
 }: LessonOutcomeDialogProps) => {
+    const router = useRouter();
     const [ownOpen, setOwnOpen] = useState(false);
     const open = menu?.open ?? ownOpen;
     const setOpen = menu?.onOpenChange ?? setOwnOpen;
@@ -82,7 +95,12 @@ export const LessonOutcomeDialog = ({
             const result = await action(schoolSlug, lessonUuid, note);
 
             if (result.success) {
-                toast.success(result.message ?? successMessage);
+                toast.success(result.message ?? successMessage, {
+                    action: successLink && {
+                        label: successLink.label,
+                        onClick: () => router.push(successLink.href),
+                    },
+                });
                 setNote('');
                 setOpen(false);
             } else {
@@ -109,6 +127,7 @@ export const LessonOutcomeDialog = ({
             <DialogContent onCloseAutoFocus={menu?.onCloseAutoFocus}>
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
+                    <p className="font-bold">{lessonLabel}</p>
                     <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
 

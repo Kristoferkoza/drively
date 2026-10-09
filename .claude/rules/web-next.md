@@ -42,9 +42,11 @@ paths:
   `apps/backend/apps/common/panel_urls.py` (notification links) and
   `apps/mobile/src/features/notifications/actionRoute.ts`; no web test sees a
   link whose target lost its content.
-- Changing a link's address, a new query parameter included: grep `e2e/` for
-  the route's last segment and run what matches. `waitForURL("**/dokumentacja")`
-  stopped matching once the link gained `?powrot=`, and only the new spec ran.
+- Changing a link's address (a new query parameter included) or what a list
+  page shows first, backend ordering included: grep `e2e/` for the route's last
+  segment and run what matches. `waitForURL("**/dokumentacja")` stopped matching
+  once the link gained `?powrot=`, and a spec looking for a completed lesson in
+  the first rows of `przeszle` broke when history began with today's lessons.
 - Switching a route off in `src/lib/feature-flags/module-routes.ts` also adds it
   to `DISABLED_PREFIXES` in `e2e/route-audit/plan.ts`; otherwise the route audit
   reports its 404 as a failure, and it ran red for a day unnoticed.

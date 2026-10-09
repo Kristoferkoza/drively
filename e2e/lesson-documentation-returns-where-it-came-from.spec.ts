@@ -36,21 +36,27 @@ test("documentation opened from the history tab returns to it", async ({ page })
   const telemetry = trackPageTelemetry(page);
   await signInAs(page, "owner");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${SCHOOL}/lekcje/przeszle`);
-
-  // A cancelled lesson has no documentation, so take the first menu that offers it.
-  const history = page.getByRole("link", { name: "Historia i korekty" });
-  const menus = page.getByRole("button", { name: "Akcje lekcji" });
-  for (let index = 0; index < 8; index += 1) {
-    await menus.nth(index).click();
-    if (await history.isVisible()) break;
-    await page.keyboard.press("Escape");
+  // History leads with today's lessons awaiting settlement, and only a completed
+  // one has documentation, so walk the pages until a completed lesson shows up.
+  const completed = page
+    .locator("div.bg-muted")
+    .filter({ hasText: /Zakończon/ })
+    .filter({ has: page.getByRole("button", { name: "Akcje lekcji" }) })
+    .first();
+  let historyPage = "";
+  for (let pageNumber = 1; pageNumber <= 6; pageNumber += 1) {
+    historyPage = `${SCHOOL}/lekcje/przeszle?strona=${pageNumber}`;
+    await page.goto(historyPage);
+    await expect(page.getByRole("button", { name: "Akcje lekcji" }).first()).toBeVisible();
+    if (await completed.count()) break;
   }
-  await history.click();
+
+  await completed.getByRole("button", { name: "Akcje lekcji" }).click();
+  await page.getByRole("link", { name: "Historia i korekty" }).click();
   await expect(page.getByRole("heading", { name: "Dokumentacja lekcji" })).toBeVisible();
 
   await page.getByRole("link", { name: "Wróć do lekcji" }).click();
-  await expect(page).toHaveURL(`${SCHOOL}/lekcje/przeszle`);
+  await expect(page).toHaveURL(historyPage);
 
   expectNoPageErrors(telemetry);
 });

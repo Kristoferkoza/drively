@@ -2,27 +2,33 @@
 
 import { UserX } from 'lucide-react';
 
+import type { DrivingLesson } from '@/lib/lesson/schemas';
+
 import { markLessonNoShowAction } from '../../lib/actions/lesson';
 import { LessonOutcomeDialog } from './LessonOutcomeDialog';
-import type { MenuOpenedDialog } from './lesson-action-dialog';
+import {
+    formatLessonActionSubject,
+    type MenuOpenedDialog,
+} from './lesson-action-dialog';
 
 interface NoShowLessonButtonProps {
     schoolSlug: string;
-    lessonUuid: string;
+    lesson: DrivingLesson;
     triggerClassName?: string;
     menu?: MenuOpenedDialog;
 }
 
 export const NoShowLessonButton = ({
     schoolSlug,
-    lessonUuid,
+    lesson,
     triggerClassName,
     menu,
 }: NoShowLessonButtonProps) => (
     <LessonOutcomeDialog
         menu={menu}
         schoolSlug={schoolSlug}
-        lessonUuid={lessonUuid}
+        lessonUuid={lesson.uuid}
+        lessonLabel={formatLessonActionSubject(lesson)}
         triggerClassName={triggerClassName}
         idPrefix="no-show-note"
         trigger={{ icon: UserX, variant: 'outline', label: 'Nieobecność' }}
